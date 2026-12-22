@@ -33,6 +33,7 @@ internal static class HistoricalCampaigns
         public double Deployed, Losses, Coverage, Waiting;
         public FieldCargo Stock;
         public int FirstLanding;
+        public int Crew => fields.Length > 12 ? int.Parse(fields[12], CultureInfo.InvariantCulture) : 210;
         public int Hulls = int.Parse(fields[11], CultureInfo.InvariantCulture);
     }
 
@@ -51,6 +52,8 @@ internal static class HistoricalCampaigns
     {
         var t = e.Tuning ?? CampaignTuning.Default;
         var random = new Random(seed);
+        // Keep land and reinforcement draws stable when the last escort leaves combat.
+        var naval = new Random(seed ^ 0x4E415659);
         double Noise() => .8 + .4 * random.NextDouble();
         var sides = e.Participants.Split(" | ").Select((line, i) => line.Split(' ')
             .Select(c => new Contingent(c.Split('/'), i, Noise())).ToArray()).ToArray();
@@ -137,14 +140,16 @@ internal static class HistoricalCampaigns
             }
             if (day < 0) continue;
             days++;
-            var width = FieldOperations.Frontage(e.Width * .7, e.Width, days, e.Works, e.Importance);
+            var frontage = FieldOperations.TheatreFrontage(e.Width * .7, e.Width, days, e.Works, e.Importance);
+            var width = Math.Min(frontage, FieldOperations.MaxSectorKm);
             FieldForce Side(Contingent[] group)
             {
                 var people = (int)group.Sum(x => x.Deployed);
                 double Mean(Func<Contingent, double> f) => group.Sum(x => x.Deployed * f(x)) / Math.Max(1, people);
                 var supply = Mean(x => x.Coverage);
                 var training = Mean(x => x.Training);
-                var contact = Math.Min((int)(people * (.22 + .48 * supply) * (.6 + .4 * pace)),
+                var dispersion = CampaignModel.Dispersion(width, people, 0);
+                var contact = Math.Min((int)(people * (.22 + .48 * supply) * (.6 + .4 * pace) * (1 - dispersion)),
                     CampaignModel.ContactCapacity(width, .65, e.Importance, supply, training, t));
                 var guns = group.Sum(x => x.Guns * Math.Min(1, x.Deployed / Allocation(x)));
                 return new FieldForce(people, contact, supply, supply, supply, supply, .2, training,
@@ -160,9 +165,9 @@ internal static class HistoricalCampaigns
                 foreach (var c in units.Where(c => c.Hulls > 0 && ready[1 - c.Side] > 0))
                 {
                     var (sunk, damaged) = ConflictRecoveryCalendar.HullLosses(c.Hulls, pace, 1.4 - .6 * c.Training,
-                        random.NextDouble(), random.NextDouble(), random.NextDouble() < .003 * pace);
+                        naval.NextDouble(), naval.NextDouble(), naval.NextDouble() < .003 * pace);
                     var rescue = ConflictRecoveryCalendar.RescueAccess(100 * c.Training, c.Supply, 0, c.Hulls, sunk, damaged);
-                    var lost = ConflictRecoveryCalendar.NavalCasualties(210, sunk, damaged, rescue, .06 + .15 * random.NextDouble());
+                    var lost = ConflictRecoveryCalendar.NavalCasualties(c.Crew, sunk, damaged, rescue, .06 + .15 * naval.NextDouble());
                     c.Hulls -= sunk + damaged;
                     killed += lost.Count * lost.FatalShare;
                     wounded += lost.Count * (1 - lost.FatalShare);
@@ -207,7 +212,9 @@ internal static class HistoricalCampaigns
             { Hours = duration, Intensity = pace, EngagedA = a.Engaged, EngagedB = b.Engaged };
             var line = new FieldFront(date, "Holding", 0, width, .2, .8, e.Works, pace, a, b, [sector], 0, 0, 0)
             {
-                ConsecutiveContactDays = run, BattleDay = active, IslandFront = e.Objective == "islands",
+                ConsecutiveContactDays = run,
+                BattleDay = active,
+                IslandFront = e.Objective == "islands",
                 ConstrainedApproach = ridges || e.Objective == "corridor"
             };
             foreach (var group in sides)
@@ -234,7 +241,9 @@ internal static class HistoricalCampaigns
             var speed = (.18 + 24 * breakthrough) * Math.Pow(1 - e.Works, 2) * pace * Noise() *
                 (1 + .27 * concentration * Math.Max(0, 1 - distance / 300)) * (ridges ? 1 - e.Works : 1);
             var direction = Power(a) > Power(b) ? 1 : -1;
-            objective += direction * speed * (e.Objective is "border" or "attrition" ? .15 : 1);
+            // The reduced theatre simulates a single sector. A local breakthrough
+            // only moves the corresponding share of a wider front.
+            objective += direction * speed * (width / frontage) * (e.Objective is "border" or "attrition" ? .15 : 1);
             var replacementBurden = sides.Max(group =>
                 group.Sum(c => c.Losses) / group.Sum(c => c.Total));
             fatigue += CampaignModel.Endurance(.00025 + .007 * Math.Pow(1 - e.Importance, 2) +

@@ -63,7 +63,7 @@ public sealed partial class WorldIntegrationTests
         Assert.NotEqual(left.Program.Market, right.Program.Market);
         Assert.NotEqual(left.Organization!.Bloc, right.Organization!.Bloc);
         Assert.Contains(life.PartiesDetail!.Relations, t => t.Rivalry > 50);
-        foreach (var (year, size, districts) in new[] { (2001, 630, 475), (2006, 630, 0), (2018, 630, 232), (2022, 400, 147) })
+        foreach (var (year, size, districts) in new[] { (2001, 630, 475), (2006, 630, 475), (2018, 630, 475), (2022, 630, 475) })
         {
             var (seats, ballots) = PoliticalBallots.Count(definition, c.Assembly!, life, new(year, 5, 1), false);
             Assert.Equal(size, seats.Values.Sum());
@@ -84,14 +84,14 @@ public sealed partial class WorldIntegrationTests
             ["IT-FI"] = 67
         };
         var running = life.Parties.Where(p => ballot.ContainsKey(p.Id)).ToArray();
-        var seats = ElectoralAlliances.ItalianLists(ballot, running, [], 398, new(2018, 3, 4));
+        var seats = ElectoralAlliances.ItalianLists(ballot, running, [], 398, "Coalition lists");
         Assert.Equal(398, seats.Values.Sum());
         Assert.False(seats.ContainsKey("IT-PPI"));
         Assert.False(seats.ContainsKey("IT-VERDI"));
         Assert.InRange(seats["IT-DS"], 130, 132);
         ballot["IT-FI"] = 49;
         ballot["IT-DS"] = 48;
-        var premium = ElectoralAlliances.ItalianLists(ballot, running, [], 630, new(2006, 4, 9));
+        var premium = ElectoralAlliances.ItalianLists(ballot, running, [], 630, "Majority bonus");
         Assert.Equal(340, 630 - premium["IT-FI"]);
     }
 

@@ -29,7 +29,7 @@ internal static class EuropeanIntegration
                 stage == Member ? catalog.ParliamentSeats[id] : 0, catalog.Schengen.Contains(id),
                 c.CurrencyId == "EUR" || converted != null, eea && efta?.Former.Contains(id) != true,
                 stage == Member ? 100 : stage == Negotiating ? 30 : stage == Invited ? 15 : 0,
-                ConvergenceMonths: id == "GRC" ? 21 : 0, EuroSince: converted?.On, EuroRatio: converted?.Peg?.Ratio);
+                ConvergenceMonths: scenario.Mandate(c.CurrencyId)?.ConvergenceMonths ?? 0, EuroSince: converted?.On, EuroRatio: converted?.Peg?.Ratio);
         }
         return new(countries, bloc?.Cohesion ?? 70, bloc?.FractureYears ?? 0, bloc?.Dissolved);
     }
@@ -100,8 +100,7 @@ internal static class EuropeanIntegration
             if (!row.Schengen && row.SingleMarket && id is not ("GBR" or "IRL") &&
                 country.Institutions is { HasState: true, Practice.Axes.CivilLiberties: >= 40 } &&
                 (country.Access?.Entry ?? 0) < .6 && support >= 43 &&
-                (id == "GRC" ? date >= new DateOnly(2000, 4, 1) :
-                 date.Month == 1 && date.Year - (row.Admitted ?? scenario.Start).Year >= (row.Admitted == null ? 1 : 2)))
+                date.Month == 1 && date.Year - (row.Admitted ?? scenario.Start).Year >= (row.Admitted == null ? 1 : 2))
             {
                 row = row with { Schengen = true };
                 Publish(id, "Internal border checks lifted");
@@ -273,15 +272,11 @@ internal static class EuropeanIntegration
             (row.Support ?? 50) >= 42 && Math.Abs(ratio / (row.Parity ?? ratio) - 1) <= .15;
         if (!stable) return row with { ConvergenceMonths = 0, Parity = null };
         var months = row.ConvergenceMonths + 1;
-        var greek = country.Id == "GRC" && date == new DateOnly(2001, 1, 1);
-        // Greece entered the scenario already participating in ERM. Test its live mandate and
-        // stability before using the documented conversion. Subsequent entrants fix their own quote.
-        var eligible = greek ? row.ConvergenceMonths >= 21 && deficit < .1 :
-            months >= 24 && report?.Inflation is >= -.01 and <= .035 && deficit <= .03 && fiscal?.DebtRatio <= .60;
-        var consent = row.Support >= 50 - 7 * incentive && mandate >= 50 - 10 * incentive;
-        if (date.Month != 1 || !eligible || !greek && !consent)
+        var eligible = months >= 24 && report?.Inflation is >= -.01 and <= .035 && deficit <= .03 && fiscal?.DebtRatio <= .60;
+        var consent = world.Europe is { Dissolved: null, Cohesion: >= 45 } && row.Support >= 50 - 7 * incentive && mandate >= 50 - 10 * incentive;
+        if (date.Month != 1 || !eligible || !consent)
             return row with { ConvergenceMonths = Math.Min(24, months), Parity = row.Parity ?? ratio };
-        var fixedRate = greek ? scenario.History!.MonetaryCalendar!.Countries["GRC"].Single(c => c.Peg != null).Peg!.Ratio : ratio;
+        var fixedRate = ratio;
         return row with { Euro = true, EuroSince = date, EuroRatio = fixedRate, Parity = null, ConvergenceMonths = 0 };
     }
 }

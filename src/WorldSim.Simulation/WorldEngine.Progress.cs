@@ -234,7 +234,7 @@ public sealed partial class WorldEngine
                     ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
                 var fertility = Math.Clamp(1 + mix + calibration.UrbanFertilityGap * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
-                fertility *= DevelopmentPlanning.BirthWeight(r.Id, council?.ChildLimit, urban);
+                // National family policy is applied once in the vital balance.
                 if (r.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(r.Id) is { Farm: not null } prefecture)
                 {
                     var workload = Math.Clamp(((def.Labor?.MonthlyHoursPerJob ?? 155) - 155) / 155, -.15, .15);
@@ -304,7 +304,7 @@ public sealed partial class WorldEngine
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
-                { Mobility = communities.Profiles[i], Review = prior?.Review, Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c, world.Date.AddMonths(-1)) }
+                { Mobility = communities.Profiles[i], Review = prior?.Review, Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c) }
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

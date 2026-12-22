@@ -31,6 +31,11 @@ public sealed record FieldForce(int Committed, int Engaged, double Delivery, dou
     double Damage, double Repair, int Isolation, int Rest, int Routes, double Distance, double Aid,
     double Stress, double Desertion, int Aircraft, int Vehicles, int Guns, int Ships)
 {
+    // Only needed until the national ledger closes on the same day.
+    [JsonIgnore]
+    public ImmutableArray<(string Country, int Guns, int Vehicles, int Aircraft)> Contributions { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Mutiny { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Doctrine { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -93,6 +98,8 @@ public sealed record FieldFront(DateOnly On, string Phase, double Bearing, doubl
     public int ConsecutiveContactDays { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Axes { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TheatreWorks? Works { get; init; }
     [JsonIgnore]
     public bool Unopposed => Phase is "Unopposed" or "Consolidation";
     public double ControlA => Sectors.Average(s => s.A);
@@ -129,6 +136,12 @@ public sealed record FieldInventory(EquipmentCategory Category, DateOnly On, int
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Salvaged { get; init; }
+    // Subset of InRepair. Older saves have only ordinary work outstanding.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int MajorRepairs { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double MajorRepairCredit { get; init; }
+
     internal void Apply(EquipmentInventoryEntry[] entries)
     {
         var gone = Destroyed + Abandoned - Replaced;

@@ -14,6 +14,9 @@ internal sealed partial class OverseasCalendar
             .Sum(e => e.Groups?.Where(g => g.Type == EquipmentType.TransportAircraft)
                 .Sum(g => Math.Min(g.ReadyCount ?? g.Count, g.Count)) ??
                 (e.Type == EquipmentType.TransportAircraft ? e.Count ?? 0 : 0));
+        var profile = EquipmentTechnology.Opening(force.CountryId,
+            scenario.Security!.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50);
+        ready -= AirSupport.For(force, date, profile.Air, ready, 0).Refuelling / 4;
         return (int)Math.Floor(ready * 48d * (force.Stores?.Availability ?? 1));
     }
 

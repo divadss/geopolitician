@@ -69,6 +69,7 @@ public sealed partial class WorldEngine
         _parameters = parameters ?? CalibrationParameters.Default;
         _fromYear = fromYear;
         _useSimd = useSimd;
+        scenario = AutonomousWorld.Open(scenario);
         _scenario = scenario;
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0)
             _power = sameMap?._power is { } power ? new(scenario, power) : new(scenario);
@@ -89,10 +90,6 @@ public sealed partial class WorldEngine
         _cashIssuers = [.. scenario.Currencies.Select(unit => IslandEconomy.Issuer(unit.Id) is { } issuer
             ? currencies.GetValueOrDefault(issuer, -1) : -1)];
         _dollar = currencies.GetValueOrDefault("USD", -1);
-        // Ecuador announced dollarization in January 2000. From the first close
-        // retain the sucre accounting slot for contracts, at 25,000 sucres per USD.
-        if (scenario.Id == "world-2000" && currencies.TryGetValue("ECS", out var sucre))
-            _cashIssuers[sucre] = _dollar;
         _euro = currencies.GetValueOrDefault("EUR", -1);
         _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
             ? [.. scenario.Countries.SelectMany(country => calendar.Countries.GetValueOrDefault(country.Id) ?? [],
@@ -187,7 +184,8 @@ public sealed partial class WorldEngine
         var reforms = (scenario.InstitutionalReforms ?? []).ToLookup(reform => reform.CountryId, StringComparer.Ordinal);
         var profiles = _openingInstitutions = scenario.Countries.Select(InstitutionProfiles.Opening).ToArray();
         _institutions = [.. scenario.Countries.Select((country, index) =>
-            new InstitutionCalendar(profiles[index], reforms[country.Id].ToArray(), country.InstitutionEvidence, country.ModeledPolitics))];
+            new InstitutionCalendar(profiles[index], reforms[country.Id].ToArray(), country.InstitutionEvidence, country.ModeledPolitics || scenario.GlobalCalibration,
+                scenario.OpeningLaws?.GetValueOrDefault(country.Id)))];
         _agenda = new Agenda(scenario, _institutions, _safety);
         _openingTaxFinancing = [.. profiles.Select(profile => profile.Practice.Financing.Tax)];
         _openingOutput = [.. scenario.Countries.Select(country => country.Regions.Sum(region => region.MonthlyOutputMillions))];
@@ -486,7 +484,12 @@ public sealed partial class WorldEngine
         {
             var route = _energyRoutes[index];
             energyFlows[index] = Blocked(index) ? 0 : route.Units * (shockActive && route.ShockSource ? 1 - shock!.LostShare : 1);
-            if (_regionCountries[route.From] != _regionCountries[route.To]) energyFlows[index] *= 1 - .25 * marketShock;
+            if (_regionCountries[route.From] != _regionCountries[route.To])
+            {
+                energyFlows[index] *= 1 - .25 * marketShock;
+                if (_scenario.GlobalCalibration)
+                    energyFlows[index] *= AutonomousWorld.Availability(_scenario.EventSeed, month, state.Regions[route.From]);
+            }
         }
         string?[]? restrictedRoutes = null;
         var settledSecurityAccounts = aid.State is { } securityAccounts
@@ -1060,7 +1063,7 @@ public sealed partial class WorldEngine
                 var draw = fiscal[i].Credit?.Draw(countries[i].Budget?.NewBorrowing ?? 0) ?? 0;
                 countries[i] = EconomicFinance.Revalue(state.Countries[i], countries[i],
                     state.Currencies[quote], currencies[quote], draw);
-                countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i], month);
+                countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i]);
             }
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
@@ -1399,9 +1402,9 @@ public sealed partial class WorldEngine
     internal static bool PegApplies(int anchor, ExternalAccounts? external) =>
         anchor >= 0 && external?.FloatingAfterCrisis != true;
 
-    private bool FixedRate(int index, ExternalAccounts? external, DateOnly month) =>
+    private bool FixedRate(int index, ExternalAccounts? external) =>
         PegApplies(_currencyAnchors[index], external) &&
-        !EconomicHistory.ManagedFloat(_scenario.Currencies[index].Id, month);
+        _scenario.Mandate(_scenario.Currencies[index].Id)?.ManagedShare == null;
 
     private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state, DateOnly date,
         Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)> inflation, Conversion[] conversions)
@@ -1462,28 +1465,28 @@ public sealed partial class WorldEngine
                     mandate.History[^1].Prices, elapsed) : 0;
             // Compare rates from the same opening snapshot, even if USD has already closed.
             // A currency union shares one spread, weighted like its consumption basket.
-            var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external, state.Date) ? 0 :
+            var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external) ? 0 :
                 MarketDynamics.InterestRateEffect(MarketDynamics.RealSpread(
                     currency.PolicyRate - state.Currencies[_dollar].PolicyRate, mandate?.Inflation,
                     mandates.GetValueOrDefault(_dollar)?.Inflation, _scenario.GlobalCalibration ? elapsed : 0),
                     aggregate.WeightedOpenness / aggregate.Weight);
-            if (currency.Id == "JPY" && mandate?.BalanceSheet is { } sheet)
+            if (mandate?.BalanceSheet is { } sheet)
                 rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
                     - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
             var priceChange = monthlyInflation - .02 / 12 + rateEffect;
             if (_scenario.GlobalCalibration && elapsed >= 60 && mandate != null &&
-                !FixedRate(index, external, state.Date))
+                !FixedRate(index, external))
                 priceChange -= MarketDynamics.DomesticAppreciation(mandate.AnnualGrowth, mandate.Inflation,
                     mandate.Funding?.Stress ?? 0);
-            if (mandate?.ExportCycle is { } cycle && !FixedRate(index, external, state.Date))
+            if (mandate?.ExportCycle is { } cycle && !FixedRate(index, external))
                 priceChange += cycle.CurrencyPressure;
-            if (mandate?.Petroleum is { } petroleum && !FixedRate(index, external, state.Date))
+            if (mandate?.Petroleum is { } petroleum && !FixedRate(index, external))
                 priceChange += .012 * petroleum.InvestorRisk + .009 * petroleum.Stress +
                     .012 * petroleum.Dollarization - .009 * petroleum.ExchangeControls;
             var change = external is null ? Math.Clamp(priceChange, -.02, .02) :
                 Math.Clamp(priceChange + MarketDynamics.ExchangePressureResponse * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
-            if (_scenario.GlobalCalibration && external is { FloatingAfterCrisis: true } && !FixedRate(index, external, state.Date))
+            if (_scenario.GlobalCalibration && external is { FloatingAfterCrisis: true } && !FixedRate(index, external))
             {
                 // A failed peg must clear the unmet demand for currency. Avoid
                 // returning immediately to the old parity during a financing run.
@@ -1491,22 +1494,17 @@ public sealed partial class WorldEngine
                     external.ImportsUsd, correction);
                 change = Math.Max(change, Math.Min(.25, change + premium));
             }
-            // The statistical rate converges towards the commercial market.
-            // No change of units, asset write-down or overnight GDP shock.
-            if (_scenario.Id == "world-2000" && currency.Id == "IRR")
-                change += TradeAccess.Convergence(state.Date);
-            if (EconomicHistory.ManagedFloat(currency.Id, state.Date) && external?.FloatingAfterCrisis != true)
-                change = currency.Id switch
-                {
-                    "THB" => Math.Clamp(change * .24, -.006, .012),
-                    "VND" => Math.Clamp(change * .26, -.003, .008),
-                    "SGD" => Math.Clamp(change * .5, -.005, .005),
-                    _ => Math.Clamp(change, -.005, .005)
-                };
+            if (external?.Rates is { } rates)
+                change += Math.Clamp((rates.Commercial / currency.UnitsPerDollar - 1) * .03, -.003, .003);
+            if (_scenario.Mandate(currency.Id)?.ManagedShare is { } share && external is { FloatingAfterCrisis: false })
+            {
+                var room = Math.Clamp(external.LiquidUsd / Math.Max(.001, 3 * external.ImportsUsd), 0, 1);
+                change += room * (Math.Clamp(change * share, -.006, .012) - change);
+            }
             var (growth, jobGap, weight) = indicators[index];
             var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, external?.Independence ?? .6,
                 weight > 0 ? growth / weight : mandate?.QuarterGrowth ?? 0, weight > 0 ? jobGap / weight : 0);
-            if (currency.Id == "JPY" && mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
+            if (mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
                 balance.Deleveraging > .15 && inflationSignal < .03)
             {
                 var floor = Math.Clamp(.0005 + .4 * balance.ExpectedInflation, 0, .0025);
@@ -1525,16 +1523,16 @@ public sealed partial class WorldEngine
         }
         for (var index = 0; index < currencies.Count; index++)
         {
-            if (!FixedRate(index, mandates.GetValueOrDefault(index)?.External, state.Date) ||
+            if (!FixedRate(index, mandates.GetValueOrDefault(index)?.External) ||
                 _scenario.Currencies[index].Peg is not { } peg) continue;
             var anchor = currencies[_currencyAnchors[index]];
             currencies[index] = currencies[index] with { UnitsPerDollar = anchor.UnitsPerDollar * peg.Ratio };
         }
         if (_scenario.Id == "world-2000" && _euro >= 0)
             foreach (var (index, report) in mandates)
-                if (currencies[index].Id == "DKK")
+                if (_scenario.Mandate(currencies[index].Id) is { EuroParity: > 0 } band)
                     currencies[index] = NorthSeaEconomy.Band(state.Currencies[index], currencies[index],
-                        currencies[_euro], state.Currencies[_euro].UnitsPerDollar, report.External);
+                        currencies[_euro], state.Currencies[_euro].UnitsPerDollar, report.External, band.EuroParity.Value, band.Width);
         foreach (var conversion in conversions)
         {
             if (date < conversion.On) continue;
@@ -1549,8 +1547,7 @@ public sealed partial class WorldEngine
         {
             if (_cashIssuers[i] < 0) continue;
             var cash = currencies[_cashIssuers[i]];
-            var scale = currencies[i].Id == "ECS" ? 25_000 : 1;
-            currencies[i] = currencies[i] with { UnitsPerDollar = scale * cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
+            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
         }
         return currencies.MoveToImmutable();
     }

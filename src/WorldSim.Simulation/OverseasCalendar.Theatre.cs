@@ -5,6 +5,10 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
+    private const int MinimumLandingStrength = 500;
+    private readonly HashSet<string> _outposts = scenario.Countries.Where(c => c.Regions.Length > 1)
+        .SelectMany(c => c.Regions).Where(r => r.Population < 1000).Select(r => r.Id).ToHashSet();
+
     private readonly Dictionary<string, int> _beachCapacity = scenario.Countries.SelectMany(c => c.Regions)
         .ToDictionary(r => r.Id, Microstates.Capacity);
 
@@ -66,9 +70,11 @@ internal sealed partial class OverseasCalendar
         var damage = force.FieldInventory?.FirstOrDefault(r => r.Category == EquipmentCategory.SurfaceShips);
         if (damage != null) ships = Math.Max(0, ships - damage.Destroyed - damage.Abandoned + damage.Replaced - damage.InRepair);
         ships += (force.EquipmentPurchases ?? []).Where(p => p.Status == ProcurementStatus.Delivered &&
-            EquipmentRoster.CategoryOf(p.Type) == EquipmentCategory.SurfaceShips)
+            EquipmentRoster.CategoryOf(p.Type) is EquipmentCategory.SurfaceShips or EquipmentCategory.AircraftCarriers)
             .Sum(p => Math.Max(0, p.Quantity - (p.FieldLoss?.Destroyed ?? 0) - (p.FieldLoss?.InRepair ?? 0)));
-        return Math.Sqrt(ships) * force.Readiness / 100 * (force.Stores?.Availability ?? 1);
+        var decks = force.FieldInventory?.FirstOrDefault(r => r.Category == EquipmentCategory.AircraftCarriers);
+        if (decks != null) ships = Math.Max(0, ships - decks.Destroyed + decks.Replaced - decks.InRepair);
+        return Math.Sqrt(ships) * (1 - .5 * (force.Approaches is { Ports: null } legacy ? legacy.Mines : 0)) * force.Readiness / 100 * (force.Stores?.Availability ?? 1);
     }
 
     internal string? Coast(string country, IEnumerable<string> origins, IReadOnlyDictionary<string, string> controllers, string? objective = null,
@@ -82,13 +88,51 @@ internal sealed partial class OverseasCalendar
             ApproachSite(region, state, date, controllers, out var cost);
             return cost;
         }
+        // A remote outpost without a usable base is a poor substitute for
+        // access to the opponent's forces. Keep explicit territorial objectives.
+        var bases = state?.Stations?.Sites.Where(s => s.Host == country && s.Permanent + s.Temporary > 0)
+            .Select(s => s.Region).ToHashSet();
+        double Isolation(string r) => r == objective || _links.Contains(r) || bases?.Contains(r) == true ? 0 :
+            _beachCapacity[r] < 5000 && !Harbour(r) ? 14000 :
+            Math.Max(0, 1 - _beachCapacity[r] / 40000d) * (Harbour(r) ? 1600 : 3600);
+        // An isolated outpost with no base, usable terminal or claim does
+        // not support a separate invasion just because it is the nearest land.
+        bool Relevant(string r) => !_outposts.Contains(r) || _links.Contains(r) || r == objective ||
+            bases?.Contains(r) == true ||
+            _byRegion[r].Any(t => t.Mode is "airport" or "port" && !t.Caspian && !t.SmallLanding &&
+                t.MonthlyCapacity.Passengers >= MinimumLandingStrength) ||
+            state?.Defense.FirstOrDefault(f => f.CountryId == country)?.Composition?.Formations?.Any(g =>
+                g.RegionId == r && g.Personnel > 0 && g.Movement == null && g.Mission?.Lift == null) == true;
         return _coast.Where(r => _owners.GetValueOrDefault(r) == country && controllers.GetValueOrDefault(r, country) == country &&
-                excluded?.Contains(r) != true)
+                excluded?.Contains(r) != true && Relevant(r))
             .OrderBy(r => from.Min(o => _routes.Distance(o, r)) +
                 (objective != null && _owners.GetValueOrDefault(objective) == country ?
                     .65 * _routes.Distance(r, objective) : 0) +
                 1800 * Math.Clamp(1 - _beachCapacity.GetValueOrDefault(r) / 80000d, 0, 1) +
-                (_links.Contains(r) ? 0 : 1250) + Cost(r)).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+                (_links.Contains(r) ? 0 : 1250) + Isolation(r) + Cost(r)).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+    }
+
+    private static string ShoreKey(DisputeState war, string region) => (war.ActiveWarId ?? war.Id) + "-coast-" + region;
+
+    // A sighting can bring a small guard to an exposed island before an
+    // assault. Only the transport order exists until a real landing opens.
+    internal IEnumerable<FormationFront> IslandAlerts(DefenseState force, IEnumerable<DisputeState> wars, MovementDay day)
+    {
+        if (force.ActivePersonnel is not > 0 || force.AirCampaign == null || force.Governance?.CanAuthorize == false) yield break;
+        var id = force.CountryId;
+        var warned = new HashSet<string>();
+        foreach (var war in wars.Where(w => w.Campaign?.Defender == id && w.PeaceOn == null && w.Surrender == null &&
+            !WarStrategyCalendar.Paused(w) && !w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)))
+            foreach (var report in force.AirCampaign.Contacts.Where(c => c.War == war.Id &&
+                c.Target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy &&
+                c.Quality >= .35 && day.Date.DayNumber - c.Seen.DayNumber is >= 0 and <= 7 && war.Opposes(id, c.Enemy)))
+            {
+                var region = report.Region;
+                if (!_coast.Contains(region) || _owners.GetValueOrDefault(region) != id || _links.Contains(region) ||
+                    war.Battles.Any(b => b.RegionId == region) || !OpenRear(region, id, day) || !warned.Add(region)) continue;
+                var target = Math.Min(.004, _beachCapacity[region] * .25 / force.ActivePersonnel.Value);
+                if (target > 0) yield return new(ShoreKey(war, region), region, id, target, true, true, Opponent: report.Enemy);
+            }
     }
 
     public ImmutableArray<DisputeState> Theatres(ImmutableArray<DisputeState> disputes, SecurityState state,
@@ -97,119 +141,235 @@ internal sealed partial class OverseasCalendar
         if (!disputes.Any(Eligible)) return disputes;
         var controllers = ArmyFormations.Controllers(state);
         var result = disputes.ToBuilder();
-        // Separate declarations can share transport. Only the leading mandate directs
-        // a beachhead, so the same contingent cannot be routed to two different fronts.
+        // One dispatcher per country assigns each battalion to a single
+        // transport order, even when several coasts are being prepared.
         var leaders = disputes.Where(d => d.PeaceOn == null && d.Campaign != null)
             .GroupBy(d => d.Campaign!.Id).ToDictionary(g => g.Key, g => g.First().Id);
-        var used = disputes.Where(d => d.PeaceOn == null).SelectMany(d => d.Battles).Select(b => b.RegionId).ToHashSet();
+        var used = disputes.Where(d => d.PeaceOn == null).SelectMany(d => d.Battles)
+            .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
         used.UnionWith(state.BufferRegions ?? []);
         foreach (var (index, d) in disputes.Index().Where(x => Eligible(x.Item)))
         {
             var c = d.Campaign!;
             var actor = d.Initiator!;
-            if (d.Surrender != null || d.Chronicle?.Strategy is { Accepted: true } or { FrozenSince: not null }) continue;
-            if (c.PortBattle != null) continue;
-            if (c.LandingBattle != null)
-            {
-                if (d.Battles.Any(b => b.Id == c.LandingBattle && b.ClosedOn != null))
-                    result[index] = d with { Campaign = c with { LandingBattle = null } };
-                continue;
-            }
+            if (d.Surrender != null || d.Chronicle?.Strategy is { Accepted: true } or { FrozenSince: not null } ||
+                leaders[c.Id] != d.Id || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
+            var battles = d.Battles.ToBuilder();
+            var reserved = new HashSet<string>();
+            var leadUnavailable = Fleet(forces[actor]) <= 0;
+            var orders = ImmutableArray.CreateBuilder<ExpeditionCommand>();
+            var partners = d.Members().Where(m => m.Ally == actor && c.Initiators.Contains(m.CountryId))
+                .OrderByDescending(m => m.JointDeclaration).ThenBy(m => m.CountryId, StringComparer.Ordinal).ToArray();
+            foreach (var old in c.Commands ?? [])
+                if (old.Country == actor || partners.Any(m => m.CountryId == old.Country)) reserved.Add(old.Theatre.Coast);
             if (c.Theatre == null)
             {
-                if (Fleet(forces[actor]) <= 0 || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
-                var coast = Coast(c.Defender, _ports[actor].Where(t => t.Mode == "port").Select(t => t.RegionId), controllers, WarStrategyCalendar.Target(d, actor), used, state, date);
-                if (coast == null) continue;
+                var origin = !leadUnavailable ? actor : partners.FirstOrDefault(m =>
+                    m.JointDeclaration && forces.TryGetValue(m.CountryId, out var partner) &&
+                    Fleet(partner) > 0 && partner.Governance?.CanAuthorize != false)?.CountryId;
+                if (origin == null || Select(origin, null) is not { } coast) continue;
                 c = c with { Theatre = new(coast), Site = ApproachSite(coast, state, date, controllers, out _) };
-                result[index] = d with { Campaign = c };
             }
-            // Plan a different coast after a failed landing. Preparation alone
-            // never grants a new mandate or ends a negotiated truce.
-            if (used.Contains(c.Theatre.Coast) && leaders[c.Id] == d.Id &&
-                controllers.GetValueOrDefault(c.Theatre.Coast, c.Defender) == c.Defender &&
-                d.Battles.Where(b => b.RegionId == c.Theatre.Coast).MaxBy(b => b.OpenedOn) is { ClosedOn: { } end } &&
-                date.DayNumber - end.DayNumber >= 28 && d.Chronicle is { } prior && !ConflictEvolution.Approved(prior) &&
-                !WarStrategyCalendar.Secured(d) && forces[actor].Governance?.CanAuthorize != false &&
-                forces[actor].Governance?.CanContinue != false && Fleet(forces[actor]) > 0 &&
-                prior.Strategy?.Members.Any(m => m.Country == actor && m.Left == null && !m.OpenToPeace &&
-                    m.Exhaustion < 70 && m.Support >= 25) == true &&
-                !d.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null) && _routes != null)
+            reserved.Add(c.Theatre!.Coast);
+            foreach (var partner in partners)
             {
-                var alternative = Coast(c.Defender, [c.Theatre.Coast], controllers, WarStrategyCalendar.Target(d, actor), used, state, date);
-                if (alternative != null)
+                var country = partner.CountryId;
+                if (!forces.TryGetValue(country, out var force)) continue;
+                var old = c.Commands?.FirstOrDefault(o => o.Country == country && o.Dispatch == null);
+                if (old == null)
                 {
-                    var reposition = 2 + (int)Math.Ceiling(_routes.SailingDistance(c.Theatre.Coast, alternative) / 550);
-                    c = c with
+                    // A support contingent stays with the main landing unless it has
+                    // its own mandate, embarkation facilities and an independent fleet.
+                    if (!partner.JointDeclaration && WarEffort.Level(d) < .6 ||
+                        force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
+                        force.ActivePersonnel is not >= 15000 || Fleet(force) < 1 ||
+                        force.ApprovedMonthlyBudget is not > 0 || force.Composition?.Formations?.Any(g =>
+                            g.Mission?.BattleId == c.Id && g.Mission.Lift != null) == true ||
+                        d.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == country) is
+                    { Left: not null } or { Exhaustion: >= 70 } or { Support: < 25 } ||
+                        (leadUnavailable && orders.Count == 0 ? c.Theatre.Coast : Select(country, null)) is not { } coast) continue;
+                    reserved.Add(coast);
+                    old = new(country, new(coast), ApproachSite(coast, state, date, controllers, out _), null, 0);
+                }
+                orders.Add(old);
+            }
+            var priorOrders = c.Commands ?? [];
+            c = c with { Commands = orders.Count == 0 ? null : orders.ToImmutable() };
+            var main = Review(actor, c.ForMember(actor));
+            for (int i = 0; i < orders.Count; i++)
+            {
+                var order = orders[i];
+                var next = Review(order.Country, c.ForMember(order.Country));
+                orders[i] = order with { Theatre = next.Theatre!, Site = next.Site!, Battle = next.LandingBattle };
+            }
+            // A second operation needs its own convoy. Keep the transport
+            // key stable across regrouping and changes in the assigned coast.
+            foreach (var country in orders.Select(o => o.Country).Prepend(actor).ToArray())
+            {
+                var other = priorOrders.Where(o => o.Country == country && o.Dispatch != null).ToArray();
+                foreach (var old in other)
+                {
+                    var next = Review(country, c.Flank(old));
+                    orders.Add(old with { Theatre = next.Theatre!, Site = next.Site!, Battle = next.LandingBattle });
+                }
+                if (date.Day != 1 || WarEffort.Pressure(d) < .6 || WarStrategyCalendar.Secured(d) ||
+                    d.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == country) is not
+                    { Left: null, Support: >= 30, Exhaustion: < 60 } policy ||
+                    forces[country] is not { ApprovedMonthlyBudget: > 0, ActivePersonnel: > 0 } army ||
+                    army.Governance?.CanAuthorize == false || army.Governance?.CanContinue == false) continue;
+                var primary = country == actor ? main.LandingBattle : orders.First(o => o.Country == country).Battle;
+                if (!d.Battles.Any(b => b.Id == primary && b.ClosedOn == null && b.ActiveDays >= 14 &&
+                    b.Line?.Side(actor == d.SideA ? ConflictSide.A : ConflictSide.B).Delivery >= .4) ||
+                    other.Any(o => o.Battle == null || o.Days < 21)) continue;
+                var capacity = CampaignModel.FrontLimit(army.ActivePersonnel.Value, WarEffort.Pressure(d),
+                    (int)Math.Floor(Fleet(army) / 2), policy.OfficerShortage);
+                if (other.Length + 1 >= capacity || (army.Composition?.Formations ?? []).Where(g =>
+                    g.Branch == MilitaryBranch.Land && g.Mission == null && g.Movement == null &&
+                    !(g.RestUntil > date)).Sum(g => g.Personnel) < 5000 ||
+                    Select(country, null) is not { } target) continue;
+                reserved.Add(target);
+                orders.Add(new(country, new(target) { Constraint = "Awaiting equipped convoy" },
+                    ApproachSite(target, state, date, controllers, out _), null, 0)
+                { Dispatch = $"{c.Id}/flank/{country}/{date:yyyyMMdd}" });
+            }
+            result[index] = d with
+            {
+                Battles = battles.ToImmutable(),
+                Campaign = c with
+                {
+                    Theatre = main.Theatre,
+                    Site = main.Site,
+                    LandingBattle = main.LandingBattle,
+                    Commands = orders.Count == 0 ? null : orders.ToImmutable()
+                }
+            };
+
+            string? Select(string country, string? current)
+            {
+                var excluded = new HashSet<string>(used);
+                excluded.UnionWith(reserved);
+                foreach (var b in d.Battles) excluded.Add(b.RegionId);
+                var from = current == null ? _ports[country].Where(t => t.Mode == "port" && !t.Caspian &&
+                    controllers.GetValueOrDefault(t.RegionId, country) == country).Select(t => t.RegionId) : [current];
+                return Coast(c.Defender, from, controllers, WarStrategyCalendar.Target(d, country), excluded, state, date);
+            }
+
+            OverseasCampaign Review(string country, OverseasCampaign plan)
+            {
+                var theatre = plan.Theatre!;
+                var region = theatre.Coast;
+                OverseasCampaign Wait(string? cause) => plan with
+                {
+                    Theatre = theatre with { Constraint = cause, Reviewed = date }
+                };
+                OverseasCampaign Reposition(string target, double balance)
+                {
+                    var days = target == region ? 7 : 2 + (int)Math.Ceiling(_routes!.SailingDistance(region, target) / 550);
+                    reserved.Add(target);
+                    return plan with
                     {
-                        Site = ApproachSite(alternative, state, date, controllers, out _),
-                        Theatre = new(alternative, c.Theatre.SeaBalance * .5)
+                        Site = ApproachSite(target, state, date, controllers, out _),
+                        Theatre = new(target, balance)
                         {
-                            PriorLandingDays = c.LandingDays,
-                            ReadyOn = date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, reposition))
+                            PriorLandingDays = plan.LandingDays,
+                            Reviewed = date,
+                            Constraint = "Repositioning",
+                            AuthorizedBy = target == region ? theatre.AuthorizedBy : null,
+                            ReadyOn = date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, days))
                         }
                     };
-                    result[index] = d with { Campaign = c };
-                    continue;
                 }
+                if (plan.PortBattle != null) return Wait("Supporting port");
+                if (plan.LandingBattle != null)
+                {
+                    if (d.Battles.Any(b => b.Id == plan.LandingBattle && b.ClosedOn == null)) return Wait(null);
+                    return Wait("Regrouping") with { LandingBattle = null };
+                }
+                if (theatre.Reviewed != null && date.Day is not (1 or 8 or 15 or 22)) return plan;
+                if (d.Chronicle is not { } history || ConflictEvolution.Approved(history) ||
+                    d.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) return Wait("Ceasefire");
+                var force = forces[country];
+                if (force.Governance?.CanContinue == false) return Wait("No authority");
+                if (force.Composition == null || Fleet(force) <= 0) return Wait("Fleet unavailable");
+                var mandate = history.Strategy?.Members.FirstOrDefault(m => m.Country == country && m.Left == null);
+                var prior = d.Battles.Where(b => b.RegionId == region).ToArray();
+                var last = prior.MaxBy(b => b.OpenedOn);
+                var retry = last?.ClosedOn is { } end && (theatre.ReadyOn == null || theatre.ReadyOn <= end);
+                if (retry)
+                {
+                    if (controllers.GetValueOrDefault(region, c.Defender) != c.Defender ||
+                        WarStrategyCalendar.Secured(d)) return Wait("Objective secured");
+                    if (mandate is not { Exhaustion: < 70, Support: >= 25 })
+                        return Wait("Insufficient support for renewed offensive");
+                    var renew = theatre.AuthorizedBy == country && force.Governance?.CanContinue != false;
+                    if (!renew && force.Governance?.CanAuthorize == false) return Wait("New mandate required");
+                    var elapsed = date.DayNumber - last!.ClosedOn!.Value.DayNumber;
+                    if (elapsed < 28) return Wait("Regrouping");
+                    var alternative = force.Governance?.CanAuthorize == false ? null : Select(country, region);
+                    var regrouped = FieldOperations.Regrouped(prior, date, mandate.Exhaustion);
+                    if (alternative == null && !regrouped) return Wait("Rebuilding landing force");
+                    var target = regrouped && (WarStrategyCalendar.Target(d, country) == region || alternative == null)
+                        ? region : alternative!;
+                    return Reposition(target, theatre.SeaBalance * .5);
+                }
+                if (theatre.ReadyOn > date) return Wait("Repositioning");
+                // Recheck a blocked approach even if no battle ever opened.
+                // A new coast cannot cure a fleet shortage or erase sea losses.
+                var since = theatre.ReadyOn ?? d.WarSince!.Value;
+                if (date.Day == 1 && date.DayNumber - since.DayNumber >= 56 &&
+                    theatre.Constraint is "Coast unavailable" or "Shore closed" or "Awaiting equipped convoy" &&
+                    force.Governance?.CanAuthorize != false && mandate is { Support: >= 25, Exhaustion: < 70 } &&
+                    !WarStrategyCalendar.Secured(d) && Select(country, region) is { } alternate)
+                    return Reposition(alternate, theatre.SeaBalance);
+                if (used.Contains(region) || plan.Id != c.Id && region == c.ForMember(country).Theatre?.Coast || controllers.GetValueOrDefault(region, c.Defender) != c.Defender ||
+                    orders.Any(o => o.Country != country && o.Theatre.Coast == region))
+                    return Wait("Coast unavailable");
+                if (theatre.AuthorizedBy != country && force.Governance?.CanAuthorize == false)
+                    return Wait("New mandate required");
+                var unopposed = date.DayNumber - d.WarSince!.Value.DayNumber >= 28 &&
+                    c.Allies.Append(c.Defender).All(id => Fleet(forces[id]) <= 0);
+                if (!unopposed && c.MaritimeDays < 4) return Wait("Awaiting sea contact");
+                if (theatre.SeaBalance < -.45) return Wait("Sea control");
+                double Ready(string member)
+                {
+                    if (forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
+                        Fleet(army) <= 0 || !DeploymentLogistics.CanDeploy(army, region, date)) return 0;
+                    return ArmyFormations.For(pool).Where(g => g.Mission?.BattleId == plan.Id &&
+                        g.Mission.Lift is { Equipped: true, Mode: "port", LandingBattle: null })
+                        .Sum(g => DeploymentLogistics.EffectivePersonnel(g, army));
+                }
+                var conditions = Conditions(plan.Site ?? Site(region, Harbour(region), controllers), date, theatre.SeaBalance);
+                if (conditions.People == 0 || conditions.Cargo == 0) return Wait("Shore closed");
+                var lead = Ready(country);
+                var strength = lead + .65 * plan.Initiators.Where(i => i != country && d.Involves(i)).Sum(Ready);
+                if (lead < 250 || strength < MinimumLandingStrength) return Wait("Awaiting equipped convoy");
+                var window = Math.Clamp(conditions.People / 3500d, .25, 1);
+                var chance = Math.Clamp(strength / 90000, unopposed ? .18 : .05, unopposed ? .55 : .32) *
+                    (1 + theatre.SeaBalance) * window;
+                theatre = theatre with
+                {
+                    AuthorizedBy = country,
+                    Preparation = Math.Min(1, theatre.Preparation +
+                    window * Math.Min(.4, strength / 60000) * Math.Clamp(1 + theatre.SeaBalance, .5, 1))
+                };
+                if ((theatre.Preparation < 1 || theatre.SeaBalance < 0) &&
+                    RandomEventCalendar.Sample(scenario.EventSeed, date, "landing", plan.Id != c.Id ? plan.Id : country == actor ? d.Id : d.Id + "/" + country) >= chance)
+                    return Wait("Preparing landing");
+                var id = ShoreKey(d, region) + (last == null ? "" : $"/{date:yyyyMMdd}");
+                RegionalParties? local = country == actor ? null :
+                    actor == d.SideA ? new(country, c.Defender) : new(c.Defender, country);
+                battles.Add(new(id, region, c.Defender, date, 0, 0, 0, 0, [0],
+                    PreviousBattleId: last?.Id, Dynamic: true, LocalParties: local));
+                used.Add(region);
+                events.Add(new(id + "/opening", "expedition_contact", date, country, region,
+                    "Expedition joined the front", d.Name, null, PartnerCountryId: c.Defender));
+                return Wait(null) with { LandingBattle = id };
             }
-            var region = c.Theatre.Coast;
-            // An undefended approach has no naval encounters to count.
-            var unopposed = date.DayNumber - d.WarSince!.Value.DayNumber >= 28 &&
-                c.Allies.Append(c.Defender).All(id => Fleet(forces[id]) <= 0);
-            // A contested transport route can support a limited landing, never an automatic occupation.
-            if (leaders[c.Id] != d.Id || c.Theatre.ReadyOn > date || c.LandingDays > c.Theatre.PriorLandingDays || !unopposed && c.MaritimeDays < 4 || c.Theatre.SeaBalance < -.45 ||
-                d.Chronicle is not { } history || ConflictEvolution.Approved(history) ||
-                used.Contains(region) || controllers.GetValueOrDefault(region, c.Defender) != c.Defender ||
-                (state.BufferRegions ?? []).Contains(region) || forces[actor].Governance?.CanContinue == false ||
-                d.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null) ||
-                forces[actor].Composition == null || Fleet(forces[actor]) <= 0) continue;
-            double Ready(string member)
-            {
-                if (forces.GetValueOrDefault(member) is not { Composition: { } pool } force ||
-                    Fleet(force) <= 0 || !DeploymentLogistics.CanDeploy(force, region, date)) return 0;
-                return ArmyFormations.For(pool).Where(g => g.Mission?.BattleId == c.Id &&
-                    g.Mission.Lift is { Equipped: true, Mode: "port", LandingBattle: null })
-                    .Sum(g => DeploymentLogistics.EffectivePersonnel(g, force));
-            }
-            var conditions = Conditions(c.Site ?? Site(region, Harbour(region), controllers), date, c.Theatre.SeaBalance);
-            if (conditions.People == 0 || conditions.Cargo == 0) continue;
-            var lead = Ready(actor);
-            if (lead < 250) continue;
-            var strength = lead + .65 * c.Initiators.Where(i => i != actor && d.Involves(i)).Sum(Ready);
-            // The authorisation concerns this coast and this commander only.
-            // A later administration may maintain it, but a change of destination
-            // creates a new theatre and therefore needs a fresh decision.
-            if (strength < 500) continue;
-            if (c.Theatre.AuthorizedBy != actor)
-            {
-                if (forces[actor].Governance?.CanAuthorize == false) continue;
-                c = c with { Theatre = c.Theatre with { AuthorizedBy = actor } };
-                result[index] = d with { Campaign = c };
-            }
-            var chance = Math.Clamp(strength / 90000, unopposed ? .18 : .05, unopposed ? .55 : .32) * (1 + c.Theatre.SeaBalance);
-            // Repeated successful preparation matters even when no early
-            // opportunity appears. A contested crossing still needs a window.
-            var landingWindow = Math.Clamp(conditions.People / 3500d, .25, 1);
-            chance *= landingWindow;
-            var preparation = Math.Min(1, c.Theatre.Preparation + landingWindow * Math.Min(.4, strength / 60000) *
-                Math.Clamp(1 + c.Theatre.SeaBalance, .5, 1));
-            if ((preparation < 1 || c.Theatre.SeaBalance < 0) &&
-                RandomEventCalendar.Sample(scenario.EventSeed, date, "landing", d.Id) >= chance)
-            {
-                result[index] = d with { Campaign = c with { Theatre = c.Theatre with { Preparation = preparation } } };
-                continue;
-            }
-            var id = (d.ActiveWarId ?? d.Id) + "-coast-" + region;
-            var beach = new BattleState(id, region, c.Defender, date, 0, 0, 0, 0, [0], Dynamic: true);
-            used.Add(region);
-            result[index] = d with { Battles = d.Battles.Add(beach), Campaign = c with { LandingBattle = id } };
-            events.Add(new(id + "/opening", "expedition_contact", date, actor, region,
-                "Expedition joined the front", d.Name, null, PartnerCountryId: c.Defender));
         }
         return result.ToImmutable();
 
-        bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null && !WarStrategyCalendar.Paused(d) && d.Initiator != null &&
-            d.Campaign is { Destination: null, Operation: null } c && (c.Theatre == null ||
-                c.LandingBattle != null || date.Day == 1 || date.Day is 8 or 15 or 22);
+        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
+            !WarStrategyCalendar.Paused(d) && d.Initiator != null &&
+            d.Campaign is { Destination: null, Operation: null };
     }
 }

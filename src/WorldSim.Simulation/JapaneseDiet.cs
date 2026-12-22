@@ -49,16 +49,10 @@ internal static class JapaneseDiet
     internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(PoliticalLife life, DateOnly poll)
     {
         var regions = life.Regions.Where(r => r.Id.StartsWith("JP-", StringComparison.Ordinal)).ToArray();
-        int[] magnitudes = poll.Year switch
-        {
-            >= 2024 => [8, 12, 19, 23, 19, 10, 21, 28, 10, 6, 20],
-            >= 2017 => [8, 13, 19, 22, 17, 11, 21, 28, 11, 6, 20],
-            >= 2003 => [8, 14, 20, 22, 17, 11, 21, 29, 11, 6, 21],
-            _ => [8, 14, 20, 21, 17, 11, 21, 30, 11, 6, 21]
-        };
-        var singles = poll.Year >= 2017 ? 289 : poll.Year >= 2014 ? 295 : 300;
+        int[] magnitudes = [8, 14, 20, 21, 17, 11, 21, 30, 11, 6, 21];
+        var singles = life.System.Act?.Districts ?? 300;
         var districts = RegionalVoting.Apportion(regions.ToDictionary(r => r.Id,
-            r => Math.Pow(Math.Max(1, r.Eligible), poll.Year < 2017 ? .87 : .96)), singles);
+            r => Math.Pow(Math.Max(1, r.Eligible), .87)), singles);
         var ballots = new List<RegionalBallot>();
         var seats = new Dictionary<string, int>();
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
@@ -71,22 +65,6 @@ internal static class JapaneseDiet
             {
                 var turnout = (long)Math.Round(region.Eligible * region.Turnout / 100);
                 var weights = PoliticalBallots.Weights(life, region);
-                // List loyalty in the first contest still reflects pre-election party bases.
-                if (poll.Year == 2000)
-                    foreach (var p in parties)
-                    {
-                        var baseVote = p.Id switch
-                        {
-                            "JP13" => 28d,
-                            "JP23" => 25d,
-                            "JP33" => 14d,
-                            "JP1" => 12d,
-                            "JP27" => 10d,
-                            "JP5" => 10d,
-                            _ => weights[p.Id]
-                        };
-                        weights[p.Id] = .34 * weights[p.Id] + .66 * baseVote;
-                    }
                 var votes = RegionalVoting.Apportion(weights, turnout);
                 foreach (var (id, n) in votes) lists[id] = lists.GetValueOrDefault(id) + n;
                 var rural = Math.Clamp(1 - region.Eligible / 2300000d, 0, 1);

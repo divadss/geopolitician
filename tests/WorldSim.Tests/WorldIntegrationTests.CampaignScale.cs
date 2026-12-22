@@ -54,6 +54,8 @@ public sealed partial class WorldIntegrationTests
         Assert.True(links.Count(l => l.BorderKm > 0) > 8000);
         Assert.DoesNotContain(links, l => l.SeaCrossing && l.BorderKm.HasValue);
         Assert.Equal(100, FieldOperations.Frontage(100, 0, 130, 0, 1));
+        Assert.Equal(600, FieldOperations.Frontage(800, 1000, 180, 0, 1));
+        Assert.True(FieldOperations.TheatreFrontage(800, 1000, 180, 0, 1) > 800);
         var wide = FieldOperations.Frontage(100, 250, 180, 0, 1);
         Assert.True(wide > FieldOperations.Frontage(100, 250, 12, 0, 1));
         Assert.True(wide > FieldOperations.Frontage(100, 250, 180, 1, 1));

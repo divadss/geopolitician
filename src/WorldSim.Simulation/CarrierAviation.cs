@@ -49,18 +49,31 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
         var slots = new List<ArmyFormation>();
         var navy = ArmyFormations.For(roster).Where(f => f.Branch == MilitaryBranch.Navy && f.Personnel > 0)
             .OrderBy(f => f.Id, StringComparer.Ordinal).ToArray();
+        var ready = ships.Concat(EquipmentRoster.PurchasesAt(force, date))
+            .Where(e => e.Category == EquipmentCategory.AircraftCarriers)
+            .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+        if (ready == 0) return [];
         foreach (var area in navy.GroupBy(f => f.RegionId))
         {
             var count = EquipmentRoster.ForRegion(ships, roster, area.Key)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, area.Key))
                 .Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0);
             var formations = area.ToArray();
-            for (var i = 0; i < count; i++) slots.Add(formations[i % formations.Length]);
+            for (var i = 0; i < count && slots.Count < ready; i++) slots.Add(formations[i % formations.Length]);
         }
         if (slots.Count == 0) return [];
 
         // A game allocation from the existing fighter pool, shared evenly across ships.
-        var fighters = Math.Min(24 * slots.Count, (inventory.Sum(EquipmentRoster.Fighters) + 9) / 10);
+        var grade = EquipmentTechnology.Opening(force.CountryId, rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50).Deck;
+        var type = CarrierCapability.For(force.CountryId, grade);
+        var fighters = Math.Min(type.Capacity * slots.Count, (inventory.Sum(EquipmentRoster.Fighters) + 4) / 5);
+        if (scenario.OpeningDeckAircraft?.GetValueOrDefault(force.CountryId) is > 0 and var compatible)
+        {
+            // Deck qualifications survive only with investment and ready aircraft.
+            var qualified = (int)Math.Floor(compatible * Math.Clamp(force.Readiness / 35, 0, 1)
+                + (force.Refits?.Navy ?? 0) * (force.Refits?.Air ?? 0) / 30);
+            fighters = Math.Min(fighters, qualified);
+        }
         var assigned = new ArmyFormation?[slots.Count];
         foreach (var group in previous.Where(g => g.Ship <= assigned.Length))
         {
@@ -79,12 +92,12 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
             var group = (prior ?? new(ship, formation.Id, count)) with { FormationId = formation.Id, Fighters = count };
             if (group.Flight is { } flight && flight.Count > count)
                 group = group with { Flight = count == 0 ? null : flight with { Count = count } };
-            result.Add(advance ? Step(group, formation, date, force.Governance?.CanContinue != false) : group);
+            result.Add(advance ? Step(group, formation, date, force.Governance?.CanContinue != false, type) : group);
         }
         return result.MoveToImmutable();
     }
 
-    private CarrierAirGroup Step(CarrierAirGroup group, ArmyFormation ship, DateOnly date, bool active)
+    private CarrierAirGroup Step(CarrierAirGroup group, ArmyFormation ship, DateOnly date, bool active, CarrierCapability type)
     {
         if (group.Flight is { } flight)
         {
@@ -96,9 +109,9 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
         }
         if (!active || group.Fighters == 0 || ship.RestUntil > date || ship.Mission?.Lift != null) return group;
         var day = date.DayNumber - scenario.Start.DayNumber;
-        if ((day + group.Ship - 2) % 7 != 0 && ship.Movement?.StartedOn != date) return group;
+        if ((day + group.Ship - 2) % (int)Math.Round(7 - 2 * type.NuclearShare) != 0 && ship.Movement?.StartedOn != date) return group;
         if (!_areas.TryGetValue(ship.RegionId, out var areas)) return group;
         var area = areas[group.CompletedFlights % areas.Length];
-        return group with { Flight = new(Math.Max(1, group.Fighters / 2), area, date) };
+        return group with { Flight = new(Math.Max(1, (int)(type.Tempo * group.Fighters)), area, date) };
     }
 }

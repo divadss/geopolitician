@@ -125,10 +125,10 @@ public sealed partial class WorldIntegrationTests
         state = state with { Stations = state.Stations! with { Agreements = [station] } };
         var calendar = new OverseasCalendar(Scenario);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var linked = calendar.Link([d with { Battles = [battle] }], state, date, events);
+        var linked = calendar.Link([d with { Battles = [battle] }], state, date.AddDays(-1), events);
         Assert.Equal(owners[neighbour], linked.Single().Campaign?.StagingCountry);
         Assert.Equal("Transit", linked.Single().Campaign?.Operation);
-        var expired = calendar.Link(linked, state, date.AddDays(1), events);
+        var expired = calendar.Link(linked, state, date, events);
         Assert.Null(expired.Single().Campaign?.StagingCountry);
         Assert.NotEqual("Transit", expired.Single().Campaign?.Operation);
     }

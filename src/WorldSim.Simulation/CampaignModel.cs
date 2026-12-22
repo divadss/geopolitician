@@ -68,6 +68,13 @@ internal static class CampaignModel
         { Used = available.Minimum(demand) };
     }
 
+    // A planning span in km, not a minimum number of simultaneous battles.
+    internal static int Axes(double width, int lanes) =>
+        Math.Clamp((int)Math.Ceiling(width / 160), 1, Math.Max(1, lanes));
+
+    internal static double Dispersion(double km, int assigned, double shortage) =>
+        km <= 0 ? 0 : .25 * Math.Clamp(1 - assigned * (1 - .6 * shortage) / (km * 110), 0, 1);
+
     internal static int FrontLimit(int available, double effort, int links, double shortage)
     {
         var staff = Math.Sqrt(Math.Max(0, available) / 17000d) * (1 - .6 * shortage);

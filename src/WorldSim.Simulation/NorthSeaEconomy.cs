@@ -9,13 +9,13 @@ internal static class NorthSeaEconomy
     // With a functioning band the residual pressure is reflected in the
     // short rate and a bounded quote. Intervention has already cleared in USD.
     internal static CurrencyState Band(CurrencyState before, CurrencyState candidate,
-        CurrencyState euro, double lastEuro, ExternalAccounts external)
+        CurrencyState euro, double lastEuro, ExternalAccounts external, double parity = Parity, double width = .0225)
     {
-        if (external.FloatingAfterCrisis) return candidate;
-        var gap = before.UnitsPerDollar / lastEuro / Parity - 1;
+        if (external.FloatingAfterCrisis || external.LiquidUsd <= 0) return candidate;
+        var gap = before.UnitsPerDollar / lastEuro / parity - 1;
         var spread = .002 + .16 * gap + .055 * external.ExchangePressure;
         var rate = Math.Clamp(.32 * before.PolicyRate + .68 * (euro.PolicyRate + spread), 0, .18);
-        var quote = Math.Clamp(Parity * (1 + .68 * gap + .020 * external.ExchangePressure), Lower, Upper);
+        var quote = Math.Clamp(parity * (1 + .68 * gap + .020 * external.ExchangePressure), parity * (1 - width), parity * (1 + width));
         return candidate with
         {
             PolicyRate = rate,

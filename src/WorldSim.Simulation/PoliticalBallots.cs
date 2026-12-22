@@ -11,26 +11,15 @@ internal static class PoliticalBallots
     internal static int Occupied(AssemblyState chamber) =>
         chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);
 
-    internal static PoliticalSystem Law(PoliticalSystem system, string id, DateOnly poll) =>
-        id == "CHE" ? system with { Method = "Hagenbach–Bischoff", Preferential = true } :
-        id == "JPN" ? system with
+    internal static PoliticalSystem Apply(PoliticalSystem system, ElectoralAct? act, DateOnly poll) =>
+        act == null || act.EffectiveFrom > poll ? system : system with
         {
-            UpperSeats = (poll.Year * 12 + poll.Month) switch
-            {
-                < 24019 => 252,
-                < 24055 => 247,
-                < 24235 => 242,
-                < 24271 => 245,
-                _ => 248
-            }
-        } :
-        id == "THA" ? system with { Method = "Parallel", Threshold = 5 } :
-        id == "ITA" ? system with
-        {
-            Method = poll.Year is >= 2006 and < 2018 ? "D’Hondt" : "Parallel",
-            Threshold = poll.Year < 2018 ? 4 : 3,
-            UpperSeats = poll.Year >= 2022 ? 200 : 315
-        } : id == "ISR" ? system with { Threshold = poll.Year switch { < 2004 => 1.5, < 2014 => 2, _ => 3.25 } } : system;
+            Method = act.Method ?? system.Method,
+            UpperSeats = act.Upper ?? system.UpperSeats,
+            Threshold = act.Threshold ?? system.Threshold,
+            Preferential = act.Preferential ?? system.Preferential,
+            Act = act
+        };
 
     // National approximations where district boundaries and constituency exceptions are unavailable.
     internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null)
@@ -119,13 +108,13 @@ internal static class PoliticalBallots
     internal static (System.Collections.Frozen.FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
         CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial)
     {
-        var system = Law(life.System, definition.Id, poll);
+        var system = life.System;
         if (system.Method is "Internal appointment" or "Non-competitive selection")
             return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
-        if (definition.Id == "CHE" && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
+        if (system.Method == "Hagenbach–Bischoff" && system.Act?.Seats == 200 && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
             return SwissInstitutions.Count(definition, life with { System = system });
         if (definition.Id == "BRA" && !partial && BrazilianCongress.Complete(life))
-            return BrazilianCongress.Count(life, poll);
+            return BrazilianCongress.Count(life);
         if (definition.Id == "JPN" && life.Regions.Any(r => r.Id.StartsWith("JP-", StringComparison.Ordinal)))
             return JapaneseDiet.Count(life, poll);
         if (definition.Id == "DNK" && life.Regions.Any(r => r.Id.StartsWith("DK-", StringComparison.Ordinal)))
@@ -133,20 +122,13 @@ internal static class PoliticalBallots
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (definition.Id == "USA" && life.Congress is { } congress)
             return FederalElections.House(life, congress, poll);
-        // Vacancies are seats to contest, not returning deputies. Iran's
-        // five minority constituencies have their own ballot (Art. 64).
-        var result = chamber.Seats.Where(x => !Vacant(x.Key) && (definition.Id != "IRN" || x.Key != "other-parties") &&
-            definition.Assembly!.Parties[x.Key].Unaffiliated).ToDictionary(StringComparer.Ordinal);
-        if (definition.Id == "IRN" && definition.Assembly!.Parties.ContainsKey("religious-minorities"))
-            result["religious-minorities"] = 5;
-        var size = definition.Assembly!.Results.GetValueOrDefault(poll.Year)?.Size ?? chamber.Seats.Values.Sum();
-        if (definition.Id == "THA" && poll >= new DateOnly(2001, 1, 6)) size = 500;
-        if (definition.Id == "ITA" && poll.Year >= 2022) size = 400;
-        if (definition.Id == "BTN" && life.Power.CharterAdopted != null)
-        {
-            result.Clear();
-            size = 47;
-        }
+        var act = system.Act;
+        var result = chamber.Seats.Where(x => !Vacant(x.Key) && (act?.ReservedParty == null || x.Key != "other-parties") &&
+            definition.Assembly!.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true).ToDictionary(StringComparer.Ordinal);
+        if (act?.ReservedParty is { } reserved && definition.Assembly!.Parties.ContainsKey(reserved))
+            result[reserved] = act.Reserved;
+        var size = act?.Seats ?? chamber.Seats.Values.Sum();
+        if (life.Power.CharterAdopted != null) result.Clear();
         if (result.Values.Sum() > size)
             result = RegionalVoting.Apportion(result.ToDictionary(p => p.Key, p => (double)p.Value), size)
                 .ToDictionary(p => p.Key, p => (int)p.Value);
@@ -157,7 +139,7 @@ internal static class PoliticalBallots
                 result[id] = (int)count;
         }
         var vacant = Math.Max(0, size - result.Values.Sum());
-        var districts = ElectoralAlliances.DistrictCount(system, definition.Id, poll, vacant);
+        var districts = ElectoralAlliances.DistrictCount(system, vacant);
         var allocations = RegionalVoting.Apportion(life.Regions.ToDictionary(r => r.Id, r => (double)r.Eligible), districts);
         Dictionary<string, double> national = new();
         Dictionary<string, int> local = new();
@@ -169,13 +151,13 @@ internal static class PoliticalBallots
             var votes = RegionalVoting.Apportion(weights, turnout);
             foreach (var (id, count) in votes) national[id] = national.GetValueOrDefault(id) + count;
             var countHere = (int)allocations.GetValueOrDefault(region.Id);
-            var candidates = definition.Id == "ITA" ? ElectoralAlliances.Candidates(parties, weights, region.Id, poll) : weights;
+            var candidates = act?.Allocation is "Offset" or "Coalition lists" ? ElectoralAlliances.Candidates(parties, weights, region.Id, poll) : weights;
             var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll, definition.Id == "IND");
             foreach (var (id, count) in winners) local[id] = local.GetValueOrDefault(id) + count;
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, countHere > 0 ? winners : null));
         }
         if (national.Count == 0) national = parties.ToDictionary(p => p.Id, p => p.Official);
-        var alliances = parties.Where(p => definition.Id is not ("ITA" or "THA") && p.Organization?.ListPartner is { } q &&
+        var alliances = parties.Where(p => act?.Allocation == null && p.Organization?.ListPartner is { } q &&
                 string.CompareOrdinal(p.Id, q) < 0 && parties.Any(t => t.Id == q && t.Organization?.ListPartner == p.Id))
             .ToDictionary(p => p.Id, p => p.Organization!.ListPartner!);
         var combined = new Dictionary<string, double>(national);
@@ -183,9 +165,9 @@ internal static class PoliticalBallots
             if (combined.Remove(b, out var partner)) combined[a] = combined.GetValueOrDefault(a) + partner;
         // In the Thai parallel system the national list is independent of
         // district mandates. Apply the 5% threshold before largest remainders.
-        var list = definition.Id == "THA" ? ThaiLists(national, vacant - local.Values.Sum()) :
-            definition.Id == "ITA" ?
-            ElectoralAlliances.ItalianLists(national, parties, local, vacant - local.Values.Sum(), poll) :
+        var list = act?.Allocation == "Separate lists" ? ThaiLists(national, vacant - local.Values.Sum(), system.Threshold) :
+            act?.Allocation is "Offset" or "Coalition lists" or "Majority bonus" ?
+            ElectoralAlliances.ItalianLists(national, parties, local, vacant - local.Values.Sum(), act.Allocation, system.Threshold) :
             Divide(combined, vacant - local.Values.Sum(), system.Threshold,
             system.Method is "Sainte-Laguë" or "Mixed compensatory", system.Method == "Mixed compensatory" ? local : null);
         foreach (var (a, b) in alliances)
@@ -214,9 +196,9 @@ internal static class PoliticalBallots
         return weights;
     }
 
-    internal static Dictionary<string, int> ThaiLists(Dictionary<string, double> votes, int seats)
+    internal static Dictionary<string, int> ThaiLists(Dictionary<string, double> votes, int seats, double threshold = 5)
     {
-        var cutoff = votes.Values.Sum() * .05;
+        var cutoff = votes.Values.Sum() * threshold / 100;
         var eligible = votes.Where(p => p.Value >= cutoff).ToDictionary();
         return RegionalVoting.Apportion(eligible.Count == 0 ? votes : eligible, seats)
             .ToDictionary(p => p.Key, p => (int)p.Value);

@@ -70,21 +70,24 @@ public sealed partial class WorldIntegrationTests
         Assert.Contains(power.Blocs, b => b.Name == "Monastic community");
         Assert.Equal(150, country.Assembly!.Seats.Values.Sum());
         var date = new DateOnly(2001, 9, 1);
-        Assert.Equal(0, RoyalReform.Advance(power with { CrisisMonths = 1 }, country.Institutions!, date).Item1.CharterMonths);
+        Assert.Equal(power.CharterMonths, RoyalReform.Advance(power with { CrisisMonths = 1 }, country.Institutions!, date).Item1.CharterMonths);
         var regions = definition.Regions.Select(r => (r, world.Regions.First(x => x.Id == r.Id), r.Population)).ToArray();
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        for (var month = 0; month < 82; month++)
+        for (var today = date; today < date.AddYears(8); today = today.AddDays(1))
         {
-            var today = date.AddMonths(month);
             country = ElectionCalendar.Advance(country, definition, today, events);
-            country = new PoliticalMonth(definition, country, today, 2000, events).Close(regions);
+            if (today.Day == 1) country = new PoliticalMonth(definition, country, today, 2000, events).Close(regions);
+            if (country.Politics!.Power.CharterAdopted != null && country.Assembly!.Pending != null) break;
         }
-        Assert.Equal(RoyalReform.Heir, country.Politics!.Power.Leader.Name);
+        Assert.NotNull(country.Politics!.Power.CharterAdopted);
         Assert.Equal("Constitutional monarchy", country.Politics.Power.Regime);
-        Assert.Equal(47, country.Assembly!.Seats.Values.Sum());
+        Assert.Equal(150, country.Assembly!.Seats.Values.Sum());
         Assert.NotEmpty(country.Assembly.Ballots!);
-        var appointed = ElectionCalendar.Advance(country, definition, country.Assembly.Pending!.Date, events);
-        Assert.Equal(RoyalReform.Heir, appointed.ParliamentaryOffices!.HeadOfState.Name);
+        var transferred = country.Politics.WithParties(definition with { Id = "AAA" });
+        Assert.Equal(country.Politics.Power.CharterAdopted.Value.AddMonths(3), transferred.ElectionLaw!.FirstElection);
+        Assert.NotNull(country.Assembly.Pending);
+        var appointed = ElectionCalendar.Advance(country, definition, country.Assembly.Pending.Date, events);
+        Assert.Equal(country.ParliamentaryOffices!.HeadOfState.Name, appointed.ParliamentaryOffices!.HeadOfState.Name);
         Assert.NotNull(appointed.ParliamentaryOffices.HeadOfGovernment.Name);
         Assert.NotEmpty(appointed.Assembly!.Cabinet!);
         Assert.Equal(appointed.NextElection, ElectionCalendar.Restore(appointed, definition, appointed.Assembly.Election, null).NextElection);

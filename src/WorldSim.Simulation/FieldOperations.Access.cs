@@ -8,7 +8,7 @@ internal sealed partial class FieldOperations
     internal static bool EnRoute(DisputeState war, DefenseState? force, bool includePresent = false) =>
         force?.Composition?.Formations?.Any(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
             g.Mission is { } m && (m.Lift is { Returning: false } lift
-                ? (m.BattleId == war.Campaign?.Id || war.Battles.Any(b => b.ClosedOn == null && b.Id == lift.LandingBattle)) &&
+                ? (war.Campaign?.Owns(m.BattleId) == true || war.Battles.Any(b => b.ClosedOn == null && b.Id == lift.LandingBattle)) &&
                     (!lift.Arrived || includePresent && lift.LandingBattle != null)
                 : war.Battles.Any(b => b.ClosedOn == null && b.Id == m.BattleId &&
                     (g.Movement is { WaitingDays: < 7 } || includePresent && g.Movement == null && g.RegionId == b.RegionId)))) == true;
@@ -42,7 +42,7 @@ internal sealed partial class FieldOperations
             war.Surrender != null || WarStrategyCalendar.Paused(war) || WarStrategyCalendar.Secured(war) ||
             war.Chronicle is not { FirstContact: not null } history || ConflictEvolution.Approved(history) ||
             war.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null) ||
-            history.Strategy?.Members.Any(m => m.Country == attacker && m.Left == null && !m.OpenToPeace &&
+            history.Strategy?.Members.Any(m => m.Country == attacker && m.Left == null &&
                 m.Exhaustion < 70 && m.Support >= 25) != true) return war;
         var defender = attacker == war.SideA ? war.SideB : war.SideA;
         var force = state.Defense.FirstOrDefault(d => d.CountryId == attacker);

@@ -1,5 +1,11 @@
 # Devět válek ve World 2000
 
+[Kalibrace velení, logistiky a spojenecké pomoci](war-readiness.md) navazuje 25 běhy v plném světě. Obsahuje i výsledky před změnami, samostatné letecké kontroly a ztráty ponorek.
+
+Novější [ověření plánování koaličních výsadků](expedition-review.md) porovnává tři běhy Ruska a Číny proti USA s výsledky této původní série.
+
+[Kontrola regionálních velitelství](regional-commands.md) dále rozlišuje otevřené oblasti, aktivní pozemní fronty a jednotlivé úseky s bojem.
+
 ## Co měříme
 
 [Hlavní série](war-audit.csv) používá pro každou dvojici semena 17, 42 a 73. Svět začíná 1. ledna 2000. Běh končí po 1 827 dnech nebo sedm dní po uzavření míru, podle toho, co přijde dříve. Zůstává zapnutá ekonomika, politika, zpravodajství, zásobování i rozhodování spojenců. V koaličním scénáři vstupuje Čína současně s Ruskem. U Etiopie a Eritreje sledujeme pokračování války aktivní při otevření světa. Případná příměří a vyjednávání se řídí pravidly hry.

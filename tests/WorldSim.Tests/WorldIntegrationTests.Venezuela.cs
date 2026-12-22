@@ -60,16 +60,27 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void VenezuelaPeerEcuadorKeepsSucreAccountingButUsesTheDollarPolicyRate()
+    public void VenezuelaPeerEcuadorRetainsMonetaryPolicyEvenWithAnExplicitExchangePeg()
     {
-        var world = February.Value;
+        var floating = February.Value.Currencies.Single(c => c.Id == "ECS");
+        Assert.NotEqual(25_000, floating.UnitsPerDollar);
+        var scenario = Scenario with
+        {
+            Currencies = [.. Scenario.Currencies.Select(c => c.Id == "ECS" ? c with { Peg = new("USD", 25_000) } : c)]
+        };
+        var engine = new WorldEngine(scenario);
+        var world = engine.Advance(engine.Create() with { Date = new(2000, 1, 31) }, true);
         var sucre = world.Currencies.Single(c => c.Id == "ECS");
         var dollar = world.Currencies.Single(c => c.Id == "USD");
         Assert.Equal(25_000 * dollar.UnitsPerDollar, sucre.UnitsPerDollar);
-        Assert.Equal(dollar.PolicyRate, sucre.PolicyRate);
-        var account = world.Countries.Single(c => c.Id == "ECU").EconomyReport!.Petroleum!;
-        Assert.Equal(0, account.MoneyFinanceUsd);
-        Assert.Equal(0, account.ExchangeControls);
+        Assert.NotEqual(dollar.PolicyRate, sucre.PolicyRate);
+        var country = world.Countries.Single(c => c.Id == "ECU");
+        var account = country.EconomyReport!.Petroleum!;
+        var budget = country.Budget!;
+        var deficit = Math.Min(budget.NewBorrowing, Math.Max(0, -budget.Balance)) / sucre.UnitsPerDollar;
+        Assert.True(account.MoneyFinanceUsd > 0);
+        Assert.InRange(account.MoneyFinanceUsd, 0, deficit);
+        Assert.InRange(account.ExchangeControls, 0, .10);
     }
 
     [Fact]

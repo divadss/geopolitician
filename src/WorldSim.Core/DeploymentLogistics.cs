@@ -21,7 +21,14 @@ public sealed record AssemblyPlan(string Opponent, DateOnly Since, ImmutableArra
     int Stores, int Equipment, int Ammunition);
 
 public sealed record ForceBudget(int Home, int Strategic, int OtherMissions, int CommandLimit,
-    ImmutableArray<TheatreBudget> Theatres, int MovementCapacity = 0, int MovementUsed = 0);
+    ImmutableArray<TheatreBudget> Theatres, int MovementCapacity = 0, int MovementUsed = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int SharedMovement { get; init; }
+}
+
+public sealed record RegionalCommand(string Headquarters, string MainBattle, string Objective,
+    ImmutableArray<string> Regions, int Personnel, int Fronts, double WidthKm, double Dispersion, double DailyTons);
 
 public sealed record TheatreBudget(string War, string Scale, int Requested, int Allocated, double Exhaustion,
     ImmutableArray<SectorBudget> Sectors, int WithoutFront, string? Interruption, int Assigned = 0,
@@ -29,8 +36,15 @@ public sealed record TheatreBudget(string War, string Scale, int Requested, int 
     int Rear = 0, string? Constraint = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<RegionalCommand>? Commands { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CampaignOrder? Order { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int LogisticsDays { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<DeploymentBlock>? Blocks { get; init; }
 }
+public sealed record DeploymentBlock(string Target, string Reason);
 public sealed record SectorBudget(string Battle, int Personnel);
 
 // Physical freight in metric tonnes. Food stays a single aggregate in the economy.

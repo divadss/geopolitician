@@ -53,7 +53,7 @@ internal sealed partial class SecuritySimulation
             if (region == null) return;
             var age = force.Assembly is { } prep && prep.Opponent == other ? day.Date.DayNumber - prep.Since.DayNumber : 0;
             var allied = (state.Stations?.Agreements ?? []).Where(a => a.Guest == id && a.Host != other &&
-                a.From <= day.Date && a.Ended == null && a.Until > day.Date &&
+                a.Allows(MilitaryBranch.Land, day.Date) &&
                 day.Controllers.GetValueOrDefault(a.Region, a.Host) == a.Host && !day.Blocked(a.Region) &&
                 day.Permission(id, a.Host, false, null) != null && borders.Any(b => b.From == a.Region && b.Right == other))
                 .Select(a => a.Region);

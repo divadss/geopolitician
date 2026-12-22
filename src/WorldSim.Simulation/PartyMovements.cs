@@ -6,7 +6,9 @@ internal sealed partial class PoliticalMonth
 {
     private void Movements(List<PoliticalParty> list, AssemblyState chamber, PowerBalance power, string issue, double memory)
     {
-        bool Protected(PoliticalParty p) => chamber.Seats.ContainsKey(p.Id) || chamber.Cabinet?.Contains(p.Id) == true ||
+        bool transferable = Charter.FreeMandate && chamber is { Provisional: false, Pending: null, Caretaker: false } &&
+            state.ElectionCycle is { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null };
+        bool Protected(PoliticalParty p) => !transferable && chamber.Seats.ContainsKey(p.Id) || chamber.Cabinet?.Contains(p.Id) == true ||
             chamber.Pending?.Parties.Contains(p.Id) == true || chamber.Pending?.Confidence?.Parties.Contains(p.Id) == true ||
             chamber.Confidence?.Parties.Contains(p.Id) == true || prior?.Senate?.ContainsKey(p.Id) == true ||
             p.Id == Incumbent || p.Id.StartsWith("civic-", StringComparison.Ordinal);
@@ -17,6 +19,7 @@ internal sealed partial class PoliticalMonth
         {
             var partner = list.Where(p => p != weak && p.Admitted && !p.Id.StartsWith("civic-", StringComparison.Ordinal)).MinBy(p => weak.Program.Distance(p.Program));
             var merge = partner != null && weak.Program.Distance(partner.Program) < 14 && (Previous?.Trust(weak.Id, partner.Id) ?? 50) > 40;
+            if (!merge && chamber.Seats.ContainsKey(weak.Id)) return;
             if (merge && partner != null)
             {
                 var branch = partner.Organization;

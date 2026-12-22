@@ -133,9 +133,31 @@ const equipment = computed(() => visibleEquipment(profile.value?.equipment ?? []
 const airDefenses = computed(() => profile.value?.airDefenses.filter(hasAirDefense) ?? [])
 const reserves = computed(() => profile.value?.nuclearReserves.filter(item => item.available > 0) ?? [])
 const navy = computed(() => profile.value?.defense?.composition?.services.find(service => service.plan.branch === 'Navy'))
-const fleet = computed(() => profile.value?.navalInventory.at(-1))
+const fleet = computed(() => {
+  const historical = profile.value?.navalInventory.at(-1)
+  if (!historical || !profile.value?.fleetReadiness) return historical
+  // The national register includes ships under repair. Operational classes below exclude them.
+  const inventory = profile.value.equipment
+  const total = (category: 'SurfaceShips' | 'AircraftCarriers' | 'Submarines') => {
+    const rows = inventory.filter(row => row.category === category && row.count != null)
+    return rows.length ? rows.reduce((sum, row) => sum + (row.count ?? 0), 0) : null
+  }
+  const ships = total('SurfaceShips')
+  const aircraftCarriers = total('AircraftCarriers') ?? historical.aircraftCarriers
+  return {
+    ...historical, aircraftCarriers, submarines: total('Submarines') ?? historical.submarines,
+    surfaceFleet: ships == null ? historical.surfaceFleet : ships + (aircraftCarriers ?? 0),
+  }
+})
 const surfaceFleet = computed(() => fleet.value ? fleet.value.surfaceFleet : navy.value?.plan.surfaceFleet ?? null)
 const submarines = computed(() => fleet.value ? fleet.value.submarines : navy.value?.plan.submarines ?? null)
+const readyFleet = computed(() => profile.value?.fleetReadiness)
+const shipClasses = computed(() => ([
+  ['Corvettes', 'corvettes'], ['Frigates', 'frigates'], ['Destroyers', 'destroyers'], ['Cruisers', 'cruisers'],
+  ['Patrol and support', 'patrol'], ['Replenishment ships', 'replenishment'], ['Mine countermeasures', 'sweepers'],
+  ['Coastal submarines', 'coastalSubs'], ['Diesel-electric submarines', 'diesel'],
+  ['Nuclear attack submarines', 'nuclearAttack'], ['Ballistic missile submarines', 'strategic'],
+] as const).filter(([, key]) => readyFleet.value?.[key]))
 const fleetColumns = computed(() => ([
   { key: 'surfaceFleet', label: 'Surface fleet' },
   { key: 'aircraftCarriers', label: 'Aircraft carriers' },
@@ -720,6 +742,16 @@ async function loadDay(date: string, continuous = false) {
               <dt>Of which submarine spending</dt><dd>{{ amount(navy.spent * navy.plan.includedSubmarineShare, profile) }}</dd>
             </div>
           </dl>
+          <details v-if="readyFleet && (shipClasses.length || readyFleet.carriers)">
+            <summary>Operational ships by class</summary>
+            <dl>
+              <div v-for="[label, key] in shipClasses" :key="key"><dt>{{ label }}</dt><dd>{{ count(readyFleet[key]) }}</dd></div>
+              <div v-if="readyFleet.carriers"><dt>{{ readyFleet.carrierType }} aircraft carriers</dt><dd>{{ count(readyFleet.carriers) }}</dd></div>
+              <div v-if="readyFleet.deckCapacity"><dt>Fighter capacity at sea</dt><dd>{{ count(readyFleet.deckCapacity) }}</dd></div>
+              <div v-if="readyFleet.mines"><dt>Mine hazard</dt><dd>{{ percent.format(readyFleet.mines) }}</dd></div>
+              <div v-if="readyFleet.interdiction"><dt>Port capacity lost to raids</dt><dd>{{ percent.format(readyFleet.interdiction) }}</dd></div>
+            </dl>
+          </details>
           <CarrierAircraft :groups="profile.carrierAirGroups" />
           <table v-if="profile.navalInventory.length > 1 && fleetColumns.length" aria-label="Fleet history">
             <thead><tr><th scope="col">Date</th><th v-for="column in fleetColumns" :key="column.key" scope="col">{{ column.label }}</th></tr></thead>

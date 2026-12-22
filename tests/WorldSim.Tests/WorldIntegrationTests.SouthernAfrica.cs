@@ -97,12 +97,12 @@ public sealed partial class WorldIntegrationTests
         var definition = Scenario.Countries.Single(c => c.Id == country.Id);
         var elected = ClosePoliticalMonth(country, definition, new(2000, 7, 1));
         var next = ClosePoliticalMonth(elected, definition, new(2000, 8, 1));
-        Assert.Single(next.Politics!.Parties, p => p.Id == "ZA20");
-        Assert.DoesNotContain(next.Politics.Parties, p => p.Id == "ZA5");
+        Assert.Single(next.Politics!.Parties, p => p.Id == "ZA5");
+        Assert.DoesNotContain(next.Politics.Parties, p => p.Id == "ZA20");
         Assert.Equal(country.Assembly!.Seats, next.Assembly!.Seats);
         var zimbabwe = February.Value.Countries.Single(c => c.Id == "ZWE");
-        Assert.Equal(0, SouthernAfrica.Disruption(zimbabwe, new(2000, 1, 1)));
-        Assert.True(SouthernAfrica.Disruption(zimbabwe, new(2001, 1, 1)) > 0);
-        Assert.Equal(0, SouthernAfrica.Disruption(country, new(2001, 1, 1)));
+        Assert.Equal(0, SouthernAfrica.Disruption(zimbabwe));
+        Assert.Equal(SouthernAfrica.Disruption(zimbabwe), SouthernAfrica.Disruption(zimbabwe with { Id = "AAA" }));
+        Assert.Equal(0, SouthernAfrica.Disruption(country));
     }
 }

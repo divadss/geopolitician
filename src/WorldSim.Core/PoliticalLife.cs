@@ -30,7 +30,7 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
         foreach (var party in Parties)
             parties[party.Id] = new(party.Name, party.Family, Platform:
                 new(DateOnly.MinValue, DateOnly.MaxValue, party.Program.Market, party.Program.Progress));
-        if (definition.Id == "BTN" && Power.CharterAdopted is { } adopted)
+        if (Power.CharterAdopted is { } adopted)
             definition = definition with
             {
                 ElectionLaw = new("National Assembly", 5, adopted, adopted.AddMonths(3), DayOfWeek.Monday, 4,
@@ -40,7 +40,10 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
     }
 }
 
-public sealed record PoliticalSystem(string Method, double Threshold, int UpperSeats, bool Preferential);
+public sealed record PoliticalSystem(string Method, double Threshold, int UpperSeats, bool Preferential)
+{
+    public ElectoralAct? Act { get; init; }
+}
 public sealed record Manifesto(double Market, double Taxes, double Welfare, double Progress, double Migration,
     double Openness, double Integration, double Environment, double Devolution, double Liberties,
     double Secularism, double Defence)

@@ -1714,6 +1714,11 @@ export interface SecurityProfile {
   equipment: ArmyEquipment[]
   navalPositions?: NavalPosition[]
   carrierAirGroups: CarrierAirGroup[]
+  fleetReadiness?: {
+    corvettes: number; frigates: number; destroyers: number; cruisers: number; replenishment: number
+    sweepers: number; patrol: number; diesel: number; nuclearAttack: number; strategic: number; coastalSubs: number
+    carriers: number; carrierType: string | null; deckCapacity: number; mines: number; interdiction: number
+  } | null
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string

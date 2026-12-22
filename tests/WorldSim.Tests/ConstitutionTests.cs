@@ -183,7 +183,7 @@ public sealed class ConstitutionTests
         Assert.Contains("Flanders", processes["WAL"].Reason);
         Assert.False(processes["CRN"].Mandates.Single().Consent);
         Assert.True(processes["XFO"].Mandates.Single().Consent);
-        Assert.DoesNotContain(processes.Values, p => p.Stage != "Monitoring");
+        Assert.All(processes.Values, p => Assert.True(p.Stage is "Monitoring" or "Negotiations" or "Peace agreement" or "Suspended", p.Stage));
     }
 
     [Fact]

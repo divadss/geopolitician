@@ -18,6 +18,39 @@ internal sealed record StatusPath(string Id, string Name, string Parent, string 
         new("BOU", "Bougainville", "PNG", "sim-bou", "Consultative referendum", 2019, 86, 12, 50, 50, .10, 14, 6)
     ];
 
+    // The historical catalogue describes the initial constituencies. In live play
+    // negotiations accumulate only during viable years and resume after interruption.
+    internal StatusPath Live(int year, ConstitutionalProcess? prior, double identity, double autonomy,
+        double representation, double incomeGap, double capacity)
+    {
+        var years = prior?.Stage is "Suspended" or "Rejected" or "Monitoring" ? 0 : prior?.Years ?? 0;
+        var support = 34 + .30 * identity + .12 * autonomy + .18 * (50 - representation) + 10 * incomeGap;
+        var duration = Kind switch
+        {
+            "Mandate handover" => 1,
+            "Union withdrawal" => 2,
+            "Unilateral declaration" => 3,
+            "Peace referendum" => 5,
+            _ => 6
+        };
+        var approval = Kind switch
+        {
+            "Mandate handover" => .88,
+            "Consultative referendum" => .24,
+            "Peace referendum" => .55,
+            "Union withdrawal" => .78,
+            _ => .65
+        };
+        return this with
+        {
+            FirstYear = year + Math.Max(0, duration - years),
+            NegotiationYears = duration,
+            Center = Math.Clamp(support, 15, 92),
+            Spread = 8,
+            Approval = Math.Clamp(approval + capacity * .008 + .002 * (autonomy - 50), .05, .97)
+        };
+    }
+
     internal bool Split => Id != Parent;
     internal string? Observer => Id switch
     {

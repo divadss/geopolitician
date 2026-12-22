@@ -144,11 +144,11 @@ public sealed class EconomicAccountsTests
                         (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
                 // The change in residents is already included above. Only the
                 // extra participation of net arrivals affects the workforce.
-                if (owner == "KWT" && development is not null &&
+                if (ExporterProfile.For(owner) is { ContractShare: > .30 } contracts && development is not null &&
                     beforeSettlement.Migration?.Regions.FirstOrDefault(r => r.RegionId == definition.Id) is { } moves)
                 {
                     var net = Math.Max(0, moves.TotalArrivals - moves.TotalDepartures);
-                    equivalent += Math.Round(Math.Min(.32 * equivalent, .74 * net));
+                    equivalent += Math.Round(Math.Min(.32 * equivalent, contracts.ContractShare * net));
                 }
                 if (development is not null && beforeSettlement.Countries.First(c => c.Id == owner).EconomyReport is { } report &&
                     (report.Labour.RetirementAge != RetirementRules.Mean(owner, scenario.Start.Year) || MatureEconomy.Applies(owner)))

@@ -28,9 +28,9 @@ public sealed partial class WorldIntegrationTests
 
     [Theory]
     [InlineData(2000, 300, 180)]
-    [InlineData(2014, 295, 180)]
-    [InlineData(2017, 289, 176)]
-    [InlineData(2024, 289, 176)]
+    [InlineData(2014, 300, 180)]
+    [InlineData(2017, 300, 180)]
+    [InlineData(2024, 300, 180)]
     public void JapaneseDietCountsSeparateListAndPluralityVotes(int year, int districts, int lists)
     {
         var country = February.Value.Countries.Single(c => c.Id == "JPN");

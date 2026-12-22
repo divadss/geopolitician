@@ -66,7 +66,7 @@ public sealed record EuropeanUnion(IReadOnlyDictionary<string, EuropeanParticipa
             return participant is { EuroRatio: { } ratio, EuroSince: { } since } && since <= world.Date
                 ? new("EUR", ratio) : null;
         return history?.MonetaryCalendar?.Countries.GetValueOrDefault(id)?
-            .LastOrDefault(change => change.On <= world.Date && change.Peg != null)?.Peg;
+            .LastOrDefault(change => change.On <= history.Date && change.Peg != null)?.Peg;
     }
 
     public EconomicBloc Bloc() => new("EU",

@@ -23,6 +23,15 @@ internal sealed class MaritimeTrade
         }
     }
 
+    internal static double PortAvailability(MaritimePressure risk, string terminal)
+    {
+        if (risk.Ports == null) return (1 - risk.Interdiction) * (1 - .35 * risk.Mines);
+        var p = risk.Ports.Value.FirstOrDefault(x => x.Terminal == terminal);
+        if (p == null) return 1;
+        var shipping = p.MerchantTons <= 0 ? 1 : Math.Clamp(1 - p.Lost / p.MerchantTons, 0, 1);
+        return (1 - p.Interdiction) * (1 - .35 * p.Mines) * (.65 + .35 * shipping);
+    }
+
     private readonly Dictionary<string, Port> _ports = [];
     private readonly Dictionary<string, Port[]> _byOwner;
     private readonly Dictionary<string, Port[]> _industryPorts;
@@ -45,6 +54,8 @@ internal sealed class MaritimeTrade
             .GroupBy(v => v.Country).ToDictionary(g => g.Key, g => g.Sum(v => v.Value));
         var sites = (scenario.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && owners.ContainsKey(t.RegionId)
             && (t.MonthlyCapacity.Food > 0 || t.MonthlyCapacity.Energy > 0)).ToArray();
+        var attacks = (world.Security?.Defense ?? []).Where(f => f.Approaches != null)
+            .ToDictionary(f => f.CountryId, f => f.Approaches!);
         foreach (var group in sites.GroupBy(t => Owner(t.RegionId)))
         {
             var total = group.Sum(Weight);
@@ -55,6 +66,8 @@ internal sealed class MaritimeTrade
             foreach (var t in group)
             {
                 var cap = t.SmallLanding ? .025 : Math.Max(.25, (income.GetValueOrDefault(group.Key) * .045 + bulk) * Weight(t) / total);
+                if (!t.Caspian && attacks.TryGetValue(group.Key, out var risk))
+                    cap *= PortAvailability(risk, t.Id);
                 _ports.Add(t.Id, new(t, group.Key, cap * availability(t.Id), yards.GetValueOrDefault(t.RegionId)));
             }
         }

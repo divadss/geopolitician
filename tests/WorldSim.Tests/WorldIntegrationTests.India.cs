@@ -97,12 +97,13 @@ public sealed partial class WorldIntegrationTests
         Assert.True(Support("IN-WB") > Support("IN-UP"));
         var parties = politics.Parties.ToList();
         var poll = new DateOnly(2004, 4, 20);
-        ElectoralAlliances.Endorse(parties, null, poll);
+        ElectoralAlliances.Endorse(parties, null);
         var weights = parties.ToDictionary(p => p.Id, p => p.Support);
         var nominations = ElectoralAlliances.Candidates(parties.ToArray(), weights, "IN-WB", poll);
         Assert.Equal(weights.Values.Sum(), nominations.Values.Sum(), 8);
         Assert.Single(parties, p => p.Organization?.Bloc == "Left Front" && nominations.ContainsKey(p.Id));
-        Assert.Single(parties, p => p.Organization?.Bloc == "Congress alliance" && nominations.ContainsKey(p.Id));
+        Assert.DoesNotContain(parties, p => p.Organization?.Bloc == "Congress alliance");
+        Assert.All(parties.Where(p => p.Organization?.Bloc == null), p => Assert.Contains(p.Id, nominations.Keys));
         Assert.Contains("IN600", nominations.Keys);
     }
 }

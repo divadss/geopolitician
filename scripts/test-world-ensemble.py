@@ -37,6 +37,19 @@ class EnsembleTests(unittest.TestCase):
                 model["check"]([report(1), other])
         self.assertEqual(model["check"]([report(1), report(2)]), {"CZE": "mixed"})
 
+    def test_only_confirmed_territorial_loss_explains_a_missing_economy(self):
+        a, b = report(1), report(2)
+        for data in (a, b):
+            data["samples"][0]["focus"].append(dict(id="AAA", peers="mixed"))
+        b["samples"].append(dict(date="2002-01-01", focus=[dict(id="CZE", peers="mixed")]))
+        with self.assertRaises(ValueError):
+            model["check"]([a, b])
+        b["samples"][-1]["withoutTerritory"] = ["AAA"]
+        self.assertEqual(model["check"]([a, b]), {"CZE": "mixed", "AAA": "mixed"})
+        b["samples"][-1]["withoutTerritory"] = ["CZE"]
+        with self.assertRaises(ValueError):
+            model["check"]([a, b])
+
     def test_skip_missing_and_changes_of_accounting_unit_but_keep_zero(self):
         old = dict(realRatio=1, debtRatio=.3, annualQuote=30, currency="CZK", employment=1)
         now = dict(realRatio=None, debtRatio=0, annualQuote=1, currency="EUR")

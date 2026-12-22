@@ -356,6 +356,16 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<BaseDamage>? Bases = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarReadiness? Sustainment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CommandCycle? Command { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<AirDistrict>? AirDistricts { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Modernisation? Refits { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MaritimePressure? Approaches { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OperationPlan? Operations { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -404,7 +414,11 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WarPartner>? Partners = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CoalitionRefusal>? Refusals = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignTerms? Terms = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CapitulationState? Surrender = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CapitulationState? Surrender = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<DeploymentBlock>? FrontReview { get; init; }
+}
 
 public sealed partial record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
     double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,

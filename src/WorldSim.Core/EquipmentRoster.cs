@@ -179,9 +179,14 @@ public static class EquipmentRoster
             }).ToArray();
         }
 
+        var technology = estimate == null ? (EquipmentTechnology?)null : EquipmentTechnology.Opening(countryId, estimate.TechBaseline);
         var inventory = entries.Select(item => item is { Model: null, Count: > 0 } &&
                 (estimate is not null || force?.Equipment is not null)
-            ? item with { Groups = EquipmentBreakdown.Estimate(item, estimate) } : item)
+            ? item with
+            {
+                Groups = EquipmentBreakdown.Estimate(item with
+                { Level = item.Level ?? technology?.Grade(item.Category) }, estimate)
+            } : item)
             .Select(item => DeductLosses(item, forceState, date)).ToArray();
         if (forceState?.FieldInventory is { } ledger)
             foreach (var row in ledger.Where(r => r.On <= date)) row.Apply(inventory);
@@ -198,9 +203,19 @@ public static class EquipmentRoster
         if (lost.Count == 0) return entry;
         if (entry.Groups is { } groups)
         {
+            // Older saves used the same national grade for all categories. Preserve
+            // unmatched losses within their own type after a scenario grade change.
+            var carried = lost.Where(row => !entry.Purchased && entry.Model == null &&
+                    !groups.Any(g => g.Type == row.Key.Type && g.TechPower == row.Key.TechPower))
+                .GroupBy(row => row.Key.Type).ToDictionary(rows => rows.Key, rows => rows.Sum(r => r.Sum(l => l.Count)));
             var remaining = groups.Select(group =>
             {
                 var count = Math.Max(0, group.Count - lost[(group.Type, group.TechPower)].Sum(item => item.Count));
+                if (carried.TryGetValue(group.Type, out var debt))
+                {
+                    carried[group.Type] = Math.Max(0, debt - count);
+                    count = Math.Max(0, count - debt);
+                }
                 return group with { Count = count, ReadyCount = group.ReadyCount is { } ready ? Math.Min(count, ready) : null };
             }).Where(group => group.Count != 0).ToArray();
             return entry with { Count = remaining.Sum(group => group.Count), Groups = remaining };

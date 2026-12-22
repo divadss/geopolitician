@@ -35,7 +35,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             var force = forces[id];
             var readiness = force.Readiness / 100 * (force.Stores?.Availability ?? 1);
             var tempo = (.45 + WarEffort.Pressure(war)) * readiness;
-            var interval = modern ? Math.Max(1, (int)Math.Ceiling(2.1 / (.08 + tempo))) : 7;
+            var interval = modern ? Math.Max(1, (int)Math.Ceiling((WarEffort.Level(war) >= .6 ? 1.55 : 2.1) / (.08 + tempo))) : 7;
             return date.DayNumber - last.DayNumber < interval;
         }
 
@@ -103,7 +103,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         void Offshore(DisputeState war, OverseasCampaign campaign)
         {
             if (_routes == null || !campaign.Engaged.Contains(campaign.Defender)) return;
-            var coast = campaign.Theatre!.Coast;
+
             var effort = WarEffort.Pressure(war);
             var attackers = campaign.Initiators.Where(campaign.Engaged.Contains).ToArray();
             if (attackers.Length == 0) return;
@@ -122,7 +122,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 // requires an actual escort and can be committed only once per day.
                 var navy = forces[country];
                 if (screenUsed.Contains(country) || OverseasCalendar.Fleet(navy) <= 0 ||
-                    !ArmyFormations.For(navy.Composition!).Any(g => g.Mission?.BattleId == campaign.Id &&
+                    !ArmyFormations.For(navy.Composition!).Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                         g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null })) yield break;
                 var escorts = Combatants(navy);
                 var count = escorts.Sum(g => g.ReadyCount ?? g.Count);
@@ -142,8 +142,8 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 if (Draw("raid") >= (.14 + force.Readiness / 450 + .35 * effort) * (response ? 1.25 : 1)) continue;
                 var opponent = response ? attackers[(int)(Draw("opponent") * attackers.Length)] : campaign.Defender;
                 // Counter-strikes are confined to the other end of an active transport route.
-                var region = !response ? coast : ArmyFormations.For(forces[opponent].Composition!)
-                    .Where(g => g.Mission?.BattleId == campaign.Id && g.Mission.Lift is { Arrived: true })
+                var region = !response ? campaign.ForMember(actor).Theatre!.Coast : ArmyFormations.For(forces[opponent].Composition!)
+                    .Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) && g.Mission.Lift is { Arrived: true })
                     .Select(g => _terminals.GetValueOrDefault(g.Mission!.Lift!.Terminal))
                     .OfType<CivilTerminal>().OrderByDescending(t => t.Mode == "port")
                     .ThenBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault()?.RegionId;
@@ -152,9 +152,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 var roster = ArmyFormations.For(pool);
                 var id = FormattableString.Invariant($"campaign-raid-{war.Id}-{actor}-{date:yyyy-MM-dd}");
                 var incident = new StrategicIncident(id, date, war.Id, actor, region, StrategicIncidentKind.Bombardment);
-                var sea = roster.Any(g => g.Mission?.BattleId == campaign.Id &&
+                var sea = roster.Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                     g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null });
-                if (sea && OverseasCalendar.Fleet(force) > 0 && Draw("naval") < .44)
+                if (sea && OverseasCalendar.Fleet(force) > 0 && Draw("naval") < .44 + .15 * effort)
                 {
                     // A limited conventional allowance based on ready surface combatants. Nuclear stocks are separate.
                     var ships = Combatants(force);
@@ -167,6 +167,18 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                         var layers = Cover(opponent, region).ToList();
                         if (_defenses.GetValueOrDefault((opponent, region)) is { MissileDefenseSystems: > 0 } defence)
                             layers.Add(new(region, InterceptionSource.MissileDefense, defence.MissileDefenseLevel, defence.MissileDefenseSystems));
+                        else if (scenario.GlobalCalibration && forces[opponent] is { Composition: { } guard } defender &&
+                            defender.Governance?.CanContinue != false && ArmyFormations.For(guard).Any(g =>
+                                g.RegionId == region && g.Personnel > 0 && g.Movement == null &&
+                                g.Branch is MilitaryBranch.Navy or MilitaryBranch.Air))
+                        {
+                            var sensors = EquipmentTechnology.Opening(opponent, rules.EquipmentEstimates?
+                                .GetValueOrDefault(opponent)?.TechBaseline ?? 50).Air;
+                            var assets = ServiceTechnology.For(defender, EquipmentCategory.Aircraft, sensors, date);
+                            var capacity = (int)(4 * assets.Sensors * assets.Availability);
+                            if (capacity > 0) layers.Add(new(region, InterceptionSource.MissileDefense,
+                                AirSupport.MissileDefence(opponent, date.Year, sensors, false), capacity));
+                        }
                         var outcome = InterceptionModel.Resolve(id, Enumerable.Repeat(level, salvo).ToArray(), layers).Outcome;
                         raids.Add(new(incident, id, MissileFlight: outcome));
                         events.Add(new(id, "naval_missile", date, actor, region, outcome.Reached == 0 ?
@@ -182,6 +194,12 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 // Assemble one wave from eligible bases. Preserve the actual origin,
                 // aircraft model and owner when resolving intercepted aircraft.
                 var wave = new List<(string Region, AircraftGroup Plane)>();
+                var profile = EquipmentTechnology.Opening(actor, rules.EquipmentEstimates?.GetValueOrDefault(actor)?.TechBaseline ?? 50);
+                var transport = EquipmentRoster.DetailedAt(rules, actor, date, force).Concat(EquipmentRoster.PurchasesAt(force, date))
+                    .SelectMany(e => e.Groups ?? []).Where(g => g.Type == EquipmentType.TransportAircraft)
+                    .Sum(g => g.ReadyCount ?? g.Count);
+                var support = AirSupport.For(force, date, profile.Air, transport, 0);
+                var tankerSlots = support.Refuelling;
                 var stock = (int)StrikeOperations.Stock(force, date).Sorties;
                 foreach (var site in sites)
                 {
@@ -192,7 +210,17 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     var capacity = Math.Min(stock - wave.Count, StrikeOperations.Capacity(force, site.Region, date,
                         effort, ready.Sum(g => g.Count), 1 - .6 * site.Distance / 8000));
                     if (capacity <= 0) continue;
-                    wave.AddRange(ready.SelectMany(g => Enumerable.Repeat((site.Region, g), g.Count)).Take(capacity));
+                    foreach (var plane in ready)
+                    {
+                        var role = plane.Type == EquipmentType.Bombers ? StrikePlatform.Bomber : StrikePlatform.Fighter;
+                        var refuel = site.Distance > support.Radius(role, plane.TechPower, false);
+                        if (refuel && (tankerSlots == 0 || site.Distance > support.Radius(role, plane.TechPower, true))) continue;
+                        var assign = Math.Min(plane.Count, refuel ? Math.Min(tankerSlots, capacity) : capacity);
+                        wave.AddRange(Enumerable.Repeat((site.Region, plane), assign));
+                        if (refuel) tankerSlots -= assign;
+                        capacity -= assign;
+                        if (capacity == 0) break;
+                    }
                 }
                 if (wave.Count == 0) continue;
                 var (flight, lost) = InterceptionModel.Resolve(id, wave.Select(a => a.Plane.TechPower).ToArray(),

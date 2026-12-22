@@ -41,7 +41,7 @@ internal static class BrazilianCongress
     internal static bool Complete(PoliticalLife life) =>
         life.Regions.Length == Districts.Count && life.Regions.All(r => Districts.ContainsKey(r.Id));
 
-    internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(PoliticalLife life, DateOnly poll)
+    internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(PoliticalLife life)
     {
         var result = new Dictionary<string, int>();
         var ballots = new List<RegionalBallot>();
@@ -49,37 +49,16 @@ internal static class BrazilianCongress
         {
             var turnout = (long)Math.Round(region.Eligible * region.Turnout / 100);
             var weights = PoliticalBallots.Weights(life, region);
-            // Coattails of the first competitive presidential tickets. Voters
-            // split their ballot and retain most of the local party preference.
-            if (poll.Year == 2002)
-                foreach (var id in weights.Keys)
-                {
-                    var slate = id switch
-                    {
-                        "BR9" => 36,
-                        "BR2" => 18,
-                        "BR6" => 9,
-                        "BR4" => 9,
-                        "BR8" => 11,
-                        "BR21" => 6,
-                        "BR20" => 5,
-                        "BR10" => 6,
-                        _ => 0
-                    };
-                    weights[id] = .78 * weights[id] + .22 * slate;
-                }
             var votes = RegionalVoting.Apportion(weights, turnout);
             var size = Districts[region.Id];
             var quotient = Math.Max(1, Math.Ceiling(turnout / (double)size - .5));
             // Approximate open lists by preference votes within each joint slate.
-            // Parliamentary coalitions ceased to be permitted from 2020.
-            string ListId(string id) => poll.Year != 2002 ? id : id switch
+            string ListId(string id)
             {
-                "BR8" or "BR21" => "BR9",
-                "BR1" => "BR2",
-                "BR10" or "BR20" => "BR4",
-                _ => id
-            };
+                var partner = life.Parties.FirstOrDefault(p => p.Id == id)?.Organization?.ListPartner;
+                return partner != null && votes.ContainsKey(partner) && string.CompareOrdinal(partner, id) < 0 &&
+                    life.Parties.Any(p => p.Id == partner && p.Organization?.ListPartner == id) ? partner : id;
+            }
             var lists = votes.GroupBy(v => ListId(v.Key)).ToDictionary(g => g.Key, g => g.Sum(v => v.Value));
             var allocation = lists.ToDictionary(v => v.Key, v => (int)(v.Value / quotient));
             var eligible = lists.Keys.Where(id => allocation[id] > 0).Order(StringComparer.Ordinal).ToArray();

@@ -30,6 +30,11 @@ public sealed record FreightLeg(string Terminal, string? ReceivingTerminal, Date
 public sealed record MissionReport(AirContact Contact, StrikePlatform Platform, string Origin,
     int Escort, bool Night, bool Refuelled, double Confidence, int Hits)
 {
+    public int Generation { get; init; }
+    public bool LowObservable { get; init; }
+    public bool EarlyWarning { get; init; }
+    public bool ElectronicEscort { get; init; }
+    public int Guided { get; init; }
     public int Personnel { get; init; }
     public int Killed { get; init; }
     public int Aircraft { get; init; }
@@ -44,5 +49,9 @@ public sealed record MissionReport(AirContact Contact, StrikePlatform Platform, 
 }
 
 public sealed record AirCampaignState(DateOnly On, double CrewFatigue, double Maintenance,
-    double LossPressure, double Stores, double AntiShip, ImmutableArray<AirContact> Contacts);
+    double LossPressure, double Stores, double AntiShip, ImmutableArray<AirContact> Contacts)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Precision { get; init; }
+}
 public sealed record MilitaryDisruption(string Region, DateOnly On, double Port, double Transit);

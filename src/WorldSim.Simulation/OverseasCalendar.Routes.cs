@@ -12,6 +12,15 @@ internal sealed partial class OverseasCalendar
         (owner == host || day.HeldPort(host, region)) &&
         !day.Blocked(region) && !day.Severed(host).Contains(region) && !day.Contested.Contains(region);
 
+    // Revalidate every host on a mixed route, including the road after the
+    // receiving terminal. A permit for the port does not cover the next country.
+    private bool OpenCorridor(string region, string country, MovementDay day)
+    {
+        if (!_owners.TryGetValue(region, out var owner)) return false;
+        var host = day.Controllers.GetValueOrDefault(region, owner);
+        return OpenRear(region, host, day) && (country == host || day.Permission(country, host, false, null) != null);
+    }
+
     // Search backwards from the last legal entry into the battle. Do not cross
     // neutral territory on the way from a friendly port or airport.
     internal IEnumerable<Gateway> Gateways(string country, FormationFront front, MovementDay day)
@@ -48,7 +57,7 @@ internal sealed partial class OverseasCalendar
             {
                 if (seen.Contains(previous) || !_owners.TryGetValue(previous, out var rear)) continue;
                 rear = day.Controllers.GetValueOrDefault(previous, rear);
-                if (region != front.RegionId && rear != host || !OpenRear(previous, rear, day)) continue;
+                if (!OpenRear(previous, rear, day)) continue;
                 if (rear != country && day.Permission(country, rear, false, null) == null) continue;
                 var days = Math.Max(1, (int)Math.Ceiling(_routes.Distance(previous, region) /
                     (180 * Math.Max(.15, day.Surface(previous) * day.SupplyCapacity(previous)))));
@@ -110,6 +119,8 @@ internal sealed partial class OverseasCalendar
                 (g.Mission.BattleId == airKey || g.Mission.BattleId == seaKey)).ToArray();
             if (active.Length == 0 && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
             var choices = Gateways(id, front, day).ToArray();
+            if (choices.Length == 0 && onTime == 0)
+                day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");
             foreach (var mode in new[] { "airport", "port" })
             {
                 var air = mode == "airport";
@@ -119,7 +130,7 @@ internal sealed partial class OverseasCalendar
                 if (!air && (airOnly || !_links.Contains(front.RegionId) || Fleet(force) <= 0)) continue;
                 var best = choices.Where(x => x.Terminal.Mode == mode &&
                         (air || x.Host != id || !_links.Contains(x.Terminal.RegionId) || x.Road.Length > 0))
-                    .OrderBy(x => x.Terminal.Id == previous?.ReceivingTerminal ? 0 : 1)
+                    .OrderBy(x => x.Terminal.Id == previous?.ReceivingTerminal && x.Road.SequenceEqual(previous.Onward ?? []) ? 0 : 1)
                     .ThenBy(x => x.Cost).ThenBy(x => x.Terminal.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (best == null) continue;
                 gateways[key] = best;

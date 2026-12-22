@@ -18,7 +18,7 @@ internal static class RegimeCalendar
         _ => 1
     };
 
-    internal static RegimeState Opening(CountryDefinition country, CountryState c, DateOnly date)
+    private static RegimeState Opening(CountryDefinition country, DateOnly date)
     {
         var baseline = InstitutionProfiles.Opening(country);
         var a = baseline.Practice.Axes;
@@ -79,7 +79,7 @@ internal static class RegimeCalendar
     private sealed class ReviewMonth(CountryDefinition def, CountryState country, PoliticalSignals input,
         DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
     {
-        private RegimeState g = country.Institutions!.Government ?? Opening(def, country, date);
+        private RegimeState g = country.Institutions!.Government ?? Opening(def, date);
         private readonly CalibrationParameters parameters = input.Calibration ?? CalibrationParameters.Default;
         private readonly PowerBalance power = country.Politics!.Power;
         private InstitutionState institutions = country.Institutions!;
@@ -144,7 +144,8 @@ internal static class RegimeCalendar
             };
             UpdatePressures();
             var charter = power.CharterAdopted;
-            if (charter == date && def.Id == "BTN")
+            var drafting = country.Institutions!.Statutes?.RoyalInitiative == true && charter == null && !g.NewConstitution;
+            if (charter == date)
             {
                 g = g with
                 {
@@ -163,9 +164,9 @@ internal static class RegimeCalendar
                 if (!decision) Military();
                 if (!decision) Streets();
                 if (!decision && g.Suspended) Transition();
-                if (!decision && !g.Suspended && (def.Id != "BTN" || charter != null || g.NewConstitution)) Institutions();
+                if (!decision && !g.Suspended && !drafting) Institutions();
             }
-            if (!decision && (def.Id != "BTN" || charter != null || g.NewConstitution))
+            if (!decision && !drafting)
             {
                 var old = g.Level;
                 g = Classify(g, Axes, date);
@@ -219,7 +220,11 @@ internal static class RegimeCalendar
             if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
             return result with
             {
-                Institutions = institutions with { Government = g },
+                Institutions = institutions with
+                {
+                    Government = g,
+                    Statutes = g.NewConstitution && institutions.Government?.NewConstitution != true ? null : institutions.Statutes
+                },
                 Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement }
             };
         }

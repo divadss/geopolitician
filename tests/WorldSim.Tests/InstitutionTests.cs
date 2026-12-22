@@ -59,7 +59,7 @@ public sealed class InstitutionTests
     [Fact]
     public void TheRegionalGovernmentActPreservesUnrelatedHistoricalPracticeScores()
     {
-        var engine = new WorldEngine(Historical("CZE"));
+        var engine = new WorldEngine(Historical("CZE") with { ReferenceExperiment = true });
         var opening = engine.Create();
         var initial = Get(opening).Institutions!;
         var finished = Get(Advance(engine, opening, new(2001, 2, 1))).Institutions!;

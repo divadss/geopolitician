@@ -6,19 +6,21 @@ namespace WorldSim.Simulation;
 internal sealed partial class FieldOperations
 {
     internal static FieldInventory Settle(FieldInventory row, DateOnly on, int ready, double exposure,
-        double isolation, double supply, double industry)
+        double isolation, double supply, double industry, double? output = null)
     {
+        if (EquipmentRoster.UsesFleetRegister(row.Category))
+            return SettleFleet(row, on, ready, exposure, supply, industry, replace: true);
         var credit = row.LossCredit + Math.Max(0, exposure);
         var lost = (int)Math.Min(ready, credit);
         // Accumulate small losses before rounding. Repair work cannot be banked before damage.
         var disabled = row.InRepair + row.Repaired;
         var writeOff = row.Destroyed + row.Abandoned;
-        var permanent = Math.Max(0, (int)Math.Floor((disabled + writeOff + lost) * .38) - writeOff);
+        var permanent = Math.Clamp((int)Math.Floor((disabled + writeOff + lost) * .38) - writeOff, 0, lost);
         var abandoned = Math.Clamp((int)Math.Round(permanent * isolation * .6), 0, permanent);
         var repairCredit = row.RepairCredit + row.InRepair * (.01 + .06 * supply) * (.25 + .75 * industry);
         var fixedCount = Math.Min(row.InRepair, (int)repairCredit);
         var deficit = Math.Max(0, writeOff - row.Replaced);
-        var production = row.ReplacementCredit + Math.Min(deficit, (ready + deficit) * .00045) * industry;
+        var production = row.ReplacementCredit + Math.Min(deficit, output ?? (ready + deficit) * .00045 * industry);
         var deliveries = Math.Min(deficit, (int)production);
         return new FieldInventory(row.Category, on, row.Destroyed + permanent - abandoned,
             row.InRepair + lost - permanent - fixedCount, row.Repaired + fixedCount,
@@ -26,6 +28,51 @@ internal sealed partial class FieldOperations
             fixedCount == row.InRepair ? 0 : repairCredit - fixedCount,
             deliveries == deficit ? 0 : production - deliveries)
         { Salvaged = row.Salvaged };
+    }
+
+    // One ordinary and one heavy work stream per category. Separate progress prevents
+    // extra casualties from accelerating the first return. See naval-history.md.
+    private static FieldInventory SettleFleet(FieldInventory row, DateOnly on, int ready, double exposure,
+        double supply, double industry, bool replace)
+    {
+        var (routineDays, majorDays, buildDays) = row.Category switch
+        {
+            EquipmentCategory.AircraftCarriers => (202, 540, 2190),
+            EquipmentCategory.Submarines => (90, 1530, 1095),
+            _ => (30, 350, 730)
+        };
+        var work = Unit(supply) * (.15 + .85 * Unit(industry));
+        static (int Finished, double Credit) Advance(int waiting, double credit, double progress)
+        {
+            if (waiting <= 0) return default;
+            var total = credit + progress;
+            if (total < 1 - 1e-9) return (0, total);
+            return (1, waiting == 1 ? 0 : Math.Max(0, total - 1));
+        }
+        var (routine, routineCredit) = Advance(row.InRepair - row.MajorRepairs, row.RepairCredit, work / routineDays);
+        var (major, majorCredit) = Advance(row.MajorRepairs, row.MajorRepairCredit, work / majorDays);
+        var (built, buildCredit) = Advance(replace ? row.Destroyed - row.Replaced : 0,
+            row.ReplacementCredit, Unit(industry) / buildDays);
+
+        // Only new field exposure can cause additional losses. Raids and naval
+        // engagements already attributed their own sinkings and casualties.
+        var credit = row.LossCredit + Math.Max(0, exposure);
+        var hits = (int)Math.Min(ready, credit);
+        var prior = row.Destroyed + row.Repaired + row.InRepair;
+        var sunk = (int)((prior + hits) * .4) - (int)(prior * .4);
+        return row with
+        {
+            On = on,
+            Destroyed = row.Destroyed + sunk,
+            LossCredit = credit - Math.Floor(credit),
+            InRepair = row.InRepair - routine - major + hits - sunk,
+            Repaired = row.Repaired + routine + major,
+            MajorRepairs = row.MajorRepairs - major,
+            RepairCredit = routineCredit,
+            MajorRepairCredit = majorCredit,
+            Replaced = row.Replaced + built,
+            ReplacementCredit = buildCredit
+        };
     }
 
     internal SecurityState Inventory(SecurityState security, DateOnly date)
@@ -62,13 +109,34 @@ internal sealed partial class FieldOperations
                 engagements.Average(x => x.Line.Side(x.Member.Side).Delivery * x.Line.Side(x.Member.Side).Parts);
             var industry = force.Industry is { Budget: > 0 } plants
                 ? Unit((plants.Domestic + plants.Imports) / plants.Budget) * (force.Stores?.Availability ?? 1) : 0;
-            foreach (var category in new[] { EquipmentCategory.Tanks, EquipmentCategory.ArmoredVehicles, EquipmentCategory.Artillery, EquipmentCategory.SurfaceShips })
+            // All hull programmes compete for the same orders in millions of USD.
+            static int YardDemand(FieldInventory row, bool replace)
             {
+                if (!EquipmentRoster.UsesFleetRegister(row.Category)) return 0;
+                var (build, repair) = row.Category switch
+                {
+                    EquipmentCategory.AircraftCarriers => (80, 18),
+                    EquipmentCategory.Submarines => (18, 4),
+                    _ => (10, 2)
+                };
+                return (replace && row.Destroyed > row.Replaced ? build : 0) +
+                    (row.InRepair > row.MajorRepairs ? repair : 0) + (row.MajorRepairs > 0 ? 2 * repair : 0);
+            }
+            var yardDemand = old.Sum(r => YardDemand(r, true)) +
+                (force.EquipmentPurchases ?? []).Sum(p => p.FieldLoss is { } loss ? YardDemand(loss, false) : 0);
+            var yardShare = industry * Unit((force.Navy?.YardOrdersUsd ?? 0) / Math.Max(1, yardDemand));
+            foreach (var category in new[] { EquipmentCategory.Tanks, EquipmentCategory.ArmoredVehicles, EquipmentCategory.Artillery,
+                EquipmentCategory.SurfaceShips, EquipmentCategory.Submarines, EquipmentCategory.AircraftCarriers })
+            {
+                var special = category is EquipmentCategory.Submarines or EquipmentCategory.AircraftCarriers;
+                if (special && !old.Any(row => row.Category == category) &&
+                    purchases?.Any(p => p.FieldLoss?.Category == category) != true) continue;
                 var ready = equipment.Where(e => e.Category == category).Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? 0);
                 double exposure = 0, isolation = 0, purchaseRisk = 0;
                 string? captor = null;
                 foreach (var (member, line, participants) in engagements)
                 {
+                    if (special) break;
                     var side = line.Side(member.Side);
                     if (side.Engaged == 0 || category == EquipmentCategory.SurfaceShips && side.Ships == 0) continue;
                     var deployed = Math.Floor(ready * member.AllocatedShare);
@@ -100,7 +168,10 @@ internal sealed partial class FieldOperations
                         var count = Math.Max(0, order.Quantity - before.Destroyed - before.Abandoned - before.InRepair);
                         var crew = (force.Composition?.Formations ?? []).Where(g => g.EquipmentPurchaseId == order.Id)
                             .Sum(g => g.Personnel) / Math.Max(1, order.CrewPerUnit);
-                        var after = Settle(before, date, count, Math.Min(count, crew) * purchaseRisk, isolation, supply, 0);
+                        var risk = Math.Min(count, crew) * purchaseRisk;
+                        var after = EquipmentRoster.UsesFleetRegister(category)
+                            ? SettleFleet(before, date, count, risk, supply, yardShare, replace: false)
+                            : Settle(before, date, count, risk, isolation, supply, 0);
                         purchases[i] = order with { FieldLoss = after };
                         Salvage(after.Abandoned - before.Abandoned);
                     }
@@ -113,7 +184,15 @@ internal sealed partial class FieldOperations
                 var item = old.FirstOrDefault(x => x.Category == category);
                 if (item == null && exposure <= 0) continue;
                 item ??= new(category, date, 0, 0, 0, 0, 0, 0, 0, 0);
-                var settled = Settle(item, date, ready, exposure, isolation, supply, industry);
+                var resources = EquipmentRoster.UsesFleetRegister(category) ? yardShare : industry;
+                var capacity = category switch
+                {
+                    EquipmentCategory.Tanks => force.Sustainment?.TankOutput,
+                    EquipmentCategory.ArmoredVehicles => force.Sustainment?.ArmourOutput,
+                    EquipmentCategory.Artillery => force.Sustainment?.GunOutput,
+                    _ => null
+                };
+                var settled = Settle(item, date, ready, exposure, isolation, supply, resources, capacity);
                 Salvage(settled.Abandoned - item.Abandoned);
                 ledger.Add(settled);
             }

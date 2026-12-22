@@ -43,9 +43,6 @@ internal static class SeasonalClimate
     // from past seeds so a reload or a change of borders never resets the weather.
     internal static double RainDeficit(int seed, int startYear, DateOnly month, RegionDefinition region, double aridShare)
     {
-        // WFP recorded a drought in the Horn in 2000. Location and magnitude are
-        // estimates. The dated opening crop is already protected in FoodMarket.
-        if (month.Year == 2000 && region.Id is "ET-SO" or "ET-AF") return .38;
         var row = (int)Math.Floor((region.Latitude + 90) / 6);
         var column = (int)Math.Floor((region.Longitude + 180) / 8);
         var cell = seed ^ (row * 64 + column);

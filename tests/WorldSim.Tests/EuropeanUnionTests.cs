@@ -318,7 +318,7 @@ public sealed class EuropeanUnionTests
     [Fact]
     public void UpgradingAWorldRetainsEarlierWithdrawalsAndConversionWithoutInventingPayments()
     {
-        var engine = new WorldEngine(Earth.Value);
+        var engine = new WorldEngine(Earth.Value with { ReferenceExperiment = true });
         var opening = engine.Create();
         var prior = opening.Blocs!.Value.Single(b => b.Id == "EU");
         var legacy = opening with
@@ -336,6 +336,9 @@ public sealed class EuropeanUnionTests
         Assert.Equal(340.75, union.Countries["GRC"].EuroRatio);
         Assert.Same(union, engine.RestoreElections(saved).Europe);
         Assert.False(opening.Europe!.Countries["GRC"].Euro);
+        var live = new WorldEngine(Earth.Value).RestoreElections(legacy);
+        Assert.False(live.Europe!.Countries["GRC"].Euro);
+        Assert.Equal(EuropeanStage.Former, live.Europe.Countries["GBR"].Stage);
     }
 
     [Fact]

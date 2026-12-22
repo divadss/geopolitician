@@ -86,7 +86,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     report.Labour.Vacancies / report.Labour.Workforce, economy.EnergyCoverage, report.Funding?.Stress ?? 0,
                     // A vacancy count is a snapshot. Repeated contract intakes
                     // taper as the host population grows relative to opening.
-                    c.Id == "KWT" ? 1 + 4 * Math.Clamp(2.85 - economy.Population / population, 0, 1) : 1);
+                    1 + 3 * exporter.ContractShare * Math.Clamp(2 - economy.Population / population, 0, 1) *
+                        Math.Clamp(1.3 - report.Housing.RentBurden, 0, 1));
             var net = (forecast ?? 0) * migrationScale / population -
                 .0216 * (state?.EconomyReport?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase
@@ -178,7 +179,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var housing = (origin.Housing?.RentBurden ?? .23) - (target.Housing?.RentBurden ?? .23);
                 var jobs = from == to ? .65 * (target.Employment - origin.Employment) + .22 * pay :
                     RegionalBalance.Recruitment(states.GetValueOrDefault(from)?.EconomyReport, states.GetValueOrDefault(to)?.EconomyReport);
-                if (from == to && from == "JPN")
+                if (from == to)
                 {
                     double Pull(RegionState r) => 4 * (RegionalProfile.For(r.Id)?.AnnualPopulationTrend ?? 0) +
                         .12 * (r.Community?.EmploymentShift ?? 0) + .08 * (r.Community?.Delivery ?? .5);
@@ -240,8 +241,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var oil = states.GetValueOrDefault(from)?.EconomyReport?.Petroleum;
                 var recovery = states.GetValueOrDefault(to)?.EconomyReport?.Petroleum;
                 var push = oil?.DeparturePressure ?? 0;
-                if (from == "ZWE" && SouthernAfrica.Sacu(to))
-                    push += .26 * (states[from].Progress?.FarmDisruption ?? 0);
+                push += .26 * Math.Max(0, (states.GetValueOrDefault(from)?.Progress?.FarmDisruption ?? 0) -
+                    (states.GetValueOrDefault(to)?.Progress?.FarmDisruption ?? 0));
                 var returnees = recovery is { Stress: < .10, Scarring: > .05 } ?
                     networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0 : 0;
                 if (push > 0 || returnees > 0)
@@ -637,13 +638,6 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     internal int? NetTarget(CountryDefinition country, int year)
     {
         var series = country.Historical;
-        // The Russian 2002 census break cannot all represent physical arrivals.
-        // Retain the source series, interpolate the flow only when both neighbours exist.
-        if (scenario.Id == "world-2000" && country.Id == "RUS" && year == 2002 &&
-            series?.FirstOrDefault(t => t.Year == 2001)?.NetMigration is { } before &&
-            series.FirstOrDefault(t => t.Year == 2003)?.NetMigration is { } after &&
-            series.FirstOrDefault(t => t.Year == year)?.NetMigration > 3 * Math.Max(before, after))
-            return (before + after) / 2;
         return AnnualBalance(series, year, openingPopulation[country.Id], scenario.GlobalCalibration);
     }
 

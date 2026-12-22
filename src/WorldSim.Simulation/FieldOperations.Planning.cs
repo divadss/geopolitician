@@ -51,6 +51,7 @@ internal sealed partial class FieldOperations
                 o.Battle == f.BattleId && o.Region == f.RegionId && (o.Phase == "Withdraw" || !Withdraw(f)))))
             return force;
 
+        var cycle = CampaignCommand.Review(force, fronts, state, date, scenario.EventSeed, scenario.Security);
         var service = state.Intelligence?.FirstOrDefault(s => s.CountryId == id);
         var roster = ArmyFormations.For(force.Composition);
         var sources = new List<(string, double)>();
@@ -83,6 +84,11 @@ internal sealed partial class FieldOperations
                 + (previous?.Orders.Any(o => o.Battle == f.BattleId && o.Main) == true ? 6 : 0);
             var phase = Decompose(f, home, day.Blocked(f.RegionId), air, sea);
             var plan = force.Deployment?.Theatres.FirstOrDefault(t => t.Sectors.Any(s => s.Battle == f.BattleId));
+            if (plan?.Commands?.FirstOrDefault(c => c.MainBattle == f.BattleId) is { } command)
+            {
+                utility += command.Objective == "Reinforce island" ? 14 : 8;
+                if (command.Dispersion > .15 && !home && phase == "Advance" && !f.Objective) phase = "Cover";
+            }
             if (plan?.Order is { } campaign)
             {
                 if (campaign.Alternative == "Redirect" && f.Condition is { Routes: 0 }) utility *= .3;
@@ -90,6 +96,21 @@ internal sealed partial class FieldOperations
                     utility *= 1 - .25 * Math.Min(1, campaign.ExpectedArrivals / (double)Math.Max(1, plan.Allocated));
                 if (!home && phase == "Advance" && campaign.Phase == "Reorganize") phase = "Resupply";
             }
+            if (cycle.Axis == f.BattleId)
+            {
+                utility += 14 * cycle.Headquarters - 22 * cycle.ExpectedLoss;
+                if (!home && phase == "Advance" && (date < cycle.Execute ||
+                    cycle.ExpectedLoss > .57 && f.Condition is { Delivery: < .55 })) phase = "Resupply";
+            }
+            if (cycle.Diversion == f.BattleId && date < cycle.Execute.AddDays(7) && !home && phase == "Advance")
+            {
+                phase = "Cover";
+                utility *= .55;
+            }
+            if (home && !f.Objective && value < .18 && f.Condition is { Isolation: >= 12, Routes: > 0, Stress: > .7 })
+                phase = "Withdraw";
+            if (!home && phase == "Advance" && Draw(f.BattleId, date, "orders") < .12 * (1 - cycle.LocalCommand))
+                phase = "Cover";
             var expansion = phase == "Advance" && confidence >= 20
                 ? land[f.RegionId].Where(r => owners.GetValueOrDefault(r) == f.Opponent &&
                     !day.Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))
@@ -104,7 +125,8 @@ internal sealed partial class FieldOperations
         var reserve = ReserveSearch.Choose(scenario.EventSeed, date, id, sorted, force.Stores?.Availability ?? 1);
         return force with
         {
-            Operations = new(date, reserve, [.. sorted.Select((o, i) => o with { Main = i == 0, Share = Weight(o) / total })])
+            Command = cycle,
+            Operations = new(date, Math.Clamp(.5 * (reserve + cycle.Reserve), .25, .4), [.. sorted.Select((o, i) => o with { Main = i == 0, Share = Weight(o) / total })])
         };
 
         bool Withdraw(FormationFront f) => NeedsWithdrawal(f, day.Controllers.GetValueOrDefault(f.RegionId, owners[f.RegionId]) == id);

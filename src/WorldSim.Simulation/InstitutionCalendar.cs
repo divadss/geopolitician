@@ -4,12 +4,13 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal sealed class InstitutionCalendar(InstitutionalProfile baseline, InstitutionalReform[] reforms, InstitutionEvidence? evidence,
-    bool modeledReforms = false)
+    bool modeledReforms = false, Statutes? statutes = null)
 {
     private readonly Dictionary<DateOnly, InstitutionalReform> _votes = reforms.ToDictionary(reform => reform.VoteOn);
 
     public InstitutionState Open(DateOnly date) => new(baseline.Laws, baseline.Practice, date,
-        Arrangement: Classify(baseline.Practice, null));
+        Arrangement: Classify(baseline.Practice, null))
+    { Statutes = statutes };
 
     public InstitutionState Restore(InstitutionState? saved, DateOnly start)
     {
@@ -32,7 +33,10 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         {
             if (state.Transition is { } underway && underway.EffectiveOn < date)
             {
-                var progress = Math.Min(1, underway.Progress + baseline.Capacity / underway.TransitionMonths);
+                var capacity = baseline.Capacity;
+                if (underway.ReformId.StartsWith("modeled-", StringComparison.Ordinal))
+                    capacity *= country.Budget?.PaymentArrears > 0 ? 0 : Math.Clamp(country.GovernmentSupport / 60, .1, 1);
+                var progress = Math.Min(1, underway.Progress + capacity / underway.TransitionMonths);
                 if (progress >= 1 - 1e-10) progress = 1;
                 var cause = state.LastChangeId;
                 state = state with
@@ -89,11 +93,16 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
     private InstitutionalReform? ModelProposal(CountryState country, InstitutionState state, DateOnly date)
     {
         if (!modeledReforms || reforms.Length > 0 || !state.HasState || state.Transition is not null ||
-            date is not { Month: 1, Day: 1, Year: > 2000 and < 9999 } || country.GovernmentSupport < 60 ||
+            date is not { Month: 1, Day: 1, Year: < 9999 } || date.Year - state.Since.Year < 3 ||
+            country.Assembly is { Caretaker: true } or { Pending: not null } || country.GovernmentSupport < 60 ||
+            country.Budget is not { Revenue: > 0, PaymentArrears: <= 0 } budget ||
+            state.Practice.Axes.Competition < 40 || country.Politics?.Parties.Any(p => p.Admitted &&
+                p.Program.Devolution > state.Laws.Axes.Decentralization + 10) != true ||
             state.Practice.Axes.Decentralization >= 65) return null;
         var target = Math.Min(70, state.Laws.Axes.Decentralization + 7);
         if (target <= state.Laws.Axes.Decentralization) return null;
-        return new($"modeled-regional-reform-{date.Year}", country.Id, date, date.AddMonths(1), 8, 60, 0.45, 0,
+        return new($"modeled-regional-reform-{date.Year}", country.Id, date, date.AddMonths(1), 8, 60, 0.45, .002 * budget.Revenue,
+            SupportingParties: country.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet : null,
             Decentralization: target, Title: "Modeled reform of regional administration takes effect");
     }
 

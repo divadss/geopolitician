@@ -57,39 +57,6 @@ internal sealed partial class PoliticalMonth
             foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                 if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                     list.Add(CreateParty(id, p, seats * 100d / total));
-            if (country.Id == "ZAF" && date >= new DateOnly(2000, 6, 24) && catalog.Parties.TryGetValue("ZA20", out var alliance))
-            {
-                // Seats still belong to the outgoing caucuses until the election.
-                // Transfer party resources once and retain the constituency history.
-                var predecessor = list.Find(p => p.Id == "ZA5");
-                if (predecessor != null && list.All(p => p.Id != "ZA20"))
-                {
-                    var successor = CreateParty("ZA20", alliance, predecessor.Base);
-                    list.Add(successor with
-                    {
-                        Support = predecessor.Support,
-                        Loyalty = predecessor.Loyalty,
-                        Organization = predecessor.Organization
-                    });
-                    mergers["ZA5"] = "ZA20";
-                    Record("Merger", $"{predecessor.Name} joined {successor.Name}.");
-                }
-                list.RemoveAll(p => p.Id == "ZA5");
-                if (date.Year == 2003 && date.Month == 4 && catalog.Parties.TryGetValue("ZA11", out var entrants)
-                    && list.All(p => p.Id != "ZA11"))
-                    list.Add(CreateParty("ZA11", entrants, 1.4));
-            }
-            if (country.Id == "BRA" && chamber.Election.Year < 2002)
-            {
-                string[] entrants = ["BR14", "BR15", "BR24", "BR31"];
-                foreach (var id in entrants)
-                    if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var party))
-                        list.Add(CreateParty(id, party, 1));
-                var scale = 100 / Math.Max(1, list.Sum(p => p.Base));
-                if (prior == null)
-                    for (int j = 0; j < list.Count; j++)
-                        list[j] = list[j] with { Base = list[j].Base * scale, Support = list[j].Support * scale };
-            }
             // The 1998 coalition holds its seats until the new Assembly is elected.
             // Its constituents stand separately. These are starting weights, not results.
             if (country.Id == "VEN" && chamber.Election.Year < 2000 && catalog.Parties.ContainsKey("VE8"))
@@ -117,18 +84,6 @@ internal sealed partial class PoliticalMonth
                 }
                 list.Add(CreateParty("thai-rak-thai", entrant, 31));
             }
-            if (country.Id == "MCO" && date.Year >= 2003 && catalog.Parties.TryGetValue("union-for-monaco", out var union)
-                && list.All(p => p.Id != "union-for-monaco"))
-            {
-                list.RemoveAll(p => p.Id == "civic-forum");
-                list.Add(CreateParty("union-for-monaco", union, 25));
-            }
-        }
-        if (country.Id == "BTN" && power.CharterMonths >= 66 && list.All(p => p.Id != "dpt" && p.Id != "pdp"))
-        {
-            list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
-            list.Add(CreateParty("dpt", new("Druk Phuensum Tshogpa"), 50));
-            list.Add(CreateParty("pdp", new("People’s Democratic Party"), 50));
         }
         if (list.Count == 0)
             list.Add(CreateParty("civic-bloc", new(power.Pillar), 75));
@@ -145,6 +100,23 @@ internal sealed partial class PoliticalMonth
             if (list[i].Id == "civic-forum" && !list[i].Admitted) list[i] = list[i] with { Name = opposition };
         if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc"))
             list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
+        // Once registration opens, existing opinion groups can contest the first election.
+        // Preserve their support, platforms and leadership instead of seeding future winners.
+        if (Charter.RoyalInitiative && power.CharterMonths >= 66 && chamber != null &&
+            list.All(p => p.Id is "civic-bloc" or "civic-forum"))
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var royal = list[i].Id == "civic-bloc";
+                list[i] = list[i] with
+                {
+                    Id = royal ? "charter-continuity" : "charter-reform",
+                    Name = royal ? "Constitutional Union" : "Reform Forum",
+                    Organization = null
+                };
+            }
+            Record("Party registration", "Opinion groups registered to contest the constitutional election.", true);
+        }
         // A plurality seat lead overstates the underlying popular vote. Apply
         // a tempered inverse seat bonus only without any pre-start vote records.
         if (prior == null && system.Method == "Plurality" && list.Count > 2 &&
@@ -219,7 +191,7 @@ internal sealed partial class PoliticalMonth
             Movements(list, chamber, power, issue, memory);
         for (int i = 0; i < list.Count; i++)
             list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
-        if (country.Id is "ITA" or "IND") ElectoralAlliances.Endorse(list, Previous, date);
+        if (country.Id is "ITA" or "IND") ElectoralAlliances.Endorse(list, Previous);
         else if (campaign && system.Threshold > 0) JointLists(list);
         return list;
     }

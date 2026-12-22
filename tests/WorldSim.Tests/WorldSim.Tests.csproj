@@ -9,6 +9,14 @@
     <ProjectReference Include="../../src/WorldSim.Data/WorldSim.Data.csproj" />
     <Compile Include="../../src/WorldSim.Server/HistoricalViews.cs" Link="Server/HistoricalViews.cs" />
     <Using Include="Xunit" />
-    <Content Include="../../data/**/*" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../data/**/*" Exclude="../../data/research/**/*" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Population tests compare the calibrated regions with the original surveys. -->
+    <PopulationSurvey Include="european-opening-populations-1999-2000;
+                              italy-municipal-and-canada-regional-populations-2000;
+                              national-censuses-and-population-registers-2000;
+                              poland-and-belarus-regional-populations-1999-2000" />
+    <Content Include="@(PopulationSurvey->'../../data/research/inbox/m3-opening-statistics/%(Identity)/packet.json')"
+             Link="$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/../..', '%(FullPath)'))"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

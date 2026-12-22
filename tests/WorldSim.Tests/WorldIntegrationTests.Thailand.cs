@@ -96,9 +96,8 @@ public sealed partial class WorldIntegrationTests
     {
         var world = February.Value;
         Assert.Equal(3.8, world.Currencies.Single(c => c.Id == "MYR").UnitsPerDollar, 8);
-        Assert.False(EconomicHistory.ManagedFloat("MYR", new(2005, 6, 1)));
-        Assert.True(EconomicHistory.ManagedFloat("MYR", new(2005, 7, 1)));
-        Assert.True(EconomicHistory.ManagedFloat("THB", world.Date));
+        Assert.Null(Scenario.Mandate("MYR")?.ManagedShare);
+        Assert.Equal(.24, Scenario.Mandate("THB")?.ManagedShare);
         foreach (var country in world.Countries.Where(c => RegionalProfile.RegionalMarket(c.Id)))
         {
             var fx = country.EconomyReport!.External;

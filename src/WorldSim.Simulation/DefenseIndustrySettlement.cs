@@ -40,12 +40,14 @@ internal sealed partial class DefenseIndustryMarket
                 Economy.Adjust(firm.Jobs, target * workers, .4), 0, Math.Max(0, workers * .08)));
             var nextCapacity = Math.Min(output * .08, firm.Capacity * Math.Clamp(1 + .024 *
                 (revenue / firm.Capacity - .84) - .009 * (domesticCost - 1), .97, 1.015));
+            // Converted floor space and skilled workers cannot serve civil orders in parallel.
+            var converted = Math.Min(.025, (book.Force.Sustainment?.Conversion ?? 0) * .025);
             var allocation = allocations[site.Id];
             allocations[site.Id] = allocation with
             {
                 Exports = local * book.Exports * share,
-                LaborShare = Math.Clamp(jobs / Math.Max(1, workers), 0, .08),
-                CapitalShare = Math.Clamp(revenue / Math.Max(.000001, output) * .55, 0, .06),
+                LaborShare = Math.Clamp(jobs / Math.Max(1, workers) + converted, 0, .105),
+                CapitalShare = Math.Clamp(revenue / Math.Max(.000001, output) * .55 + converted, 0, .085),
                 JobShock = dismissed > 0 ? Math.Clamp((firm.Jobs - jobs) / Math.Max(1, workers), 0, .08) : 0
             };
             results.Add(firm with

@@ -18,8 +18,11 @@ public sealed class SecurityTests
         Assert.Equal(132, body.EligibleSeats(scenario.Start, []).Count());
         Assert.Equal(137, body.EligibleSeats(new DateOnly(2000, 12, 31), []).Count());
         Assert.Equal(143, body.EligibleSeats(new DateOnly(2003, 4, 4), []).Count());
-        var engine = new WorldEngine(scenario);
         var june = new DateOnly(2000, 6, 13);
+        var live = new WorldEngine(scenario);
+        var independent = live.Advance(live.Create() with { Date = june.AddDays(-1) }, false);
+        Assert.DoesNotContain(independent.Security!.TradeCases ?? [], item => item.CaseId == "ds202");
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var previous = Advance(engine, june.AddDays(-1));
         Assert.DoesNotContain(previous.Security!.TradeCases ?? [], item => item.CaseId == "ds202");
         var requestDay = engine.Advance(previous, false);

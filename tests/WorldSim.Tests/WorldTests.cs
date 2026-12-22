@@ -115,7 +115,13 @@ public sealed class WorldTests : IDisposable
         var drachma = Assert.Single(opening.Currencies, currency => currency.Id == "GRD");
         var euro = Assert.Single(opening.Currencies, currency => currency.Id == "EUR");
         Assert.NotEqual(euro.UnitsPerDollar * 340.75, drachma.UnitsPerDollar);
-        var december = opening with { Date = new DateOnly(2000, 12, 30) };
+        var members = opening.Europe!.Countries.ToDictionary();
+        members["GRC"] = members["GRC"] with { Euro = true, EuroSince = new(2001, 1, 1), EuroRatio = 340.75 };
+        var december = opening with
+        {
+            Date = new DateOnly(2000, 12, 30),
+            Europe = opening.Europe with { Countries = members }
+        };
         var before = engine.Advance(december, shockEnabled: false);
         Assert.Equal(drachma, Assert.Single(before.Currencies, currency => currency.Id == "GRD"));
 

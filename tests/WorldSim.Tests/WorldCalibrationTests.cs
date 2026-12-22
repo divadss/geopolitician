@@ -519,7 +519,7 @@ public sealed class WorldCalibrationTests
         Check("CZE", 3300.109, 3693.519, 2814.795, 0);
         Check("SVK", 1565.194, 1258.583, 1058.118, 0.298);
 
-        var engine = new WorldEngine(scenario);
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var next = engine.Advance(engine.Create() with { Date = new(2000, 8, 31) }, true);
         Assert.Equal(3693.519, Harvest("CZE"), 6);
         Assert.Equal(1258.583, Harvest("SVK"), 6);

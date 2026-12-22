@@ -163,7 +163,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         }
         if (active)
         {
-            var responses = Responses(dispute, countries, security, date)
+            var responses = Responses(dispute, security, date)
                 .Where(r => !politics.Responses.Any(p => p.CountryId == r.CountryId && p.Decision == r.Decision)).ToImmutableArray();
             if (!responses.IsEmpty)
             {
@@ -232,7 +232,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
                 (forces[government.Id].Service?.Weariness ?? 0) / 2;
     }
 
-    private IEnumerable<ForeignResponse> Responses(DisputeState dispute, Dictionary<string, CountryState> countries,
+    private IEnumerable<ForeignResponse> Responses(DisputeState dispute,
         SecurityState security, DateOnly date)
     {
         var responded = new HashSet<string>(StringComparer.Ordinal) { dispute.SideA, dispute.SideB };

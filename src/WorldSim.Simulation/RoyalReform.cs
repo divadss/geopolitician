@@ -31,9 +31,9 @@ internal static class RoyalReform
 
     internal static (PowerBalance, InstitutionState) Advance(PowerBalance power, InstitutionState state, DateOnly date)
     {
-        if (power.CharterAdopted != null || state.Transition != null || date < new DateOnly(2001, 9, 1) ||
+        if (power.CharterAdopted != null || state.Transition != null || state.Statutes?.RoyalInitiative != true ||
             power.CrisisMonths > 0 || power.Stability < 40 || power.Loyalty < 38 || power.Legitimacy < 32 ||
-            power.CharterMonths == 0 && power.Leader.Name != King) return (power, state);
+            power.CharterMonths == 0 && power.ReformPressure < 25) return (power, state);
         var months = power.CharterMonths + 1;
         var progress = months / 78d;
         InstitutionRules Reform(InstitutionRules rules)

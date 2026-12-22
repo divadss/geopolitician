@@ -360,7 +360,11 @@ public sealed class InterventionTests
         var scenario = from == "USA" ? Source.Value with { EventSeed = 59 } : Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", cost) with { Country = from, Partner = to, Direction = -1, ConfirmWar = true };
-        var world = engine.Intervene(engine.Create(), order, Rules).World;
+        // Keep this a bilateral offshore scenario. An allied land border can open
+        // a separate ground battle even while the amphibious command is waiting.
+        var start = engine.Create();
+        start = start with { Security = start.Security! with { DefensePacts = [] } };
+        var world = engine.Intervene(start, order, Rules).World;
         world = AwaitDeclaration(engine, world, out var id);
         DisputeState Episode() => world.Security!.Disputes.Single(d => d.ActiveWarId == id);
         Assert.Empty(Episode().Battles);

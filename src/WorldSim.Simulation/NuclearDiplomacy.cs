@@ -235,6 +235,19 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         var crises = old.Crises.ToDictionary(item => item.DisputeId);
         var news = SurvivalReports(state, old, date, governments).ToList();
         if (news.Count == 0 && Report(state, old, date, governments) is { } bulletin) news.Add(bulletin);
+        // Only a confirmed use can trigger a single response. Never react to a warning
+        // or recursively react to the response. Both reports use the same crisis settlement.
+        foreach (var first in news.Where(r => r.UsedBy != null).ToArray())
+        {
+            var id = first.CountryA == first.UsedBy ? first.CountryB : first.CountryA;
+            if (!_participants.Contains(id) || !governments.TryGetValue(id, out var country) ||
+                country.Institutions?.HasState != true || state.Defense.FirstOrDefault(f => f.CountryId == id)
+                    is not { Composition: { } roster } force || force.Governance?.CanAuthorize == false ||
+                !ArmyFormations.For(roster).Any(g => g.Branch == MilitaryBranch.Navy && g.Personnel > 0)) continue;
+            var capability = NavalCapabilities.Read(rules, force, date);
+            if (Roll(first.DisputeId, "sea response", date) < capability.SecondStrike * .55)
+                news.Add(first with { UsedBy = id, EventId = first.EventId + "/response" });
+        }
         var reports = old.Reports;
         foreach (var item in news)
         {
@@ -244,6 +257,7 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             var actor = item.UsedBy ?? item.CountryA;
             events.Add(new(item.EventId, confirmed ? "nuclear_use" : "nuclear_crisis_report", date, actor, null,
                 confirmed ? "Nuclear use confirmed" : "Nuclear bombing reported",
+                item.EventId.EndsWith("/response", StringComparison.Ordinal) ? "A sea-based nuclear response was confirmed." :
                 confirmed ? "Foreign occupation threatened the state's survival. Emergency international talks begin." :
                     "Emergency consultations begin. Medical services face extra demand in both countries.",
                 prior is { ResolvedOn: null } ? prior.EventId : null,
@@ -355,7 +369,9 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             var platform = PartyPlatform.ForGovernment(definition, government, date)?.SocialProgress ?? axes?.SocialProgress ?? 50;
             var burden = emergencies.Where(item => item.CountryId == id).Sum(item => item.Burden);
             if (news.Count > 0 && news.Any(item => item.Concerns(id))) burden += 1;
-            var concern = Blend(previous.Concern, 10 + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
+            var foreignAlert = state.Defense.Where(f => f.Sustainment?.Alert > 0 &&
+                state.Disputes.Any(w => w.Opposes(id, f.CountryId))).Select(f => f.Sustainment!.Alert).DefaultIfEmpty().Max();
+            var concern = Blend(previous.Concern, 10 + 7 * foreignAlert + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
             var support = Blend(previous.DisarmamentSupport, 23 + openness * .22 + liberty * .18 + concern * .5 + platform * .17, .2);
             var elected = old.SettledMonth is not null && previous.GovernmentTerm != government.GovernmentTerm;
             var mandate = Math.Min(5, previous.Treaties.Count(Binding)) + support * .5 + platform * .2 + openness * .2 + government.GovernmentSupport * .1;

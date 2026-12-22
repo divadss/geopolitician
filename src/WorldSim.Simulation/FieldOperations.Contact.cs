@@ -10,15 +10,19 @@ internal sealed partial class FieldOperations
         .SelectMany(l => new[] { (l.From, l.To, l.BorderKm!.Value), (l.To, l.From, l.BorderKm.Value) })
         .ToLookup(x => x.Item1, x => (x.Item2, x.Value));
 
-    internal static double Frontage(double width, double boundary, int days, double rough, double effort)
+    internal const double MaxSectorKm = 600;
+    internal static double Frontage(double width, double boundary, int days, double rough, double effort) =>
+        boundary <= 0 ? width : Math.Min(MaxSectorKm, TheatreFrontage(width, boundary, days, rough, effort));
+
+    internal static double TheatreFrontage(double width, double boundary, int days, double rough, double effort)
     {
         if (boundary <= 0) return width;
         var maturity = Unit((days - 60) / 120d) * effort;
         // A limited incursion uses only part of a long boundary. Deeper
         // penetration can fan out beyond the original crossing.
         var accessible = boundary * (1 - .55 * rough);
-        return Math.Clamp(width + (.2 + .55 * maturity) *
-            (Math.Clamp(accessible, width * .35, width * (1.35 + maturity)) - width), 1, 600);
+        return Math.Max(1, width + (.2 + .55 * maturity) *
+            (Math.Clamp(accessible, width * .35, width * (1.35 + maturity)) - width));
     }
 
     internal static int ContactDays(FieldFront? previous, DateOnly date, ImmutableArray<ContactSector> sectors)

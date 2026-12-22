@@ -293,6 +293,8 @@ def export(annual, folder):
             years, counts = annual_events(sample, prior)
             exposure += years
             prior = sample
+            for code in sample.get("withoutTerritory", []):
+                previous.pop(code, None)
             for c in sample["focus"]:
                 code = c["id"]
                 d = sample["domains"].get(code, {})

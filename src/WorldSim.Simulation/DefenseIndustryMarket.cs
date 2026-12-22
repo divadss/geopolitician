@@ -47,7 +47,8 @@ internal sealed partial class DefenseIndustryMarket
         public IndustryPartnership? Program;
         public double Imports, Exports, Domestic;
         public string Id => Force.CountryId;
-        private readonly double _capacity = firms.Sum(f => f.Capacity);
+        private readonly double _capacity = firms.Sum(f => f.Capacity) *
+            (force.Sustainment is { } w ? (1 + .42 * w.Conversion) * w.SkilledLabour : 1);
         public double Room => Math.Max(0, _capacity - Exports - Domestic);
         public double Open => (Government.Institutions?.Practice.Axes.Economic.Trade ?? 50) / 100;
     }

@@ -57,7 +57,7 @@ internal sealed partial class PoliticalMonth
         var interim = state.NationalOffice?.Affiliation == CivilTransition.Interim ||
             state.ParliamentaryOffices?.HeadOfGovernment.Affiliation == CivilTransition.Interim ||
             state.ExecutiveCycle?.Officeholder.Acting == true && old?.Pillar == CivilTransition.Interim;
-        var royal = country.Id == "BTN" && state.Institutions?.Government?.NewConstitution != true && state.NationalOffice?.Affiliation != CivilTransition.Civilian && !interim;
+        var royal = Charter.RoyalInitiative && state.Institutions?.Government?.NewConstitution != true && state.NationalOffice?.Affiliation != CivilTransition.Civilian && !interim;
         if (royal) regime = old?.CharterAdopted == null ? opening : "Constitutional monarchy";
         if (interim) regime = "Transitional government";
 
@@ -186,7 +186,7 @@ internal sealed partial class PoliticalMonth
         if (crisis == 0 && old?.CrisisMonths > 0) Record("Crisis resolved", "Institutional support recovered.");
         var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
-        if (country.Id == "CHE") holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
+        if (Charter.Council) holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
         if (state.Institutions?.Government is { NewConstitution: true })
             holder = state.NationalOffice?.Name ?? state.NationalOffice?.Affiliation;
         if (royal) holder = state.ParliamentaryOffices?.HeadOfState.Name ?? state.NationalOffice?.Name ?? country.Leadership?.Opening.Holder;
@@ -205,13 +205,13 @@ internal sealed partial class PoliticalMonth
             incumbent.Influence * incumbent.Loyalty * .75;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
-        if (country.Id == "CHE") succession = false;
+        if (Charter.Council) succession = false;
         if (country.Id == "FSM")
             succession = CongressRenewal(leader, support, approval);
         if (country.Id is "MCO" or "VAT")
             succession = internalOffice && leader.Health < 23;
         if (royal) succession = leader.Health < 23 || leader.Age >= 65 ||
-            leader.Name == RoyalReform.King && leader.Age >= 51 && old?.CharterMonths >= 54 && stability >= 40;
+            leader.Age >= 55 && old?.CharterMonths >= 54 && stability >= 40;
         if (state.Institutions?.Government is { NewConstitution: true }) succession = false;
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;

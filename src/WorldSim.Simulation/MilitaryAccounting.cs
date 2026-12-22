@@ -186,7 +186,8 @@ internal static class MilitaryAccounting
                         eligible != null && !emergency ? 2 : 1, emergency);
                 limit = Math.Min(limit, training);
                 if (state.Governance?.CanAuthorize != false)
-                    callups = Math.Min(reservePool, Math.Min(limit, (int)room));
+                    callups = Math.Min(Math.Max(0, reservePool - (state.Sustainment?.PersonnelAbroad ?? 0)),
+                        Math.Min(limit, (int)room));
                 if (callups > 0) cohorts = cohorts.Add(new(month, callups));
             }
             else if (!mobilizing)

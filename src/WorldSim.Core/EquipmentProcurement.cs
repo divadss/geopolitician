@@ -45,7 +45,7 @@ public static class EquipmentMarket
         new(EquipmentType.AttackHelicopters, MilitaryBranch.Air, 4, 5),
         new(EquipmentType.SurfaceCombatants, MilitaryBranch.Navy, 70, 90),
         new(EquipmentType.PatrolAndSupportShips, MilitaryBranch.Navy, 7, 18),
-        new(EquipmentType.AircraftCarriers, MilitaryBranch.Navy, 700, 600),
+        new(EquipmentType.AircraftCarriers, MilitaryBranch.Navy, 3200, 1200),
         new(EquipmentType.Submarines, MilitaryBranch.Navy, 95, 45)
     ]);
 

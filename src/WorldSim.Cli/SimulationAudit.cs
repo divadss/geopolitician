@@ -621,6 +621,8 @@ internal static class SimulationAudit
                 samples.Add(new
                 {
                     world.Date,
+                    withoutTerritory = focus.Keys.Where(id => !owners.ContainsValue(id) &&
+                        !world.Countries.Any(c => c.Id == id && c.Development != null)).ToArray(),
                     domains = world.Date.Month == 1 ? domains?.CloseYear() : null,
                     population,
                     energyTrade = world.Power?.Countries.Values is { } powerBooks ? new

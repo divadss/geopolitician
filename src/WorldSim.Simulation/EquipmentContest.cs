@@ -10,6 +10,7 @@ internal static class EquipmentContest
         IReadOnlyList<BattleParticipation> b, SecurityDefinition rules, IReadOnlyDictionary<string, DefenseState> forces,
         bool includesNavalEquipment, DateOnly date)
     {
+        var naval = new Dictionary<string, NavalCapabilities>();
         var first = Inventory(a);
         var second = Inventory(b);
         var rows = new List<EquipmentComparison>();
@@ -46,8 +47,27 @@ internal static class EquipmentContest
                     .Concat(EquipmentRoster.PurchasesAt(forces.GetValueOrDefault(member.CountryId), date))
                     .Where(item => item.Count is not null &&
                         (includesNavalEquipment || !EquipmentRoster.UsesFleetRegister(item.Category))),
-                (member, entry) => new Contribution(member.CountryId, member.AllocatedShare, entry))
+                (member, entry) => new Contribution(member.CountryId, member.AllocatedShare, Deployed(member.CountryId, entry)))
                 .ToLookup(item => item.Entry.Category);
+
+        EquipmentInventoryEntry Deployed(string id, EquipmentInventoryEntry entry)
+        {
+            if (entry.Category != EquipmentCategory.Submarines || entry.Groups == null ||
+                rules.EquipmentEstimates == null || !forces.TryGetValue(id, out var force)) return entry;
+            if (!naval.TryGetValue(id, out var fleet))
+                naval[id] = fleet = NavalCapabilities.Read(rules, force, date);
+            var reserve = fleet.Strategic;
+            // Keep the strategic reserve out of both type comparisons and cross-category matches.
+            var groups = entry.Groups.Select(g =>
+            {
+                var active = g.ReadyCount ?? g.Count;
+                var held = Math.Min(active, reserve);
+                reserve -= held;
+                return g with { ReadyCount = active - held };
+            }).ToArray();
+            naval[id] = fleet with { Strategic = reserve };
+            return entry with { Groups = groups };
+        }
 
         void CompareQuantities(EquipmentCategory category, EquipmentCategory opposing)
         {

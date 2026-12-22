@@ -101,7 +101,11 @@ internal static class PopulationDynamics
                 parents += bands[i + 3] * (early[i] + d.Education * (late[i] - early[i]));
         }
         else parents = ages.WorkingAge * .7;
-        var familySize = 1.48 + .74 * (1 - d.Education) + .28 * (1 - d.Health);
+        // An opening generation cannot instantly converge to the same family size.
+        // Retain more of the inherited age profile where schooling and care are scarce.
+        var inherited = Math.Clamp((ages.InitialChildShare - .23) / .20, -.30, 1);
+        var familySize = 1.49 + .65 * (1 - d.Education) + .23 * (1 - d.Health)
+            + inherited * (.50 + 1.55 * (1 - d.Education));
         familySize *= Math.Clamp(1 + .16 * (d.FertilityFactor - .85), .94, 1.06);
         var births = .49 * parents / total * familySize / 35 *
             (1 - .15 * d.Observation.Shortfall - .05 * (1 - d.Observation.Employment));
@@ -114,7 +118,7 @@ internal static class PopulationDynamics
 
     internal static double CohortWeight(DateOnly month, int lastObservedYear)
     {
-        var years = month.Year - Math.Max(2025, lastObservedYear) - 1 + month.Month / 12d;
+        var years = month.Year - lastObservedYear - 1 + month.Month / 12d;
         return years <= 0 ? 0 : 1 - Math.Exp(-years / 9);
     }
 

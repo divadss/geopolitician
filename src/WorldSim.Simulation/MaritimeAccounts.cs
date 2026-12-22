@@ -84,7 +84,8 @@ internal static class MaritimeAccounts
         var updated = navy with { Operations = navy.Operations + extra, Investment = capital };
         return state with
         {
-            Navy = new(fleets, navy.Spent.HasValue ? extra : null, capital.HasValue ? local : null, domestic),
+            Navy = new(fleets, navy.Spent.HasValue ? extra : null, capital.HasValue ? local : null, domestic)
+            { YardOrdersUsd = rate > 0 ? local / rate : 0 },
             Composition = composition with { Services = composition.Services.Replace(navy, updated) }
         };
     }

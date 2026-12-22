@@ -6,18 +6,18 @@ internal enum TradeSector { Energy, Industry, Services, Investment, Payments }
 
 internal static class TradeAccess
 {
-    internal static readonly DateOnly Unification = new(2002, 3, 1);
-
-    internal static ExchangeWindow? Rates(string id, DateOnly month, double quote)
+    internal static ExchangeWindow? Rates(MonetaryMandate? mandate, ExternalAccounts? previous, double quote)
     {
-        if (id != "IRN") return null;
-        if (month >= Unification) return new(quote, quote, quote);
-        // Preferential allocations were pegged, non-priority purchases cleared
-        // close to the exchange market. National accounts use their own divisor.
-        return new(1765, Math.Max(quote, 7900), quote);
+        if (mandate is not { Official: > 0, Commercial: > 0 }) return null;
+        var old = previous?.Rates;
+        if (old == null) return new(mandate.Official.Value, Math.Max(quote, mandate.Commercial.Value), quote);
+        var cover = Math.Clamp(previous!.LiquidUsd / Math.Max(.001, previous.ImportsUsd * 4), 0, 1);
+        var progress = Math.Clamp(.12 * cover * previous.Credibility - Math.Abs(previous.ExchangePressure), 0, .1);
+        var gap = 1 - old.Official / old.Commercial;
+        if (gap < .025 || previous.FloatingAfterCrisis) return new(quote, quote, quote);
+        var commercial = Math.Max(quote, old.Commercial + (quote - old.Commercial) * progress);
+        return new(commercial * (1 - gap * (1 - progress)), commercial, quote);
     }
-
-    internal static double Convergence(DateOnly month) => month < Unification ? .003 : 0;
 
     // US primary restrictions (EO 12957, 12959 and 13059). Approximate
     // exceptions for licensed services; humanitarian flows settle separately.
@@ -28,7 +28,7 @@ internal static class TradeAccess
         return sector switch
         {
             TradeSector.Services => .08,
-            TradeSector.Payments => month < new DateOnly(2008, 11, 1) ? .25 : .05,
+            TradeSector.Payments => .25,
             _ => 0
         };
     }

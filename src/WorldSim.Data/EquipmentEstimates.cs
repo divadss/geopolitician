@@ -45,7 +45,14 @@ internal static class EquipmentEstimates
             var country = countries[row.Key];
             return new EquipmentEstimate(scenario.Start, counts[0], counts[1], counts[2], counts[3], counts[4],
                 counts[5], counts[6], counts[7], counts[8], counts[9], TechBaseline(country, rates[country.CurrencyId]),
-                country.Id switch { "USA" or "RUS" or "CHN" => 5, _ => 0 });
+                // Include tactical strike aircraft in this pool as well as long-range bombers.
+                country.Id switch
+                {
+                    "USA" or "RUS" or "CHN" => 5,
+                    "PRK" => 10,
+                    "AUS" or "GBR" or "DEU" or "ITA" or "IRN" or "UKR" => 7,
+                    _ => 0
+                });
         }, StringComparer.Ordinal);
         return security with { EquipmentEstimates = estimates };
     }

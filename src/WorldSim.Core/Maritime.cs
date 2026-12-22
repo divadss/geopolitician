@@ -7,7 +7,10 @@ public sealed record FleetEntry(string Id, string Home, int Personnel, double Ag
     ImmutableArray<FleetMonth> History);
 public sealed record FleetMonth(DateOnly Month, string Location, int Personnel, double AgeYears, double? Spending);
 public sealed record NavyLedger(ImmutableArray<FleetEntry> Fleets, double? AgeCost, double? LocalOrders,
-    ImmutableArray<Shipyard> Yards);
+    ImmutableArray<Shipyard> Yards)
+{
+    public double YardOrdersUsd { get; init; }
+}
 public sealed record Shipyard(string RegionId, int Jobs, double CapacityUsd, double OutputUsd);
 
 public sealed record MaritimeMonth(DateOnly Month, ImmutableArray<PassageReport> Passages,

@@ -20,7 +20,7 @@ internal sealed partial class PoliticalMonth
 
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
-        if (country.Id == "CHE") return SwissInstitutions.Council(update ?? state.Assembly, parties);
+        if (Charter.Council) return SwissInstitutions.Council(update ?? state.Assembly, parties);
         if (update == null && prior is not null &&
             (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement == "Caretaker") && power.CrisisMonths != 3)
@@ -71,7 +71,7 @@ internal sealed partial class PoliticalMonth
             var allies = reform ? "servants-of-irans-construction" : "society-of-combatant-clergy";
             lead = parties.FirstOrDefault(p => p.Id == president) ?? parties.FirstOrDefault(p => p.Id == allies) ?? lead;
         }
-        var partner = parties.Where(p => country.Id == "CHE" && cabinet.Any(m => m.Party == p.Name) || presidential?.Partners.Contains(p.Id) == true ||
+        var partner = parties.Where(p => Charter.Council && cabinet.Any(m => m.Party == p.Name) || presidential?.Partners.Contains(p.Id) == true ||
             assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
@@ -123,7 +123,7 @@ internal sealed partial class PoliticalMonth
                 if (congress != null && !council)
                     upper = FederalPolitics.SenateVotes(congress, regions, parties, bill,
                         p => bill.Direction < 0 ? 100 - Position(p.Program, bill.Title) : Position(p.Program, bill.Title), seed);
-                double? referendum = bill.Title == "Electoral safeguards" && axes.DirectParticipation > 45 && country.Id != "CHE" ?
+                double? referendum = bill.Title == "Electoral safeguards" && axes.DirectParticipation > 45 && !Charter.Referenda ?
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
@@ -165,7 +165,7 @@ internal sealed partial class PoliticalMonth
                     passed &= state.GovernmentSupport >= 55 && (country.Id != "AUT" || 3 * yes >= 2 * total);
                     bills[i] = bills[i] with { Status = passed ? "Adopted" : "Rejected" };
                 }
-                if ((country.Id == "CHE" || country.Id == "IRL" && neutrality) && passed)
+                if ((Charter.Referenda || country.Id == "IRL" && neutrality) && passed)
                 {
                     var mandatory = neutrality || bill.Title is "Electoral safeguards" or "Executive powers";
                     bills[i] = bills[i] with
@@ -233,7 +233,7 @@ internal sealed partial class PoliticalMonth
         if (Attacked && mandate && prior?.DefenseMandate != true && state.GovernmentSupport >= 55 &&
             !bills.Any(b => b.Title == "Collective defence mandate" && b.Proposed.Year >= date.Year - 2))
             bills.Add(new("Collective defence mandate", date, null, 0, 0, "Proposed", 0));
-        if (country.Id == "CHE" && mandate && date.Month == 6 &&
+        if (Charter.Referenda && mandate && date.Month == 6 &&
             !bills.Any(b => b.Status == "Public consultation" && b.PublicVote?.Kind == "Popular initiative"))
         {
             var sponsor = parties.Where(p => p.Admitted && !partner.Contains(p)).MaxBy(p => p.Support);

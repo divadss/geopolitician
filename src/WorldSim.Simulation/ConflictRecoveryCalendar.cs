@@ -105,7 +105,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         Math.Clamp(removed - casualties, 0, surrendered);
 
     public SecurityState CountServiceLosses(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
-        MigrationState? migration, List<ServiceChange> changes, SecurityState previousDay, IReadOnlyList<RegionState>? regions = null)
+        MigrationState? migration, List<ServiceChange> changes, SecurityState previousDay, IReadOnlyList<RegionState>? regions = null, MaritimeMonth? shipping = null)
     {
         var rules = definition.ServiceLosses ?? [];
         // Crew estimates from the field ledger must precede separate raid losses.
@@ -117,6 +117,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             state.Disputes.Any(d => d.PeaceOn == null && d.Campaign is { Engaged.Length: > 0 }) ||
             state.StrategicHistory?.Any(r => r.Incident.On == date && (r.AirRaid != null || r.MissileFlight != null)) == true))
             state = ResolveCrewLosses(state, previousDay, date, claims, events);
+        if (scenario.Id == "world-2000" && date.DayNumber % 7 == 0 &&
+            (state.Disputes.Any(w => w.WarSince != null && w.PeaceOn == null) || state.Defense.Any(f => f.Approaches != null)))
+            state = Patrols(state, date, claims, events, shipping);
         if (state.BattleUpdates.IsDefaultOrEmpty && claims.Count == 0) return state;
         // Landed troops already exposed in a field battle must not be charged again offshore.
         var landed = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
@@ -608,14 +611,16 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     return 1 + (factor - 1) * Math.Clamp(gap / 36d, 0, 1);
                 }
                 // Historical rates already reflect contemporary family policy.
-                var owner = countries[_home[rate.RegionId]].Id;
-                var policy = DevelopmentPlanning.ChildLimit(owner, month);
-                var observed = DevelopmentPlanning.ChildLimit(owner, new DateOnly(born?.Year ?? scenario.Start.Year, 1, 1));
-                var change = DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) /
-                    DevelopmentPlanning.BirthWeight(rate.RegionId, observed, .5);
+                var home = countries[_home[rate.RegionId]];
+                var law = Legislation.Current(home.Institutions);
+                var policy = law.ChildLimit;
+                var observed = scenario.OpeningLaws?.GetValueOrDefault(home.Id)?.ChildLimit;
+                var enforcement = Math.Clamp((home.Society?.Administration ?? 50) / 75, 0, 1);
+                var change = DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5, enforcement) /
+                    DevelopmentPlanning.BirthWeight(rate.RegionId, observed, .5, enforcement);
                 birthRate *= Blend(born?.Year, development.FertilityFactor * change);
                 deathRate *= Blend(died?.Year, development.MortalityFactor);
-                if (scenario.GlobalCalibration && month.Year > 2025)
+                if (scenario.GlobalCalibration && month.Year > scenario.Start.Year)
                 {
                     var cohort = PopulationDynamics.CohortRates(development);
                     var nation = countries[_home[rate.RegionId]];
@@ -623,7 +628,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     var income = development.Observation.RealOutputUsd * 12e6 / Math.Max(1L, development.Observation.Population);
                     var means = Math.Clamp(Math.Log(1 + income / 3000) / 3, 0, 1);
                     var life = nation.Progress?.LifeExpectancy ?? 70;
-                    var families = Math.Clamp(1 - .30 * affordability + .035 * (means - .4) +
+                    var families = Math.Clamp(1 + (home.Budget?.PaymentArrears is > 0 ? 0 : law.FamilySupport) - .30 * affordability + .035 * (means - .4) +
                         .025 * NationalReviewModel.Policy(nation, "Households"), .85, 1.08);
                     var survival = Math.Clamp(1 - .006 * (life - 70) - .03 * (means - .4), .86, 1.18);
                     var birthWeight = PopulationDynamics.CohortWeight(month, born?.Year ?? scenario.Start.Year);
@@ -632,7 +637,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     // by the old fertility and mortality adjustment a second time.
                     var localBirths = anchor?.BirthRate is > 0 ? rate.AnnualBirthRate / anchor.BirthRate.Value : 1;
                     var localDeaths = anchor?.DeathRate is > 0 ? rate.AnnualOrdinaryDeathRate / anchor.DeathRate.Value : 1;
-                    birthRate += birthWeight * (cohort.Births * families * localBirths * DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) - birthRate);
+                    birthRate += birthWeight * (cohort.Births * families * localBirths * DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5, enforcement) - birthRate);
                     deathRate += deathWeight * (cohort.Deaths * survival * localDeaths - deathRate);
                 }
             }

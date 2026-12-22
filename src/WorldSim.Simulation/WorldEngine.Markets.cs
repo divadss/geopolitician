@@ -454,11 +454,11 @@ public sealed partial class WorldEngine
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var anchor = _currencyAnchors[currency];
-            var pegged = FixedRate(currency, old?.External, month);
+            var pegged = FixedRate(currency, old?.External);
             var pegSpread = pegged && _cashIssuers[currency] < 0
                 ? opening.Currencies[currency].PolicyRate - opening.Currencies[anchor].PolicyRate : 0;
             var band = _scenario.Id == "world-2000" && quote > 0 && _euro >= 0 &&
-                opening.Currencies[currency].Id == "DKK" && old?.External.FloatingAfterCrisis != true;
+                _scenario.Mandate(opening.Currencies[currency].Id)?.EuroParity > 0 && old?.External.FloatingAfterCrisis != true;
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
             var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
@@ -474,7 +474,7 @@ public sealed partial class WorldEngine
             external = external with
             {
                 Other = flow.Other,
-                Rates = _scenario.Id == "world-2000" ? TradeAccess.Rates(country.Id, month, quote) : null
+                Rates = _scenario.Id == "world-2000" ? TradeAccess.Rates(_scenario.Mandate(opening.Currencies[currency].Id), old?.External, quote) : null
             };
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
@@ -491,7 +491,7 @@ public sealed partial class WorldEngine
             {
                 var closingQuote = world.Currencies[currency];
                 var previousPrices = comparable.Length > 0 ? comparable[^1].Prices : month == _scenario.Start ? 1 : point.Prices;
-                crisis = FinancialCrises.Close(country, month, treasury, finance, external, funding,
+                crisis = FinancialCrises.Close(country, treasury, finance, external, funding,
                     closingQuote.UnitsPerDollar, point.Prices / Math.Max(.000001, previousPrices) - 1,
                     !commonCurrency && closingQuote.Id != "USD");
                 if (crisis is { } shock)

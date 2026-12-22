@@ -28,6 +28,14 @@ public sealed partial class WorldIntegrationTests
             var campaign = war.Campaign!;
             Assert.Contains("CHN", campaign.Initiators);
             Assert.NotNull(campaign.Theatre);
+            if (i == 0)
+            {
+                var joint = Assert.Single(campaign.Commands ?? []);
+                Assert.Equal("CHN", joint.Country);
+                Assert.NotEqual(campaign.Theatre.Coast, joint.Theatre.Coast);
+                Assert.DoesNotContain("CHN", campaign.ForMember("RUS").Initiators);
+                Assert.Equal(campaign.Id, campaign.ForMember("CHN").Id);
+            }
             if (campaign.LandingBattle == null) continue;
             var beach = war.Battles.Single(b => b.Id == campaign.LandingBattle);
             Assert.Equal(campaign.Theatre.Coast, beach.RegionId);

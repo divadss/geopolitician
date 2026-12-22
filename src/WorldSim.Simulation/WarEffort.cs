@@ -33,7 +33,7 @@ internal static class WarEffort
         force.Governance?.CanAuthorize != false && force.Governance?.CanContinue != false &&
         war is { PeaceOn: null, Surrender: null, Campaign: null, DomesticOpposition: null } &&
         Level(war) >= .6 && !WarStrategyCalendar.Paused(war) &&
-        war.Chronicle!.Strategy!.Members.Any(m => m.Country == id && m.Left == null && !m.OpenToPeace &&
+        war.Chronicle!.Strategy!.Members.Any(m => m.Country == id && m.Left == null &&
             m.Primary.Progress < 85 && m.Support >= 35 && m.Exhaustion < 55 &&
             m.Primary.Goal is "Weaken opponent" or "Territorial control" or "Unification" or "Resource access" or "Regime change") &&
         war.Battles.Any(b => RecoveredBorder(b, id, war.SideA, date));
@@ -82,7 +82,7 @@ internal static class WarEffort
             war.Surrender != null || war.Chronicle?.Strategy is not { Accepted: false, FrozenSince: null } strategy ||
             WarStrategyCalendar.Secured(war)) return 0;
         var member = strategy.Members.FirstOrDefault(m => m.Country == attacker && m.Left == null);
-        if (member == null || member.OpenToPeace || member.Primary.Progress >= 90) return 0;
+        if (member == null || member.Primary.Progress >= 90) return 0;
         return Math.Clamp((70 - member.Exhaustion) / 45, 0, 1) * Math.Clamp((member.Support - 20) / 30, 0, 1)
             * Math.Clamp((90 - member.Primary.Progress) / 45d, 0, 1);
     }
@@ -106,7 +106,7 @@ internal static class WarEffort
         force != null && force.Governance?.CanContinue != false && war.Surrender == null &&
         war.Chronicle is { Strategy.Accepted: false } history && !ConflictEvolution.Approved(history) &&
         history.Strategy.Members.Any(m => m.Country == force.CountryId && m.Left == null && m.ContinueUntil >= date &&
-            !m.OpenToPeace && m.Support >= 35 && m.Exhaustion < 75);
+            m.Support >= 35 && m.Exhaustion < 75);
 
     // Naval engagements can keep QuietDays at zero for years after a lost
     // beachhead. A new approved destination or any open front cancels this

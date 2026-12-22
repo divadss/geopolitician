@@ -40,18 +40,12 @@ internal static class ElectoralAlliances
         a.Organization?.Bloc is { } bloc && b.Organization?.Bloc == bloc;
 
     // Endorse a common district candidate without merging membership, manifestos or list votes.
-    internal static void Endorse(List<PoliticalParty> parties, PartySystem? memory, DateOnly date)
+    internal static void Endorse(List<PoliticalParty> parties, PartySystem? memory)
     {
         var blocs = new Dictionary<string, List<PoliticalParty>>();
         foreach (var p in parties.Where(x => x.Admitted).OrderByDescending(x => x.Support))
         {
-            var origin = Origin(p.Id);
-            var name = origin ?? (p.Id switch
-            {
-                "IT47" when date.Year >= 2001 => "House of Freedoms",
-                "IN14" or "IN35" or "IN31" or "IN48" or "IN83" when date.Year >= 2004 => "Congress alliance",
-                _ => null
-            });
+            var name = Origin(p.Id);
             if (name == null) continue;
             if (!blocs.TryGetValue(name, out var group)) blocs[name] = group = [];
             if (group.Any(q => (memory?.Trust(q.Id, p.Id) ?? 50) < 25 || p.Program.Distance(q.Program) > 29)) continue;
@@ -66,15 +60,9 @@ internal static class ElectoralAlliances
         }
     }
 
-    internal static int DistrictCount(PoliticalSystem system, string id, DateOnly date, int seats)
+    internal static int DistrictCount(PoliticalSystem system, int seats)
     {
-        if (id == "THA") return Math.Min(seats, 400);
-        if (id == "ITA")
-        {
-            if (date.Year <= 2005) return (int)Math.Round(seats * 475d / 630);
-            if (date.Year < 2018) return 0;
-            return (int)Math.Round(seats * (date.Year < 2022 ? 232d / 630 : 147d / 400));
-        }
+        if (system.Act?.Districts is { } districts) return Math.Clamp(districts, 0, seats);
         return system.Method switch
         {
             "Plurality" or "Two rounds" or "Alternative vote" or "Transferable vote" => seats,
@@ -106,14 +94,14 @@ internal static class ElectoralAlliances
     }
 
     internal static Dictionary<string, int> ItalianLists(Dictionary<string, double> votes, PoliticalParty[] parties,
-        Dictionary<string, int> district, int seats, DateOnly date)
+        Dictionary<string, int> district, int seats, string listRule, double threshold = 4)
     {
         var total = votes.Values.Sum();
-        if (date.Year <= 2005)
+        if (listRule == "Offset")
         {
             // Approximate scorporo with district seat shares where individual runner-up votes are unavailable.
             var discount = .55 * total / Math.Max(1, district.Values.Sum());
-            var lists = votes.Where(x => x.Value >= .04 * total)
+            var lists = votes.Where(x => x.Value >= threshold / 100 * total)
                 .ToDictionary(x => x.Key, x => Math.Max(.05 * x.Value, x.Value - district.GetValueOrDefault(x.Key) * discount));
             return PoliticalBallots.Divide(lists.Count > 0 ? lists : votes, seats, 0);
         }
@@ -127,20 +115,20 @@ internal static class ElectoralAlliances
             var combined = members.Values.Sum();
             if (members.Count > 1 && combined >= .10 * total)
             {
-                var cutoff = (date.Year < 2018 ? .02 : .03) * total;
+                var cutoff = (listRule == "Majority bonus" ? .02 : .03) * total;
                 var lists = members.Where(x => x.Value >= cutoff).ToDictionary();
-                if (date.Year < 2018 && lists.Count < members.Count)
+                if (listRule == "Majority bonus" && lists.Count < members.Count)
                 {
                     var runnerUp = members.Where(x => x.Value < cutoff).MaxBy(x => x.Value);
                     lists[runnerUp.Key] = runnerUp.Value;
                 }
                 if (lists.Count == 0) continue;
                 listsByGroup[group.Key] = lists;
-                eligible[group.Key] = date.Year < 2018 ? combined :
+                eligible[group.Key] = listRule == "Majority bonus" ? combined :
                     members.Values.Where(x => x >= .01 * total).Sum();
             }
             else
-                foreach (var (id, value) in members.Where(x => x.Value >= (date.Year < 2018 ? .04 : .03) * total))
+                foreach (var (id, value) in members.Where(x => x.Value >= (listRule == "Majority bonus" ? .04 : .03) * total))
                 {
                     eligible[id] = value;
                     listsByGroup[id] = new() { [id] = value };
@@ -148,7 +136,7 @@ internal static class ElectoralAlliances
         }
         if (eligible.Count == 0) return PoliticalBallots.Divide(votes, seats, 0);
         var allocation = PoliticalBallots.Divide(eligible, seats, 0);
-        if (date.Year < 2018 && eligible.Count > 1)
+        if (listRule == "Majority bonus" && eligible.Count > 1)
         {
             var winner = eligible.MaxBy(x => x.Value).Key;
             var floor = (int)Math.Round(seats * 340d / 630);

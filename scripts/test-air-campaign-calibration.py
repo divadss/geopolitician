@@ -26,6 +26,41 @@ class AirCampaignCalibration(unittest.TestCase):
         self.assertEqual({2000, 2010, 2025}, {c[4] for c in audit.cases("technology")})
         self.assertEqual({(a, b, 17, 1827, 2025) for a, b in audit.WARS}, set(audit.cases("modern")))
 
+    def test_coalition_checks_transport_repeated_battles_and_national_totals(self):
+        self.assertEqual([case for case in audit.cases("wars") if case[1] == "USA"], audit.cases("coalition"))
+        entry = dict(MovementUsed=20, MovementCapacity=20, Date="2000-01-03",
+                     country="A", operationPlan=dict(Coast="north"))
+        data = dict(Strategy=dict(Members=[dict(Killed=4), dict(Killed=3)]), ServiceDeaths=7,
+                    deployment=[entry, dict(entry, country="B", operationPlan=dict(Coast="south"))],
+                    regions=[dict(Id="one", RegionId="north"), dict(Id="two", RegionId="north")],
+                    peakFronts=1, lastGroundContact=None, airReinforcements=15, seaReinforcements=25)
+        row = audit.expedition_summary(data, "example")
+        self.assertEqual((1, 1, 15, 25), (row["distinct_coast_days"], row["reopened_regions"],
+                                          row["air_reinforcements"], row["sea_reinforcements"]))
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            audit.expedition_summary(dict(data, regions=[data["regions"][0]] * 2), "example")
+        with self.assertRaisesRegex(ValueError, "deaths"):
+            audit.expedition_summary(dict(data, ServiceDeaths=6), "example")
+        with self.assertRaisesRegex(ValueError, "Overbooked"):
+            audit.expedition_summary(dict(data, deployment=[dict(entry, MovementUsed=21)]), "example")
+
+    def test_separate_commands_must_not_count_the_same_battle_twice(self):
+        lane = dict(Battle="one", Lane=0, Km=5, A=20, B=30, Hours=1)
+        front = dict(Sections=[lane], Active=True, Km=5, Density=10)
+        day = dict(Date="2000-01-03", active=2, inactive=0, opposedRegions=1, km=10, sea=[], landings=0,
+                   fronts=[front, dict(front, Sections=[dict(lane, Lane=1)])])
+        data = dict(opposedDays=1, regional=dict(frontDays=[day], peakActive=2, peakInactive=0,
+                    peakOpposedRegions=1, simultaneousActive=1, multiRegionDays=0, peakSea=0, air=[],
+                    peakLandings=0, parallelLandingDays=0))
+        result = audit.regional_summary(data)
+        self.assertEqual((2, 1), (result["peak_active"], result["peak_opposed_regions"]))
+        day["fronts"][1] = front
+        with self.assertRaisesRegex(ValueError, "repeated sector"):
+            audit.regional_summary(data)
+        front["Density"] = 20
+        with self.assertRaisesRegex(ValueError, "density"):
+            audit.regional_summary(data)
+
     def test_follow_up_is_limited_by_the_horizon(self):
         data = sample()
         with self.assertRaisesRegex(ValueError, "Incomplete"):

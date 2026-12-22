@@ -21,14 +21,14 @@ internal static class ForcePlanning
 
     // One national pool. All requests are evaluated against the same morning roster.
     internal static ForceBudget? Review(DefenseState force, DisputeState[] wars, FormationFront[] fronts,
-        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date)
+        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date, RegionalOperations? regions = null)
     {
         if (wars.Length == 0 || force.ActivePersonnel is not > 0 || force.Composition == null) return null;
         var active = force.ActivePersonnel.Value;
         var id = force.CountryId;
         var roster = ArmyFormations.For(force.Composition);
         var other = roster.Where(g => g.Mission is { } m && !FormationDeployments.Staged(g) &&
-            !wars.Any(w => w.Campaign?.Id == m.BattleId || w.Battles.Any(b => b.Id == m.BattleId)))
+            !wars.Any(w => w.Campaign?.Owns(m.BattleId) == true || w.Battles.Any(b => b.Id == (m.Lift?.LandingBattle ?? m.BattleId))))
             .Sum(g => g.Personnel);
         var threat = 0d;
         var shortage = 0d;
@@ -89,21 +89,25 @@ internal static class ForcePlanning
             var review = last == null || date.DayNumber - last.Reviewed.DayNumber >= 7 ||
                 blocked == 14 || previous?.Interruption != interruption;
             var arrivals = roster.Where(g => g.Mission is { } m &&
-                (m.BattleId == group.Key || areas.Any(f => f.BattleId == (m.Lift?.LandingBattle ?? m.BattleId))) &&
+                (m.BattleId == group.Key || war.Campaign?.Owns(m.BattleId) == true || areas.Any(f => f.BattleId == (m.Lift?.LandingBattle ?? m.BattleId))) &&
                 (m.Lift is { Returning: false, Remaining: > 0 and <= 7 } l && l.Loaded >= g.Personnel ||
                 g.Movement is { WaitingDays: 0 } travel && travel.ArrivesOn.DayNumber <= date.DayNumber + 7))
                 .Sum(g => g.Personnel);
             var missing = Math.Max(0, wanted - (previous?.Assigned ?? 0));
             var phase = interruption is "Ceasefire" or "Operational pause" || exhaustion >= 75 ? "Reorganize" :
                 areas.Length == 0 ? "Prepare" : interruption != null ? "Assemble" : "Combat";
-            var alternative = blocked < 14 ? null : areas.Any(f => f.Condition is { Routes: > 0, Isolation: 0 })
+            var alternative = days >= 42 && areas.Length == 0 ? "Review approaches" :
+                blocked < 14 ? null : areas.Any(f => f.Condition is { Routes: > 0, Isolation: 0 })
                 ? "Redirect" : "Seek access";
             var order = new CampaignOrder(last?.Approved ?? date, review ? date : last!.Reviewed, phase,
                 missing, arrivals, (int)Math.Ceiling(wanted / 100d),
                 CampaignModel.Consumption(wanted, .4, phase == "Combat" ? .75 : .2, 0).Tons, blocked, alternative);
-            var priority = 1 + urgency + .2 * missing / Math.Max(1, wanted);
+            // Retain a staging allowance, but a persistently blocked route
+            // should not tie up the reserve needed by another active theatre.
+            var priority = (1 + urgency + .2 * missing / Math.Max(1, wanted)) *
+                ReservePriority(previous, areas.Any(f => f.Contact > 0));
             needs.Add((new TheatreBudget(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption)
-            { Order = order }, priority, areas));
+            { Order = order, LogisticsDays = LogisticsDays(previous, force) }, priority, areas));
         }
         var home = (int)(active * Math.Clamp(.26 + .1 * threat - .23 * intensity, .05, .36));
         var reserve = (int)(active * (.12 - .07 * intensity));
@@ -117,18 +121,49 @@ internal static class ForcePlanning
                 pool * (priority * budget.Requested / Math.Max(1, weight)) + 1e-7)));
             pool -= allocation;
             weight -= priority * budget.Requested;
-            double Score(FormationFront f) => Math.Max(.001, f.Commitment) * (f.Objective ? 1.5 : 1) *
+            double Need(FormationFront f)
+            {
+                if (regions == null || f.Limited) return 1;
+                var line = wars.SelectMany(w => w.Battles).FirstOrDefault(b => b.Id == f.BattleId)?.Line;
+                var island = regions.Island(f.RegionId) && f.Opponent != null && f.MayEnter;
+                var pressure = f.Contact / (double)Math.Max(500, f.Condition?.Committed ?? 0);
+                return (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
+                    (island && (pressure > 1 || f.ActiveDays < 14) ? 1.4 : 1) *
+                    (f.ActiveDays >= 28 && f.Contact == 0 && !f.Objective ? .65 : 1);
+            }
+            double Score(FormationFront f) => Need(f) * Math.Max(.001, f.Commitment) * (f.Objective ? 1.5 : 1) *
                 (1 + Math.Min(1, f.Contact / (active * .05))) * (f.Condition is { Isolation: > 0 } ? .5 : 1) *
                 (budget.Order?.Alternative == "Redirect" && f.Condition is { Routes: 0 } ? .2 : 1) *
                 (f.Condition is { Committed: > 0 } || budget.Order?.Phase != "Assemble" ? 1 : 1.3);
             var total = areas.Sum(Score);
-            budgets.Add(budget with
+            var funded = budget with
             {
                 Allocated = allocation,
                 Sectors = [.. areas.Select(f => new SectorBudget(f.BattleId, (int)Math.Floor(allocation * Score(f) / total + 1e-7)))]
-            });
+            };
+            budgets.Add(regions?.Organize(funded, areas, wars, id, date, shortage) ?? funded);
         }
         return new(home, reserve, other, command, budgets.ToImmutable());
+    }
+
+    internal static double ReservePriority(TheatreBudget? prior, bool contact)
+    {
+        if (contact || prior == null || prior.Travelling > 0) return 1;
+        if (prior.Interruption is "Ceasefire" or "Operational pause") return .25;
+        return 1 - .65 * Math.Clamp((prior.WithoutFront - 21) / 63d, 0, 1);
+    }
+
+    // Depots and charter arrangements build up only under funded, sustained demand.
+    // These are efficiencies, not extra vehicles. Readiness and budget still bind.
+    internal static int LogisticsDays(TheatreBudget? prior, DefenseState force)
+    {
+        if (prior == null) return 0;
+        var funded = force.ApprovedMonthlyBudget > 0 && force.Governance?.CanContinue != false &&
+            force.Stores?.Availability is not < .6 && force.Readiness >= 35;
+        var active = prior.Scale is "Major" or "Attrition" or "Total" or "Existential" &&
+            prior.Interruption is not ("Ceasefire" or "Operational pause") && prior.Assigned > 0;
+        return Math.Clamp(prior.LogisticsDays + (!funded || !active ? -3 :
+            prior.Assigned < prior.Allocated || prior.Waiting > 0 ? 1 : 0), 0, 180);
     }
 
     internal static DefenseState Account(DefenseState force, SecurityState state, DateOnly date, DeploymentLogisticsPolicy? policy, MovementDay? traffic = null)
@@ -140,9 +175,10 @@ internal static class ForcePlanning
         var used = Math.Max(plan.MovementUsed, DeploymentLogistics.Dispatched(roster, date));
         var theatres = plan.Theatres.Select(t =>
         {
+            var campaign = state.Disputes.FirstOrDefault(w => Key(w) == t.War)?.Campaign;
             var battles = state.Disputes.Where(w => Key(w) == t.War).SelectMany(w => w.Battles).Select(b => b.Id).ToHashSet();
             var assigned = roster.Where(g => g.Mission is { } m && m.Lift?.Returning != true &&
-                (m.BattleId == t.War || battles.Contains(m.Lift?.LandingBattle ?? m.BattleId))).ToArray();
+                (m.BattleId == t.War || campaign?.Owns(m.BattleId) == true || battles.Contains(m.Lift?.LandingBattle ?? m.BattleId))).ToArray();
             var total = assigned.Sum(g => g.Personnel);
             var waiting = 0;
             var travelling = 0;
@@ -166,7 +202,7 @@ internal static class ForcePlanning
             foreach (var day in state.BattleUpdates.Where(b => battles.Contains(b.BattleId) && b.Line?.On == date))
             {
                 var member = day.Participation?.FirstOrDefault(p => p.CountryId == force.CountryId);
-                if (member == null) continue;
+                if (member == null || member.DeployedPersonnel is not > 0) continue;
                 contact |= day.Line!.Sectors.Any(s => s.Hours > 0);
                 var side = day.Line.Side(member.Side);
                 var fraction = (member.DeployedPersonnel ?? 0) / (double)Math.Max(1, side.Committed);
@@ -179,6 +215,13 @@ internal static class ForcePlanning
             var rear = total - travelling - waiting - engaged - local;
             var interruption = contact ? null : t.Interruption ?? "Unopposed or silent";
             var order = force.Operations?.Orders.FirstOrDefault(o => t.Sectors.Any(s => s.Battle == o.Battle) && o.Main);
+            var blocks = traffic?.Blocks(force.CountryId, t).ToList() ?? [];
+            var operation = state.Disputes.FirstOrDefault(w => Key(w) == t.War &&
+                w.Campaign?.Initiators.Contains(force.CountryId) == true)?.Campaign?.ForMember(force.CountryId).Theatre;
+            foreach (var o in campaign?.Commands ?? [])
+                if (o.Country == force.CountryId && o.Dispatch != null && o.Theatre.Constraint is { } block)
+                    blocks.Add(new(o.Theatre.Coast, block));
+            if (operation?.Constraint is { } cause) blocks.Add(new(operation.Coast, cause));
             var reason = force.Governance?.CanContinue == false ? "No authority" :
                 waiting > 0 ? "Transport queue" : travelling > 0 ? "In transit" :
                 t.Interruption is "Ceasefire" or "Operational pause" ? t.Interruption :
@@ -193,7 +236,7 @@ internal static class ForcePlanning
                 force.Governance?.CanAuthorize == false && total == 0 ? "New mandate required" :
                 !roster.Any(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home && g.Mission == null &&
                     g.Movement == null && g.DetachmentOf == null && !(g.RestUntil > date)) ? "No ready formation" :
-                traffic?.Constraint(force.CountryId, t) ?? interruption ?? "Reinforcement review";
+                operation?.Constraint ?? blocks.FirstOrDefault()?.Reason ?? interruption ?? "Reinforcement review";
             return t with
             {
                 Assigned = total,
@@ -205,7 +248,8 @@ internal static class ForcePlanning
                 Rear = rear,
                 Constraint = reason,
                 Interruption = interruption,
-                WithoutFront = t.WithoutFront + (contact ? 0 : 1)
+                Blocks = blocks.Count == 0 ? null : [.. blocks],
+                WithoutFront = contact ? 0 : t.WithoutFront + 1
             };
         });
         return force with { Deployment = plan with { Theatres = [.. theatres], MovementUsed = used, MovementCapacity = capacity } };

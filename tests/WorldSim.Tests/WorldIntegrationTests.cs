@@ -277,14 +277,16 @@ public sealed partial class WorldIntegrationTests
         for (var i = 1; i <= 460; i++)
         {
             var date = world.Date.AddDays(i);
-            current = trade.Advance(current, date, events);
+            current = trade.Advance(current, date, events, world.Countries);
             current = measures.Advance(current, date, governments, events);
             if (i == 35)
             {
+                Assert.DoesNotContain(current.TradeCases ?? [], c => c.CaseId == measure.Challenge.Id);
                 var links = Scenario.FoodMarket.Links;
                 var flows = links.Select(x => x.MonthlyCapacity).ToArray();
                 current = measures.Settle(current, world.Date, flows, out _, SanctionInstrument.Staples);
                 Assert.InRange(flows[links.IndexOf(link)], .8 * link.MonthlyCapacity, .99 * link.MonthlyCapacity);
+                current = current with { TradeImpacts = [new(measure.Challenge.Id, world.Date, 80, 80, 100, 100, 20, 2)] };
             }
         }
         var final = current.Sanctions!.Value.Single(x => x.Id == measure.Restriction.Id);

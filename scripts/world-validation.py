@@ -1,6 +1,7 @@
 """Run or read whole-world audits, compare annual outcomes, and check long runs."""
 import argparse
 import csv
+import gzip
 import json
 import math
 import subprocess
@@ -67,6 +68,9 @@ def reference():
 
 def run(args):
     if args.report:
+        if args.report.suffix == ".gz":
+            with gzip.open(args.report) as report:
+                return json.load(report)
         return json.loads(args.report.read_text())
     days = (date(2000 + args.years, 1, 1) - date(2000, 1, 1)).days
     result = subprocess.run(["dotnet", str(CLI), "audit-all", str(SCENARIO), str(days),
@@ -190,7 +194,13 @@ def validate(report, destination, baseline=None):
         out.writerow(["id", "year", "metric", "model", "reference", "error", "unit"])
         for year, sample in sorted(annual.items()):
             panel = sample["focus"]
-            if len(panel) != len(first) or {r["id"] for r in panel} != set(first):
+            absent = set(sample.get("withoutTerritory", []))
+            if len(panel) + len(absent) != len(first) or {r["id"] for r in panel} | absent != set(first):
+                raise ValueError(f"{year} changed coverage of the opening panel")
+            for code in sorted(absent):
+                previous.pop(code, None)
+                warnings.append([year, code, "withoutTerritory", None, None])
+            if len(panel) != len({r["id"] for r in panel}):
                 raise ValueError(f"{year} changed coverage of the opening panel")
             for r in panel:
                 code = r["id"]

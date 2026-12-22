@@ -143,6 +143,8 @@ def diagnostics(reports, out):
     for report in reports:
         previous = {}
         for year, sample in sorted(ensemble["annual"](report).items()):
+            for code in sample.get("withoutTerritory", []):
+                previous.pop(code, None)
             for country in sample["focus"]:
                 d = country.get("drivers")
                 if not d:
@@ -245,12 +247,11 @@ def report(before, after, out, start, split, end, tolerance):
 def main():
     """Export the accounting decomposition from already validated CI runs."""
     import argparse
-    import json
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("--reports", type=Path, nargs="+", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    reports = [json.loads(p.read_text()) for p in args.reports]
+    reports = [ensemble['audit']['run'](argparse.Namespace(report=p)) for p in args.reports]
     if len(reports) > 1:
         ensemble["check"](reports)
     for r in reports:

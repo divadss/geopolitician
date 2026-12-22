@@ -17,6 +17,13 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(315, unchanged.Politics!.Senate!.Values.Sum());
         var next = ClosePoliticalMonth(unchanged with
         {
+            Institutions = unchanged.Institutions! with
+            {
+                Statutes = unchanged.Institutions!.Statutes! with
+                {
+                    Ballot = unchanged.Institutions.Statutes!.Ballot! with { Upper = 200, EffectiveFrom = new(2022, 9, 25) }
+                }
+            },
             Assembly = unchanged.Assembly! with { Election = new(2022, 9, 25) }
         }, definition, new(2022, 10, 1));
         Assert.Equal(200, next.Politics!.Senate!.Values.Sum());
@@ -39,9 +46,9 @@ public sealed partial class WorldIntegrationTests
         var changed = PopulationDynamics.CohortRates(current with { Ages = older });
         Assert.True(changed.Births < original.Births);
         Assert.True(changed.Deaths > original.Deaths);
-        Assert.Equal(0, PopulationDynamics.CohortWeight(new(2025, 12, 1), 2000));
+        Assert.InRange(PopulationDynamics.CohortWeight(new(2025, 12, 1), 2000), .90, .99);
         Assert.Equal(0, PopulationDynamics.CohortWeight(new(2034, 12, 1), 2034));
-        Assert.InRange(PopulationDynamics.CohortWeight(new(2026, 1, 1), 2000), .001, .01);
+        Assert.InRange(PopulationDynamics.CohortWeight(new(2026, 1, 1), 2025), .001, .01);
         Assert.InRange(PopulationDynamics.CohortWeight(new(2099, 12, 1), 2000), .99, 1);
     }
 

@@ -75,14 +75,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(c.ExecutiveCycle!.Officeholder.PartyId, pact.President);
         Assert.Equal(pact.Seats, pact.Partners.Sum(id => c.Assembly.Seats.GetValueOrDefault(id)));
         Assert.True(BrazilianCongress.Complete(life));
-        var (seats, ballots) = BrazilianCongress.Count(life, new(2002, 10, 6));
+        var (seats, ballots) = BrazilianCongress.Count(life);
         Assert.Equal(513, seats.Values.Sum());
         Assert.Equal(27, ballots.Count);
         Assert.All(ballots, b => Assert.Equal(b.Turnout, b.Votes.Values.Sum()));
         Assert.Equal(70, ballots.Single(b => b.RegionId == "BR-SP").Seats!.Values.Sum());
         Assert.Equal(8, ballots.Single(b => b.RegionId == "BR-DF").Seats!.Values.Sum());
-        foreach (var id in new[] { "BR14", "BR15", "BR24", "BR31" })
-            Assert.Contains(ballots, b => b.Votes.ContainsKey(id));
+        foreach (var party in life.Parties.Where(p => p.Admitted))
+            Assert.Contains(ballots, b => b.Votes.ContainsKey(party.Id));
         var first = ExecutiveCalendar.Advance(c, definition, new(2002, 10, 6));
         Assert.NotNull(first.ExecutiveCycle!.Runoff);
         Assert.Equal(new DateOnly(2002, 10, 27), first.ExecutiveCycle.NextElection);

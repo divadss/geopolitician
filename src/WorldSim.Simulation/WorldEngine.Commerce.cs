@@ -347,7 +347,7 @@ public sealed partial class WorldEngine
         {
             if (demand[i] <= 0) continue;
             var development = EconomicHistory.Development(buyer.Id);
-            var rates = TradeAccess.Rates(buyer.Id, month, world.Currencies[_countryCurrencies[i]].UnitsPerDollar);
+            var rates = buyer.EconomyReport?.External.Rates ?? TradeAccess.Rates(_scenario.Mandate(world.Currencies[_countryCurrencies[i]].Id), null, world.Currencies[_countryCurrencies[i]].UnitsPerDollar);
             var commercial = rates == null ? 1 : Math.Pow(rates.Statistical / rates.Commercial, .35);
             var priority = rates == null ? 1 : Math.Min(1.25, Math.Pow(rates.Statistical / rates.Official, .2));
             var orderTotal = machinery[i] + (components[i] - substitutes[i]) / .32 + substitutes[i];

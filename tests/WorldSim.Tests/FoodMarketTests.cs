@@ -88,7 +88,7 @@ public sealed class FoodMarketTests : IDisposable
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
         var market = scenario.FoodMarket!;
         var profiles = market.Regions.ToDictionary(item => item.RegionId);
-        var engine = new WorldEngine(scenario);
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var opening = engine.Create();
         var ratios = new Dictionary<string, double>
         {
@@ -143,7 +143,10 @@ public sealed class FoodMarketTests : IDisposable
     public void SlovakDroughtReducesTheAugustHarvestAndSharesOneCause()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
-        var engine = new WorldEngine(scenario);
+        var live = new WorldEngine(scenario);
+        var liveMonth = live.Advance(live.Create() with { Date = SettlementDate.AddDays(-1) }, true);
+        Assert.DoesNotContain(liveMonth.Events, item => item.Type == "harvest_shortfall" && item.CountryId == "SVK");
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var beforeClose = Advance(engine, SettlementDate.AddDays(-1));
         var baseline = engine.Advance(beforeClose, true, harvestShortfallEnabled: false);
         var observed = engine.Advance(beforeClose, true);

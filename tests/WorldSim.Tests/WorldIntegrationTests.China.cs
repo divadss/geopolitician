@@ -60,8 +60,7 @@ public sealed partial class WorldIntegrationTests
         Assert.InRange(book.ReservesUsd, 140000, 180000);
         Assert.Equal(157727.8745, book.ReservesUsd + book.InterventionUsd, 4);
         Assert.Equal(8.278504167, world.Currencies.Single(c => c.Id == "CNY").UnitsPerDollar, 8);
-        Assert.False(EconomicHistory.ManagedFloat("CNY", new(2005, 6, 1)));
-        Assert.True(EconomicHistory.ManagedFloat("CNY", new(2005, 7, 1)));
+        Assert.Null(Scenario.Mandate("CNY")?.ManagedShare);
         var coast = regions["CN-GD"].District!.Market!;
         Assert.InRange(coast.Nonlocal!.Value, 14000000L, 16000000L);
         Assert.True(coast.InvestmentUsd > regions["CN-GZ"].District!.Market!.InvestmentUsd);
@@ -99,10 +98,11 @@ public sealed partial class WorldIntegrationTests
         var next = DevelopmentPlanning.Review(china, new(2001, 1, 1))!;
         Assert.Equal(2001, next.StartYear);
         Assert.Equal(1, next.Months);
-        Assert.Equal(2, DevelopmentPlanning.ChildLimit("CHN", new(2016, 1, 1)));
-        Assert.Equal(3, DevelopmentPlanning.ChildLimit("CHN", new(2021, 8, 1)));
+        Assert.Equal(1, Scenario.OpeningLaws!["CHN"].ChildLimit);
+        Assert.Equal(2, DevelopmentPlanning.Review(world.Countries.Single(c => c.Id == "CHN") with
+        { Institutions = world.Countries.Single(c => c.Id == "CHN").Institutions! with { Statutes = new(ChildLimit: 2) } }, new(2016, 1, 1))!.ChildLimit);
         Assert.True(DevelopmentPlanning.BirthWeight("CN-SH", 1, .9) < DevelopmentPlanning.BirthWeight("CN-XZ", 1, .3));
-        Assert.Equal(1, DevelopmentPlanning.BirthWeight("HKG", 1, 1));
+        Assert.Equal(1, DevelopmentPlanning.BirthWeight("HKG", 1, 1, 0));
         Assert.Null(world.Countries.Single(c => c.Id == "IND").Progress!.Council);
         Assert.Equal(2, world.Countries.Single(c => c.Id == "VNM").Progress!.Council!.ChildLimit);
     }

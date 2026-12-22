@@ -38,7 +38,12 @@ def check(reports):
             raise ValueError("No complete year")
         for sample in annual(report).values():
             panel = {r["id"]: r["peers"] for r in sample["focus"]}
-            if not panel or len(panel) != len(sample["focus"]) or (groups is not None and groups != panel):
+            absent = set(sample.get("withoutTerritory", []))
+            if groups is not None and absent:
+                if absent & panel.keys() or not absent <= groups.keys():
+                    raise ValueError("Invalid territory change")
+                panel.update((code, groups[code]) for code in absent)
+            if not panel or len(panel) != len(sample["focus"]) + len(absent) or (groups is not None and groups != panel):
                 raise ValueError("Opening countries or peer groups differ")
             groups = panel
     return groups
@@ -190,6 +195,8 @@ def summarize(reports, out):
                         clues = evidence(move[0], row, previous[code])
                         extremes.append([seed, year, code, peers[code], *move, clues, *(row.get(k) for k in CONTEXT)])
                 previous[code] = row
+            for code in sample.get("withoutTerritory", []):
+                previous.pop(code, None)
             for event in frequencies(sample):
                 rates.append([seed, year, *event])
                 distributions[year, event[0]].append(event[3])
@@ -232,7 +239,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.reports:
-        reports = [json.loads(p.read_text()) for p in args.reports]
+        reports = [audit['run'](argparse.Namespace(report=p)) for p in args.reports]
     else:
         if len(args.seeds) != len(set(args.seeds)) or len(args.seeds) < 2:
             parser.error("Provide at least two distinct seeds")
@@ -243,7 +250,7 @@ def main():
             reports.append(audit["run"](argparse.Namespace(years=args.years, seed=seed, mode=args.mode,
                                                            out=folder, report=None)))
     if args.before:
-        compare_runs([json.loads(p.read_text()) for p in args.before], reports, args.out)
+        compare_runs([audit['run'](argparse.Namespace(report=p)) for p in args.before], reports, args.out)
     else:
         summarize(reports, args.out)
 

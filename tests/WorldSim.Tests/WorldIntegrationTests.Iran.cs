@@ -86,12 +86,12 @@ public sealed partial class WorldIntegrationTests
         Assert.InRange(iran.Other!.Purchases, 800, 2300);
         Assert.True(iran.ImportsUsd >= iran.Other.Purchases);
         Assert.True(iran.Rates!.Commercial > iran.Rates.Statistical && iran.Rates.Official < iran.Rates.Statistical);
-        var rates = TradeAccess.Rates("IRN", new(2002, 3, 1), 7000)!;
+        var rates = TradeAccess.Rates(Scenario.Mandate("IRR"), iran with { FloatingAfterCrisis = true }, 7000)!;
         Assert.Equal(rates.Official, rates.Commercial);
         Assert.Equal(7000, rates.Statistical);
         Assert.Equal(0, TradeAccess.Fraction("USA", "IRN", Scenario.Start, TradeSector.Investment));
         Assert.Equal(1, TradeAccess.Fraction("IRN", "JPN", Scenario.Start, TradeSector.Energy));
-        Assert.True(TradeAccess.Fraction("IRN", "USA", new(2009, 1, 1), TradeSector.Payments) <
-            TradeAccess.Fraction("IRN", "USA", Scenario.Start, TradeSector.Payments));
+        Assert.Equal(TradeAccess.Fraction("IRN", "USA", Scenario.Start, TradeSector.Payments),
+            TradeAccess.Fraction("IRN", "USA", new(2009, 1, 1), TradeSector.Payments));
     }
 }

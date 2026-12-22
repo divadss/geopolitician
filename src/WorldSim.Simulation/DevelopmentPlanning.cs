@@ -4,20 +4,12 @@ namespace WorldSim.Simulation;
 
 internal static class DevelopmentPlanning
 {
-    internal static int? ChildLimit(string country, DateOnly month) => country switch
+    internal static double BirthWeight(string region, int? limit, double urban, double enforcement = 1)
     {
-        "CHN" when month.Year < 2016 => 1,
-        "CHN" when month < new DateOnly(2021, 8, 1) => 2,
-        "CHN" => 3,
-        "VNM" when month < new DateOnly(2025, 6, 1) => 2,
-        _ => null
-    };
-
-    internal static double BirthWeight(string region, int? limit, double urban)
-    {
-        if (limit == null || EconomicHistory.Local(region) != null) return 1;
-        var exemptions = region is "CN-XZ" or "CN-XJ" or "CN-GX" or "CN-NM" or "CN-NX" ? .55 : 0;
-        return 1 - (1 - exemptions) * (.25 + .75 * urban) * (limit == 1 ? .23 : limit == 2 ? .085 : .015);
+        if (limit == null) return 1;
+        var local = RegionalProfile.For(region)?.Urban ?? urban;
+        var coverage = Math.Clamp(enforcement * (.25 + .75 * local), 0, 1);
+        return 1 - coverage * (limit == 1 ? .23 : limit == 2 ? .085 : .015);
     }
 
     internal static bool Registration(string country, string region) =>
@@ -64,6 +56,6 @@ internal static class DevelopmentPlanning
         var social = 1 - reformers - planners;
         var allocation = renewed ? Math.Clamp(.12 * (planners - social) + .025 * (1 - performance), -.05, .06)
             : last!.IndustryShift;
-        return new(opening, target, months, performance, reformers, planners, social, allocation, ChildLimit(country.Id, month));
+        return new(opening, target, months, performance, reformers, planners, social, allocation, Legislation.Current(country.Institutions).ChildLimit);
     }
 }

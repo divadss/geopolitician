@@ -24,7 +24,7 @@ public sealed class RegionalFoodCoverageTests
         Assert.Equal(17.214, 12 * flows[("CZE", "SVK")].Sum(l => l.MonthlyCapacity), 7);
         Assert.Equal(25.039, 12 * flows[("SVK", "CZE")].Sum(l => l.MonthlyCapacity), 7);
         Assert.Equal(29.412, market.Links.Single(l => l.FromRegionId == "CZ-20" && l.ToRegionId == "CZ-10").MonthlyCapacity);
-        var engine = new WorldEngine(scenario);
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var opening = engine.Create();
         var august = engine.Advance(opening with { Date = new(2000, 8, 31) }, true);
         var settled = august.Regions.ToDictionary(r => r.Id, r => r.Accounts!.Food!);

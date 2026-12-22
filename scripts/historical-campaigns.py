@@ -44,11 +44,11 @@ def validate_inputs(cases):
         for side in sides:
             for entry in side.split():
                 fields = entry.split("/")
-                if len(fields) != 12 or fields[0] in countries:
+                if len(fields) not in (12, 13) or fields[0] in countries:
                     raise ValueError("Invalid or duplicate participant")
                 countries.add(fields[0])
                 if int(fields[1]) <= 0 or int(fields[3]) < 0 or fields[4] not in ("0", "1") or \
-                        int(fields[5]) < 0 or int(fields[11]) < 0 or \
+                        int(fields[5]) < 0 or int(fields[11]) < 0 or (len(fields) == 13 and int(fields[12]) <= 0) or \
                         any(not 0 < float(fields[i]) <= 1 for i in [2, 6, 7, 8, 9, 10]):
                     raise ValueError("Invalid strength or readiness")
 
@@ -167,10 +167,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--fit", action="store_true")
+    parser.add_argument("--confirm", action="store_true",
+                        help="compare the fit against live defaults on 30 training seeds before adoption")
     parser.add_argument("--replicate", action="store_true",
                         help="report seeds 31–60 and 61–90 separately, without fitting to these runs")
     parser.add_argument("--nmc", type=Path, help="Optional original COW NMCv7.zip for opening personnel check")
     args = parser.parse_args()
+    if args.confirm and not args.fit:
+        parser.error("--confirm requires --fit")
     args.out.mkdir(exist_ok=True, parents=True)
     cases = read("campaign-input.csv")
     validate_inputs(cases)
@@ -190,6 +194,14 @@ def main():
                 history.append(dict(step=key, **candidate, error=round(error, 6)))
             tuning = min(trials, key=lambda x: x[0])[1]
         write(args.out, "fit", history)
+        if args.confirm:
+            confirmation = []
+            for name, candidate in (("current", None), ("candidate", tuning)):
+                runs = run(train, 30, candidate)
+                confirmation.append(dict(model=name, **runs[0]["tuning"], error=score(compare(train, runs))))
+            write(args.out, "confirmation", confirmation)
+            if confirmation[0]["error"] <= confirmation[1]["error"]:
+                tuning = None
     all_rows = run(cases, 90 if args.replicate else 30, tuning)
     rows = [r for r in all_rows if r["seed"] <= 30]
     if args.replicate:

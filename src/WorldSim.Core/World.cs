@@ -38,6 +38,8 @@ public sealed record OpeningStatistics(double Employment, double LaborForceShare
 }
 
 public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar, CurrencyPeg? Peg = null);
+public sealed record MonetaryMandate(double? EuroParity = null, double Width = .0225, double? ManagedShare = null,
+    double? Official = null, double? Commercial = null, int ConvergenceMonths = 0);
 public sealed record CurrencyPeg(string Anchor, double Ratio);
 public sealed record EnergyLink(string FromRegionId, string ToRegionId, double MonthlyUnits);
 public sealed record EnergyShock(string SourceCountryId, DateOnly Start, DateOnly End, double LostShare);
@@ -58,6 +60,14 @@ public sealed record Scenario(
     string? OpeningRelationsCatalog = null, string? EventCatalog = null, int EventSeed = 2000,
     string? OpeningCalibrationCatalog = null)
 {
+    [JsonIgnore]
+    public bool ReferenceExperiment { get; init; }
+
+    public IReadOnlyDictionary<string, int>? OpeningDeckAircraft { get; init; }
+    public IReadOnlyDictionary<string, Statutes>? OpeningLaws { get; init; }
+    public IReadOnlyDictionary<string, MonetaryMandate>? MonetaryMandates { get; init; }
+    public MonetaryMandate? Mandate(string currency) => MonetaryMandates?.GetValueOrDefault(currency);
+
     [JsonIgnore]
     public IReadOnlyList<EventDefinition>? RandomEvents { get; init; }
 

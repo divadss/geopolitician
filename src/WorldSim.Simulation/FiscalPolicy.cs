@@ -29,11 +29,11 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             finances?.Practice.Axes.MarketCoordination ?? 60;
         var spendingAdjustment = 0.24 + 0.24 * marketPreference / 100;
         var funding = baseline.CivilPurchasesShare / 0.20 * taxFinancing * (1 - pressure * spendingAdjustment);
-        if (country.Id == "CHE" && month.Year >= 2003 && government.Budget is { } last)
+        if (Legislation.Ceiling(government) && government.Budget is { } last)
         {
             // Cyclically adjusted expenditure ceiling. Recessions permit a temporary deficit.
             var slack = Math.Clamp(.015 - (government.EconomyReport?.AnnualGrowth ?? .015), -.035, .08);
-            var structuralGap = (-last.Balance - slack * last.Revenue) / output;
+            var structuralGap = (-last.Balance - slack * last.Revenue) / output - Legislation.Current(finances).DeficitLimit.GetValueOrDefault();
             funding *= 1 - Math.Clamp(2 * structuralGap, 0, .18);
         }
         var payrollRate = Math.Min(Math.Max(0.38, baseline.PayrollContributionRate), baseline.PayrollContributionRate + pressure * 0.045);
@@ -62,7 +62,8 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             var available = Math.Max(0, previous.Revenue + previous.Cash + credit.Limit - seniorCosts);
             funding = Math.Min(funding, available / (openingOutput * 0.20));
         }
-        return new(payrollRate, funding, 1 - pressure * spendingAdjustment, credit);
+        var family = arrears > 0 ? 0 : Legislation.Current(finances).FamilySupport;
+        return new(payrollRate, funding, 1 - pressure * spendingAdjustment, credit, ExtraTransfers: .10 * family);
     }
 
     // Update the appropriation from the last settled balance. Additional services
@@ -78,7 +79,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var access = Math.Clamp(plan.Credit.Value.Limit / output / SovereignCredit.NormalAccess, 0, 1);
         var social = NationalPlanning.Weight(government.Progress?.Course, "Households");
         var prudence = NationalPlanning.Weight(government.Progress?.Course, "Solvency");
-        var flexibility = government.Id == "CHE" ? .1 : 1 - .5 * prudence;
+        var flexibility = Legislation.Ceiling(government) ? .1 : 1 - .5 * prudence;
         var deficit = (.035 + .009 * social - .014 * NationalReviewModel.Policy(government, "Solvency")) * room * access * flexibility * (1 - stress);
         // Expansion of services and benefits in a growing tax base. A
         // government can borrow only against recurring receipts and credit.
@@ -113,7 +114,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         return plan with
         {
             CivilFunding = plan.CivilFunding + services,
-            ExtraTransfers = benefits / opening,
+            ExtraTransfers = plan.ExtraTransfers + benefits / opening,
             SupplementaryShare = share
         };
     }

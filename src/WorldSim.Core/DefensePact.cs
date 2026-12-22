@@ -6,6 +6,15 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
     ImmutableArray<string> Members, double Credibility, ImmutableArray<PactChange> Changes,
     DateOnly? DissolvedOn = null)
 {
+    // Null means reciprocal coverage. Explicit lists remain limited to current signatories.
+    public ImmutableArray<string>? Providers { get; init; }
+    public ImmutableArray<string>? Recipients { get; init; }
+    public ImmutableArray<string>? Regions { get; init; }
+    public bool Protects(string member) => DissolvedOn == null && Members.Contains(member) &&
+        (Recipients == null || Recipients.Value.Contains(member));
+    public bool Owes(string provider, string member) => provider != member && Protects(member) &&
+        Members.Contains(provider) && (Providers == null || Providers.Value.Contains(provider));
+
     public static bool Covers(SecurityAssurance treaty) =>
         treaty.Kind is "Collective defense" or "Bilateral defense treaty";
 
@@ -18,7 +27,8 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
             if (pact.DissolvedOn != null) continue;
             var members = pact.Members.ToArray();
             yield return new(pact.Name, pact.Expandable ? "Collective defense" : "Bilateral defense treaty",
-                pact.Since, members, members, pact.Id);
+                pact.Since, members.Where(m => pact.Providers?.Contains(m) != false).ToArray(),
+                members.Where(pact.Protects).ToArray(), pact.Id);
         }
     }
 }

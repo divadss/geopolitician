@@ -110,7 +110,7 @@ if (args is ["calibration-parameters"])
     return 0;
 }
 
-var calibration = "historical";
+var calibration = "free";
 var fromYear = 2000;
 string? parameterPath = null, resumePath = null, checkpointPath = null;
 string? foodPath = null;
@@ -141,7 +141,7 @@ if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudi
     return 2;
 }
 
-var scenario = ScenarioCalibration.Apply(ScenarioLoader.Load(args[1]), calibration);
+var scenario = ScenarioCalibration.Apply(ScenarioLoader.Load(args[1]), calibration) with { ReferenceExperiment = calibration != "free" };
 if (seededAudit) scenario = scenario with { EventSeed = seed };
 if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 {

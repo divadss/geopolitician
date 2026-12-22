@@ -68,10 +68,13 @@ public sealed partial class WorldIntegrationTests
     public void RussianCensusBreakStaysInHistoryAndDoesNotCreateArrivals()
     {
         var country = Scenario.Countries.Single(c => c.Id == "RUS");
-        var market = new MigrationMarket(Scenario, Scenario.Migration!, new Dictionary<string, int>());
         Assert.Equal(1358944, country.Historical!.Single(t => t.Year == 2002).NetMigration);
-        Assert.Equal(258209, market.NetTarget(country, 2002));
-        Assert.Equal(256804, market.NetTarget(country, 2003));
+        var live = AutonomousWorld.Open(Scenario);
+        var market = new MigrationMarket(live, live.Migration!, new Dictionary<string, int>());
+        var current = live.Countries.Single(c => c.Id == country.Id);
+        var baseline = current.Historical!.Single(t => t.Year == 2000).NetMigration!.Value;
+        Assert.Equal((int)Math.Round(baseline * Math.Pow(.94, 2)), market.NetTarget(current, 2002));
+        Assert.Equal((int)Math.Round(baseline * Math.Pow(.94, 3)), market.NetTarget(current, 2003));
     }
 
     [Fact]

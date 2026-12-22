@@ -40,7 +40,7 @@ public sealed partial class WorldEngine
                 _ => true
             }).Select(r => r.Id).ToImmutableArray();
             if (regions.IsEmpty || prior?.Stage is "Declared" or "Transferred" or "Independent") continue;
-            if (path.Id == "MNE" && date.Year >= 2003 && !governments.ContainsKey("SRB") && parent.Institutions?.HasState == true)
+            if (path.Kind == "Union withdrawal" && prior?.Stage == "Negotiations" && !governments.ContainsKey(path.Parent) && parent.Institutions?.HasState == true)
                 Register("SRB", "Serbia and Montenegro", "rs-2000", "Union", null, null);
             var conflict = regions.Any(blocked.Contains) || world.Security!.Disputes.Any(d =>
                 d.PeaceOn == null && d.WarSince != null && d.Involves(parent.Id) &&
@@ -56,7 +56,16 @@ public sealed partial class WorldEngine
                     world.Countries[i].Institutions?.HasState == true && previous.Status(id)?.Lost != true &&
                     !world.Security!.Disputes.Any(d => d.Opposes(id, parent.Id)))
                 .Take(3).Count() == 3;
-            var p = path.Step(_scenario.EventSeed, date, regions, prior, pressure, capacity, conflict, viable, observers);
+            var autonomy = parent.Institutions?.Practice.Axes.Decentralization ?? 0;
+            var constituencies = parent.Politics?.Regions.Where(r => regions.Contains(r.Id)).ToArray() ?? [];
+            var representation = constituencies.Length == 0 ? 50 : constituencies.Average(r => r.Authority);
+            var identity = (path.Split ? 50 : 75) + (constituencies.Any(r => r.Council != null) ? 10 : 0);
+            var gap = Math.Clamp((parent.Development?.Observation.Employment ?? .8) - live.Average(r => r.Employment), -.3, .3);
+            var terms = path.Live(date.Year, prior, identity, autonomy, representation, gap, capacity);
+            if (prior == null && (terms.Center + pressure < 45 || !viable || conflict ||
+                RandomEventCalendar.Sample(_scenario.EventSeed, date, "initiative", path.Id) >
+                    Math.Clamp((terms.Center + pressure - 40) / 60, .03, .75))) continue;
+            var p = terms.Step(_scenario.EventSeed, date, regions, prior, pressure, capacity, conflict, viable, observers);
             if (p.Stage != prior?.Stage && p.Stage != "Monitoring")
             {
                 var cause = string.IsNullOrEmpty(prior?.EventId) ? null : prior.EventId;
@@ -121,7 +130,7 @@ public sealed partial class WorldEngine
                     AccessModel.Affinity(_scenario, world, c.Id, g.Id) > 40)) continue;
                 var affinity = AccessModel.Affinity(_scenario, world, c.Id, g.Id);
                 var alignment = disputed ? AccessModel.Affinity(_scenario, world, c.Id, g.Claimant!) : 0;
-                var threshold = (disputed ? g.Id == "KOS" ? .49 : .003 : .97) + .0025 * (affinity - alignment) +
+                var threshold = (disputed ? g.Status == "Partial recognition" ? .42 : .003 : .97) + .0025 * (affinity - alignment) +
                     (g.Recognition.Contains(c.Id) ? .06 : 0);
                 if (c.Id == g.Guarantor || !disputed && PermanentCouncil.Contains(c.Id) && affinity > -65 ||
                     RandomEventCalendar.Sample(_scenario.EventSeed, g.Since, "recognition/" + g.Id, c.Id) < threshold)
@@ -132,7 +141,8 @@ public sealed partial class WorldEngine
                 sponsor = PermanentCouncil.Where(supporters.Contains)
                     .OrderByDescending(id => AccessModel.Affinity(_scenario, world, id, g.Id)).FirstOrDefault();
             if (sponsor != null && disputed && !pacts.Any(p => p.Id == "guarantee-" + g.Id))
-                pacts.Add(new("guarantee-" + g.Id, g.Name + " · Security guarantee", date, false, [g.Id, sponsor], 65, []));
+                pacts.Add(new("guarantee-" + g.Id, g.Name + " · Security guarantee", date, false, [g.Id, sponsor], 65, [])
+                { Providers = [sponsor], Recipients = [g.Id] });
             bool admitted = un.Contains(g.Id);
             if (!admitted && un.Count > 0 && supporters.Count(un.Contains) * 3 >= 2 * un.Count &&
                 PermanentCouncil.All(supporters.Contains) && (!disputed || supporters.Contains(g.Claimant!)))

@@ -8,6 +8,10 @@ internal static class DeploymentLogistics
     internal static double Load(ArmyFormation group) => group.Branch != MilitaryBranch.Land ? 1 :
         group.Mobility == GroundMobility.Mechanized ? 1.5 : 1.15;
 
+    internal static double NetworkGain(DefenseState force) => .45 * Math.Clamp(
+        ((force.Deployment?.Theatres.Select(t => t.LogisticsDays).DefaultIfEmpty().Max() ?? 0) - 14) / 166d, 0, 1)
+        * (force.Stores?.Availability ?? 1);
+
     internal static int MovementLimit(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date)
     {
         var expansion = force.Deployment?.Theatres.Select(t => t.Scale switch
@@ -19,7 +23,8 @@ internal static class DeploymentLogistics
         }).DefaultIfEmpty().Max() ?? 0;
         var depth = force.DeploymentSupply?.Regions.Select(r => r.Depot).DefaultIfEmpty().Max() ?? 0;
         var funding = FundedCapacity(force, policy, date, double.PositiveInfinity);
-        return (int)Math.Min(int.MaxValue, Math.Min(funding, policy.DailyTransportCapacity * (1 + expansion * depth)));
+        var domestic = Math.Min(funding, policy.DailyTransportCapacity * (1 + expansion * depth + NetworkGain(force)));
+        return (int)Math.Clamp(domestic + (force.Deployment?.SharedMovement ?? 0), 0, Math.Min(int.MaxValue, funding));
     }
 
     internal static int Dispatched(IEnumerable<ArmyFormation> roster, DateOnly date) =>

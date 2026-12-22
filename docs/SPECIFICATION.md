@@ -24,6 +24,8 @@
 
 **Volný vývoj dějin** · Nové spuštění stejného scénáře může vést k jinému průběhu. Shodný výsledek dvou běhů je také v pořádku. Historie jedné uložené hry zůstává zachována. Pravidla náhody a obnovy popisuje oddíl 6.
 
+**Přenositelnost mechanik** · Každý stát nebo region se stejnými relevantními podmínkami musí mít přístup ke stejné mechanice. Rozdíly vycházejí z výchozích údajů a dalšího vývoje světa. Výjimky vázané na totožnost státu jsou přípustné pouze v prokazatelně nezbytných případech. Budoucí historické události nesmějí v běžné hře vynucovat rozhodnutí, výsledek ani datum. Podmínky výjimek a ověření popisují [pravidla implementace mechanik](SIMULATION-RULES.md).
+
 **Pevná hranice rozsahu** · Simuluj pouze státy a jejich regiony první správní úrovně (ADM1). V Česku je to 13 krajů a hlavní město Praha. Praha má stejnou úroveň jako Středočeský kraj a stojí vedle něj. V celostátním součtu se objeví právě jednou. Toto omezení platí pro výpočty, úložiště, mapu, API, zprávy, testy i budoucí rozšíření.
 
 ### Co do modelu patří

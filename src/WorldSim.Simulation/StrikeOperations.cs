@@ -79,7 +79,8 @@ internal static class StrikeOperations
             (sea ? g.Branch == MilitaryBranch.Navy : g.Branch == MilitaryBranch.Air && g.RegionId == site)).Sum(g => g.Personnel);
         var serviceable = Math.Min(ready, personnel / (sea ? 20 : 2));
         if (serviceable == 0 || supply <= 0 || weather <= 0) return 0;
-        var tempo = (sea ? .014 + .05 * effort : .04 + .14 * effort) * supply * weather * (sea ? 1 : Availability(force, site, date))
+        var sustained = Math.Clamp((effort - .5) * 2, 0, 1) * supply * Math.Clamp(force.Readiness / 100, 0, 1);
+        var tempo = (sea ? .014 + .05 * effort + .025 * sustained : .04 + .14 * effort + .1 * sustained) * supply * weather * (sea ? 1 : Availability(force, site, date))
             * (.3 + .007 * force.Readiness) / (1 + Math.Min(stock.ConsecutiveDays, 7) * .12);
         return (int)Math.Min(sea ? stock.Missiles : stock.Sorties, Math.Ceiling(serviceable * tempo));
     }

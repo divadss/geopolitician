@@ -76,7 +76,7 @@ public sealed partial class WorldIntegrationTests
         }
         var original = Basis(0, 0);
         var withPermits = Basis(10000, 0);
-        Assert.Equal(original.WorkforceChange + 7400, withPermits.WorkforceChange);
+        Assert.Equal(original.WorkforceChange + (long)Math.Round(10000 * ExporterProfile.For("KWT")!.ContractShare), withPermits.WorkforceChange);
         Assert.Equal(withPermits, Basis(18000, 8000));
         Assert.Equal(original.PensionBase, withPermits.PensionBase);
         Assert.Equal(original, Basis(10000, 10000));

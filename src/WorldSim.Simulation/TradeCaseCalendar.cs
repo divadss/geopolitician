@@ -13,7 +13,7 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition, bool allo
     private readonly Dictionary<string, EnergySanction> _restrictions = (definition.Sanctions ?? [])
         .ToDictionary(item => item.Id, StringComparer.Ordinal);
 
-    public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events, IEnumerable<CountryState>? countries = null)
     {
         var records = state.TradeCases ?? [];
         foreach (var item in definition.TradeCases ?? [])
@@ -21,6 +21,14 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition, bool allo
             if (item.AvailableOn > date || records.Any(record => record.CaseId == item.Id)) continue;
             if (item.Id.StartsWith("review-", StringComparison.Ordinal))
             {
+                var sanction = state.Sanctions?.FirstOrDefault(s => s.Id == item.Panel?.RestrictionId);
+                var injury = state.TradeImpacts?.FirstOrDefault(i => i.CaseId == item.Id);
+                // Consult informally until a settled month documents harm above the filing cost.
+                if (sanction?.EndedOn != null || sanction?.ImplementedOn == null || injury == null ||
+                    injury.Month < sanction.ImplementedOn.Value.AddDays(1 - sanction.ImplementedOn.Value.Day) ||
+                    injury.ExtraReplacementCostUsd <= Math.Max(.001, .01 * injury.LostExportReceiptsUsd) ||
+                    !_bodies.TryGetValue(item.BodyId, out var forum) ||
+                    !TradeCaseState.HaveStanding(forum, state, item, date, countries ?? [])) continue;
                 records = records.Add(new(item.Id, date));
                 events.Add(new(RequestId(item.Id), "trade-request", date, item.Complainant, null,
                     "Trade consultations requested", item.Title, null, PartnerCountryId: item.Respondent));

@@ -53,25 +53,6 @@ public sealed partial class WorldEngine
             // One development facility per donor. Principal is a capital flow,
             // interest is income and grants are current transfers.
             var prior = old?.Programs.FirstOrDefault(p => p.Organization == null && p.Purpose != "Civil cooperation");
-            // Economic support only. Book grants symmetrically and respect the donor's available resources.
-            if (c.Id == "USA" && _countryIndex.TryGetValue("ISR", out var partner) && Eligible(partner)
-                && !blocked.Contains(BilateralDiplomacy.Key(c.Id, "ISR")) && c.Budget?.PaymentArrears is not > 0)
-            {
-                var tieToPartner = CivilRelations.Link(c, "ISR");
-                var confidence = Math.Clamp(.65 + .005 * AccessModel.Affinity(_scenario, world, c.Id, "ISR"), 0, 1);
-                var envelope = Math.Max(0, 960 - 120 * (world.Date.AddMonths(-1).Year - 2000)) / 12d;
-                var support = Math.Min(.00015 * Output(i), envelope) * confidence *
-                    (tieToPartner?.Contact ?? .85) * (1 - (c.EconomyReport?.Funding?.Stress ?? 0));
-                if (support > 0)
-                {
-                    programs[i].Add(new("ISR", _scenario.Start, "Civil cooperation", 0, 0, 0, 0, support,
-                        12 * (world.Date.Year - 2000) + world.Date.Month - 1, 0));
-                    books[i].Transfers -= support;
-                    books[partner].Transfers += support;
-                    aid[partner] += support;
-                    books[partner].Link(c.Id, 0, 0, 0);
-                }
-            }
             var recipient = prior == null ? -1 : _countryIndex.GetValueOrDefault(prior.Recipient, -1);
             if (prior == null && Income(i) > 12000 && world.Date.Month == 1 && (c.EconomyReport?.Funding?.Stress ?? 0) < .35)
             {
@@ -99,11 +80,16 @@ public sealed partial class WorldEngine
             var draw = months <= 24 && !stressed ? funding - grant : 0;
             var repay = months <= 24 || stressed ? 0 : principal / Math.Max(1, 121 - months);
             var interest = stressed ? 0 : principal * .015 / 12;
-            var outstanding = principal + draw - repay;
+            // Bilateral relief extinguishes the same claim on both ledgers.
+            var haircut = active && stressed && prior?.Arrears >= 12 && conditions >= .65 &&
+                c.Budget?.PaymentArrears is not > 0 ? Math.Min(principal, funding * .5) : 0;
+            grant -= haircut;
+            var outstanding = principal + draw - repay - haircut;
             var purpose = prior?.Purpose ?? (target.Development!.Health < target.Development.Education ? "Healthcare" : "Education");
             if (months <= 60 || principal > 0)
                 programs[i].Add(new(target.Id, prior?.Started ?? world.Date, purpose, outstanding, draw, repay, interest, grant, months,
-                    stressed && principal > 0 ? (prior?.Arrears ?? 0) + 1 : 0));
+                    stressed && principal > 0 ? (prior?.Arrears ?? 0) + 1 : 0)
+                { ForgivenUsd = haircut });
             books[i].Transfers -= grant;
             books[recipient].Transfers += grant;
             books[i].Income += interest;

@@ -30,7 +30,7 @@ internal sealed partial class ConflictRecoveryCalendar
     }
 
     private DefenseState DamageEquipment(DefenseState force, DateOnly date, EquipmentCategory category,
-        int requested, int disabled, out int destroyed, out int damaged)
+        int requested, int disabled, out int destroyed, out int damaged, bool major = false)
     {
         destroyed = damaged = 0;
         if (requested + disabled <= 0) return force;
@@ -47,7 +47,13 @@ internal sealed partial class ConflictRecoveryCalendar
             var repair = Math.Min(available - gone, disabled - broken);
             lost += gone;
             broken += repair;
-            return old with { On = date, Destroyed = old.Destroyed + gone, InRepair = old.InRepair + repair };
+            return old with
+            {
+                On = date,
+                Destroyed = old.Destroyed + gone,
+                InRepair = old.InRepair + repair,
+                MajorRepairs = old.MajorRepairs + (major ? repair : 0)
+            };
         }
         if (standing > 0)
         {
@@ -72,6 +78,42 @@ internal sealed partial class ConflictRecoveryCalendar
             FieldInventory = rows.ToImmutable(),
             EquipmentPurchases = force.EquipmentPurchases == null ? null : orders.ToImmutable()
         };
+    }
+
+    internal DefenseState HitCarrier(DefenseState force, DateOnly date, string war, double roll, List<CrewClaim> claims,
+        out int sunk, out int disabled)
+    {
+        var navy = NavalCapabilities.Read(definition, force, date);
+        var threshold = .32 - .19 * navy.Decks.Protection;
+        var sink = roll < threshold;
+        var result = DamageEquipment(force, date, EquipmentCategory.AircraftCarriers,
+            sink ? 1 : 0, sink ? 0 : 1, out sunk, out disabled, major: roll < threshold + .2 * (1 - threshold));
+        if (sunk + disabled == 0) return result;
+        var type = CarrierCapability.For(force.CountryId, (int)(navy.Decks.Sensors * 100));
+        var casualties = NavalCasualties(type.Capacity * 54, sunk, disabled, .3 + .55 * navy.Escorts, .045);
+        var lostPlanes = 0;
+        if (sunk > 0 && navy.Carriers > 0 && force.Composition?.CarrierAirGroups is { Length: > 0 } groups)
+        {
+            // Aircraft already flying may divert. Only planes still aboard can go down with the deck.
+            var complement = groups[Math.Min(groups.Length, navy.Carriers) - 1];
+            var aboard = Math.Max(0, complement.Fighters - (complement.Flight?.Count ?? 0));
+            var site = ArmyFormations.For(force.Composition).FirstOrDefault(f => f.Id == complement.FormationId)?.RegionId;
+            var losses = (force.AircraftLosses ?? []).ToBuilder();
+            foreach (var entry in EquipmentRoster.DetailedAt(definition, force.CountryId, date, force)
+                .Where(e => e.Category == EquipmentCategory.Aircraft))
+                foreach (var group in (entry.Groups ?? []).Where(g => g.Type == EquipmentType.Fighters))
+                {
+                    var debit = Math.Min(aboard - lostPlanes, group.ReadyCount ?? group.Count);
+                    if (site == null || debit <= 0) continue;
+                    losses.Add(new(date, site, group.Type, group.TechPower, entry.Model, false, debit)
+                    { IncidentId = war + "/carrier" });
+                    lostPlanes += debit;
+                }
+            if (lostPlanes > 0) result = result with { AircraftLosses = losses.ToImmutable() };
+        }
+        claims.Add(new(war, force.CountryId, MilitaryBranch.Navy, casualties.Count, casualties.FatalShare,
+            Sunk: sunk, Damaged: disabled, Aircraft: lostPlanes, Cause: "carrier"));
+        return result;
     }
 
     private SecurityState MissionLosses(SecurityState state, DateOnly date, List<CrewClaim> claims)
@@ -180,7 +222,8 @@ internal sealed partial class ConflictRecoveryCalendar
                 var sunk = (int)Math.Floor(hits * .095 + Draw("sunk"));
                 var disabled = (int)Math.Floor(hits * .22 + Draw("disabled"));
                 var hulls = SurfaceStrength(force, date).Hulls;
-                force = DamageEquipment(force, date, EquipmentCategory.SurfaceShips, sunk, disabled, out sunk, out disabled);
+                force = DamageEquipment(force, date, EquipmentCategory.SurfaceShips, sunk, disabled, out sunk, out disabled,
+                    major: Draw("major") < .20);
                 if (sunk + disabled > 0)
                 {
                     var crew = CrewSize(groups.Where(g => g.Branch == MilitaryBranch.Navy).Sum(g => g.Personnel), hulls);
@@ -188,6 +231,16 @@ internal sealed partial class ConflictRecoveryCalendar
                     var people = NavalCasualties(crew, sunk, disabled, rescue, .12);
                     claims.Add(new(war.Id, target, MilitaryBranch.Navy, people.Count, people.FatalShare,
                         Sunk: sunk, Damaged: disabled, Cause: "fleet raid", Incident: raid.EventId));
+                }
+                var navy = NavalCapabilities.Read(definition, force, date);
+                if (navy.Carriers > 0 && force.Composition?.CarrierAirGroups?.Any(c => c.FormationId == contact.Formation ||
+                    groups.Any(g => g.Id == c.FormationId && g.RegionId == region)) == true &&
+                    Draw("deck strike") < Math.Min(.65, hits * .09) * (1 - .7 * navy.Escorts))
+                {
+                    force = HitCarrier(force, date, war.Id, Draw("deck loss"), claims, out var lost, out var hit);
+                    sunk += lost;
+                    disabled += hit;
+                    report = report with { Equipment = EquipmentCategory.AircraftCarriers };
                 }
                 report = report with { Ships = sunk, DisabledShips = disabled };
             }

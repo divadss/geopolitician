@@ -3,14 +3,12 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 // Adoption describes a capability class, not an inventory of individual weapons.
-// Opening exceptions represent small early programmes. Later diffusion is a
-// game assumption and still requires funding, readiness and industrial inputs.
+// Readiness limits use of equipment delivered through domestic production or imports.
 internal readonly record struct AirCapabilities(double Recon, double Armed, double Loitering, double Electronic,
-    bool Tankers, bool Multirole)
+    bool Multirole)
 {
     internal static AirCapabilities For(DefenseState force, DateOnly date, double technology)
     {
-        var country = force.CountryId;
         var modern = Math.Clamp(technology, 0, 1);
         var ready = Math.Clamp(force.Readiness / 100, 0, 1);
         var industry = Math.Clamp(force.Stores?.Conversion ?? .25, 0, 1);
@@ -18,16 +16,17 @@ internal readonly record struct AirCapabilities(double Recon, double Armed, doub
         var budget = force.ApprovedMonthlyBudget ?? 0;
         var support = budget <= 0 ? 0 : Math.Min(1, .2 + Math.Sqrt(budget / 600)) *
             (force.Stores?.Availability ?? 1);
-        double Spread(int year, int ramp) => Math.Clamp((date.Year - year + 1d) / ramp, 0, 1);
-        var delay = (int)Math.Round((1 - maturity) * 13);
-        var recon = country is "USA" or "ISR" ? Spread(1995, 12) : Spread(2001 + delay, 12);
-        var armed = country == "USA" ? date >= new DateOnly(2001, 10, 7) ? Spread(2001, 13) : 0 :
-            Spread(2008 + delay, 10);
-        var loitering = country is "ISR" or "CHN" ? .08 + .92 * Spread(2010, 15) : Spread(2014 + delay, 8);
-        var electronics = modern * (.25 + .75 * Spread(1990, 35));
-        var planes = force.Composition?.Services.Sum(x => x.Plan.Aircraft ?? 0) ?? 0;
+        var equipment = ServiceTechnology.For(force, EquipmentCategory.Aircraft, (int)(100 * modern), date);
+        var research = Math.Clamp((force.Refits?.Air ?? 0) / 12d, 0, 1);
+        var production = research * (.35 + .65 * industry);
+        var licensed = research * equipment.Imported * equipment.Availability;
+        var integration = Math.Max(production, licensed) * (.55 + .45 * equipment.Training);
+        var recon = Math.Clamp(2 * (modern - .65) + integration, 0, 1);
+        var armed = Math.Clamp(1.7 * integration + .65 * (modern - .95) - .035, 0, 1);
+        var loitering = Math.Clamp(1.9 * integration + .5 * (modern - .90) - .18, 0, 1);
+        var electronics = modern * (.44 + .56 * integration);
         return new(recon * support * maturity, armed * support * maturity, loitering * support * maturity,
-            electronics * support, planes >= 200 && modern >= .48 && support >= .5, modern >= .45 && date.Year >= 1980);
+            electronics * support, modern >= .45 && equipment.Training > .25);
     }
 
     // A sustained strike-only allowance at full effort. Support flights,

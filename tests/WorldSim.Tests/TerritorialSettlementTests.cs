@@ -59,9 +59,21 @@ public sealed class TerritorialSettlementTests
         var opening = engine.Create();
         while (opening.Date < new DateOnly(2000, 2, 1)) opening = engine.Advance(opening, true);
         var original = opening.Security!;
-        foreach (var (year, id, parent, count) in new[] { (2006, "MNE", "SRB", 6), (2011, "SDS", "SDN", 10) })
+        foreach (var (id, parent, count) in new[] { ("MNE", "SRB", 6), ("SDS", "SDN", 10) })
         {
-            var result = engine.ReviewConstitution(opening with { Date = new(year, 2, 2) });
+            // Hold the opening economy fixed. Preserve the negotiations between annual reviews.
+            var result = opening;
+            for (var year = 2000; year < 2100; year++)
+            {
+                var old = result.Constitution ?? Empty;
+                var process = old.Processes.Where(p => p.Id == id).ToImmutableArray();
+                result = engine.ReviewConstitution(opening with
+                {
+                    Date = new(year, 2, 2),
+                    Constitution = (opening.Constitution ?? Empty) with { Processes = process }
+                });
+                if (result.Constitution!.States.Any(s => s.Id == id)) break;
+            }
             var state = result.Constitution!.States.Single(s => s.Id == id);
             Assert.Equal(count, state.Regions.Length);
             Assert.NotNull(state.Terms);

@@ -63,6 +63,24 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
             .SelectMany(f => f.Coalition ?? []).Select(m => m.CountryId).ToHashSet(StringComparer.Ordinal);
         var partners = war.Partners ?? [];
         var refusals = (war.Refusals ?? []).ToDictionary(r => r.CountryId);
+        // A nearby active front changes an invited government's assessment.
+        // Treaties, hostility and government authorization still bind.
+        var exposed = new HashSet<string>();
+        if (!opening && WarEffort.Level(war) >= .6)
+        {
+            var fighting = war.Battles.Where(b => b.ClosedOn == null && b.CeasefireUntil == null &&
+                b.Line?.Sectors.Any(s => s.Hours > 0) == true).Select(b => b.RegionId).ToHashSet();
+            if (fighting.Count > 0)
+            {
+                var owners = ArmyFormations.RegionOwners(scenario);
+                foreach (var link in scenario.Security?.FormationNetwork?.Links ?? [])
+                {
+                    if (link.FleetOnly || link.SeaCrossing) continue;
+                    if (fighting.Contains(link.From) && owners.TryGetValue(link.To, out var a)) exposed.Add(a);
+                    if (fighting.Contains(link.To) && owners.TryGetValue(link.From, out var b)) exposed.Add(b);
+                }
+            }
+        }
         var proposals = new List<(string Country, string Sponsor, string Ally, string Basis, double Score, double Draw)>();
         bool Incompatible(string a, string b) => pacts[a].Any(p => p.Members.Contains(b)) ||
             constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true;
@@ -75,15 +93,19 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
             {
                 var ally = side.Key;
                 var opponent = ally == war.SideA ? war.SideB : war.SideA;
-                var hostility = -Relations(id, opponent).FromFirst;
+                var incident = security.WarRelations?.Incidents.FirstOrDefault(x => x.Country == id && x.Belligerent == opponent);
+                var assurance = security.WarRelations?.Assurances.FirstOrDefault(a => a.Sponsor == id && a.Protected == ally &&
+                    a.Against == opponent && a.Until >= date && war.Initiator == opponent);
+                var spill = Math.Min(80, 30 * (incident?.Count ?? 0));
+                var hostility = -Relations(id, opponent).FromFirst + spill + 80 * (assurance?.Credibility ?? 0);
                 var defending = !opening && war.Initiator == opponent && war.Chronicle?.FirstContact != null;
                 if (hostility < 60 && (!defending || !pacts.Contains(id) || hostility < -35)) continue;
                 if (Opposed(id, opponent) || sides.Any(s => s.Value == ally ? Opposed(id, s.Key) :
                     Incompatible(id, s.Key))) continue;
                 foreach (var (sponsor, _) in side)
                 {
-                    var pact = pacts[id].FirstOrDefault(p => p.Members.Contains(sponsor) &&
-                        (p.Id != "japanTreaty" || sponsor == "JPN"));
+                    var pact = pacts[id].FirstOrDefault(p => p.Owes(id, sponsor) &&
+                        (p.Regions == null || war.Battles.Any(b => p.Regions.Value.Contains(b.RegionId))));
                     var defensive = defending && pact != null && sponsor == ally &&
                         war.Councils?.Any(c => c.Activated && c.Treaty == pact.Name) == true;
                     // Solidarity with an ally of an ally is voluntary, not an invocation of its treaty.
@@ -91,9 +113,11 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
                     if (!defensive && !voluntary && hostility < 60) continue;
                     var ties = Relations(id, sponsor);
                     var affinity = Math.Min(ties.FromFirst, ties.FromSecond);
-                    if (affinity < (voluntary ? 65 : pact == null ? 40 : 0)) continue;
+                    if (affinity < (assurance != null || spill >= 60 ? 0 : voluntary ? 65 : pact == null ? 40 : 0)) continue;
                     var willingness = .55 * countries[id].GovernmentSupport + .35 * (defensive ? pact!.Credibility : voluntary ? .5 * pact!.Credibility : hostility)
                         + .25 * affinity - .35 * (forces[id].Service?.Weariness ?? 0);
+                    willingness += .3 * spill + 22 * (assurance?.Credibility ?? 0) - 4 * (forces[opponent].Sustainment?.Alert ?? 0);
+                    if (exposed.Contains(id)) willingness += defending && pact != null ? 9 : -6;
                     offers.Add((sponsor, ally, defensive ? pact!.Name : voluntary ? "Voluntary support" : "Diplomatic agreement", willingness));
                 }
             }

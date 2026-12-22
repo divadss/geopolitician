@@ -114,6 +114,7 @@ internal sealed class CivilTransportNetwork
         private readonly Dictionary<int, int> _energyMovements = [];
         private readonly double[,] _handled;
         private readonly PublicInvestmentModel.Month? _investment;
+        private Dictionary<string, double>? _militaryDemand;
         private readonly ImmutableDictionary<string, RegionalEffect>? _effects;
 
         public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption,
@@ -154,6 +155,12 @@ internal sealed class CivilTransportNetwork
 
         public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
         {
+            var owners = ArmyFormations.RegionOwners(scenario);
+            var shares = (world.Security?.Defense ?? []).Where(f => f.Sustainment != null)
+                .ToDictionary(f => f.CountryId, f => Math.Min(.24, .12 * f.Sustainment!.TransportLoad +
+                    .08 * (1 - f.Sustainment.FuelCoverage) + .04 * f.Sustainment.Conversion));
+            _militaryDemand = _network._definition.Terminals.ToDictionary(t => t.Id,
+                t => owners.TryGetValue(t.RegionId, out var owner) ? shares.GetValueOrDefault(owner) : 0);
             var capacity = _network._definition.Terminals.Select((t, i) => (t.Id, Share: 1 - _losses[i].LostShare))
                 .ToDictionary(p => p.Id, p => p.Share);
             Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id));
@@ -476,7 +483,7 @@ internal sealed class CivilTransportNetwork
             if (traffic == TerminalTraffic.Food)
                 capacity *= _effects?.GetValueOrDefault(terminal.RegionId)?.PortFood?.GetValueOrDefault(terminal.Id, 1) ?? 1;
             capacity *= _investment?.Condition(terminal.Id, kind) ?? 1;
-            if (restricted) capacity *= 1 - _losses[index].LostShare;
+            if (restricted) capacity *= (1 - _losses[index].LostShare) * (1 - (_militaryDemand?.GetValueOrDefault(terminal.Id) ?? 0));
             return traffic == TerminalTraffic.Passengers ? Math.Floor(Math.BitIncrement(capacity)) : capacity;
         }
 

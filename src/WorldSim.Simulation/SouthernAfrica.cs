@@ -62,23 +62,17 @@ internal static class SouthernAfrica
 
     // Disruption of land tenure and access to imported inputs. Repair is gradual
     // and depends on financing and currency stability after the initial shock.
-    internal static double Disruption(CountryState country, DateOnly month)
+    internal static double Disruption(CountryState country)
     {
-        if (country.Id != "ZWE" || month < new DateOnly(2000, 7, 1)) return 0;
         var old = country.Progress?.FarmDisruption ?? 0;
         var economy = country.EconomyReport;
         var stress = Math.Clamp(.48 * (economy?.Inflation ?? 0) + .35 * (economy?.Funding?.Stress ?? 0)
             + .3 * (1 - (country.Development?.InputCoverage ?? 1)), 0, 1);
-        var displacement = month.Year switch
-        {
-            <= 2001 => .003,
-            2002 => .027,
-            2003 or 2004 => .044,
-            <= 2008 => .004,
-            _ => 0
-        };
-        return Math.Clamp(old + displacement * (1 - old) * (1 + stress) -
-            old * (month.Year <= 2008 ? .006 : .027) * (1 - .9 * stress), 0, 1);
+        var tenure = 1 - (country.Institutions?.Practice.Axes.Economic.PropertyRights ?? 75) / 100;
+        var farms = economy?.Industries.FirstOrDefault(b => b.Name == "Agriculture");
+        var exposure = Math.Clamp((farms?.Workers ?? 0) / Math.Max(1, economy?.Labour.Workforce ?? 0) * 4, 0, 1);
+        var displacement = Math.Max(0, stress - .25) * exposure * tenure * .12;
+        return Math.Clamp(old + displacement * (1 - old) - old * .027 * (1 - .9 * stress), 0, 1);
     }
 
     internal static bool Sacu(string id) => id is "ZAF" or "BWA" or "LSO" or "SWZ" or "NAM";

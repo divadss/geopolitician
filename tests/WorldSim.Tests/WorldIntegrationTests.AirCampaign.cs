@@ -18,13 +18,13 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, usa.Armed);
         Assert.Equal(0, usa.Loitering);
         Assert.Equal(0, AirCapabilities.For(force, new(2001, 10, 6), .9).Armed);
-        Assert.True(AirCapabilities.For(force, new(2001, 10, 7), .9).Armed > 0);
+        Assert.Equal(0, AirCapabilities.For(force, new(2001, 10, 7), .9).Armed);
         var early = AirCapabilities.For(force with { CountryId = "ISR" }, first, .9);
-        Assert.True(early.Loitering > 0 && early.Loitering < .1);
+        Assert.Equal(0, early.Loitering);
         var late = AirCapabilities.For(force with { CountryId = "UGA" }, first, .3);
         Assert.Equal(0, late.Recon + late.Armed + late.Loitering);
         Assert.Equal(0, AirCapabilities.For(force with { ApprovedMonthlyBudget = 0 }, new(2025, 1, 1), .9).Armed);
-        var modern = AirCapabilities.For(force, new(2025, 1, 1), .9);
+        var modern = AirCapabilities.For(force with { Refits = new(new(2024, 12, 1), 0, 15, 0) }, new(2025, 1, 1), .9);
         Assert.True(modern.Armed > 0 && modern.Loitering > early.Loitering && modern.Recon > usa.Recon);
         Assert.True(AirCapabilities.Range(StrikePlatform.Bomber, 60, true) > AirCapabilities.Range(StrikePlatform.Bomber, 60, false));
         Assert.Equal(AirCapabilities.Range(StrikePlatform.ArmedDrone, 70, true), AirCapabilities.Range(StrikePlatform.ArmedDrone, 70, false));
@@ -33,8 +33,7 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void AirCampaignLaterTechnologyEnablesUncrewedMissionsWithoutChargingPilots()
     {
-        // Hold the opening geography and forces fixed. Only the mission clock
-        // changes, avoiding any assumption about the politics of a future war.
+        // Upgrade both air forces while keeping the opening geography and force sizes.
         var scenario = Scenario with { EventSeed = 17 };
         var engine = new WorldEngine(scenario);
         var world = engine.Declare(engine.Create(), "RUS", "UKR", null);
@@ -43,7 +42,10 @@ public sealed partial class WorldIntegrationTests
         {
             Disputes = [war],
             Defense = [.. world.Security!.Defense.Select(f => f.CountryId is "RUS" or "UKR" ? f with
-            { Readiness = 90, ApprovedMonthlyBudget = 5000, Stores = new(0, 0, 0, 0, 1, .9, 0, 0) } : f)]
+            {
+                Readiness = 90, ApprovedMonthlyBudget = 5000, Stores = new(0, 0, 0, 0, 1, .9, 0, 0),
+                Refits = new(new(2024, 12, 1), 0, 15, 0)
+            } : f)]
         };
         var planner = new AirCampaignCalendar(scenario, scenario.Security!);
         var results = new HashSet<StrikePlatform>();

@@ -62,9 +62,8 @@ internal static class HistoricalViews
         var openingCurrency = history.Currencies[source];
         var datedConversion = EuropeanUnion.Conversion(history, world, source);
         var monetaryChanges = (history.MonetaryCalendar?.Countries.GetValueOrDefault(source) ?? [])
-            .Where(change => change.On <= world.Date && (source != "GRC" || datedConversion != null)).ToArray();
-        var simulatedCash = datedConversion?.Anchor == "EUR" && world.Date >= new DateOnly(2002, 1, 1) &&
-            (source != "GRC" || world.Europe?.Countries.GetValueOrDefault(source)?.EuroSince > new DateOnly(2001, 1, 1));
+            .Where(change => change.On <= scenario.Start).ToArray();
+        var simulatedCash = datedConversion?.Anchor == "EUR";
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
         // Currency boards apply to autonomous regions. Independent successors
         // use the monetary area assigned by the constitutional settlement.
@@ -78,7 +77,7 @@ internal static class HistoricalViews
                 openingCurrency.Source, local.Code, local.UnitsPerDollar, [local.Code], MinorUnits: 2,
                 Peg: hongKong ? new("USD", 7.8) : new("HKD", 1.03));
         }
-        var managed = local == null && EconomicHistory.ManagedFloat(activeCurrency.Id, world.Date);
+        var managed = local == null && scenario.Mandate(activeCurrency.Id)?.ManagedShare != null;
         var issuer = IslandEconomy.Issuer(country.CurrencyId);
         var monetaryArea = issuer ?? datedConversion?.Anchor ?? country.CurrencyId;
         var memberCountries = scenario.Countries.Where(candidate =>

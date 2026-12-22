@@ -10,7 +10,8 @@ internal static class CampaignFreight
     internal static double Capacity(DefenseState force)
     {
         var level = (force.Recruiting?.Level ?? 0) / 3d;
-        return CampaignModel.Throughput(force.ActivePersonnel ?? 0, force.Readiness / 100, level, .55, CampaignTuning.Default);
+        return CampaignModel.Throughput(force.ActivePersonnel ?? 0, force.Readiness / 100, level, .55, CampaignTuning.Default) *
+            (1 + DeploymentLogistics.NetworkGain(force));
     }
 
     internal static double People(DefenseState force, DeploymentLogisticsPolicy policy) =>
@@ -226,6 +227,7 @@ internal static class CampaignFreight
                 budget[region] -= transfer.Tons;
             }
         }
+        RegionalOperations.Ration(budget, available, force.Deployment?.Theatres.SelectMany(t => t.Commands ?? []) ?? []);
         var total = budget.Values.Sum();
         var ratio = total > 0 ? Math.Clamp(available / total, 0, 1) : 0;
         var result = new Dictionary<string, RegionalWarehouse>();

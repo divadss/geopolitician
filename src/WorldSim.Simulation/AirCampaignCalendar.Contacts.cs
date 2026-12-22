@@ -24,8 +24,10 @@ internal sealed partial class AirCampaignCalendar
 
     internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date)
     {
-        var campaign = war.Campaign;
+        var campaign = war.Campaign?.ForMember(enemy.CountryId);
         var coast = campaign?.Site?.Region ?? campaign?.Theatre?.Coast ?? campaign?.Destination;
+        string? Shore(string key) => key == campaign?.Id ? coast :
+            war.Campaign?.Commands?.FirstOrDefault(o => o.Dispatch == key && o.Country == enemy.CountryId)?.Theatre.Coast;
         var fronts = war.Battles.Where(b => b.ClosedOn == null && b.CeasefireUntil == null).ToArray();
         var regions = fronts.Select(b => b.RegionId).ToHashSet();
         if (coast != null) regions.Add(coast);
@@ -37,7 +39,7 @@ internal sealed partial class AirCampaignCalendar
         foreach (var g in roster.Where(g => g.Personnel > 0 && g.Branch == MilitaryBranch.Land))
         {
             var mission = g.Mission;
-            var assigned = mission != null && (mission.BattleId == campaign?.Id ||
+            var assigned = mission != null && (war.Campaign?.Owns(mission.BattleId) == true ||
                 fronts.Any(b => b.Id == mission.BattleId || b.Id == mission.Lift?.LandingBattle));
             if (mission?.Lift is { } lift)
             {
@@ -49,7 +51,7 @@ internal sealed partial class AirCampaignCalendar
                     (lift.Onward == null || lift.Remaining > lift.Onward.Value.Length))
                 {
                     var road = lift.Onward?.Length ?? 0;
-                    var destination = mission.BattleId == campaign?.Id && coast != null ? coast : mission.RegionId;
+                    var destination = Shore(mission.BattleId) ?? mission.RegionId;
                     var position = Position(lift.Terminal, lift.ReceivingTerminal, destination,
                         lift.Remaining - road, lift.VoyageDays - road);
                     if (position == null) continue;
@@ -84,14 +86,14 @@ internal sealed partial class AirCampaignCalendar
             // Limit contacts to the largest shipment per route and third of a
             // voyage so long crossings do not crowd all other intelligence out.
             var loads = depot.OnRoute.Where(p => p.Afloat(date) && (p.Leg?.OffshoreCampaign is { } operation ?
-                operation == campaign?.Id && coast != null : relevant || p.Shore != null && regions.Contains(p.Shore)));
+                Shore(operation) != null : relevant || p.Shore != null && regions.Contains(p.Shore)));
             foreach (var load in loads.GroupBy(p => (p.Leg?.Terminal, p.Leg?.ReceivingTerminal, p.Leg?.OffshoreCampaign,
                 Stage: p.Leg is { } l ? 3 * (date.DayNumber - l.Departure.DayNumber) / l.SailingDays : 0))
                 .Select(g => g.MaxBy(p => p.Cargo.Tons)!))
             {
                 if (load.Leg is not { } leg) { yield return At(StrikeTarget.Convoy, area.RegionId); continue; }
                 var left = leg.SailingDays - (date.DayNumber - leg.Departure.DayNumber);
-                var destination = leg.OffshoreCampaign != null ? coast! : load.Shore ?? area.RegionId;
+                var destination = leg.OffshoreCampaign is { } dispatch ? Shore(dispatch)! : load.Shore ?? area.RegionId;
                 var position = Position(leg.Terminal, leg.ReceivingTerminal, destination, left, leg.SailingDays);
                 if (position != null) yield return At(StrikeTarget.Convoy, position.To) with
                 { Position = position, Shipment = leg, Warehouse = area.RegionId };
@@ -128,6 +130,8 @@ internal sealed partial class AirCampaignCalendar
             var known = item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier;
             var concealed = item.Formation != null && opposing.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date;
             var reliability = Math.Clamp(.22 + .58 * confidence + .28 * wing.Tech.Recon +
+                .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0) +
+                (Maritime(item.Target) ? .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6) : 0) +
                 (known ? .34 : 0) - (concealed ? .25 : 0) - .18 * opposing.Tech.Electronic, .06, .96);
             var key = $"{war.Id}/{wing.Id}/{item.Enemy}/{item.Target}/{ContactKey(item)}";
             if (Draw(date, key, "contact") > reliability) continue;

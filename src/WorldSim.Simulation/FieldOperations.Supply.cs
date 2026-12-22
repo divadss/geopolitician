@@ -144,8 +144,34 @@ internal sealed partial class FieldOperations
             if (pending.Due > date) onward.Add(pending);
             else arrived[key] = arrived.GetValueOrDefault(key) + pending.Load;
         }
+        // Relocate a fraction of idle rear stocks to depleted forward depots. Both
+        // ends use the same national road/rail budget as new shipments.
+        var transfers = new Dictionary<string, double>();
+        if (date.DayNumber % 7 == 0)
+        {
+            foreach (var column in columns.OrderByDescending(c => c.Priority).ThenBy(c => c.Battle, StringComparer.Ordinal))
+                foreach (var target in column.Paths.Where(path => path.Length > 0).Select(path => path[0]).Distinct())
+                {
+                    bool Own(string region) => owners.GetValueOrDefault(region) == column.Country &&
+                        day.Controllers.GetValueOrDefault(region, column.Country) == column.Country &&
+                        !day.Contested.Contains(region) && !day.Blocked(region) && !day.Severed(column.Country).Contains(region);
+                    if (!depots.TryGetValue(target, out var stock) || !Own(target) || stock >= Daily(target)) continue;
+                    var source = land[target].Where(Own).Where(r => day.Depots(column.Country).Contains(r) || r == hubs[column.Country])
+                        .OrderByDescending(Daily).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+                    if (source == null) continue;
+                    var opening = depots.GetValueOrDefault(source, 4 * Daily(source));
+                    double Room(string r) => Math.Max(0, .35 * Daily(r) - transfers.GetValueOrDefault(r) - (day.Marches?.Occupied(r) ?? 0));
+                    var load = Math.Min(Math.Min(Room(source), Room(target)),
+                        Math.Min(Math.Max(0, opening - Daily(source)), Daily(target) - stock));
+                    if (load <= 0) continue;
+                    depots[source] = opening - load;
+                    depots[target] += load;
+                    transfers[source] = transfers.GetValueOrDefault(source) + load;
+                    transfers[target] = transfers.GetValueOrDefault(target) + load;
+                }
+        }
         var sent = RouteColumns(columns,
-            r => Math.Min(Math.Max(0, Daily(r) - (day.Marches?.Occupied(r) ?? 0)), depots.GetValueOrDefault(r, double.MaxValue)),
+            r => Math.Min(Math.Max(0, Daily(r) - transfers.GetValueOrDefault(r) - (day.Marches?.Occupied(r) ?? 0)), depots.GetValueOrDefault(r, double.MaxValue)),
             path => Math.Min(750, path.Length * 4 + (int)path.Sum(r => 12 * (1 - day.SupplyCapacity(r)))),
             (column, path, load) =>
             {

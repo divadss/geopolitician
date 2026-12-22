@@ -34,6 +34,8 @@ internal static class CoalitionSettlement
                     (talks.Strategy.Accepted ? 9 : 0), 0, 100);
                 fatigue = Math.Max(fatigue, mandate.Exhaustion);
             }
+            if (!p.JointPeace && mandate != null && age >= 90)
+                consent = Math.Clamp(consent + (mandate.Primary.Progress - 50) / 18 + mandate.EconomicStrain / 25, 0, 100);
             var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
             var separate = !p.JointPeace && age >= 90 && consent >= 65 && (fatigue >= 55 || government.GovernmentSupport < 40)
                 && (p.Ally == war.SideA ? talks?.ConsentB : talks?.ConsentA) >= 40;

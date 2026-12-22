@@ -36,13 +36,7 @@ public static class EconomicHistory
     public static bool Northern(string id) => id is "DNK" or "SWE" or "NOR" or "FIN" or "ISL";
     public static bool OpenMarket(string id) => Northern(id) || id is "NLD" or "BEL" or "AUT" or "IRL" or "PRT";
 
-    public static bool ManagedFloat(string currency, DateOnly month) =>
-        currency switch
-        {
-            "CNY" or "MYR" => month >= new DateOnly(2005, 7, 1),
-            "THB" or "VND" or "SGD" => true,
-            _ => false
-        };
+
 
     // Both currency boards quote USD through the Hong Kong dollar.
     public static LocalCurrency? Local(string region) => region switch

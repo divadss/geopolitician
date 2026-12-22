@@ -21,7 +21,7 @@ internal sealed class HarvestWeather
             .SelectMany(id => (profiles.GetValueOrDefault(id)?.Harvests() ?? [SeasonalHarvestShortfall.HarvestMonth])
                 .Select(m => (Id: id, Month: m)))
             .GroupBy(item => item.Month, item => item.Id)
-            .Select(group => (Month: group.Key, Area: new Area(area.Id, area.Name, AreaSeed(definition.Seed, area.Id),
+            .Select(group => (Month: group.Key, Area: new Area(area.Id, area.Name, AreaSeed(scenario.GlobalCalibration && !scenario.ReferenceExperiment ? definition.Seed ^ scenario.EventSeed : definition.Seed, area.Id),
                 [.. group.Select(id => (indexes[id], owners[id]))])))).ToLookup(item => item.Month, item => item.Area);
     }
 

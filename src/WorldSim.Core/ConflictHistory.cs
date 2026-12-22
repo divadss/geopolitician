@@ -8,7 +8,18 @@ public sealed record Station(string Id, string Country, string Region, string Ho
     int Capacity, int Permanent, int Temporary, double Condition, string Status, bool Shared,
     double OperationsUsd, double ConstructionUsd, int CivilJobs, double PublicSupport, ImmutableArray<StationChange> History);
 public sealed record StationAgreement(string Guest, string Host, string Region, DateOnly From, DateOnly Until,
-    string Basis, string? Government, double Support, double FeeUsd, DateOnly? Ended = null, string? Reason = null);
+    string Basis, string? Government, double Support, double FeeUsd, DateOnly? Ended = null, string? Reason = null)
+{
+    public int Capacity { get; init; } = int.MaxValue;
+    public bool Land { get; init; } = true;
+    public bool Air { get; init; } = true;
+    public bool Naval { get; init; } = true;
+    public string? Treaty { get; init; }
+
+    public bool Allows(MilitaryBranch branch, DateOnly date, int personnel = 1) =>
+        From <= date && date < Until && Ended == null && Support >= 30 && personnel <= Capacity &&
+        (branch == MilitaryBranch.Air ? Air : branch == MilitaryBranch.Navy ? Naval : Land);
+}
 public sealed record Posting(string Formation, string Region, DateOnly Since, int Personnel);
 public sealed record StationRegister(ImmutableArray<Station> Sites, ImmutableArray<StationAgreement> Agreements,
     ImmutableArray<Posting> Postings, bool InlandPortsAssigned = false);
@@ -21,6 +32,14 @@ public sealed record LandingSite(string Region, bool Harbour, string? PortObject
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Pier => !Harbour && WorkDays >= 12;
+}
+
+// Independent landing orders share the war, maritime contacts and settlement ledger.
+public sealed record ExpeditionCommand(string Country, OverseasTheatre Theatre, LandingSite Site,
+    string? Battle, int Days)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Dispatch { get; init; }
 }
 
 public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray<string> Initiators,
@@ -40,6 +59,47 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
     public int LandingDays { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OverseasTheatre? Theatre { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<ExpeditionCommand>? Commands { get; init; }
+
+    public bool Owns(string? dispatch) => dispatch != null &&
+        (dispatch == Id || Commands?.Any(o => o.Dispatch == dispatch) == true);
+
+    public OverseasCampaign Flank(ExpeditionCommand order) => this with
+    {
+        Id = order.Dispatch!,
+        Initiators = [order.Country],
+        Theatre = order.Theatre,
+        Site = order.Site,
+        LandingBattle = order.Battle,
+        LandingDays = order.Days,
+        PortBattle = null,
+        Commands = null
+    };
+
+    public IEnumerable<OverseasCampaign> Operations(string country)
+    {
+        yield return ForMember(country);
+        foreach (var order in Commands ?? [])
+            if (order.Country == country && order.Dispatch != null) yield return Flank(order);
+    }
+
+    public OverseasCampaign ForMember(string country)
+    {
+        if (Commands is not { Length: > 0 } orders) return this;
+        if (orders.FirstOrDefault(o => o.Country == country && o.Dispatch == null) is { } own)
+            return this with
+            {
+                Initiators = [country],
+                Theatre = own.Theatre,
+                Site = own.Site,
+                LandingBattle = own.Battle,
+                LandingDays = own.Days,
+                PortBattle = null,
+                Commands = null
+            };
+        return this with { Initiators = [.. Initiators.Where(i => !orders.Any(o => o.Country == i && o.Dispatch == null))], Commands = null };
+    }
 }
 
 // The balance is signed from the initiating coalition's perspective.
@@ -53,6 +113,10 @@ public sealed record OverseasTheatre(string Coast, double SeaBalance = 0)
     public DateOnly? ReadyOn { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double Preparation { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Constraint { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? Reviewed { get; init; }
 }
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,

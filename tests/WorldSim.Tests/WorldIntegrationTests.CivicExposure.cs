@@ -57,8 +57,9 @@ public sealed partial class WorldIntegrationTests
     {
         var c = February.Value.Countries.Single(c => c.Id == "ISR");
         Assert.Equal(1.5, c.Politics!.System.Threshold);
-        Assert.Equal(2, PoliticalBallots.Law(c.Politics.System, c.Id, new(2006, 3, 28)).Threshold);
-        Assert.Equal(3.25, PoliticalBallots.Law(c.Politics.System, c.Id, new(2015, 3, 17)).Threshold);
+        var amendment = new ElectoralAct(Threshold: 3.25, EffectiveFrom: new(2010, 5, 1));
+        Assert.Equal(1.5, PoliticalBallots.Apply(c.Politics.System, amendment, new(2010, 4, 30)).Threshold);
+        Assert.Equal(3.25, PoliticalBallots.Apply(c.Politics.System, amendment, new(2010, 5, 1)).Threshold);
         var day = ElectionCalendar.PremierPoll(c.Id)!.Value;
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var newLeader = ElectionCalendar.ElectPremier(c with { GovernmentSupport = 0 }, day, events);

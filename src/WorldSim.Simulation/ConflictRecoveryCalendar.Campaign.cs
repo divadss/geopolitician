@@ -20,6 +20,7 @@ internal sealed partial class ConflictRecoveryCalendar
             ? force.Engaged : force.CutOffDays >= 14 ? 0 :
             line.Sectors.Sum(s => member.Side == ConflictSide.A ?
                 s.PocketA == 14 ? s.EngagedA : 0 : s.PocketB == 14 ? s.EngagedB : 0);
+        if (force.Mutiny && force.CutOffDays >= 7) trapped = Math.Max(trapped, force.Engaged);
         var share = Math.Min(1, member.DeployedPersonnel.Value / (double)force.Committed);
         var collapse = Math.Clamp(.25 + .45 * force.Stress + .20 * (1 - force.Ammunition) -
             .15 * force.Experience, .1, .9);

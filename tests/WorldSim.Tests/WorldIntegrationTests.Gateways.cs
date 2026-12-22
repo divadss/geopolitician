@@ -114,6 +114,21 @@ public sealed partial class WorldIntegrationTests
         });
         Assert.Empty(calendar.Gateways("USA", request, Day(active with { BufferRegions = [road] })));
         Assert.Empty(calendar.Gateways("USA", request, Day(active with { BufferRegions = [hub] })));
+        // The intermediate host can differ from both the port and front.
+        // A pact makes transit possible but must not bypass a closed border.
+        var transit = Scenario.Countries.Single(c => c.Id == "FRA").Regions.MaxBy(r => r.Population)!.Id;
+        var link = new FormationNetwork([new(hub, transit), new(transit, goal)], Ports: [hub, origin], DistanceScale: .001);
+        var corridor = new OverseasCalendar(scenario with { Security = scenario.Security! with { FormationNetwork = link } });
+        var mixed = corridor.Gateways("USA", request, Day(active)).ToArray();
+        Assert.Equal(2, mixed.Length);
+        Assert.All(mixed, e => Assert.Contains(transit, e.Road));
+        Assert.Empty(corridor.Gateways("USA", request, Day(active with { BufferRegions = [transit] })));
+        var denied = active with
+        {
+            Disputes = active.Disputes.Replace(allied, allied with
+            { Partners = (allied.Partners ?? []).Add(new("FRA", "RUS", "RUS", world.Date, "Test", true)) })
+        };
+        Assert.Empty(corridor.Gateways("USA", request, Day(denied)));
         var revoked = active with { Disputes = active.Disputes.Replace(allied, allied with { Partners = [] }) };
         Assert.Empty(calendar.Gateways("USA", request, Day(revoked)));
 

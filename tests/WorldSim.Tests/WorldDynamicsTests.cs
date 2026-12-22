@@ -91,7 +91,7 @@ public sealed class WorldDynamicsTests
     public void NeighboringHarvestsShareWeatherAndKeepTheirHistoricalDrought()
     {
         var historical = Earth.Value;
-        var scenario = historical with { HarvestWeather = historical.HarvestWeather! with { ObservedHarvests = null } };
+        var scenario = historical with { ReferenceExperiment = true, HarvestWeather = historical.HarvestWeather! with { ObservedHarvests = null } };
         var engine = new WorldEngine(scenario);
         var before = Advance(engine, engine.Create(), new(2000, 8, 31));
         var observed = engine.Advance(before, true);

@@ -46,7 +46,11 @@ public sealed record InvestmentLink(string Partner, double CapitalUsd, double Ne
     double Stress, double Influence);
 public sealed record DevelopmentProgram(string Recipient, DateOnly Started, string Purpose, double OutstandingUsd,
     double DisbursedUsd, double PrincipalUsd, double InterestUsd, double GrantUsd, int Months, int Arrears,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Organization = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Organization = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ForgivenUsd { get; init; }
+}
 public sealed record ForeignFlows(ImmutableArray<InvestmentLink> Investors, ImmutableArray<DevelopmentProgram> Programs,
     double CapitalUsd, double Contagion, string? FinancialCentre, double ShiftedUsd, double HostedUsd,
     double LoanBalanceUsd, double AidUsd, double ServiceUsd, double InvestmentAppeal, double NetBorrowingUsd)

@@ -366,7 +366,9 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var overload = awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .003);
             var collapse = scenario.Id == "world-2000" ? Math.Clamp(.7 * item.CareCollapse +
                 effective * (.2 * effective + .4 * Math.Min(1, overload)) * (1 - protectedShare), 0, .85) : 0;
-            treatmentLoss = Math.Clamp(treatmentLoss + (1 - treatmentLoss) * collapse, 0, 1);
+            // The protected capacity is already excluded from direct loss and current
+            // collapse. Do not expose it again when combining the two effects.
+            treatmentLoss = Math.Clamp(treatmentLoss + (1 - effective * policy.TreatmentCapacityLoss) * collapse, 0, 1);
             var report = effective >= 0.0001 || awaiting > 0 || collapse >= .001;
             if (report)
             {

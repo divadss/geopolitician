@@ -1,0 +1,45 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class AutonomousWorld
+{
+    // Keep catalogues intact for explicit historical experiments and isolated scenarios.
+    internal static Scenario Open(Scenario input)
+    {
+        if (input.Id != "world-2000" || input.ReferenceExperiment) return input;
+        return ScenarioCalibration.Apply(input, "free") with
+        {
+            Shock = input.Shock?.Start <= input.Start ? input.Shock : null,
+            SeasonalHarvestShortfalls = input.SeasonalHarvestShortfalls?.Where(h => h.Month <= input.Start).ToImmutableArray(),
+            HarvestWeather = input.HarvestWeather is { } weather ? weather with
+            {
+                ObservedHarvests = weather.ObservedHarvests?.Where(h => h.Month <= input.Start).ToImmutableArray()
+            } : null,
+            InstitutionalReforms = [],
+            History = input.History is { } history ? history with { MonetaryCalendar = null } : null,
+            Security = input.Security is { } security ? security with
+            {
+                Disputes = [.. security.Disputes.Select(d => d with { OpeningPeaceReviewOn = null })],
+                EquipmentInventories = security.EquipmentInventories?.Where(e => e.EffectiveOn <= input.Start).ToImmutableArray(),
+                EquipmentModelInventories = security.EquipmentModelInventories?.Where(e => e.EffectiveOn <= input.Start).ToImmutableArray(),
+                NavalInventories = security.NavalInventories?.Where(e => e.EffectiveOn <= input.Start).ToImmutableArray(),
+                PeriodEvidence = security.PeriodEvidence?.Where(e => e.On <= input.Start).ToImmutableArray(),
+                TradeCases = security.TradeCases?.Where(c => c.AvailableOn <= input.Start).ToImmutableArray()
+            } : null
+        };
+    }
+
+    // Shared upstream outage across all destinations. Damaged facilities take longer to restore.
+    internal static double Availability(int seed, DateOnly month, RegionState source)
+    {
+        var damage = Math.Clamp(source.Infrastructure?.Power ?? 0, 0, 1);
+        var probability = .002 + .035 * damage + .008 * Math.Clamp(1 - source.EnergyCoverage, 0, 1);
+        var draw = RandomEventCalendar.Sample(seed, month, "supplier-outage", source.Id);
+        if (draw < probability) return .6 + .3 * draw / probability;
+        if (damage > .05 && RandomEventCalendar.Sample(seed, month.AddMonths(-1), "supplier-outage", source.Id) < .002)
+            return 1 - .2 * damage;
+        return 1;
+    }
+}

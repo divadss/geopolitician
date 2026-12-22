@@ -1,5 +1,11 @@
 # Průběh válek a rozsah nasazení
 
+Novější [námořní kalibrace](naval-history.md) a [srovnání po změně](naval-history.csv)
+zahrnují oddělené losování námořních střetů a vliv šířky celého bojiště.
+Čísla níže zachycují původní běh. Volitelné třinácté pole účastníka v
+`campaign-input.csv` udává průměrnou posádku lodi, výchozí hodnota je 210.
+
+
 Ve World 2000 rozhoduje simulace každý den. Historické experimenty mají vlastní počáteční stavy. Všechny výsledky jsou výstupem modelu. Počet mrtvých ani datum míru se do simulace nepředávají jako cíl.
 
 ## Co ověřit v jednotlivých částech návrhu

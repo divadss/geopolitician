@@ -92,11 +92,16 @@ internal sealed partial class PoliticalMonth
         }
         if (a is not { Provisional: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
-        // Transfer sitting mandates only for a conservative list of free-mandate legislatures.
-        if (date.Month == 3 && country.Id is "CZE" or "GBR" or "DEU" or "ITA" or "CAN" or "FRA" or "AUS" or "USA")
+        if (Charter.FreeMandate && (date.Month == 3 || mergers.Count > 0))
         {
             var seats = a.Seats.ToDictionary(StringComparer.Ordinal);
             var changed = false;
+            foreach (var (former, partner) in mergers)
+                if (seats.Remove(former, out var transfer))
+                {
+                    seats[partner] = seats.GetValueOrDefault(partner) + transfer;
+                    changed = true;
+                }
             for (var i = 0; i < parties.Length; i++)
             {
                 var p = parties[i];

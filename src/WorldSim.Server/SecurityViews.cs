@@ -620,6 +620,8 @@ internal static class SecurityViews
             AircraftCount = AircraftCount(rules, defense, run.World.Date, openingEquipment),
             Equipment = openingEquipment.Concat(EquipmentRoster.PurchasesAt(defense, run.World.Date)),
             NavalInventory = inventory,
+            FleetReadiness = rules == null || defense == null ? null :
+                WorldSim.Simulation.FleetReadiness.At(rules, defense, run.World.Date),
             NavalPositions = NavalPositions(scenario, defense, regionNames),
             CarrierAirGroups = CarrierGroups(defense?.Composition,
                 id => regionNames.GetValueOrDefault(id) ?? SeaRegionAt(scenario, id)?.Name ?? id),

@@ -64,6 +64,10 @@ internal sealed class StrategicIncidentCalendar(Scenario scenario, SecurityDefin
         foreach (var region in (flight.OverflightRegions ?? []).Append(incident.RegionId))
             if (controllers.GetValueOrDefault(region, _owners[region]) == defender &&
                 _defenses.GetValueOrDefault((defender, region)) is { MissileDefenseSystems: > 0 } defense)
-                yield return new(region, InterceptionSource.MissileDefense, defense.MissileDefenseLevel, defense.MissileDefenseSystems);
+            {
+                var level = scenario.GlobalCalibration ? AirSupport.MissileDefence(defender, incident.On.Year,
+                    defense.MissileDefenseLevel, true) : defense.MissileDefenseLevel;
+                if (level > 0) yield return new(region, InterceptionSource.MissileDefense, level, defense.MissileDefenseSystems);
+            }
     }
 }

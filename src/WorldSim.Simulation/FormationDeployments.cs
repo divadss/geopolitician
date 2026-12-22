@@ -83,7 +83,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             !traffic.Blocked(f.RegionId) && traffic.CanReinforce(force.CountryId, host, f.BattleId)
                 ? f with { MayEnter = true } : f)];
         foreach (var permit in security.Stations?.Agreements ?? [])
-            if (permit.Guest == force.CountryId && permit.Ended == null && permit.From <= date && date < permit.Until && Controller(permit.Region) == permit.Host)
+            if (permit.Guest == force.CountryId && permit.Allows(MilitaryBranch.Land, date) && Controller(permit.Region) == permit.Host)
                 accessible.Add(permit.Region);
         var groups = ArmyFormations.For(composition).ToBuilder();
         var contested = traffic.Contested;
@@ -172,6 +172,34 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     g.Mission.Lift == null && g.RegionId == front.RegionId && g.Movement == null).ToArray();
                 var surplus = ready.Sum(g => g.Personnel) - front.Commitment * (force.ActivePersonnel ?? 0);
                 if (ready.Length < 2) continue;
+                // Transfer a rested surplus column along a real route within
+                // the same war. Keep a covering unit and debit today's dispatch.
+                if (policy != null && surplus > 0 && force.Governance?.CanAuthorize != false &&
+                    force.Deployment.Theatres.FirstOrDefault(t => t.Sectors.Any(s => s.Battle == front.BattleId)) is { } plan)
+                {
+                    var redirected = false;
+                    foreach (var next in fronts.Where(f => f.BattleId != front.BattleId && f.MayEnter && f.Reinforce &&
+                        !f.Limited && plan.Sectors.Any(s => s.Battle == f.BattleId) && !traffic.Blocked(f.RegionId) &&
+                        Order(f)?.Phase is not ("Withdraw" or "Resupply") && DeploymentLogistics.CanDeploy(force, f.RegionId, date))
+                        .OrderByDescending(f => Order(f)?.Priority ?? 0))
+                    {
+                        var gap = next.Commitment * (force.ActivePersonnel ?? 0) - groups.Where(g =>
+                            (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == next.BattleId).Sum(g => g.Personnel);
+                        var column = ready.Where(g => g.Personnel <= Math.Min(gap, surplus) && g.DetachmentOf != null &&
+                            g.Fatigue < 45 && !(g.RestUntil > date) && g.Personnel * DeploymentLogistics.Load(g) +
+                            DeploymentLogistics.Dispatched(groups, date) <= GroundLimit(policy))
+                            .OrderByDescending(g => g.Personnel).FirstOrDefault();
+                        if (column == null || routes.Find(column, next.RegionId, accessible, Access(false).Allowed, true, date)
+                            is not { Days: > 0 } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
+                        groups[groups.IndexOf(column)] = Schedule(column with
+                        {
+                            Mission = new(next.BattleId, next.RegionId, Controller(next.RegionId) == force.CountryId)
+                        }, next.RegionId, path, MarchPurpose.Deployment);
+                        changed = redirected = true;
+                        break;
+                    }
+                    if (redirected) continue;
+                }
                 var rotate = ready.Where(g => g.Home != g.RegionId && g.DetachmentOf != null &&
                     (g.Personnel <= surplus || g.Fatigue >= 65 || front.Condition?.Fatigue >= .70))
                     .OrderByDescending(g => g.Fatigue).ThenBy(g => g.Personnel)
@@ -190,7 +218,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
-            if (group.Mission?.Lift != null) continue;
+            if (group.Mission?.Lift != null || group.Movement is { Purpose: MarchPurpose.Deployment } dispatched &&
+                dispatched.StartedOn == date) continue;
             var holding = false;
             if (Staged(group) && hasGovernment && group.Mission is { } stage &&
                 accessible.Contains(stage.RegionId) && !traffic.Blocked(stage.RegionId) &&
@@ -544,9 +573,13 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 if (group.Branch != MilitaryBranch.Land)
                     return (int)Math.Max(0, Math.Min(group.Personnel, available));
 
-                // Keep a quarter of the home formation in reserve across simultaneous assignments.
+                // A threatened sector can draw down the strategic reserve.
                 var attached = groups.Where(item => item.DetachmentOf == group.Id).Sum(item => (long)item.Personnel);
-                var reserve = (group.Personnel + attached + 3) / 4;
+                var held = force.Operations?.Reserve ?? .25;
+                if (front.Reinforce && front.Condition is { Stress: > .55 } or { Isolation: >= 4 }) held *= .45;
+                var absent = force.Sustainment is { } book ?
+                    (book.InTraining + book.PersonnelAbroad) / Math.Max(1d, force.ActivePersonnel ?? 0) : 0;
+                var reserve = (long)Math.Ceiling((group.Personnel + attached) * Math.Min(.85, held + absent));
                 var commitment = Math.Min(1, front.Commitment);
                 var committed = Math.Ceiling(commitment * (force.ActivePersonnel ?? group.Personnel));
                 return (int)Math.Max(0, Math.Min(available, Math.Min(committed, group.Personnel - reserve)));

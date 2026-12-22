@@ -1,0 +1,17 @@
+seed,metric,reason,countryYears
+42,militaryShare,high defense burden,1
+42,regionEducation,high dispersion,3
+42,regionEducation,uniform,166
+42,regionHealth,high dispersion,2
+42,regionHealth,uniform,6
+42,regionOutput,high dispersion,26
+2000,militaryShare,high defense burden,1
+2000,regionEducation,high dispersion,2
+2000,regionEducation,uniform,152
+2000,regionHealth,high dispersion,1
+2000,regionHealth,uniform,9
+2000,regionOutput,high dispersion,26
+2026,militaryShare,high defense burden,1
+2026,regionEducation,uniform,176
+2026,regionHealth,high dispersion,1
+2026,regionOutput,high dispersion,26

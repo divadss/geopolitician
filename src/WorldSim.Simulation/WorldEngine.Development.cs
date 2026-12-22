@@ -17,11 +17,11 @@ public sealed partial class WorldEngine
         var working = Reweight(age.WorkingAge, age.InitialWorkingShare);
         // New work-permit holders participate more often than residents of
         // the same age at opening. Only the net stock still present counts.
-        if (prior.Observation.CountryId == "KWT" && migration != null &&
+        if (ExporterProfile.For(prior.Observation.CountryId) is { ContractShare: > .30 } profile && migration != null &&
             migration.Regions.FirstOrDefault(r => r.RegionId == regionId) is { } moves)
         {
             var entrants = Math.Max(0, moves.TotalArrivals - moves.TotalDepartures);
-            working += (long)Math.Round(Math.Min(.32 * working, .74 * entrants));
+            working += (long)Math.Round(Math.Min(.32 * working, profile.ContractShare * entrants));
         }
         return (working - opening, Reweight(age.Seniors, age.InitialSeniorShare));
     }

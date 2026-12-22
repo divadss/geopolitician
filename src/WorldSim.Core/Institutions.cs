@@ -51,6 +51,8 @@ public sealed record InstitutionState(InstitutionRules Laws, InstitutionRules Pr
     string? CandidateArrangement = null, int ArrangementMonths = 0, InstitutionRules? SuspendedPractice = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Statutes? Statutes { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RegimeState? Government { get; init; }
     public bool HasState => Practice.Authority == InstitutionRules.State;
     public bool UsesMoney => Practice.Authority != InstitutionRules.Community;

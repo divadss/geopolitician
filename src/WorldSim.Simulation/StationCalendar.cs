@@ -75,7 +75,12 @@ internal sealed class StationCalendar(Scenario scenario)
                 formation[formation.IndexOf(source)] = source with { Personnel = source.Personnel - size };
                 formation.Add(new($"exchange-{host}", region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
                 agreements.Add(new(guest, host, region.Id, scenario.Start, scenario.Start.AddYears(5), basis,
-                    local.NationalOffice?.Name, 55, 0));
+                    local.NationalOffice?.Name, 55, 0)
+                {
+                    Capacity = Math.Max(100, size * 2),
+                    Air = _terminals[region.Id].Contains("airport"),
+                    Naval = _sea.Connected(region.Id)
+                });
             }
             units[i] = f with { Composition = ArmyFormations.Apply(composition, formation, scenario.Start) };
         }
@@ -228,6 +233,36 @@ internal sealed class StationCalendar(Scenario scenario)
         var controlling = ArmyFormations.Controllers(state);
         var units = state.Defense.ToBuilder();
         var accords = previous.Agreements.ToBuilder();
+        // A pact permits negotiations, not automatic basing. Offer only spare host capacity.
+        if (!opening && date.Month == 1)
+        {
+            foreach (var pact in state.DefensePacts ?? [])
+            {
+                if (pact.DissolvedOn != null || pact.Since > date || pact.Credibility < 65) continue;
+                foreach (var host in pact.Members.Where(pact.Protects))
+                {
+                    if (!countries.TryGetValue(host, out var local) || local.GovernmentSupport < 55 ||
+                        local.Institutions?.HasState != true || local.Assembly?.Caretaker == true) continue;
+                    var site = previous.Sites.Where(s => s.Host == host && s.Country == host && s.Condition >= .7 &&
+                        s.Capacity - s.Permanent - s.Temporary >= 200 && (pact.Regions?.Contains(s.Region) ?? true))
+                        .MaxBy(s => s.Capacity - s.Permanent - s.Temporary);
+                    if (site == null || accords.Any(a => a.Region == site.Region && a.Ended == null)) continue;
+                    var guest = pact.Members.FirstOrDefault(g => pact.Owes(g, host) && countries.GetValueOrDefault(g)?.GovernmentSupport >= 45 &&
+                        !state.Disputes.Any(d => d.Opposes(host, g)) &&
+                        !accords.Any(a => a.Host == host && a.Guest == g && (a.Ended == null || a.Ended.Value.AddYears(3) > date)) &&
+                        RandomEventCalendar.Sample(scenario.EventSeed, date, "base/" + host, g) < .008);
+                    if (guest == null) continue;
+                    accords.Add(new(guest, host, site.Region, date, date.AddYears(3), pact.Name, local.NationalOffice?.Name,
+                        local.GovernmentSupport, 0)
+                    {
+                        Treaty = pact.Id,
+                        Capacity = (site.Capacity - site.Permanent - site.Temporary) / 2,
+                        Air = site.Branch == MilitaryBranch.Air,
+                        Naval = site.Branch == MilitaryBranch.Navy
+                    });
+                }
+            }
+        }
         var occupied = state.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null).SelectMany(d => d.Battles).Select(b => b.RegionId).ToHashSet();
         foreach (var (i, p) in previous.Agreements.Index())
         {
@@ -236,7 +271,8 @@ internal sealed class StationCalendar(Scenario scenario)
             var power = host.NationalOffice?.Name;
             var change = power != p.Government;
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
-            var reason = controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
+            var reason = p.Treaty != null && !(state.DefensePacts ?? []).Any(t => t.Id == p.Treaty && t.Owes(p.Guest, p.Host)) ||
+                controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
                 countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.Opposes(p.Host, p.Guest))
                 ? "Authority withdrawn" :
                 support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;

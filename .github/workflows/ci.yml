@@ -5,6 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Review country-specific timing
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 scripts/test-world-autonomy.py
+          python3 scripts/world-autonomy.py --base "$BASE"
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json

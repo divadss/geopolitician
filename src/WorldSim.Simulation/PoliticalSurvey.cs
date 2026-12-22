@@ -33,8 +33,6 @@ internal sealed partial class PoliticalMonth
         double cast = 0, electorate = 0;
         var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Base)!;
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
-        if (country.Id == "ZAF" && previousIndex != null && previousIndex.TryGetValue("ZA5", out var dp))
-            previousIndex.TryAdd("ZA20", dp);
         var old = prior?.Regions.ToDictionary(r => r.Id);
         var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var issue = LeadingIssue();

@@ -28,7 +28,14 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly Dictionary<string, ArmyFormation> Groups = ArmyFormations.For(force.Composition!).ToDictionary(g => g.Id);
         internal readonly List<FlightPool> Aircraft = [];
         internal readonly Dictionary<string, int> Runway = [];
+        internal readonly Dictionary<string, (string Host, int Free)> Staging = [];
         internal int Strength = strength;
+        internal AirSupport Support;
+        internal NavalCapabilities Fleet;
+        internal CarrierCapability Deck;
+        internal int Refuelling;
+        internal int Jammers;
+        internal int Warning;
         internal int Used;
         internal int Committed;
         internal int Losses;
@@ -57,13 +64,21 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var supply = force.Stores?.Availability ?? 1;
         var funding = force.ApprovedMonthlyBudget > 0 ? Math.Clamp((force.LastMonthlySpending ??
             force.ApprovedMonthlyBudget.Value) / force.ApprovedMonthlyBudget.Value, 0, 1) : 0;
-        var support = supply * funding;
+        var support = supply * funding * (force.Sustainment is { } sustain ? sustain.AirCoverage * sustain.FuelCoverage : 1);
         var planes = force.Composition!.Services.Sum(s => s.Plan.Aircraft ?? 0);
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId);
         var era = date.AddYears(tuning?.Invoke(date).AirTechnologyYearOffset ?? 0);
-        var tech = AirCapabilities.For(force, era, (estimate?.TechBaseline ?? force.Readiness) / 100d);
+        var profile = EquipmentTechnology.Opening(force.CountryId, estimate?.TechBaseline ?? (int)force.Readiness);
+        var tech = AirCapabilities.For(force, era, profile.Air / 100d);
+        var inventory = EquipmentRoster.DetailedAt(rules, force.CountryId, date, force)
+            .Concat(EquipmentRoster.PurchasesAt(force, date)).Where(x => x.Category == EquipmentCategory.Aircraft)
+            .SelectMany(x => x.Groups ?? []).ToArray();
+        int Count(EquipmentType type) => inventory.Where(g => g.Type == type).Sum(g => g.ReadyCount ?? g.Count);
+        var air = AirSupport.For(force, era, profile.Air, Count(EquipmentType.TransportAircraft),
+            Count(EquipmentType.ReconnaissanceAircraft));
+        var fleet = NavalCapabilities.Read(rules, force, date);
         var ships = OverseasCalendar.Fleet(force);
-        var magazines = ships * 2;
+        var magazines = ships * (1 + fleet.Ships.Weapons) + Math.Sqrt(fleet.Shore);
         var stores = Math.Max(1 + 16 * (tech.Armed + tech.Loitering), planes * 1.8);
         var industry = .3 + .7 * (force.Stores?.Conversion ?? .25);
         var account = new AirCampaignState(date, Math.Max(0, (old?.CrewFatigue ?? 0) - days * .09),
@@ -73,16 +88,55 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             Math.Min(magazines, (old?.AntiShip ?? magazines) + days * magazines * support * industry * .018),
             [.. (old?.Contacts ?? []).Where(c => AirCapabilities.Freshness(c, date) > .05)]);
         var wing = new Wing(force, account, tech, state.Intelligence?.FirstOrDefault(s => s.CountryId == force.CountryId),
-            Math.Max(1, planes));
+            Math.Max(1, planes))
+        {
+            Support = air,
+            Fleet = fleet,
+            Deck = CarrierCapability.For(force.CountryId, profile.Deck),
+            Refuelling = air.Refuelling,
+            Warning = air.Warning,
+            Jammers = air.Jammers
+        };
+        foreach (var permit in state.Stations?.Agreements ?? [])
+        {
+            if (permit.Guest != wing.Id || !MayStage(state, permit, date) || !_airports.Contains(permit.Region)) continue;
+            var ground = state.Stations!.Sites.Where(s => s.Country == wing.Id && s.Region == permit.Region &&
+                s.Host == permit.Host && s.Condition > 0).Sum(s => s.Permanent + s.Temporary);
+            if (ground <= 0) continue;
+            var host = state.Defense.FirstOrDefault(f => f.CountryId == permit.Host);
+            if (host == null || host.Governance?.CanAuthorize == false) continue;
+            var slots = Math.Min(36, Math.Min(permit.Capacity, ground) / 60) * support * StrikeOperations.Availability(host, permit.Region, date);
+            wing.Staging[permit.Region] = (permit.Host, (int)slots);
+        }
+        var guided = stores * air.Precision;
+        wing.Account = account with
+        {
+            Precision = Math.Min(guided, (old?.Precision ?? guided) +
+            days * guided * support * industry * .022)
+        };
         // Split the national escort allowance once across all theatres. Rounding
         // cumulative shares keeps the sum bounded even for small detachments.
         var navy = wing.Groups.Values.Where(g => g.Branch == MilitaryBranch.Navy && g.Personnel > 0).ToArray();
         var total = navy.Sum(g => g.Personnel);
+        // Keep a finite part of the escort allowance with active decks, even if a
+        // small home formation received the carrier through regional apportionment.
+        var screens = (int)Math.Min(ships * 2, Math.Sqrt(fleet.Defence) + ships * .4);
+        var reserve = (int)Math.Floor(screens * .5 * fleet.Escorts);
+        foreach (var carrier in force.Composition.CarrierAirGroups ?? [])
+        {
+            if (reserve == 0) break;
+            if (!wing.Groups.TryGetValue(carrier.FormationId, out var ship) || ship.Movement != null ||
+                ship.Mission?.Lift != null || ship.RestUntil > date) continue;
+            var assigned = Math.Min(2, reserve);
+            reserve -= assigned;
+            screens -= assigned;
+            wing.Screens[ship.RegionId] = wing.Screens.GetValueOrDefault(ship.RegionId) + assigned;
+        }
         int allocated = 0, personnel = 0;
         foreach (var group in navy.OrderByDescending(g => g.Personnel).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
             personnel += group.Personnel;
-            var share = (int)Math.Round((int)ships * (double)personnel / total);
+            var share = (int)Math.Round(screens * (double)personnel / total);
             if (group.Movement == null && group.Mission?.Lift == null && !(group.RestUntil > date))
                 wing.Screens[group.RegionId] = wing.Screens.GetValueOrDefault(group.RegionId) + share - allocated;
             allocated = share;
@@ -115,7 +169,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 foreach (var group in item.Groups ?? [])
                 {
                     if (group.Type is not (EquipmentType.Fighters or EquipmentType.Bombers)) continue;
-                    var count = Math.Min(group.Count, group.ReadyCount ?? group.Count);
+                    var capability = ServiceTechnology.For(force, item.Category, group.TechPower, date, item.Purchased);
+                    var count = (int)Math.Ceiling(Math.Min(group.Count, group.ReadyCount ?? group.Count) * capability.Availability);
                     if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
                 }
         }
@@ -126,26 +181,40 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 .Select(g => new FlightPool("", g, e.Model, false, true, g.ReadyCount ?? g.Count))).ToArray();
         foreach (var carrier in roster.CarrierAirGroups ?? [])
         {
-            if (carrier.Flight != null || !wing.Groups.TryGetValue(carrier.FormationId, out var ship) ||
-                ship.RestUntil > date || ship.Mission?.Lift is { Arrived: false } ||
-                ship.Mission == null && _owners.ContainsKey(ship.RegionId)) continue;
-            var free = carrier.Fighters;
+            var launch = wing.Groups.TryGetValue(carrier.FormationId, out var ship) && carrier.Flight == null &&
+                !(ship.RestUntil > date) && ship.Mission?.Lift is not { Arrived: false } &&
+                (ship.Mission != null || !_owners.ContainsKey(ship.RegionId));
+            var assigned = carrier.Fighters;
+            var free = launch ? (int)Math.Ceiling(assigned * wing.Fleet.Decks.Availability *
+                (.6 + .4 * (wing.Deck.NuclearShare + (1 - wing.Deck.NuclearShare) * wing.Fleet.Endurance))) : 0;
             foreach (var pool in deck)
             {
-                var count = Math.Min(free, pool.Free);
+                var reserved = Math.Min(assigned, pool.Free);
+                pool.Free -= reserved;
+                assigned -= reserved;
+                var count = Math.Min(free, reserved);
                 if (count == 0) continue;
-                wing.Aircraft.Add(new(ship.RegionId, pool.Group, pool.Model, false, true, count) { Carrier = carrier.Ship });
-                pool.Free -= count;
+                wing.Aircraft.Add(new(ship!.RegionId, pool.Group, pool.Model, false, true, count) { Carrier = carrier.Ship });
                 free -= count;
             }
         }
     }
 
+    internal static bool MayStage(SecurityState state, StationAgreement permit, DateOnly date) =>
+        permit.Allows(MilitaryBranch.Air, date) && permit.Support >= 50 &&
+        !state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Opposes(permit.Guest, permit.Host)) &&
+        ArmyFormations.Controllers(state).GetValueOrDefault(permit.Region, permit.Host) == permit.Host;
+
     internal SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var wars = state.Disputes.Where(w => w.WarSince < date && w.PeaceOn == null && w.DomesticOpposition == null &&
             !WarStrategyCalendar.Paused(w) && (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
-            w.Campaign is { Engaged.Length: > 0 })).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
+            w.Campaign is { Engaged.Length: > 0 } ||
+            // An air-only opening does not require a fictitious ground battle.
+            w.Battles.Length == 0 && w.Surrender == null && w.WarSince <= date.AddDays(-7) &&
+                w.Chronicle is { } history && !ConflictEvolution.Approved(history) ||
+            w.Campaign is { Theatre: not null, MaritimeDays: >= 4 } && WarEffort.Level(w) >= .6 &&
+            w.Battles.All(b => b.ClosedOn != null) && w.Chronicle is { QuietDays: < 30 } h && !ConflictEvolution.Approved(h))).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
         if (wars.Length == 0) return state;
         var forces = state.Defense.ToDictionary(f => f.CountryId);
         var wings = new Dictionary<string, Wing>();
@@ -184,7 +253,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     var pact = state.DefensePacts?.FirstOrDefault(p => p.Since <= date && p.DissolvedOn == null &&
                         p.Members.Contains(ally) && p.Members.Contains(id));
                     var trust = pact == null ? .68 : Math.Clamp(.65 + .003 * pact.Credibility, .65, .95);
-                    intelligence.AddRange(observed[ally].Select(c => c with { Quality = c.Quality * trust }));
+                    intelligence.AddRange(observed[ally].Select(c => c with { Quality = c.Quality * Math.Min(1, trust + .08 * wing.Support.Satellites) }));
                 }
                 var known = intelligence.OrderByDescending(c => AirCapabilities.Freshness(c, date))
                     .DistinctBy(Identity).Take(100).ToArray();
@@ -192,7 +261,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 if (legacy.Contains(id) || wing.Missions == int.MaxValue) continue;
                 var pressure = WarEffort.Pressure(war);
                 var principal = id == war.SideA || id == war.SideB || war.Members().Any(p => p.CountryId == id && p.JointDeclaration);
-                var missionLimit = principal ? Math.Clamp(1 + wing.Strength / 170, 1, 6) : 1;
+                var sustained = principal && pressure >= .6 && wing.Force.Stores?.Availability is not < .6;
+                var missionLimit = principal ? Math.Clamp(1 + wing.Strength / (sustained ? 120 : 170), 1, sustained ? 9 : 6) : 1;
                 if (wing.Missions >= missionLimit || Draw(date, war.Id, "tempo/" + id) >
                     (.26 + .56 * pressure + .002 * wing.Force.Readiness) * (1 - .7 * wing.Account.LossPressure) * (principal ? 1 : .35)) continue;
                 var tasks = known.Where(c => c.War == war.Id && actors.Contains(c.Enemy) && war.Opposes(id, c.Enemy) &&

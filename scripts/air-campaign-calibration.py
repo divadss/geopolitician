@@ -6,6 +6,7 @@ from datetime import date
 import gzip
 from importlib import import_module
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -21,6 +22,8 @@ WARS = (("RUS", "UKR"), ("CHN", "TWN"), ("RUS", "USA"), ("IND", "PAK"), ("ISR", 
 
 
 def cases(series):
+    if series == "coalition":
+        return [("RUS", "USA", seed, 1827, 2000) for seed in (17, 42, 73)]
     if series == "wars":
         return [(a, b, seed, 1827, 2000) for a, b in WARS for seed in (17, 42, 73)]
     if series == "modern":
@@ -126,9 +129,79 @@ def summary(data, extended=False):
     return row
 
 
+def regional_summary(data):
+    report = data["regional"]
+    days = report["frontDays"]
+    if len({d["Date"] for d in days}) != len(days):
+        raise ValueError("Duplicate operational day")
+    for day in days:
+        fronts = day["fronts"]
+        lanes = set()
+        fighting = set()
+        for front in fronts:
+            segments = front["Sections"]
+            if front["Active"] != any(s["Hours"] > 0 for s in segments):
+                raise ValueError("Contact without sector hours")
+            for s in segments:
+                key = (s["Battle"], s["Lane"])
+                if key in lanes or min(s["A"], s["B"], s["Km"], s["Hours"]) < 0:
+                    raise ValueError("Invalid or repeated sector")
+                lanes.add(key)
+                if s["Hours"] > 0:
+                    fighting.add(s["Battle"])
+            people = sum(s["A"] + s["B"] for s in segments)
+            km = sum(s["Km"] for s in segments)
+            if not math.isclose(front["Km"], km) or not math.isclose(front["Density"], people / max(.01, km)):
+                raise ValueError("Front length or density mismatch")
+        if (len(fighting) != day["opposedRegions"] or len(fronts) != day["active"] + day["inactive"] or
+                day["active"] != sum(f["Active"] for f in fronts) or
+                not math.isclose(day["km"], sum(f["Km"] for f in fronts))):
+            raise ValueError("Front count mismatch")
+
+    def peak(field):
+        return max((day[field] for day in days), default=0)
+
+    if (sum(d["active"] > 0 for d in days) != data["opposedDays"] or
+            peak("active") != report["peakActive"] or peak("inactive") != report["peakInactive"] or
+            peak("opposedRegions") != report["peakOpposedRegions"] or
+            sum(d["active"] > 1 for d in days) != report["simultaneousActive"] or
+            sum(d["opposedRegions"] > 1 for d in days) != report["multiRegionDays"] or
+            peak("landings") != report["peakLandings"] or
+            sum(d["landings"] > 1 for d in days) != report["parallelLandingDays"] or
+            max((len(d["sea"]) for d in days), default=0) != report["peakSea"]):
+        raise ValueError("Operational timeline mismatch")
+    return dict(peak_active=peak("active"), peak_inactive=peak("inactive"),
+                parallel_days=report["simultaneousActive"], peak_opposed_regions=peak("opposedRegions"),
+                parallel_region_days=report["multiRegionDays"], peak_length_km=round(peak("km"), 1),
+                peak_landings=peak("landings"), parallel_landing_days=report["parallelLandingDays"],
+                peak_sea=report["peakSea"], peak_air=max((len(d.get("theatres", [])) for d in report["air"]), default=0),
+                peak_air_regions=max((len(d["regions"]) for d in report["air"]), default=0))
+
+
+def expedition_summary(data, name):
+    members = data["Strategy"]["Members"]
+    if sum(m["Killed"] for m in members) != data["ServiceDeaths"]:
+        raise ValueError(f"National deaths do not reconcile in {name}")
+    battles = data["regions"]
+    if len({battle["Id"] for battle in battles}) != len(battles):
+        raise ValueError(f"Duplicate battle in {name}")
+    orders = {}
+    for entry in data["deployment"]:
+        if entry["MovementUsed"] > entry["MovementCapacity"]:
+            raise ValueError(f"Overbooked transport in {name} on {entry['Date']}")
+        if entry.get("operationPlan"):
+            orders.setdefault(entry["Date"], {})[entry["country"]] = entry["operationPlan"]["Coast"]
+    return dict(peak_fronts=data["peakFronts"], last_ground_contact=data["lastGroundContact"],
+               distinct_coast_days=sum(len(set(sites.values())) > 1 for sites in orders.values()),
+               reopened_regions=len(battles) - len({b["RegionId"] for b in battles}),
+               air_reinforcements=data["airReinforcements"], sea_reinforcements=data["seaReinforcements"],
+               regions="|".join(b["RegionId"] for b in battles),
+               **(regional_summary(data) if data.get("regional") else {}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--series", choices=("short", "wars", "technology", "modern"), default="short")
+    parser.add_argument("--series", choices=("short", "wars", "technology", "modern", "coalition"), default="short")
     parser.add_argument("--jobs", type=int, default=1)
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--reports", type=Path, help="read saved audit reports")
@@ -154,7 +227,10 @@ def main():
                     json.dump(data, file)
         if (data["a"], data["b"], data["seed"], data["days"], data.get("airYear", 2000)) != case:
             raise ValueError(f"Case mismatch in {name}")
-        return summary(data, args.series != "short")
+        row = summary(data, args.series != "short")
+        if args.series == "coalition":
+            row.update(expedition_summary(data, name))
+        return row
 
     with ThreadPoolExecutor(args.jobs) as pool:
         rows = list(pool.map(evaluate, cases(args.series)))
