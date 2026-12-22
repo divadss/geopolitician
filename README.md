@@ -58,7 +58,7 @@ Select **Fictional conflict laboratory** in the scenario picker to follow an occ
 
 The political atlas gives each sovereign country its own color. Overseas and autonomous territories appear under their sovereign country. Select Denmark and then Greenland to open Greenland’s regional profile. The map wraps continuously as you drag east or west. Country and region names appear directly on their territories and grow as space becomes available. Zoom in to see first-level regions or choose **Regions** from the map menu. Slovenia and Latvia each have six game regions. Small countries with dense local subdivisions use larger regional groups. Choose **Show on map** in a territory profile to center that location. On compact screens the profile closes to reveal the map. Open **Dispatches** for event history, search by text or territory and use **Clear filters** to see all available reports. Press Escape to dismiss the active panel. Country and regional panels always show the selected simulation date. The map uses modern reference boundaries.
 
-[World 2000 calibration and audit](docs/calibration/world-domains.md) covers country-level history, accounting checks, rare events and offline parameter experiments.
+The [calibration guide](docs/calibration/README.md) links to the latest World 2000 runs and archived comparisons. The [indicator audit](docs/calibration/world-domains.md) covers country-level history, accounting checks, rare events and offline parameter experiments.
 
 Documented parliamentary rules drive the election calendar where configured. A scenario can schedule amendments by effective date. Data sources and calibration assumptions are recorded in the repository documentation.
 

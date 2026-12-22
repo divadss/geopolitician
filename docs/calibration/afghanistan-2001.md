@@ -41,4 +41,4 @@ dotnet run -c Release --file scripts/afghanistan-audit.cs -- 2001
 dotnet run -c Release --file scripts/afghanistan-audit.cs -- 2002
 ```
 
-[Výstup CSV](afghanistan-2001.csv) obsahuje změny sledovaného stavu, první den každého měsíce a vybraná historická data. Prázdné pole označuje chybějící údaj. Model nedostal jako vstup události 11. září, složení historické koalice ani výsledek bonnských jednání. Test posuzuje následky zadaného začátku války. Tři semínka slouží ke kontrole opakovatelnosti a nestačí k odhadu pravděpodobnosti.
+[Výstup CSV](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/afghanistan-2001.csv) obsahuje změny sledovaného stavu, první den každého měsíce a vybraná historická data. Prázdné pole označuje chybějící údaj. Model nedostal jako vstup události 11. září, složení historické koalice ani výsledek bonnských jednání. Test posuzuje následky zadaného začátku války. Tři semínka slouží ke kontrole opakovatelnosti a nestačí k odhadu pravděpodobnosti.

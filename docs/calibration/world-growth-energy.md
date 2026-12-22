@@ -38,7 +38,7 @@ Při seedu 2000 se roční absolutní chyby počtu úspěšných i neúspěšný
 
 ## Dodatečné ověření bez dalšího ladění
 
-Po vyhodnocení původní dvojice jsem přidal seedy 777 a 2026 z dřívějších kontrol repozitáře. Parametry i tolerance zůstaly stejné. [Výsledky všech čtyř běhů pro každé nastavení](world-growth-energy-expanded.csv) potvrzují pokles celkové chyby v kontrolních letech z 1,848721 na 1,749399 (−5,37 %). Skóre růstu HDP kleslo o 2,10 %, ropy o 48,49 %, plynu o 12,60 % a nízkouhlíkové výroby o 9,05 %. Skóre celkové výroby elektřiny vzrostlo o 0,64 %, dovozu o 1,14 % a populace o 0,21 %.
+Po vyhodnocení původní dvojice jsem přidal seedy 777 a 2026 z dřívějších kontrol repozitáře. Parametry i tolerance zůstaly stejné. [Výsledky všech čtyř běhů pro každé nastavení](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-expanded.csv) potvrzují pokles celkové chyby v kontrolních letech z 1,848721 na 1,749399 (−5,37 %). Skóre růstu HDP kleslo o 2,10 %, ropy o 48,49 %, plynu o 12,60 % a nízkouhlíkové výroby o 9,05 %. Skóre celkové výroby elektřiny vzrostlo o 0,64 %, dovozu o 1,14 % a populace o 0,21 %.
 
 U úspěšných převratů se chyba zvýšila o 5,71 % a u neúspěšných o 6,90 %. Roční odchylky se kontrolují jednotlivě. Následující tabulka uvádí přímo počty událostí za osm let, aby bylo zřejmé, kterým směrem se změnila simulace.
 
@@ -49,7 +49,7 @@ U úspěšných převratů se chyba zvýšila o 5,71 % a u neúspěšných o 6,9
 | 777 | 12 | 7 | 4 | 4 |
 | 2026 | 8 | 8 | 7 | 7 |
 
-[Rozdíly v ročních počtech převratů po zemích](world-growth-energy-coups.csv) vznikly pouze na Seychelách, v Bahrajnu a v simulovaném nástupnickém státě na severu Kypru (`REG-CYN`). Historická řada má za stejné období 14 úspěšných a 8 neúspěšných pokusů. Další kontrola by měla odlišit opakované převraty ve stejném státě od prvního převzetí moci a prověřit vliv ekonomických podmínek na loajalitu armády. Tato kalibrace pravidla převratů nemění.
+[Rozdíly v ročních počtech převratů po zemích](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-coups.csv) vznikly pouze na Seychelách, v Bahrajnu a v simulovaném nástupnickém státě na severu Kypru (`REG-CYN`). Historická řada má za stejné období 14 úspěšných a 8 neúspěšných pokusů. Další kontrola by měla odlišit opakované převraty ve stejném státě od prvního převzetí moci a prověřit vliv ekonomických podmínek na loajalitu armády. Tato kalibrace pravidla převratů nemění.
 
 Pro seed 2000 jsem ověřil i opakování celých 26 let v nové verzi CLI. Výchozí běh přesně reprodukoval všechny uložené vzorky dosavadní hry. Běh se souborem parametrů přesně reprodukoval všechny vzorky vybrané varianty včetně pokračování z mezistavu.
 
@@ -80,10 +80,10 @@ Kritéria zůstala stejná jako v předchozí optimalizaci. [Souhrnné skóre](.
 
 ## Podklady
 
-- [Průběh ladění](world-growth-energy-trials.csv) uvádí skóre po variantách, seedech a ukazatelích v období 2000–2017. Sloupec `flags` uvádí porušené limity.
-- [Porovnání 31 ukazatelů](world-growth-energy-objectives.csv) obsahuje samostatné skóre pro obě období.
-- [Roční chyby](world-growth-energy-annual.csv) uvádějí mediány absolutních chyb zemí pro každý rok, ukazatel a seed v původních jednotkách.
-- [Výsledky po zemích](world-growth-energy-countries.csv) uvádějí mediány absolutních chyb v letech 2018–2025 přes oba běhy. Počet zahrnuje jen srovnatelné dvojice hodnot. Prázdné pole znamená chybějící srovnání.
+- [Průběh ladění](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-trials.csv) uvádí skóre po variantách, seedech a ukazatelích v období 2000–2017. Sloupec `flags` uvádí porušené limity.
+- [Porovnání 31 ukazatelů](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-objectives.csv) obsahuje samostatné skóre pro obě období.
+- [Roční chyby](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-annual.csv) uvádějí mediány absolutních chyb zemí pro každý rok, ukazatel a seed v původních jednotkách.
+- [Výsledky po zemích](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-growth-energy-countries.csv) uvádějí mediány absolutních chyb v letech 2018–2025 přes oba běhy. Počet zahrnuje jen srovnatelné dvojice hodnot. Prázdné pole znamená chybějící srovnání.
 
 ## Zopakování porovnání
 

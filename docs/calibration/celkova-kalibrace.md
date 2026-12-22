@@ -22,7 +22,7 @@ Historický režim pro období 2000–2004 používá semena 2000 a 2026. Volný
 
 ### Rozdíly mezi zeměmi
 
-V [tabulce všech výchozích zemí](srovnani-zemi.csv) a v následujícím výběru jsou odchylky se znaménkem. Kladné číslo znamená vyšší růst v simulaci. Počáteční a konečné roky mají u populace poloviční váhu. U HDP se porovnávají roční součty reálné produkce. Územní změny v libovolném z běhů vyřadí danou zemi v obou verzích. Prázdné srovnání označuje změnu hranic nebo chybějící údaje.
+V [tabulce všech výchozích zemí](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/srovnani-zemi.csv) a v následujícím výběru jsou odchylky se znaménkem. Kladné číslo znamená vyšší růst v simulaci. Počáteční a konečné roky mají u populace poloviční váhu. U HDP se porovnávají roční součty reálné produkce. Územní změny v libovolném z běhů vyřadí danou zemi v obou verzích. Prázdné srovnání označuje změnu hranic nebo chybějící údaje.
 
 | Země | Populace před | Populace po | HDP před | HDP po |
 | --- | ---: | ---: | ---: | ---: |

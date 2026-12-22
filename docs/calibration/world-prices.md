@@ -29,7 +29,7 @@ Parametry jsou modelové odhady laděné podle historického období. Kontrola s
 
 ## Porovnání s předchozí verzí
 
-Každý rok má stejnou váhu. Nejprve spočítáme medián absolutní chyby zemí, potom průměr ročních mediánů od roku 2006. Zahrnujeme 198 výchozích správ, v jednotlivých ukazatelích pouze dvojice s dostupným srovnáním. [Výsledky po letech](world-prices-comparison.csv) uvádějí všech 283 dvojic ukazatele a roku pro semeno 2000. Počet srovnatelných zemí se u žádné z nich nezměnil. Výchozí verze už obsahuje úpravy obchodu a rezerv.
+Každý rok má stejnou váhu. Nejprve spočítáme medián absolutní chyby zemí, potom průměr ročních mediánů od roku 2006. Zahrnujeme 198 výchozích správ, v jednotlivých ukazatelích pouze dvojice s dostupným srovnáním. [Výsledky po letech](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-prices-comparison.csv) uvádějí všech 283 dvojic ukazatele a roku pro semeno 2000. Počet srovnatelných zemí se u žádné z nich nezměnil. Výchozí verze už obsahuje úpravy obchodu a rezerv.
 
 | Ukazatel | Období | Před | Po | Přesnější roky | Poslední rok před → po | Zemí v posledním roce |
 |---|---|---:|---:|---:|---:|---:|

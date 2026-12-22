@@ -41,7 +41,7 @@ Ve třech bězích se opakuje podhodnocení rezerv zemědělských ekonomik a na
 
 ### Historická kontrola let 2000–2025
 
-V dlouhém běhu se semenem 2000 se proti předchozí verzi snížila chyba dluhu ve 23 z 25 srovnatelných let, rezerv ve 22 z 26 a růstu v 17 z 26. Časové řady včetně počtu pozorování obsahuje [porovnání všech ročních výsledků](world-macro-comparison.csv). Záporná změna znamená nižší chybu. Při výběru varianty jsme ověřovali celé období a zachovali existující limity i kontrolu odchylek jednotlivých zemí v roce 2004. Výsledky popisují kalibrační období. Přesnost mimo něj zatím ověřená není.
+V dlouhém běhu se semenem 2000 se proti předchozí verzi snížila chyba dluhu ve 23 z 25 srovnatelných let, rezerv ve 22 z 26 a růstu v 17 z 26. Časové řady včetně počtu pozorování obsahuje [porovnání všech ročních výsledků](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-macro-comparison.csv). Záporná změna znamená nižší chybu. Při výběru varianty jsme ověřovali celé období a zachovali existující limity i kontrolu odchylek jednotlivých zemí v roce 2004. Výsledky popisují kalibrační období. Přesnost mimo něj zatím ověřená není.
 
 | Ukazatel | Rok | Zemí s údaji | Původní chyba | Nová chyba |
 | --- | ---: | ---: | ---: | ---: |

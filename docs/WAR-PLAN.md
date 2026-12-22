@@ -440,4 +440,4 @@ Tato etapa nahrazuje výše popsaný pevný 42denní cyklus. Podrobnosti, reprod
 
 ## Národní plán nasazení a vyhodnocení 46 bodů
 
-Na [rozlišení typů války](calibration/war-scale.md) navazuje [plánování nasazení a kalibrace](calibration/deployment.md). Požadavek vlády, schválený příděl, skutečné přiřazení, přítomnost na bojišti a účast v první linii jsou oddělené veličiny. K ověření slouží [měsíční výkazy](calibration/deployment-monthly.csv) a [srovnání stejných scénářů před změnou a po ní](calibration/deployment-effects.csv).
+Na [rozlišení typů války](calibration/war-scale.md) navazuje [plánování nasazení a kalibrace](calibration/deployment.md). Požadavek vlády, schválený příděl, skutečné přiřazení, přítomnost na bojišti a účast v první linii jsou oddělené veličiny. K ověření slouží [měsíční výkazy](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/deployment-monthly.csv) a [srovnání stejných scénářů před změnou a po ní](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/deployment-effects.csv).

@@ -26,7 +26,7 @@ Výchozí atlas obsahuje 84 ruských ploch včetně malého ostrova. Hranice odp
 
 Po případné obnově základních katalogů regionů, HDP, porodnosti a energetiky spusťte `python3 scripts/prepare-russia-2000.py`. Pro offline opakování přijímá skript jako argument adresář s archivy `economy.zip` a `demog.zip` z výše odkazovaných sad. Skript kontroluje mapování polygonů, počet záznamů a zachování ostatních zemí.
 
-[Porovnání všech 198 zemí](rusko-2004.csv) používá stejné historické reference jako [předchozí kontrola](uganda-2004.csv). Každá verze se počítá třikrát příkazem `audit-all data/scenarios/00-world.json 1827 SEED` se semeny 2000, 2001 a 2002. Základ před změnou odpovídá commitu `12fa596`. Sloupce před a po jsou průměry tří běhů. Reálný HDP a střední stav populace porovnávají rok 2004 s rokem 2000 na srovnatelném území. Nezaměstnanost a nepokrytá potřeba jídla se týkají roku 2004, zásoby konce roku v měsících spotřeby. Prázdná reference se do odchylky nezahrnuje.
+[Porovnání všech 198 zemí](rusko-2004.csv) používá stejné historické reference jako [předchozí kontrola](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/uganda-2004.csv). Každá verze se počítá třikrát příkazem `audit-all data/scenarios/00-world.json 1827 SEED` se semeny 2000, 2001 a 2002. Základ před změnou odpovídá commitu `12fa596`. Sloupce před a po jsou průměry tří běhů. Reálný HDP a střední stav populace porovnávají rok 2004 s rokem 2000 na srovnatelném území. Nezaměstnanost a nepokrytá potřeba jídla se týkají roku 2004, zásoby konce roku v měsících spotřeby. Prázdná reference se do odchylky nezahrnuje.
 
 ## Výsledek kalibrace
 

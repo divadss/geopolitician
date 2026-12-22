@@ -121,7 +121,7 @@ Při vypnutí následných historických řad a změně semene na 2026 má svět
 
 ### Kde se model zhoršil
 
-[Kontrolní tabulka](world-comparison.csv) uvádí původní i nové roční chyby se stejným pokrytím a původním výpočtem tolerance. Při kontrole oproti předchozí verzi prošly všechny jednotlivé země za rok 2004. U kurzů v roce 2019 se medián chyby zvýšil z 20,52 na 23,95 %, nad původní mez 23,07 %. Tento výsledek je ponechán jako známé zhoršení. Průměr ročních mediánů kurzů klesl z 24,05 na 22,59 % a v 17 z 26 let se výsledek zlepšil. Snímky pro další kontroly zachycují celý nový běh včetně tohoto zhoršení. Tolerance se nezměnily.
+[Kontrolní tabulka](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-comparison.csv) uvádí původní i nové roční chyby se stejným pokrytím a původním výpočtem tolerance. Při kontrole oproti předchozí verzi prošly všechny jednotlivé země za rok 2004. U kurzů v roce 2019 se medián chyby zvýšil z 20,52 na 23,95 %, nad původní mez 23,07 %. Tento výsledek je ponechán jako známé zhoršení. Průměr ročních mediánů kurzů klesl z 24,05 na 22,59 % a v 17 z 26 let se výsledek zlepšil. Snímky pro další kontroly zachycují celý nový běh včetně tohoto zhoršení. Tolerance se nezměnily.
 
 U růstu HDP se průměr ročních mediánů chyb zhoršil z 23,59 na 24,52 procentního bodu. U inflace se zvýšil z 2,26 na 2,29 procentního bodu. Česko dál roste příliš rychle a Čína i Uganda příliš pomalu. V roce 2025 zůstává nejslabším ukazatelem velikost devizových rezerv. Účetní správnost scénáře sama o sobě nezaručuje přesnost vývoje jednotlivých zemí.
 

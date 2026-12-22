@@ -4,7 +4,7 @@ Další úpravy dopravy, příměří a zdravotní péče zachycuje [nové srovn
 
 ## Co měříme
 
-Ve scénáři World 2000 porovnáváme 16 dvojic běhů před úpravou a po ní. Každá dvojice má stejné země, horizont i počáteční hodnotu generátoru. [Základ](reinforcement-baseline.csv) pochází z [předchozí kalibrace](combat-duration.md). [Rozklad změny](reinforcement-effects.csv) a [průběh po úpravě](reinforcement-results.csv) uvádějí všechny dvojice včetně zhoršení. Pro krátký i dlouhý běh Indie proti Pákistánu je stejných prvních 71 dní. Nejde o dvě nezávislá pozorování.
+Ve scénáři World 2000 porovnáváme 16 dvojic běhů před úpravou a po ní. Každá dvojice má stejné země, horizont i počáteční hodnotu generátoru. [Základ](reinforcement-baseline.csv) pochází z [předchozí kalibrace](combat-duration.md). [Rozklad změny](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/reinforcement-effects.csv) a [průběh po úpravě](reinforcement-results.csv) uvádějí všechny dvojice včetně zhoršení. Pro krátký i dlouhý běh Indie proti Pákistánu je stejných prvních 71 dní. Nejde o dvě nezávislá pozorování.
 
 Počet padlých na pozemních frontách lze při nenulovém kontaktu rozložit na součin tří veličin.
 

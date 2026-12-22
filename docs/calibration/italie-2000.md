@@ -37,7 +37,7 @@ Počty vyjadřují pokrytí včetně rozpočítaných pozorování. Jedna statis
 
 ## Výsledek kalibrace 2000–2004
 
-Příkaz `dotnet run --no-build -c Release --project src/WorldSim.Cli -- audit-all data/scenarios/00-world.json 1827 2000` prošel 60 měsíčních uzávěrek bez porušení kontrolních podmínek. [Výsledky všech 198 zemí](italie-2004.csv) porovnávají [stav před touto úpravou](izrael-2004.csv) se stejným počátečním rokem a semenem 2000. Referenční sloupce jsou převzaté z [historického srovnání](po-rozsireni-2004.csv). Růst HDP srovnává průměrný reálný výkon v letech 2000 a 2004. Růst populace vychází ze středního stavu obou let. Nezaměstnanost je průměrem měsíčních hodnot za rok 2004.
+Příkaz `dotnet run --no-build -c Release --project src/WorldSim.Cli -- audit-all data/scenarios/00-world.json 1827 2000` prošel 60 měsíčních uzávěrek bez porušení kontrolních podmínek. [Výsledky všech 198 zemí](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/italie-2004.csv) porovnávají [stav před touto úpravou](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/izrael-2004.csv) se stejným počátečním rokem a semenem 2000. Referenční sloupce jsou převzaté z [historického srovnání](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/po-rozsireni-2004.csv). Růst HDP srovnává průměrný reálný výkon v letech 2000 a 2004. Růst populace vychází ze středního stavu obou let. Nezaměstnanost je průměrem měsíčních hodnot za rok 2004.
 
 | Itálie | Před úpravou | Po úpravě | Historický údaj |
 | --- | ---: | ---: | ---: |

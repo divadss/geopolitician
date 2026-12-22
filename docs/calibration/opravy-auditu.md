@@ -1,6 +1,6 @@
 # World 2000 po opravách auditu z 13. prosince 2026
 
-[Zjištění před úpravami](../AUDIT-2026-12-13.md) a [původní tabulka](audit-2004.csv) slouží jako základ porovnání. [Nové výsledky za 198 zemí a území](po-opravach-2004.csv) používají stejnou dvojici semen 2000 a 2026. Údaje z roku 2004 pocházejí z prvních pěti let desetiletého a sedmiletého běhu. Účty jsou kontrolované v každé měsíční uzávěrce. Hranice pro počítání odchylek zůstaly stejné.
+[Zjištění před úpravami](../AUDIT-2026-12-13.md) a [původní tabulka](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/audit-2004.csv) slouží jako základ porovnání. [Nové výsledky za 198 zemí a území](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/po-opravach-2004.csv) používají stejnou dvojici semen 2000 a 2026. Údaje z roku 2004 pocházejí z prvních pěti let desetiletého a sedmiletého běhu. Účty jsou kontrolované v každé měsíční uzávěrce. Hranice pro počítání odchylek zůstaly stejné.
 
 | Ukazatel | Před úpravou | Po úpravě |
 | --- | ---: | ---: |

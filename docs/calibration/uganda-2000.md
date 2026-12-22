@@ -29,7 +29,7 @@ dotnet run -c Release --project src/WorldSim.Cli --no-build -- audit-all data/sc
 python3 scripts/global-calibration.py audit-uganda.json --year 2004
 ```
 
-[Tabulka 198 výchozích zemí](uganda-2004.csv) porovnává dva běhy se stejnou počáteční hodnotou generátoru 2000. Referenční sloupce a výchozí běh navazují na [předchozí srovnání po úpravách USA](usa-2004.csv). Růst v procentech srovnává rok 2004 s rokem 2000. U HDP jde o průměr reálné produkce za rok, u populace o odhad uprostřed roku na srovnatelném území. Podíl pracovníků v zemědělství je v CSV zlomek, nezaměstnanost a neuspokojená poptávka po potravinách jsou roční průměry v procentech a zásoby jsou vyjádřeny v měsících na konci roku. Prázdné políčko označuje chybějící údaj.
+[Tabulka 198 výchozích zemí](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/uganda-2004.csv) porovnává dva běhy se stejnou počáteční hodnotou generátoru 2000. Referenční sloupce a výchozí běh navazují na [předchozí srovnání po úpravách USA](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/usa-2004.csv). Růst v procentech srovnává rok 2004 s rokem 2000. U HDP jde o průměr reálné produkce za rok, u populace o odhad uprostřed roku na srovnatelném území. Podíl pracovníků v zemědělství je v CSV zlomek, nezaměstnanost a neuspokojená poptávka po potravinách jsou roční průměry v procentech a zásoby jsou vyjádřeny v měsících na konci roku. Prázdné políčko označuje chybějící údaj.
 
 | Země | HDP před (%) | HDP po (%) | HDP historicky (%) | Populace po (%) | Populace historicky (%) |
 |---|---:|---:|---:|---:|---:|

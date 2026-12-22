@@ -20,7 +20,7 @@ python3 scripts/ground-calibration.py --quick --jobs 3 --out .local/continuation
 python3 scripts/ground-calibration.py --joint-seeds 42 17 81 22 --jobs 2 --out .local/continuation-joint --baseline docs/calibration/campaign-depth-results.csv
 ```
 
-[Souhrny běhů](campaign-continuation-results.csv) a [rozdíly proti minulé verzi](campaign-continuation-effects.csv) vznikají spojením příslušných tabulek z obou dávek. Každý řádek se páruje podle států, délky testu a hodnoty generátoru. Při vyhlášení války Ruska proti USA vstupuje Čína před prvním krokem. Další vývoj určuje simulace.
+[Souhrny běhů](campaign-continuation-results.csv) a [rozdíly proti minulé verzi](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/campaign-continuation-effects.csv) vznikají spojením příslušných tabulek z obou dávek. Každý řádek se páruje podle států, délky testu a hodnoty generátoru. Při vyhlášení války Ruska proti USA vstupuje Čína před prvním krokem. Další vývoj určuje simulace.
 
 ## Naměřené výsledky
 

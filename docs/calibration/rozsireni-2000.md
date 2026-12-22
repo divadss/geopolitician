@@ -1,6 +1,6 @@
 # World 2000 – měření po rozšíření simulace
 
-14. prosince 2026 · [Všech 198 zemí a správ](po-rozsireni-2004.csv) · [Doplněné reference](overeni-referenci-2000.md) · [Výchozí audit](audit-zemi-2000.md)
+14. prosince 2026 · [Všech 198 zemí a správ](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/po-rozsireni-2004.csv) · [Doplněné reference](overeni-referenci-2000.md) · [Výchozí audit](audit-zemi-2000.md)
 
 Nejvýraznější zlepšení se týká odchodu obyvatel z malých ostrovů. U reálného HDP se průměrná odchylka naopak zvětšila. Oba pětileté běhy dokončily 60 měsíčních uzávěrek bez porušení účetních kontrol. To samo o sobě nepotvrzuje historickou přesnost výsledků.
 
@@ -70,9 +70,10 @@ U 190 správ s dostupnými oběma měřeními a referencí klesla průměrná ab
 Z kořene repozitáře po sestavení Release spusťte `audit-all data/scenarios/00-world.json 1827 2000` a totéž se semenem 2001. JSON výstupy předejte skriptu spolu s předchozím během se semenem 2000.
 
 ```sh
+mkdir -p .local
 python3 scripts/audit-countries.py pred.json po.json kontrola.json \
   --supplements docs/calibration/reference-doplneni-2000.csv \
-  --output docs/calibration/po-rozsireni-2004.csv
+  --output .local/po-rozsireni-2004.csv
 ```
 
 Skript vyžaduje úspěšnou účetní kontrolu, 60 měsíců, stejné kódy správ, odpovídající výchozí populaci a právě jedno rozhodnutí pro každé prázdné pole původní tabulky. Značky `base`, `sim`, `alt` a `ref` rozlišují starší běh, oba nové běhy a historickou referenci. Sloupec `additional_series` shrnuje použité doplňkové řady, jednotlivé roky jsou v [tabulce rozhodnutí](reference-doplneni-2000.csv).

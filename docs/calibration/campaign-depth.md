@@ -6,7 +6,7 @@ Další měření a pravidla popisuje [příprava a pokračování vojenských o
 
 Vycházíme z [předchozího měření posil](reinforcements.md). V každé dvojici mají běhy stejné státy, datum začátku 1. ledna 2000, stejný horizont a shodnou počáteční hodnotu generátoru. Hra si vybírá spojence, cíle, trasy i mírové podmínky. Pouze ve společné válce Ruska a Číny proti USA je vstup Číny vynucen před prvním krokem. Žádné úpravy neumožňují hráči ovládat přesuny.
 
-[Podrobný výstup](campaign-depth-results.csv) obsahuje celkové výsledky a [rozklad rozdílů](campaign-depth-effects.csv) odděluje vliv délky bojů, průměrné síly v přímém kontaktu a počtu pozemních úmrtí na osoboden. [Kontrola měřítka](campaign-strength-results.csv) srovnává nasazení se [sedmi historickými údaji](field-strength.csv). Výchozí svět, výzbroj a nashromážděné síly se od historických válek liší. Míry úmrtnosti nelze spolehlivě odvodit z celkového historického počtu vojenských úmrtí bez znalosti počtů nasazených v jednotlivých dnech.
+[Podrobný výstup](campaign-depth-results.csv) obsahuje celkové výsledky a [rozklad rozdílů](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/campaign-depth-effects.csv) odděluje vliv délky bojů, průměrné síly v přímém kontaktu a počtu pozemních úmrtí na osoboden. [Kontrola měřítka](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/campaign-strength-results.csv) srovnává nasazení se [sedmi historickými údaji](field-strength.csv). Výchozí svět, výzbroj a nashromážděné síly se od historických válek liší. Míry úmrtnosti nelze spolehlivě odvodit z celkového historického počtu vojenských úmrtí bez znalosti počtů nasazených v jednotlivých dnech.
 
 ```sh
 dotnet build src/WorldSim.Cli -c Release
@@ -71,7 +71,7 @@ Přímý pozemní kontakt zabral 201 dní. V dalších 563 dnech nebyla otevřen
 
 ### Citlivost na počáteční hodnotu generátoru
 
-[Výsledky pěti variant po zemích](campaign-joint.csv) zahrnují i datum vystoupení Číny a bilanci techniky. Všechny skončily příměřím pod dohledem. V některých dnech probíhaly pozemní střety současně na dvou místech.
+[Výsledky pěti variant po zemích](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/campaign-joint.csv) zahrnují i datum vystoupení Číny a bilanci techniky. Všechny skončily příměřím pod dohledem. V některých dnech probíhaly pozemní střety současně na dvou místech.
 
 | Hodnota | Bojiště na souši | Trvání války ve dnech | Dny kontaktu | Pozemní úmrtí | Vojenská úmrtí celkem |
 | ---: | --- | ---: | ---: | ---: | ---: |
@@ -85,7 +85,7 @@ Medián vojenských úmrtí poklesl z 37 169 na 28 548. Pozemní medián se mír
 
 ## Co zůstává nejisté
 
-V [devíti historických srovnáních](campaign-comparison.csv) zůstávají kromě krátkého testu Indie a Pákistánu velké rozdíly. Ve všech čtyřech případech s dostupným srovnáním nasazení byl počet vojáků v oblasti pod historickou referencí. Ve třech dalších případech chyběl v simulaci příslušný spojenec.
+V [devíti historických srovnáních](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/campaign-comparison.csv) zůstávají kromě krátkého testu Indie a Pákistánu velké rozdíly. Ve všech čtyřech případech s dostupným srovnáním nasazení byl počet vojáků v oblasti pod historickou referencí. Ve třech dalších případech chyběl v simulaci příslušný spojenec.
 
 - V rusko-ukrajinském scénáři dosáhlo ruské maximum 117 807 oproti historickému soustředění 150–190 tisíc před invazí. Z celkových 420 dní příměří připadlo 390 na čekání po vypršení sjednané doby, kdy chybělo politické oprávnění. Přetrvávající cíl toto omezení neobchází. Model vykázal 11 796 vojenských a 1 357 civilních úmrtí.
 - U Etiopie a Eritreje zůstalo jen 14 dní přímého kontaktu. Válka Iráku a Íránu skončila už 23. prosince 2000. Historické konflikty byly výrazně delší. Užitečné bude změřit přípravy před válkou, opětovné otevření fronty po vítězství či stažení a politické důvody uzavření míru.

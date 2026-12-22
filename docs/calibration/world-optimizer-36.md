@@ -49,10 +49,10 @@ Při kontrole všech variant se v období ladění problém týkal jen Tádžiki
 
 ## Podklady a opakování
 
-- [Všechna nastavení](world-optimizer-36-trials.csv) obsahují parametry, skóre a důvody vyřazení za roky 2000–2017. Sloupec `frontier` označuje přípustné varianty, které jiná přípustná varianta nepřekonala bez zhoršení některého ukazatele.
-- [Citlivost](world-optimizer-36-sensitivity.csv) uvádí 2 232 změn skóre pro jednotlivé parametry, oba směry a 31 ukazatelů.
-- [Skóre po ukazatelích](world-optimizer-36-objectives.csv) porovnává výchozí nastavení a variantu 34. Sloupec `regression` se týká tříprocentní tolerance. Limity jednotlivých let se kontrolují zvlášť.
-- [Výsledky zemí](world-optimizer-36-countries.csv) uvádějí medián absolutní chyby po vydělení měřítkem ukazatele přes všechna dostupná pozorování země v letech 2018–2025 v obou bězích. Záporná změna značí zlepšení. Tento medián má jiné váhy než celkové skóre.
+- [Všechna nastavení](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-optimizer-36-trials.csv) obsahují parametry, skóre a důvody vyřazení za roky 2000–2017. Sloupec `frontier` označuje přípustné varianty, které jiná přípustná varianta nepřekonala bez zhoršení některého ukazatele.
+- [Citlivost](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-optimizer-36-sensitivity.csv) uvádí 2 232 změn skóre pro jednotlivé parametry, oba směry a 31 ukazatelů.
+- [Skóre po ukazatelích](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-optimizer-36-objectives.csv) porovnává výchozí nastavení a variantu 34. Sloupec `regression` se týká tříprocentní tolerance. Limity jednotlivých let se kontrolují zvlášť.
+- [Výsledky zemí](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-optimizer-36-countries.csv) uvádějí medián absolutní chyby po vydělení měřítkem ukazatele přes všechna dostupná pozorování země v letech 2018–2025 v obou bězích. Záporná změna značí zlepšení. Tento medián má jiné váhy než celkové skóre.
 
 Výchozí model odpovídá revizi `52496f1c441f6d946693902eb0998c4cb122bd13` s výše popsanou opravou auditu. Pro přesné zopakování v této verzi nejprve v pracovní kopii nastavte výchozí `PowerEfficiencyGain` v `CalibrationParameters.cs` zpět na 0,00075. Z kořene repozitáře lze poté spustit stejný výběr do nové složky. Při měření jsem po vyhodnocení průběžně uvolňoval místo po pomocných CSV. Standardní příkaz je ponechá na disku.
 

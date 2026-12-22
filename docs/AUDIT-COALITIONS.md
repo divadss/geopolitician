@@ -88,7 +88,7 @@ Každá kontrola zachovává upravené vztahy, pakty i podporu vlád, vynecháv�
 
 ## Reprodukce a meze auditu
 
-[Auditní skript](../scripts/coalition-audit.cs) běží z kořene repozitáře v .NET 11. Používá běžný denní krok `WorldEngine.Advance` v paměti. [Výběr výsledků po 12 a 36 měsících](calibration/coalition-audit.csv) obsahuje 19 variant včetně kontrol. Úplný měsíční výpis vrací skript jako JSON po řádcích. Při souběžném běhu se může lišit pořadí řádků.
+[Auditní skript](../scripts/coalition-audit.cs) běží z kořene repozitáře v .NET 11. Používá běžný denní krok `WorldEngine.Advance` v paměti. [Výběr výsledků po 12 a 36 měsících](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/coalition-audit.csv) obsahuje 19 variant včetně kontrol. Úplný měsíční výpis vrací skript jako JSON po řádcích. Při souběžném běhu se může lišit pořadí řádků.
 
 ```powershell
 $env:WORLDSIM_AUDIT_SEED = '2000'

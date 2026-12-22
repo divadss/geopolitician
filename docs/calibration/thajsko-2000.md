@@ -26,7 +26,7 @@ Kalibrace pokrývá období od ledna 2000 do prosince 2004. Srovnávací běhy p
 
 Srovnáváme [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators) pro reálný a nominální HDP (NY.GDP.MKTP.KD, NY.GDP.MKTP.CD), zaměstnanost (SL.UEM.TOTL.ZS), obyvatelstvo (SP.POP.TOTL, SP.URB.TOTL.IN.ZS, SP.DYN.LE00.IN), zahraniční účty (NE.IMP.GNFS.CD, NE.EXP.GNFS.CD, FI.RES.XGLD.CD, PA.NUS.FCRF), příjezdy (ST.INT.ARVL) a přístup k elektřině (EG.ELC.ACCS.ZS). Výroba v TWh vychází z [Our World in Data](https://github.com/owid/energy-data/blob/master/owid-energy-data.csv).
 
-[Výsledky všech 12 zemí za rok 2004](thajsko-2004.csv) obsahují původní běh, nový běh a dostupné historické reference. Růst je změna součtu měsíčních reálných výstupů mezi roky 2000 a 2004. Populaci porovnáváme v polovině roku, rezervy na jeho konci. Pro nezaměstnanost, urbanizaci, kurz, dožití a přístup k elektřině používáme průměr dvanácti měsíců. Příjezdy WDI mohou podle země zahrnovat i jednodenní cesty.
+[Výsledky všech 12 zemí za rok 2004](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/thajsko-2004.csv) obsahují původní běh, nový běh a dostupné historické reference. Růst je změna součtu měsíčních reálných výstupů mezi roky 2000 a 2004. Populaci porovnáváme v polovině roku, rezervy na jeho konci. Pro nezaměstnanost, urbanizaci, kurz, dožití a přístup k elektřině používáme průměr dvanácti měsíců. Příjezdy WDI mohou podle země zahrnovat i jednodenní cesty.
 
 | Thajsko v roce 2004 | Původní běh | Nový běh | Historie |
 |---|---:|---:|---:|

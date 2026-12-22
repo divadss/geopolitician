@@ -55,4 +55,4 @@ dotnet run -c Release --file scripts/afghanistan-audit.cs -- 2002
 dotnet run -c Release --file scripts/civil-transition-audit.cs
 ```
 
-Každý příkaz vypisuje CSV s vlastní hlavičkou. Pro společný soubor ponechte jen první hlavičku ze tří afghánských výpisů. Původní [CSV před změnou](afghanistan-2001.csv) zachovává tehdejší rozsah měření.
+Každý příkaz vypisuje CSV s vlastní hlavičkou. Pro společný soubor ponechte jen první hlavičku ze tří afghánských výpisů. Původní [CSV před změnou](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/afghanistan-2001.csv) zachovává tehdejší rozsah měření.

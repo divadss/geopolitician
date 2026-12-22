@@ -3,7 +3,7 @@
   "task_id": "m4-force-inventories",
   "batch_id": "world-2000-equipment-scenario-defaults",
   "state": "ready",
-  "summary": "Číselné výchozí hodnoty pro všech 200 zemí a správních celků World 2000. Dávka vyplňuje chybějící kombinace deseti zavedených kategorií scénářovými odhady a dodává numerické nuly u doložených absencí. Soubor scenario-counts.tsv obsahuje společný číselný přehled všech zemí k 1. lednu 2000 včetně dřívějších odhadů.",
+  "summary": "Číselné výchozí hodnoty pro všech 200 zemí a správních celků World 2000. Dávka vyplňuje chybějící kombinace deseti zavedených kategorií scénářovými odhady a dodává numerické nuly u doložených absencí. Aktuální číselný přehled po dalších opravách je v data/catalogs/equipment-2000.tsv.",
   "sources": [
     {
       "id": "source-8535c063f68e2",

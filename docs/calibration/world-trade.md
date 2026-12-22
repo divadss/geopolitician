@@ -26,7 +26,7 @@ Soubor `trade-errors.csv` vzniká při každé historické kontrole. Pro dovoz, 
 
 ## Výsledky
 
-Historický běh se semenem 2000 splnil původní kontroly zemí pro rok 2004 a všechny roční limity do roku 2025. [Porovnání po letech](world-trade-comparison.csv) uvádí počet zemí a výsledky před změnami i po nich. Změny objemu obchodních příležitostí a správy přebytečných rezerv nabíhají po úvodním pětiletí, proto hodnotíme roky 2006–2025 i samostatně.
+Historický běh se semenem 2000 splnil původní kontroly zemí pro rok 2004 a všechny roční limity do roku 2025. [Porovnání po letech](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-trade-comparison.csv) uvádí počet zemí a výsledky před změnami i po nich. Změny objemu obchodních příležitostí a správy přebytečných rezerv nabíhají po úvodním pětiletí, proto hodnotíme roky 2006–2025 i samostatně.
 
 | Ukazatel | Průměr ročních mediánů před | Po | Let se zlepšením z 20 | Průměr ročních 90. percentilů před | Po |
 | --- | ---: | ---: | ---: | ---: | ---: |

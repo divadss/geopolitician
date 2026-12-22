@@ -7,6 +7,7 @@ Dobové příklady a pracovní odhady k opakovaným hodnotám shrnuje [rešerše
 ```text
 data/research/
   README.md
+  ARCHIVE.md
   BACKLOG.md
   PROGRESS.tsv
   targets.tsv
@@ -26,6 +27,10 @@ data/research/
 4. **Předávej rámcové hodnoty použitelné pro první zapojení do hry.** Začni ročními souhrny, hlavními kategoriemi a několika pilotními zeměmi nebo regiony. Pokud přímý údaj po kontrole existujících dávek a nejdostupnějších dobových přehledů rychle nenajdeš, udělej kvalifikovaný odhad. Použij například okolní rok, národní součet rozdělený podle doloženého ukazatele nebo srovnatelné území se stejnou definicí. V `estimation` uveď podklad, stručný výpočet, předpoklady a důvěru. Přidej obhajitelné rozpětí a zaokrouhlenou doporučenou hodnotu pro hru, pokud ji podklady unesou. Pokud unesou jen rozpětí, zapiš je a ponech `value: null`. Stav `unresolved` použij, když chybí podklad i pro odhad. Historické události, podpisy a právní status dokládej zdrojem. Odhad herního parametru zapiš samostatně jako `qualified-estimate`, i když vychází z doložené události.
 5. Ulož každý samostatný fakt jako záznam v `records`. Zachovej původní hodnoty, jednotky i místní označení. Uváděj ID z registru hry. Při neurčeném přiřazení uveď název ve zdroji a `mapping: "unresolved"`. Odděl odlišné definice, více dobových variant a soupeřící zdroje. Odliš dobově doloženou absenci od mezery v pramenech.
 6. Zkontroluj dávku proti [schématu](schema/packet.schema.json), pokud máš nástroj pro JSON Schema. V běžném editoru nebo přes `python -m json.tool cesta/k/packet.json` lze bez buildu ověřit syntaxi. Ručně ověř soulad ID adresáře s dávkou, jedinečnost ID záznamů a zdrojů, existenci všech citovaných ID, pořadí dat a návaznost na katalog. Vlož jen soubory své rešeršní dávky. [Vyplněný příklad](examples/m4-local-demography/czechia-2000/packet.json) ukazuje již známý údaj.
+
+## Po integraci
+
+V repozitáři ponech vstupy pro generátory, kalibrace a testy, doklady k odhadům a dosud nevyřešené otázky. U velkých již zpracovaných dávek ověř, že po zúžení na používané záznamy vznikne stejný výstup. Do [přehledu archivovaných podkladů](ARCHIVE.md) zapiš původní verzi a postup obnovy.
 
 ## Nové požadavky a sledování práce
 

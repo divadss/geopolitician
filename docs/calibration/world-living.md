@@ -38,7 +38,7 @@ Parametry jsou odhady pro hru, společné pro příslušné skupiny ekonomik. P�
 
 ## Výsledky
 
-U každé země počítáme procentní rozdíl indexu vůči historii. Nejprve spočítáme medián absolutních odchylek zemí za rok, potom průměr ročních mediánů od roku 2006. Při výpočtu má každá země stejnou váhu. [Soubor ročních výsledků](world-living-comparison.csv) uvádí 335 srovnání let a ukazatelů pro hlavní běh se semenem 2000.
+U každé země počítáme procentní rozdíl indexu vůči historii. Nejprve spočítáme medián absolutních odchylek zemí za rok, potom průměr ročních mediánů od roku 2006. Při výpočtu má každá země stejnou váhu. [Soubor ročních výsledků](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/world-living-comparison.csv) uvádí 335 srovnání let a ukazatelů pro hlavní běh se semenem 2000.
 
 | Ukazatel | Období | Před | Po | Přesnější roky | Poslední rok před → po | Zemí v posledním roce |
 |---|---|---:|---:|---:|---:|---:|

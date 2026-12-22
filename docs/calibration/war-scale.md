@@ -40,7 +40,7 @@ Druhá fáze války ve Vietnamu, Korea a obě světové války mají pouze tuto 
 
 ## Kalibrace na šestnácti párovaných bězích
 
-[Souhrn](war-scale-results.csv) a [rozklad změn](war-scale-effects.csv) spojují tabulky `summary.csv` a `effects.csv` obou dávek. Jde o shodné dvojice zemí, počáteční hodnoty generátoru a časové horizonty jako v minulé sérii. Pro každý výsledek kontrolujeme měsíční součty, personální účast, zajaté, překryvy a součet úmrtí účastníků, pokud mají strategický záznam.
+[Souhrn](war-scale-results.csv) a [rozklad změn](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/war-scale-effects.csv) spojují tabulky `summary.csv` a `effects.csv` obou dávek. Jde o shodné dvojice zemí, počáteční hodnoty generátoru a časové horizonty jako v minulé sérii. Pro každý výsledek kontrolujeme měsíční součty, personální účast, zajaté, překryvy a součet úmrtí účastníků, pokud mají strategický záznam.
 
 | Scénář | Dny pozemního střetu dříve → nyní | Vojenská úmrtí dříve → nyní | Zjištění |
 |---|---:|---:|---|
@@ -65,6 +65,6 @@ Bojová činnost proběhla ve 433 dnech, pozemní kontakt ve 215. Obrana obstál
 
 ### Meze výsledků
 
-V [devíti přímých porovnáních](war-scale-comparison.csv) se absolutní logaritmická chyba zmenšila v sedmi případech, ve dvou se nezměnila. Geometrický průměr poměrů většího čísla k menšímu klesl z 31,65 na 25,82. To je stále velmi velká odchylka. Hlavní rozdíly pomáhá vysvětlit [porovnání nasazení](war-scale-strength.csv). U Falkland vysadila Británie 1 762 vojáků proti historickým 4 000, v Perském zálivu se do tohoto běhu nezapojily USA ani Británie. Simulace neobsahuje jejich historické výchozí koalice a soustředění sil. U Ruska proti Ukrajině vyšlo maximum ruských sil v prostoru konfliktu 137 063 proti orientačnímu rozmezí 150 až 190 tisíc při zahájení skutečné invaze.
+V [devíti přímých porovnáních](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/war-scale-comparison.csv) se absolutní logaritmická chyba zmenšila v sedmi případech, ve dvou se nezměnila. Geometrický průměr poměrů většího čísla k menšímu klesl z 31,65 na 25,82. To je stále velmi velká odchylka. Hlavní rozdíly pomáhá vysvětlit [porovnání nasazení](https://github.com/divadss/geopolitician/blob/600381482aaac974fa3010e969cc6d41f4711742/docs/calibration/war-scale-strength.csv). U Falkland vysadila Británie 1 762 vojáků proti historickým 4 000, v Perském zálivu se do tohoto běhu nezapojily USA ani Británie. Simulace neobsahuje jejich historické výchozí koalice a soustředění sil. U Ruska proti Ukrajině vyšlo maximum ruských sil v prostoru konfliktu 137 063 proti orientačnímu rozmezí 150 až 190 tisíc při zahájení skutečné invaze.
 
 V této sérii se zaznamenalo 99 vojenských úmrtí na pochodu. Ztráty okupačních posádek nevyšly ani v jednom běhu. [Samostatný test](../../tests/WorldSim.Tests/WorldIntegrationTests.CampaignScale.cs) se silným odporem ověřil úbytek ve skutečné posádce, shodu s národním personálním účtem, přiřazení konkrétní válce a ukončení rizika po stažení. Velikost těchto ztrát zatím nemá nezávislou historickou kalibraci.
