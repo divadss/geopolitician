@@ -46,6 +46,16 @@ internal static class CampaignModel
     internal static double Throughput(double active, double readiness, double mobilisation, double rail, CampaignTuning tuning) =>
         active * (.003 + .006 * readiness + .004 * mobilisation) * (.55 + .45 * rail) * tuning.Freight;
 
+    // Wide, sparsely connected regions cannot sustain the same density of
+    // battalions as built-up corridors. Only functioning routes count.
+    internal static double TheatreScale(double population, double area, int routes, double delivery)
+    {
+        var density = Math.Clamp(Math.Log10(1 + population / Math.Max(1, area)) / 2, 0, 1.5);
+        var connections = Math.Clamp(routes / 3d, 0, 1);
+        var network = .25 + .75 * density;
+        return Math.Clamp(network * (.8 + .2 * connections) * (.8 + .2 * delivery), .23, 1.4);
+    }
+
     internal static int ContactCapacity(double width, double depth, double effort, double supply, double training, CampaignTuning tuning) =>
         (int)Math.Max(100, (110 + 95 * depth) * width * (1 + effort * .68 * supply) *
             (.72 + .28 * training) * tuning.Frontage);

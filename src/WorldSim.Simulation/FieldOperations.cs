@@ -4,7 +4,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 // Geography is shared. Only contested regions allocate a line and a short history.
-internal sealed partial class FieldOperations(Scenario scenario, FormationNetwork network)
+internal sealed partial class FieldOperations(Scenario scenario, FormationNetwork network, Func<DateOnly, CalibrationParameters>? fieldTuning = null)
 {
     private readonly Dictionary<string, RegionDefinition> regions = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id);
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);

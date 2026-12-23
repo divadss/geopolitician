@@ -1,0 +1,88 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class FieldOperations
+{
+    internal static FieldReport Combine(List<FieldLot> lots, List<UnitArrival> units, Ground ground, FieldForce? prior,
+        int people, double ammunition, double deliveries, double consumption, double movement, double parts,
+        double experience, double technology, double coordination, double recon, double armed, double fpv, int gap)
+    {
+        var n = Math.Max(1, people);
+        double Value(string type) => lots.Where(x => x.Role == type).Sum(x => x.Ready * (.6 + .4 * x.Power));
+        double Density(string type, int ratio) => Unit(Value(type) * ratio / n);
+        var trucks = Density("Trucks", 64);
+        var engineers = Density("Engineers", 900);
+        var recovery = Density("Recovery", 1350);
+        var crew = lots.Where(l => l.Category != EquipmentCategory.Aircraft).Sum(l => l.Ready * l.Crew);
+        var infantry = Unit(1 - crew / (double)n);
+        var incoming = units.Sum(g => g.Integrating) / (double)n;
+        var standards = lots.Where(l => l.Ready > 0).GroupBy(l => l.Order != null ? "procured" :
+            l.ImportShare >= .65 ? "imported" : "domestic").Select(g => g.Sum(l => l.Ready)).ToArray();
+        var variety = 1 - standards.DefaultIfEmpty().Max() / Math.Max(1d, standards.Sum());
+        var partners = units.Where(g => g.Present > 0).Select(g => g.Country).Distinct().Count();
+        var compatibility = Unit(1 - .34 * variety - .035 * Math.Min(5, Math.Max(0, partners - 1)) * (1 - coordination));
+        var teamwork = Unit((.46 + .25 * coordination + .18 * experience + .11 * technology) * compatibility * (1 - .4 * incoming));
+        var distribution = (.72 + .28 * trucks) * (1 - .16 * ground.Damage) * (1 - .1 * ground.Wear);
+        var service = (.58 + .42 * parts) * compatibility;
+        var workshop = (.32 + .68 * recovery) * service;
+        var observation = Unit(recon + .18 * Density("ArmoredReconnaissanceVehicles", 450) +
+            .13 * Density("ReconnaissanceAircraft", 5500)) * (1 - .23 * ground.Forest);
+        var precision = Unit(observation * teamwork * (.27 + .73 * technology));
+        var tank = Value("MainBattleTanks");
+        var light = Value("LightTanks");
+        var ifv = Value("InfantryFightingVehicles");
+        var apc = Value("ArmoredPersonnelCarriers");
+        var towed = Value("TowedArtillery");
+        var self = Value("SelfPropelledArtillery");
+        var rocket = Value("RocketArtillery");
+        var aircraft = Value("AttackHelicopters") + Value("Bombers") + Value("Fighters");
+        var previous = prior?.Report;
+        // Balances are fractions of a finite local magazine. A day is measured at
+        // today's burn rate. Zero demand is explicitly reported as idle.
+        FireStock Supply(string kind, double rate, int capacity, double match)
+        {
+            var start = previous?.Ammunition.FirstOrDefault(x => x.Class == kind)?.Balance ?? ammunition;
+            var flow = deliveries * distribution * match;
+            var used = consumption * rate;
+            var balance = Stock(Stock(start, flow * gap, 0, capacity), flow, used, capacity);
+            return new(kind, balance, used, used > 0 ? Math.Round(balance * capacity / used, 1) : 0);
+        }
+        var small = Supply("Infantry", .58 + .24 * infantry, 10, 1);
+        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility);
+        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility);
+        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility);
+        var air = Supply("Air", Math.Min(1.4, aircraft * 350 / n), 6, compatibility);
+        var screen = Unit(infantry * 1.25) * teamwork;
+        var armour = Unit((tank * 24 * (1 - .62 * ground.Obstruction) + light * 13 * (1 - .23 * ground.Obstruction)
+            + ifv * 13 * (.65 + .35 * screen) + apc * 4) / n) * shells.Balance * (.48 + .52 * screen);
+        var fires = ((towed * 30 * (1 - .45 * Unit(movement)) + self * 42) * guns.Balance +
+            rocket * 58 * rockets.Balance) / n;
+        var firepower = Unit(fires * (.7 + .25 * observation + .35 * precision));
+        var protection = Unit((ifv + apc) * 8 / n) * (.5 + .5 * screen);
+        var mobility = (.77 + .16 * trucks + .14 * protection + .09 * Unit((light + self) * 125 / n)) *
+            (1 - .34 * ground.Obstruction - .16 * ground.Wear) * (1 - .22 * ground.Water * (1 - engineers));
+        var antiTank = Unit(infantry * small.Balance * (.25 + .45 * technology + .3 * ground.Obstruction));
+        var suppression = Unit(firepower * (.6 + .4 * teamwork) + .17 * armed + .12 * fpv);
+        var counter = Unit((.3 + .7 * precision) * firepower * observation);
+        var condition = (prior?.Fuel ?? 1) < .22 || small.Balance < .22 || previous is { Armour: > .16 } &&
+            armour < previous.Armour * .45 ? "Resupply" : incoming > .24 ? "Reorganize" :
+            prior?.Fatigue > .65 ? "Rotation" : armour > .26 && screen > .4 ? "Mobile warfare" :
+            firepower > .22 ? "Artillery support" : "Light infantry";
+        return new([.. lots], [], [.. units], [small, shells, guns, rockets, air], mobility, infantry,
+            protection, suppression, recovery, engineers, precision, antiTank, counter, compatibility, teamwork,
+            armed, fpv, observation, firepower, armour, service, workshop, distribution, ground.Wear, condition);
+    }
+
+    private static double JointEffect(FieldForce self, FieldForce other, double urban)
+    {
+        if (self.Report is not { } x || self.Engaged == 0) return 0;
+        var enemy = other.Report;
+        var screen = 1 - .48 * (enemy?.AntiTank ?? 0);
+        var fire = x.Firepower * (1 - .42 * (enemy?.CounterBattery ?? 0));
+        var helicopter = Unit(self.Air * x.Lots.Where(l => l.Type == EquipmentType.AttackHelicopters).Sum(l => l.Ready) / 9);
+        return (3.4 * x.Armour * screen * self.Fuel + 2.8 * fire + 1.6 * helicopter +
+            2 * x.Infantry * urban + 2 * x.Suppression + 1.5 * (x.Fpv + x.AttackDrones) * (1 - other.Jamming)) *
+            x.Coordination - (self.Posture == "Reorganize" ? 1.5 : 0);
+    }
+}

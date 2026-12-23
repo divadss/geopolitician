@@ -26,8 +26,9 @@ internal static class CampaignCommand
             .1 * (resources?.Training ?? 0), .1, 1);
         var items = definition == null ? [] : EquipmentRoster.DetailedAt(definition, id, date, force)
             .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
-        int Count(EquipmentCategory category) => Math.Max(0, items.Where(e => e.Category == category).Sum(e => e.Count ?? 0)
-            - (force.FieldInventory?.Where(e => e.Category == category).Sum(e => e.Destroyed + e.InRepair - e.Replaced) ?? 0));
+        // DetailedAt has already debited permanent losses and pending repairs.
+        int Count(EquipmentCategory category) => items.Where(e => e.Category == category)
+            .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
         var doctrine = FieldOperations.Doctrine(force, Count(EquipmentCategory.Tanks) + Count(EquipmentCategory.ArmoredVehicles),
             Count(EquipmentCategory.Artillery), Count(EquipmentCategory.Aircraft), force.ActivePersonnel ?? 0);
         if (fronts.Any(f => f.Condition?.Isolation >= 10) && force.Reserves > 0) doctrine = "Defence in depth";

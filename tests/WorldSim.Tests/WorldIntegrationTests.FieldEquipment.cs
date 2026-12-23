@@ -1,0 +1,108 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    private static readonly DateOnly FieldDate = new(2000, 1, 10);
+
+    private static FieldReport Kit(List<FieldLot> lots, double terrain = 0, FieldForce? prior = null) =>
+        FieldOperations.Combine(lots, [], new(terrain, terrain, terrain, 0, 0, 0, 0, 0),
+            prior, 2000, 1, .1, 1, .5, 1, .5, .6, .7, .8, 0, 0, 0);
+
+    [Fact]
+    public void FieldIssueKeepsUndeliveredArmourOutOfCombatAndCrewLosses()
+    {
+        var force = new DefenseState("A", 10000, 0, 10, 85);
+        var battle = new BattleState("B", "R", "X", FieldDate, 0, 0, 0, 0, [0]);
+        var member = new BattleParticipation("A", ConflictSide.A, .2, 80, 80, DeployedPersonnel: 2000);
+        var lift = new OverseasLift("airport", "H", 100, 2000, 0)
+        { LandingBattle = "B", Freight = new("H", "R", 0, 3) };
+        List<FieldLot> Issue(OverseasLift flight, FieldReport? prior)
+        {
+            var lots = new List<FieldLot>();
+            FieldOperations.Issue(force, battle, member, [new(EquipmentCategory.Tanks, 100, 60,
+                Groups: [new(EquipmentType.MainBattleTanks, 100, 60)])],
+                [new("U", "H", MilitaryBranch.Land, 2000, Mission: new("B", "R", false, flight))],
+                default, FieldDate, prior, lots, [], 1, 1);
+            return lots;
+        }
+        var held = Issue(lift, null);
+        var tank = Assert.Single(held, t => t.Type == EquipmentType.MainBattleTanks);
+        Assert.Equal(20, tank.Transit);
+        Assert.All(held, t => Assert.Equal(0, t.Ready));
+        var delivered = Issue(lift with { Freight = null, CargoLossShare = .25 }, Kit(held));
+        var landing = Assert.Single(delivered, t => t.Type == EquipmentType.MainBattleTanks);
+        Assert.Equal(15, landing.Assigned);
+        Assert.InRange(landing.Ready, 1, 15);
+        Assert.True(landing.Arrived > 0);
+        Assert.True(delivered.Sum(l => l.Ready * l.Crew) <= 2000);
+        Assert.Equal(0, Kit(held).Armour);
+    }
+
+    [Fact]
+    public void FieldMechanisationDependsOnTheMissionAndIndependentMagazines()
+    {
+        var lot = new FieldLot("A", "B", "MainBattleTanks", 60, 35, 0, 3, 4, .75, 4, .5);
+        var open = Kit([lot]);
+        var town = Kit([lot], .9);
+        var rocket = Kit([lot with { Role = "RocketArtillery" }]);
+        var apc = Kit([lot with { Role = "ArmoredPersonnelCarriers" }]);
+        Assert.True(open.Armour > town.Armour);
+        Assert.True(open.Mobility > town.Mobility);
+        Assert.True(open.Armour > apc.Armour);
+        Assert.True(open.Protection < apc.Protection);
+        Assert.True(rocket.Firepower > open.Firepower);
+        Assert.True(rocket.Ammunition[3].Balance < open.Ammunition[3].Balance);
+        Assert.True(rocket.Ammunition[1].Balance > open.Ammunition[1].Balance);
+    }
+
+    [Fact]
+    public void FieldWorkshopPreservesCohortAndDoesNotReleaseCapturesImmediately()
+    {
+        var row = new FieldInventory(EquipmentCategory.Tanks, FieldDate, 0, 0, 0, 0, 0, 0, 0, 0);
+        var hit = new FieldIncident("A", "LightTanks", 40, null, 2, 1, 3, 2, 1, 1, 2, "B");
+        var damaged = FieldOperations.SettleLand(row, FieldDate, [hit], [], 1, 1, 100);
+        Assert.Equal(6, damaged.InRepair);
+        Assert.Equal(3, damaged.Destroyed + damaged.Abandoned);
+        Assert.Equal(0, damaged.Replaced);
+        EquipmentInventoryEntry[] entries = [new(EquipmentCategory.Tanks, 40, 50, Groups:
+            [new(EquipmentType.MainBattleTanks, 30, 50), new(EquipmentType.LightTanks, 10, 40)])];
+        damaged.Apply(entries);
+        Assert.Equal(30, entries[0].Groups![0].ReadyCount ?? 30);
+        Assert.Equal(1, entries[0].Groups![1].ReadyCount);
+        var captured = FieldOperations.SettleLand(row, FieldDate, [], [hit], 1, 1, 0);
+        Assert.Equal(0, captured.Workshops!.Value[0].Captured);
+        for (int i = 1; i <= 160; i++)
+        {
+            captured = FieldOperations.SettleLand(captured, FieldDate.AddDays(i), [], [], 1, 1, 0);
+            damaged = FieldOperations.SettleLand(damaged, FieldDate.AddDays(i), [], [], 1, 1, 1);
+        }
+        Assert.Equal(0, damaged.InRepair);
+        Assert.Equal(6, damaged.Repaired);
+        Assert.Equal(3, damaged.Replaced);
+        Assert.Equal(1, captured.Workshops!.Value[0].Captured);
+    }
+
+    [Fact]
+    public void FieldReinforcementDependsOnThreatSupplyAndMandate()
+    {
+        var own = SuppliedLine() with { Committed = 10000, Engaged = 8000, Routes = 1, Delivery = .8 };
+        var calm = ReliefPlanning.Pressure(own, 3000, 0, 0);
+        var critical = ReliefPlanning.Pressure(own, 20000, .2, .8);
+        Assert.True(critical > calm);
+        var request = new FormationFront("battle", "region", "A", .1, false, true, own, true,
+            Contact: 20000, Retreat: .2, Urgency: critical);
+        Assert.True(ReliefPlanning.Dispatch(request, 60, 10000));
+        Assert.False(ReliefPlanning.Dispatch(request with { Urgency = calm }, 60, 10000));
+        Assert.False(ReliefPlanning.Dispatch(request with { Condition = own with { Routes = 0 } }, 60, 10000));
+        var ally = request with { CountryId = "B", Principal = false };
+        var forces = new Dictionary<string, DefenseState> { ["B"] = new("B", 30000, 0, 15, 60) };
+        var response = ReliefPlanning.Request([request, ally], forces, new([], []), FieldDate).ToArray();
+        Assert.Equal(0, response[0].AidRequested);
+        Assert.InRange(response[1].AidRequested, 1, 1050);
+        Assert.All(ReliefPlanning.Request([request with { Reinforce = false }, ally with { Reinforce = false }],
+            forces, new([], []), FieldDate), r => Assert.Equal(0, r.AidRequested));
+    }
+}

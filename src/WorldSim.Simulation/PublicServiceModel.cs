@@ -80,6 +80,9 @@ internal sealed class PublicServiceModel
             var onboarding = governments.GetValueOrDefault(_countryIds[index])?.Society?.Civic?.IntegrationLoad ?? 0;
             var nominal = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
             var appropriation = nominal * (fiscalFunding?[index] ?? _referenceFunding[index]);
+            var contracted = ContractReforms.Share(governments.GetValueOrDefault(_countryIds[index]), previous.Id);
+            // Capacity responds to actual fee collections in the last closed month.
+            if (contracted > 0) appropriation *= ServiceCoverage(contracted, previous.Accounts);
             var operation = 1d;
             if (_modeled && fiscalFunding != null)
             {
@@ -92,7 +95,7 @@ internal sealed class PublicServiceModel
             var schoolShare = settings.Education?.PublicBudgetShare ?? 0;
             var careShare = settings.Healthcare?.PublicBudgetShare ?? 0;
             if (_modeled && governments.TryGetValue(_countryIds[index], out var treasury))
-                transfer = .08 * Math.Min(schoolShare, careShare) * (treasury.Effect("Education") - treasury.Effect("Healthcare"));
+                transfer = (1 - contracted) * .08 * Math.Min(schoolShare, careShare) * (treasury.Effect("Education") - treasury.Effect("Healthcare"));
             var school = schoolShare > 0 ? 1 + transfer / schoolShare : 1;
             var clinic = careShare > 0 ? 1 - transfer / careShare : 1;
             schools[index] = previous.PublicServices?.Education;
@@ -260,6 +263,11 @@ internal sealed class PublicServiceModel
     // Overhead stays fixed until funding falls below a quarter of normal.
     // In an emergency, part of the site can close to keep one fifth of the
     // paid budget available for care or teaching. Staff and site limits apply.
+    internal static double ServiceCoverage(double contracted, MonthlyAccounts? settled) =>
+        settled is { ContractOrders: > 0 }
+            ? 1 - contracted * (1 - Math.Clamp(settled.ContractServices / settled.ContractOrders, 0, 1))
+            : 1;
+
     internal static double OperatingCapacity(double realFunding)
     {
         var overhead = Math.Min(.20, .80 * realFunding);

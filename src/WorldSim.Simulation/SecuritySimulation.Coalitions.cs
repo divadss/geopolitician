@@ -74,11 +74,13 @@ internal sealed partial class SecuritySimulation
                     var counter = side != war.Initiator;
                     var policy = war.Chronicle.Strategy?.Members.FirstOrDefault(m => m.Country == actor);
                     var targets = direction.DistinctBy(x => x.To).OrderByDescending(x =>
-                        x.To == WarStrategyCalendar.Target(war, actor)).ThenBy(x => x.To, StringComparer.Ordinal).ToArray();
+                        x.To == WarStrategyCalendar.Target(war, actor))
+                        .ThenBy(x => x.To, StringComparer.Ordinal).ToArray();
                     var active = additions.Where(b => b.ClosedOn == null &&
                         (side == war.SideA ? b.LocalParties?.SideA ?? war.SideA : b.LocalParties?.SideB ?? war.SideB) == actor).ToArray();
                     if (!CanFight(actor) || policy is { Left: not null } or { Exhaustion: >= 65 } or { Support: < 25 } ||
-                        counter && (effort < .6 || war.Chronicle.Days < 35 || !Authorized(actor)) ||
+                        counter && (effort < .6 || war.Chronicle.Days < 35 || !Authorized(actor) &&
+                            !active.Any(b => b.Administrator == actor && b.ActiveDays >= 14 && countries[actor].GovernmentSupport >= 30)) ||
                         forces[actor].ApprovedMonthlyBudget is not > 0)
                     {
                         review.Add(new(actor, "Mandate or support"));
@@ -112,9 +114,15 @@ internal sealed partial class SecuritySimulation
                         if (!FieldOperations.Regrouped(history, date, policy?.Exhaustion ?? 0))
                         { Reject("Regrouping"); continue; }
                         var independent = actor != war.SideA && actor != war.SideB;
+                        var establishedBorder = active.Any(b => b.Administrator == host && b.ActiveDays >= 21);
+                        var localDefense = counter && active.Any(b => b.Administrator == actor && b.ActiveDays >= 14);
+                        var readiness = Math.Clamp(free / 45000d, 0, 1) * Math.Clamp(force.Readiness / 75d, 0, 1);
+                        var initiative = effort >= .6 && members.Count > 2
+                            ? readiness * (localDefense ? .42 : establishedBorder ? .25 : !counter ? .18 : 0) : 0;
                         var chance = Math.Clamp(.04 + countries[actor].GovernmentSupport / 500 +
                             war.Chronicle.Days / 600d + (redirect ? .23 : 0), .06, redirect ? .62 : .38) *
                             (counter ? .55 : 1) * (independent ? .8 : 1) / Math.Sqrt(targets.Length);
+                        chance = Math.Min(.85, chance + initiative / Math.Sqrt(targets.Length));
                         if (RandomEventCalendar.Sample(scenario.EventSeed, date, "border-spillover", episode + "/" + actor + "/" + region) >= chance)
                         { Reject("Operation deferred"); continue; }
                         if (_field.LandAccess(actor, region, rear, []).Routes == 0 || !_field.Reachable(force, region, rear))

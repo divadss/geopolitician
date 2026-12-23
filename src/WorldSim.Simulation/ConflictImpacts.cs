@@ -28,6 +28,15 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         return Math.Clamp(front.WidthKm * depth / area + .25 * front.Damage, .02, 1);
     }
 
+    internal static double GroundPressure(FieldFront line)
+    {
+        if (line.LimitedTheatre || line.Unopposed) return 0;
+        var size = Math.Clamp((line.Left.Engaged + line.Right.Engaged - 1500) / 30000d, 0, 1);
+        var persistence = Math.Clamp(line.ConsecutiveContactDays / 21d, 0, 1);
+        return size * (.35 + .65 * persistence) * Math.Clamp(line.Intensity, 0, 1) *
+            (.25 + .45 * line.Urban + .3 * Math.Clamp(line.Damage + line.CiviliansAtRisk, 0, 1));
+    }
+
     public SecurityState Accumulate(SecurityState state, DateOnly date, MigrationState? migration,
         ImmutableArray<WorldEvent>.Builder events, SecurityState previousDay)
     {
@@ -36,6 +45,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         var records = (state.CivilianImpacts ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var weights = new Dictionary<string, double>(StringComparer.Ordinal);
         var ground = new Dictionary<string, double>(StringComparer.Ordinal);
+        var fighting = new Dictionary<string, double>(StringComparer.Ordinal);
         // A plan covers only the crisis that triggered it. For tied daily maxima
         // keep the common relief, regardless of report order.
         var relief = new Dictionary<string, (double Intensity, double Rate)>(StringComparer.Ordinal);
@@ -73,7 +83,12 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (scenario.Id == "world-2000" && fronts.Length > 0)
             {
                 var area = _countries[_regions[group.Key]].Regions.First(r => r.Id == group.Key).AreaKm2;
-                weight *= fronts.Max(f => CivilReach(f, area));
+                var reach = fronts.Max(f => CivilReach(f, area));
+                var pressure = fronts.Max(GroundPressure);
+                fighting[group.Key] = pressure;
+                ground[group.Key] *= (.5 + .5 * Math.Sqrt(reach)) * (1 + 4 * pressure);
+                // Disruption extends past the cells in direct contact along supply corridors.
+                weight *= Math.Min(1, reach + .4 * pressure) * (1 + pressure);
             }
             weights[group.Key] = weight;
             records[group.Key] = old with
@@ -275,6 +290,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             {
                 casualties ??= new(entry.RegionId);
                 var residents = Math.Max(0, homePopulation - casualties.Deaths - casualties.AwaitingCare - (ledger?.Away ?? 0) - 1);
+                if (fighting.ContainsKey(entry.RegionId))
+                    weight *= Math.Clamp(residents / Math.Max(1d, homePopulation), 0, 1);
                 var expectedDeaths = weight * estimates.DeathsPerHighIntensityDay + casualties.DeathRemainder;
                 var expectedInjuries = weight * estimates.InjuriesPerHighIntensityDay + casualties.InjuryRemainder;
                 var deaths = Math.Min(residents, (long)Math.Floor(expectedDeaths));
@@ -301,6 +318,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 if (camp.Shelter == entry.RegionId) homePopulation -= camp.Away;
             var limit = (int)Math.Min(policy.ShelterCapacity,
                 Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
+            // Sustained fighting makes evacuation more likely than a single strike.
+            weight *= 1 + 18 * fighting.GetValueOrDefault(entry.RegionId);
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
             var returning = !(emergency?.Burden > .65) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
@@ -348,6 +367,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         var effects = new Dictionary<string, ConflictPressure>(StringComparer.Ordinal);
         var days = DateTime.DaysInMonth(month.Year, month.Month);
         var losses = (state.CivilianCasualties ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        var evacuated = (state.Displacement ?? []).ToDictionary(d => d.OriginRegionId, d => d.Away);
         var settled = records.Select(item =>
         {
             var exposure = Math.Min(1, item.WeightedDays / days);
@@ -360,7 +380,14 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var awaiting = losses.GetValueOrDefault(item.RegionId)?.AwaitingCare ?? 0;
             var extraCare = (int)Math.Min(int.MaxValue,
                 Math.Round(policy.AdditionalCareDemand * effective, MidpointRounding.AwayFromZero) + awaiting);
+            var absent = Math.Clamp(evacuated.GetValueOrDefault(item.RegionId) / Math.Max(1d, _population[item.RegionId]), 0, 1);
             var productionLoss = effective * policy.ProductionCapacityLoss;
+            if (scenario.GlobalCalibration)
+            {
+                var disruption = Math.Clamp(item.ServiceDisruption, 0, 1);
+                productionLoss += (1 - productionLoss) * Math.Min(.6, effective *
+                    (.16 * exposure + .22 * disruption + .5 * absent));
+            }
             var protectedShare = item.WeightedDays > 0 ? item.ProtectedCareDays / item.WeightedDays : 0;
             var treatmentLoss = (effective - exposure * protectedShare) * policy.TreatmentCapacityLoss;
             var overload = awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .003);

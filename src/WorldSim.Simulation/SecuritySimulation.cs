@@ -17,7 +17,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     private readonly StationCalendar? _stations = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly OverseasCalendar? _overseas = scenario is { Id: "world-2000", GlobalCalibration: true } &&
         definition.FormationNetwork != null ? new(scenario) : null;
-    private readonly FieldOperations? _field = scenario.Id == "world-2000" && definition.FormationNetwork is { } grid ? new(scenario, grid) : null;
+    private readonly FieldOperations? _field = scenario.Id == "world-2000" && definition.FormationNetwork is { } grid ? new(scenario, grid, tuning) : null;
     private readonly ConflictEvolution? _evolution = scenario.Id == "world-2000" ? new(scenario, tuning) : null;
     private readonly DefenseIndustryMarket? _industry = scenario is { GlobalCalibration: true, Id: "world-2000" }
         ? new(scenario) : null;
@@ -768,7 +768,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (_deployments is not null)
         {
             var controllers = ArmyFormations.Controllers(state);
-            var fronts = plans.SelectMany(plan => plan.Battles.Where(item => item.Active ||
+            var requestedFronts = plans.SelectMany(plan => plan.Battles.Where(item => item.Active ||
                 item.Battle is { Suspended: true, ClosedOn: null, CeasefireUntil: null } &&
                 governments[plan.State.SideA].Institutions?.HasState != false &&
                 defense.GetValueOrDefault(plan.State.SideA)?.Governance?.CanContinue != false &&
@@ -785,7 +785,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     control == participant.CountryId || participants.Any(opponent => opponent.Side != participant.Side && opponent.CountryId == control), report?.Side(participant.Side),
                     _field != null && plan.State.DomesticOpposition == null && plan.State.Initiator != null &&
                         item.Battle.CeasefireUntil == null && !WarStrategyCalendar.Paused(plan.State) &&
-                        date.DayNumber - item.Battle.OpenedOn.DayNumber >= (control != participant.CountryId ? 7 : 14),
+                        report != null,
                     Limited: _field?.Limited(plan.State, item.Battle) == true,
                     Objective: WarStrategyCalendar.OperationalTarget(plan.State, participant.CountryId) == item.Battle.RegionId ||
                         item.Battle.LocalParties == null && plan.State.Initiator == participant.CountryId &&
@@ -793,11 +793,15 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     ActiveDays: item.Battle.ActiveDays, Effort: WarEffort.Pressure(plan.State),
                     Opponent: plan.State.DomesticOpposition == null && plan.State.Initiator != null ?
                         participants.FirstOrDefault(p => p.Side != participant.Side).CountryId : null,
-                    Contact: report?.Side(participant.Side == ConflictSide.A ? ConflictSide.B : ConflictSide.A).Engaged ?? 0));
-            })).ToLookup(item => item.CountryId, StringComparer.Ordinal);
+                    Contact: report?.Side(participant.Side == ConflictSide.A ? ConflictSide.B : ConflictSide.A).Engaged ?? 0,
+                    Flank: participant.Side, Principal: participant.CountryId == (participant.Side == ConflictSide.A ? plan.State.SideA : plan.State.SideB),
+                    Retreat: (participant.Side == ConflictSide.A ? -1 : 1) * (report?.Sectors.Average(s => s.Momentum) ?? 0)));
+            }));
+            var fronts = ReliefPlanning.Request(requestedFronts, defense, state, date).ToLookup(item => item.CountryId, StringComparer.Ordinal);
             var regionalLosses = _transport?.RegionalLosses(state);
             var planned = state with { Disputes = [.. plans.Select(plan => plan.State)], Defense = forces };
-            traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+            traffic = new(scenario, planned, governments, date, civil, regionalLosses)
+            { Fronts = fronts.SelectMany(g => g).ToLookup(f => f.BattleId) };
             var staging = Preparations(planned, traffic);
             var activeWars = plans.Where(p => !p.Peace && p.State is { WarSince: not null, PeaceOn: null, DomesticOpposition: null })
                 .Select(p => p.State).ToArray();
@@ -812,6 +816,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     plan = plan with { MovementCapacity = DeploymentLogistics.MovementLimit(force with { Deployment = plan }, transport, date) };
                 allocations[id] = plan;
             }
+            if (allocations.Count > 0) regionalOperations.Coordinate(allocations, activeWars, traffic);
             if (allocations.Count > 1)
                 RegionalOperations.ShareTransport(allocations, activeWars, defense, traffic,
                     id => _defense[id].Logistics is { } policy && defense[id].Composition != null ?
@@ -848,8 +853,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 defense.GetValueOrDefault(p.CountryId) is { Deployment: not null } f ?
                     p with { Commitment = ForcePlanning.Share(f, p.BattleId, p.Commitment) } : p), defense, landOnly: _field != null);
         if (_field != null && traffic != null)
+        {
+            FieldOperations.PlanFreight(definition, allocated, defense, traffic);
             _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
                 .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
+        }
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, allocated, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])

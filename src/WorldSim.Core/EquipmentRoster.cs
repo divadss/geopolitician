@@ -189,7 +189,14 @@ public static class EquipmentRoster
             } : item)
             .Select(item => DeductLosses(item, forceState, date)).ToArray();
         if (forceState?.FieldInventory is { } ledger)
-            foreach (var row in ledger.Where(r => r.On <= date)) row.Apply(inventory);
+            foreach (var row in ledger.Where(r => r.On <= date))
+            {
+                foreach (var lot in row.Workshops ?? [])
+                    if (lot.Captured > 0 && Enum.TryParse<EquipmentType>(lot.Role, out var type))
+                        inventory = [.. inventory, new(row.Category, lot.Captured, lot.Grade,
+                            Groups: [new(type, lot.Captured, lot.Grade)])];
+                row.Apply(inventory);
+            }
         return inventory;
     }
 

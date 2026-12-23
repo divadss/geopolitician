@@ -27,13 +27,14 @@ internal static class FrontAudit
         if (args is [_, "--historical", var inputPath]) return HistoricalCampaigns.Run(inputPath);
         if (args is [_, "--exposure"]) return HistoricalExposure.Run();
         var airYear = 2000;
+        var terrain = args is [_, _, _, _, "--losses", _, _, "--terrain", "open" or "broken"] ? args[8] : null;
         var losses = args.Length is 7 or 9 && args[4] == "--losses";
-        if (losses && args.Length == 9 && (args[7] != "--air-year" ||
+        if (losses && args.Length == 9 && terrain == null && (args[7] != "--air-year" ||
             !int.TryParse(args[8], CultureInfo.InvariantCulture, out airYear) || airYear is < 2000 or > 2100)) return 2;
         if ((!losses && args.Length != 4 && (args.Length != 5 || args[4] is not ("--trace" or "--multi" or "--micro" or "--joint" or "--strategy"))) || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) ||
             days is < 1 or > 3650 || !int.TryParse(args[3], CultureInfo.InvariantCulture, out var seed))
         {
-            Console.Error.WriteLine("front-audit <world-2000.json> <days> <seed> [--trace|--multi|--micro|--joint|--strategy|--losses AAA BBB [--air-year YYYY]]");
+            Console.Error.WriteLine("front-audit <world-2000.json> <days> <seed> [--trace|--multi|--micro|--joint|--strategy|--losses AAA BBB [--air-year YYYY|--terrain open|broken]]");
             return 2;
         }
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
@@ -52,7 +53,7 @@ internal static class FrontAudit
             var multiple = args.Length == 5 && args[4] == "--multi";
             if (multiple && (a, b) is not (("RUS", "UKR") or ("IND", "PAK"))) continue;
             var engine = new WorldEngine(scenario, useSimd: false,
-                CalibrationParameters.Default with { AirTechnologyYearOffset = airYear - scenario.Start.Year });
+                CalibrationParameters.Default with { AirTechnologyYearOffset = airYear - scenario.Start.Year, TerrainTrial = terrain });
             var world = engine.Create();
             if (a == b)
             {
@@ -66,6 +67,7 @@ internal static class FrontAudit
             DisputeState War() => a == b ? world.Security!.Disputes.Single(d => d.SideA == a && d.DomesticOpposition != null) :
                 WorldEngine.Pair(scenario, world.Security!, a, b)!;
             var id = War().Id;
+            var material = new MaterialAudit();
             int peakFronts = 0, simultaneousDays = 0;
             var frontDays = new List<object>();
             var rejected = new SortedDictionary<string, int>();
@@ -363,6 +365,7 @@ internal static class FrontAudit
                     peakViaHub = Math.Max(peakViaHub, viaHub);
                     peakViaAlly = Math.Max(peakViaAlly, viaAlly);
                 }
+                if (losses) material.Observe(world.Security!, world.Date, War(), scenario.Security!, previousSecurity);
                 var lines = War().Battles.Where(x => x.Line?.On == world.Date).ToArray();
                 if (War().PeaceOn == null && War().Chronicle?.LastContact != world.Date) quiet++;
                 // Count a calendar day once, even when several regions fight concurrently.
@@ -544,6 +547,8 @@ internal static class FrontAudit
                 seed,
                 days,
                 airYear,
+                material,
+                terrain,
                 through = world.Date,
                 operationalEvents,
                 lowStockDays,

@@ -58,6 +58,10 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
     public int AirDays { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ExpeditionGroundDays { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ExpeditionBalance { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double SeaBalance => Theatre?.SeaBalance ?? ExpeditionBalance;
     public int LandingDays { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OverseasTheatre? Theatre { get; init; }

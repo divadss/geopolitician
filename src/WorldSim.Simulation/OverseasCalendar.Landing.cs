@@ -69,6 +69,22 @@ internal sealed partial class OverseasCalendar
         return (int)(.8 * conditions.NominalTons * access / (Math.Max(1, partners) * load));
     }
 
+    // Before a pier is operational, the last leg needs dedicated landing
+    // craft. Once built, a pier can take a share of the chartered tonnage.
+    // Tours already booked include the return leg and are shared by all wars.
+    internal static int AssaultLift(double fleet, double escort, double charter, double service,
+        int occupied, int workDays, double balance)
+    {
+        if (fleet <= 0 || balance <= -.5) return 0;
+        var dedicated = fleet * 2200;
+        var access = Math.Clamp(1 + balance, 0, 1);
+        // Lighters can shuttle a small part of the chartered cargo as
+        // shore works progress. A completed pier allows direct transfers.
+        var transfer = workDays >= 12 ? 1 : Math.Clamp(workDays / 24d, 0, .5);
+        var civilian = transfer * Math.Min(charter, dedicated * 2) * escort;
+        return Math.Max(0, (int)Math.Min(int.MaxValue, (dedicated + civilian) * service * access) - occupied);
+    }
+
     internal static OverseasLift UnloadCargo(OverseasLift lift, LandingSite site, Surf conditions, MovementDay day)
     {
         var pending = lift.Landing?.CargoPending ?? lift.Cargo;
@@ -128,21 +144,39 @@ internal sealed partial class OverseasCalendar
         IReadOnlyDictionary<string, string>? controllers = null;
         foreach (var (index, d) in disputes.Index())
         {
-            if (d.PeaceOn != null || d.Campaign is not { LandingBattle: { } key } c ||
-                (c.Theatre?.Coast ?? c.Destination) is not { } region ||
+            if (d.PeaceOn != null || d.Campaign is not { } c ||
                 c.Theatre == null && c.Operation != "Amphibious" || WarStrategyCalendar.Paused(d)) continue;
-            var site = c.Site ?? ApproachSite(region, state, date, controllers ??= ArmyFormations.Controllers(state), out _);
-            var battle = d.Battles.FirstOrDefault(b => b.Id == key);
-            if (battle is { ClosedOn: null, CeasefireUntil: null, Line: { } line } && line.On.DayNumber == date.DayNumber - 1)
+
+            // Work beside a contested quay uses the exposed coast. It cannot
+            // open the terminal itself. Each command needs its own supplied line.
+            LandingSite Review(LandingSite site, string key, double balance)
             {
+                var battle = d.Battles.FirstOrDefault(b => b.Id == key && b.RegionId == site.Region);
+                if (battle is not { ClosedOn: null, CeasefireUntil: null, Line: { } line } ||
+                    line.On.DayNumber != date.DayNumber - 1) return site;
                 var side = d.Initiator == d.SideA ? line.Left : line.Right;
-                var balance = c.Theatre?.SeaBalance ?? 0;
-                site = Develop(site, Conditions(site, date, balance),
+                var shore = site.Harbour ? site with { Harbour = false } : site;
+                var works = Develop(shore, Conditions(shore, date, balance),
                     side.Committed > 0 && side.Delivery >= .2 && side.Isolation == 0, balance);
+                return works.WorkDays == site.WorkDays ? site : site with { WorkDays = works.WorkDays };
             }
-            if (site == c.Site) continue;
+
+            var main = c.Site;
+            if (c.LandingBattle is { } key && (c.Theatre?.Coast ?? c.Destination) is { } region)
+                main = Review(main ?? ApproachSite(region, state, date, controllers ??= ArmyFormations.Controllers(state), out _),
+                    key, c.SeaBalance);
+            ImmutableArray<ExpeditionCommand>.Builder? orders = null;
+            foreach (var (i, order) in (c.Commands ?? []).Index())
+            {
+                if (order.Battle == null) continue;
+                var site = Review(order.Site, order.Battle, order.Theatre.SeaBalance);
+                if (site == order.Site) continue;
+                orders ??= c.Commands!.Value.ToBuilder();
+                orders[i] = order with { Site = site };
+            }
+            if (main == c.Site && orders == null) continue;
             updated ??= disputes.ToBuilder();
-            updated[index] = d with { Campaign = c with { Site = site } };
+            updated[index] = d with { Campaign = c with { Site = main, Commands = orders?.ToImmutable() ?? c.Commands } };
         }
         return updated?.ToImmutable() ?? disputes;
     }

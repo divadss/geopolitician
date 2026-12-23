@@ -13,6 +13,9 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var finances = government.Institutions;
         if (finances?.HasState == false) return default;
         var taxFinancing = openingTaxShare > 0 ? (finances?.Practice.Financing.Tax ?? openingTaxShare) / openingTaxShare : 0;
+        // Plan total capacity here. Regional settlement splits its cost between taxpayers and customers.
+        if (finances?.ContractReform is { Progress: > 0 and < 1 } reform)
+            taxFinancing /= 1 - reform.Progress;
         if (country.Fiscal is not { } baseline) return new(0, taxFinancing, 1);
         if (finances?.UsesMoney == false)
             return new(0, 0, 0, new(government.Budget?.DebtCoupon ?? openingCoupon, policyRate, 0,

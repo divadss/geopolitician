@@ -61,6 +61,10 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaxReceipts? BusinessTaxes = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ContractOrders { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ContractServices { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ServiceEqualization { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CapitalPipeline? PendingCapital { get; init; }

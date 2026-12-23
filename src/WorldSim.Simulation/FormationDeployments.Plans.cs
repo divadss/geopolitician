@@ -151,7 +151,7 @@ internal sealed partial class FormationDeployments
         foreach (var (j, f) in fronts.Index())
         {
             var order = orders[f.BattleId];
-            if (order.Phase == "Withdraw" || order.Phase == "Resupply" && f.Condition is { Committed: > 0 } ||
+            if (order.Phase == "Withdraw" || order.Phase == "Resupply" && f.Condition is { Committed: > 0 } && f.Urgency < .42 ||
                 day.Blocked(f.RegionId)) continue;
             var router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
             var demand = remaining(f);
@@ -170,11 +170,14 @@ internal sealed partial class FormationDeployments
                 if (supply[i] <= 0 || limit < 1 || threatened.Contains(g.Home) || force.ApprovedMonthlyBudget is not > 0 ||
                     !DeploymentLogistics.CanDeploy(force, f.RegionId, date) ||
                     groups.Any(u => u.DetachmentOf == g.Id && u.Mission?.BattleId == f.BattleId &&
-                        (!f.Reinforce || u.Mission.Lift != null || (u.Movement != null || u.RegionId != f.RegionId) &&
-                            (f.Effort < .6 || u.Movement?.StartedOn >= date.AddDays(-2)))) ||
+                        (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date)) ||
                     router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
                 var trained = f.Reinforce && g.Id.StartsWith("replacement/", StringComparison.Ordinal);
-                var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(g.Fatigue / 5) +
+                var mechanized = g.Mobility == GroundMobility.Mechanized;
+                var suitable = f.Condition?.Report is { } report &&
+                    (mechanized ? report.Armour < .15 && report.Mobility > .65 : report.Infantry < .75 || report.Mobility <= .65);
+                var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(f.Urgency * Math.Min(30, path.Days)) +
+                    (suitable ? 0 : 3) + (int)(g.Fatigue / 5) +
                     (int)(8 * (1 - CampaignModel.Staffing(g))) - (trained ? 3 : 0));
                 var arc = network.Add(baseNode + i, frontNode + j, g.Personnel, cost);
                 choices.Add((arc, pair.Index, f, path, router));

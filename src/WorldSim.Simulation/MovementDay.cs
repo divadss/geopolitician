@@ -8,6 +8,10 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
+    internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
+    internal ILookup<string, FormationFront>? Fronts { get; set; }
+    internal IEnumerable<ArmyFormation> OpeningRoster(string country) =>
+        state.Defense.FirstOrDefault(x => x.CountryId == country)?.Composition?.Formations ?? [];
     private HashSet<(string Parent, string Dispatch)>? branches;
     internal bool InCampaign(string war, string key)
     {
@@ -67,12 +71,14 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return tons;
     }
 
+    internal int UnloadingRoom(string region, bool cargo, int limit) => Blocked(region) ? 0 :
+        Math.Max(0, (int)(limit * SupplyCapacity(region)) - _unloaded.GetValueOrDefault((region, cargo)));
+
     internal int Unload(string region, bool cargo, int requested, int limit)
     {
-        if (Blocked(region)) return 0;
         var key = (region, cargo);
         var used = _unloaded.GetValueOrDefault(key);
-        var volume = Math.Min(Math.Max(0, requested), Math.Max(0, (int)(limit * SupplyCapacity(region)) - used));
+        var volume = Math.Min(Math.Max(0, requested), UnloadingRoom(region, cargo, limit));
         _unloaded[key] = used + volume;
         return volume;
     }
@@ -250,12 +256,21 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return Math.Clamp(network * (1 - .42 * BridgeDamage(next)) * weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
     }
 
+    // Passenger-less freight ports still have berth time. A small landing
+    // has neither the ramps nor the marshalling yards of a commercial port.
+    private double TerminalCapacity(CivilTerminal site)
+    {
+        var daily = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
+        if (site.Mode != "port") return daily;
+        if (site.SmallLanding) return daily > 0 ? Math.Min(daily, 1000) : 1000;
+        return daily > 0 ? daily : 40_000;
+    }
+
     public int Available(CivilTerminal site)
     {
         if (!Open(site) || Blocked(site.RegionId)) return 0;
         var available = Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
-        var capacity = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
-        if (capacity <= 0 && site.Mode == "port") capacity = 40_000;
+        var capacity = TerminalCapacity(site);
         if (site.Mode == "port")
         {
             capacity *= 1 - (Disruption(site.RegionId)?.Port ?? 0);
@@ -275,9 +290,10 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     public void Reserve(CivilTerminal? site, double travelers, string cause)
     {
         if (site is null || travelers <= 0) return;
-        var capacity = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
-        // Freight-only ports have no passenger count. Estimate shared berth time separately.
-        if (capacity <= 0 && site.Mode == "port" && scenario.GlobalCalibration) capacity = 40_000;
+        // Only calibrated scenarios share freight-only berths with civilian
+        // traffic. A standalone cargo flow has no passenger reservation pool.
+        if (!scenario.GlobalCalibration && site.MonthlyCapacity.Passengers <= 0) return;
+        var capacity = TerminalCapacity(site);
         if (capacity <= 0) return;
         var old = Reservations.GetValueOrDefault(site.Id);
         Reservations[site.Id] = (Math.Min(.25, old.Share + travelers / capacity), old.Cause ?? cause);

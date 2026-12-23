@@ -13,6 +13,13 @@ defineEmits<{ cause: [id: string] }>()
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const twoVotes = computed(() => props.region?.ballot?.groups.some(g => g.listVotes != null))
+const reforms = computed(() => {
+  const local = props.region && props.profile.regionalContracts?.[props.region.id]
+  return [
+    ...(local ? [{ title: 'Regional service charter', reform: local }] : []),
+    ...(props.profile.serviceReform ? [{ title: 'Transfer of state powers', reform: props.profile.serviceReform }] : []),
+  ]
+})
 const preferences = computed(() => props.region?.preferences ?? props.profile.preferences)
 const authority = { state: 'State institutions', community: 'Self-governing communities', contract: 'Contractual providers' }
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
@@ -104,6 +111,16 @@ const preferenceGroups = computed(() => {
       <div v-if="profile.arrangement"><dt>Economic arrangement</dt><dd>{{ profile.arrangement }}</dd></div>
       <div><dt>Rules since</dt><dd>{{ date(profile.since) }}</dd></div>
     </dl>
+    <section v-for="{ title, reform } in reforms" :key="title" :aria-label="t(title)">
+      <h4>{{ t(title) }}</h4>
+      <dl>
+        <div><dt>{{ t('Stage') }}</dt><dd>{{ t(reform.stage) }}</dd></div>
+        <div><dt>{{ t('Contracted share of services') }}</dt><dd>{{ percentages.format(reform.progress) }}</dd></div>
+        <div v-if="reform.progress < 1"><dt>{{ t('Resistance to reform') }}</dt><dd>{{ score(reform.opposition) }} / 100</dd></div>
+        <div v-if="reform.poll"><dt>{{ t('Referendum') }}</dt><dd>{{ date(reform.poll) }}</dd></div>
+        <div v-if="reform.yes != null"><dt>{{ t('Votes in favour') }}</dt><dd>{{ percentages.format(reform.yes / 100) }}</dd></div>
+      </dl>
+    </section>
     <details v-if="controls" class="access-profile">
       <summary>Isolation and living conditions</summary>
       <small>Higher restrictions mean less freedom of movement.</small>

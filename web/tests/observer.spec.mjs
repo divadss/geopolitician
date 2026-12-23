@@ -231,7 +231,7 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
     const response = await fullView(route)
     const snapshot = await response.json()
     const region = snapshot.countries.find(item => item.id === 'CZE').regions.find(item => item.id === 'CZ-10')
-    region.localFood = { demand: 10, consumed: 6, closingStock: 1, harvest: 7, unitPrice: 1, imports: 0,
+    region.localFood = { restrictedReport: 4, demand: 10, consumed: 6, closingStock: 1, harvest: 7, unitPrice: 1, imports: 0,
       exports: 0, aidReceived: 0, aidSent: 0 }
     await route.fulfill({ response, json: snapshot })
   })
@@ -240,6 +240,8 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
     const snapshot = await response.json()
     const region = snapshot.countries.find(item => item.id === 'SVK').regions.find(item => item.id === 'SK-BL')
     region.accounts = { ...region.accounts, food: {
+      nutrition: { reportedStage: 3, months: 0, directDeaths: 0, diseaseDeaths: 2,
+        totalDirectDeaths: 10, totalDiseaseDeaths: 4, aidRequested: true },
       harvest: 8.5644, demand: 1, consumed: 1, imports: 0, exports: 0, closingStock: 7.5644, unitPrice: 1,
       aidReceived: 0, aidSent: 0, causeId: null,
     } }
@@ -250,6 +252,7 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   await chooseAdditionalSection(page, 'Food')
   const national = page.getByRole('region', { name: 'Food market' })
   await expect(national.getByText('Food stock', { exact: true })).toBeVisible()
+  await expect(national.getByText('Food emergency')).toBeVisible()
   await expect(national.getByText('Regional food shortages')).toBeVisible()
   await expect(national.locator('dl div').filter({ hasText: 'Unavailable locally' }).first()).toContainText('3 food units')
   await expect(national.locator('dl div').filter({ hasText: 'Unaffordable food' }).first()).toContainText('1 food unit')
@@ -262,6 +265,9 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   // Signed-in observers also have a credit button inside the production value.
   const production = food.locator('dl div').filter({ hasText: 'Food production' }).locator('dd')
   await expect(production).toBeVisible()
+  await expect(food.getByText('Food security · Food crisis')).toBeVisible()
+  await expect(food.getByText('Emergency food aid requested')).toBeVisible()
+  await expect(food.locator('dl div').filter({ hasText: 'Cumulative deaths from hunger and disease' }).locator('dd')).toHaveText('14')
   await expect(production).toHaveText(/^8\.56 food units\b/)
   await expect(food.locator('dl div').filter({ hasText: 'Closing stock' }).locator('dd')).toHaveText('7.56 food units')
   await page.unrouteAll({ behavior: 'wait' })
@@ -1268,6 +1274,7 @@ test('explores a Czech region, checks autonomous energy deliveries and reads a s
   await expect(politics.getByRole('table', { name: 'Party support' })).toBeVisible()
   await politics.getByLabel('Party profile').selectOption('CZ5')
   await expect(politics.getByRole('meter', { name: 'Economic freedom' })).toHaveAttribute('value', '85')
+  await expect(politics.getByRole('meter', { name: 'Scope of government' })).toBeVisible()
   await politics.getByText('Cabinet and legislation').click()
   await expect(politics.getByRole('table', { name: 'Cabinet ministers' })).toBeVisible()
   await politics.getByText('Power and influence').click()
@@ -2202,6 +2209,11 @@ test('opens the historical conflict and defense accounts without leaking later b
   const front = early.battle.latest.line
   expect(early.theatre.every(f => !f.on || f.on <= early.date)).toBe(true)
   expect(front.left.doctrine).toBeTruthy()
+  expect(front.left.report.ammunition.map(m => m.class)).toEqual(['Infantry', 'Tank', 'Artillery', 'Rocket', 'Air'])
+  for (const side of [front.left, front.right]) {
+    expect(side.report.lots.every(l => l.ready >= 0 && l.transit >= 0 && l.reserve >= 0)).toBe(true)
+    expect(side.report.units.every(u => u.days >= 0)).toBe(true)
+  }
   expect(front.on).toBe('2000-01-03')
   expect(front.controlA + front.controlB + front.disputed).toBeCloseTo(1, 10)
   expect(front.sectors.length).toBeGreaterThanOrEqual(3)
@@ -2239,6 +2251,13 @@ test('opens the historical conflict and defense accounts without leaking later b
   await day.press('Home')
   await expect(day).toHaveAttribute('aria-valuetext', oldest)
   await expect(battle.locator('.field-report h4')).toBeVisible()
+  const equipment = battle.locator('.field-report .materiel').first()
+  await equipment.getByText(/Equipment and reinforcements/).click()
+  await expect(equipment.getByText('Days at current consumption')).toBeVisible()
+  await expect(equipment).not.toContainText('NaN')
+  await equipment.getByText(/Equipment losses/).click()
+  await expect(equipment.locator('.bars')).toBeVisible()
+  await equipment.getByText(/Equipment and reinforcements/).click()
   await battle.getByText('Forces and logistics', { exact: true }).click()
   await expect(battle.getByText('In contact', { exact: true })).toBeVisible()
   await expect(battle.getByRole('row', { name: /Days cut off by land/ })).not.toContainText('NaN')

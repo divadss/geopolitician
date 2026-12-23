@@ -798,6 +798,9 @@ internal static class WorldViews
                 capital += value.Accounts?.ProductiveCapital ?? 0;
                 var imported = value.EnergyImports - Math.Max(0, domestic);
                 var exported = value.EnergyExports - Math.Max(0, -domestic);
+                var published = value.Accounts;
+                if (published?.Food is { Nutrition: { } report } localFoodAccount && report.Stage > report.ReportedStage)
+                    published = published with { Food = localFoodAccount with { Nutrition = null, RestrictedReport = report.ReportedStage } };
                 var visitors = value.Accounts?.Tourism;
                 var foreign = visitors is null ? 0 : foreignReceipts?.GetValueOrDefault(value.Id) ?? 0;
                 var education = value.PublicServices?.Education;
@@ -848,7 +851,7 @@ internal static class WorldViews
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
                     value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId,
                     region.Id == territoryId || tourism is not null || (scenario.Map == "fiction" && world.Tourism is not null)
-                        ? value.Accounts : null, tourism,
+                        ? published : null, tourism,
                     value.PublicServices, value.PublicServices is { } services
                         ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null,
                     region.Id == territoryId ? InstitutionProfiles.Region(institutions.Preferences, definition, region) : null,
@@ -862,7 +865,7 @@ internal static class WorldViews
                     InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
                     DamageShare: value.Infrastructure?.CapitalShare ?? 0,
                     Infrastructure: territoryId == region.Id ? value.Infrastructure : null,
-                    LocalFood: territoryId == definition.Id ? value.Accounts?.Food : null,
+                    LocalFood: territoryId == definition.Id ? published?.Food : null,
                     Specialization: RegionalProfile.Specialization(region.Id),
                     LocalCurrency: selected && definition.Id == "CHN" && EconomicHistory.Local(region.Id) is { } unit ? new
                     {
@@ -934,7 +937,9 @@ internal static class WorldViews
                 laborForce > 0 ? employment / laborForce : 0,
                 purchasingPower / residents, satisfaction / residents,
                 realOutput * 12_000_000 / referenceExchangeRate / residents, realOutput, nominalOutput, foodStock,
-                state.IncomeTaxRate, definition.SalesTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
+                government?.HasState == false ? 0 : state.IncomeTaxRate,
+                government?.HasState == false ? 0 : definition.SalesTaxRate * (1 - (government?.ContractReform?.Progress ?? 0)),
+                state.IncomeTaxCollected, state.SalesTaxCollected,
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
                     energyStock, imports, exports,

@@ -21,7 +21,7 @@ public sealed record RegionalOccupation(string RegionId, string Sovereign, strin
     public DateOnly? WithdrawalOn { get; init; }
     public double Resistance { get; init; }
     public bool Disrupted { get; init; }
-    public bool CanNegotiate(SecurityState security) => CessionOn is null &&
+    public bool CanNegotiate(SecurityState security) => WithdrawalOn is null && CessionOn is null &&
         security.Disputes.Any(item => item.Id == DisputeId && item.PeaceOn is null &&
             (item.ActiveWarId ?? item.Id) == WarId);
 }

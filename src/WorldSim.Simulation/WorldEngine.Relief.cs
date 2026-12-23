@@ -9,7 +9,7 @@ public sealed partial class WorldEngine
     // sending store is selected in the simulation. A funder need not be the
     // country from which an in-kind shipment travelled.
     private FoodAidAllocation[]? RegionalRelief(WorldState world, DateOnly month, DateOnly date, int[][]? moved,
-        FoodSettlement? settlement, FoodAidAllocation[]? existing, ImmutableArray<WorldEvent>.Builder events)
+        FoodSettlement? settlement, FoodAidAllocation[]? existing, ImmutableArray<WorldEvent>.Builder events, Dictionary<int, double> loads)
     {
         if (month.Year != _scenario.Start.Year || settlement == null ||
             _scenario.FoodMarket is not { ReliefProgrammes.Length: > 0 } food) return existing;
@@ -30,7 +30,7 @@ public sealed partial class WorldEngine
                 var route = settlement.Market.Flows[index];
                 var to = _regionIndex[route.ToRegionId];
                 var from = _regionIndex[route.FromRegionId];
-                if (owners[to] != target || owners[from] == target ||
+                if (world.Regions[to].Accounts?.Food?.Nutrition?.AidBlocked == true || owners[to] != target || owners[from] == target ||
                     settlement.Supplies[to] is not { } need || settlement.Supplies[from] is not { } supply) continue;
                 var gap = need.Demand - world.Regions[to].FoodStock - need.Harvest - need.Imports + need.Exports -
                     (aid?[to].Received ?? 0) + (aid?[to].Sent ?? 0);
@@ -45,6 +45,7 @@ public sealed partial class WorldEngine
                 if (amount <= CapacityAllocator.QuantityTolerance) continue;
                 if (ReferenceEquals(aid, existing))
                     aid = existing is null ? new FoodAidAllocation[world.Regions.Length] : [.. existing];
+                loads[index] = loads.GetValueOrDefault(index) + amount;
                 var value = amount * food.ReferencePriceUsd;
                 aid![from] = aid[from] with { Sent = aid[from].Sent + amount, SentValueUsd = aid[from].SentValueUsd + value };
                 aid[to] = aid[to] with { Received = aid[to].Received + amount, ReceivedValueUsd = aid[to].ReceivedValueUsd + value };
@@ -64,7 +65,7 @@ public sealed partial class WorldEngine
     // shipping space. Keep the paid flows and their comparison run unchanged.
     private FoodAidAllocation[]? MaritimeRelief(WorldState world, DateOnly month, DateOnly date, int[][]? moved,
         FoodSettlement? settlement, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? existing,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, Dictionary<int, double> loads)
     {
         if (settlement == null || terminals == null || _scenario.FoodMarket is not { MaritimeGrants.Length: > 0 } food)
             return existing;
@@ -97,7 +98,7 @@ public sealed partial class WorldEngine
             foreach (var id in grant.RecipientRegions)
             {
                 var i = _regionIndex[id];
-                if (owners[i] != owners[to] || settlement.Supplies[i] is not { } local) continue;
+                if (world.Regions[i].Accounts?.Food?.Nutrition?.AidBlocked == true || owners[i] != owners[to] || settlement.Supplies[i] is not { } local) continue;
                 var balance = world.Regions[i].FoodStock + local.Harvest + local.Imports - local.Exports +
                     (aid?[i].Received ?? 0) - (aid?[i].Sent ?? 0);
                 if (local.Demand > balance) gaps.Add((i, local.Demand - balance));
@@ -110,6 +111,7 @@ public sealed partial class WorldEngine
             var amount = terminals.Settle(TerminalTraffic.Food, requests, priorFood: handled)[index];
             if (amount <= CapacityAllocator.QuantityTolerance) continue;
             handled[index] += amount;
+            loads[index] = loads.GetValueOrDefault(index) + amount;
             if (ReferenceEquals(aid, existing))
                 aid = existing is null ? new FoodAidAllocation[world.Regions.Length] : [.. existing];
             aid![from] = aid[from] with
@@ -134,6 +136,68 @@ public sealed partial class WorldEngine
         return aid;
     }
 
+    // A request is made on the last closed balance. Only unused corridors can
+    // carry relief. Food already sold or pledged cannot be donated again.
+    private FoodAidAllocation[]? CrisisRelief(WorldState world, DateOnly date, int[] owners,
+        FoodSettlement? settlement, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
+        ImmutableArray<WorldEvent>.Builder events, Dictionary<int, double> loads)
+    {
+        if (!_scenario.GlobalCalibration || settlement == null || _scenario.FoodMarket is not { } market ||
+            !world.Regions.Any(r => r.Accounts?.Food?.Nutrition?.AidRequested == true)) return aid;
+        var flows = settlement.Market.Flows;
+        double[]? handled = null;
+        var announced = new HashSet<(int, int)>();
+        foreach (var (i, route) in flows.Index())
+        {
+            if (route.Capacity <= route.Delivered) continue;
+            var to = _regionIndex[route.ToRegionId];
+            if (world.Regions[to].Accounts?.Food is not { Nutrition: { AidRequested: true } crisis } prior ||
+                settlement.Supplies[to] is not { } need) continue;
+            var from = _regionIndex[route.FromRegionId];
+            if (owners[from] == owners[to] || settlement.Supplies[from] is not { } supply ||
+                world.Regions[from].Accounts?.Food?.Nutrition is { Stage: >= 3 }) continue;
+            var donor = world.Countries[owners[from]];
+            var recipient = world.Countries[owners[to]];
+            if (donor.Institutions?.HasState != true || world.Security?.Disputes.Any(d => d.Opposes(donor.Id, recipient.Id)) == true) continue;
+            var surplus = world.Regions[from].FoodStock + supply.Harvest - supply.Exports -
+                (aid?[from].Sent ?? 0) - 3 * supply.Demand;
+            var gap = need.Demand - world.Regions[to].FoodStock - need.Harvest - need.Imports + need.Exports;
+            // Even with a stocked market, donations can reach households priced out last month.
+            var needAid = Math.Max(gap, Math.Min(prior.UnmetDemand, .3 * need.Demand)) - (aid?[to].Received ?? 0);
+            var unused = route.Capacity - route.Delivered - loads.GetValueOrDefault(i);
+            var amount = Math.Min(needAid, Math.Min(surplus, unused * ReliefReach(world.Regions[to], recipient, crisis)));
+            if (amount <= CapacityAllocator.QuantityTolerance) continue;
+            if (route.Shipping != null)
+            {
+                if (terminals == null) continue;
+                handled ??= [.. flows.Index().Select(p => p.Item.Delivered + loads.GetValueOrDefault(p.Index))];
+                var order = new double[flows.Length];
+                order[i] = amount;
+                amount = terminals.Settle(TerminalTraffic.Food, order, priorFood: handled)[i];
+                if (amount <= CapacityAllocator.QuantityTolerance) continue;
+                handled[i] += amount;
+            }
+            aid ??= new FoodAidAllocation[world.Regions.Length];
+            var value = amount * market.ReferencePriceUsd;
+            aid[from] = aid[from] with { Sent = aid[from].Sent + amount, SentValueUsd = aid[from].SentValueUsd + value };
+            aid[to] = aid[to] with { Received = aid[to].Received + amount, ReceivedValueUsd = aid[to].ReceivedValueUsd + value };
+            if (announced.Add((from, to)))
+                events.Add(new($"{date:yyyyMMdd}/relief-corridor/{from}/{to}", "aid_delivered", date, recipient.Id,
+                    route.ToRegionId, "Humanitární koridor", "Potravinová pomoc dorazila do postiženého regionu.",
+                    null, PartnerCountryId: donor.Id));
+        }
+        return aid;
+    }
+
+    internal static double ReliefReach(RegionState region, CountryState government, NutritionState crisis)
+    {
+        var corruption = Math.Clamp((government.Politics?.Power?.Corruption ?? 0) / 100, 0, 1);
+        var access = region.Transport is { } road ? .4 + .004 * road.MotorwayAccess + .002 * road.RailAccess : .75;
+        var damage = Math.Clamp((region.Infrastructure?.Transport ?? 0) + (region.District?.Damage ?? 0), 0, 1);
+        return crisis.AidBlocked ? 0 : Math.Clamp((.25 + .3 * (crisis.ReportedStage - 3)) *
+            access * (1 - .55 * corruption) * (1 - .75 * damage) * (1 - .3 * crisis.Unrest), 0, 1);
+    }
+
     // Land corridors share capacity with commercial shipments. The donation is
     // debited from the donor's actual store and never creates an import invoice.
     private FoodAidAllocation[]? EmergencyRelief(WorldState world, DateOnly date, int[][]? moved,
@@ -148,26 +212,33 @@ public sealed partial class WorldEngine
             if (route.Shipping != null) continue;
             var to = _regionIndex[route.ToRegionId];
             var recipient = world.Countries[owners[to]];
-            if (recipient.Access is not { Rationing: > .25 } controls) continue;
+            var controls = recipient.Access;
+            var request = world.Regions[to].Accounts?.Food?.Nutrition;
+            if (controls is not { Rationing: > .25 } && request?.AidRequested != true) continue;
             var from = _regionIndex[route.FromRegionId];
             var donor = world.Countries[owners[from]];
-            if (donor.Id == recipient.Id || donor.Institutions?.HasState != true) continue;
+            if (donor.Id == recipient.Id || donor.Institutions?.HasState != true ||
+                world.Regions[from].Accounts?.Food?.Nutrition is { Stage: >= 3 }) continue;
             var local = world.Regions[to];
             if (local.Accounts?.Food is not { Demand: > 0 } need ||
                 world.Regions[from].Accounts?.Food is not { Demand: > 0 } provision) continue;
             var gap = 1.1 * need.Demand - local.FoodStock - (aid?[to].Received ?? 0);
-            if (gap <= 0 || recipient.Development?.Observation.Shortfall is not > .001 &&
+            if (request?.AidRequested == true)
+                gap = Math.Min(gap, need.UnmetDemand - (aid?[to].Received ?? 0));
+            if (gap <= 0 || request?.AidRequested != true && recipient.Development?.Observation.Shortfall is not > .001 &&
                 local.FoodStock >= .55 * need.Demand) continue;
             var surplus = world.Regions[from].FoodStock - 3 * provision.Demand - (aid?[from].Sent ?? 0);
             if (surplus <= 0) continue;
             var affinity = AccessModel.Affinity(_scenario, world, donor.Id, recipient.Id);
             var patron = _scenario.Countries[owners[to]].Access?.Patron == donor.Id;
-            if (affinity < (patron ? 0 : 20) ||
+            if (affinity < (request?.AidRequested == true ? -25 : patron ? 0 : 20) ||
                 world.Security?.Disputes.Any(d => d.Opposes(donor.Id, recipient.Id)) == true) continue;
             var available = capacities?[i] ?? route.MonthlyCapacity;
-            var amount = Math.Min(available * (patron ? .6 : .32), Math.Min(gap, surplus));
+            var reach = request is { AidRequested: true } ? ReliefReach(local, recipient, request) : patron ? .6 : .32;
+            var amount = Math.Min(available * reach, Math.Min(gap, surplus));
             if (amount <= 1e-6) continue;
-            var refused = !patron && controls.Isolation > .8 && controls.Censorship > .8 && controls.Malnutrition < .10;
+            var refused = need.Nutrition?.AidBlocked == true || !patron && request?.AidRequested != true &&
+                controls is { Isolation: > .8, Censorship: > .8, Malnutrition: < .10 };
             if (!refused)
             {
                 capacities ??= [.. food.Links.Select(l => l.MonthlyCapacity)];
@@ -180,7 +251,7 @@ public sealed partial class WorldEngine
             if (!announced.Add((owners[from], owners[to]))) continue;
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/emergency-food/{donor.Id}/{recipient.Id}"),
                 refused ? "aid_declined" : "aid_delivered", date, recipient.Id, route.ToRegionId,
-                refused ? "Food aid declined" : "Emergency food aid",
+                refused ? "Food aid declined" : request?.AidRequested == true ? "Humanitární koridor" : "Emergency food aid",
                 refused ? $"{recipient.Id} declined the offer from {donor.Id}." :
                     $"{donor.Id} released food stocks for {recipient.Id}.", null, PartnerCountryId: donor.Id));
         }

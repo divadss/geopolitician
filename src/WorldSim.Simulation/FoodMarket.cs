@@ -148,6 +148,29 @@ internal sealed class FoodMarket
                 routes[i] = route with { Capacity = route.Capacity * (1 - .6 * Math.Max(Gap(route.From), Gap(route.To))) };
             }
         }
+        double withheld = 0;
+        if (owners != null && world.Regions.Any(r => r.Accounts?.Food?.Nutrition is { Stage: >= 3 }))
+        {
+            var bans = ExportBans(world.Regions, owners);
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+            foreach (var (i, route) in routes.Index())
+            {
+                var country = owners[route.From];
+                if (country != owners[route.To] && bans.Contains(country))
+                {
+                    // Price pressure is based only on previously delivered foreign cargo.
+                    if (world.FoodMarket?.Flows is { } previous && i < previous.Length &&
+                        previous[i].FromRegionId == world.Regions[route.From].Id &&
+                        previous[i].ToRegionId == world.Regions[route.To].Id)
+                        withheld += Math.Min(route.Capacity, previous[i].Delivered);
+                    routes[i] = route with { Capacity = 0 };
+                    continue;
+                }
+                var disruption = Math.Max(Nutrition.Risk(world.Regions[route.From]), Nutrition.Risk(world.Regions[route.To]));
+                if (disruption > .35)
+                    routes[i] = route with { Capacity = route.Capacity * (1 - .32 * disruption) };
+            }
+        }
         // Farm-to-market capacity responds to the last completed transport month,
         // before any port or shipping allocation. Never mutate the opening routes.
         if (owners != null && world.Countries.Any(c => c.Id == "BRA"))
@@ -282,6 +305,8 @@ internal sealed class FoodMarket
             var stress = world.Regions[index].Community?.DroughtStress ?? 0;
             var resilience = 1 - .12 * shortfallRisk * Math.Clamp(stress, 0, 1);
             resilience *= 1 - .32 * (region.Community?.Resilience?.IrrigationShortage ?? 0);
+            if (region.Accounts?.Food?.Nutrition is { } nutrition)
+                resilience *= 1 - .22 * nutrition.Wasting - .09 * nutrition.Unrest;
             var expectedHarvest = harvesting ? fraction * profile.AnnualHarvest * resilience * harvestProductivity * cultivation[index] * LocalYield(index) : 0;
             var harvest = expectedHarvest * (1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0));
             if (shortfall is not null && index == _shortfallIndex)
@@ -409,7 +434,7 @@ internal sealed class FoodMarket
                 Allocate(sea, offers, restock, imports, exports, terminals, recordTerminals, flows);
             AddDeliveries(flows, inland, overseas, UseSimd);
         }
-        var scarcity = needs.Sum() / totalDemand;
+        var scarcity = (needs.Sum() + Math.Min(.15 * totalDemand, withheld)) / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity) * (1 + .4 * (world.Security?.NuclearAffairs?.MarketShock ?? 0));
         if (supplies is null) return (routes, flows, price);
         foreach (var (index, _) in _profiles)
@@ -449,6 +474,21 @@ internal sealed class FoodMarket
             var reserve = _openingPopulation is null ? 0 : domesticDemand * protection * untilHarvest;
             return Math.Max(0, available - Math.Max(domesticDemand + reserve, humanitarianReceipts));
         }
+    }
+
+    internal static HashSet<int> ExportBans(ImmutableArray<RegionState> regions, int[] owners)
+    {
+        var total = new Dictionary<int, double>();
+        var crisis = new Dictionary<int, double>();
+        foreach (var (i, region) in regions.Index())
+        {
+            if (region.Accounts?.Food is not { Demand: > 0 } food) continue;
+            var owner = owners[i];
+            total[owner] = total.GetValueOrDefault(owner) + food.Demand;
+            if (food.Nutrition?.ExportBan == true)
+                crisis[owner] = crisis.GetValueOrDefault(owner) + food.Demand;
+        }
+        return crisis.Where(p => p.Value >= .05 * total[p.Key]).Select(p => p.Key).ToHashSet();
     }
 
     internal static double StorageLoss(double opening, double demand, double circulated)

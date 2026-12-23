@@ -32,6 +32,14 @@ function balance(item: FoodAccounts) {
     - item.harvest - item.imports - item.aidReceived
   return { gap, pricedOut, missing: gap - pricedOut, loss, opening: Math.max(0, opening) }
 }
+const stages = ['Minimal food insecurity', 'Food stress', 'Food crisis', 'Food emergency', 'Famine']
+const stageLabel = (stage: number) => t(stages[stage - 1] ?? stages[0]!)
+const nutrition = computed(() => food.value?.nutrition)
+const crises = computed(() => props.marketRegions.flatMap(r => {
+  const account = r.localFood ?? r.accounts?.food
+  const stage = account?.restrictedReport ?? account?.nutrition?.reportedStage ?? 1
+  return stage >= 2 ? [{ id: r.id, name: localRegion(r), stage }] : []
+}).sort((a, b) => b.stage - a.stage))
 const local = computed(() => food.value && balance(food.value))
 const shortages = computed(() => props.marketRegions.flatMap(r => {
   const account = r.localFood ?? r.accounts?.food
@@ -106,6 +114,28 @@ function units(value: number) {
         <div v-if="region?.community?.droughtStress"><dt>Accumulated drought stress</dt><dd>{{ percent(region.community.droughtStress) }}</dd></div>
         <div><dt>Price per food unit</dt><dd>{{ formatMoney(food.unitPrice, currency, unitsPerDollar) }}</dd></div>
       </dl>
+      <h4>{{ t('Food security') }} · {{ stageLabel(food.restrictedReport ?? nutrition?.reportedStage ?? 1) }}</h4>
+      <p v-if="food.restrictedReport" class="scope-note">{{ t('Incomplete reporting') }}</p>
+      <dl>
+        <div v-if="food.householdStock"><dt>{{ t('Household reserves within stock') }}</dt><dd>{{ units(food.householdStock) }}</dd></div>
+        <template v-if="food.access">
+          <div><dt>{{ t('Food coverage · lowest 20%') }}</dt><dd>{{ percent(food.access.lower) }}</dd></div>
+          <div><dt>{{ t('Food coverage · middle 60%') }}</dt><dd>{{ percent(food.access.middle) }}</dd></div>
+          <div><dt>{{ t('Food coverage · highest 20%') }}</dt><dd>{{ percent(food.access.upper) }}</dd></div>
+        </template>
+        <template v-if="nutrition">
+          <div v-if="nutrition.months"><dt>{{ t('Consecutive months of shortage') }}</dt><dd>{{ nutrition.months }}</dd></div>
+          <div v-if="nutrition.informalPremium > 0.005"><dt>{{ t('Informal market premium') }}</dt><dd>{{ percent(nutrition.informalPremium) }}</dd></div>
+          <div v-if="nutrition.priorityMeals > 0"><dt>{{ t('Priority rations') }}</dt><dd>{{ units(nutrition.priorityMeals) }}</dd></div>
+          <template v-if="nutrition.totalDirectDeaths + nutrition.totalDiseaseDeaths > 0">
+            <div><dt>{{ t('Starvation deaths this month') }}</dt><dd>{{ numbers.format(nutrition.directDeaths) }}</dd></div>
+            <div><dt>{{ t('Malnutrition-related disease deaths this month') }}</dt><dd>{{ numbers.format(nutrition.diseaseDeaths) }}</dd></div>
+            <div><dt>{{ t('Cumulative deaths from hunger and disease') }}</dt><dd>{{ numbers.format(nutrition.totalDirectDeaths + nutrition.totalDiseaseDeaths) }}</dd></div>
+          </template>
+        </template>
+      </dl>
+      <p v-if="nutrition?.aidBlocked">{{ t('Humanitarian access restricted') }}</p>
+      <p v-else-if="nutrition?.aidRequested">{{ t('Emergency food aid requested') }}</p>
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did food supply change? →</button>
     </template>
     <template v-else>
@@ -122,6 +152,10 @@ function units(value: number) {
         <div><dt>Market price per food unit</dt><dd>{{ formatMoney(market.unitPriceUsd, 'USD', 1) }}</dd></div>
       </dl>
       <p v-else-if="!region && !period" class="comparison-note">Detailed food accounts become available after the first month.</p>
+      <template v-if="!region && crises.length">
+        <h4>{{ t('Food security') }}</h4>
+        <dl><div v-for="row in crises" :key="row.id"><dt>{{ row.name }}</dt><dd>{{ stageLabel(row.stage) }}</dd></div></dl>
+      </template>
       <details v-if="!region && shortages.length" open>
         <summary>Regional food shortages</summary>
         <div v-for="row in shortages" :key="row.id">

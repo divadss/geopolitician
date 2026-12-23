@@ -123,6 +123,7 @@ internal sealed partial class ConflictRecoveryCalendar
         var forces = state.Defense.ToBuilder();
         var wars = state.Disputes.ToBuilder();
         var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
+        var struck = new Dictionary<(string Owner, string Unit, EquipmentCategory Category), int>();
         var first = history.Length;
         while (first > 0 && history[first - 1].Incident.On == date) first--;
         for (var i = first; i < records.Count; i++)
@@ -187,8 +188,21 @@ internal sealed partial class ConflictRecoveryCalendar
                     .Concat(EquipmentRoster.PurchasesAt(force, date))
                     .Where(e => e.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery)
                     .ToLookup(e => e.Category);
-                double Available(EquipmentCategory category) => assets[category]
-                    .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+                var field = war.Battles.FirstOrDefault(b => b.Id == (group.Mission?.Lift?.LandingBattle ?? group.Mission?.BattleId)
+                    && b.Line?.On == date)?.Line;
+                var deployed = field == null ? null : new[] { field.Left.Report, field.Right.Report }
+                    .FirstOrDefault(r => r?.Units.Any(u => u.Country == target && u.Formation == group.Id) == true);
+                double Available(EquipmentCategory category)
+                {
+                    var total = assets[category].Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+                    if (transport) return total;
+                    if (group.Mission?.Lift is { Equipped: false }) return 0;
+                    if (field == null) return total;
+                    if (deployed == null) return 0;
+                    var present = deployed.Lots.Where(l => l.Country == target && l.Formation == group.Id &&
+                        l.Category == category).Sum(l => l.Ready);
+                    return Math.Min(total, Math.Max(0, present - struck.GetValueOrDefault((target, group.Id, category))));
+                }
                 var tanks = Available(EquipmentCategory.Tanks) * (group.Mobility == GroundMobility.Mechanized ? 1.5 : .6);
                 var armour = Available(EquipmentCategory.ArmoredVehicles);
                 var pick = Draw("armour") * (tanks + armour + Available(EquipmentCategory.Artillery));
@@ -214,7 +228,10 @@ internal sealed partial class ConflictRecoveryCalendar
                     force = StrikeOperations.HitLift(force, date, severity);
                 }
                 force = force with { Composition = force.Composition! with { Formations = groups.Replace(group, shaken) } };
+                vehicles = Math.Min(vehicles, (int)Available(type));
                 force = DamageEquipment(force, date, type, vehicles, 0, out var destroyed, out _);
+                var key = (target, group.Id, type);
+                struck[key] = struck.GetValueOrDefault(key) + destroyed;
                 report = report with { Vehicles = destroyed, Equipment = type, Disruption = severity };
             }
             else if (contact.Target == StrikeTarget.Fleet)

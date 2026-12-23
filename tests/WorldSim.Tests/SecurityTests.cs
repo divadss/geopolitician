@@ -1137,9 +1137,27 @@ public sealed class SecurityTests
         var after = Assert.Single(updated.Security!.BattleUpdates, item => item.BattleId == before.BattleId);
         var match = Assert.Single(after.Calculation!.Equipment!, row => row.Type == EquipmentType.MainBattleTanks);
         Assert.Equal(EquipmentCategory.Tanks, match.Category);
-        Assert.Equal(18, openingTanks.UnitsB!.Value / Share(before, "ERI"), 10);
-        Assert.Equal(18, match.UnitsB!.Value / Share(after, "ERI"), 10);
-        Assert.True(match.SideB / match.UnitsB > openingTanks.SideB / openingTanks.UnitsB);
+        // National comparisons still use the dated inventory. The field consumes
+        // only whole pieces assigned to the specific battle and actually delivered.
+        EquipmentComparison National(BattleDay day, SecurityState security)
+        {
+            var members = day.Participation!.Value;
+            return Assert.Single(EquipmentContest.Compare(
+                members.Where(p => p.Side == ConflictSide.A).ToArray(),
+                members.Where(p => p.Side == ConflictSide.B).ToArray(), withEntries.Security!,
+                security.Defense.ToDictionary(f => f.CountryId), false, day.Date)!, row => row.Type == EquipmentType.MainBattleTanks);
+        }
+        var initial = National(before, first.Security!);
+        var revised = National(after, updated.Security!);
+        Assert.Equal(18, initial.UnitsB!.Value / Share(before, "ERI"), 10);
+        Assert.Equal(18, revised.UnitsB!.Value / Share(after, "ERI"), 10);
+        Assert.True(revised.SideB / revised.UnitsB > initial.SideB / initial.UnitsB);
+        foreach (var (day, comparison) in new[] { (before, openingTanks), (after, match) })
+        {
+            var ready = day.Line!.Right.Report!.Lots.Where(l => l.Type == EquipmentType.MainBattleTanks).Sum(l => l.Ready);
+            Assert.Equal(ready, comparison.UnitsB!.Value);
+            Assert.True(ready <= Math.Floor(18 * Share(day, "ERI")));
+        }
     }
 
     [Fact]

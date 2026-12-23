@@ -218,7 +218,7 @@ internal sealed partial class ConflictRecoveryCalendar
             {
                 var force = defense[index[country]];
                 if (force.Composition == null) continue;
-                var balance = (campaign.Initiators.Contains(country) ? 1 : -1) * (campaign.Theatre?.SeaBalance ?? 0);
+                var balance = (campaign.Initiators.Contains(country) ? 1 : -1) * campaign.SeaBalance;
                 var risk = Math.Clamp(1.38 - force.Readiness / 160 - .45 * balance +
                     .28 * (1 - (force.Stores?.Availability ?? 1)), .45, 1.85);
                 var groups = ArmyFormations.For(force.Composition);

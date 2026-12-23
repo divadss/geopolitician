@@ -109,6 +109,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 : item.MonthlyDepartureShare;
             if (item.EstimatedCapacity && scenario.GlobalCalibration && RegionalProfile.LargeMarket(Owner(item.RegionId)))
                 share = Math.Max(share, .00165);
+            if (item.EstimatedCapacity)
+                share += .022 * Nutrition.Risk(world.Regions[indexes[item.RegionId]]);
             return Math.Min(Math.Max(0, eligible - 1), (long)Math.Floor(eligible * share));
         }, StringComparer.Ordinal);
         var elapsed = Math.Clamp((month.Year - scenario.Start.Year) * 12 + month.Month - scenario.Start.Month, 0, 360) / 12d;
@@ -253,6 +255,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     attractiveness = Math.Min(1, attractiveness + push + (returnees > 0 ? .06 : 0));
                 }
             }
+            var flight = Nutrition.Risk(origin) - Nutrition.Risk(target);
+            attractiveness = Math.Clamp(attractiveness + 1.4 * flight, 0, 1);
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
             if (from != to)

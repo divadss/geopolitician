@@ -128,7 +128,8 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             if (!issues.Any(issue => issue.Id == id))
             {
                 var petition = new CivicEpisode(closedOn, "Petition", "Residents request a review of industrial disruption assistance.", cause.Id);
-                var issue = new CivicIssue(id, region, petition.Detail, authority, "Open",
+                var provider = ContractReforms.Share(prior, region) >= ContractReforms.Minimal ? "Contractual service providers" : authority;
+                var issue = new CivicIssue(id, region, petition.Detail, provider, "Open",
                     Offset(closedOn, 7), [petition]);
                 issues = issues.Add(issue);
                 Dispatch(issue, petition, events);

@@ -24,7 +24,7 @@ const colors = ['#7ddac4', '#78aff2', '#f4c274', '#be99ef', '#e88e91', '#a8cf82'
 const axes: Record<string, string> = {
   market: 'Economic freedom', taxes: 'Taxation', welfare: 'Social protection', progress: 'Social change',
   migration: 'Migration', openness: 'Foreign openness', integration: 'Integration', environment: 'Environment',
-  devolution: 'Decentralization', liberties: 'Civil liberties', secularism: 'Secularism', defence: 'Defence spending',
+  stateScope: 'Scope of government', devolution: 'Decentralization', liberties: 'Civil liberties', secularism: 'Secularism', defence: 'Defence spending',
 }
 const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.seats ?? 0
 const model = computed(() => props.life.partiesDetail)

@@ -26,7 +26,7 @@ public sealed record ContactSector(double A, double B, double WorksA, double Wor
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool HeldB { get; init; }
 }
-public sealed record FieldForce(int Committed, int Engaged, double Delivery, double Ammunition, double Fuel,
+public sealed partial record FieldForce(int Committed, int Engaged, double Delivery, double Ammunition, double Fuel,
     double Parts, double Fatigue, double Experience, double Air, double Sea, double Recon, double Equipment,
     double Damage, double Repair, int Isolation, int Rest, int Routes, double Distance, double Aid,
     double Stress, double Desertion, int Aircraft, int Vehicles, int Guns, int Ships)
@@ -131,7 +131,7 @@ public sealed partial record BattleDay
 
 // Cumulative flows for the standing inventory. Delivered purchases retain their
 // existing crew ledger. Only permanent losses reduce the physical total.
-public sealed record FieldInventory(EquipmentCategory Category, DateOnly On, int Destroyed, int InRepair,
+public sealed partial record FieldInventory(EquipmentCategory Category, DateOnly On, int Destroyed, int InRepair,
     int Repaired, int Abandoned, int Replaced, double LossCredit, double RepairCredit, double ReplacementCredit)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -144,8 +144,9 @@ public sealed record FieldInventory(EquipmentCategory Category, DateOnly On, int
 
     internal void Apply(EquipmentInventoryEntry[] entries)
     {
-        var gone = Destroyed + Abandoned - Replaced;
-        var unavailable = InRepair;
+        ApplyLots(entries);
+        var gone = Destroyed + Abandoned - Replaced - (Workshops ?? []).Sum(x => x.Missing);
+        var unavailable = InRepair - (Workshops ?? []).Sum(x => x.Repairs);
         for (int i = 0; i < entries.Length && (gone > 0 || unavailable > 0); i++)
         {
             var entry = entries[i];

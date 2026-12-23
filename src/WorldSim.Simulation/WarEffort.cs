@@ -44,6 +44,14 @@ internal static class WarEffort
         var sides = actors.GroupBy(m => m.Side).Select(g => g.Sum(m => (double)m.Entry.Personnel *
             (m.Side == m.Country ? 1 : .25))).ToArray();
         if (sides.Length != 2 || days < 7 || sides.Min() < 15000) return "Limited war";
+        // National headcount alone cannot escalate a local punitive raid.
+        // Re-evaluate the mandate, losses and geography every review.
+        if (!existential && fronts == 1 && council.Character.HasFlag(WarCharacter.Border) &&
+            actors.Length == 2 && actors.Any(m => m.Primary.Goal == "Weaken opponent") &&
+            actors.All(m => m.Country == m.Side && m.Primary.Region == null &&
+                m.Primary.Goal is "Weaken opponent" or "Defend territory" &&
+                m.Threat < .35 && m.StalledMonths < 3 && m.Killed + m.Wounded < .01 * m.Entry.Personnel))
+            return "Limited war";
         var stalled = actors.Any(m => m.Country == m.Side && m.StalledMonths >= 3 && !m.OpenToPeace);
         var large = sides.Min() >= 400000 && days >= 20 ||
             sides.Min() >= 90000 && days >= 60 && (fronts >= 2 || stalled);

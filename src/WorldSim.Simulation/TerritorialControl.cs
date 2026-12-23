@@ -10,7 +10,9 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     {
         var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
-            .SelectMany(dispute => dispute.Battles.Where(battle => battle.LocalParties == null && battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100 &&
+            .SelectMany(dispute => dispute.Battles.Where(battle => battle.ClosedOn == closingDate &&
+                (battle.LocalParties == null || battle.Line is { LimitedTheatre: false } &&
+                    dispute.Opposes(battle.LocalParties.SideA, battle.LocalParties.SideB)) && Math.Abs(battle.Score) == 100 &&
                 (battle.Line == null || (battle.Score > 0 ? battle.Line.ControlA : battle.Line.ControlB) >= .999))
                 .Select(battle => (Dispute: dispute, Battle: battle))).ToArray();
         if (newResults.Length == 0 && state.Occupations is not { IsEmpty: false } &&
@@ -51,13 +53,22 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     "Monitored withdrawal completed", occupation.SettlementEventId);
                 continue;
             }
+            var local = current.Battles.FirstOrDefault(b => b.Id == occupation.BattleId)?.LocalParties;
+            if (local != null && current.PeaceOn == null && !current.Opposes(local.SideA, local.SideB) &&
+                occupation.CessionOn == null && occupation.WithdrawalOn == null)
+            {
+                occupations[region] = occupation with { WithdrawalOn = date.AddDays(30) };
+                Publish(occupation, date, events, "withdrawal_agreed", "Monitored withdrawal agreed",
+                    "Local participation ended. Control returns to the sovereign state within 30 days.", null);
+                continue;
+            }
             var decision = occupation;
             if (decision.CessionOn is null && current.PeaceOn == date &&
                 (current.ActiveWarId ?? current.Id) == occupation.WarId)
             {
                 var terms = FieldOperations.Front(definitions[current.Id], region);
                 var battle = current.Battles.Single(item => item.Id == occupation.BattleId);
-                var defenderIsA = occupation.Sovereign == current.SideA;
+                var defenderIsA = occupation.Sovereign == (local?.SideA ?? current.SideA);
                 var defenderExhaustion = defenderIsA ? battle.ExhaustionA : battle.ExhaustionB;
                 var occupierExhaustion = defenderIsA ? battle.ExhaustionB : battle.ExhaustionA;
                 var defenderAttitude = defenderIsA ? current.AttitudeA : current.AttitudeB;
@@ -78,7 +89,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                         "The peace agreement preserves sovereignty and requires withdrawal within 30 days.", null);
                     continue;
                 }
-                var term = current.Decision == SecuritySimulation.ExpiredMandate ? TerritorialTerm.ReturnControl :
+                // Local possession cannot be ceded by the principals on another member's behalf.
+                var term = current.Decision == SecuritySimulation.ExpiredMandate || local != null && negotiated is not { Accepted: true } ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
                         (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
@@ -149,8 +161,10 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             if (arrangement?.EffectiveOn >= closingDate) continue;
             var sovereign = arrangement?.Sovereign ?? openingOwners[region];
             var candidates = group.Where(item => item.Dispute.PeaceOn is null &&
-                    (item.Dispute.SideA == sovereign || item.Dispute.SideB == sovereign))
-                .Select(item => (item.Dispute, item.Battle, Winner: item.Battle.Score > 0 ? item.Dispute.SideA : item.Dispute.SideB))
+                    ((item.Battle.LocalParties?.SideA ?? item.Dispute.SideA) == sovereign ||
+                     (item.Battle.LocalParties?.SideB ?? item.Dispute.SideB) == sovereign))
+                .Select(item => (item.Dispute, item.Battle, Winner: item.Battle.Score > 0 ?
+                    item.Battle.LocalParties?.SideA ?? item.Dispute.SideA : item.Battle.LocalParties?.SideB ?? item.Dispute.SideB))
                 .OrderBy(item => item.Battle.Id, StringComparer.Ordinal).ToArray();
             if (candidates.Length == 0) continue;
 
@@ -181,7 +195,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             }
 
             var (dispute, battle, winner) = candidates[0];
-            if (ConflictArea.ByPair[BilateralDiplomacy.Key(dispute.SideA, dispute.SideB)]
+            if (ConflictArea.ByPair[BilateralDiplomacy.Key(battle.LocalParties?.SideA ?? dispute.SideA,
+                battle.LocalParties?.SideB ?? dispute.SideB)]
                 .Any(a => a.Region == region && a.Share < 1 && a.Kind != "Water")) continue;
             if (occupations.ContainsKey(region) || winner == sovereign || dispute.PeaceOn is not null) continue;
             var occupation = new RegionalOccupation(region, sovereign, winner, dispute.Id, dispute.ActiveWarId ?? dispute.Id, battle.Id, date);

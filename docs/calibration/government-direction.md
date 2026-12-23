@@ -21,6 +21,19 @@ Stav vlády se aktualizuje při měsíční uzávěrce World 2000. Vítěz průz
 
 Číselné charakteristiky stran jsou modelové veličiny. Klasifikace ve výstupu kalibračního nástroje popisuje program ve scénáři a nepředstavuje hodnocení skutečné politické strany. Hráčské API vrací pozorovatelné projevy. Úřady jsou zobrazené jen podle politické příslušnosti.
 
+## Dobrovolné omezení státu ve World 2000
+
+Nová hnutí mohou prosazovat minimální stát nebo úplný přechod ke smluvním poskytovatelům. Osa rozsahu státu má škálu 0–100. U stávajících stran vychází při založení ze sociální politiky, daní a obrany s dolní mezí 25. Nové libertariánské hnutí začíná na 16, anarchokapitalistické na 0. Při posuzování mandátu záleží na programu a připuštění k politické soutěži. Samotné pojmenování strany nemá účinek.
+
+- Pro celostátní reformu se při měsíční uzávěrce vyžaduje vedení vlády a nadpoloviční většina mandátů v každé existující komoře. Zastánci mají rozsah státu nejvýše 20, osobní svobody alespoň 60 a tržní orientaci alespoň 70. Pro poslední fázi se rozsah státu zpřísní na nejvýše 5.
+- Region s vlastním zastupitelstvem může ve víceregionální zemi postupovat samostatně při decentralizaci alespoň 60. Rozhoduje vedení regionu, místní podpora a místní referendum. Hranice i celostátní instituce se zachovají. Při souběhu se používá vyšší z obou podílů.
+- Rychlost závisí na správní kapacitě a odporu. Vliv mají zaměstnanci veřejného sektoru, odbory, patronáž, stávky a protesty. Ztráta mandátu, nedoplatky nebo silný odpor mohou postup přerušit a zrušit plánované hlasování. Již převedené služby zůstávají.
+- Při 65 % nastává minarchismus, který trvá alespoň šest měsíců. Při 85 % se vypíše referendum s tříměsíční lhůtou. Dokončení vyžaduje více než polovinu hlasů. Výsledek závisí na aktuální podpoře, důvěře, správní kapacitě a odporu. Po zamítnutí lze další referendum vypsat nejdříve za 24 měsíců.
+- Převádějí se pouze veřejné podíly. Družstevní a společný majetek zůstává chráněný. Dokončení na úrovni země vyžaduje dosažitelnost alespoň 60 % soukromého vlastnictví v průmyslu i službách a 60 % financování z poplatků a dobrovolných příspěvků.
+- S poklesem daní se část nákupů služeb přesouvá z rozpočtu na domácnosti. Účetnictví odděluje požadovanou hodnotu služeb a skutečné platby. Neuhrazená část snižuje výkon ekonomiky a v dalším měsíci dostupnou kapacitu služeb. Po schválení celostátního přechodu zůstává peněžní ekonomika a končí volební cyklus. Krizové pozastavení státní moci má samostatná pravidla obnovy.
+
+Hranice a lhůty jsou modelové parametry. Testy `ContractReform` ověřují podmíněný průběh při připraveném mandátu. Z těchto testů nelze odvodit četnost spontánních přechodů.
+
 ## Opakování měření
 
 Z kořene repozitáře s .NET 11 spusťte následující příkazy. Běžící hra tyto experimenty nevolá.

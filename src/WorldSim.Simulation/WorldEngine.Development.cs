@@ -128,7 +128,7 @@ public sealed partial class WorldEngine
             }
             double industry = 0, adopted = 0, technology = 0, openingJobs = 0, employed = 0;
             var knowledge = result.Technology?.Countries[index].Knowledge;
-            long pop = 0, births = 0, deaths = 0, migration = 0;
+            long pop = 0, births = 0, deaths = 0, migration = 0, nutritionDeaths = 0;
             double localNominal = 0, installedInvestment = 0;
             var localRate = openingRates[_countryCurrencies[index]].UnitsPerDollar;
             double output = 0, prices = 0, weights = 0, jobs = 0, workforce = 0, education = 0, health = 0, energy = 0,
@@ -141,6 +141,8 @@ public sealed partial class WorldEngine
                 {
                     var covered = Math.Clamp(rations.Consumed / rations.Demand, 0, 1);
                     var consumption = rations.Access ?? new FoodAccess(0, covered, covered, covered);
+                    if (rations.Nutrition is { } nutrition)
+                        nutritionDeaths += nutrition.DirectDeaths + nutrition.DiseaseDeaths;
                     foodWeight += rations.Demand;
                     retained += consumption.OwnConsumption;
                     low += rations.Demand * consumption.Lower;
@@ -216,7 +218,7 @@ public sealed partial class WorldEngine
                 rural = RuralEconomy.Services(RuralProfile.For(country.Id), old?.Rural, observation, health, education, share,
                     meals, transit?.Port, transit?.Availability ?? 1);
                 ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation, vitalProfile?.Mortality,
-                    rural.UnderFiveRisk != null ? rural.UnderFiveDeaths : null, profiles?[index]);
+                    rural.UnderFiveRisk != null ? rural.UnderFiveDeaths : null, profiles?[index], nutritionDeaths);
             }
             var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
             if (old?.Pressure?.Stage != pressure?.Stage)

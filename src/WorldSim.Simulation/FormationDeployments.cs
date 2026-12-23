@@ -5,7 +5,8 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct FormationFront(string BattleId, string RegionId, string CountryId, double Commitment,
     bool Naval, bool MayEnter, FieldForce? Condition = null, bool Reinforce = false, bool Limited = false, bool Objective = false, int ActiveDays = 0, double Effort = 0,
-    string? Opponent = null, int Contact = 0);
+    string? Opponent = null, int Contact = 0, ConflictSide Flank = ConflictSide.A, bool Principal = true,
+    double Retreat = 0, double Urgency = 0, int AidRequested = 0);
 
 internal sealed partial class FormationDeployments(Scenario scenario, FormationRoutes routes)
 {
@@ -165,13 +166,15 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         var withdrawing = new HashSet<string>();
         // Release one column per review. Personnel must return before being
         // available to a different war. Do not abandon the sole covering unit.
-        if (force.Deployment != null && elapsed % 7 == 0)
-            foreach (var front in fronts.Where(f => !f.Limited && f.ActiveDays >= 21))
+        if (force.Deployment != null)
+            foreach (var front in fronts.Where(f => !f.Limited && (f.ActiveDays >= 7 || f.Urgency > .42)))
             {
                 var ready = groups.Where(g => g.Branch == MilitaryBranch.Land && g.Mission?.BattleId == front.BattleId &&
                     g.Mission.Lift == null && g.RegionId == front.RegionId && g.Movement == null).ToArray();
                 var surplus = ready.Sum(g => g.Personnel) - front.Commitment * (force.ActivePersonnel ?? 0);
                 if (ready.Length < 2) continue;
+                if (front.Urgency < .16 && fronts.Any(f => f.Urgency >= .48))
+                    surplus = Math.Max(surplus, ready.Sum(g => g.Personnel) * .14);
                 // Transfer a rested surplus column along a real route within
                 // the same war. Keep a covering unit and debit today's dispatch.
                 if (policy != null && surplus > 0 && force.Governance?.CanAuthorize != false &&
@@ -179,9 +182,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 {
                     var redirected = false;
                     foreach (var next in fronts.Where(f => f.BattleId != front.BattleId && f.MayEnter && f.Reinforce &&
-                        !f.Limited && plan.Sectors.Any(s => s.Battle == f.BattleId) && !traffic.Blocked(f.RegionId) &&
+                        !f.Limited && f.Urgency >= front.Urgency && plan.Sectors.Any(s => s.Battle == f.BattleId) && !traffic.Blocked(f.RegionId) &&
                         Order(f)?.Phase is not ("Withdraw" or "Resupply") && DeploymentLogistics.CanDeploy(force, f.RegionId, date))
-                        .OrderByDescending(f => Order(f)?.Priority ?? 0))
+                        .OrderByDescending(f => f.Urgency).ThenByDescending(f => Order(f)?.Priority ?? 0))
                     {
                         var gap = next.Commitment * (force.ActivePersonnel ?? 0) - groups.Where(g =>
                             (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == next.BattleId).Sum(g => g.Personnel);
@@ -201,7 +204,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     if (redirected) continue;
                 }
                 var rotate = ready.Where(g => g.Home != g.RegionId && g.DetachmentOf != null &&
-                    (g.Personnel <= surplus || g.Fatigue >= 65 || front.Condition?.Fatigue >= .70))
+                    (g.Personnel <= surplus || (g.Fatigue >= 65 || front.Condition?.Fatigue >= .70) &&
+                        front.Urgency < .45 && ready.Sum(r => r.Personnel) - g.Personnel >= Math.Max(1, front.Contact * .65)))
                     .OrderByDescending(g => g.Fatigue).ThenBy(g => g.Personnel)
                     .FirstOrDefault(g => routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null);
                 if (rotate != null) withdrawing.Add(rotate.Id);
@@ -409,13 +413,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == front.BattleId).Sum(g => g.Personnel);
                 return (int)Math.Max(0, target - assigned);
             }
-            bool Reinforce(FormationFront front) => front.Reinforce && elapsed % (front.Effort >= .6 ? 3 : 7) == 0 &&
-                (front.Condition is { Rest: 0, Isolation: 0, Routes: > 0, Delivery: >= .3 } ||
-                    front.Condition == null && force.Deployment?.Theatres.Any(t => t.Order is { Phase: "Assemble", Shortfall: > 0 } &&
-                        t.Sectors.Any(s => s.Battle == front.BattleId)) == true) &&
-                Remaining(front) >= Math.Max(50, (.05 - .03 * front.Effort) * front.Commitment * (force.ActivePersonnel ?? 0)) &&
-                groups.Count(g => g.Branch == MilitaryBranch.Land && g.Mission?.BattleId == front.BattleId && g.Movement != null)
-                    < (front.Effort >= .6 ? 4 : 1);
+            bool Reinforce(FormationFront front) => ReliefPlanning.Dispatch(front, Remaining(front),
+                front.Commitment * (force.ActivePersonnel ?? 0)) ||
+                front.Reinforce && front.Condition == null && Remaining(front) > 0 &&
+                    force.Deployment?.Theatres.Any(t => t.Order is { Phase: "Assemble", Shortfall: > 0 } &&
+                        t.Sectors.Any(s => s.Battle == front.BattleId)) == true;
             bool Priority(FormationFront front) => front.Objective && !front.Limited &&
                 front.Condition is not ({ Isolation: > 0 } or { Delivery: < .3 } or { Routes: 0 });
             var hasObjective = fronts.Any(Priority);
@@ -512,7 +514,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null && !group.Id.StartsWith("exchange-", StringComparison.Ordinal) &&
                     group.EquipmentPurchaseId is null && group.RegionId == group.Home &&
                     !(front.Reinforce && branch == MilitaryBranch.Land && groups.Any(g => g.DetachmentOf == group.Id &&
-                        g.Mission?.BattleId == front.BattleId && (g.Movement != null || front.Effort < .6))) && !(group.RestUntil > date) &&
+                        g.Mission?.BattleId == front.BattleId && (g.Movement?.StartedOn == date || g.Mission.Lift != null))) && !(group.RestUntil > date) &&
                     (group.RegionId == front.RegionId || !scenario.GlobalCalibration || force.ApprovedMonthlyBudget > 0) &&
                     (group.Home == front.RegionId || DeploymentLogistics.CanDeploy(force, front.RegionId, date)) &&
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));

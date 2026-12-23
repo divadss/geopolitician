@@ -77,5 +77,18 @@ public sealed record FoodAccounts(double Demand, double Harvest, double Imports,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     double IslandReserveMonths = 0, FoodAccess? Access = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double HouseholdStock { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public NutritionState? Nutrition { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RestrictedReport { get; init; }
     public double UnmetDemand => Math.Max(0, Demand - Consumed);
 }
+
+// Stocks are included in ClosingStock. Mortality is a subset of settled regional deaths.
+public sealed record NutritionState(int Stage, int ReportedStage, int Months, double Deficit, double Wasting,
+    double ChildhoodDamage, double Infection, double InformalPremium, double PriorityMeals,
+    bool AidRequested, bool AidBlocked, double ExternalPressure, bool ExportBan, double Unrest,
+    long DirectDeaths, long DiseaseDeaths, long TotalDirectDeaths, long TotalDiseaseDeaths,
+    double DirectRemainder, double DiseaseRemainder);

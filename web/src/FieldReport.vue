@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FieldEquipment from './FieldEquipment.vue'
 import { computed } from 'vue'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
@@ -35,7 +36,7 @@ const pockets = computed(() => (['pocketA', 'pocketB'] as const).map(key => {
   return { sectors: days.filter(d => d > 0).length, longest: Math.max(0, ...days) }
 }))
 const points = numberFormat({ maximumFractionDigits: 2, signDisplay: 'exceptZero' })
-const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supplyRoute'>, string, boolean?][]][] = [
+const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supplyRoute' | 'report'>, string, boolean?][]][] = [
   ['Ground forces', [['committed', 'Deployed personnel', true], ['engaged', 'In contact', true],
     ['experience', 'Experience'], ['fatigue', 'Fatigue'], ['stress', 'Stress'], ['rest', 'Rest days', true]]],
   ['Supply and care', [['delivery', 'Supply coverage'], ['routes', 'Land access routes', true],
@@ -114,6 +115,10 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
         <div><dt>{{ t('Weather suitability') }}</dt><dd>{{ percent.format(line.weather) }}</dd></div>
       </dl>
     </details>
+    <FieldEquipment
+      v-for="flank of (['left', 'right'] as const)" :key="flank"
+      :line="line" :flank="flank" :label="flank === 'left' ? a : b" :history="trend"
+    />
     <template v-if="trend.length > 1">
       <div class="trend" aria-hidden="true">
         <div v-for="day of trend" :key="day.date">

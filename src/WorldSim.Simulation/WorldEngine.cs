@@ -28,6 +28,7 @@ public sealed partial class WorldEngine
     private readonly Dictionary<string, int> _countryIndex;
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
+    private readonly HashSet<string> _nutritionRegions;
     private readonly PowerMarket? _power;
     private readonly TransportProfile[]? _transport;
     private readonly InlandTrade? _inland;
@@ -139,6 +140,9 @@ public sealed partial class WorldEngine
         _outboundEnergyRoutes = [.. Enumerable.Range(0, _energyRoutes.Length).GroupBy(index => _energyRoutes[index].From)
             .Select(group => group.ToArray())];
         _inland = sameMap?._inland ?? (scenario.GlobalCalibration && scenario.Id == "world-2000" ? new InlandTrade(scenario) : null);
+        // A region needs a population ledger to settle hunger deaths exactly once.
+        _nutritionRegions = scenario.GlobalCalibration && scenario.Security?.VitalRates is { } vitalRates
+            ? vitalRates.Select(r => r.RegionId).ToHashSet(StringComparer.Ordinal) : [];
         _foodMarket = sameMap?._foodMarket ?? (scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
             ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland, scenario.Id == "world-2000" ? scenario : null)
         { UseSimd = useSimd } : null);
@@ -573,8 +577,19 @@ public sealed partial class WorldEngine
         var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
             harvestAdjustments: seasonalLosses, populationChanges: presence, owners: accountingOwners);
-        var regionalAid = RegionalRelief(state, month, date, movedRegions, food, aid.Regions, events);
-        var foodAid = MaritimeRelief(state, month, date, movedRegions, food, terminals, regionalAid, events);
+        if (food != null && state.Regions.Any(r => r.Accounts?.Food?.Nutrition?.ExportBan == true))
+        {
+            foreach (var owner in FoodMarket.ExportBans(state.Regions, accountingOwners).Order())
+            {
+                var countryId = state.Countries[owner].Id;
+                events.Add(new($"{date:yyyyMMdd}/food-export-ban/{countryId}", "food_export_ban", date, countryId,
+                    null, "Omezení vývozu jídla", "Domácí zásobování dostalo tento měsíc přednost před komerčním vývozem.", null));
+            }
+        }
+        var reliefLoads = new Dictionary<int, double>();
+        var regionalAid = RegionalRelief(state, month, date, movedRegions, food, aid.Regions, events, reliefLoads);
+        var maritimeAid = MaritimeRelief(state, month, date, movedRegions, food, terminals, regionalAid, events, reliefLoads);
+        var foodAid = CrisisRelief(state, date, accountingOwners, food, terminals, maritimeAid, events, reliefLoads);
         timer.Next("services-food");
         var restrictions = transportRestrictionEnabled ? _tourism?.Restrictions(state, month) ?? [] : [];
         var origins = restrictions.ToLookup(r => r.FromRegionId);
@@ -876,6 +891,8 @@ public sealed partial class WorldEngine
                         HealthCoverage = serviceReport.Healthcare?.Coverage ?? next.HealthCoverage
                     };
                 }
+                if (_nutritionRegions.Contains(region.Id))
+                    next = Nutrition.Close(old, next, previous, present, month, date, _scenario.EventSeed, notices);
                 regions[regionIndex] = next;
                 people += present;
                 nominal += next.NominalOutput * fiscalRate;
@@ -891,7 +908,8 @@ public sealed partial class WorldEngine
                 publicInvestment += accounts.Expenditure.PublicInvestment * fiscalRate;
                 pensionPayments += accounts.PensionPayments * fiscalRate;
                 publicMaintenance += accounts.PublicMaintenance * fiscalRate;
-                var alternative = hasState ? 0 : Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) *
+                var alternative = hasState || previous.Institutions?.ContractReform is { Progress: 1 }
+                    ? accounts.ContractServices : Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) *
                     (previous.Institutions!.Practice.ProviderChoice / 100);
                 alternativeServices += alternative * fiscalRate;
                 realServices += (accounts.Production.PublicServices - accounts.PublicMaintenance + alternative) *
@@ -910,6 +928,9 @@ public sealed partial class WorldEngine
             if (people > 0)
                 approvalTarget -= regionalIndexes.Sum(j => _regions[j].Population *
                     Math.Min(8, 80 * (state.Regions[j].Infrastructure?.CapitalShare ?? 0))) / people;
+            if (people > 0 && _scenario.GlobalCalibration)
+                approvalTarget -= regionalIndexes.Sum(j => Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(regions[j].Id)) *
+                    (18 * Nutrition.Risk(regions[j]) + 6 * (regions[j].Accounts?.Food?.Nutrition?.ExternalPressure ?? 0))) / people;
             if (securityStateForApproval.GetValueOrDefault(previous.Id) is { } strain)
                 approvalTarget -= 12 * strain.Protests + 4 * strain.Trauma;
             if (state.Security?.CivilConflicts?.FirstOrDefault(c => c.CountryId == previous.Id &&
@@ -999,7 +1020,8 @@ public sealed partial class WorldEngine
                 updated = ExecutiveCalendar.Succeed(updated, definition, date, succession, notices);
             var closed = hasState ? CloseCountry(updated, date, nominal, ratio, incomeTax, salesTax, budget, definition.Fiscal is null)
                 : updated with { IncomeTaxCollected = 0, SalesTaxCollected = 0, BudgetBalance = 0 };
-            var taxDecision = _scenario.GlobalCalibration && hasState && people > 0
+            var taxDecision = _scenario.GlobalCalibration && hasState && people > 0 &&
+                previous.Institutions?.ContractReform is not { Stage: "Devolution" or "Minarchism" or "Referendum pending" }
                 ? FiscalPolicy.ReviewIncomeTax(definition, closed, date, budget, nominal, purchasingPower / people) : null;
             if (taxDecision is { } decision) closed = closed with { IncomeTaxRate = decision.Rate };
             if (_safety[index] is { } civic && previous.Safety is { } safetyState)
@@ -1147,7 +1169,8 @@ public sealed partial class WorldEngine
         timer.Next("politics");
         var organized = CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
         var regional = TerritorialSettlement.Close(_scenario, organized);
-        return CloseGovernments(CloseRegionalIncidents(InternationalReview.Close(_scenario, regional, Parameters(month))));
+        var governedWorld = CloseGovernments(CloseRegionalIncidents(InternationalReview.Close(_scenario, regional, Parameters(month))));
+        return _scenario.GlobalCalibration ? ContractReforms.Close(governedWorld, _scenario.EventSeed) : governedWorld;
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),

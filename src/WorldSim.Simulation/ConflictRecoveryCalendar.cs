@@ -47,9 +47,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var opposition = Math.Clamp(Math.Sqrt(other.Engaged / (double)self.Engaged), .25, 2);
         var exposure = (.75 + .35 * other.Equipment + .3 * other.Air + .2 * other.Sea + .2 * other.Recon) *
             (1 + self.Fatigue * .45 + self.Stress * .3) * (1 - .5 * works) * (1 - .25 * self.Experience);
+        exposure *= 1 - .24 * (self.Report?.Protection ?? 0);
         var pressure = FieldOperations.Collapse(front, member.Side);
         var intense = front.LimitedTheatre ? 0 : Math.Max(0, front.Intensity - .5) *
-            Math.Min(1, atRisk / 3000d) * (1 + self.Stress + self.Fatigue);
+            Math.Min(1, self.Engaged / 3000d) * (1 + self.Stress + self.Fatigue);
         var posture = self.Posture switch
         {
             "Prepared offensive" => 1.24,
@@ -68,7 +69,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var sustained = Math.Clamp((front.ConsecutiveContactDays - 1) / 21d, 0, 1);
         var daily = atRisk * (.003 + (.0018 + .003 * sustained) * scale) * opposition * risk * exposure;
         if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
-        var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) * other.Ammunition;
+        var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) *
+            (other.Report is { } battery ? .75 * battery.Ammunition[2].Balance + .25 * battery.Ammunition[3].Balance : other.Ammunition)
+            * (1 - .42 * (self.Report?.CounterBattery ?? 0));
         var stalled = self.Posture == "Prepared offensive" && (other.Engaged >= self.Engaged ||
             front.Sectors.Average(s => member.Side == ConflictSide.A ? s.Momentum : -s.Momentum) <= 0);
         var urban = front.Urban * front.Disputed;
@@ -109,7 +112,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     {
         var rules = definition.ServiceLosses ?? [];
         // Crew estimates from the field ledger must precede separate raid losses.
-        var crewRisk = DestroyedCrews(state, previousDay);
+        var crewRisk = DestroyedCrews(state);
         var claims = new List<CrewClaim>();
         if (scenario.Id == "world-2000" && (!state.BattleUpdates.IsDefaultOrEmpty ||
             date.DayNumber % 7 == 0 && (state.Occupations is { Length: > 0 } ||
@@ -581,7 +584,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var impacts = (state.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
-        var regions = impacts.Count == 0 ? null : localRegions?.Where(r => impacts.ContainsKey(r.Id)).ToDictionary(r => r.Id);
+        var regions = localRegions?.Where(r => impacts.ContainsKey(r.Id) || r.Accounts?.Food?.Nutrition != null)
+            .ToDictionary(r => r.Id);
         var charged = new Dictionary<string, long>();
         var disruptions = state.Disputes.Where(d => d.PeaceOn == null && d.Campaign != null && d.Chronicle?.FirstContact != null)
             .SelectMany(d => new[] { d.SideA, d.SideB }.Select(id => (id, d.Chronicle!.Days)))
@@ -668,8 +672,14 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             var region = regions?.GetValueOrDefault(rate.RegionId);
             var food = region?.Accounts?.Food;
             var unmet = food is { Demand: > 0 } ? food.UnmetDemand / food.Demand : 0;
-            var civil = CivilCrisis(impact, old, unmet, region?.HealthCoverage ?? 1);
+            // A settled nutrition account replaces the former war-only hunger component.
+            // Retain deaths from destroyed services and epidemics unrelated to malnutrition.
+            var nutrition = food?.Nutrition;
+            var civil = CivilCrisis(impact, nutrition != null && old?.Hunger > 0 ? old with { Hunger = 0 } : old,
+                nutrition == null ? unmet : 0, region?.HealthCoverage ?? 1);
             var shock = Math.Max(disruptions.GetValueOrDefault(countryId), civil.FertilityLoss);
+            if (nutrition != null)
+                shock = 1 - (1 - shock) * (1 - .35 * nutrition.Wasting - .08 * nutrition.ChildhoodDamage);
             var gaps = old?.DeferredBirths;
             if (gaps != null && month.Month == 1)
             {
@@ -689,6 +699,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             var births = (long)Math.Floor(birthForecast);
             var deaths = Math.Min(population - 1, (long)Math.Floor(deathForecast));
             var extra = Math.Max(0, deaths - (long)Math.Floor(beforeConflict * population / 12 + (old?.DeathRemainder ?? 0)));
+            var famineDeaths = Math.Min(population - 1 - deaths, (nutrition?.DirectDeaths ?? 0) + (nutrition?.DiseaseDeaths ?? 0));
+            deaths += famineDeaths;
+            // Only the share linked to disrupted services is also an indirect war loss.
+            extra += (long)Math.Round(famineDeaths * Math.Clamp(Math.Max(impact?.LastExposure ?? 0, impact?.ServiceDisruption ?? 0), 0, 1));
             if (extra > 0 && impact?.WarExposure is { Count: > 0 } contributions)
                 ShareIndirect(charged, contributions, extra);
             return new RegionalVitalBalance(rate.RegionId, (old?.TotalBirths ?? 0) + births,

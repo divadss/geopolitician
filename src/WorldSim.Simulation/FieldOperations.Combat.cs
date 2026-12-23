@@ -32,9 +32,14 @@ internal sealed partial class FieldOperations
     // Use whole pieces and credit only formations physically at the battle or its support base.
     private FieldForce Force(DisputeState war, BattleState battle, ConflictSide flank, FieldForce? old, BattleParticipation[] side,
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, SecurityState security, DateOnly date,
-        double width, double intensity, double weather, bool domestic, bool coastal, string? posture)
+        double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground)
     {
         var contributions = ImmutableArray.CreateBuilder<(string, int, int, int)>();
+        var lots = new List<FieldLot>();
+        var units = new List<UnitArrival>();
+        double armed = 0, fpv = 0, electronics = 0;
+        var years = fieldTuning?.Invoke(date).AirTechnologyYearOffset ?? 0;
+        var era = date.AddYears(years);
         var committed = 0;
         var vehicles = 0;
         var aircraft = 0;
@@ -64,7 +69,9 @@ internal sealed partial class FieldOperations
                 continue;
             }
             var roster = force.Composition?.Formations ?? [];
-            var here = roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) && (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == battle.Id).ToArray();
+            var here = roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
+                (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift != null ?
+                    g.Mission.Lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
             veterans += count * here.Where(g => g.Branch == MilitaryBranch.Land)
                 .Select(g => g.Experience).DefaultIfEmpty().Average();
             var command = force.Command;
@@ -106,28 +113,30 @@ internal sealed partial class FieldOperations
                 }
                 return (int)Math.Floor(ready * member.AllocatedShare);
             }
-            var planes = air ? (int)Math.Floor(items.Where(e => e.Category == EquipmentCategory.Aircraft)
-                .Sum(e => (double)(e.Groups?.Where(g => g.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters)
-                    .Sum(g => Math.Min(g.ReadyCount ?? g.Count, g.Count)) ?? (e.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters ? e.Count ?? 0 : 0))) * member.AllocatedShare) : 0;
-            if (planes > 0 && force.Bases is { Length: > 0 })
-                planes = (int)(planes * here.Where(g => g.Branch == MilitaryBranch.Air)
-                    .Select(g => StrikeOperations.Availability(force, g.RegionId, date)).DefaultIfEmpty(1).Average());
+            var airService = air ? 1d : 0;
+            if (air && force.Bases is { Length: > 0 })
+                airService *= here.Where(g => g.Branch == MilitaryBranch.Air)
+                    .Select(g => StrikeOperations.Availability(force, g.RegionId, date)).DefaultIfEmpty(1).Average();
             if (force.Sustainment is { } flyers)
-                planes = (int)Math.Ceiling(planes * flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage);
+                airService *= flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage;
             var vessels = sea ? Available(EquipmentCategory.SurfaceShips) : 0;
-            var equipped = EquipmentShare(here, count);
-            var armour = (int)(equipped * Math.Min(count / 3, Available(EquipmentCategory.Tanks) + Available(EquipmentCategory.ArmoredVehicles)));
-            var artillery = (int)(equipped * Math.Min(count / 4, Available(EquipmentCategory.Artillery)));
+            Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService, day.OpeningRoster(id));
+            var equipment = lots.Where(l => l.Country == id).ToArray();
+            var planes = equipment.Where(l => l.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters).Sum(l => l.Ready);
+            var armour = equipment.Where(l => l.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles).Sum(l => l.Ready);
+            var artillery = equipment.Where(l => l.Category == EquipmentCategory.Artillery).Sum(l => l.Ready);
             contributions.Add((id, artillery, armour, planes));
             vehicles += armour;
             guns += artillery;
-            var systems = MobileDefence(count, armour, artillery, member.Readiness);
+            var systems = equipment.Where(l => l.Role == "MobileDefence").Sum(l => l.Ready);
             mobile += systems;
             mobileLevel += systems * (int)Math.Clamp(.6 * member.Readiness, 1, 60);
             aircraft += planes;
             ships += vessels;
             var supply = domestic ? new LandSupply(1, 0, .8, false, false) : day.Supplies[(battle.Id, id)];
             var support = 0d;
+            var transport = Unit(equipment.Where(l => l.Type == EquipmentType.TransportAircraft).Sum(l => l.Ready) / 8d);
+            health += count * transport * .09;
             if (!domestic && !day.Blocked(battle.RegionId))
             {
                 var seaPower = Unit(vessels / 3d);
@@ -147,7 +156,7 @@ internal sealed partial class FieldOperations
                     support *= .45 + .55 * reach;
                 }
                 support *= 1 - .55 * Unit((enemy?.Sea ?? 0) - (old?.Escort ?? 0));
-                support += flown ? .25 + .12 * airPower : airfields.Contains(battle.RegionId) && supply.Access ? .18 * airPower : 0;
+                support += flown ? .25 + .12 * transport : airfields.Contains(battle.RegionId) && supply.Access ? .18 * airPower : 0;
             }
             if (supply.CutOff) cut += count;
             if (supply.Route != null && count > largest)
@@ -204,11 +213,41 @@ internal sealed partial class FieldOperations
                 .Select(r => r.Confidence / 100d).DefaultIfEmpty().Max() ?? 0;
             var digital = Electronics(planes, member.Readiness, country?.Development?.Milestones.Length ?? 0);
             digitalSupport += count * Unit(digital);
-            unmanned += count * AirCapabilities.For(force, date, digital).Recon;
+            var capability = AirCapabilities.For(force, era, digital);
+            var maturity = Unit((era.Year - 2000) / 25d);
+            var learning = .45 + .35 * digital + .2 * (old?.Experience ?? 0);
+            unmanned += count * capability.Recon;
+            armed += count * Unit((capability.Armed + maturity * digital * .36) * learning);
+            fpv += count * Unit((maturity - .55) * 2.2) * learning * (force.Stores?.Availability ?? .5);
+            electronics += count * capability.Electronic;
             suppressed += Math.Min(count, here.Where(g => g.SuppressedUntil >= date).Sum(g => g.Personnel));
             intel += count * Unit((service?.Quality ?? 30) / 150d + .2 * reports + .18 * digital);
         }
 
+        var workshops = ImmutableArray.CreateBuilder<WorkshopReport>();
+        var requests = 0;
+        var assignments = (day.Fronts?[battle.Id] ?? []).Where(f => f.Flank == flank).ToArray();
+        foreach (var assignment in assignments)
+        {
+            requests += assignment.AidRequested;
+            var id = assignment.CountryId;
+            if (!forces.TryGetValue(id, out var participant)) continue;
+            if (day.Freight.TryGetValue((battle.Id, id), out var inbound)) lots.AddRange(inbound);
+            var queues = (participant.FieldInventory ?? []).SelectMany(r => r.Workshops ?? [])
+                .Concat((participant.EquipmentPurchases ?? []).SelectMany(p => p.FieldLoss?.Workshops ?? []))
+                .Concat(participant.SupportWork ?? []);
+            foreach (var shop in queues.Where(w => w.Repairs > 0).GroupBy(w => w.Role))
+                workshops.Add(new(id, shop.Key, shop.Sum(w => w.Repairs)));
+            foreach (var g in participant.Composition?.Formations ?? [])
+            {
+                if (g.Branch != MilitaryBranch.Land || g.Mission is not { } m || g.Personnel <= 0 ||
+                    m.Lift?.Returning == true || (m.Lift?.LandingBattle ?? m.BattleId) != battle.Id ||
+                    g.Movement == null && m.Lift is not { Arrived: false }) continue;
+                var eta = g.Movement is { } march ? march.Waiting == null ? Math.Max(1, march.ArrivesOn.DayNumber - date.DayNumber) : 0 :
+                    m.Lift is { } lift && lift.Loaded >= g.Personnel && lift.Approach == null ? lift.Remaining : 0;
+                units.Add(new(id, g.Id, 0, g.Personnel, 0, m.Lift?.Mode ?? "land", eta, 0));
+            }
+        }
         var n = Math.Max(1, committed);
         var prepared = side.Select(m => forces.GetValueOrDefault(m.CountryId)?.Assembly)
             .Where(a => a != null && war.Opposes(a.Opponent, flank == ConflictSide.A ? war.SideA : war.SideB))
@@ -237,14 +276,24 @@ internal sealed partial class FieldOperations
             : 0;
         var supplyRatio = Unit(delivery / n * (.7 + .3 * weather) * (1 + .24 * development));
         var isolation = presence && supplyRatio < .2 ? (old?.Isolation ?? 0) + 1 : 0;
-        var rotated = old is { Committed: > 0 } ? Unit(1 - old.Committed / (double)n) : 0;
+        var rotated = Unit(units.Sum(g => g.Arrived) / (double)n);
         var experience = Unit((1 - rotated) * (old?.Experience ?? training / n * .5 + veterans / n * .35) + rotated * training / n * .4 +
             intensity * .0018 - .0003);
         var supportPersonnel = effort > 0 ? (int)(committed * (.14 + .09 * (1 - supplyRatio))) : 0;
         var depthFactor = Unit((battle.ActiveDays - 60) / 120d) * effort * supplyRatio;
         var capacity = CampaignModel.ContactCapacity(width, depthFactor, effort, supplyRatio, training / n, CampaignTuning.Default);
+        if (!domestic && !Limited(war, battle) && effort >= .6)
+        {
+            var region = regions[battle.RegionId];
+            var networkScale = CampaignModel.TheatreScale(region.Population, region.AreaKm2, paths, supplyRatio);
+            capacity = (int)Math.Max(100, capacity * networkScale);
+        }
         var dispersion = effort > 0 ? CampaignModel.Dispersion(width, committed, 0) : 0;
-        var engaged = Math.Min((int)((committed - supportPersonnel) * (1 - dispersion)), capacity);
+        var echelonRate = effort > 0 && !domestic && !Limited(war, battle) && committed >= 1000
+            ? (old is { Stress: > .5 } || old?.Report?.Decision == "Resupply" ? .025 : .09) * supplyRatio : 0;
+        var forming = (int)(.32 * units.Sum(g => g.Integrating));
+        var engaged = Math.Max(0, Math.Min((int)((committed - supportPersonnel - forming) *
+            (1 - Math.Max(dispersion, echelonRate))), capacity));
         var reserve = Unit((committed - supportPersonnel - engaged) / (double)n);
         var echelon = ForcePlanning.Echelon(committed - supportPersonnel - engaged, engaged);
         var relief = Math.Min(echelon, (int)(reserve * n * Math.Min(.22, effort * .35) * supplyRatio));
@@ -273,17 +322,36 @@ internal sealed partial class FieldOperations
         });
         var movement = battle.Line is { } previous && previous.On == date.AddDays(-1)
             ? previous.Sectors.Average(s => Math.Abs(s.Momentum)) : 0;
-        var ammo = Stock(old?.Ammunition ?? .8 + .2 * openingStock, Math.Min(supplyRatio, Unit(1 - missingAmmo / n)), consumption, 9);
-        var fuel = Stock(old?.Fuel ?? .75 + .2 * openingStock, Math.Min(supplyRatio, Unit(1 - missingFuel / n)), FuelDemand(consumption, movement, vehicles, n), 7);
-        var parts = Stock(old?.Parts ?? .8 + .2 * openingStock, Math.Min(supplyRatio, Unit(1 - missingParts / n)), .22 + damage + .24 * consumption, 15);
-        var working = (1 - damage) * (.45 + .55 * parts);
-        var arms = Unit(((vehicles * 12d + guns * 36d) * working + .25 * assistance) / n) *
-            (1 - .55 * Unit(rifleShortage / n));
         experience = Unit(experience * (1 - commandLoss / n) + .06 * coordination / n);
-        var technology = Unit(digitalSupport / n);
-        var drones = Unit(unmanned / n) * weather * parts;
-        var jamming = technology * intel / n * supplyRatio;
-        var recon = Unit(intel / n * (.6 + .4 * weather) + .18 * drones);
+        var optics = lots.Sum(l => l.Power * l.Ready) / Math.Max(1, lots.Sum(l => l.Ready));
+        var technology = Unit(.6 * digitalSupport / n + .4 * optics);
+        var report = Combine(lots, units, ground, old, n, old?.Ammunition ?? .8 + .2 * openingStock,
+            Math.Min(supplyRatio, Unit(1 - missingAmmo / n)), consumption, movement, old?.Parts ?? 1,
+            experience, technology, Unit(coordination / n), Unit(intel / n), armed / n * weather, fpv / n * weather,
+            Math.Clamp(date.DayNumber - (battle.Line?.On.DayNumber ?? date.DayNumber) - 1, 0, 30));
+        if (report.Decision is "Resupply" or "Reorganize" && posture is not ("Break out" or "Entrench"))
+            posture = report.Decision;
+        var ammo = report.Ammunition.Sum(x => x.Balance * x.Used) / Math.Max(.0001, report.Ammunition.Sum(x => x.Used));
+        if (consumption == 0) ammo = report.Ammunition[0].Balance;
+        var load = lots.Sum(l => l.Ready * (l.Role switch
+        {
+            "MainBattleTanks" => 2.4,
+            "SelfPropelledArtillery" => 1.8,
+            "Trucks" => .45,
+            "TowedArtillery" => .2,
+            _ => 1
+        }));
+        var fuelDemand = FuelDemand(consumption, movement, (int)load, n) * (1 + .26 * ground.Wear) +
+            Unit(load / n * 12) * (.04 + .06 * Unit(distance / n / 1200));
+        var fuel = Stock(old?.Fuel ?? .75 + .2 * openingStock, Math.Min(supplyRatio * report.Distribution, Unit(1 - missingFuel / n)), fuelDemand, 7);
+        var parts = Stock(old?.Parts ?? .8 + .2 * openingStock, Math.Min(supplyRatio, Unit(1 - missingParts / n)) *
+            report.Compatibility, .22 + damage + .24 * consumption + .12 * ground.Wear, 15);
+        var working = (1 - damage) * (.45 + .55 * parts);
+        var arms = Unit((report.Armour + report.Firepower + .24 * report.Protection + .25 * assistance / n) * working) *
+            (1 - .55 * Unit(rifleShortage / n));
+        var drones = Unit(unmanned / n + .25 * report.Fpv) * weather * parts;
+        var jamming = Unit(.6 * technology + .4 * electronics / n) * intel / n * supplyRatio;
+        var recon = Unit(report.Observation * (.6 + .4 * weather) + .18 * drones);
         var leader = side.MaxBy(p => p.DeployedPersonnel ?? 0);
         var doctrine = old?.Doctrine ?? Doctrine(leader == null ? null : forces.GetValueOrDefault(leader.CountryId),
             vehicles, guns, aircraft, n);
@@ -292,12 +360,14 @@ internal sealed partial class FieldOperations
              policy.Doctrine == "Mobile warfare" && vehicles > 0 ||
              policy.Doctrine == "Artillery support" && guns > 0 || policy.Doctrine == "Defence in depth"))
             doctrine = policy.Doctrine;
-        var night = Unit(.08 + .19 * technology + .16 * experience + .08 * recon);
+        if (old != null && battle.ActiveDays > 10 && old.OffensiveDays > 2 && old.Stress > .35 &&
+            report.Decision is "Artillery support" or "Mobile warfare" or "Light infantry") doctrine = report.Decision;
+        var night = Unit(.08 + .10 * technology + .14 * optics + .16 * experience + .08 * recon);
         var installations = scenario.Security?.AirDefenses?.Where(x => x.RegionId == battle.RegionId &&
             side.Any(m => m.CountryId == x.CountryId)).ToArray();
-        // An explicit register, including a known zero, takes precedence.
-        var interceptors = installations?.Sum(x => x.Systems) ?? mobile;
-        var level = installations?.Select(x => x.Level).DefaultIfEmpty().Max() ?? mobileLevel / Math.Max(1, mobile);
+        // Fixed installations and mobile systems protect this front together.
+        var interceptors = (installations?.Sum(x => x.Systems) ?? 0) + mobile;
+        var level = Math.Max(installations?.Select(x => x.Level).DefaultIfEmpty().Max() ?? 0, mobileLevel / Math.Max(1, mobile));
         // The raid is resolved after ground contact. Debit actual local engagements
         // once, on the next report, including an intervening ceasefire.
         var attempts = interceptors == 0 || battle.Line == null ? 0 :
@@ -309,12 +379,18 @@ internal sealed partial class FieldOperations
         var hostile = flank == ConflictSide.A ? battle.Line?.Right : battle.Line?.Left;
         var airDefence = interceptors == 0 ? 0 : Stock(old is { AirDefenceSystems: > 0 } ? old.AirDefence : .8, supplyRatio,
             (hostile?.Sorties ?? 0) * .06 + attempts / (double)interceptors, 8);
-        var sortie = working * weather * fuel * (.55 + .45 * ammo) * (.5 + .5 * recon);
+        var sortie = working * weather * fuel * report.Ammunition[4].Balance * (.5 + .5 * recon) * (.7 + .3 * report.Coordination);
         return new(committed, engaged, supplyRatio, ammo, fuel, parts, fatigue, experience,
             Unit(aircraft / 20d * (1 + .3 * airControl / n)) * sortie, Unit(ships / 5d) * sortie, recon, arms, damage, repair,
             isolation, rest, paths, distance / n, Unit(health / n * (.45 + .55 * supplyRatio)),
             stress, desertion, aircraft, vehicles, guns, ships)
         {
+            Report = report with
+            {
+                ReservePersonnel = Math.Max(0, committed - engaged - supportPersonnel - forming),
+                Requested = requests,
+                Workshops = workshops.ToImmutable()
+            },
             Contributions = contributions.ToImmutable(),
             Mutiny = mutiny,
             SupplyRoute = route,
@@ -400,6 +476,14 @@ internal sealed partial class FieldOperations
         double Cover(string key) => atlas?.LandCover?.Shares.GetValueOrDefault(key) ?? 0;
         weather = TheatreEngineering.Weather(atlas, date.Month, region.Latitude, Draw(region.Id, week, "rain"), weather);
         rough = Unit(rough + .24 * Cover("Forest") + .15 * Cover("Wetland vegetation"));
+        var ground = new Ground(urban, rough, Cover("Forest"), Unit(Cover("Wetland vegetation") + .55 * (1 - weather)),
+            Cover("Bare ground"), Math.Max(0, season), battle.Line?.Damage ?? 0, Cover("Water"));
+        if (fieldTuning?.Invoke(date).TerrainTrial is { } trial)
+        {
+            urban = trial == "open" ? .05 : .72;
+            rough = trial == "open" ? .04 : .75;
+            ground = ground with { Urban = urban, Rough = rough, Forest = trial == "open" ? .02 : .45 };
+        }
         var width = Math.Clamp(depth * (1 - .42 * rough) * (.8 + .2 * weather), limited ? .25 : 4, 240);
         var prior = battle.Line;
         var homeA = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA);
@@ -443,7 +527,7 @@ internal sealed partial class FieldOperations
             if (left == homeA && counter && !cutOff)
                 posture = counterPush ? "Prepared offensive" : "Offensive preparation";
             return Force(war, battle, side, prior?.Side(side), members, forces, day, security, date, width, intensity,
-                weather, domestic, coast, posture);
+                weather, domestic, coast, posture, ground);
         }
         var a = Build(ConflictSide.A);
         var b = Build(ConflictSide.B);
@@ -488,8 +572,9 @@ internal sealed partial class FieldOperations
         var powerB = Math.Sqrt(b.Engaged);
         var calc = basic with
         {
+            Equipment = LocalComparison(a, b, basic),
             Participation = 52 * (powerA - powerB) / Math.Max(1, powerA + powerB),
-            FieldAdjustment = Effect(a, b) - Effect(b, a) + defence + initiative + relief +
+            FieldAdjustment = Effect(a, b) - Effect(b, a) + JointEffect(a, b, urban) - JointEffect(b, a, urban) + defence + initiative + relief +
                 DoctrineEffect(a, rough, urban, homeA) - DoctrineEffect(b, rough, urban, !homeA)
         };
         var signal = opposed ? calc.Difference + calc.Noise : (a.Engaged > 0 ? 45 : -45);
@@ -618,6 +703,12 @@ internal sealed partial class FieldOperations
             }
             if (opposed && attacker.Posture == "Conserve") pace *= .35;
             var mobility = weather * (.28 + .72 * attacker.Fuel) * (.3 + .7 * Unit(attacker.Engaged / (width * 40)));
+            if (attacker.Report is { } kit && opposed)
+            {
+                mobility *= kit.Mobility * (.72 + .28 * kit.Infantry) * (1 - .22 * (defender.Report?.Suppression ?? 0));
+                if (crossing || mines > .12) resistance *= 1 - .32 * kit.Engineers;
+                if (attacker.Posture is "Resupply" or "Reorganize") pace *= .32;
+            }
             var motion = Math.Clamp(pressure / 12, -2.5, 2.5) * pace * mobility * basic.Availability *
                 Math.Clamp(510 / depth, 1.2, limited ? 50 : 8) / (1 + resistance);
             if (island && opposed && !broken && both)
@@ -664,6 +755,8 @@ internal sealed partial class FieldOperations
             Axes = axes,
             ConsecutiveContactDays = ContactDays(prior, date, sectors)
         };
+        if (opposed)
+            line = line with { Left = CloseField(line, ConflictSide.A, battle.Id), Right = CloseField(line, ConflictSide.B, battle.Id) };
         var change = RegionalContest.BaseChange(signal) * (opposed ? intensity * .25 : 1);
         // Once the last local position falls there is no strategic depth to trade for time.
         if (limited && (homeA ? line.ControlB : line.ControlA) >= .999 && offensive.Engaged > 0 && basic.Availability > 0)

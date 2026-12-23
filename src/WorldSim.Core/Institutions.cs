@@ -46,10 +46,19 @@ public sealed record InstitutionalReform(string Id, string CountryId, DateOnly V
 public sealed record InstitutionalTransition(string ReformId, DateOnly EffectiveOn, int TransitionMonths, string? VoteId,
     InstitutionRules Target, InstitutionRules StartingPractice, double Progress = 0, InstitutionRules? PracticeTarget = null);
 
+// A regional charter only delegates powers inside its own territory.
+public sealed record ContractReform(DateOnly Started, DateOnly Reviewed, string Stage, double Progress,
+    double Opposition, double StartingTax, DateOnly? Poll = null, double? Yes = null, DateOnly? RetryAfter = null,
+    DateOnly? MinimalSince = null);
+
 public sealed record InstitutionState(InstitutionRules Laws, InstitutionRules Practice, DateOnly Since,
     InstitutionalTransition? Transition = null, string? LastChangeId = null, string? Arrangement = null,
     string? CandidateArrangement = null, int ArrangementMonths = 0, InstitutionRules? SuspendedPractice = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ContractReform? ContractReform { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, ContractReform>? RegionalContracts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Statutes? Statutes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

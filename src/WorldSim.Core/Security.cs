@@ -336,7 +336,7 @@ public sealed record CivilBulletin(CivilDamageReport Report, string CountryId, s
 
 public sealed record TradeMeasure(EnergySanction Restriction, TradeCaseDefinition? Challenge);
 
-public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
+public sealed partial record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
     MilitaryCompositionState? Composition = null, int MobilizedPersonnel = 0, int LastCallups = 0, int LastReleases = 0,
     string? ServiceSystem = null, int? CommitmentMonths = null, double? LastPayroll = null,

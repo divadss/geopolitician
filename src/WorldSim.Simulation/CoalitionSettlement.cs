@@ -37,7 +37,17 @@ internal static class CoalitionSettlement
             if (!p.JointPeace && mandate != null && age >= 90)
                 consent = Math.Clamp(consent + (mandate.Primary.Progress - 50) / 18 + mandate.EconomicStrain / 25, 0, 100);
             var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
-            var separate = !p.JointPeace && age >= 90 && consent >= 65 && (fatigue >= 55 || government.GovernmentSupport < 40)
+            // A vote to accept a common settlement is not consent to abandon an ally.
+            var treaty = war.Councils?.Any(c => c.Activated && c.Decisions.Any(v =>
+                v.CountryId == p.CountryId && v.Decision == WarCoalition.Military)) == true;
+            var threatened = war.Battles.Any(b => b.ClosedOn == null && b.ActiveDays > 0 &&
+                (b.Administrator == p.CountryId || b.Administrator == p.Ally ||
+                 roster.Any(r => r.Ally == p.Ally && r.LeftOn == null && r.CountryId == b.Administrator)));
+            var coordinate = mandate != null && !isolated && (treaty || p.JointDeclaration || threatened);
+            var independent = !coordinate || mandate!.Exhaustion >= 65 || mandate.Support < 20 ||
+                government.GovernmentSupport < 30 || !threatened && mandate.OpenToPeace &&
+                mandate.Exhaustion + .3 * mandate.EconomicStrain - .4 * mandate.Support >= 25;
+            var separate = independent && !p.JointPeace && age >= 90 && consent >= 65 && (fatigue >= 55 || government.GovernmentSupport < 40)
                 && (p.Ally == war.SideA ? talks?.ConsentB : talks?.ConsentA) >= 40;
             var withdraw = lostMandate || isolated && age >= 60 && consent >= 70 &&
                 (fatigue >= 40 || government.GovernmentSupport < 45) || age >= 60 && government.GovernmentSupport < 25;

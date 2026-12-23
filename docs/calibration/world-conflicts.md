@@ -5,7 +5,7 @@ Tento přehled doplňuje [zahraniční politiku](world-geopolitics.md). Všechna
 ## Od sporu k bojům
 
 1. **Dostupnost fronty.** Po čtrnácti dnech války se u pozastavené fronty prověří jiná možnost nasazení. Rozhoduje skutečný správce cíle, pobřeží a přístup ke spojeneckému zázemí.
-2. **Vylodění.** Výsadek potřebuje přístav, námořní síly, personál, kapacitu pro techniku a rozpočet. Na frontu se počítá pouze oddíl, který už dorazil k určené bitvě. Odvolání přepravy spustí návrat.
+2. **Vylodění.** Výsadek potřebuje námořní síly, personál, kapacitu pro techniku a rozpočet. Na vhodném pobřeží lze přistát i bez zajištěného přístavu. Příjem posil tam závisí na délce držení předmostí, dodávkách a námořní převaze. Na frontu se počítá pouze oddíl, který už dorazil k určené bitvě. Odvolání přepravy spustí návrat.
 3. **Změna bojiště.** Po 35 dnech bez prvního kontaktu může měsíční přezkum uzavřít nedostupnou frontu a nahradit ji jinou oblastí ze stejného sporu.
 4. **Cíl operace.** Výběr upřednostňuje ohnisko incidentu nebo územního zájmu. Dále se počítá s polohou vůči iniciátorovi, pozemním spojením a přístavem. Rozšíření války nesmí znovu otevřít stejnou frontu.
 5. **Boje bez pozemního střetu.** Letecká operace vyžaduje dostupné síly v dosahu, námořní střet námořnictva obou zemí. Přítomnost ve stejném námořním sektoru sama o sobě není boj. Čistě námořní střet nezatěžuje civilní obyvatelstvo na pevnině. Letecká zátěž při konkrétním cíli patří jen k tomuto regionu.
@@ -84,3 +84,31 @@ Následující delší měření končí 1. ledna 2026. Proběhlo po úpravě po
 | Celkem | 44 | 41 | 35 | 42 | 10 | 246 |
 
 V žádné ze 78 ročních kontrol nebyla evidována otevřená mezistátní válka přes 190 dní bez prvního kontaktu. V šesti epizodách s kontaktem se bojovalo bez aktivní pozemní fronty. Tři běhy jsou malý vzorek, zejména pro vzácné jevy. Například samovolný začátek hybridní kampaně se v této trojici nevyskytl. Vzácné větve ověřují také řízené testy v `WorldIntegrationTests.Geopolitics.cs` a `WorldIntegrationTests.ConflictMechanics.cs`. Výsledky dokládají fungování mechanismů, jejich četnost není statisticky ověřena vůči světové databázi konfliktů.
+
+## Kontrola velké koaliční války
+
+Ve scénáři World 2000 se 198 zeměmi proběhlo 1 096 denních kroků od 1. ledna 2000 do 1. ledna 2003. Generátor událostí měl počáteční hodnotu 2000. Rusko vyhlásilo válku USA. V téže epizodě se na začátku přidaly Čína a KLDR k Rusku, Polsko, Jižní Korea a Japonsko k USA. Rozšířená varianta přidala na ruskou stranu Indii a Brazílii. Další členství, cíle, přesuny i mír určil běžný denní krok hry.
+
+Krátké zkoušky s hodnotami 2000 a 42 pomohly prověřit koncentraci sil na ostrovech a správu dobytých oblastí. V prvním tříletém přepočtu vedla roční hranice pro samostatné příměří k odchodu dvanácti zemí v jednom dni. Po jejím odstranění se v původním složení ve stejný den oddělily nejvýše dvě země. Hlasování o společném míru a odchod z koalice se posuzují zvlášť.
+
+| Ukazatel | Před úpravou | Stejné složení po úpravě | Navíc Indie a Brazílie |
+| --- | ---: | ---: | ---: |
+| Mírová dohoda | 28. 7. 2001 | 13. 10. 2001 | 10. 11. 2001 |
+| Země zapojené do bojů | 22 | 22 | 24 |
+| Dny s kontaktem | 532 | 552 | 607 |
+| Maximum souběžných aktivních front | 4 | 5 | 7 |
+| Samostatná příměří | 19 | 10 | 16 |
+| Vojenská úmrtí | 113 154 | 90 761 | 93 401 |
+| Podíl útočící strany | 84,9 % | 69,6 % | 78,4 % |
+| Přímá civilní úmrtí | 15 253 | 18 819 | 24 038 |
+| Nepřímá úmrtí do konce běhu | 8 285 | 11 942 | 19 056 |
+| Případy vysídlení | 97 469 | 322 004 | 400 970 |
+| Odchylka součtu reálného světového HDP | −2,19 % | −2,92 % | −3,12 % |
+
+**Rozložení sil.** Při stejném složení kleslo maximum přímo bojujících na obou stranách ve Finnmarku ze 118 549 na 25 574 a na Aljašce ze 76 966 na 13 340. V Kjonggi stouplo ze 44 553 na 57 036 a otevřela se druhá korejská fronta. Spojenci sdílejí místní kapacitu, přebytek zůstává v záloze. Intenzita ztrát vychází z celkového počtu bojujících dané strany a příslušný podíl se připisuje jednotlivým armádám.
+
+**Území.** V původním složení po úpravách Čína 11. července 2001 obsadila Severní Mariany. Po samostatném příměří 1. září skončila okupace 1. října. Místní vítězství umožnilo dočasnou správu. Trvalé postoupení by vyžadovalo územní dohodu.
+
+**Meze měření.** Referenční svět každé verze běžel bez vynucení této války. HDP zahrnuje i další rozdíly ve vývoji světů. Vysídlení může jednu osobu zahrnout vícekrát. Každý sloupec zachycuje jediný průběh. Výsledky nepředstavují statistickou validaci. V rozšířeném běhu vyžaduje další ověření zejména proveditelnost malých transoceánských výsadků na východě USA v podmínkách roku 2000.
+
+Regresní kontroly jsou v `tests/WorldSim.Tests/WorldIntegrationTests.WorldWar.cs`.

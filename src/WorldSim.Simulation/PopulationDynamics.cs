@@ -123,7 +123,7 @@ internal static class PopulationDynamics
     }
 
     internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month,
-        double[]? observedMortality = null, long? underFive = null, MigrationProfile? migration = null)
+        double[]? observedMortality = null, long? underFive = null, MigrationProfile? migration = null, long nutritionDeaths = 0)
     {
         var bands = prior?.Bands?.ToArray() ?? Opening(id, estimate);
         var total = Math.Max(1, bands.Sum());
@@ -137,11 +137,18 @@ internal static class PopulationDynamics
         // The life table distributes deaths already settled for the month.
         // Its absolute level must not generate a second set of deaths.
         double[] risks = observedMortality ?? [.6, .12, .12, .23, .3, .38, .45, .6, .85, 1.3, 1.9, 3, 4.6, 7, 11, 17, 28, 48];
-        var youngest = underFive.HasValue ? Math.Clamp(underFive.Value, 0, month.Deaths) : 0;
+        nutritionDeaths = Math.Clamp(nutritionDeaths, 0, month.Deaths);
+        var ordinary = month.Deaths - nutritionDeaths;
+        var youngest = underFive.HasValue ? Math.Clamp(underFive.Value, 0, ordinary) : 0;
+        // The first band includes infants. Weight the first year more strongly than ages 1–4.
+        static double Vulnerability(int i) => i switch { 0 => (8 + 4 * 3) / 5d, < 3 => 1.5, >= 13 => 3, _ => 1 };
+        var susceptible = nutritionDeaths == 0 ? 1 : Math.Max(1, bands.Select((n, i) => n * Vulnerability(i)).Sum());
+        var youngestLoss = nutritionDeaths * bands[0] * Vulnerability(0) / susceptible;
         var weight = bands.Select((n, i) => i == 0 && underFive.HasValue ? 0 : n * risks[i]).Sum();
         for (var i = 0; i < bands.Length; i++)
         {
-            var deaths = i == 0 && underFive.HasValue ? youngest : (month.Deaths - youngest) * bands[i] * risks[i] / Math.Max(1e-12, weight);
+            var deaths = i == 0 && underFive.HasValue ? youngest : (ordinary - youngest) * bands[i] * risks[i] / Math.Max(1e-12, weight);
+            deaths += nutritionDeaths * bands[i] * Vulnerability(i) / susceptible;
             bands[i] = Math.Max(0, bands[i] * start / total - deaths);
         }
         // Five birth years per band plus arrivals since January. Separate them so a large
@@ -160,6 +167,23 @@ internal static class PopulationDynamics
                 bucket[5] *= (13 - calendar) / 12d;
             }
             else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / survivors;
+            if (i == 0 && youngestLoss > 0 && bands[0] > 0)
+            {
+                // Shift the excess risk within ages 0–4 toward infants. The band has
+                // already lost youngestLoss, so redistribute survivors without subtracting twice.
+                var infantShare = (13 - calendar) / 12d;
+                var infants = bucket[0] + infantShare * bucket[1];
+                var shift = Math.Min(infants, youngestLoss * 5 * infants / (3 * bands[0] + 5 * infants) *
+                    (1 - infants / bands[0]));
+                if (shift > 0 && infants < bands[0])
+                {
+                    for (var j = 0; j < bucket.Length; j++)
+                    {
+                        var baby = j == 0 ? 1 : j == 1 ? infantShare : 0;
+                        bucket[j] *= 1 + shift * ((1 - baby) / (bands[0] - infants) - baby / infants);
+                    }
+                }
+            }
         }
         // Descending order prevents double ageing.
         for (var i = 16; i >= 0; i--)

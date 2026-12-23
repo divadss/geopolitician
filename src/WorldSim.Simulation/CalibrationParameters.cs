@@ -14,6 +14,7 @@ internal sealed record CalibrationParameters
         tuning?.Invoke(date > start ? date.AddDays(-1) : date) ?? Default;
 
     // Controlled CLI comparison only. Kept out of the optimizer and saved games.
+    internal string? TerrainTrial { get; init; }
     internal int AirTechnologyYearOffset { get; init; }
 
     public double ImportResponse { get; init; } = .14;

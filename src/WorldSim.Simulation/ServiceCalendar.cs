@@ -27,9 +27,12 @@ internal static class ServiceCalendar
         var recentDeaths = Math.Max(0, deaths - (old?.Deaths ?? 0));
         var share = output > 0 ? spending / output : 0;
         var extra = Math.Max(0, spending - 0.75 * force.ApprovedMonthlyBudget.GetValueOrDefault());
+        var foodGap = observation?.Shortfall ?? 0;
+        if (government.Development?.Rural is { } meals && government.Access is { Rationing: > 0 } controls)
+            foodGap -= controls.Rationing * Math.Max(0, meals.UpperCoverage - (1 - foodGap));
         var fatigue = Math.Clamp((old?.Weariness ?? 0) + (war ? 0.8 : -2.5) + days * 0.12 +
             Math.Min(8, 200000d * recentDeaths / population) + Math.Min(3, 250d * displaced / population) +
-            (war ? Math.Min(4, 25 * share + 4 * (observation?.Shortfall ?? 0)) : 0) +
+            (war ? Math.Min(4, 25 * share + 4 * foodGap) : 0) +
             6d * force.MobilizedPersonnel / Math.Max(1, force.ActivePersonnel.Value), 0, 100);
         var burden = Math.Clamp((old?.RecoveryBurden ?? 0) * 0.978 + days * 0.08 +
             Math.Min(4, (100000d * recentDeaths + 150d * displaced) / population), 0, 100);

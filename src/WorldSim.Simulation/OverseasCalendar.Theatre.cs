@@ -27,11 +27,11 @@ internal sealed partial class OverseasCalendar
         var sailing = 0;
         foreach (var g in assigned)
         {
-            if (g.Mission?.Lift is not { Returning: false } lift || lift.Loaded < g.Personnel ||
+            if (g.Mission?.Lift is not { Returning: false } lift || lift.Loaded < g.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
                 lift.Freight is { } freight && freight.Loaded < lift.Cargo) return false;
-            if (!lift.Equipped) sailing++;
+            if (!lift.Arrived) sailing++;
         }
-        return sailing < Math.Clamp((int)Math.Ceiling(fleet), 1, 4);
+        return sailing < fleet;
     }
 
     internal static int BeachWave(int capacity, int ashore, int offshore, int column,
@@ -42,16 +42,35 @@ internal sealed partial class OverseasCalendar
         if (ashore == 0) return Math.Min(room, (int)Math.Ceiling(column * .7));
         // A contested route can still move a small escorted convoy after the
         // initial consolidation. A blockade or shortage stops follow-up waves.
-        var cadence = balance < -.25 ? 14 : landingDays >= 28 && coverage >= .85 && balance >= 0 ? 3 : 7;
-        if (landingDays < 7 || landingDays % cadence != 0 || balance <= -.5 || coverage < .6) return 0;
+        if (landingDays < 7 || balance <= -.5 || coverage < .6) return 0;
         // Leave a floating reserve. Increase the supported perimeter gradually
         // while keeping the same aggregate cap across successive arrivals.
-        var reserve = (int)Math.Ceiling(.2 * (ashore + offshore));
+        var reserve = (int)Math.Ceiling(.2 * Math.Min(capacity, ashore + offshore));
         var development = Math.Clamp((landingDays - 14) / 84d, 0, 1) * Math.Clamp(coverage, 0, 1);
         var access = Math.Clamp((balance + .5) / .5, 0, 1) * (1 + .5 * balance);
         var throughput = (int)Math.Floor(capacity * (.12 + .10 * development) * coverage * access);
         var count = Math.Min(Math.Min(column, room), Math.Min(offshore - reserve, throughput));
         return count >= Math.Min(25, column) ? count : 0;
+    }
+
+    // Until a port is secured, a large hinterland does not expand the unloading area.
+    internal static int ShoreCapacity(int capacity, int days, double delivery, double balance, bool port, int supported = int.MaxValue)
+    {
+        if (port) return capacity;
+        // A surveyed beach has its own sustainable throughput. Plan follow-on
+        // convoys against that capacity, leaving room for the first depot.
+        // Weather and cargo queues are still charged on the actual landing day.
+        if (supported != int.MaxValue)
+        {
+            if (balance <= -.5) return 0;
+            var established = Math.Clamp(days / 14d, 0, 1);
+            var reliability = Math.Clamp(delivery / .75, 0, 1);
+            var utilization = .6 * (1 - established) + established * (.25 + .75 * reliability);
+            return Math.Min(capacity, (int)(supported * utilization));
+        }
+        var buildup = Math.Clamp(days / 90d, 0, 1) * Math.Clamp(delivery, 0, 1);
+        var access = Math.Clamp(.65 + .5 * balance, .15, 1);
+        return Math.Min(capacity, (int)((4500 + 22500 * buildup) * access));
     }
 
     internal static int Perimeter(int opening, int days, double coverage, double balance, bool limited)

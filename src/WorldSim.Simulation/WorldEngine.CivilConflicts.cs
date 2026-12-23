@@ -80,7 +80,7 @@ public sealed partial class WorldEngine
                     territory.TryGetValue(r.Id, out var mandate) && mandate.Administrator != id ? 100d : 0;
                 var burden = AffectedDays(r.Id);
                 var confidence = Math.Clamp(.55 * host.GovernmentSupport + .45 * r.Satisfaction -
-                    (last?.Intensity ?? 0) * .3, 0, 100);
+                    (last?.Intensity ?? 0) * .3 - 25 * Nutrition.Risk(r), 0, 100);
                 var services = 100 * Math.Clamp(1 - (r.Infrastructure?.CapitalShare ?? 0), 0, 1);
                 var local = new LocalAuthority(r.Id, last?.Opposition ?? (alliance ? 10 :
                     domestic?.DomesticOpposition?.PublicSupport * .5 ?? 0), foreign, confidence,

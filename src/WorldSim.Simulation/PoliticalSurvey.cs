@@ -137,7 +137,10 @@ internal sealed partial class PoliticalMonth
                     social, Score(social - 16 * (state.Exposure?.MigrationPressure ?? 0)),
                     Score((market + social) / 2 + (state.Exposure?.Influence ?? 0)), (social + axes.InternationalOpenness) / 2,
                     Score(social + (group == 0 ? 18 : 0)), group == 3 ? 73 : axes.Decentralization,
-                    Score(social + local.Disagreement * .4), (axes.Secularity + social) / 2, 100 - social);
+                    Score(social + local.Disagreement * .4), (axes.Secularity + social) / 2, 100 - social)
+                {
+                    StateScope = Score(90 - .68 * market + (group is 1 or 2 ? 14 : 0) - .22 * power.Corruption)
+                };
                 var classApproval = state.Society?.Strata[group switch { 2 => 0, 6 => 2, _ => 1 }].Approval ?? satisfaction;
                 var rating = Score(.78 * satisfaction + .22 * classApproval - group switch
                 {

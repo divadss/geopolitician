@@ -43,7 +43,9 @@ internal static class ForcePlanning
             var micro = areas.Length > 0 && areas.All(f => f.Limited);
             var limited = micro || war.Chronicle?.Strategy?.Scale == "Limited war" &&
                 war.Campaign == null && areas.Length == 1 && areas[0].Commitment <= .02;
-            var expedition = war.Campaign != null || member != null && member.Side != id;
+            var homeFront = areas.Any(f => !f.Limited && war.Battles.Any(b => b.Id == f.BattleId &&
+                b.Administrator == id && b.ClosedOn == null));
+            var expedition = !homeFront && (war.Campaign != null || member != null && member.Side != id);
             var band = Band(strategy, expedition, limited);
             var enemy = group.SelectMany(w => new[] { w.SideA, w.SideB }).Distinct()
                 .Where(e => group.Any(w => w.Opposes(e, id))).Sum(e => (double)(forces.GetValueOrDefault(e)?.ActivePersonnel ?? 0));
@@ -56,7 +58,7 @@ internal static class ForcePlanning
                 .15 * Math.Min(1, areas.Length / 3d) + .15 * (member?.Primary.Priority ?? 50) / 100 +
                 .1 * Math.Clamp((date.DayNumber - war.WarSince!.Value.DayNumber) / 90d, 0, 1), 0, 1);
             var share = (band.Low + (band.High - band.Low) * urgency) * (1 - .55 * exhaustion / 100);
-            if (member != null && member.Side != id && war.Campaign?.Initiators.Contains(id) != true)
+            if (!homeFront && member != null && member.Side != id && war.Campaign?.Initiators.Contains(id) != true)
                 share *= .35 + .35 * danger;
             if (limited) share = Math.Min(share, areas.Sum(f => f.Commitment));
             if (micro)
@@ -65,7 +67,7 @@ internal static class ForcePlanning
                 share = Math.Min(1, areas.Sum(f => f.Commitment));
                 if (share >= .5) intensity = 1;
             }
-            else if (!expedition && areas.Length == 1 && strategy?.Scale != "Total war")
+            else if (!expedition && !(homeFront && member != null && member.Side != id) && areas.Length == 1 && strategy?.Scale != "Total war")
             {
                 // A single border axis takes time to absorb a national call-up.
                 var ramp = Math.Clamp((date.DayNumber - war.WarSince!.Value.DayNumber) / 90d, 0, 1);
@@ -75,6 +77,9 @@ internal static class ForcePlanning
             // under way at scenario opening, until it has its own strategy.
             if (war.Initiator == null && strategy == null && areas.Length > 0)
                 share = Math.Min(1, areas.Sum(f => f.Commitment));
+            if (!limited && areas.Length > 0)
+                share = Math.Min(band.High, share * (1 + .14 * areas.Max(f => f.Urgency)) +
+                    areas.Sum(f => (double)f.AidRequested) / active);
             var wanted = (int)Math.Round(active * share);
             var previous = force.Deployment?.Theatres.FirstOrDefault(t => t.War == group.Key);
             var interruption = areas.Any(f => f.Condition is { Engaged: > 0 } && f.Contact > 0) ? null :
@@ -127,7 +132,7 @@ internal static class ForcePlanning
                 var line = wars.SelectMany(w => w.Battles).FirstOrDefault(b => b.Id == f.BattleId)?.Line;
                 var island = regions.Island(f.RegionId) && f.Opponent != null && f.MayEnter;
                 var pressure = f.Contact / (double)Math.Max(500, f.Condition?.Committed ?? 0);
-                return (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
+                return regions.AccessWeight(f) * (1 + 1.35 * f.Urgency + (f.AidRequested > 0 ? .35 : 0)) * (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
                     (island && (pressure > 1 || f.ActiveDays < 14) ? 1.4 : 1) *
                     (f.ActiveDays >= 28 && f.Contact == 0 && !f.Objective ? .65 : 1);
             }

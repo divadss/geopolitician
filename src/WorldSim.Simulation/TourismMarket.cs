@@ -91,6 +91,12 @@ internal sealed class TourismMarket
         var controls = world.Countries.Where(c => c.Access != null).ToDictionary(c => c.Id, c => c.Access);
         var requests = new Booking[_routes.Length];
         var nations = world.Countries.ToDictionary(c => c.Id);
+        double SalesTax(int index)
+        {
+            var c = nations[_regions[index].CountryId];
+            return c.Institutions?.HasState == false ? 0 :
+                _regions[index].SalesTax * (1 - ContractReforms.Share(c, world.Regions[index].Id));
+        }
         var alternatives = new Dictionary<(string, string), (double Lost, double Open)>();
         var permissions = new double[_routes.Length];
         if (_modeled)
@@ -220,7 +226,7 @@ internal sealed class TourismMarket
                 ? Fit(Math.Max(0, serviceCapacity[route.Operator] - reservedVisitorServices[route.Operator]), plannedPassengerServices[route.Operator])
                 : 1;
             booking = booking with { Overnight = booking.Overnight * transportShare, SameDay = booking.SameDay * transportShare };
-            plannedSpending[route.From] += NetSpending(route, booking) * (1 + _regions[route.To].SalesTax) +
+            plannedSpending[route.From] += NetSpending(route, booking) * (1 + SalesTax(route.To)) +
                 Fare(route, booking.Overnight + booking.SameDay);
         }
         for (var index = 0; index < requests.Length; index++)
@@ -252,7 +258,7 @@ internal sealed class TourismMarket
             }
             var nights = overnight * route.Link.NightsPerStay;
             var net = nights * booking.NightPriceUsd / PerMillion + sameDay * booking.DayPriceUsd / PerMillion;
-            var tax = net * _regions[route.To].SalesTax;
+            var tax = net * SalesTax(route.To);
             var gross = net + tax;
             var to = Exchange(world, route.To);
             var from = Exchange(world, route.From);

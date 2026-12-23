@@ -47,7 +47,7 @@ internal sealed partial class FieldOperations
         var date = day.Date;
         var id = force.CountryId;
         if (previous != null && date.DayNumber - previous.Reviewed.DayNumber is >= 0 and < 7 &&
-            previous.Orders.Length == fronts.Length && fronts.All(f => previous.Orders.Any(o =>
+            !fronts.Any(f => f.Urgency >= .42 || f.AidRequested > 0) && previous.Orders.Length == fronts.Length && fronts.All(f => previous.Orders.Any(o =>
                 o.Battle == f.BattleId && o.Region == f.RegionId && (o.Phase == "Withdraw" || !Withdraw(f)))))
             return force;
 
@@ -79,7 +79,7 @@ internal sealed partial class FieldOperations
             var pressure = (int)Math.Clamp(influence.GetValueOrDefault(f.RegionId), 0, 100);
             var supply = day.Blocked(f.RegionId) ? 0 : f.Condition?.Delivery ?? .65;
             var value = regions[f.RegionId].MonthlyOutputMillions / Math.Max(1d, regions[hubs[id]].MonthlyOutputMillions);
-            var utility = 20 + (home ? 24 : 0) + (f.Objective ? 36 : 0) + 10 * Math.Min(1, value)
+            var utility = 20 + 30 * f.Urgency + (f.AidRequested > 0 ? 9 : 0) + (home ? 24 : 0) + (f.Objective ? 36 : 0) + 10 * Math.Min(1, value)
                 + (home ? .35 : -.15) * pressure + 16 * supply + 8 * f.Effort
                 + (previous?.Orders.Any(o => o.Battle == f.BattleId && o.Main) == true ? 6 : 0);
             var phase = Decompose(f, home, day.Blocked(f.RegionId), air, sea);
@@ -111,6 +111,8 @@ internal sealed partial class FieldOperations
                 phase = "Withdraw";
             if (!home && phase == "Advance" && Draw(f.BattleId, date, "orders") < .12 * (1 - cycle.LocalCommand))
                 phase = "Cover";
+            if (!home && phase == "Advance" && f.Condition?.Report?.Decision is "Resupply" or "Reorganize")
+                phase = "Resupply";
             var expansion = phase == "Advance" && confidence >= 20
                 ? land[f.RegionId].Where(r => owners.GetValueOrDefault(r) == f.Opponent &&
                     !day.Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))

@@ -92,7 +92,8 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
 
     private InstitutionalReform? ModelProposal(CountryState country, InstitutionState state, DateOnly date)
     {
-        if (!modeledReforms || reforms.Length > 0 || !state.HasState || state.Transition is not null ||
+        if (state.ContractReform is { Stage: "Devolution" or "Minarchism" or "Referendum pending" } ||
+            !modeledReforms || reforms.Length > 0 || !state.HasState || state.Transition is not null ||
             date is not { Month: 1, Day: 1, Year: < 9999 } || date.Year - state.Since.Year < 3 ||
             country.Assembly is { Caretaker: true } or { Pending: not null } || country.GovernmentSupport < 60 ||
             country.Budget is not { Revenue: > 0, PaymentArrears: <= 0 } budget ||
@@ -132,6 +133,8 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
 
     private static InstitutionState UpdateArrangement(InstitutionState state)
     {
+        if (state.HasState && state.ContractReform?.Progress >= ContractReforms.Minimal)
+            return state with { Arrangement = "Minarchism", CandidateArrangement = null, ArrangementMonths = 0 };
         var next = Classify(state.Practice, state.Arrangement);
         if (next == state.Arrangement)
             return state.CandidateArrangement is null ? state : state with { CandidateArrangement = null, ArrangementMonths = 0 };

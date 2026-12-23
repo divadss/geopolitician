@@ -60,6 +60,9 @@ internal sealed partial class PoliticalMonth
             discontent > 13 ? "Protest" : parent?.Leader.Appeal > 71 || Draw("personal") < .11 ? "Personalist" :
             issue is "Employment" or "Housing" or "Inequality" ? "Labour" :
             issue == "Public debt" ? "Liberal" : Draw("green") < .45 ? "Green" : "Conservative";
+        if (!split && power.Competition >= 50 && axes.CivilLiberties >= 45 &&
+            Draw("limited government") < .035 + .08 * state.IncomeTaxRate + .0007 * Math.Max(0, power.Corruption - 40))
+            kind = Draw("voluntary government") < .17 ? "Anarcho-capitalist" : "Libertarian";
         var part = split ? Math.Clamp(.06 + (60 - parent!.Cohesion) * .004 + Draw("secession") * .17, .08, .45) : 0;
         var share = split ? parent!.Support * part : Math.Min(6, 1 + .07 * discontent + 2.2 * Draw("entry-size"));
         var id = $"movement-{date.Year}";
@@ -68,7 +71,7 @@ internal sealed partial class PoliticalMonth
             "Split" => parent!.Family,
             "Labour" => 30,
             "Green" => 10,
-            "Liberal" or "Anti-corruption" => 40,
+            "Liberal" or "Anti-corruption" or "Libertarian" or "Anarcho-capitalist" => 40,
             "Conservative" => 60,
             "Separatist" => 70,
             "Protest" => 20,
@@ -101,6 +104,8 @@ internal sealed partial class PoliticalMonth
         }
         else
         {
+            if (kind is "Libertarian" or "Anarcho-capitalist")
+                created = created with { Program = ContractReforms.Platform(created.Program, kind == "Anarcho-capitalist") };
             if (local) created = created with { Program = created.Program with { Devolution = kind == "Separatist" ? 99 : 87 } };
             // Anti-system entrants can emerge on either economic wing in a polarized electorate.
             if (kind is "Protest" or "Personalist" && Draw("anti-system") <
@@ -130,6 +135,8 @@ internal sealed partial class PoliticalMonth
 
     private string MovementName(string kind, string? home)
     {
+        if (kind is "Libertarian" or "Anarcho-capitalist")
+            return $"{kind} · {home ?? country.Name} {date.Year}";
         var roots = country.Id switch
         {
             "CZE" => "Reformní klub|Hnutí regionů|Nezávislost|Čistá politika|Hlas občanů|Nová cesta|Práce a solidarita|Svobodná volba|Zelená budoucnost|Tradice",

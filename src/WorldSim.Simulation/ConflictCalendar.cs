@@ -90,6 +90,9 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var input = _definitions[dispute.Id];
         var local = domestic && input.Modeled && observations is not null
             ? Strain(_countries[a.Id], input.Fronts[0].RegionId, observations) : 0;
+        var hunger = domestic && input.Modeled && observations != null &&
+            observations.TryGetValue(input.Fronts[0].RegionId, out var affected) ? Nutrition.Risk(affected) : 0;
+        unrest |= hunger > .55;
         var divided = local >= 12 && a.GovernmentSupport < 55;
         var fragile = domestic && (safety < 50 && a.GovernmentSupport < 48 || unrest && a.GovernmentSupport < 45);
         var recurrent = dispute.PeaceOn.HasValue;
@@ -103,7 +106,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         if (localThreat) chance += Math.Min(.15, regional!.Pressure * .0017);
         var mutualDeterrent = !domestic && _nuclear.Contains(a.Id) && _nuclear.Contains(b.Id);
         var dependence = domestic ? 0 : _trade.GetValueOrDefault(BilateralDiplomacy.Key(a.Id, b.Id));
-        if (domestic) chance += .035 * breakdown;
+        if (domestic) chance += .035 * breakdown + .012 * hunger;
         else chance *= 1 + 1.25 * (a.Politics?.Direction?.Escalation ?? 0);
         if (mutualDeterrent) chance *= .35;
         chance *= 1 - .6 * dependence;

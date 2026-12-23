@@ -190,7 +190,7 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void FieldReinforcementsRespectTheReviewDateQuotaAndIsolation()
+    public void FieldReinforcementsRespectQuotaAndIsolationOnAnyDay()
     {
         var engine = new WorldEngine(Scenario);
         var opening = engine.Declare(engine.Create(), "RUS", "UKR", null);
@@ -222,7 +222,7 @@ public sealed partial class WorldIntegrationTests
             return ArmyFormations.For(deployment.Advance(force, state, [front], true, date,
                 ImmutableArray.CreateBuilder<WorldEvent>(), traffic, null).Composition!);
         }
-        Assert.Equal(2, Review(6, 0).Length);
+        Assert.Equal(200, Assert.Single(Review(6, 0), g => g.Movement != null).Personnel);
         Assert.Equal(2, Review(7, 5).Length);
         var after = Review(7, 0);
         Assert.Equal(1000, after.Sum(g => g.Personnel));

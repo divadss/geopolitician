@@ -74,6 +74,70 @@ internal sealed class RegionalOperations(Scenario scenario)
         }
     }
 
+    private readonly Dictionary<string, RegionDefinition> geography =
+        scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id);
+
+    internal double AccessWeight(FormationFront front)
+    {
+        if (front.Effort < .6 || front.Limited || !geography.TryGetValue(front.RegionId, out var r)) return 1;
+        return CampaignModel.TheatreScale(r.Population, r.AreaKm2, front.Condition?.Routes ?? 1,
+            front.Condition?.Delivery ?? 1);
+    }
+
+    // The local staging area is shared by the coalition. National reserves
+    // above this limit remain available behind the front.
+    internal static int StagingCapacity(long population, double area, bool island, double access)
+    {
+        var infrastructure = 8000 + 108 * Math.Sqrt(Math.Max(0, population));
+        var space = 4500 + 1250 * Math.Sqrt(Math.Max(0, area));
+        return (int)(Math.Min(infrastructure, space) * (island ? .68 : 1) * Math.Clamp(access, .25, 1));
+    }
+
+    internal void Coordinate(Dictionary<string, ForceBudget> budgets, DisputeState[] wars, MovementDay day)
+    {
+        foreach (var war in wars)
+        {
+            if (war.DomesticOpposition != null || WarEffort.Pressure(war) < .6) continue;
+            var key = ForcePlanning.Key(war);
+            foreach (var battle in war.Battles)
+            {
+                if (battle.ClosedOn != null || battle.Line?.LimitedTheatre == true ||
+                    !geography.TryGetValue(battle.RegionId, out var r)) continue;
+                var cap = StagingCapacity(r.Population, r.AreaKm2, Island(r.Id), day.SupplyCapacity(r.Id));
+                foreach (var side in new[] { war.SideA, war.SideB })
+                {
+                    var requested = war.Members().Where(p => p.Ally == side).Select(p => p.CountryId).Prepend(side)
+                        .Where(budgets.ContainsKey).Select(id => (Id: id, Budget: budgets[id].Theatres.FirstOrDefault(b => b.War == key)))
+                        .Select(p => (p.Id, p.Budget, Sector: p.Budget?.Sectors.FirstOrDefault(s => s.Battle == battle.Id)))
+                        .Where(p => p.Sector is { Personnel: > 0 }).ToArray();
+                    var total = requested.Sum(p => (long)p.Sector!.Personnel);
+                    if (total <= cap) continue;
+                    foreach (var (id, budget, sector) in requested)
+                    {
+                        var force = budgets[id];
+                        var people = (int)(sector!.Personnel * (long)cap / total);
+                        var reduction = sector.Personnel - people;
+                        var revised = budget! with
+                        {
+                            Allocated = budget.Allocated - reduction,
+                            Sectors = budget.Sectors.Replace(sector, sector with { Personnel = people }),
+                            Commands = budget.Commands?.Select(c => !c.Regions.Contains(r.Id) ? c : c with
+                            {
+                                Personnel = c.Personnel - reduction,
+                                DailyTons = c.DailyTons * (c.Personnel - reduction) / Math.Max(1, c.Personnel)
+                            }).ToImmutableArray()
+                        };
+                        budgets[id] = force with
+                        {
+                            Strategic = force.Strategic + reduction,
+                            Theatres = force.Theatres.Replace(budget, revised)
+                        };
+                    }
+                }
+            }
+        }
+    }
+
     internal bool Island(string region) => !neighbours.Contains(region);
 
     internal TheatreBudget Organize(TheatreBudget budget, FormationFront[] areas, DisputeState[] wars,

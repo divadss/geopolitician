@@ -11,6 +11,8 @@ internal sealed partial class PoliticalMonth
 
     private static string Family(PoliticalParty p)
     {
+        if (p.Program.StateScope <= 20 && p.Program.Market >= 70)
+            return p.Program.StateScope <= 5 ? "Anarcho-capitalist" : "Libertarian";
         var name = p.Name.ToLowerInvariant();
         if (p.Id.StartsWith("civic-", StringComparison.Ordinal)) return "Civic";
         if (name.Contains("agrar") || name.Contains("peasant") || name.Contains("farmer")) return "Agrarian";
@@ -45,6 +47,7 @@ internal sealed partial class PoliticalMonth
         var f = Family(p);
         var character = origin switch
         {
+            "Libertarian" or "Anarcho-capitalist" => "Ideological",
             "Regional" or "Separatist" => "Regional",
             "Protest" or "Anti-corruption" => "Protest",
             "Personalist" => "Personalist",

@@ -73,12 +73,16 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
+        var contracted = ContractReforms.Share(authority, region.Id);
+        incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
+        payrollContributionRate *= 1 - contracted;
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
         var available = savings + payroll - incomeTax - payroll * payrollContributionRate +
             Math.Max(region.MonthlyOutputMillions * 0.03 * flexibleTransfers, pensionPayments) + region.MonthlyOutputMillions * extraTransfers + defense.VeteranBenefits
             - energy.HouseholdUse * EnergyPriceUsd * exchangeRate * energyPriceFactor
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
+        available -= contracted * Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) * publicFinancing;
         return (ServiceCapacity(old, services, shortage) * (1 - productionLoss) * potential, Math.Max(0, available));
     }
 
@@ -108,7 +112,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var coverage = energy.IndustrialCoverage(region.IndustrialEnergy);
         var shortage = 1 - coverage;
         var past = old.Accounts;
-        var potential = Potential(month) * trend;
+        var hunger = past?.Food?.Nutrition;
+        var potential = Potential(month) * trend * (1 - .22 * (hunger?.Wasting ?? 0) - .07 * (hunger?.ChildhoodDamage ?? 0));
         var progress = authority?.Progress;
         var disruption = progress?.FarmDisruption ?? 0;
         potential *= (1 - .51 * disruption) * (1 - .07 * (progress?.Care?.Burden ?? 0));
@@ -167,6 +172,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
         var publicWages = usesMoney ? PublicPayroll(old, publicFinancing) : 0;
+        var contracted = ContractReforms.Share(authority, region.Id);
+        payrollContributionRate *= 1 - contracted;
+        salesTaxRate *= 1 - contracted;
         var resourceEconomy = authority != null && extractionLevy.HasValue && hasState && usesMoney &&
             ExporterProfile.For(authority.Id) is { PublicTake: > .1 };
         var compensation = industryWages + serviceWages + defense.Payroll + publicWages;
@@ -182,6 +190,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
+        incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
         var payrollContributions = compensation * payrollContributionRate;
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
@@ -215,6 +224,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Shift that part to the actual tax bases before distributing profits.
         if (taxes is not null)
         {
+            if (contracted > 0)
+            {
+                var stateShare = 1 - contracted;
+                profitTransferTax *= stateShare;
+                taxes = new(taxes.Corporation * stateShare, taxes.Property * stateShare, taxes.Resources * stateShare,
+                    taxes.Customs * stateShare, taxes.StateDividends * stateShare, taxes.Uncollected * stateShare);
+            }
             // The baseline payroll residual must not offset marginal extraction receipts.
             // The collected amounts are capped jointly but rounded separately.
             // A fully taxed surplus must leave zero cash for retained earnings.
@@ -282,6 +298,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var passThrough = assessedDuty > 0 ? .60 * (taxes?.Customs ?? 0) / assessedDuty : 0;
         var foodPrice = FoodPrice(old, exchangeRate, staple)
             + passThrough * industrialTrade.FoodDuty / Math.Max(.001, Math.Max(foodDemand, foodImports));
+        foodPrice *= 1 + (hunger?.InformalPremium ?? 0);
         var controls = authority?.Access;
         // A subsidised ration and a market basket share the same physical supply.
         // Price controls affect the retail margin, never the invoice paid to the supplier.
@@ -298,12 +315,20 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (usesMoney)
             foodPurchased = Math.Min(foodPurchased, Math.Max(0, householdResources - householdEnergyBill) / foodPrice);
         FoodAccess? foodAccess = null;
+        double pantry = 0;
         if (usesMoney && calibratedMarket && staple.HasValue && authority != null && foodDemand > 0)
         {
             var domestic = old.FoodStock - (past?.Food?.ImportedStock ?? 0) + harvest - foodExports - foodAid.Sent;
             var own = .48 * (RuralProfile.For(authority.Id)?.Smallholders ?? 0) * (1 - (region.OpeningUrban ?? .3));
+            // Household stores form part of domestic inventory. Release only against an
+            // actual affordability gap and include the draw in non-market consumption.
+            var stock = Math.Min(past?.Food?.HouseholdStock ?? 0, Math.Max(0, domestic));
+            var cash = Math.Max(0, householdResources - householdEnergyBill) / foodPrice;
+            var draw = Math.Min(stock, Math.Max(0, foodDemand * (1 - own) - donatedConsumption - cash));
+            pantry = Math.Max(0, stock - draw) + .08 * harvest;
+            own += draw / foodDemand;
             (foodAccess, foodPurchased) = RuralEconomy.Allocate(authority, foodDemand, foodAvailable, domestic,
-                donatedConsumption, Math.Max(0, householdResources - householdEnergyBill) / foodPrice, own);
+                donatedConsumption, cash, own);
         }
         var homeFood = foodAccess?.OwnConsumption ?? 0;
         var imputed = homeFood * foodTradePrice;
@@ -347,6 +372,21 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         }
         if (old.District?.Insurance is { } cover)
             spendingLimit = Math.Min(householdResources - cover.Reserve, spendingLimit - cover.Premium);
+        // Services change payer, not total output. Unfunded orders are not delivered.
+        var contractOrder = contracted * Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing;
+        var fees = Math.Min(contractOrder, Math.Max(0, spendingLimit - householdEnergyBill - foodBill - travelSpending));
+        var unmet = contractOrder - fees;
+        if (contracted > 0)
+        {
+            var providerWages = publicWages * contracted;
+            publicWages -= providerWages;
+            serviceWages += Math.Min(providerWages, fees);
+            var lostPay = Math.Max(0, providerWages - fees);
+            disposableIncome -= lostPay;
+            householdResources -= lostPay;
+            spendingLimit -= fees + lostPay;
+            government -= contractOrder;
+        }
         var affordableShare = plannedRetailBill > 0 ?
             Math.Clamp((spendingLimit - householdEnergyBill - foodBill - travelSpending) / plannedRetailBill, 0, 1) : 0;
         var postponed = Math.Clamp(-(adjustment?.ExpectedInflation ?? 0) * 2, 0, .06);
@@ -486,6 +526,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 delivered * (utility ? 32 : fullMix ? 17 : 29) * exchangeRate);
             privateServices = privateServices with { GrossOutput = privateServices.GrossOutput - electricity };
         }
+        if (fees > 0)
+            privateServices = privateServices with
+            {
+                GrossOutput = privateServices.GrossOutput + fees,
+                RealOutput = privateServices.RealOutput + fees / old.PriceIndex
+            };
         var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodTradePrice,
             region.EnergyProduction * energyPrice + electricity, government, productTaxes, defense.Spending + defense.Exports - defense.Imports,
             foodPurchased * (foodPrice - foodTradePrice))
@@ -504,7 +550,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var localSales = Math.Max(0, foodConsumed - homeFood + foodExports - outsideFood);
         var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice;
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
-        var householdConsumption = localHouseholdConsumption + travelSpending;
+        var householdConsumption = localHouseholdConsumption + travelSpending + fees;
         var aidReceipts = foodAid.ReceivedValueUsd * exchangeRate;
         var aidDispatches = foodAid.SentValueUsd * exchangeRate;
         var donatedConsumptionValue = foodAid.Received > 0 ? aidReceipts * donatedConsumption / foodAid.Received : 0;
@@ -521,7 +567,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             capitalServices * prices.Services);
         var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
         var realGdp = manufactured + providedServices + harvest * foodBasePrice - industrialTrade.ImportCost / prices.Industry
-            + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing
+            + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing - unmet / old.PriceIndex
             + (retailGoods + residentServices + travelServices) * effectiveSalesTax + (defense.Spending + defense.Exports - defense.Imports + publicOperatingCost + publicMaintenance) / old.PriceIndex;
         var depreciation = usableCapital * (CapitalDepreciation + .008 * disruption);
         var damagedCapital = (past?.CapitalRecovery?.Unrestored ?? past?.ConflictCapitalLoss ?? 0) + capitalLoss;
@@ -623,6 +669,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
                     staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss, staple?.IslandReserveMonths ?? 0, foodAccess)
+                { HouseholdStock = Math.Min(Math.Min(.35 * foodDemand, pantry), Math.Max(0, foodStock - importedStock)) }
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
@@ -630,7 +677,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             PendingCapital = pending,
             InstalledInvestment = publicInvestment + readyValue,
-            QuintileExpenses = groupPlan?.Settle(retailRevenue + residentTaxes, donatedConsumptionValue + imputed) ?? default,
+            ContractOrders = contractOrder,
+            ContractServices = fees,
+            QuintileExpenses = groupPlan?.Settle(retailRevenue + residentTaxes + fees, donatedConsumptionValue + imputed) ?? default,
             ProductionEntitlement = entitlement,
             DistributableDividends = calibratedMarket ? Math.Max(0, dividends) : 0
         };

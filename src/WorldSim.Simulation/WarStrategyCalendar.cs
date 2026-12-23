@@ -8,6 +8,18 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
 {
     private readonly Dictionary<string, long> population = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.Sum(r => r.Population));
     private readonly Dictionary<string, long> residents = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id, r => r.Population);
+    private readonly ILookup<string, string> neighbours = Borders(scenario);
+    private static ILookup<string, string> Borders(Scenario scenario)
+    {
+        var owners = ArmyFormations.RegionOwners(scenario);
+        return (scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.FleetOnly && !l.SeaCrossing)
+            .SelectMany(l => new[] { (owners[l.From], owners[l.To]), (owners[l.To], owners[l.From]) })
+            .Where(x => x.Item1 != x.Item2).Distinct().ToLookup(x => x.Item1, x => x.Item2);
+    }
+
+    internal static bool MaritimeObjective(double fleet, double rival, bool lift, bool border, bool maritimeClaim) =>
+        fleet >= 1 && (maritimeClaim || !border && lift && fleet >= Math.Max(2, rival * .35));
+
     private static double Points(double x) => Math.Clamp(x, 0, 100);
     private static double Strength(DefenseState? force) => (force?.ActivePersonnel ?? 0) *
         (.2 + .008 * (force?.Readiness ?? 0)) * (.35 + .65 * (force?.Stores?.Availability ?? 1));
@@ -104,7 +116,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var entry = old.GetValueOrDefault(id);
             if (entry == null || entry.Left != null)
             {
-                var feasible = Assessment(id, enemy, main != null || naval || OverseasCalendar.CanLift(scenario, id), state, forces, date);
+                var border = neighbours[id].Any(n => members.GetValueOrDefault(n) == enemy);
+                var lift = OverseasCalendar.CanLift(scenario, id);
+                var feasible = Assessment(id, enemy, border || main != null || naval || lift, state, forces, date);
                 var existential = !attack && !partner && (Microstates.Invaded(war) ||
                     Strength(rival) > Math.Max(1, Strength(force)) * 6 && main != null);
                 var grievance = war.Politics?.Cause ?? "";
@@ -117,7 +131,11 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     (_, false) => existential ? "National survival" : "Defend territory",
                     _ when feasible < 22 => "Limited action",
                     _ when grievance.Contains("economic", StringComparison.OrdinalIgnoreCase) => "Economic concessions",
-                    _ when naval || partner && major && main == null => "Maritime dominance",
+                    _ when partner && border => "Regional influence",
+                    _ when (naval || partner && major && main == null) && force != null &&
+                        MaritimeObjective(OverseasCalendar.Fleet(force), rival == null ? 0 : OverseasCalendar.Fleet(rival),
+                            lift, border, naval) => "Maritime dominance",
+                    _ when partner && main == null => lift ? "Weaken opponent" : "Limited action",
                     _ when area?.Kind == "Resources" => "Resource access",
                     _ when area?.Kind == "Community" => "Unification",
                     _ when main != null => "Territorial control",
@@ -154,7 +172,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var baseStrength = Math.Max(1, start.EnemyStrength);
             var weakening = Points(100 * (1 - Strength(rival) / baseStrength));
             var enemyContraction = start.EnemyOutput <= 0 ? 0 : Points(100 * (1 - Output(opponent) / start.EnemyOutput));
-            var balance = (war.Campaign?.ForMember(id).Theatre?.SeaBalance ?? 0) * (attack ? 1 : -1);
+            var balance = (war.Campaign?.ForMember(id).SeaBalance ?? 0) * (attack ? 1 : -1);
             var fought = history.FirstContact.HasValue;
             var navalDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays;
             var alliedControl = Points(100 - Loss(side));

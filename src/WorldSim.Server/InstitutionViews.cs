@@ -2,10 +2,20 @@ using WorldSim.Core;
 
 namespace WorldSim.Server;
 
+internal sealed record ServiceReformView(string Stage, double Progress, double Opposition, DateOnly? Poll, double? Yes)
+{
+    internal static ServiceReformView Describe(ContractReform reform) =>
+        new(reform.Stage, reform.Progress, reform.Opposition, reform.Poll, reform.Yes);
+}
+
 internal sealed record InstitutionView(string Form, string Succession, string Legislature, string Executive,
     bool Estimated, double Capacity, InstitutionRules Laws, InstitutionRules Practice, DateOnly Since, string? Arrangement,
     PoliticalPreferences Preferences, PoliticalProgramView[] Programs, DateOnly? EffectiveOn, double? TransitionProgress,
-    string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence, AccessState? Access, string? TradePartner, string? EconomicZone);
+    string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence, AccessState? Access, string? TradePartner, string? EconomicZone)
+{
+    public ServiceReformView? ServiceReform { get; init; }
+    public IReadOnlyDictionary<string, ServiceReformView>? RegionalContracts { get; init; }
+}
 
 internal sealed record PoliticalProgramView(string Affiliation, double EconomicFreedom, double SocialProgress);
 
@@ -65,14 +75,20 @@ internal static class InstitutionViews
                 goals.Sum(goal => goal.Seats * goal.Platform.SocialProgress) / total);
         }
         var order = current?.Government;
-        return new(order?.Form ?? opening.Form, order is { NewConstitution: true } ? order.System : opening.Succession,
-            order?.Suspended == true ? "Suspended" : order?.NewConstitution == true ? "National Assembly" : opening.Legislature,
-            order?.NewConstitution == true ? order.Authority : opening.Executive, true, opening.Capacity,
+        var contractual = current?.ContractReform is { Progress: 1 } && !current.HasState;
+        return new(contractual ? "Anarcho-capitalism" : order?.Form ?? opening.Form,
+            contractual ? "Not applicable" : order is { NewConstitution: true } ? order.System : opening.Succession,
+            contractual ? "Not applicable" : order?.Suspended == true ? "Suspended" : order?.NewConstitution == true ? "National Assembly" : opening.Legislature,
+            contractual ? "Contractual providers" : order?.NewConstitution == true ? order.Authority : opening.Executive, true, opening.Capacity,
             current?.Laws ?? opening.Laws, current?.Practice ?? opening.Practice,
             current?.Since ?? default, current?.Arrangement, opening.Preferences, parties,
             current?.Transition?.EffectiveOn, current?.Transition?.Progress, current?.LastChangeId, compromise,
             country.InstitutionEvidence is not null, state.Access, country.Access?.Patron,
-            country.Regions.FirstOrDefault(r => r.Id == country.Access?.Zone)?.Name);
+            country.Regions.FirstOrDefault(r => r.Id == country.Access?.Zone)?.Name)
+        {
+            ServiceReform = current?.ContractReform is { } reform ? ServiceReformView.Describe(reform) : null,
+            RegionalContracts = current?.RegionalContracts?.ToDictionary(p => p.Key, p => ServiceReformView.Describe(p.Value))
+        };
     }
 
     public static RegionalBallotView? Ballot(CountryDefinition country, RegionalBallot? ballot)

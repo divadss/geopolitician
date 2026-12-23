@@ -50,12 +50,16 @@ public sealed record Manifesto(double Market, double Taxes, double Welfare, doub
     double Openness, double Integration, double Environment, double Devolution, double Liberties,
     double Secularism, double Defence)
 {
+    // Desired scope of compulsory government, independent of social and market freedoms.
+    public double StateScope { get; init; } = Math.Clamp(.4 * Welfare + .3 * Taxes + .3 * Defence, 25, 95);
+
     public double Distance(Manifesto other) =>
         (Math.Abs(Market - other.Market) + Math.Abs(Taxes - other.Taxes) + Math.Abs(Welfare - other.Welfare)
         + Math.Abs(Progress - other.Progress) + Math.Abs(Migration - other.Migration) + Math.Abs(Openness - other.Openness)
         + Math.Abs(Integration - other.Integration) + Math.Abs(Environment - other.Environment)
         + Math.Abs(Devolution - other.Devolution) + Math.Abs(Liberties - other.Liberties)
-        + Math.Abs(Secularism - other.Secularism) + Math.Abs(Defence - other.Defence)) / 12;
+        + Math.Abs(StateScope - other.StateScope)
+        + Math.Abs(Secularism - other.Secularism) + Math.Abs(Defence - other.Defence)) / 13;
 }
 
 public sealed record Politician(string Name, int Age, double Health, double Experience, double Ambition, double Appeal);

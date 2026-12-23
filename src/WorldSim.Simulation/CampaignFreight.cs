@@ -17,6 +17,22 @@ internal static class CampaignFreight
     internal static double People(DefenseState force, DeploymentLogisticsPolicy policy) =>
         force.Deployment == null ? policy.DailyTransportCapacity : Capacity(force) / StandardLoad;
 
+    private const int CarriedDays = 14;
+
+    // Once a long voyage has actually left for an assigned landing, feed
+    // the following supply line one day at a time. An offshore reserve
+    // without an assigned beach continues drawing rations aboard ship.
+    internal static int AdvanceDays(ArmyFormation group)
+    {
+        if (group.Mission?.Lift is not
+            {
+                Mode: "port", Returning: false, Remaining: > 0,
+                LandingBattle: not null, Approach: null
+            } lift ||
+            lift.Loaded < group.Personnel + (lift.Freight == null ? lift.Cargo : 0)) return 0;
+        return Math.Max(0, Math.Min(lift.VoyageDays - CarriedDays, lift.VoyageDays - lift.Remaining + 1));
+    }
+
     // A landing party and the next wave can share a destination. Only the
     // disembarked fraction needs a return supply line. The remainder eats
     // aboard and builds up its carried stock, all from the same paid tonnage.
@@ -32,7 +48,7 @@ internal static class CampaignFreight
             {
                 atSea += group.Personnel;
                 if (!lift.Returning && lift.Loaded >= group.Personnel)
-                    carried += group.Personnel * (double)Math.Min(14, lift.VoyageDays);
+                    carried += group.Personnel * (double)(Math.Min(CarriedDays, lift.VoyageDays) + AdvanceDays(group));
             }
         }
         var fraction = Math.Clamp(atSea / people, 0, 1);
@@ -53,13 +69,12 @@ internal static class CampaignFreight
     }
 
     internal static FieldCargo Dispatch(MovementDay day, string country, IEnumerable<ArmyFormation> troops,
-        (double Aboard, int Days, double Carry) voyage, FieldCargo incoming, ImmutableArray<FreightShipment>.Builder pending)
+        (double Aboard, int Days, double Carry) voyage, FieldCargo incoming, ImmutableArray<FreightShipment>.Builder pending,
+        FieldCargo advance = default)
     {
         if (incoming.Tons <= 0) return default;
         var immediate = incoming.Scale(voyage.Aboard);
         var dispatch = incoming.Scale(1 - voyage.Aboard);
-        if (dispatch.Tons <= 0) return immediate;
-
         void Send(string? beach, int days, FieldCargo cargo, FreightLeg? leg = null)
         {
             if (days == 0 && beach == null) immediate = immediate.Plus(cargo);
@@ -69,6 +84,30 @@ internal static class CampaignFreight
                 pending.Add(new(due, cargo) { Shore = beach, Sea = leg != null, Leg = leg });
             }
         }
+
+        // Carve the follow-up shipment out of today's paid allocation.
+        // Leave the troops their own daily ration before sending any surplus.
+        if (advance.Tons > 0 && immediate.Tons > advance.Tons)
+        {
+            var outbound = troops.Where(g => g.Mission?.Lift is { Remaining: > CarriedDays } &&
+                AdvanceDays(g) > 0).ToArray();
+            var people = outbound.Sum(g => g.Personnel);
+            if (people > 0)
+            {
+                var supplies = advance.Minimum(advance.ShortOf(immediate));
+                immediate = supplies.ShortOf(immediate);
+                foreach (var group in outbound)
+                {
+                    var mission = group.Mission!;
+                    var lift = mission.Lift!;
+                    Send(day.Beach(country, mission.BattleId), lift.VoyageDays,
+                        supplies.Scale(group.Personnel / (double)people),
+                        new(lift.Terminal, lift.ReceivingTerminal, day.Date,
+                            lift.VoyageDays - (lift.Onward?.Length ?? 0), null));
+                }
+            }
+        }
+        if (dispatch.Tons <= 0) return immediate;
 
         // Separate mixed routes before charging the beach. A short air route
         // must neither bypass a sea queue nor be held up by it.
@@ -239,7 +278,8 @@ internal static class CampaignFreight
             var incoming = missing.Scale(Math.Clamp(budget[region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
             spent += (incoming.Tons + fromDepot.Tons) / StandardLoad;
             var pending = (prior.GetValueOrDefault(region)?.Warehouse?.OnRoute ?? []).ToBuilder();
-            incoming = Dispatch(day, id, loads[region], sailing[region], incoming, pending);
+            incoming = Dispatch(day, id, loads[region], sailing[region], incoming, pending,
+                cargo[region].Scale(sailing[region].Aboard));
             double shoreTons = 0;
             if (paths.Contains(region)) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
             result[region] = CampaignModel.Consume(stock[region], incoming, local[region], cargo[region],

@@ -214,7 +214,10 @@ public sealed partial class WorldIntegrationTests
         Assert.True(exposed.ImportStress > Settle(20).ImportStress);
         Assert.True(exposed.Flight > stable.Flight);
         Assert.True(exposed.Sectors.Sum(s => s.Orders) < stable.Sectors.Sum(s => s.Orders));
-        Assert.Equal(consumer.Progress!.Course!.Adopted, exposed.Adopted);
+        // The political calendar can independently trigger a review in March.
+        // Compare both import volumes on the same day under the same government.
+        Assert.Equal(stable.Adopted, exposed.Adopted);
+        Assert.Equal(stable.Reviews, exposed.Reviews);
         var armed = NationalPlanning.Close(consumer, consumer, date, true, .5, new Dictionary<string, double>(),
             partners, ImmutableArray.CreateBuilder<WorldEvent>());
         Assert.Equal("Security", armed.Priority);

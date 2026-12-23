@@ -104,14 +104,19 @@ public sealed partial class WorldIntegrationTests
         var crew = new ArmyFormation("crew", depot, MilitaryBranch.Land, 4000, EquipmentPurchaseId: purchase.Id);
         force = force with { EquipmentPurchases = [purchase], Composition = force.Composition! with { Formations = [crew] } };
         var side = new FieldForce(4000, 4000, 0, .8, .8, .8, 1, .5, 0, 0, .5, .5, 0, 0, 16, 0, 1, 50, .5, 0, 0, 0, 1000, 0, 0);
-        var line = new FieldFront(world.Date, "Isolated", 20, 100, .4, .8, .1, 1, side, side, [new(.4, .5, 0, 0)], .4, .1, .2);
+        var fields = new FieldOperations(Scenario, Scenario.Security!.FormationNetwork!);
+        var issued = new FieldLot("RUS", crew.Id, purchase.Type.ToString(), 60, 1000, 0, 0, 4, .6, 0, .8, purchase.Id);
+        var opposition = Kit([]) with { Units = [new("UKR", "guard", 1000, 0, 0, "land", 0, 0)] };
+        var line = new FieldFront(world.Date, "Isolated", 20, 100, .4, .8, .1, 1,
+            side with { Report = Kit([issued]) }, side with { Report = opposition },
+            [new(.4, .5, 0, 0) { Hours = 16, Intensity = 1, EngagedA = 4000, EngagedB = 1000 }], .4, .1, .2);
+        line = line with { Left = fields.CloseField(line, ConflictSide.A, "test") };
         var day = new BattleDay("test", world.Date, "Active", 0, 0, 4, null, "Isolated",
             Calculation: new(0, 0, 0, 0, 0, 0, 1, 0),
             Participation: [new("RUS", ConflictSide.A, 1, 50, 50, null, 4000),
                 new("UKR", ConflictSide.B, .01, 50, 50, null, 1000)])
         { Line = line };
         var security = world.Security with { Defense = [force, world.Security.Defense.Single(d => d.CountryId == "UKR")], BattleUpdates = [day] };
-        var fields = new FieldOperations(Scenario, Scenario.Security!.FormationNetwork!);
         var result = fields.Inventory(security, world.Date);
         var unit = result.Defense[0];
         var loss = unit.EquipmentPurchases!.Value[0].FieldLoss!;

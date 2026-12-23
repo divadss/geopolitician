@@ -25,6 +25,7 @@ internal static class CivicExposure
             "Confidence crisis" => .34,
             _ => 0
         };
+        trigger = Math.Max(trigger, .85 * Nutrition.Risk(r));
         // Persistent hardship raises vulnerability, but a quiet region needs a trigger for a large shock.
         var tension = Math.Clamp(local * conflict + grievance * (.6 + .4 * Math.Max(conflict, trigger)) + trigger, 0, 1);
         var draw = RandomEventCalendar.Sample(seed, date, "civil-unrest", r.Id);

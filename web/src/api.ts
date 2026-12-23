@@ -282,6 +282,14 @@ export interface SectorAccounts {
 }
 
 export interface FoodAccounts {
+  restrictedReport?: number
+  householdStock?: number
+  access?: { lower: number; middle: number; upper: number } | null
+  nutrition?: {
+    reportedStage: number; months: number; deficit: number; wasting: number
+    aidRequested: boolean; aidBlocked: boolean; priorityMeals: number; informalPremium: number
+    directDeaths: number; diseaseDeaths: number; totalDirectDeaths: number; totalDiseaseDeaths: number
+  }
   islandReserveMonths?: number
   demand: number
   harvest: number
@@ -807,7 +815,17 @@ export interface PoliticalRules {
   providerChoice: number
 }
 
+interface ServiceReform {
+  stage: string
+  progress: number
+  opposition: number
+  poll: string | null
+  yes: number | null
+}
+
 export interface InstitutionProfile {
+  serviceReform?: ServiceReform | null
+  regionalContracts?: Record<string, ServiceReform> | null
   access?: {
     isolation: number; exit: number; entry: number; residence: number; censorship: number
     planning: number; rationing: number; fear: number; grievance: number; informalShare: number
@@ -1881,7 +1899,19 @@ export interface BattleDetail {
   battle: { id: string; openedOn: string; status: string; score: number; activeDays: number; calendarDays: number
     ceasefireUntil: string | null; closedOn: string | null; outcome: string | null; latest: BattleDay | null }
 }
+export interface FieldEquipmentReport {
+  lots: { country: string; formation: string; role: string; grade: number; ready: number; transit: number; reserve: number; arrived?: number }[]
+  units: { country: string; formation: string; present: number; incoming: number; arrived: number; mode: string; days: number; integrating: number }[]
+  incidents: { country: string; role: string; destroyed: number; abandoned: number; light: number; medium: number; heavy: number; breakdown: number; captor?: string }[]
+  ammunition: { class: string; balance: number; days: number; used: number }[]
+  workshops?: { country: string; role: string; repairs: number }[]
+  decision: string; mobility: number; protection: number; compatibility: number; distribution: number
+  counterBattery: number; firepower: number; armour: number; suppression: number; coordination: number
+  attackDrones: number; fpv: number; engineers: number; recovery: number; precision: number
+  reservePersonnel?: number; requested?: number
+}
 export interface FieldForce {
+  report?: FieldEquipmentReport | null
   posture?: string; doctrine?: string; supplyRoute?: string[]; travelDays?: number
   nightShare?: number; drones?: number; jamming?: number; airDefence?: number; airDefenceSystems?: number; escort?: number; sorties?: number
   cutOffDays?: number; congestion?: number
