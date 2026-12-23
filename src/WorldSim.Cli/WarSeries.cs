@@ -22,6 +22,23 @@ internal static class WarSeries
             ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730)
     ];
 
+    internal static int Profile(string[] args)
+    {
+        if (args.Length != 5 || !int.TryParse(args[3], out var seed) ||
+            !int.TryParse(args[4], out var days) || days < 1 ||
+            (args[2] != "control" && !Cases.Any(x => x.Name == args[2])))
+        {
+            Console.Error.WriteLine("profile-war <world.json> <control|" + string.Join('|', Cases.Select(x => x.Name)) + "> <seed> <days>");
+            return 2;
+        }
+        var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        if (args[2] != "control") state = Declare(scenario, engine, state, Cases.Single(x => x.Name == args[2]), []);
+        SimulationProfile.Run(engine, days, state);
+        return 0;
+    }
+
     internal static int Run(string[] args)
     {
         if (args.Length != 4 || !int.TryParse(args[3], out var seed) ||
@@ -36,46 +53,8 @@ internal static class WarSeries
         var engine = new WorldEngine(scenario, false, CalibrationParameters.Default);
         var world = engine.Create();
         var ids = new HashSet<string>();
+        world = Declare(scenario, engine, world, c, ids);
         var regions = scenario.Countries.Single(x => x.Id == c.Enemy).Regions.Select(r => r.Id).ToHashSet();
-        var network = scenario.Security!.FormationNetwork!;
-        var routes = new FormationRoutes(scenario, network);
-        var coast = network.LandingRegions().ToHashSet();
-        var owners = ArmyFormations.RegionOwners(scenario);
-        foreach (var actor in scenario.Countries.Where(x => x.Id != c.Enemy && (c.Actor == "*" || x.Id == c.Actor))
-            .OrderBy(x => x.Id, StringComparer.Ordinal))
-        {
-            world = engine.Declare(world, actor.Id, c.Enemy, null);
-            var original = WorldEngine.Pair(scenario, world.Security!, actor.Id, c.Enemy)!;
-            if (original.Initiator != actor.Id || original.WarSince == null || !ids.Add(original.Id))
-                throw new InvalidDataException(actor.Id);
-            var w = original;
-            if (c.Attack != null)
-            {
-                var joint = c.Attack.Select(id => new WarPartner(id, actor.Id, actor.Id, world.Date, "Diplomatic agreement", true))
-                    .Concat((c.Defence ?? []).Select(id => new WarPartner(id, c.Enemy, c.Enemy, world.Date, "Diplomatic agreement", true)));
-                w = w with { Partners = [.. joint.Concat(w.Partners ?? []).DistinctBy(m => m.CountryId)] };
-            }
-            if (c.Name is "global" or "islands")
-            {
-                var origin = actor.Regions.MaxBy(r => r.Population)!.Id;
-                var adjacent = network.Links.Where(l => !l.FleetOnly && !l.SeaCrossing)
-                    .Select(l => owners.GetValueOrDefault(l.From) == actor.Id ? l.To :
-                        owners.GetValueOrDefault(l.To) == actor.Id ? l.From : "").Where(regions.Contains).ToHashSet();
-                var goal = c.Name == "islands" ? "FLK" : regions.Where(r => adjacent.Count > 0 ? adjacent.Contains(r) : coast.Contains(r))
-                    .OrderBy(r => routes.Distance(origin, r)).ThenBy(r => r, StringComparer.Ordinal).First();
-                if (!regions.Contains(goal)) throw new InvalidDataException(goal);
-                var strategy = w.Chronicle!.Strategy!;
-                var members = strategy.Members.Where(m => c.Name != "global" || m.Country == actor.Id || m.Country == c.Enemy);
-                w = w with { Partners = c.Name == "global" ? null : w.Partners, Chronicle = w.Chronicle with
-                {
-                    Strategy = strategy with { Character = strategy.Character | WarCharacter.Territorial,
-                        Members = [.. members.Select(m => m.Country == actor.Id ? m with { Primary = new("Territorial control", goal, 75, 0) } : m)] }
-                } };
-            }
-            var security = world.Security! with { Disputes = world.Security!.Disputes.Replace(original, w) };
-            world = world with { Security = c.Attack != null ? IntelligenceCalendar.OnDeclaration(security, world.Date) : security };
-        }
-        if (ids.Count != (c.Actor == "*" ? 197 : 1)) throw new InvalidDataException("Missing declaration");
         var times = new Dictionary<string, double>();
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, l) =>
@@ -196,5 +175,53 @@ internal static class WarSeries
             }));
         }
         return 0;
+    }
+
+    internal static WorldState WorldConflict(Scenario scenario, WorldEngine engine, WorldState world) =>
+        Declare(scenario, engine, world, Cases.Single(x => x.Name == "world"), []);
+
+    private static WorldState Declare(Scenario scenario, WorldEngine engine, WorldState world, Case c, HashSet<string> ids)
+    {
+        var regions = scenario.Countries.Single(x => x.Id == c.Enemy).Regions.Select(r => r.Id).ToHashSet();
+        var network = scenario.Security!.FormationNetwork!;
+        var routes = new FormationRoutes(scenario, network);
+        var coast = network.LandingRegions().ToHashSet();
+        var owners = ArmyFormations.RegionOwners(scenario);
+        foreach (var actor in scenario.Countries.Where(x => x.Id != c.Enemy && (c.Actor == "*" || x.Id == c.Actor))
+            .OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            world = engine.Declare(world, actor.Id, c.Enemy, null);
+            var original = WorldEngine.Pair(scenario, world.Security!, actor.Id, c.Enemy)!;
+            if (original.Initiator != actor.Id || original.WarSince == null || !ids.Add(original.Id))
+                throw new InvalidDataException(actor.Id);
+            var w = original;
+            if (c.Attack != null)
+            {
+                var joint = c.Attack.Select(id => new WarPartner(id, actor.Id, actor.Id, world.Date, "Diplomatic agreement", true))
+                    .Concat((c.Defence ?? []).Select(id => new WarPartner(id, c.Enemy, c.Enemy, world.Date, "Diplomatic agreement", true)));
+                w = w with { Partners = [.. joint.Concat(w.Partners ?? []).DistinctBy(m => m.CountryId)] };
+            }
+            if (c.Name is "global" or "islands")
+            {
+                var origin = actor.Regions.MaxBy(r => r.Population)!.Id;
+                var adjacent = network.Links.Where(l => !l.FleetOnly && !l.SeaCrossing)
+                    .Select(l => owners.GetValueOrDefault(l.From) == actor.Id ? l.To :
+                        owners.GetValueOrDefault(l.To) == actor.Id ? l.From : "").Where(regions.Contains).ToHashSet();
+                var goal = c.Name == "islands" ? "FLK" : regions.Where(r => adjacent.Count > 0 ? adjacent.Contains(r) : coast.Contains(r))
+                    .OrderBy(r => routes.Distance(origin, r)).ThenBy(r => r, StringComparer.Ordinal).First();
+                if (!regions.Contains(goal)) throw new InvalidDataException(goal);
+                var strategy = w.Chronicle!.Strategy!;
+                var members = strategy.Members.Where(m => c.Name != "global" || m.Country == actor.Id || m.Country == c.Enemy);
+                w = w with { Partners = c.Name == "global" ? null : w.Partners, Chronicle = w.Chronicle with
+                {
+                    Strategy = strategy with { Character = strategy.Character | WarCharacter.Territorial,
+                        Members = [.. members.Select(m => m.Country == actor.Id ? m with { Primary = new("Territorial control", goal, 75, 0) } : m)] }
+                } };
+            }
+            var security = world.Security! with { Disputes = world.Security!.Disputes.Replace(original, w) };
+            world = world with { Security = c.Attack != null ? IntelligenceCalendar.OnDeclaration(security, world.Date) : security };
+        }
+        if (ids.Count != (c.Actor == "*" ? 197 : 1)) throw new InvalidDataException("Missing declaration");
+        return world;
     }
 }

@@ -51,7 +51,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
 
     public static bool CanLift(Scenario scenario, string country)
     {
-        var regions = scenario.Countries.First(c => c.Id == country).Regions;
+        var regions = ScenarioIndex.For(scenario).Countries[country].Regions;
         return scenario.Id == "world-2000" && scenario.Security?.FormationNetwork != null &&
             scenario.CivilTransport?.Terminals.Any(t => (t.Mode == "port" || t.Mode == "airport" &&
                 t.MonthlyCapacity.Passengers > 0) && regions.Any(r => r.Id == t.RegionId)) == true;
@@ -260,11 +260,12 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         } && supported.ContainsKey(g.Mission.BattleId))
             .GroupBy(g => g.Mission!.BattleId).ToDictionary(g => g.Key, g => g.Sum(u =>
                 u.Mission!.Lift!.Arrived ? u.Personnel : Math.Min(u.Personnel, u.Mission.Lift.Unloaded)));
+        // Snapshot before withdrawals, unloading and reservation changes.
+        var byMission = groups.Where(g => g.Mission?.Lift != null).ToLookup(g => g.Mission!.BattleId);
         var beaches = campaigns.Where(c => c.Theatre != null && c.LandingBattle != null)
             .DistinctBy(c => c.Id).ToDictionary(c => c.Id, c =>
             {
-                var ready = groups.Where(g => g.Mission?.BattleId == c.Id &&
-                    g.Mission.Lift is { Arrived: true, Mode: "port" }).ToArray();
+                var ready = byMission[c.Id].Where(g => g.Mission!.Lift is { Arrived: true, Mode: "port" }).ToArray();
                 return (Ashore: ready.Where(g => g.Mission!.Lift!.LandingBattle == c.LandingBattle).Sum(g => g.Personnel),
                     Offshore: ready.Where(g => g.Mission!.Lift!.LandingBattle == null).Sum(g => g.Personnel));
             });
@@ -431,7 +432,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 if (victory) continue;
                 if (zone != null)
                 {
-                    var area = scenario.Countries.SelectMany(c => c.Regions).First(r => r.Id == zone.RegionId);
+                    var area = ScenarioIndex.For(scenario).Regions[zone.RegionId];
                     var needed = OccupationSecurity.Required(area, zone.Resistance);
                     var held = retained.GetValueOrDefault(zone.RegionId);
                     var counter = activeFronts.FirstOrDefault(x => x.RegionId == zone.RegionId);

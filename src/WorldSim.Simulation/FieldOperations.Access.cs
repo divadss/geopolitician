@@ -58,7 +58,7 @@ internal sealed partial class FieldOperations
         if (stalled == null) return war;
 
         var goal = WarStrategyCalendar.Target(war, attacker);
-        var target = scenario.Countries.First(c => c.Id == defender).Regions.Select(r => r.Id)
+        var target = ScenarioIndex.For(scenario).Countries[defender].Regions.Select(r => r.Id)
             .Where(r => !day.Blocked(r) && !day.Contested.Contains(r) &&
                 day.Controllers.GetValueOrDefault(r, defender) == defender &&
                 land[r].Any(n => owners[n] == attacker && !day.Blocked(n) && !day.Contested.Contains(n) &&

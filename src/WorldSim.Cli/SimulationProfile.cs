@@ -12,35 +12,54 @@ namespace WorldSim.Cli;
 
 internal static class SimulationProfile
 {
-    public static void Run(WorldEngine engine, int days)
+    public static void Run(WorldEngine engine, int days, WorldState? initial = null)
     {
-        var state = engine.Create();
-        var phases = new List<(string Name, double Ms)>();
+        var state = initial ?? engine.Create();
+        var phases = new Dictionary<string, double>();
+        using var process = Process.GetCurrentProcess();
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, source) =>
         {
-            if (instrument.Meter.Name == "WorldSim.Simulation" && instrument.Name == "worldsim.month.phase")
+            if (instrument.Meter.Name == "WorldSim.Simulation" &&
+                (instrument.Name == "worldsim.month.phase" || initial != null &&
+                    instrument.Name is "worldsim.military.phase" or "worldsim.military.detail"))
                 source.EnableMeasurementEvents(instrument);
         };
-        listener.SetMeasurementEventCallback<double>((_, ms, tags, _) =>
+        listener.SetMeasurementEventCallback<double>((instrument, ms, tags, _) =>
         {
             foreach (var tag in tags)
-                if (tag is { Key: "phase", Value: string name }) phases.Add((name, ms));
+                if (tag is { Key: "phase", Value: string name }) {
+                    var key = instrument.Name switch
+                    {
+                        "worldsim.month.phase" => "month." + name,
+                        "worldsim.military.phase" => "military." + name,
+                        _ => "detail." + name
+                    };
+                    phases[key] = phases.GetValueOrDefault(key) + ms;
+                }
         });
         listener.Start();
         Console.WriteLine("date,operation,ms,allocated_bytes");
         for (var i = 0; i < days; i++)
         {
             phases.Clear();
+            var pauses = GC.GetTotalPauseDuration();
             var before = GC.GetTotalAllocatedBytes(precise: true);
             var start = Stopwatch.GetTimestamp();
             state = engine.Advance(state, shockEnabled: true);
             var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             var allocated = GC.GetTotalAllocatedBytes(precise: true) - before;
-            var operation = phases.Count == 0 ? "day" : "month";
+            var operation = phases.Keys.Any(k => k.StartsWith("month.", StringComparison.Ordinal)) ? "month" : "day";
             Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},{operation},{elapsed:F3},{allocated}"));
+            if (initial != null)
+            {
+                process.Refresh();
+                var gc = GC.GetTotalPauseDuration() - pauses;
+                Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},gc,{gc.TotalMilliseconds:F3},"));
+                Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},peak-rss,,{process.PeakWorkingSet64}"));
+            }
             foreach (var (phase, ms) in phases)
-                Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},month.{phase},{ms:F3},"));
+                Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},{phase},{ms:F3},"));
         }
 
         Console.Error.WriteLine($"World SHA-256 {Fingerprint(state)}");
@@ -61,7 +80,7 @@ internal static class SimulationProfile
     {
         Converters =
         {
-            new OrderedKeys<long>(), new OrderedKeys<int>(), new OrderedKeys<BilateralScore>(),
+            new OrderedKeys<double>(), new OrderedKeys<long>(), new OrderedKeys<int>(), new OrderedKeys<BilateralScore>(),
             new OrderedKeys<RegionalEffect>(), new OrderedKeys<CoastalCell>(), new OrderedKeys<NuclearPosition>()
         }
     };

@@ -21,14 +21,17 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     private readonly long _budget = Budget(configuration);
     private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget(configuration) });
     private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
-    private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null);
+    private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null, string? Panel = null);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
-    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool), Lazy<byte[]>> _patches = new();
+    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool, bool), Lazy<byte[]>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
         public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
         // Reserve headroom for the projection and a possible full response.
-        public long Weight => 2_000_000L + View.MilitaryMarkers.Count * 900L +
+        public long Weight => 1_100_000L + View.Countries.Count * 3200L +
+            View.MilitaryMarkers.Count * 900L + View.Journeys.Sum(j => 740L + j.Path.Count * 160L) +
+            View.Countries.Sum(c => (c.EconomyReport?.Links?.Series.Count ?? 0) * 280L +
+                (c.Politics?.Parties.Length ?? 0) * 3600L) +
             (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
                 transport.Movements.Count * 600L + (transport.Maritime?.Shipments.Length ?? 0) * 500L : 0) +
             (View.FoodMarket?.Routes.Count ?? 0) * 512L +
@@ -94,7 +97,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     {
         var s = key.Scope;
         var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric,
-            s.LocalFood, s.LocalTransport, s.Site, regionalForcesOnly: s.Overview && s.Territory == null);
+            s.LocalFood, s.LocalTransport, s.Site, regionalForcesOnly: s.Overview && s.Territory == null, panel: s.Panel);
         return s.Overview && s.Layers.HasFlag(Layers.Forces) ? Overview(view, s.Territory) : view;
     });
 
@@ -119,8 +122,10 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if (site?.Length > 160) return Results.BadRequest();
         localFood &= territory != null && layers.HasFlag(Layers.Food);
         localTransport &= layers.HasFlag(Layers.Transport) && (territory != null || !string.IsNullOrEmpty(site));
+        var panel = response.HttpContext.Request.Query["panel"].ToString();
+        if (panel is not ("" or "basic" or "economy" or "politics")) return Results.BadRequest();
         var scope = new Scope(run.BranchId, archive, territory, layers, metric, overview,
-            localFood, localTransport, localTransport ? site : null);
+            localFood, localTransport, localTransport ? site : null, territory == null || panel == "" ? null : panel);
         var key = new Key(scope, run.World.Revision, run.Paused, run.Speed);
         // Retain a valid baseline for this request even if inserting the new
         // projection displaces it from the shared cache.
@@ -150,7 +155,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         {
             var headers = response.HttpContext.Request.Headers;
             var diff = Patch(old, current, headers["X-Country-Fields"] == "1",
-                !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1", headers["X-Journey-Fields"] == "1");
+                !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1", headers["X-Journey-Fields"] == "1",
+                headers["X-Nested-Fields"] == "1");
             reason = "size";
             if (!current.Body.IsValueCreated || diff.Length < current.Body.Value.Length)
             {
@@ -159,42 +165,59 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             }
         }
         response.Headers["X-View-Full"] = reason;
-        Interlocked.Increment(ref BackendMetrics.Full);
+        BackendMetrics.RecordFull(reason);
         return Json(response, current.Body.Value);
     }
 
-    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false)
+    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false, bool nested = false)
     {
-        var pair = (old.Token, current.Token, countryFields, spans, journeys);
+        var pair = (old.Token, current.Token, countryFields, spans, journeys, nested);
         if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
         var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
         {
             // Another request may have finished and removed its pending
             // entry between the first cache check and GetOrAdd.
             if (_cache.TryGetValue(pair, out byte[]? ready)) return ready!;
-            var bytes = Diff(old, current, countryFields, spans, journeys);
-            return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
+            var bytes = Diff(old, current, countryFields, spans, journeys, nested);
+            return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + bytes.Length / 3 + 256)
                 .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
         }));
         try { return pending.Value; }
-        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool), Lazy<byte[]>>(pair, pending)); }
+        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool, bool), Lazy<byte[]>>(pair, pending)); }
+    }
+
+    private static readonly ConditionalWeakTable<IReadOnlyList<MilitaryMarkerView>, Lazy<MarkerIndex>> Markers = new();
+    private sealed class MarkerIndex(IReadOnlyList<MilitaryMarkerView> markers)
+    {
+        public readonly ILookup<string, MilitaryMarkerView> Detail =
+            markers.Where(m => !m.ApproximateSite).ToLookup(m => m.CountryId);
+        public readonly HashSet<string> Anchors = markers.Select(m => m.Territory.Id).ToHashSet();
+        public readonly MilitaryMarkerView[] Totals = Summarize(markers, null);
+
+        public static MilitaryMarkerView[] Summarize(IReadOnlyList<MilitaryMarkerView> rows, string? territory) =>
+            [.. rows.Where(m => !m.ApproximateSite && !m.National && m.Personnel > 0)
+                .OrderByDescending(m => m.Territory.Id == territory).ThenByDescending(m => m.Personnel)
+                .GroupBy(m => m.CountryId)
+                .Select(g => g.First() with { Service = "Summary", Personnel = g.Sum(m => m.Personnel) })];
     }
 
     private static WorldView Overview(WorldView view, string? territory)
     {
-        var selected = territory == null ? null : view.Countries.FirstOrDefault(c =>
+        var index = Markers.GetValue(view.MilitaryMarkers, static rows => new(() => new(rows))).Value;
+        if (territory == null) return view with { MilitaryMarkers = index.Totals };
+        var selected = view.Countries.FirstOrDefault(c =>
             c.Id == territory || c.Regions.Any(r => r.Id == territory))?.Id;
-        // Match the map's stable ordering and fallback anchor for each badge.
-        var totals = view.MilitaryMarkers.Where(m => m.CountryId != selected && !m.ApproximateSite && !m.National && m.Personnel > 0)
-            .OrderByDescending(m => m.Territory.Id == territory).ThenByDescending(m => m.Personnel)
-            .GroupBy(m => m.CountryId)
-            .Select(g => g.First() with { Service = "Summary", Personnel = g.Sum(m => m.Personnel) });
-        var detail = view.MilitaryMarkers.Where(m => m.CountryId == selected && !m.ApproximateSite);
-        return view with { MilitaryMarkers = [.. totals, .. detail] };
+        // A selected region can change both the badge anchor and its stable sorting order.
+        var totals = index.Anchors.Contains(territory) ? MarkerIndex.Summarize(view.MilitaryMarkers, territory) : index.Totals;
+        if (selected == null) return view with { MilitaryMarkers = totals };
+        return view with { MilitaryMarkers = [.. totals.Where(m => m.CountryId != selected), .. index.Detail[selected]] };
     }
 
     private sealed record RowDelta(Dictionary<string, object?> Set,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Remove);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Remove,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Rows? Regions = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SeriesTail? Series = null);
+    private sealed record SeriesTail(int Offset, EconomicSample[] Samples);
     private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, RowDelta>? Fields = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<int[]>? Spans = null,
@@ -208,12 +231,16 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] JourneyFields =
         [.. Web.GetTypeInfo<JourneyView>().Properties.Where(p => p.Get != null)];
 
+    private static readonly ConcurrentDictionary<Type, Func<object, object?>[]> Readers = new();
+
     // Compare the public projection directly. Records with the same nested
     // references take the fast path. Rebuilt collections compare by value.
     private static bool Same(object? x, object? y, int depth = 0)
     {
         if (Equals(x, y)) return true;
         if (x == null || y == null || x.GetType() != y.GetType() || x is string || depth >= 16) return false;
+        if (x is System.Collections.ICollection xc && y is System.Collections.ICollection yc && xc.Count != yc.Count)
+            return false;
         if (x is System.Collections.IEnumerable left && y is System.Collections.IEnumerable right)
         {
             var a = left.GetEnumerator();
@@ -230,10 +257,15 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
                 (b as IDisposable)?.Dispose();
             }
         }
-        var type = Web.GetTypeInfo(x.GetType());
-        if (type.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object || type.Properties.Count == 0) return false;
-        foreach (var prop in type.Properties)
-            if (prop.Get is { } get && !Same(get(x), get(y), depth + 1)) return false;
+        var getters = Readers.GetOrAdd(x.GetType(), static key =>
+        {
+            var type = Web.GetTypeInfo(key);
+            return type.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object
+                ? [] : [.. type.Properties.Where(p => p.Get != null).Select(p => p.Get!)];
+        });
+        if (getters.Length == 0) return false;
+        foreach (var get in getters)
+            if (!Same(get(x), get(y), depth + 1)) return false;
         return true;
     }
 
@@ -249,7 +281,57 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return changes.Count == 0 && rows.Count == old.Count ? null : new(rows.Count, tail, changes);
     }
 
-    private static Rows? ChangedCountries(IReadOnlyList<CountryView> old, IReadOnlyList<CountryView> rows)
+    // Only the two exact immutable projections can share a diff. Weak keys do
+    // not retain expired revisions or mix archive, detail and summary rows.
+    private sealed class PairCache<T, TResult>(Func<T, T, TResult?> compare)
+        where T : class where TResult : class
+    {
+        private readonly ConditionalWeakTable<T, ConditionalWeakTable<T, Lazy<TResult?>>> entries = new();
+        public TResult? Get(T before, T after)
+        {
+            if (ReferenceEquals(before, after)) return null;
+            var next = entries.GetOrCreateValue(before);
+            return next.TryGetValue(after, out var saved) ? saved.Value : Build(next, before, after);
+        }
+        private TResult? Build(ConditionalWeakTable<T, Lazy<TResult?>> next, T before, T after) =>
+            next.GetValue(after, row => new(() => compare(before, row))).Value;
+    }
+
+    private static readonly PairCache<CountryView, RowDelta> SharedCountries = new((a, b) =>
+        ChangedFields(a, b, CountryFields));
+    private static readonly PairCache<IReadOnlyList<JourneyView>, Rows> SharedJourneys = new(ChangedJourneys);
+    private static readonly PairCache<IReadOnlyList<MilitaryMarkerView>, Rows> SharedMarkers = new(ChangedRows);
+    private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] RegionFields =
+        [.. Web.GetTypeInfo<RegionView>().Properties.Where(p => p.Get != null)];
+
+    private static RowDelta? CountryDelta(CountryView before, CountryView after, bool nested)
+    {
+        var delta = SharedCountries.Get(before, after);
+        if (!nested || delta == null) return delta;
+        var set = delta.Set;
+        Rows? regions = null;
+        SeriesTail? tail = null;
+        if (set.ContainsKey("regions") && before.Regions.Count == after.Regions.Count &&
+            before.Regions.Select(r => r.Id).SequenceEqual(after.Regions.Select(r => r.Id)))
+        {
+            var fields = new Dictionary<int, RowDelta>();
+            for (int i = 0; i < after.Regions.Count; i++)
+                if (ChangedFields(before.Regions[i], after.Regions[i], RegionFields) is { } edit) fields.Add(i, edit);
+            set = new(set);
+            set.Remove("regions");
+            if (fields.Count > 0) regions = new(after.Regions.Count, 0, new(), fields);
+        }
+        if (set.ContainsKey("economyReport") && before.EconomyReport?.Links?.Series is { Count: > 0 } previous &&
+            after.EconomyReport is { Links: { } links } report && links.Series.Count >= previous.Count &&
+            links.Series.Take(previous.Count).SequenceEqual(previous))
+        {
+            tail = new(previous.Count, [.. links.Series.Skip(previous.Count)]);
+            set = new(set) { ["economyReport"] = report with { Links = links with { Series = [] } } };
+        }
+        return delta with { Set = set, Regions = regions, Series = tail };
+    }
+
+    private static Rows? ChangedCountries(IReadOnlyList<CountryView> old, IReadOnlyList<CountryView> rows, bool nested)
     {
         if (ReferenceEquals(old, rows)) return null;
         if (old.Count != rows.Count) return ChangedRows(old, rows);
@@ -259,8 +341,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             var before = old[i];
             var after = rows[i];
             if (before.Id != after.Id) return ChangedRows(old, rows);
-            if (before == after) continue;
-            if (ChangedFields(before, after, CountryFields) is { } delta) (fields ??= new())[i] = delta;
+            if (ReferenceEquals(before, after)) continue;
+            if (CountryDelta(before, after, nested) is { } delta) (fields ??= new())[i] = delta;
         }
         return fields == null ? null : new(rows.Count, 0, new(), fields);
     }
@@ -334,20 +416,20 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             ? new(after.Count, 0, items, Spans: spans) : edits;
     }
 
-    private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans, bool journeys)
+    private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans, bool journeys, bool nested)
     {
         using var sample = BackendMetrics.Time("patch");
         var before = previous.View;
         var after = current.View;
         var changes = new Dictionary<string, object?>();
         var rows = new Dictionary<string, Rows>();
-        var countries = countryFields ? ChangedCountries(before.Countries, after.Countries) : ChangedRows(before.Countries, after.Countries);
+        var countries = countryFields ? ChangedCountries(before.Countries, after.Countries, nested) : ChangedRows(before.Countries, after.Countries);
         if (countries != null) rows.Add("countries", countries);
-        if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers)
+        if (SharedMarkers.Get(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers)
             rows.Add("militaryMarkers", spans ? MarkerSpans(before.MilitaryMarkers, after.MilitaryMarkers, markers) : markers);
         if (journeys)
         {
-            if (ChangedJourneys(before.Journeys, after.Journeys) is { } movements) rows.Add("journeys", movements);
+            if (SharedJourneys.Get(before.Journeys, after.Journeys) is { } movements) rows.Add("journeys", movements);
         }
         else if (!Same(before.Journeys, after.Journeys)) changes.Add("journeys", after.Journeys);
         foreach (var field in Fields)
@@ -363,12 +445,28 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
 
 internal static class RegionalIndicators
 {
-    public static bool Supported(string metric) => metric is "density" or "migration" or "gdp" or "unemployment"
+    internal static double Cost(WorldSim.Core.RegionState region) =>
+        Math.Max(.001, region.PriceIndex * (.75 + .25 * (region.Housing?.Rent ?? 1)));
+
+    internal static int? Specialization(WorldSim.Core.ProductionAccounts p)
+    {
+        ReadOnlySpan<double> sectors = [p.Agriculture, p.Energy, p.Industry.ValueAdded, p.Services.ValueAdded,
+            p.PublicServices + p.Defense];
+        var leader = -1;
+        for (int i = 0; i < sectors.Length; i++)
+            if (sectors[i] > 0 && (leader < 0 || sectors[i] > sectors[leader])) leader = i;
+        return leader < 0 ? null : leader;
+    }
+
+    public static bool Supported(string metric) => metric is "livingCost" or "realIncome" or "industryGroup" or "density" or "migration" or "gdp" or "unemployment"
         or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
         or "tourismNights" or "tourismOccupancy" or "tourismReceipts" or "tourismShare";
 
     public static double? Value(RegionView r, string metric) => metric switch
     {
+        "livingCost" => r.LivingCost,
+        "realIncome" => r.RealIncome,
+        "industryGroup" => r.IndustryGroup,
         "density" when r.AreaKm2 > 0 => r.PresentPopulation / r.AreaKm2,
         "migration" => r.Migration?.NetPerThousand,
         "gdp" => r.GdpPerCapita,

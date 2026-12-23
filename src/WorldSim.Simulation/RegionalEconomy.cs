@@ -299,6 +299,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodPrice = FoodPrice(old, exchangeRate, staple)
             + passThrough * industrialTrade.FoodDuty / Math.Max(.001, Math.Max(foodDemand, foodImports));
         foodPrice *= 1 + (hunger?.InformalPremium ?? 0);
+        if (authority?.EconomyReport?.Links?.Defence is { Rationing: > 0 } allocation)
+        {
+            var shortfall = Math.Clamp(1 - foodAvailable / Math.Max(.001, foodDemand), 0, 1);
+            foodPrice *= 1 - .12 * allocation.Rationing + shortfall * allocation.BlackMarket;
+        }
         var controls = authority?.Access;
         // A subsidised ration and a market basket share the same physical supply.
         // Price controls affect the retail margin, never the invoice paid to the supplier.
@@ -402,6 +407,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var investmentSpending = plannedInvestment * (1 - .16 * (authority?.EconomyReport?.Petroleum?.InvestorRisk ?? 0)) * (1 - storage) * (authority?.Society?.EnterpriseInvestment ?? 1) * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
             * (1 - investmentRisk) / Math.Pow(materialCost, .10)
             * Math.Clamp(1 - rateChange * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
+        if (authority?.EconomyReport?.Links is { } markets)
+        {
+            // Firms avoid exposed districts when rebuilding production lines.
+            var safe = 1 - 2 * Math.Clamp(old.District?.Damage ?? 0, 0, 1);
+            investmentSpending *= 1 - .18 * markets.Bonds.Crowding + .18 * safe * markets.Defence.Relocated
+                - .04 * markets.Bonds.Conflict;
+        }
         if (adjustment != null)
             investmentSpending *= Math.Clamp(1 - .045 * precautionary - .024 * adjustment.Stagnation
                 - .08 * adjustment.DistressedFirms - .22 * adjustment.OffshoreShare, .8, 1);

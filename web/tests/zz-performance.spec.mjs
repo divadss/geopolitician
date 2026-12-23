@@ -731,3 +731,42 @@ test('a live overview receives the confirmed day without a separate world reques
   await expect(clock).not.toHaveText(initial, { timeout: 30000 })
   expect(views).toEqual([])
 })
+
+test('nested fields reproduce a monthly close and panel changes without mutating history', async ({ request }) => {
+  test.setTimeout(150000)
+  const { csrfToken } = await (await request.get('/api/v1/session')).json()
+  async function command(kind) {
+    const response = await request.post(path + '/commands', {
+      headers: { 'X-WorldSim-CSRF': csrfToken }, data: { id: randomUUID(), kind },
+    })
+    expect(response.ok()).toBe(true)
+  }
+  const clock = await (await request.get(path + '?layers=0')).json()
+  if (!clock.paused) await command('pause')
+  if (clock.date.startsWith('2000-01-')) await command('month')
+  const url = path + '?layers=0&territory=CZE&panel='
+  const headers = { 'X-Country-Fields': '1', 'X-Nested-Fields': '1', 'X-Journey-Fields': '1' }
+  const initial = await request.get(url + 'economy')
+  const basis = await initial.json()
+  const index = basis.countries.findIndex(c => c.id === 'CZE')
+  const original = basis.countries[index].economyReport.links.series.length
+  expect(original).toBeGreaterThan(0)
+  await command('month')
+  const next = await request.get(url + 'economy&since=' + initial.headers()['x-view'], { headers })
+  const delta = await next.json()
+  const fields = delta.rows.countries.fields[index]
+  expect(fields.series.offset).toBe(original)
+  expect(fields.series.samples).toHaveLength(1)
+  expect(fields.regions.fields).toBeTruthy()
+  const settled = mergeView(basis, delta)
+  expect(settled).toEqual(await (await request.get(url + 'economy')).json())
+  expect(basis.countries[index].economyReport.links.series).toHaveLength(original)
+  fields.series.offset++
+  expect(() => mergeView(basis, delta)).toThrow('history baseline')
+  const politics = await request.get(url + 'politics&fromView=' + next.headers()['x-view'], { headers })
+  const switched = mergeView(settled, await politics.json())
+  expect(switched).toEqual(await (await request.get(url + 'politics')).json())
+  expect(switched.countries[index].politics).toBeTruthy()
+  expect(switched.countries[index].economyReport.links).toBeFalsy()
+  expect((await request.get(url + 'invalid')).status()).toBe(400)
+})

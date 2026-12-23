@@ -21,6 +21,8 @@ internal static class SectorNetwork
         { .00, .03, .01, .11, .13, .08 }
     };
 
+    internal static double Input(int user, int supplier) => Inputs[user, supplier];
+
     internal static int Group(string sector) => sector switch
     {
         "Agriculture" => 0,

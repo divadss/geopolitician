@@ -4,6 +4,7 @@ import type { PoliticalAxis } from './political-axes'
 
 export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
+  | 'livingCost' | 'realIncome' | 'industryGroup'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
 export type Basemap = 'political' | 'physical' | 'combined'
@@ -46,6 +47,19 @@ export const metrics: Record<Metric, AxisMetric> = {
   damage: {
     label: 'Unrepaired war damage (% of capital)', legend: ['0%', '< 0.05%', '0.05–0.19%', '0.2–0.99%', '1%+'],
     bounds: [1e-9, 0.0005, 0.002, 0.01], value: item => item.damageShare ?? 0,
+  },
+  industryGroup: {
+    label: 'Leading regional sector', legend: ['Agriculture', 'Energy', 'Industry', 'Services', 'Government'],
+    bounds: [1, 2, 3, 4], value: () => null,
+  },
+  livingCost: {
+    label: 'Regional cost of living · opening basket', legend: ['< 0.8', '0.8–1', '1–1.5', '1.5–2', '2+'],
+    bounds: [.8, 1, 1.5, 2], value: () => null,
+  },
+  realIncome: {
+    label: 'Regional household income per person · annualized opening USD',
+    legend: ['< $2k', '$2k–5k', '$5k–10k', '$10k–25k', '$25k+'],
+    bounds: [2000, 5000, 10000, 25000], value: () => null,
   },
   industryTechnology: {
     label: 'Industry technology / frontier', legend: ['< 70%', '70–79%', '80–89%', '90–99%', '100%'],
@@ -102,6 +116,8 @@ export const metrics: Record<Metric, AxisMetric> = {
   },
   ...axisMetrics,
 }
+
+export const regionOnly = (metric: Metric) => metric === 'industryGroup' || metric === 'livingCost' || metric === 'realIncome'
 
 export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
 

@@ -23,6 +23,11 @@ internal static class EconomicFinance
             demand += Math.Clamp((holders.Banks + holders.PensionFunds + holders.Insurers) / debt * .36
                 + 6 * holders.Purchases / debt - .4 * stress, -.15, .38);
         var limit = credit.Limit * (1 - .85 * stress) * (1 + .35 * demand);
+        if (report.Links is { } links)
+        {
+            limit *= (.45 + .55 * links.Bonds.Access) * (1 + .06 * links.Defence.Conversion);
+            demand += .08 * (links.Bonds.DomesticDemand - .65);
+        }
         var access = Math.Clamp(limit / Math.Max(.001, output * SovereignCredit.NormalAccess), 0, 1);
         var repriced = debt > 0 ? access * Math.Min(1, rollover / debt) : 0;
         var risk = t.Rating switch { "D" => .07, "CCC" => .045, "B" => .018, "BB" => .008, _ => 0 };
@@ -30,6 +35,9 @@ internal static class EconomicFinance
         var rate = Math.Clamp(credit.NewRate + risk + currency + (report.ExportCycle?.Spread ?? 0) + .05 * stress - .022 * demand, 0, .75);
         if (report.BalanceSheet is { Easing: true } && stress < .15)
             rate = Math.Max(.001, rate * .52);
+        if (report.Links?.Bonds is { } curve && debt > 0)
+            rate = .9 * rate + .1 * (curve.ShortRate * t.ShortBonds + curve.MediumRate * t.MediumBonds
+                + curve.LongRate * t.LongBonds) / debt;
         var coupon = credit.OutstandingCoupon * (1 - repriced) + rate * repriced;
         if (t.Restructured > 0) coupon *= .86;
         var scale = openingOutput > 0 ? output / openingOutput : 1;
@@ -38,7 +46,7 @@ internal static class EconomicFinance
         return plan with
         {
             CivilFunding = plan.CivilFunding * (line > 0 ? .97 : 1) * (1 + .32 * realGrowth),
-            FlexibleTransfers = benefits,
+            FlexibleTransfers = benefits * (1 + .12 * (report.Links?.LivingPressure ?? 0)),
             Credit = credit with { Limit = limit + line, FundLimit = line, NewRate = rate, OutstandingCoupon = coupon }
         };
     }
@@ -135,6 +143,8 @@ internal static class EconomicFinance
             var savings = (country.Banking?.Balance.Deposits ?? 0) / Math.Max(1, output * 12);
             bids = Math.Clamp(.052 + .04 * (1 - Math.Min(1.6, savings)) + .04 * stress + .02 * bids, .015, .18);
         }
+        if (country.EconomyReport?.Links is { } auction)
+            bids = .85 * bids + .15 * auction.Bonds.ForeignDemand;
         var rating = months >= 3 ? "D" : score switch
         {
             < .35 => "AAA",
@@ -630,7 +640,25 @@ internal static class EconomicFinance
             desired -= retained;
         }
         var frozen = Math.Clamp(previous?.FrozenUsd ?? 0, 0, Math.Max(0, stock - drawingRights));
-        available = Math.Min(available, stock - frozen);
+        var account = country.EconomyReport?.Links;
+        if (account != null && !commonCurrency && !euroMember && procurement > 0)
+        {
+            // Precautionary purchases require receipts and unused portfolio capacity.
+            var targetCover = Math.Clamp(4 + refinancing + seasonalCover + 1.2 * (1 - openness), 3, 9);
+            var structure = EconomicLinksModel.Structure(country);
+            var precautionary = structure.Weight * structure.CatchUp;
+            targetCover += 1.5 * precautionary;
+            var shortfall = Math.Max(0, procurement * targetCover - stock);
+            var participation = account.Integration * (1 - structure.Weight * structure.Established);
+            participation += (1 - participation) * precautionary;
+            var purchase = Math.Min(.085 * (exports + inward), shortfall / 24) * participation *
+                (1 - flight) * (1 - account.Fx.Shortage);
+            flow += purchase;
+            desired += purchase;
+            if (flow < 0 && !peg) interventionShare *= 1 - .45 * participation * Math.Clamp(shortfall / procurement, 0, 1);
+            liquidMonths = Math.Max(liquidMonths, targetCover * participation);
+        }
+        available = Math.Min(available, Math.Max(0, stock - frozen - (account?.Fx.PledgedUsd ?? 0)));
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;

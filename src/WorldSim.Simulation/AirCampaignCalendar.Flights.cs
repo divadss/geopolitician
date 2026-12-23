@@ -64,7 +64,10 @@ internal sealed partial class AirCampaignCalendar
         var expendable = !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);
         if (weather <= 0 || funding < 1) return null;
-        var range = new Dictionary<string, double>();
+        Dictionary<string, double> range;
+        if (task.Position != null) range = [];
+        else if (!wing.Ranges.TryGetValue(task.Region, out range!))
+            wing.Ranges.Add(task.Region, range = []);
         double Distance(string site)
         {
             if (!range.TryGetValue(site, out var km)) range[site] = km = DistanceTo(site, task);
@@ -163,8 +166,8 @@ internal sealed partial class AirCampaignCalendar
         {
             pool.Free -= count;
             if (!pool.Deck) wing.Runway[origin] -= count;
-            var fighters = wing.Aircraft.Where(p => !p.Deck && p.Group.Type == EquipmentType.Fighters &&
-                p.Region == origin && p.Free > 0 && Distance(origin) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0))
+            var fighters = wing.BasedAt(origin).Where(p => !p.Deck && p.Group.Type == EquipmentType.Fighters &&
+                p.Free > 0 && Distance(origin) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0))
                 .MaxBy(p => p.Free);
             if (fighters != null && !refuel && staging == null)
             {

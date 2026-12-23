@@ -66,7 +66,7 @@ async function wave(token, status, commandStarted, commandFinished, kind) {
   const start = performance.now()
   const responses = await Promise.all(subscribers.map(observer => new Promise((resolve, reject) => {
     const previous = observer.token ?? token
-    const req = get(observer.url + '&since=' + previous, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1', 'X-Journey-Fields': '1' } }, res => {
+    const req = get(observer.url + '&since=' + previous, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1', 'X-Journey-Fields': '1', 'X-Nested-Fields': '1' } }, res => {
       let bytes = 0
       res.on('data', chunk => { bytes += chunk.length })
       res.on('error', reject)

@@ -1,10 +1,11 @@
-import type { World } from './api'
+import type { Country, EconomicSample, Region, World } from './api'
 
 type Rows<T> = {
   length: number; tail: number; items: Record<number, T>
   order?: number[]
   spans?: [number, number, number][]
-  fields?: Record<number, { set: Partial<T>; remove?: (keyof T)[] }>
+  fields?: Record<number, { set: Partial<T>; remove?: (keyof T)[]
+    regions?: Rows<Region>; series?: { offset: number; samples: EconomicSample[] } }>
 }
 type Patch = {
   patch: string
@@ -54,7 +55,7 @@ function copySpans<T>(old: T[], edits: Rows<T>) {
   return result
 }
 
-function updateRows<T>(old: T[], edits?: Rows<T>) {
+function updateRows<T>(old: T[], edits?: Rows<T>): T[] {
   if (!edits) return old
   if (edits.spans !== undefined) return copySpans(old, edits)
   if (edits.order) {
@@ -72,6 +73,18 @@ function updateRows<T>(old: T[], edits?: Rows<T>) {
       if (!old[+index] || +index >= edits.length) throw Error('Missing source row')
       const row = { ...old[+index]!, ...edit.set }
       if (edit.remove) for (const key of edit.remove) delete row[key]
+      if (edit.regions || edit.series) {
+        const previous = old[+index] as Country
+        const country = row as unknown as Country
+        if (edit.regions) country.regions = updateRows(previous.regions, edit.regions)
+        if (edit.series) {
+          const series = previous.economyReport?.links?.series
+          const report = country.economyReport
+          if (!report?.links || !series || series.length !== edit.series.offset)
+            throw Error('Invalid economic history baseline')
+          country.economyReport = { ...report, links: { ...report.links, series: series.concat(edit.series.samples) } }
+        }
+      }
       updated[+index] = row
     }
   }
@@ -95,7 +108,7 @@ export async function readView(url: string, previous: Frame | undefined, signal:
   const base = previous
   const parameter = base?.url === url ? '&since=' : '&fromView='
   const response = await fetch('/api/v1/worlds' + url + (base?.token ? parameter + base.token : ''), {
-    signal, headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1', 'X-Journey-Fields': '1' },
+    signal, headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1', 'X-Journey-Fields': '1', 'X-Nested-Fields': '1' },
   })
   const [progress, speed] = response.headers.get('X-Clock')?.split(',').map(Number) ?? []
   if (response.status === 304 && base) {

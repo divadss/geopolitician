@@ -34,11 +34,9 @@ internal sealed partial class OverseasCalendar
         {
             var host = day.Controllers.GetValueOrDefault(region, _owners[region]);
             if (!OpenRear(region, host, day) || !day.SupplyHost(country, host, region, front.BattleId)) continue;
-            foreach (var t in _byRegion[region])
+            foreach (var t in receiving[region])
             {
-                if (!day.Open(t) || t.Mode == "airport" && (t.MonthlyCapacity.Passengers <= 0 || _owners[region] != host) ||
-                    t.Mode == "port" && (t.SmallLanding || t.Caspian ||
-                        scenario.Security?.FormationNetwork?.InlandPorts?.Contains(region) == true)) continue;
+                if (!day.Open(t) || t.Mode == "airport" && _owners[region] != host) continue;
                 var capacity = day.Available(t);
                 var handling = capacity > 0 ? Math.Min(30, 1200d / capacity) : 60;
                 var baseAccess = day.StationAccess(country, host, region) || day.Depots(country).Contains(region);
@@ -112,6 +110,13 @@ internal sealed partial class OverseasCalendar
     private readonly ILookup<string, CivilTerminal> _byRegion = (scenario.CivilTransport?.Terminals ?? [])
         .Where(t => t.Mode is "airport" or "port").ToLookup(t => t.RegionId);
 
+    // Structural eligibility only. Check actual availability and reservations on each visit.
+    private readonly ILookup<string, CivilTerminal> receiving = (scenario.CivilTransport?.Terminals ?? [])
+        .Where(t => t.Mode == "airport" && t.MonthlyCapacity.Passengers > 0 ||
+            t.Mode == "port" && !t.SmallLanding && !t.Caspian &&
+            scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true)
+        .ToLookup(t => t.RegionId);
+
     // Each departure board sees one guest and one morning's transit decisions.
     // Failed searches share the inaccessible component only for the same embarkation.
     private Func<ArmyFormation, string, ImmutableArray<string>?> Approaches(string country, MovementDay day,
@@ -165,17 +170,18 @@ internal sealed partial class OverseasCalendar
     {
         var id = force.CountryId;
         var groups = ArmyFormations.For(force.Composition!);
+        var missions = groups.Where(g => g.Mission != null).ToLookup(g => g.Mission!.BattleId);
         foreach (var front in fronts.DistinctBy(f => f.BattleId))
         {
             if (front.Limited || front.Commitment <= 0 || day.Blocked(front.RegionId)) continue;
             var airKey = "air/" + front.BattleId;
             var seaKey = "sea/" + front.BattleId;
-            var onTime = groups.Where(g => g.Branch == MilitaryBranch.Land &&
-                g.Mission?.BattleId == front.BattleId && (g.Movement == null ||
+            var onTime = missions[front.BattleId].Where(g => g.Branch == MilitaryBranch.Land &&
+                (g.Movement == null ||
                     g.Movement.WaitingDays < 7 && g.Movement.ArrivesOn.DayNumber <= day.Date.DayNumber + 7))
                 .Sum(g => g.Personnel);
-            var active = groups.Where(g => g.Mission?.Lift is { Returning: false } &&
-                (g.Mission.BattleId == airKey || g.Mission.BattleId == seaKey)).ToArray();
+            var active = missions[airKey].Concat(missions[seaKey])
+                .Where(g => g.Mission?.Lift is { Returning: false }).ToArray();
             if (active.Length == 0 && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
             var choices = Gateways(id, front, day).ToArray();
             if (choices.Length == 0 && onTime == 0)

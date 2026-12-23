@@ -89,6 +89,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     1 + 3 * exporter.ContractShare * Math.Clamp(2 - economy.Population / population, 0, 1) *
                         Math.Clamp(1.3 - report.Housing.RentBurden, 0, 1));
             var net = (forecast ?? 0) * migrationScale / population -
+                .003 * (state?.EconomyReport?.Links?.LivingPressure ?? 0) -
                 .0216 * (state?.EconomyReport?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase
             // out temporary sharing over three years as housing catches up.

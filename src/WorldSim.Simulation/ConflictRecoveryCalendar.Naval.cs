@@ -8,6 +8,18 @@ internal sealed partial class ConflictRecoveryCalendar
     // Home approaches are national aggregates. A week of attacks affects the next trade settlement.
     private readonly Dictionary<string, CivilTerminal[]> _portsByCountry = Ports(scenario);
 
+    // Only fixed home ports contribute to these minima. Foreign access is checked weekly.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Actor, string Region), double> homeDistances = new();
+
+    private double HomeDistance(string actor, string region) =>
+        homeDistances.GetOrAdd((actor, region), static (key, self) =>
+        {
+            var km = double.PositiveInfinity;
+            foreach (var port in self._portsByCountry[key.Actor])
+                km = Math.Min(km, self._patrolRoutes!.SailingDistance(port.RegionId, key.Region));
+            return km;
+        }, this);
+
     private static Dictionary<string, CivilTerminal[]> Ports(Scenario scenario)
     {
         var owners = ArmyFormations.RegionOwners(scenario);
@@ -67,8 +79,8 @@ internal sealed partial class ConflictRecoveryCalendar
                 var principal = enemies.FirstOrDefault(e => e == war.SideA || e == war.SideB);
                 // Coastal forces cannot spend their screen on a remote treaty member
                 // while fighting the adjacent principal in their home waters.
-                var local = principal != null && _portsByCountry[actor].Any(a =>
-                    _portsByCountry[principal].Any(b => _patrolRoutes.SailingDistance(a.RegionId, b.RegionId) < 1600));
+                var local = principal != null && _portsByCountry[principal].Any(b =>
+                    HomeDistance(actor, b.RegionId) < 1600);
                 Raid(actor, local ? principal! : enemies[(int)(pick * enemies.Length)]);
             }
             void Raid(string actor, string target)
@@ -80,12 +92,16 @@ internal sealed partial class ConflictRecoveryCalendar
                 var own = Fleet(actor);
                 var enemy = Fleet(target);
                 var enemyForce = forces[index[target]];
-                var bases = _portsByCountry[actor].Select(p => p.RegionId).Concat(
-                    (state.Stations?.Sites ?? []).Where(s => s.Country == actor && s.Host != actor &&
+                var bases = (state.Stations?.Sites ?? []).Where(s => s.Country == actor && s.Host != actor &&
                         s.Branch == MilitaryBranch.Navy && s.Condition > 0 && s.Permanent + s.Temporary > 0 &&
                         (state.Stations?.Agreements ?? []).Any(a => a.Guest == actor && a.Region == s.Region &&
-                            a.Allows(MilitaryBranch.Navy, date))).Select(s => s.Region)).Distinct().ToArray();
-                double Distance(CivilTerminal t) => bases.Min(o => _patrolRoutes.SailingDistance(o, t.RegionId));
+                            a.Allows(MilitaryBranch.Navy, date))).Select(s => s.Region).Distinct().ToArray();
+                double Distance(CivilTerminal t)
+                {
+                    var km = HomeDistance(actor, t.RegionId);
+                    foreach (var origin in bases) km = Math.Min(km, _patrolRoutes.SailingDistance(origin, t.RegionId));
+                    return km;
+                }
                 var port = _portsByCountry[target].MinBy(t => Distance(t) + (t.SmallLanding ? 2500 : 0) -
                     75 * Math.Log(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy))!;
                 var km = Distance(port);

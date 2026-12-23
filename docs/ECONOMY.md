@@ -1,5 +1,7 @@
 # Ekonomika World 2000
 
+Podrobnosti o dodavatelích, podnikových účtech, devizách, domácnostech, financích a válečné výrobě uvádí [měsíční vazby ekonomiky](ECONOMIC-LINKS.md).
+
 Simulace obchoduje, rozhoduje o financování a upravuje sazby samostatně. Na kartě **Economy** lze po první uzávěrce sledovat výsledky země a po výběru regionu také místní bydlení. Údaje za leden jsou dostupné od 1. února. Archiv čte tehdejší zprávu. U starších uložených her se historie začne plnit po první nové uzávěrce.
 
 Postup kalibrace všech 198 zemí včetně historických dat a výsledků popisuje [globální kontrola](calibration/global.md).

@@ -111,18 +111,23 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
         Find(formation, destination, accessible, transit, front, date, open, null);
 
     // One front, one country's transit permissions, one day. Ground mobility
-    // changes travel time but never opens a closed edge. Keep successful
-    // searches independent to preserve the original shortest path and ties.
+    // changes travel time but never opens a closed edge. Successful
+    // routes also require an identical origin and mobility.
     public Func<ArmyFormation, FormationRoute?> LandRoutesTo(string destination, IReadOnlySet<string> accessible,
         Func<string, bool> transit, bool mayEnter, DateOnly date, bool landOnly = false)
     {
         var unreachable = new HashSet<string>(StringComparer.Ordinal);
+        var reached = new Dictionary<(string, GroundMobility?), FormationRoute>();
         return group =>
         {
             if (group.Branch != MilitaryBranch.Land) throw new ArgumentException("Expected a land formation.", nameof(group));
             if (unreachable.Contains(group.RegionId)) return null;
-            return Find(group, destination, accessible, transit, mayEnter || group.RegionId == destination, date,
+            var key = (group.RegionId, group.Mobility);
+            if (reached.TryGetValue(key, out var cached)) return cached;
+            var result = Find(group, destination, accessible, transit, mayEnter || group.RegionId == destination, date,
                 landOnly ? static (_, _, mode) => mode != "Sea" : null, unreachable);
+            if (result != null) reached.Add(key, result);
+            return result;
         };
     }
 
@@ -141,39 +146,60 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
             return new(duration, [origin, destination], [0, duration]);
         }
 
-        var distanceByRegion = new Dictionary<string, double>(StringComparer.Ordinal) { [origin] = 0 };
-        var previous = new Dictionary<string, string>(StringComparer.Ordinal);
-        var queue = new PriorityQueue<string, (double Time, string Region)>(
+        var work = spare ?? new Search();
+        spare = null; // a transit callback may itself start a search
+        try
+        {
+            var distanceByRegion = work.Distance;
+            var previous = work.Previous;
+            var queue = work.Queue;
+            distanceByRegion[origin] = 0;
+            queue.Enqueue(origin, (0, origin));
+            while (queue.TryDequeue(out var current, out var priority))
+            {
+                if (priority.Time > distanceByRegion[current]) continue;
+                if (current == destination)
+                {
+                    var route = new List<string> { destination };
+                    while (previous.TryGetValue(route[^1], out var prior)) route.Add(prior);
+                    route.Reverse();
+                    var days = Math.Max(1, (int)Math.Ceiling(priority.Time));
+                    return new(days, [.. route], [.. route.Select(region => (int)Math.Ceiling(distanceByRegion[region]))]);
+                }
+                foreach (var link in _links[current])
+                {
+                    var next = link.To;
+                    if (next != destination && !Accessible(formation.Branch, next, transit)) continue;
+                    if (Step(formation, link, date) is not { } leg || open?.Invoke(current, next, leg.Mode) == false) continue;
+                    var time = priority.Time + leg.Days;
+                    if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
+                    distanceByRegion[next] = time;
+                    previous[next] = current;
+                    queue.Enqueue(next, (time, next));
+                }
+            }
+            // Exhausting the queue proves that none of the visited origins can
+            // reach this destination under the same transit rules.
+            unreachable?.UnionWith(distanceByRegion.Keys);
+            return null;
+        }
+        finally
+        {
+            work.Distance.Clear();
+            work.Previous.Clear();
+            work.Queue.Clear();
+            spare = work;
+        }
+    }
+
+    [ThreadStatic] private static Search? spare;
+    private sealed class Search
+    {
+        public readonly Dictionary<string, double> Distance = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, string> Previous = new(StringComparer.Ordinal);
+        public readonly PriorityQueue<string, (double Time, string Region)> Queue = new(
             Comparer<(double Time, string Region)>.Create((a, b) => a.Time != b.Time
                 ? a.Time.CompareTo(b.Time) : string.CompareOrdinal(a.Region, b.Region)));
-        queue.Enqueue(origin, (0, origin));
-        while (queue.TryDequeue(out var current, out var priority))
-        {
-            if (priority.Time > distanceByRegion[current]) continue;
-            if (current == destination)
-            {
-                var route = new List<string> { destination };
-                while (previous.TryGetValue(route[^1], out var prior)) route.Add(prior);
-                route.Reverse();
-                var days = Math.Max(1, (int)Math.Ceiling(priority.Time));
-                return new(days, [.. route], [.. route.Select(region => (int)Math.Ceiling(distanceByRegion[region]))]);
-            }
-            foreach (var link in _links[current])
-            {
-                var next = link.To;
-                if (next != destination && !Accessible(formation.Branch, next, transit)) continue;
-                if (Step(formation, link, date) is not { } leg || open?.Invoke(current, next, leg.Mode) == false) continue;
-                var time = priority.Time + leg.Days;
-                if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
-                distanceByRegion[next] = time;
-                previous[next] = current;
-                queue.Enqueue(next, (time, next));
-            }
-        }
-        // Exhausting the queue proves that none of the visited origins can
-        // reach this destination under the same transit rules.
-        unreachable?.UnionWith(distanceByRegion.Keys);
-        return null;
     }
 
     public bool Accessible(MilitaryBranch branch, string region, IReadOnlySet<string> accessible) =>

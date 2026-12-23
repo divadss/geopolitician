@@ -20,6 +20,8 @@ public sealed partial class SqliteRunStore
     private sealed record Block(string Kind, string Hash, int[]? Slots, string? Codec = null);
     private sealed record Manifest(Guid BranchId, int SaveGeneration, DateOnly Date, long Revision,
         int Speed, bool Paused, long ClockRemainder, int Countries, int Regions, Block[] Blocks);
+    // The contractless MessagePack resolver requires public row types.
+    public sealed record ReportRow(string CountryId, EconomicReport? Report);
     private sealed record SecurityPage(SecurityState Value, int Defense, int Disputes, int? Balances, int? Sites, int? Postings);
     private sealed record Prepared(byte[] Bytes, byte[] Hash, Basis? Next, Dictionary<string, byte[]> Writes);
     private sealed record Daily(byte[] BaseHash, Guid BranchId, int SaveGeneration, DateOnly Date, long Revision,
@@ -195,7 +197,23 @@ public sealed partial class SqliteRunStore
             Add("transport", world.CivilTransport, old?.CivilTransport == world.CivilTransport);
             Add("migration", world.Migration, old?.Migration == world.Migration);
             Add("flows", world.EnergyFlows, old?.EnergyFlows == world.EnergyFlows);
-            Rows("countries", world.Countries, old?.Countries ?? [], 6);
+            // Daily changes to politics, mobilisation or credits must not rewrite
+            // the monthly ledger. The first save of a legacy manifest migrates all rows.
+            var split = basis?.Index.Blocks.Any(b => b.Kind == "reports") == true;
+            static ImmutableArray<CountryState> DailyRows(ImmutableArray<CountryState> countries) =>
+                [.. countries.Select(c => c.EconomyReport == null ? c : c with { EconomyReport = null })];
+            static ImmutableArray<ReportRow> Reports(ImmutableArray<CountryState> countries) =>
+                [.. countries.Select(c => new ReportRow(c.Id, c.EconomyReport))];
+            if (split && old!.Countries == world.Countries)
+            {
+                foreach (var b in basis!.Index.Blocks)
+                    if (b.Kind is "countries" or "reports") blocks.Add(b);
+            }
+            else
+            {
+                Rows("countries", DailyRows(world.Countries), split ? DailyRows(old!.Countries) : [], 4);
+                Rows("reports", Reports(world.Countries), split ? Reports(old!.Countries) : [], 12);
+            }
             Rows("regions", world.Regions, old?.Regions ?? [], 64);
         }
 
@@ -297,6 +315,15 @@ public sealed partial class SqliteRunStore
             if (rows.Any(r => r == null)) throw new SnapshotIntegrityException("Incomplete page.");
             return [.. rows];
         }
+        ImmutableArray<CountryState> Countries()
+        {
+            var countries = Rows<CountryState>("countries", index.Countries);
+            if (!index.Blocks.Any(b => b.Kind == "reports")) return countries;
+            var reports = Rows<ReportRow>("reports", index.Countries);
+            for (int i = 0; i < countries.Length; i++)
+                if (countries[i].Id != reports[i].CountryId) throw new SnapshotIntegrityException("Mismatched economic report.");
+            return [.. countries.Select((c, i) => c with { EconomyReport = reports[i].Report })];
+        }
         SecurityState? Security()
         {
             if (Section<SecurityPage>("security") is not { } page) return null;
@@ -334,7 +361,7 @@ public sealed partial class SqliteRunStore
                 FoodMarket = Section<FoodMarketState>("food"),
                 CivilTransport = Section<CivilTransportState>("transport"),
                 Migration = Section<MigrationState>("migration"),
-                Countries = Rows<CountryState>("countries", index.Countries),
+                Countries = Countries(),
                 Regions = Rows<RegionState>("regions", index.Regions)
             }
         };

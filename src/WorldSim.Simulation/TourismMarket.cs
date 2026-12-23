@@ -58,6 +58,12 @@ internal sealed class TourismMarket
 
     private readonly bool _modeled;
 
+    private readonly struct Scratch(int size) : IDisposable
+    {
+        public readonly double[] Data = System.Buffers.ArrayPool<double>.Shared.Rent(size);
+        public void Dispose() => System.Buffers.ArrayPool<double>.Shared.Return(Data);
+    }
+
     public TourismSettlement Close(WorldState world, DateOnly month, ReadOnlySpan<double> serviceCapacity,
         ReadOnlySpan<double> availableFunding, bool restrictionEnabled, CivilTransportNetwork.TerminalMonth? terminals = null,
         bool recordTerminals = true, RandomEventMonth? randomEvents = null, PassengerRestriction[]? restrictions = null)
@@ -65,13 +71,16 @@ internal sealed class TourismMarket
         var losses = restrictionEnabled ? (restrictions ?? Restrictions(world, month))
             .ToDictionary(r => (r.FromRegionId, r.ToRegionId), r => r.LostShare) : null;
         var regionCount = _regions.Length;
-        var budgets = new double[regionCount];
+        using var scratch = new Scratch(checked(6 * regionCount + _routes.Length));
+        var data = scratch.Data.AsSpan();
+        data.Clear();
+        var budgets = data[..regionCount];
         var bedCapacity = new long[regionCount];
-        var plannedBedNights = new double[regionCount];
-        var plannedServices = new double[regionCount];
-        var plannedSpending = new double[regionCount];
-        var reservedVisitorServices = new double[regionCount];
-        var plannedPassengerServices = new double[regionCount];
+        var plannedBedNights = data.Slice(1 * regionCount, regionCount);
+        var plannedServices = data.Slice(2 * regionCount, regionCount);
+        var plannedSpending = data.Slice(3 * regionCount, regionCount);
+        var reservedVisitorServices = data.Slice(4 * regionCount, regionCount);
+        var plannedPassengerServices = data.Slice(5 * regionCount, regionCount);
         var results = new TourismTotals[regionCount];
         var days = DateTime.DaysInMonth(month.Year, month.Month);
 
@@ -98,7 +107,7 @@ internal sealed class TourismMarket
                 _regions[index].SalesTax * (1 - ContractReforms.Share(c, world.Regions[index].Id));
         }
         var alternatives = new Dictionary<(string, string), (double Lost, double Open)>();
-        var permissions = new double[_routes.Length];
+        var permissions = data.Slice(6 * regionCount, _routes.Length);
         if (_modeled)
             foreach (var (i, route) in _routes.Index())
             {

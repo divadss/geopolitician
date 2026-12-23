@@ -29,6 +29,7 @@ internal sealed partial class AirCampaignCalendar
         string? Shore(string key) => key == campaign?.Id ? coast :
             war.Campaign?.Commands?.FirstOrDefault(o => o.Dispatch == key && o.Country == enemy.CountryId)?.Theatre.Coast;
         var fronts = war.Battles.Where(b => b.ClosedOn == null && b.CeasefireUntil == null).ToArray();
+        var active = fronts.Select(b => b.Id).ToHashSet();
         var regions = fronts.Select(b => b.RegionId).ToHashSet();
         if (coast != null) regions.Add(coast);
         var id = enemy.CountryId;
@@ -36,11 +37,12 @@ internal sealed partial class AirCampaignCalendar
             new(war.Id, id, target, region, formation, date, 1, "");
         var roster = ArmyFormations.For(enemy.Composition!);
         var offshore = false;
-        foreach (var g in roster.Where(g => g.Personnel > 0 && g.Branch == MilitaryBranch.Land))
+        foreach (var g in roster)
         {
+            if (g.Personnel <= 0 || g.Branch != MilitaryBranch.Land) continue;
             var mission = g.Mission;
             var assigned = mission != null && (war.Campaign?.Owns(mission.BattleId) == true ||
-                fronts.Any(b => b.Id == mission.BattleId || b.Id == mission.Lift?.LandingBattle));
+                active.Contains(mission.BattleId) || mission.Lift?.LandingBattle is { } battle && active.Contains(battle));
             if (mission?.Lift is { } lift)
             {
                 if (!assigned || lift.Returning) continue;
@@ -122,11 +124,19 @@ internal sealed partial class AirCampaignCalendar
         IReadOnlyDictionary<string, Wing> wings, DateOnly date)
     {
         var contacts = new List<AirContact>();
+        string? last = null;
+        bool hostile = false;
+        double confidence = 0;
         foreach (var item in available)
         {
-            if (!war.Opposes(wing.Id, item.Enemy)) continue;
+            if (last != item.Enemy)
+            {
+                last = item.Enemy;
+                hostile = war.Opposes(wing.Id, last);
+                if (hostile) confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
+            }
+            if (!hostile) continue;
             var opposing = wings[item.Enemy];
-            var confidence = FieldOperations.Confidence(wing.Intelligence, item.Enemy, date) / 100d;
             var known = item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier;
             var concealed = item.Formation != null && opposing.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date;
             var reliability = Math.Clamp(.22 + .58 * confidence + .28 * wing.Tech.Recon +

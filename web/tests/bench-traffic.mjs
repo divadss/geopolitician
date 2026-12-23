@@ -36,6 +36,7 @@ async function once(i) {
       if (!legacy) {
         headers['X-Marker-Spans'] = '1'
         headers['X-Journey-Fields'] = '1'
+        headers['X-Nested-Fields'] = '1'
       }
       if (!legacy && prev?.etag) headers['If-None-Match'] = prev.etag
       const start = performance.now()

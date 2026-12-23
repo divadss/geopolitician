@@ -31,6 +31,12 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly IntelligenceService? Intelligence = intelligence;
         internal readonly Dictionary<string, ArmyFormation> Groups = ArmyFormations.For(force.Composition!).ToDictionary(g => g.Id);
         internal readonly List<FlightPool> Aircraft = [];
+        private ILookup<string, FlightPool>? bySite;
+        // The roster is fixed after opening. Slots retain their mutable readiness.
+        internal IEnumerable<FlightPool> BasedAt(string region) => (bySite ??= Aircraft.ToLookup(p => p.Region))[region];
+        // Static targets share their site distances for this day only. Convoys and
+        // vessels in motion have a distinct position for each reported contact.
+        internal readonly Dictionary<string, Dictionary<string, double>> Ranges = [];
         internal readonly Dictionary<string, int> Runway = [];
         internal readonly Dictionary<string, (string Host, int Free)> Staging = [];
         internal int Strength = strength;

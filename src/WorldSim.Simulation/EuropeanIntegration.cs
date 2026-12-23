@@ -251,7 +251,7 @@ internal static class EuropeanIntegration
     private static EuropeanParticipation ReviewEuro(EuropeanParticipation row, CountryState country,
         Scenario scenario, WorldState world, DateOnly date)
     {
-        var currency = scenario.Countries.First(c => c.Id == country.Id).CurrencyId;
+        var currency = ScenarioIndex.For(scenario).Countries[country.Id].CurrencyId;
         var ratio = world.Currencies.First(c => c.Id == currency).UnitsPerDollar /
             world.Currencies.First(c => c.Id == "EUR").UnitsPerDollar;
         var report = country.EconomyReport;

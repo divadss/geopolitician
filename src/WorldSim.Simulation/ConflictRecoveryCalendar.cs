@@ -135,6 +135,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
         var cohorts = state.ServiceRecovery;
+        ImmutableArray<ServiceRecoveryCohort>.Builder? appended = null;
+        var updates = state.BattleUpdates.ToLookup(u => u.RegionId);
+        var roster = state.Defense.Select((f, i) => (f.CountryId, i)).ToDictionary(x => x.CountryId, x => x.i);
         var serviceDeaths = state.ServiceDeathsByResidence;
         Dictionary<string, long>? presence = null;
         var recorded = false;
@@ -152,14 +155,15 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 sequence++;
                 changes.Add(new(claim.Country, null, null, 0, 0, claim.War, claim.Branch, claim.Sunk, claim.Damaged, claim.Aircraft));
             }
-            var participation = remote ? [] : state.BattleUpdates.Where(day => day.RegionId == rule.RegionId && day.Calculation is not null)
+            var participation = remote ? [] : updates[rule.RegionId].Where(day => day.Calculation is not null)
                 .SelectMany(day => day.Participation ?? []).Where(item => item.CountryId == rule.CountryId).ToArray();
             if (!remote && participation.Length == 0) continue;
-            var force = defense.FirstOrDefault(item => item.CountryId == rule.CountryId);
+            if (!roster.TryGetValue(rule.CountryId, out var slot)) continue;
+            var force = defense[slot];
             if (force?.Composition is not { } composition || force.ActivePersonnel is not { } active) continue;
             var groups = ArmyFormations.For(composition).ToBuilder();
             var limit = rule.PersonnelPerActiveDay;
-            var fields = state.BattleUpdates.Where(u => u.RegionId == rule.RegionId && u.Line != null && u.Calculation != null)
+            var fields = updates[rule.RegionId].Where(u => u.Line != null && u.Calculation != null)
                 .SelectMany(u => (u.Participation ?? []).Where(p => p.CountryId == rule.CountryId)
                     .Select(p => (Front: u.Line!, Member: p, u.BattleId))).ToArray();
             var fronts = fields.Length > 0 ? fields.Select(x => x.BattleId).ToHashSet() : null;
@@ -174,7 +178,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             }
             else if (scenario.Id == "world-2000" && rule.Recovery?.EstimatedFatalShare != null)
             {
-                var intensity = state.BattleUpdates.Where(u => u.RegionId == rule.RegionId).Max(u => (int)(u.Intensity ?? BattleIntensity.Quiet));
+                var intensity = updates[rule.RegionId].Max(u => (int)(u.Intensity ?? BattleIntensity.Quiet));
                 var scale = Math.Clamp(Math.Sqrt(active / 25000d), .4, 6);
                 var estimate = scale * intensity * intensity * 1.6;
                 if (fields.Length != 0 && rule.Branch == MilitaryBranch.Land)
@@ -226,7 +230,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                         offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId + "/desertion-share"));
                     if (left > 0)
                     {
-                        var forceIndex = defense.IndexOf(force);
+                        var forceIndex = slot;
                         active -= left;
                         composition = ChangeServicePersonnel(ArmyFormations.Apply(composition, groups, date), rule.Branch, -left);
                         force = force with { ActivePersonnel = active, Composition = composition };
@@ -252,7 +256,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 fieldBattles: fronts, offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId + "/casualty-share"));
             if (lost == 0) continue;
             var stationed = ArmyFormations.Apply(composition, groups, date);
-            defense[defense.IndexOf(force)] = force with
+            defense[slot] = force with
             {
                 ActivePersonnel = active - lost,
                 Composition = ChangeServicePersonnel(stationed, rule.Branch, -lost)
@@ -304,7 +308,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 {
                     if (count == 0) return;
                     var due = date.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - date.DayNumber));
-                    cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
+                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch, due,
                         count, count, 0, 0, status, WarId: status == "captive" ? episode?.ActiveWarId ?? episode?.Id ?? CapturingWar(state, rule) : null));
                 }
                 if (deaths > 0)
@@ -319,7 +323,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var critical = episode == null || injured == 0 ? 0 : (int)Math.Floor(injured * LateMortality(strain, care) +
                     RandomEventCalendar.Sample(scenario.EventSeed, date, "late mortality", id));
                 if (critical > 0)
-                    cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch,
+                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch,
                         date.AddDays(Math.Min(7, DateOnly.MaxValue.DayNumber - date.DayNumber)), critical, 0, 0, 0,
                         "critical", WarId: episode!.ActiveWarId ?? episode.Id, Origin: claim?.Cause,
                         Battle: battle, InjuryMonth: battle == null ? null : new DateOnly(date.Year, date.Month, 1)));
@@ -352,10 +356,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     if (light > 0)
                     {
                         var earlier = date.AddDays(Math.Max(0, (due.DayNumber - date.DayNumber) / 3));
-                        cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch,
+                        (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch,
                             earlier, light, light, 0, 0, "minor"));
                     }
-                    cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
+                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch, due,
                         treated - light, eligible - light, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths,
                         DisabilityCases: disability));
                 }
@@ -411,7 +415,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         {
             Defense = defense.ToImmutable(),
             ServiceLosses = [.. losses.Values],
-            ServiceRecovery = cohorts,
+            ServiceRecovery = appended?.ToImmutable() ?? cohorts,
             ServiceDeathsByResidence = serviceDeaths
         } : state;
     }

@@ -1,5 +1,7 @@
 # Performance baseline
 
+[War workloads, deterministic checks and live view protocol](PERFORMANCE-WAR.md)
+
 ## Current load target
 
 Size World 2000 for **20 simultaneous observers**. This is a performance target. The application does not cap admission at 20. Prioritize a shared world overview and 20 separate country details on a two-core server. Keep larger loads as optional stress tests. Keep the 192 MiB view cache unless measurements at this concurrency justify changing it.

@@ -16,6 +16,8 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CurrencyScale? DisplayUnit { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EconomicLinks? Links { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FinancialCrisis? Crisis { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PetroleumAccount? Petroleum { get; init; }

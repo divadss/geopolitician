@@ -125,6 +125,13 @@ internal static class EnterpriseEconomy
                 weights[i] *= 1 + network!.Adjustment * .025 * (plant.Potential - 1);
                 signal -= .04 * (1 - plant.InputCoverage) * network.Adjustment;
             }
+            if (previous?.Links is { } supply)
+            {
+                var producer = supply.Producers[i];
+                weights[i] *= Math.Clamp(1 + .1 * (producer.Efficiency - 1) - .08 * producer.Risk
+                    - producer.Priority + .03 * supply.Integration * producer.ImportShare, .65, 1.15);
+                signal += .08 * producer.Substitution - .07 * producer.Risk;
+            }
             demand[i] = capacity * Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
             if (previous is not null && i < previous.Industries.Length)
             {
@@ -237,6 +244,8 @@ internal static class EnterpriseEconomy
                 (country.Banking?.LiquidityConstrained == true ? .2 : 0), 0, 1);
             if (profit < 0 && !positions.IsDefaultOrEmpty && positions[i].Sector == Names[i])
                 stress = Math.Max(0, stress - .15 * Math.Min(1, positions[i].Cash * deflator / -profit));
+            var plant = previous?.Links?.Producers[i];
+            stress = Math.Clamp(stress + .31 * (plant?.Risk ?? 0), 0, 1);
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
             if (country.Progress?.Review?.Affairs?.Production is { } pipeline)
@@ -255,14 +264,15 @@ internal static class EnterpriseEconomy
             // Keep fractional flows separate from whole businesses. A missing formal
             // producer is independent production until a complete entry accumulates.
             var entries = (old?.EntryRemainder ?? 0) + (Math.Max(0, target - count) * .06 + target * entry) * (1 - stress);
-            var exits = Math.Min(count, (old?.ExitRemainder ?? 0) + Math.Max(0, count - target) * .06 +
+            var exits = Math.Min(count, EconomicLinksModel.Acquisitions(old, plant) + (old?.ExitRemainder ?? 0) + Math.Max(0, count - target) * .06 +
                 count * (.003 + stress * .035 + .015 * Math.Max(0, (old?.Concentration ?? 0) - .55)));
             var opened = (long)Math.Floor(entries);
             var closed = (long)Math.Floor(exits);
             count += opened - closed;
-            var large = (long)Math.Round(count * (.006 + owned * .04));
+            var consolidated = (double)EconomicLinksModel.Acquisitions(old, plant) / Math.Max(1, count);
+            var large = (long)Math.Round(count * (.006 + owned * .04 + .2 * consolidated));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
-            var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 1 / Math.Sqrt(count));
+            var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 5 * consolidated + 1 / Math.Sqrt(count));
             result.Add(new(Names[i], value[i], wages, workers, plantCapital, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
                 count - medium - large, medium, large, opened, closed, investment * (investmentShares?[i] ?? share),

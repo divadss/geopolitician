@@ -237,7 +237,9 @@ internal static class MarketDynamics
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
         var publicRatio = share is null ? .2 : share.Public / Math.Max(.001, share.Total);
-        var avoidance = Informality(government);
+        var links = government.EconomyReport?.Links;
+        var avoidance = Math.Clamp(Informality(government) + .12 * (links?.Bonds.Evasion ?? 0)
+            + .25 * (links?.Defence.BlackMarket ?? 0), 0, .8);
         var corporate = earnings * (.023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
         corporate *= 1 + .08 * government.Effect("Tax reform");
         var domesticCorporate = corporate;
@@ -257,6 +259,9 @@ internal static class MarketDynamics
             dividends += resource * .35;
             resource *= .65;
         }
+        var levy = 1 + .2 * (links?.Defence.Conversion ?? 0);
+        corporate *= levy;
+        domesticCorporate *= levy;
         var assessed = corporate + property + resource + dividends;
         var administration = government.Society?.Administration ?? 55;
         var corruption = government.Politics?.Power.Corruption ?? 35;

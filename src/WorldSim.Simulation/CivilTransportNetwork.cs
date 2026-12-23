@@ -152,6 +152,7 @@ internal sealed class CivilTransportNetwork
         private MaritimeTrade? _beforeFood;
         private MaritimeTrade? _comparisonFood;
         private int _foodStart;
+        private int _reserveRound;
 
         public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
         {
@@ -232,6 +233,7 @@ internal sealed class CivilTransportNetwork
                 }
             }
             if (!record) return delivered;
+            if (priorFood != null) _reserveRound++;
 
             // Allocate may return the input array itself. Keep original orders intact.
             if (Shipping != null && traffic != TerminalTraffic.Passengers && (traffic != TerminalTraffic.Energy || !_network._physicalFuel) && ReferenceEquals(delivered, requested))
@@ -257,7 +259,7 @@ internal sealed class CivilTransportNetwork
                     foregoneReceipts = (usual.Value - amount) * binding.ReferencePriceMillionsUsd;
                     cause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/terminal_route_shortfall/{connection.Traffic}/{connection.FromTerminalId}/{connection.ToTerminalId}");
                     if (binding.InlandBuyer != null) cause += "/" + binding.Route;
-                    if (priorFood != null) cause += "/reserve";
+                    if (priorFood != null) cause += FormattableString.Invariant($"/reserve/{_reserveRound}");
                     _events.Add(new(cause, "terminal_route_shortfall", _date, _network._countryIds[binding.To],
                         terminal.RegionId, "Terminal restriction cuts route throughput",
                         FormattableString.Invariant($"The connection handled {amount:N2} instead of {normal[binding.Route]:N2} {Unit(traffic)} under its usual terminal limits."),

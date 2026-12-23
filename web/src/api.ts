@@ -417,7 +417,30 @@ export interface BudgetAccounts {
   paymentArrears?: number
 }
 
+export interface EconomicSample {
+  month: string
+  output: number
+  income: number
+  price: number
+  exportsUsd: number
+  importsUsd: number
+  reservesUsd: number
+}
+export interface EconomicLinks {
+  series: EconomicSample[]
+  growth: GrowthContribution[]
+  partners: { country: string; exportsUsd: number; importsUsd: number; reliability: number; months: number }[]
+  producers: { name: string; importShare: number; used: number; operable: number; installed: number; risk: number; ageYears: number; equityIndex: number }[]
+  baskets: { fifth: number; monthlyInflation: number; realIncome: number; tenantBurden: number; ownerBurden: number; deposits: number; securities: number; property: number; defaults: number }[]
+  fx: { reason: string; receiptsUsd: number; paymentsUsd: number; liquidUsd: number; pledgedUsd: number; frozenUsd: number; parallelPremium: number }
+  credit: { equityIndex: number; mortgageRate: number; rescue: number }
+  bonds: { shortRate: number; mediumRate: number; longRate: number; access: number }
+  shocks: { month: string; cause: string; outputChange: number; inflation: number; reserveChangeUsd: number }[]
+  defence: { wars: { id: string; spending: number; workers: number; civilCapacityLost: number }[]; rationing: number; warBonds: number }
+}
+
 export interface EconomicReport {
+  links?: EconomicLinks
   displayUnit?: { code: string; divisor: number } | null
   exportCycle?: {
     risk: number; spread: number; competitiveness: number; orders: number; commodityCycle: number

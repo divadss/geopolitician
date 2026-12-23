@@ -7,6 +7,7 @@ public sealed partial class WorldEngine
 {
     private sealed class CrossBorder
     {
+        public Dictionary<int, (double Sold, double Bought)> Flows { get; } = [];
         public Dictionary<string, InvestmentLink> Investors { get; } = [];
         public void Link(string partner, double fdi, double exposure, double stress)
         {
@@ -35,6 +36,13 @@ public sealed partial class WorldEngine
         {
             if (seller == buyer) return;
             accounts[seller].Exports += value;
+            if (value > 0)
+            {
+                var outflow = accounts[seller].Flows.GetValueOrDefault(buyer);
+                accounts[seller].Flows[buyer] = (outflow.Sold + value, outflow.Bought);
+                var inflow = accounts[buyer].Flows.GetValueOrDefault(seller);
+                accounts[buyer].Flows[seller] = (inflow.Sold, inflow.Bought + value);
+            }
             var partner = opening.Countries[buyer].EconomyReport;
             accounts[seller].PartnerCycle += value * Math.Clamp((partner?.AnnualGrowth ?? .02) - .02 -
                 .08 * (partner?.Funding?.Stress ?? 0), -.12, .08);
@@ -293,6 +301,7 @@ public sealed partial class WorldEngine
             RandomEventCalendar.Sample(_scenario.EventSeed, month, "wholesale-funding", "world"));
         var shared = _sharedCurrencies;
         var conversions = Conversions(world.Europe);
+        var weights = EconomicLinksModel.Weights(opening, _countryCurrencies, _openingOutput);
         ForCountries(index =>
         {
             var country = countries[index];
@@ -360,7 +369,7 @@ public sealed partial class WorldEngine
                     housingCapacity = Math.Max(housingCapacity, (long)Math.Round(residents / (1 - vacancy)));
                 }
                 var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), housingCapacity,
-                    a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
+                    a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare + .32 * (old?.Links?.Credit.Speculation ?? 0), size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
                     _scenario.GlobalCalibration ? RegionalBalance.VisitorLoad(a.Tourism, residents) : 0,
                     regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1,
                     world.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Construction ?? 1);
@@ -675,6 +684,25 @@ public sealed partial class WorldEngine
                 .OrderBy(i => countries[i].Id, StringComparer.Ordinal).ToArray();
             EconomicFinance.SettleReservePool(countries, members);
         }
+        // The monetary union must settle before the national FX subledgers.
+        if (_scenario.Id == "world-2000")
+            ForCountries(index =>
+            {
+                var country = countries[index];
+                if (country.EconomyReport is not { } report || country.Development is not { } d) return;
+                var ids = moved?[index] ?? _countryRegions[index].RegionIndexes;
+                var damage = ids.Sum(i => (opening.Regions[i].District?.Damage ?? 0) *
+                    opening.Regions[i].NominalOutput) / Math.Max(1, report.History[^1].Nominal);
+                var quote = opening.Currencies[_countryCurrencies[index]].UnitsPerDollar;
+                var settled = EconomicLinksModel.Close(world.Countries[index], report, quote, weights,
+                    flows[index].Flows, opening, world.Security, Math.Clamp(damage, 0, 1),
+                    links?[index].NetBorrowingUsd ?? 0);
+                countries[index] = country with
+                {
+                    EconomyReport = settled,
+                    Development = d with { FertilityFactor = d.FertilityFactor * (1 - .04 * settled.Links!.LivingPressure) }
+                };
+            });
         var events = world.Events.ToBuilder();
         foreach (var group in notices) if (group != null) events.AddRange(group);
         return world with { Countries = [.. countries], Regions = [.. regions], Events = events.ToImmutable(), Commodities = exchange };

@@ -47,7 +47,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             elapsed % cycleDays == force.CountryId.Aggregate(17u, (n, ch) => unchecked(31 * n + ch)) % cycleDays;
         var needsPort = _sea != null && force.Navy != null && composition.Presence.Any(p =>
             p.Personnel > 0 && p.Branch == MilitaryBranch.Navy && !_sea.Connected(p.RegionId)) &&
-            scenario.Countries.First(c => c.Id == force.CountryId).Regions.Any(r => _sea.Connected(r.Id));
+            ScenarioIndex.For(scenario).Countries[force.CountryId].Regions.Any(r => _sea.Connected(r.Id));
         if (force.Assembly == null && staging == null && !voyage && !needsPort && fronts.Length == 0 && composition.Formations?.Any(item => item.Mission is not null ||
             item.Movement is not null || item.Fatigue > 0 || item.RestUntil is not null || item.RegionId != item.Home || item.DetachmentOf is not null) != true) return force;
 
@@ -71,7 +71,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             !fronts.Any(f => f.Opponent == prep.Opponent && f.ActiveDays == 0))
             force = force with { Assembly = null };
         var orders = force.Operations?.Orders ?? [];
-        FrontOrder? Order(FormationFront f) => orders.FirstOrDefault(o => o.Battle == f.BattleId);
+        var ordersByFront = orders.ToLookup(o => o.Battle);
+        FrontOrder? Order(FormationFront f) => ordersByFront[f.BattleId].FirstOrDefault();
         var controllers = traffic.Controllers;
         string Controller(string region) => controllers.GetValueOrDefault(region, _owners[region]);
         var accessible = traffic.Stations(_owners, force.CountryId);
@@ -93,6 +94,16 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             TransitAccess Make() => new(traffic, force.CountryId, accessible, _owners, controllers, contested, returning, current?.Transit);
             if (current?.Transit is { Length: > 0 }) return Make();
             return returning ? inbound ??= Make() : outbound ??= Make();
+        }
+        // Inbound rules, ownership, weather and contested regions are fixed for this roster only.
+        Dictionary<(string, string, MilitaryBranch, GroundMobility?), FormationRoute?>? returns = null;
+        FormationRoute? ReturnRoute(ArmyFormation g, string to)
+        {
+            returns ??= [];
+            var key = (g.RegionId, to, g.Branch, g.Mobility);
+            if (!returns.TryGetValue(key, out var path))
+                returns[key] = path = routes.Find(g, to, accessible, date: date, transit: Access(true).Allowed);
+            return path;
         }
         // A garrison must be physically present. Clear the old assignment on withdrawal or defeat.
         bool Garrison(ArmyFormation group, FormationMission mission, out bool firstDay)
@@ -125,14 +136,14 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         (string Region, FormationRoute? Route) Alternate(ArmyFormation group) => accessible
             .Where(region => routes.CanStation(group.Branch, region))
             .OrderBy(region => routes.Distance(group.RegionId, region)).ThenBy(region => region, StringComparer.Ordinal)
-            .Select(region => (Region: region, Route: routes.Find(group, region, accessible, date: date, transit: Access(true).Allowed)))
+            .Select(region => (Region: region, Route: ReturnRoute(group, region)))
             .FirstOrDefault(item => item.Route is not null);
         var changed = orders.Length > 0 && Consolidate(groups);
         if (force.Deployment != null && orders.Length > 0) changed |= Refill(groups);
         if (needsPort)
         {
             // Older snapshots can contain idle crews assigned to an inland region.
-            var port = scenario.Countries.First(c => c.Id == force.CountryId).Regions
+            var port = ScenarioIndex.For(scenario).Countries[force.CountryId].Regions
                 .Where(r => accessible.Contains(r.Id) && _sea!.Connected(r.Id))
                 .OrderByDescending(r => r.Population).ThenBy(r => r.Id, StringComparer.Ordinal).FirstOrDefault();
             if (port != null)
@@ -152,7 +163,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var front = fronts.FirstOrDefault(f => f.RegionId == region.RegionId && Order(f) is { Phase: not "Withdraw" });
                 if (front.BattleId == null) continue;
                 var count = Thin(groups, front, region, policy, date, g =>
-                    routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null, GroundLimit(policy));
+                    ReturnRoute(g, g.Home) != null, GroundLimit(policy));
                 if (region.WithdrawUntil > date && count > 0)
                     groundLimit = Math.Max(0, GroundLimit(policy) - (int)Math.Ceiling(1.5 * count));
                 if (count == 0) continue;
@@ -208,7 +219,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     (g.Personnel <= surplus || (g.Fatigue >= 65 || front.Condition?.Fatigue >= .70) &&
                         front.Urgency < .45 && ready.Sum(r => r.Personnel) - g.Personnel >= Math.Max(1, front.Contact * .65)))
                     .OrderByDescending(g => g.Fatigue).ThenBy(g => g.Personnel)
-                    .FirstOrDefault(g => routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null);
+                    .FirstOrDefault(g => ReturnRoute(g, g.Home) != null);
                 if (rotate != null) withdrawing.Add(rotate.Id);
             }
         foreach (var order in orders.Where(o => o.Phase == "Withdraw"))
@@ -221,7 +232,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             foreach (var g in exposed)
             {
                 if (quota <= 0 || traffic.Blocked(g.RegionId)) continue;
-                if (routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) == null) continue;
+                if (ReturnRoute(g, g.Home) == null) continue;
                 var capacity = traffic.Marches?.Capacity(g.RegionId) ?? left;
                 if (capacity <= 0) continue;
                 withdrawing.Add(g.Id);
@@ -277,7 +288,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 }
                 else if (firstDay && !_microRegions.Contains(group.RegionId) && group.Personnel >= 10)
                 {
-                    var area = scenario.Countries.SelectMany(c => c.Regions).First(r => r.Id == group.RegionId);
+                    var area = ScenarioIndex.For(scenario).Regions[group.RegionId];
                     var required = OccupationSecurity.Required(area, security.Occupations?.FirstOrDefault(o =>
                         o.RegionId == area.Id)?.Resistance ?? 0);
                     var remaining = required - groups.Where(g => g.RegionId == group.RegionId &&
@@ -495,7 +506,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var group = groups[index];
                 if (group.Movement is not null || group.Mission is not null || group.RegionId == group.Home) continue;
                 if (group.Branch == MilitaryBranch.Air && StrikeOperations.Availability(force, group.Home, date) < .85) continue;
-                var home = routes.Find(group, group.Home, accessible, date: date, transit: Access(true).Allowed);
+                var home = ReturnRoute(group, group.Home);
                 var destination = group.Home;
                 if (home is null && !accessible.Contains(group.Home))
                 {
@@ -536,9 +547,14 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));
                 var landRoutes = branch == MilitaryBranch.Land
                     ? routes.LandRoutesTo(front.RegionId, accessible, Access(false).Allowed, front.MayEnter, date) : null;
+                var bases = new Lazy<(string Region, double Distance)[]>(() =>
+                    [.. accessible.Where(region => routes.CanStation(branch, region) && !threatened.Contains(region))
+                        .Select(region => (Region: region, Distance: routes.Distance(region, front.RegionId)))
+                        .Where(item => item.Distance <= (branch == MilitaryBranch.Air ? 340 : 260))
+                        .OrderBy(item => item.Distance).ThenBy(item => item.Region, StringComparer.Ordinal)]);
                 var best = candidates.Select(group => (Group: group, Personnel: Deployable(group, front, share)))
                     .Where(item => item.Personnel > 0)
-                    .Select(item => (item.Group, item.Personnel, Assignment: Assignment(item.Group, front, accessible, threatened, date, Access(false).Allowed, landRoutes)))
+                    .Select(item => (item.Group, item.Personnel, Assignment: Assignment(item.Group, front, accessible, bases, date, Access(false).Allowed, landRoutes)))
                     .Where(item => item.Assignment is { } assignment && assignment.Route.Days <= DateOnly.MaxValue.DayNumber - date.DayNumber)
                     .OrderBy(item => item.Assignment!.Value.SupportDistance)
                     .ThenBy(item => item.Assignment!.Value.Route.Days)
@@ -628,7 +644,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
     }
 
     private (string Region, FormationRoute Route, double SupportDistance)? Assignment(ArmyFormation group, FormationFront front,
-        HashSet<string> accessible, HashSet<string> threatened, DateOnly date, Func<string, bool> transit,
+        HashSet<string> accessible, Lazy<(string Region, double Distance)[]> bases, DateOnly date, Func<string, bool> transit,
         Func<ArmyFormation, FormationRoute?>? landRoutes)
     {
         if (landRoutes != null)
@@ -636,13 +652,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             var path = landRoutes(group);
             return path is not null ? (front.RegionId, path, 0) : null;
         }
-        var range = group.Branch == MilitaryBranch.Air ? 340 : 260;
-        var basis = accessible.Where(region => routes.CanStation(group.Branch, region) && !threatened.Contains(region))
-            .Select(region => (Region: region, Distance: routes.Distance(region, front.RegionId)))
-            .Where(item => item.Distance <= range)
-            .OrderBy(item => item.Distance).ThenBy(item => item.Region, StringComparer.Ordinal)
-            .Select(item => (item.Region, Route: routes.Find(group, item.Region, accessible, date: date, transit: transit), item.Distance))
-            .FirstOrDefault(item => item.Route is not null);
-        return basis.Route is not null ? (basis.Region, basis.Route, basis.Distance) : null;
+        foreach (var item in bases.Value)
+            if (routes.Find(group, item.Region, accessible, date: date, transit: transit) is { } route)
+                return (item.Region, route, item.Distance);
+        return null;
     }
 }

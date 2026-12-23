@@ -41,8 +41,9 @@ internal sealed class IndustrialTradeMarket(
                 * (.8 + .2 * (exporter.Development?.InputCoverage ?? 1));
             if (exporter.Id == "ZAF" && RegionalProfile.Specialization(regions[i].Id) is "Mining" or "Energy")
                 reliability *= corridor;
-            supply[i] = inventory * .60 * UnitPrice(i) / ExchangeRate(i) * reliability;
-            demand[i] = output * .15 / ExchangeRate(i);
+            var chain = exporter.EconomyReport?.Links;
+            supply[i] = inventory * (chain?.OfferShare ?? .60) * UnitPrice(i) / ExchangeRate(i) * reliability;
+            demand[i] = output * .15 * (chain?.OrderFactor ?? 1) / ExchangeRate(i);
             offers[LocalMarket(i)] += supply[i];
             orders[LocalMarket(i)] += demand[i];
         }

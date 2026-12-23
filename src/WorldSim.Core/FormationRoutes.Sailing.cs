@@ -5,7 +5,7 @@ namespace WorldSim.Core;
 public sealed partial class FormationRoutes
 {
     private sealed record Passage(string[] Nodes, double[] Km);
-    private readonly ConcurrentDictionary<(string From, string To), Passage> _voyages = new();
+    private readonly RouteCache<(string From, string To), Passage> _voyages = new(65536);
     private readonly ConcurrentDictionary<string, string> _anchorages = new();
 
     // An open beach has no port link. Join the nearest offshore cell, without
@@ -20,7 +20,7 @@ public sealed partial class FormationRoutes
     });
 
     private Passage Voyage(string from, string to) =>
-        _voyages.GetOrAdd((from, to), key => PlanSailing(key.From, key.To));
+        _voyages.Get((from, to), this, static (routes, key) => routes.PlanSailing(key.From, key.To));
 
     private Passage PlanSailing(string from, string to)
     {
@@ -31,28 +31,7 @@ public sealed partial class FormationRoutes
         var end = Anchorage(to);
         if (start == end || !_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local();
 
-        var cost = new Dictionary<string, double> { [start] = 0 };
-        var previous = new Dictionary<string, string>();
-        var queue = new PriorityQueue<string, double>();
-        queue.Enqueue(start, 0);
-        while (queue.TryDequeue(out var here, out var km))
-        {
-            if (km > cost[here]) continue;
-            if (here == end) break;
-            foreach (var link in _links[here])
-            {
-                if (!link.SeaCrossing || !_seaRegions.Contains(link.To)) continue;
-                // The aggregate fleet grid also contains polar cells. Prefer
-                // navigable temperate waters to an artificial shortcut over ice.
-                var polar = Math.Max(Math.Abs(Latitude(here)), Math.Abs(Latitude(link.To)));
-                var leg = Math.Max(Distance(here, link.To), link.SeaDistanceKm ?? 0);
-                var next = km + leg * (1 + Math.Max(0, polar - 69) * .35);
-                if (next >= cost.GetValueOrDefault(link.To, double.PositiveInfinity)) continue;
-                cost[link.To] = next;
-                previous[link.To] = here;
-                queue.Enqueue(link.To, next);
-            }
-        }
+        var previous = _trees.Get(start, this, static (routes, origin) => routes.BuildTree(origin));
         if (!previous.ContainsKey(end)) return Local(); // disconnected regional test networks
         var nodes = new List<string> { to };
         if (to != end) nodes.Add(end);
@@ -75,6 +54,60 @@ public sealed partial class FormationRoutes
             lengths[i] = lengths[i - 1] + Math.Max(Distance(a, b), link?.SeaDistanceKm ?? 0);
         }
         return new([.. nodes], lengths);
+    }
+
+    // Owned by this immutable network. Never cache blockades or day-specific access here.
+    private readonly RouteCache<string, Dictionary<string, string>> _trees = new(256);
+
+    private sealed class RouteCache<TKey, TValue>(int limit) where TKey : notnull
+    {
+        private readonly Dictionary<TKey, Lazy<TValue>> entries = new();
+        private readonly Queue<TKey> order = new();
+
+        public TValue Get(TKey key, FormationRoutes owner, Func<FormationRoutes, TKey, TValue> build)
+        {
+            Lazy<TValue> entry;
+            lock (entries)
+            {
+                if (!entries.TryGetValue(key, out entry!))
+                {
+                    if (entries.Count == limit) entries.Remove(order.Dequeue());
+                    order.Enqueue(key);
+                    entries.Add(key, entry = Create(owner, key, build));
+                }
+            }
+            return entry.Value;
+        }
+
+        private static Lazy<TValue> Create(FormationRoutes owner, TKey key, Func<FormationRoutes, TKey, TValue> build)
+            => new(() => build(owner, key));
+    }
+
+    private Dictionary<string, string> BuildTree(string start)
+    {
+        var cost = new Dictionary<string, double> { [start] = 0 };
+        var previous = new Dictionary<string, string>();
+        var queue = new PriorityQueue<string, double>();
+        queue.Enqueue(start, 0);
+        while (queue.TryDequeue(out var here, out var km))
+        {
+            if (km > cost[here]) continue;
+
+            foreach (var link in _links[here])
+            {
+                if (!link.SeaCrossing || !_seaRegions.Contains(link.To)) continue;
+                // The aggregate fleet grid also contains polar cells. Prefer
+                // navigable temperate waters to an artificial shortcut over ice.
+                var polar = Math.Max(Math.Abs(Latitude(here)), Math.Abs(Latitude(link.To)));
+                var leg = Math.Max(Distance(here, link.To), link.SeaDistanceKm ?? 0);
+                var next = km + leg * (1 + Math.Max(0, polar - 69) * .35);
+                if (next >= cost.GetValueOrDefault(link.To, double.PositiveInfinity)) continue;
+                cost[link.To] = next;
+                previous[link.To] = here;
+                queue.Enqueue(link.To, next);
+            }
+        }
+        return previous;
     }
 
     public double SailingDistance(string from, string to) => Voyage(from, to).Km[^1];

@@ -1400,7 +1400,7 @@ public sealed partial class WorldEngine
             };
             const string type = "reconstruction_grant_paid";
             var authority = security.Administration?.FirstOrDefault(item => item.RegionId == region.Id)?.AccountingAuthority ??
-                _scenario.Countries.First(item => item.Regions.Any(entry => entry.Id == region.Id)).Id;
+                ScenarioIndex.For(_scenario).Owners[region.Id];
             events.Add(new(EventId(date, type, grant.Id), type, date, authority, region.Id,
                 "Reconstruction grant paid", FormattableString.Invariant($"The grant funded {spent:N2} million USD of completed repairs."),
                 region.CauseId));

@@ -10,19 +10,22 @@ internal struct SettlementTimer
     private static readonly Meter Meter = new("WorldSim.Simulation");
     private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("worldsim.month.phase", "ms");
     private static readonly Histogram<double> Military = Meter.CreateHistogram<double>("worldsim.military.phase", "ms");
-    private readonly bool military;
-    private long _start;
-    public SettlementTimer() => _start = Duration.Enabled ? Stopwatch.GetTimestamp() : 0;
-    public SettlementTimer(bool military)
+    private static readonly Histogram<double> Detail = Meter.CreateHistogram<double>("worldsim.military.detail", "ms");
+    private readonly Histogram<double> _histogram;
+    public static SettlementTimer Detailed() => new(Detail);
+    private SettlementTimer(Histogram<double> histogram)
     {
-        this.military = military;
-        _start = (military ? Military : Duration).Enabled ? Stopwatch.GetTimestamp() : 0;
+        _histogram = histogram;
+        _start = histogram.Enabled ? Stopwatch.GetTimestamp() : 0;
     }
+    private long _start;
+    public SettlementTimer() : this(Duration) { }
+    public SettlementTimer(bool military) : this(military ? Military : Duration) { }
     public void Next(string phase)
     {
         if (_start == 0) return;
         var end = Stopwatch.GetTimestamp();
-        (military ? Military : Duration).Record(Stopwatch.GetElapsedTime(_start, end).TotalMilliseconds, new KeyValuePair<string, object?>("phase", phase));
+        _histogram.Record(Stopwatch.GetElapsedTime(_start, end).TotalMilliseconds, new KeyValuePair<string, object?>("phase", phase));
         _start = end;
     }
 }

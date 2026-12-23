@@ -23,12 +23,24 @@ internal static class CivilRelations
     internal static bool Closed(string a, string b) =>
         Pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { Recognized: false, InitialContact: < .3, Tension: > .6 };
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CivicEconomy, Dictionary<string, CivilRelation>>
+        PartnerIndex = new();
+
     internal static CivilRelation? Link(CountryState country, string partner)
     {
-        if (country.Society?.Civic is { } civic)
+        if (country.Society?.Civic is not { } civic) return null;
+        if (civic.Relations.Length < 8)
+        {
             foreach (var link in civic.Relations)
                 if (link.Partner == partner) return link;
-        return null;
+            return null;
+        }
+        return PartnerIndex.GetValue(civic, static value =>
+        {
+            var byPartner = new Dictionary<string, CivilRelation>(value.Relations.Length, StringComparer.Ordinal);
+            foreach (var link in value.Relations) byPartner.TryAdd(link.Partner, link);
+            return byPartner;
+        }).GetValueOrDefault(partner);
     }
 
     internal static double Autonomy(string id) => id switch

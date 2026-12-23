@@ -299,7 +299,7 @@ internal static class RegimeCalendar
         {
             var a = Axes;
             var fiscal = Math.Clamp((country.Budget?.PaymentArrears ?? 0) / Math.Max(1, country.Budget?.Revenue ?? 0), 0, 1);
-            var distress = Math.Clamp(country.Development?.Pressure?.Severity ?? 0, 0, 1);
+            var distress = Math.Clamp((country.Development?.Pressure?.Severity ?? 0) + .18 * (country.EconomyReport?.Links?.LivingPressure ?? 0), 0, 1);
             var risk = Math.Clamp(country.Society?.Civic?.Risk ?? 0, 0, 1);
             var discontent = Math.Max(0, 55 - country.GovernmentSupport);
             var backsliding = Math.Max(0, power.MediaControl - 50);

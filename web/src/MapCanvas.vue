@@ -9,7 +9,7 @@ import { prefs, currency, compact, displayCountry } from './observer/preferences
 import type { MapRow, Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { formatValue } from './rankings'
-import { accessible } from './map-metrics'
+import { accessible, regionOnly } from './map-metrics'
 import { supplyLayer } from './campaignReview'
 import { inject, computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
@@ -120,6 +120,13 @@ const profile = computed(()=>{
   const c = props.countries.find(n=>n.id===id)
   if(!c) return
   const r = props.rows.find(n=>n.id===id)
+  if (regionOnly(props.metric)) {
+    const value = props.regionValues?.[hoverId.value]
+    const metric = metrics[props.metric]
+    const display = value == null ? '—' : props.metric === 'industryGroup'
+      ? t(metric.legend[value] ?? '—') : numberFormat({ maximumFractionDigits: 2 }).format(value)
+    return { c, r, value: display, label: metric.label }
+  }
   const value = metrics[props.metric].value(c)
   return { c, r, value:props.theme?.display.get(id) ?? (value==null?'—':Number(value.toFixed(3))),
     label:props.theme?.label ?? metrics[props.metric].label }

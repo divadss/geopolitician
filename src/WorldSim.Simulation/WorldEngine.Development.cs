@@ -433,6 +433,29 @@ public sealed partial class WorldEngine
                     + (observation.Employment - .88) * .025 - (1 - energy) * .04;
                 trend *= Math.Pow(1 + Math.Clamp(growth + labourGrowth, -0.025, 0.055 + .50 * carry + labourGrowth), 1d / 12);
             }
+            if (country.EconomyReport?.Links is { } supply)
+            {
+                // Commercial adoption raises hourly productivity only while
+                // technology improves. Obsolete equipment slows the diffusion.
+                var technologyLevel = supply.Producers.Average(p => p.Technology);
+                var adoption = Math.Clamp(technologyLevel - .4, -.1, .32);
+                var skills = Math.Clamp(.25 + .75 * learning, 0, 1);
+                var diffusion = adoption * skills * supply.Integration * energy /
+                    (1 + Math.Max(0, trend - 1));
+                var structural = EconomicLinksModel.Structure(country);
+                // Frontier firms already receive the returns on their own research
+                // through sector productivity. Imitation needs working infrastructure,
+                // invested capital and access to a trading partner.
+                var investmentAccess = Math.Clamp(share / .18, 0, 1);
+                var adoptionRoom = structural.CatchUp * skills * investmentAccess * energy *
+                    (.4 + .6 * supply.Integration) * (1 - supply.Bottleneck);
+                var duplication = structural.Established * Math.Clamp(technologyLevel - .4, 0, .25);
+                // Let established producers retain the gains from adopting
+                // other firms' ideas. Only own innovation overlaps with R&D.
+                var catchUpRate = .041 * adoptionRoom + .022 * diffusion - .012 * duplication;
+                var annualLearning = (.065 * diffusion) * (1 - structural.Weight) + catchUpRate * structural.Weight;
+                trend *= 1 + Math.Clamp(annualLearning, -.008, .016 + .005 * structural.Weight) / 12;
+            }
             // Bounded post-baseline demographic transition. Historical observations take precedence.
             var elapsed = date.Year - _scenario.Start.Year + (date.Month - 1) / 12d;
             var baseline = definition.Historical?.FirstOrDefault(row => row.Year == _scenario.Start.Year);

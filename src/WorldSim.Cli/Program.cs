@@ -10,6 +10,8 @@ using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
 
+if (args is ["economic-stress", ..]) return EconomicStress.Run(args);
+if (args is ["profile-war", ..]) return WarSeries.Profile(args);
 if (args is ["war-series", ..]) return WarSeries.Run(args);
 if (args is ["campaign-trials", ..]) return CampaignTrials.Run(args);
 if (args is ["mandate-audit", ..]) return MandateAudit.Run(args);

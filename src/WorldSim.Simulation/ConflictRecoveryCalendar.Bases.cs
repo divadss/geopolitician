@@ -18,7 +18,7 @@ internal sealed partial class ConflictRecoveryCalendar
             if (force?.Composition?.Formations is not { } roster) continue;
             var index = forces.IndexOf(force);
             var groups = roster.ToBuilder();
-            var accessible = scenario.Countries.First(c => c.Id == zone.Sovereign).Regions.Select(r => r.Id)
+            var accessible = ScenarioIndex.For(scenario).Countries[zone.Sovereign].Regions.Select(r => r.Id)
                 .Where(r => control.GetValueOrDefault(r, zone.Sovereign) == zone.Sovereign).ToHashSet();
             foreach (var (i, unit) in roster.Index())
             {

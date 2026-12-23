@@ -108,7 +108,14 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalOpeningEvidence? OpeningEvidence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null)
+{
+    // Private to the compact regional indicator endpoint. No extra map data
+    // in the regular country and regional snapshots.
+    [JsonIgnore] public double? LivingCost { get; init; }
+    [JsonIgnore] public double? RealIncome { get; init; }
+    [JsonIgnore] public int? IndustryGroup { get; init; }
+}
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -703,11 +710,11 @@ internal static class WorldViews
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
         string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null,
-        bool localFood = false, bool localTransport = false, string? site = null, bool regionalForcesOnly = false)
+        bool localFood = false, bool localTransport = false, string? site = null, bool regionalForcesOnly = false, string? panel = null)
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
         var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
-        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common);
+        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common, panel);
         return view with
         {
             Historical = historical,
@@ -730,7 +737,14 @@ internal static class WorldViews
         };
     }
 
-    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common)
+    private static readonly ConditionalWeakTable<WorldState,
+        System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<PoliticalReport?>>> PoliticalReports = new();
+
+    private static PoliticalReport? PoliticsFor(WorldState world, CountryState state, CountryDefinition definition) =>
+        PoliticalReports.GetOrCreateValue(world).GetOrAdd(state.Id,
+            _ => new(() => PoliticalReport.Describe(state, definition))).Value;
+
+    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common, string? panel = null)
     {
         var world = run.World;
         var (scenario, atlas, projects, maintenance, foreignReceipts, currencies, presence,
@@ -741,12 +755,13 @@ internal static class WorldViews
         var migration = world.Migration;
         var workforceByCountry = new double[scenario.Countries.Length];
         var stateIndex = 0;
+        var selection = territoryId == null ? null : ScenarioIndex.For(scenario).Owners.GetValueOrDefault(territoryId, territoryId);
         CountryDefinition? inspectedCountry = null;
         var countries = new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
-            if (common != null && territoryId != null && definition.Id != territoryId && !definition.Regions.Any(region => region.Id == territoryId))
+            if (common != null && territoryId != null && definition.Id != selection)
             {
                 countries.Add(common.Countries[index]);
                 stateIndex += definition.Regions.Length;
@@ -758,7 +773,7 @@ internal static class WorldViews
             var frontier = world.Technology?.Frontier;
             var currency = currencies[definition.CurrencyId];
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
-            var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
+            var selected = definition.Id == selection;
             if (selected) inspectedCountry = definition;
             var opens = definition.Assembly?.ConvenesOn;
             var institutions = InstitutionProfiles.Opening(definition);
@@ -913,7 +928,13 @@ internal static class WorldViews
                         local.InformalHousing,
                         local.Priority,
                         local.Delivery
-                    } : null));
+                    } : null)
+                {
+                    LivingCost = published == null ? null : RegionalIndicators.Cost(value),
+                    RealIncome = published == null || present <= 0 ? null : published.HouseholdIncome * 12_000_000 /
+                        (referenceExchangeRate * present * RegionalIndicators.Cost(value)),
+                    IndustryGroup = published == null ? null : RegionalIndicators.Specialization(published.Production)
+                });
             }
 
             if (common != null && !selected)
@@ -987,11 +1008,12 @@ internal static class WorldViews
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
                 Banking: selected && usesMoney ? state.Banking : null,
-                EconomyReport: selected && usesMoney ? state.EconomyReport : null,
-                Commodities: selected && usesMoney ? world.Commodities : null,
+                EconomyReport: selected && usesMoney && state.EconomyReport is { } settledReport
+                    ? panel is null or "economy" ? settledReport : settledReport with { Links = null } : null,
+                Commodities: selected && usesMoney && panel is null or "economy" ? world.Commodities : null,
                 DamageShare: damage > 0 ? damage / (capital + damage) : 0,
                 SeparatePopulation: separate, Rural: selected ? state.Development?.Rural : null,
-                Politics: selected && isState ? PoliticalReport.Describe(state, definition) : null,
+                Politics: selected && isState && panel is null or "politics" ? PoliticsFor(world, state, definition) : null,
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,
                 Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,

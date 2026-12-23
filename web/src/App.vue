@@ -34,7 +34,7 @@ import { adjacentTab, primary, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
-import { metrics, nationalMetric, palette } from './map-metrics'
+import { metrics, nationalMetric, palette, regionOnly } from './map-metrics'
 import { flagAsset, mapAsset, territoryMarker, territoryPoint, unitIconPath } from './map-assets'
 import { formatMoney, currencyUnits } from './money'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
@@ -410,6 +410,7 @@ function setLens(key:Lens) {
 function chooseIndicator(key:Metric) {
   if (!metricAvailable(key, scenario.value)) return
   if (key !== 'none' && basemap.value === 'physical') chooseBasemap('combined')
+  if (regionOnly(key)) level.value = 'region'
   metric.value = key
 }
 function modeAvailable(mode:Mode) {
@@ -641,12 +642,18 @@ function resume() {
   if (!document.hidden && !date.value) void refresh(true)
 }
 
+const detailPanel = computed(() => tab.value === 'economy' ? 'economy' :
+  tab.value === 'politics' || tab.value === 'development' ? 'politics' : 'basic')
+
 function viewUrl(id: string, territoryId: string) {
   const at = date.value, layers = viewLayers.value, transportScope = terminalScope.value
   const indicator = regionMetric.value, compact = overview.value
   const parameters = new URLSearchParams()
   if (at) parameters.set('date', at)
-  if (territoryId) parameters.set('territory', territoryId)
+  if (territoryId) {
+    parameters.set('territory', territoryId)
+    parameters.set('panel', detailPanel.value)
+  }
   parameters.set('layers',String(layers))
   if (territoryId && (layers & 1)) parameters.set('localFood', 'true')
   if (transportScope) {
@@ -720,7 +727,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
     const result = pushed ?? await readView(url, base ?? frame, controller.signal)
     const next = result.world
     if (stopped || controller.signal.aborted || id !== scenario.value?.id || at !== date.value ||
-        territoryId !== selected.value || transportScope !== terminalScope.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
+        url !== viewUrl(id, territoryId) || territoryId !== selected.value || transportScope !== terminalScope.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
     if (result === frame) { error.value = ''; return }
     if (frame?.world.revision !== next.revision || frame.world.branchId !== next.branchId ||
         frame.world.date !== next.date || frame.world.historical !== next.historical) recent.clear()
@@ -1158,7 +1165,7 @@ watch(cause, entry => {
 watch(date, () => { cause.value = undefined })
 // A scenario switch also resets selection, archive and zoom. Let Vue batch all
 // of these changes into one request, including the initial overview.
-watch([scenario, date, selected, viewLayers, terminalScope, regionMetric, overview], () => { void refresh(true) })
+watch([scenario, date, selected, viewLayers, terminalScope, regionMetric, overview, detailPanel], () => { void refresh(true) })
 watch([scenario, sharedOverview], () => { void subscribe() })
 const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.value === 'economy' || tab.value === 'diplomacy' && !region.value)
 const profiles = new Map<string, { tag: string; profile: TerritoryProfile }>()
@@ -1368,7 +1375,7 @@ onUnmounted(() => {
                 :value="key" :disabled="!metricAvailable(key, scenario) || key==='thematic' && metric!=='thematic'"
               >{{ key==='thematic' ? theme.label : t(entry.label) }}</option>
             </select>
-            <select v-model="level" aria-label="Territory level">
+            <select v-model="level" :disabled="regionOnly(metric)" aria-label="Territory level">
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
             <details ref="layers" class="map-layers">
@@ -1541,7 +1548,7 @@ onUnmounted(() => {
                 <span>{{ relative ? (locked ? 'Locked scale' : 'Relative rank') : 'Fixed scale' }}</span>
                 · {{ regionMetric ? 'Regions' : 'Countries' }} ({{ coverage }})<template v-if="date && world"> · {{ displayDate(world.date) }}</template>
               </div>
-              <div v-for="(label, index) in legend" :key="label"><i :style="{ background: mapPalette[index] }" />{{ label }}</div>
+              <div v-for="(label, index) in legend" :key="label"><i :style="{ background: mapPalette[index] }" />{{ t(label) }}</div>
               <div><i class="missing" />Data unavailable</div>
             </div>
           </div>

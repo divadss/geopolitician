@@ -38,12 +38,34 @@ public sealed class FormationTravelTests
         var open = routes.LandRoutesTo("LYD-01", accessible, _ => true, true, tomorrow);
         var expected = routes.Find(motor, "LYD-01", accessible, _ => true, true, tomorrow)!;
         var actual = open(motor)!;
+        Assert.Same(actual, open(motor with { Id = "second", Personnel = 500 }));
+        var walking = motor with { Mobility = null };
+        var direct = routes.Find(walking, "LYD-01", accessible, _ => true, true, tomorrow)!;
+        Assert.Equal(direct.Days, open(walking)!.Days);
+        Assert.NotSame(actual, open(walking));
         Assert.Equal(expected.Days, actual.Days);
         Assert.Equal(expected.Regions.ToArray(), actual.Regions.ToArray());
 
         var closed = routes.LandRoutesTo("LYD-01", accessible, _ => true, false, tomorrow);
         Assert.Null(closed(motor));
         Assert.Equal(0, closed(foot with { RegionId = "LYD-01" })!.Days);
+    }
+
+    [Fact]
+    public void SailingTreesRespectNetworkChangesAndIndependentDestinations()
+    {
+        var network = new FormationNetwork([
+            new("sea-a", "sea-b", SeaCrossing: true, SeaDistanceKm: 800),
+            new("sea-b", "sea-c", SeaCrossing: true, SeaDistanceKm: 900),
+            new("sea-a", "sea-c", SeaCrossing: true, SeaDistanceKm: 2000)],
+            SeaRegions: [new("sea-a", 0, 0, -1, -1, 1, 1), new("sea-b", 6, 0, 5, -1, 7, 1),
+                new("sea-c", 12, 0, 11, -1, 13, 1)]);
+        var routes = new FormationRoutes(_scenario, network);
+        Assert.Equal(800, routes.SailingDistance("sea-a", "sea-b"));
+        Assert.Equal(1700, routes.SailingDistance("sea-a", "sea-c"));
+        var changed = new FormationRoutes(_scenario, network with { Links = network.Links.RemoveAt(1) });
+        Assert.Equal(2000, changed.SailingDistance("sea-a", "sea-c"));
+        Assert.Equal(1700, routes.SailingDistance("sea-a", "sea-c"));
     }
 
     [Fact]

@@ -15,7 +15,7 @@ public sealed class RegionalServicePolicies(Scenario scenario, SecurityDefinitio
     {
         if (!_defaults.TryGetValue(country, out var recovery))
         {
-            var c = scenario.Countries.Single(item => item.Id == country);
+            var c = ScenarioIndex.For(scenario).Countries[country];
             var residence = c.Regions.MaxBy(r => r.Population)!.Id;
             var quote = scenario.Currencies.Single(currency => currency.Id == c.CurrencyId).UnitsPerDollar;
             recovery = new(residence, 0, 60, .72, Math.Clamp(.00012 * quote, .00001, 1), 18, .2);

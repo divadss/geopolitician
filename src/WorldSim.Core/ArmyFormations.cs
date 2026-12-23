@@ -177,8 +177,7 @@ public static class ArmyFormations
     }
 
     public static IReadOnlyDictionary<string, string> RegionOwners(Scenario scenario) =>
-        scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
-            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        ScenarioIndex.For(scenario).Owners;
 
     public static Dictionary<string, string> Controllers(SecurityState security)
     {

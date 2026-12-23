@@ -24,10 +24,19 @@ internal static class SimulationAudit
         var openingPopulation = regions.Sum(region => region.Population);
         var regionIds = regions.Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         var sea = scenario.Id == "world-2000" ? new NavalGeography(scenario.Security?.FormationNetwork) : null;
+        // An inland patrol crew can remain at its recorded river or lake base.
+        // Never grant that base a sea exit or accept an inland cruise.
+        var inlandStations = (scenario.Security?.Defense ?? []).SelectMany(f =>
+            (f.Composition?.Presence ?? []).Where(p => p.Branch == MilitaryBranch.Navy && p.Personnel > 0)
+                .Select(p => (f.CountryId, p.RegionId))).ToHashSet();
+        if (sea != null)
+            foreach (var c in scenario.Countries.Where(c => c.Regions.Any(r => sea.Connected(r.Id))))
+                inlandStations.RemoveWhere(p => p.CountryId == c.Id);
         var world = engine.Create();
         var opening = world.Date;
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var issues = new List<string>();
+        var violations = new Dictionary<string, int>(StringComparer.Ordinal);
         var samples = new List<object>();
         var types = new HashSet<string>(StringComparer.Ordinal);
         var failures = 0;
@@ -211,7 +220,8 @@ internal static class SimulationAudit
                     if (sea != null && force.Navy != null && force.Composition is { } units)
                     {
                         var naval = ArmyFormations.For(units).Where(g => g.Branch == MilitaryBranch.Navy).ToArray();
-                        Check(naval.All(g => sea.Connected(g.Home) && sea.Connected(g.RegionId) &&
+                        Check(naval.All(g => g.Home == g.RegionId && g.Movement == null && g.Mission == null &&
+                            inlandStations.Contains((force.CountryId, g.Home)) || sea.Connected(g.Home) && sea.Connected(g.RegionId) &&
                             (g.Movement?.Purpose != MarchPurpose.Cruise ||
                                 sea.Exits(g.Home).Any(s => s.Id == g.Movement.DestinationRegionId))),
                             force.CountryId, "naval geography");
@@ -441,11 +451,14 @@ internal static class SimulationAudit
                     var principal = openingBonds == null ? 0 :
                         openingBonds.ShortBonds + openingBonds.MediumBonds + openingBonds.LongBonds;
                     var revalued = principal + Math.Max(0, country.ForeignPrincipal?.Revaluation ?? 0);
-                    var due = (prior.Maturities?.ShortTerm[0] ?? (openingBonds?.ShortBonds ?? 0) / 12) *
+                    // Shares of debt can change outside the monthly close.
+                    // Validate the amount against the opening reconciled cohorts.
+                    var schedule = BondMaturities.Reconcile(prior.Maturities, openingBonds);
+                    var due = (schedule?.ShortTerm[0] ?? 0) *
                         (principal > 0 ? revalued / principal : 0);
                     Check(fiscal.Refinanced >= -1e-8, country.Id, "negative refinancing");
                     if (!(fiscal.ForcedExtension >= 0 && fiscal.ForcedExtension <= due + 1e-8))
-                        Check(false, country.Id, $"extension {fiscal.ForcedExtension:R} exceeds due {due:R}, debt {prior.Debt:R}");
+                        Check(false, country.Id, $"extension {fiscal.ForcedExtension:R} exceeds due {due:R}, debt {prior.Debt:R} short {openingBonds?.ShortBonds:R} slots {prior.Maturities?.ShortTerm.Sum():R} prior {prior.Id} report {report.Month}");
                     if (country.Maturities is { } bonds)
                     {
                         CheckTerm(bonds.ShortTerm, fiscal.ShortBonds, "short");
@@ -521,6 +534,31 @@ internal static class SimulationAudit
                             order.ApprovedUsd + 1e-8 * Math.Max(1, order.ApprovedUsd) >= order.MatchedUsd &&
                             order.MatchedUsd + 1e-8 * Math.Max(1, order.MatchedUsd) >= residual.Purchases &&
                             residual.Purchases >= 0, country.Id, "residual orders");
+                    if (report.Links is { } links)
+                    {
+                        var fx = links.Fx;
+                        Check(Balanced(fx.Weights.Sum(w => w.Invoices), 1) &&
+                            Balanced(fx.Weights.Sum(w => w.Reserves), 1), country.Id, "currency weights");
+                        Check(Balanced(fx.ReceiptsUsd + payments.InterventionUsd, fx.PaymentsUsd) &&
+                            Balanced(fx.LiquidUsd + fx.FrozenUsd + fx.PledgedUsd, payments.ReservesUsd) &&
+                            Balanced(fx.OpeningUsd - payments.InterventionUsd, payments.ReservesUsd) &&
+                            fx.LiquidUsd >= 0 && fx.PledgedUsd >= 0, country.Id, "foreign currency ledger");
+                        Check(links.Producers.All(p => p.Inputs >= 0 && p.Installed >= p.Operable &&
+                            p.Used <= p.Operable && p.Cash >= 0 && p.Backlog >= 0 &&
+                            Balanced(p.Delivered + p.Backlog, p.Orders)) &&
+                            Balanced(links.Producers.Sum(p => p.Payable), links.Producers.Sum(p => p.Receivable)),
+                            country.Id, "intermediate deliveries and bills");
+                        Check(Balanced(links.Banks.Sum(b => b.InterbankAssets), links.Banks.Sum(b => b.InterbankDebt)) &&
+                            Balanced(links.Banks.Sum(b => b.Business + b.Consumer + b.Mortgages),
+                                country.Banking?.Balance.Loans ?? 0), country.Id, "bank groups");
+                        Check(links.Baskets.Length == 5 && links.Baskets.All(b => b.PriceIndex > 0 &&
+                            double.IsFinite(b.RealIncome) && Balanced(b.Essential + b.Regular + b.Luxury, 1)) &&
+                            Balanced(links.Baskets.Sum(b => b.Deposits + b.Securities), report.Households.Groups.Sum(g => g.Savings)),
+                            country.Id, "household portfolios");
+                        Check(links.Series[^1].Month == report.Month && (links.Growth.IsEmpty ||
+                            Balanced(links.Growth.Sum(g => g.Points), links.Series[^1].Output / links.Series[^2].Output - 1)),
+                            country.Id, "monthly growth accounting");
+                    }
                     if (payments.TradeCredit is { } credit)
                         Check(credit.DrawUsd >= 0 && credit.RepaidUsd >= 0 && credit.OutstandingUsd >= 0 &&
                             Balanced((prior.EconomyReport?.External.TradeCredit?.OutstandingUsd ?? 0) +
@@ -839,6 +877,7 @@ internal static class SimulationAudit
             samples,
             failures,
             issues,
+            violations,
             passed = failures == 0,
         }, ScenarioLoader.JsonOptions));
         return failures == 0;
@@ -847,7 +886,8 @@ internal static class SimulationAudit
         {
             if (ok) return;
             failures++;
-            if (issues.Count < 20)
+            violations[account] = violations.GetValueOrDefault(account) + 1;
+            if (violations[account] == 1 || issues.Count < 20)
             {
                 issues.Add(FormattableString.Invariant($"{world.Date:yyyy-MM-dd} {id} {account}"));
                 if (days > 3650) Console.Error.WriteLine(issues[^1]);

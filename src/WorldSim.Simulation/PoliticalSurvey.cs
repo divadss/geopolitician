@@ -166,7 +166,7 @@ internal sealed partial class PoliticalMonth
                 {
                     var p = parties[i];
                     var a = p.Organization!;
-                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue + 14 * grant * cooperation) + .15 * (a.Reputation - 50);
+                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue - 8 * (state.EconomyReport?.Links?.LivingPressure ?? 0) + 14 * grant * cooperation) + .15 * (a.Reputation - 50);
                     var pressure = .23 * (branches[i] - 25) - .19 * a.Opposition +
                         (a.Character == "Protest" ? Math.Max(0, 52 - rating) * .58 : 0) +
                         (a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0);

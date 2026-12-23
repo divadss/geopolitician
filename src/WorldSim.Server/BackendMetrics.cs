@@ -11,6 +11,12 @@ internal static class BackendMetrics
     public static long Connected;
     public static long FailedTicks;
     public static long Full;
+    private static readonly ConcurrentDictionary<string, long> FullReasons = new();
+    public static void RecordFull(string reason)
+    {
+        Interlocked.Increment(ref Full);
+        FullReasons.AddOrUpdate(reason, 1, static (_, n) => n + 1);
+    }
     public static long Patches;
     public static long Unchanged;
 
@@ -64,11 +70,14 @@ internal static class BackendMetrics
         {
             UptimeSeconds = (long)(DateTime.UtcNow - process.StartTime.ToUniversalTime()).TotalSeconds,
             ResidentBytes = process.WorkingSet64,
+            PeakResidentBytes = process.PeakWorkingSet64,
+            GcPauseMs = GC.GetTotalPauseDuration().TotalMilliseconds,
             ManagedBytes = GC.GetTotalMemory(false),
             Collections = GC.CollectionCount(2),
             Connected = Interlocked.Read(ref Connected),
             Failures = Interlocked.Read(ref FailedTicks),
             Full = Interlocked.Read(ref Full),
+            Reasons = FullReasons.ToDictionary(),
             Patches = Interlocked.Read(ref Patches),
             Unchanged = Interlocked.Read(ref Unchanged),
             Timings = Samples.OrderBy(k => k.Key).Select(k => k.Value.Read(k.Key)),

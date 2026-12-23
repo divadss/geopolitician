@@ -69,7 +69,7 @@ internal static class WarProduction
     }
 
     internal static SecurityState Close(Scenario scenario, SecurityState state, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, IReadOnlyDictionary<string, CountryState>? governments = null)
     {
         var fights = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
             .SelectMany(u => (u.Participation ?? []).Where(p => p.ActorName == null)
@@ -132,7 +132,7 @@ internal static class WarProduction
             var rivals = roles[id].SelectMany(WarProduction.Participants).Distinct()
                 .Count(other => roles[id].Any(w => w.Opposes(id, other)));
             var risk = pressure * Unit(rivals / 5d + (f.Approaches?.Interdiction ?? 0));
-            var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed, risk, rounds);
+            var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
             var dissent = roles[id].Select(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id))
                 .OfType<WarMandate>().Select(m => Unit((m.Primary.Priority - m.Support) / 100) *
                     Unit(m.MilitaryStrain / 100 + .35)).DefaultIfEmpty().Max();
@@ -143,7 +143,7 @@ internal static class WarProduction
     }
 
     internal static WarReadiness Produce(DefenseState f, SecurityDefinition rules, DateOnly date, WarReadiness old,
-        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0, HeavyRounds? requested = null)
+        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0, HeavyRounds? requested = null, EconomicLinks? economy = null)
     {
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(f.CountryId);
         var tech = EquipmentTechnology.Opening(f.CountryId, estimate?.TechBaseline ?? 40);
@@ -159,6 +159,10 @@ internal static class WarProduction
         var compatibility = Unit(1 - foreign * .35 * Unit(restricted / 3d) - .1 * imports);
         var funding = f.ApprovedMonthlyBudget > 0 ? Unit(.35 + domestic + imports) : 0;
         var materials = 1 - .32 * risk * Unit(foreign + imports);
+        if (economy != null)
+            foreach (var plant in economy.Producers)
+                if (plant.Name is "Metals" or "Electronics" or "Energy" && plant.Orders > 0)
+                    materials *= 1 - .21 * Unit(plant.Backlog / plant.Orders - plant.Priority);
         var scale = materials * funding * labour * supply * (.23 + .77 * conversion);
         var output = scale * (.7 + .3 * old.PartsCoverage) * (.12 + .88 * tech.LandIndustry + .42 * imports * compatibility);
         var quota = old.Target.Scale(1d / 135);

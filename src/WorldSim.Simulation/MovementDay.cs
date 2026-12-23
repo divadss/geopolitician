@@ -253,6 +253,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return !_closed.Contains(site.Id);
     }
 
+    private Dictionary<string, TerminalActivity>? activityByTerminal;
+
     public double Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding)
     {
         if (!scenario.GlobalCalibration) return 1;
@@ -265,7 +267,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var congestion = 1 / (1 + others / 50_000d + Math.Sqrt(group.Personnel / 100_000d));
         if (terminal is not null)
         {
-            var activity = civil?.Terminals.FirstOrDefault(item => item.TerminalId == terminal.Id);
+            if (civil != null) activityByTerminal ??= civil.Terminals.ToDictionary(t => t.TerminalId);
+            var activity = activityByTerminal?.GetValueOrDefault(terminal.Id);
             static double Load(double used, double available) => available > 0 ? used / available : 0;
             var load = activity is null ? 0 : Math.Max(Load(activity.Handled.Passengers, activity.Available.Passengers),
                 Math.Max(Load(activity.Handled.Food, activity.Available.Food), Load(activity.Handled.Energy, activity.Available.Energy)));

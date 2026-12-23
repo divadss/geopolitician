@@ -109,7 +109,8 @@ internal sealed class CommercialNetwork
         int Hub(int region) => owners[region] == _owners[region] ? region : alternatives![_owners[region]];
         // Reserve established contracts before quoting estimated business. The
         // indicative book is separate from the stock actually available at settlement.
-        var room = manufacturing.Select(v => v * .072).ToArray();
+        var capacity = manufacturing.Select((v, i) => v * .12 * (world.Countries[i].EconomyReport?.Links?.OfferShare ?? .60)).ToArray();
+        var room = (double[])capacity.Clone();
         var committed = new double[volume.Length];
         double Indexed(Pair p)
         {
@@ -148,7 +149,13 @@ internal sealed class CommercialNetwork
             }
             var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);
             var partnerPlan = EconomicHistory.Development(buyer.Id);
-            const int supplierLimit = 4;
+            var links = buyer.EconomyReport?.Links;
+            var partners = links?.Partners.DistinctBy(x => x.Country).ToDictionary(x => x.Country);
+            var standing = buyer.Progress?.Review?.Affairs?.Production.Contracts.Where(t => t.Until > world.Date)
+                .DistinctBy(t => t.Supplier).ToDictionary(t => t.Supplier);
+            var supplierLimit = links == null ? 4 : EconomicLinksModel.Suppliers(target, freedom, financing, transport?[b] ?? 1);
+            var portion = 1d / supplierLimit;
+            target *= links?.OrderFactor ?? 1;
             var options = new List<(double Score, Offer Contract)>(supplierLimit);
             foreach (var pair in _markets[b])
             {
@@ -157,8 +164,7 @@ internal sealed class CommercialNetwork
                 if (seller.Institutions?.UsesMoney == false || pair.Base <= 0 && (target <= 0 || spare <= 0)) continue;
                 var previous = suppliers.GetValueOrDefault(seller.Id);
                 var old = previous?.ReviewOn > world.Date ? previous : null;
-                var standingOrder = buyer.Progress?.Review?.Affairs?.Production.Contracts
-                    .FirstOrDefault(t => t.Supplier == seller.Id && t.Until > world.Date);
+                var standingOrder = standing?.GetValueOrDefault(seller.Id);
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations, pair.Key).FromFirst;
@@ -201,6 +207,9 @@ internal sealed class CommercialNetwork
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
                 var charge = pair.Basket?.Freight(world.Date.Month) ?? (.01 + .048 * pair.Distance / infrastructure);
+                if (links != null && pair.Distance > 0)
+                    charge += Math.Min(1, pair.Distance) * (links.Defence.ShippingPremium +
+                        (seller.EconomyReport?.Links?.Defence.ShippingPremium ?? 0)) * .5;
                 var preferred = partnerPlan?.Partner == seller.Id;
                 if (preferred) quota *= CivilRelations.Access(buyer, seller.Id);
                 var burden = 1 - Math.Min(_terrain[originId], _terrain[destinationId]);
@@ -227,16 +236,24 @@ internal sealed class CommercialNetwork
                 if (preferred) score *= 1 + 6 * partnerPlan!.ImportShare;
                 var patron = partner && affinity > 0;
                 score *= quota * (patron ? 1 + 3 * isolation : 1);
-                var share = preferred ? Math.Max(.25, partnerPlan!.ImportShare) : patron ? .25 + .45 * isolation : .25;
+                var share = preferred ? Math.Max(portion, partnerPlan!.ImportShare) : patron ? portion + .45 * isolation : portion;
+                if (links != null)
+                {
+                    var history = partners!.GetValueOrDefault(seller.Id);
+                    var reliability = history?.Reliability ?? .72;
+                    var lead = history?.Months ?? 0;
+                    score *= (.6 + .5 * reliability) * (1 + .18 * Math.Min(1, lead / 18d)) /
+                        (1 + .05 * pair.Distance + .3 * (seller.EconomyReport?.Links?.Bottleneck ?? 0));
+                }
                 var amount = Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.
                 var originCountry = _owners[pair.From];
-                var reserved = manufacturing[originCountry] * .072 - spare;
+                var reserved = capacity[originCountry] - spare;
                 score *= StockScore(availableUsd[originCountry] - reserved, amount);
                 if (previous is null && prior.Length > 0)
                     amount *= .5; // New sources ramp up before the first full contract.
-                // Retain only the four winning bids. Equal scores keep catalog order.
+                // Retain the best bids within the purchasing capacity. Equal scores keep catalog order.
                 var rank = score * (standingOrder?.Reliability > .85 ? 4 : old is null ? 1 : 3);
                 var position = options.Count;
                 while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
@@ -246,10 +263,18 @@ internal sealed class CommercialNetwork
                     old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted);
                 options.Insert(position, (rank, contract));
             }
+            var unfilled = target;
             foreach (var selected in options)
             {
-                room[_owners[selected.Contract.Route.From]] -= selected.Contract.Route.Capacity;
-                yield return selected.Contract;
+                var contract = selected.Contract;
+                if (links != null)
+                {
+                    if (unfilled <= 0) break;
+                    contract = contract with { Route = contract.Route with { Capacity = Math.Min(unfilled, contract.Route.Capacity) } };
+                    unfilled -= contract.Route.Capacity;
+                }
+                room[_owners[contract.Route.From]] -= contract.Route.Capacity;
+                yield return contract;
             }
         }
     }

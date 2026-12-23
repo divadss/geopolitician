@@ -63,15 +63,20 @@ internal sealed class InlandTrade
             .Where(p => Overseas(p.From, p.To))];
     }
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CivilTransportState,
+        Dictionary<string, TerminalActivity>> Activities = new();
+
     internal (string Port, double Availability)? Gateway(WorldState world, string country)
     {
         if (!ports.TryGetValue(country, out var options)) return null;
         var state = world.Countries.First(c => c.Id == country);
+        var activities = world.CivilTransport is { } transport
+            ? Activities.GetValue(transport, static t => t.Terminals.ToDictionary(x => x.TerminalId)) : null;
         double best = -1;
         string port = "";
         foreach (var site in options)
         {
-            var terminal = world.CivilTransport?.Terminals.FirstOrDefault(t => t.TerminalId == site.Id);
+            var terminal = activities?.GetValueOrDefault(site.Id);
             var border = CorridorAccess(world, state, site.Country);
             var capacity = Math.Clamp((terminal?.Available.Food ?? site.Capacity) / site.Capacity, 0, 1);
             var usable = capacity * border * (site.Id == options[0].Id ? 1 : .65);

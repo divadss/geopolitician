@@ -11,7 +11,7 @@ export default async function startServer(config, prepareDatabase) {
   const root = fileURLToPath(new URL('../../', import.meta.url))
   const address = config.projects[0].use.baseURL
   const storageState = config.projects[0].use.storageState
-  const database = path.join(root, '.local', 'browser-' + randomUUID() + '.db')
+  const database = path.join(process.env.WORLDSIM_TEST_TMP ?? path.join(root, '.local'), 'browser-' + randomUUID() + '.db')
   if (prepareDatabase) await prepareDatabase(root, database)
   const identity = await identityFixture(address)
   const child = spawn('dotnet', [

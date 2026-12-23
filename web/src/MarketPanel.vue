@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { displayCountry } from './observer/preferences'
+import EconomicHistory from './EconomicHistory.vue'
 import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
 import { computed, ref } from 'vue'
@@ -72,7 +73,11 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <div v-if="isState">Credit rating<strong>{{ tax.rating }}</strong></div>
     </div>
     <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
-    <div class="chart">
+    <EconomicHistory
+      v-if="report.links" :links="report.links" :money="money" :usd="usd" :partner="partner"
+      :intervention="foreign.interventionUsd"
+    />
+    <div v-else class="chart">
       <header><span>Real GDP · {{ month(point.month) }}</span><b>{{ usd(point.real) }}</b></header>
       <div v-if="series.length > 1" class="bars" role="group" aria-label="Monthly real GDP at opening exchange rates" @mouseleave="focus = null" @focusout="focus = null">
         <button
