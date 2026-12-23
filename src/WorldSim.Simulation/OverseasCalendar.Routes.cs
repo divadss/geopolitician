@@ -62,15 +62,17 @@ internal sealed partial class OverseasCalendar
                 if (corridors.Count >= 128) corridors.Remove(corridors.Keys.First());
                 corridors[front.RegionId] = saved = [];
             }
-            double Access(string r) => OpenCorridor(r, country, day, front.BattleId)
-                ? Math.Max(.15, day.Surface(r) * day.SupplyCapacity(r)) : 0;
-            double Delay((string Region, int Days) key) => Math.Min(6, day.Marches?.Congestion(key.Region, key.Days) ?? 0);
+            var access = new Dictionary<string, double>();
+            var delays = new Dictionary<(string Region, int Days), double>();
+            double Access(string r) => access.TryGetValue(r, out var cached) ? cached :
+                access[r] = OpenCorridor(r, country, day, front.BattleId)
+                    ? Math.Max(.15, day.Surface(r) * day.SupplyCapacity(r)) : 0;
+            double Delay((string Region, int Days) key) => delays.TryGetValue(key, out var cached) ? cached :
+                delays[key] = Math.Min(6, day.Marches?.Congestion(key.Region, key.Days) ?? 0);
             foreach (var old in saved)
                 if (old.Access.All(x => Access(x.Key) == x.Value) && old.Delays.All(x => Delay(x.Key) == x.Value))
                     return old.Terminals;
 
-            var access = new Dictionary<string, double>();
-            var delays = new Dictionary<(string, int), double>();
             var paths = new List<Road>();
             var queue = new PriorityQueue<(string Region, ImmutableArray<string> Road), double>();
             var seen = new HashSet<string>();
@@ -84,14 +86,14 @@ internal sealed partial class OverseasCalendar
                 foreach (var previous in _links[region])
                 {
                     if (seen.Contains(previous) || !_owners.ContainsKey(previous)) continue;
-                    if (!access.TryGetValue(previous, out var speed)) access[previous] = speed = Access(previous);
+                    var speed = Access(previous);
                     if (speed == 0) continue;
                     if (!distance.TryGetValue((previous, region), out var km))
                         distance[(previous, region)] = km = _routes!.Distance(previous, region);
                     var days = Math.Max(1, (int)Math.Ceiling(km / (180 * speed)));
                     if (days + road.Length > 18) continue;
                     var key = (previous, days);
-                    if (!delays.TryGetValue(key, out var delay)) delays[key] = delay = Delay(key);
+                    var delay = Delay(key);
                     var itinerary = ImmutableArray.CreateBuilder<string>(days + road.Length);
                     for (var i = 0; i < days; i++) itinerary.Add(previous);
                     itinerary.AddRange(road);

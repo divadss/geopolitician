@@ -8,7 +8,11 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
 {
     private readonly Dictionary<GroundMobility, MarchField> fields = new();
     private readonly Dictionary<(string, string, GroundMobility), JourneyLeg?> legs = new();
-    private readonly Dictionary<string, string[]> graph = new();
+    private readonly Dictionary<int, int[]> graph = new();
+    private readonly FormationRoutes.Graph map = routes.Network;
+    private readonly Dictionary<(int Origin, GroundMobility Mode), FormationRoute?> paths = [];
+    private Dictionary<string, HashSet<string>?>? corridors;
+    private ILookup<string, string>? clustersByOwner;
     private readonly Dictionary<string, bool> permitted = new();
 
     private bool Open(string r)
@@ -18,11 +22,15 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         return ok;
     }
 
-    private string[] Adjacent(string r)
+    private int[] Adjacent(int r)
     {
-        if (!graph.TryGetValue(r, out var result))
-            graph[r] = result = [.. routes.Neighbours(r).Where(owners.ContainsKey).Order(StringComparer.Ordinal)];
-        return result;
+        if (graph.TryGetValue(r, out var result)) return result;
+        result = map.Adjacent(r).ToArray();
+        int length = 0;
+        foreach (var n in result)
+            if (owners.ContainsKey(map.Names[n])) result[length++] = n;
+        if (length != result.Length) Array.Resize(ref result, length);
+        return graph[r] = result;
     }
 
     private JourneyLeg? Leg(ArmyFormation group, string from, string to)
@@ -48,15 +56,19 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         if (group.RegionId == goal) return new(0, [goal]);
         if (!Open(goal) || !owners.ContainsKey(group.RegionId)) return null;
         var mode = group.Mobility ?? GroundMobility.Infantry;
+        var origin = map.Ids[group.RegionId];
+        if (paths.TryGetValue((origin, mode), out var cached)) return cached;
         if (!fields.TryGetValue(mode, out var field))
-            fields[mode] = field = new(goal, Adjacent, (a, b) => Weight(group, a, b));
-        var path = field.Path(group.RegionId);
-        return path == null ? null : Describe(group, path);
+            fields[mode] = field = new(map.Ids[goal], Adjacent, (a, b) => Weight(group, map.Names[a], map.Names[b]));
+        var path = field.Path(origin);
+        return paths[(origin, mode)] = path == null ? null : Describe(group, Array.ConvertAll(path, n => map.Names[n]));
     }
 
     internal void Changed(string region)
     {
-        foreach (var field in fields.Values) field.Changed(region);
+        if (!map.Ids.TryGetValue(region, out var id) || !graph.ContainsKey(id) && region != goal) return;
+        paths.Clear();
+        foreach (var field in fields.Values) field.Changed(id);
     }
 
     private FormationRoute Describe(ArmyFormation group, string[] path)
@@ -71,6 +83,14 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         return new(times[^1], [.. path], [.. times]);
     }
 
+    [ThreadStatic] private static SearchBuffers? spare;
+    private sealed class SearchBuffers
+    {
+        internal readonly PriorityQueue<(int Region, int Slot, double Elapsed), (double Score, int Tie)> Queue = new();
+        internal readonly Dictionary<(int, int), (int Region, int Slot)> Prior = [];
+        internal readonly Dictionary<(int, int), double> Best = [];
+    }
+
     // Windowed cooperative A*. Time is part of the node key until the end of
     // the booking horizon. Delays beyond it are handled by daily admission.
     internal FormationRoute? Coordinate(ArmyFormation group, FormationRoute? original)
@@ -81,42 +101,67 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         if (!Open(goal)) return null;
         var home = group.RegionId;
         if (home == goal) return new(0, [goal]);
-        var clusters = owners[home] != owners[goal] && routes.Distance(home, goal) > 800
-            ? Corridor(home) : null;
+        if (!(corridors ??= []).TryGetValue(home, out var clusters))
+            corridors[home] = clusters = owners[home] != owners[goal] && routes.Distance(home, goal) > 800
+                ? Corridor(home) : null;
         return Search(clusters) ?? (clusters == null ? original : Search(null) ?? original);
 
         FormationRoute? Search(HashSet<string>? allowed)
         {
-            var queue = new PriorityQueue<(string Region, int Slot), (double Score, int Tie)>();
-            var start = (Region: home, Slot: 0);
-            var prior = new Dictionary<(string, int), (string Region, int Slot)>();
-            var best = new Dictionary<(string, int), double> { [start] = 0 };
-            var serial = 0;
-            queue.Enqueue(start, (0, serial++));
-            while (queue.TryDequeue(out var here, out _))
+            var work = spare ?? new SearchBuffers();
+            spare = null;
+            try
             {
-                if (here.Region == goal)
+                return Explore(allowed, work);
+            }
+            finally
+            {
+                work.Queue.Clear();
+                work.Best.Clear();
+                work.Prior.Clear();
+                spare = work;
+            }
+        }
+
+        FormationRoute? Explore(HashSet<string>? allowed, SearchBuffers work)
+        {
+            var queue = work.Queue;
+            var start = (Region: map.Ids[home], Slot: 0);
+            var prior = work.Prior;
+            var best = work.Best;
+            best[start] = 0;
+            var end = map.Ids[goal];
+            var serial = 0;
+            queue.Enqueue((start.Region, 0, 0), (0, serial++));
+            while (queue.TryDequeue(out var entry, out _))
+            {
+                var here = (entry.Region, entry.Slot);
+                var elapsed = best[here];
+                var current = map.Names[here.Region];
+                if (entry.Elapsed != elapsed) continue;
+                if (here.Region == end)
                 {
                     var path = new List<string> { goal };
-                    while (prior.TryGetValue(here, out here)) path.Add(here.Region);
+                    while (prior.TryGetValue(here, out here)) path.Add(map.Names[here.Region]);
                     path.Reverse();
                     return Describe(group, [.. path]);
                 }
-                foreach (var n in Adjacent(here.Region))
+                foreach (var node in Adjacent(here.Region))
                 {
-                    if (allowed != null && !allowed.Contains(owners[n]) || Leg(group, here.Region, n) is not { } leg) continue;
-                    var arrival = best[here] + leg.Days / Math.Max(.15, day.SupplyCapacity(n));
+                    var n = map.Names[node];
+                    if (allowed != null && !allowed.Contains(owners[n]) || Leg(group, current, n) is not { } leg) continue;
+                    var arrival = elapsed + leg.Days / Math.Max(.15, day.SupplyCapacity(n));
                     var dayIndex = (int)Math.Ceiling(arrival);
                     var score = arrival + Math.Min(4, day.Marches?.Congestion(n, dayIndex) ?? 0);
-                    var next = (n, Math.Min(MarchBoard.Horizon + 1, (int)Math.Ceiling(score)));
+                    var next = (node, Math.Min(MarchBoard.Horizon + 1, (int)Math.Ceiling(score)));
                     if (score >= best.GetValueOrDefault(next, double.PositiveInfinity)) continue;
                     // Deliberate loops to consume time are never useful for a convoy.
                     var ancestor = here;
-                    while (ancestor.Region != n && prior.TryGetValue(ancestor, out var parent)) ancestor = parent;
-                    if (ancestor.Region == n) continue;
+                    while (ancestor.Region != node && prior.TryGetValue(ancestor, out var parent)) ancestor = parent;
+                    if (ancestor.Region == node) continue;
                     best[next] = score;
                     prior[next] = here;
-                    queue.Enqueue(next, (score + routes.Distance(n, goal) / 270, serial++));
+                    queue.Enqueue((node, next.Item2, score), (score + routes.Distance(n, goal) / 270, serial++));
                 }
             }
             return null;
@@ -130,7 +175,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         var start = owners[origin];
         var target = owners[goal];
         var parent = new Dictionary<string, string> { [start] = start };
-        var clusters = owners.ToLookup(p => p.Value, p => p.Key);
+        var clusters = clustersByOwner ??= owners.ToLookup(p => p.Value, p => p.Key);
         var queue = new Queue<string>();
         queue.Enqueue(start);
         while (queue.TryDequeue(out var country))
@@ -138,8 +183,9 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             foreach (var r in clusters[country])
             {
                 if (r != origin && !Open(r)) continue;
-                foreach (var n in Adjacent(r))
+                foreach (var node in Adjacent(map.Ids[r]))
                 {
+                    var n = map.Names[node];
                     var neighbour = owners[n];
                     if (parent.ContainsKey(neighbour) || !Open(n)) continue;
                     parent.Add(neighbour, country);

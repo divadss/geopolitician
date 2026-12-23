@@ -28,7 +28,8 @@ internal static class SimulationProfile
         listener.SetMeasurementEventCallback<double>((instrument, ms, tags, _) =>
         {
             foreach (var tag in tags)
-                if (tag is { Key: "phase", Value: string name }) {
+                if (tag is { Key: "phase", Value: string name })
+                {
                     var key = instrument.Name switch
                     {
                         "worldsim.month.phase" => "month." + name,

@@ -37,6 +37,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         // Static targets share their site distances for this day only. Convoys and
         // vessels in motion have a distinct position for each reported contact.
         internal readonly Dictionary<string, Dictionary<string, double>> Ranges = [];
+        internal FormationRoutes.SiteGrid? Grid;
+        internal string[]? Bases;
         internal readonly Dictionary<string, int> Runway = [];
         internal readonly Dictionary<string, (string Host, int Free)> Staging = [];
         internal int Strength = strength;
@@ -251,7 +253,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 .Where(c => _owners.ContainsKey(c.Region) && Valid(c) && !blocked.Contains(c.Region) &&
                     (Maritime(c.Target) || war.Involves(controllers.GetValueOrDefault(c.Region, _owners[c.Region]))))
                 .DistinctBy(Identity).ToDictionary(Identity);
-            var observed = actors.ToDictionary(id => id, id => Detect(war, wings[id], reality.Values, wings, date));
+            var signals = reality.Select(pair => SignalFor(pair.Value, pair.Key.Key, wings[pair.Value.Enemy], date)).ToArray();
+            var observed = actors.ToDictionary(id => id, id => Detect(war, wings[id], signals, date));
             foreach (var id in actors)
             {
                 var wing = wings[id];
@@ -293,16 +296,17 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 foreach (var task in tasks)
                 {
                     if (wing.Missions >= missionLimit) break;
-                    var key = (task.Enemy, task.Target, ContactKey(task));
+                    var identity = Identity(task);
+                    var key = (task.Enemy, task.Target, identity.Key);
                     if (claimed.Contains(key)) continue;
                     var installation = task.Target is StrikeTarget.Port or StrikeTarget.Airfield;
-                    if ((installation || task.Target == StrikeTarget.Pier) && !reality.ContainsKey(Identity(task))) continue;
+                    if ((installation || task.Target == StrikeTarget.Pier) && !reality.ContainsKey(identity)) continue;
                     if (installation && (!Valid(task) || fixedTargets >= Math.Max(1, missionLimit / 3) ||
-                        assessed.Contains(Identity(task)))) continue;
+                        assessed.Contains(identity))) continue;
                     Load(wing, date, controllers);
                     var defender = wings[task.Enemy];
                     Load(defender, date, controllers);
-                    var accurate = !task.FalseReport && reality.TryGetValue(Identity(task), out var now) && now.Region == task.Region &&
+                    var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
                     var report = Fly(wing, defender, war, task, accurate, date);
                     if (report == null) continue;

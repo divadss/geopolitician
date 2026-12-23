@@ -50,7 +50,7 @@ internal static class WarSeries
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
         if (scenario.Id != "world-2000" || !scenario.GlobalCalibration || scenario.Countries.Length != 198)
             throw new InvalidDataException("Expected full World 2000");
-        var engine = new WorldEngine(scenario, false, CalibrationParameters.Default);
+        var engine = new WorldEngine(scenario, NumericBatch.Automatic, CalibrationParameters.Default);
         var world = engine.Create();
         var ids = new HashSet<string>();
         world = Declare(scenario, engine, world, c, ids);
@@ -155,19 +155,41 @@ internal static class WarSeries
             }
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                c.Name, seed, day, world.Date, open = active.Length, idle = active.Count(w => w.Chronicle?.FirstContact == null),
+                c.Name,
+                seed,
+                day,
+                world.Date,
+                open = active.Length,
+                idle = active.Count(w => w.Chronicle?.FirstContact == null),
                 phases = active.GroupBy(w => w.Chronicle?.Operation?.Phase ?? w.Chronicle?.Phase ?? "Opening")
-                    .ToDictionary(g => g.Key, g => g.Count()), stalled = quiet.Count(kv => kv.Value >= 90),
-                participants = participants.Count, fronts = fights.Length, assigned, personnel, present, reserves, arrived,
+                    .ToDictionary(g => g.Key, g => g.Count()),
+                stalled = quiet.Count(kv => kv.Value >= 90),
+                participants = participants.Count,
+                fronts = fights.Length,
+                assigned,
+                personnel,
+                present,
+                reserves,
+                arrived,
                 pending = day % 30 == 0 || day == c.Days ? active.Where(w => w.Chronicle?.FirstContact == null &&
                     w.Chronicle?.Operation?.IdleDays >= 90).Select(w => new
                     {
-                        w.Id, w.Initiator, w.Chronicle!.Operation!.Phase, w.Chronicle.Operation.IdleDays,
-                        w.Chronicle.Operation.SettlementBarrier, w.Chronicle.Operation.Obstacle,
-                        w.Chronicle.Strategy?.Accepted, w.Chronicle.Strategy?.FrozenSince
+                        w.Id,
+                        w.Initiator,
+                        w.Chronicle!.Operation!.Phase,
+                        w.Chronicle.Operation.IdleDays,
+                        w.Chronicle.Operation.SettlementBarrier,
+                        w.Chronicle.Operation.Obstacle,
+                        w.Chronicle.Strategy?.Accepted,
+                        w.Chronicle.Strategy?.FrozenSince
                     }).ToArray() : null,
-                contact = wars.Count(w => w.Chronicle?.LastContact == world.Date), blocks, drops, transitions, flags,
-                killed = wars.Sum(w => w.Chronicle?.ServiceDeaths ?? 0), civil = wars.Sum(w => w.Chronicle?.CivilDeaths ?? 0),
+                contact = wars.Count(w => w.Chronicle?.LastContact == world.Date),
+                blocks,
+                drops,
+                transitions,
+                flags,
+                killed = wars.Sum(w => w.Chronicle?.ServiceDeaths ?? 0),
+                civil = wars.Sum(w => w.Chronicle?.CivilDeaths ?? 0),
                 defenderDeaths = wars.Sum(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Enemy)?.Killed ?? 0),
                 occupied = ArmyFormations.Controllers(s).Where(kv => regions.Contains(kv.Key) && kv.Value != c.Enemy).ToDictionary(),
                 nuclear = (s.StrategicHistory ?? []).Count(x => x.Incident.On == world.Date && x.Incident.Kind == StrategicIncidentKind.NuclearUse),
@@ -212,11 +234,18 @@ internal static class WarSeries
                 if (!regions.Contains(goal)) throw new InvalidDataException(goal);
                 var strategy = w.Chronicle!.Strategy!;
                 var members = strategy.Members.Where(m => c.Name != "global" || m.Country == actor.Id || m.Country == c.Enemy);
-                w = w with { Partners = c.Name == "global" ? null : w.Partners, Chronicle = w.Chronicle with
+                w = w with
                 {
-                    Strategy = strategy with { Character = strategy.Character | WarCharacter.Territorial,
-                        Members = [.. members.Select(m => m.Country == actor.Id ? m with { Primary = new("Territorial control", goal, 75, 0) } : m)] }
-                } };
+                    Partners = c.Name == "global" ? null : w.Partners,
+                    Chronicle = w.Chronicle with
+                    {
+                        Strategy = strategy with
+                        {
+                            Character = strategy.Character | WarCharacter.Territorial,
+                            Members = [.. members.Select(m => m.Country == actor.Id ? m with { Primary = new("Territorial control", goal, 75, 0) } : m)]
+                        }
+                    }
+                };
             }
             var security = world.Security! with { Disputes = world.Security!.Disputes.Replace(original, w) };
             world = world with { Security = c.Attack != null ? IntelligenceCalendar.OnDeclaration(security, world.Date) : security };

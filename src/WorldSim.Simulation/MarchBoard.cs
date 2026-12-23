@@ -89,7 +89,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
     internal double Congestion(string region, int offset) =>
         bookings.GetValueOrDefault((region, offset)) / Math.Max(1, Capacity(region));
 
-    internal void Book(ArmyFormation group, FormationMovement movement)
+    internal void Book(ArmyFormation group, FormationMovement movement, Action<string>? tomorrow = null)
     {
         if (group.Branch != MilitaryBranch.Land || movement.Route is not { Length: > 1 } route) return;
         var index = Math.Max(0, movement.LegIndex);
@@ -100,6 +100,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
             if (dayIndex > Horizon) break;
             var key = (route[i], Math.Max(1, dayIndex));
             bookings[key] = bookings.GetValueOrDefault(key) + group.Personnel;
+            if (dayIndex <= 1 && group.Personnel != 0) tomorrow?.Invoke(route[i]);
         }
     }
 }

@@ -64,12 +64,9 @@ internal static class PopulationDynamics
             return ages.WorkingAge / (population * ages.InitialWorkingShare);
         // Compare age composition using the same maternal schedule in both
         // periods. Historical national birth rates already capture its level.
-        double opening = 0, present = 0;
-        for (var i = 0; i < profile.Exposure.Length; i++)
-        {
-            opening += profile.Exposure[i] * initial[i + 2];
-            present += profile.Exposure[i] * current[i + 2];
-        }
+        var n = profile.Exposure.Length;
+        var opening = NumericBatch.OrderedDot(profile.Exposure, initial.AsSpan(2, n));
+        var present = NumericBatch.OrderedDot(profile.Exposure, current.AsSpan(2, n));
         return present * initial.Sum() / Math.Max(1e-9, opening * population);
     }
 
@@ -166,7 +163,7 @@ internal static class PopulationDynamics
                 bucket[0] *= (calendar - 1) / 12d;
                 bucket[5] *= (13 - calendar) / 12d;
             }
-            else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / survivors;
+            else NumericBatch.Scale(bucket, bands[i] / survivors);
             if (i == 0 && youngestLoss > 0 && bands[0] > 0)
             {
                 // Shift the excess risk within ages 0–4 toward infants. The band has
@@ -210,7 +207,7 @@ internal static class PopulationDynamics
             bands[i] = Math.Max(0, bands[i] + flow + residual * (i < 3 ? .06 : i < 13 ? .078 : .008));
         }
         var scale = month.Population / Math.Max(1e-9, bands.Sum());
-        for (var i = 0; i < bands.Length; i++) bands[i] *= scale;
+        NumericBatch.Scale(bands, scale);
         // Keep the single-year populations reconciled after net migration.
         for (var i = 0; i < 17; i++)
         {
@@ -218,7 +215,7 @@ internal static class PopulationDynamics
             double sum = 0;
             foreach (var n in bucket) sum += n;
             if (sum == 0) bucket[calendar == 12 ? 1 : 0] = bands[i];
-            else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / sum;
+            else NumericBatch.Scale(bucket, bands[i] / sum);
             // Publish the sum of the actual birth years, avoiding a second,
             // independently rounded total at half-micro boundaries.
             double reconciled = 0;

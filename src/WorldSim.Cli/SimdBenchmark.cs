@@ -15,14 +15,14 @@ internal static class SimdBenchmark
             return 2;
         }
         Console.Error.WriteLine($"Vector<double> lanes: {Vector<double>.Count}, .NET {Environment.Version}");
-        var scalar = new WorldEngine(scenario);
+        var scalar = new WorldEngine(scenario, useSimd: false);
         var simd = new WorldEngine(scenario, useSimd: true);
         var warmup = Math.Min(367, days);
         var sample = Advance(scalar, warmup, out _);
         var other = Advance(simd, warmup, out _);
         Verify(sample, other);
         Console.WriteLine("operation,sample,first,scalar_ms,simd_ms");
-        MeasureKernels(sample);
+        MeasureKernels(scenario, sample);
 
         for (var pair = 0; pair < 6; pair++)
         {
@@ -54,8 +54,40 @@ internal static class SimdBenchmark
 
     // Reuse a settled world's route count, shipment volumes and actual regional party lists.
     // These are isolated workloads, not a reconstruction of every intermediate order or poll.
-    private static void MeasureKernels(WorldState sample)
+    private static void MeasureKernels(Scenario scenario, WorldState sample)
     {
+        var n = sample.Countries.Length;
+        var x = Enumerable.Range(1, n).Select(i => i / 3d).ToArray();
+        var y = Enumerable.Range(1, n).Select(i => i / 7d).ToArray();
+        var result = new double[n];
+        if (scenario.Security?.FormationNetwork is { } network && n > 0)
+        {
+            var routes = new FormationRoutes(scenario, network);
+            var sites = scenario.Countries.SelectMany(c => c.Regions).Take(n).Select(r => r.Id).ToArray();
+            if (sites.Length > 0)
+                Compare("distance", 128, _ => () => routes.DistancesTo(sites[0], sites, result));
+        }
+        Compare("trade", 2048, _ =>
+        {
+            Array.Clear(result);
+            var weights = x.ToArray();
+            return () => NumericBatch.ScaleOrders(weights, .99999, result);
+        });
+        Compare("product", 2048, _ => () => NumericBatch.Product(x, y, result));
+        Compare("ordered-dot", 2048, _ => () => NumericBatch.OrderedDot(x, y));
+        Compare("add", 2048, _ => () => NumericBatch.Add(result, y));
+        Compare("subtract", 2048, _ => () => NumericBatch.Subtract(result, y));
+        Compare("scale", 2048, _ => () => NumericBatch.Scale(result, 1.000001));
+        Compare("divide", 2048, _ => () => NumericBatch.Divide(result, 1.000001));
+        var regions = scenario.Countries.Sum(c => c.Regions.Length);
+        var net = new double[regions];
+        var imports = Enumerable.Range(0, regions).Select(i => i / 3d).ToArray();
+        Compare("regional-add", 256, _ =>
+        {
+            Array.Clear(net);
+            return () => NumericBatch.Add(net, imports);
+        });
+        Compare("movement", 2048, _ => () => NumericBatch.Rank(x, result));
         if (sample.FoodMarket is { Flows.Length: > 0 } market)
         {
             var inland = market.Flows.Select(f => f.Shipping is null ? f.Delivered : 0).ToArray();
@@ -87,6 +119,7 @@ internal static class SimdBenchmark
     {
         double Measure(bool useSimd)
         {
+            using var mode = new NumericBatch.Scope(useSimd);
             var run = prepare(useSimd);
             var start = Stopwatch.GetTimestamp();
             for (var i = 0; i < repeats; i++) run();

@@ -113,21 +113,31 @@ internal sealed partial class FieldOperations
                 fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power)) : 0;
             Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
                 day.OpeningRoster(id), scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id));
-            var equipment = lots.Where(l => l.Country == id).ToArray();
-            var planes = equipment.Where(l => l.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters).Sum(l => l.Ready);
-            var armour = equipment.Where(l => l.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles).Sum(l => l.Ready);
-            var artillery = equipment.Where(l => l.Category == EquipmentCategory.Artillery).Sum(l => l.Ready);
+            // Lots here belong to this region and battle. Do not mix in freight
+            // that will only become available after today's engagements.
+            int planes = 0, armour = 0, artillery = 0, systems = 0, transports = 0;
+            checked
+            {
+                foreach (var lot in lots)
+                {
+                    if (lot.Country != id) continue;
+                    if (lot.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters) planes += lot.Ready;
+                    if (lot.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles) armour += lot.Ready;
+                    if (lot.Category == EquipmentCategory.Artillery) artillery += lot.Ready;
+                    if (lot.Role == "MobileDefence") systems += lot.Ready;
+                    if (AircraftMix.Transport(lot.Type)) transports += lot.Ready;
+                }
+            }
             contributions.Add((id, artillery, armour, planes));
             vehicles += armour;
             guns += artillery;
-            var systems = equipment.Where(l => l.Role == "MobileDefence").Sum(l => l.Ready);
             mobile += systems;
             mobileLevel += systems * (int)Math.Clamp(.6 * member.Readiness, 1, 60);
             aircraft += planes;
             ships += vessels;
             var supply = domestic ? new LandSupply(1, 0, .8, false, false) : day.Supplies[(battle.Id, id)];
             var support = 0d;
-            var transport = Unit(equipment.Where(l => AircraftMix.Transport(l.Type)).Sum(l => l.Ready) / 8d);
+            var transport = Unit(transports / 8d);
             health += count * transport * .09;
             if (!domestic && !day.Blocked(battle.RegionId))
             {

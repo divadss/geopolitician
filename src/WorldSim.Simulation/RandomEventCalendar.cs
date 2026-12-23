@@ -397,9 +397,10 @@ internal sealed class RandomEventCalendar
                 Other = lookup[pair.Item2],
             })];
 
-    private static uint Hash(string value)
+    internal static uint Hash(string value) => Append(2166136261u, value);
+
+    internal static uint Append(uint hash, string value)
     {
-        var hash = 2166136261u;
         foreach (var character in value) hash = unchecked((hash ^ character) * 16777619u);
         return hash;
     }
@@ -407,7 +408,7 @@ internal sealed class RandomEventCalendar
     internal static double Sample(int seed, DateOnly month, string channel, string target) =>
         Roll(seed, month, Hash(channel), Hash(target));
 
-    private static double Roll(int seed, DateOnly month, uint eventHash, uint targetHash)
+    internal static double Roll(int seed, DateOnly month, uint eventHash, uint targetHash)
     {
         var bits = ((ulong)eventHash << 32) | targetHash;
         bits ^= unchecked((ulong)(uint)seed * 0x9E3779B97F4A7C15UL + (uint)month.DayNumber * 0xD6E8FEB86659FD93UL);

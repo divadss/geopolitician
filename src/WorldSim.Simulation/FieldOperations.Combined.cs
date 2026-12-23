@@ -9,7 +9,27 @@ internal sealed partial class FieldOperations
         double experience, double technology, double coordination, double recon, double armed, double fpv, int gap, HeavyRounds? coverage = null)
     {
         var n = Math.Max(1, people);
-        double Value(string type) => lots.Where(x => x.Role == type).Sum(x => x.Ready * (.6 + .4 * x.Power));
+        // Preserve the encounter order within each role, even for mixed contingents.
+        var fire = new Dictionary<string, double>(StringComparer.Ordinal);
+        const int block = 64;
+        Span<double> power = stackalloc double[block];
+        Span<double> ready = stackalloc double[block];
+        for (int start = 0; start < lots.Count; start += block)
+        {
+            int length = Math.Min(block, lots.Count - start);
+            for (int i = 0; i < length; i++)
+            {
+                power[i] = .6 + .4 * lots[start + i].Power;
+                ready[i] = lots[start + i].Ready;
+            }
+            NumericBatch.Product(ready[..length], power[..length], power[..length]);
+            for (int i = 0; i < length; i++)
+            {
+                var role = lots[start + i].Role;
+                fire[role] = fire.GetValueOrDefault(role) + power[i];
+            }
+        }
+        double Value(string type) => fire.GetValueOrDefault(type);
         double Density(string type, int ratio) => Unit(Value(type) * ratio / n);
         var trucks = Density("Trucks", 64);
         var engineers = Density("Engineers", 900);

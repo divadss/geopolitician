@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="System.Numerics.Tensors" />
+    <InternalsVisibleTo Include="WorldSim.Simulation" />
+    <InternalsVisibleTo Include="WorldSim.Cli" />
     <InternalsVisibleTo Include="WorldSim.Tests" />
     <EmbeddedResource Include="../../data/catalogs/south-africa-2000.json" LogicalName="south-africa-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/japan-2000.json" LogicalName="japan-2000.json" />

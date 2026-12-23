@@ -45,25 +45,25 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void OperationPlannerRepairsSharedDistanceFieldAfterClosureAndReopening()
     {
-        var graph = new Dictionary<string, string[]>
+        var graph = new Dictionary<int, int[]>
         {
-            ["a"] = ["b", "c"],
-            ["b"] = ["a", "d"],
-            ["c"] = ["a", "d"],
-            ["d"] = ["b", "c"]
+            [0] = [1, 2],
+            [1] = [0, 3],
+            [2] = [0, 3],
+            [3] = [1, 2]
         };
         bool shut = false;
-        var field = new MarchField("d", r => graph[r], (r, n) =>
-            shut && (r == "b" || n == "b") ? double.PositiveInfinity : r == "c" ? 4 : 1);
-        Assert.Equal(["a", "b", "d"], field.Path("a")!);
+        var field = new MarchField(3, r => graph[r], (r, n) =>
+            shut && (r == 1 || n == 1) ? double.PositiveInfinity : r == 2 ? 4 : 1);
+        Assert.Equal([0, 1, 3], field.Path(0)!);
         shut = true;
-        field.Changed("b");
-        Assert.Equal(["a", "c", "d"], field.Path("a")!);
-        Assert.Null(field.Path("b"));
+        field.Changed(1);
+        Assert.Equal([0, 2, 3], field.Path(0)!);
+        Assert.Null(field.Path(1));
         shut = false;
-        field.Changed("b");
-        Assert.Equal(["b", "d"], field.Path("b")!);
-        Assert.Equal(["a", "b", "d"], field.Path("a")!);
+        field.Changed(1);
+        Assert.Equal([1, 3], field.Path(1)!);
+        Assert.Equal([0, 1, 3], field.Path(0)!);
     }
 
     [Fact]
@@ -80,6 +80,26 @@ public sealed partial class WorldIntegrationTests
         Assert.True(current > FieldOperations.Confidence(service, "C", date));
         Assert.True(current > FieldOperations.Confidence(service, "B", date.AddDays(60)));
         Assert.True(current > FieldOperations.Confidence(service, "B", date.AddDays(-1)));
+    }
+
+    [Fact]
+    public void OperationPlannerRepairsOnlyTomorrowAndStopsAfterTwoWeeks()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var home = "IQ-BG";
+        var first = "IQ-BA";
+        var second = "IQ-MU";
+        var goal = "KW-JA";
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        day.BeginMarches(null);
+        var board = day.Marches!;
+        var tomorrow = new List<string>();
+        board.Book(new("probe", home, MilitaryBranch.Land, 50),
+            new(goal, world.Date.AddDays(15), "probe", Route: [home, first, second, goal], LegArrivalDays: [0, 1, 14, 15]), tomorrow.Add);
+        Assert.Equal([first], tomorrow);
+        Assert.True(board.Congestion(second, 14) > 0);
+        Assert.Equal(0, board.Congestion(goal, 15));
     }
 
     [Fact]

@@ -41,14 +41,23 @@ internal sealed partial class FieldOperations
             (.45 + .55 * s.Intensity)) / (12d * own.Engaged);
         var pressure = 1 + .35 * Unit(line.ConsecutiveContactDays / 28d) + .25 * line.Urban;
         var incidents = ImmutableArray.CreateBuilder<FieldIncident>();
-        foreach (var g in report.Lots.Where(l => l.Ready > 0 && l.Category != EquipmentCategory.Aircraft)
-            .GroupBy(l => (l.Country, l.Role, l.Grade, l.Order)))
+        var groups = report.Lots.Where(l => l.Ready > 0 && l.Category != EquipmentCategory.Aircraft)
+            .GroupBy(l => (l.Country, l.Role, l.Grade, l.Order)).ToArray();
+        Span<double> wear = groups.Length <= 256 ? stackalloc double[groups.Length] : new double[groups.Length];
+        Span<double> exposure = groups.Length <= 256 ? stackalloc double[groups.Length] : new double[groups.Length];
+        Span<int> survivors = groups.Length <= 256 ? stackalloc int[groups.Length] : new int[groups.Length];
+        Span<int> damage = groups.Length <= 256 ? stackalloc int[groups.Length] : new int[groups.Length];
+        var channel = RandomEventCalendar.Hash(battle);
+        uint Prefix(FieldLot lot) => RandomEventCalendar.Hash(FormattableString.Invariant($"{side}/{lot.Country}/{lot.Role}/{lot.Grade}/{lot.Order}"));
+        int Roll(uint prefix, double x, string purpose) => (int)Math.Floor(x +
+            RandomEventCalendar.Roll(scenario.EventSeed, line.On, channel, RandomEventCalendar.Append(prefix, purpose)));
+        Span<uint> keys = groups.Length <= 256 ? stackalloc uint[groups.Length] : new uint[groups.Length];
+        for (int i = 0; i < groups.Length; i++)
         {
+            var g = groups[i];
             var lot = g.First();
             var active = g.Sum(l => l.Ready);
-            var key = FormattableString.Invariant($"{side}/{lot.Country}/{lot.Role}/{lot.Grade}/{lot.Order}");
-            // Unbiased rounding for small contingents. A hit can only affect a present, crewed piece.
-            int Roll(double x, string purpose) => (int)Math.Floor(x + Draw(battle, line.On, key + purpose));
+            keys[i] = Prefix(lot);
             var vulnerability = lot.Category switch
             {
                 EquipmentCategory.Tanks => .0023 * (1 + (enemy.Report?.AntiTank ?? 0)),
@@ -58,16 +67,26 @@ internal sealed partial class FieldOperations
                 _ => .00075 * (1 + enemy.Air)
             };
             var rate = vulnerability * (1 + isolation + own.Fatigue) * (1.16 - .36 * lot.Power);
-            var hits = Math.Min(active, Roll(active * engaged * rate * contact * pressure, "battle"));
-            var failures = Math.Min(active - hits, Roll((active - hits) * engaged * .00058 * (1 + lot.Age / 20 + report.Exposure +
-                (1 - report.Service) * 2) * line.Intensity, "wear"));
+            var hits = damage[i] = Math.Min(active, Roll(keys[i], active * engaged * rate * contact * pressure, "battle"));
+            wear[i] = survivors[i] = active - hits;
+            exposure[i] = 1 + lot.Age / 20 + report.Exposure + (1 - report.Service) * 2;
+        }
+        NumericBatch.Scale(wear, engaged);
+        NumericBatch.Scale(wear, .00058);
+        NumericBatch.Product(wear, exposure, wear);
+        NumericBatch.Scale(wear, line.Intensity);
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var lot = groups[i].First();
+            var hits = damage[i];
+            var failures = Math.Min(survivors[i], Roll(keys[i], wear[i], "wear"));
             if (hits + failures == 0) continue;
             var retreat = Unit(line.Sectors.Average(x => x.Momentum) * (left ? -1 : 1));
-            var abandoned = Roll(hits * Unit(isolation + retreat) * (1 - rescue) * .68, "left");
-            var destroyed = Roll((hits - abandoned) * (.49 - .2 * rescue + .08 * enemy.Air), "lost");
+            var abandoned = Roll(keys[i], hits * Unit(isolation + retreat) * (1 - rescue) * .68, "left");
+            var destroyed = Roll(keys[i], (hits - abandoned) * (.49 - .2 * rescue + .08 * enemy.Air), "lost");
             var repair = hits - abandoned - destroyed;
-            var heavy = Roll(repair * (.34 - .14 * rescue), "heavy");
-            var medium = Roll((repair - heavy) * .5, "medium");
+            var heavy = Roll(keys[i], repair * (.34 - .14 * rescue), "heavy");
+            var medium = Roll(keys[i], (repair - heavy) * .5, "medium");
             var risk = destroyed * lot.Crew * (.52 - .17 * lot.Power - .08 * own.Experience);
             incidents.Add(new(lot.Country, lot.Role, lot.Grade, lot.Order, destroyed, abandoned,
                 repair - heavy - medium + failures, medium, heavy, failures, risk,

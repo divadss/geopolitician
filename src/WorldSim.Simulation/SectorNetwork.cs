@@ -51,8 +51,9 @@ internal static class SectorNetwork
         var total = weights.Sum();
         var scale = surviving > stock ? stock / surviving : 1;
         var newStock = Math.Max(0, stock - surviving);
+        NumericBatch.Scale(allocation, scale);
         for (int i = 0; i < allocation.Length; i++)
-            allocation[i] = allocation[i] * scale + newStock * (total > 0 ? weights[i] / total : 1d / shares.Length);
+            allocation[i] += newStock * (total > 0 ? weights[i] / total : 1d / shares.Length);
         return allocation;
     }
 
@@ -86,29 +87,46 @@ internal static class SectorNetwork
             sum += mix[k];
         }
         if (sum == 0) mix[3] = 1;
-        else for (int k = 0; k < 6; k++) mix[k] /= sum;
+        else NumericBatch.Divide(mix, sum);
         var m = previous?.Mix;
         var profile = m == null ? new EconomicMix(mix[0], mix[1], mix[2], mix[3], mix[4], mix[5]) :
             new(Ease(m.Farm, mix[0], speed), Ease(m.Industry, mix[1], speed), Ease(m.Resources, mix[2], speed),
                 Ease(m.Services, mix[3], speed), Ease(m.Technology, mix[4], speed), Ease(m.Finance, mix[5], speed));
         Span<double> supplied = stackalloc double[6];
         double importNeed = 0;
+        Span<double> coefficients = stackalloc double[6];
+        Span<double> effective = stackalloc double[6];
+        for (int source = 0; source < 6; source++)
+        {
+            var imported = source is 0 or 2 ? 0 : p.InputDependence * (1 - mix[source]);
+            effective[source] = (1 - imported) * available[source] + imported * coverage;
+        }
         for (int user = 0; user < 6; user++)
         {
-            double required = 0, delivered = 0;
+            double required = 0;
             for (int source = 0; source < 6; source++)
             {
                 var flow = Inputs[user, source];
                 var imported = source is 0 or 2 ? 0 : p.InputDependence * (1 - mix[source]);
                 required += flow;
-                delivered += flow * ((1 - imported) * available[source] + imported * coverage);
+                coefficients[source] = flow;
                 importNeed += activity[user] * flow * imported;
             }
-            supplied[user] = Ratio(delivered, required);
+            supplied[user] = Ratio(NumericBatch.OrderedDot(coefficients, effective), required);
         }
 
         var rows = ImmutableArray.CreateBuilder<SectorPosition>(branches.Length);
         double output = 0, quality = 0, slack = 0;
+        Span<double> capitalPower = branches.Length <= 128 ? stackalloc double[branches.Length] : new double[branches.Length];
+        Span<double> labourPower = branches.Length <= 128 ? stackalloc double[branches.Length] : new double[branches.Length];
+        for (int i = 0; i < branches.Length; i++)
+        {
+            var b = branches[i];
+            var alpha = Group(b.Name) switch { 2 => .67, 1 => .41, 4 => .37, 0 => .31, _ => .24 };
+            capitalPower[i] = Math.Pow(Ratio(b.Capital, capital), alpha);
+            labourPower[i] = Math.Pow(Ratio(b.Workers, jobs), 1 - alpha);
+        }
+        NumericBatch.Product(capitalPower, labourPower, capitalPower);
         for (int i = 0; i < branches.Length; i++)
         {
             var b = branches[i];
@@ -117,10 +135,9 @@ internal static class SectorNetwork
             var sector = Group(b.Name);
             var v = Ratio(b.ValueAdded, va);
             var labour = Ratio(b.Workers, jobs);
-            var alpha = sector switch { 2 => .67, 1 => .41, 4 => .37, 0 => .31, _ => .24 };
             // Cobb-Douglas in shares measures relative capacity only. Total
             // capital deepening and aggregate labour are already in real GDP.
-            var potential = Math.Pow(Ratio(b.Capital, capital), alpha) * Math.Pow(labour, 1 - alpha);
+            var potential = capitalPower[i];
             var relative = v > 1e-8 ? Math.Clamp(potential / v, .45, 1.65) : 1;
             var inputs = supplied[sector];
             var orders = Math.Clamp(b.Demand / Math.Max(.001, b.ValueAdded), 0, 1.5);

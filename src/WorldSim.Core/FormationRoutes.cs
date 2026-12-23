@@ -13,8 +13,7 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
         .Concat((network.SeaRegions ?? []).Select(item => (item.Id, item.Longitude, item.Latitude)))
         .ToDictionary(item => item.Id, item => (item.Longitude, item.Latitude), StringComparer.Ordinal);
     private readonly HashSet<string> _seaRegions = (network.SeaRegions ?? []).Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
-    private readonly ILookup<string, FormationLink> _links = network.Links.SelectMany(link =>
-        new[] { link, link with { From = link.To, To = link.From } }).ToLookup(item => item.From, StringComparer.Ordinal);
+    private readonly Graph _links = Graph.For(scenario, network);
     private readonly HashSet<string> _airfields = Sites(scenario, network.Airfields, MilitaryBranch.Air, "airport");
     private readonly HashSet<string> _ports = Sites(scenario, network.Ports, MilitaryBranch.Navy, "port");
     private readonly IReadOnlyDictionary<string, TerrainProfile>? _terrain = scenario.History?.Terrain;
@@ -150,43 +149,55 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
         spare = null; // a transit callback may itself start a search
         try
         {
-            var distanceByRegion = work.Distance;
+            var names = _links.Names;
+            work.Ensure(names.Length);
+            var distance = work.Distance;
             var previous = work.Previous;
             var queue = work.Queue;
-            distanceByRegion[origin] = 0;
-            queue.Enqueue(origin, (0, origin));
+            var start = _links.Ids[origin];
+            var end = _links.Ids[destination];
+            work.Touched.Add(start);
+            previous[start] = -1;
+            distance[start] = 0;
+            queue.Enqueue(start, (0, start));
             while (queue.TryDequeue(out var current, out var priority))
             {
-                if (priority.Time > distanceByRegion[current]) continue;
-                if (current == destination)
+                if (priority.Time > distance[current]) continue;
+                if (current == end)
                 {
-                    var route = new List<string> { destination };
-                    while (previous.TryGetValue(route[^1], out var prior)) route.Add(prior);
-                    route.Reverse();
-                    var days = Math.Max(1, (int)Math.Ceiling(priority.Time));
-                    return new(days, [.. route], [.. route.Select(region => (int)Math.Ceiling(distanceByRegion[region]))]);
+                    var path = new List<string>();
+                    var times = new List<int>();
+                    for (int r = end; r != -1; r = previous[r])
+                    {
+                        path.Add(names[r]);
+                        times.Add((int)Math.Ceiling(distance[r]));
+                    }
+                    path.Reverse();
+                    times.Reverse();
+                    return new(Math.Max(1, (int)Math.Ceiling(priority.Time)), [.. path], [.. times]);
                 }
-                foreach (var link in _links[current])
+                for (int j = _links.Start(current); j < _links.End(current); j++)
                 {
-                    var next = link.To;
-                    if (next != destination && !Accessible(formation.Branch, next, transit)) continue;
-                    if (Step(formation, link, date) is not { } leg || open?.Invoke(current, next, leg.Mode) == false) continue;
+                    var next = _links.Targets[j];
+                    if (next != end && !Accessible(formation.Branch, names[next], transit)) continue;
+                    if (Step(formation, _links.Link(j), date) is not { } leg ||
+                        open?.Invoke(names[current], names[next], leg.Mode) == false) continue;
                     var time = priority.Time + leg.Days;
-                    if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
-                    distanceByRegion[next] = time;
+                    if (time >= distance[next]) continue;
+                    if (double.IsPositiveInfinity(distance[next])) work.Touched.Add(next);
+                    distance[next] = time;
                     previous[next] = current;
                     queue.Enqueue(next, (time, next));
                 }
             }
-            // Exhausting the queue proves that none of the visited origins can
-            // reach this destination under the same transit rules.
-            unreachable?.UnionWith(distanceByRegion.Keys);
+            if (unreachable != null)
+                foreach (var id in work.Touched) unreachable.Add(names[id]);
             return null;
         }
         finally
         {
-            work.Distance.Clear();
-            work.Previous.Clear();
+            foreach (var id in work.Touched) work.Distance[id] = double.PositiveInfinity;
+            work.Touched.Clear();
             work.Queue.Clear();
             spare = work;
         }
@@ -195,11 +206,18 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
     [ThreadStatic] private static Search? spare;
     private sealed class Search
     {
-        public readonly Dictionary<string, double> Distance = new(StringComparer.Ordinal);
-        public readonly Dictionary<string, string> Previous = new(StringComparer.Ordinal);
-        public readonly PriorityQueue<string, (double Time, string Region)> Queue = new(
-            Comparer<(double Time, string Region)>.Create((a, b) => a.Time != b.Time
-                ? a.Time.CompareTo(b.Time) : string.CompareOrdinal(a.Region, b.Region)));
+        internal double[] Distance = [];
+        internal int[] Previous = [];
+        internal readonly List<int> Touched = [];
+        internal readonly PriorityQueue<int, (double Time, int Region)> Queue = new();
+
+        internal void Ensure(int size)
+        {
+            if (Distance.Length >= size) return;
+            Distance = new double[size];
+            Array.Fill(Distance, double.PositiveInfinity);
+            Previous = new int[size];
+        }
     }
 
     public bool Accessible(MilitaryBranch branch, string region, IReadOnlySet<string> accessible) =>

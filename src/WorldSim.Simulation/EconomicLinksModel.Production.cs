@@ -133,8 +133,14 @@ internal static partial class EconomicLinksModel
             var due = p.Payable;
             var cash = p.Cash + industry[i].Profit - loss + (prior?.Receivable ?? 0) - receivable +
                 due - (prior?.Payable ?? 0) + p.Loans - (prior?.Loans ?? p.Loans);
-            results[i] = p with { Receivable = receivable, Payable = due, Loss = loss,
-                Cash = Math.Clamp(cash, 0, p.Used * 3), Risk = Unit(p.Risk + .5 * Unit(Ratio(-cash, p.Used))) };
+            results[i] = p with
+            {
+                Receivable = receivable,
+                Payable = due,
+                Loss = loss,
+                Cash = Math.Clamp(cash, 0, p.Used * 3),
+                Risk = Unit(p.Risk + .5 * Unit(Ratio(-cash, p.Used)))
+            };
         }
         return results.MoveToImmutable();
     }

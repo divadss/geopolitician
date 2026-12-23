@@ -1,5 +1,3 @@
-using WorldSim.Core;
-
 namespace WorldSim.Simulation;
 
 // Reverse shortest paths shared by columns of identical mobility. D* Lite
@@ -7,25 +5,24 @@ namespace WorldSim.Simulation;
 // Only endpoints of changed links and their affected predecessors are repaired.
 internal sealed class MarchField
 {
-    private readonly string goal;
-    private readonly Func<string, IEnumerable<string>> adjacent;
-    private readonly Func<string, string, double> cost;
-    private readonly Dictionary<string, double> g = new(), rhs = new();
-    private readonly PriorityQueue<string, (double Key, string Region)> queue =
-        new(Comparer<(double Key, string Region)>.Create((a, b) =>
-            a.Key != b.Key ? a.Key.CompareTo(b.Key) : string.CompareOrdinal(a.Region, b.Region)));
+    private readonly int goal;
+    private readonly Func<int, int[]> adjacent;
+    private readonly Func<int, int, double> cost;
+    private readonly Dictionary<int, double> g = new(), rhs = new();
+    private readonly List<int> path = [];
+    private readonly PriorityQueue<int, (double Key, int Region)> queue = new();
 
-    internal MarchField(string destination, Func<string, IEnumerable<string>> neighbours,
-        Func<string, string, double> weight)
+    internal MarchField(int destination, Func<int, int[]> neighbours,
+        Func<int, int, double> weight)
     {
         (goal, adjacent, cost) = (destination, neighbours, weight);
         Update(goal);
     }
 
-    private double G(string r) => g.GetValueOrDefault(r, double.PositiveInfinity);
-    private double Rhs(string r) => rhs.GetValueOrDefault(r, double.PositiveInfinity);
+    private double G(int r) => g.GetValueOrDefault(r, double.PositiveInfinity);
+    private double Rhs(int r) => rhs.GetValueOrDefault(r, double.PositiveInfinity);
 
-    private void Update(string r)
+    private void Update(int r)
     {
         var next = r == goal ? 0 : double.PositiveInfinity;
         if (r != goal)
@@ -35,13 +32,14 @@ internal sealed class MarchField
         if (G(r) != next) queue.Enqueue(r, (Math.Min(G(r), next), r));
     }
 
-    internal void Changed(string region)
+    internal void Changed(int region)
     {
+        if (!rhs.ContainsKey(region)) return;
         Update(region);
         foreach (var n in adjacent(region)) Update(n);
     }
 
-    internal string[]? Path(string from)
+    internal int[]? Path(int from)
     {
         while (queue.TryPeek(out var r, out var key) &&
             (key.Key < Math.Min(G(from), Rhs(from)) || G(from) != Rhs(from)))
@@ -57,21 +55,22 @@ internal sealed class MarchField
             foreach (var n in adjacent(r)) Update(n);
         }
         if (!double.IsFinite(G(from))) return null;
-        var path = new List<string> { from };
+        path.Clear();
+        path.Add(from);
         while (from != goal)
         {
-            string? step = null;
+            int? step = null;
             var best = double.PositiveInfinity;
             foreach (var n in adjacent(from))
             {
                 if (G(n) >= G(from)) continue;
                 var score = cost(from, n) + G(n);
-                if (score < best || score == best && string.CompareOrdinal(n, step) < 0)
+                if (score < best || score == best && n < step)
                     (step, best) = (n, score);
             }
             if (step == null) return null;
-            path.Add(step);
-            from = step;
+            path.Add(step.Value);
+            from = step.Value;
         }
         return [.. path];
     }

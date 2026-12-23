@@ -57,12 +57,22 @@ internal sealed partial class OverseasCalendar
         }
     }
 
+    // Map distances are immutable for this calendar. Never cache permission,
+    // free seats, weather, loads or sailing dates with these durations.
+    private readonly Dictionary<(string Origin, string Target, bool Air), int> durations = [];
+
     private int TravelDays(CivilTerminal from, CivilTerminal? to, string? destination)
     {
         var target = to?.RegionId ?? destination;
         if (_routes == null || target == null) return from.Mode == "airport" ? 3 : 12;
-        var km = from.Mode == "airport" ? _routes.Distance(from.RegionId, target) :
-            _routes.SailingDistance(from.RegionId, target);
-        return from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650);
+        var key = (from.RegionId, target, from.Mode == "airport");
+        lock (durations)
+        {
+            if (durations.TryGetValue(key, out var duration)) return duration;
+            var km = from.Mode == "airport" ? _routes.Distance(from.RegionId, target) :
+                _routes.SailingDistance(from.RegionId, target);
+            if (durations.Count >= 32768) durations.Clear();
+            return durations[key] = from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650);
+        }
     }
 }

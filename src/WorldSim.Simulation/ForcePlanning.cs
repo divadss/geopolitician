@@ -27,9 +27,30 @@ internal static class ForcePlanning
         var active = force.ActivePersonnel.Value;
         var id = force.CountryId;
         var roster = ArmyFormations.For(force.Composition);
-        var other = roster.Where(g => g.Mission is { } m && !FormationDeployments.Staged(g) &&
-            !wars.Any(w => w.Campaign?.Owns(m.BattleId) == true || w.Battles.Any(b => b.Id == (m.Lift?.LandingBattle ?? m.BattleId))))
-            .Sum(g => g.Personnel);
+        // A country may be assigned to hundreds of simultaneous theatres.
+        // Index the snapshot once, preserving the first occurrence of a battle.
+        var battles = new Dictionary<string, BattleState>(StringComparer.Ordinal);
+        foreach (var conflict in wars)
+            foreach (var battle in conflict.Battles) battles.TryAdd(battle.Id, battle);
+        var other = 0;
+        var incoming = new List<ArmyFormation>();
+        foreach (var unit in roster)
+        {
+            if (unit.Mission is not { } mission) continue;
+            if (mission.Lift is { Returning: false, Remaining: > 0 and <= 7 } lift && lift.Loaded >= unit.Personnel ||
+                unit.Movement is { WaitingDays: 0 } travel && travel.ArrivesOn.DayNumber <= date.DayNumber + 7)
+                incoming.Add(unit);
+            if (FormationDeployments.Staged(unit) || battles.ContainsKey(mission.Lift?.LandingBattle ?? mission.BattleId)) continue;
+            bool owned = false;
+            foreach (var conflict in wars)
+                if (conflict.Campaign?.Owns(mission.BattleId) == true)
+                {
+                    owned = true;
+                    break;
+                }
+            if (!owned) other = checked(other + unit.Personnel);
+        }
+        var activeIds = new HashSet<string>(StringComparer.Ordinal);
         var threat = 0d;
         var shortage = 0d;
         var intensity = 0d;
@@ -39,7 +60,10 @@ internal static class ForcePlanning
             var war = group.FirstOrDefault(w => w.SideA == id || w.SideB == id) ?? group.First();
             var strategy = war.Chronicle?.Strategy;
             var member = strategy?.Members.FirstOrDefault(m => m.Country == id);
-            var areas = fronts.Where(f => group.Any(w => w.Battles.Any(b => b.Id == f.BattleId))).ToArray();
+            activeIds.Clear();
+            foreach (var conflict in group)
+                foreach (var battle in conflict.Battles) activeIds.Add(battle.Id);
+            var areas = fronts.Where(f => activeIds.Contains(f.BattleId)).ToArray();
             var micro = areas.Length > 0 && areas.All(f => f.Limited);
             // An expedition must fund transport before there is a beachhead.
             // A limited aim for one participant does not cap a joint sea campaign.
@@ -118,11 +142,20 @@ internal static class ForcePlanning
             var blocked = !stalled || interruption is "Ceasefire" or "Operational pause" ? 0 : (last?.BlockedDays ?? 0) + 1;
             var review = last == null || date.DayNumber - last.Reviewed.DayNumber >= 7 ||
                 blocked == 14 || previous?.Interruption != interruption;
-            var arrivals = roster.Where(g => g.Mission is { } m &&
-                (m.BattleId == group.Key || war.Campaign?.Owns(m.BattleId) == true || areas.Any(f => f.BattleId == (m.Lift?.LandingBattle ?? m.BattleId))) &&
-                (m.Lift is { Returning: false, Remaining: > 0 and <= 7 } l && l.Loaded >= g.Personnel ||
-                g.Movement is { WaitingDays: 0 } travel && travel.ArrivesOn.DayNumber <= date.DayNumber + 7))
-                .Sum(g => g.Personnel);
+            var arrivals = 0;
+            foreach (var unit in incoming)
+            {
+                var mission = unit.Mission!;
+                bool assigned = mission.BattleId == group.Key || war.Campaign?.Owns(mission.BattleId) == true;
+                if (!assigned)
+                    foreach (var area in areas)
+                        if (area.BattleId == (mission.Lift?.LandingBattle ?? mission.BattleId))
+                        {
+                            assigned = true;
+                            break;
+                        }
+                if (assigned) arrivals = checked(arrivals + unit.Personnel);
+            }
             var missing = Math.Max(0, wanted - (previous?.Assigned ?? 0));
             var phase = interruption is "Ceasefire" or "Operational pause" || exhaustion >= 75 ? "Reorganize" :
                 areas.Length == 0 ? "Prepare" : interruption != null ? "Assemble" : "Combat";
@@ -156,7 +189,7 @@ internal static class ForcePlanning
             double Need(FormationFront f)
             {
                 if (regions == null || f.Limited) return 1;
-                var line = wars.SelectMany(w => w.Battles).FirstOrDefault(b => b.Id == f.BattleId)?.Line;
+                var line = battles.GetValueOrDefault(f.BattleId)?.Line;
                 var island = regions.Island(f.RegionId) && f.Opponent != null && f.MayEnter;
                 var pressure = f.Contact / (double)Math.Max(500, f.Condition?.Committed ?? 0);
                 var partners = line?.Side(f.Flank).Contributions.Count(p => p.Country != id) ?? 0;

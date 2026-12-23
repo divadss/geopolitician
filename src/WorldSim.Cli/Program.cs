@@ -173,7 +173,7 @@ if ((resumePath != null || checkpointPath != null) &&
     Console.Error.WriteLine("Checkpoints require audit-all of complete World 2000 years without --food-report.");
     return 2;
 }
-var engine = new WorldEngine(scenario, false, parameters, fromYear);
+var engine = new WorldEngine(scenario, NumericBatch.Automatic, parameters, fromYear);
 if (args[0] == "profile")
 {
     SimulationProfile.Run(engine, days);

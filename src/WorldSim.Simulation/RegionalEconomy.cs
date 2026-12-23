@@ -39,7 +39,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private static double[] SeasonalEnergyDemand(RegionDefinition region)
     {
         if (region.HouseholdEnergySeason is { } weights)
-            return [.. weights.Select(weight => region.EssentialEnergy * weight)];
+        {
+            var seasonal = weights.ToArray();
+            NumericBatch.Scale(seasonal, region.EssentialEnergy);
+            return seasonal;
+        }
         var latitude = Math.Abs(region.Latitude);
         var heating = Math.Clamp((latitude - 22) / 38, 0, 1);
         var cooling = Math.Clamp(1 - latitude / 62, 0, 1);
@@ -48,8 +52,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         for (var month = 0; month < demand.Length; month++)
         {
             var season = (month + offset) % demand.Length;
-            demand[month] = region.EssentialEnergy * (1 + (HeatingByMonth[season] * heating + CoolingByMonth[season] * cooling) / 100);
+            demand[month] = 1 + (HeatingByMonth[season] * heating + CoolingByMonth[season] * cooling) / 100;
         }
+        NumericBatch.Scale(demand, region.EssentialEnergy);
         return demand;
     }
 

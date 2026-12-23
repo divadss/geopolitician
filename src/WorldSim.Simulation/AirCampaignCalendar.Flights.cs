@@ -56,7 +56,8 @@ internal sealed partial class AirCampaignCalendar
         var weather = line?.Weather ?? 1;
         var naval = Maritime(task.Target);
         var key = FormattableString.Invariant($"mission-{war.Id}-{wing.Id}-{date:yyyyMMdd}-{wing.Missions}");
-        double Roll(string label) => Draw(date, key, label);
+        var channel = RandomEventCalendar.Hash(key);
+        double Roll(string label) => RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash(label));
         var night = Roll("night") < .12 + .45 * wing.Tech.Electronic;
         var level = (int)Math.Clamp(force.Readiness, 1, 100);
         var standard = Roll("platform");
@@ -67,7 +68,16 @@ internal sealed partial class AirCampaignCalendar
         Dictionary<string, double> range;
         if (task.Position != null) range = [];
         else if (!wing.Ranges.TryGetValue(task.Region, out range!))
+        {
             wing.Ranges.Add(task.Region, range = []);
+            var sites = wing.Bases ??= wing.Aircraft.Select(p => p.Region).Distinct().ToArray();
+            if (sites.Length >= 4)
+            {
+                Span<double> km = sites.Length <= 256 ? stackalloc double[sites.Length] : new double[sites.Length];
+                _routes.DistancesTo(task.Region, sites, km);
+                for (int i = 0; i < sites.Length; i++) range[sites[i]] = km[i];
+            }
+        }
         double Distance(string site)
         {
             if (!range.TryGetValue(site, out var km)) range[site] = km = DistanceTo(site, task);
@@ -96,7 +106,9 @@ internal sealed partial class AirCampaignCalendar
         else if (!crewed)
         {
             var radius = AirCapabilities.Range(platform, level, false);
-            origin = wing.Runway.Keys.Where(r => wing.Runway[r] > 0 && Distance(r) <= radius).MinBy(Distance);
+            origin = task.Position == null && wing.Runway.Count >= 8
+                ? (wing.Grid ??= new(_routes, wing.Runway.Keys)).Nearest(task.Region, radius, wing.Runway, Distance)
+                : wing.Runway.Keys.Where(r => wing.Runway[r] > 0 && Distance(r) <= radius).MinBy(Distance);
             if (origin == null) return null;
             var allowance = Math.Ceiling(8 * (drone ? wing.Tech.Armed : wing.Tech.Loitering) * readiness);
             maximum = (int)Math.Min(budget, Math.Min(wing.Runway[origin], allowance - wing.Uncrewed));
@@ -105,9 +117,7 @@ internal sealed partial class AirCampaignCalendar
         {
             budget = Math.Min(budget, StrikeOperations.Stock(force, date).Sorties);
             if (budget < 1 || readiness <= 0) return null;
-            pool = wing.Aircraft.Where(p => p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0) &&
-                Distance(p.Region) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0))
-                .MaxBy(p => (p.Deck ? 8 : 0) + Math.Min(p.Free, 25) + .1 * p.Group.TechPower - Distance(p.Region) / 300);
+            pool = SelectAircraft(wing, Distance);
             // Ferry a limited detachment to a permitted airport only when home
             // bases cannot reach. Planes, servicing and losses stay on the home ledger.
             if (pool == null && wing.Refuelling > 0 && war.WarSince <= date.AddDays(-7))
@@ -275,5 +285,34 @@ internal sealed partial class AirCampaignCalendar
                 LowObservable = stealth
             }
         };
+    }
+
+    private static FlightPool? SelectAircraft(Wing wing, Func<string, double> distance)
+    {
+        const int block = 64;
+        Span<double> km = stackalloc double[block];
+        Span<double> margin = stackalloc double[block];
+        Span<double> score = stackalloc double[block];
+        var best = double.NegativeInfinity;
+        FlightPool? selected = null;
+        for (int start = 0; start < wing.Aircraft.Count; start += block)
+        {
+            int n = Math.Min(block, wing.Aircraft.Count - start);
+            for (int i = 0; i < n; i++)
+            {
+                var p = wing.Aircraft[start + i];
+                var ready = p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0);
+                km[i] = ready ? distance(p.Region) : 0;
+                margin[i] = ready ? wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0) : -1;
+                score[i] = (p.Deck ? 8 : 0) + Math.Min(p.Free, 25) + .1 * p.Group.TechPower;
+            }
+            NumericBatch.Subtract(margin[..n], km[..n]);
+            NumericBatch.Divide(km[..n], 300);
+            NumericBatch.Subtract(score[..n], km[..n]);
+            for (int i = 0; i < n; i++)
+                if (margin[i] >= 0 && score[i] > best)
+                    (best, selected) = (score[i], wing.Aircraft[start + i]);
+        }
+        return selected;
     }
 }

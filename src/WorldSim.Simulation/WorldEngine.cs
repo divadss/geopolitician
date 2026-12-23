@@ -55,7 +55,7 @@ public sealed partial class WorldEngine
 
     private readonly bool _useSimd;
 
-    public WorldEngine(Scenario scenario) : this(scenario, useSimd: false) { }
+    public WorldEngine(Scenario scenario) : this(scenario, NumericBatch.Automatic) { }
 
     private readonly CalibrationParameters _parameters;
     private readonly int _fromYear;
@@ -69,6 +69,7 @@ public sealed partial class WorldEngine
     {
         _parameters = parameters ?? CalibrationParameters.Default;
         _fromYear = fromYear;
+        using var numeric = new NumericBatch.Scope(useSimd);
         _useSimd = useSimd;
         scenario = AutonomousWorld.Open(scenario);
         _scenario = scenario;
@@ -199,6 +200,7 @@ public sealed partial class WorldEngine
 
     public WorldState Create()
     {
+        using var mode = new NumericBatch.Scope(_useSimd);
         var countries = _scenario.Countries.Select((country, index) => ElectionCalendar.Initialize(new CountryState(country.Id,
             (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
             1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create(),
@@ -358,6 +360,7 @@ public sealed partial class WorldEngine
         bool terminalDisruptionEnabled = true)
     {
         var effective = For(state);
+        using var mode = new NumericBatch.Scope(effective._useSimd);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));

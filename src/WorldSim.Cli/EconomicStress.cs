@@ -76,10 +76,13 @@ internal static class EconomicStress
                 int days = world.Date.Day;
                 foreach (var port in ports.Where(p => p.CountryId == blocked))
                     losses[port.TerminalId] = new(port.TerminalId, days, days, "stress-blockade", 1);
-                world = world with { Security = security with
+                world = world with
                 {
-                    Transport = transport with { Exposure = [.. losses.Values] }
-                } };
+                    Security = security with
+                    {
+                        Transport = transport with { Exposure = [.. losses.Values] }
+                    }
+                };
             }
             world = engine.Advance(world, true);
             if (world.Date.Day != 1) continue;
@@ -95,14 +98,21 @@ internal static class EconomicStress
                 throw new InvalidDataException("Port closure was ineffective");
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                mode, seed, world.Date, countries = reports.Length, output = reports.Sum(r => r.History[^1].Real),
-                imports = reports.Sum(r => r.External.ImportsUsd), exports = reports.Sum(r => r.External.ExportsUsd),
-                reserves = reports.Sum(r => r.External.ReservesUsd), oil = world.Power!.Prices[0],
+                mode,
+                seed,
+                world.Date,
+                countries = reports.Length,
+                output = reports.Sum(r => r.History[^1].Real),
+                imports = reports.Sum(r => r.External.ImportsUsd),
+                exports = reports.Sum(r => r.External.ExportsUsd),
+                reserves = reports.Sum(r => r.External.ReservesUsd),
+                oil = world.Power!.Prices[0],
                 banks = reports.Average(r => r.Links!.Banks.Average(g => g.Stress)),
                 distressed = world.Countries.Count(c => c.Banking?.LiquidityConstrained == true),
                 tariffs = reports.Sum(r => r.Customs?.IndustrialDutyUsd ?? 0),
                 losses = world.Events.Count(e => e.Type == "terminal_route_shortfall"),
-                blocked, portThroughput = traffic.Sum(p => p.Handled),
+                blocked,
+                portThroughput = traffic.Sum(p => p.Handled),
                 inflation = history.Length > 1 ? history[^1].Prices / history[^2].Prices - 1 : 0,
                 wars = reports.Count(r => !r.Links!.Defence.Wars.IsEmpty),
                 converted = reports.Max(r => r.Links!.Defence.Conversion),

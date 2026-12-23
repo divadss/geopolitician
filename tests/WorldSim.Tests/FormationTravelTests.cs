@@ -11,6 +11,49 @@ public sealed class FormationTravelTests
     private readonly Scenario _scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
 
     [Fact]
+    public void FixedSiteDistancesAndGridMatchOrderedScanAcrossDateLineAndPoles()
+    {
+        var network = new FormationNetwork([], DistanceScale: .7, SeaRegions:
+        [
+            new("east", 179.99, 89.9, 179, 89, 180, 90), new("west", -179.99, 89.9, -180, 89, -179, 90),
+            new("south", -179.99, -89.9, -180, -90, -179, -89), new("twin", -179.99, 89.9, -180, 89, -179, 90)
+        ]);
+        var routes = new FormationRoutes(_scenario, network);
+        string[] sites = ["west", "south", "twin", "ARV-02", "ARV-01", "LYD-01", "VES-01", "east", "LYD-02"];
+        var km = new double[sites.Length];
+        using var mode = new NumericBatch.Scope(true);
+        var slots = sites.ToDictionary(site => site, _ => 1);
+        var grid = new FormationRoutes.SiteGrid(routes, sites);
+        foreach (var target in sites)
+        {
+            routes.DistancesTo(target, sites, km);
+            Assert.Equal(sites.Select(s => BitConverter.DoubleToInt64Bits(routes.Distance(s, target))),
+                km.Select(BitConverter.DoubleToInt64Bits));
+            slots[target] = 0;
+            double Distance(string site) => routes.Distance(site, target);
+            foreach (var radius in km)
+            {
+                var expected = sites.Where(s => slots[s] > 0 && Distance(s) <= radius).MinBy(Distance);
+                Assert.Equal(expected, grid.Nearest(target, radius, slots, Distance));
+            }
+            slots[target] = 1;
+        }
+    }
+
+    [Fact]
+    public void RouteGraphPreservesParallelEdgesAndIsolatesNetworks()
+    {
+        var network = new FormationNetwork([new("ARV-01", "ARV-02"), new("ARV-01", "ARV-02", true)]);
+        var routes = new FormationRoutes(_scenario, network);
+        var graph = routes.Network;
+        Assert.Same(graph, new FormationRoutes(_scenario, network).Network);
+        Assert.NotSame(graph, new FormationRoutes(_scenario, network with { Links = [] }).Network);
+        Assert.Equal(2, graph["ARV-01"].Count);
+        Assert.Equal([graph.Ids["ARV-02"]], graph.Adjacent(graph.Ids["ARV-01"]).ToArray());
+        Assert.True(graph["LYD-02"].AsSpan().IsEmpty);
+    }
+
+    [Fact]
     public void FailedLandSearchIsSharedOnlyWithinTheSameFrontAndTransitRules()
     {
         var routes = new FormationRoutes(_scenario, new FormationNetwork([

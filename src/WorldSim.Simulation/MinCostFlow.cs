@@ -26,17 +26,29 @@ internal sealed class MinCostFlow(int count)
         return edge;
     }
 
+    // Solve has no callbacks. One scratch area per worker, never retain a graph.
+    [ThreadStatic] private static Workspace? scratch;
+    private sealed class Workspace(int size)
+    {
+        internal readonly long[] Price = new long[size], Distance = new long[size];
+        internal readonly Arc[] Previous = new Arc[size];
+        internal readonly PriorityQueue<int, (long Cost, int Id)> Queue = new();
+    }
+
     internal double Solve(int source, int sink, double limit = double.PositiveInfinity)
     {
         if (source == sink) return 0;
-        var price = new long[count];
-        var distance = new long[count];
-        var previous = new Arc[count];
+        if (scratch == null || scratch.Price.Length < count) scratch = new Workspace(count);
+        var price = scratch.Price;
+        var distance = scratch.Distance;
+        var previous = scratch.Previous;
+        Array.Clear(price, 0, count);
         var total = 0d;
-        var queue = new PriorityQueue<int, (long Cost, int Id)>();
+        var queue = scratch.Queue;
+        queue.Clear();
         while (limit - total > 1e-7)
         {
-            Array.Fill(distance, long.MaxValue);
+            Array.Fill(distance, long.MaxValue, 0, count);
             distance[source] = 0;
             queue.Enqueue(source, (0, source));
             while (queue.TryDequeue(out var here, out var key))
@@ -66,6 +78,7 @@ internal sealed class MinCostFlow(int count)
             }
             total += amount;
         }
+        Array.Clear(previous, 0, count);
         return total;
     }
 }

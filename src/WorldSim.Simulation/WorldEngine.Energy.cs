@@ -39,7 +39,12 @@ public sealed partial class WorldEngine
         double[] imports, double[] exports)
     {
         if (_domesticEnergy is null) return null;
+        // Each region belongs to one accounting set. Use net as scratch until
+        // the country loop replaces each balance with its actual transfer.
         var net = new double[_regions.Length];
+        for (int i = 0; i < net.Length; i++) net[i] = world.Regions[i].EnergyStock + _regions[i].EnergyProduction;
+        NumericBatch.Add(net, imports.AsSpan(0, net.Length));
+        NumericBatch.Subtract(net, exports.AsSpan(0, net.Length));
         ForCountries(country =>
         {
             var indexes = moved?[country] ?? _countryRegions[country].RegionIndexes;
@@ -47,10 +52,12 @@ public sealed partial class WorldEngine
             foreach (var index in indexes)
             {
                 var capacity = _domesticEnergy[index];
-                if (_regionCountries[index] != country || Math.Abs(capacity) < 1e-9) continue;
-                var region = _regions[index];
-                var remaining = world.Regions[index].EnergyStock + region.EnergyProduction + imports[index] - exports[index]
-                    - _economies[index].HouseholdEnergyDemand(month.Month) - region.IndustrialEnergy;
+                if (_regionCountries[index] != country || Math.Abs(capacity) < 1e-9)
+                {
+                    net[index] = 0;
+                    continue;
+                }
+                var remaining = net[index] - _economies[index].HouseholdEnergyDemand(month.Month) - _regions[index].IndustrialEnergy;
                 if (capacity > 0)
                 {
                     net[index] = -Math.Clamp(remaining, 0, capacity);

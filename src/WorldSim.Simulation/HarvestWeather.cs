@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 internal sealed class HarvestWeather
 {
     private readonly record struct Area(string Id, string Name, uint Seed, (int Index, string CountryId)[] Regions);
-    private readonly ILookup<int, Area> _harvests;
+    private readonly Dictionary<int, Area[]> _harvests;
     private readonly HashSet<(string CountryId, DateOnly Month)> _historicalHarvests;
 
     public HarvestWeather(Scenario scenario, HarvestWeatherDefinition definition, IReadOnlyDictionary<string, int> indexes)
@@ -22,20 +22,28 @@ internal sealed class HarvestWeather
                 .Select(m => (Id: id, Month: m)))
             .GroupBy(item => item.Month, item => item.Id)
             .Select(group => (Month: group.Key, Area: new Area(area.Id, area.Name, AreaSeed(scenario.GlobalCalibration && !scenario.ReferenceExperiment ? definition.Seed ^ scenario.EventSeed : definition.Seed, area.Id),
-                [.. group.Select(id => (indexes[id], owners[id]))])))).ToLookup(item => item.Month, item => item.Area);
+                [.. group.Select(id => (indexes[id], owners[id]))])))).GroupBy(item => item.Month, item => item.Area).ToDictionary(g => g.Key, g => g.ToArray());
     }
 
     public Dictionary<int, HarvestAdjustment>? Settle(DateOnly month, DateOnly date, Dictionary<int, HarvestAdjustment>? adjustments,
         ImmutableArray<WorldEvent>.Builder events)
     {
-        foreach (var area in _harvests[month.Month])
+        if (!_harvests.TryGetValue(month.Month, out var areas)) return adjustments;
+        var monthIndex = (month.Year - 1) * 12 + month.Month - 1;
+        Span<double> losses = areas.Length <= 256 ? stackalloc double[areas.Length] : new double[areas.Length];
+        for (int i = 0; i < areas.Length; i++)
         {
-            // Overlapping four-month moisture averages give nearby harvests a shared seasonal signal.
-            var monthIndex = (month.Year - 1) * 12 + month.Month - 1;
+            // Keep the four lagged observations in chronological calculation order.
             var moisture = 0d;
-            for (var lag = 0; lag < 4; lag++)
-                moisture += Moisture(area.Seed, monthIndex - lag);
-            var loss = Math.Clamp(-moisture / 4 * 0.32, -0.18, 0.26);
+            for (var lag = 0; lag < 4; lag++) moisture += Moisture(areas[i].Seed, monthIndex - lag);
+            losses[i] = -moisture;
+        }
+        NumericBatch.Divide(losses, 4);
+        NumericBatch.Scale(losses, .32);
+        for (int i = 0; i < areas.Length; i++)
+        {
+            var area = areas[i];
+            var loss = Math.Clamp(losses[i], -.18, .26);
             if (Math.Abs(loss) < 0.03) continue;
 
             var type = loss > 0 ? "harvest_weather_loss" : "harvest_weather_gain";

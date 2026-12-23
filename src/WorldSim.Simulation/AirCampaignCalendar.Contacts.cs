@@ -120,37 +120,73 @@ internal sealed partial class AirCampaignCalendar
     private double Draw(DateOnly date, string id, string purpose) =>
         RandomEventCalendar.Sample(scenario.EventSeed, date, id, purpose);
 
-    private List<AirContact> Detect(DisputeState war, Wing wing, IEnumerable<AirContact> available,
-        IReadOnlyDictionary<string, Wing> wings, DateOnly date)
+    private static readonly uint ContactRoll = RandomEventCalendar.Hash("contact");
+    private static readonly uint FalseRoll = RandomEventCalendar.Hash("misidentification");
+    private static readonly string[] TargetNames = Enum.GetNames<StrikeTarget>();
+
+    private readonly record struct Signal(AirContact Contact, string Key, double Known, double Concealed, double Electronic);
+
+    private static Signal SignalFor(AirContact item, string key, Wing enemy, DateOnly date) =>
+        new(item, key, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? .34 : 0,
+            item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
+            .18 * enemy.Tech.Electronic);
+
+    private List<AirContact> Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date)
     {
         var contacts = new List<AirContact>();
+        var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
+        prefix = RandomEventCalendar.Append(prefix, "/");
         string? last = null;
         bool hostile = false;
         double confidence = 0;
-        foreach (var item in available)
+        uint enemy = 0;
+        const int block = 64;
+        Span<double> quality = stackalloc double[block];
+        Span<double> known = stackalloc double[block];
+        Span<double> concealed = stackalloc double[block];
+        Span<double> electronic = stackalloc double[block];
+        Span<int> indices = stackalloc int[block];
+        Span<uint> keys = stackalloc uint[block];
+        int index = 0;
+        while (index < available.Length)
         {
-            if (last != item.Enemy)
+            int n = 0;
+            while (index < available.Length && n < block)
             {
-                last = item.Enemy;
-                hostile = war.Opposes(wing.Id, last);
-                if (hostile) confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
+                var signal = available[index++];
+                var item = signal.Contact;
+                if (last != item.Enemy)
+                {
+                    last = item.Enemy;
+                    hostile = war.Opposes(wing.Id, last);
+                    if (hostile) confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
+                    enemy = RandomEventCalendar.Append(RandomEventCalendar.Append(prefix, last), "/");
+                }
+                if (!hostile) continue;
+                quality[n] = .22 + .58 * confidence + .28 * wing.Tech.Recon +
+                    .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0) +
+                    (Maritime(item.Target) ? .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6) : 0);
+                known[n] = signal.Known;
+                concealed[n] = signal.Concealed;
+                electronic[n] = signal.Electronic;
+                indices[n] = index - 1;
+                var type = RandomEventCalendar.Append(enemy, TargetNames[(int)item.Target]);
+                keys[n++] = RandomEventCalendar.Append(RandomEventCalendar.Append(type, "/"), signal.Key);
             }
-            if (!hostile) continue;
-            var opposing = wings[item.Enemy];
-            var known = item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier;
-            var concealed = item.Formation != null && opposing.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date;
-            var reliability = Math.Clamp(.22 + .58 * confidence + .28 * wing.Tech.Recon +
-                .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0) +
-                (Maritime(item.Target) ? .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6) : 0) +
-                (known ? .34 : 0) - (concealed ? .25 : 0) - .18 * opposing.Tech.Electronic, .06, .96);
-            var key = $"{war.Id}/{wing.Id}/{item.Enemy}/{item.Target}/{ContactKey(item)}";
-            if (Draw(date, key, "contact") > reliability) continue;
-            contacts.Add(item with
+            NumericBatch.Add(quality[..n], known[..n]);
+            NumericBatch.Subtract(quality[..n], concealed[..n]);
+            NumericBatch.Subtract(quality[..n], electronic[..n]);
+            for (int i = 0; i < n; i++)
             {
-                Source = wing.Id,
-                Quality = reliability,
-                FalseReport = Draw(date, key, "misidentification") < .22 * (1 - reliability)
-            });
+                var reliability = Math.Clamp(quality[i], .06, .96);
+                if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
+                contacts.Add(available[indices[i]].Contact with
+                {
+                    Source = wing.Id,
+                    Quality = reliability,
+                    FalseReport = RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability)
+                });
+            }
         }
         return contacts;
     }

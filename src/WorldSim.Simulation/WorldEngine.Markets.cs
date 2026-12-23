@@ -284,9 +284,15 @@ public sealed partial class WorldEngine
         var grants = new Dictionary<string, double>();
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants);
         if (grants.Count > 0 && world.Security is { } security)
-            world = world with { Security = security with { Disputes = [.. security.Disputes.Select(w =>
+            world = world with
+            {
+                Security = security with
+                {
+                    Disputes = [.. security.Disputes.Select(w =>
                 grants.TryGetValue(w.Id, out var paid) && w.Chronicle?.Operation is { } op
-                    ? w with { Chronicle = w.Chronicle with { Operation = op with { AidUsd = op.AidUsd + paid } } } : w)] } };
+                    ? w with { Chronicle = w.Chronicle with { Operation = op with { AidUsd = op.AidUsd + paid } } } : w)]
+                }
+            };
         partnerships = _scenario.Id == "world-2000" ? Partnerships(opening, world, flows) : null;
         var links = partnerships;
         var imf = OrganizationPolicy.Roster(_scenario, opening, "IMF");

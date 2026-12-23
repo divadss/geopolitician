@@ -25,12 +25,12 @@ public sealed partial class WorldEngine
             Keys = new string[n, n];
             Access = new double[n, n];
             for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++)
-            {
-                if (i == j) continue;
-                Keys[i, j] = j < i ? Keys[j, i] : BilateralDiplomacy.Key(countries[i].Id, countries[j].Id);
-                Access[i, j] = TradeAccess.Fraction(countries[j].Id, countries[i].Id, scenario.Start, TradeSector.Industry);
-            }
+                for (int j = 0; j < n; j++)
+                {
+                    if (i == j) continue;
+                    Keys[i, j] = j < i ? Keys[j, i] : BilateralDiplomacy.Key(countries[i].Id, countries[j].Id);
+                    Access[i, j] = TradeAccess.Fraction(countries[j].Id, countries[i].Id, scenario.Start, TradeSector.Industry);
+                }
         }
     }
 
@@ -340,7 +340,7 @@ public sealed partial class WorldEngine
         var geography = TradePairs.GetValue(_scenario, static scenario => new(scenario));
         var total = supply.Sum();
         if (total <= 0) return;
-        var weights = new double[count, count];
+        var weights = new double[checked(count * count)];
         var channels = world.International?.Channels.ToDictionary(c => BilateralDiplomacy.Key(c.A, c.B),
             c => c.Stage switch { "severed" => .5, "talks" => .75, "restored" => 1.08, _ => .88 });
         var requested = new double[count];
@@ -375,21 +375,21 @@ public sealed partial class WorldEngine
                 if (status[j] is { Claimant: not null } exporter && !exporter.Recognition.Contains(buyer.Id)) preference *= .55;
                 if (corridors?.GetValueOrDefault(buyer.Id) == seller.Id ||
                     corridors?.GetValueOrDefault(seller.Id) == buyer.Id) preference *= 1.3;
-                weights[i, j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
+                weights[i * count + j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
                     geography.Access[i, j];
             }
-            if (SouthernAfrica.Sacu(buyer.Id) && buyer.Id != "ZAF" && _countryIndex.TryGetValue("ZAF", out var hub) && weights[i, hub] > 0)
+            if (SouthernAfrica.Sacu(buyer.Id) && buyer.Id != "ZAF" && _countryIndex.TryGetValue("ZAF", out var hub) && weights[i * count + hub] > 0)
             {
                 double rest = 0;
-                for (var j = 0; j < count; j++) if (j != hub) rest += weights[i, j];
-                weights[i, hub] = Math.Max(weights[i, hub], rest * 1.6);
+                for (var j = 0; j < count; j++) if (j != hub) rest += weights[i * count + j];
+                weights[i * count + hub] = Math.Max(weights[i * count + hub], rest * 1.6);
             }
             if (EconomicHistory.Development(buyer.Id) is { } plan && _countryIndex.TryGetValue(plan.Partner, out var partner)
-                && weights[i, partner] > 0)
+                && weights[i * count + partner] > 0)
             {
                 double rest = 0;
-                for (var j = 0; j < count; j++) if (j != partner) rest += weights[i, j];
-                weights[i, partner] = Math.Max(weights[i, partner], rest * plan.ImportShare / (1 - plan.ImportShare));
+                for (var j = 0; j < count; j++) if (j != partner) rest += weights[i * count + j];
+                weights[i * count + partner] = Math.Max(weights[i * count + partner], rest * plan.ImportShare / (1 - plan.ImportShare));
             }
         });
         for (var step = 0; step < 6; step++)
@@ -399,16 +399,16 @@ public sealed partial class WorldEngine
             {
                 if (demand[i] <= 0) continue;
                 var sum = 0d;
-                for (var j = 0; j < count; j++) sum += weights[i, j];
+                for (var j = 0; j < count; j++) sum += weights[i * count + j];
                 if (sum <= 0) continue;
                 var scale = demand[i] * fill / sum;
-                for (var j = 0; j < count; j++) requested[j] += weights[i, j] *= scale;
+                NumericBatch.ScaleOrders(weights.AsSpan(i * count, count), scale, requested);
             }
             for (var j = 0; j < count; j++)
             {
                 if (requested[j] <= supply[j]) continue;
                 var scale = supply[j] / requested[j];
-                for (var i = 0; i < count; i++) weights[i, j] *= scale;
+                for (var i = 0; i < count; i++) weights[i * count + j] *= scale;
             }
         }
         foreach (var (i, buyer) in world.Countries.Index())
@@ -428,7 +428,7 @@ public sealed partial class WorldEngine
             double machines = 0, inputs = 0, goods = 0, services = 0, matched = 0;
             foreach (var (j, seller) in world.Countries.Index())
             {
-                var value = weights[i, j];
+                var value = weights[i * count + j];
                 matched += value;
                 if (value <= 0 || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(buyer.Id, seller.Id))) continue;
                 if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id)))

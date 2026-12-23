@@ -182,9 +182,18 @@ internal sealed partial class FieldOperations
                     transfers[target] = transfers.GetValueOrDefault(target) + surface;
                 }
         }
+        int Cost(string[] path)
+        {
+            Span<double> penalties = path.Length <= 256 ? stackalloc double[path.Length] : new double[path.Length];
+            for (int i = 0; i < path.Length; i++) penalties[i] = 1 - day.SupplyCapacity(path[i]);
+            NumericBatch.Scale(penalties, 12);
+            double sum = 0;
+            foreach (var value in penalties) sum += value;
+            return Math.Min(750, path.Length * 4 + (int)sum);
+        }
         var sent = RouteColumns(columns,
             r => Math.Min(Math.Max(0, Daily(r) - transfers.GetValueOrDefault(r) - (day.Marches?.Occupied(r) ?? 0)), depots.GetValueOrDefault(r, double.MaxValue)),
-            path => Math.Min(750, path.Length * 4 + (int)path.Sum(r => 12 * (1 - day.SupplyCapacity(r)))),
+            Cost,
             (column, path, load) =>
             {
                 var key = (column.Battle, column.Country);

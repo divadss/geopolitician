@@ -1,4 +1,5 @@
 using System.Numerics;
+using WorldSim.Core;
 using WorldSim.Simulation;
 
 namespace WorldSim.Tests;
@@ -43,6 +44,71 @@ public sealed class SimdTests
                 }
             }
         }
+    }
+
+    [Fact]
+    public void BatchMathPreservesBitsWithAliasingCancellationAndTails()
+    {
+        foreach (var n in Enumerable.Range(0, 130 + Vector<double>.Count).Concat([511, 512, 513, 2049]))
+        {
+            var a = Enumerable.Range(0, n).Select(i => (i % 5) switch
+            {
+                0 => 1e16,
+                1 => .25,
+                2 => -1e16,
+                3 => -0d,
+                _ => i * .333
+            }).ToArray();
+            var b = Enumerable.Range(0, n).Select(i => 1 + i / 7d).ToArray();
+            var expected = new double[n];
+            double dot = 0;
+            for (int i = 0; i < n; i++) dot += expected[i] = a[i] * b[i];
+            foreach (var useSimd in new[] { false, true })
+            {
+                using var scope = new NumericBatch.Scope(useSimd);
+                Assert.Equal(BitConverter.DoubleToInt64Bits(dot), BitConverter.DoubleToInt64Bits(NumericBatch.OrderedDot(a, b)));
+                var weights = a.ToArray();
+                var orders = b.ToArray();
+                NumericBatch.Product(weights, b, weights);
+                EqualBits(expected, weights);
+                NumericBatch.ScaleOrders(weights, .31, orders);
+                EqualBits(expected.Select((x, i) => b[i] + x * .31).ToArray(), orders);
+                NumericBatch.Scale(weights, .7);
+                NumericBatch.Divide(weights, 3);
+                NumericBatch.Add(weights, b);
+                NumericBatch.Subtract(weights, b);
+                EqualBits(expected.Select((x, i) => x * .31 * .7 / 3 + b[i] - b[i]).ToArray(), weights);
+                NumericBatch.Rank(a, orders);
+                EqualBits(expected.Select((x, i) => a[i] / (1 + (b[i] + x * .31) / 250)).ToArray(), orders);
+            }
+        }
+    }
+
+    [Fact]
+    public void NestedScalarOverrideFlowsToWorkersAndRestoresCaller()
+    {
+        var before = NumericBatch.Enabled;
+        using (new NumericBatch.Scope(false))
+        {
+            Parallel.For(0, 8, _ =>
+            {
+                Assert.False(NumericBatch.Enabled);
+                using (new NumericBatch.Scope(true)) Assert.Equal(Vector.IsHardwareAccelerated, NumericBatch.Enabled);
+                Assert.False(NumericBatch.Enabled);
+            });
+        }
+        Assert.Equal(before, NumericBatch.Enabled);
+    }
+
+    [Fact]
+    public void ContactKeysHashTheOriginalStreamIncludingSeparators()
+    {
+        const string channel = "campaign/wing/enemy/Transport/";
+        const string key = "port/shore/65/1";
+        var combined = RandomEventCalendar.Append(RandomEventCalendar.Hash(channel), key);
+        var date = new DateOnly(2000, 2, 29);
+        Assert.Equal(RandomEventCalendar.Sample(42, date, channel + key, "contact"),
+            RandomEventCalendar.Roll(42, date, combined, RandomEventCalendar.Hash("contact")));
     }
 
     private static void EqualBits(double[] expected, double[] actual) =>

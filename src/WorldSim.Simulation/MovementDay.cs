@@ -315,17 +315,40 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     private int Free(CivilTerminal site, string? job)
     {
         var free = Remaining(site);
+        return AfterBookings(site, job, free);
+    }
+
+    private int AfterBookings(CivilTerminal site, string? job, int free)
+    {
         if (free < 2 || !(bookings ??= Bookings()).TryGetValue(site.Id, out var queue)) return free;
         var total = queue.Values.Sum();
         var other = total - (job == null ? 0 : queue.GetValueOrDefault(job));
         return free - (int)Math.Min(other, free * .55 * other / Math.Max(1, total));
     }
 
-    private int Remaining(CivilTerminal site)
+    private double Share(CivilTerminal site) => !Open(site) || Blocked(site.RegionId) ? 0 :
+        Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
+
+    private int Remaining(CivilTerminal site) => (int)Math.Floor(Share(site) * Handling(site));
+
+    // One snapshot for ranking. Recheck Free at loading after any competing bookings.
+    internal void RankTerminals(CivilTerminal[] sites, Dictionary<string, int> available)
     {
-        if (!Open(site) || Blocked(site.RegionId)) return 0;
-        var available = Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
-        if (handling.TryGetValue(site.Id, out var cached)) return (int)Math.Floor(available * cached);
+        Span<double> shares = sites.Length <= 256 ? stackalloc double[sites.Length] : new double[sites.Length];
+        Span<double> limits = sites.Length <= 256 ? stackalloc double[sites.Length] : new double[sites.Length];
+        for (int i = 0; i < sites.Length; i++)
+        {
+            shares[i] = Share(sites[i]);
+            limits[i] = Handling(sites[i]);
+        }
+        NumericBatch.Product(shares, limits, shares);
+        for (int i = 0; i < sites.Length; i++)
+            available[sites[i].Id] = AfterBookings(sites[i], null, (int)Math.Floor(shares[i]));
+    }
+
+    private double Handling(CivilTerminal site)
+    {
+        if (handling.TryGetValue(site.Id, out var cached)) return cached;
         var capacity = TerminalCapacity(site);
         if (site.Mode == "port")
         {
@@ -336,7 +359,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
                 capacity *= (1 - .5 * hazard.Mines) * (1 - .35 * hazard.Interdiction);
         }
         handling[site.Id] = capacity;
-        return (int)Math.Floor(available * capacity);
+        return capacity;
     }
 
     public int Load(CivilTerminal site, int requested, string cause)

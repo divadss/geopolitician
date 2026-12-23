@@ -150,11 +150,17 @@ internal sealed partial class FormationDeployments
         var moves = new List<DispatchOrder>();
         var demandByFront = new int[fronts.Length];
         var supply = new long[available.Length];
+        var detached = groups.Where(u => u.DetachmentOf != null).ToLookup(u => u.DetachmentOf!);
+        var routers = new Dictionary<(string Goal, bool Enter), MarchRouter>();
+        void Repair(string region)
+        {
+            foreach (var active in routers.Values) active.Changed(region);
+        }
 
         foreach (var (i, pair) in available.Index())
         {
             var g = pair.Item;
-            var attached = groups.Where(u => u.DetachmentOf == g.Id).Sum(u => (long)u.Personnel);
+            var attached = detached[g.Id].Sum(u => (long)u.Personnel);
             var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve * (MilitaryAccounting.Reservist(g) ? .5 : 1));
             supply[i] = Math.Max(0, g.Personnel - reserve);
             network.Add(0, baseNode + i, supply[i]);
@@ -164,7 +170,9 @@ internal sealed partial class FormationDeployments
             var order = orders[f.BattleId];
             if (order.Phase == "Withdraw" || order.Phase == "Resupply" && f.Condition is { Committed: > 0 } && f.Urgency < .42 ||
                 day.Blocked(f.RegionId)) continue;
-            var router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
+            var key = (f.RegionId, f.MayEnter);
+            if (!routers.TryGetValue(key, out var router))
+                routers[key] = router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
             var demand = remaining(f);
             if (demand == 0) day.BlockDispatch(force.CountryId, f.BattleId, "Regional supply limit");
             else if (limit < 1) day.BlockDispatch(force.CountryId, f.BattleId, "No funded supply slots");
@@ -180,7 +188,7 @@ internal sealed partial class FormationDeployments
                 }
                 if (supply[i] <= 0 || limit < 1 || threatened.Contains(g.Home) || force.ApprovedMonthlyBudget is not > 0 ||
                     !DeploymentLogistics.CanDeploy(force, f.RegionId, date) ||
-                    groups.Any(u => u.DetachmentOf == g.Id && u.Mission?.BattleId == f.BattleId &&
+                    detached[g.Id].Any(u => u.Mission?.BattleId == f.BattleId &&
                         (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date)) ||
                     router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
                 var trained = f.Reinforce && g.Id.StartsWith("replacement/", StringComparison.Ordinal);
@@ -229,9 +237,7 @@ internal sealed partial class FormationDeployments
             if (day.Marches != null)
             {
                 day.Marches.Book(g with { Personnel = count }, new(choice.Front.RegionId, date.AddDays(route.Days),
-                    g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays));
-                foreach (var region in route.Regions.Skip(1))
-                    foreach (var active in choices.Select(c => c.Router).Distinct()) active.Changed(region);
+                    g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays), Repair);
             }
         }
         return moves.DistinctBy(m => (m.Index, m.Route.Days == 0 ? "" : m.Front.BattleId)).ToList();

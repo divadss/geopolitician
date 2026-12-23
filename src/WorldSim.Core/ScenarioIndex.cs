@@ -18,11 +18,11 @@ public sealed class ScenarioIndex
         var regions = new Dictionary<string, RegionDefinition>(StringComparer.Ordinal);
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var country in scenario.Countries)
-        foreach (var region in country.Regions)
-        {
-            regions.Add(region.Id, region);
-            owners.Add(region.Id, country.Id);
-        }
+            foreach (var region in country.Regions)
+            {
+                regions.Add(region.Id, region);
+                owners.Add(region.Id, country.Id);
+            }
         Regions = regions;
         Owners = owners;
     }
