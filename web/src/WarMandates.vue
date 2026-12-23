@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from './observer/locale'
 import { computed } from 'vue'
 import type { WarStrategy, ConflictEpisode } from './api'
 
@@ -27,6 +28,8 @@ const n = Math.round
           <span v-if="m.primary.region">{{ location(m.primary.region) }}</span>
           <b>{{ n(m.primary.progress) }}%</b>
         </summary>
+        <p v-if="episode.end || m.left"><b>{{ t(m.primary.progress >= 100 ? 'Objective achieved' :
+          m.primary.progress > 0 ? 'Partial progress' : 'Objective unmet') }}</b></p>
         <p><time>{{ m.joined }}</time><span v-if="m.left || episode.end"> – {{ m.left ?? episode.end }}</span> · <span>{{ m.position }}</span></p>
         <p v-if="m.stalledMonths">Months without progress <b>{{ m.stalledMonths }}</b></p>
         <div v-for="(goal, i) in [m.primary, m.secondary]" :key="i" class="aim">

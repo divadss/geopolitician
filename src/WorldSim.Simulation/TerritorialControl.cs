@@ -4,7 +4,8 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> openingOwners,
-    IReadOnlyDictionary<string, DisputeDefinition> definitions)
+    IReadOnlyDictionary<string, DisputeDefinition> definitions,
+    IReadOnlyDictionary<string, RegionDefinition>? geography = null)
 {
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
@@ -61,6 +62,22 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 Publish(occupation, date, events, "withdrawal_agreed", "Monitored withdrawal agreed",
                     "Local participation ended. Control returns to the sovereign state within 30 days.", null);
                 continue;
+            }
+            if (geography != null && current.PeaceOn == null && occupation.WithdrawalOn == null &&
+                occupation.CessionOn == null && geography.TryGetValue(region, out var area) &&
+                state.Defense.FirstOrDefault(f => f.CountryId == occupation.Controller) is { } force &&
+                !current.Battles.Any(b => b.RegionId == region && b.ClosedOn == null))
+            {
+                var share = OccupationSecurity.Coverage(force, occupation, area);
+                var loss = OccupationSecurity.Erosion(occupation.ControlLoss, share, occupation.Resistance);
+                if (loss >= 1)
+                {
+                    occupations.Remove(region);
+                    Publish(occupation, date, events, "region_liberated", "Regional control restored",
+                        "The occupation could no longer maintain a supplied garrison.");
+                    continue;
+                }
+                occupations[region] = occupation with { ControlLoss = loss };
             }
             var decision = occupation;
             if (decision.CessionOn is null && current.PeaceOn == date &&
@@ -146,13 +163,43 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         foreach (var item in state.ContestedControl ?? [])
         {
             if (administration.GetValueOrDefault(item.RegionId)?.EffectiveOn >= item.Since) continue;
-            var remaining = item with { Claims = [.. item.Claims.Where(claim => currentWars.Contains((claim.DisputeId, claim.WarId)))] };
-            if (remaining.Claimants.Skip(1).Any()) contested.Add(remaining.RegionId, remaining);
-            else
-                events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-region_control_claims_ended-{item.RegionId}"),
-                    "region_control_claims_ended", date,
-                    administration.GetValueOrDefault(item.RegionId)?.Sovereign ?? openingOwners[item.RegionId],
-                    item.RegionId, "Competing claims ended", "The end of the competing claims preserves the existing settlement.", null));
+            var region = item.RegionId;
+            var sovereign = administration.GetValueOrDefault(region)?.Sovereign ?? openingOwners[region];
+            var review = date.DayNumber - item.Since.DayNumber >= 30 && geography?.ContainsKey(region) == true;
+            bool Supported(RegionalControlClaim claim) =>
+                currentWars.Contains((claim.DisputeId, claim.WarId)) && (!review || claim.CountryId == sovereign ||
+                    occupations.GetValueOrDefault(region)?.Controller == claim.CountryId ||
+                    state.Defense.FirstOrDefault(f => f.CountryId == claim.CountryId) is not { Composition: not null } force ||
+                    OccupationSecurity.Present(force, region) > 0);
+            var remaining = item with { Claims = [.. item.Claims.Where(Supported)] };
+            if (remaining.Claimants.Skip(1).Any())
+            {
+                contested.Add(region, remaining);
+                continue;
+            }
+
+            // Losing a rival claim alone confers no title. A surviving claimant
+            // also needs a victory and troops still holding the location.
+            var claimant = remaining.Claims.FirstOrDefault();
+            if (claimant != null && claimant.CountryId != sovereign && !occupations.ContainsKey(region) &&
+                !newResults.Any(x => x.Battle.RegionId == region) &&
+                state.Defense.FirstOrDefault(f => f.CountryId == claimant.CountryId) is { } holder &&
+                OccupationSecurity.Present(holder, region) > 0 &&
+                state.Disputes.FirstOrDefault(d => d.Id == claimant.DisputeId) is { } war &&
+                war.Battles.LastOrDefault(b => b.RegionId == region) is { ClosedOn: not null } won &&
+                Math.Abs(won.Score) == 100 && (won.Score > 0 ? won.LocalParties?.SideA ?? war.SideA :
+                    won.LocalParties?.SideB ?? war.SideB) == claimant.CountryId &&
+                !ConflictArea.ByPair[BilateralDiplomacy.Key(won.LocalParties?.SideA ?? war.SideA,
+                    won.LocalParties?.SideB ?? war.SideB)].Any(a => a.Region == region && a.Share < 1 && a.Kind != "Water"))
+            {
+                var zone = new RegionalOccupation(region, sovereign, claimant.CountryId, war.Id, claimant.WarId, won.Id, date);
+                occupations.Add(region, zone);
+                Publish(zone, date, events, "region_occupied", "Region comes under military control",
+                    "Only one of the competing claimants maintains a garrison in the region.");
+            }
+            events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-region_control_claims_ended-{region}"),
+                "region_control_claims_ended", date, sovereign, region, "Competing claims ended",
+                "The remaining military presence and the existing settlement determine control.", null));
         }
         foreach (var group in newResults.GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal))
         {

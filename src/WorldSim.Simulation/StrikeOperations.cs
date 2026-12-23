@@ -17,6 +17,8 @@ internal static class StrikeOperations
         if (site == null) return new(region, date, 0, 0);
         var repair = Math.Max(0, date.DayNumber - site.On.DayNumber) * (.005 + .02 * force.Readiness / 100) *
             (force.Stores?.Availability ?? 1) * (.5 + .5 * (force.Stores?.Conversion ?? 1));
+        if (force.Sustainment is { } works)
+            repair *= (.6 + .4 * works.PartsCoverage) * (1 - .25 * works.TransportLoad);
         return new(region, date, Math.Max(0, site.Port - repair), Math.Max(0, site.Transit - 2 * repair));
     }
 

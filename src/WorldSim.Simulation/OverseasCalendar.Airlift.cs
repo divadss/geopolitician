@@ -4,20 +4,19 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
-    // Personnel-equivalent seats per day, shared between every air mission and its cargo.
-    internal int AirCapacity(DefenseState force, DateOnly date)
+    internal int AirCapacity(DefenseState force, DateOnly date) => Aircraft(force, date).Seats;
+
+    internal TransportFleet Aircraft(DefenseState force, DateOnly date)
     {
         if (force.Composition is not { } roster || !ArmyFormations.For(roster).Any(g =>
-            g.Branch == MilitaryBranch.Air && g.Personnel > 0 && g.Movement == null)) return 0;
-        var ready = EquipmentRoster.DetailedAt(scenario.Security!, force.CountryId, date, force)
-            .Concat(EquipmentRoster.PurchasesAt(force, date)).Where(e => e.Category == EquipmentCategory.Aircraft)
-            .Sum(e => e.Groups?.Where(g => g.Type == EquipmentType.TransportAircraft)
-                .Sum(g => Math.Min(g.ReadyCount ?? g.Count, g.Count)) ??
-                (e.Type == EquipmentType.TransportAircraft ? e.Count ?? 0 : 0));
+            g.Branch == MilitaryBranch.Air && g.Personnel > 0 && g.Movement == null)) return default;
+        var inventory = EquipmentRoster.DetailedAt(scenario.Security!, force.CountryId, date, force)
+            .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
         var profile = EquipmentTechnology.Opening(force.CountryId,
             scenario.Security!.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50);
-        ready -= AirSupport.For(force, date, profile.Air, ready, 0).Refuelling / 4;
-        return (int)Math.Floor(ready * 48d * (force.Stores?.Availability ?? 1));
+        var support = AirSupport.From(force, date, profile.Air, inventory,
+            scenario.Security!.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.Airframes != null);
+        return TransportFleet.From(inventory, support, force.Sustainment?.FuelCoverage ?? 1);
     }
 
     private bool Controlled(CivilTerminal site, string host, MovementDay day) =>

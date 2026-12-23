@@ -59,6 +59,7 @@ internal sealed partial class ConflictRecoveryCalendar
         {
             foreach (var actor in members)
             {
+                if (actor == war.Initiator && war.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support") continue;
                 var enemies = members.Where(id => war.Opposes(actor, id)).ToArray();
                 if (enemies.Length == 0) continue;
                 // One patrol assignment per belligerent and war per week.

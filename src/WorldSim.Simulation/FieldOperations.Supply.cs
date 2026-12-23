@@ -104,6 +104,14 @@ internal sealed partial class FieldOperations
                 var load = LoadFactor(intensity, previous);
                 if (preparing && previous is { Ammunition: < 1 } or { Fuel: < 1 }) load = Math.Max(load, .75);
                 var demand = count * load * coverage * (force.Stores?.Availability ?? 1) * supply.Capacity;
+                var rear = force.Deployment?.Theatres.FirstOrDefault(t => t.War == ForcePlanning.Key(war))?.Rear ?? 0;
+                var vulnerable = paths.Min(p => p.Count(r => day.Controllers.GetValueOrDefault(r) == id &&
+                    owners.GetValueOrDefault(r) != id));
+                if (vulnerable > 0)
+                {
+                    var protectedShare = Unit(rear / (double)(vulnerable * 350));
+                    demand *= 1 - .25 * (1 - protectedShare) * Unit(vulnerable / 3d);
+                }
                 if (demand > 0) columns.Add(new(battle.Id, id, demand, paths, battle.RegionId,
                     force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Priority ?? 0));
             }
@@ -258,9 +266,11 @@ internal sealed partial class FieldOperations
             ? access.Where(r => owners[r] == id && !severed.Contains(r)).MaxBy(r => regions[r].Population)
             : hub;
         var separated = rear == null ? [] : Separated(rear, r => land[r], Allowed, severed);
-        bool Depot(string r) => access.Contains(r) && owners[r] == id && !separated.Contains(r) &&
+        bool Depot(string r) => access.Contains(r) && (owners[r] != id
+            ? day.Controllers.GetValueOrDefault(r, owners[r]) == owners[r] && (ports.Contains(r) || bases.Contains(r))
+            : !separated.Contains(r) &&
             (r == hub || ports.Contains(r) || bases.Contains(r) ||
-                regions[r].MonthlyOutputMillions >= regions[hub].MonthlyOutputMillions * .35);
+                regions[r].MonthlyOutputMillions >= regions[hub].MonthlyOutputMillions * .35));
         if (inland && Depot(region) && !severed.Contains(region) && !day.Contested.Contains(region))
         {
             paths.Add([region]);

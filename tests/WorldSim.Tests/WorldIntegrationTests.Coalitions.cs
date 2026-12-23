@@ -199,7 +199,27 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(war.Chronicle?.FirstContact < world.Date, war.Campaign.Allies.Contains("CAN"));
             Assert.Equal(day >= 30, war.Campaign.Allies.Contains("AUS"));
             Assert.Equal(day >= 60, war.Campaign.Allies.Contains("NZL"));
-            Assert.Single(war.Councils!.Value);
+            var council = Assert.Single(war.Councils!.Value);
+            if (day == 1)
+            {
+                // Isolate successive treaty rounds from the feasibility of an overseas
+                // expedition. A declaration opens consultations but cannot enlist Canada.
+                Assert.True(council.Consulting);
+                Assert.Empty(war.Members());
+                if (war.Chronicle!.FirstContact == null)
+                {
+                    var history = war.Chronicle with
+                    {
+                        FirstContact = world.Date, LastContact = world.Date, Days = 1, QuietDays = 0,
+                        OpeningActions = ContactKind.Naval
+                    };
+                    var security = world.Security!;
+                    world = world with { Security = security with
+                    {
+                        Disputes = security.Disputes.Replace(war, war with { Chronicle = history })
+                    } };
+                }
+            }
             if (day == 30)
             {
                 Assert.Single(world.Events, e => e.Type == "war_entry" && e.CountryId == "AUS");

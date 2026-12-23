@@ -165,9 +165,11 @@ internal sealed partial class ConflictRecoveryCalendar
                 {
                     if (force.Composition?.Formations is not { } roster) continue;
                     foreach (var g in roster.Where(g => g.Branch == MilitaryBranch.Land &&
-                        g.Mission is { Lift: null } && (g.Movement == null || g.Movement.Purpose == MarchPurpose.Deployment)))
+                        g.Mission is { Lift: null or { Arrived: true, LandingBattle: not null } } && (g.Movement == null || g.Movement.Purpose == MarchPurpose.Deployment)))
                     {
-                        var zone = occupied[(force.CountryId, g.RegionId)].FirstOrDefault(o => o.BattleId == g.Mission!.BattleId);
+                        var station = g.Mission!.Lift == null ? g.RegionId : g.Mission.RegionId;
+                        var zone = occupied[(force.CountryId, station)].FirstOrDefault(o =>
+                            o.BattleId == (g.Mission.Lift?.LandingBattle ?? g.Mission.BattleId));
                         if (zone != null && g.Movement == null)
                         {
                             var risk = GuerrillaRisk(zone.Resistance, zone.Disrupted, force.Readiness,
@@ -175,10 +177,10 @@ internal sealed partial class ConflictRecoveryCalendar
                             var losses = (int)Math.Floor(g.Personnel * risk +
                                 RandomEventCalendar.Sample(scenario.EventSeed, date, zone.WarId, "resistance/" + g.Id));
                             if (losses > 0) claims.Add(new(zone.DisputeId, force.CountryId, g.Branch, losses,
-                                .2, g.RegionId, Cause: "occupation", Formation: g.Id));
+                                .2, station, Cause: "occupation", Formation: g.Id));
                             continue;
                         }
-                        if (!missions.TryGetValue(g.Mission!.BattleId, out var war) || !war.Involves(force.CountryId)) continue;
+                        if (g.Mission.Lift != null || !missions.TryGetValue(g.Mission!.BattleId, out var war) || !war.Involves(force.CountryId)) continue;
                         var hardship = 1 - (force.Stores?.Availability ?? 1);
                         var march = g.Movement != null;
                         var expected = g.Personnel * (march ? .00036 + .0007 * hardship : .00013 + .00045 * hardship + .000002 * g.Fatigue);

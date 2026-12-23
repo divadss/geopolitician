@@ -112,10 +112,11 @@ internal sealed partial class FieldOperations
             var equipment = EquipmentRoster.DetailedAt(scenario.Security!, country, date, force);
             var supply = engagements.Length == 0 ? 1 :
                 engagements.Average(x => x.Line.Side(x.Member.Side).Delivery * x.Line.Side(x.Member.Side).Parts);
+            supply = Math.Min(supply, force.Sustainment?.PartsCoverage ?? 1);
             var industry = force.Industry is { Budget: > 0 } plants
                 ? Unit((plants.Domestic + plants.Imports) / plants.Budget) * (force.Stores?.Availability ?? 1) : 0;
             var workshop = engagements.Select(x => x.Line.Side(x.Member.Side).Report?.Workshop ?? 1)
-                .DefaultIfEmpty(1).Average() * (.35 + .65 * industry);
+                .DefaultIfEmpty(1).Average() * (.35 + .65 * industry) * (force.Sustainment?.Capacity?.Specialists ?? 1);
             var transport = (force.SupportWork ?? []).ToDictionary(x => x.Role,
                 x => Service(x, supply, workshop, date.Day == 1 ? (int)Math.Ceiling(x.Missing * industry * .1) : 0));
             foreach (var hit in incidentsHere.Where(i => Category(i) == null))

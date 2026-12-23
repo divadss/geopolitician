@@ -353,7 +353,7 @@ internal static class HistoricalWorldLoader
             history.Organizations.Any(organization => !ValidOrganization(organization, start, governmentIds, history.Sources)) ||
             history.Assurances.Any(assurance => assurance.Since > start ||
                 !ValidMembers(assurance.Providers, governmentIds) || !ValidMembers(assurance.Recipients, governmentIds) ||
-                !history.Sources.ContainsKey(assurance.Source)))
+                assurance.ExcludedRegions?.Any(id => !regions.Contains(id)) == true || !history.Sources.ContainsKey(assurance.Source)))
             throw new InvalidDataException("Historical commitments must be effective at the opening and reference known governments.");
 
         if (history.Ctbt is { } ctbt && (ctbt.Opening != start || !governmentIds.IsSupersetOf(ctbt.Parties.Keys) ||

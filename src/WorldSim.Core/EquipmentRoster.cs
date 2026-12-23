@@ -113,7 +113,10 @@ public static class EquipmentRoster
             or EquipmentType.ArmoredReconnaissanceVehicles => EquipmentCategory.ArmoredVehicles,
         EquipmentType.TowedArtillery or EquipmentType.SelfPropelledArtillery or EquipmentType.RocketArtillery => EquipmentCategory.Artillery,
         EquipmentType.Bombers or EquipmentType.Fighters or EquipmentType.TransportAircraft or EquipmentType.TrainerAircraft
-            or EquipmentType.ReconnaissanceAircraft or EquipmentType.AttackHelicopters => EquipmentCategory.Aircraft,
+            or EquipmentType.ReconnaissanceAircraft or EquipmentType.AttackHelicopters
+            or EquipmentType.LightTransport or EquipmentType.TacticalTransport or EquipmentType.HeavyTransport
+            or EquipmentType.OutsizeTransport or EquipmentType.TankerAircraft or EquipmentType.EarlyWarningAircraft
+            or EquipmentType.UtilityAircraft or EquipmentType.SupportHelicopters => EquipmentCategory.Aircraft,
         EquipmentType.SurfaceCombatants or EquipmentType.PatrolAndSupportShips => EquipmentCategory.SurfaceShips,
         EquipmentType.AircraftCarriers => EquipmentCategory.AircraftCarriers,
         EquipmentType.Submarines => EquipmentCategory.Submarines,

@@ -152,7 +152,7 @@ internal sealed partial class AirCampaignCalendar
         var electronic = wing.Jammers > 0;
         if (warning) wing.Warning--;
         if (electronic) wing.Jammers--;
-        var guided = missile || expendable || drone ? count : Math.Min(count, (int)(tempo.Precision ?? 0));
+        var guided = missile || expendable ? count : Math.Min(count, (int)(tempo.Precision ?? 0));
         var stealth = crewed && level >= 80 && Roll("stealth") < (platform == StrikePlatform.Bomber && wing.Support.Strategic
             ? Math.Max(.12 * wing.Support.Equipment.Training, wing.Support.Stealth) : wing.Support.Stealth);
         var generation = crewed && platform != StrikePlatform.Bomber ?
@@ -219,6 +219,10 @@ internal sealed partial class AirCampaignCalendar
         }
         Engage(response, cover?.Group.TechPower ?? 0, InterceptionSource.Fighters);
         var shield = naval ? (int)(defender.Fleet.Ships.Sensors * 100) : ground?.Level ?? 0;
+        var crews = defender.Force.Sustainment?.Capacity;
+        var proficiency = naval ? crews?.FleetTraining : crews?.AirTraining;
+        shield = (int)(shield * (.75 + .25 * (proficiency ?? 1)) *
+            (1 - .15 * wing.Tech.Electronic * (electronic ? 1 : .3)));
         var dedicated = missile ? Math.Min(defence, (int)Math.Ceiling(defender.Fleet.Defence / 4)) : 0;
         Engage(dedicated, AirSupport.MissileDefence(defender.Id, date.Year, shield, false),
             InterceptionSource.MissileDefense);
@@ -251,7 +255,7 @@ internal sealed partial class AirCampaignCalendar
             tempo with
             {
                 Stores = Math.Max(0, tempo.Stores - count - escort),
-                Precision = Math.Max(0, (tempo.Precision ?? 0) - (crewed ? guided : 0))
+                Precision = Math.Max(0, (tempo.Precision ?? 0) - (crewed || drone ? guided : 0))
             };
         var outcome = new AirRaidOutcome(count, lost, (int)defender.Force.Readiness, engagements.ToImmutable());
         var incident = new StrategicIncident(key, date, war.Id, wing.Id, task.Region, StrategicIncidentKind.Bombardment);

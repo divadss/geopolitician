@@ -2,7 +2,7 @@
 import { contactLines, fieldPaths, groupArmies, intensity, sectorLines, type FrontLayer } from './map-overlays'
 import type { World } from './api'
 import { ScreenIndex } from './screen-index'
-import { RouteSource, routePosition } from './map-routes'
+import { RouteSource, routePosition, supplyRoutes } from './map-routes'
 import { numberFormat } from './format'
 import { czechPlaces, localPlace } from './observer/place-names'
 import { prefs, currency, compact, displayCountry } from './observer/preferences'
@@ -10,7 +10,8 @@ import type { MapRow, Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { formatValue } from './rankings'
 import { accessible } from './map-metrics'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { supplyLayer } from './campaignReview'
+import { inject, computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
@@ -843,6 +844,29 @@ function drawJourneys() {
     }
     journeyFrame = requestAnimationFrame(frame)
   }
+}
+
+const supply = inject(supplyLayer, null)
+const supplyLines = new RouteSource()
+function drawSupply() {
+  if (!map || !ready) return
+  const paths = supply?.value?.paths ?? []
+  let source = map.getSource<GeoJSONSource>('field-supply')
+  if (!source && !paths.length) return
+  if (!source) {
+    map.addSource('field-supply', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    source = map.getSource<GeoJSONSource>('field-supply')!
+    map.addLayer({ id: 'supply-lines', source: 'field-supply', type: 'line',
+      filter: ['==', ['geometry-type'], 'LineString'], paint: {
+        'line-color': ['get', 'color'], 'line-width': 2.5, 'line-dasharray': [3, 1.5],
+      } })
+    map.addLayer({ id: 'supply-nodes', source: 'field-supply', type: 'circle',
+      filter: ['==', ['geometry-type'], 'Point'], paint: {
+        'circle-radius': 4, 'circle-color': '#fff9e3', 'circle-stroke-width': 2, 'circle-stroke-color': '#263743',
+      } })
+  }
+  supplyRoutes(supplyLines, paths, id => props.atlasIndex.get(id)?.region)
+  supplyLines.publish(source)
 }
 
 function drawPowerRoutes() {
@@ -2162,6 +2186,7 @@ onMounted(() => {
       styleMap()
       showSeaRegionLayer()
       drawPowerRoutes()
+      drawSupply()
       drawPassengers()
       drawTerminals()
       drawFoodTraffic()
@@ -2299,7 +2324,7 @@ onMounted(() => {
 
 // One pass per browser frame. Style changes precede marker placement and
 // all traffic sources share a single restart at the end of the pass.
-const drawOrder = [styleMap, showSeaRegionLayer, drawPowerRoutes, drawPassengers, drawTerminals,
+const drawOrder = [styleMap, showSeaRegionLayer, drawPowerRoutes, drawSupply, drawPassengers, drawTerminals,
   drawFoodTraffic, drawInfrastructure, drawCivic, drawBattles, drawImpacts, drawMilitary, drawJourneys,
   drawNuclearReserves, restartMotion] as const
 type Draw = typeof drawOrder[number]
@@ -2336,6 +2361,7 @@ watch([
   () => JSON.stringify([controlPatterns.value, props.cessions, props.contestedRegions, props.oppositionRegions]),
   countryShades, regionShades,
 ], deferred(styleMap))
+watch(() => supply?.value, deferred(drawSupply))
 watch([() => props.powerRoutes, () => prefs.language], deferred(drawPowerRoutes))
 watch([() => props.showPassengers && props.passengerRoutes, () => prefs.language], deferred(drawPassengers))
 watch([terminalRows, () => prefs.language], deferred(drawTerminals))

@@ -21,11 +21,20 @@ internal static class EquipmentBreakdown
     private static IEnumerable<(EquipmentType Type, int Count)> Types(EquipmentCategory category, int total,
         EquipmentEstimate? baseline) => category switch
         {
+            EquipmentCategory.Tanks when baseline?.Ground is { } t && t.Main + t.Light > 0 =>
+                Allocate(total, (EquipmentType.MainBattleTanks, t.Main), (EquipmentType.LightTanks, t.Light)),
+            EquipmentCategory.ArmoredVehicles when baseline?.Ground is { } v && v.Fighting + v.Personnel + v.Scout > 0 =>
+                Allocate(total, (EquipmentType.InfantryFightingVehicles, v.Fighting),
+                    (EquipmentType.ArmoredPersonnelCarriers, v.Personnel), (EquipmentType.ArmoredReconnaissanceVehicles, v.Scout)),
+            EquipmentCategory.Artillery when baseline?.Ground is { } g && g.Towed + g.SelfPropelled + g.Rocket > 0 =>
+                Allocate(total, (EquipmentType.TowedArtillery, g.Towed),
+                    (EquipmentType.SelfPropelledArtillery, g.SelfPropelled), (EquipmentType.RocketArtillery, g.Rocket)),
             EquipmentCategory.Tanks => Allocate(total, (EquipmentType.MainBattleTanks, 90), (EquipmentType.LightTanks, 10)),
             EquipmentCategory.ArmoredVehicles => Allocate(total, (EquipmentType.InfantryFightingVehicles, 30),
                 (EquipmentType.ArmoredPersonnelCarriers, 55), (EquipmentType.ArmoredReconnaissanceVehicles, 15)),
             EquipmentCategory.Artillery => Allocate(total, (EquipmentType.TowedArtillery, 60),
                 (EquipmentType.SelfPropelledArtillery, 30), (EquipmentType.RocketArtillery, 10)),
+            EquipmentCategory.Aircraft when baseline?.Airframes is { Total: > 0 } mix => mix.Allocate(total),
             EquipmentCategory.Aircraft => Aircraft(total, baseline),
             EquipmentCategory.SurfaceShips => SurfaceShips(total, baseline),
             EquipmentCategory.AircraftCarriers => [(EquipmentType.AircraftCarriers, total)],
@@ -62,7 +71,20 @@ internal static class EquipmentBreakdown
     private static IEnumerable<(EquipmentType Type, int Count)> Allocate(int total, params (EquipmentType Type, int Weight)[] types) =>
         types.Zip(Split(total, types.Select(item => item.Weight).ToArray()), (item, count) => (item.Type, count));
 
-    private static int[] Split(int total, IReadOnlyList<int> weights)
+    internal static int[] Portion(int total, int[] weights, bool remainder)
+    {
+        var sum = weights.Sum();
+        if (total == sum) return remainder ? new int[weights.Length] : weights;
+        if (sum == 0)
+        {
+            weights[0] = total;
+            return weights;
+        }
+        var part = Split(total, weights);
+        return remainder ? weights.Zip(part, (n, used) => n - used).ToArray() : part;
+    }
+
+    internal static int[] Split(int total, IReadOnlyList<int> weights)
     {
         var sum = weights.Sum();
         var products = weights.Select(weight => (long)total * weight).ToArray();

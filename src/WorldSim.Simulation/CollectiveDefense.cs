@@ -15,6 +15,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
     public ImmutableArray<DefensePact> Open() => [.. _rules.Select(t => new DefensePact(t.Source, t.Name, t.Since, t.Kind == "Collective defense",
         [.. t.Providers.Union(t.Recipients).Order(StringComparer.Ordinal)], 75, [])
         {
+            ExcludedRegions = t.ExcludedRegions == null ? null : [.. t.ExcludedRegions],
             Providers = t.Providers.ToHashSet().SetEquals(t.Recipients) ? null : [.. t.Providers],
             Recipients = t.Providers.ToHashSet().SetEquals(t.Recipients) ? null : [.. t.Recipients]
         })];
@@ -55,7 +56,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
             {
                 var pact = pacts[i];
                 if (!pact.Protects(defender) || pact.Since > d.WarSince ||
-                    pact.Regions is { } scope && !d.Battles.Any(b => scope.Contains(b.RegionId))) continue;
+                    !pact.AppliesTo(d)) continue;
                 var external = !signatories.Overlaps(pact.Members);
                 var session = $"{date:yyyyMMdd}/council/{episode}/{pact.Id}";
                 var prior = consulted.FirstOrDefault(c => c.Treaty == pact.Name);

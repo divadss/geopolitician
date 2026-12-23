@@ -9,13 +9,20 @@ internal struct SettlementTimer
 {
     private static readonly Meter Meter = new("WorldSim.Simulation");
     private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("worldsim.month.phase", "ms");
+    private static readonly Histogram<double> Military = Meter.CreateHistogram<double>("worldsim.military.phase", "ms");
+    private readonly bool military;
     private long _start;
     public SettlementTimer() => _start = Duration.Enabled ? Stopwatch.GetTimestamp() : 0;
+    public SettlementTimer(bool military)
+    {
+        this.military = military;
+        _start = (military ? Military : Duration).Enabled ? Stopwatch.GetTimestamp() : 0;
+    }
     public void Next(string phase)
     {
         if (_start == 0) return;
         var end = Stopwatch.GetTimestamp();
-        Duration.Record(Stopwatch.GetElapsedTime(_start, end).TotalMilliseconds, new KeyValuePair<string, object?>("phase", phase));
+        (military ? Military : Duration).Record(Stopwatch.GetElapsedTime(_start, end).TotalMilliseconds, new KeyValuePair<string, object?>("phase", phase));
         _start = end;
     }
 }

@@ -63,6 +63,7 @@ public sealed record Scenario(
     [JsonIgnore]
     public bool ReferenceExperiment { get; init; }
 
+    public IReadOnlyList<string>? CapitalRegions { get; init; }
     public IReadOnlyDictionary<string, int>? OpeningDeckAircraft { get; init; }
     public IReadOnlyDictionary<string, Statutes>? OpeningLaws { get; init; }
     public IReadOnlyDictionary<string, MonetaryMandate>? MonetaryMandates { get; init; }

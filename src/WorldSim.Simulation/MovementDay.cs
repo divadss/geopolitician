@@ -7,11 +7,26 @@ namespace WorldSim.Simulation;
 internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
+    internal SecurityState Security => state;
+    internal JointLogistics Joint { get; } = new();
+    private Dictionary<(string Guest, string Host), CampaignReview>? _agreements;
+    internal CampaignReview? Access(string guest, string host)
+    {
+        _agreements ??= state.Disputes.Where(w => w.Initiator != null && w.WarSince != null)
+            .SelectMany(w => CampaignViability.Partners(w, w.Initiator!).Select(host =>
+            {
+                var op = w.Chronicle!.Operation!;
+                var hub = op.Command?.Members.FirstOrDefault(m => m.Country == host)?.Hub;
+                return (Guest: w.Initiator!, Host: host, Op: op with { Partner = host, Hub = hub ?? (op.Partner == host ? op.Hub : null) });
+            })).DistinctBy(x => (x.Guest, x.Host)).ToDictionary(x => (x.Guest, x.Host), x => x.Op);
+        return _agreements.GetValueOrDefault((guest, host));
+    }
+    internal Dictionary<string, BridgeTransport> Bridges { get; } = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
     internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
     internal ILookup<string, FormationFront>? Fronts { get; set; }
     internal IEnumerable<ArmyFormation> OpeningRoster(string country) =>
-        state.Defense.FirstOrDefault(x => x.CountryId == country)?.Composition?.Formations ?? [];
+        roster[country].FirstOrDefault()?.Composition?.Formations ?? [];
     private HashSet<(string Parent, string Dispatch)>? branches;
     internal bool InCampaign(string war, string key)
     {
@@ -98,7 +113,13 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     internal MarchBoard? Marches { get; private set; }
 
-    private IReadOnlyList<RegionState>? conditions;
+    private Dictionary<string, double>? surfaces;
+    private readonly Dictionary<string, double> supply = new();
+    private readonly Dictionary<string, double> handling = new();
+    private Dictionary<string, PortHazard>? hazards;
+    private ILookup<string, DisputeState>? byBattle;
+    private readonly Dictionary<(string, string, string), bool> reinforcement = new();
+    private readonly ILookup<string, DefenseState> roster = state.Defense.ToLookup(f => f.CountryId);
     private IReadOnlyDictionary<string, string>? regionOwners;
     private HashSet<(string, string)>? edges;
     internal bool Domestic(string country, string region) =>
@@ -112,15 +133,12 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             .Select(l => (l.From, l.To)).ToHashSet();
         return edges.Contains((a, b)) || edges.Contains((b, a));
     }
-    internal double Surface(string region)
-    {
-        var transport = conditions?.FirstOrDefault(r => r.Id == region)?.Transport;
-        return transport == null ? .8 : .45 + .30 * TransportMonth.Road(transport) + .25 * TransportMonth.Rail(transport);
-    }
+    internal double Surface(string region) => surfaces?.GetValueOrDefault(region, .8) ?? .8;
 
     internal void BeginMarches(IReadOnlyList<RegionState>? observations)
     {
-        conditions = observations;
+        surfaces = observations?.ToDictionary(r => r.Id, r => r.Transport is not { } t ? .8 :
+            .45 + .30 * TransportMonth.Road(t) + .25 * TransportMonth.Rail(t));
         Marches = new(this, scenario, observations);
         foreach (var force in state.Defense)
             foreach (var g in force.Composition?.Formations ?? [])
@@ -146,7 +164,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return _bridgeDamage.GetValueOrDefault(region);
     }
 
-    public double SupplyCapacity(string region) => (1 - .38 * BridgeDamage(region)) * Math.Clamp(1 - (losses?.GetValueOrDefault(region) ?? 0), 0, 1) *
+    public double SupplyCapacity(string region) => supply.TryGetValue(region, out var cached) ? cached :
+        supply[region] = (1 - .38 * BridgeDamage(region)) * Math.Clamp(1 - (losses?.GetValueOrDefault(region) ?? 0), 0, 1) *
         (1 - (Disruption(region)?.Transit ?? 0));
     internal bool HeldPort(string country, string region) =>
         (state.Occupations ?? []).Any(o => o.RegionId == region && o.Controller == country &&
@@ -266,23 +285,62 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return daily > 0 ? daily : 40_000;
     }
 
-    public int Available(CivilTerminal site)
+    // Carry bookings for unfinished embarkations across midnights. Release
+    // them on diversion/recall. Keep capacity for other urgent operations.
+    private Dictionary<string, Dictionary<string, long>>? bookings;
+    private Dictionary<string, Dictionary<string, long>> Bookings()
+    {
+        var result = new Dictionary<string, Dictionary<string, long>>();
+        void Hold(string terminal, string job, int remaining)
+        {
+            if (remaining <= 0) return;
+            if (!result.TryGetValue(terminal, out var queue)) result.Add(terminal, queue = []);
+            queue[job] = queue.GetValueOrDefault(job) + remaining;
+        }
+        foreach (var f in state.Defense)
+            foreach (var g in f.Composition?.Formations ?? [])
+                if (g.Mission is { Lift: { Returning: false } lift } m && !CampaignViability.Stuck(lift, date))
+                {
+                    Hold(lift.Terminal, m.BattleId, g.Personnel + (lift.Freight == null ? lift.Cargo : 0) - lift.Loaded);
+                    if (lift.Freight is { } cargo && lift.Loaded >= g.Personnel)
+                        Hold(cargo.Terminal, m.BattleId, lift.Cargo - cargo.Loaded);
+                }
+        return result;
+    }
+
+    public int Available(CivilTerminal site) => Free(site, null);
+    private int Free(CivilTerminal site, string? job)
+    {
+        var free = Remaining(site);
+        if (free < 2 || !(bookings ??= Bookings()).TryGetValue(site.Id, out var queue)) return free;
+        var total = queue.Values.Sum();
+        var other = total - (job == null ? 0 : queue.GetValueOrDefault(job));
+        return free - (int)Math.Min(other, free * .55 * other / Math.Max(1, total));
+    }
+
+    private int Remaining(CivilTerminal site)
     {
         if (!Open(site) || Blocked(site.RegionId)) return 0;
         var available = Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
+        if (handling.TryGetValue(site.Id, out var cached)) return (int)Math.Floor(available * cached);
         var capacity = TerminalCapacity(site);
         if (site.Mode == "port")
         {
             capacity *= 1 - (Disruption(site.RegionId)?.Port ?? 0);
-            if (state.Defense.SelectMany(f => f.Approaches?.Ports ?? []).FirstOrDefault(p => p.Terminal == site.Id) is { } hazard)
+            hazards ??= state.Defense.SelectMany(f => f.Approaches?.Ports ?? []).DistinctBy(p => p.Terminal)
+                .ToDictionary(p => p.Terminal);
+            if (hazards.TryGetValue(site.Id, out var hazard))
                 capacity *= (1 - .5 * hazard.Mines) * (1 - .35 * hazard.Interdiction);
         }
+        handling[site.Id] = capacity;
         return (int)Math.Floor(available * capacity);
     }
 
     public int Load(CivilTerminal site, int requested, string cause)
     {
-        var loaded = Math.Min(Math.Max(0, requested), Available(site));
+        var loaded = Math.Min(Math.Max(0, requested), Free(site, cause));
+        if (bookings?.GetValueOrDefault(site.Id) is { } queue && queue.TryGetValue(cause, out var held))
+            queue[cause] = Math.Max(0, held - loaded);
         Reserve(site, loaded, cause);
         return loaded;
     }
@@ -300,6 +358,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
 
     internal bool StationAccess(string guest, string host, string region) =>
+        Access(guest, host)?.Hub == region ||
         state.Stations?.Agreements.Any(a => a.Guest == guest && a.Host == host && a.Region == region &&
             a.Allows(MilitaryBranch.Land, date)) == true;
 
@@ -307,12 +366,40 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         guest == host || CanReinforce(guest, host, battle) ||
         StationAccess(guest, host, region) && Permission(guest, host, false, null) != null;
 
-    public bool CanReinforce(string guest, string host, string battle) =>
-        state.Disputes.Any(w => w.Involves(host) && w.Involves(guest) && !w.Opposes(host, guest) &&
-            w.Battles.Any(b => b.Id == battle && b.ClosedOn == null && b.CeasefireUntil == null)) &&
-        Permission(guest, host, false, null) != null;
+    public bool CanReinforce(string guest, string host, string battle)
+    {
+        var key = (guest, host, battle);
+        if (reinforcement.TryGetValue(key, out var value)) return value;
+        byBattle ??= state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null)
+            .SelectMany(w => w.Battles.Where(b => b.ClosedOn == null && b.CeasefireUntil == null)
+                .Select(b => (b.Id, War: w))).ToLookup(x => x.Id, x => x.War);
+        return reinforcement[key] = byBattle[battle].Any(w => w.Involves(host) && w.Involves(guest) && !w.Opposes(host, guest)) &&
+            Permission(guest, host, false, null, battle) != null;
+    }
 
-    public TransitPermit? Permission(string guest, string host, bool returning, TransitPermit? previous)
+    internal static bool JointCorridor(DisputeState war, string guest, string host, DateOnly date)
+    {
+        if (guest == host || !war.Involves(guest) || !war.Involves(host) || war.Opposes(guest, host)) return false;
+        var members = war.Members();
+        return members.Any(p => p.CountryId == host && p.Ally == guest && p.On <= date && p.JointDeclaration) ||
+            members.Any(p => p.CountryId == guest && p.On <= date && p.JointDeclaration &&
+            (p.Ally == host || members.Any(h => h.CountryId == host && h.Ally == p.Ally && h.JointDeclaration && h.On <= date)));
+    }
+
+    // A route may cross several regions of the same host. Share the decision
+    // within today's plan, retaining the battle scope even for a refusal.
+    private readonly Dictionary<(string Guest, string Host, string? Battle), TransitPermit?> _outbound = new();
+
+    public TransitPermit? Permission(string guest, string host, bool returning, TransitPermit? previous, string? battle = null)
+    {
+        if (returning || previous != null) return Decide(guest, host, returning, previous, battle);
+        var key = (guest, host, battle);
+        if (!_outbound.TryGetValue(key, out var permit))
+            _outbound[key] = permit = Decide(guest, host, false, null, battle);
+        return permit;
+    }
+
+    private TransitPermit? Decide(string guest, string host, bool returning, TransitPermit? previous, string? battle)
     {
         if (host == guest || countries.GetValueOrDefault(host)?.Institutions?.HasState == false) return null;
         _disputes ??= state.Disputes.Where(item => item.DomesticOpposition is null && item.PeaceOn is null)
@@ -332,6 +419,14 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             scenario.History?.Assurances.Any(t => DefensePact.Covers(t) && t.Since <= date &&
                 t.Providers.Contains(host) && t.Recipients.Contains(guest)) == true;
         if (standing) return new(host, "Standing");
+        if (consent >= 0 && Access(guest, host) != null && Access(host, guest) != null)
+            return new(host, "Joint operation");
+        // Joint operations confer access to the participating rear only for the
+        // named battle. Never turn that consent into a general transit treaty.
+        if (battle != null && !returning && consent >= 0 && _coalitions.Any(w =>
+            w.WarSince != null && w.DomesticOpposition == null && !WarStrategyCalendar.Paused(w) &&
+            w.Battles.Any(b => b.Id == battle && b.ClosedOn == null && b.CeasefireUntil == null) &&
+            JointCorridor(w, guest, host, date))) return new(host, "Joint operation");
         if (previous is not null)
         {
             if (previous.Until <= date || previous.Basis == "Standing") return null;

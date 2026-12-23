@@ -67,7 +67,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         // Repeated exposure builds over three weeks of actual contact. A break
         // resets the ramp, and lightly manned incidents retain the original rate.
         var sustained = Math.Clamp((front.ConsecutiveContactDays - 1) / 21d, 0, 1);
-        var daily = atRisk * (.003 + (.0018 + .003 * sustained) * scale) * opposition * risk * exposure;
+        var density = Math.Min(1, Math.Min(self.Engaged, other.Engaged) / 15000d);
+        var contact = front.LimitedTheatre ? 1 : 1 + .18 * density * sustained * front.Intensity;
+        var daily = contact * atRisk * (.003 + (.0018 + .003 * sustained) * scale) * opposition * risk * exposure;
         if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
         var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) *
             (other.Report is { } battery ? .75 * battery.Ammunition[2].Balance + .25 * battery.Ammunition[3].Balance : other.Ammunition)
@@ -78,7 +80,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var support = Math.Min(self.SupportPersonnel, Math.Max(0, self.Committed - self.Engaged));
         var rear = Math.Max(0, self.Committed - self.Engaged - support);
         var indirectRisk = atRisk * (1 + (.14 * support + .025 * rear) / Math.Max(1, self.Engaged));
-        var attrition = indirectRisk * .00024 * bombardment * (1 - .55 * works);
+        var reliefGap = 1 - Math.Clamp((self.Report?.ReservePersonnel ?? 0) / Math.Max(1d, self.Engaged * .5), 0, 1);
+        var attrition = indirectRisk * .00024 * bombardment * (1 - .55 * works) *
+            (1 + sustained * reliefGap * self.Fatigue * .45);
         var multiplier = 1 + intense + pressure * 2 + urban + .45 * bombardment +
             .45 * Math.Max(0, other.Air - self.Air) + (stalled ? .85 : 0);
         var severity = (tuning ?? CampaignTuning.Default).Combat;
@@ -198,7 +202,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     foreach (var (front, member, _) in fields)
                     {
                         var captured = Surrendered(front, member);
-                        if (captured > 0 && scenario.GlobalCalibration) surrender += captured;
+                        if (captured > 0) surrender += captured;
                     }
                     medical = rule.Recovery with
                     {
@@ -274,14 +278,14 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var strain = episode == null ? 0 : MedicalStrain(careLoad.GetValueOrDefault(rule.CountryId) + lost,
                     active, care,
                     force.Stores?.Availability ?? 1);
-                var combatLoss = lost - CapturedOnSurrender(lost, limit, surrender);
+                var combatLoss = claim?.Cause == "base capture" ? 0 : lost - CapturedOnSurrender(lost, limit, surrender);
                 var expectedDeaths = recovery.EstimatedFatalShare is { } share ? combatLoss * Math.Min(1, share * (1 + .26 * strain) * CalibrationParameters.AtClose(tuning, date, scenario.Start).FatalityScale) + old.FatalRemainder : recovery.DeathsPerActiveDay;
                 var deaths = (int)Math.Min(residents, Math.Min(combatLoss, Math.Floor(expectedDeaths)));
                 // Mutually exclusive cases. Existing saves have only medical cohorts.
                 var survivors = combatLoss - deaths;
                 var missing = 0;
                 var captive = lost - combatLoss;
-                if (captive > 0) events.Add(new($"{date:yyyyMMdd}/collapse/{rule.CountryId}/{rule.RegionId}",
+                if (captive > 0) events.Add(new($"{date:yyyyMMdd}/collapse/{rule.CountryId}/{rule.RegionId}/{sequence}",
                     "field_collapse", date, rule.CountryId, rule.RegionId, "Encircled units surrender",
                     FormattableString.Invariant($"{captive} troops laid down their arms."), null));
                 if (scenario.GlobalCalibration)
@@ -301,7 +305,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     if (count == 0) return;
                     var due = date.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - date.DayNumber));
                     cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
-                        count, count, 0, 0, status, WarId: status == "captive" ? CapturingWar(state, rule) : null));
+                        count, count, 0, 0, status, WarId: status == "captive" ? episode?.ActiveWarId ?? episode?.Id ?? CapturingWar(state, rule) : null));
                 }
                 if (deaths > 0)
                 {
@@ -399,6 +403,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             }
             state = state with { StrategicHistory = results.ToImmutable() };
         }
+        if (recorded)
+            for (var i = 0; i < defense.Count; i++)
+                if (state.Defense[i].ActivePersonnel > defense[i].ActivePersonnel)
+                    defense[i] = MilitaryAccounting.AccountReserveLosses(state.Defense[i], defense[i]);
         return recorded ? state with
         {
             Defense = defense.ToImmutable(),

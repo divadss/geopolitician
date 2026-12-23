@@ -5,12 +5,15 @@ import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
 import {formatMoney} from './money'
 import FrontMonths from './FrontMonths.vue'
+import CampaignStatus from './CampaignStatus.vue'
+import { groupCampaigns, operationPhase } from './campaignReview'
 import WarMandates from './WarMandates.vue'
 import WarCoalitions from './WarCoalitions.vue'
 
 export type StationFilters = {
   scope: 'region' | 'country' | 'world'
   status: 'open' | 'frozen' | 'past'
+  phase?: string
   category: string
   basesOpen: boolean
   episode: string
@@ -20,10 +23,11 @@ const emit=defineEmits<{inspect:[id:string,region:string,filters:StationFilters]
 const regional = computed(() => props.territoryId !== props.profile.countryId)
 const scope = ref<StationFilters['scope']>(props.restore?.scope ?? (regional.value ? 'region' : 'country'))
 const status = ref<StationFilters['status']>(props.restore?.status ?? 'open')
+const phase = ref(props.restore?.phase ?? '')
 const bases = ref<HTMLDetailsElement>()
 const filter=ref(props.restore?.category ?? '')
 function inspect(episode: string, id: string, region: string) {
-  emit('inspect', id, region, { scope: scope.value, status: status.value, category: filter.value,
+  emit('inspect', id, region, { scope: scope.value, status: status.value, phase: phase.value, category: filter.value,
     basesOpen: !!bases.value?.open, episode })
 }
 const num = numberFormat({ maximumFractionDigits: 1 }).format
@@ -41,12 +45,29 @@ function inScope(e: ConflictEpisode) {
   if (scope.value === 'world') return true
   if (scope.value === 'region') return e.fronts.some(f => f.regionId === props.territoryId)
   const country = props.profile.countryId
-  return e.sideA === country || e.sideB === country || e.participants?.includes(country) || e.assistance?.some(a => a.countryId === country) || e.onNationalTerritory
+  return e.partners?.some(p => p.countryId === country) || e.chronicle?.strategy?.members.some(m => m.country === country) || e.sideA === country || e.sideB === country || e.participants?.includes(country) || e.assistance?.some(a => a.countryId === country) || e.onNationalTerritory
 }
-const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) && (status.value === 'past'
+const scopedEpisodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) && (status.value === 'past'
   ? !!e.end : !e.end && (status.value === 'open' || e.chronicle?.phase === 'Frozen')))
   .map(e => scope.value === 'region' ? { ...e, fronts: e.fronts.filter(f => f.regionId === props.territoryId) } : e)
   .sort((a,b)=>(b.end??b.start??'').localeCompare(a.end??a.start??'')))
+const options = computed(() => {
+  const counts = new Map<string, number>()
+  for (const e of scopedEpisodes.value) {
+    const name = operationPhase(e)
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  if (phase.value && !counts.has(phase.value)) counts.set(phase.value, 0)
+  return [...counts].sort(([a],[b]) => t(a).localeCompare(t(b)))
+})
+// Keep summaries searchable. Large conflicts can have hundreds of reports.
+const expanded = ref(new Set(props.restore?.episode ? [props.restore.episode] : []))
+function toggleEpisode(id: string, event: Event) {
+  if ((event.target as HTMLDetailsElement).open) expanded.value.add(id)
+  else expanded.value.delete(id)
+}
+const episodes = computed(() => phase.value ? scopedEpisodes.value.filter(e => operationPhase(e) === phase.value) : scopedEpisodes.value)
+const groups = computed(() => groupCampaigns(episodes.value))
 </script>
 
 <template>
@@ -95,81 +116,91 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
         <span>{{ scope === 'world' ? 'World conflicts' : 'Conflicts' }}</span>
         <span v-if="regional && scope === 'country'"> · {{ location(profile.countryId) }}</span> · {{ episodes.length }}
       </summary>
-      <select v-model="scope" aria-label="Conflict scope">
+      <select v-model="scope" aria-label="Conflict scope" @change="phase = ''">
         <option v-if="regional" value="region">Selected region</option>
         <option value="country">Selected country</option>
         <option value="world">World conflicts</option>
       </select>
-      <select v-model="status" aria-label="Conflict filter">
+      <select v-model="status" aria-label="Conflict filter" @change="phase = ''">
         <option value="open">Open crises and conflicts</option>
         <option value="frozen">Frozen conflicts</option>
         <option value="past">Concluded episodes</option>
       </select>
+      <select v-if="options.length > 1 || phase" v-model="phase" :aria-label="t('Conflict phase')">
+        <option value="">{{ t('All conflict phases') }} · {{ scopedEpisodes.length }}</option>
+        <option v-for="[name, count] in options" :key="name" :value="name">{{ t(name) }} · {{ count }}</option>
+      </select>
       <p v-if="!episodes.length">No matching episodes.</p>
-      <details v-for="e in episodes" :key="e.id" :open="restore?.episode === e.id">
-        <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ e.chronicle?.phase ?? (e.fronts.length ? 'Opening conflict' : e.start ? 'Diplomatic standoff' : 'Political crisis') }}</span></summary>
-        <strong>{{ e.name }}</strong>
-        <WarCoalitions :episode="e" :location="location" />
-        <p v-if="e.start">{{ e.underwayAtOpening ? 'War began' : 'Military action authorized' }} · {{ e.start }}</p>
-        <p v-if="e.end">{{ e.chronicle?.firstContact || e.underwayAtOpening ? 'Peace agreement' : 'Closed without fighting' }} · {{ e.end }}</p>
-        <template v-if="e.chronicle">
-          <p v-if="scope === 'region'" class="note">Statistics cover the whole conflict.</p>
-          <h4 v-if="e.end && (e.chronicle.firstContact || e.underwayAtOpening)">Postwar report</h4>
-          <p v-if="e.chronicle.firstContact">First / last contact <b>{{ e.chronicle.firstContact }} / {{ e.chronicle.lastContact }}</b></p>
-          <p v-else>No recorded combat days</p>
-          <p v-if="!e.underwayAtOpening && e.chronicle.openingActions && e.chronicle.openingActions !== 'None'">
-            First armed contact <b>{{ e.chronicle.openingActions.split(', ').map(t).join(' · ') }}</b>
-          </p>
-          <p>Days of fighting <b>{{ e.chronicle.days }}</b></p>
-          <p>Regional days of fighting <b>{{ e.chronicle.frontDays }}</b></p>
-          <p><span>Days without fighting</span> <b>{{ e.chronicle.quietDays }}</b></p>
-          <p v-if="e.chronicle.seaContactDays"><span>Days in a shared sea sector</span> <b>{{ e.chronicle.seaContactDays }}</b></p>
-          <p>Pauses / resumptions <b>{{ e.chronicle.pauses }} / {{ e.chronicle.resumptions }}</b></p>
-          <FrontMonths v-if="e.chronicle.frontMonths?.length" :reports="e.chronicle.frontMonths" :location="location" />
-          <WarMandates v-if="e.chronicle.strategy" :strategy="e.chronicle.strategy" :episode="e" :location="location" :money="usd" />
-          <template v-else-if="e.terms">
-            <h4>Campaign objectives</h4>
-            <p v-for="[side, aim] in [[e.sideA, e.terms.sideA], [e.sideB, e.terms.sideB]] as const" :key="side">
-              {{ side }} · <span>{{ aim.goal }}</span> <span v-if="aim.region">· {{ location(aim.region) }}</span>
-              <b>{{ pct(aim.fulfilment) }}</b>
-            </p>
-            <p v-if="e.terms.payer && !e.end">Reparations under negotiation <b>{{ e.terms.payer }} · {{ usd(e.terms.reparationsUsd) }}</b></p>
+      <template v-for="group in groups" :key="group.key">
+        <h4 v-if="group.rows.length > 1">{{ t('Common opponent') }} · {{ location(group.key) }} ({{ group.rows.length }})</h4>
+        <details v-for="e in group.rows" :key="e.id" :open="expanded.has(e.id)" @toggle.self="toggleEpisode(e.id, $event)">
+          <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ t(operationPhase(e)) }}</span></summary>
+          <strong>{{ e.name }}</strong>
+          <template v-if="expanded.has(e.id)">
+            <CampaignStatus v-if="e.chronicle?.operation" :episode="e" :op="e.chronicle.operation" :location="location" />
+            <WarCoalitions :episode="e" :location="location" />
+            <p v-if="e.start">{{ e.underwayAtOpening ? 'War began' : 'Military action authorized' }} · {{ e.start }}</p>
+            <p v-if="e.end">{{ e.chronicle?.firstContact || e.underwayAtOpening ? 'Peace agreement' : 'Closed without fighting' }} · {{ e.end }}</p>
+            <template v-if="e.chronicle">
+              <p v-if="scope === 'region'" class="note">Statistics cover the whole conflict.</p>
+              <h4 v-if="e.end && (e.chronicle.firstContact || e.underwayAtOpening)">Postwar report</h4>
+              <p v-if="e.chronicle.firstContact">First / last contact <b>{{ e.chronicle.firstContact }} / {{ e.chronicle.lastContact }}</b></p>
+              <p v-else>No recorded combat days</p>
+              <p v-if="!e.underwayAtOpening && e.chronicle.openingActions && e.chronicle.openingActions !== 'None'">
+                First armed contact <b>{{ e.chronicle.openingActions.split(', ').map(t).join(' · ') }}</b>
+              </p>
+              <p>Days of fighting <b>{{ e.chronicle.days }}</b></p>
+              <p>Regional days of fighting <b>{{ e.chronicle.frontDays }}</b></p>
+              <p><span>Days without fighting</span> <b>{{ e.chronicle.quietDays }}</b></p>
+              <p v-if="e.chronicle.seaContactDays"><span>Days in a shared sea sector</span> <b>{{ e.chronicle.seaContactDays }}</b></p>
+              <p>Pauses / resumptions <b>{{ e.chronicle.pauses }} / {{ e.chronicle.resumptions }}</b></p>
+              <FrontMonths v-if="e.chronicle.frontMonths?.length" :reports="e.chronicle.frontMonths" :location="location" />
+              <WarMandates v-if="e.chronicle.strategy" :strategy="e.chronicle.strategy" :episode="e" :location="location" :money="usd" />
+              <template v-else-if="e.terms">
+                <h4>Campaign objectives</h4>
+                <p v-for="[side, aim] in [[e.sideA, e.terms.sideA], [e.sideB, e.terms.sideB]] as const" :key="side">
+                  {{ side }} · <span>{{ aim.goal }}</span> <span v-if="aim.region">· {{ location(aim.region) }}</span>
+                  <b>{{ pct(aim.fulfilment) }}</b>
+                </p>
+                <p v-if="e.terms.payer && !e.end">Reparations under negotiation <b>{{ e.terms.payer }} · {{ usd(e.terms.reparationsUsd) }}</b></p>
+              </template>
+              <p>Negotiating rounds <b>{{ e.chronicle.rounds }}</b></p>
+              <p>Consent A / B <b>{{ num(e.chronicle.consentA) }}% / {{ num(e.chronicle.consentB) }}%</b></p>
+              <p>Unresolved grievances <b>{{ num(e.chronicle.grievance) }} / 100</b></p>
+              <article v-for="f in e.chronicle.factions" :key="f.name">
+                <strong>{{ f.name }}</strong>
+                <p>Support / consent <b>{{ num(f.support) }}% / {{ num(f.consent) }}%</b></p>
+              </article>
+              <p>Service / civilian deaths <b>{{ num(e.chronicle.serviceDeaths) }} / {{ num(e.chronicle.civilDeaths) }}</b></p>
+              <p>Injuries / displacements <b>{{ num(e.chronicle.injured) }} / {{ num(e.chronicle.displaced) }}</b></p>
+              <p>Capital damage <b>{{ usd(e.chronicle.capitalLossUsd) }}</b></p>
+              <p>Conflict costs <b>{{ usd(e.chronicle.costUsd) }}</b></p>
+              <article v-if="e.chronicle.agreement">
+                <strong>{{ e.chronicle.agreement.terms }}</strong>
+                <p v-if="e.chronicle.agreement.observers">International observer mission</p>
+                <p>Recognition <b>{{ num(e.chronicle.agreement.recognition) }}%</b></p>
+                <p v-if="e.chronicle.agreement.payer">Reparations paid / agreed <b>{{ usd(e.chronicle.agreement.paidUsd) }} / {{ usd(e.chronicle.agreement.reparationsUsd) }}</b></p>
+              </article>
+              <details>
+                <summary>Monthly intensity</summary>
+                <p class="note">Daily peak intensity adds up to three points per recorded day.</p>
+                <div class="bars" aria-hidden="true">
+                  <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/monthlyMaximum(m.date))+'px'}" />
+                </div>
+                <div class="scroll">
+                  <p v-for="m in e.chronicle.timeline" :key="m.date">{{ periodLabel(m.date) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
+                </div>
+              </details>
+            </template>
+            <article v-for="f in e.fronts" :key="f.id">
+              <button type="button" :data-battle="f.id" @click="inspect(e.id,f.id,f.regionId)">{{ location(f.regionId) }} · {{ f.status }}</button>
+              <p v-if="f.localParties">{{ location(f.localParties.sideA) }} · {{ location(f.localParties.sideB) }}</p>
+              <p v-if="f.openedOn">{{ f.openedOn }} <span v-if="f.closedOn">– {{ f.closedOn }}</span> · <span>Days of fighting</span> <b>{{ f.activeDays }}</b></p>
+              <p v-if="f.outcome||f.pauseReason">{{ f.outcome ?? f.pauseReason }}</p>
+            </article>
           </template>
-          <p>Negotiating rounds <b>{{ e.chronicle.rounds }}</b></p>
-          <p>Consent A / B <b>{{ num(e.chronicle.consentA) }}% / {{ num(e.chronicle.consentB) }}%</b></p>
-          <p>Unresolved grievances <b>{{ num(e.chronicle.grievance) }} / 100</b></p>
-          <article v-for="f in e.chronicle.factions" :key="f.name">
-            <strong>{{ f.name }}</strong>
-            <p>Support / consent <b>{{ num(f.support) }}% / {{ num(f.consent) }}%</b></p>
-          </article>
-          <p>Service / civilian deaths <b>{{ num(e.chronicle.serviceDeaths) }} / {{ num(e.chronicle.civilDeaths) }}</b></p>
-          <p>Injuries / displacements <b>{{ num(e.chronicle.injured) }} / {{ num(e.chronicle.displaced) }}</b></p>
-          <p>Capital damage <b>{{ usd(e.chronicle.capitalLossUsd) }}</b></p>
-          <p>Estimated conflict costs <b>{{ usd(e.chronicle.costUsd) }}</b></p>
-          <article v-if="e.chronicle.agreement">
-            <strong>{{ e.chronicle.agreement.terms }}</strong>
-            <p v-if="e.chronicle.agreement.observers">International observer mission</p>
-            <p>Recognition <b>{{ num(e.chronicle.agreement.recognition) }}%</b></p>
-            <p v-if="e.chronicle.agreement.payer">Reparations paid / agreed <b>{{ usd(e.chronicle.agreement.paidUsd) }} / {{ usd(e.chronicle.agreement.reparationsUsd) }}</b></p>
-          </article>
-          <details>
-            <summary>Monthly intensity</summary>
-            <p class="note">Daily peak intensity adds up to three points per recorded day.</p>
-            <div class="bars" aria-hidden="true">
-              <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/monthlyMaximum(m.date))+'px'}" />
-            </div>
-            <div class="scroll">
-              <p v-for="m in e.chronicle.timeline" :key="m.date">{{ periodLabel(m.date) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
-            </div>
-          </details>
-        </template>
-        <article v-for="f in e.fronts" :key="f.id">
-          <button type="button" :data-battle="f.id" @click="inspect(e.id,f.id,f.regionId)">{{ location(f.regionId) }} · {{ f.status }}</button>
-          <p v-if="f.localParties">{{ location(f.localParties.sideA) }} · {{ location(f.localParties.sideB) }}</p>
-          <p v-if="f.openedOn">{{ f.openedOn }} <span v-if="f.closedOn">– {{ f.closedOn }}</span> · <span>Days of fighting</span> <b>{{ f.activeDays }}</b></p>
-          <p v-if="f.outcome||f.pauseReason">{{ f.outcome ?? f.pauseReason }}</p>
-        </article>
-      </details>
+        </details>
+      </template>
     </details>
     <details v-if="burden || profile.sheltered != null || profile.fledAbroad != null">
       <summary>Social costs and reconstruction</summary>

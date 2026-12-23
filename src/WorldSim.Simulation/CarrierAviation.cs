@@ -65,7 +65,7 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
 
         // A game allocation from the existing fighter pool, shared evenly across ships.
         var grade = EquipmentTechnology.Opening(force.CountryId, rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50).Deck;
-        var type = CarrierCapability.For(force.CountryId, grade);
+        var type = CarrierCapability.For(rules, force.CountryId, grade);
         var fighters = Math.Min(type.Capacity * slots.Count, (inventory.Sum(EquipmentRoster.Fighters) + 4) / 5);
         if (scenario.OpeningDeckAircraft?.GetValueOrDefault(force.CountryId) is > 0 and var compatible)
         {

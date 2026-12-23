@@ -6,7 +6,7 @@ internal sealed partial class FieldOperations
 {
     internal static FieldReport Combine(List<FieldLot> lots, List<UnitArrival> units, Ground ground, FieldForce? prior,
         int people, double ammunition, double deliveries, double consumption, double movement, double parts,
-        double experience, double technology, double coordination, double recon, double armed, double fpv, int gap)
+        double experience, double technology, double coordination, double recon, double armed, double fpv, int gap, HeavyRounds? coverage = null)
     {
         var n = Math.Max(1, people);
         double Value(string type) => lots.Where(x => x.Role == type).Sum(x => x.Ready * (.6 + .4 * x.Power));
@@ -49,9 +49,9 @@ internal sealed partial class FieldOperations
             return new(kind, balance, used, used > 0 ? Math.Round(balance * capacity / used, 1) : 0);
         }
         var small = Supply("Infantry", .58 + .24 * infantry, 10, 1);
-        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility);
-        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility);
-        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility);
+        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility * (coverage?.Tank ?? 1));
+        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility * (coverage?.Tube ?? 1));
+        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility * (coverage?.Rocket ?? 1));
         var air = Supply("Air", Math.Min(1.4, aircraft * 350 / n), 6, compatibility);
         var screen = Unit(infantry * 1.25) * teamwork;
         var armour = Unit((tank * 24 * (1 - .62 * ground.Obstruction) + light * 13 * (1 - .23 * ground.Obstruction)

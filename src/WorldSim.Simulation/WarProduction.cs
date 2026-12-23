@@ -14,13 +14,21 @@ internal static class WarProduction
         var stock = rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId);
         var people = Math.Max(0, force.ActivePersonnel ?? 0);
         var readiness = Unit(force.Readiness / 100);
-        var daily = new WarStocks((stock?.Artillery ?? 0) * .63, people * .0016,
+        var daily = new WarStocks(CampaignCapacityModel.Requirements(stock).Total, people * .0016,
             (stock?.CombatAircraft ?? 0) * .35, people * .00085,
             people * .002 + (stock?.ArmoredVehicles ?? 0) * .17 + (stock?.CombatAircraft ?? 0) * .8);
-        var target = daily.Scale(24 + 42 * readiness);
+        var days = 24 + 42 * readiness;
+        var target = daily.Scale(days);
         return new(date.AddDays(-1), target, target.Scale(.58 + .42 * readiness), default, default,
             0, 1, 1, .6 + .4 * readiness, 1, 0, 0, 0, 0, 0, 0, 0,
-            (int)(people * (.06 + .08 * readiness)));
+            (int)(people * (.06 + .08 * readiness)))
+        {
+            Training = readiness * CampaignCommand.StandingQuality(force),
+            Capacity = new()
+            {
+                Magazine = CampaignCapacityModel.Requirements(stock).Scale(days * (.58 + .42 * readiness))
+            }
+        };
     }
 
     internal static SecurityState Open(Scenario scenario, SecurityState state, DateOnly date,
@@ -74,7 +82,9 @@ internal static class WarProduction
         {
             var id = f.CountryId;
             if (f.Sustainment is not { } old || old.On >= date) continue;
-            double engaged = 0, guns = 0, armour = 0, failed = 0, sorties = 0;
+            double committed = 0, contact = 0;
+            var rounds = new HeavyRounds();
+            double engaged = 0, armour = 0, failed = 0, sorties = 0;
             foreach (var (_, member, line, battle) in fights[id])
             {
                 var side = line.Side(member.Side);
@@ -82,7 +92,24 @@ internal static class WarProduction
                 var tempo = share * line.Intensity;
                 engaged += side.Engaged * tempo;
                 var deployed = side.Contributions.FirstOrDefault(c => c.Country == id);
-                guns += deployed.Guns * line.Intensity;
+                committed += share * side.Committed;
+                contact += share * side.Engaged;
+                var before = rounds;
+                foreach (var lot in side.Report?.Lots ?? [])
+                {
+                    if (lot.Country != id || lot.Ready == 0) continue;
+                    var loads = line.Intensity * lot.Ready;
+                    rounds = rounds.Add(lot.Role switch
+                    {
+                        "MainBattleTanks" or "LightTanks" => new(.36 * loads, 0, 0),
+                        "InfantryFightingVehicles" => new(.08 * loads, 0, 0),
+                        "RocketArtillery" => new(0, 0, 2.6 * loads),
+                        "SelfPropelledArtillery" or "TowedArtillery" => new(0, 1.25 * loads, 0),
+                        _ => default
+                    });
+                }
+                if (before == rounds && side.Report == null)
+                    rounds = rounds.Add(new(0, deployed.Guns * 1.25 * line.Intensity, 0));
                 armour += deployed.Vehicles * line.Intensity;
                 sorties += side.Sorties * deployed.Aircraft / Math.Max(1d, side.Contributions.Sum(c => c.Aircraft));
                 if (side.Isolation > 0 || side.Delivery < .35 || side.Stress > .6) failed += tempo;
@@ -92,21 +119,31 @@ internal static class WarProduction
             }
             var districts = AirBalance.Review(f, raids, date);
             sorties += raids.Where(r => r.Incident.CountryId == id).Sum(r => (r.AirRaid?.Committed ?? 0) + r.Mission!.Escort);
-            var demand = new WarStocks(guns * 1.25, engaged * .005, sorties * 1.4,
+            var demand = new WarStocks(rounds.Total, engaged * .005, sorties * 1.4,
                 armour * .037 + sorties * .22 + engaged * .0006, armour * .21 + sorties * 3.8 + engaged * .002);
+            var embarked = (f.Composition?.Formations ?? []).Where(g => g.Mission?.Lift is
+            { Mode: "port", Loaded: > 0, LandingBattle: null }).Sum(g => (double)g.Personnel);
+            demand = demand.Add(new WarStocks(0, 0, 0, embarked * .0006, embarked * .006));
             var pressure = roles[id].Select(WarEffort.Pressure).DefaultIfEmpty().Max();
             var losses = (f.AircraftLosses ?? []).Where(l => l.On == date).Sum(l => l.Count);
             var fatalities = (state.ServiceLosses ?? []).Where(l => l.CountryId == id).Sum(l => (long)(l.Deaths ?? 0));
             var newDeaths = Math.Max(0, fatalities - old.RecordedDeaths);
             old = old with { RecordedDeaths = fatalities, Officers = Unit(old.Officers - 1.4 * newDeaths / Math.Max(1d, f.ActivePersonnel ?? 0)) };
-            var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed);
+            var rivals = roles[id].SelectMany(WarProduction.Participants).Distinct()
+                .Count(other => roles[id].Any(w => w.Opposes(id, other)));
+            var risk = pressure * Unit(rivals / 5d + (f.Approaches?.Interdiction ?? 0));
+            var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed, risk, rounds);
+            var dissent = roles[id].Select(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id))
+                .OfType<WarMandate>().Select(m => Unit((m.Primary.Priority - m.Support) / 100) *
+                    Unit(m.MilitaryStrain / 100 + .35)).DefaultIfEmpty().Max();
+            book = CampaignCapacityModel.Close(f, book, pressure, newDeaths, failed, committed, contact, dissent);
             forces[i] = f with { Sustainment = book, AirDistricts = districts };
         }
         return state with { Defense = forces.MoveToImmutable() };
     }
 
     internal static WarReadiness Produce(DefenseState f, SecurityDefinition rules, DateOnly date, WarReadiness old,
-        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures)
+        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0, HeavyRounds? requested = null)
     {
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(f.CountryId);
         var tech = EquipmentTechnology.Opening(f.CountryId, estimate?.TechBaseline ?? 40);
@@ -121,8 +158,9 @@ internal static class WarProduction
         var restricted = f.Industry?.Restrictions.Count(r => r.Buyer == f.CountryId) ?? 0;
         var compatibility = Unit(1 - foreign * .35 * Unit(restricted / 3d) - .1 * imports);
         var funding = f.ApprovedMonthlyBudget > 0 ? Unit(.35 + domestic + imports) : 0;
-        var scale = funding * labour * supply * (.23 + .77 * conversion);
-        var output = scale * (.12 + .88 * tech.LandIndustry + .42 * imports * compatibility);
+        var materials = 1 - .32 * risk * Unit(foreign + imports);
+        var scale = materials * funding * labour * supply * (.23 + .77 * conversion);
+        var output = scale * (.7 + .3 * old.PartsCoverage) * (.12 + .88 * tech.LandIndustry + .42 * imports * compatibility);
         var quota = old.Target.Scale(1d / 135);
         var made = new WarStocks(quota.Shells * output, quota.SmallArms * scale,
             quota.Aviation * scale * (.3 + .7 * tech.AirIndustry), quota.Spares * output * compatibility,
@@ -133,6 +171,12 @@ internal static class WarProduction
         available = available with { SmallArms = available.SmallArms + release * .012 };
         var used = demand.Limit(available);
         var stock = available.Add(used.Scale(-1)).Limit(old.Target);
+        var plan = CampaignCapacityModel.Requirements(estimate);
+        var mix = plan.Total > 0 ? plan.Scale(1 / plan.Total) : new HeavyRounds(0, 1, 0);
+        var capacity = CampaignCapacityModel.Issue(old.Capacity ?? new(), plan, old.Stock.Shells, made.Shells,
+            old.Target.Shells, requested ?? mix.Scale(demand.Shells));
+        stock = stock with { Shells = capacity.Magazine.Total };
+        used = used with { Shells = capacity.Expended.Total };
         static double Coverage(double amount, double need, double target, double remaining) =>
             need > 0 ? Unit(amount / need) : target == 0 ? 1 : Unit(remaining * 15 / target);
         var courses = old.Courses.Where(c => c.Graduates > date).ToImmutableArray();
@@ -151,9 +195,10 @@ internal static class WarProduction
         return old with
         {
             On = date,
+            Capacity = capacity,
             Stock = stock,
             Used = used,
-            Production = made.Limit(stock.Add(used).Add(old.Stock.Scale(-1))),
+            Production = made.Limit(stock.Add(used).Add(old.Stock.Scale(-1))) with { Shells = Math.Clamp(stock.Shells + used.Shells - old.Stock.Shells, 0, made.Shells) },
             ReserveKits = old.ReserveKits - release,
             LegacyReleased = old.LegacyReleased + release,
             Conversion = conversion,
@@ -165,7 +210,7 @@ internal static class WarProduction
             PilotPipeline = pipeline,
             Training = training,
             Lessons = Unit(old.Lessons * .999 + .006 * failures + .0003 * Unit(engaged / 5000)),
-            TransportLoad = Unit(.92 * old.TransportLoad + .08 * Unit((engaged * 3 + 12 * demand.Fuel) / staff)),
+            TransportLoad = Unit(.92 * old.TransportLoad + .08 * Unit((engaged * 3 + 12 * demand.Fuel + 20 * demand.Spares) / staff)),
             TankOutput = (estimate?.Tanks ?? 0) * output * .00042,
             ArmourOutput = (estimate?.ArmoredVehicles ?? 0) * output * .00067,
             GunOutput = (estimate?.Artillery ?? 0) * output * .00055,

@@ -52,6 +52,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 var attacker = defender == left ? right : left;
                 if (battle.Line is { } front && (attacker == left ? front.ControlA : front.ControlB) >= .99 ||
                     defender != left && defender != right ||
+                    attacker == dispute.Initiator && dispute.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support" ||
                     Cooling(attacker, dispute) ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
                     attackingForce.Governance?.CanContinue == false) continue;
@@ -195,10 +196,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 // aircraft model and owner when resolving intercepted aircraft.
                 var wave = new List<(string Region, AircraftGroup Plane)>();
                 var profile = EquipmentTechnology.Opening(actor, rules.EquipmentEstimates?.GetValueOrDefault(actor)?.TechBaseline ?? 50);
-                var transport = EquipmentRoster.DetailedAt(rules, actor, date, force).Concat(EquipmentRoster.PurchasesAt(force, date))
-                    .SelectMany(e => e.Groups ?? []).Where(g => g.Type == EquipmentType.TransportAircraft)
-                    .Sum(g => g.ReadyCount ?? g.Count);
-                var support = AirSupport.For(force, date, profile.Air, transport, 0);
+                var inventory = EquipmentRoster.DetailedAt(rules, actor, date, force).Concat(EquipmentRoster.PurchasesAt(force, date));
+                var support = AirSupport.From(force, date, profile.Air, inventory,
+                    rules.EquipmentEstimates?.GetValueOrDefault(actor)?.Airframes != null);
                 var tankerSlots = support.Refuelling;
                 var stock = (int)StrikeOperations.Stock(force, date).Sorties;
                 foreach (var site in sites)

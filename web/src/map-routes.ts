@@ -122,3 +122,19 @@ function routeLine(from: Position, to: Position): LineString | MultiLineString {
   ]
   return { type: 'MultiLineString', coordinates: segments.filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]) }
 }
+
+export function supplyRoutes(supplyLines: RouteSource, paths: import('./api').SupplyPath[],
+  region: (id: string) => (Position & { id: string }) | undefined) {
+  const nodes = new Set<string>()
+  for (const p of paths) {
+    const color = p.mode === 'airport' ? '#ef98e7' : p.mode === 'land' ? '#ffbe50' : '#54dafa'
+    for (const [i, id] of p.regions.entries()) {
+      const here = region(id)
+      if (!here) continue
+      if (!nodes.has(id)) supplyLines.put(id, here, undefined, {})
+      nodes.add(id)
+      const prev = i && region(p.regions[i - 1]!)
+      if (prev) supplyLines.put(p.country + '/' + p.mode + '/' + prev.id + '/' + id, prev, here, { color })
+    }
+  }
+}

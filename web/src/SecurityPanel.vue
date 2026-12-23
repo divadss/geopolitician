@@ -162,7 +162,8 @@ const submarines = computed(() => fleet.value ? fleet.value.submarines : navy.va
 const readyFleet = computed(() => profile.value?.fleetReadiness)
 const shipClasses = computed(() => ([
   ['Corvettes', 'corvettes'], ['Frigates', 'frigates'], ['Destroyers', 'destroyers'], ['Cruisers', 'cruisers'],
-  ['Patrol and support', 'patrol'], ['Replenishment ships', 'replenishment'], ['Mine countermeasures', 'sweepers'],
+  ['Patrol craft', 'patrol'], ['Landing ships', 'landing'], ['Auxiliary ships', 'auxiliary'],
+  ['Replenishment ships', 'replenishment'], ['Mine countermeasures', 'sweepers'],
   ['Coastal submarines', 'coastalSubs'], ['Diesel-electric submarines', 'diesel'],
   ['Nuclear attack submarines', 'nuclearAttack'], ['Ballistic missile submarines', 'strategic'],
 ] as const).filter(([, key]) => readyFleet.value?.[key]))

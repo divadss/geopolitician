@@ -56,7 +56,10 @@ internal static class InfrastructureLedger
         var months = last is { } whenLost
             ? (month.Year - whenLost.Year) * 12 + month.Month - whenLost.Month : 12;
         var access = 1 - .5 * (Transport(region) + Power(region));
-        return capital * (.0004 + .001 * Math.Clamp(months / 12d, 0, 1)) * access;
+        var outstanding = region.Accounts?.CapitalRecovery?.Unrestored ?? 0;
+        var backlog = Math.Clamp(outstanding / Math.Max(.001, capital * .1), 0, 1);
+        var bottleneck = 1 - .35 * backlog * Math.Clamp(1 - months / 36d, 0, 1);
+        return capital * (.0004 + .001 * Math.Clamp(months / 12d, 0, 1)) * access * bottleneck;
     }
 
     // Only use previously settled accounts for network capacity and household decisions.

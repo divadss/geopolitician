@@ -18,12 +18,13 @@ actual strength of a historical navy.
   The effect on trade is a reduction of available handling capacity at ocean ports.
   The game does not count individual merchant ships sunk.
 * **9–15.** Corvettes, frigates, destroyers and cruisers form the surface screen.
-  Smaller craft, replenishment and mine clearance share the rest of the register.
+  The [fleet profile](hardware-2000.md) separates patrol craft, replenishment, mine clearance,
+  landing ships and other auxiliaries.
   Mine pressure on national approaches falls during clearance and after hostilities.
   Maritime reconnaissance draws on reconnaissance aircraft. Coastal batteries and
   ship-launched missiles use the existing national anti-ship reserve.
-* **16–24.** Light, medium and heavy carriers have space for 16, 32 and 56 fighters
-  respectively. Decks share a maximum of one fifth of the national fighter stock.
+* **16–24.** Fighter capacity comes from the national register. Generic light, medium and
+  heavy decks have 16, 32 and 56 slots respectively. Decks share a maximum of one fifth of the national fighter stock.
   Propulsion, maintenance and escorts modify sortie tempo, endurance and risk. A disabled
   deck loses its flight allocation until repaired. Lost aircraft aboard a sinking
   vessel are removed from the air register. Replacement uses the naval investment

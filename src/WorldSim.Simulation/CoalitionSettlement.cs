@@ -5,8 +5,17 @@ namespace WorldSim.Simulation;
 
 internal static class CoalitionSettlement
 {
+    // One cabinet review per calendar month. The phase stays stable across
+    // save/load and does not depend on the order in which allies joined.
+    internal static int ReviewDay(int seed, DisputeState war, string country, DateOnly date)
+    {
+        var phase = RandomEventCalendar.Sample(seed, war.WarSince!.Value, "coalition-review",
+            (war.ActiveWarId ?? war.Id) + "/" + country);
+        return Math.Min(1 + (int)(phase * 31), DateTime.DaysInMonth(date.Year, date.Month));
+    }
+
     internal static DisputeState Review(DisputeState war, Dictionary<string, CountryState> countries,
-        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events, int? scheduleSeed = null)
     {
         if (war.PeaceOn != null || war.WarSince == null || war.DomesticOpposition != null ||
             !war.Members().Any()) return war;
@@ -17,6 +26,8 @@ internal static class CoalitionSettlement
             if (p.LeftOn != null || p.On >= date) continue;
             var government = countries[p.CountryId];
             var force = forces.GetValueOrDefault(p.CountryId);
+            var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
+            if (!lostMandate && scheduleSeed is { } seed && date.Day != ReviewDay(seed, war, p.CountryId, date)) continue;
             var age = date.DayNumber - p.On.DayNumber;
             var fatigue = force?.Service?.Weariness ?? 0;
             var principal = p.Ally == war.SideA ? talks?.ConsentA : talks?.ConsentB;
@@ -36,7 +47,6 @@ internal static class CoalitionSettlement
             }
             if (!p.JointPeace && mandate != null && age >= 90)
                 consent = Math.Clamp(consent + (mandate.Primary.Progress - 50) / 18 + mandate.EconomicStrain / 25, 0, 100);
-            var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
             // A vote to accept a common settlement is not consent to abandon an ally.
             var treaty = war.Councils?.Any(c => c.Activated && c.Decisions.Any(v =>
                 v.CountryId == p.CountryId && v.Decision == WarCoalition.Military)) == true;
@@ -51,6 +61,19 @@ internal static class CoalitionSettlement
                 && (p.Ally == war.SideA ? talks?.ConsentB : talks?.ConsentA) >= 40;
             var withdraw = lostMandate || isolated && age >= 60 && consent >= 70 &&
                 (fatigue >= 40 || government.GovernmentSupport < 45) || age >= 60 && government.GovernmentSupport < 25;
+            // Cabinet popularity is distinct from support for defending home.
+            // A local belligerent needs a viable exit from its own fighting,
+            // even when a majority favours a general peace. Service weariness
+            // covers every theatre and already weighs on cabinet support;
+            // it cannot by itself exhaust this particular defence.
+            if (!lostMandate && (withdraw || separate) && mandate != null &&
+                DefendingHome(war, p.CountryId, date) && mandate.Support >= 30 && mandate.Exhaustion < 55 &&
+                government.GovernmentSupport >= 15 && !isolated && talks?.Strategy?.Accepted != true)
+            {
+                withdraw = false;
+                separate &= mandate.OpenToPeace && consent >= 80 &&
+                    (mandate.Exhaustion >= 35 || mandate.EconomicStrain >= 55 || mandate.Support < 40);
+            }
             roster[i] = p with { Consent = consent };
             if (!withdraw && !separate) continue;
             var reason = withdraw ? "Mandate withdrawn" : "Separate armistice";
@@ -61,6 +84,11 @@ internal static class CoalitionSettlement
         }
         return war with { Partners = roster.ToImmutable() };
     }
+
+    internal static bool DefendingHome(DisputeState war, string country, DateOnly date) =>
+        war.Battles.Any(b => b.Administrator == country && b.ClosedOn == null && b.CeasefireUntil == null &&
+            b.ActiveDays > 0 && b.Line is { } line && date.DayNumber - line.On.DayNumber is >= 0 and <= 7 &&
+            line.Sectors.Any(s => s.Hours > 0));
 
     internal static bool Approved(DisputeState war)
     {

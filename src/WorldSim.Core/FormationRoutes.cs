@@ -114,14 +114,15 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
     // changes travel time but never opens a closed edge. Keep successful
     // searches independent to preserve the original shortest path and ties.
     public Func<ArmyFormation, FormationRoute?> LandRoutesTo(string destination, IReadOnlySet<string> accessible,
-        Func<string, bool> transit, bool mayEnter, DateOnly date)
+        Func<string, bool> transit, bool mayEnter, DateOnly date, bool landOnly = false)
     {
         var unreachable = new HashSet<string>(StringComparer.Ordinal);
         return group =>
         {
             if (group.Branch != MilitaryBranch.Land) throw new ArgumentException("Expected a land formation.", nameof(group));
             if (unreachable.Contains(group.RegionId)) return null;
-            return Find(group, destination, accessible, transit, mayEnter || group.RegionId == destination, date, null, unreachable);
+            return Find(group, destination, accessible, transit, mayEnter || group.RegionId == destination, date,
+                landOnly ? static (_, _, mode) => mode != "Sea" : null, unreachable);
         };
     }
 

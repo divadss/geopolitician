@@ -1,0 +1,4 @@
+case,samples,days,before_contact,contact,before_deployed,deployed,before_peak,peak,before_military,military,before_ships,ships,min_contact,max_contact,no_sinking,reserve_breaches
+kargil,30,71,51.0,51.0,173654.0,61517.5,16939.0,17501.0,1418.5,816.0,0.0,0.0,39,51,30,0
+falklands,30,83,23.0,23.0,5273.0,5273.0,3702.0,3753.5,311.5,313.5,1.0,1.5,16,23,9,0
+iraq,30,45,15.0,45.0,81661.0,154224.5,36370.0,59602.0,1911.0,6853.0,0.0,0.0,45,45,24,0

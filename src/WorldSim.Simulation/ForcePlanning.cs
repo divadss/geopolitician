@@ -41,13 +41,20 @@ internal static class ForcePlanning
             var member = strategy?.Members.FirstOrDefault(m => m.Country == id);
             var areas = fronts.Where(f => group.Any(w => w.Battles.Any(b => b.Id == f.BattleId))).ToArray();
             var micro = areas.Length > 0 && areas.All(f => f.Limited);
-            var limited = micro || war.Chronicle?.Strategy?.Scale == "Limited war" &&
+            // An expedition must fund transport before there is a beachhead.
+            // A limited aim for one participant does not cap a joint sea campaign.
+            var localAction = !micro && areas.Length == 1 && WarEffort.LocalLandAction(war);
+            var limited = micro || localAction || war.Chronicle?.Strategy?.Scale == "Limited war" &&
                 war.Campaign == null && areas.Length == 1 && areas[0].Commitment <= .02;
             var homeFront = areas.Any(f => !f.Limited && war.Battles.Any(b => b.Id == f.BattleId &&
                 b.Administrator == id && b.ClosedOn == null));
             var expedition = !homeFront && (war.Campaign != null || member != null && member.Side != id);
             var band = Band(strategy, expedition, limited);
-            var enemy = group.SelectMany(w => new[] { w.SideA, w.SideB }).Distinct()
+            // An ongoing interstate front without an initiating government can
+            // outgrow the routine border guard as real contacts accumulate.
+            if (!limited && WarEffort.InheritedFront(war))
+                band = ("Regional", .08, .08 + .26 * WarEffort.Pressure(war));
+            var enemy = group.SelectMany(WarProduction.Participants).Distinct()
                 .Where(e => group.Any(w => w.Opposes(e, id))).Sum(e => (double)(forces.GetValueOrDefault(e)?.ActivePersonnel ?? 0));
             var danger = member?.Threat ?? 0;
             var exhaustion = member?.Exhaustion ?? 0;
@@ -80,8 +87,26 @@ internal static class ForcePlanning
             if (!limited && areas.Length > 0)
                 share = Math.Min(band.High, share * (1 + .14 * areas.Max(f => f.Urgency)) +
                     areas.Sum(f => (double)f.AidRequested) / active);
-            var wanted = (int)Math.Round(active * share);
+            // Release reserves only where a staffed corridor can absorb them.
+            if (!limited && areas.Any(f => f.Condition is { Delivery: >= .5, Routes: > 0 } && f.Contact > 0))
+            {
+                var alarm = areas.Max(f => Math.Clamp(f.Urgency + (f.AidRequested > 0 ? .25 : 0), 0, 1));
+                share = Math.Min(band.High, share + (band.High - share) * alarm * .4);
+            }
+            if (localAction)
+            {
+                var contact = areas.Sum(f => Math.Max(f.Contact, f.Condition?.Engaged ?? 0));
+                share = Math.Min(areas.Sum(f => f.Commitment), Math.Clamp(2.5 * contact / active, .018, .04));
+            }
             var previous = force.Deployment?.Theatres.FirstOrDefault(t => t.War == group.Key);
+            var operation = id == war.Initiator ? war.Chronicle?.Operation : null;
+            var defend = areas.Any(f => f.Contact > 0 && (f.Urgency > .6 || !f.MayEnter));
+            if (!limited && !localAction && !defend && operation?.Stage is "Reorganize" or "Containment" or "Consolidation")
+                share *= operation.Stage == "Reorganize" ? .75 : .9;
+            if (previous != null && !limited && !localAction && !defend && share > 0 &&
+                previous.Requested > 0 && !WarStrategyCalendar.Paused(war))
+                share = Math.Min(band.High, .65 * share + .35 * previous.Requested / active);
+            var wanted = (int)Math.Round(active * share);
             var interruption = areas.Any(f => f.Condition is { Engaged: > 0 } && f.Contact > 0) ? null :
                 group.Any(w => w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) ? "Ceasefire" :
                 WarStrategyCalendar.Paused(war) ? "Operational pause" :
@@ -110,12 +135,14 @@ internal static class ForcePlanning
             // Retain a staging allowance, but a persistently blocked route
             // should not tie up the reserve needed by another active theatre.
             var priority = (1 + urgency + .2 * missing / Math.Max(1, wanted)) *
-                ReservePriority(previous, areas.Any(f => f.Contact > 0));
+                ReservePriority(previous, areas.Any(f => f.Contact > 0)) * (defend ? 1.3 :
+                    operation?.Command?.Members.Any(m => m.Country == id && !m.Priority) == true ? .78 : 1);
             needs.Add((new TheatreBudget(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption)
             { Order = order, LogisticsDays = LogisticsDays(previous, force) }, priority, areas));
         }
         var home = (int)(active * Math.Clamp(.26 + .1 * threat - .23 * intensity, .05, .36));
-        var reserve = (int)(active * (.12 - .07 * intensity));
+        var emergency = needs.Any(n => n.Budget.Scale == "Total" && n.Areas.Any(f => f.Contact > 0));
+        var reserve = (int)(active * (emergency ? .025 : .12 - .07 * intensity));
         var command = (int)(active * (1 - .6 * shortage));
         var pool = force.Governance?.CanContinue == false ? 0 : Math.Max(0, Math.Min(command, active - home - reserve - other));
         var weight = needs.Sum(n => n.Priority * n.Budget.Requested);
@@ -132,7 +159,9 @@ internal static class ForcePlanning
                 var line = wars.SelectMany(w => w.Battles).FirstOrDefault(b => b.Id == f.BattleId)?.Line;
                 var island = regions.Island(f.RegionId) && f.Opponent != null && f.MayEnter;
                 var pressure = f.Contact / (double)Math.Max(500, f.Condition?.Committed ?? 0);
-                return regions.AccessWeight(f) * (1 + 1.35 * f.Urgency + (f.AidRequested > 0 ? .35 : 0)) * (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
+                var partners = line?.Side(f.Flank).Contributions.Count(p => p.Country != id) ?? 0;
+                var coordination = f.AidRequested > 0 ? 1 + .4 / (1 + partners) : 1;
+                return coordination * regions.AccessWeight(f) * (1 + 1.35 * f.Urgency + (f.AidRequested > 0 ? .35 : 0)) * (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
                     (island && (pressure > 1 || f.ActiveDays < 14) ? 1.4 : 1) *
                     (f.ActiveDays >= 28 && f.Contact == 0 && !f.Objective ? .65 : 1);
             }
@@ -140,11 +169,17 @@ internal static class ForcePlanning
                 (1 + Math.Min(1, f.Contact / (active * .05))) * (f.Condition is { Isolation: > 0 } ? .5 : 1) *
                 (budget.Order?.Alternative == "Redirect" && f.Condition is { Routes: 0 } ? .2 : 1) *
                 (f.Condition is { Committed: > 0 } || budget.Order?.Phase != "Assemble" ? 1 : 1.3);
-            var total = areas.Sum(Score);
+            var lastSectors = force.Deployment?.Theatres.FirstOrDefault(t => t.War == budget.War)?.Sectors ?? [];
+            var weights = areas.Select(Score).ToArray();
+            var total = weights.Sum();
+            var prior = areas.Select(f => lastSectors.FirstOrDefault(s => s.Battle == f.BattleId)?.Personnel ?? 0).ToArray();
+            var opening = prior.Sum();
+            var inertia = opening == 0 || areas.Any(f => f.Urgency >= .8) ? 0 : .35;
+            double Portion(int i) => (1 - inertia) * weights[i] / total + inertia * prior[i] / Math.Max(1, opening);
             var funded = budget with
             {
                 Allocated = allocation,
-                Sectors = [.. areas.Select(f => new SectorBudget(f.BattleId, (int)Math.Floor(allocation * Score(f) / total + 1e-7)))]
+                Sectors = [.. areas.Select((f, i) => new SectorBudget(f.BattleId, (int)Math.Floor(allocation * Portion(i) + 1e-7)))]
             };
             budgets.Add(regions?.Organize(funded, areas, wars, id, date, shortage) ?? funded);
         }

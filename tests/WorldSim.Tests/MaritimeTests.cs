@@ -187,7 +187,21 @@ public sealed class MaritimeTests
         {
             var groups = ArmyFormations.For(force.Composition!).Where(g => g.Branch == MilitaryBranch.Navy).ToArray();
             Assert.NotEmpty(groups);
-            Assert.All(groups, g => Assert.NotEmpty(sea.Exits(g.Home)));
+            var owner = scenario.Countries.Single(c => c.Id == force.CountryId);
+            if (owner.Regions.Any(r => sea.Connected(r.Id)))
+                Assert.All(groups, g => Assert.NotEmpty(sea.Exits(g.Home)));
+            else
+            {
+                // Local river and lake craft outside the sailing graph keep crews but have no sea routes.
+                var stock = scenario.Security.EquipmentEstimates![owner.Id];
+                Assert.Equal(0, stock.Warships + stock.Submarines);
+                Assert.Equal(stock.SurfaceFleet, stock.Fleet!.Patrol + stock.Fleet.Auxiliary);
+                Assert.All(groups, g =>
+                {
+                    Assert.Empty(sea.Exits(g.Home));
+                    Assert.Null(g.Movement);
+                });
+            }
             var inventory = EquipmentRoster.DetailedAt(scenario.Security, force.CountryId, world.Date, force);
             var expected = inventory.Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0);
             var regional = groups.Select(g => g.RegionId).Distinct().Where(sea.Connected).Sum(id =>

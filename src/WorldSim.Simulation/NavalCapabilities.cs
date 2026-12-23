@@ -6,20 +6,15 @@ internal enum CarrierClass { Light, Medium, Heavy }
 
 internal readonly record struct CarrierCapability(CarrierClass Class, double NuclearShare, int Capacity, double Tempo)
 {
-    internal static CarrierCapability For(string id, int grade)
+    internal static CarrierCapability For(SecurityDefinition rules, string id, int grade)
     {
-        var type = id switch
-        {
-            "USA" => CarrierClass.Heavy,
-            "GBR" => CarrierClass.Light,
-            "ITA" or "ESP" or "BRA" or "THA" => CarrierClass.Light,
-            "FRA" or "IND" or "RUS" or "CHN" => CarrierClass.Medium,
-            _ => grade >= 88 ? CarrierClass.Heavy : grade >= 60 ? CarrierClass.Medium : CarrierClass.Light
-        };
-        // Nine nuclear and three conventional US decks at the opening. Use the
-        // aggregate share, preserving mixed propulsion without individual ships.
-        var nuclear = id == "USA" ? .75 : 0;
-        var capacity = type switch { CarrierClass.Heavy => 56, CarrierClass.Medium => 32, _ => 16 };
+        var stock = rules.EquipmentEstimates?.GetValueOrDefault(id);
+        var decks = stock?.AircraftCarriers ?? 0;
+        var mix = stock?.Fleet;
+        var capacity = decks > 0 && mix != null ? mix.DeckSlots / decks :
+            grade >= 88 ? 56 : grade >= 60 ? 32 : 16;
+        var type = capacity > 40 ? CarrierClass.Heavy : capacity > 20 ? CarrierClass.Medium : CarrierClass.Light;
+        var nuclear = decks > 0 && mix != null ? (double)mix.NuclearCarriers / decks : 0;
         return new(type, nuclear, capacity, (.29 + grade * .003) * (.86 + .14 * nuclear));
     }
 }
@@ -28,7 +23,8 @@ internal readonly record struct CarrierCapability(CarrierClass Class, double Nuc
 // submarines never double as surface combatants or attack submarines.
 internal readonly record struct NavalCapabilities(int Corvettes, int Frigates, int Destroyers, int Cruisers,
     int Replenishment, int Sweepers, int Patrol, int Diesel, int NuclearAttack, int Strategic, int CoastalSubs,
-    int Carriers, double PatrolAircraft, ServiceTechnology Ships, ServiceTechnology Subs, ServiceTechnology Decks)
+    int Carriers, double PatrolAircraft, ServiceTechnology Ships, ServiceTechnology Subs, ServiceTechnology Decks,
+    int Landing = 0, int Auxiliary = 0)
 {
     internal int Combatants => Corvettes + Frigates + Destroyers + Cruisers;
     internal int AttackSubs => Diesel + NuclearAttack + CoastalSubs;
@@ -73,69 +69,34 @@ internal readonly record struct NavalCapabilities(int Corvettes, int Frigates, i
         }
         int Count(EquipmentType type) => groups.Where(g => g.Type == type).Sum(g => g.Count);
         var subs = Count(EquipmentType.Submarines);
-        var strategic = Math.Min(subs, id switch
-        {
-            "USA" => 18,
-            "RUS" => 12,
-            "FRA" or "GBR" => 4,
-            "CHN" => 1,
-            _ => 0
-        });
-        var remaining = subs - strategic;
-        var attack = id switch
-        {
-            "USA" or "GBR" => remaining,
-            "FRA" => Math.Min(6, remaining),
-            "RUS" => remaining * 2 / 3,
-            "CHN" => Math.Min(5, remaining),
-            _ => 0
-        };
-        var small = id switch
-        {
-            "PRK" => remaining * 3 / 4,
-            "KOR" => remaining / 3,
-            "HRV" => remaining,
-            _ => 0
-        };
         var warships = Count(EquipmentType.SurfaceCombatants);
         var auxiliaries = Count(EquipmentType.PatrolAndSupportShips);
-        var ocean = id is "USA" or "GBR" or "FRA" or "RUS" or "JPN";
-        var coastal = id is "PRK" or "IRN" || profile.Surface < 40;
-        // The broad warship count includes fast attack and patrol craft. Never turn
-        // every small coastal craft into an ocean combatant.
-        var smallCombatants = warships * (id switch
-        {
-            "PRK" => 96,
-            "IRN" => 88,
-            "USA" => 0,
-            "RUS" => 72,
-            "CHN" => 68,
-            "JPN" => 8,
-            "GBR" or "FRA" => 58,
-            _ => coastal ? 75 : 40
-        }) / 100;
-        warships -= smallCombatants;
-        // Scale the mix to surviving combatants instead of protecting all cruisers until last.
-        var cruisers = id == "USA" ? (int)Math.Round(warships * (27d / 116)) : id == "RUS" ? Math.Min(warships, 6) : 0;
-        var destroyers = id == "USA" ? (int)Math.Round(warships * (52d / 116)) :
-            (warships - cruisers) * (ocean ? 42 : coastal ? 0 : 12) / 100;
-        var frigates = (warships - cruisers - destroyers) * (id == "USA" ? 100 : ocean ? 65 : coastal ? 4 : 42) / 100;
-        var supply = auxiliaries * (ocean ? 6 : coastal ? 0 : 2) / 100;
-        var sweepers = auxiliaries / 14;
+        // Generic deliveries and captured hulls do not acquire a nuclear or specialist role.
+        var opening = rules.EquipmentEstimates?.GetValueOrDefault(id);
+        var mix = opening?.Fleet ?? FleetMix.Conventional;
+        int Original(EquipmentType type, int limit) =>
+            Math.Min(limit, groups.Where(g => !g.Purchased && g.Type == type).Sum(g => g.Count));
+        var combat = Original(EquipmentType.SurfaceCombatants, (opening?.Warships ?? 0) - (opening?.AircraftCarriers ?? 0));
+        var support = Original(EquipmentType.PatrolAndSupportShips, (opening?.SurfaceFleet ?? 0) - (opening?.Warships ?? 0));
+        var boats = Original(EquipmentType.Submarines, opening?.Submarines ?? 0);
+        var fleet = mix.Available(combat, support, boats);
         var recon = Count(EquipmentType.ReconnaissanceAircraft);
-        var air = AirSupport.For(force, date, profile.Air, 0, recon);
-        var patrol = Math.Min(Math.Max(0, recon - air.Warning - air.Jammers) * .22, (warships + subs) * .24);
-        return new(warships - frigates - destroyers - cruisers, frigates, destroyers, cruisers, supply, sweepers,
-            auxiliaries - supply - sweepers + smallCombatants, remaining - small - attack, attack, strategic, small,
+        var dedicated = rules.EquipmentEstimates?.GetValueOrDefault(id)?.Airframes != null;
+        var air = AirSupport.From(force, date, profile.Air, stock, dedicated);
+        var patrol = Math.Min(Math.Max(0, recon - (dedicated ? 0 : air.Warning) - air.Jammers) * .22, (warships + subs) * .24);
+        return new(fleet.Corvettes + warships - combat, fleet.Frigates, fleet.Destroyers, fleet.Cruisers,
+            fleet.Replenishment, fleet.Sweepers, fleet.Patrol + auxiliaries - support,
+            fleet.Diesel + subs - boats, fleet.NuclearAttack, fleet.Strategic, fleet.CoastalSubs,
             Count(EquipmentType.AircraftCarriers), patrol * Grade(EquipmentCategory.Aircraft).Availability,
-            Grade(EquipmentCategory.SurfaceShips), Grade(EquipmentCategory.Submarines), Grade(EquipmentCategory.AircraftCarriers));
+            Grade(EquipmentCategory.SurfaceShips), Grade(EquipmentCategory.Submarines), Grade(EquipmentCategory.AircraftCarriers),
+            fleet.Landing, fleet.Auxiliary);
     }
 }
 
 // A read-only view calculated from the same surviving cohorts as the combat calendar.
 public sealed record FleetReadiness(int Corvettes, int Frigates, int Destroyers, int Cruisers, int Replenishment,
     int Sweepers, int Patrol, int Diesel, int NuclearAttack, int Strategic, int CoastalSubs, int Carriers,
-    string? CarrierType, int DeckCapacity, double Mines, double Interdiction)
+    string? CarrierType, int DeckCapacity, double Mines, double Interdiction, int Landing, int Auxiliary)
 {
     public static FleetReadiness? At(SecurityDefinition rules, DefenseState force, DateOnly date)
     {
@@ -143,10 +104,10 @@ public sealed record FleetReadiness(int Corvettes, int Frigates, int Destroyers,
             return null;
         var fleet = NavalCapabilities.Read(rules, force, date);
         var grade = EquipmentTechnology.Opening(force.CountryId, rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50).Deck;
-        var deck = CarrierCapability.For(force.CountryId, grade);
+        var deck = CarrierCapability.For(rules, force.CountryId, grade);
         return new(fleet.Corvettes, fleet.Frigates, fleet.Destroyers, fleet.Cruisers, fleet.Replenishment,
             fleet.Sweepers, fleet.Patrol, fleet.Diesel, fleet.NuclearAttack, fleet.Strategic, fleet.CoastalSubs,
             fleet.Carriers, fleet.Carriers == 0 ? null : deck.Class.ToString(), fleet.Carriers * deck.Capacity,
-            force.Approaches?.Mines ?? 0, force.Approaches?.Interdiction ?? 0);
+            force.Approaches?.Mines ?? 0, force.Approaches?.Interdiction ?? 0, fleet.Landing, fleet.Auxiliary);
     }
 }

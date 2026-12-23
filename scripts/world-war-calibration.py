@@ -35,6 +35,15 @@ def verify_capacity(data):
         if not 0 <= book["Pilots"] <= 1 or not 0 <= book["Alert"] <= 3 or any(
                 book[k] < 0 for k in ("PersonnelAbroad", "Volunteers", "InTraining", "ReserveKits", "RestrictedKits")):
             raise ValueError(f"{code} invalid staffing or reserves")
+        if capacity_day := book.get("Capacity"):
+            for name, total in (("Magazine", book["Stock"]["Shells"]), ("Expended", book["Used"]["Shells"])):
+                bins = [capacity_day[name][k] for k in ("Tank", "Tube", "Rocket")]
+                if min(bins) < 0 or not math.isclose(sum(bins), total, abs_tol=1e-7):
+                    raise ValueError(f"{code} ammunition breakdown mismatch")
+            if not 0 <= capacity_day["Engaged"] <= capacity_day["Deployed"]:
+                raise ValueError(f"{code} more personnel in contact than deployed")
+            if any(o["Due"] <= book["On"] or o["Units"] <= 0 for o in capacity_day["Orders"]):
+                raise ValueError(f"{code} invalid outstanding order")
         for port in (country.get("Approaches") or {}).get("Ports") or []:
             if not 0 <= port["Lost"] <= port["MerchantTons"]:
                 raise ValueError(f"{code} shipping loss exceeds capacity")

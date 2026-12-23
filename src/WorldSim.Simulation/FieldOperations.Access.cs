@@ -82,21 +82,22 @@ internal sealed partial class FieldOperations
         ImmutableArray<WorldEvent>.Builder events)
     {
         if (war.Initiator == null || war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null ||
-            war.Surrender != null || war.Campaign != null || WarStrategyCalendar.Paused(war) ||
+            war.Surrender != null || WarStrategyCalendar.Paused(war) ||
             war.Chronicle is not { Strategy.Accepted: false } history || ConflictEvolution.Approved(history) ||
-            war.Battles.Any(b => b.ClosedOn == null)) return war;
+            war.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) return war;
         foreach (var o in state.Occupations ?? [])
         {
-            if (o.DisputeId != war.Id || o.WarId != (war.ActiveWarId ?? war.Id) || o.Controller != war.Initiator ||
+            if (o.DisputeId != war.Id || o.WarId != (war.ActiveWarId ?? war.Id) || !war.Opposes(o.Controller, o.Sovereign) ||
                 o.WithdrawalOn != null || o.CessionOn != null || day.Date.DayNumber - o.Since.DayNumber < 7 ||
                 !PopulationScope.Separate(o.Sovereign, o.RegionId) || land.Contains(o.RegionId) ||
                 day.Contested.Contains(o.RegionId) || day.Blocked(o.RegionId) ||
-                war.Battles.Any(b => b.PreviousBattleId == o.BattleId) ||
+                !Regrouped(war.Battles.Where(b => b.PreviousBattleId == o.BattleId),
+                    day.Date, history.Strategy.Members.FirstOrDefault(m => m.Country == o.Sovereign)?.Exhaustion ?? 0) ||
                 state.Disputes.Any(d => d.PeaceOn == null && d.Battles.Any(b => b.RegionId == o.RegionId && b.ClosedOn == null)))
                 continue;
             var country = o.Sovereign;
             if (!history.Strategy.Members.Any(m => m.Country == country && m.Left == null &&
-                m.Support >= 45 && m.Exhaustion < 50 && m.Primary.Progress < 80) ||
+                m.Support >= 45 && m.Exhaustion < 55 && (o.ControlLoss > .1 || m.Primary.Progress < 80 || o.Resistance >= .2)) ||
                 state.Defense.FirstOrDefault(d => d.CountryId == country) is not { ApprovedMonthlyBudget: > 0 } force ||
                 force.Governance?.CanAuthorize == false || OverseasCalendar.Fleet(force) <= 0 ||
                 !DeploymentLogistics.CanDeploy(force, o.RegionId, day.Date) ||
@@ -106,8 +107,10 @@ internal sealed partial class FieldOperations
                     !day.Severed(country).Contains(t.RegionId) && !day.Blocked(t.RegionId) && day.Available(t) > 0)) continue;
 
             var key = o.BattleId + "/relief";
+            if (war.Battles.Any(b => b.Id == key)) key += $"/{day.Date:yyyyMMdd}";
+            var local = war.Battles.First(b => b.Id == o.BattleId).LocalParties;
             var counter = new BattleState(key, o.RegionId, o.Controller, day.Date, 0, 0, 0, 0,
-                [0], PreviousBattleId: o.BattleId, Dynamic: true);
+                [0], PreviousBattleId: o.BattleId, Dynamic: true, LocalParties: local);
             events.Add(new(key + "/opening", "expedition", day.Date, country, o.RegionId,
                 "Island relief authorized", war.Name, null, PartnerCountryId: o.Controller));
             return war with { Battles = war.Battles.Add(counter), AllQuietSince = null };

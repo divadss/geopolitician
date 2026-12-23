@@ -518,10 +518,26 @@ public sealed class InterventionTests
             Assert.NotEmpty(detached);
             Assert.All(detached, g => Assert.Equal("port", g.Mission!.Lift!.Mode));
             Assert.DoesNotContain(roster, g => g.Mission?.Lift is { Mode: "airport", ReceivingTerminal: null });
-            // Reinforcements share one transport queue per mode across all declarations.
-            foreach (var route in detached.GroupBy(g => g.Mission!.Lift!.Mode))
-                Assert.InRange(route.Count(g => !g.Mission!.Lift!.Arrived && !g.Mission.Lift.Returning), 0, 1);
+            // The declarations share a roster and one loading queue per terminal.
+            // Fully loaded convoys can sail concurrently up to the fleet limit.
             var force = world.Security.Defense.Single(f => f.CountryId == "USA");
+            Assert.Equal(detached.Length, detached.Select(g => g.Id).Distinct().Count());
+            var outbound = detached.Where(g => g.Mission!.Lift is { Arrived: false, Returning: false });
+            foreach (var berth in outbound.GroupBy(g => g.Mission!.Lift!.Terminal))
+            {
+                // Inland marches and columns waiting for the first seat do not
+                // hold a vessel. Only one partial load may tie up the berth.
+                Assert.All(berth.Where(g => g.Mission!.Lift!.Approach is { Length: > 0 }),
+                    g => Assert.Equal(0, g.Mission!.Lift!.Loaded));
+                var afloat = berth.Where(g => g.Mission!.Lift!.Loaded > 0).ToArray();
+                Assert.InRange(afloat.Length, 0, (int)Math.Ceiling(OverseasCalendar.Fleet(force)));
+                Assert.InRange(afloat.Count(g =>
+                {
+                    var lift = g.Mission!.Lift!;
+                    return lift.Loaded < g.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
+                        lift.Freight is { } freight && freight.Loaded < lift.Cargo;
+                }), 0, 1);
+            }
             Assert.Equal(force.ActivePersonnel, ArmyFormations.RegionalPersonnel(force).Sum(p => p.Personnel) +
                 roster.Where(g => g.Mission?.Lift != null).Sum(g => g.Personnel));
         }

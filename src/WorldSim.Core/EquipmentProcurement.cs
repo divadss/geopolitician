@@ -40,6 +40,12 @@ public static class EquipmentMarket
         new(EquipmentType.Bombers, MilitaryBranch.Air, 32, 12),
         new(EquipmentType.Fighters, MilitaryBranch.Air, 12, 6),
         new(EquipmentType.TransportAircraft, MilitaryBranch.Air, 8, 8),
+        new(EquipmentType.LightTransport, MilitaryBranch.Air, 4, 5),
+        new(EquipmentType.TacticalTransport, MilitaryBranch.Air, 18, 8),
+        new(EquipmentType.HeavyTransport, MilitaryBranch.Air, 65, 12),
+        new(EquipmentType.OutsizeTransport, MilitaryBranch.Air, 125, 16),
+        new(EquipmentType.TankerAircraft, MilitaryBranch.Air, 60, 12),
+        new(EquipmentType.EarlyWarningAircraft, MilitaryBranch.Air, 100, 18),
         new(EquipmentType.TrainerAircraft, MilitaryBranch.Air, 1.5, 3),
         new(EquipmentType.ReconnaissanceAircraft, MilitaryBranch.Air, 6, 6),
         new(EquipmentType.AttackHelicopters, MilitaryBranch.Air, 4, 5),
@@ -67,7 +73,7 @@ public static class EquipmentMarket
     }
 
     public static bool CanReassignInfantry(ArmyFormation item, string regionId) =>
-        IsInfantry(item) && item is { Movement: null, Mission: null, DetachmentOf: null } &&
+        IsInfantry(item) && item.ServiceType is not ("Reserve" or "Mobilized") && item is { Movement: null, Mission: null, DetachmentOf: null } &&
         item.RegionId == regionId && item.Home == regionId;
 
     public static bool CanStation(MilitaryCompositionState composition, MilitaryBranch branch, string regionId) =>

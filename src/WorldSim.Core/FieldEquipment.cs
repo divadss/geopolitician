@@ -10,6 +10,9 @@ public sealed record FieldLot(string Country, string Formation, string Role, int
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Arrived { get; init; }
+    // Both are subsets of Reserve. The remainder is the immediately callable reserve.
+    public int Stored { get; init; }
+    public int Unserviceable { get; init; }
     [JsonIgnore] public int Assigned => Ready + Transit + Reserve;
     [JsonIgnore] public EquipmentType? Type => Enum.TryParse<EquipmentType>(Role, out var type) ? type : null;
     [JsonIgnore] public EquipmentCategory? Category => Type is { } t ? EquipmentRoster.CategoryOf(t) : null;

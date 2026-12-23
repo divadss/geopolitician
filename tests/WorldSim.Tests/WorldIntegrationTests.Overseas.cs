@@ -27,6 +27,7 @@ public sealed partial class WorldIntegrationTests
             { Disputes = world.Security.Disputes.Replace(start, joined) }, world.Date)
         };
         var opposed = false;
+        var landingDays = 0;
         for (var i = 0; i < 80; i++)
         {
             world = engine.Advance(world, true);
@@ -42,28 +43,43 @@ public sealed partial class WorldIntegrationTests
                 Assert.DoesNotContain("CHN", campaign.ForMember("RUS").Initiators);
                 Assert.Equal(campaign.Id, campaign.ForMember("CHN").Id);
             }
-            if (campaign.LandingBattle == null) continue;
-            var beach = war.Battles.Single(b => b.Id == campaign.LandingBattle);
-            Assert.Equal(campaign.Theatre.Coast, beach.RegionId);
-            var landed = world.Security!.Defense.SelectMany(f => (f.Composition?.Formations ?? [])
-                .Where(g => g.Mission?.Lift?.LandingBattle == beach.Id).Select(g => (f.CountryId, Group: g))).ToArray();
-            Assert.All(landed, x =>
+            var defenders = campaign.Allies.Append(campaign.Defender).ToHashSet();
+            // The first opposed landing can be led by a partner on a separate coast.
+            foreach (var operation in campaign.Initiators.SelectMany(campaign.Operations)
+                .Where(o => o.LandingBattle != null).DistinctBy(o => o.LandingBattle))
             {
-                var lift = x.Group.Mission!.Lift!;
-                Assert.False(lift.Returning);
-                if (lift.Mode == "port") Assert.True(lift.Arrived);
-                else
+                landingDays = Math.Max(landingDays, operation.LandingDays);
+                var beach = war.Battles.Single(b => b.Id == operation.LandingBattle);
+                Assert.Equal(operation.Theatre!.Coast, beach.RegionId);
+                var landed = world.Security!.Defense.SelectMany(f => (f.Composition?.Formations ?? [])
+                    .Where(g => g.Mission?.Lift?.LandingBattle == beach.Id).Select(g => (f.CountryId, Group: g))).ToArray();
+                Assert.All(landed, x =>
                 {
-                    Assert.Equal("USA", x.CountryId);
-                    Assert.Equal("airport", lift.Mode);
-                    Assert.Contains(scenario.CivilTransport!.Terminals, t => t.Id == lift.ReceivingTerminal &&
-                        t.Mode == "airport" && t.RegionId == (lift.Onward is { IsEmpty: false } route ? route[0] : beach.RegionId));
-                }
-            });
-            var cap = Microstates.Capacity(scenario.Countries.Single(c => c.Id == "USA").Regions.Single(r => r.Id == beach.RegionId));
-            var maximum = OverseasCalendar.Perimeter(cap, campaign.LandingDays - campaign.Theatre.PriorLandingDays, 1, 1, false);
-            Assert.InRange(landed.Where(x => x.CountryId != "USA").Sum(x => x.Group.Personnel), 1, maximum);
-            opposed |= beach.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 };
+                    var lift = x.Group.Mission!.Lift!;
+                    Assert.False(lift.Returning);
+                    if (lift.Mode == "port")
+                    {
+                        // Island relief knows its destination before embarkation. It must not fight in transit.
+                        if (lift.Arrived) return;
+                        Assert.Equal("USA", x.CountryId);
+                        Assert.Equal("relief/" + beach.Id, x.Group.Mission.BattleId);
+                        Assert.DoesNotContain(beach.Line?.Right.Report?.Units ?? [],
+                            u => u.Formation == x.Group.Id && u.Present > 0);
+                    }
+                    else
+                    {
+                        Assert.Contains(x.CountryId, defenders);
+                        Assert.Equal("airport", lift.Mode);
+                        Assert.Contains(scenario.CivilTransport!.Terminals, t => t.Id == lift.ReceivingTerminal &&
+                            t.Mode == "airport" && t.RegionId == (lift.Onward is { IsEmpty: false } route ? route[0] : beach.RegionId));
+                    }
+                });
+                var cap = Microstates.Capacity(scenario.Countries.Single(c => c.Id == "USA").Regions.Single(r => r.Id == beach.RegionId));
+                var maximum = OverseasCalendar.Perimeter(cap, operation.LandingDays - operation.Theatre!.PriorLandingDays, 1, 1, false);
+                var ashore = landed.Where(x => campaign.Initiators.Contains(x.CountryId) && x.Group.Mission!.Lift!.Arrived);
+                Assert.InRange(ashore.Sum(x => x.Group.Personnel), 1, maximum);
+                opposed |= beach.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 };
+            }
         }
         var ledger = War().Chronicle!.Strategy!;
         Assert.Contains(ledger.Members, m => m.Country == "RUS" && m.Primary.Goal == "Limited action" && m.Revisions == 0);
@@ -76,7 +92,11 @@ public sealed partial class WorldIntegrationTests
         Assert.True(ledger.Members.Sum(m => m.AircraftLost) > 0);
         Assert.All(ledger.Members, m => Assert.InRange(m.NavyDeaths + m.AirDeaths, 0, m.Killed));
         Assert.True(opposed);
-        Assert.True(War().Campaign is { AirDays: > 0, MaritimeDays: > 0, LandingDays: > 0 });
+        Assert.True(landingDays > 0);
+        // Long-range raids and carrier strikes are recorded below. In this
+        // theatre the two sides lack overlapping land-based fighter patrols.
+        Assert.True(War().Campaign!.MaritimeDays > 0);
+        Assert.Equal(0, War().Campaign!.AirDays);
         Assert.True(War().Chronicle is { ServiceDeaths: > 0, FrontDays: > 0 });
         var raids = (world.Security!.StrategicHistory ?? []).Where(r => r.Incident.DisputeId == War().Id).ToArray();
         Assert.Contains(raids, r => r.Incident.CountryId == "USA");

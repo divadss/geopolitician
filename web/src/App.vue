@@ -18,6 +18,7 @@ import { siteImage } from './infrastructure-icons'
 import { eventImage } from './event-icons'
 import { accessible, metricAvailable } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
+import { supplyLayer } from './campaignReview'
 import AccountPanel from './AccountPanel.vue'
 import CreditButton from './CreditButton.vue'
 import { creditEditor, panelActions, type Shortcut } from './interventions'
@@ -388,6 +389,7 @@ const lens = ref<Lens>('growth')
 const { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'), t, displayCountry)
 provide(rankingKey, rankings)
+provide(supplyLayer, shallowRef(null))
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
 const relative = computed(() => metric.value === 'thematic' && lens.value !== 'relations' && lens.value !== 'borders')
 const coverage = computed(() => {

@@ -5,16 +5,15 @@ namespace WorldSim.Simulation;
 
 internal static class WartimeDiplomacy
 {
-    internal static double Compatibility(string donor, string recipient, bool allied)
+    internal static double Compatibility(EquipmentEstimate? donor, EquipmentEstimate? recipient, bool allied, bool parts = false)
     {
-        static int Family(string id) => id switch
-        {
-            "RUS" or "UKR" or "BLR" or "KAZ" or "ARM" or "AZE" or "VNM" or "PRK" => 1,
-            "USA" or "CAN" or "GBR" or "FRA" or "ITA" or "DEU" or "KOR" or "JPN" or "ESP" or "AUS" => 2,
-            "CHN" or "PAK" => 3,
-            _ => 0
-        };
-        return Family(donor) != 0 && Family(donor) == Family(recipient) ? .95 : allied ? .78 : .53;
+        if (donor == null || recipient == null) return allied ? .72 : .5;
+        var gap = Math.Abs(donor.TechBaseline - recipient.TechBaseline) / 100d;
+        var a = CampaignCapacityModel.Requirements(donor);
+        var b = CampaignCapacityModel.Requirements(recipient);
+        var overlap = a.Total > 0 && b.Total > 0 ? a.Scale(1 / a.Total).Limit(b.Scale(1 / b.Total)).Total : 0;
+        // Common logistics standards are proxied by alliance and equipment composition.
+        return WarProduction.Unit((allied ? .68 : .43) + .27 * overlap - gap * (parts ? .42 : .16));
     }
 
     internal static SecurityState Advance(Scenario scenario, SecurityState state, DisputeState[] wars,
@@ -53,9 +52,16 @@ internal static class WartimeDiplomacy
             }
             if (m.Delivered || m.Arrival > date) { missions.Add(m); continue; }
             var usable = (int)(m.Kits * m.Compatibility);
+            var parts = m.PartsCompatibility ?? m.Compatibility;
+            var cargo = m.Cargo.Scale(m.Compatibility) with { Spares = m.Cargo.Spares * parts, Fuel = m.Cargo.Fuel };
+            var balance = book.Stock.Add(cargo).Limit(book.Target);
+            var share = (balance.SmallArms + balance.Shells - book.Stock.SmallArms - book.Stock.Shells) /
+                Math.Max(1, balance.SmallArms + balance.Shells);
+            var capacity = book.Capacity ?? new();
             Set(m.Recipient, book with
             {
-                Stock = book.Stock.Add(m.Cargo.Scale(m.Compatibility)).Limit(book.Target),
+                Capacity = capacity with { AidShare = WarProduction.Unit(capacity.AidShare + share * (1 - capacity.AidShare)) },
+                Stock = balance,
                 ReserveKits = book.ReserveKits + (m.DefenceOnly ? 0 : usable),
                 RestrictedKits = book.RestrictedKits + (m.DefenceOnly ? usable : 0),
                 Volunteers = book.Volunteers + m.Volunteers
@@ -91,6 +97,9 @@ internal static class WartimeDiplomacy
                 pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), state.DiplomaticRelations).FromFirst;
             bool Allied(string a, string b) => (state.DefensePacts ?? []).Any(p => p.DissolvedOn == null &&
                 p.Since <= date && p.Members.Contains(a) && p.Members.Contains(b));
+            var cooperating = wars.Where(w => w.Initiator != null && w.Chronicle?.Operation?.Partner != null)
+                .SelectMany(w => CampaignViability.Partners(w, w.Initiator!).Select(id => (w.Initiator, id)))
+                .ToLookup(x => x.Initiator!, x => x.id);
             foreach (var w in wars.Where(w => w.DomesticOpposition == null && !WarStrategyCalendar.Paused(w)))
             {
                 var key = w.ActiveWarId ?? w.Id;
@@ -117,7 +126,7 @@ internal static class WartimeDiplomacy
                         f.Readiness >= 40 && f.Governance?.CanAuthorize != false && f.ApprovedMonthlyBudget > 0 &&
                         !wars.Any(x => x.Opposes(f.CountryId, recipient)) && !missions.Any(m => m.Donor == f.CountryId &&
                             (m.War == key || m.Recipient == opponent || m.Departure == date)))
-                        .Select(f => (Force: f, Ally: Allied(f.CountryId, recipient), Ties: Ties(f.CountryId, recipient),
+                        .Select(f => (Force: f, Ally: Allied(f.CountryId, recipient) || cooperating[f.CountryId].Contains(recipient), Ties: Ties(f.CountryId, recipient),
                             Rival: Ties(f.CountryId, opponent)))
                         .Where(x => !Allied(x.Force.CountryId, opponent) && (x.Ally && x.Ties >= 0 ||
                             x.Ties >= 42 && x.Rival < -15 || x.Rival <= -65 && x.Ties >= 10))
@@ -127,7 +136,7 @@ internal static class WartimeDiplomacy
                     {
                         var id = c.Force.CountryId;
                         var donor = Book(id);
-                        if (donor.Alert >= 2 || donor.ReserveKits < 100 || donor.Stock.SmallArms < .35 * donor.Target.SmallArms) continue;
+                        if (donor.Alert >= 2 && !cooperating[id].Contains(recipient) || donor.ReserveKits < 100 || donor.Stock.SmallArms < .35 * donor.Target.SmallArms) continue;
                         var proxy = !c.Ally && c.Rival <= -40;
                         if (RandomEventCalendar.Sample(scenario.EventSeed, date, key, "sponsor/" + id + recipient) >
                             (proxy ? .57 : c.Ally ? .66 : .23) * (1 - .16 * client.Alert)) continue;
@@ -149,7 +158,12 @@ internal static class WartimeDiplomacy
                         client = client with { InTraining = client.InTraining + trainees };
                         Set(recipient, client);
                         missions.Add(new(key, id, recipient, date, date.AddDays(route), date.AddDays(route + 90),
-                            cargo, kits, volunteers, trainees, Compatibility(id, recipient, c.Ally), !proxy, proxy));
+                            cargo, kits, volunteers, trainees, Compatibility(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id),
+                                scenario.Security.EquipmentEstimates?.GetValueOrDefault(recipient), c.Ally), !proxy, proxy)
+                        {
+                            PartsCompatibility = Compatibility(scenario.Security.EquipmentEstimates?.GetValueOrDefault(id),
+                                scenario.Security.EquipmentEstimates?.GetValueOrDefault(recipient), c.Ally, parts: true)
+                        });
                     }
                 }
             }

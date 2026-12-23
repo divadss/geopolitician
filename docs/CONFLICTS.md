@@ -1,5 +1,9 @@
 # World 2000 · Posádky a konflikty
 
+Přehled zámořních operací, okupací a jejich kalibrace je v [rozboru světové války](WAR-REVIEW.md).
+
+[Vojenská kapacita a výdrž](calibration/campaign-capacity.md) popisuje národní zásoby, výrobu, výcvik a ověření deseti scénářů v denním kroku.
+
 ## Co hráč vidí
 
 V mapových vrstvách lze zapnout základny. Po přiblížení se seskupují v regionu. Odznak armády ukazuje aktuální počet lidí, zatímco symbol základny otevírá přehled regionu. V záložce Armáda jsou měsíční stavy, dohody, historie přesunů, světové konflikty a společenské dopady. Historické pohledy čtou uložený stav ke zvolenému dni. Staré snímky bez registru nemají zpětně dopočítanou historii.

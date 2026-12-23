@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
+    private readonly CampaignLedger ledger = new(scenario);
     internal const int QuietPeriod = 90;
 
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
@@ -19,12 +20,13 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
 
     public static bool Approved(ConflictHistory h) => h.Rounds >= 2 && h.ConsentA >= 55 && h.ConsentB >= 55 &&
         h.Factions.All(f => f.Support < 15 || f.Consent >= 40) &&
-        (h.Strategy is not { Accepted: false } || h.ConsentA == 100 && h.ConsentB == 100);
+        (h.Strategy is not { Accepted: false } council || h.ConsentA == 100 && h.ConsentB == 100 &&
+            council.Members.Where(m => m.Country == m.Side && m.Left == null).All(m => m.OpenToPeace));
 
     public DisputeState Negotiate(DisputeState d, DateOnly date, CountryState a, CountryState b)
     {
         if (d.Chronicle is not { } h || d.PeaceOn != null || d.WarSince == null) return d;
-        if (d.Initiator != null && h.FirstContact != null && h.Strategy is { } council)
+        if (d.Initiator != null && (h.FirstContact != null || h.Operation?.Talks != null || h.Strategy?.Accepted == true) && h.Strategy is { } council)
             return WarStrategyCalendar.Votes(d, h, council, a, b);
         var domestic = d.DomesticOpposition;
         var factions = h.Factions;
@@ -58,6 +60,15 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var friction = 3 + coalition + Math.Min(4, fronts * 2) + Math.Min(3, h.Days / 50d);
             momentum = Math.Min(9, h.Rounds * .26) + Math.Abs(theatre.SeaBalance) * 2 -
                 friction * Math.Clamp(1 - h.QuietDays / 30d, 0, 1);
+        }
+        // A local ceasefire gives negotiators time. It does not erase the dispute
+        // while both sides retain combat-ready formations on the same line.
+        if (WarEffort.InheritedFront(d))
+        {
+            var contested = d.Battles.Where(b => b.ClosedOn == null && b.Line is { Unopposed: false })
+                .Select(b => 1 - Math.Abs(b.Score) / 100).DefaultIfEmpty().Max();
+            momentum -= contested * (1 - Math.Clamp(h.QuietDays / 120d, 0, 1)) *
+                (3 + 9 * WarEffort.Pressure(d)) * Math.Clamp(1 - h.FrontDays / 720d, .1, 1);
         }
         double Vote(double prior, double publicSupport, string party) => Math.Clamp(prior +
             (round ? CalibrationParameters.AtClose(tuning, date, scenario.Start).PeaceMomentum + momentum + mediation * .45 + fatigue + (.5 - publicSupport / 100) * 5 + (h.QuietDays > 30 ? 4 : 0) - resistance : 0)
@@ -134,6 +145,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
         var updates = after.BattleUpdates.IsDefault ? [] : after.BattleUpdates.ToDictionary(x => x.BattleId);
         var forces = after.Defense.ToDictionary(f => f.CountryId);
         var quotes = currencies.IsDefault ? _quotes : currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var openingWars = before.Disputes.ToDictionary(w => w.Id);
         var charges = ConflictCharges.Allocate(before, after, date, updates, forces, id => quotes[_currencies[id]], changes, owners);
         var disputes = after.Disputes.ToBuilder();
         foreach (var (index, d) in after.Disputes.Index())
@@ -143,7 +155,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var days = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
             var overseas = d.Campaign?.Engaged ?? [];
             var strikes = charges[d.Id].Bombarded;
-            var previous = d.Campaign == null ? null : before.Disputes.FirstOrDefault(x => x.Id == d.Id)?.Campaign;
+            var previous = d.Campaign == null ? null : openingWars.GetValueOrDefault(d.Id)?.Campaign;
             var actions = Contact(days.Length > 0, previous, d.Campaign, charges[d.Id].Strikes);
             var active = actions != ContactKind.None;
             var first = active && old.FirstContact == null;
@@ -260,6 +272,10 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 Participants = [.. (old.Participants ?? []).Union(entry.Participants).Order(StringComparer.Ordinal)],
                 CostUsd = old.CostUsd + cost,
                 Agreement = agreement,
+                Operation = old.Operation is not { } op ? null : active
+                    ? op with { LastProgress = date, IdleDays = 0, Phase = "Combat", Obstacle = null, Talks = null, StandDown = null, Posture = "Mobilize" }
+                    : d.PeaceOn != null ? op with { Phase = "Ended" }
+                    : op.Phase == "Combat" ? op with { Phase = "Interrupted" } : op,
                 QuietDays = quiet,
                 SeaContactDays = old.SeaContactDays + (atSea ? 1 : 0),
                 LastSeaContact = atSea ? date : old.LastSeaContact,
@@ -268,7 +284,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             };
             disputes[index] = d with
             {
-                Chronicle = report,
+                Chronicle = ledger.Record(d, report, openingWars.GetValueOrDefault(d.Id)?.Chronicle, after, forces, date),
                 Terms = agreement != null && d.Terms is { } proposal ? proposal with
                 {
                     Observers = agreement.Observers,

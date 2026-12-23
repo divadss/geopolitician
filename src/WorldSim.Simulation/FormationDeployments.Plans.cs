@@ -52,6 +52,7 @@ internal sealed partial class FormationDeployments
             g.Branch == MilitaryBranch.Land && g.EquipmentPurchaseId == null).ToArray())
         {
             var receiver = groups.Where(g => g.DetachmentOf != null && !g.DetachmentOf.StartsWith("replacement/", StringComparison.Ordinal) &&
+                MilitaryAccounting.Reservist(g) == MilitaryAccounting.Reservist(column) &&
                 g.Branch == column.Branch && g.Mobility.GetValueOrDefault() == column.Mobility.GetValueOrDefault() &&
                 g.Movement == null && g.RegionId == column.RegionId && g.Mission == column.Mission &&
                 g.EquipmentPurchaseId == null && g.Personnel < 3000).MinBy(g => g.Personnel);
@@ -78,11 +79,13 @@ internal sealed partial class FormationDeployments
     // Reduce a persistent overload before the whole assignment has to leave.
     // The usual withdrawal policy remains authoritative if supply still fails.
     internal static int Thin(ImmutableArray<ArmyFormation>.Builder groups, FormationFront front,
-        RegionalDeploymentSupply previous, DeploymentLogisticsPolicy policy, DateOnly date, Func<ArmyFormation, bool> canReturn)
+        RegionalDeploymentSupply previous, DeploymentLogisticsPolicy policy, DateOnly date, Func<ArmyFormation, bool> canReturn, int? allowance = null)
     {
-        if (front.Limited || front.ActiveDays < 14 || front.Condition is not { Routes: > 0 } ||
-            previous.RegionId != front.RegionId || previous.Coverage <= 0 || previous.Coverage >= policy.MinimumCoverage ||
-            previous.ConsecutiveShortfallDays < Math.Max(2, policy.ShortfallDays / 2) || previous.WithdrawUntil > date) return 0;
+        var review = previous.WithdrawUntil > date;
+        if (front.Limited || front.Condition == null || previous.RegionId != front.RegionId ||
+            previous.Coverage >= policy.MinimumCoverage || !review &&
+            (front.ActiveDays < policy.ShortfallDays / 2 || front.Condition.Routes == 0 || previous.Coverage <= 0 ||
+                previous.ConsecutiveShortfallDays < Math.Max(2, policy.ShortfallDays / 2))) return 0;
         var candidates = groups.Where(g => g is
         {
             Branch: MilitaryBranch.Land, DetachmentOf: not null,
@@ -94,7 +97,15 @@ internal sealed partial class FormationDeployments
         var target = previous.Personnel - retain;
         // A token rear guard cannot substitute for a viable deployment. If
         // relief alone cannot clear the deficit, let the withdrawal review run.
-        if (target <= 0 || target >= candidates.Sum(g => g.Personnel)) return 0;
+        if (review)
+        {
+            // Evacuate progressively, even when deliveries have stopped. The route
+            // and movement allowance, not a calendar deadline, determine departures.
+            var room = Math.Max(0, (allowance ?? policy.DailyTransportCapacity) - DeploymentLogistics.Dispatched(groups, date));
+            target = (int)Math.Min(target, Math.Floor(room / 1.5));
+        }
+        else if (target >= candidates.Sum(g => g.Personnel)) return 0;
+        if (target <= 0) return 0;
         var released = 0;
         foreach (var group in candidates)
         {
@@ -144,7 +155,7 @@ internal sealed partial class FormationDeployments
         {
             var g = pair.Item;
             var attached = groups.Where(u => u.DetachmentOf == g.Id).Sum(u => (long)u.Personnel);
-            var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve);
+            var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve * (MilitaryAccounting.Reservist(g) ? .5 : 1));
             supply[i] = Math.Max(0, g.Personnel - reserve);
             network.Add(0, baseNode + i, supply[i]);
         }
@@ -173,12 +184,14 @@ internal sealed partial class FormationDeployments
                         (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date)) ||
                     router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
                 var trained = f.Reinforce && g.Id.StartsWith("replacement/", StringComparison.Ordinal);
+                var rotation = trained && MilitaryAccounting.Reservist(g) && f.Condition != null
+                    ? (int)Math.Min(9, f.ActiveDays / 28d + 6 * f.Condition.Fatigue) : 0;
                 var mechanized = g.Mobility == GroundMobility.Mechanized;
                 var suitable = f.Condition?.Report is { } report &&
                     (mechanized ? report.Armour < .15 && report.Mobility > .65 : report.Infantry < .75 || report.Mobility <= .65);
                 var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(f.Urgency * Math.Min(30, path.Days)) +
                     (suitable ? 0 : 3) + (int)(g.Fatigue / 5) +
-                    (int)(8 * (1 - CampaignModel.Staffing(g))) - (trained ? 3 : 0));
+                    (int)(8 * (1 - CampaignModel.Staffing(g))) - (trained ? 3 : 0) - rotation);
                 var arc = network.Add(baseNode + i, frontNode + j, g.Personnel, cost);
                 choices.Add((arc, pair.Index, f, path, router));
             }

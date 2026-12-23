@@ -5,10 +5,12 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
-    internal static bool Regrouped(IEnumerable<BattleState> history, DateOnly date, double exhaustion)
+    internal static bool Regrouped(IEnumerable<BattleState> history, DateOnly date, double exhaustion, double readiness = 0)
     {
         var prior = history.ToArray();
-        var delay = 60 + Math.Min(90, 12 * Math.Max(0, prior.Length - 1)) + (int)(exhaustion * .5);
+        // Only a rested, supported reserve can shorten the initial regrouping.
+        // Repeated failures and exhaustion still accumulate.
+        var delay = 60 - (int)(30 * Math.Clamp(readiness, 0, 1)) + Math.Min(90, 12 * Math.Max(0, prior.Length - 1)) + (int)(exhaustion * .5);
         return prior.All(b => b.ClosedOn is { } end && date.DayNumber - end.DayNumber >= delay);
     }
 

@@ -137,6 +137,8 @@ public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastConta
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public WarStrategy? Strategy { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignReview? Operation { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public ContactKind OpeningActions { get; init; }
 
@@ -150,3 +152,32 @@ public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastConta
 public sealed record SocialBurden(double Trauma, double Protests, double Informality, double Recovery,
     int Missing, int Captive, int Disabled, long IndirectDeaths, double AidUsd, double ReparationsUsd,
     double HostFeesUsd, double EmergencyDebtUsd);
+
+// Observations and adopted decisions only. Do not publish the simulated cabinet's forecasts.
+public sealed record CampaignReview(DateOnly On, DateOnly LastProgress, int IdleDays, string Phase,
+    string Posture, string? Obstacle, DateOnly? Talks, DateOnly? StandDown, string? Partner,
+    string? Role, string? Hub, bool RivalClaim, int Replans, int CoordinationDays, int SupportDays,
+    int AirDays, int NavalDays, int EconomicDays, int TransitDays)
+{
+    public JointCommand? Command { get; init; }
+    public string? SettlementBarrier { get; init; }
+    public string? Stage { get; init; }
+    public int Deployed { get; init; }
+    public int EnRoute { get; init; }
+    public int Waiting { get; init; }
+    public int DeliveredKits { get; init; }
+    public int Volunteers { get; init; }
+    public double AidUsd { get; init; }
+    public ImmutableArray<SupplyPath> Paths { get; init; } = [];
+    public ImmutableArray<DeploymentRecord> Deployments { get; init; } = [];
+    public ImmutableArray<CampaignMonth> Activity { get; init; } = [];
+    public ImmutableArray<CampaignMilestone> Milestones { get; init; } = [];
+}
+
+public sealed record JointMember(string Country, string Role, string? Hub, string? Claim, bool Priority);
+public sealed record JointCommand(string Leader, ImmutableArray<JointMember> Members, int Friction);
+public sealed record DeploymentRecord(string Country, int Front, int Travelling, int Waiting, string? Constraint,
+    int NationalUsed, int NationalCapacity, int CargoInTransit, double SupplyInTransit);
+public sealed record SupplyPath(string Country, string Mode, ImmutableArray<string> Regions);
+public sealed record CampaignMonth(DateOnly Month, long Killed, int PeakDeployed, int Fronts);
+public sealed record CampaignMilestone(DateOnly On, string Kind, string? Detail);

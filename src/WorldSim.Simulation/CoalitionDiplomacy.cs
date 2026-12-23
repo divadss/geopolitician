@@ -105,7 +105,7 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
                 foreach (var (sponsor, _) in side)
                 {
                     var pact = pacts[id].FirstOrDefault(p => p.Owes(id, sponsor) &&
-                        (p.Regions == null || war.Battles.Any(b => p.Regions.Value.Contains(b.RegionId))));
+                        p.AppliesTo(war));
                     var defensive = defending && pact != null && sponsor == ally &&
                         war.Councils?.Any(c => c.Activated && c.Treaty == pact.Name) == true;
                     // Solidarity with an ally of an ally is voluntary, not an invocation of its treaty.

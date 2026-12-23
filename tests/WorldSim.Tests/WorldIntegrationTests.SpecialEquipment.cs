@@ -18,14 +18,15 @@ public sealed partial class WorldIntegrationTests
             var stock = EquipmentRoster.DetailedAt(rules, id, world.Date, force);
             int Count(EquipmentCategory category) => stock.Where(e => e.Category == category).Sum(e => e.Count ?? 0);
             Assert.Equal(Count(EquipmentCategory.Submarines), fleet.AttackSubs + fleet.Strategic);
-            Assert.Equal(Count(EquipmentCategory.SurfaceShips), fleet.Combatants + fleet.Patrol + fleet.Replenishment + fleet.Sweepers);
+            Assert.Equal(Count(EquipmentCategory.SurfaceShips), fleet.Combatants + fleet.Patrol + fleet.Replenishment +
+                fleet.Sweepers + fleet.Landing + fleet.Auxiliary);
             return fleet;
         }
         var us = Fleet("USA");
         var korea = Fleet("PRK");
         Assert.Equal((18, 57, 12), (us.Strategic, us.NuclearAttack, us.Carriers));
         Assert.Equal((27, 52, 37), (us.Cruisers, us.Destroyers, us.Frigates));
-        Assert.Equal(.75, CarrierCapability.For("USA", 90).NuclearShare);
+        Assert.Equal(.75, CarrierCapability.For(Scenario.Security!, "USA", 90).NuclearShare);
         Assert.Equal((60, 20), (korea.CoastalSubs, korea.Diesel));
         var south = Fleet("KOR");
         Assert.Equal((3, 6), (south.CoastalSubs, south.Diesel));
@@ -74,7 +75,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, row.InRepair);
         Assert.Equal(1, row.Destroyed);
         Assert.Equal(initial - 1, Wings(saved with { FieldInventory = [row] }));
-        Assert.True(CarrierCapability.For("USA", 90).Capacity > CarrierCapability.For("ITA", 70).Capacity);
+        Assert.True(CarrierCapability.For(Scenario.Security!, "USA", 90).Capacity > CarrierCapability.For(Scenario.Security!, "ITA", 70).Capacity);
     }
 
     [Fact]

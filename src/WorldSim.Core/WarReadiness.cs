@@ -25,6 +25,7 @@ public sealed record WarReadiness(DateOnly On, WarStocks Target, WarStocks Stock
     double Pilots, double PilotPipeline, double TransportLoad, double Lessons, int Alert,
     double TankOutput, double ArmourOutput, double GunOutput, int ReserveKits)
 {
+    public CampaignCapacity? Capacity { get; init; }
     public long RecordedDeaths { get; init; }
     public double Training { get; init; }
     public double ShellCoverage { get; init; } = 1;
@@ -44,7 +45,10 @@ public sealed record WarReadiness(DateOnly On, WarStocks Target, WarStocks Stock
 public sealed record FlightCourse(DateOnly Graduates, double Share);
 public sealed record SupportMission(string War, string Donor, string Recipient, DateOnly Departure, DateOnly Arrival,
     DateOnly Release, WarStocks Cargo, int Kits, int Volunteers, int Trainees, double Compatibility,
-    bool DefenceOnly, bool Proxy, bool Delivered = false);
+    bool DefenceOnly, bool Proxy, bool Delivered = false)
+{
+    public double? PartsCompatibility { get; init; }
+}
 public sealed record PeaceAssurance(string Sponsor, string Protected, string Against, DateOnly From, DateOnly Until,
     double Credibility);
 public sealed record BorderIncident(string Country, string Belligerent, DateOnly On, int Count);
@@ -61,3 +65,31 @@ public sealed record TheatreWorks(double River, double BridgeDamage, double Mine
 public sealed record AirDistrict(string Region, DateOnly On, double Control, double Suppressed, double Interference);
 public sealed record PortHazard(string Terminal, string Region, double Mines, double Interdiction, double SeaControl,
     double Escort, double MerchantTons, long Lost);
+
+// National balances are in tonnes. Field magazines use days of fire.
+public readonly record struct HeavyRounds(double Tank, double Tube, double Rocket)
+{
+    public double Total => Tank + Tube + Rocket;
+    public HeavyRounds Scale(double x) => new(Tank * x, Tube * x, Rocket * x);
+    public HeavyRounds Add(HeavyRounds b) => new(Tank + b.Tank, Tube + b.Tube, Rocket + b.Rocket);
+    public HeavyRounds Limit(HeavyRounds b) => new(Math.Min(Tank, b.Tank), Math.Min(Tube, b.Tube), Math.Min(Rocket, b.Rocket));
+}
+
+public sealed record ReplacementBatch(EquipmentCategory Category, DateOnly Due, double Units);
+public sealed record CampaignCapacity
+{
+    public HeavyRounds Magazine { get; init; }
+    public HeavyRounds Expended { get; init; }
+    public HeavyRounds Coverage { get; init; } = new(1, 1, 1);
+    public ImmutableArray<ReplacementBatch> Orders { get; init; } = [];
+    public double Specialists { get; init; } = 1;
+    public double GroundTraining { get; init; } = 1;
+    public double AirTraining { get; init; } = 1;
+    public double FleetTraining { get; init; } = 1;
+    public double MerchantShare { get; init; }
+    public double LabourScar { get; init; }
+    public double Friction { get; init; }
+    public double AidShare { get; init; }
+    public int Deployed { get; init; }
+    public int Engaged { get; init; }
+}

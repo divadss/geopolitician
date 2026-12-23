@@ -86,7 +86,9 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void OverseasAssaultCanReachANonPortAndMarchOnlyAfterSecuringTheBeach()
     {
-        const string shore = "US-SC";
+        // Exercise the non-port landing, not the range of an ocean crossing.
+        // This shore is reachable and has a road to the neighbouring port.
+        const string shore = "DO-EAST";
         var network = Scenario.Security!.FormationNetwork!;
         var scenario = Scenario with
         {
@@ -101,22 +103,15 @@ public sealed partial class WorldIntegrationTests
         };
         Assert.DoesNotContain(scenario.CivilTransport!.Terminals, t => t.RegionId == shore && t.Mode == "port");
         var engine = new WorldEngine(scenario);
-        var world = engine.Declare(engine.Create(), "RUS", "USA", null);
-        DisputeState War() => WorldEngine.Pair(scenario, world.Security!, "RUS", "USA")!;
-        var initial = War();
-        var joined = initial with { Partners = [new("CHN", "RUS", "RUS", world.Date, "Diplomatic agreement", true)] };
-        world = world with
-        {
-            Security = IntelligenceCalendar.OnDeclaration(world.Security! with
-            { Disputes = world.Security.Disputes.Replace(initial, joined) }, world.Date)
-        };
+        var world = engine.Declare(engine.Create(), "USA", "DOM", null);
+        DisputeState War() => WorldEngine.Pair(scenario, world.Security!, "USA", "DOM")!;
         for (var i = 0; i < 180; i++)
         {
             world = engine.Advance(world, true);
             var war = War();
             if (war.Campaign is not { LandingBattle: { } key, Site: { } site } campaign) continue;
             var state = world.Security!;
-            var force = state.Defense.Single(f => f.CountryId == "RUS");
+            var force = state.Defense.Single(f => f.CountryId == "USA");
             var roster = ArmyFormations.For(force.Composition!);
             if (roster.Where(g => g.Mission?.Lift is { Equipped: true } l && l.LandingBattle == key)
                 .Sum(g => g.Personnel) < 500) continue;
@@ -129,26 +124,26 @@ public sealed partial class WorldIntegrationTests
             var secured = war with
             {
                 Battles = war.Battles.Replace(battle, battle with
-                { Score = war.SideA == "RUS" ? 100 : -100, ClosedOn = world.Date })
+                { Score = war.SideA == "USA" ? 100 : -100, ClosedOn = world.Date })
             };
             var calendar = new OverseasCalendar(scenario);
             var events = ImmutableArray.CreateBuilder<WorldEvent>();
             var date = world.Date.AddDays(1);
             Assert.Same(secured, calendar.PortAdvance(secured, state, date, events, []));
-            var held = state with { Occupations = [new(shore, "USA", "RUS", war.Id, war.ActiveWarId ?? war.Id, key, world.Date)] };
+            var held = state with { Occupations = [new(shore, "DOM", "USA", war.Id, war.ActiveWarId ?? war.Id, key, world.Date)] };
             var advance = calendar.PortAdvance(secured, held, date, events, []);
             var port = Assert.Single(advance.Battles, b => b.Id == advance.Campaign!.PortBattle);
             Assert.Equal(site.PortObjective, port.RegionId);
-            Assert.Equal("USA", port.Administrator);
+            Assert.Equal("DOM", port.Administrator);
             Assert.Equal(0, port.Score);
-            var administration = new RegionalOccupation(port.RegionId, "USA", "RUS", war.Id,
+            var administration = new RegionalOccupation(port.RegionId, "DOM", "USA", war.Id,
                 war.ActiveWarId ?? war.Id, port.Id, date);
             bool CanUse(RegionalOccupation zone, int elapsed)
             {
                 var control = held with { Occupations = [.. held.Occupations!.Value, zone] };
                 var later = new MovementDay(scenario, control, world.Countries.ToDictionary(c => c.Id),
                     date.AddDays(elapsed), null, null);
-                return calendar.Gateways("RUS", new("rear", shore, "RUS", .1, true, true), later)
+                return calendar.Gateways("USA", new("rear", shore, "USA", .1, true, true), later)
                     .Any(g => g.Terminal.RegionId == port.RegionId && g.Terminal.Mode == "port");
             }
             Assert.False(CanUse(administration, 6));
@@ -157,8 +152,8 @@ public sealed partial class WorldIntegrationTests
             var day = new MovementDay(scenario, held, world.Countries.ToDictionary(c => c.Id), date, null, null);
             day.BeginMarches(world.Regions);
             var next = calendar.Move(force, [advance.Campaign!], day,
-                scenario.Security.Defense.Single(d => d.CountryId == "RUS").Logistics, true, date, events,
-                [new(port.Id, port.RegionId, "RUS", .2, true, true, Opponent: "USA")]);
+                scenario.Security.Defense.Single(d => d.CountryId == "USA").Logistics, true, date, events,
+                [new(port.Id, port.RegionId, "USA", .2, true, true, Opponent: "DOM")]);
             var moved = ArmyFormations.For(next.Composition!);
             Assert.Equal(roster.Sum(g => g.Personnel), moved.Sum(g => g.Personnel));
             Assert.Contains(moved, g => g.Mission?.Lift is { Arrived: false, Onward: { Length: > 0 } road } l &&

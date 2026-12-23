@@ -38,11 +38,24 @@ internal sealed class MaritimeTrade
     private readonly List<SeaFreight> _shipments = [];
     private readonly SeaPassages _passages;
     private readonly DateOnly _month;
+    private readonly HashSet<(string From, string To)> _belligerents = [];
+    private readonly Dictionary<string, double> _risk = [];
 
     internal MaritimeTrade(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards,
         Func<string, double> availability, IReadOnlyDictionary<string, double>? restrictions = null)
     {
         _month = month;
+        foreach (var war in (world.Security?.Disputes ?? []).Where(w => w.WarSince != null &&
+            w.PeaceOn == null && w.DomesticOpposition == null))
+        {
+            var parties = WarProduction.Participants(war).ToArray();
+            foreach (var id in parties)
+            {
+                foreach (var other in parties.Where(other => war.Opposes(id, other))) _belligerents.Add((id, other));
+                var raids = war.Chronicle?.LastSeaContact is { } last && month.DayNumber - last.DayNumber < 45;
+                _risk[id] = Math.Max(_risk.GetValueOrDefault(id), WarEffort.Pressure(war) * (raids ? .035 : .009));
+            }
+        }
         _passages = new(month, restrictions, scenario.EventSeed, world.International);
         var rates = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var regions = world.Regions.ToDictionary(r => r.Id);
@@ -86,6 +99,8 @@ internal sealed class MaritimeTrade
     internal MaritimeTrade(MaritimeTrade source)
     {
         _month = source._month;
+        _risk = source._risk;
+        _belligerents = source._belligerents;
         _passages = new(source._passages);
         foreach (var (id, p) in source._ports)
             _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null) { Used = p.Used });
@@ -128,6 +143,7 @@ internal sealed class MaritimeTrade
 
     internal (double Delivered, double Surcharge) Industry(string exporter, string importer, double value)
     {
+        if (_belligerents.Contains((exporter, importer))) return (0, 0);
         if (value <= 0 || exporter == importer || !_industryPorts.TryGetValue(exporter, out var origins) ||
             !_industryPorts.TryGetValue(importer, out var destinations) ||
             origins.Length == 1 && destinations.Contains(origins[0]) ||
@@ -161,6 +177,12 @@ internal sealed class MaritimeTrade
 
     private double Ship(Port a, Port b, string traffic, double value, bool alternate, bool recordHeld = true)
     {
+        if (_belligerents.Contains((a.Owner, b.Owner)))
+        {
+            if (recordHeld) Hold(a, b, traffic, value);
+            return 0;
+        }
+        var insurance = Math.Max(_risk.GetValueOrDefault(a.Owner), _risk.GetValueOrDefault(b.Owner));
         var slots = Math.Max(0, Math.Min(value / 10, Math.Min(a.Capacity - a.Used, b.Capacity - b.Used)));
         var sent = 0d;
         foreach (var booking in _passages.Book(a.Area, b.Area, slots))
@@ -169,7 +191,7 @@ internal sealed class MaritimeTrade
             b.Used += booking.Slots;
             sent += booking.Slots * 10;
             _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, booking.Slots * 10, booking.Slots,
-                booking.Via, booking.Days, booking.Fees, alternate || booking.Rerouted, 0, booking.Insurance));
+                booking.Via, booking.Days, booking.Fees, alternate || booking.Rerouted, 0, booking.Insurance + booking.Slots * 10 * insurance));
         }
         if (recordHeld && value - sent > 1e-9) Hold(a, b, traffic, value - sent);
         return Math.Min(value, sent);

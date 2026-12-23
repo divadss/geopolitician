@@ -22,7 +22,7 @@ internal static class EquipmentContest
                 var typesB = ByType(second[category]);
                 foreach (var type in typesA.Keys.Union(typesB.Keys).Order())
                 {
-                    if (type == EquipmentType.TrainerAircraft) continue;
+                    if (AircraftMix.SupportOnly(type)) continue;
                     var left = typesA.GetValueOrDefault(type);
                     var right = typesB.GetValueOrDefault(type);
                     var limit = type is EquipmentType.TransportAircraft or EquipmentType.ReconnaissanceAircraft
@@ -86,7 +86,7 @@ internal static class EquipmentContest
             .SelectMany(item => Groups(item.Entry), (item, group) =>
                 (group.Type, Units: (group.ReadyCount ?? group.Count) * item.Share, group.TechPower))
             .Where(item => item.Units > 0)
-            .GroupBy(item => item.Type)
+            .GroupBy(item => AircraftMix.Transport(item.Type) ? EquipmentType.TransportAircraft : item.Type)
             .ToDictionary(group => group.Key, group => (group.Sum(item => item.Units),
                 group.Sum(item => item.Units * Grade(item.TechPower))));
 

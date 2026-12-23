@@ -1,0 +1,200 @@
+using System.Collections.Immutable;
+using System.Diagnostics.Metrics;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Cli;
+
+// Only the initial declarations and objectives are interventions. Keep the
+// ordinary daily world step running even after the last settlement.
+internal static class WarSeries
+{
+    internal sealed record Case(string Name, string Actor, string Enemy, int Days, string[]? Attack = null, string[]? Defence = null);
+    private static readonly Case[] Cases =
+    [
+        new("micro", "ITA", "VAT", 30), new("remote", "FJI", "CZE", 365),
+        new("border", "IND", "PAK", 365), new("ukraine", "RUS", "UKR", 730),
+        new("strait", "CHN", "TWN", 365), new("islands", "ARG", "GBR", 365),
+        new("alliance", "RUS", "POL", 365), new("pacific", "RUS", "USA", 730, ["CHN"]),
+        new("world", "RUS", "USA", 730, ["CHN", "PRK", "IND", "BRA", "IRN", "MEX", "EGY", "ZAF"],
+            ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730)
+    ];
+
+    internal static int Run(string[] args)
+    {
+        if (args.Length != 4 || !int.TryParse(args[3], out var seed) ||
+            Cases.FirstOrDefault(x => x.Name == args[2]) is not { } c)
+        {
+            Console.Error.WriteLine("war-series <world.json> <" + string.Join('|', Cases.Select(x => x.Name)) + "> <seed>");
+            return 2;
+        }
+        var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
+        if (scenario.Id != "world-2000" || !scenario.GlobalCalibration || scenario.Countries.Length != 198)
+            throw new InvalidDataException("Expected full World 2000");
+        var engine = new WorldEngine(scenario, false, CalibrationParameters.Default);
+        var world = engine.Create();
+        var ids = new HashSet<string>();
+        var regions = scenario.Countries.Single(x => x.Id == c.Enemy).Regions.Select(r => r.Id).ToHashSet();
+        var network = scenario.Security!.FormationNetwork!;
+        var routes = new FormationRoutes(scenario, network);
+        var coast = network.LandingRegions().ToHashSet();
+        var owners = ArmyFormations.RegionOwners(scenario);
+        foreach (var actor in scenario.Countries.Where(x => x.Id != c.Enemy && (c.Actor == "*" || x.Id == c.Actor))
+            .OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            world = engine.Declare(world, actor.Id, c.Enemy, null);
+            var original = WorldEngine.Pair(scenario, world.Security!, actor.Id, c.Enemy)!;
+            if (original.Initiator != actor.Id || original.WarSince == null || !ids.Add(original.Id))
+                throw new InvalidDataException(actor.Id);
+            var w = original;
+            if (c.Attack != null)
+            {
+                var joint = c.Attack.Select(id => new WarPartner(id, actor.Id, actor.Id, world.Date, "Diplomatic agreement", true))
+                    .Concat((c.Defence ?? []).Select(id => new WarPartner(id, c.Enemy, c.Enemy, world.Date, "Diplomatic agreement", true)));
+                w = w with { Partners = [.. joint.Concat(w.Partners ?? []).DistinctBy(m => m.CountryId)] };
+            }
+            if (c.Name is "global" or "islands")
+            {
+                var origin = actor.Regions.MaxBy(r => r.Population)!.Id;
+                var adjacent = network.Links.Where(l => !l.FleetOnly && !l.SeaCrossing)
+                    .Select(l => owners.GetValueOrDefault(l.From) == actor.Id ? l.To :
+                        owners.GetValueOrDefault(l.To) == actor.Id ? l.From : "").Where(regions.Contains).ToHashSet();
+                var goal = c.Name == "islands" ? "FLK" : regions.Where(r => adjacent.Count > 0 ? adjacent.Contains(r) : coast.Contains(r))
+                    .OrderBy(r => routes.Distance(origin, r)).ThenBy(r => r, StringComparer.Ordinal).First();
+                if (!regions.Contains(goal)) throw new InvalidDataException(goal);
+                var strategy = w.Chronicle!.Strategy!;
+                var members = strategy.Members.Where(m => c.Name != "global" || m.Country == actor.Id || m.Country == c.Enemy);
+                w = w with { Partners = c.Name == "global" ? null : w.Partners, Chronicle = w.Chronicle with
+                {
+                    Strategy = strategy with { Character = strategy.Character | WarCharacter.Territorial,
+                        Members = [.. members.Select(m => m.Country == actor.Id ? m with { Primary = new("Territorial control", goal, 75, 0) } : m)] }
+                } };
+            }
+            var security = world.Security! with { Disputes = world.Security!.Disputes.Replace(original, w) };
+            world = world with { Security = c.Attack != null ? IntelligenceCalendar.OnDeclaration(security, world.Date) : security };
+        }
+        if (ids.Count != (c.Actor == "*" ? 197 : 1)) throw new InvalidDataException("Missing declaration");
+        var times = new Dictionary<string, double>();
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, l) =>
+        {
+            if (instrument.Name == "worldsim.military.phase") l.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<double>((_, ms, tags, _) =>
+        {
+            var key = (string)tags[0].Value!;
+            times[key] = times.GetValueOrDefault(key) + ms;
+        });
+        listener.Start();
+        var prior = new Dictionary<string, int>();
+        var units = new Dictionary<string, List<ArmyFormation>>();
+        var quiet = new Dictionary<string, int>();
+        for (var day = 0; day <= c.Days; day++)
+        {
+            if (day > 0) world = engine.Advance(world, true);
+            var s = world.Security!;
+            var wars = s.Disputes.Where(w => ids.Contains(w.Id)).ToArray();
+            if (wars.Length != ids.Count) throw new InvalidDataException("Missing war history");
+            var participants = wars.SelectMany(WarProduction.Participants).ToHashSet();
+            var active = wars.Where(w => w.PeaceOn == null).ToArray();
+            var fights = wars.SelectMany(w => w.Battles).Where(b => b.Line is { } l && l.On == world.Date && !l.Unopposed &&
+                l.Left.Engaged > 0 && l.Right.Engaged > 0 && l.Sectors.Any(x => x.Hours > 0)).ToArray();
+            var battles = wars.SelectMany(w => w.Battles).Select(b => b.Id).ToHashSet();
+            var campaigns = wars.Select(w => w.Campaign).OfType<OverseasCampaign>().DistinctBy(x => x.Id).ToArray();
+            var blocks = new Dictionary<string, int>();
+            var flags = new List<string>();
+            var drops = new List<string>();
+            var transitions = new Dictionary<string, Dictionary<string, int>>();
+            var arrived = new List<string>();
+            long present = 0, personnel = 0, assigned = 0, reserves = 0;
+            foreach (var f in s.Defense.Where(f => participants.Contains(f.CountryId)))
+            {
+                var id = f.CountryId;
+                personnel += f.ActivePersonnel ?? 0;
+                var roster = f.Composition?.Formations ?? [];
+                var trained = f.ReserveCohorts?.Sum(r => r.Assigned) ?? 0;
+                if (f.MobilizedPersonnel != (f.ReserveCohorts?.Sum(r => r.Personnel) ?? 0) ||
+                    trained != roster.Where(MilitaryAccounting.Reservist).Sum(g => g.Personnel) ||
+                    trained > f.MobilizedPersonnel || roster.Any(g => g.Personnel < 0)) flags.Add("personnel/" + id);
+                if (f.Stores is { } stock && (stock.Closing < 0 || !double.IsFinite(stock.Closing) ||
+                    stock.Availability is < 0 or > 1)) flags.Add("stock/" + id);
+                if (f.SupportWork?.Any(l => l.Missing < 0 || l.Repairs < 0 || l.Breakdowns < 0) == true)
+                    flags.Add("workshop/" + id);
+                var assignedUnits = new List<ArmyFormation>();
+                var deployed = 0;
+                foreach (var g in roster)
+                {
+                    if (g.Branch != MilitaryBranch.Land || g.Mission is not { } m || m.Lift?.Returning == true ||
+                        !(battles.Contains(m.Lift?.LandingBattle ?? m.BattleId) || battles.Contains(m.BattleId) ||
+                          campaigns.Any(x => x.Owns(m.BattleId)))) continue;
+                    assignedUnits.Add(g);
+                    deployed += g.Personnel;
+                    if (id == c.Enemy || OverseasCalendar.DefendedRegion(g) is not { } region || !regions.Contains(region) ||
+                        !wars.Any(w => w.Opposes(id, c.Enemy))) continue;
+                    present += g.Personnel;
+                    if (MilitaryAccounting.Reservist(g)) reserves += g.Personnel;
+                    if (!arrived.Contains(id)) arrived.Add(id);
+                }
+                assigned += deployed;
+                if (prior.GetValueOrDefault(id) is >= 5000 and var previous && deployed < previous * .4 &&
+                    active.Any(w => w.Involves(id)))
+                {
+                    drops.Add($"{id}/{previous}/{deployed}");
+                    var now = roster.ToDictionary(g => g.Id);
+                    var stillAssigned = assignedUnits.Select(g => g.Id).ToHashSet();
+                    string Status(ArmyFormation g)
+                    {
+                        if (!now.TryGetValue(g.Id, out var current)) return "Merged or removed";
+                        if (current.Mission?.Lift?.Returning == true || current.Movement?.Purpose == MarchPurpose.Return)
+                            return "Returning";
+                        if (current.Mission != null) return "Changed theatre";
+                        if (current.RegionId == current.Home) return "At home";
+                        return current.RestUntil >= world.Date ? "Resting" : "Off mission";
+                    }
+                    // Report yesterday's strength by today's disposition.
+                    // A formation may split or merge, so these are not casualties.
+                    transitions[id] = units[id].Where(g => !stillAssigned.Contains(g.Id))
+                        .GroupBy(Status).ToDictionary(g => g.Key, g => g.Sum(x => x.Personnel));
+                }
+                units[id] = assignedUnits;
+                prior[id] = deployed;
+                foreach (var t in f.Deployment?.Theatres ?? [])
+                    if (t.Constraint is { } reason) blocks[reason] = blocks.GetValueOrDefault(reason) + 1;
+            }
+            foreach (var b in fights)
+                foreach (var side in new[] { b.Line!.Left, b.Line.Right })
+                    if (side.Report is { } r && (r.Lots.Any(l => l.Ready < 0 || l.Transit < 0 || l.Reserve < 0) ||
+                        r.Ammunition.Any(a => a.Balance < 0 || !double.IsFinite(a.Balance)))) flags.Add("inventory/" + b.Id);
+            foreach (var w in wars)
+            {
+                if (w.Chronicle is { Strategy: { } council } h && h.ServiceDeaths != council.Members.Sum(m => (long)m.Killed))
+                    flags.Add("deaths/" + w.Id);
+                quiet[w.Id] = w.PeaceOn == null && w.Chronicle?.Operation?.Phase == "Talks" ?
+                    quiet.GetValueOrDefault(w.Id) + 1 : 0;
+            }
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                c.Name, seed, day, world.Date, open = active.Length, idle = active.Count(w => w.Chronicle?.FirstContact == null),
+                phases = active.GroupBy(w => w.Chronicle?.Operation?.Phase ?? w.Chronicle?.Phase ?? "Opening")
+                    .ToDictionary(g => g.Key, g => g.Count()), stalled = quiet.Count(kv => kv.Value >= 90),
+                participants = participants.Count, fronts = fights.Length, assigned, personnel, present, reserves, arrived,
+                pending = day % 30 == 0 || day == c.Days ? active.Where(w => w.Chronicle?.FirstContact == null &&
+                    w.Chronicle?.Operation?.IdleDays >= 90).Select(w => new
+                    {
+                        w.Id, w.Initiator, w.Chronicle!.Operation!.Phase, w.Chronicle.Operation.IdleDays,
+                        w.Chronicle.Operation.SettlementBarrier, w.Chronicle.Operation.Obstacle,
+                        w.Chronicle.Strategy?.Accepted, w.Chronicle.Strategy?.FrozenSince
+                    }).ToArray() : null,
+                contact = wars.Count(w => w.Chronicle?.LastContact == world.Date), blocks, drops, transitions, flags,
+                killed = wars.Sum(w => w.Chronicle?.ServiceDeaths ?? 0), civil = wars.Sum(w => w.Chronicle?.CivilDeaths ?? 0),
+                defenderDeaths = wars.Sum(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Enemy)?.Killed ?? 0),
+                occupied = ArmyFormations.Controllers(s).Where(kv => regions.Contains(kv.Key) && kv.Value != c.Enemy).ToDictionary(),
+                nuclear = (s.StrategicHistory ?? []).Count(x => x.Incident.On == world.Date && x.Incident.Kind == StrategicIncidentKind.NuclearUse),
+                times = day == c.Days ? times : null
+            }));
+        }
+        return 0;
+    }
+}

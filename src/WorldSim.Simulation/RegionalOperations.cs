@@ -181,6 +181,7 @@ internal sealed class RegionalOperations(Scenario scenario)
             foreach (var side in new[] { war.SideA, war.SideB })
             {
                 var members = war.Members().Where(m => m.Ally == side).Select(m => m.CountryId).Append(side)
+                    .Concat(CampaignViability.Partners(war, side))
                     .Distinct().Where(id => today.ContainsKey(id) && forces[id].Governance?.CanContinue != false)
                     .Order(StringComparer.Ordinal).ToArray();
                 if (members.Length < 2) continue;

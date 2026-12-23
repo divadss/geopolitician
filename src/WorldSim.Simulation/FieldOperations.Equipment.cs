@@ -19,7 +19,8 @@ internal sealed partial class FieldOperations
     // before distributing each cohort to local units. A purchased unit needs its own crew.
     internal static void Issue(DefenseState force, BattleState battle, BattleParticipation member,
         IReadOnlyList<EquipmentInventoryEntry> inventory, ArmyFormation[] here, Ground ground, DateOnly date,
-        FieldReport? prior, List<FieldLot> lots, List<UnitArrival> units, double supply, double airService, IEnumerable<ArmyFormation>? opening = null)
+        FieldReport? prior, List<FieldLot> lots, List<UnitArrival> units, double supply, double airService, IEnumerable<ArmyFormation>? opening = null,
+        EquipmentEstimate? stock = null)
     {
         var id = member.CountryId;
         var count = member.DeployedPersonnel ?? Math.Max(1, (int)(25000 * member.AllocatedShare));
@@ -64,6 +65,9 @@ internal sealed partial class FieldOperations
             var heavy = role is "MainBattleTanks" or "SelfPropelledArtillery" or "RocketArtillery";
             var hold = home || main ? .03 : grade >= 65 ? .18 : .08;
             var terrain = heavy ? 1 - .5 * ground.Obstruction : 1;
+            var modern = Unit((grade - 25) / 55d);
+            var maintain = force.Sustainment?.Capacity?.Specialists ?? 1;
+            var storage = (.04 + .22 * (1 - modern)) * (1 - Unit(opened / 90d) * supply * maintain);
             var active = Unit((1 - hold) * terrain * (.82 + .18 * trained));
             // Stored stocks have a longer return to service than regular reserves.
             var release = Math.Min(1 - hold, active + (1 - hold - active) * Unit(opened / 35d) * supply * trained);
@@ -97,12 +101,14 @@ internal sealed partial class FieldOperations
                 var inbound = prior == null || previous == null && today.Arrived == 0 ? 0 :
                     Math.Max(0, delivered - (previous?.Assigned - previous?.Transit ?? 0));
                 var capacity = staffing[u.Id] / crew;
-                var available = Math.Min(capacity, (int)Math.Round(delivered * release * tech.Availability *
+                var stored = (int)(delivered * storage);
+                var down = (int)Math.Round((delivered - stored) * Unit(1 - tech.Availability * (.85 + .15 * maintain)));
+                var available = Math.Min(capacity, (int)Math.Round((delivered - stored - down) * release *
                     (.94 + .06 * veteran)));
                 staffing[u.Id] -= available * crew;
                 lots.Add(new(id, u.Id, role, grade, available, amount - delivered, delivered - available,
-                    crew, tech.Power, tech.Age, tech.Imported, order)
-                { Arrived = inbound });
+                    crew, heavy ? tech.Power * (.86 + .14 * modern) : tech.Power, tech.Age, tech.Imported, order)
+                { Arrived = inbound, Stored = stored, Unserviceable = down });
             }
         }
 
@@ -110,14 +116,14 @@ internal sealed partial class FieldOperations
             .SelectMany(e => e.Groups ?? []).GroupBy(g => (g.Type, g.TechPower)).OrderByDescending(g => g.Key.TechPower))
         {
             var (type, grade) = group.Key;
-            if (EquipmentRoster.CategoryOf(type) is not { } category || type == EquipmentType.TrainerAircraft) continue;
+            if (EquipmentRoster.CategoryOf(type) is not { } category || AircraftMix.SupportOnly(type)) continue;
             var tech = ServiceTechnology.For(force, category, grade, date);
             Distribute(type.ToString(), grade, (int)Math.Floor(share * group.Sum(g => g.ReadyCount ?? g.Count)),
                 Crews[type], tech, null, category == EquipmentCategory.Aircraft);
         }
         foreach (var p in force.EquipmentPurchases ?? [])
         {
-            if (p.Status != ProcurementStatus.Delivered || p.SettledOn > date ||
+            if (AircraftMix.SupportOnly(p.Type) || p.Status != ProcurementStatus.Delivered || p.SettledOn > date ||
                 EquipmentRoster.CategoryOf(p.Type) is not { } category || EquipmentRoster.UsesFleetRegister(category)) continue;
             var crew = here.Where(g => g.EquipmentPurchaseId == p.Id).Sum(g => g.Personnel) / p.CrewPerUnit;
             var remainingOrder = p.Quantity - (p.FieldLoss is { } w ? w.Destroyed + w.Abandoned + w.InRepair : 0);
@@ -131,16 +137,32 @@ internal sealed partial class FieldOperations
         var level = (int)Math.Clamp(member.Readiness, 1, 100);
         var service = ServiceTechnology.For(force, EquipmentCategory.ArmoredVehicles, level, date);
         // Support vehicles are separate from the documented combat inventory.
-        var motor = (force.ActivePersonnel ?? 0) * (.35 + .65 * service.Availability);
-        void Support(string role, int per, int crew)
+        var support = SupportPool(force.ActivePersonnel ?? 0, stock);
+        void Support(string role, int count, int crew)
         {
             var w = force.SupportWork?.FirstOrDefault(w => w.Role == role);
-            var total = Math.Max(0, (int)(motor / per) - (w?.Missing ?? 0) - (w?.Repairs ?? 0));
+            var total = Math.Max(0, count - (w?.Missing ?? 0) - (w?.Repairs ?? 0));
             Distribute(role, level, (int)(share * total), crew, service, null, false);
         }
-        Support("Trucks", 32, 1);
-        Support("Engineers", 520, 3);
-        Support("Recovery", 750, 2);
-        Support("MobileDefence", 1800, 3);
+        Support("Trucks", support.Trucks, 1);
+        Support("Engineers", support.Engineers, 3);
+        Support("Recovery", support.Recovery, 2);
+        Support("MobileDefence", support.MobileDefence, 3);
+    }
+
+    // Model support establishments from the equipment to be served. Daily serviceability
+    // and crews constrain issue separately. A temporary repair does not shrink the establishment.
+    internal static (int Trucks, int Engineers, int Recovery, int MobileDefence) SupportPool(int personnel, EquipmentEstimate? stock)
+    {
+        if (stock?.Ground is not { } g)
+            return (personnel / 32, personnel / 520, personnel / 750, personnel / 1800);
+        var armor = stock.Tanks + (double)stock.ArmoredVehicles;
+        var batteries = stock.Artillery;
+        var heavy = g.Main + (double)g.Fighting + g.SelfPropelled;
+        var motor = Math.Clamp(stock.TechBaseline / 75d, .3, 1.1);
+        return ((int)(personnel * motor / 55 + .7 * armor + 1.4 * batteries),
+            (int)(personnel * motor / 1100 + armor / 22),
+            (int)((armor + heavy + g.SelfPropelled + g.Rocket) / 22),
+            (int)((armor + batteries) / 45));
     }
 }

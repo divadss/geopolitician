@@ -12,11 +12,54 @@ internal static class CampaignCommand
         return 1 - .28 * conscripts;
     }
 
+    internal static string Stage(CampaignReview op, WarMandate? mandate, bool invaded)
+    {
+        if (op.StandDown != null || op.Posture == "Withdraw") return "Withdrawal";
+        if (invaded) return "Defence";
+        if (op.Talks != null || op.Phase == "Frozen") return "Containment";
+        if (mandate?.Primary.Progress >= 85) return "Consolidation";
+        if (mandate?.Exhaustion >= 70 || op.IdleDays >= 42) return "Reorganize";
+        return op.Phase switch
+        {
+            "Transit" => "Transfer", "Combat" or "Deployed" => "Engagement",
+            "Stalemate" => "Containment", _ => "Preparation"
+        };
+    }
+
+    internal static double Outlook(WarObjective goal, double baseScore, CampaignReview? op,
+        DefenseState? force, bool invaded)
+    {
+        var staff = force?.Command?.Headquarters ?? force?.Sustainment?.Officers ?? .5;
+        var isolation = Math.Clamp(((op?.IdleDays ?? 0) - 14) / 76d, 0, 1);
+        var grant = goal.Goal switch
+        {
+            "National survival" or "Defend territory" when invaded => 8,
+            "Territorial control" => -isolation * 32 - (op?.RivalClaim == true ? 6 : 0),
+            "Maritime dominance" => force == null || OverseasCalendar.Fleet(force) <= 0 ? -25 : 0,
+            "Limited action" => 5 - isolation * 8,
+            _ => -isolation * 15
+        };
+        return Math.Clamp(baseScore + grant * (.5 + .5 * staff), 0, 100);
+    }
+
+    internal static bool CanExpand(DisputeState war, DefenseState? force)
+    {
+        if (force?.Deployment == null) return true;
+        var plan = force.Deployment.Theatres.FirstOrDefault(t => t.War == ForcePlanning.Key(war));
+        if (plan == null) return true;
+        var open = war.Battles.Where(b => b.ClosedOn == null && !b.Suspended && b.Line != null).ToArray();
+        var needed = open.Sum(b => b.Line!.WidthKm) * 12 + 1200;
+        var free = plan.Allocated - plan.Waiting - plan.Travelling;
+        return free >= needed && plan.Exhaustion < 75 && force.Stores?.Availability is not < .35;
+    }
+
     internal static CommandCycle Review(DefenseState force, FormationFront[] fronts, SecurityState state, DateOnly date, int seed, SecurityDefinition? definition = null)
     {
         var old = force.Command;
         var id = force.CountryId;
-        if (old?.Until > date && fronts.Any(f => f.BattleId == old.Axis && f.Condition?.Isolation is not >= 10))
+        if (old?.Until > date && fronts.Any(f => f.BattleId == old.Axis && f.Condition?.Isolation is not >= 10 &&
+                (date.DayNumber - old.From.DayNumber < 28 || f.Condition is not { Delivery: < .25 })) &&
+            !fronts.Any(f => f.BattleId != old.Axis && f.Urgency >= .9 && f.AidRequested > 0 && date.DayNumber - old.From.DayNumber >= 10))
             return old;
         var resources = force.Sustainment;
         var intel = (state.Intelligence?.FirstOrDefault(s => s.CountryId == id)?.Quality ?? 40) / 100d;
@@ -24,6 +67,8 @@ internal static class CampaignCommand
         var staff = Math.Clamp(.28 * intel + .34 * force.Readiness / 100 + .28 * (resources?.Officers ?? .7) + .1 * practice, .1, 1);
         var command = Math.Clamp(.5 * (resources?.Officers ?? .6) + .4 * force.Readiness / 100 +
             .1 * (resources?.Training ?? 0), .1, 1);
+        var capacity = resources?.Capacity;
+        command *= 1 - .3 * (capacity?.Friction ?? 0);
         var items = definition == null ? [] : EquipmentRoster.DetailedAt(definition, id, date, force)
             .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
         // DetailedAt has already debited permanent losses and pending repairs.
@@ -32,7 +77,8 @@ internal static class CampaignCommand
         var doctrine = FieldOperations.Doctrine(force, Count(EquipmentCategory.Tanks) + Count(EquipmentCategory.ArmoredVehicles),
             Count(EquipmentCategory.Artillery), Count(EquipmentCategory.Aircraft), force.ActivePersonnel ?? 0);
         if (fronts.Any(f => f.Condition?.Isolation >= 10) && force.Reserves > 0) doctrine = "Defence in depth";
-        var retraining = (int)(200 - 80 * practice - 60 * staff);
+        if (capacity is { GroundTraining: < .55 } && force.MobilizedPersonnel > 0) doctrine = "Defence in depth";
+        var retraining = (int)(200 - 80 * practice - 60 * staff - 25 * (resources?.Lessons ?? 0));
         var since = old?.DoctrineSince ?? old?.From ?? date;
         if (old != null && doctrine != old.Doctrine)
         {
@@ -45,12 +91,16 @@ internal static class CampaignCommand
             return Math.Clamp(.14 * Math.Min(3, enemy) + .32 * (1 - (f.Condition?.Delivery ?? .75)) +
                 .12 * (f.Condition?.Stress ?? 0) + .13 * (1 - command) + .1 * (1 - (resources?.ShellCoverage ?? 1)), 0, 1);
         }
-        var ordered = fronts.OrderByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort -
-            (18 + 24 * practice) * Risk(f) + (1 - staff) * 15 * RandomEventCalendar.Sample(seed, date, id, f.BattleId))
+        var experience = state.Disputes.Where(w => w.Involves(id) && w.WarSince != null && w.PeaceOn == null)
+            .SelectMany(w => w.EarlierWars ?? []).Where(e => e.EndedOn < date && e.Chronicle?.ServiceDeaths > 0)
+            .Sum(e => Math.Exp(-(date.DayNumber - e.EndedOn.DayNumber) / 3650d));
+        practice = Math.Min(1, practice + .15 * Math.Min(2, experience));
+        var ordered = fronts.OrderByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort + 32 * f.Urgency -
+            (18 + 24 * practice + 14 * (resources?.Lessons ?? 0)) * Risk(f) + (1 - staff) * 15 * RandomEventCalendar.Sample(seed, date, id, f.BattleId))
             .ThenBy(f => f.BattleId, StringComparer.Ordinal).ToArray();
         var axis = ordered[0];
         var war = state.Disputes.FirstOrDefault(w => w.Involves(id) && w.Battles.Any(b => b.Id == axis.BattleId));
-        var joint = war != null && war.Members().Any(p => p.CountryId == id || p.Ally == id);
+        var joint = war != null && (war.Members().Any(p => p.CountryId == id || p.Ally == id) || CampaignViability.Partners(war, id).Any());
         var delay = 1 + (int)(6 * (1 - staff) + 4 * (1 - command));
         var execute = date.AddDays(delay);
         // Allies work toward the same fortnightly window. A missed window costs time.

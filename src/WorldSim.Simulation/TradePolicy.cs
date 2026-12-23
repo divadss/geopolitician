@@ -32,6 +32,8 @@ internal sealed class TradePolicy
         {
             foreach (var response in dispute.Politics?.Responses ?? [])
                 if (response.Decision == "Economic sanctions") Consider(response.CountryId, response.Partner);
+            if (dispute.Initiator is { } actor && dispute.Chronicle?.Operation?.Posture == "Embargo")
+                Consider(actor, actor == dispute.SideA ? dispute.SideB : dispute.SideA);
             if (dispute.DomesticOpposition == null && dispute.Chronicle?.Days >= 30)
             {
                 Consider(dispute.SideA, dispute.SideB);

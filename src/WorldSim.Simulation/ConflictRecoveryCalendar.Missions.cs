@@ -89,7 +89,7 @@ internal sealed partial class ConflictRecoveryCalendar
         var result = DamageEquipment(force, date, EquipmentCategory.AircraftCarriers,
             sink ? 1 : 0, sink ? 0 : 1, out sunk, out disabled, major: roll < threshold + .2 * (1 - threshold));
         if (sunk + disabled == 0) return result;
-        var type = CarrierCapability.For(force.CountryId, (int)(navy.Decks.Sensors * 100));
+        var type = CarrierCapability.For(definition, force.CountryId, (int)(navy.Decks.Sensors * 100));
         var casualties = NavalCasualties(type.Capacity * 54, sunk, disabled, .3 + .55 * navy.Escorts, .045);
         var lostPlanes = 0;
         if (sunk > 0 && navy.Carriers > 0 && force.Composition?.CarrierAirGroups is { Length: > 0 } groups)

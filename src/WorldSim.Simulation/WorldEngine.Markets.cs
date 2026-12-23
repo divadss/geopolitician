@@ -25,7 +25,7 @@ public sealed partial class WorldEngine
     }
 
     private CrossBorder[] SettleExternal(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities)
+        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities, Dictionary<string, double> grants)
     {
         var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
@@ -92,6 +92,19 @@ public sealed partial class WorldEngine
                 accounts[_countryIndex[id]].Transfers += account.Net;
         foreach (var force in world.Security?.Defense ?? [])
             if (force.Burden is { } burden) accounts[_countryIndex[force.CountryId]].Transfers += burden.HostFeesUsd + burden.AidUsd + burden.ReparationsUsd;
+        // Bilateral grants are a debit and credit in the same currency.
+        // Each contributor pays once per monthly settlement.
+        foreach (var w in world.Security?.Disputes ?? [])
+        {
+            if (w.PeaceOn != null || w.Initiator is not { } sponsor ||
+                w.Chronicle?.Operation is not { Role: "Supply" or "Finance", Partner: { } beneficiary, StandDown: null } ||
+                !_countryIndex.TryGetValue(sponsor, out var from) || !_countryIndex.TryGetValue(beneficiary, out var to)) continue;
+            var grant = Math.Max(0, world.Security!.Defense.FirstOrDefault(f => f.CountryId == sponsor)?.ApprovedMonthlyBudget ?? 0)
+                * .005 / Rate(from);
+            grants[w.Id] = grant;
+            accounts[from].Transfers -= grant;
+            accounts[to].Transfers += grant;
+        }
         var strain = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
         // A bilateral deal is visible in both ledgers. Settle only the buyer's copy.
         foreach (var force in world.Security?.Defense ?? [])
@@ -260,7 +273,12 @@ public sealed partial class WorldEngine
             .Select(c => Math.Clamp((c.EconomyReport!.Crisis?.BankingStress ?? 0) +
                 10 * Math.Max(0, -(c.EconomyReport.QuarterGrowth ?? 0)) +
                 (c.EconomyReport.Funding?.Stress ?? 0), 0, 1)).DefaultIfEmpty().Average();
-        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities);
+        var grants = new Dictionary<string, double>();
+        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants);
+        if (grants.Count > 0 && world.Security is { } security)
+            world = world with { Security = security with { Disputes = [.. security.Disputes.Select(w =>
+                grants.TryGetValue(w.Id, out var paid) && w.Chronicle?.Operation is { } op
+                    ? w with { Chronicle = w.Chronicle with { Operation = op with { AidUsd = op.AidUsd + paid } } } : w)] } };
         partnerships = _scenario.Id == "world-2000" ? Partnerships(opening, world, flows) : null;
         var links = partnerships;
         var imf = OrganizationPolicy.Roster(_scenario, opening, "IMF");

@@ -204,6 +204,21 @@ internal sealed class StationCalendar(Scenario scenario)
         for (var i = 0; i < sites.Count; i++)
         {
             var site = sites[i];
+            if (site.Country == site.Host && state.Occupations?.Any(o => o.RegionId == site.Region &&
+                o.Sovereign == site.Country) == true)
+            {
+                changes.Remove((site.Country, site.Region, site.Branch));
+                if (site.Status != "Occupied")
+                    sites[i] = site with
+                    {
+                        Permanent = 0,
+                        Temporary = 0,
+                        Status = "Occupied",
+                        History = site.History.Add(new(date, "Occupied", 0))
+                    };
+                continue;
+            }
+            if (site.Status == "Occupied") sites[i] = site = site with { Status = "Closed", History = site.History.Add(new(date, "Closed", 0)) };
             if (!refreshed.Contains(site.Country)) continue;
             changes.Remove((site.Country, site.Region, site.Branch), out var current);
             var permanent = Math.Min(site.Capacity, current.Home);
@@ -212,7 +227,7 @@ internal sealed class StationCalendar(Scenario scenario)
             {
                 Permanent = permanent,
                 Temporary = current.Total - permanent,
-                Status = current.Total == 0 ? site.Status : permanent > 0 ? "Active" : "Temporary"
+                Status = current.Total == 0 ? "Closed" : permanent > 0 ? "Active" : "Temporary"
             };
         }
         foreach (var (id, current) in changes)

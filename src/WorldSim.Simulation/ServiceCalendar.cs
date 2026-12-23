@@ -50,7 +50,7 @@ internal static class ServiceCalendar
         // Ordinary turnover is taken only from uncommitted regular personnel. Trainees remain
         // in the civilian workforce until they enter the paid service roster two months later.
         var roster = ArmyFormations.For(force.Composition);
-        var home = roster.Where(g => g.Branch == MilitaryBranch.Land && g.Movement is null && g.Mission is null &&
+        var home = roster.Where(g => !MilitaryAccounting.Reservist(g) && g.Branch == MilitaryBranch.Land && g.Movement is null && g.Mission is null &&
             g.EquipmentPurchaseId is null && g.DetachmentOf is null && country.Regions.Any(r => r.Id == g.RegionId))
             .MaxBy(g => g.Personnel);
         var turnover = Math.Min(regular, (int)Math.Round(regular * (0.003 + (100 - morale) * 0.00002)));

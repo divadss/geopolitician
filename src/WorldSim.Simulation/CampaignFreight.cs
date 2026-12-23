@@ -77,6 +77,7 @@ internal static class CampaignFreight
         var dispatch = incoming.Scale(1 - voyage.Aboard);
         void Send(string? beach, int days, FieldCargo cargo, FreightLeg? leg = null)
         {
+            if (cargo.Tons <= 0) return;
             if (days == 0 && beach == null) immediate = immediate.Plus(cargo);
             else
             {
@@ -116,14 +117,20 @@ internal static class CampaignFreight
         FreightLeg? Leg(ArmyFormation g) => g.Mission?.Lift is { Mode: "port", Arrived: true } lift ?
             new(lift.Terminal, lift.ReceivingTerminal, day.Date, Math.Max(0, lift.VoyageDays - (lift.Onward?.Length ?? 0)),
                 lift.LandingBattle == null ? g.Mission.BattleId : null) : null;
-        if (!troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true })) Send(null, voyage.Days, dispatch);
+        var bridge = day.Bridges.GetValueOrDefault(country);
+        if (!troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true } ||
+            bridge != null && BridgeTransport.Bridge(g) && g.Mission!.Lift!.Arrived)) Send(null, voyage.Days, dispatch);
         else
         {
             var arrived = troops.Where(g => g.Mission?.Lift is not { Arrived: false, VoyageDays: > 0 }).ToArray();
             var total = arrived.Sum(g => g.Personnel);
             if (total == 0) return incoming;
-            foreach (var route in arrived.GroupBy(g => (Beach: Shore(g), Days: g.Mission?.Lift?.VoyageDays ?? 0, Leg: Leg(g))))
-                Send(route.Key.Beach, route.Key.Days, dispatch.Scale(route.Sum(g => g.Personnel) / (double)total), route.Key.Leg);
+            foreach (var route in arrived.GroupBy(g => (Beach: Shore(g), Days: g.Mission?.Lift?.VoyageDays ?? 0,
+                Leg: Leg(g), Share: bridge?.Share(g) ?? 1)))
+            {
+                var shipment = dispatch.Scale(route.Sum(g => g.Personnel) / (double)total);
+                Send(route.Key.Beach, route.Key.Days, bridge?.Allocate(shipment, route.Key.Share) ?? shipment, route.Key.Leg);
+            }
         }
         return immediate;
     }
@@ -229,7 +236,7 @@ internal static class CampaignFreight
             stock[region] = depot?.Stock ?? default;
             var access = day.SupplyCapacity(region);
             var voyage = sailing[region] = Voyage(troops, people);
-            var closed = day.Blocked(region) || previous?.WithdrawUntil > day.Date ||
+            var closed = day.Blocked(region) || front.Condition == null && previous?.WithdrawUntil > day.Date ||
                 front.Condition is { Isolation: > 0, Routes: 0 } && voyage.Days == 0;
             var home = day.Domestic(id, region) && !day.Contested.Contains(region) && !day.Severed(id).Contains(region) &&
                 !troops.Any(g => g.Mission?.Lift != null);
@@ -267,6 +274,8 @@ internal static class CampaignFreight
             }
         }
         RegionalOperations.Ration(budget, available, force.Deployment?.Theatres.SelectMany(t => t.Commands ?? []) ?? []);
+        var bridge = day.Bridges.GetValueOrDefault(id);
+        bridge?.Limit(budget, demand, loads);
         var total = budget.Values.Sum();
         var ratio = total > 0 ? Math.Clamp(available / total, 0, 1) : 0;
         var result = new Dictionary<string, RegionalWarehouse>();
@@ -278,8 +287,10 @@ internal static class CampaignFreight
             var incoming = missing.Scale(Math.Clamp(budget[region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
             spent += (incoming.Tons + fromDepot.Tons) / StandardLoad;
             var pending = (prior.GetValueOrDefault(region)?.Warehouse?.OnRoute ?? []).ToBuilder();
+            var unshipped = bridge?.Unshipped ?? 0;
             incoming = Dispatch(day, id, loads[region], sailing[region], incoming, pending,
                 cargo[region].Scale(sailing[region].Aboard));
+            if (bridge != null) spent -= (bridge.Unshipped - unshipped) / StandardLoad;
             double shoreTons = 0;
             if (paths.Contains(region)) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
             result[region] = CampaignModel.Consume(stock[region], incoming, local[region], cargo[region],

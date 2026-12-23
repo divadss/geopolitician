@@ -9,8 +9,8 @@ internal sealed partial class FieldOperations
     {
         var result = (basic.Equipment ?? []).Where(e => EquipmentRoster.UsesFleetRegister(e.Category) &&
             (e.OpposingCategory == null || EquipmentRoster.UsesFleetRegister(e.OpposingCategory.Value))).ToList();
-        var left = (a.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => l.Type!.Value);
-        var right = (b.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => l.Type!.Value);
+        var left = (a.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => AircraftMix.Transport(l.Type) ? EquipmentType.TransportAircraft : l.Type!.Value);
+        var right = (b.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => AircraftMix.Transport(l.Type) ? EquipmentType.TransportAircraft : l.Type!.Value);
         foreach (var type in left.Select(g => g.Key).Union(right.Select(g => g.Key)).Order())
         {
             var limit = type is EquipmentType.TransportAircraft or EquipmentType.ReconnaissanceAircraft ? 1 : 4;
@@ -59,10 +59,11 @@ internal sealed partial class FieldOperations
             };
             var rate = vulnerability * (1 + isolation + own.Fatigue) * (1.16 - .36 * lot.Power);
             var hits = Math.Min(active, Roll(active * engaged * rate * contact * pressure, "battle"));
-            var failures = Roll((active - hits) * engaged * .00058 * (1 + lot.Age / 20 + report.Exposure +
-                (1 - report.Service) * 2) * line.Intensity, "wear");
+            var failures = Math.Min(active - hits, Roll((active - hits) * engaged * .00058 * (1 + lot.Age / 20 + report.Exposure +
+                (1 - report.Service) * 2) * line.Intensity, "wear"));
             if (hits + failures == 0) continue;
-            var abandoned = Roll(hits * isolation * (1 - rescue) * .68, "left");
+            var retreat = Unit(line.Sectors.Average(x => x.Momentum) * (left ? -1 : 1));
+            var abandoned = Roll(hits * Unit(isolation + retreat) * (1 - rescue) * .68, "left");
             var destroyed = Roll((hits - abandoned) * (.49 - .2 * rescue + .08 * enemy.Air), "lost");
             var repair = hits - abandoned - destroyed;
             var heavy = Roll(repair * (.34 - .14 * rescue), "heavy");
@@ -119,13 +120,17 @@ internal sealed partial class FieldOperations
         var free = built;
         var shops = new Dictionary<(string, int), WorkshopLot>();
         var repaired = 0;
+        var stripped = 0;
         var legacy = row.InRepair;
         foreach (var old in row.Workshops ?? [])
         {
             legacy -= old.Repairs;
-            var next = Service(old, supply, skill, free);
-            repaired += old.Repairs - next.Repairs;
-            free -= old.Missing - next.Missing;
+            var donor = supply < .35 && old.Heavy > 0 && old.Light + old.Medium > 0 && old.Progress < 1 && skill > .2 ? 1 : 0;
+            stripped += donor;
+            var input = old with { Heavy = old.Heavy - donor, Missing = old.Missing + donor, Progress = old.Progress + donor * 2 };
+            var next = Service(input, supply, skill, Math.Min(old.Missing, free));
+            repaired += input.Repairs - next.Repairs;
+            free -= input.Missing - next.Missing;
             shops[(old.Role, old.Grade)] = next;
         }
         var progress = row.RepairCredit + legacy * (.01 + .06 * supply) * (.25 + .75 * skill);
@@ -146,12 +151,13 @@ internal sealed partial class FieldOperations
             On = date,
             Workshops = [.. shops.Values],
             Repaired = row.Repaired + repaired,
-            InRepair = row.InRepair - repaired + losses.Sum(x => x.Damaged),
+            Cannibalized = row.Cannibalized + stripped,
+            InRepair = row.InRepair - stripped - repaired + losses.Sum(x => x.Damaged),
             RepairCredit = progress >= legacy ? 0 : progress - Math.Floor(progress),
             MajorRepairs = shops.Values.Sum(x => x.Heavy),
             Replaced = row.Replaced + built,
             ReplacementCredit = built == deficit ? 0 : credit - built,
-            Destroyed = row.Destroyed + losses.Sum(x => x.Destroyed),
+            Destroyed = row.Destroyed + stripped + losses.Sum(x => x.Destroyed),
             Abandoned = row.Abandoned + losses.Sum(x => x.Abandoned),
             Salvaged = row.Salvaged + captures.Sum(x => x.Abandoned)
         };

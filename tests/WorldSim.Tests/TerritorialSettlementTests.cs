@@ -110,7 +110,19 @@ public sealed class TerritorialSettlementTests
             var before = scenario.Security!.EquipmentEstimates![parent];
             Assert.Equal(before.Tanks, equipment[parent].Tanks + equipment[id].Tanks);
             Assert.Equal(before.Aircraft, equipment[parent].Aircraft + equipment[id].Aircraft);
+            foreach (var role in Enum.GetValues<EquipmentType>())
+                Assert.Equal(before.Airframes!.Count(role),
+                    equipment[parent].Airframes!.Count(role) + equipment[id].Airframes!.Count(role));
             Assert.Equal(before.Warships, equipment[parent].Warships + equipment[id].Warships);
+            static int[] Hardware(EquipmentEstimate e)
+            {
+                var g = e.Ground!;
+                var f = e.Fleet!;
+                return [g.Main, g.Light, g.Fighting, g.Personnel, g.Scout, g.Towed, g.SelfPropelled, g.Rocket,
+                    f.Corvettes, f.Frigates, f.Destroyers, f.Cruisers, f.Replenishment, f.Sweepers, f.Patrol,
+                    f.Landing, f.Auxiliary, f.Diesel, f.NuclearAttack, f.Strategic, f.CoastalSubs, f.DeckSlots, f.NuclearCarriers];
+            }
+            Assert.Equal(Hardware(before), Hardware(equipment[parent]).Zip(Hardware(equipment[id]), (x, y) => x + y));
             Assert.DoesNotContain(scenario.Countries, c => c.Id == id);
             Assert.Contains(id, OrganizationPolicy.Roster(revised, result, "UN"));
             if (id == "MNE") Assert.Contains("SRB", OrganizationPolicy.Roster(revised, result, "UN"));

@@ -21,7 +21,8 @@ internal sealed partial class ConflictRecoveryCalendar
             var g = groups[i];
             if (claim.Formation != null && g.Id != claim.Formation) continue;
             if (g.Branch != claim.Branch) continue;
-            var located = claim.Incident != null && claim.Formation != null;
+            var located = claim.Formation != null && (claim.Incident != null ||
+                claim.Cause == "occupation" && g.Mission?.Lift is { Arrived: true } && g.Mission.RegionId == claim.Region);
             if (!located && ((g.Movement != null) != (claim.Cause == "march") ||
                 claim.Cause == "march" && (claim.Formation == null || g.Movement?.Purpose != MarchPurpose.Deployment) || claim.Region != null && g.RegionId != claim.Region)) continue;
             if (claim.Campaign != null)
@@ -117,6 +118,36 @@ internal sealed partial class ConflictRecoveryCalendar
     internal static int CrewSize(int personnel, double hulls) =>
         Math.Clamp((int)(.42 * personnel / Math.Max(1, hulls)), 12, 275);
 
+    // A contested landing requires an area screen as well as close escort.
+    // Use the effective surface pool here and when converting back to hulls.
+    internal static double EscortShare(int landed, double hulls, double readiness)
+    {
+        if (landed <= 0 || hulls <= 0) return 0;
+        var screen = 2 + Math.Ceiling(landed / 300d);
+        return Math.Min(screen / hulls, .46 * (.5 + readiness / 200));
+    }
+
+    // Sample hull classes without replacement within the engagement. A single
+    // large ship can have a much larger crew than the fleet-wide average.
+    internal static int AffectedCrew(NavalCapabilities fleet, int hits, int average, Func<int, double> draw)
+    {
+        if (hits == 0 || fleet.Combatants == 0) return average;
+        Span<int> remaining = [fleet.Corvettes, fleet.Frigates, fleet.Destroyers, fleet.Cruisers];
+        ReadOnlySpan<int> complement = [90, 195, 315, 720];
+        var total = 0;
+        var count = Math.Min(hits, fleet.Combatants);
+        for (var i = 0; i < count; i++)
+        {
+            var pick = (int)(draw(i) * (fleet.Combatants - i));
+            var slot = 0;
+            while (slot < 3 && pick >= remaining[slot]) pick -= remaining[slot++];
+            remaining[slot]--;
+            total += complement[slot];
+        }
+        var crew = total / (double)count;
+        return (int)Math.Round((Math.Min(crew, average * 3d) * count + average * (hits - count)) / hits);
+    }
+
     // A land battle supplied by two opposing beachheads may have no standing
     // overseas campaign. Resolve only the escorts of the active sea bridges.
     internal static int EscortedStrength(DefenseState force, string battle) =>
@@ -186,12 +217,11 @@ internal sealed partial class ConflictRecoveryCalendar
             bool Leads(string id) => id == campaign.Defender || id == war.Initiator ||
                 war.Partners?.Any(p => p.CountryId == id && p.JointDeclaration) == true;
             bool Attacking(string id) => campaign.Initiators.Contains(id);
-            double Participation(DefenseState f)
+            double Participation(DefenseState f, double hulls)
             {
                 var mandate = (Leads(f.CountryId) ? .22 : .065) * (.5 + f.Readiness / 200);
                 if (island)
-                    return Math.Min(mandate, Math.Ceiling(EscortedStrength(f, campaign.Id) / 450d) /
-                        Math.Max(1, OverseasCalendar.Fleet(f)));
+                    return EscortShare(EscortedStrength(f, campaign.Id), hulls, f.Readiness);
                 if (!sea || campaign.Theatre == null || f.Composition == null) return mandate;
                 var deployed = ArmyFormations.For(f.Composition).Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                     g.Mission.Lift is { Mode: "port", Arrived: true }).Sum(g => g.Personnel);
@@ -210,8 +240,14 @@ internal sealed partial class ConflictRecoveryCalendar
                     var capability = NavalCapabilities.Read(definition, navy, date);
                     var home = !Attacking(id);
                     var strength = .4 * power + .6 * Math.Pow(capability.Control(home), 2);
-                    powers[id] = (hulls, strength * Participation(navy) * (.3 + navy.Readiness * .007));
+                    powers[id] = (hulls, strength * Participation(navy, hulls) * (.3 + navy.Readiness * .007));
                 }
+            // Resolve both sides from the same pre-contact inventory.
+            var flights = new Dictionary<string, ExpeditionAir>();
+            if (!sea)
+                foreach (var id in campaign.Engaged)
+                    if (ExpeditionAir.Prepare(definition, _patrolRoutes, defense[index[id]], date,
+                        campaign.Destination ?? campaign.Theatre?.Coast) is { } flight) flights[id] = flight;
             var offensive = powers.Where(p => Attacking(p.Key)).Sum(p => p.Value.Power);
             var defensive = powers.Where(p => !Attacking(p.Key)).Sum(p => p.Value.Power);
             foreach (var country in campaign.Engaged)
@@ -222,7 +258,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 var risk = Math.Clamp(1.38 - force.Readiness / 160 - .45 * balance +
                     .28 * (1 - (force.Stores?.Availability ?? 1)), .45, 1.85);
                 var groups = ArmyFormations.For(force.Composition);
-                var fraction = Participation(force);
+                var fraction = Participation(force, powers.GetValueOrDefault(country).Hulls);
                 if (sea)
                 {
                     if (!powers.TryGetValue(country, out var presence)) continue;
@@ -315,7 +351,8 @@ internal sealed partial class ConflictRecoveryCalendar
                     };
                     modified = true;
                     var rescue = RescueAccess(force.Readiness, force.Stores?.Availability ?? 1, balance, deployed, sunk, damaged);
-                    var casualties = NavalCasualties(crew, sunk, damaged, rescue, .06 + .15 * Sample(country + "/damage"));
+                    var hitCrew = AffectedCrew(capability, sunk + damaged, crew, i => Sample(country + "/complement/" + i));
+                    var casualties = NavalCasualties(hitCrew, sunk, damaged, rescue, .06 + .15 * Sample(country + "/damage"));
                     claims.Add(new(war.Id, country, MilitaryBranch.Navy, casualties.Count,
                         casualties.FatalShare, Sunk: sunk, Damaged: damaged));
                     var passengers = island ? 0 : groups.Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
@@ -333,32 +370,29 @@ internal sealed partial class ConflictRecoveryCalendar
                 }
                 else
                 {
-                    var site = groups.Where(g => g.Branch == MilitaryBranch.Air && g.Movement == null && g.Mission == null)
-                        .MaxBy(g => g.Personnel);
-                    if (site == null) continue;
-                    var roster = EquipmentRoster.DetailedAt(definition, country, date, force);
-                    var ready = EquipmentRoster.ForRegion(roster, force.Composition, site.RegionId)
-                        .Concat(EquipmentRoster.PurchasesAt(force, date, site.RegionId))
-                        .Where(e => e.Category == EquipmentCategory.Aircraft)
-                        .SelectMany(e => (e.Groups ?? (e.Type == EquipmentType.Fighters && e.Level.HasValue ?
-                            new EquipmentTechGroup[] { new(EquipmentType.Fighters, e.Count ?? 0, e.Level.Value) } : []))
-                            .Where(g => g.Type == EquipmentType.Fighters && (g.ReadyCount ?? g.Count) > 0)
-                            .Select(g => (e.Model, e.Purchased, g.TechPower, Count: g.ReadyCount ?? g.Count))).ToArray();
-                    var sorties = Math.Min(site.Personnel, Math.Ceiling(ready.Sum(g => g.Count) * fraction * StrikeOperations.Availability(force, site.RegionId, date)));
-                    var lost = (int)Math.Min(sorties, Math.Floor(sorties * .045 * tempo * risk + Sample(country + "/air")));
+                    if (!flights.TryGetValue(country, out var flight)) continue;
+                    var enemies = flights.Where(p => Attacking(p.Key) != Attacking(country)).ToArray();
+                    var opposing = enemies.Sum(p => p.Value.Sorties);
+                    if (opposing == 0) continue;
+                    var friendly = flights.Values.Sum(f => f.Sorties) - opposing;
+                    var quality = enemies.Sum(p => p.Value.Quality * p.Value.Sorties) / opposing;
+                    var lost = flight.Losses(friendly, opposing, quality, tempo, Sample(country + "/air"));
+                    force = StrikeOperations.Spend(force, date, flight.Sorties, false);
+                    defense[index[country]] = force;
+                    modified = true;
                     if (lost == 0) continue;
                     var misses = lost;
                     var aircraft = (force.AircraftLosses ?? []).ToBuilder();
-                    foreach (var group in ready)
+                    foreach (var group in flight.Aircraft)
                     {
                         var count = Math.Min(group.Count, misses);
-                        aircraft.Add(new(date, site.RegionId, EquipmentType.Fighters, group.TechPower, group.Model, group.Purchased, count));
+                        aircraft.Add(group with { Count = count });
                         misses -= count;
                         if (misses == 0) break;
                     }
                     defense[index[country]] = force with { AircraftLosses = aircraft.ToImmutable() };
                     modified = true;
-                    claims.Add(new(war.Id, country, MilitaryBranch.Air, lost, .55, site.RegionId, Aircraft: lost));
+                    claims.Add(new(war.Id, country, MilitaryBranch.Air, lost, .55, flight.Region, Aircraft: lost));
                 }
             }
         }
@@ -379,6 +413,6 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         state = modified ? state with { Defense = defense.ToImmutable() } : state;
-        return MissionLosses(BaseAndFieldLosses(state, date, claims), date, claims);
+        return MissionLosses(BaseAndFieldLosses(LostBases(state, date, claims), date, claims), date, claims);
     }
 }

@@ -1042,7 +1042,8 @@ public sealed class SecurityTests
         var engine = new WorldEngine(scenario);
         var day = engine.Advance(engine.Create(), false);
         Assert.Equal(scenario.Countries.Length, rules.EquipmentEstimates!.Count);
-        Assert.Equal(140, rules.EquipmentEstimates["SRB"].ArmoredVehicles);
+        // The federal opening inventory combines the Serbian and Montenegrin rows.
+        Assert.Equal(865 + 20, rules.EquipmentEstimates["SRB"].ArmoredVehicles);
         Assert.Empty(EquipmentRoster.DetailedAt(rules, "USA", scenario.Start.AddDays(-1)));
 
         foreach (var country in scenario.Countries)
@@ -1063,11 +1064,11 @@ public sealed class SecurityTests
 
         var usa = EquipmentRoster.DetailedAt(rules, "USA", day.Date);
         var aircraft = Assert.Single(usa, item => item.Category == EquipmentCategory.Aircraft);
-        Assert.Equal(8000, aircraft.Count);
+        Assert.Equal(15647, aircraft.Count);
         Assert.Equal(3560, aircraft.Groups!.Where(group => group.Type is EquipmentType.Bombers or EquipmentType.Fighters)
             .Sum(group => group.Count));
-        Assert.Equal(400, aircraft.Groups!.Where(group => group.Type == EquipmentType.AttackHelicopters).Sum(group => group.Count));
-        Assert.Equal(6, aircraft.Groups!.DistinctBy(group => group.Type).Count());
+        Assert.Equal(1407, aircraft.Groups!.Where(group => group.Type == EquipmentType.AttackHelicopters).Sum(group => group.Count));
+        Assert.Equal(13, aircraft.Groups!.DistinctBy(group => group.Type).Count());
 
         var usaTanks = Assert.Single(usa, item => item.Category == EquipmentCategory.Tanks);
         var uganda = EquipmentRoster.DetailedAt(rules, "UGA", day.Date);
@@ -1149,14 +1150,16 @@ public sealed class SecurityTests
         }
         var initial = National(before, first.Security!);
         var revised = National(after, updated.Security!);
-        Assert.Equal(18, initial.UnitsB!.Value / Share(before, "ERI"), 10);
-        Assert.Equal(18, revised.UnitsB!.Value / Share(after, "ERI"), 10);
+        // Both dated totals inherit the all-main-tank mix from the national register.
+        Assert.Equal(0, rules.EquipmentEstimates!["ERI"].Ground!.Light);
+        Assert.Equal(20, initial.UnitsB!.Value / Share(before, "ERI"), 10);
+        Assert.Equal(20, revised.UnitsB!.Value / Share(after, "ERI"), 10);
         Assert.True(revised.SideB / revised.UnitsB > initial.SideB / initial.UnitsB);
         foreach (var (day, comparison) in new[] { (before, openingTanks), (after, match) })
         {
             var ready = day.Line!.Right.Report!.Lots.Where(l => l.Type == EquipmentType.MainBattleTanks).Sum(l => l.Ready);
             Assert.Equal(ready, comparison.UnitsB!.Value);
-            Assert.True(ready <= Math.Floor(18 * Share(day, "ERI")));
+            Assert.True(ready <= Math.Floor(20 * Share(day, "ERI")));
         }
     }
 

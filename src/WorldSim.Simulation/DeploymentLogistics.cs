@@ -128,7 +128,9 @@ internal static class DeploymentLogistics
         {
             var personnel = demand.GetValueOrDefault(region);
             var previous = prior.GetValueOrDefault(region);
-            if (previous?.WithdrawUntil is { } until && until > date)
+            // A review freezes reinforcements, but soldiers still in contact need supplies.
+            var inField = personnel > 0 && fronts?.Any(f => f.RegionId == region && f.Condition != null) == true;
+            if (previous?.WithdrawUntil is { } until && until > date && !inField)
             {
                 var paused = previous.Warehouse;
                 if (paused is { ShoreTons: > 0 }) paused = paused with { ShoreTons = 0 };
@@ -145,14 +147,14 @@ internal static class DeploymentLogistics
             var warehouse = warehouses?.GetValueOrDefault(region);
             var coverage = warehouse?.Coverage ?? supplied / personnel;
             var shortfallDays = coverage < policy.MinimumCoverage ? (previous?.ConsecutiveShortfallDays ?? 0) + 1 : 0;
-            DateOnly? withdrawUntil = null;
-            if (shortfallDays >= policy.ShortfallDays)
+            DateOnly? withdrawUntil = previous?.WithdrawUntil > date ? previous.WithdrawUntil : null;
+            if (shortfallDays >= policy.ShortfallDays && withdrawUntil == null)
             {
                 withdrawUntil = date.AddDays(Math.Min(policy.ReviewDays, DateOnly.MaxValue.DayNumber - date.DayNumber));
                 shortfallDays = 0;
                 Report("deployment_supply_withdrawal", "Government withdraws an unsustainable deployment",
                     FormattableString.Invariant($"The deployment received {coverage:P0} of its supply requirement. Assignments are suspended until {withdrawUntil:yyyy-MM-dd}."));
-                supplied = coverage = 0;
+                if (!inField) supplied = coverage = 0;
             }
             else if (shortfallDays == 1)
             {

@@ -5,6 +5,19 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
+    // Refine uniformly so average territorial control is invariant. Split
+    // integer strengths exactly and keep isolation clocks on both halves.
+    internal static ImmutableArray<ContactSector> Subdivide(ImmutableArray<ContactSector> line)
+    {
+        var result = ImmutableArray.CreateBuilder<ContactSector>(2 * line.Length);
+        foreach (var lane in line)
+        {
+            result.Add(lane with { EngagedA = lane.EngagedA / 2, EngagedB = lane.EngagedB / 2 });
+            result.Add(lane with { EngagedA = lane.EngagedA - lane.EngagedA / 2, EngagedB = lane.EngagedB - lane.EngagedB / 2 });
+        }
+        return result.MoveToImmutable();
+    }
+
     internal static double FuelDemand(double intensity, double movement, int vehicles, int personnel) =>
         (.09 + .24 * intensity + .56 * Unit(movement)) * (.65 + Unit(vehicles * 20d / personnel));
 

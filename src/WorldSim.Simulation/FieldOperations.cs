@@ -15,6 +15,14 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
     private readonly HashSet<string> airfields = (network.Airfields ?? []).ToHashSet();
     private readonly FormationRoutes routes = new(scenario, network);
 
+    // A replacement depot needs recruits and a short approach to the fighting.
+    // The march planner still validates actual routes, access and funding.
+    internal double DepotScore(RegionDefinition region, IEnumerable<string> fronts)
+    {
+        var distance = fronts.Where(regions.ContainsKey).Select(r => routes.Distance(region.Id, r)).DefaultIfEmpty(0).Min();
+        return Math.Sqrt(region.Population) / (1 + distance / 450d);
+    }
+
     private static double Unit(double x) => Math.Clamp(x, 0, 1);
     private double Draw(string id, DateOnly on, string key) => RandomEventCalendar.Sample(scenario.EventSeed, on, id, key);
 
@@ -35,7 +43,9 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
         var limit = CampaignModel.FrontLimit(lead?.ActivePersonnel ?? 0, WarEffort.Pressure(war),
             Math.Max(2, war.Battles.SelectMany(b => land[b.RegionId]).Distinct().Count()),
             war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.OfficerShortage ?? 0);
-        var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.CessionOn == null && o.WithdrawalOn == null).ToArray();
+        // RegionalConflicts manages local occupations with their actual belligerents.
+        var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.CessionOn == null &&
+            o.WithdrawalOn == null && !war.Battles.Any(b => b.Id == o.BattleId && b.LocalParties != null)).ToArray();
         if (held.Length == 0)
         {
             // Extend a supplied border laterally. Only connected enemy territory

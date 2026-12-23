@@ -6,6 +6,9 @@ retirement are different milestones. This pass uses commissioned hulls around
 1 January 2000 with operational exclusions noted below. There is no ship identity
 or historical schedule forcing later fleet totals. See the [research log](../../data/research/PROGRESS.tsv).
 
+The [current inventory](hardware-2000.md) supersedes the older percentage assignments and uses
+national role counts. The earlier campaign results below describe the calibration at the time of collection.
+
 ## Opening stock and role assignments
 
 * The [Congressional Research Service, RL32665, historical table](https://www.congress.gov/crs_external_products/RL/PDF/RL32665/RL32665.421.pdf)
@@ -17,9 +20,8 @@ or historical schedule forcing later fleet totals. See the [research log](../../
   [51 Los Angeles](https://en.wikipedia.org/wiki/Los_Angeles-class_submarine),
   [four Sturgeon including special use](https://en.wikipedia.org/wiki/List_of_Sturgeon-class_submarines)
   and [two Seawolf](https://en.wikipedia.org/wiki/Seawolf-class_submarine).
-  The 57 nonstrategic hulls share one nuclear attack category. The drop from
-  18 to 14 strategic assignments in 2003–04 approximates conversions. Converted
-  boats share the attack category and conversion downtime is omitted.
+  The 57 nonstrategic hulls share one nuclear attack category. Later historical conversions are not scheduled.
+  The surviving submarine pool is allocated by opening role shares.
 * This leaves 242 US surface ships including [12 flight decks](https://en.wikipedia.org/wiki/List_of_aircraft_carriers_of_the_United_States_Navy).
   Nine used nuclear power. The model weights operational tempo and endurance by
   propulsion share. The 128 warships in the register include those 12 decks and
@@ -27,8 +29,8 @@ or historical schedule forcing later fleet totals. See the [research log](../../
   [28 Burke](https://en.wikipedia.org/wiki/List_of_Arleigh_Burke-class_destroyers)
   and [24 Spruance destroyers](https://en.wikipedia.org/wiki/Spruance-class_destroyer),
   and [37 Perry frigates](https://en.wikipedia.org/wiki/Oliver_Hazard_Perry-class_frigate).
-  Surviving combatants preserve these relative weights. The partition of the
-  remaining 114 hulls into support, patrol and mine clearance is a model assumption.
+  Surviving combatants preserve these relative weights. The other 114 hulls comprise 13 patrol, 21 replenishment,
+  21 mine warfare, 38 landing and 21 other support ships as a scenario allocation.
 * The [Japanese NIDS review, p. 188](https://www.nids.mod.go.jp/english/publication/east-asian/pdf/2000/east-asian_e2000_5.pdf)
   describes about 60 North Korean small submarines. Add a working stock of
   [20 Romeo boats](https://en.wikipedia.org/wiki/Romeo-class_submarine).
@@ -41,8 +43,7 @@ or historical schedule forcing later fleet totals. See the [research log](../../
   and four strategic boats. China has [five Type 091](https://en.wikipedia.org/wiki/Type_091_submarine)
   in the attack role. The total Chinese inventory remains a scenario input.
   [Thailand's Matador availability](https://en.wikipedia.org/wiki/HTMS_Chakri_Naruebet)
-  limits the deck to one usable fighter and zero from 2006. This is a simplified
-  cap on air group assignments even if the country later buys more shore fighters.
+  informs the opening qualification limit. Readiness and refits determine later assignments.
 
 Additional submarine counts use service histories as proxies for availability.
 

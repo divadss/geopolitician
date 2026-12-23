@@ -136,6 +136,7 @@ public sealed partial record FieldInventory(EquipmentCategory Category, DateOnly
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Salvaged { get; init; }
+    public int Cannibalized { get; init; }
     // Subset of InRepair. Older saves have only ordinary work outstanding.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int MajorRepairs { get; init; }

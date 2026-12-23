@@ -37,9 +37,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             groundLimit = limit - (int)Math.Min(limit * .25, loading);
             return groundLimit.Value;
         }
-        var fronts = hasGovernment ? requests.Where(item => item.Commitment > 0 &&
-            // Order a withdrawal only when a route home is available. A cut-off group stays on the roster.
-            !(item.Condition is { Isolation: >= 14, Ammunition: < .15, Routes: > 0 } && item.MayEnter)).DistinctBy(item => item.BattleId).ToArray() : [];
+        var fronts = hasGovernment ? requests.Where(item => item.Commitment > 0).DistinctBy(item => item.BattleId).ToArray() : [];
         // Stagger routine voyages by country. Derive the rotation from the game
         // calendar so a saved game does not need a separate schedule.
         var elapsed = date.DayNumber - scenario.Start.DayNumber;
@@ -116,7 +114,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     b.Id == mission.BattleId && b.ClosedOn == date.AddDays(-1)));
             firstDay = security.Disputes.Any(w => w.PeaceOn == null && w.Battles.Any(b =>
                 b.Id == mission.BattleId && b.Line != null && b.ClosedOn == date.AddDays(-1) &&
-                (w.SideA == force.CountryId ? b.Score : -b.Score) == 100));
+                (b.Score == 100 ? b.LocalParties?.SideA ?? w.SideA :
+                    b.Score == -100 ? b.LocalParties?.SideB ?? w.SideB : null) == force.CountryId));
             return firstDay;
         }
         var moving = groups.Where(item => item.Movement is not null).Sum(item => (double)item.Personnel);
@@ -148,12 +147,14 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         }
         if (policy != null && force.DeploymentSupply != null && orders.Length > 0)
         {
-            foreach (var region in force.DeploymentSupply.Regions.Where(r => r.ConsecutiveShortfallDays > 0))
+            foreach (var region in force.DeploymentSupply.Regions.Where(r => r.ConsecutiveShortfallDays > 0 || r.WithdrawUntil > date))
             {
                 var front = fronts.FirstOrDefault(f => f.RegionId == region.RegionId && Order(f) is { Phase: not "Withdraw" });
                 if (front.BattleId == null) continue;
                 var count = Thin(groups, front, region, policy, date, g =>
-                    routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null);
+                    routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null, GroundLimit(policy));
+                if (region.WithdrawUntil > date && count > 0)
+                    groundLimit = Math.Max(0, GroundLimit(policy) - (int)Math.Ceiling(1.5 * count));
                 if (count == 0) continue;
                 changed = true;
                 events.Add(new($"{date:yyyyMMdd}/relief/{force.CountryId}/{front.BattleId}",
@@ -215,9 +216,17 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             var exposed = groups.Where(g => g.Branch == MilitaryBranch.Land && g.Mission?.BattleId == order.Battle &&
                 g.Mission.Lift == null && g.RegionId != g.Home).OrderByDescending(g => g.Fatigue)
                 .ThenBy(g => g.Id, StringComparer.Ordinal).ToArray();
-            foreach (var g in exposed.Take(Math.Max(1, exposed.Length - 1)))
-                if (routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) != null)
-                    withdrawing.Add(g.Id);
+            var left = exposed.Sum(g => g.Personnel);
+            var quota = left * .45;
+            foreach (var g in exposed)
+            {
+                if (quota <= 0 || traffic.Blocked(g.RegionId)) continue;
+                if (routes.Find(g, g.Home, accessible, date: date, transit: Access(true).Allowed) == null) continue;
+                var capacity = traffic.Marches?.Capacity(g.RegionId) ?? left;
+                if (capacity <= 0) continue;
+                withdrawing.Add(g.Id);
+                quota = Math.Min(quota, capacity) - g.Personnel;
+            }
         }
         for (var index = 0; index < groups.Count; index++)
         {
@@ -268,7 +277,12 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 }
                 else if (firstDay && !_microRegions.Contains(group.RegionId) && group.Personnel >= 10)
                 {
-                    var keep = Math.Min(4000, (group.Personnel + 9) / 10);
+                    var area = scenario.Countries.SelectMany(c => c.Regions).First(r => r.Id == group.RegionId);
+                    var required = OccupationSecurity.Required(area, security.Occupations?.FirstOrDefault(o =>
+                        o.RegionId == area.Id)?.Resistance ?? 0);
+                    var remaining = required - groups.Where(g => g.RegionId == group.RegionId &&
+                        g.Id.EndsWith("/garrison", StringComparison.Ordinal)).Sum(g => g.Personnel);
+                    var keep = Math.Min(group.Personnel - 1, Math.Max(1, remaining));
                     groups.Add(group with
                     {
                         Id = group.Id + "/garrison",
@@ -287,7 +301,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 }
             }
             if (group.Mission is { } mission && (withdrawing.Contains(group.Id) || !holding && !fronts.Any(item => item.BattleId == mission.BattleId) ||
-                DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date)))
+                DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date) &&
+                !(group.Branch == MilitaryBranch.Land && group.RegionId == mission.RegionId &&
+                    fronts.Any(f => f.BattleId == mission.BattleId && f.Condition != null))))
             {
                 group = group with
                 {

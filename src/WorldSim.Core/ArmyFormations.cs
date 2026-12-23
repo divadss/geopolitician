@@ -46,6 +46,10 @@ public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int L
     public string? LandingBattle { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int VoyageDays { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? AdvancedOn { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? OrderedOn { get; init; }
     // Unfinished march to the departure terminal, before any seats are booked.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<string>? Approach { get; init; }

@@ -5816,6 +5816,7 @@
         "GBR",
         "USA"
       ],
+      "excludedRegions": ["FLK"],
       "source": "natoTreaty"
     },
     {

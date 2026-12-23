@@ -3,7 +3,13 @@ using System.Collections.Immutable;
 namespace WorldSim.Core;
 
 // Per-episode observations and adopted positions. Progress is a percentage of the stated objective.
-public sealed record WarObjective(string Goal, string? Region, double Priority, double Progress);
+public sealed record WarObjective(string Goal, string? Region, double Priority, double Progress)
+{
+    public int StartDays { get; init; }
+    public int StartSeaDays { get; init; }
+    public double StartWeakening { get; init; }
+    public double StartControl { get; init; }
+}
 public sealed record EntryConditions(int Personnel, double Output, double EnemyStrength, double EnemyOutput,
     string? EnemyRegime, double DebtRatio, int Allies);
 [Flags]
@@ -27,6 +33,7 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
     public DateOnly? ContinueUntil { get; init; }
     public double MilitaryStrain { get; init; }
     public double EconomicStrain { get; init; }
+    public int LowSupportMonths { get; init; }
     public double PoliticalStrain { get; init; }
 }
 public sealed record SettlementBid(DateOnly On, string Author, double ShareA, bool Observers,

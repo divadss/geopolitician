@@ -1514,6 +1514,8 @@ export interface MilitaryMarker {
 export type EquipmentCategory = 'Tanks' | 'ArmoredVehicles' | 'Aircraft' | 'SurfaceShips' | 'AircraftCarriers' | 'Submarines' | 'Artillery'
 export type EquipmentType = 'MainBattleTanks' | 'LightTanks' | 'InfantryFightingVehicles' | 'ArmoredPersonnelCarriers'
   | 'ArmoredReconnaissanceVehicles' | 'TowedArtillery' | 'SelfPropelledArtillery' | 'RocketArtillery' | 'Bombers'
+  | 'LightTransport' | 'TacticalTransport' | 'HeavyTransport' | 'OutsizeTransport'
+  | 'TankerAircraft' | 'EarlyWarningAircraft' | 'UtilityAircraft' | 'SupportHelicopters'
   | 'Fighters' | 'TransportAircraft' | 'TrainerAircraft' | 'ReconnaissanceAircraft' | 'AttackHelicopters'
   | 'SurfaceCombatants' | 'PatrolAndSupportShips' | 'AircraftCarriers' | 'Submarines'
 export interface ArmyEquipment {
@@ -1656,6 +1658,20 @@ export interface WarStrategy {
     reparationsUsd: number; response: string
   }[]
 }
+export interface SupplyPath { country: string; mode: string; regions: string[] }
+export interface CampaignReview {
+  command?: { leader: string; friction: number; members: { country: string; role: string; hub?: string; claim?: string; priority: boolean }[] }
+  stage?: string; settlementBarrier?: string; deliveredKits?: number; volunteers?: number; aidUsd?: number
+  deployments?: { country: string; front: number; travelling: number; waiting: number; constraint?: string;
+    nationalUsed: number; nationalCapacity: number; cargoInTransit: number; supplyInTransit: number }[]
+  activity?: { month: string; killed: number; peakDeployed: number; fronts: number }[]
+  milestones?: { on: string; kind: string; detail?: string }[]
+  paths?: SupplyPath[]
+  on: string; lastProgress: string; idleDays: number; phase: string; posture: string
+  obstacle?: string | null; talks?: string | null; standDown?: string | null; partner?: string | null
+  role?: string | null; hub?: string | null; rivalClaim: boolean; replans: number
+  coordinationDays: number; supportDays: number; airDays: number; navalDays: number; economicDays: number; transitDays: number
+}
 export interface ConflictEpisode {
   terms?: { sideA: CampaignAim; sideB: CampaignAim; observers: boolean; payer?: string | null; reparationsUsd: number } | null
   initiator?: string | null
@@ -1667,6 +1683,7 @@ export interface ConflictEpisode {
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean; underwayAtOpening?:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; localParties?: {sideA:string; sideB:string}; openedOn?:string; closedOn?:string; outcome?:string; pauseReason?:string}[]
   chronicle?:{
+    operation?: CampaignReview | null
     openingActions?:string
     strategy?: WarStrategy | null
     frontMonths?: FrontMonth[] | null
@@ -1754,7 +1771,7 @@ export interface SecurityProfile {
   carrierAirGroups: CarrierAirGroup[]
   fleetReadiness?: {
     corvettes: number; frigates: number; destroyers: number; cruisers: number; replenishment: number
-    sweepers: number; patrol: number; diesel: number; nuclearAttack: number; strategic: number; coastalSubs: number
+    landing: number; auxiliary: number; sweepers: number; patrol: number; diesel: number; nuclearAttack: number; strategic: number; coastalSubs: number
     carriers: number; carrierType: string | null; deckCapacity: number; mines: number; interdiction: number
   } | null
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;

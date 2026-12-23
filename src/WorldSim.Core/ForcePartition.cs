@@ -67,13 +67,24 @@ public readonly record struct ForcePartition(double Share, double Fleet)
         var estimates = rules.EquipmentEstimates?.ToDictionary();
         if (estimates?.GetValueOrDefault(state.Parent) is { } e)
         {
+            var childMix = e.Airframes?.Portion(split.Part(e.Aircraft, true), true);
+            var parentMix = e.Airframes?.Portion(split.Part(e.Aircraft, true), false);
+            AircraftMix? Airframes(bool child) => child ? childMix : parentMix;
+            var warships = split.Part(e.Warships, true, true);
+            var surface = split.Part(e.SurfaceFleet, true, true);
+            var decks = split.Part(e.AircraftCarriers, true, true);
             EquipmentEstimate Equipment(bool child) => e with
             {
                 Tanks = split.Part(e.Tanks, child),
                 ArmoredVehicles = split.Part(e.ArmoredVehicles, child),
                 Artillery = split.Part(e.Artillery, child),
-                CombatAircraft = split.Part(e.CombatAircraft, child),
-                AttackHelicopters = split.Part(e.AttackHelicopters, child),
+                Ground = e.Ground?.Portion(split.Part(e.Tanks, true), split.Part(e.ArmoredVehicles, true),
+                    split.Part(e.Artillery, true), !child),
+                Fleet = e.Fleet?.Portion(e, warships, surface, decks, split.Part(e.Submarines, true, true), !child),
+                Airframes = Airframes(child),
+                CombatAircraft = Airframes(child) is { } air ? air.Count(EquipmentType.Fighters) + air.Count(EquipmentType.Bombers) :
+                    split.Part(e.CombatAircraft, child),
+                AttackHelicopters = Airframes(child)?.Count(EquipmentType.AttackHelicopters) ?? split.Part(e.AttackHelicopters, child),
                 Aircraft = split.Part(e.Aircraft, child),
                 Warships = split.Part(e.Warships, child, true),
                 SurfaceFleet = split.Part(e.SurfaceFleet, child, true),

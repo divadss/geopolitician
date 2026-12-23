@@ -42,6 +42,7 @@ internal sealed partial class FieldOperations
         {
             return self with
             {
+                Jamming = self.Jamming * (1 - .2 * enemy.Jamming),
                 Recon = Unit(self.Recon * (1 - .35 * enemy.Jamming)),
                 Air = Unit(self.Air * (1 - .45 * enemy.AirDefence * Unit(enemy.AirDefenceSystems / 3d) * (1 - self.Jamming)))
             };

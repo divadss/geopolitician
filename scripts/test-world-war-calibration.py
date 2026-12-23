@@ -33,6 +33,21 @@ class CapacityTests(unittest.TestCase):
         data["warCapacity"][0]["Sustainment"]["Volunteers"] = 0
         audit.verify_capacity(data)
 
+    def test_magazines_and_personnel(self):
+        data = sample()
+        book = data["warCapacity"][0]["Sustainment"]
+        book["Stock"]["Shells"] = 6
+        book["Used"]["Shells"] = 1
+        day = dict(Magazine=dict(Tank=3, Tube=2, Rocket=1), Expended=dict(Tank=1, Tube=0, Rocket=0),
+                   Deployed=12, Engaged=5, Orders=[])
+        book["Capacity"] = day
+        audit.verify_capacity(data)
+        for bad in (dict(Engaged=13), dict(Magazine=dict(Tank=3, Tube=2, Rocket=2)),
+                    dict(Orders=[dict(Due=book["On"], Units=2)])):
+            book["Capacity"] = day | bad
+            with self.assertRaises(ValueError):
+                audit.verify_capacity(data)
+
     def test_stock_and_courses(self):
         for key, value in (("Stock", {"Fuel": 11}), ("Used", {"Fuel": -1}),
                            ("Production", {"Fuel": -1}), ("Courses", []), ("On", "2000-01-31")):

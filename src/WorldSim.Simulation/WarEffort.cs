@@ -62,6 +62,17 @@ internal static class WarEffort
         return "Major war";
     }
 
+    internal static bool LocalObjective(DisputeState war) =>
+        war.Initiator != null && war.DomesticOpposition == null &&
+        war.Battles.Count(b => b.ClosedOn == null) <= 1 &&
+        war.Chronicle?.Strategy is { } strategy &&
+        strategy.Members.Any(m => m.Country == war.Initiator && m.Primary.Goal == "Limited action" &&
+            m.Primary.Priority <= 50 && m.Threat < .4 && m.Left == null) &&
+        strategy.Members.All(m => m.Threat < .6 && m.Primary.Goal != "National survival");
+
+    internal static bool LocalLandAction(DisputeState war) => war.Campaign == null &&
+        war.Battles.Any(b => b.ClosedOn == null) && LocalObjective(war);
+
     internal static double Level(DisputeState war) => war.Chronicle?.Strategy?.Scale switch
     {
         "Total war" => 1,
@@ -70,9 +81,26 @@ internal static class WarEffort
         _ => 0
     };
 
+    // Some interstate wars are already under way at opening with no recorded
+    // initiator. Their scale is observable without assigning blame or inventing goals.
+    internal static bool InheritedFront(DisputeState war) => war is
+    { WarSince: not null, PeaceOn: null, Initiator: null, DomesticOpposition: null, Chronicle.FirstContact: not null }
+        && war.SideA != war.SideB && war.Battles.Any(b => b.ClosedOn == null &&
+            b.Line is { LimitedTheatre: false, Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 });
+
     internal static double Pressure(DisputeState war)
     {
-        if (war.PeaceOn != null || WarStrategyCalendar.Paused(war) || Level(war) == 0) return 0;
+        if (war.PeaceOn != null || WarStrategyCalendar.Paused(war)) return 0;
+        if (InheritedFront(war))
+        {
+            var history = war.Chronicle!;
+            var strength = war.Battles.Where(b => b.ClosedOn == null && b.Line != null)
+                .Sum(b => (double)Math.Min(b.Line!.Left.Engaged, b.Line.Right.Engaged));
+            return Math.Clamp(strength / 18000, .08, .75) * Math.Clamp(history.FrontDays / 45d, .25, 1) *
+                Math.Clamp(1 - history.QuietDays / 90d, 0, 1);
+        }
+        if (Level(war) == 0) return 0;
+        if (LocalObjective(war)) return .15;
         var members = war.Chronicle!.Strategy!.Members;
         var stalled = members.Where(m => m.Left == null && !m.OpenToPeace && m.Support >= 35)
             .Select(m => m.StalledMonths).DefaultIfEmpty().Max();
@@ -97,6 +125,20 @@ internal static class WarEffort
 
     // Maintaining an existing defence at home does not grant a caretaker
     // permission to initiate hostilities or to authorize a different front.
+    // A crossing already approved by its local initiator can meet a home
+    // defence even when the host cabinet cannot authorize new offensives.
+    // Occupied territory and negotiated truces require their own decisions.
+    internal static bool HomeDefence(DisputeState war, BattleState battle, DefenseState? a, DefenseState? b)
+    {
+        if (battle is not { Dynamic: true, LocalParties: { } local, ClosedOn: null, CeasefireUntil: null } ||
+            war.Initiator == null || war.DomesticOpposition != null || war.PeaceOn != null || war.Surrender != null ||
+            a?.CountryId != local.SideA || b?.CountryId != local.SideB || !war.Opposes(local.SideA, local.SideB)) return false;
+        var (host, entrant) = battle.Administrator == local.SideA ? (a, b) : (b, a);
+        return host.CountryId == battle.Administrator && host.ActivePersonnel > 0 && entrant.ActivePersonnel > 0 &&
+            host.Governance is { CanContinue: true, CanAuthorize: false } &&
+            entrant.Governance?.CanAuthorize != false && entrant.Governance?.CanContinue != false;
+    }
+
     internal static bool DefensiveRenewal(DisputeState war, BattleState battle, DefenseState? a, DefenseState? b, DateOnly date)
     {
         if (battle.CeasefireUntil is not { } end || date.DayNumber - end.DayNumber < 14 ||
@@ -151,12 +193,15 @@ internal static class WarEffort
         if (date < expiry || WarStrategyCalendar.Paused(war)) return 0;
         if (agreed) return .012;
         var delay = Math.Clamp((date.DayNumber - expiry.DayNumber) / 90d, 0, 1);
-        return .12 + .25 * effort + (.12 + .38 * delay) * Unfinished(war);
+        var unresolved = InheritedFront(war) ? 1 - Math.Min(war.Chronicle!.ConsentA, war.Chronicle.ConsentB) / 100 : Unfinished(war);
+        return .12 + .25 * effort + (.12 + .38 * delay) * unresolved;
     }
 
     internal static double PauseChance(DisputeState war, BattleState battle, double level, bool agreed)
     {
         var chance = LocalPause(level, Math.Max(battle.ExhaustionA, battle.ExhaustionB), agreed);
+        if (!agreed && InheritedFront(war))
+            chance *= .25 + .75 * Math.Min(war.Chronicle!.ConsentA, war.Chronicle.ConsentB) / 100;
         if (!agreed && battle.LocalParties == null && battle.Line is { LimitedTheatre: false } &&
             war.Chronicle?.Strategy is { } council && council.Character.HasFlag(WarCharacter.Attrition) &&
             council.Members.Any(m => m.Country == war.Initiator && m.Left == null && !m.OpenToPeace &&

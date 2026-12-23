@@ -19,6 +19,8 @@ public sealed record RegionalOccupation(string RegionId, string Sovereign, strin
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? WithdrawalOn { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ControlLoss { get; init; }
     public double Resistance { get; init; }
     public bool Disrupted { get; init; }
     public bool CanNegotiate(SecurityState security) => WithdrawalOn is null && CessionOn is null &&

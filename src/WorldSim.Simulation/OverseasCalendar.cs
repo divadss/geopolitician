@@ -8,6 +8,15 @@ namespace WorldSim.Simulation;
 internal sealed partial class OverseasCalendar(Scenario scenario)
 {
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    // Rank only units that can actually release a viable contingent. Existing
+    // detachments are charged to the same parent even on other routes.
+    internal static int Embarkable(ArmyFormation unit, long attached, double reserve, bool relief)
+    {
+        var retained = Math.Ceiling((unit.Personnel + attached) * reserve);
+        var tranche = (relief ? 2L : 1L) * unit.Personnel / 5;
+        return (int)Math.Clamp(unit.Personnel - retained, 0, tranche);
+    }
+
     private readonly Dictionary<string, int> _capacity = scenario.Countries.Where(Microstates.Includes)
         .SelectMany(c => c.Regions).ToDictionary(r => r.Id, Microstates.Capacity);
     private readonly HashSet<string> _coast = (scenario.Security?.FormationNetwork?.LandingRegions() ?? []).ToHashSet();
@@ -19,6 +28,18 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
     private readonly Dictionary<string, CivilTerminal> _terminals =
         (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
     private readonly ILookup<string, CivilTerminal> _ports = Terminals(scenario);
+
+    // Only use a proven domestic route, not a foreign staging or receiving hub.
+    internal string? ReplacementHub(DefenseState force, IReadOnlySet<string> safe)
+    {
+        if (force.Composition == null) return null;
+        return ArmyFormations.For(force.Composition)
+            .Where(g => g.Branch == MilitaryBranch.Land && g.Mission?.Lift is { Returning: false, Arrived: true })
+            .GroupBy(g => _terminals.GetValueOrDefault(g.Mission!.Lift!.Terminal)?.RegionId)
+            .Where(g => g.Key != null && safe.Contains(g.Key) && _owners.GetValueOrDefault(g.Key) == force.CountryId)
+            .OrderByDescending(g => g.Sum(unit => unit.Personnel)).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .FirstOrDefault()?.Key;
+    }
 
     private static ILookup<string, CivilTerminal> Terminals(Scenario scenario)
     {
@@ -39,6 +60,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
     public ImmutableArray<DisputeState> Link(ImmutableArray<DisputeState> disputes, SecurityState security,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
+        if (disputes.Any(d => d.WarSince >= date.AddDays(-1) && d.PeaceOn == null))
+            disputes = [.. disputes.Select(d => OpeningOrder(d, security, date))];
         // A named front can also be unreachable. Keep its territorial identity and
         // supply it from a separate transport mission once normal deployment stalls.
         if (disputes.Any(d => d.WarSince != null && d.PeaceOn == null && !d.Battles.IsEmpty &&
@@ -69,6 +92,11 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 result[i] = w with { Campaign = w.Campaign! with { Initiators = initiators, Allies = defenders } };
         }
         var relations = BilateralDiplomacy.IndexDisputes(disputes, new HashSet<string>());
+        var forces = security.Defense.ToDictionary(f => f.CountryId);
+        bool SeaLead(string id) => forces.TryGetValue(id, out var f) && Fleet(f) > 0 &&
+            f.Governance?.CanAuthorize != false && _ports[id].Any(p => p.Mode == "port" && !p.Caspian);
+        bool Independent(DisputeState war) => IsMaritime(war) ||
+            WarStrategyCalendar.Target(war, war.Initiator!) != null;
         bool Compatible(string a, string b)
         {
             var d = relations.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
@@ -78,13 +106,15 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             return opinion.FromFirst >= 0 && opinion.FromSecond >= 0;
         }
         foreach (var (index, d) in disputes.Index().Where(x => NeedsRoster(x.Item))
-            .OrderBy(x => x.Item.WarSince).ThenBy(x => x.Item.Id, StringComparer.Ordinal))
+            .OrderBy(x => x.Item.WarSince).ThenByDescending(x => SeaLead(x.Item.Initiator!))
+            .ThenBy(x => x.Item.Id, StringComparer.Ordinal))
         {
             var attacker = d.Initiator!;
             var defender = attacker == d.SideA ? d.SideB : d.SideA;
             var members = d.Members().ToArray();
             var attacking = members.Where(m => m.Ally == attacker).Select(m => m.CountryId).Prepend(attacker).ToArray();
-            var existing = result[index].Campaign ?? (IsMaritime(d) ? null : result.FirstOrDefault(other => Eligible(other) && other.Campaign is { Destination: null, Operation: null } c &&
+            var existing = result[index].Campaign ?? (Independent(d) ? null : result.FirstOrDefault(other => Eligible(other) && !Independent(other) &&
+                (!SeaLead(attacker) || SeaLead(other.Initiator!)) && other.Campaign is { Destination: null, Operation: null } c &&
                 c.Defender == defender && attacking.All(id => !c.Allies.Contains(id) && c.Initiators.All(a => Compatible(a, id))) &&
                 !members.Any(m => m.Ally == defender && c.Initiators.Contains(m.CountryId)))?.Campaign);
             var id = existing?.Id ?? d.ActiveWarId ?? d.Id;
@@ -257,7 +287,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var origins = groups.Where(g => g.Branch == MilitaryBranch.Navy).Select(g => g.Home).Distinct();
                 var km = origins.Select(o => _routes.SailingDistance(o, zone.Coast)).DefaultIfEmpty(15000).Min();
                 var fleet = NavalCapabilities.Read(scenario.Security!, force, date);
-                sustain = .55 + .45 * ConflictRecoveryCalendar.Reach(km, fleet, book.FuelCoverage);
+                sustain = (.12 + .88 * ConflictRecoveryCalendar.Reach(km, fleet, book.FuelCoverage)) *
+                    (1 - .35 * book.TransportLoad);
             }
             return Math.Min(4, BaseCapacity(c) * factor * sustain);
         }
@@ -281,16 +312,64 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 c.LandingBattle != null && fronts?.Any(f => f.BattleId == c.LandingBattle && f.ActiveDays > 0) == true));
         var spent = 0d;
         var repatriation = 0d;
-        int? seats = null, dailySeats = null;
-        int Airlift() => dailySeats ??= AirCapacity(force, date);
-        int Occupied(string mode) => returning.Where(t => t.Mode == mode).Sum(t => t.Seats + t.Freight);
-        int Seats() => seats ??= Math.Min(Airlift(), Math.Max(0, Airlift() * 6 - Occupied("airport")));
+        var local = day.Joint.Own(id, Aircraft(force, date));
+        var leases = day.Joint.Leases(id);
+        var aircraft = leases.Aggregate(local, (current, lease) => JointLogistics.Combine(current, lease.Aircraft));
+        var foreignSeats = leases.Select(l => l.Aircraft.Seats).ToArray();
+        double Cost(CivilTerminal from, CivilTerminal? to, string? region, bool cargo) =>
+            from.Mode != "airport" ? 1 : aircraft.Cost(_routes != null && (to?.RegionId ?? region) is { } target
+                ? _routes.Distance(from.RegionId, target) : 4500, cargo);
+        double FlightCost(OverseasLift lift) =>
+            _terminals.TryGetValue(lift.Terminal, out var from) && lift.ReceivingTerminal != null &&
+            _terminals.TryGetValue(lift.ReceivingTerminal, out var to) ? Cost(from, to, null, true) : double.PositiveInfinity;
+        int Occupied(string mode) => returning.Where(t => t.Mode == mode).Sum(t => t.AircraftSlots ?? (t.Seats + t.Freight));
+        var airSpace = Math.Max(0, aircraft.Seats * 6 - Occupied("airport"));
+        var forward = day.Security.Disputes.Where(w => w.Initiator == id)
+            .SelectMany(w => CampaignViability.Partners(w, id)).Distinct()
+            .Where(host => day.Permission(id, host, false, null) != null && day.Access(id, host)?.Hub != null)
+            .ToDictionary(host => day.Access(id, host)!.Hub!, host => host);
+        var departures = _ports[id].Concat(forward.Keys.SelectMany(region => _byRegion[region])).ToArray();
         var charter = _ports[id].Where(t => t.Mode == "port" && !t.Caspian && !t.SmallLanding && Origin(t))
             .Sum(t => (double)day.Available(t)) * (1.5 + DeploymentLogistics.NetworkGain(force));
-        var shippingService = StrikeOperations.Shipping(force, date);
+        var merchant = force.Sustainment?.Capacity;
+        charter *= merchant == null ? 1 : .22 + .78 * merchant.MerchantShare;
+        if (day.Country(id) is { } treasury && force.ApprovedMonthlyBudget > 0)
+        {
+            var deficit = Math.Clamp(-treasury.BudgetBalance / (12 * force.ApprovedMonthlyBudget.Value), 0, 1);
+            charter *= (1 - .2 * deficit) * (1 - .18 * (force.Sustainment?.TransportLoad ?? 0));
+        }
+        var shippingService = StrikeOperations.Shipping(force, date) * (.7 + .3 * (merchant?.FleetTraining ?? 1));
+        var transport = NavalCapabilities.Read(scenario.Security!, force, date);
+        var naval = Projection.For(transport, force.Sustainment, 1).Tons;
         var occupied = Occupied("port");
-        var shipping = Math.Max(0, (int)Math.Min(int.MaxValue, (Fleet(force) * 2200 + charter) * shippingService) - occupied);
+        var shipping = Math.Max(0, (int)Math.Min(int.MaxValue, (naval + charter) * shippingService) - occupied);
+        // Escort and turnaround constrain the share of civilian shipping
+        // available for a sustained supply service through friendly terminals.
+        var convoySpace = Math.Max(0, (naval + Math.Min(charter, naval)) * shippingService - occupied);
+        var bridgeLift = new BridgeTransport(airSpace * BridgeTransport.AirPayload, convoySpace * BridgeTransport.SeaPayload, FlightCost);
+        foreach (var group in groups) bridgeLift.Reserve(group);
+        day.Bridges[id] = bridgeLift;
+        airSpace = Math.Max(0, airSpace - (int)Math.Ceiling(bridgeLift.AirReserved / BridgeTransport.AirPayload));
+        var seats = Math.Min(aircraft.Seats, airSpace);
+        int Seats(double cost) => (int)Math.Floor(seats / cost);
+        var reserved = (int)Math.Ceiling(bridgeLift.SeaReserved / BridgeTransport.SeaPayload);
+        shipping = Math.Max(0, shipping - reserved);
+        occupied += reserved;
         double? escort = null;
+        Projection? projection = null;
+        var parallel = requested.Count(c => c.Initiators.Contains(id) && (c.Theatre != null || c.Operation == "Amphibious"));
+        double Deck(OverseasCampaign c, CivilTerminal port)
+        {
+            if (_routes == null || !c.Initiators.Contains(id) ||
+                (c.Theatre?.Coast ?? (c.Operation == "Amphibious" ? c.Destination : null)) is not { } target) return shipping;
+            var km = Leg(id, port.RegionId, target, day.Security, date, day.Controllers);
+            // Short crossings can supplement military decks with local ferries,
+            // but civilian terminals cannot provide unlimited assault capacity.
+            var deck = projection ??= Projection.For(NavalCapabilities.Read(scenario.Security!, force, date),
+                force.Sustainment, parallel);
+            var coastal = Math.Clamp(1 - km / 800, 0, 1) * Math.Min(charter, 800 + deck.Tons * .08);
+            return Math.Max(0, deck.Capacity(km, c.SeaBalance) + coastal - occupied);
+        }
         int Sealift(OverseasCampaign c)
         {
             if (c.Site == null || !surf.TryGetValue(c.Id, out var coast) || coast.SupplyTons == null) return shipping;
@@ -298,35 +377,119 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             return Math.Min(shipping, AssaultLift(Fleet(force), protection, charter, shippingService,
                 occupied, c.Site.WorkDays, c.SeaBalance));
         }
-        void Book(CivilTerminal site, int passengers, int freight, int days)
+        void Book(CivilTerminal site, int passengers, int freight, int days, double cost)
         {
             if (passengers + freight <= 0) return;
-            if (site.Mode == "airport") seats -= passengers + freight;
+            int? slots = null;
+            if (site.Mode == "airport")
+            {
+                slots = (int)Math.Ceiling((passengers + freight) * cost);
+                seats = Math.Max(0, seats - slots.Value);
+            }
             else
             {
                 shipping -= passengers + freight;
                 occupied += passengers + freight;
             }
-            returning.Add(new(site.Mode, date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), passengers, freight, site.Id));
+            for (var i = 0; i < leases.Count && slots is > 0; i++)
+            {
+                if (foreignSeats[i] <= 0) continue;
+                var lease = leases[i];
+                var hired = Math.Min(slots.Value, foreignSeats[i]);
+                foreignSeats[i] -= hired;
+                slots -= hired;
+                day.Joint.Book(lease.Provider, new("airport", date.AddDays(Math.Min(
+                    DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), 0, 0, site.Id) { AircraftSlots = hired });
+                if (lease.Paid) spent += hired * policy!.DailyCostMillionsPerThousand / 1000;
+                if (slots == 0) return;
+            }
+            returning.Add(new(site.Mode, date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), passengers, freight, site.Id)
+            { AircraftSlots = slots });
         }
         double? fleet = null;
-        bool Origin(CivilTerminal t) => Controlled(t, id, day) &&
+        bool Origin(CivilTerminal t) => (Controlled(t, id, day) || forward.TryGetValue(t.RegionId, out var host) && Controlled(t, host, day)) &&
             (t.Mode != "port" || scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true);
         var recalled = RecallReserve(force.Deployment, groups, date);
         // A split leaves a new offshore reserve for the next day.
+        var retained = new Dictionary<string, int>();
         var morningCount = groups.Count;
         for (var i = 0; i < morningCount; i++)
         {
             var group = groups[i];
             if (group.Mission is not { Lift: { } lift } mission) continue;
+            // The control ledger is posted after movements. Keep arriving troops in
+            // place over that boundary, then release surplus by whole detachments.
+            if (authorized && lift is { Arrived: true, LandingBattle: { } securedBattle } &&
+                _owners.GetValueOrDefault(mission.RegionId) != id)
+            {
+                var zone = day.Security.Occupations?.FirstOrDefault(o => o.RegionId == mission.RegionId &&
+                    o.Controller == id && !(o.WithdrawalOn <= date || o.CessionOn <= date));
+                var victory = zone == null && day.Security.Disputes.Any(w => w.PeaceOn == null &&
+                    w.Battles.Any(b => b.Id == securedBattle && b.ClosedOn == date.AddDays(-1) &&
+                        (b.Score == 100 ? b.LocalParties?.SideA ?? w.SideA :
+                        b.Score == -100 ? b.LocalParties?.SideB ?? w.SideB : null) == id));
+                if (victory) continue;
+                if (zone != null)
+                {
+                    var area = scenario.Countries.SelectMany(c => c.Regions).First(r => r.Id == zone.RegionId);
+                    var needed = OccupationSecurity.Required(area, zone.Resistance);
+                    var held = retained.GetValueOrDefault(zone.RegionId);
+                    var counter = activeFronts.FirstOrDefault(x => x.RegionId == zone.RegionId);
+                    if (held < needed || counter.BattleId != null)
+                    {
+                        retained[zone.RegionId] = held + group.Personnel;
+                        var supply = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == area.Id)?.Coverage ?? .25;
+                        groups[i] = group with
+                        {
+                            Mission = mission with
+                            {
+                                Defending = true,
+                                Lift = lift with
+                                {
+                                    LandingBattle = counter.BattleId ?? zone.BattleId,
+                                    Sustainment = Math.Clamp(supply * (zone.Disrupted ? .65 : 1), .05, 1)
+                                }
+                            }
+                        };
+                        changed = true;
+                        continue;
+                    }
+                }
+            }
             var request = requested.FirstOrDefault(c => c.Id == mission.BattleId);
+            // A convoy still on its sea/air leg can divert to a new authorised hub.
+            // Never move a column already on the ground back aboard for free.
+            if (request != null && !lift.Returning && lift.Loaded > 0 && lift.Remaining > (lift.Onward?.Length ?? 0) &&
+                lift.ReceivingTerminal is { } lost && gateways.TryGetValue(request.Id, out var diversion) &&
+                diversion.Terminal.Id != lost && _terminals.TryGetValue(lost, out var previousHub) &&
+                _terminals.TryGetValue(lift.Terminal, out var start) && start.Mode == diversion.Terminal.Mode &&
+                double.IsFinite(Cost(start, diversion.Terminal, null, false)) && day.Available(diversion.Terminal) > 0 &&
+                (lift.Freight == null || lift.Freight.Remaining > (lift.Onward?.Length ?? 0)))
+            {
+                var delay = TravelDays(previousHub, diversion.Terminal, null) + diversion.Road.Length - (lift.Onward?.Length ?? 0);
+                var freight = lift.Freight;
+                if (freight != null && freight.ReceivingTerminal != null &&
+                    _terminals.TryGetValue(freight.Terminal, out var source) &&
+                    _byRegion[diversion.Terminal.RegionId].FirstOrDefault(t => t.Mode == source.Mode &&
+                        !t.Caspian && Controlled(t, diversion.Host, day) && day.Available(t) > 0 &&
+                        double.IsFinite(Cost(source, t, null, true))) is { } dockTo)
+                    freight = freight with { ReceivingTerminal = dockTo.Id,
+                        Remaining = freight.Remaining + TravelDays(source, dockTo, null) + diversion.Road.Length - (lift.Onward?.Length ?? 0) };
+                if (freight == null || freight != lift.Freight)
+                {
+                    lift = lift with { ReceivingTerminal = diversion.Terminal.Id, Onward = diversion.Road,
+                        Remaining = lift.Remaining + delay, Freight = freight, AdvancedOn = date };
+                    groups[i] = group with { Mission = mission with { Lift = lift } };
+                    changed = true;
+                }
+            }
             // Loss of runway access prevents new flights. It cannot recall
             // an equipped island guard already on the ground during the assault.
             if (request == null && authorized && lift is { Equipped: true, Returning: false, Mode: "airport", LandingBattle: not null } &&
                 activeFronts.Any(f => f.BattleId == lift.LandingBattle && f.RegionId == mission.RegionId) &&
                 !_links.Contains(mission.RegionId) && _owners.GetValueOrDefault(mission.RegionId) == id &&
                 day.Controllers.GetValueOrDefault(mission.RegionId, id) == id) continue;
-            var keep = group.Id != recalled && authorized && request != null && !day.Blocked(mission.RegionId) &&
+            var keep = !CampaignViability.Stuck(lift, date) && group.Id != recalled && authorized && request != null && !day.Blocked(mission.RegionId) &&
                 (request.Theatre == null || lift.LandingBattle == null ||
                     lift.LandingBattle == request.LandingBattle || lift.LandingBattle == request.PortBattle) &&
                 (request.PortBattle == null || request.Site is { } siteOfLanding &&
@@ -334,15 +497,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         !day.Severed(id).Contains(siteOfLanding.Region) && !day.Blocked(siteOfLanding.Region))) &&
                 (lift.Loaded >= group.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
                     _terminals.TryGetValue(lift.Terminal, out var embark) && Origin(embark)) &&
-                (lift.Approach == null || lift.Approach.Value.All(r => OpenRear(r, id, day))) &&
-                (request.StagingCountry == null || day.Permission(id, request.StagingCountry, false, null) != null) &&
+                (lift.Approach == null || lift.Approach.Value.All(r => OpenCorridor(r, id, day, lift.LandingBattle))) &&
+                (request.StagingCountry == null || day.Permission(id, request.StagingCountry, false, null, request.LandingBattle) != null) &&
                 (lift.ReceivingTerminal == null ? request.Operation is not ("Transit" or "Airlift" or "Sealift") :
                     _terminals.TryGetValue(lift.ReceivingTerminal, out var end) &&
                     end.RegionId == (request.StagingRegion ?? request.Destination) &&
                     Controlled(end, request.StagingCountry ?? request.Defender, day) &&
                     (lift.Onward == null || lift.Onward.Value.All(r =>
-                        OpenCorridor(r, id, day)))) &&
-                DeploymentLogistics.CanDeploy(force, mission.RegionId, date) && limit > 0;
+                        OpenCorridor(r, id, day, request.LandingBattle)))) &&
+                (DeploymentLogistics.CanDeploy(force, mission.RegionId, date) && limit > 0 ||
+                    lift.Arrived && activeFronts.Any(f => f.BattleId == lift.LandingBattle && f.Condition != null));
             if (!keep && !lift.Returning)
             {
                 // Charge once on departure. A cancelled, partially loaded journey
@@ -365,7 +529,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             {
                 if (AdvanceTransfer(approach.Length, approach, group.Personnel + lift.Cargo, day) < approach.Length)
                 {
-                    lift = lift with { Approach = approach.Length == 1 ? null : approach.RemoveAt(0) };
+                    lift = lift with { AdvancedOn = date, Approach = approach.Length == 1 ? null : approach.RemoveAt(0) };
                     groups[i] = group with { Mission = mission with { Lift = lift } };
                     changed = true;
                 }
@@ -375,7 +539,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             {
                 var coverage = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == mission.RegionId)?.Coverage ?? 0;
                 var open = _terminals.TryGetValue(lift.Terminal, out var dockSite) && Origin(dockSite) &&
-                    (lift.Mode == "airport" ? Airlift() > 0 : (fleet ??= Fleet(force)) > 0);
+                    (lift.Mode == "airport" ? aircraft.Seats > 0 : (fleet ??= Fleet(force)) > 0);
                 var days = SupplyDays(lift, coverage, open);
                 var factor = Sustainment(campaign);
                 if (days != lift.SupplyDays || factor != lift.Sustainment)
@@ -481,15 +645,23 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             if (!wasPresent && lift.Loaded < load)
             {
                 var site = _terminals[lift.Terminal];
+                // Marches can converge after dispatch. Only the column starting
+                // to load claims a hull, and it must wait for partial loads.
+                if (site.Mode == "port" && lift.Loaded == 0 &&
+                    !CanSail([.. groups.Where(g => g.Mission?.Lift is { Returning: false, Arrived: false, Loaded: > 0 } other &&
+                        other.Terminal == site.Id)], fleet ??= Fleet(force))) continue;
                 var space = (int)Math.Min(load - lift.Loaded, allowance);
-                space = Math.Min(space, lift.Mode == "airport" ? Seats() : Sealift(campaign));
                 var receiving = lift.ReceivingTerminal == null ? null : _terminals[lift.ReceivingTerminal];
+                var cargoOnly = lift.Loaded >= group.Personnel;
+                var cost = Cost(site, receiving, campaign.Destination, cargoOnly);
+                if (site.Mode == "airport" && !cargoOnly) space = Math.Min(space, group.Personnel - lift.Loaded);
+                space = Math.Min(space, site.Mode == "airport" ? Seats(cost) : Sealift(campaign));
                 if (receiving != null) space = Math.Min(space, day.Available(receiving));
                 var amount = day.Load(site, space, mission.BattleId);
                 if (amount == 0) continue;
                 day.Reserve(receiving, amount, mission.BattleId);
                 var passengers = Math.Min(amount, Math.Max(0, group.Personnel - lift.Loaded));
-                Book(site, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0));
+                Book(site, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), cost);
                 allowance -= amount;
                 spent += amount * policy!.DailyCostMillionsPerThousand / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
                 lift = lift with { Loaded = lift.Loaded + amount, Terminal = site.Id };
@@ -524,11 +696,12 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (cargo.Loaded < lift.Cargo)
                     {
                         var spare = (int)Math.Min(lift.Cargo - cargo.Loaded, allowance);
-                        spare = Math.Min(spare, dock.Mode == "airport" ? Seats() : shipping);
+                        var cost = Cost(dock, receiving, campaign.Destination, true);
+                        spare = Math.Min(spare, dock.Mode == "airport" ? Seats(cost) : shipping);
                         if (receiving != null) spare = Math.Min(spare, day.Available(receiving));
                         var volume = day.Load(dock, spare, mission.BattleId);
                         day.Reserve(receiving, volume, mission.BattleId);
-                        Book(dock, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0));
+                        Book(dock, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), cost);
                         spent += volume * policy!.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
                         allowance -= volume;
                         cargo = cargo with { Loaded = cargo.Loaded + volume };
@@ -537,6 +710,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     lift = lift with { Freight = cargo };
                 }
             }
+            if (lift.Loaded > mission.Lift!.Loaded || lift.Remaining < mission.Lift.Remaining ||
+                lift.Unloaded > mission.Lift.Unloaded || lift.Freight?.Loaded > mission.Lift.Freight?.Loaded)
+                lift = lift with { AdvancedOn = date };
             groups[i] = group with { Mission = mission with { Lift = lift } };
             if (lift.Arrived && !wasPresent)
                 events.Add(new($"{date:yyyyMMdd}/arrival/{group.Id}", "overseas_arrival", date, id, null,
@@ -558,29 +734,33 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     changed |= MarchToPort(groups, campaign, front, force, day);
             }
             var stations = day.Stations(_owners, id);
+            foreach (var staging in forward.Keys)
+                if (departures.Any(t => t.RegionId == staging && Origin(t))) stations.Add(staging);
+            var approachTo = Approaches(id, day, stations);
             var sustained = requested.Select(Sustainment).DefaultIfEmpty(1).Max();
             var free = Math.Max(0, DeploymentLogistics.FundedCapacity(force, policy!, date, sustained) -
                 groups.Where(DeploymentLogistics.IsAway).Sum(g => (double)g.Personnel));
             IEnumerable<CivilTerminal> Departures(OverseasCampaign c)
             {
                 if (gateways.TryGetValue(c.Id, out var gateway))
-                    return _ports[id].Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
+                    return departures.Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
                             t.RegionId != c.Destination && Origin(t) && day.Available(t) > 0 &&
+                            (t.Mode != "airport" || Seats(Cost(t, gateway.Terminal, null, false)) > 0) &&
                             (t.Mode != "port" || Fleet(force) > 0 && !t.Caspian))
                         .OrderBy(t => TravelDays(t, gateway.Terminal, null) + 1000d / day.Available(t))
                         .ThenBy(t => t.Id, StringComparer.Ordinal).Take(3);
                 // The busiest port can be on a detached island. Try other
                 // reachable berths before declaring a transport shortage.
                 if (c.Theatre is { } location)
-                    return _ports[id].Where(t => t.Mode == "port" && !t.Caspian &&
+                    return departures.Where(t => t.Mode == "port" && !t.Caspian &&
                             t.RegionId != location.Coast && Origin(t) && day.Available(t) > 0)
                         .OrderBy(t => TravelDays(t, null, location.Coast) + Math.Min(12000, limit * .5) / day.Available(t))
                         .ThenBy(t => t.Id, StringComparer.Ordinal);
                 if (c.Operation is not ("Amphibious" or "Relief"))
-                    return _ports[id].Where(Origin).GroupBy(t => t.Mode).SelectMany(g => g.Where(t => day.Available(t) > 0)
+                    return departures.Where(Origin).GroupBy(t => t.Mode).SelectMany(g => g.Where(t => day.Available(t) > 0)
                             .OrderByDescending(day.Available).Take(c.MaritimeDays >= 30 || c.AirDays >= 30 || c.Operation == "Transit" ? 3 : 1));
                 // Minimise time to deliver the first echelon, including queues at origin.
-                return _ports[id].Where(t => t.Mode == "port" && t.RegionId != c.Destination &&
+                return departures.Where(t => t.Mode == "port" && t.RegionId != c.Destination &&
                         !PopulationScope.Separate(id, t.RegionId) && Origin(t) && day.Available(t) > 0)
                     .OrderBy(t => TravelDays(t, null, c.Destination) +
                         Math.Ceiling(Math.Min(4000, limit * .45) / day.Available(t)))
@@ -593,12 +773,13 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     day.BlockDispatch(id, c.LandingBattle ?? c.Id, day.Paused(c) ? "Operational pause" : "New mandate required");
                     continue;
                 }
-                var sites = Departures(c).ToArray();
+                var sites = Departures(c).OrderBy(site => groups.Any(g => g.Mission?.BattleId == c.Id &&
+                    g.Mission.Lift is { Returning: true } failed && failed.Terminal == site.Id)).ToArray();
                 if (sites.Length == 0) day.BlockDispatch(id, c.LandingBattle ?? c.Id, "No open departure terminal");
                 foreach (var site in sites)
                 {
                     void Block(string cause) => day.BlockDispatch(id, c.LandingBattle ?? c.Id, cause);
-                    if (c.StagingCountry != null && day.Permission(id, c.StagingCountry, false, null) == null)
+                    if (c.StagingCountry != null && day.Permission(id, c.StagingCountry, false, null, c.LandingBattle) == null)
                     {
                         Block("Host withheld transit");
                         continue;
@@ -609,14 +790,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Block("No eligible sealift");
                         continue;
                     }
-                    if ((site.Mode == "airport" ? Seats() : Sealift(c)) <= 0 || c.Destination != null && day.Blocked(c.Destination))
+                    var gateway = gateways.GetValueOrDefault(c.Id);
+                    var receiving = gateway?.Terminal ?? (c.Operation == "Transit" ? ReceivingSite(c, site.Mode, day) : null);
+                    var flightCost = Cost(site, receiving, c.Destination, false);
+                    var deckSpace = site.Mode == "port" ? Deck(c, site) : 0;
+                    if ((site.Mode == "airport" ? Seats(flightCost) : Math.Min(Sealift(c), deckSpace)) <= 0 || c.Destination != null && day.Blocked(c.Destination))
                     {
                         Block(c.Destination != null && day.Blocked(c.Destination) ? "Destination closed" :
                             site.Mode == "port" ? "Shipping capacity" : "Aircraft capacity");
                         continue;
                     }
-                    var gateway = gateways.GetValueOrDefault(c.Id);
-                    var receiving = gateway?.Terminal ?? (c.Operation == "Transit" ? ReceivingSite(c, site.Mode, day) : null);
                     if (gateway != null && day.Available(gateway.Terminal) <= 0 ||
                         c.Operation == "Transit" && receiving == null)
                     {
@@ -634,7 +817,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (bridge || assault || c.Operation == "Transit")
                     {
                         if (site.Mode == "port" ? !CanSail(berth, Fleet(force)) :
-                            berth.Any(g => g.Mission!.Lift!.Loaded < g.Personnel))
+                            berth.Any(g => g.Mission!.Lift!.Approach is not { Length: > 0 } && g.Mission.Lift.Loaded < g.Personnel))
                         {
                             Block("Transfer slots occupied");
                             continue;
@@ -709,6 +892,14 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Block("Route capacity");
                         continue;
                     }
+                    var reliefWave = c.Operation == "Relief" && delivered == 0;
+                    var reserve = force.Operations?.Reserve ?? .25;
+                    // Trained replacements are already organized for service away from home.
+                    // Give follow-up waves the same tranche as an initial relief column.
+                    int Available(ArmyFormation unit, long attached) => Embarkable(unit, attached,
+                        ExpeditionReserve(unit, reserve), reliefWave || delivered > 0 && MilitaryAccounting.Reservist(unit));
+                    var minimum = Math.Max(c.Theatre == null ? 1 : Math.Min(500, wave * .1),
+                        sentByMode.Length == 0 ? 1 : bridge || assault ? 10 : Math.Min(1000, wave * .25));
                     var candidates = groups.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home &&
                         (!assault || !PopulationScope.Separate(id, g.Home)) &&
                         g.Mission == null && g.Movement == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null &&
@@ -716,13 +907,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         !day.Contested.Contains(g.Home) && !day.Severed(id).Contains(g.Home) &&
                         !(g.RestUntil > date) && DeploymentLogistics.CanDeploy(force, g.Home, date))
                         .Where(g => !bridge || g.RegionId != c.Destination && g.RegionId != receiving!.RegionId)
-                        .OrderByDescending(g => g.Personnel / (1 + (_routes?.Distance(g.RegionId, site.RegionId) ?? 0) / 250));
+                        .OrderByDescending(g => (reliefWave || delivered > 0) && MilitaryAccounting.Reservist(g))
+                        .ThenByDescending(g => g.Personnel / (1 + (_routes?.Distance(g.RegionId, site.RegionId) ?? 0) / 250));
                     var home = staged;
                     ImmutableArray<string> approach = [];
                     if (home == null)
                         foreach (var candidate in candidates)
                         {
-                            if (Approach(candidate, site.RegionId, id, day, stations) is not { } path) continue;
+                            var away = groups.Where(g => g.DetachmentOf == candidate.Id).Sum(g => (long)g.Personnel);
+                            if (Available(candidate, away) < minimum ||
+                                approachTo(candidate, site.RegionId) is not { } path) continue;
                             home = candidate;
                             approach = path;
                             break;
@@ -733,12 +927,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         continue;
                     }
                     var attached = groups.Where(g => g.DetachmentOf == home.Id).Sum(g => (long)g.Personnel);
-                    var keepHome = Math.Ceiling((home.Personnel + attached) * (force.Operations?.Reserve ?? .25));
-                    // An island relief force has no parallel land route. Allow a larger
-                    // first contingent, still bounded by the reserve, port and ship limits.
-                    var trancheLimit = c.Operation == "Relief" && delivered == 0 ? 2L * home.Personnel / 5 : home.Personnel / 5;
                     var count = staged != null ? (int)Math.Min(staged.Personnel, wave) :
-                        (int)Math.Min(Math.Min(free, Math.Min(home.Personnel - keepHome, trancheLimit)), wave);
+                        (int)Math.Min(Math.Min(free, Available(home, attached)), wave);
                     if (c.Destination != null && _capacity.TryGetValue(c.Destination, out var capacity))
                     {
                         var sent = groups.Where(g => g.Mission is { } m && (m.BattleId == c.Id ||
@@ -757,16 +947,22 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         count = Math.Min(count, (int)(approach.Min(roads.Capacity) / 2));
                     if (gateway != null && day.Marches is { } board && !gateway.Road.IsEmpty)
                         count = Math.Min(count, (int)(gateway.Road.Min(board.Capacity) * .5));
+                    // A unit already on the quay can use a ship that will be
+                    // back before a distant inland column can reach the port.
+                    var horizon = site.Mode == "port" && approach.IsEmpty
+                        ? 2 * TravelDays(site, receiving, c.Destination ?? c.Theatre?.Coast) : int.MaxValue;
+                    var approaching = berth.Where(g => g.Mission!.Lift!.Approach is { Length: > 0 } roadToPort &&
+                        roadToPort.Length <= horizon).Sum(g => (long)g.Personnel + g.Mission!.Lift!.Cargo);
                     if (site.Mode == "port")
                     {
                         var load = home.Mobility == GroundMobility.Mechanized ? 1.5 : 1.25;
-                        count = Math.Min(count, (int)(Math.Min(Sealift(c), 4d * day.Available(site)) / load));
+                        count = Math.Min(count, (int)(Math.Min(Math.Min(deckSpace, Sealift(c)) - approaching, 4d * day.Available(site)) / load));
                     }
                     if (site.Mode == "airport")
                     {
-                        var daily = Math.Min(Seats(), day.Available(site));
+                        var daily = Math.Min(Seats(flightCost), day.Available(site));
                         if (receiving != null) daily = Math.Min(daily, day.Available(receiving));
-                        count = Math.Min(count, daily * (bridge && sentByMode.Length == 0 ? 4 : 8));
+                        count = Math.Min(count, (int)Math.Max(0, daily * (bridge && sentByMode.Length == 0 ? 4L : 8L) - approaching));
                     }
                     if (assault && c.Site is { } destinationSite)
                     {
@@ -777,13 +973,25 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                             destinationSite, 1, c.SeaBalance);
                         count = Math.Min(count, Math.Max(100, 2 * normal.People));
                     }
-                    if (count < 1 || c.Theatre != null && count < Math.Min(500, wave * .1) ||
-                        sentByMode.Length > 0 && (bridge || assault ? count < 10 : count < Math.Min(1000, wave * .25)))
+                    var flying = site.Mode == "airport";
+                    var routeLoad = 0d;
+                    if (gateway != null)
                     {
-                        Block(free < 1 ? "Sustainment limit" : home.Personnel <= keepHome ? "Base reserve" :
-                            wave < 1 ? "Route capacity" : "Minimum convoy size");
+                        routeLoad = BridgeTransport.Load(home.Mobility, TravelDays(site, receiving, null), 0) *
+                            Cost(site, receiving, null, true);
+                        count = Math.Min(count, bridgeLift.Room(flying, routeLoad));
+                        if (count < 1)
+                        {
+                            Block("Supply convoy capacity");
+                            continue;
+                        }
+                    }
+                    if (count < minimum)
+                    {
+                        Block(free < 1 ? "Sustainment limit" : "Minimum convoy size");
                         continue;
                     }
+                    if (gateway != null) bridgeLift.Book(flying, count * routeLoad);
                     var road = gateway?.Road;
                     if (road == null && receiving != null && c.Operation == "Transit" && receiving.RegionId != c.Destination && _routes != null)
                     {
@@ -814,6 +1022,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var duration = Journey(site, receiving);
                     var lift = new OverseasLift(site.Mode, site.Id, cargo, 0, duration)
                     {
+                        OrderedOn = date,
                         VoyageDays = duration,
                         Approach = approach.IsEmpty ? null : approach,
                         Onward = road,
@@ -867,11 +1076,18 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         if (!disputes.Any(d => d.Campaign != null && (d.PeaceOn == null || d.PeaceOn == date))) return disputes;
         var result = disputes.ToBuilder();
         var occupied = new HashSet<string>(active);
+        var fleets = new Dictionary<string, NavalCapabilities>();
+        NavalCapabilities Navy(string id)
+        {
+            if (!fleets.TryGetValue(id, out var fleet))
+                fleets[id] = fleet = NavalCapabilities.Read(scenario.Security!, forces[id], date);
+            return fleet;
+        }
         double Balance(IEnumerable<string> attackers, string actor, IEnumerable<string> defenders, string defender)
         {
             double Power(IEnumerable<string> side, string lead) => side.Sum(id =>
             {
-                var fleet = NavalCapabilities.Read(scenario.Security!, forces[id], date);
+                var fleet = Navy(id);
                 return (.4 * Fleet(forces[id]) + .6 * fleet.Control(lead == defender)) * (id == lead ? 1 : .22);
             });
             var attack = Power(attackers, actor);
@@ -880,10 +1096,13 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         }
 
         var offshore = new HashSet<string>();
+        var patrols = new Dictionary<string, int>();
+        var airMissions = new HashSet<string>();
         foreach (var group in disputes.Index().Where(x => x.Item.Campaign != null &&
-            (x.Item.PeaceOn == null || x.Item.PeaceOn == date)).GroupBy(x => x.Item.Campaign!.Id))
+            (x.Item.PeaceOn == null || x.Item.PeaceOn == date)).GroupBy(x => x.Item.Campaign!.Id)
+            .OrderBy(g => RandomEventCalendar.Sample(scenario.EventSeed, date, "patrol-priority", g.Key)))
         {
-            var c = group.First().Item.Campaign!;
+            var c = Command(group.Select(x => x.Item)).Campaign!;
             if (c.Destination != null || group.Any(x => IsMaritime(x.Item)))
             {
                 foreach (var (index, d) in group)
@@ -894,24 +1113,37 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         c.Initiators.Any(id => forces[id].Composition is { } roster && ArmyFormations.For(roster)
                             .Any(g => g.Mission?.Lift is { Arrived: true } lift && lift.LandingBattle == c.LandingBattle));
                     var actor = d.Initiator!;
-                    bool Ready(string id, MilitaryBranch branch) => !(landed ? offshore : occupied).Contains(id) &&
+                    bool Ready(string id, MilitaryBranch branch) => (branch == MilitaryBranch.Navy
+                        ? patrols.GetValueOrDefault(id) < Patrols(Fleet(forces[id]))
+                        : !airMissions.Contains(id)) &&
                         forces[id].Governance?.CanContinue != false && forces[id].Composition is { } pool &&
                         ArmyFormations.For(pool).Any(g => g.Branch == branch && g.Movement == null && g.Personnel > 0 &&
                             (g.Mission == null || d.Battles.Any(b => b.Id == g.Mission.BattleId)));
                     bool sea = (c.Destination == null || _coast.Contains(c.Destination)) && Ready(actor, MilitaryBranch.Navy) && Ready(c.Defender, MilitaryBranch.Navy) &&
                         Fleet(forces[actor]) > 0 && Fleet(forces[c.Defender]) > 0;
-                    bool air = c.Destination != null && !_capacity.ContainsKey(c.Destination) && !IsMaritime(d) && Ready(actor, MilitaryBranch.Air) &&
-                        ArmyFormations.For(forces[actor].Composition!).Any(g => g.Branch == MilitaryBranch.Air &&
-                            g.Personnel > 0 && g.Movement == null && _routes?.Distance(g.RegionId, c.Destination) <= 2400) &&
-                        (Ready(c.Defender, MilitaryBranch.Air) || Ready(c.Defender, MilitaryBranch.Land));
                     var engagement = RandomEventCalendar.Sample(scenario.EventSeed, date, "remote-engagement", c.Id);
-                    var seaDay = sea && engagement < .09;
-                    var airDay = air && !seaDay && engagement > .88;
+                    var convoy = sea && c.LandingBattle != null && forces[actor].Composition?.Formations?.Any(g =>
+                        g.Mission?.Lift is { Mode: "port", Returning: false } lift && lift.LandingBattle == c.LandingBattle &&
+                        (lift.Arrived || lift.Loaded >= g.Personnel)) == true;
+                    var inRange = sea && (convoy || c.Destination == null || _ports[actor].Any(t =>
+                        t.Mode == "port" && !t.Caspian && _routes?.Distance(t.RegionId, c.Destination) <=
+                            Projection.For(Navy(actor), forces[actor].Sustainment, 1).RangeKm));
+                    var posture = d.Chronicle?.Operation?.Posture;
+                    var standDown = posture is "Withdraw" or "Defence" or "Embargo" or "Support";
+                    var seaDay = !standDown && inRange && engagement < (convoy ? .24 : posture == "Naval" ? .16 : .09);
+                    var airDay = !standDown && !seaDay && engagement > (posture == "Air" ? .80 : .88) && c.Destination != null &&
+                        !_capacity.ContainsKey(c.Destination) && !IsMaritime(d) && Ready(actor, MilitaryBranch.Air) &&
+                        Ready(c.Defender, MilitaryBranch.Air) &&
+                        ExpeditionAir.Prepare(scenario.Security!, _routes, forces[actor], date, c.Destination) != null &&
+                        ExpeditionAir.Prepare(scenario.Security!, _routes, forces[c.Defender], date, c.Destination) != null;
                     ImmutableArray<string> engaged = seaDay || airDay ? [actor, c.Defender] : [];
                     if (landed && c.LandingDays == 0 || airDay && c.AirDays == 0 || seaDay && c.MaritimeDays == 0)
                         events.Add(new($"{date:yyyyMMdd}/contact/{c.Id}", "expedition_contact", date, actor, c.Destination,
                             landed ? "Expedition joined the front" : seaDay ? "Maritime encounter" : "Air engagement",
                             d.Name, null, PartnerCountryId: c.Defender));
+                    foreach (var id in engaged)
+                        if (seaDay) patrols[id] = patrols.GetValueOrDefault(id) + 1;
+                        else airMissions.Add(id);
                     active.UnionWith(engaged);
                     occupied.UnionWith(engaged);
                     offshore.UnionWith(engaged);
@@ -970,19 +1202,34 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var sea = index == selected.Index && selected.Present.Any(id => available[id]) && defending.Any(id => available[id]);
                 var theatre = old.Theatre;
                 var air = false;
+                double LocalBalance(string lead, OverseasTheatre area)
+                {
+                    var screen = Navy(lead);
+                    var routes = 1 + (old.Commands?.Count(o => o.Country == lead && o.Dispatch != null) ?? 0);
+                    var km = _ports[lead].Where(t => t.Mode == "port" && !t.Caspian)
+                        .Select(t => _routes!.Distance(t.RegionId, area.Coast)).DefaultIfEmpty(15000).Min();
+                    var reach = ConflictRecoveryCalendar.Reach(km, screen, forces[lead].Sustainment?.FuelCoverage ?? 1);
+                    var attack = screen.Control(false) * reach / Math.Sqrt(routes);
+                    var defence = defending.Where(id => available[id]).Sum(id => Navy(id).Control(id == c.Defender) *
+                        (id == c.Defender ? 1 : .15)) / Math.Sqrt(1 + (old.Commands?.Length ?? 0));
+                    var local = forces[c.Defender].Composition?.Formations?.Where(g => g.RegionId == area.Coast &&
+                        g.Movement == null && g.Mission == null).Sum(g => g.Personnel) ?? 0;
+                    defence += Math.Min(4, Math.Sqrt(local / 2000d));
+                    return .8 * area.SeaBalance + .2 * (attack - defence) / Math.Max(1, attack + defence);
+                }
                 if (theatre != null && !engaged.IsEmpty)
                 {
-                    bool Aviation(string id) => forces[id].Composition!.Services.Any(s => s.Plan.Branch == MilitaryBranch.Air &&
-                        s.Plan.Aircraft > 0) && ArmyFormations.For(forces[id].Composition!).Any(g => g.Branch == MilitaryBranch.Air &&
-                            g.Personnel > 0 && g.Movement == null && g.Mission == null);
-                    air = selected.Present.Any(Aviation) && defending.Any(Aviation) &&
-                        (!sea || RandomEventCalendar.Sample(scenario.EventSeed, date, "air-contact", c.Id) < .38);
-                    if (air) sea = false;
+                    if (!sea || RandomEventCalendar.Sample(scenario.EventSeed, date, "air-contact", c.Id) < .38)
+                    {
+                        var local = engaged.Where(id => !airMissions.Contains(id) &&
+                            ExpeditionAir.Prepare(scenario.Security!, _routes, forces[id], date, theatre.Coast) != null).ToImmutableArray();
+                        air = local.Any(selected.Present.Contains) && local.Any(defending.Contains);
+                        if (air) { sea = false; engaged = local; }
+                    }
                     if (sea)
                     {
-                        var resultAtSea = Balance(selected.Present.Where(id => available[id]), d.Initiator!,
-                            defending.Where(id => available[id]), c.Defender);
-                        theatre = theatre with { SeaBalance = .8 * theatre.SeaBalance + .2 * resultAtSea };
+                        if (engaged.Contains(d.Initiator!) && available[d.Initiator!])
+                            theatre = theatre with { SeaBalance = LocalBalance(d.Initiator!, theatre) };
                     }
                 }
                 var landed = old.LandingBattle != null && d.Battles.Any(b => b.Id == old.LandingBattle && b.Line?.On == date) &&
@@ -992,6 +1239,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     events.Add(new($"{date:yyyyMMdd}/offshore/{d.ActiveWarId ?? d.Id}", "offshore_contact", date,
                         d.Initiator!, null, "First offshore conflict encounter", "Both sides have completed sea transport.",
                         null, PartnerCountryId: c.Defender));
+                foreach (var id in engaged)
+                    if (sea) patrols[id] = patrols.GetValueOrDefault(id) + 1;
+                    else airMissions.Add(id);
                 active.UnionWith(engaged);
                 occupied.UnionWith(engaged);
                 offshore.UnionWith(engaged);
@@ -1007,7 +1257,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                             var supplied = battle?.Line?.Side(d.Initiator == d.SideA ? ConflictSide.A : ConflictSide.B);
                             var present = battle != null && forces[order.Country].Composition?.Formations?.Any(g =>
                                 g.Mission?.Lift is { Arrived: true } l && l.LandingBattle == order.Battle) == true;
-                            var balance = sea && engaged.Contains(order.Country) ? theatre!.SeaBalance : order.Theatre.SeaBalance;
+                            var balance = sea && engaged.Contains(order.Country) && available[order.Country]
+                                ? LocalBalance(order.Country, order.Theatre) : order.Theatre.SeaBalance;
                             return order with
                             {
                                 Theatre = order.Theatre with { SeaBalance = balance },

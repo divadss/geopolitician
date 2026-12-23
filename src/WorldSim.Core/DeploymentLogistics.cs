@@ -82,7 +82,11 @@ public sealed record FreightShipment(DateOnly Due, FieldCargo Cargo)
     public bool Afloat(DateOnly date) => (Sea || Shore != null) && Due > date && Cargo.Tons > 0 &&
         (Leg == null || date >= Leg.Departure && date.DayNumber - Leg.Departure.DayNumber < Leg.SailingDays);
 }
-public sealed record ReturnLift(string Mode, DateOnly Available, int Seats, int Freight, string Terminal);
+public sealed record ReturnLift(string Mode, DateOnly Available, int Seats, int Freight, string Terminal)
+{
+    // Older rotations used one slot per passenger or cargo unit.
+    public int? AircraftSlots { get; init; }
+}
 public sealed record RecruitingState(int Establishment, int Level, int TrainingCapacity, int NewClass, int ReturningWorkers);
 public sealed record CampaignOrder(DateOnly Approved, DateOnly Reviewed, string Phase, int Shortfall,
     int ExpectedArrivals, int Equipment, double DailyTons, int BlockedDays, string? Alternative);

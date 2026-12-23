@@ -46,6 +46,25 @@ public sealed class FormationTravelTests
         Assert.Equal(0, closed(foot with { RegionId = "LYD-01" })!.Days);
     }
 
+    [Fact]
+    public void EmbarkationCannotUseSeaTransportToReachTheDeparturePort()
+    {
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([
+            new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01", SeaCrossing: true),
+            new("LYD-02", "LYD-01")]));
+        var accessible = new HashSet<string> { "ARV-01", "ARV-02", "LYD-01", "LYD-02" };
+        var unit = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 50);
+        var approach = routes.LandRoutesTo("LYD-01", accessible, accessible.Contains, false, _scenario.Start, landOnly: true);
+        Assert.Null(approach(unit));
+        Assert.Null(approach(unit with { RegionId = "ARV-01", Mobility = GroundMobility.Mechanized }));
+        var near = unit with { RegionId = "LYD-02" };
+        var direct = routes.Find(near, "LYD-01", accessible, date: _scenario.Start, open: (_, _, mode) => mode != "Sea")!;
+        var actual = approach(near)!;
+        Assert.Equal(direct.Regions.ToArray(), actual.Regions.ToArray());
+        Assert.Equal(direct.LegArrivalDays!.Value.ToArray(), actual.LegArrivalDays!.Value.ToArray());
+        Assert.NotNull(routes.LandRoutesTo("LYD-01", accessible, accessible.Contains, false, _scenario.Start)(unit));
+    }
+
     [Theory]
     [InlineData("ARV-01")]
     [InlineData("LYD-01")]

@@ -7,7 +7,8 @@ namespace WorldSim.Data;
 internal static class MilitaryDeployment
 {
     private sealed record Catalog(int ReferenceYear, string Source, ImmutableArray<Observation> Forces);
-    private sealed record Observation(string CountryId, int ActivePersonnel, string? AirRegion, string? NavalRegion, string? Source = null);
+    private sealed record Observation(string CountryId, int ActivePersonnel, string? AirRegion, string? NavalRegion, string? Source = null,
+        int? NavalPersonnel = null);
 
     public static SecurityDefinition Apply(Scenario scenario, SecurityDefinition security, string path)
     {
@@ -45,7 +46,9 @@ internal static class MilitaryDeployment
     {
         var total = defense.ActivePersonnel!.Value;
         var air = observed.AirRegion is null ? 0 : (int)(0.12 * total);
-        var naval = observed.NavalRegion is null ? 0 : (int)(0.08 * total);
+        var naval = observed.NavalPersonnel ?? (observed.NavalRegion is null ? 0 : (int)(0.08 * total));
+        if (naval < 0 || naval > total - air - (int)(0.08 * total) || naval > 0 && observed.NavalRegion == null)
+            throw new InvalidDataException($"Invalid naval allocation for {country.Id}.");
         var joint = (int)(0.08 * total);
         var land = total - air - naval - joint;
         var landCount = land switch { >= 100_000 => 4, >= 10_000 => 3, >= 1_500 => 2, _ => 1 };

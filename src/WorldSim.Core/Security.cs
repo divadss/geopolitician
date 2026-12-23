@@ -64,14 +64,17 @@ public enum EquipmentType
 {
     MainBattleTanks, LightTanks, InfantryFightingVehicles, ArmoredPersonnelCarriers, ArmoredReconnaissanceVehicles,
     TowedArtillery, SelfPropelledArtillery, RocketArtillery, Bombers, Fighters, TransportAircraft, TrainerAircraft,
-    ReconnaissanceAircraft, AttackHelicopters, SurfaceCombatants, PatrolAndSupportShips, AircraftCarriers, Submarines
+    ReconnaissanceAircraft, AttackHelicopters, SurfaceCombatants, PatrolAndSupportShips, AircraftCarriers, Submarines,
+    LightTransport, TacticalTransport, HeavyTransport, OutsizeTransport,
+    TankerAircraft, EarlyWarningAircraft, UtilityAircraft, SupportHelicopters
 }
 
 public sealed record EquipmentTechGroup(EquipmentType Type, int Count, int TechPower, int? ReadyCount = null);
 
 public sealed record EquipmentEstimate(DateOnly EffectiveOn, int Tanks, int ArmoredVehicles, int Artillery,
     int CombatAircraft, int AttackHelicopters, int Aircraft, int Warships, int SurfaceFleet, int Submarines,
-    int AircraftCarriers, int TechBaseline, int BomberShare);
+    int AircraftCarriers, int TechBaseline, int BomberShare, AircraftMix? Airframes = null,
+    GroundMix? Ground = null, FleetMix? Fleet = null);
 
 public sealed record GameEquipment(EquipmentCategory Category, int Level, int? Count = null);
 public sealed record EquipmentObservation(string CountryId, EquipmentCategory Category, DateOnly EffectiveOn,
