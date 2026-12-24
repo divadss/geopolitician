@@ -166,14 +166,31 @@ public static class ArmyFormations
     public static MilitaryCompositionState Apply(MilitaryCompositionState composition, IEnumerable<ArmyFormation> groups, DateOnly date)
     {
         var formations = groups.ToImmutableArray();
-        var presence = composition.Presence.Where(item => item.ApproximateSite)
-            .ToDictionary(item => (item.Branch, item.RegionId), item => item with { Personnel = 0 });
-        foreach (var group in formations.GroupBy(item => (item.Branch, item.RegionId)))
+        // Approximate sites retain their position and metadata, followed by
+        // first appearances in roster order. Accumulate without per-site groups.
+        var totals = new Dictionary<(MilitaryBranch Branch, string RegionId), (MilitaryPresence? Site, int Count)>();
+        foreach (var site in composition.Presence)
+            if (site.ApproximateSite) totals.Add((site.Branch, site.RegionId), (site, 0));
+        foreach (var unit in formations)
         {
-            var aggregate = presence.GetValueOrDefault(group.Key) ?? new(group.Key.RegionId, group.Key.Branch, 0);
-            presence[group.Key] = aggregate with { Personnel = group.Sum(item => item.Personnel) };
+            var key = (unit.Branch, unit.RegionId);
+            var (site, count) = totals.GetValueOrDefault(key);
+            totals[key] = (site, checked(count + unit.Personnel));
         }
-        return composition with { Formations = formations, Presence = [.. presence.Values], LastPresenceChange = date };
+        var presence = ImmutableArray.CreateBuilder<MilitaryPresence>(totals.Count);
+        foreach (var (key, value) in totals)
+        {
+            var (site, count) = value;
+            if (site == null && presence.Count < composition.Presence.Length)
+            {
+                var old = composition.Presence[presence.Count];
+                if (!old.ApproximateSite && old.Branch == key.Branch && old.RegionId == key.RegionId &&
+                    old.Personnel == count && old.SharedTerminalId == null && old.SiteName == null && old.Mobility == null) site = old;
+            }
+            presence.Add(site == null ? new(key.RegionId, key.Branch, count) :
+                site.Personnel == count ? site : site with { Personnel = count });
+        }
+        return composition with { Formations = formations, Presence = presence.MoveToImmutable(), LastPresenceChange = date };
     }
 
     public static IReadOnlyDictionary<string, string> RegionOwners(Scenario scenario) =>

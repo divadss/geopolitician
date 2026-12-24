@@ -23,6 +23,9 @@ internal sealed partial class AirCampaignCalendar
     }
 
     internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date)
+        => Observe(war, enemy, date, null);
+
+    private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing)
     {
         var campaign = war.Campaign?.ForMember(enemy.CountryId);
         var coast = campaign?.Site?.Region ?? campaign?.Theatre?.Coast ?? campaign?.Destination;
@@ -74,7 +77,7 @@ internal sealed partial class AirCampaignCalendar
         if (coast != null && campaign != null && (campaign.Initiators.Contains(id) || id == campaign.Defender ||
             campaign.Engaged.Contains(id)))
         {
-            if (OverseasCalendar.Fleet(enemy) > 0 && (offshore || roster.Any(g =>
+            if ((wing?.Surface ?? OverseasCalendar.Fleet(enemy)) > 0 && (offshore || roster.Any(g =>
                 g.Branch == MilitaryBranch.Navy && g.Movement == null && g.Personnel > 0 &&
                 _routes.Distance(g.RegionId, coast) <= 350))) yield return At(StrikeTarget.Fleet, coast);
             if (campaign.Site is { Pier: true } && campaign.Initiators.Contains(id)) yield return At(StrikeTarget.Pier, coast);
@@ -131,13 +134,12 @@ internal sealed partial class AirCampaignCalendar
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic);
 
-    private List<AirContact> Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date)
+    private List<AirContact> Detect(DisputeState war, Wing wing, IEnumerable<Signal> available, DateOnly date)
     {
         var contacts = new List<AirContact>();
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
         prefix = RandomEventCalendar.Append(prefix, "/");
         string? last = null;
-        bool hostile = false;
         double confidence = 0;
         uint enemy = 0;
         const int block = 64;
@@ -145,34 +147,33 @@ internal sealed partial class AirCampaignCalendar
         Span<double> known = stackalloc double[block];
         Span<double> concealed = stackalloc double[block];
         Span<double> electronic = stackalloc double[block];
-        Span<int> indices = stackalloc int[block];
+        var items = new AirContact[block];
         Span<uint> keys = stackalloc uint[block];
-        int index = 0;
-        while (index < available.Length)
+        using var iterator = available.GetEnumerator();
+        while (true)
         {
             int n = 0;
-            while (index < available.Length && n < block)
+            while (n < block && iterator.MoveNext())
             {
-                var signal = available[index++];
+                var signal = iterator.Current;
                 var item = signal.Contact;
                 if (last != item.Enemy)
                 {
                     last = item.Enemy;
-                    hostile = war.Opposes(wing.Id, last);
-                    if (hostile) confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
+                    confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
                     enemy = RandomEventCalendar.Append(RandomEventCalendar.Append(prefix, last), "/");
                 }
-                if (!hostile) continue;
                 quality[n] = .22 + .58 * confidence + .28 * wing.Tech.Recon +
                     .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0) +
                     (Maritime(item.Target) ? .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6) : 0);
                 known[n] = signal.Known;
                 concealed[n] = signal.Concealed;
                 electronic[n] = signal.Electronic;
-                indices[n] = index - 1;
+                items[n] = item;
                 var type = RandomEventCalendar.Append(enemy, TargetNames[(int)item.Target]);
                 keys[n++] = RandomEventCalendar.Append(RandomEventCalendar.Append(type, "/"), signal.Key);
             }
+            if (n == 0) break;
             NumericBatch.Add(quality[..n], known[..n]);
             NumericBatch.Subtract(quality[..n], concealed[..n]);
             NumericBatch.Subtract(quality[..n], electronic[..n]);
@@ -180,7 +181,7 @@ internal sealed partial class AirCampaignCalendar
             {
                 var reliability = Math.Clamp(quality[i], .06, .96);
                 if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
-                contacts.Add(available[indices[i]].Contact with
+                contacts.Add(items[i] with
                 {
                     Source = wing.Id,
                     Quality = reliability,

@@ -131,4 +131,70 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, board.Barge("US-MS", "US-LA", 1, true), 6);
         Assert.Equal(0, board.Barge("US-MS", "US-CA", 1, true));
     }
+
+    [Fact]
+    public void WaterwaysRepriceRoutesForEachLoadAndAfterReverseDirectionBookings()
+    {
+        var world = February.Value;
+        var day = new MovementDay(Scenario, world.Security!, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        day.BeginMarches(world.Regions);
+        const string origin = "US-MS", goal = "US-LA";
+        var owners = new Dictionary<string, string> { [origin] = "USA", [goal] = "USA" };
+        var terrain = Scenario.History!.Terrain.ToDictionary();
+        terrain[origin] = terrain[goal] = new(1, 2000, 1, 1, 0, "test");
+        var scenario = Scenario with { History = Scenario.History with { Terrain = terrain } };
+        var routes = new FormationRoutes(scenario, new([new(origin, goal, SeaDistanceKm: 1200)]));
+        var small = new ArmyFormation("column", origin, MilitaryBranch.Land, 50, Mobility: GroundMobility.Mechanized);
+        var large = small with { Personnel = 10_000_000 };
+        MarchRouter Fresh() => new(routes, owners, day, goal, _ => true, true);
+        var router = Fresh();
+        var light = router.Route(small)!.Days;
+        var heavy = Fresh().Route(large)!.Days;
+        Assert.True(light < heavy);
+        Assert.Equal(heavy, router.Route(large)!.Days);
+        Assert.Equal(light, router.Route(small)!.Days);
+        Assert.True(day.Marches!.Barge(goal, origin, 1e9, true) > 0);
+        Assert.Equal(heavy, router.Route(small)!.Days);
+        Assert.Equal(Fresh().Route(small)!.Days, router.Route(small)!.Days);
+    }
+
+    [Fact]
+    public void DeploymentConnectivityKeepsHostileDestinationsOutOfTransit()
+    {
+        var world = February.Value;
+        var day = new MovementDay(Scenario, world.Security!, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        var routes = new FormationRoutes(Scenario, new([new("US-MS", "US-LA"), new("US-LA", "US-TX")]));
+        var owners = new Dictionary<string, string> { ["US-MS"] = "A", ["US-LA"] = "B", ["US-TX"] = "C" };
+        var unit = new ArmyFormation("unit", "US-MS", MilitaryBranch.Land, 50);
+        var index = new GroundReachability(routes, owners, day, r => owners[r] != "B");
+        Assert.True(index.Connects(unit, "US-LA", true));
+        Assert.False(index.Connects(unit, "US-LA", false));
+        Assert.False(index.Connects(unit, "US-TX", true));
+        Assert.True(new GroundReachability(routes, owners, day, _ => true).Connects(unit, "US-TX", true));
+    }
+
+    [Fact]
+    public void AirContactSelectionMatchesStableRankingAcrossDuplicateAlliedReports()
+    {
+        var day = new DateOnly(2000, 2, 1);
+        var reports = new AirCampaignCalendar.ContactSelection();
+        var original = new List<AirContact>();
+        for (int i = 0; i < 700; i++)
+        {
+            var item = new AirContact("war", "enemy", StrikeTarget.Transport, "coast", $"column-{i % 156}",
+                day.AddDays(-(i % 5)), (i % 11 + 1) / 12d, $"source-{i}");
+            var discount = i % 2 == 0 ? .8 : 1;
+            reports.Offer(item, day, discount, "joint");
+            original.Add(item with { War = "joint", Quality = item.Quality * discount });
+        }
+        var expected = original.OrderByDescending(c => AirCapabilities.Freshness(c, day))
+            .DistinctBy(c => c.Formation).Take(100).ToArray();
+        var first = reports.Snapshot();
+        Assert.Equal(expected, first.ToArray());
+        Assert.True(first == reports.Snapshot());
+        reports.Remove(first[0]);
+        Assert.Equal(expected.Skip(1), reports.Snapshot());
+        reports.Offer(first[0], day);
+        Assert.Equal(100, reports.Snapshot().Length);
+    }
 }

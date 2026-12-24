@@ -24,6 +24,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal Dictionary<string, BridgeTransport> Bridges { get; } = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
     internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
+    internal IReadOnlyDictionary<string, EquipmentInventoryEntry[]>? Inventory { get; set; }
     internal ILookup<string, FormationFront>? Fronts { get; set; }
     internal IEnumerable<ArmyFormation> OpeningRoster(string country) =>
         roster[country].FirstOrDefault()?.Composition?.Formations ?? [];
@@ -478,6 +479,22 @@ internal sealed class TransitAccess(MovementDay day, string country, HashSet<str
 {
     // A decision depends on this journey's previous permits. Cache misses as well as grants.
     private Dictionary<string, TransitPermit?>? _decisions;
+    private GroundReachability? reachability;
+    private bool searched;
+
+    internal bool Possible(FormationRoutes routes, ArmyFormation unit, string destination, bool forward)
+    {
+        // A one-off journey with inherited permits does not merit a flood fill.
+        // Component membership can only exclude a route. The time-aware search
+        // still checks the exact mode, terminal, staging and booking constraints.
+        if (!searched)
+        {
+            searched = true;
+            return true;
+        }
+        reachability ??= new(routes, owners, day, Allowed);
+        return reachability.Connects(unit, destination, forward) != false;
+    }
 
     private TransitPermit? Permit(string region)
     {

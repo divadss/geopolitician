@@ -55,10 +55,15 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
         }
         if (!accessible)
         {
-            var alternative = !permitted ? null : day.Marches != null && group.Branch == MilitaryBranch.Land &&
-                owners.ContainsKey(group.RegionId) && owners.ContainsKey(destination)
-                ? new MarchRouter(routes, owners, day, destination, transit.Allowed, forward, Open).Coordinate(group, null)
-                : routes.Find(group, destination, stations, transit.Allowed, forward, date, Open);
+            FormationRoute? alternative = null;
+            if (permitted && day.Marches != null && group.Branch == MilitaryBranch.Land &&
+                owners.ContainsKey(group.RegionId) && owners.ContainsKey(destination))
+            {
+                if (transit.Possible(routes, group, destination, forward))
+                    alternative = new MarchRouter(routes, owners, day, destination, transit.Allowed, forward, Open).Coordinate(group, null);
+                else SettlementTimer.Lookup("unreachable.detour");
+            }
+            else if (permitted) alternative = routes.Find(group, destination, stations, transit.Allowed, forward, date, Open);
             if (alternative is not { Days: > 0 })
             {
                 var reason = permitted ? "No open route with transit permission" : "Destination access suspended";

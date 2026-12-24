@@ -944,8 +944,40 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
                 .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
         }
+        // Freeze ordnance and participants before any front draws on shared supplies.
+        // Workers write to their own slots. Effects are always applied in plan order.
+        var engagements = plans.SelectMany(p => p.Battles).Where(b => b.Active && b.Reason != null).ToArray();
+        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
+        var prepared = new PreparedBattle[engagements.Length];
+        for (var index = 0; index < engagements.Length; index++)
+        {
+            ImmutableArray<BattleParticipation> members = [.. allocated[engagements[index].Battle.Id]];
+            prepared[index] = new(members, null);
+            foreach (var member in members)
+            {
+                var country = member.CountryId;
+                if (inventory.ContainsKey(country)) continue;
+                var force = defense.GetValueOrDefault(country);
+                inventory.Add(country, [.. EquipmentRoster.DetailedAt(definition, country, date, force),
+                    .. EquipmentRoster.PurchasesAt(force, date)]);
+            }
+        }
+        if (traffic != null) traffic.Inventory = inventory;
+        void Evaluate(int index)
+        {
+            var members = prepared[index].Members;
+            if (!members.Any(m => m.Side == ConflictSide.A) || !members.Any(m => m.Side == ConflictSide.B)) return;
+            var order = engagements[index];
+            prepared[index] = new(members, Calculate(order.Battle, order.Front, members, defense, date, inventory));
+        }
+        if (engagements.Length >= 32 && Environment.ProcessorCount > 1)
+            Parallel.For(0, engagements.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, Evaluate);
+        else
+            for (var index = 0; index < engagements.Length; index++) Evaluate(index);
+        var calculations = new Dictionary<BattlePlan, PreparedBattle>(prepared.Length, ReferenceEqualityComparer.Instance);
+        for (var index = 0; index < prepared.Length; index++) calculations.Add(engagements[index], prepared[index]);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
-        var updatedDisputes = plans.Select(plan => ResolveDispute(plan, allocated, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
+        var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
         if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events);
@@ -1397,7 +1429,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return result;
     }
 
-    private DisputeState ResolveDispute(DisputePlan plan, ILookup<string, BattleParticipation> allocated,
+    private readonly record struct PreparedBattle(ImmutableArray<BattleParticipation> Members, BattleCalculation? Result);
+
+    private DisputeState ResolveDispute(DisputePlan plan, IReadOnlyDictionary<BattlePlan, PreparedBattle> calculations,
         IReadOnlyDictionary<string, DefenseState> forces, bool review, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events, ImmutableArray<BattleDay>.Builder updates, MovementDay? traffic, SecurityState state)
     {
@@ -1414,8 +1448,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             ImmutableArray<BattleParticipation> participants = [];
             if (item.Active)
             {
-                participants = [.. allocated[battle.Id]];
-                var opposed = participants.Any(member => member.Side == ConflictSide.A) && participants.Any(member => member.Side == ConflictSide.B);
+                var prepared = calculations[item];
+                participants = prepared.Members;
+                var opposed = prepared.Result != null;
                 var field = traffic == null ? null : _field;
                 if (opposed || field != null && FieldOperations.CanEnter(dispute, battle, participants, forces))
                 {
@@ -1426,7 +1461,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         Publish(events, dispute, date, "battle_resumed", "Regional contest resumes", reason, battle);
                     }
                     if (!opposed) reason = "Unopposed ground advance";
-                    calculation = opposed ? Calculate(battle, item.Front, participants, forces, date) :
+                    calculation = prepared.Result ??
                         new(battle.Score, 0, 0, 0, 0, 0, item.Front.Availability, 0);
                     if (field != null)
                     {
@@ -1563,7 +1598,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     }
 
     private BattleCalculation Calculate(BattleState battle, FrontDefinition front, ImmutableArray<BattleParticipation> participants,
-        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date)
+        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]> inventory)
     {
         var a = participants.Where(item => item.Side == ConflictSide.A).ToArray();
         var b = participants.Where(item => item.Side == ConflictSide.B).ToArray();
@@ -1584,7 +1619,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             _ => 0.18
         };
         var availability = limits.Aggregate(front.Availability, (current, item) => current * item.Factor);
-        var equipment = EquipmentContest.Compare(a, b, definition, forces, front.IncludesNavalEquipment, date);
+        var equipment = EquipmentContest.Compare(a, b, definition, forces, front.IncludesNavalEquipment, date, inventory);
         var calculation = new BattleCalculation(battle.Score, participation, readiness, morale, exhaustion, noise, availability,
             BaseChange: 0, front.Availability, limits, equipment);
         if (battle.Dynamic)

@@ -13,6 +13,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
 
     // Separate emergency share of the same channels. Barges carry troops
     // and their equipment as a unit, or resupply depots in the rear.
+    internal long RiverRevision { get; private set; }
     private readonly Dictionary<Waterways.Reach, double> embarked = [];
     private readonly Dictionary<string, double> handled = [];
 
@@ -50,6 +51,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
             handled[from] = handled.GetValueOrDefault(from) + total;
             handled[to] = handled.GetValueOrDefault(to) + total;
         }
+        if (reserve && total > 0) RiverRevision++;
         return total;
     }
 

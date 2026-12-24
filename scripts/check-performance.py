@@ -6,6 +6,8 @@ import math
 import re
 from pathlib import Path
 import subprocess
+from datetime import date, timedelta
+from statistics import median
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
@@ -19,7 +21,7 @@ args.output.mkdir(parents=True, exist_ok=False)
 failures = []
 for case in args.cases:
     name, days = case.split(":")
-    if not name.isalpha() or not days.isdecimal():
+    if not name.isalpha() or not days.isdecimal() or int(days) < 1:
         parser.error(case)
     key = f"{name}-{args.seed}-{days}"
     path = args.output / (key + ".csv")
@@ -30,9 +32,19 @@ for case in args.cases:
     with path.open() as stream:
         rows = list(csv.DictReader(stream))
     steps = [r for r in rows if r["operation"] in ("day", "month")]
+    route_rows = [line.split(",")[1:] for line in run.stderr.splitlines() if line.startswith("route,")]
+    if route_rows:
+        with (args.output / (key + ".routes.csv")).open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["date", "result", "count"])
+            writer.writerows(route_rows)
     digest = run.stderr.split("World SHA-256 ")[-1].strip()
     if len(steps) != int(days) or not re.fullmatch(r"[A-F0-9]{64}", digest):
         raise ValueError(key)
+    first = date.fromisoformat(steps[0]["date"])
+    for index, row in enumerate(steps):
+        if date.fromisoformat(row["date"]) != first + timedelta(days=index):
+            raise ValueError(f"{key} discontinuous simulation at day {index + 1}")
     report = dict(sha256=digest, ms=sum(float(r["ms"]) for r in steps),
                   allocated=sum(int(r["allocated_bytes"]) for r in steps),
                   peak=max(int(r["allocated_bytes"]) for r in rows if r["operation"] == "peak-rss"),
@@ -40,6 +52,8 @@ for case in args.cases:
     daily = sorted(float(r["ms"]) for r in steps[7:] if r["operation"] == "day")
     months = [float(r["ms"]) for r in steps if r["operation"] == "month"]
     if daily:
+        report["day_median_ms"] = median(daily)
+        report["day_allocated_median"] = median(int(r["allocated_bytes"]) for r in steps[7:] if r["operation"] == "day")
         report["day_p95_ms"] = daily[math.ceil(.95 * len(daily)) - 1]
     if months:
         report["month_ms"] = sum(months) / len(months)
@@ -50,7 +64,14 @@ for case in args.cases:
         old = json.loads((args.baseline / filename).read_text())
         if old["sha256"] != digest:
             failures.append(key + " state mismatch")
-        for field in report.keys() - {"sha256", "gc_ms"}:
+        original = args.baseline / path.name
+        if original.exists():
+            with original.open() as stream:
+                expected = [(r["date"], r["operation"]) for r in csv.DictReader(stream)
+                            if r["operation"] in ("day", "month")]
+            if expected != [(r["date"], r["operation"]) for r in steps]:
+                failures.append(key + " simulation calendar mismatch")
+        for field in (report.keys() & old.keys()) - {"sha256", "gc_ms"}:
             if report[field] > old[field] * (1 + args.tolerance):
                 failures.append(key + " regression in " + field)
 if failures:

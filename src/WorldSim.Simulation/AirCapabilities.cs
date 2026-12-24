@@ -48,7 +48,9 @@ internal readonly record struct AirCapabilities(double Recon, double Armed, doub
         return radius * (tankers && platform is StrikePlatform.Multirole or StrikePlatform.Bomber or StrikePlatform.Fighter ? 1.5 : 1);
     }
 
-    internal static double Freshness(AirContact contact, DateOnly date)
+    internal static double Freshness(AirContact contact, DateOnly date) => Freshness(contact, date, contact.Quality);
+
+    internal static double Freshness(AirContact contact, DateOnly date, double quality)
     {
         var age = date.DayNumber - contact.Seen.DayNumber;
         var life = contact.Target switch
@@ -57,6 +59,6 @@ internal readonly record struct AirCapabilities(double Recon, double Armed, doub
             StrikeTarget.Port or StrikeTarget.Airfield or StrikeTarget.Depot or StrikeTarget.TransportLink => 7,
             _ => 4
         };
-        return age < 0 ? 0 : contact.Quality * Math.Max(0, 1 - age / (double)life);
+        return age < 0 ? 0 : quality * Math.Max(0, 1 - age / (double)life);
     }
 }

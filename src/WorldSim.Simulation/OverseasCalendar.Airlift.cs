@@ -61,6 +61,7 @@ internal sealed partial class OverseasCalendar
     // free seats, weather, loads or sailing dates with these durations.
     private readonly Dictionary<(string Origin, string Target, bool Air), int> durations = [];
 
+    private readonly Queue<(string From, string Target, bool Air)> oldest = new();
     private int TravelDays(CivilTerminal from, CivilTerminal? to, string? destination)
     {
         var target = to?.RegionId ?? destination;
@@ -71,7 +72,8 @@ internal sealed partial class OverseasCalendar
             if (durations.TryGetValue(key, out var duration)) return duration;
             var km = from.Mode == "airport" ? _routes.Distance(from.RegionId, target) :
                 _routes.SailingDistance(from.RegionId, target);
-            if (durations.Count >= 32768) durations.Clear();
+            if (durations.Count >= 32768) durations.Remove(oldest.Dequeue());
+            oldest.Enqueue(key);
             return durations[key] = from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650);
         }
     }

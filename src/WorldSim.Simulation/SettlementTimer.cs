@@ -11,6 +11,12 @@ internal struct SettlementTimer
     private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("worldsim.month.phase", "ms");
     private static readonly Histogram<double> Military = Meter.CreateHistogram<double>("worldsim.military.phase", "ms");
     private static readonly Histogram<double> Detail = Meter.CreateHistogram<double>("worldsim.military.detail", "ms");
+    private static readonly Counter<long> Routing = Meter.CreateCounter<long>("worldsim.route.lookups");
+    internal static void Lookup(string result)
+    {
+        if (Routing.Enabled) Routing.Add(1, new KeyValuePair<string, object?>("result", result));
+    }
+
     private readonly Histogram<double> _histogram;
     public static SettlementTimer Detailed() => new(Detail);
     private SettlementTimer(Histogram<double> histogram)

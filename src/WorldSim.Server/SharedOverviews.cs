@@ -52,7 +52,7 @@ internal sealed class SharedOverviews(Worlds worlds, LiveViews views, IHubContex
                 var (run, achieved) = runner.Observe();
                 var key = (run.BranchId, run.World.Revision, run.Paused, run.Speed);
                 if (key == last) continue;
-                var (next, patch) = views.OverviewUpdate(runner, run, achieved, previous);
+                var (next, patch) = await views.OverviewUpdateAsync(runner, run, achieved, previous);
                 var group = hub.Clients.Group(Group(id));
                 if (patch != null)
                 {

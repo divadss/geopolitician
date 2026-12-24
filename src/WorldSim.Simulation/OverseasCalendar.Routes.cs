@@ -126,6 +126,7 @@ internal sealed partial class OverseasCalendar
     {
         var access = new Dictionary<string, bool>(StringComparer.Ordinal);
         var searches = new Dictionary<string, Func<ArmyFormation, FormationRoute?>>(StringComparer.Ordinal);
+        var itineraries = new Dictionary<FormationRoute, ImmutableArray<string>?>(ReferenceEqualityComparer.Instance);
         bool Allowed(string region)
         {
             if (!access.TryGetValue(region, out var granted))
@@ -138,7 +139,9 @@ internal sealed partial class OverseasCalendar
             if (_routes == null) return null;
             if (!searches.TryGetValue(embark, out var find))
                 searches[embark] = find = _routes.LandRoutesTo(embark, stations, Allowed, false, day.Date, landOnly: true);
-            return RoadItinerary(find(group));
+            if (find(group) is not { } path) return null;
+            if (!itineraries.TryGetValue(path, out var road)) itineraries[path] = road = RoadItinerary(path);
+            return road;
         };
     }
 

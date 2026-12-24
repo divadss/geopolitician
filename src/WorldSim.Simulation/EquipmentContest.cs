@@ -8,7 +8,7 @@ internal static class EquipmentContest
 
     public static IReadOnlyList<EquipmentComparison>? Compare(IReadOnlyList<BattleParticipation> a,
         IReadOnlyList<BattleParticipation> b, SecurityDefinition rules, IReadOnlyDictionary<string, DefenseState> forces,
-        bool includesNavalEquipment, DateOnly date)
+        bool includesNavalEquipment, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]>? inventory = null)
     {
         var naval = new Dictionary<string, NavalCapabilities>();
         var first = Inventory(a);
@@ -43,8 +43,8 @@ internal static class EquipmentContest
         return rows.Count == 0 ? null : rows;
 
         ILookup<EquipmentCategory, Contribution> Inventory(IReadOnlyList<BattleParticipation> participants) =>
-            participants.SelectMany(member => EquipmentRoster.DetailedAt(rules, member.CountryId, date, forces.GetValueOrDefault(member.CountryId))
-                    .Concat(EquipmentRoster.PurchasesAt(forces.GetValueOrDefault(member.CountryId), date))
+            participants.SelectMany(member => (inventory?.GetValueOrDefault(member.CountryId) ?? EquipmentRoster.DetailedAt(rules, member.CountryId, date, forces.GetValueOrDefault(member.CountryId))
+                    .Concat(EquipmentRoster.PurchasesAt(forces.GetValueOrDefault(member.CountryId), date)))
                     .Where(item => item.Count is not null &&
                         (includesNavalEquipment || !EquipmentRoster.UsesFleetRegister(item.Category))),
                 (member, entry) => new Contribution(member.CountryId, member.AllocatedShare, Deployed(member.CountryId, entry)))

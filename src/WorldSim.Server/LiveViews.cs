@@ -20,10 +20,10 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         Math.Clamp(configuration.GetValue("LiveViews:CacheMiB", 192), 16, 1024) * 1024L * 1024;
     private readonly long _budget = Budget(configuration);
     private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget(configuration) });
-    private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
+    private readonly ConcurrentDictionary<Key, Lazy<Task<Frame>>> _building = new();
     private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null, string? Panel = null);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
-    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool, bool), Lazy<byte[]>> _patches = new();
+    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool, bool), Lazy<Task<byte[]>>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
         public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
@@ -65,14 +65,33 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return Results.Bytes(body, mime);
     }
 
-    private Frame Get(Key key, Func<WorldView> build)
+    // Single-flight per key first, then bound simultaneous builds for distinct
+    // selections. Never hold a slot during a cache hit, eviction or network I/O.
+    // Admit the target audience in a single wave, even on a small host.
+    // Throttle excess requests asynchronously, independently of network I/O.
+    private readonly SemaphoreSlim _slots = new(Math.Clamp(configuration.GetValue("LiveViews:MaxConcurrentBuilds", 20), 1, 64));
+
+    private async Task<T> Compute<T>(string operation, Func<T> work)
+    {
+        using (BackendMetrics.Time("view.queue")) await _slots.WaitAsync();
+        try
+        {
+            using var sample = BackendMetrics.Time(operation);
+            var start = GC.GetAllocatedBytesForCurrentThread();
+            var value = work();
+            BackendMetrics.Allocated(operation, GC.GetAllocatedBytesForCurrentThread() - start);
+            return value;
+        }
+        finally { _slots.Release(); }
+    }
+
+    private async ValueTask<Frame> Get(Key key, Func<WorldView> build)
     {
         if (_cache.TryGetValue(key, out Frame? known)) return known!;
-        var pending = _building.GetOrAdd(key, k => new Lazy<Frame>(() =>
+        var pending = _building.GetOrAdd(key, k => new Lazy<Task<Frame>>(async () =>
         {
             if (_cache.TryGetValue(k, out Frame? recent)) return recent!;
-            using var sample = BackendMetrics.Time("projection");
-            var frame = new Frame(Guid.NewGuid(), build());
+            var frame = new Frame(Guid.NewGuid(), await Compute("projection", build));
             var life = TimeSpan.FromMinutes(2);
             var weight = frame.Weight;
             if (weight + 512 > _budget) return frame;
@@ -89,11 +108,11 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             _cache.Set(frame.Token, k, new MemoryCacheEntryOptions().SetSize(512).SetSlidingExpiration(life));
             return frame;
         }));
-        try { return pending.Value; }
-        finally { _building.TryRemove(new KeyValuePair<Key, Lazy<Frame>>(key, pending)); }
+        try { return await pending.Value; }
+        finally { _building.TryRemove(new KeyValuePair<Key, Lazy<Task<Frame>>>(key, pending)); }
     }
 
-    private Frame Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
+    private ValueTask<Frame> Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
     {
         var s = key.Scope;
         var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric,
@@ -103,17 +122,17 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
 
     // Strictly the public, live, unfiltered opening view. Reuse the same cache
     // tokens and patch representation as HTTP, including after a reconnect.
-    public (Guid Token, byte[]? Patch) OverviewUpdate(WorldRunner runner, RunState run, double achieved, Guid previous)
+    public async ValueTask<(Guid Token, byte[]? Patch)> OverviewUpdateAsync(WorldRunner runner, RunState run, double achieved, Guid previous)
     {
         var scope = new Scope(run.BranchId, null, null, Layers.Forces, null, true);
-        var current = Project(runner, run, achieved, new(scope, run.World.Revision, run.Paused, run.Speed));
+        var current = await Project(runner, run, achieved, new(scope, run.World.Revision, run.Paused, run.Speed));
         if (current.Token == previous || !_cache.TryGetValue(previous, out Key? old) || old!.Scope != scope ||
             !_cache.TryGetValue(old, out Frame? basis) || basis!.Token != previous)
             return (current.Token, null);
-        return (current.Token, Patch(basis, current, countryFields: true, journeys: true));
+        return (current.Token, await Patch(basis, current, countryFields: true, journeys: true));
     }
 
-    public IResult Read(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
+    public async ValueTask<IResult> ReadAsync(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
         string? territory, int flags, string? metric, Guid? since, Guid? fromView, bool overview, bool localFood, bool localTransport, string? site)
     {
         if (flags is < 0 or > (int)Layers.All || (metric != null && !RegionalIndicators.Supported(metric))) return Results.BadRequest();
@@ -142,7 +161,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
                     basis = previous;
             }
         }
-        var current = Project(runner, run, achieved, key);
+        var current = await Project(runner, run, achieved, key);
         response.Headers.CacheControl = "no-store";
         response.Headers["X-View"] = current.Token.ToString();
         response.Headers["X-Clock"] = FormattableString.Invariant($"{(double)run.ClockRemainder / SimulationClock.Day},{achieved}");
@@ -154,7 +173,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if (basis is { } old)
         {
             var headers = response.HttpContext.Request.Headers;
-            var diff = Patch(old, current, headers["X-Country-Fields"] == "1",
+            var diff = await Patch(old, current, headers["X-Country-Fields"] == "1",
                 !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1", headers["X-Journey-Fields"] == "1",
                 headers["X-Nested-Fields"] == "1");
             reason = "size";
@@ -169,21 +188,21 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return Json(response, current.Body.Value);
     }
 
-    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false, bool nested = false)
+    private async ValueTask<byte[]> Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false, bool nested = false)
     {
         var pair = (old.Token, current.Token, countryFields, spans, journeys, nested);
         if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
-        var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
+        var pending = _patches.GetOrAdd(pair, _ => new Lazy<Task<byte[]>>(async () =>
         {
             // Another request may have finished and removed its pending
             // entry between the first cache check and GetOrAdd.
             if (_cache.TryGetValue(pair, out byte[]? ready)) return ready!;
-            var bytes = Diff(old, current, countryFields, spans, journeys, nested);
+            var bytes = await Compute("patch", () => Diff(old, current, countryFields, spans, journeys, nested));
             return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + bytes.Length / 3 + 256)
                 .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
         }));
-        try { return pending.Value; }
-        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool, bool), Lazy<byte[]>>(pair, pending)); }
+        try { return await pending.Value; }
+        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool, bool), Lazy<Task<byte[]>>>(pair, pending)); }
     }
 
     private static readonly ConditionalWeakTable<IReadOnlyList<MilitaryMarkerView>, Lazy<MarkerIndex>> Markers = new();
@@ -205,8 +224,9 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     {
         var index = Markers.GetValue(view.MilitaryMarkers, static rows => new(() => new(rows))).Value;
         if (territory == null) return view with { MilitaryMarkers = index.Totals };
-        var selected = view.Countries.FirstOrDefault(c =>
-            c.Id == territory || c.Regions.Any(r => r.Id == territory))?.Id;
+        var selected = view.Countries is WorldViews.SelectedCountries { Selected: >= 0 } detail
+            ? detail[detail.Selected].Id
+            : view.Countries.FirstOrDefault(c => c.Id == territory || c.Regions.Any(r => r.Id == territory))?.Id;
         // A selected region can change both the badge anchor and its stable sorting order.
         var totals = index.Anchors.Contains(territory) ? MarkerIndex.Summarize(view.MilitaryMarkers, territory) : index.Totals;
         if (selected == null) return view with { MilitaryMarkers = totals };
@@ -331,7 +351,31 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return delta with { Set = set, Regions = regions, Series = tail };
     }
 
+    private static readonly PairCache<IReadOnlyList<CountryView>, Rows> SharedSummary = new((a, b) => CountryRows(a, b, false));
+    private static readonly PairCache<IReadOnlyList<CountryView>, Rows> SharedNested = new((a, b) => CountryRows(a, b, true));
+
     private static Rows? ChangedCountries(IReadOnlyList<CountryView> old, IReadOnlyList<CountryView> rows, bool nested)
+    {
+        if (ReferenceEquals(old, rows)) return null;
+        if (old is not WorldViews.SelectedCountries a || rows is not WorldViews.SelectedCountries b || old.Count != rows.Count)
+            return CountryRows(old, rows, nested);
+        var shared = (nested ? SharedNested : SharedSummary).Get(a.Summary, b.Summary);
+        if (shared != null && shared.Fields == null) return ChangedRows(old, rows);
+        // Both the previous and current selections can override common fields.
+        var fields = shared?.Fields == null ? new Dictionary<int, RowDelta>() : new(shared.Fields);
+        Replace(a.Selected);
+        if (b.Selected != a.Selected) Replace(b.Selected);
+        return fields.Count == 0 ? null : new(rows.Count, 0, new(), fields);
+
+        void Replace(int i)
+        {
+            if (i < 0) return;
+            if (CountryDelta(old[i], rows[i], nested) is { } delta) fields[i] = delta;
+            else fields.Remove(i);
+        }
+    }
+
+    private static Rows? CountryRows(IReadOnlyList<CountryView> old, IReadOnlyList<CountryView> rows, bool nested)
     {
         if (ReferenceEquals(old, rows)) return null;
         if (old.Count != rows.Count) return ChangedRows(old, rows);
@@ -418,7 +462,6 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
 
     private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans, bool journeys, bool nested)
     {
-        using var sample = BackendMetrics.Time("patch");
         var before = previous.View;
         var after = current.View;
         var changes = new Dictionary<string, object?>();
@@ -440,7 +483,11 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return JsonSerializer.SerializeToUtf8Bytes(new { patch = previous.Token, changes, rows }, Web);
     }
 
-    public void Dispose() => _cache.Dispose();
+    public void Dispose()
+    {
+        _cache.Dispose();
+        _slots.Dispose();
+    }
 }
 
 internal static class RegionalIndicators

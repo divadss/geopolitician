@@ -474,15 +474,23 @@ public sealed class InterventionTests
         var world = AwaitDeclaration(engine, engine.Intervene(engine.Create(), order, Rules).World, out var id);
         DisputeState Episode() => world.Security!.Disputes.Single(d => d.ActiveWarId == id);
         Assert.Empty(Episode().Battles);
-        for (var day = 1; day <= 100; day++)
+        // A supplied expedition may change coasts and prepare a second approach.
+        // Keep the transport deadline separate from the half-year landing window.
+        var supplied = false;
+        for (var day = 1; day <= 180; day++)
         {
             world = engine.Advance(world, true);
             var campaign = Episode().Campaign!;
+            var force = world.Security!.Defense.Single(f => f.CountryId == "USA");
+            supplied |= ArmyFormations.For(force.Composition!).Any(g => g.Personnel > 0 &&
+                g.Mission?.BattleId == campaign.Id && g.Mission.Lift is { Equipped: true, Mode: "port" });
+            if (day == 100) Assert.True(supplied, "No equipped convoy arrived within 100 days.");
             if (campaign.LandingBattle == null) continue;
+            Assert.True(supplied);
             var beach = Episode().Battles.Single(b => b.Id == campaign.LandingBattle);
             Assert.Equal(campaign.Theatre!.Coast, beach.RegionId);
+            Assert.False(campaign.Theatre.ReadyOn > world.Date);
             Assert.True(campaign.MaritimeDays >= 4);
-            var force = world.Security!.Defense.Single(f => f.CountryId == "USA");
             Assert.Contains(ArmyFormations.For(force.Composition!), g => g.Personnel > 0 &&
                 g.Mission?.Lift is { Equipped: true, Mode: "port" } lift && lift.LandingBattle == beach.Id);
             Assert.True(engine.CanRestore(world));

@@ -29,16 +29,13 @@ internal sealed partial class OverseasCalendar
 
     internal static bool CanSail(ArmyFormation[] assigned, double fleet)
     {
-        if (fleet <= 0) return false;
-        var sailing = 0;
-        foreach (var g in assigned)
+        var berth = new Berth();
+        foreach (var group in assigned)
         {
-            if (g.Mission?.Lift is { Returning: false, Approach.Length: > 0 }) continue;
-            if (g.Mission?.Lift is not { Returning: false } lift || lift.Loaded < g.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
-                lift.Freight is { } freight && freight.Loaded < lift.Cargo) return false;
-            if (!lift.Arrived) sailing++;
+            if (group.Mission?.Lift is not { Returning: false }) return false;
+            berth.Change(group, 1);
         }
-        return sailing < fleet;
+        return berth.CanSail(fleet);
     }
 
     internal static int BeachWave(int capacity, int ashore, int offshore, int column,

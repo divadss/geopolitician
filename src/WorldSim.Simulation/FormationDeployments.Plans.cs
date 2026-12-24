@@ -12,6 +12,7 @@ internal sealed partial class FormationDeployments
     internal static bool Consolidate(ImmutableArray<ArmyFormation>.Builder groups)
     {
         var changed = false;
+        HashSet<int>? removed = null;
         var seen = new Dictionary<(string Parent, string Region, FormationMission Mission), int>();
         for (int i = 0; i < groups.Count; i++)
         {
@@ -36,9 +37,10 @@ internal sealed partial class FormationDeployments
                 Fatigue = (prior.Fatigue * prior.Personnel + g.Fatigue * g.Personnel) / people,
                 RestUntil = prior.RestUntil.GetValueOrDefault() >= g.RestUntil.GetValueOrDefault() ? prior.RestUntil : g.RestUntil
             };
-            groups.RemoveAt(i--);
+            (removed ??= []).Add(i);
             changed = true;
         }
+        Compact(groups, removed);
         return changed;
     }
 
@@ -47,32 +49,51 @@ internal sealed partial class FormationDeployments
     internal static bool Refill(ImmutableArray<ArmyFormation>.Builder groups)
     {
         var changed = false;
-        foreach (var column in groups.Where(g => g.DetachmentOf?.StartsWith("replacement/", StringComparison.Ordinal) == true &&
-            g.Mission is { Lift: null } m && g.RegionId == m.RegionId && g.Movement == null &&
-            g.Branch == MilitaryBranch.Land && g.EquipmentPurchaseId == null).ToArray())
+        static bool Replacement(ArmyFormation g) => g.DetachmentOf?.StartsWith("replacement/", StringComparison.Ordinal) == true;
+        static (bool, GroundMobility, string, FormationMission?) Key(ArmyFormation g) =>
+            (MilitaryAccounting.Reservist(g), g.Mobility.GetValueOrDefault(), g.RegionId, g.Mission);
+        if (!groups.Any(Replacement)) return false;
+        var receivers = new Dictionary<(bool, GroundMobility, string, FormationMission?), PriorityQueue<int, (int, int)>>();
+        var columns = new List<int>();
+        HashSet<int>? removed = null;
+        for (int i = 0; i < groups.Count; i++)
         {
-            var receiver = groups.Where(g => g.DetachmentOf != null && !g.DetachmentOf.StartsWith("replacement/", StringComparison.Ordinal) &&
-                MilitaryAccounting.Reservist(g) == MilitaryAccounting.Reservist(column) &&
-                g.Branch == column.Branch && g.Mobility.GetValueOrDefault() == column.Mobility.GetValueOrDefault() &&
-                g.Movement == null && g.RegionId == column.RegionId && g.Mission == column.Mission &&
-                g.EquipmentPurchaseId == null && g.Personnel < 3000).MinBy(g => g.Personnel);
-            if (receiver == null) continue;
+            var g = groups[i];
+            if (g.DetachmentOf == null || g.Movement != null || g.Branch != MilitaryBranch.Land ||
+                g.EquipmentPurchaseId != null) continue;
+            if (Replacement(g))
+            {
+                if (g.Mission is { Lift: null } m && g.RegionId == m.RegionId) columns.Add(i);
+                continue;
+            }
+            if (g.Personnel >= 3000) continue;
+            var key = Key(g);
+            if (!receivers.TryGetValue(key, out var queue)) receivers[key] = queue = new();
+            queue.Enqueue(i, (g.Personnel, i));
+        }
+        foreach (var i in columns)
+        {
+            var column = groups[i];
+            if (!receivers.TryGetValue(Key(column), out var queue) || !queue.TryDequeue(out var target, out _)) continue;
+            var receiver = groups[target];
             var count = Math.Min(3000 - receiver.Personnel, column.Personnel);
             var total = receiver.Personnel + count;
-            groups[groups.IndexOf(receiver)] = receiver with
+            groups[target] = receiver with
             {
                 Personnel = total,
                 Experience = (receiver.Personnel * receiver.Experience + count * column.Experience) / total,
                 Fatigue = (receiver.Personnel * receiver.Fatigue + count * column.Fatigue) / total
             };
-            if (count == column.Personnel) groups.Remove(column);
-            else groups[groups.IndexOf(column)] = column with
+            if (total < 3000) queue.Enqueue(target, (total, target));
+            if (count == column.Personnel) (removed ??= []).Add(i);
+            else groups[i] = column with
             {
                 Personnel = column.Personnel - count,
                 Establishment = column.Establishment - CampaignModel.Establishment(column, count)
             };
             changed = true;
         }
+        Compact(groups, removed);
         return changed;
     }
 
@@ -150,20 +171,27 @@ internal sealed partial class FormationDeployments
         var moves = new List<DispatchOrder>();
         var demandByFront = new int[fronts.Length];
         var supply = new long[available.Length];
+        var traits = new (bool Reservist, bool Replacement, bool Mechanized, int Penalty)[available.Length];
         var detached = groups.Where(u => u.DetachmentOf != null).ToLookup(u => u.DetachmentOf!);
+        // A single destination already has its own reverse search. Building a
+        // second reachability graph only pays off when sharing it across fronts.
+        var connectivity = fronts.Length > 1 ? new GroundReachability(routes, _owners, day, transit) : null;
+        var reachable = new HashSet<string>();
+        var origins = new HashSet<int>();
         var routers = new Dictionary<(string Goal, bool Enter), MarchRouter>();
         void Repair(string region)
         {
-            foreach (var active in routers.Values) active.Changed(region);
+            foreach (var active in routers.Values) active.Changed(region, bookingOnly: true);
         }
 
         foreach (var (i, pair) in available.Index())
         {
             var g = pair.Item;
+            traits[i] = (MilitaryAccounting.Reservist(g), g.Id.StartsWith("replacement/", StringComparison.Ordinal),
+                g.Mobility == GroundMobility.Mechanized, (int)(g.Fatigue / 5) + (int)(8 * (1 - CampaignModel.Staffing(g))));
             var attached = detached[g.Id].Sum(u => (long)u.Personnel);
-            var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve * (MilitaryAccounting.Reservist(g) ? .5 : 1));
+            var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve * (traits[i].Reservist ? .5 : 1));
             supply[i] = Math.Max(0, g.Personnel - reserve);
-            network.Add(0, baseNode + i, supply[i]);
         }
         foreach (var (j, f) in fronts.Index())
         {
@@ -171,11 +199,13 @@ internal sealed partial class FormationDeployments
             if (order.Phase == "Withdraw" || order.Phase == "Resupply" && f.Condition is { Committed: > 0 } && f.Urgency < .42 ||
                 day.Blocked(f.RegionId)) continue;
             var key = (f.RegionId, f.MayEnter);
-            if (!routers.TryGetValue(key, out var router))
-                routers[key] = router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
+            var allowed = force.ApprovedMonthlyBudget is > 0 && DeploymentLogistics.CanDeploy(force, f.RegionId, date);
             var demand = remaining(f);
             if (demand == 0) day.BlockDispatch(force.CountryId, f.BattleId, "Regional supply limit");
             else if (limit < 1) day.BlockDispatch(force.CountryId, f.BattleId, "No funded supply slots");
+            // Account for local defenders even if all transport slots are used.
+            foreach (var pair in available)
+                if (pair.Item.Home == f.RegionId) demand = Math.Max(0, demand - pair.Item.Personnel);
             foreach (var (i, pair) in available.Index())
             {
                 var g = pair.Item;
@@ -183,34 +213,52 @@ internal sealed partial class FormationDeployments
                 {
                     // Local defenders already participate and use no marching capacity.
                     moves.Add(new(pair.Index, f, g.Personnel, new(0, [g.Home])));
-                    demand = Math.Max(0, demand - g.Personnel);
                     continue;
                 }
-                if (supply[i] <= 0 || limit < 1 || threatened.Contains(g.Home) || force.ApprovedMonthlyBudget is not > 0 ||
-                    !DeploymentLogistics.CanDeploy(force, f.RegionId, date) ||
+                if (supply[i] <= 0 || limit < 1 || threatened.Contains(g.Home) || !allowed ||
                     detached[g.Id].Any(u => u.Mission?.BattleId == f.BattleId &&
-                        (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date)) ||
-                    router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
-                var trained = f.Reinforce && g.Id.StartsWith("replacement/", StringComparison.Ordinal);
-                var rotation = trained && MilitaryAccounting.Reservist(g) && f.Condition != null
+                        (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date))) continue;
+                var connected = connectivity?.Connects(g, f.RegionId, f.MayEnter);
+                if (connected == false)
+                {
+                    SettlementTimer.Lookup("unreachable");
+                    continue;
+                }
+                // Reachable zero-demand fronts affect the first tranche, even
+                // though no augmenting path can ever send troops there.
+                if (demand == 0 && connected == true)
+                {
+                    SettlementTimer.Lookup("covered");
+                    reachable.Add(f.BattleId);
+                    origins.Add(pair.Index);
+                    continue;
+                }
+                if (!routers.TryGetValue(key, out var router))
+                    routers[key] = router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
+                if (router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
+                reachable.Add(f.BattleId);
+                origins.Add(pair.Index);
+                if (demand == 0) continue;
+                var trained = f.Reinforce && traits[i].Replacement;
+                var rotation = trained && traits[i].Reservist && f.Condition != null
                     ? (int)Math.Min(9, f.ActiveDays / 28d + 6 * f.Condition.Fatigue) : 0;
-                var mechanized = g.Mobility == GroundMobility.Mechanized;
+                var mechanized = traits[i].Mechanized;
                 var suitable = f.Condition?.Report is { } report &&
                     (mechanized ? report.Armour < .15 && report.Mobility > .65 : report.Infantry < .75 || report.Mobility <= .65);
                 var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(f.Urgency * Math.Min(30, path.Days)) +
-                    (suitable ? 0 : 3) + (int)(g.Fatigue / 5) +
-                    (int)(8 * (1 - CampaignModel.Staffing(g))) - (trained ? 3 : 0) - rotation);
+                    (suitable ? 0 : 3) + traits[i].Penalty - (trained ? 3 : 0) - rotation);
                 var arc = network.Add(baseNode + i, frontNode + j, g.Personnel, cost);
                 choices.Add((arc, pair.Index, f, path, router));
             }
-            if (demand > 0 && limit >= 1 && !choices.Any(c => c.Front.BattleId == f.BattleId))
+            if (demand > 0 && limit >= 1 && !reachable.Contains(f.BattleId))
                 day.BlockDispatch(force.CountryId, f.BattleId, "No eligible ground route");
             demandByFront[j] = demand;
         }
         // Count each reachable source only once, excluding local garrisons and reserves.
-        var reachable = choices.Select(c => c.Front.BattleId).ToHashSet();
+        if (choices.Count == 0) return moves.DistinctBy(m => m.Index).ToList();
+        foreach (var (i, pair) in available.Index())
+            if (supply[i] > 0 && origins.Contains(pair.Index)) network.Add(0, baseNode + i, supply[i]);
         var requested = reachable.Sum(b => orders[b].Share);
-        var origins = choices.Select(c => c.Index).ToHashSet();
         limit = Math.Floor(Math.Min(limit, available.Index().Where(p => origins.Contains(p.Item.Index)).Sum(p => supply[p.Index])));
         foreach (var (j, f) in fronts.Index())
         {
@@ -231,12 +279,13 @@ internal sealed partial class FormationDeployments
             var count = (int)Math.Min(choice.Arc.Sent, Math.Floor(limit / load));
             if (count < 1) continue;
             limit -= count * load;
-            var route = choice.Router.Coordinate(g, choice.Router.Route(g) ?? choice.Route) ?? choice.Route;
+            var column = count == g.Personnel ? g : g with { Personnel = count };
+            var route = choice.Router.Coordinate(column, choice.Router.Route(column) ?? choice.Route) ?? choice.Route;
             if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
             moves.Add(new(choice.Index, choice.Front, count, route));
             if (day.Marches != null)
             {
-                day.Marches.Book(g with { Personnel = count }, new(choice.Front.RegionId, date.AddDays(route.Days),
+                day.Marches.Book(column, new(choice.Front.RegionId, date.AddDays(route.Days),
                     g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays), Repair);
             }
         }

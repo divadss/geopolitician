@@ -16,13 +16,14 @@ internal static class SimulationProfile
     {
         var state = initial ?? engine.Create();
         var phases = new Dictionary<string, double>();
+        var lookups = new Dictionary<string, long>();
         using var process = Process.GetCurrentProcess();
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, source) =>
         {
             if (instrument.Meter.Name == "WorldSim.Simulation" &&
                 (instrument.Name == "worldsim.month.phase" || initial != null &&
-                    instrument.Name is "worldsim.military.phase" or "worldsim.military.detail"))
+                    instrument.Name is "worldsim.military.phase" or "worldsim.military.detail" or "worldsim.route.lookups"))
                 source.EnableMeasurementEvents(instrument);
         };
         listener.SetMeasurementEventCallback<double>((instrument, ms, tags, _) =>
@@ -39,11 +40,16 @@ internal static class SimulationProfile
                     phases[key] = phases.GetValueOrDefault(key) + ms;
                 }
         });
+        listener.SetMeasurementEventCallback<long>((_, count, tags, _) =>
+        {
+            if (tags[0].Value is string name) lookups[name] = lookups.GetValueOrDefault(name) + count;
+        });
         listener.Start();
         Console.WriteLine("date,operation,ms,allocated_bytes");
         for (var i = 0; i < days; i++)
         {
             phases.Clear();
+            lookups.Clear();
             var pauses = GC.GetTotalPauseDuration();
             var before = GC.GetTotalAllocatedBytes(precise: true);
             var start = Stopwatch.GetTimestamp();
@@ -54,6 +60,8 @@ internal static class SimulationProfile
             Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},{operation},{elapsed:F3},{allocated}"));
             if (initial != null)
             {
+                foreach (var (name, count) in lookups)
+                    Console.Error.WriteLine(FormattableString.Invariant($"route,{state.Date:yyyy-MM-dd},{name},{count}"));
                 process.Refresh();
                 var gc = GC.GetTotalPauseDuration() - pauses;
                 Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},gc,{gc.TotalMilliseconds:F3},"));

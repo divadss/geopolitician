@@ -1,4 +1,5 @@
 // Run from web after a Release build. Always launch a disposable loopback world.
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { Agent, get } from 'node:http'
 import { join } from 'node:path'
@@ -7,11 +8,14 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { request } from '@playwright/test'
 import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr'
 import { MessagePackHubProtocol } from '@microsoft/signalr-protocol-msgpack'
-import { readOverview } from '../src/live-view.ts'
+import { gunzipSync } from 'node:zlib'
+import { mergeView, readOverview } from '../src/live-view.ts'
 import { deepStrictEqual } from 'node:assert'
 import startServer from './start-server.mjs'
 
-const baseURL = 'http://127.0.0.1:5098'
+const port = Number(process.env.WORLDSIM_TEST_PORT ?? 5098)
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid loopback port')
+const baseURL = 'http://127.0.0.1:' + port
 const storageState = join(tmpdir(), 'observers-' + randomUUID() + '.json')
 const scenario = 'world-2000'
 const path = '/api/v1/worlds/' + scenario
@@ -23,12 +27,29 @@ const subscribers = []
 const countries = ['CZE', 'USA', 'CHN', 'IND', 'BRA', 'RUS', 'JPN', 'UGA', 'PLW', 'DEU',
   'FRA', 'IDN', 'MEX', 'CAN', 'AUS', 'ITA', 'ZAF', 'NGA', 'EGY', 'GBR']
 const details = process.argv.includes('--countries')
+const verify = process.argv.includes('--verify')
+if (verify && !details) throw new Error('--verify requires --countries')
 const stress = process.argv.includes('--repeat-500') ? [100, 500, 500, 500, 500, 500]
   : process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500]
     : process.argv.includes('--large') ? [100, 500, 1000] : null
 if (details && (push || stress)) throw new Error('--countries uses 20 individually selected HTTP views')
-const counts = stress ?? Array(6).fill(countries.length)
-const stop = await startServer({ projects: [{ use: { baseURL, storageState } }] })
+const war = process.argv.includes('--war')
+const option = (name, fallback) => {
+  const arg = process.argv.find(item => item.startsWith('--' + name + '='))
+  if (!arg) return fallback
+  const value = Number(arg.split('=')[1])
+  if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid --' + name)
+  return value
+}
+const steps = option('steps', 5)
+const days = option('days', 0)
+const counts = stress ?? Array(steps + 1).fill(countries.length)
+const prepare = war || days ? async (root, database) => {
+  execFileSync('dotnet', ['src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll',
+    'seed-war', 'data/scenarios/00-world.json', war ? 'world' : 'control', '2000', String(days), database],
+  { cwd: root, stdio: 'inherit' })
+} : undefined
+const stop = await startServer({ projects: [{ use: { baseURL, storageState } }] }, prepare)
 let admin
 
 async function connect(baseline, country) {
@@ -43,6 +64,7 @@ async function connect(baseline, country) {
     const initial = await admin.get(observer.url)
     observer.token = initial.headers()['x-view']
     if (!initial.ok() || !observer.token) throw new Error('No baseline for ' + country)
+    if (verify) observer.world = await initial.json()
     await initial.dispose()
   }
   hub.on('updated', (id, token) => {
@@ -68,13 +90,18 @@ async function wave(token, status, commandStarted, commandFinished, kind) {
     const previous = observer.token ?? token
     const req = get(observer.url + '&since=' + previous, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1', 'X-Journey-Fields': '1', 'X-Nested-Fields': '1' } }, res => {
       let bytes = 0
-      res.on('data', chunk => { bytes += chunk.length })
+      const body = verify && status === 200 ? [] : undefined
+      res.on('data', chunk => {
+        bytes += chunk.length
+        body?.push(chunk)
+      })
       res.on('error', reject)
       res.on('end', () => {
         if (res.statusCode !== status || !res.headers['x-view']) return reject(new Error('Unexpected HTTP ' + res.statusCode))
         const next = res.headers['x-view']
         if ((status === 304) !== (previous === next)) return reject(new Error('Invalid view token'))
         if (res.headers['x-view-full']) return reject(new Error('Full reload: ' + res.headers['x-view-full']))
+        if (body) observer.pending = { previous, body, encoding: res.headers['content-encoding'] }
         if (details) observer.token = next
         resolve({ ms: performance.now() - start, bytes, token: next })
       })
@@ -93,11 +120,28 @@ async function wave(token, status, commandStarted, commandFinished, kind) {
   const commandMs = commandStarted == null ? undefined : Math.round(commandFinished - commandStarted)
   const beforeWaveMs = commandStarted == null ? undefined : Math.round(start - commandStarted)
   console.log({ observers: n, distinct, kind, status, p50ms: percentile(.5), p95ms: percentile(.95), commandMs, beforeWaveMs, commandToP95ms, bytes })
+  // Check outside the measured wave. Rebuild the actual browser state and
+  // compare with a fresh full view, including the selected country's details.
+  if (verify && status === 200) {
+    for (const observer of subscribers) {
+      const { previous, body, encoding } = observer.pending
+      const bytes = Buffer.concat(body)
+      const patch = JSON.parse(encoding === 'gzip' ? gunzipSync(bytes) : bytes)
+      if (patch.patch !== previous) throw new Error('Wrong delta baseline')
+      observer.world = mergeView(observer.world, patch)
+      observer.pending = undefined
+      const full = await admin.get(observer.url)
+      if (!full.ok() || full.headers()['x-view'] !== observer.token) throw new Error('Stale full view')
+      const world = await full.json()
+      deepStrictEqual({ ...observer.world, dayProgress: world.dayProgress, achievedSpeed: world.achievedSpeed }, world)
+      await full.dispose()
+    }
+  }
   return next
 }
 
 try {
-  admin = await request.newContext({ baseURL, storageState, timeout: 90000 })
+  admin = await request.newContext({ baseURL, storageState, timeout: war ? 360000 : 90000 })
   const { csrfToken } = await (await admin.get('/api/v1/session')).json()
   async function command(kind) {
     const result = await admin.post(path + '/commands', {
@@ -159,6 +203,7 @@ try {
       token = await wave(token, 200, start, commandFinished, kind)
     }
     const after = await stats()
+    if (index === counts.length - 1) console.log({ allocatedBytes: after.allocatedBytes, queue: after.timings.find(t => t.name === 'view.queue') })
     for (const phase of ['projection', 'patch']) {
       const samples = stats => stats.timings.find(t => t.name === phase)?.count ?? 0
       if (samples(after) - samples(before) !== (details ? count : 1)) throw new Error('Unexpected count for ' + phase)

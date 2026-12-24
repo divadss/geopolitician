@@ -6,11 +6,52 @@ namespace WorldSim.Simulation;
 internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<string, string> owners,
     MovementDay day, string goal, Func<string, bool> transit, bool mayEnter, Func<string, string, string, bool>? openLeg = null)
 {
-    private readonly Dictionary<GroundMobility, MarchField> fields = new();
-    private readonly Dictionary<(string, string, GroundMobility), JourneyLeg?> legs = new();
+    // A land-only search can share its tree across column sizes. Once a
+    // river is evaluated even a rejected crossing can win for a lighter load.
+    private sealed class Profile(ArmyFormation unit)
+    {
+        internal ArmyFormation Unit = unit;
+        internal MarchField? Field;
+        internal readonly Dictionary<int, FormationRoute?> Paths = [];
+        internal readonly Dictionary<(int From, int To), JourneyLeg> Crossings = [];
+        internal long RiverRevision;
+        internal readonly List<int> ChangedEndpoints = [];
+        internal readonly List<int> Stale = [];
+    }
+
+    private readonly Dictionary<GroundMobility, Profile> profiles = [];
+    private Profile Select(ArmyFormation unit)
+    {
+        var mode = unit.Mobility ?? GroundMobility.Infantry;
+        if (!profiles.TryGetValue(mode, out var profile)) profiles[mode] = profile = new(unit);
+        var revision = day.Marches?.RiverRevision ?? 0;
+        if (profile.Crossings.Count != 0 && (profile.Unit.Personnel != unit.Personnel || revision != profile.RiverRevision))
+        {
+            var dirty = profile.ChangedEndpoints;
+            dirty.Clear();
+            foreach (var (edge, prior) in profile.Crossings)
+            {
+                var from = map.Names[edge.From];
+                var to = map.Names[edge.To];
+                var next = day.Marches!.PreferRiver(unit, from, to, legs[(edge.From, edge.To, mode)]!.Value);
+                if (next == prior) continue;
+                profile.Crossings[edge] = next;
+                dirty.Add(edge.To);
+            }
+            profile.Unit = unit;
+            if (dirty.Count != 0)
+            {
+                profile.Paths.Clear();
+                foreach (var endpoint in dirty) profile.Field?.Changed(endpoint);
+            }
+        }
+        profile.Unit = unit;
+        profile.RiverRevision = revision;
+        return profile;
+    }
+    private readonly Dictionary<(int, int, GroundMobility), JourneyLeg?> legs = new();
     private readonly Dictionary<int, int[]> graph = new();
     private readonly FormationRoutes.Graph map = routes.Network;
-    private readonly Dictionary<(int Origin, GroundMobility Mode), FormationRoute?> paths = [];
     private Dictionary<string, HashSet<string>?>? corridors;
     private ILookup<string, string>? clustersByOwner;
     private readonly Dictionary<string, bool> permitted = new();
@@ -35,13 +76,18 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
 
     private JourneyLeg? Leg(ArmyFormation group, string from, string to)
     {
-        var key = (from, to, group.Mobility ?? GroundMobility.Infantry);
+        var mode = group.Mobility ?? GroundMobility.Infantry;
+        var key = (map.Ids[from], map.Ids[to], mode);
         if (!legs.TryGetValue(key, out var value))
             legs[key] = value = Open(to) && routes.Leg(group, from, to, day.Date) is { } stage &&
-                openLeg?.Invoke(from, to, stage.Mode) != false
-                ? day.Marches != null && transit(to) && transit(from) ? day.Marches.PreferRiver(group, from, to, stage) : stage
-                : null;
-        return value;
+                openLeg?.Invoke(from, to, stage.Mode) != false ? stage : null;
+        if (value is not { Mode: "Road" or "Rail" or "Foot" } land || day.Marches is not { } board ||
+            !Waterways.Crossings.ContainsKey((from, to)) || !transit(to) || !transit(from)) return value;
+        var crossings = profiles[mode].Crossings;
+        var edge = (key.Item1, key.Item2);
+        if (!crossings.TryGetValue(edge, out var crossing))
+            crossings[edge] = crossing = board.PreferRiver(group, from, to, land);
+        return crossing;
     }
 
     private double Weight(ArmyFormation group, string from, string to)
@@ -55,20 +101,42 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
     {
         if (group.RegionId == goal) return new(0, [goal]);
         if (!Open(goal) || !owners.ContainsKey(group.RegionId)) return null;
-        var mode = group.Mobility ?? GroundMobility.Infantry;
+        var profile = Select(group);
         var origin = map.Ids[group.RegionId];
-        if (paths.TryGetValue((origin, mode), out var cached)) return cached;
-        if (!fields.TryGetValue(mode, out var field))
-            fields[mode] = field = new(map.Ids[goal], Adjacent, (a, b) => Weight(group, map.Names[a], map.Names[b]));
+        if (profile.Paths.TryGetValue(origin, out var cached))
+        {
+            SettlementTimer.Lookup("hit");
+            return cached;
+        }
+        SettlementTimer.Lookup("search");
+        var field = profile.Field ??= new(map.Ids[goal], Adjacent,
+            (a, b) => Weight(profile.Unit, map.Names[a], map.Names[b]));
         var path = field.Path(origin);
-        return paths[(origin, mode)] = path == null ? null : Describe(group, Array.ConvertAll(path, n => map.Names[n]));
+        return profile.Paths[origin] = path == null ? null : Describe(group, Array.ConvertAll(path, n => map.Names[n]));
     }
 
-    internal void Changed(string region)
+    internal void Changed(string region, bool bookingOnly = false)
     {
+        if (!bookingOnly)
+        {
+            permitted.Clear();
+            profiles.Clear();
+            legs.Clear();
+            corridors?.Clear();
+            return;
+        }
         if (!map.Ids.TryGetValue(region, out var id) || !graph.ContainsKey(id) && region != goal) return;
-        paths.Clear();
-        foreach (var field in fields.Values) field.Changed(id);
+        foreach (var profile in profiles.Values)
+        {
+            // Capacity bookings can only increase the cost of entering this
+            // region. A path avoiding it remains optimal, including tie order.
+            var stale = profile.Stale;
+            stale.Clear();
+            foreach (var (origin, path) in profile.Paths)
+                if (path != null && path.Regions.Contains(region)) stale.Add(origin);
+            foreach (var origin in stale) profile.Paths.Remove(origin);
+            profile.Field?.Changed(id);
+        }
     }
 
     private FormationRoute Describe(ArmyFormation group, string[] path)
@@ -99,6 +167,8 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         if (original != null && day.Marches != null && original.Days <= 7 && !original.Regions.Skip(1).Select((r, i) =>
             day.Marches.Congestion(r, original.LegArrivalDays?[i + 1] ?? i + 1)).Any(x => x > .55)) return original;
         if (!Open(goal)) return null;
+        Select(group);
+        SettlementTimer.Lookup("temporal");
         var home = group.RegionId;
         if (home == goal) return new(0, [goal]);
         if (!(corridors ??= []).TryGetValue(home, out var clusters))

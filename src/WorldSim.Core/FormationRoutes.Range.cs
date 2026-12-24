@@ -14,9 +14,21 @@ public sealed partial class FormationRoutes
         private static int Band(double latitude) => (int)Math.Floor(latitude / 5);
 
         internal string? Nearest(string target, double radius, Dictionary<string, int> slots, Func<string, double> distance)
+            => Within(routes.Latitude(target), radius, 0, slots, distance);
+
+        internal string? Nearest(SeaPosition position, double radius, Dictionary<string, int> slots, Func<string, double> distance)
         {
-            var limit = radius / (6371 * routes.Scale) * (180 / Math.PI) + 1e-8;
-            var latitude = routes.Latitude(target);
+            // Center on the nearer endpoint and expand by the arc traversed.
+            // Triangle inequality keeps the test conservative even at the date line.
+            var leg = routes.SailingLeg(position);
+            var fraction = Math.Clamp(leg.Progress, 0, 1);
+            var extra = Math.Min(fraction, 1 - fraction) * routes.Distance(leg.From, leg.To);
+            return Within(routes.Latitude(fraction <= .5 ? leg.From : leg.To), radius, extra, slots, distance);
+        }
+
+        private string? Within(double latitude, double radius, double extra, Dictionary<string, int> slots, Func<string, double> distance)
+        {
+            var limit = (radius + extra) / (6371 * routes.Scale) * (180 / Math.PI) + 1e-8;
             int low = Band(latitude - Math.Min(180, limit)), high = Band(latitude + Math.Min(180, limit));
             string? best = null;
             var order = int.MaxValue;

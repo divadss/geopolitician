@@ -8,6 +8,8 @@ namespace WorldSim.Server;
 internal static class BackendMetrics
 {
     private static readonly ConcurrentDictionary<string, Window> Samples = new();
+    private static readonly ConcurrentDictionary<string, Window> Allocations = new();
+    public static void Allocated(string operation, long bytes) => Allocations.GetOrAdd(operation, static _ => new()).Add(bytes);
     public static long Connected;
     public static long FailedTicks;
     public static long Full;
@@ -80,6 +82,7 @@ internal static class BackendMetrics
             Reasons = FullReasons.ToDictionary(),
             Patches = Interlocked.Read(ref Patches),
             Unchanged = Interlocked.Read(ref Unchanged),
+            AllocatedBytes = Allocations.OrderBy(k => k.Key).Select(k => k.Value.Read(k.Key)),
             Timings = Samples.OrderBy(k => k.Key).Select(k => k.Value.Read(k.Key)),
             Worlds = worlds.All.Select(runner =>
             {

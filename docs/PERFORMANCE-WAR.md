@@ -1,5 +1,7 @@
 # Výkon běžícího světa a válečných scénářů
 
+Podrobný postup pro roční běh včetně říční přepravy a ověření klientských aktualizací uvádí [měření velké války](PERFORMANCE-WAR-YEAR.md).
+
 ## Opakovatelné ověření
 
 Po sestavení Release spusť z kořene repozitáře následující příkazy. Každý běh potřebuje nový výstupní adresář. První příkaz s Pythonem použij před další změnou výpočtů, druhý po novém sestavení.

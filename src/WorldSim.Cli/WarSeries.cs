@@ -22,6 +22,30 @@ internal static class WarSeries
             ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730)
     ];
 
+    internal static int Seed(string[] args)
+    {
+        if (args.Length != 6 || !int.TryParse(args[3], out var seed) || !int.TryParse(args[4], out var days) ||
+            days < 0 || (args[2] != "control" && !Cases.Any(x => x.Name == args[2])))
+        {
+            Console.Error.WriteLine("seed-war <world.json> <control|case> <seed> <days> <new.db>");
+            return 2;
+        }
+        var database = Path.GetFullPath(args[5]);
+        var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        if (args[2] != "control") state = Declare(scenario, engine, state, Cases.Single(x => x.Name == args[2]), []);
+        for (var i = 0; i < days; i++) state = engine.Advance(state, true);
+        Directory.CreateDirectory(Path.GetDirectoryName(database)!);
+        // Reserve a new file atomically. Never replace a live or archived world.
+        using (File.Open(database, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
+        using var store = new SqliteRunStore(database);
+        var run = new RunState(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, state, 1, true, 0, scenario.SaveGeneration);
+        store.Commit(run, [run], []);
+        Console.WriteLine($"{args[2]} {state.Date:yyyy-MM-dd} active wars {state.Security?.Disputes.Count(w => w.WarSince != null && w.PeaceOn == null)}");
+        return 0;
+    }
+
     internal static int Profile(string[] args)
     {
         if (args.Length != 5 || !int.TryParse(args[3], out var seed) ||

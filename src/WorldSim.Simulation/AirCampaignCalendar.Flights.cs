@@ -66,7 +66,10 @@ internal sealed partial class AirCampaignCalendar
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);
         if (weather <= 0 || funding < 1) return null;
         Dictionary<string, double> range;
-        if (task.Position != null) range = [];
+        if (task.Position is { } location)
+        {
+            if (!wing.MovingRanges.TryGetValue(location, out range!)) wing.MovingRanges[location] = range = [];
+        }
         else if (!wing.Ranges.TryGetValue(task.Region, out range!))
         {
             wing.Ranges.Add(task.Region, range = []);
@@ -83,7 +86,10 @@ internal sealed partial class AirCampaignCalendar
             if (!range.TryGetValue(site, out var km)) range[site] = km = DistanceTo(site, task);
             return km;
         }
-        var site = naval ? wing.Screens.Keys.Where(r => wing.Screens[r] > 0).MinBy(Distance) : null;
+        var site = !naval ? null : task.Position is { } target && wing.Screens.Count >= 8
+            ? (wing.ScreenGrid ??= new(_routes, wing.Screens.Keys)).Nearest(target,
+                Math.Max(350, AirCapabilities.Range(StrikePlatform.AntiShip, (int)(100 * wing.Fleet.Ships.Weapons), false)), wing.Screens, Distance)
+            : wing.Screens.Keys.Where(r => wing.Screens[r] > 0).MinBy(Distance);
         var coastal = site != null && wing.Fleet.Shore > 0 && _owners.GetValueOrDefault(site) == wing.Id && Distance(site) <= 350;
         if (naval) level = (int)(100 * wing.Fleet.Ships.Weapons);
         var missile = site != null && tempo.AntiShip >= 1 && OverseasCalendar.Fleet(force) > 0 &&

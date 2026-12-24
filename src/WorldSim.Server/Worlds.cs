@@ -744,6 +744,14 @@ internal static class WorldViews
         PoliticalReports.GetOrCreateValue(world).GetOrAdd(state.Id,
             _ => new(() => PoliticalReport.Describe(state, definition))).Value;
 
+    // A detail projection replaces at most one row in the common revision.
+    // The metadata is internal and never changes the JSON array contract.
+    internal sealed class SelectedCountries(IReadOnlyList<CountryView> summary) : List<CountryView>(summary.Count)
+    {
+        internal IReadOnlyList<CountryView> Summary => summary;
+        internal int Selected { get; set; } = -1;
+    }
+
     private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common, string? panel = null)
     {
         var world = run.World;
@@ -753,11 +761,12 @@ internal static class WorldViews
         var foodRegions = atlas.FoodRegions;
         var referenceRates = atlas.Rates;
         var migration = world.Migration;
-        var workforceByCountry = new double[scenario.Countries.Length];
+        var workforceByCountry = common == null ? new double[scenario.Countries.Length] : null;
         var stateIndex = 0;
         var selection = territoryId == null ? null : ScenarioIndex.For(scenario).Owners.GetValueOrDefault(territoryId, territoryId);
         CountryDefinition? inspectedCountry = null;
-        var countries = new List<CountryView>(scenario.Countries.Length);
+        var detail = common != null && territoryId != null ? new SelectedCountries(common.Countries) : null;
+        List<CountryView> countries = detail ?? new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
@@ -774,7 +783,11 @@ internal static class WorldViews
             var currency = currencies[definition.CurrencyId];
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
             var selected = definition.Id == selection;
-            if (selected) inspectedCountry = definition;
+            if (selected)
+            {
+                inspectedCountry = definition;
+                if (detail != null) detail.Selected = index;
+            }
             var opens = definition.Assembly?.ConvenesOn;
             var institutions = InstitutionProfiles.Opening(definition);
             var government = state.Institutions;
@@ -942,7 +955,7 @@ internal static class WorldViews
                 countries.Add(common.Countries[index] with { Regions = regions });
                 continue;
             }
-            workforceByCountry[index] = laborForce;
+            if (workforceByCountry != null) workforceByCountry[index] = laborForce;
             var nationalTourism = hasTourism ? new TourismIndicators(nights, available, receipts, visitorValue, valueAdded) : null;
             if (scenario.Map == "earth")
             {
@@ -1065,8 +1078,11 @@ internal static class WorldViews
         var administration = world.Security?.Administration ?? [];
         if (common != null)
         {
-            for (var i = 0; i < countries.Count; i++)
-                if (countries[i].Id == inspectedCountry?.Id) countries[i] = countries[i] with { Accounting = common.Countries[i].Accounting };
+            if (detail is { Selected: >= 0 })
+            {
+                var i = detail.Selected;
+                countries[i] = countries[i] with { Accounting = common.Countries[i].Accounting };
+            }
         }
         else if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {
@@ -1075,7 +1091,7 @@ internal static class WorldViews
             var balances = countries.Index().ToDictionary(pair => pair.Item.Id, pair =>
             {
                 var item = pair.Item;
-                var workforce = workforceByCountry[pair.Index];
+                var workforce = workforceByCountry![pair.Index];
                 return new AccountingTerritoryView(item.PresentPopulation, item.NominalOutput, item.FoodStock,
                     item.RealOutput / referenceRates[item.Currency], item.Employment * workforce, workforce,
                     item.Satisfaction * item.PresentPopulation);

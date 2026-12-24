@@ -168,7 +168,7 @@ world.MapGet("/clock", (string id, Worlds worlds, HttpResponse response) =>
         DayProgress = (double)run.ClockRemainder / SimulationClock.Day
     });
 });
-world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds,
+world.MapGet("", async (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds,
     int? layers, string? metric, Guid? since, Guid? fromView, bool? overview, bool? localFood, bool? localTransport,
     string? site, LiveViews views, HttpResponse response) =>
 {
@@ -184,7 +184,7 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
         run?.World.Countries.Any(c => c.Id == territory) != true && run?.World.Regions.Any(r => r.Id == territory) != true)
         return Results.NotFound();
     if (run != null && layers.HasValue)
-        return views.Read(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true,
+        return await views.ReadAsync(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true,
             localFood == true, localTransport == true, site);
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
 });

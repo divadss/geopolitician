@@ -12,20 +12,34 @@ internal sealed partial class FieldOperations
     internal static double Stock(double prior, double deliveries, double demand, double days) =>
         Unit(prior + (deliveries - demand) / days);
 
-    private static (double Coverage, double Fatigue) Readiness(DefenseState force, BattleState battle, MovementDay day)
+    private static (double Coverage, double Fatigue) Readiness(DefenseState force, BattleState battle, MovementDay day, ArmyFormation[]? here = null)
     {
-        var roster = force.Composition?.Formations ?? [];
-        var present = roster.Where(g => g.Branch == MilitaryBranch.Land && g.Movement == null &&
-            (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift is { } lift ?
-                lift.Arrived && lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
-        var people = Math.Max(1, present.Sum(g => g.Personnel));
-        var tired = present.Sum(g => g.Personnel * g.Fatigue) / (100 * (double)people);
-        var away = present.Where(DeploymentLogistics.IsAway).Sum(g => g.Personnel) / (double)people;
+        var people = 0;
+        var awayCount = 0;
+        double fatigue = 0;
+        foreach (var unit in here ?? Present(force, battle))
+        {
+            if (unit.Branch != MilitaryBranch.Land) continue;
+            people = checked(people + unit.Personnel);
+            if (DeploymentLogistics.IsAway(unit)) awayCount += unit.Personnel;
+            fatigue += unit.Personnel * unit.Fatigue;
+        }
+        people = Math.Max(1, people);
+        var tired = fatigue / (100d * people);
+        var away = awayCount / (double)people;
         // Regional transport losses already limit the funded deployment coverage.
         var local = day.SupplyCapacity(battle.RegionId);
         var deployed = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == battle.RegionId)?.Coverage ?? local;
         var flow = local <= 0 ? 0 : (1 - away) * local + away * deployed;
         return (flow, tired);
+    }
+
+    private static ArmyFormation[] Present(DefenseState force, BattleState battle)
+    {
+        var roster = force.Composition?.Formations ?? [];
+        return roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
+            (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift != null ?
+                g.Mission.Lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
     }
 
     // Equipment shares are bounded by the country's already allocated commitments.
@@ -69,10 +83,7 @@ internal sealed partial class FieldOperations
                 paths = Math.Max(1, paths);
                 continue;
             }
-            var roster = force.Composition?.Formations ?? [];
-            var here = roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
-                (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift != null ?
-                    g.Mission.Lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
+            var here = Present(force, battle);
             veterans += count * here.Where(g => g.Branch == MilitaryBranch.Land)
                 .Select(g => g.Experience).DefaultIfEmpty().Average();
             var command = force.Command;
@@ -99,7 +110,7 @@ internal sealed partial class FieldOperations
             var flown = here.Any(g => g.Mission?.Lift is { Arrived: true, Mode: "airport" });
             var air = here.Any(g => g.Branch == MilitaryBranch.Air && g.Personnel > 0);
             var sea = coastal && here.Any(g => g.Branch == MilitaryBranch.Navy);
-            var items = EquipmentRoster.DetailedAt(scenario.Security!, id, date, force)
+            var items = day.Inventory?.GetValueOrDefault(id) ?? EquipmentRoster.DetailedAt(scenario.Security!, id, date, force)
                 .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
             var airService = air ? 1d : 0;
             if (air && force.Bases is { Length: > 0 })
@@ -169,7 +180,7 @@ internal sealed partial class FieldOperations
             congestion += count * supply.Congestion;
             paths = Math.Max(paths, supply.Routes);
             distance += supply.Km * count;
-            var (flow, tired) = domestic ? Readiness(force, battle, day) : (supply.Coverage, supply.Fatigue);
+            var (flow, tired) = domestic ? Readiness(force, battle, day, here) : (supply.Coverage, supply.Fatigue);
             var industrial = force.Stores?.Availability ?? 1;
             var depot = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == battle.RegionId)?.Warehouse;
             var engineers = old?.Report?.Engineers ?? 0;
