@@ -185,8 +185,8 @@ internal sealed partial class FieldOperations
         int Cost(string[] path)
         {
             Span<double> penalties = path.Length <= 256 ? stackalloc double[path.Length] : new double[path.Length];
-            for (int i = 0; i < path.Length; i++) penalties[i] = 1 - day.SupplyCapacity(path[i]);
-            NumericBatch.Scale(penalties, 12);
+            for (int i = 0; i < path.Length; i++) penalties[i] = day.SupplyCapacity(path[i]);
+            NumericBatch.Shortfall(penalties, 12);
             double sum = 0;
             foreach (var value in penalties) sum += value;
             return Math.Min(750, path.Length * 4 + (int)sum);
@@ -263,18 +263,37 @@ internal sealed partial class FieldOperations
 
     internal LandSupply LandAccess(string id, string region, MovementDay day, List<string[]> paths)
     {
+        if (day.Corridors.TryGetValue((id, region), out var prior))
+        {
+            SettlementTimer.Lookup("supply.hit");
+            paths.AddRange(prior.Paths);
+            return prior.Supply;
+        }
+        var supply = FindSupply(id, region, day, paths);
+        day.Corridors[(id, region)] = (supply, paths.ToArray());
+        SettlementTimer.Lookup("supply.build");
+        return supply;
+    }
+
+    private LandSupply FindSupply(string id, string region, MovementDay day, List<string[]> paths)
+    {
         if (day.Blocked(region)) return new(0, 0, 0, false, false);
-        var access = day.Stations(owners, id);
-        var transit = new TransitAccess(day, id, access, owners, day.Controllers, day.Contested, false);
-        var inland = access.Contains(region) && owners[region] == id;
         var hub = hubs[id];
-        var bases = day.Depots(id).ToHashSet(StringComparer.Ordinal);
         var severed = day.Severed(id);
-        bool Allowed(string r) => regions.ContainsKey(r) && !day.Contested.Contains(r) && !day.Blocked(r) && transit.Allowed(r);
-        var rear = severed.Contains(hub) || !access.Contains(hub)
-            ? access.Where(r => owners[r] == id && !severed.Contains(r)).MaxBy(r => regions[r].Population)
-            : hub;
-        var separated = rear == null ? [] : Separated(rear, r => land[r], Allowed, severed);
+        if (!day.Rear.TryGetValue(id, out var map))
+        {
+            var stations = day.Stations(owners, id);
+            var transit = new TransitAccess(day, id, stations, owners, day.Controllers, day.Contested, false);
+            var rear = severed.Contains(hub) || !stations.Contains(hub)
+                ? stations.Where(r => owners[r] == id && !severed.Contains(r)).MaxBy(r => regions[r].Population)
+                : hub;
+            var cutOff = rear == null ? [] : Separated(rear, r => land[r], r =>
+                regions.ContainsKey(r) && !day.Contested.Contains(r) && !day.Blocked(r) && transit.Allowed(r), severed);
+            day.Rear[id] = map = (stations, transit, day.Depots(id).ToHashSet(StringComparer.Ordinal), cutOff);
+        }
+        var (access, permits, bases, separated) = map;
+        bool Allowed(string r) => regions.ContainsKey(r) && !day.Contested.Contains(r) && !day.Blocked(r) && permits.Allowed(r);
+        var inland = access.Contains(region) && owners[region] == id;
         bool Depot(string r) => access.Contains(r) && (owners[r] != id
             ? day.Controllers.GetValueOrDefault(r, owners[r]) == owners[r] && (ports.Contains(r) || bases.Contains(r))
             : !separated.Contains(r) &&

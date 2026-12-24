@@ -22,6 +22,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     private readonly ConflictEvolution? _evolution = scenario.Id == "world-2000" ? new(scenario, tuning) : null;
     private readonly DefenseIndustryMarket? _industry = scenario is { GlobalCalibration: true, Id: "world-2000" }
         ? new(scenario) : null;
+    private readonly MarchBoard.Forecast forecast = new();
     private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly CollectiveDefense? _pacts = scenario.GlobalCalibration && scenario.History != null ? new(scenario) : null;
     private readonly GeopoliticalCalendar? _geopolitics = scenario.GlobalCalibration && scenario.Id == "world-2000"
@@ -851,8 +852,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             }
             // Read only the opening snapshot. Commit requests in dispute and battle
             // order so competing assignments never depend on worker scheduling.
-            if (jobs.Length >= 12 && Environment.ProcessorCount > 1)
-                Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = 2 }, Prepare);
+            var requestWorkers = PlanningWorkers(jobs.Length, plans.Length, Environment.ProcessorCount);
+            if (requestWorkers > 1)
+                Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
             else for (int i = 0; i < jobs.Length; i++) Prepare(i);
             var requestedFronts = requests.SelectMany(r => r);
             var fronts = ReliefPlanning.Request(requestedFronts, defense, state, date).ToLookup(item => item.CountryId, StringComparer.Ordinal);
@@ -879,8 +881,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     plan = plan with { MovementCapacity = DeploymentLogistics.MovementLimit(force with { Deployment = plan }, transport, date) };
                 proposed[i] = plan;
             }
-            if (warsByCountry.Count >= 12 && Environment.ProcessorCount > 1)
-                Parallel.For(0, forces.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, Propose);
+            var proposalWorkers = PlanningWorkers(warsByCountry.Count, jobs.Length, Environment.ProcessorCount);
+            if (proposalWorkers > 1)
+                Parallel.For(0, forces.Length, new ParallelOptions { MaxDegreeOfParallelism = proposalWorkers }, Propose);
             else for (var i = 0; i < forces.Length; i++) Propose(i);
             var allocations = new Dictionary<string, ForceBudget>();
             for (var i = 0; i < proposed.Length; i++)
@@ -896,7 +899,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             detail.Next("share");
             if (_overseas != null) traffic.Joint.Allocate(_overseas, traffic, activeWars, defense);
             detail.Next("jointAllocation");
-            if (_field != null && (fronts.Count > 0 || staging.Count > 0)) traffic.BeginMarches(regions);
+            if (_field != null && (fronts.Count > 0 || staging.Count > 0)) traffic.BeginMarches(regions, forecast);
             detail.Next("begin");
             // Planning reads a frozen map. Shared transport, political effects
             // and event ordering remain in the serial roster pass below.
@@ -964,6 +967,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
                 .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
         }
+        detail.Next("combat.supply");
         // Freeze ordnance and participants before any front draws on shared supplies.
         // Workers write to their own slots. Effects are always applied in plan order.
         var engagements = plans.SelectMany(p => p.Battles).Where(b => b.Active && b.Reason != null).ToArray();
@@ -979,43 +983,53 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 contestedBattles++;
                 participantsInCombat += members.Length;
             }
-            foreach (var member in members)
-            {
-                var country = member.CountryId;
-                if (inventory.ContainsKey(country)) continue;
-                var force = defense.GetValueOrDefault(country);
-                inventory.Add(country, [.. EquipmentRoster.DetailedAt(definition, country, date, force),
-                    .. EquipmentRoster.PurchasesAt(force, date)]);
-            }
         }
+        var equipmentCountries = prepared.SelectMany(item => item.Members).Select(m => m.CountryId).Distinct().ToArray();
+        var gearRows = new EquipmentInventoryEntry[equipmentCountries.Length][];
+        void Equip(int i)
+        {
+            var country = equipmentCountries[i];
+            var force = defense.GetValueOrDefault(country);
+            gearRows[i] = [.. EquipmentRoster.DetailedAt(definition, country, date, force),
+                .. EquipmentRoster.PurchasesAt(force, date)];
+        }
+        int inventoryWorkers = PlanningWorkers(equipmentCountries.Length, participantsInCombat, Environment.ProcessorCount);
+        if (inventoryWorkers > 1)
+            Parallel.For(0, equipmentCountries.Length, new ParallelOptions { MaxDegreeOfParallelism = inventoryWorkers }, Equip);
+        else for (int i = 0; i < equipmentCountries.Length; i++) Equip(i);
+        for (int i = 0; i < equipmentCountries.Length; i++) inventory.Add(equipmentCountries[i], gearRows[i]);
         if (traffic != null) traffic.Inventory = inventory;
         void Evaluate(int index)
         {
             var members = prepared[index].Members;
             if (!members.Any(m => m.Side == ConflictSide.A) || !members.Any(m => m.Side == ConflictSide.B)) return;
             var order = engagements[index];
-            prepared[index] = new(members, Calculate(order.Battle, order.Front, members, defense, date, inventory));
+            prepared[index] = new(members, Calculate(order.Battle, order.Front, members, defense, date, inventory, traffic));
         }
+        detail.Next("combat.equipment");
         var battleWorkers = PlanningWorkers(contestedBattles, participantsInCombat, Environment.ProcessorCount);
         if (battleWorkers > 1)
             Parallel.For(0, engagements.Length, new ParallelOptions { MaxDegreeOfParallelism = battleWorkers }, Evaluate);
         else
             for (var index = 0; index < engagements.Length; index++) Evaluate(index);
+        detail.Next("combat.evaluate");
         var calculations = new Dictionary<BattlePlan, PreparedBattle>(prepared.Length, ReferenceEqualityComparer.Instance);
         for (var index = 0; index < prepared.Length; index++) calculations.Add(engagements[index], prepared[index]);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
+        detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
         if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events);
         var results = state with
         {
             Disputes = updatedDisputes,
-            BattleUpdates = updates.ToImmutable(),
+            BattleUpdates = updates.DrainToImmutable(),
             FieldLogistics = traffic == null ? state.FieldLogistics : traffic.Logistics
         };
         if (forces.Any(f => f.Deployment != null))
             forces = [.. forces.Select(f => ForcePlanning.Account(f, results, date, _defense[f.CountryId].Logistics, traffic))];
+        detail.Next("combat.account");
         clock.Next("combat");
         detail.Next("other");
         return FinishDay(results with { Defense = forces });
@@ -1634,17 +1648,55 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     }
 
     private BattleCalculation Calculate(BattleState battle, FrontDefinition front, ImmutableArray<BattleParticipation> participants,
-        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]> inventory)
+        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]> inventory, MovementDay? day)
     {
         var a = participants.Where(item => item.Side == ConflictSide.A).ToArray();
         var b = participants.Where(item => item.Side == ConflictSide.B).ToArray();
         var comparableHeadcounts = participants.All(item => item.DeployedPersonnel is > 0);
-        double Weight(BattleParticipation item) => comparableHeadcounts ? item.DeployedPersonnel!.Value : item.AllocatedShare;
-        var shareA = a.Sum(Weight);
-        var shareB = b.Sum(Weight);
-        var participation = 40 * ((shareA - shareB) / (shareA + shareB));
-        var readiness = 0.3 * (a.Sum(item => item.Readiness * Weight(item)) / shareA - b.Sum(item => item.Readiness * Weight(item)) / shareB);
-        var morale = 0.2 * (a.Sum(item => item.Morale * Weight(item)) / shareA - b.Sum(item => item.Morale * Weight(item)) / shareB);
+        // Vectorize products, then reduce each column in participant order.
+        (double Share, double Readiness, double Morale) Totals(BattleParticipation[] side)
+        {
+            double share = 0, ready = 0, morale = 0;
+            var width = side.Length >= 8 ? Math.Min(64, side.Length) : 0;
+            Span<double> weights = stackalloc double[width];
+            Span<double> readiness = stackalloc double[width];
+            Span<double> spirit = stackalloc double[width];
+            int n = 0;
+            foreach (var item in side)
+            {
+                double weight = comparableHeadcounts ? item.DeployedPersonnel!.Value : item.AllocatedShare;
+                share += weight;
+                if (width == 0)
+                {
+                    ready += item.Readiness * weight;
+                    morale += item.Morale * weight;
+                    continue;
+                }
+                weights[n] = weight;
+                readiness[n] = item.Readiness;
+                spirit[n++] = item.Morale;
+                if (n != width) continue;
+                NumericBatch.Product(readiness, weights, readiness);
+                NumericBatch.Product(spirit, weights, spirit);
+                for (int i = 0; i < n; i++)
+                {
+                    ready += readiness[i];
+                    morale += spirit[i];
+                }
+                n = 0;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                ready += readiness[i] * weights[i];
+                morale += spirit[i] * weights[i];
+            }
+            return (share, ready / share, morale / share);
+        }
+        var left = Totals(a);
+        var right = Totals(b);
+        var participation = 40 * ((left.Share - right.Share) / (left.Share + right.Share));
+        var readiness = 0.3 * (left.Readiness - right.Readiness);
+        var morale = 0.2 * (left.Morale - right.Morale);
         var exhaustion = 0.1 * (battle.ExhaustionB - battle.ExhaustionA);
         var noise = Noise(battle.Id, date);
         var limits = (front.AccessRestrictions ?? []).Where(item => item.From <= date && item.Until > date).ToArray();
@@ -1655,7 +1707,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             _ => 0.18
         };
         var availability = limits.Aggregate(front.Availability, (current, item) => current * item.Factor);
-        var equipment = EquipmentContest.Compare(a, b, definition, forces, front.IncludesNavalEquipment, date, inventory);
+        var equipment = EquipmentContest.Compare(a, b, definition, forces, front.IncludesNavalEquipment, date, inventory, day);
         var calculation = new BattleCalculation(battle.Score, participation, readiness, morale, exhaustion, noise, availability,
             BaseChange: 0, front.Availability, limits, equipment);
         if (battle.Dynamic)

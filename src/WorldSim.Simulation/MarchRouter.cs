@@ -74,12 +74,15 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
     private readonly FormationRoutes.Graph map = routes.Network;
     private Dictionary<string, HashSet<string>?>? corridors;
     private ILookup<string, string>? clustersByOwner;
-    private readonly Dictionary<string, bool> permitted = new();
+    private readonly Dictionary<int, bool> permitted = new();
 
-    private bool Open(string r)
+    private bool Open(int id)
     {
-        if (!permitted.TryGetValue(r, out var ok))
-            permitted[r] = ok = !day.Blocked(r) && (r == goal && mayEnter || transit(r));
+        if (!permitted.TryGetValue(id, out var ok))
+        {
+            var r = map.Names[id];
+            permitted[id] = ok = !day.Blocked(r) && (r == goal && mayEnter || transit(r));
+        }
         return ok;
     }
 
@@ -94,12 +97,14 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         return graph[r] = result;
     }
 
-    private JourneyLeg? Leg(ArmyFormation group, string from, string to)
+    private JourneyLeg? Leg(ArmyFormation group, int source, int destination)
     {
+        var from = map.Names[source];
+        var to = map.Names[destination];
         var mode = group.Mobility ?? GroundMobility.Infantry;
-        var key = (map.Ids[from], map.Ids[to], mode);
+        var key = (source, destination, mode);
         if (!legs.TryGetValue(key, out var value))
-            legs[key] = value = Open(to) && routes.Leg(group, from, to, day.Date) is { } stage &&
+            legs[key] = value = Open(destination) && routes.Leg(group, from, to, day.Date) is { } stage &&
                 openLeg?.Invoke(from, to, stage.Mode) != false ? stage : null;
         if (value is not { Mode: "Road" or "Rail" or "Foot" } land || day.Marches is not { } board ||
             !Waterways.Crossings.ContainsKey((from, to)) || !transit(to) || !transit(from)) return value;
@@ -110,17 +115,17 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         return crossing;
     }
 
-    private double Weight(ArmyFormation group, string from, string to)
+    private double Weight(ArmyFormation group, int from, int to)
     {
         if (Leg(group, from, to) is not { } leg) return double.PositiveInfinity;
-        return leg.Days / Math.Max(.15, day.SupplyCapacity(to)) +
-            Math.Min(4, day.Marches?.Congestion(to, 1) ?? 0);
+        return leg.Days / Math.Max(.15, day.SupplyCapacity(map.Names[to])) +
+            Math.Min(4, day.Marches?.Congestion(map.Names[to], 1) ?? 0);
     }
 
     internal FormationRoute? Route(ArmyFormation group)
     {
         if (group.RegionId == goal) return new(0, [goal]);
-        if (!Open(goal) || !owners.ContainsKey(group.RegionId)) return null;
+        if (!Open(map.Ids[goal]) || !owners.ContainsKey(group.RegionId)) return null;
         var profile = Select(group);
         var origin = map.Ids[group.RegionId];
         if (profile.Paths.TryGetValue(origin, out var cached))
@@ -130,7 +135,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         }
         SettlementTimer.Lookup("search");
         var field = profile.Field ??= new(map.Ids[goal], Adjacent,
-            (a, b) => Weight(profile.Unit, map.Names[a], map.Names[b]));
+            (a, b) => Weight(profile.Unit, a, b));
         var path = field.Path(origin);
         return profile.Paths[origin] = path == null ? null : Describe(group, Array.ConvertAll(path, n => map.Names[n]));
     }
@@ -166,7 +171,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         double days = 0;
         for (int i = 1; i < path.Length; i++)
         {
-            days += Leg(group, path[i - 1], path[i])!.Value.Days;
+            days += Leg(group, map.Ids[path[i - 1]], map.Ids[path[i]])!.Value.Days;
             times[i] = (int)Math.Ceiling(days);
         }
         return new(times[^1], [.. path], [.. times]);
@@ -211,7 +216,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         if (original is { Days: 0 }) return original;
         if (original != null && day.Marches != null && original.Days <= 7 && !original.Regions.Skip(1).Select((r, i) =>
             day.Marches.Congestion(r, original.LegArrivalDays?[i + 1] ?? i + 1)).Any(x => x > .55)) return original;
-        if (!Open(goal)) return null;
+        if (!Open(map.Ids[goal])) return null;
         Select(group);
         SettlementTimer.Lookup("temporal");
         var home = group.RegionId;
@@ -232,7 +237,8 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             finally
             {
                 work.Queue.Clear();
-                spare = work;
+                // Custom maps may be much bigger than the global scenario.
+                if (work.Estimates.Length <= 16384 && work.Weights.Length <= 131072) spare = work;
             }
         }
 
@@ -252,7 +258,6 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             {
                 var here = entry.Region * width + entry.Slot;
                 var elapsed = labels[here].Best;
-                var current = map.Names[entry.Region];
                 if (entry.Elapsed != elapsed) continue;
                 if (entry.Region == end)
                 {
@@ -271,7 +276,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
                     var n = map.Names[node];
                     if (edge.Stamp != epoch)
                     {
-                        var days = (allowed == null || allowed.Contains(owners[n])) && Leg(group, current, n) is { } leg
+                        var days = (allowed == null || allowed.Contains(owners[n])) && Leg(group, entry.Region, node) is { } leg
                             ? leg.Days / Math.Max(.15, day.SupplyCapacity(n)) : double.PositiveInfinity;
                         edge = (epoch, days);
                     }
@@ -310,12 +315,12 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         {
             foreach (var r in clusters[country])
             {
-                if (r != origin && !Open(r)) continue;
+                if (r != origin && !Open(map.Ids[r])) continue;
                 foreach (var node in Adjacent(map.Ids[r]))
                 {
                     var n = map.Names[node];
                     var neighbour = owners[n];
-                    if (parent.ContainsKey(neighbour) || !Open(n)) continue;
+                    if (parent.ContainsKey(neighbour) || !Open(node)) continue;
                     parent.Add(neighbour, country);
                     if (neighbour == target)
                     {

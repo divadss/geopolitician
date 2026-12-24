@@ -8,7 +8,7 @@ internal static class EquipmentContest
 
     public static IReadOnlyList<EquipmentComparison>? Compare(IReadOnlyList<BattleParticipation> a,
         IReadOnlyList<BattleParticipation> b, SecurityDefinition rules, IReadOnlyDictionary<string, DefenseState> forces,
-        bool includesNavalEquipment, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]>? inventory = null)
+        bool includesNavalEquipment, DateOnly date, IReadOnlyDictionary<string, EquipmentInventoryEntry[]>? inventory = null, MovementDay? day = null)
     {
         var naval = new Dictionary<string, NavalCapabilities>();
         var first = Inventory(a);
@@ -55,7 +55,7 @@ internal static class EquipmentContest
             if (entry.Category != EquipmentCategory.Submarines || entry.Groups == null ||
                 rules.EquipmentEstimates == null || !forces.TryGetValue(id, out var force)) return entry;
             if (!naval.TryGetValue(id, out var fleet))
-                naval[id] = fleet = NavalCapabilities.Read(rules, force, date);
+                naval[id] = fleet = day?.Fleet(force) ?? NavalCapabilities.Read(rules, force, date);
             var reserve = fleet.Strategic;
             // Keep the strategic reserve out of both type comparisons and cross-category matches.
             var groups = entry.Groups.Select(g =>

@@ -17,13 +17,28 @@ internal sealed partial class FieldOperations
         var people = 0;
         var awayCount = 0;
         double fatigue = 0;
-        foreach (var unit in here ?? Present(force, battle))
+        here ??= Present(force, battle, day);
+        var width = here.Length >= 8 ? Math.Min(64, here.Length) : 0;
+        Span<double> numbers = stackalloc double[width];
+        Span<double> tiredness = stackalloc double[width];
+        int n = 0;
+        foreach (var unit in here)
         {
             if (unit.Branch != MilitaryBranch.Land) continue;
             people = checked(people + unit.Personnel);
             if (DeploymentLogistics.IsAway(unit)) awayCount += unit.Personnel;
-            fatigue += unit.Personnel * unit.Fatigue;
+            if (width == 0) fatigue += unit.Personnel * unit.Fatigue;
+            else
+            {
+                numbers[n] = unit.Personnel;
+                tiredness[n++] = unit.Fatigue;
+                if (n != width) continue;
+                NumericBatch.Product(numbers, tiredness, tiredness);
+                foreach (var value in tiredness) fatigue += value;
+                n = 0;
+            }
         }
+        for (int i = 0; i < n; i++) fatigue += numbers[i] * tiredness[i];
         people = Math.Max(1, people);
         var tired = fatigue / (100d * people);
         var away = awayCount / (double)people;
@@ -34,12 +49,16 @@ internal sealed partial class FieldOperations
         return (flow, tired);
     }
 
-    private static ArmyFormation[] Present(DefenseState force, BattleState battle)
+    private static ArmyFormation[] Present(DefenseState force, BattleState battle, MovementDay day)
     {
+        var key = (force.CountryId, battle.Id, battle.RegionId);
+        if (day.Present.TryGetValue(key, out var known) && ReferenceEquals(known.Force, force)) return known.Units;
         var roster = force.Composition?.Formations ?? [];
-        return roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
+        var units = roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
             (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift != null ?
                 g.Mission.Lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
+        day.Present[key] = (force, units);
+        return units;
     }
 
     // Equipment shares are bounded by the country's already allocated commitments.
@@ -83,7 +102,7 @@ internal sealed partial class FieldOperations
                 paths = Math.Max(1, paths);
                 continue;
             }
-            var here = Present(force, battle);
+            var here = Present(force, battle, day);
             veterans += count * here.Where(g => g.Branch == MilitaryBranch.Land)
                 .Select(g => g.Experience).DefaultIfEmpty().Average();
             var command = force.Command;
@@ -119,7 +138,7 @@ internal sealed partial class FieldOperations
             if (force.Sustainment is { } flyers)
                 airService *= flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage;
             // Landing vessels add lift, but only surface combatants can provide the escort screen.
-            var fleet = sea || landed ? NavalCapabilities.Read(scenario.Security!, force, date) : default;
+            var fleet = sea || landed ? day.Fleet(force) : default;
             var vessels = sea ? (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
                 fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power)) : 0;
             Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
@@ -410,9 +429,9 @@ internal sealed partial class FieldOperations
             {
                 ReservePersonnel = Math.Max(0, committed - engaged - supportPersonnel - forming),
                 Requested = requests,
-                Workshops = workshops.ToImmutable()
+                Workshops = workshops.DrainToImmutable()
             },
-            Contributions = contributions.ToImmutable(),
+            Contributions = contributions.DrainToImmutable(),
             Mutiny = mutiny,
             SupplyRoute = route,
             TravelDays = delay,
@@ -481,6 +500,7 @@ internal sealed partial class FieldOperations
         ImmutableArray<BattleParticipation> participants, IReadOnlyDictionary<string, DefenseState> forces,
         MovementDay day, SecurityState security, DateOnly date, BattleCalculation basic)
     {
+        var combatTimer = SettlementTimer.Detailed();
         var region = regions[battle.RegionId];
         var terrain = scenario.History?.Terrain.GetValueOrDefault(region.Id);
         var limited = Limited(war, battle);
@@ -505,6 +525,7 @@ internal sealed partial class FieldOperations
             rough = trial == "open" ? .04 : .75;
             ground = ground with { Urban = urban, Rough = rough, Forest = trial == "open" ? .02 : .45 };
         }
+        combatTimer.Next("field.preparation");
         var width = Math.Clamp(depth * (1 - .42 * rough) * (.8 + .2 * weather), limited ? .25 : 4, 240);
         var prior = battle.Line;
         var homeA = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA);
@@ -777,6 +798,7 @@ internal sealed partial class FieldOperations
                 Hours = hours
             });
         }
+        combatTimer.Next("field.tactics");
         var sectors = Pockets(lanes.MoveToImmutable(), prior?.Sectors, a.Engaged > 0, b.Engaged > 0, axes);
         var surrounded = sectors.Any(s => s.PocketA > 0 || s.PocketB > 0);
         var relieved = prior != null && prior.Sectors.Index().Any(p =>
@@ -823,6 +845,7 @@ internal sealed partial class FieldOperations
         // Keep the balance distinct from control. Closing the battle requires both.
         var score = Math.Clamp(battle.Score + change * basic.Availability, line.ControlB >= .999 ? -100 : -99,
             line.ControlA >= .999 ? 100 : 99);
+        combatTimer.Next("field.outcome");
         return (line, calc with { BaseChange = basic.Availability > 0 ? (score - battle.Score) / basic.Availability : 0 });
     }
 }

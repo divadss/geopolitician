@@ -22,8 +22,18 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return _agreements.GetValueOrDefault((guest, host));
     }
     internal Dictionary<string, BridgeTransport> Bridges { get; } = [];
+    internal readonly Dictionary<(string Country, string Region), (FieldOperations.LandSupply Supply, string[][] Paths)> Corridors = [];
+    internal readonly Dictionary<string, (HashSet<string> Access, TransitAccess Transit, HashSet<string> Bases, HashSet<string> Separated)> Rear = [];
+    internal readonly Dictionary<(string Country, string Battle, string Region), (DefenseState Force, ArmyFormation[] Units)> Present = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
     internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
+    // Strategic submarine reserves are debited locally in each comparison.
+    // Only the opening capabilities for the exact force snapshot are shared.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<DefenseState, NavalCapabilities> fleet =
+        new(ReferenceEqualityComparer.Instance);
+    internal NavalCapabilities Fleet(DefenseState force) =>
+        fleet.GetOrAdd(force, f => NavalCapabilities.Read(scenario.Security!, f, date));
+
     internal IReadOnlyDictionary<string, EquipmentInventoryEntry[]>? Inventory { get; set; }
     internal ILookup<string, FormationFront>? Fronts { get; set; }
     internal IEnumerable<ArmyFormation> OpeningRoster(string country) =>
@@ -136,11 +146,16 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
     internal double Surface(string region) => surfaces?.GetValueOrDefault(region, .8) ?? .8;
 
-    internal void BeginMarches(IReadOnlyList<RegionState>? observations)
+    internal void BeginMarches(IReadOnlyList<RegionState>? observations, MarchBoard.Forecast? forecast = null)
     {
         surfaces = observations?.ToDictionary(r => r.Id, r => r.Transport is not { } t ? .8 :
             .45 + .30 * TransportMonth.Road(t) + .25 * TransportMonth.Rail(t));
         Marches = new(this, scenario, observations);
+        if (forecast != null)
+        {
+            forecast.Restore(state, Marches);
+            return;
+        }
         foreach (var force in state.Defense)
             foreach (var g in force.Composition?.Formations ?? [])
                 if (g.Movement is { } move) Marches.Book(g, move);
@@ -427,6 +442,19 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         availability.Remove(site.Id);
         var old = Reservations.GetValueOrDefault(site.Id);
         Reservations[site.Id] = (Math.Min(.25, old.Share + travelers / capacity), old.Cause ?? cause);
+    }
+
+    // Stable for today's opening controls and terminal restrictions. A
+    // reservation can still exhaust one terminal between consecutive calls.
+    internal readonly Dictionary<(string Region, string Host), CivilTerminal[]> ReceivingSites = [];
+    internal readonly Dictionary<(string Region, string Host), bool> RearAccess = [];
+    private readonly Dictionary<(string, string, string), bool> receivingBases = [];
+    internal bool ReceivingBase(string guest, string host, string region)
+    {
+        var key = (guest, host, region);
+        if (!receivingBases.TryGetValue(key, out var granted))
+            receivingBases[key] = granted = StationAccess(guest, host, region) || Depots(guest).Contains(region);
+        return granted;
     }
 
     internal bool StationAccess(string guest, string host, string region) =>

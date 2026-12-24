@@ -256,6 +256,8 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
         return true;
     }
 
+    internal bool DatedAccess(string from, string to) => _restrictions.Contains(from) || _restrictions.Contains(to);
+
     private double LandCapacity(string from, string to, DateOnly? date)
     {
         var standing = Math.Sqrt((_terrain?.GetValueOrDefault(from)?.SurfaceCapacity ?? 1) *

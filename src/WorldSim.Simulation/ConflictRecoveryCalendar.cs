@@ -116,6 +116,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     {
         var rules = definition.ServiceLosses ?? [];
         // Crew estimates from the field ledger must precede separate raid losses.
+        var lossesTimer = SettlementTimer.Detailed();
         var crewRisk = DestroyedCrews(state);
         var claims = new List<CrewClaim>();
         if (scenario.Id == "world-2000" && (!state.BattleUpdates.IsDefaultOrEmpty ||
@@ -127,6 +128,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         if (scenario.Id == "world-2000" && date.DayNumber % 7 == 0 &&
             (state.Disputes.Any(w => w.WarSince != null && w.PeaceOn == null) || state.Defense.Any(f => f.Approaches != null)))
             state = Patrols(state, date, claims, events, shipping);
+        lossesTimer.Next("losses.crews");
         if (state.BattleUpdates.IsDefaultOrEmpty && claims.Count == 0) return state;
         // Landed troops already exposed in a field battle must not be charged again offshore.
         var landed = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
@@ -142,8 +144,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         Dictionary<string, long>? presence = null;
         var recorded = false;
         var missionLosses = new Dictionary<string, (int Personnel, int Dead)>();
-        var careLoad = (cohorts ?? []).Where(c => c.Status is "recovery" or "minor" or "critical")
-            .GroupBy(c => c.CountryId).ToDictionary(g => g.Key, g => g.Sum(c => c.Personnel));
+        var careLoad = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var cohort in cohorts ?? [])
+            if (cohort.Status is "recovery" or "minor" or "critical")
+                careLoad[cohort.CountryId] = checked(careLoad.GetValueOrDefault(cohort.CountryId) + cohort.Personnel);
         var byForce = state.BattleUpdates.Where(u => u.Calculation != null)
             .SelectMany(u => (u.Participation ?? []).Select(m => (Update: u, Member: m)))
             .ToLookup(x => (x.Update.RegionId, x.Member.CountryId));

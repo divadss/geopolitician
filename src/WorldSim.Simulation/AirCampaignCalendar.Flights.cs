@@ -102,7 +102,7 @@ internal sealed partial class AirCampaignCalendar
         }
         else
         {
-            budget = Math.Min(budget, StrikeOperations.Stock(force, date).Sorties);
+            budget = Math.Min(budget, wing.Stock(date).Sorties);
             if (budget < 1 || readiness <= 0) return null;
             pool = SelectAircraft(wing, targetRange);
             // Ferry a limited detachment to a permitted airport only when home
@@ -114,7 +114,7 @@ internal sealed partial class AirCampaignCalendar
                 {
                     pool = wing.Aircraft.Where(p => !p.Deck && p.Free > 0 && wing.Runway[p.Region] > 0 &&
                         Distance(stop.Key) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, false) &&
-                        _routes.Distance(p.Region, stop.Key) <= 4 * wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, true))
+                        targets.Ferry(p.Region, stop.Key) <= 4 * wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, true))
                         .MaxBy(p => p.Free);
                     if (pool == null) continue;
                     staging = stop.Key;
@@ -173,10 +173,12 @@ internal sealed partial class AirCampaignCalendar
                 wing.Runway[origin] -= escort;
             }
         }
-        var cover = defender.Aircraft.Where(p => p.Group.Type == EquipmentType.Fighters && p.Free > 0 &&
-            (p.Deck || defender.Runway[p.Region] > 0) && Distance(p.Region) <= AirCapabilities.Range(Role(p, defender.Tech), p.Group.TechPower, false))
-            .MaxBy(p => p.Free);
-        var response = cover == null ? 0 : (int)Math.Min(StrikeOperations.Stock(defender.Force, date).Sorties,
+        FlightPool? cover = null;
+        foreach (var fighter in defender.Bases().Fighters)
+            if (fighter.Free > (cover?.Free ?? 0) && (fighter.Deck || defender.Runway[fighter.Region] > 0) &&
+                targetRange.Possible(fighter.Region, fighter.Interception) && Distance(fighter.Region) <= fighter.Interception)
+                cover = fighter;
+        var response = cover == null ? 0 : (int)Math.Min(defender.Stock(date).Sorties,
             Math.Min(count, Math.Min(cover.Free, cover.Deck ? 4 : defender.Runway[cover.Region])));
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
             (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1));
@@ -186,7 +188,7 @@ internal sealed partial class AirCampaignCalendar
             Launch(defender, cover, response, task.Region, date);
             if (!cover.Deck) defender.Runway[cover.Region] -= response;
             defender.Used += response;
-            defender.Force = StrikeOperations.Spend(defender.Force, date, response, false);
+            defender.Spend(date, response);
         }
         var jam = defender.Tech.Electronic;
         var alerted = defender.Warning > 0;
@@ -248,7 +250,7 @@ internal sealed partial class AirCampaignCalendar
         {
             wing.Committed += count;
             wing.Used += count + escort;
-            wing.Force = StrikeOperations.Spend(wing.Force, date, count + escort, false);
+            wing.Spend(date, count + escort);
         }
         else if (!missile) wing.Uncrewed += count;
         wing.Account = missile ? tempo with { AntiShip = tempo.AntiShip - count } :
@@ -282,25 +284,30 @@ internal sealed partial class AirCampaignCalendar
         Span<double> score = stackalloc double[block];
         var best = double.NegativeInfinity;
         FlightPool? selected = null;
-        for (int start = 0; start < wing.Aircraft.Count; start += block)
+        var index = wing.Bases();
+        foreach (var site in index.Sites)
         {
-            int n = Math.Min(block, wing.Aircraft.Count - start);
-            for (int i = 0; i < n; i++)
+            if (!target.Possible(site.Region, wing.Refuelling > 0 ? site.Extended : site.Normal)) continue;
+            for (int start = site.Start; start < site.End; start += block)
             {
-                var p = wing.Aircraft[start + i];
-                var ready = p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0);
-                var radius = ready ? p.Radius(wing) : -1;
-                ready = ready && target.Possible(p.Region, radius);
-                km[i] = ready ? target.Distance(p.Region) : 0;
-                margin[i] = ready ? radius : -1;
-                score[i] = (p.Deck ? 8 : 0) + Math.Min(p.Free, 25) + .1 * p.Group.TechPower;
+                int n = Math.Min(block, site.End - start);
+                for (int i = 0; i < n; i++)
+                {
+                    var p = index.Pools[start + i];
+                    var ready = p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0);
+                    var radius = ready ? p.Radius(wing) : -1;
+                    ready = ready && target.Possible(p.Region, radius);
+                    km[i] = ready ? target.Distance(p.Region) : 0;
+                    margin[i] = ready ? radius : -1;
+                    score[i] = (p.Deck ? 8 : 0) + Math.Min(p.Free, 25) + .1 * p.Group.TechPower;
+                }
+                NumericBatch.Subtract(margin[..n], km[..n]);
+                NumericBatch.Divide(km[..n], 300);
+                NumericBatch.Subtract(score[..n], km[..n]);
+                for (int i = 0; i < n; i++)
+                    if (margin[i] >= 0 && (score[i] > best || score[i] == best && index.Pools[start + i].Order < selected?.Order))
+                        (best, selected) = (score[i], index.Pools[start + i]);
             }
-            NumericBatch.Subtract(margin[..n], km[..n]);
-            NumericBatch.Divide(km[..n], 300);
-            NumericBatch.Subtract(score[..n], km[..n]);
-            for (int i = 0; i < n; i++)
-                if (margin[i] >= 0 && score[i] > best)
-                    (best, selected) = (score[i], wing.Aircraft[start + i]);
         }
         return selected;
     }

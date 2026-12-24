@@ -273,7 +273,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         {
             if (force.Composition is not { } composition) yield break;
             var national = EquipmentRoster.DetailedAt(rules, force.CountryId, date, force);
-            foreach (var entry in EquipmentRoster.ForRegion(national, composition, region)
+            foreach (var entry in EquipmentRoster.ForRegion(national, composition, region, EquipmentCategory.Aircraft)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, region)).Where(entry => entry.Category == EquipmentCategory.Aircraft))
             {
                 if (entry.Groups is { } groups)

@@ -62,6 +62,29 @@ internal sealed partial class OverseasCalendar
     private readonly Dictionary<(string Origin, string Target, bool Air), int> durations = [];
 
     private readonly Queue<(string From, string Target, bool Air)> oldest = new();
+    // A compact directional table for the busiest air hubs. Other pairs
+    // retain the exact great-circle calculation and the bounded duration cache.
+    private (Dictionary<string, int> Id, double[,] Km)? hubs;
+    private double AirDistance(string from, string to)
+    {
+        lock (durations)
+        {
+            if (hubs == null)
+            {
+                var names = _terminals.Values.Where(t => t.Mode == "airport" && _owners.ContainsKey(t.RegionId))
+                    .OrderByDescending(t => t.MonthlyCapacity.Passengers).Select(t => t.RegionId)
+                    .Distinct().Take(48).ToArray();
+                var km = new double[names.Length, names.Length];
+                for (int i = 0; i < names.Length; i++)
+                    for (int j = 0; j < names.Length; j++) km[i, j] = _routes!.Distance(names[i], names[j]);
+                hubs = (names.Index().ToDictionary(x => x.Item, x => x.Index), km);
+            }
+            var table = hubs.Value;
+            if (table.Id.TryGetValue(from, out int a) && table.Id.TryGetValue(to, out int b)) return table.Km[a, b];
+        }
+        return _routes!.Distance(from, to);
+    }
+
     private int TravelDays(CivilTerminal from, CivilTerminal? to, string? destination)
     {
         var target = to?.RegionId ?? destination;
@@ -69,8 +92,13 @@ internal sealed partial class OverseasCalendar
         var key = (from.RegionId, target, from.Mode == "airport");
         lock (durations)
         {
-            if (durations.TryGetValue(key, out var duration)) return duration;
-            var km = from.Mode == "airport" ? _routes.Distance(from.RegionId, target) :
+            if (durations.TryGetValue(key, out var duration))
+            {
+                SettlementTimer.Lookup("duration.hit");
+                return duration;
+            }
+            SettlementTimer.Lookup("duration.build");
+            var km = from.Mode == "airport" ? AirDistance(from.RegionId, target) :
                 _routes.SailingDistance(from.RegionId, target);
             if (durations.Count >= 32768) durations.Remove(oldest.Dequeue());
             oldest.Enqueue(key);

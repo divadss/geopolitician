@@ -73,6 +73,16 @@ internal static class NumericBatch
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static void Shortfall(Span<double> x, double factor)
+    {
+        int i = 0;
+        if (Enabled)
+            for (; i <= x.Length - Vector<double>.Count; i += Vector<double>.Count)
+                ((Vector<double>.One - new Vector<double>(x[i..])) * factor).CopyTo(x[i..]);
+        for (; i < x.Length; i++) x[i] = (1 - x[i]) * factor;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void Scale(Span<double> x, double factor)
     {
         int i = 0;

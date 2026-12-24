@@ -54,12 +54,23 @@ internal sealed partial class OverseasCalendar
         internal int Committed(string battle) => committed.GetValueOrDefault(battle);
         internal int Elsewhere(string battle, string? landing) => landing == null ? 0 :
             landed.GetValueOrDefault(landing) - incoming.GetValueOrDefault((battle, landing));
-        internal int Sent(Func<string, string, bool> matches)
+        private sealed class Total(Func<string, string, bool> accepts)
         {
-            int count = 0;
-            foreach (var (key, people) in assigned)
-                if (matches(key.Battle, key.Landing)) count = checked(count + people);
-            return count;
+            internal int People;
+            internal void Change(string battle, string landing, int people)
+            {
+                if (accepts(battle, landing)) People = checked(People + people);
+            }
+        }
+        private readonly Dictionary<(string, string?, TheatreBudget?), Total> commitments = [];
+        internal int Sent(string campaign, string? target, TheatreBudget? theatre, Func<string, string, bool> matches)
+        {
+            var key = (campaign, target, theatre);
+            if (commitments.TryGetValue(key, out var known)) return known.People;
+            var total = new Total(matches);
+            foreach (var (pair, people) in assigned) total.Change(pair.Battle, pair.Landing, people);
+            commitments.Add(key, total);
+            return total.People;
         }
 
         // Staging columns lose exactly the dispatched amount. The new
@@ -71,6 +82,7 @@ internal sealed partial class OverseasCalendar
             var target = m.Lift?.LandingBattle ?? m.BattleId;
             var pair = (m.BattleId, target);
             assigned[pair] = assigned.GetValueOrDefault(pair) + people;
+            foreach (var total in commitments.Values) total.Change(m.BattleId, target, people);
             if (m.Lift?.Returning == true) return;
             landed[target] = landed.GetValueOrDefault(target) + people;
             incoming[pair] = incoming.GetValueOrDefault(pair) + people;

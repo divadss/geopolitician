@@ -53,9 +53,10 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
             .Where(e => e.Category == EquipmentCategory.AircraftCarriers)
             .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
         if (ready == 0) return [];
+        var carriers = EquipmentRoster.ByRegion(ships, roster, EquipmentCategory.AircraftCarriers);
         foreach (var area in navy.GroupBy(f => f.RegionId))
         {
-            var count = EquipmentRoster.ForRegion(ships, roster, area.Key)
+            var count = carriers(area.Key)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, area.Key))
                 .Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0);
             var formations = area.ToArray();

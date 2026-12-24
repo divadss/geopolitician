@@ -1,50 +1,67 @@
 namespace WorldSim.Simulation;
 
-// Successive shortest augmenting paths. Reverse arcs let an earlier assignment
-// move to a second depot when another front has only one possible source.
+// Arcs are paired consecutively. Adjacency lists preserve the insertion order
+// used to break equal shortest paths, including reverse residual edges.
 internal sealed class MinCostFlow(int count)
 {
-    internal sealed class Arc(int to, int cost, double capacity)
+    internal readonly struct Arc(MinCostFlow flow, int index)
     {
-        public int To => to;
-        public int Cost => cost;
-        public double Remaining { get; set; } = capacity;
-        public Arc Reverse { get; set; } = null!;
-        public double Sent => Reverse.Remaining;
+        public double Sent => flow.edges[index ^ 1].Remaining;
+        public double Remaining => flow.edges[index].Remaining;
     }
 
-    private readonly List<Arc>[] graph = Enumerable.Range(0, count).Select(_ => new List<Arc>()).ToArray();
+    private struct Edge(int to, int cost, double capacity)
+    {
+        internal readonly int To = to, Cost = cost;
+        internal double Remaining = capacity;
+        internal int Next = -1;
+    }
+
+    private readonly int[] head = new int[count], tail = new int[count];
+    private Edge[] edges = new Edge[Math.Max(8, count * 2)];
+    private int used;
 
     internal Arc Add(int from, int to, double capacity, int cost = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(cost);
-        var edge = new Arc(to, cost, capacity);
-        var back = new Arc(from, -cost, 0) { Reverse = edge };
-        edge.Reverse = back;
-        graph[from].Add(edge);
-        graph[to].Add(back);
-        return edge;
+        if (used == edges.Length) Array.Resize(ref edges, checked(used * 2));
+        int index = used;
+        Append(from, new(to, cost, capacity));
+        Append(to, new(from, -cost, 0));
+        return new(this, index);
     }
 
-    // Solve has no callbacks. One scratch area per worker, never retain a graph.
+    private void Append(int from, Edge edge)
+    {
+        if (head[from] == 0) head[from] = used + 1;
+        else edges[tail[from]].Next = used;
+        tail[from] = used;
+        edges[used++] = edge;
+    }
+
     [ThreadStatic] private static Workspace? scratch;
     private sealed class Workspace(int size)
     {
         internal readonly long[] Price = new long[size], Distance = new long[size];
-        internal readonly Arc[] Previous = new Arc[size];
+        internal readonly int[] Previous = new int[size];
         internal readonly PriorityQueue<int, (long Cost, int Id)> Queue = new();
     }
 
     internal double Solve(int source, int sink, double limit = double.PositiveInfinity)
     {
         if (source == sink) return 0;
-        if (scratch == null || scratch.Price.Length < count) scratch = new Workspace(count);
-        var price = scratch.Price;
-        var distance = scratch.Distance;
-        var previous = scratch.Previous;
+        var work = scratch;
+        if (work == null || work.Price.Length < count)
+        {
+            work = new Workspace(count);
+            if (count <= 16384) scratch = work;
+        }
+        var price = work.Price;
+        var distance = work.Distance;
+        var previous = work.Previous;
         Array.Clear(price, 0, count);
         var total = 0d;
-        var queue = scratch.Queue;
+        var queue = work.Queue;
         queue.Clear();
         while (limit - total > 1e-7)
         {
@@ -54,13 +71,14 @@ internal sealed class MinCostFlow(int count)
             while (queue.TryDequeue(out var here, out var key))
             {
                 if (key.Cost != distance[here]) continue;
-                foreach (var edge in graph[here])
+                for (int i = head[here] - 1; i >= 0; i = edges[i].Next)
                 {
+                    ref var edge = ref edges[i];
                     if (edge.Remaining <= 1e-7) continue;
                     var next = edge.To;
                     var cost = key.Cost + edge.Cost + price[here] - price[next];
                     if (cost >= distance[next]) continue;
-                    previous[next] = edge;
+                    previous[next] = i;
                     distance[next] = cost;
                     queue.Enqueue(next, (cost, next));
                 }
@@ -69,16 +87,15 @@ internal sealed class MinCostFlow(int count)
             for (int i = 0; i < count; i++)
                 if (distance[i] != long.MaxValue) price[i] += distance[i];
             var amount = limit - total;
-            for (int v = sink; v != source; v = previous[v].Reverse.To)
-                amount = Math.Min(amount, previous[v].Remaining);
-            for (int v = sink; v != source; v = previous[v].Reverse.To)
+            for (int v = sink; v != source; v = edges[previous[v] ^ 1].To)
+                amount = Math.Min(amount, edges[previous[v]].Remaining);
+            for (int v = sink; v != source; v = edges[previous[v] ^ 1].To)
             {
-                previous[v].Remaining -= amount;
-                previous[v].Reverse.Remaining += amount;
+                edges[previous[v]].Remaining -= amount;
+                edges[previous[v] ^ 1].Remaining += amount;
             }
             total += amount;
         }
-        Array.Clear(previous, 0, count);
         return total;
     }
 }

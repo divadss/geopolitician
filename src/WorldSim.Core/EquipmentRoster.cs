@@ -1,60 +1,82 @@
+using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
+
 namespace WorldSim.Core;
 
 public static class EquipmentRoster
 {
     public static IReadOnlyList<EquipmentInventoryEntry> ForRegion(IReadOnlyList<EquipmentInventoryEntry> inventory,
-        MilitaryCompositionState composition, string regionId)
+        MilitaryCompositionState composition, string regionId, EquipmentCategory? only = null) =>
+        ByRegion(inventory, composition, only)(regionId);
+
+    // One apportionment per branch and distinct count. Share it across bases
+    // of this composition, including the unassigned share and deck reservation.
+    internal static Func<string, IReadOnlyList<EquipmentInventoryEntry>> ByRegion(
+        IReadOnlyList<EquipmentInventoryEntry> inventory, MilitaryCompositionState composition, EquipmentCategory? only)
     {
         var reserved = composition.CarrierAirGroups?.Sum(group => group.Fighters) ?? 0;
         var national = (reserved > 0 ? ShoreInventory(inventory, reserved) : inventory).ToLookup(item => item.Category);
-        var personnel = composition.Presence.Where(item => item.Personnel > 0).ToLookup(item => item.Branch);
+        var personnel = composition.Presence.Where(item => item.Personnel > 0).GroupBy(item => item.Branch)
+            .ToDictionary(g => g.Key, g => g.ToArray());
+        var divisions = new Dictionary<(MilitaryBranch, int), Dictionary<string, int>>();
         var services = composition.Services.ToDictionary(item => item.Plan.Branch, item => item.Plan);
-        var result = new List<EquipmentInventoryEntry>();
-        foreach (var category in Enum.GetValues<EquipmentCategory>())
-        {
-            if (category == EquipmentCategory.Artillery && !national.Contains(category)) continue;
-            var branch = category switch
-            {
-                EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery => MilitaryBranch.Land,
-                EquipmentCategory.Aircraft => MilitaryBranch.Air,
-                _ => MilitaryBranch.Navy
-            };
-            var regions = personnel[branch].ToArray();
-            if (!regions.Any(item => item.RegionId == regionId)) continue;
+        EquipmentCategory[] categories = only is { } one ? [one] : Enum.GetValues<EquipmentCategory>();
+        return Region;
 
-            var service = services.GetValueOrDefault(branch);
-            var entries = national[category].DefaultIfEmpty(new(category, category switch
+        IReadOnlyList<EquipmentInventoryEntry> Region(string regionId)
+        {
+            var result = new List<EquipmentInventoryEntry>();
+            foreach (var category in categories)
             {
-                EquipmentCategory.Aircraft => service?.Aircraft,
-                EquipmentCategory.Submarines => service?.Submarines,
-                _ => null
-            }, null));
-            foreach (var entry in entries)
-            {
-                if (entry.Groups is { } groups)
+                if (category == EquipmentCategory.Artillery && !national.Contains(category)) continue;
+                var branch = category switch
                 {
-                    var local = groups.Select(group =>
-                    {
-                        var count = RegionalCount(group.Count, regions, service?.Personnel, regionId);
-                        return group with
-                        {
-                            Count = count,
-                            ReadyCount = group.ReadyCount is { } ready ? Math.Min(count,
-                                RegionalCount(ready, regions, service?.Personnel, regionId)) : null
-                        };
-                    })
-                        .Where(group => group.Count > 0).ToArray();
-                    result.Add(entry with { Count = local.Sum(group => group.Count), Groups = local });
+                    EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery => MilitaryBranch.Land,
+                    EquipmentCategory.Aircraft => MilitaryBranch.Air,
+                    _ => MilitaryBranch.Navy
+                };
+                if (!personnel.TryGetValue(branch, out var regions) || !regions.Any(item => item.RegionId == regionId)) continue;
+
+                var service = services.GetValueOrDefault(branch);
+                int RegionalCount(int count)
+                {
+                    if (!divisions.TryGetValue((branch, count), out var amounts))
+                        divisions[(branch, count)] = amounts = Apportion(count, regions, service?.Personnel);
+                    return amounts[regionId];
                 }
-                else
-                    result.Add(entry with
+                var entries = national[category].DefaultIfEmpty(new(category, category switch
+                {
+                    EquipmentCategory.Aircraft => service?.Aircraft,
+                    EquipmentCategory.Submarines => service?.Submarines,
+                    _ => null
+                }, null));
+                foreach (var entry in entries)
+                {
+                    if (entry.Groups is { } groups)
                     {
-                        Count = entry.Count is { } count ?
-                        RegionalCount(count, regions, service?.Personnel, regionId) : null
-                    });
+                        var local = groups.Select(group =>
+                        {
+                            var count = RegionalCount(group.Count);
+                            return group with
+                            {
+                                Count = count,
+                                ReadyCount = group.ReadyCount is { } ready ? Math.Min(count,
+                                    RegionalCount(ready)) : null
+                            };
+                        })
+                            .Where(group => group.Count > 0).ToArray();
+                        result.Add(entry with { Count = local.Sum(group => group.Count), Groups = local });
+                    }
+                    else
+                        result.Add(entry with
+                        {
+                            Count = entry.Count is { } count ?
+                            RegionalCount(count) : null
+                        });
+                }
             }
+            return result;
         }
-        return result;
     }
 
     public static int Fighters(EquipmentInventoryEntry entry) =>
@@ -82,7 +104,7 @@ public static class EquipmentRoster
         }
     }
 
-    private static int RegionalCount(int count, MilitaryPresence[] regions, int? servicePersonnel, string regionId)
+    private static Dictionary<string, int> Apportion(int count, MilitaryPresence[] regions, int? servicePersonnel)
     {
         var personnel = regions.Sum(item => (long)item.Personnel);
         var total = Math.Max(personnel, servicePersonnel ?? 0);
@@ -92,9 +114,14 @@ public static class EquipmentRoster
 
         // Distribute indivisible units by largest remainder, including the unassigned share.
         var remaining = count - shares.Sum(item => item.Units);
-        var share = shares.Single(item => item.Region == regionId);
-        return share.Units + (shares.OrderByDescending(item => item.Remainder).ThenBy(item => item.Region is null)
-            .ThenBy(item => item.Region, StringComparer.Ordinal).Take(remaining).Any(item => item.Region == regionId) ? 1 : 0);
+        var result = new Dictionary<string, int>(shares.Count, StringComparer.Ordinal);
+        foreach (var item in shares.OrderByDescending(item => item.Remainder).ThenBy(item => item.Region is null)
+            .ThenBy(item => item.Region, StringComparer.Ordinal))
+        {
+            if (item.Region != null) result.Add(item.Region, item.Units + (remaining > 0 ? 1 : 0));
+            remaining--;
+        }
+        return result;
 
         (string? Region, int Units, long Remainder) Share(string? region, long weight)
         {
@@ -146,8 +173,75 @@ public static class EquipmentRoster
         }
     }
 
+    // The scenario inventory changes only on register dates. The cache keeps
+    // one interval per country and retires with its definition. A force ledger,
+    // captured equipment, purchases and losses are never part of this snapshot.
+    private static readonly ConditionalWeakTable<SecurityDefinition, Register> Registers = new();
+
+    private sealed class Register
+    {
+        private readonly Dictionary<string, History> countries = new(StringComparer.Ordinal);
+
+        internal Register(SecurityDefinition rules)
+        {
+            var dates = (rules.NavalInventories ?? []).Select(x => (x.CountryId, x.EffectiveOn))
+                .Concat((rules.EquipmentInventories ?? []).Select(x => (x.CountryId, x.EffectiveOn)))
+                .Concat((rules.EquipmentModelInventories ?? []).Select(x => (x.CountryId, x.EffectiveOn)))
+                .ToLookup(x => x.CountryId, x => x.EffectiveOn);
+            foreach (var id in rules.Defense.Select(d => d.CountryId).Concat(dates.Select(g => g.Key))
+                .Concat(rules.EquipmentEstimates?.Keys ?? []).Distinct())
+                countries.Add(id, new(dates[id].Distinct().Order().ToArray()));
+        }
+
+        internal EquipmentInventoryEntry[] Read(SecurityDefinition rules, string id, DateOnly date)
+        {
+            if (!countries.TryGetValue(id, out var history)) return Opening(rules, id, date);
+            var estimate = rules.EquipmentEstimates?.GetValueOrDefault(id);
+            if (estimate?.EffectiveOn > date) estimate = null;
+            var index = Array.BinarySearch(history.Dates, date);
+            int interval = index >= 0 ? index + 1 : ~index;
+            lock (history)
+            {
+                if (history.Inventory == null || history.Interval != interval || !ReferenceEquals(history.Estimate, estimate))
+                {
+                    history.Inventory = Opening(rules, id, date);
+                    history.Interval = interval;
+                    history.Estimate = estimate;
+                }
+                return history.Inventory;
+            }
+        }
+
+        private sealed class History(DateOnly[] dates)
+        {
+            internal readonly DateOnly[] Dates = dates;
+            internal EquipmentEstimate? Estimate;
+            internal int Interval;
+            internal EquipmentInventoryEntry[]? Inventory;
+        }
+    }
+
     public static IReadOnlyList<EquipmentInventoryEntry> DetailedAt(SecurityDefinition rules, string countryId, DateOnly date,
         DefenseState? forceState = null)
+    {
+        var opening = Registers.GetValue(rules, static definition => new(definition)).Read(rules, countryId, date);
+        var inventory = (EquipmentInventoryEntry[])opening.Clone();
+        if (forceState?.AircraftLosses is { IsEmpty: false })
+            for (int i = 0; i < inventory.Length; i++)
+                inventory[i] = DeductLosses(inventory[i], forceState, date);
+        if (forceState?.FieldInventory is { } ledger)
+            foreach (var row in ledger.Where(r => r.On <= date))
+            {
+                foreach (var lot in row.Workshops ?? [])
+                    if (lot.Captured > 0 && Enum.TryParse<EquipmentType>(lot.Role, out var type))
+                        inventory = [.. inventory, new(row.Category, lot.Captured, lot.Grade,
+                            Groups: [new(type, lot.Captured, lot.Grade)])];
+                row.Apply(inventory);
+            }
+        return inventory;
+    }
+
+    private static EquipmentInventoryEntry[] Opening(SecurityDefinition rules, string countryId, DateOnly date)
     {
         var force = rules.Defense.FirstOrDefault(item => item.CountryId == countryId);
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(countryId);
@@ -183,24 +277,13 @@ public static class EquipmentRoster
         }
 
         var technology = estimate == null ? (EquipmentTechnology?)null : EquipmentTechnology.Opening(countryId, estimate.TechBaseline);
-        var inventory = entries.Select(item => item is { Model: null, Count: > 0 } &&
+        return entries.Select(item => item is { Model: null, Count: > 0 } &&
                 (estimate is not null || force?.Equipment is not null)
             ? item with
             {
                 Groups = EquipmentBreakdown.Estimate(item with
-                { Level = item.Level ?? technology?.Grade(item.Category) }, estimate)
-            } : item)
-            .Select(item => DeductLosses(item, forceState, date)).ToArray();
-        if (forceState?.FieldInventory is { } ledger)
-            foreach (var row in ledger.Where(r => r.On <= date))
-            {
-                foreach (var lot in row.Workshops ?? [])
-                    if (lot.Captured > 0 && Enum.TryParse<EquipmentType>(lot.Role, out var type))
-                        inventory = [.. inventory, new(row.Category, lot.Captured, lot.Grade,
-                            Groups: [new(type, lot.Captured, lot.Grade)])];
-                row.Apply(inventory);
-            }
-        return inventory;
+                { Level = item.Level ?? technology?.Grade(item.Category) }, estimate).ToImmutableArray()
+            } : item).ToArray();
     }
 
     private static EquipmentInventoryEntry DeductLosses(EquipmentInventoryEntry entry, DefenseState? force, DateOnly date, string? regionId = null)

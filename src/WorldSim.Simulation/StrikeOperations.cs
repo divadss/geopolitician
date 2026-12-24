@@ -87,9 +87,9 @@ internal static class StrikeOperations
         return (int)Math.Min(sea ? stock.Missiles : stock.Sorties, Math.Ceiling(serviceable * tempo));
     }
 
-    internal static DefenseState Spend(DefenseState force, DateOnly date, int amount, bool sea)
+    internal static DefenseState Spend(DefenseState force, DateOnly date, int amount, bool sea, StrikeReserve? available = null)
     {
-        var stock = Stock(force, date);
+        var stock = available ?? Stock(force, date);
         return force with
         {
             Strikes = stock with

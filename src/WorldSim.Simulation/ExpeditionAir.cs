@@ -11,7 +11,7 @@ internal sealed record ExpeditionAir(string Region, int Sorties, double Quality,
     {
         if (routes == null || target == null || force.Composition == null || force.Governance?.CanContinue == false ||
             StrikeOperations.Stock(force, date).Sorties < 1) return null;
-        IReadOnlyList<EquipmentInventoryEntry>? roster = null;
+        Func<string, IReadOnlyList<EquipmentInventoryEntry>>? roster = null;
         ExpeditionAir? best = null;
         var radius = AirCapabilities.Range(StrikePlatform.Fighter, 100, false);
         foreach (var site in ArmyFormations.For(force.Composition).Where(g => g.Branch == MilitaryBranch.Air &&
@@ -20,8 +20,9 @@ internal sealed record ExpeditionAir(string Region, int Sorties, double Quality,
         {
             var km = routes.Distance(site.Key, target);
             if (km > radius || !routes.CanStation(MilitaryBranch.Air, site.Key)) continue;
-            roster ??= EquipmentRoster.DetailedAt(rules, force.CountryId, date, force);
-            var ready = EquipmentRoster.ForRegion(roster, force.Composition, site.Key)
+            roster ??= EquipmentRoster.ByRegion(EquipmentRoster.DetailedAt(rules, force.CountryId, date, force),
+                force.Composition, EquipmentCategory.Aircraft);
+            var ready = roster(site.Key)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, site.Key))
                 .Where(e => e.Category == EquipmentCategory.Aircraft)
                 .SelectMany(e => (e.Groups ?? (e.Type == EquipmentType.Fighters && e.Level.HasValue ?

@@ -37,14 +37,15 @@ internal static class SimulationProfile
                         "worldsim.military.phase" => "military." + name,
                         _ => "detail." + name
                     };
-                    phases[key] = phases.GetValueOrDefault(key) + ms;
+                    lock (phases) phases[key] = phases.GetValueOrDefault(key) + ms;
                 }
         });
         listener.SetMeasurementEventCallback<long>((_, count, tags, _) =>
         {
-            if (tags[0].Value is string name) lookups[name] = lookups.GetValueOrDefault(name) + count;
+            if (tags[0].Value is string name) lock (lookups) lookups[name] = lookups.GetValueOrDefault(name) + count;
         });
         listener.Start();
+        var checkpoints = Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_CHECKPOINTS") == "1";
         Console.WriteLine("date,operation,ms,allocated_bytes");
         for (var i = 0; i < days; i++)
         {
@@ -69,6 +70,10 @@ internal static class SimulationProfile
             }
             foreach (var (phase, ms) in phases)
                 Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},{phase},{ms:F3},"));
+            // Serialize outside the measured step. A later convergence should
+            // not hide a different decision in an earlier campaign.
+            if (checkpoints && i + 1 < days && (i + 1) is 125 or 180 or 270)
+                Console.Error.WriteLine($"checkpoint,{i + 1},{Fingerprint(state)}");
         }
 
         Console.Error.WriteLine($"World SHA-256 {Fingerprint(state)}");

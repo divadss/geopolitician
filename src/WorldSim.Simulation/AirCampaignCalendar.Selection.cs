@@ -14,13 +14,14 @@ internal sealed partial class AirCampaignCalendar
         private readonly Dictionary<int, Report> reports = [];
         private readonly Dictionary<(string, string, StrikeTarget, string), (double Score, int Order)> keys = [];
         private int sequence;
+        private double threshold = double.NegativeInfinity;
         private ImmutableArray<AirContact> snapshot;
 
         internal void Offer(AirContact contact, DateOnly date, double multiplier = 1, string? war = null)
         {
             var quality = contact.Quality * multiplier;
             var score = AirCapabilities.Freshness(contact, date, quality);
-            if (ranking.Count == 100 && score <= ranking.Min.Score) return;
+            if (score <= threshold) return;
             var identity = Identity(contact);
             if (war != null) identity.War = war;
             if (keys.TryGetValue(identity, out var previous))
@@ -44,12 +45,14 @@ internal sealed partial class AirCampaignCalendar
             reports.Add(order, new(contact, identity.War, quality, order));
             keys[identity] = (score, order);
             ranking.Add((score, order));
+            if (ranking.Count == 100) threshold = ranking.Min.Score;
         }
 
         internal void Remove(AirContact contact)
         {
             if (!keys.Remove(Identity(contact), out var key)) return;
             ranking.Remove(key);
+            threshold = double.NegativeInfinity;
             reports.Remove(key.Order);
             snapshot = default;
         }

@@ -49,7 +49,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 if (exposed <= 0) continue;
                 var category = branch == MilitaryBranch.Navy ? EquipmentCategory.SurfaceShips : EquipmentCategory.Aircraft;
                 var local = EquipmentRoster.ForRegion(EquipmentRoster.DetailedAt(definition, zone.Sovereign, date, force),
-                    force.Composition!, zone.RegionId).Where(e => e.Category == category).Sum(e => e.Count ?? 0);
+                    force.Composition!, zone.RegionId, category).Where(e => e.Category == category).Sum(e => e.Count ?? 0);
                 var share = groups.Any(g => g.Branch == branch && g.RegionId == zone.RegionId &&
                     g.Movement?.StartedOn == date) ? .08 : .55;
                 var lost = (int)Math.Floor(Math.Min(local, exposed / 10) * share);

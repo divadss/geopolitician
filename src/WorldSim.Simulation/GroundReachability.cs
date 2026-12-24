@@ -47,6 +47,10 @@ internal sealed class GroundReachability(FormationRoutes routes, IReadOnlyDictio
         return origin;
     }
 
+    // A hostile endpoint can border several separate networks. Build its
+    // component list once in adjacency order, then reject whole components.
+    private readonly Dictionary<(int, GroundMobility?), Dictionary<int, double>> approaches = [];
+
     internal bool? Connects(ArmyFormation unit, string destination, bool enter)
     {
         var start = map.Ids[unit.RegionId];
@@ -64,13 +68,17 @@ internal sealed class GroundReachability(FormationRoutes routes, IReadOnlyDictio
             if (!components.TryGetValue(start, out var from) || target != from) return false;
             return upper[target] < remaining ? true : null;
         }
-        foreach (var next in map.Adjacent(end))
+        if (!approaches.TryGetValue((end, unit.Mobility), out var incoming))
         {
-            if (!Open(next) || routes.Leg(unit, map.Names[next], destination, day.Date) is not { } last) continue;
-            var adjacent = Component(next, unit);
-            if (components.TryGetValue(start, out var home) && home == adjacent)
-                return upper[adjacent] + Bound(last) < remaining ? true : null;
+            approaches[(end, unit.Mobility)] = incoming = [];
+            foreach (var next in map.Adjacent(end))
+            {
+                if (!Open(next) || routes.Leg(unit, map.Names[next], destination, day.Date) is not { } last) continue;
+                var adjacent = Component(next, unit);
+                incoming.TryAdd(adjacent, upper[adjacent] + Bound(last));
+            }
         }
-        return false;
+        if (!components.TryGetValue(start, out var home) || !incoming.TryGetValue(home, out var bound)) return false;
+        return bound < remaining ? true : null;
     }
 }

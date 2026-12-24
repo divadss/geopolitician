@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
+internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes routes)
 {
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
     private readonly ILookup<(string, string), CivilTerminal> _sites = (scenario.CivilTransport?.Terminals ?? [])
@@ -14,7 +14,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
 
     public ArmyFormation Advance(string country, ArmyFormation group, FormationMovement movement, bool forward,
         HashSet<string> stations, TransitAccess transit, MovementDay day, DateOnly date, double allowance, double unitCost,
-        ImmutableArray<WorldEvent>.Builder events, out MovementCosts spent)
+        ImmutableArray<WorldEvent>.Builder events, out MovementCosts spent, CorridorIndex? corridors = null)
     {
         spent = new();
         var destination = movement.DestinationRegionId;
@@ -34,7 +34,9 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             (!staged || owners.GetValueOrDefault(to) == country &&
                 day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) && !day.Blocked(to) && day.Open(Terminal(from, method)) && day.Open(Terminal(to, method));
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;
-        for (var i = index + 1; accessible && i < path.Length; i++)
+        bool certified = accessible && !staged && group.Branch == MilitaryBranch.Land &&
+            corridors?.Covers(routes, group, path, index, stations, day) == true;
+        for (var i = index + 1; !certified && accessible && i < path.Length; i++)
             accessible = (i == path.Length - 1 || routes.Accessible(group.Branch, path[i], transit.Allowed)) &&
                 transit.Passable(routes, group, staged, path[i - 1], path[i], Open);
         // Retry a saturated corridor from the last confirmed region. A detour
@@ -48,6 +50,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             if (detour is { Days: > 0 } && detour.Days <= Math.Max(1, movement.ArrivesOn.DayNumber - date.DayNumber)
                     + Math.Min(14, movement.WaitingDays * 2))
             {
+                certified = false;
                 path = [.. path.Take(index), .. detour.Regions];
                 log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
                 Report("army_rerouted", "Journey rerouted", "A permitted bypass avoids a saturated corridor.");
@@ -86,7 +89,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
             Report("army_rerouted", "Journey rerouted", "The itinerary changed at the last confirmed location.");
         }
-        var permits = transit.Used(path.Skip(index + 1).SkipLast(1));
+        var permits = certified ? ImmutableArray<TransitPermit>.Empty : transit.Used(path.Skip(index + 1).SkipLast(1));
         if (group.SuppressedUntil >= date)
             return group with { Movement = log with { Waiting = "Regrouping", WaitingDays = movement.WaitingDays + 1 } };
         if (group.RestUntil > date || fatigue >= 80)

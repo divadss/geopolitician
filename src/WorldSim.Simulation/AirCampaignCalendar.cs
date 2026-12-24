@@ -32,8 +32,11 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly Dictionary<string, ArmyFormation> Groups = ArmyFormations.For(force.Composition!).ToDictionary(g => g.Id);
         internal readonly List<FlightPool> Aircraft = [];
         private ILookup<string, FlightPool>? bySite;
+        private AirBases? bases;
+        internal AirBases Bases() => bases ??= new(this);
         // The roster is fixed after opening. Slots retain their mutable readiness.
-        internal IEnumerable<FlightPool> BasedAt(string region) => (bySite ??= Aircraft.ToLookup(p => p.Region))[region];
+        internal ILookup<string, FlightPool> Sites => bySite ??= Aircraft.ToLookup(p => p.Region);
+        internal IEnumerable<FlightPool> BasedAt(string region) => Sites[region];
         internal FormationRoutes.SiteGrid? Grid, ScreenGrid;
         internal double Surface;
         internal ContactSelection? Selection;
@@ -46,6 +49,16 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal AirSupport Support;
         internal NavalCapabilities Fleet;
         internal CarrierCapability Deck;
+        // Only sortie debits change this budget after opening. Carrier launches
+        // change deck slots, not the service plan or the daily stock ceiling.
+        private StrikeReserve? stock;
+        internal StrikeReserve Stock(DateOnly date) => stock ??= StrikeOperations.Stock(Force, date);
+        internal void Spend(DateOnly date, int sorties)
+        {
+            Force = StrikeOperations.Spend(Force, date, sorties, false, Stock(date));
+            stock = Force.Strikes;
+        }
+
         internal int Refuelling;
         internal int Jammers;
         internal int Warning;
@@ -58,6 +71,42 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal bool AssetsLoaded;
     }
 
+    // Range envelopes bound a whole base even after tanker depletion.
+    // Free aircraft, damaged decks and runway capacity remain live checks.
+    private sealed class AirBases
+    {
+        internal readonly FlightPool[] Pools;
+        internal readonly List<FlightPool> Fighters = [];
+        internal readonly List<(string Region, int Start, int End, double Normal, double Extended)> Sites = [];
+
+        internal AirBases(Wing wing)
+        {
+            Pools = new FlightPool[wing.Aircraft.Count];
+            for (int i = 0; i < Pools.Length; i++)
+            {
+                var pool = wing.Aircraft[i];
+                pool.Order = i;
+                if (pool.Group.Type != EquipmentType.Fighters) continue;
+                pool.Interception = AirCapabilities.Range(Role(pool, wing.Tech), pool.Group.TechPower, false);
+                Fighters.Add(pool);
+            }
+            int next = 0;
+            foreach (var site in wing.Sites)
+            {
+                int start = next;
+                double normal = 0, extended = 0;
+                foreach (var pool in site)
+                {
+                    Pools[next++] = pool;
+                    var role = Role(pool, wing.Tech);
+                    normal = Math.Max(normal, pool.WithoutTanker ??= wing.Support.Radius(role, pool.Group.TechPower, false));
+                    extended = Math.Max(extended, pool.WithTanker ??= wing.Support.Radius(role, pool.Group.TechPower, true));
+                }
+                Sites.Add((site.Key, start, next, normal, extended));
+            }
+        }
+    }
+
     private sealed class FlightPool(string region, EquipmentTechGroup group, string? model,
         bool purchased, bool deck, int available)
     {
@@ -68,6 +117,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly bool Deck = deck;
         internal int Free = available;
         internal int? Carrier;
+        internal double Interception;
+        internal int Order;
         internal double? WithTanker, WithoutTanker;
         internal double Radius(Wing wing)
         {
@@ -170,6 +221,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var force = wing.Force;
         var roster = force.Composition!;
         var national = EquipmentRoster.DetailedAt(rules, wing.Id, date, force);
+        var aircraft = EquipmentRoster.ByRegion(national,
+            roster, EquipmentCategory.Aircraft);
         var groups = wing.Groups.Values.Where(g => g.Branch == MilitaryBranch.Air && g.Movement == null && !(g.RestUntil > date))
             .Where(g => g.Personnel > 0 && g.Mission?.Lift == null && _owners.ContainsKey(g.RegionId) &&
                 controllers.GetValueOrDefault(g.RegionId, _owners[g.RegionId]) == wing.Id)
@@ -181,7 +234,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             var usable = StrikeOperations.Availability(force, id, date);
             var terminal = _airports[id].Sum(t => (double)t.MonthlyCapacity.Passengers);
             wing.Runway[id] = (int)(Math.Min(120, Math.Min(crews / 2d, 6 + Math.Sqrt(terminal) / 18 + Math.Sqrt(crews) / 3)) * usable);
-            foreach (var item in EquipmentRoster.ForRegion(national, roster, id)
+            foreach (var item in aircraft(id)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, id)).Where(x => x.Category == EquipmentCategory.Aircraft))
                 foreach (var group in item.Groups ?? [])
                 {
@@ -191,7 +244,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
                 }
         }
-        // Deck aircraft are reserved by EquipmentRoster.ForRegion. Retain the
+        // Deck aircraft are reserved by EquipmentRoster.ByRegion. Retain the
         // real fighter type for losses instead of inventing a second fleet.
         var deck = national.Where(e => e.Category == EquipmentCategory.Aircraft)
             .SelectMany(e => (e.Groups ?? []).Where(g => g.Type == EquipmentType.Fighters)
@@ -250,6 +303,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             .Select(r => Identity(r.Mission!.Contact)).ToHashSet();
         var targets = new TargetIndex(_routes);
         var scratch = new AirContact[64];
+        var tasks = new PriorityQueue<AirContact, (double Score, int Order)>();
+        var candidates = new List<(AirContact, (double, int))>();
         var claimed = new HashSet<(string, StrikeTarget, string)>();
         var trustByPair = new Dictionary<(string, string), double>();
         var exchanges = new Dictionary<string, ILookup<string, AirContact>>();
@@ -275,8 +330,28 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if (reality.TryAdd(identity, c)) signals.Add(SignalFor(c, identity.Key, wings[actor], date));
                 }
             }
-            var observed = actors.ToDictionary(id => id, id => Detect(war, wings[id],
-                actors.Where(hostiles[id].Contains).SelectMany(enemy => byEnemy[enemy]), date, scratch));
+            // Observation reads only the common opening snapshot. Exchange,
+            // claims and flights below still commit in the original order.
+            List<AirContact> Scan(string id, AirContact[] buffer) => Detect(war, wings[id],
+                actors.Where(hostiles[id].Contains).SelectMany(enemy => byEnemy[enemy]), date, buffer);
+            var workers = SecuritySimulation.PlanningWorkers(actors.Length, reality.Count, Environment.ProcessorCount);
+            var observed = new Dictionary<string, List<AirContact>>(actors.Length);
+            if (workers == 1)
+            {
+                foreach (var id in actors) observed.Add(id, Scan(id, scratch));
+            }
+            else
+            {
+                var results = new List<AirContact>[actors.Length];
+                var pool = System.Buffers.ArrayPool<AirContact>.Shared;
+                Parallel.For(0, actors.Length, new ParallelOptions { MaxDegreeOfParallelism = workers },
+                    () => pool.Rent(64), (i, _, buffer) =>
+                    {
+                        results[i] = Scan(actors[i], buffer);
+                        return buffer;
+                    }, buffer => pool.Return(buffer, clearArray: true));
+                for (int i = 0; i < actors.Length; i++) observed.Add(actors[i], results[i]);
+            }
             foreach (var id in actors)
             {
                 var wing = wings[id];
@@ -323,14 +398,23 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var missionLimit = principal ? Math.Clamp(1 + wing.Strength / (sustained ? 120 : 170), 1, sustained ? 9 : 6) : 1;
                 if (wing.Missions >= missionLimit || Draw(date, war.Id, "tempo/" + id) >
                     (.26 + .56 * pressure + .002 * wing.Force.Readiness + (id == war.Initiator && war.Chronicle?.Operation?.Posture == "Air" ? .12 : 0)) * (1 - .7 * wing.Account.LossPressure) * (principal ? 1 : .35)) continue;
-                var tasks = known.Where(c => c.War == war.Id && hostiles[id].Contains(c.Enemy) &&
-                    !blocked.Contains(c.Region) && AirCapabilities.Freshness(c, date) >= .16)
-                    .OrderByDescending(c => Priority(c, war, id) + .4 * AirCapabilities.Freshness(c, date) +
-                        Draw(date, war.Id, $"{id}/{c.Enemy}/{c.Region}/{c.Target}/{c.Formation}"));
-                var fixedTargets = 0;
-                foreach (var task in tasks)
+                candidates.Clear();
+                foreach (var c in known)
                 {
-                    if (wing.Missions >= missionLimit) break;
+                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region)) continue;
+                    var freshness = AirCapabilities.Freshness(c, date);
+                    if (!(freshness >= .16)) continue;
+                    var score = Priority(c, war, id) + .4 * freshness +
+                        Draw(date, war.Id, $"{id}/{c.Enemy}/{c.Region}/{c.Target}/{c.Formation}");
+                    candidates.Add((c, (-score, candidates.Count)));
+                }
+                // Heapify once. Ties keep the original contact order, including
+                // when several high-priority flights turn out to be infeasible.
+                tasks.Clear();
+                tasks.EnqueueRange(candidates);
+                var fixedTargets = 0;
+                while (wing.Missions < missionLimit && tasks.TryDequeue(out var task, out _))
+                {
                     var identity = Identity(task);
                     var key = (task.Enemy, task.Target, identity.Key);
                     if (claimed.Contains(key)) continue;

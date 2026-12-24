@@ -131,7 +131,7 @@ internal sealed partial class ConflictRecoveryCalendar
             if (local.Any(g => g.Branch == MilitaryBranch.Air))
             {
                 var planes = EquipmentRoster.ForRegion(EquipmentRoster.DetailedAt(definition, target, date, force),
-                    force.Composition!, incident.RegionId).Concat(EquipmentRoster.PurchasesAt(force, date, incident.RegionId))
+                    force.Composition!, incident.RegionId, EquipmentCategory.Aircraft).Concat(EquipmentRoster.PurchasesAt(force, date, incident.RegionId))
                     .Where(e => e.Category == EquipmentCategory.Aircraft)
                     .SelectMany(e => (e.Groups ?? []).Where(g => g.Type is EquipmentType.Fighters or EquipmentType.Bombers)
                         .Select(g => (e.Model, e.Purchased, g.Type, g.TechPower, Count: g.ReadyCount ?? g.Count)))

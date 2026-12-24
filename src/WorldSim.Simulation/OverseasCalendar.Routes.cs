@@ -7,10 +7,14 @@ internal sealed partial class OverseasCalendar
 {
     internal sealed record Gateway(CivilTerminal Terminal, string Host, ImmutableArray<string> Road, double Cost);
 
-    private bool OpenRear(string region, string host, MovementDay day) =>
-        _owners.TryGetValue(region, out var owner) && day.Controllers.GetValueOrDefault(region, owner) == host &&
-        (owner == host || day.HeldPort(host, region)) &&
-        !day.Blocked(region) && !day.Severed(host).Contains(region) && !day.Contested.Contains(region);
+    private bool OpenRear(string region, string host, MovementDay day)
+    {
+        if (!day.RearAccess.TryGetValue((region, host), out var granted))
+            day.RearAccess[(region, host)] = granted = _owners.TryGetValue(region, out var owner) &&
+                day.Controllers.GetValueOrDefault(region, owner) == host && (owner == host || day.HeldPort(host, region)) &&
+                !day.Blocked(region) && !day.Severed(host).Contains(region) && !day.Contested.Contains(region);
+        return granted;
+    }
 
     // Revalidate every host on a mixed route, including the road after the
     // receiving terminal. A permit for the port does not cover the next country.
@@ -34,12 +38,14 @@ internal sealed partial class OverseasCalendar
         {
             var host = day.Controllers.GetValueOrDefault(region, _owners[region]);
             if (!OpenRear(region, host, day) || !day.SupplyHost(country, host, region, front.BattleId)) continue;
-            foreach (var t in receiving[region])
+            var baseAccess = day.ReceivingBase(country, host, region);
+            if (!day.ReceivingSites.TryGetValue((region, host), out var sites))
+                day.ReceivingSites[(region, host)] = sites = receiving[region]
+                    .Where(t => day.Open(t) && (t.Mode != "airport" || _owners[region] == host)).ToArray();
+            foreach (var t in sites)
             {
-                if (!day.Open(t) || t.Mode == "airport" && _owners[region] != host) continue;
                 var capacity = day.Available(t);
                 var handling = capacity > 0 ? Math.Min(30, 1200d / capacity) : 60;
-                var baseAccess = day.StationAccess(country, host, region) || day.Depots(country).Contains(region);
                 yield return new(t, host, road, cost + handling - (baseAccess ? 2 : 0));
             }
         }
@@ -62,27 +68,56 @@ internal sealed partial class OverseasCalendar
                 if (corridors.Count >= 128) corridors.Remove(corridors.Keys.First());
                 corridors[front.RegionId] = saved = [];
             }
+            var timing = SettlementTimer.Detailed();
+            double Speed(string region) => OpenCorridor(region, country, day, front.BattleId)
+                ? Math.Max(.15, day.Surface(region) * day.SupplyCapacity(region)) : 0;
+            double Wait((string Region, int Days) key) =>
+                Math.Min(6, day.Marches?.Congestion(key.Region, key.Days) ?? 0);
+            bool Valid(Reach prior)
+            {
+                foreach (var (region, speed) in prior.Access)
+                    if (Speed(region) != speed) return false;
+                foreach (var (key, delay) in prior.Delays)
+                    if (Wait(key) != delay) return false;
+                return true;
+            }
+            foreach (var old in saved)
+                if (Valid(old))
+                {
+                    SettlementTimer.Lookup("road.hit");
+                    timing.Next("route.validate");
+                    return old.Terminals;
+                }
+            timing.Next("route.validate");
+            SettlementTimer.Lookup("road.build");
+
+            // The common hit path allocates no new dependency maps.
             var access = new Dictionary<string, double>();
             var delays = new Dictionary<(string Region, int Days), double>();
-            double Access(string r) => access.TryGetValue(r, out var cached) ? cached :
-                access[r] = OpenCorridor(r, country, day, front.BattleId)
-                    ? Math.Max(.15, day.Surface(r) * day.SupplyCapacity(r)) : 0;
-            double Delay((string Region, int Days) key) => delays.TryGetValue(key, out var cached) ? cached :
-                delays[key] = Math.Min(6, day.Marches?.Congestion(key.Region, key.Days) ?? 0);
-            foreach (var old in saved)
-                if (old.Access.All(x => Access(x.Key) == x.Value) && old.Delays.All(x => Delay(x.Key) == x.Value))
-                    return old.Terminals;
-
+            double Access(string r) => access.TryGetValue(r, out var cached) ? cached : access[r] = Speed(r);
+            double Delay((string Region, int Days) key) => delays.TryGetValue(key, out var cached) ? cached : delays[key] = Wait(key);
             var paths = new List<Road>();
-            var queue = new PriorityQueue<(string Region, ImmutableArray<string> Road), double>();
+            // The heap stores parent indices, not copies of the entire itinerary.
+            // Expand a path only for actual receiving regions.
+            var queue = new PriorityQueue<(string Region, int Parent, int Length), double>();
+            var nodes = new List<(string Region, int Parent, int Days)>();
             var seen = new HashSet<string>();
-            queue.Enqueue((front.RegionId, []), 0);
+            queue.Enqueue((front.RegionId, -1, 0), 0);
             while (queue.TryDequeue(out var node, out var cost))
             {
-                var (region, road) = node;
+                var (region, parent, length) = node;
                 if (!seen.Add(region)) continue;
-                if (_byRegion.Contains(region)) paths.Add(new(region, road, cost));
-                if (road.Length >= 18) continue;
+                if (receiving.Contains(region))
+                {
+                    var path = ImmutableArray.CreateBuilder<string>(length);
+                    for (int k = parent; k != -1; k = nodes[k].Parent)
+                    {
+                        var step = nodes[k];
+                        for (int j = 0; j < step.Days; j++) path.Add(step.Region);
+                    }
+                    paths.Add(new(region, path.MoveToImmutable(), cost));
+                }
+                if (length >= 18) continue;
                 foreach (var previous in _links[region])
                 {
                     if (seen.Contains(previous) || !_owners.ContainsKey(previous)) continue;
@@ -91,13 +126,11 @@ internal sealed partial class OverseasCalendar
                     if (!distance.TryGetValue((previous, region), out var km))
                         distance[(previous, region)] = km = _routes!.Distance(previous, region);
                     var days = Math.Max(1, (int)Math.Ceiling(km / (180 * speed)));
-                    if (days + road.Length > 18) continue;
+                    if (days + length > 18) continue;
                     var key = (previous, days);
                     var delay = Delay(key);
-                    var itinerary = ImmutableArray.CreateBuilder<string>(days + road.Length);
-                    for (var i = 0; i < days; i++) itinerary.Add(previous);
-                    itinerary.AddRange(road);
-                    queue.Enqueue((previous, itinerary.MoveToImmutable()), cost + days + delay);
+                    nodes.Add((previous, parent, days));
+                    queue.Enqueue((previous, nodes.Count - 1, length + days), cost + days + delay);
                 }
             }
             // Both denied and traversed regions are dependencies. Newly opened
@@ -105,6 +138,7 @@ internal sealed partial class OverseasCalendar
             if (saved.Count == 4) saved.RemoveAt(0);
             var result = new Reach(paths.ToArray(), access, delays);
             saved.Add(result);
+            timing.Next("route.rebuild");
             return result.Terminals;
         }
     }
@@ -188,6 +222,7 @@ internal sealed partial class OverseasCalendar
             var active = missions[airKey].Concat(missions[seaKey])
                 .Where(g => g.Mission?.Lift is { Returning: false }).ToArray();
             if (active.Length == 0 && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
+            // Air and sea selection consume one validated set of paths.
             var choices = Gateways(id, front, day).ToArray();
             if (choices.Length == 0 && onTime == 0)
                 day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");

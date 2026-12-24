@@ -8,6 +8,35 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FieldSupplyPreservesGlobalTiesAcrossTwoDisconnectedDepotNetworks()
+    {
+        // Splitting the two networks changes the cheapest residual path at a
+        // tie, despite there being no physical road between them.
+        List<FieldOperations.Column> columns =
+        [
+            new("0", "A", 6.8, [["d", "u"]], Priority: 3),
+            new("4", "A", 6.8, [["d", "v"]], Priority: 4),
+            new("5", "B", 8.5, [["c", "w"], ["b", "w"]], Priority: 4),
+            new("6", "A", 10.2, [["e", "x"], ["f", "x"]], Priority: 4),
+            new("8", "B", 6.8, [["b", "y"], ["a", "y"]], Priority: 4),
+            new("9", "B", 5.1, [["b", "z"]], Priority: 2)
+        ];
+        double Capacity(string region) => region switch
+        {
+            "d" or "b" or "w" => 6.5,
+            "u" or "v" => 3 * 1.3,
+            "c" or "e" => 5.2,
+            _ => 2.6
+        };
+        int Cost(string[] path) => path[0] switch { "d" => 5, "b" or "f" => 4, _ => 2 };
+        var firstWave = new Dictionary<(string, string), double>();
+        FieldOperations.RouteColumns(columns, Capacity, Cost,
+            (column, path, volume) => firstWave.TryAdd((column.Battle, path[0]), volume));
+        Assert.Equal(3.976470588235294, firstWave[("5", "c")]);
+        Assert.Equal(.8021276595744681, firstWave[("8", "b")]);
+    }
+
+    [Fact]
     public void OperationPlannerRepairsFlowWhenTheOnlyAvailableDepotIsNeededElsewhere()
     {
         var flow = new MinCostFlow(6);

@@ -1,6 +1,8 @@
 # Výkon běžícího světa a válečných scénářů
 
-Nejnovější [měření tras a aktualizací](PERFORMANCE-WAR-ROUTING.md) porovnává výkon při shodných pravidlech říční přepravy.
+Nové [měření přesunů, zásobování a letectva](PERFORMANCE-WAR-CORRIDORS.md) zahrnuje kontrolní otisky během roku a porovnání počtu pracovníků.
+
+Předchozí [měření tras a aktualizací](PERFORMANCE-WAR-ROUTING.md) porovnává výkon při shodných pravidlech říční přepravy.
 
 Podrobný postup pro roční běh včetně říční přepravy a ověření klientských aktualizací uvádí [měření velké války](PERFORMANCE-WAR-YEAR.md).
 

@@ -8,6 +8,80 @@ namespace WorldSim.Tests;
 
 public sealed class FormationTravelTests
 {
+    [Fact]
+    public void CorridorProofExpiresWhenStationAccessOrTheDestinationChanges()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([
+            new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01")]));
+        var index = new FormationTravel.CorridorIndex();
+        var unit = new ArmyFormation("column", "ARV-02", MilitaryBranch.Land, 50);
+        ImmutableArray<string> path = ["ARV-02", "ARV-01", "LYD-01"];
+        HashSet<string> stations = ["ARV-01"];
+        bool Recheck(int offset = 0, params string[] blocked)
+        {
+            var day = new MovementDay(_scenario, world.Security! with { BufferRegions = [.. blocked] },
+                world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            index.Refresh(day, stations);
+            return index.Covers(routes, unit, path, offset, stations, day);
+        }
+        Assert.True(Recheck());
+        Assert.True(Recheck());
+        stations.Clear();
+        Assert.False(Recheck());
+        Assert.True(Recheck(1));
+        Assert.False(Recheck(1, "LYD-01"));
+        stations.Add("ARV-01");
+        Assert.True(Recheck());
+        Assert.False(Recheck(0, "ARV-01"));
+    }
+
+    [Fact]
+    public void ForecastMatchesFullRebookingAfterSplitsLossesAndRouteChanges()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var force = world.Security!.Defense[0];
+        var forecast = new MarchBoard.Forecast();
+        var movement = new FormationMovement("LYD-01", world.Date.AddDays(4), "order",
+            Route: ["ARV-02", "ARV-01", "LYD-01"], LegArrivalDays: [0, 1, 4]);
+        var unit = new ArmyFormation("column", "ARV-02", MilitaryBranch.Land, 50, movement);
+        void Check(params ArmyFormation[] groups)
+        {
+            var updated = force with { Composition = force.Composition! with { Formations = [.. groups] } };
+            var state = world.Security with { Defense = [updated] };
+            var day = new MovementDay(_scenario, state, governments, world.Date, null, null);
+            day.BeginMarches(null);
+            var expected = day.Marches!;
+            day.BeginMarches(null, forecast);
+            foreach (var region in new[] { "LYD-01", "ARV-01" })
+                for (int i = 1; i <= MarchBoard.Horizon; i++)
+                    Assert.Equal(expected.Congestion(region, i), day.Marches!.Congestion(region, i));
+            day.Marches!.Book(unit, movement);
+        }
+        Check(unit);
+        Check(unit, unit with { Id = "ally", Personnel = 15 });
+        Check(unit with { Personnel = 21 });
+        Check(unit with { Movement = movement with { LegIndex = 1 } });
+        Check(unit with { Movement = movement with { Route = ["ARV-02", "LYD-01"], LegArrivalDays = null } });
+        Check(unit with { Movement = movement with { LegArrivalDays = [0, 2, 20] } });
+        Check();
+    }
+
+    [Fact]
+    public void ShortfallRetainsScalarRoundingAcrossVectorTails()
+    {
+        double[] input = [.. Enumerable.Range(0, 131).Select(i => i / 130d)];
+        foreach (var enabled in new[] { true, false })
+        {
+            using var mode = new NumericBatch.Scope(enabled);
+            var values = (double[])input.Clone();
+            NumericBatch.Shortfall(values, 12);
+            Assert.Equal(input.Select(x => BitConverter.DoubleToInt64Bits((1 - x) * 12)),
+                values.Select(BitConverter.DoubleToInt64Bits));
+        }
+    }
+
     private readonly Scenario _scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
 
     [Fact]

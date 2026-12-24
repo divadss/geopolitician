@@ -4,7 +4,7 @@ namespace WorldSim.Simulation;
 
 // Reconstructed from saved itineraries at the start of each day. Reservations
 // are forecasts. Actual passage consumes a separate hard daily allowance.
-internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyList<RegionState>? observations)
+internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyList<RegionState>? observations)
 {
     internal const int Horizon = 14;
     private readonly Dictionary<string, double[]> bookings = new(StringComparer.Ordinal);
@@ -113,7 +113,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
         var times = movement.LegArrivalDays;
         for (int i = index + 1; i < route.Length; i++)
         {
-            var dayIndex = times is { } t && t.Length == route.Length ? t[i] - t[index] : i - index;
+            var dayIndex = Offset(route, times, index, i);
             if (dayIndex > Horizon) break;
             if (!bookings.TryGetValue(route[i], out var slots)) bookings[route[i]] = slots = new double[Horizon + 1];
             BookingRevision++;

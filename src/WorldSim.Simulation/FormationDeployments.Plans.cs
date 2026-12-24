@@ -176,6 +176,17 @@ internal sealed partial class FormationDeployments
         // A single destination already has its own reverse search. Building a
         // second reachability graph only pays off when sharing it across fronts.
         var connectivity = fronts.Length > 1 ? new GroundReachability(routes, _owners, day, transit) : null;
+        // Preserve unit and arc order even for interleaved origins.
+        var byOrigin = new Dictionary<(string, GroundMobility?), int>();
+        var origin = new int[available.Length];
+        for (int i = 0; i < available.Length; i++)
+        {
+            var g = available[i].Item;
+            if (!byOrigin.TryGetValue((g.RegionId, g.Mobility), out var slot))
+                byOrigin[(g.RegionId, g.Mobility)] = slot = byOrigin.Count;
+            origin[i] = slot;
+        }
+        var reach = new (int Stamp, bool? Result)[byOrigin.Count];
         var reachable = new HashSet<string>();
         var origins = new HashSet<int>();
         var routers = new Dictionary<(string Goal, bool Enter), MarchRouter>();
@@ -218,7 +229,11 @@ internal sealed partial class FormationDeployments
                 if (supply[i] <= 0 || limit < 1 || threatened.Contains(g.Home) || !allowed ||
                     detached[g.Id].Any(u => u.Mission?.BattleId == f.BattleId &&
                         (!f.Reinforce || u.Mission.Lift != null || u.Movement?.StartedOn == date))) continue;
-                var connected = connectivity?.Connects(g, f.RegionId, f.MayEnter);
+                ref var check = ref reach[origin[i]];
+                if (check.Stamp != j + 1)
+                    check = (j + 1, connectivity?.Connects(g, f.RegionId, f.MayEnter));
+                else SettlementTimer.Lookup("origin.hit");
+                var connected = check.Result;
                 if (connected == false)
                 {
                     SettlementTimer.Lookup("unreachable");

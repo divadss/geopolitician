@@ -11,6 +11,14 @@ internal sealed partial class AirCampaignCalendar
         private readonly Dictionary<string, TargetRange> fixedSites = [];
         private readonly Dictionary<SeaPosition, TargetRange> moving = [];
 
+        private readonly Dictionary<(string, string), double> ferry = [];
+        internal double Ferry(string from, string to)
+        {
+            if (!ferry.TryGetValue((from, to), out var km))
+                ferry[(from, to)] = km = routes.Distance(from, to);
+            return km;
+        }
+
         internal TargetRange At(AirContact contact)
         {
             if (contact.Position is { } location)

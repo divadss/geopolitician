@@ -268,6 +268,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         var suspended = force.DeploymentSupply?.Regions.Where(r => r.WithdrawUntil > date)
             .Select(r => r.RegionId).ToHashSet(StringComparer.Ordinal);
         timer.Next("deploy.rotate");
+        FormationTravel.CorridorIndex? corridors = null;
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
@@ -368,7 +369,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     byBattle.TryGetValue(active.BattleId, out var target) && target.MayEnter && target.RegionId == movement.DestinationRegionId;
                 group = _travel.Advance(force.CountryId, group, movement, forward, accessible,
                     Access(movement.Purpose == MarchPurpose.Return, movement), traffic, date, budget * group.Personnel / moving,
-                    unitCost, events, out var spent);
+                    unitCost, events, out var spent, corridors ??= _travel.Begin(force.CountryId, traffic, accessible));
                 if (spent.Total > 0)
                 {
                     var account = force.Travel ?? new MovementAccount(new(), new());
@@ -384,6 +385,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             groups[index] = group;
         }
 
+        _travel.Finish(force.CountryId, corridors);
         timer.Next("deploy.travel");
         Dictionary<string, int>? parents = null;
         HashSet<int>? merged = null;
@@ -553,6 +555,25 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 if (front.Naval) Assign(front, MilitaryBranch.Navy);
             }
             timer.Next("deploy.assign");
+            // Precompute independent return routes. No shared movement
+            // capacity or deployment budget is consumed by these searches.
+            if (groups.Count >= 32 && Environment.ProcessorCount > 1)
+            {
+                var jobs = groups.Where(g => g.Movement == null && g.Mission == null && g.RegionId != g.Home &&
+                    g.Branch == MilitaryBranch.Land && accessible.Contains(g.Home))
+                    .DistinctBy(g => (g.RegionId, g.Home, g.Mobility)).ToArray();
+                if (jobs.Length >= 12)
+                {
+                    var allow = Access(true);
+                    var permitted = routes.Network.Names.Where(allow.Allowed).ToHashSet(StringComparer.Ordinal);
+                    var results = new FormationRoute?[jobs.Length];
+                    Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) },
+                        i => results[i] = routes.Find(jobs[i], jobs[i].Home, accessible, date: date, transit: permitted));
+                    returns ??= [];
+                    for (int j = 0; j < jobs.Length; j++)
+                        returns[(jobs[j].RegionId, jobs[j].Home, jobs[j].Branch, jobs[j].Mobility)] = results[j];
+                }
+            }
             for (var index = 0; index < groups.Count; index++)
             {
                 var group = groups[index];
