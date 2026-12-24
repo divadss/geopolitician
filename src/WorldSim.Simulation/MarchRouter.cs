@@ -19,6 +19,25 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         internal readonly List<int> Stale = [];
     }
 
+    // A failed search is also a result. Do not retain it across changes
+    // to the transport forecast, actual river loads or the column size.
+    private Dictionary<(string, GroundMobility?, int), FormationRoute?>? diversions;
+    private (long, long) forecast;
+    internal FormationRoute? Detour(ArmyFormation group)
+    {
+        var current = (day.Marches?.BookingRevision ?? 0, day.Marches?.RiverRevision ?? 0);
+        if (current != forecast)
+        {
+            diversions?.Clear();
+            forecast = current;
+        }
+        diversions ??= [];
+        var key = (group.RegionId, group.Mobility, group.Personnel);
+        if (!diversions.TryGetValue(key, out var path))
+            diversions[key] = path = Coordinate(group, null);
+        return path;
+    }
+
     private readonly Dictionary<GroundMobility, Profile> profiles = [];
     private Profile Select(ArmyFormation unit)
     {
@@ -33,10 +52,11 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             {
                 var from = map.Names[edge.From];
                 var to = map.Names[edge.To];
+                if (profile.Unit.Personnel == unit.Personnel && !day.Marches!.ChangedSince(from, to, profile.RiverRevision)) continue;
                 var next = day.Marches!.PreferRiver(unit, from, to, legs[(edge.From, edge.To, mode)]!.Value);
                 if (next == prior) continue;
                 profile.Crossings[edge] = next;
-                dirty.Add(edge.To);
+                if (!dirty.Contains(edge.To)) dirty.Add(edge.To);
             }
             profile.Unit = unit;
             if (dirty.Count != 0)
@@ -119,6 +139,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
     {
         if (!bookingOnly)
         {
+            diversions?.Clear();
             permitted.Clear();
             profiles.Clear();
             legs.Clear();
@@ -155,8 +176,32 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
     private sealed class SearchBuffers
     {
         internal readonly PriorityQueue<(int Region, int Slot, double Elapsed), (double Score, int Tie)> Queue = new();
-        internal readonly Dictionary<(int, int), (int Region, int Slot)> Prior = [];
-        internal readonly Dictionary<(int, int), double> Best = [];
+        internal const int Width = MarchBoard.Horizon + 2;
+        internal struct Label
+        {
+            internal double Best;
+            internal int Prior, Stamp;
+        }
+        internal Label[] Labels = [];
+        internal (int Stamp, double Days)[] Weights = [];
+        internal (int Stamp, double Estimate)[] Estimates = [];
+        internal int Epoch;
+        internal void Start(int count, int links)
+        {
+            if (Weights.Length < links) Weights = new (int, double)[links];
+            if (Estimates.Length < count)
+            {
+                Labels = new Label[count * Width];
+                Estimates = new (int, double)[count];
+            }
+            if (++Epoch == int.MaxValue)
+            {
+                Array.Clear(Weights);
+                Array.Clear(Labels);
+                Array.Clear(Estimates);
+                Epoch = 1;
+            }
+        }
     }
 
     // Windowed cooperative A*. Time is part of the node key until the end of
@@ -187,8 +232,6 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             finally
             {
                 work.Queue.Clear();
-                work.Best.Clear();
-                work.Prior.Clear();
                 spare = work;
             }
         }
@@ -196,42 +239,57 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         FormationRoute? Explore(HashSet<string>? allowed, SearchBuffers work)
         {
             var queue = work.Queue;
-            var start = (Region: map.Ids[home], Slot: 0);
-            var prior = work.Prior;
-            var best = work.Best;
-            best[start] = 0;
+            work.Start(map.Names.Length, map.Targets.Length);
+            var start = map.Ids[home];
+            var epoch = work.Epoch;
+            var labels = work.Labels;
+            const int width = SearchBuffers.Width;
+            labels[start * width] = new() { Stamp = epoch, Prior = -1 };
             var end = map.Ids[goal];
             var serial = 0;
-            queue.Enqueue((start.Region, 0, 0), (0, serial++));
+            queue.Enqueue((start, 0, 0), (0, serial++));
             while (queue.TryDequeue(out var entry, out _))
             {
-                var here = (entry.Region, entry.Slot);
-                var elapsed = best[here];
-                var current = map.Names[here.Region];
+                var here = entry.Region * width + entry.Slot;
+                var elapsed = labels[here].Best;
+                var current = map.Names[entry.Region];
                 if (entry.Elapsed != elapsed) continue;
-                if (here.Region == end)
+                if (entry.Region == end)
                 {
                     var path = new List<string> { goal };
-                    while (prior.TryGetValue(here, out here)) path.Add(map.Names[here.Region]);
+                    while ((here = labels[here].Prior) >= 0) path.Add(map.Names[here / width]);
                     path.Reverse();
                     return Describe(group, [.. path]);
                 }
-                foreach (var node in Adjacent(here.Region))
+                // Multiple time slots can expand the same edge. Only the
+                // congestion penalty depends on the arrival time. Adjacency
+                // has at most one neighbour per directional link.
+                var offset = map.Start(entry.Region);
+                foreach (var node in Adjacent(entry.Region))
                 {
+                    ref var edge = ref work.Weights[offset++];
                     var n = map.Names[node];
-                    if (allowed != null && !allowed.Contains(owners[n]) || Leg(group, current, n) is not { } leg) continue;
-                    var arrival = elapsed + leg.Days / Math.Max(.15, day.SupplyCapacity(n));
+                    if (edge.Stamp != epoch)
+                    {
+                        var days = (allowed == null || allowed.Contains(owners[n])) && Leg(group, current, n) is { } leg
+                            ? leg.Days / Math.Max(.15, day.SupplyCapacity(n)) : double.PositiveInfinity;
+                        edge = (epoch, days);
+                    }
+                    if (!double.IsFinite(edge.Days)) continue;
+                    var arrival = elapsed + edge.Days;
                     var dayIndex = (int)Math.Ceiling(arrival);
                     var score = arrival + Math.Min(4, day.Marches?.Congestion(n, dayIndex) ?? 0);
-                    var next = (node, Math.Min(MarchBoard.Horizon + 1, (int)Math.Ceiling(score)));
-                    if (score >= best.GetValueOrDefault(next, double.PositiveInfinity)) continue;
+                    var slot = Math.Min(MarchBoard.Horizon + 1, (int)Math.Ceiling(score));
+                    ref var next = ref labels[node * width + slot];
+                    if (next.Stamp == epoch && score >= next.Best) continue;
                     // Deliberate loops to consume time are never useful for a convoy.
                     var ancestor = here;
-                    while (ancestor.Region != node && prior.TryGetValue(ancestor, out var parent)) ancestor = parent;
-                    if (ancestor.Region == node) continue;
-                    best[next] = score;
-                    prior[next] = here;
-                    queue.Enqueue((node, next.Item2, score), (score + routes.Distance(n, goal) / 270, serial++));
+                    while (ancestor >= 0 && ancestor / width != node) ancestor = labels[ancestor].Prior;
+                    if (ancestor >= 0) continue;
+                    next = new() { Stamp = epoch, Best = score, Prior = here };
+                    ref var estimate = ref work.Estimates[node];
+                    if (estimate.Stamp != epoch) estimate = (epoch, routes.Distance(n, goal) / 270);
+                    queue.Enqueue((node, slot, score), (score + estimate.Estimate, serial++));
                 }
             }
             return null;

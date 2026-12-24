@@ -8,7 +8,29 @@ internal sealed class MarchField
     private readonly int goal;
     private readonly Func<int, int[]> adjacent;
     private readonly Func<int, int, double> cost;
-    private readonly Dictionary<int, double> g = new(), rhs = new();
+    // Region ids are dense globally but a single border search typically
+    // touches only a few pages. Unseen entries have infinite cost.
+    private const int Shift = 5, Page = 1 << Shift;
+    private struct Vertex
+    {
+        internal double G, Rhs;
+        internal bool Seen;
+    }
+    private Vertex[]?[] pages = new Vertex[4][];
+    private Vertex[]? Read(int id) => id >> Shift < pages.Length ? pages[id >> Shift] : null;
+    private ref Vertex Write(int id)
+    {
+        var index = id >> Shift;
+        if (index >= pages.Length) Array.Resize(ref pages, Math.Max(index + 1, pages.Length * 2));
+        if (pages[index] == null)
+        {
+            var block = new Vertex[Page];
+            Array.Fill(block, new Vertex { G = double.PositiveInfinity, Rhs = double.PositiveInfinity });
+            pages[index] = block;
+        }
+        pages[index]![id & (Page - 1)].Seen = true;
+        return ref pages[index]![id & (Page - 1)];
+    }
     private readonly List<int> path = [];
     private readonly PriorityQueue<int, (double Key, int Region)> queue = new();
 
@@ -19,8 +41,8 @@ internal sealed class MarchField
         Update(goal);
     }
 
-    private double G(int r) => g.GetValueOrDefault(r, double.PositiveInfinity);
-    private double Rhs(int r) => rhs.GetValueOrDefault(r, double.PositiveInfinity);
+    private double G(int r) => Read(r)?[r & (Page - 1)].G ?? double.PositiveInfinity;
+    private double Rhs(int r) => Read(r)?[r & (Page - 1)].Rhs ?? double.PositiveInfinity;
 
     private void Update(int r)
     {
@@ -28,13 +50,13 @@ internal sealed class MarchField
         if (r != goal)
             foreach (var n in adjacent(r))
                 if (double.IsFinite(G(n))) next = Math.Min(next, G(n) + cost(r, n));
-        rhs[r] = next;
+        Write(r).Rhs = next;
         if (G(r) != next) queue.Enqueue(r, (Math.Min(G(r), next), r));
     }
 
     internal void Changed(int region)
     {
-        if (!rhs.ContainsKey(region)) return;
+        if (Read(region)?[region & (Page - 1)].Seen != true) return;
         Update(region);
         foreach (var n in adjacent(region)) Update(n);
     }
@@ -46,10 +68,10 @@ internal sealed class MarchField
         {
             queue.Dequeue();
             if (G(r) == Rhs(r) || key.Key != Math.Min(G(r), Rhs(r))) continue;
-            if (G(r) > Rhs(r)) g[r] = Rhs(r);
+            if (G(r) > Rhs(r)) Write(r).G = Rhs(r);
             else
             {
-                g[r] = double.PositiveInfinity;
+                Write(r).G = double.PositiveInfinity;
                 Update(r);
             }
             foreach (var n in adjacent(r)) Update(n);

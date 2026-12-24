@@ -389,6 +389,8 @@ public sealed partial class WorldRunner
         {
             try
             {
+                var closing = next.World.Date.Day == DateTime.DaysInMonth(next.World.Date.Year, next.World.Date.Month);
+                using var step = new RuntimeTiming(closing ? "advance.month" : "advance.day");
                 next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
             }
             catch (InvalidDataException) when (!_current.Paused)

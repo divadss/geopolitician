@@ -11,10 +11,12 @@ internal sealed partial class FieldOperations
         Func<string, IEnumerable<string>> neighbours, Func<string, bool> passable)
     {
         var result = new Dictionary<string, double>(StringComparer.Ordinal);
+        var queue = new Queue<(string Id, int Depth)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (region, value) in sources)
         {
-            var queue = new Queue<(string Id, int Depth)>();
-            var seen = new HashSet<string> { region };
+            seen.Clear();
+            seen.Add(region);
             queue.Enqueue((region, 0));
             while (queue.TryDequeue(out var cell))
             {
@@ -36,8 +38,10 @@ internal sealed partial class FieldOperations
         return (int)Math.Clamp(.45 * service.Quality + .55 * evidence, 0, 100);
     }
 
-    internal DefenseState Plan(DefenseState force, IEnumerable<FormationFront> requests, SecurityState state, MovementDay day)
+    internal DefenseState Plan(DefenseState force, IEnumerable<FormationFront> requests, SecurityState state, MovementDay day,
+        IReadOnlySet<string>? closed = null)
     {
+        bool Blocked(string region) => closed?.Contains(region) ?? day.Blocked(region);
         var previous = force.Operations;
         var fronts = requests.Where(f => f.Opponent != null && !f.Limited && f.Commitment > 0)
             .DistinctBy(f => f.BattleId).OrderBy(f => f.BattleId, StringComparer.Ordinal).ToArray();
@@ -67,7 +71,7 @@ internal sealed partial class FieldOperations
             .GroupBy(g => g.Mission?.Lift == null ? g.RegionId : g.Mission.RegionId))
             sources.Add((local.Key, -Math.Min(14, local.Sum(g => g.Personnel) / 1800d)));
 
-        var influence = Influence(sources, r => land[r], r => !day.Blocked(r) &&
+        var influence = Influence(sources, r => land[r], r => !Blocked(r) &&
             (owners.GetValueOrDefault(r) == id || fronts.Any(f => f.Opponent == owners.GetValueOrDefault(r))));
         var orders = new List<FrontOrder>();
         var air = roster.Any(g => g.Branch == MilitaryBranch.Air && g.Personnel > 0);
@@ -77,12 +81,12 @@ internal sealed partial class FieldOperations
             var home = day.Controllers.GetValueOrDefault(f.RegionId, owners[f.RegionId]) == id;
             var confidence = Confidence(service, f.Opponent!, date);
             var pressure = (int)Math.Clamp(influence.GetValueOrDefault(f.RegionId), 0, 100);
-            var supply = day.Blocked(f.RegionId) ? 0 : f.Condition?.Delivery ?? .65;
+            var supply = Blocked(f.RegionId) ? 0 : f.Condition?.Delivery ?? .65;
             var value = regions[f.RegionId].MonthlyOutputMillions / Math.Max(1d, regions[hubs[id]].MonthlyOutputMillions);
             var utility = 20 + 30 * f.Urgency + (f.AidRequested > 0 ? 9 : 0) + (home ? 24 : 0) + (f.Objective ? 36 : 0) + 10 * Math.Min(1, value)
                 + (home ? .35 : -.15) * pressure + 16 * supply + 8 * f.Effort
                 + (previous?.Orders.Any(o => o.Battle == f.BattleId && o.Main) == true ? 6 : 0);
-            var phase = Decompose(f, home, day.Blocked(f.RegionId), air, sea);
+            var phase = Decompose(f, home, Blocked(f.RegionId), air, sea);
             var plan = force.Deployment?.Theatres.FirstOrDefault(t => t.Sectors.Any(s => s.Battle == f.BattleId));
             if (plan?.Commands?.FirstOrDefault(c => c.MainBattle == f.BattleId) is { } command)
             {
@@ -115,7 +119,7 @@ internal sealed partial class FieldOperations
                 phase = "Resupply";
             var expansion = phase == "Advance" && confidence >= 20
                 ? land[f.RegionId].Where(r => owners.GetValueOrDefault(r) == f.Opponent &&
-                    !day.Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))
+                    !Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))
                     .OrderBy(r => influence.GetValueOrDefault(r) - (ports.Contains(r) || airfields.Contains(r) ? 5 : 0))
                     .ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault() : null;
             orders.Add(new(f.BattleId, f.RegionId, false, phase == "Withdraw" ? 0 : (int)Math.Clamp(utility, 1, 100),

@@ -1075,7 +1075,7 @@ internal static class WorldViews
                     .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status, ContactView.From(item.Battle))).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
-        var administration = world.Security?.Administration ?? [];
+        var administration = common?.Administration ?? world.Security?.Administration ?? [];
         if (common != null)
         {
             if (detail is { Selected: >= 0 })
@@ -1129,10 +1129,10 @@ internal static class WorldViews
             (double)run.ClockRemainder / SimulationClock.Day, 0, countries,
             common?.Events ?? JournalViews.Recent(runner, scenario, world), routes, null,
             [], [], null, civicMarkers, common?.Impacts ?? RecentImpacts(world), battleMarkers, [], common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
-            world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [],
-            (world.Security?.CivilConflicts ?? []).Where(c => c.AsOf <= world.Date && c.ResolvedOn == null)
+            common?.Occupations ?? world.Security?.Occupations ?? [], common?.ContestedControl ?? world.Security?.ContestedControl ?? [],
+            common?.OppositionRegions ?? (world.Security?.CivilConflicts ?? []).Where(c => c.AsOf <= world.Date && c.ResolvedOn == null)
                 .SelectMany(c => c.Regions).Where(r => r.Opposition > 50).Select(r => r.RegionId).ToArray(),
-            (scenario.Security?.NuclearReserves ?? []).Select(item =>
+            common?.NuclearReserves ?? (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
                 item.FromCountryId == territoryId || item.ToCountryId == territoryId)
@@ -1143,7 +1143,7 @@ internal static class WorldViews
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), PublicConstitution(world), world.Records,
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? PublicConstitution(world), world.Records,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));
     }

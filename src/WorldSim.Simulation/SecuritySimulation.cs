@@ -898,16 +898,35 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             detail.Next("jointAllocation");
             if (_field != null && (fronts.Count > 0 || staging.Count > 0)) traffic.BeginMarches(regions);
             detail.Next("begin");
-            forces = [.. forces.Select(force =>
+            // Planning reads a frozen map. Shared transport, political effects
+            // and event ordering remain in the serial roster pass below.
+            var workers = PlanningWorkers(fronts.Count, jobs.Length, Environment.ProcessorCount);
+            var closed = workers > 1 ? traffic.ClosedForPlanning() : null;
+            var movementPlans = new (DefenseState Force, FormationFront[] Fronts)[forces.Length];
+            void PrepareMovement(int index)
             {
+                var force = forces[index];
                 var id = force.CountryId;
                 var sectors = fronts[id].ToArray();
                 var allocation = allocations.GetValueOrDefault(id);
                 if (allocation != null || force.Deployment != null) force = force with { Deployment = allocation };
                 if (allocation != null)
-                    sectors = [.. sectors.Select(f => f with { Commitment = ForcePlanning.Share(force, f.BattleId, f.Commitment) })];
-                var commanded = _field?.Plan(force, sectors, state, traffic) ?? force;
-                detail.Next("plan");
+                    for (int i = 0; i < sectors.Length; i++)
+                    {
+                        var f = sectors[i];
+                        sectors[i] = f with { Commitment = ForcePlanning.Share(force, f.BattleId, f.Commitment) };
+                    }
+                movementPlans[index] = (_field?.Plan(force, sectors, state, traffic, closed) ?? force, sectors);
+            }
+            if (workers > 1)
+                Parallel.For(0, forces.Length, new ParallelOptions { MaxDegreeOfParallelism = workers }, PrepareMovement);
+            else for (int i = 0; i < forces.Length; i++) PrepareMovement(i);
+            detail.Next("plan");
+            var deployedForces = ImmutableArray.CreateBuilder<DefenseState>(forces.Length);
+            foreach (var (commanded, sectors) in movementPlans)
+            {
+                var force = commanded;
+                var id = force.CountryId;
                 var deployed = _deployments.Advance(commanded, state, sectors,
                     governments[force.CountryId].Institutions?.HasState != false && force.Governance?.CanContinue != false,
                     date, events, traffic, _defense[force.CountryId].Logistics, staging.GetValueOrDefault(force.CountryId),
@@ -926,8 +945,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var dispatched = _defense[force.CountryId].Logistics is { } policy
                     ? DeploymentLogistics.Advance(deployed, policy, regionalLosses, date, events, sectors, traffic) : deployed;
                 detail.Next("logistics");
-                return dispatched;
-            })];
+                deployedForces.Add(dispatched);
+            }
+            forces = deployedForces.MoveToImmutable();
             detail.Next("last");
             forces = traffic.Joint.Settle(forces);
             clock.Next("movement");
@@ -949,10 +969,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var engagements = plans.SelectMany(p => p.Battles).Where(b => b.Active && b.Reason != null).ToArray();
         var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
         var prepared = new PreparedBattle[engagements.Length];
+        int contestedBattles = 0, participantsInCombat = 0;
         for (var index = 0; index < engagements.Length; index++)
         {
             ImmutableArray<BattleParticipation> members = [.. allocated[engagements[index].Battle.Id]];
             prepared[index] = new(members, null);
+            if (members.Any(m => m.Side == ConflictSide.A) && members.Any(m => m.Side == ConflictSide.B))
+            {
+                contestedBattles++;
+                participantsInCombat += members.Length;
+            }
             foreach (var member in members)
             {
                 var country = member.CountryId;
@@ -970,8 +996,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var order = engagements[index];
             prepared[index] = new(members, Calculate(order.Battle, order.Front, members, defense, date, inventory));
         }
-        if (engagements.Length >= 32 && Environment.ProcessorCount > 1)
-            Parallel.For(0, engagements.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, Evaluate);
+        var battleWorkers = PlanningWorkers(contestedBattles, participantsInCombat, Environment.ProcessorCount);
+        if (battleWorkers > 1)
+            Parallel.For(0, engagements.Length, new ParallelOptions { MaxDegreeOfParallelism = battleWorkers }, Evaluate);
         else
             for (var index = 0; index < engagements.Length; index++) Evaluate(index);
         var calculations = new Dictionary<BattlePlan, PreparedBattle>(prepared.Length, ReferenceEqualityComparer.Instance);
@@ -1595,6 +1622,15 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         bool Eligible(string id, double support, double attitude, double deterrence) => countries[id].Institutions?.HasState != false &&
             (dispute.DomesticOpposition is not null && id == dispute.SideB || defense.GetValueOrDefault(id)?.Governance?.CanAuthorize != false) &&
             support >= trigger.MinimumGovernmentSupport && attitude <= -60 - deterrence / 2;
+    }
+
+    // Scale with actual independent work, including coalition width.
+    // The result only controls scheduling, never the number of evaluations.
+    internal static int PlanningWorkers(int jobs, int members, int cores)
+    {
+        if (cores < 2 || jobs < 4) return 1;
+        var work = 2L * jobs + members;
+        return (int)Math.Min(Math.Min(cores, 4), 1 + work / 32);
     }
 
     private BattleCalculation Calculate(BattleState battle, FrontDefinition front, ImmutableArray<BattleParticipation> participants,

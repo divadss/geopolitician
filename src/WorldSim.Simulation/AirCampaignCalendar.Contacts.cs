@@ -134,7 +134,7 @@ internal sealed partial class AirCampaignCalendar
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic);
 
-    private List<AirContact> Detect(DisputeState war, Wing wing, IEnumerable<Signal> available, DateOnly date)
+    private List<AirContact> Detect(DisputeState war, Wing wing, IEnumerable<Signal> available, DateOnly date, AirContact[] items)
     {
         var contacts = new List<AirContact>();
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
@@ -147,7 +147,6 @@ internal sealed partial class AirCampaignCalendar
         Span<double> known = stackalloc double[block];
         Span<double> concealed = stackalloc double[block];
         Span<double> electronic = stackalloc double[block];
-        var items = new AirContact[block];
         Span<uint> keys = stackalloc uint[block];
         using var iterator = available.GetEnumerator();
         while (true)

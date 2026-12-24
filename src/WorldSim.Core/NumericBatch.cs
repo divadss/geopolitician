@@ -107,6 +107,24 @@ internal static class NumericBatch
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static void LiftCapacity(Span<double> supply, ReadOnlySpan<double> reserved, ReadOnlySpan<double> handling)
+    {
+        int i = 0;
+        if (Enabled && supply.Length >= Vector<double>.Count)
+        {
+            var quarter = new Vector<double>(.25);
+            for (; i <= supply.Length - Vector<double>.Count; i += Vector<double>.Count)
+            {
+                var share = quarter * new Vector<double>(supply[i..]) - new Vector<double>(reserved[i..]);
+                var capacity = Vector.Max(Vector<double>.Zero, share) * new Vector<double>(handling[i..]);
+                Vector.Floor(capacity).CopyTo(supply[i..]);
+            }
+        }
+        for (; i < supply.Length; i++)
+            supply[i] = Math.Floor(Math.Max(0, .25 * supply[i] - reserved[i]) * handling[i]);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void Rank(ReadOnlySpan<double> people, Span<double> distances)
     {
         int i = 0;

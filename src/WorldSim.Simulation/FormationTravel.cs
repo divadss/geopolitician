@@ -29,13 +29,14 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
         var fatigue = group.Fatigue;
         var location = group.RegionId;
         var permitted = forward || routes.Accessible(group.Branch, destination, stations);
+        var staged = FormationDeployments.Staged(group);
         bool Open(string from, string to, string method) =>
-            (!FormationDeployments.Staged(group) || owners.GetValueOrDefault(to) == country &&
+            (!staged || owners.GetValueOrDefault(to) == country &&
                 day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) && !day.Blocked(to) && day.Open(Terminal(from, method)) && day.Open(Terminal(to, method));
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;
         for (var i = index + 1; accessible && i < path.Length; i++)
             accessible = (i == path.Length - 1 || routes.Accessible(group.Branch, path[i], transit.Allowed)) &&
-                routes.Leg(group, path[i - 1], path[i], date) is { } stage && Open(path[i - 1], path[i], stage.Mode);
+                transit.Passable(routes, group, staged, path[i - 1], path[i], Open);
         // Retry a saturated corridor from the last confirmed region. A detour
         // is optional and must not discard partial progress or transit rights.
         if (accessible && forward && day.Marches != null && group.Branch == MilitaryBranch.Land &&
@@ -43,8 +44,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             movement.WaitingDays % 3 == 0 && progress == 0 && index + 2 < path.Length)
         {
             var blocked = path[index + 1];
-            var detour = new MarchRouter(routes, owners, day, destination, transit.Allowed, true,
-                (a, b, method) => b != blocked && Open(a, b, method)).Coordinate(group, null);
+            var detour = transit.Detour(routes, group, destination, true, blocked, Open);
             if (detour is { Days: > 0 } && detour.Days <= Math.Max(1, movement.ArrivesOn.DayNumber - date.DayNumber)
                     + Math.Min(14, movement.WaitingDays * 2))
             {
@@ -60,7 +60,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
                 owners.ContainsKey(group.RegionId) && owners.ContainsKey(destination))
             {
                 if (transit.Possible(routes, group, destination, forward))
-                    alternative = new MarchRouter(routes, owners, day, destination, transit.Allowed, forward, Open).Coordinate(group, null);
+                    alternative = transit.Detour(routes, group, destination, forward, null, Open);
                 else SettlementTimer.Lookup("unreachable.detour");
             }
             else if (permitted) alternative = routes.Find(group, destination, stations, transit.Allowed, forward, date, Open);

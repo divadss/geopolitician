@@ -177,6 +177,23 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal double RiverAccess(string region) => Contested.Contains(region) || Blocked(region) ? 0 :
         SupplyCapacity(region) * (1 - (Disruption(region)?.Port ?? 0));
 
+    // Only the locations in these four sources can have zero throughput.
+    // Complete lazy indexes on the simulation thread before sharing a snapshot.
+    internal IReadOnlySet<string> ClosedForPlanning()
+    {
+        _ = Disruption(string.Empty);
+        _ = BridgeDamage(string.Empty);
+        var closed = (state.BufferRegions ?? []).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in damage!.Keys)
+            if (Blocked(id)) closed.Add(id);
+        foreach (var id in _bridgeDamage!.Keys)
+            if (Blocked(id)) closed.Add(id);
+        if (losses != null)
+            foreach (var id in losses.Keys)
+                if (Blocked(id)) closed.Add(id);
+        return closed;
+    }
+
     public bool Blocked(string region) => SupplyCapacity(region) <= 0 || (state.BufferRegions ?? []).Contains(region);
 
     private Dictionary<string, HashSet<string>>? _severed;
@@ -312,7 +329,12 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return result;
     }
 
-    public int Available(CivilTerminal site) => Free(site, null);
+    private readonly Dictionary<string, int> availability = new(StringComparer.Ordinal);
+    public int Available(CivilTerminal site)
+    {
+        if (!availability.TryGetValue(site.Id, out var value)) availability[site.Id] = value = Free(site, null);
+        return value;
+    }
     private int Free(CivilTerminal site, string? job)
     {
         var free = Remaining(site);
@@ -335,16 +357,37 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     // One snapshot for ranking. Recheck Free at loading after any competing bookings.
     internal void RankTerminals(CivilTerminal[] sites, Dictionary<string, int> available)
     {
-        Span<double> shares = sites.Length <= 256 ? stackalloc double[sites.Length] : new double[sites.Length];
-        Span<double> limits = sites.Length <= 256 ? stackalloc double[sites.Length] : new double[sites.Length];
-        for (int i = 0; i < sites.Length; i++)
+        // A terminal can appear in several coalition plans. Only recompute
+        // capacities for sites whose share or loading queue has changed.
+        const int batch = 128;
+        Span<int> indices = stackalloc int[batch];
+        Span<double> supply = stackalloc double[batch];
+        Span<double> reserved = stackalloc double[batch];
+        Span<double> limits = stackalloc double[batch];
+        int i = 0;
+        while (i < sites.Length)
         {
-            shares[i] = Share(sites[i]);
-            limits[i] = Handling(sites[i]);
+            int n = 0;
+            for (; i < sites.Length && n < batch; i++)
+            {
+                var site = sites[i];
+                if (availability.TryGetValue(site.Id, out var known))
+                {
+                    available[site.Id] = known;
+                    continue;
+                }
+                indices[n] = i;
+                supply[n] = Open(site) && !Blocked(site.RegionId) ? SupplyCapacity(site.RegionId) : 0;
+                reserved[n] = Reservations.GetValueOrDefault(site.Id).Share;
+                limits[n++] = Handling(site);
+            }
+            NumericBatch.LiftCapacity(supply[..n], reserved[..n], limits[..n]);
+            for (int j = 0; j < n; j++)
+            {
+                var site = sites[indices[j]];
+                available[site.Id] = availability[site.Id] = AfterBookings(site, null, (int)supply[j]);
+            }
         }
-        NumericBatch.Product(shares, limits, shares);
-        for (int i = 0; i < sites.Length; i++)
-            available[sites[i].Id] = AfterBookings(sites[i], null, (int)Math.Floor(shares[i]));
     }
 
     private double Handling(CivilTerminal site)
@@ -368,6 +411,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var loaded = Math.Min(Math.Max(0, requested), Free(site, cause));
         if (bookings?.GetValueOrDefault(site.Id) is { } queue && queue.TryGetValue(cause, out var held))
             queue[cause] = Math.Max(0, held - loaded);
+        if (loaded > 0) availability.Remove(site.Id);
         Reserve(site, loaded, cause);
         return loaded;
     }
@@ -380,6 +424,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         if (!scenario.GlobalCalibration && site.MonthlyCapacity.Passengers <= 0) return;
         var capacity = TerminalCapacity(site);
         if (capacity <= 0) return;
+        availability.Remove(site.Id);
         var old = Reservations.GetValueOrDefault(site.Id);
         Reservations[site.Id] = (Math.Min(.25, old.Share + travelers / capacity), old.Cause ?? cause);
     }
@@ -481,6 +526,31 @@ internal sealed class TransitAccess(MovementDay day, string country, HashSet<str
     private Dictionary<string, TransitPermit?>? _decisions;
     private GroundReachability? reachability;
     private bool searched;
+    // Lifetime is one country roster on one day, with fixed permissions.
+    // These decisions do not include congestion or remaining lift capacity.
+    private Dictionary<(MilitaryBranch, GroundMobility?, bool, string, string), bool>? links;
+    internal bool Passable(FormationRoutes routes, ArmyFormation unit, bool staged, string from, string to,
+        Func<string, string, string, bool> open)
+    {
+        links ??= [];
+        var key = (unit.Branch, unit.Mobility, staged, from, to);
+        if (!links.TryGetValue(key, out var ok))
+            links[key] = ok = routes.Leg(unit, from, to, day.Date) is { } stage && open(from, to, stage.Mode);
+        return ok;
+    }
+
+    private Dictionary<(string Goal, bool Forward, bool Staged, string? Avoid), MarchRouter>? detours;
+    internal FormationRoute? Detour(FormationRoutes routes, ArmyFormation unit, string destination, bool forward,
+        string? avoid, Func<string, string, string, bool> open)
+    {
+        detours ??= [];
+        var key = (destination, forward, FormationDeployments.Staged(unit), avoid);
+        if (!detours.TryGetValue(key, out var router))
+            detours[key] = router = new(routes, owners, day, destination, Allowed, forward,
+                (a, b, mode) => b != avoid && open(a, b, mode));
+        return router.Detour(unit);
+    }
+
 
     internal bool Possible(FormationRoutes routes, ArmyFormation unit, string destination, bool forward)
     {

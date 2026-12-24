@@ -47,6 +47,7 @@ public sealed partial class FormationRoutes
         }
     }
 
+    internal double LatitudeDistance(double degrees) => Math.Abs(degrees) * (Math.PI / 180) * 6371 * Scale;
     private double Scale => network.DistanceScale;
 
     // Keep platform trig functions and the scalar multiplication order.

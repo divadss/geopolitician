@@ -203,7 +203,10 @@ try {
       token = await wave(token, 200, start, commandFinished, kind)
     }
     const after = await stats()
-    if (index === counts.length - 1) console.log({ allocatedBytes: after.allocatedBytes, queue: after.timings.find(t => t.name === 'view.queue') })
+    if (index === counts.length - 1) {
+      const phases = after.timings.filter(t => t.name.startsWith('view.') || t.name.startsWith('advance.'))
+      console.log({ allocatedBytes: after.allocatedBytes, phases })
+    }
     for (const phase of ['projection', 'patch']) {
       const samples = stats => stats.timings.find(t => t.name === phase)?.count ?? 0
       if (samples(after) - samples(before) !== (details ? count : 1)) throw new Error('Unexpected count for ' + phase)

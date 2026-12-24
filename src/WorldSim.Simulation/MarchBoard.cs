@@ -7,15 +7,21 @@ namespace WorldSim.Simulation;
 internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyList<RegionState>? observations)
 {
     internal const int Horizon = 14;
-    private readonly Dictionary<(string Region, int Day), double> bookings = new();
+    private readonly Dictionary<string, double[]> bookings = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> used = new(), capacity = new();
     private ILookup<string, RegionState>? byRegion;
 
     // Separate emergency share of the same channels. Barges carry troops
     // and their equipment as a unit, or resupply depots in the rear.
+    internal long BookingRevision { get; private set; }
     internal long RiverRevision { get; private set; }
     private readonly Dictionary<Waterways.Reach, double> embarked = [];
     private readonly Dictionary<string, double> handled = [];
+    private readonly Dictionary<string, long> modified = [];
+    internal bool ChangedSince(string from, string to, long revision) =>
+        modified.GetValueOrDefault(from) > revision || modified.GetValueOrDefault(to) > revision;
+    private readonly Dictionary<Waterways.Reach, double> navigable = [];
+    private readonly Dictionary<(string From, string To), double> room = [];
 
     internal double Barge(string from, string to, double requestedTonnes, bool reserve)
     {
@@ -27,20 +33,28 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
         var days = DateTime.DaysInMonth(day.Date.Year, day.Date.Month);
         // Before the first settlement use the local landing, without
         // assuming the higher capacity of a developed port.
-        double Room(string id, RegionalTransport network)
+        double Room(string id, string neighbour, RegionalTransport network)
         {
-            var capacity = network.Activity?.Waterway?.CapacityTonnes ?? .9 * .24 * reaches.Max(r => r.Tonnes);
-            return Math.Max(0, capacity * day.RiverAccess(id) / (9 * days) - handled.GetValueOrDefault(id));
+            // The opening fallback depends on the reach as well as the dock.
+            if (!room.TryGetValue((id, neighbour), out var limit))
+            {
+                var capacity = network.Activity?.Waterway?.CapacityTonnes ?? .9 * .24 * reaches.Max(r => r.Tonnes);
+                room[(id, neighbour)] = limit = capacity * day.RiverAccess(id) / (9 * days);
+            }
+            return Math.Max(0, limit - handled.GetValueOrDefault(id));
         }
-        var left = Math.Min(requestedTonnes, Math.Min(Room(from, a), Room(to, b)));
+        var left = Math.Min(requestedTonnes, Math.Min(Room(from, to, a), Room(to, from, b)));
         if (left <= 0) return 0;
         var total = 0d;
         foreach (var edge in reaches)
         {
-            var water = Math.Min(a.Activity?.Navigability ?? 1, b.Activity?.Navigability ?? 1);
-            // The catalogue's ice-bound reaches lie in the northern hemisphere.
-            water = Math.Min(water, Waterways.Season(edge.Regime, day.Date.Month, 60));
-            var cap = .10 * edge.Tonnes * water * (edge.Lock ? .72 : 1) / days;
+            if (!navigable.TryGetValue(edge, out var cap))
+            {
+                var water = Math.Min(a.Activity?.Navigability ?? 1, b.Activity?.Navigability ?? 1);
+                // The catalogue's ice-bound reaches lie in the northern hemisphere.
+                water = Math.Min(water, Waterways.Season(edge.Regime, day.Date.Month, 60));
+                navigable[edge] = cap = .10 * edge.Tonnes * water * (edge.Lock ? .72 : 1) / days;
+            }
             var load = Math.Min(left, Math.Max(0, cap - embarked.GetValueOrDefault(edge)));
             if (reserve) embarked[edge] = embarked.GetValueOrDefault(edge) + load;
             total += load;
@@ -51,7 +65,7 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
             handled[from] = handled.GetValueOrDefault(from) + total;
             handled[to] = handled.GetValueOrDefault(to) + total;
         }
-        if (reserve && total > 0) RiverRevision++;
+        if (reserve && total > 0) modified[from] = modified[to] = ++RiverRevision;
         return total;
     }
 
@@ -89,7 +103,8 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
 
     internal double Occupied(string region) => used.GetValueOrDefault(region);
     internal double Congestion(string region, int offset) =>
-        bookings.GetValueOrDefault((region, offset)) / Math.Max(1, Capacity(region));
+        offset is >= 1 and <= Horizon && bookings.TryGetValue(region, out var slots)
+            ? slots[offset] / Math.Max(1, Capacity(region)) : 0;
 
     internal void Book(ArmyFormation group, FormationMovement movement, Action<string>? tomorrow = null)
     {
@@ -100,8 +115,9 @@ internal sealed class MarchBoard(MovementDay day, Scenario scenario, IReadOnlyLi
         {
             var dayIndex = times is { } t && t.Length == route.Length ? t[i] - t[index] : i - index;
             if (dayIndex > Horizon) break;
-            var key = (route[i], Math.Max(1, dayIndex));
-            bookings[key] = bookings.GetValueOrDefault(key) + group.Personnel;
+            if (!bookings.TryGetValue(route[i], out var slots)) bookings[route[i]] = slots = new double[Horizon + 1];
+            BookingRevision++;
+            slots[Math.Max(1, dayIndex)] += group.Personnel;
             if (dayIndex <= 1 && group.Personnel != 0) tomorrow?.Invoke(route[i]);
         }
     }

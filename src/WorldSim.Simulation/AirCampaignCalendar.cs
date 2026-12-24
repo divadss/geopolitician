@@ -34,16 +34,12 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         private ILookup<string, FlightPool>? bySite;
         // The roster is fixed after opening. Slots retain their mutable readiness.
         internal IEnumerable<FlightPool> BasedAt(string region) => (bySite ??= Aircraft.ToLookup(p => p.Region))[region];
-        // Static targets share their site distances for this day only. Convoys and
-        // vessels in motion have a distinct position for each reported contact.
-        internal readonly Dictionary<string, Dictionary<string, double>> Ranges = [];
         internal FormationRoutes.SiteGrid? Grid, ScreenGrid;
-        internal readonly Dictionary<SeaPosition, Dictionary<string, double>> MovingRanges = [];
         internal double Surface;
         internal ContactSelection? Selection;
         internal readonly ILookup<string, AirContact> Reports = (force.AirCampaign?.Contacts ?? [])
             .Where(c => c.Source == force.CountryId).ToLookup(c => c.Enemy);
-        internal string[]? Bases;
+
         internal readonly Dictionary<string, int> Runway = [];
         internal readonly Dictionary<string, (string Host, int Free)> Staging = [];
         internal int Strength = strength;
@@ -72,6 +68,12 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly bool Deck = deck;
         internal int Free = available;
         internal int? Carrier;
+        internal double? WithTanker, WithoutTanker;
+        internal double Radius(Wing wing)
+        {
+            if (wing.Refuelling > 0) return WithTanker ??= wing.Support.Radius(Role(this, wing.Tech), Group.TechPower, true);
+            return WithoutTanker ??= wing.Support.Radius(Role(this, wing.Tech), Group.TechPower, false);
+        }
     }
 
     private Wing Open(DefenseState force, SecurityState state, DateOnly date)
@@ -246,6 +248,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             .TakeWhile(r => date.DayNumber - r.Incident.On.DayNumber <= 5)
             .Where(r => r.Mission is { Assessed: true, Hits: > 0 })
             .Select(r => Identity(r.Mission!.Contact)).ToHashSet();
+        var targets = new TargetIndex(_routes);
+        var scratch = new AirContact[64];
         var claimed = new HashSet<(string, StrikeTarget, string)>();
         var trustByPair = new Dictionary<(string, string), double>();
         var exchanges = new Dictionary<string, ILookup<string, AirContact>>();
@@ -258,14 +262,21 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             foreach (var id in actors)
                 if (!wings.ContainsKey(id)) wings[id] = Open(forces[id], state, date);
             var hostiles = actors.ToDictionary(id => id, id => actors.Where(other => war.Opposes(id, other)).ToHashSet());
-            var reality = actors.SelectMany(id => Observe(war, forces[id], date, wings[id]))
-                .Where(c => _owners.ContainsKey(c.Region) && Valid(c) && !blocked.Contains(c.Region) &&
-                    (Maritime(c.Target) || war.Involves(controllers.GetValueOrDefault(c.Region, _owners[c.Region]))))
-                .DistinctBy(Identity).ToDictionary(Identity);
-            var signals = reality.Select(pair => SignalFor(pair.Value, pair.Key.Key, wings[pair.Value.Enemy], date)).ToArray();
-            var byEnemy = signals.ToLookup(signal => signal.Contact.Enemy);
+            var reality = new Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), AirContact>();
+            var byEnemy = new Dictionary<string, List<Signal>>(actors.Length);
+            foreach (var actor in actors)
+            {
+                var signals = byEnemy[actor] = [];
+                foreach (var c in Observe(war, forces[actor], date, wings[actor]))
+                {
+                    if (!_owners.TryGetValue(c.Region, out var owner) || !Valid(c) || blocked.Contains(c.Region) ||
+                        !Maritime(c.Target) && !war.Involves(controllers.GetValueOrDefault(c.Region, owner))) continue;
+                    var identity = Identity(c);
+                    if (reality.TryAdd(identity, c)) signals.Add(SignalFor(c, identity.Key, wings[actor], date));
+                }
+            }
             var observed = actors.ToDictionary(id => id, id => Detect(war, wings[id],
-                actors.Where(hostiles[id].Contains).SelectMany(enemy => byEnemy[enemy]), date));
+                actors.Where(hostiles[id].Contains).SelectMany(enemy => byEnemy[enemy]), date, scratch));
             foreach (var id in actors)
             {
                 var wing = wings[id];
@@ -332,7 +343,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     Load(defender, date, controllers);
                     var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
-                    var report = Fly(wing, defender, war, task, accurate, date);
+                    var report = Fly(wing, defender, war, task, accurate, date, targets);
                     if (report == null) continue;
                     reports.Add(report);
                     if (installation) fixedTargets++;

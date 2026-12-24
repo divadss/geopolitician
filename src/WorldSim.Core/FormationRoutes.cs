@@ -76,12 +76,29 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
             return km <= 2400 && _airfields.Contains(from) && _airfields.Contains(to) ? new(km, Math.Max(.01, km / 1200), "Air") : null;
         }
         JourneyLeg? best = null;
-        foreach (var link in _links[from])
-            if (link.To == to && Step(group, link, date) is { } leg && (best is null || leg.Days < best.Value.Days)) best = leg;
+        if (!_links.Ids.TryGetValue(from, out var source) || !_links.Ids.TryGetValue(to, out var target)) return null;
+        for (int i = _links.Start(source); i < _links.End(source); i++)
+            if (_links.Targets[i] == target && Step(group, i, date) is { } leg &&
+                (best is null || leg.Days < best.Value.Days)) best = leg;
         return best;
     }
 
-    private JourneyLeg? Step(ArmyFormation group, FormationLink link, DateOnly? date)
+    private JourneyLeg? Step(ArmyFormation group, int index, DateOnly? date)
+    {
+        // Only raw link physics are shared. Permission, damage, barge capacity
+        // and bookings are applied by the caller on each visit.
+        var link = _links.Link(index);
+        if (group.Branch == MilitaryBranch.Navy ? !link.SeaCrossing : link.FleetOnly) return null;
+        if (_links.Dated[index] && date != null) return ComputeStep(group, link, date);
+        var mode = group.Branch == MilitaryBranch.Navy ? 3 : group.Mobility == GroundMobility.Mechanized ? 2 :
+            group.Branch == MilitaryBranch.Joint ? 1 : 0;
+        ref var slot = ref _links.BaseCosts[4 * index + mode];
+        if (Volatile.Read(ref slot) is { } saved) return saved.Leg;
+        var cost = new Graph.Cost(ComputeStep(group, link, null));
+        return (Interlocked.CompareExchange(ref slot, cost, null) ?? cost).Leg;
+    }
+
+    private JourneyLeg? ComputeStep(ArmyFormation group, FormationLink link, DateOnly? date)
     {
         var (from, to, sea, fleetOnly, seaDistance) = link;
         var navy = group.Branch == MilitaryBranch.Navy;
@@ -180,7 +197,7 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
                 {
                     var next = _links.Targets[j];
                     if (next != end && !Accessible(formation.Branch, names[next], transit)) continue;
-                    if (Step(formation, _links.Link(j), date) is not { } leg ||
+                    if (Step(formation, j, date) is not { } leg ||
                         open?.Invoke(names[current], names[next], leg.Mode) == false) continue;
                     var time = priority.Time + leg.Days;
                     if (time >= distance[next]) continue;

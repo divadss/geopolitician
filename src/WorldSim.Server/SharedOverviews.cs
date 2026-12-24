@@ -57,6 +57,7 @@ internal sealed class SharedOverviews(Worlds worlds, LiveViews views, IHubContex
                 if (patch != null)
                 {
                     using var bytes = new MemoryStream();
+                    using (BackendMetrics.Time("view.push.compress"))
                     using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, leaveOpen: true)) gzip.Write(patch);
                     await group.SendAsync("overview", id, previous.ToString(), next.ToString(),
                         (double)run.ClockRemainder / SimulationClock.Day, achieved, bytes.ToArray(), token);

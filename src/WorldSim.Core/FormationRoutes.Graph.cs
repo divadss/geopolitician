@@ -13,6 +13,11 @@ public sealed partial class FormationRoutes
         private readonly int[] offsets, starts, neighbours;
         private readonly FormationLink[] links;
         internal readonly int[] Targets;
+        // The graph is scoped to the exact scenario and network. Parallel
+        // links have independent entries even if their endpoints coincide.
+        internal sealed record Cost(JourneyLeg? Leg);
+        internal readonly Cost?[] BaseCosts;
+        internal readonly bool[] Dated;
 
         private static readonly ConditionalWeakTable<Scenario, ConditionalWeakTable<FormationNetwork, Graph>> Maps = new();
 
@@ -37,6 +42,10 @@ public sealed partial class FormationRoutes
             var write = (int[])offsets.Clone();
             links = new FormationLink[offsets[^1]];
             Targets = new int[links.Length];
+            BaseCosts = new Cost[checked(4 * links.Length)];
+            Dated = new bool[links.Length];
+            var restricted = (scenario.Security?.Disputes ?? []).SelectMany(w => w.Fronts)
+                .Where(f => f.AccessRestrictions is { Length: > 0 }).Select(f => f.RegionId).ToHashSet();
             foreach (var link in network.Links)
             {
                 Add(link);
@@ -58,6 +67,7 @@ public sealed partial class FormationRoutes
             {
                 var j = write[Ids[link.From]]++;
                 links[j] = link;
+                Dated[j] = !link.SeaCrossing && (restricted.Contains(link.From) || restricted.Contains(link.To));
                 Targets[j] = Ids[link.To];
             }
         }

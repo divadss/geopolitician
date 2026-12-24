@@ -17,24 +17,6 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         return (int)Math.Clamp(unit.Personnel - retained, 0, tranche);
     }
 
-    private IEnumerable<ArmyFormation> Ranked(List<ArmyFormation> reserves, string site, bool relief)
-    {
-        var count = reserves.Count;
-        if (count < 2) return reserves;
-        var sites = new string[count];
-        var score = new double[count];
-        var people = new double[count];
-        for (int i = 0; i < count; i++)
-        {
-            sites[i] = reserves[i].RegionId;
-            people[i] = reserves[i].Personnel;
-        }
-        _routes?.DistancesTo(site, sites, score);
-        NumericBatch.Rank(people, score);
-        return Enumerable.Range(0, count).OrderByDescending(i => relief && MilitaryAccounting.Reservist(reserves[i]))
-            .ThenByDescending(i => score[i]).Select(i => reserves[i]);
-    }
-
     private readonly Dictionary<string, int> _capacity = scenario.Countries.Where(Microstates.Includes)
         .SelectMany(c => c.Regions).ToDictionary(r => r.Id, Microstates.Capacity);
     private readonly HashSet<string> _coast = (scenario.Security?.FormationNetwork?.LandingRegions() ?? []).ToHashSet();
@@ -833,7 +815,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     .ThenByDescending(CapacityAt).ThenBy(t => t.Id, StringComparer.Ordinal).Take(3);
             }
             var detached = new Dictionary<string, long>();
-            var reserves = new List<ArmyFormation>();
+            var reserves = new EmbarkationRanks(_routes);
             var convoys = new Convoys();
             var failedSites = new HashSet<(string Battle, string Site)>();
             void Track(ArmyFormation g)
@@ -983,7 +965,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var home = staged;
                     ImmutableArray<string> approach = [];
                     if (home == null)
-                        foreach (var candidate in Ranked(reserves, site.RegionId, reliefWave || delivered > 0))
+                        foreach (var candidate in reserves.Ranked(site.RegionId, reliefWave || delivered > 0))
                         {
                             if (assault && PopulationScope.Separate(id, candidate.Home) ||
                                 bridge && (candidate.RegionId == c.Destination || candidate.RegionId == receiving!.RegionId)) continue;
@@ -1106,7 +1088,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (home.Personnel == count)
                     {
                         groups.Remove(home);
-                        if (staged == null) reserves.Remove(home);
+                        if (staged == null) reserves.Update(home, null);
                     }
                     else
                     {
@@ -1116,7 +1098,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                             Establishment = home.Establishment - CampaignModel.Establishment(home, count)
                         };
                         groups[groups.IndexOf(home)] = remainder;
-                        if (staged == null) reserves[reserves.IndexOf(home)] = remainder;
+                        if (staged == null) reserves.Update(home, remainder);
                     }
                     if (staged?.DetachmentOf == null) detached[home.Id] = attached + count;
                     groups.Add(home with

@@ -90,10 +90,29 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         var contested = traffic.Contested;
         accessible.ExceptWith(contested);
         TransitAccess? outbound = null, inbound = null;
+        Dictionary<(bool, TransitPermit), TransitAccess>? singlePermit = null;
+        List<(bool Returning, ImmutableArray<TransitPermit> Permits, TransitAccess Access)>? inherited = null;
         TransitAccess Access(bool returning, FormationMovement? current = null)
         {
             TransitAccess Make() => new(traffic, force.CountryId, accessible, _owners, controllers, contested, returning, current?.Transit);
-            if (current?.Transit is { Length: > 0 }) return Make();
+            // The permit basis and expiry are part of the decision, even for
+            // two columns passing through the same sovereign territory.
+            if (current?.Transit is { Length: > 0 } previous)
+            {
+                if (previous.Length == 1)
+                {
+                    singlePermit ??= [];
+                    var key = (returning, previous[0]);
+                    if (!singlePermit.TryGetValue(key, out var item)) singlePermit[key] = item = Make();
+                    return item;
+                }
+                inherited ??= [];
+                foreach (var item in inherited)
+                    if (item.Returning == returning && item.Permits.AsSpan().SequenceEqual(previous.AsSpan())) return item.Access;
+                var access = Make();
+                inherited.Add((returning, previous, access));
+                return access;
+            }
             return returning ? inbound ??= Make() : outbound ??= Make();
         }
         // Inbound rules, ownership, weather and contested regions are fixed for this roster only.
@@ -243,6 +262,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 quota = Math.Min(quota, capacity) - g.Personnel;
             }
         }
+        // The set of fronts is fixed while troops advance. Roster entries
+        // themselves can change or split, so read those in their original order.
+        var byBattle = fronts.ToDictionary(f => f.BattleId, StringComparer.Ordinal);
+        var suspended = force.DeploymentSupply?.Regions.Where(r => r.WithdrawUntil > date)
+            .Select(r => r.RegionId).ToHashSet(StringComparer.Ordinal);
         timer.Next("deploy.rotate");
         for (var index = 0; index < groups.Count; index++)
         {
@@ -280,7 +304,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     continue;
                 }
             }
-            if (!holding && group.Mission is { } prior && !fronts.Any(item => item.BattleId == prior.BattleId) &&
+            if (!holding && group.Mission is { } prior && !byBattle.ContainsKey(prior.BattleId) &&
                 Garrison(group, prior, out var firstDay))
             {
                 holding = true;
@@ -316,10 +340,10 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     changed = true;
                 }
             }
-            if (group.Mission is { } mission && (withdrawing.Contains(group.Id) || !holding && !fronts.Any(item => item.BattleId == mission.BattleId) ||
-                DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date) &&
+            if (group.Mission is { } mission && (withdrawing.Contains(group.Id) || !holding && !byBattle.ContainsKey(mission.BattleId) ||
+                DeploymentLogistics.IsAway(group) && suspended?.Contains(mission.RegionId) == true &&
                 !(group.Branch == MilitaryBranch.Land && group.RegionId == mission.RegionId &&
-                    fronts.Any(f => f.BattleId == mission.BattleId && f.Condition != null))))
+                    byBattle.GetValueOrDefault(mission.BattleId).Condition != null)))
             {
                 group = group with
                 {
@@ -341,7 +365,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             if (group.Movement is { } movement)
             {
                 var forward = group.Branch == MilitaryBranch.Land && group.Mission is { } active &&
-                    fronts.Any(item => item.BattleId == active.BattleId && item.MayEnter && item.RegionId == movement.DestinationRegionId);
+                    byBattle.TryGetValue(active.BattleId, out var target) && target.MayEnter && target.RegionId == movement.DestinationRegionId;
                 group = _travel.Advance(force.CountryId, group, movement, forward, accessible,
                     Access(movement.Purpose == MarchPurpose.Return, movement), traffic, date, budget * group.Personnel / moving,
                     unitCost, events, out var spent);
