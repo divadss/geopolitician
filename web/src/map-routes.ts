@@ -3,7 +3,15 @@ import type { GeoJSONFeatureDiff, GeoJSONSource, GeoJSONSourceDiff } from 'mapli
 
 type Position = { longitude: number; latitude: number }
 type Properties = Record<string, string | number | boolean | undefined>
+type Segment = { key: string; entry: Entry }
+type JourneyPath = { id: string; style: Properties; segments: Segment[] }
 type Entry = { from: Position; to?: Position; properties: Properties }
+
+function sameStyle(a: Properties, b: Properties) {
+  for (const key in a) if (a[key] !== b[key] || !Object.hasOwn(b, key)) return false
+  for (const key in b) if (!Object.hasOwn(a, key)) return false
+  return true
+}
 
 function samePoint(a: Position, b: Position) {
   return a.longitude === b.longitude && a.latitude === b.latitude
@@ -18,20 +26,44 @@ function geometry({ from, to }: Entry): LineString | MultiLineString | Point {
 export class RouteSource {
   private current = new Map<string, Entry>()
   private next = new Map<string, Entry>()
-  private occurrences = new Map<string, number>()
+  private repeats = new Map<string, number>()
+  private paths = new WeakMap<Position[], JourneyPath>()
 
   put(key: string, from: Position, to: Position | undefined, properties: Properties) {
+    this.insert('0:' + key, { from, to, properties })
+  }
+
+  private insert(key: string, entry: Entry) {
     // Parallel services between the same endpoints can share the logical key.
-    const n = this.occurrences.get(key) ?? 0
-    this.occurrences.set(key, n + 1)
-    this.next.set(n + ':' + key, { from, to, properties })
+    if (this.next.has(key)) {
+      const n = (this.repeats.get(key) ?? 0) + 1
+      this.repeats.set(key, n)
+      key = n + key.slice(1)
+    }
+    this.next.set(key, entry)
   }
 
   // Only the current leg depends on the interpolated position. A finished
   // or future leg retains its endpoints, id and cached MapLibre geometry.
   journey(id: string, path: Position[], leg: number, position: Position, style: Properties) {
+    // A movement update keeps its path until a reroute. Reuse feature ids
+    // and unchanged entries even when one formation moves on a long route.
+    let cached = this.paths.get(path)
+    if (!cached || cached.id !== id || !sameStyle(cached.style, style)) {
+      cached = { id, style: { ...style }, segments: [] }
+      this.paths.set(path, cached)
+    }
+    const { segments } = cached
     const segment = (index: number, from: Position, to: Position, completed: boolean) => {
-      if (!samePoint(from, to)) this.put(id + '/' + index + '/' + Number(completed), from, to, { ...style, completed })
+      if (samePoint(from, to)) return
+      const slot = 2 * index + Number(completed)
+      let saved = segments[slot]
+      if (!saved || saved.entry.from !== from || saved.entry.to !== to) {
+        const key = saved?.key ?? '0:' + id + '/' + index + '/' + Number(completed)
+        const entry = { from, to, properties: { ...style, completed } }
+        saved = segments[slot] = { key, entry }
+      }
+      this.insert(saved.key, saved.entry)
     }
     for (let i = 0; i + 1 < path.length; i++) {
       if (i !== leg) segment(i, path[i]!, path[i + 1]!, i < leg)
@@ -59,13 +91,13 @@ export class RouteSource {
     }
     this.current = this.next
     this.next = new Map()
-    this.occurrences.clear()
+    this.repeats.clear()
   }
 
   private hasRetainedGeometry() {
     for (const [id, entry] of this.next) {
       const old = this.current.get(id)
-      if (old && sameGeometry(old, entry)) return true
+      if (old === entry || old && sameGeometry(old, entry)) return true
     }
     return false
   }
@@ -76,6 +108,7 @@ export class RouteSource {
     }
     for (const [id, entry] of this.next) {
       const old = this.current.get(id)
+      if (old === entry) continue
       if (!old) {
         const feature: Feature = { type: 'Feature', id, properties: entry.properties, geometry: geometry(entry) }
         ;(diff.add ??= []).push(feature)

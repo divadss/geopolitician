@@ -34,6 +34,8 @@ const stress = process.argv.includes('--repeat-500') ? [100, 500, 500, 500, 500,
     : process.argv.includes('--large') ? [100, 500, 1000] : null
 if (details && (push || stress)) throw new Error('--countries uses 20 individually selected HTTP views')
 const war = process.argv.includes('--war')
+const coalition = process.argv.includes('--coalition')
+if (coalition && war) throw new Error('Choose either --coalition or --war')
 const option = (name, fallback) => {
   const arg = process.argv.find(item => item.startsWith('--' + name + '='))
   if (!arg) return fallback
@@ -44,9 +46,10 @@ const option = (name, fallback) => {
 const steps = option('steps', 5)
 const days = option('days', 0)
 const counts = stress ?? Array(steps + 1).fill(countries.length)
-const prepare = war || days ? async (root, database) => {
+const prepare = war || coalition || days ? async (root, database) => {
+  const profile = coalition ? 'coalition' : war ? 'world' : 'control'
   execFileSync('dotnet', ['src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll',
-    'seed-war', 'data/scenarios/00-world.json', war ? 'world' : 'control', '2000', String(days), database],
+    'seed-war', 'data/scenarios/00-world.json', profile, '2000', String(days), database],
   { cwd: root, stdio: 'inherit' })
 } : undefined
 const stop = await startServer({ projects: [{ use: { baseURL, storageState } }] }, prepare)
@@ -141,7 +144,7 @@ async function wave(token, status, commandStarted, commandFinished, kind) {
 }
 
 try {
-  admin = await request.newContext({ baseURL, storageState, timeout: war ? 360000 : 90000 })
+  admin = await request.newContext({ baseURL, storageState, timeout: war || coalition ? 360000 : 90000 })
   const { csrfToken } = await (await admin.get('/api/v1/session')).json()
   async function command(kind) {
     const result = await admin.post(path + '/commands', {

@@ -240,6 +240,36 @@ test('moving an active leg retains adjacent geometry and a complete reroute uses
   expect(changes).toHaveLength(2)
 })
 
+test('a shared route can change style, advance and retain parallel movement IDs', () => {
+  const changes = []
+  const source = { updateData: diff => changes.push(diff) }
+  const lines = new RouteSource()
+  const at = longitude => ({ longitude, latitude: 0 })
+  const path = [0, 10, 20, 30].map(at)
+  const style = { color: 'blue', selected: true }
+  const draw = (leg, position) => {
+    for (let i = 0; i < 2; i++) lines.journey('unit', path, leg, at(position), style)
+    lines.publish(source)
+  }
+  draw(0, 5)
+  draw(0, 5)
+  expect(changes).toHaveLength(1)
+  const ids = changes[0].add.map(f => f.id)
+  expect(new Set(ids).size).toBe(8)
+  style.color = 'red'
+  delete style.selected
+  draw(0, 5)
+  expect(changes[1].update).toEqual(ids.map(id => ({
+    id, addOrUpdateProperties: [{ key: 'color', value: 'red' }], removeProperties: ['selected'],
+  })))
+  draw(1, 15)
+  expect(changes[2].remove).toEqual([ids[1], ids[5]])
+  expect(changes[2].add.map(f => f.geometry.coordinates)).toEqual([[[10, 0], [15, 0]], [[10, 0], [15, 0]]])
+  expect(changes[2].update.map(edit => edit.id)).toEqual([ids[0], ids[2], ids[4], ids[6]])
+  draw(1, 15)
+  expect(changes).toHaveLength(3)
+})
+
 test('screen index matches exhaustive collision checks at cell boundaries', () => {
   const index = new ScreenIndex()
   const items = Array.from({ length: 160 }, (_, i) => ({ x: (i * 197 % 720) - 200, y: (i * 73 % 910) - 350, w: i % 38, h: i % 19 }))

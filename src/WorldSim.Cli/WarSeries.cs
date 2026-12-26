@@ -19,7 +19,8 @@ internal static class WarSeries
         new("strait", "CHN", "TWN", 365), new("islands", "ARG", "GBR", 365),
         new("alliance", "RUS", "POL", 365), new("pacific", "RUS", "USA", 730, ["CHN"]),
         new("world", "RUS", "USA", 730, ["CHN", "PRK", "IND", "BRA", "IRN", "MEX", "EGY", "ZAF"],
-            ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730)
+            ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730),
+        new("coalition", "RUS", "USA", 365)
     ];
 
     internal static int Seed(string[] args)
@@ -58,8 +59,9 @@ internal static class WarSeries
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
-        if (args[2] != "control") state = Declare(scenario, engine, state, Cases.Single(x => x.Name == args[2]), []);
-        SimulationProfile.Run(engine, days, state);
+        var ids = new HashSet<string>();
+        if (args[2] != "control") state = Declare(scenario, engine, state, Cases.Single(x => x.Name == args[2]), ids);
+        SimulationProfile.Run(engine, days, state, args[2] == "coalition" ? (scenario, ids.Single()) : null);
         return 0;
     }
 
@@ -228,6 +230,18 @@ internal static class WarSeries
 
     private static WorldState Declare(Scenario scenario, WorldEngine engine, WorldState world, Case c, HashSet<string> ids)
     {
+        // A single large conflict exercises joint planning and intelligence
+        // sharing differently from the separate declarations in "global".
+        if (c.Name == "coalition")
+        {
+            var partners = scenario.Countries.Select(x => x.Id).Where(id => id != c.Actor && id != c.Enemy)
+                .Order(StringComparer.Ordinal).ToArray();
+            c = c with
+            {
+                Attack = [.. partners.Where((_, i) => i % 2 == 0)],
+                Defence = [.. partners.Where((_, i) => i % 2 != 0)]
+            };
+        }
         var regions = scenario.Countries.Single(x => x.Id == c.Enemy).Regions.Select(r => r.Id).ToHashSet();
         var network = scenario.Security!.FormationNetwork!;
         var routes = new FormationRoutes(scenario, network);
