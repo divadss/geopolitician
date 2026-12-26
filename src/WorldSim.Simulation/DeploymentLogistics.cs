@@ -54,6 +54,11 @@ internal static class DeploymentLogistics
 
     public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && (mission.Lift != null || formation.Home != mission.RegionId);
 
+    // A recall releases the front, not the soldiers or the transport.
+    // Keep counting the column in IsAway until the return is complete.
+    internal static FormationMission? CommittedMission(ArmyFormation formation) =>
+        formation.Mission is { Lift.Returning: true } ? null : formation.Mission;
+
     // A ground order is not proof of arrival. A disembarked formation keeps
     // its administrative home on the map and its actual station in the mission.
     internal static bool PresentAt(ArmyFormation group, string battle, string region) =>

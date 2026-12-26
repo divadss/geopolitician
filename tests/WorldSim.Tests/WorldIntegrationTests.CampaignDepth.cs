@@ -138,6 +138,46 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void IslandReliefCanReplaceARecalledColumnWithinItsAllocation()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var force = state.Defense.Single(d => d.CountryId == "GBR");
+        var policy = Scenario.Security!.Defense.Single(d => d.CountryId == "GBR").Logistics!;
+        var front = new FormationFront("island", "FLK", "GBR", .2, true, true, Opponent: "ARG");
+        var calendar = new OverseasCalendar(Scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var day = new MovementDay(Scenario, state, countries, world.Date, null, null);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var sent = calendar.Move(force, [], day, policy, true, day.Date, events, [front]);
+        var opening = ArmyFormations.For(sent.Composition!);
+        var outbound = Assert.Single(opening, g => g.Mission?.BattleId == "relief/island");
+        var lift = outbound.Mission!.Lift! with { Remaining = 6, Returning = true, LandingBattle = null };
+        var recalled = outbound with { Mission = outbound.Mission with { Lift = lift } };
+        var composition = sent.Composition! with { Formations = opening.Replace(outbound, recalled) };
+
+        void Check(int allocation)
+        {
+            var tomorrow = new MovementDay(Scenario, state, countries, world.Date.AddDays(1), null, null);
+            var theatre = new TheatreBudget("war", "Major", 400, allocation, 0, [new("island", allocation)], 0, null);
+            var unit = sent with { Composition = composition, Deployment = new(0, 0, 0, 400, [theatre]) };
+            var next = calendar.Move(unit, [], tomorrow, policy, true, tomorrow.Date, events, [front]);
+            var groups = ArmyFormations.For(next.Composition!);
+            Assert.Equal(opening.Sum(g => g.Personnel), groups.Sum(g => g.Personnel));
+            Assert.Contains(groups, g => g.Id == recalled.Id && g.Mission?.Lift is { Returning: true, Remaining: 5 });
+            var assigned = groups.Where(g => g.Mission?.Lift is { Returning: false, LandingBattle: "island" }).Sum(g => g.Personnel);
+            if (allocation > 0) Assert.InRange(assigned, 1, allocation);
+            else
+            {
+                Assert.Equal(0, assigned);
+                Assert.Contains(tomorrow.Blocks(force.CountryId, theatre), b => b.Reason == "National allocation");
+            }
+        }
+        Check(0);
+        Check(Math.Min(100, outbound.Personnel));
+    }
+
+    [Fact]
     public void OverseasRescueAndTransportRespondToAvailableEscorts()
     {
         var good = ConflictRecoveryCalendar.RescueAccess(90, 1, .2, 20, 1, 0);

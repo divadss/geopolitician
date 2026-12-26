@@ -1043,6 +1043,19 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Block("Minimum convoy size");
                         continue;
                     }
+                    var theatre = convoys.Theatre(force.Deployment, c.Id, c.LandingBattle);
+                    var available = theatre == null ? int.MaxValue :
+                        theatre.Allocated - convoys.Sent(c.Id, c.LandingBattle, theatre);
+                    if (available < minimum)
+                    {
+                        Block("National allocation");
+                        continue;
+                    }
+                    if (staged == null && free < minimum)
+                    {
+                        Block("Sustainment limit");
+                        continue;
+                    }
                     var home = staged;
                     ImmutableArray<string> approach = [];
                     if (home == null)
@@ -1070,12 +1083,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         var sent = convoys.Sent(c.Id, c.LandingBattle, null);
                         count = Math.Min(count, capacity / Math.Max(1, c.Initiators.Length) - sent);
                     }
-                    var theatre = convoys.Theatre(force.Deployment, c.Id, c.LandingBattle);
-                    if (theatre != null)
-                    {
-                        var sent = convoys.Sent(c.Id, c.LandingBattle, theatre);
-                        count = Math.Min(count, theatre.Allocated - sent);
-                    }
+                    count = Math.Min(count, available);
                     if (!approach.IsEmpty && day.Marches is { } roads)
                         count = Math.Min(count, (int)(approach.Min(roads.Capacity) / 2));
                     if (bridge && day.Marches is { } board && !gateway.Road.IsEmpty)
@@ -1120,7 +1128,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     }
                     if (count < minimum)
                     {
-                        Block(free < 1 ? "Sustainment limit" : "Minimum convoy size");
+                        Block("Minimum convoy size");
                         continue;
                     }
                     if (bridge) bridgeLift.Book(flying, count * routeLoad);
