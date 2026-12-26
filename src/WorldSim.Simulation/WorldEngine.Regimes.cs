@@ -5,6 +5,25 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // Faction.Defection is a fraction of the local garrison. Summing those
+    // fractions over districts made a small outpost count as a whole army.
+    internal static double DefectionShare(DefenseState? force, IEnumerable<Faction> factions)
+    {
+        if (force?.ActivePersonnel is not > 0) return 0;
+        var risk = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var group in factions)
+            if (group.Host == force.CountryId && group.Defection > risk.GetValueOrDefault(group.Region))
+                risk[group.Region] = Math.Min(1, group.Defection);
+        if (risk.Count == 0) return 0;
+        double present = 0, exposed = 0;
+        foreach (var post in ArmyFormations.RegionalPersonnel(force))
+        {
+            present += post.Personnel;
+            exposed += post.Personnel * risk.GetValueOrDefault(post.RegionId);
+        }
+        return exposed / Math.Max(present, force.ActivePersonnel.Value);
+    }
+
     // The party that declared a coalition war can itself be invaded. Use the
     // local opponents and the sovereign of the battlefield, not the original
     // declaration or a contact report from another continent.
@@ -127,7 +146,7 @@ public sealed partial class WorldEngine
             var factions = localFactions[c.Id];
             var strongest = factions.MaxBy(f => f.Control);
             var divided = strongest != null && factions.Any(f => f.Network != strongest.Network);
-            var defection = strongest == null ? 0 : Math.Min(1, factions.Sum(f => f.Defection));
+            var defection = strongest == null ? 0 : DefectionShare(defense.GetValueOrDefault(c.Id), factions);
             ImmutableArray<RegionalClaim> claims = [];
             if (strongest != null || movements.Contains(c.Id) || localWar != null || occupations.Contains(c.Id))
             {

@@ -10,6 +10,24 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("A")]
+    [InlineData("B")]
+    public void DefectionsAffectTheGarrisonInReachOfEachMovement(string country)
+    {
+        var force = new DefenseState(country, 10000, 0, 10, 85, Composition: new([],
+            [new("north", MilitaryBranch.Land, 1000), new("south", MilitaryBranch.Land, 8500)], 500, "test", default),
+            RegionalStaff: [new("north", MilitaryBranch.Joint, 500)]);
+        var local = new Faction("group", country, "north", .6, .4, null, false);
+        var second = local with { Region = "south", Defection = .2 };
+        Assert.Equal(.06, WorldEngine.DefectionShare(force, [local]), 12);
+        Assert.Equal(.23, WorldEngine.DefectionShare(force, [second, local, local]), 12);
+        Assert.Equal(0, WorldEngine.DefectionShare(force, [local with { Host = "other" }]));
+        Assert.Equal(0, WorldEngine.DefectionShare(force, [local with { Region = "vacated" }]));
+        Assert.Equal(0, WorldEngine.DefectionShare(force with { ActivePersonnel = 0 }, [local]));
+        Assert.Equal(0, WorldEngine.DefectionShare(force, []));
+    }
+
+    [Theory]
     [InlineData("CZE")]
     [InlineData("THA")]
     public void RebellionPressureCountsEachExposedDistrictOnceAndExcludesFrozenClaims(string id)
