@@ -137,6 +137,53 @@ public sealed partial class WorldIntegrationTests
         Assert.NotNull(lift.Freight);
     }
 
+    [Theory]
+    [InlineData("USA", "GUM", "CHN", "port-wpi-16950", "US-NY")]
+    [InlineData("GBR", "FLK", "ARG", "port-felixstowe", "GB-LONDON")]
+    public void ReliefReinforcementsUseTroopsAlreadyAtThePortWhenTheFirstShipIsAtSea(
+        string country, string island, string opponent, string port, string inland)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var force = state.Defense.Single(d => d.CountryId == country);
+        var policy = Scenario.Security!.Defense.Single(d => d.CountryId == country).Logistics!;
+        var transport = Scenario.CivilTransport!;
+        var origin = transport.Terminals.Single(t => t.Id == port).RegionId;
+        var scenario = Scenario with
+        {
+            CivilTransport = transport with
+            {
+                Terminals = [.. transport.Terminals.Where(t => t.Id == port || t.RegionId == island && t.Mode == "port")]
+            }
+        };
+        var front = new FormationFront("island", island, country, .2, true, true, Opponent: opponent);
+        var roster = force.Composition!;
+        var other = ArmyFormations.For(roster).Where(g => g.Branch != MilitaryBranch.Land);
+        var count = ArmyFormations.For(roster).Where(g => g.Branch == MilitaryBranch.Land).Sum(g => g.Personnel);
+        var first = new OverseasLift("port", port, 0, 40, 6)
+        {
+            LandingBattle = front.BattleId, VoyageDays = 18, OrderedOn = world.Date.AddDays(-12)
+        };
+        ArmyFormation sailing = new("first", origin, MilitaryBranch.Land, 40,
+            Mission: new("relief/island", island, false, first), DetachmentOf: "coast");
+        ArmyFormation reservists = new("reserve", inland, MilitaryBranch.Land, count - 5040) { ServiceType = "Mobilized" };
+        foreach (var resting in new[] { false, true })
+        {
+            ArmyFormation coastal = new("coast", origin, MilitaryBranch.Land, 5000,
+                RestUntil: resting ? world.Date.AddDays(1) : null);
+            var before = force with { Composition = roster with { Formations = [.. other, coastal, reservists, sailing] } };
+            var day = new MovementDay(scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var next = new OverseasCalendar(scenario).Move(before, [], day, policy, true, day.Date,
+                ImmutableArray.CreateBuilder<WorldEvent>(), [front]);
+            var units = ArmyFormations.For(next.Composition!);
+            var wave = Assert.Single(units, g => g.Id != sailing.Id && g.Mission?.Lift?.LandingBattle == front.BattleId);
+            Assert.Equal(resting ? reservists.Id : coastal.Id, wave.DetachmentOf);
+            Assert.Equal(resting, wave.Mission!.Lift!.Approach is { Length: > 0 });
+            if (!resting) Assert.InRange(wave.Personnel, 10, coastal.Personnel / 5);
+            Assert.Equal(count, units.Where(g => g.Branch == MilitaryBranch.Land).Sum(g => g.Personnel));
+        }
+    }
+
     [Fact]
     public void IslandReliefCanReplaceARecalledColumnWithinItsAllocation()
     {

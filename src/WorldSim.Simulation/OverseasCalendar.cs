@@ -916,10 +916,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     candidates.OrderBy(site => failedSites.Contains((c.Id, site.Id))).ToArray();
                 if (sites.Length == 0) day.BlockDispatch(id, c.LandingBattle ?? c.Id, "No open departure terminal");
                 var reserve = force.Operations?.Reserve ?? .25;
-                var ready = c.Operation == "Relief" && sites.Length != 0 && convoys.Route(c.Id, "port").Count == 0
-                    ? reserves.AtPort(unit => PopulationScope.Separate(id, unit.Home) ? 0 :
-                        Embarkable(unit, detached.GetValueOrDefault(unit.Id), ExpeditionReserve(unit, reserve), true))
-                    : null;
+                Dictionary<string, ArmyFormation>? ready = null;
                 // Keep the normal three choices. If none can load a column,
                 // look beyond disconnected ports and airfields for one viable
                 // route. Every fallback faces the same capacity and access checks.
@@ -1064,7 +1061,15 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     }
                     var home = staged;
                     ImmutableArray<string> approach = [];
-                    if (home == null && reliefWave && ready != null) home = ready.GetValueOrDefault(site.RegionId);
+                    if (home == null && c.Operation == "Relief")
+                    {
+                        // Every wave has to reach the port, even when another
+                        // column is already sailing. Keep the tranche and home
+                        // reserve limits specific to this wave.
+                        ready ??= reserves.AtPort(unit => PopulationScope.Separate(id, unit.Home) ? 0 :
+                            Available(unit, detached.GetValueOrDefault(unit.Id)));
+                        home = ready.GetValueOrDefault(site.RegionId);
+                    }
                     if (home == null)
                         foreach (var candidate in reserves.Ranked(site.RegionId, reliefWave || delivered > 0))
                         {
@@ -1082,7 +1087,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Block("No ready embarkation unit");
                         continue;
                     }
-                    if (reliefWave && ready != null && !approach.IsEmpty &&
+                    if (ready != null && !approach.IsEmpty &&
                         EarlierRelief(sites, siteIndex, approach.Length, ready, port =>
                             failedSites.Contains((c.Id, port.Id)) ? int.MaxValue : DeliveryDays(port, c)))
                     {
@@ -1218,6 +1223,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Mission = new(c.Id, c.Destination ?? (lift.LandingBattle != null ? c.Theatre?.Coast : null) ?? home.Home, !c.Initiators.Contains(id), lift)
                     });
                     Track(groups[^1]);
+                    // A second berth must see the remaining units and detachments.
+                    ready = null;
                     if (staged == null) free -= count;
                     changed = true;
                     departed = true;
