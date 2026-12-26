@@ -60,8 +60,22 @@ internal sealed partial class FieldOperations
         private bool Available(string home, IReadOnlySet<string>? origins) =>
             threatened?.Contains(home) != true && (origins == null || origins.Contains(home));
 
-        internal int Ready(IReadOnlySet<string>? origins = null) =>
-            units.Where(item => Available(item.Unit.Home, origins)).Sum(item => item.Free);
+        internal int Ready(IReadOnlySet<string>? origins = null)
+        {
+            var total = 0;
+            foreach (var (unit, free) in units)
+                if (Available(unit.Home, origins)) total = checked(total + free);
+            return total;
+        }
+
+        internal int ReadyAt(string origin)
+        {
+            if (threatened?.Contains(origin) == true) return 0;
+            var total = 0;
+            foreach (var (unit, free) in units)
+                if (unit.Home == origin) total = checked(total + free);
+            return total;
+        }
 
         // A depot path alone is insufficient. Check actual columns, with the
         // current transit rights. A failed proposal consumes no reserve.
