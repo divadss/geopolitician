@@ -49,7 +49,8 @@ internal static class AssemblyCalendar
         if (state.ElectionCycle?.SuspendedOn != null) return null;
         if (state.Assembly is { } existing)
         {
-            return existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
+            return !existing.Caretaker && existing.Premier == null && existing.Pending == null &&
+                existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
                 existing.Election == profile.Opening.Date &&
                 profile.Opening is { Confidence: { } confidence, Cabinet: { } startingCabinet } &&
                 existing.Cabinet?.SequenceEqual(startingCabinet, StringComparer.Ordinal) == true
@@ -118,12 +119,16 @@ internal static class AssemblyCalendar
             {
                 var rules = state.Institutions?.Government?.Charter ?? definition.Charter;
                 var proposal = PoliticalBallots.Negotiate(politics, assembly, available, majority,
-                    rules?.Procedure.NegativeConfidence == true, PoliticalBallots.IndependentSeats(profile, assembly));
+                    rules?.Procedure.Investiture ?? InvestitureRule.Absolute, PoliticalBallots.IndependentSeats(profile, assembly));
                 var takesOffice = poll.AddDays(Math.Min(proposal.Delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
                 var supported = proposal.Supported(majority, rules);
                 var confidence = proposal.Confidence is { } deal ? deal with { EffectiveOn = takesOffice } : null;
                 assembly = supported
-                    ? assembly with { Pending = new(takesOffice, proposal.Cabinet, Candidate(proposal.Cabinet[0]), confidence) }
+                    ? assembly with
+                    {
+                        Pending = new(takesOffice, proposal.Cabinet, Candidate(proposal.Cabinet[0]), confidence)
+                        { Negotiated = true, Division = proposal.Ballot(takesOffice) }
+                    }
                     : assembly with
                     {
                         Pending = CaretakerMandate.Appointment(takesOffice),
@@ -169,11 +174,36 @@ internal static class AssemblyCalendar
     {
         if (state.Assembly is not { Pending: { } appointment } assembly || appointment.Date != date) return state;
 
+        if (appointment.Negotiated && !CabinetSurvival.CanAppoint(state, definition, assembly, appointment))
+        {
+            var id = ElectionCalendar.EventId(date, "cabinet_formation_failed", definition.Id);
+            events?.Add(new(id, "cabinet_formation_failed", date, definition.Id, null, "Government formation failed",
+                "The proposed cabinet lost its mandate before taking office.", appointment.CauseId));
+            var retaining = appointment.LeadershipChange || state.Institutions?.Government?.Charter?.Procedure.Constructive == true &&
+                assembly.ConfidenceLostOn > assembly.Election && !assembly.Caretaker;
+            if (retaining) return state with { Assembly = assembly with { Pending = null, ConfidenceLostOn = null } };
+            var interim = state with
+            {
+                Assembly = assembly with
+                {
+                    Pending = null,
+                    Confidence = null,
+                    ConfidenceLostOn = date,
+                    Caretaker = true
+                }
+            };
+            return PremierCalendar.FailedNomination(interim, definition, date, events, id, appointment.Nominee.PartyId);
+        }
+
         var nominee = appointment.Nominee;
         var sameParty = assembly.Cabinet is { Count: > 0 } current && nominee.PartyId == current[0];
-        var retain = sameParty && (state.Politics is null ||
+        var retain = sameParty && !appointment.LeadershipChange && (state.Politics is null ||
             nominee.Name == (state.ParliamentaryOffices?.HeadOfGovernment ?? state.NationalOffice)?.Name);
         state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, retain);
+
+        if (appointment.LeadershipChange && state.Politics is { } life &&
+            life.Parties.FirstOrDefault(p => p.Id == nominee.PartyId) is { } party)
+            state = state with { Politics = life with { Power = life.Power with { Leader = party.Leader, Pillar = party.Name } } };
 
         var explanation = appointment.Caretaker && appointment.Confidence == null ? "An interim cabinet took office pending a majority." :
             appointment.Caretaker ? "An independent technocratic cabinet took office." : appointment.Parties.Count == 1
@@ -191,6 +221,7 @@ internal static class AssemblyCalendar
                 Cabinet = appointment.Parties,
                 Pending = null,
                 Confidence = appointment.Confidence,
+                Investiture = appointment.Division,
                 Caretaker = appointment.Caretaker,
                 ConfidenceLostOn = appointment.Caretaker ? assembly.ConfidenceLostOn : null
             },

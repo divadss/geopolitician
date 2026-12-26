@@ -5,6 +5,14 @@ export const assent: Record<string, string> = {
   ThreeFifths: 'Override by three fifths', TwoThirds: 'Override by two thirds',
   Absolute: 'Absolute veto', Judicial: 'Constitutional review',
 }
+export const investiture: Record<string, string> = {
+  Absolute: 'Majority of all members', Present: 'Majority of members present',
+  Cast: 'More votes for than against', NoMajorityAgainst: 'No opposing majority',
+  NoInitialVote: 'No mandatory vote on appointment',
+  Convention: 'Appointment by convention, confidence tested in parliament',
+  SecondBallot: 'Absolute majority, then a simple majority in a second ballot',
+  TwoFifths: 'Majority present and at least two fifths of all members',
+}
 export const dissolution: Record<string, string> = {
   Fixed: 'Fixed parliamentary term', FailedConfidence: 'Only after loss of confidence',
   Discretionary: 'At the discretion of the head of state',

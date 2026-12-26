@@ -97,6 +97,15 @@ internal static class CharterDraft
         };
         var parliamentary = model is ExecutiveModel.Parliamentary or ExecutiveModel.Dual;
         var replace = parliamentary && effectiveChecks > 55 && draw("constructive confidence") < .30;
+        var investiture = !parliamentary ? (InvestitureRule?)null :
+            replace || effectiveChecks <= 35 ? InvestitureRule.Absolute :
+            draw("confidence requirement") switch
+            {
+                < .20 => InvestitureRule.NoMajorityAgainst,
+                < .50 => InvestitureRule.Cast,
+                < .65 => InvestitureRule.Present,
+                _ => InvestitureRule.Absolute
+            };
         var consent = religious ? AssentRule.Formal :
             model == ExecutiveModel.Presidential ? effectiveChecks > 65 ? AssentRule.ThreeFifths : AssentRule.TwoThirds :
             model == ExecutiveModel.Dual ? AssentRule.Majority :
@@ -121,9 +130,10 @@ internal static class CharterDraft
             Articles = new(Assent: consent, Dissolution: dissolution, Constructive: replace,
                 AppropriationMonths: model == ExecutiveModel.Presidential && effectiveChecks >= 55 &&
                     draw("appropriation limits") < .25 ? 2 : null,
-                GuardianReview: religious,
+                GuardianReview: religious, NegativeConfidence: investiture == InvestitureRule.NoMajorityAgainst,
                 Deployment: model == ExecutiveModel.Directory || religious ? WarApproval.Council :
                     effectiveChecks > 62 ? WarApproval.Prior : effectiveChecks < 25 ? WarApproval.Executive : WarApproval.Review)
+            { Investiture = investiture }
         };
     }
 

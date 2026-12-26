@@ -13,6 +13,7 @@ const s = computed(() => props.report.summary)
 const p = computed(() => props.report.procedure)
 const e = computed(() => props.report.emergency)
 const l = computed(() => props.report.legislature)
+const ballot = computed(() => props.report.investiture)
 const r = computed(() => props.report.ratification)
 const crown = computed(() => props.report.crown)
 const committee = computed(() => props.report.committee)
@@ -147,8 +148,20 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
           <dt>{{ t('Minimum interval') }}</dt><dd>{{ months(p.dissolutionInterval) }}</dd>
         </div>
         <div v-if="report.confidence">
-          <dt>{{ t('Parliamentary confidence') }}</dt>
-          <dd>{{ t(p.negativeConfidence ? 'No opposing majority' : 'Majority required') }}</dd>
+          <dt>{{ t('Taking office') }}</dt>
+          <dd>{{ translated(p.investiture, law.investiture) }}</dd>
+        </div>
+        <div v-if="ballot">
+          <dt>{{ t('Last investiture') }} · {{ t(ballot.on) }}</dt>
+          <dd>
+            {{ translated(ballot.rule, law.investiture) }}<template v-if="ballot.secondBallot"> · {{ t('Second ballot') }}</template>
+            <br>{{ t('For') }} {{ ballot.votes.yes }} · {{ t('Against') }} {{ ballot.votes.no }}
+            <template v-if="ballot.votes.abstain"> · {{ t('Abstained') }} {{ ballot.votes.abstain }}</template>
+            <template v-if="ballot.votes.absent"> · {{ t('Absent') }} {{ ballot.votes.absent }}</template>
+          </dd>
+        </div>
+        <div v-if="report.confidence && p.negativeConfidence">
+          <dt>{{ t('Motion of no confidence') }}</dt><dd>{{ t('Majority of all members') }}</dd>
         </div>
         <div v-if="report.confidence"><dt>{{ t('Constructive vote of no confidence') }}</dt><dd>{{ yes(p.constructive) }}</dd></div>
         <div><dt>{{ t('Impeachment') }}</dt><dd>{{ yes(p.impeachment) }}</dd></div>

@@ -65,7 +65,7 @@ internal static class LegislativeConsent
         var chamber = c.Assembly!;
         var rules = g.Charter!;
         var divided = g.Influence?.Relationship is ExecutiveRelationship.DividedLegislature or ExecutiveRelationship.Cohabitation;
-        var pending = chamber.Pending != null || chamber.Caretaker;
+        var pending = chamber.Pending is { LeadershipChange: false } || chamber.Caretaker;
         var caretakerUntil = CaretakerMandate.Expires(chamber);
         var dissolved = c.ElectionCycle?.EarlyElectionCalledOn ?? last?.Dissolved;
         var rejected = false;

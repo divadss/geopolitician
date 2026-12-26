@@ -44,12 +44,16 @@ export interface ConstitutionalReport {
     assent: string; dissolution: string; dissolutionInterval: number; constructive: boolean
     impeachment: boolean; appropriationMonths: number | null; indirectYears: number
     emergencyTerm: number; renewals: number; deployment: string; reviewMonths: number
-    guardianReview: boolean; negativeConfidence: boolean
+    guardianReview: boolean; negativeConfidence: boolean; investiture: string
   }
   confidence: boolean; warChamber: string; ratificationDays: number | null; territorialDefence: boolean
   head: string | null; cabinet: string | null; relationshipMonths: number | null
   friction: number | null; securityShare: number | null; communityVeto: boolean; chiefs: string
   mandatoryBallot: boolean; excluded: number; oligarchic: boolean; districts: number; constituent: boolean
+  investiture?: {
+    on: string; rule: string; secondBallot: boolean
+    votes: { total: number; yes: number; no: number; abstain: number; absent: number }
+  } | null
   premier?: {
     formationDays: number; stage: 'Poll' | 'Runoff' | 'Formation' | null; due: string | null
     first: string | null; second: string | null

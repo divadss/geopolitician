@@ -112,7 +112,7 @@ internal static class CharterBallot
             {
                 var majority = size / 2 + 1;
                 var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority,
-                    order.Charter?.Procedure.NegativeConfidence == true);
+                    order.Charter?.Procedure.Investiture ?? InvestitureRule.Absolute);
                 var cabinet = negotiation.Cabinet;
                 var premier = negotiation.Supported(majority, order.Charter) ? parties.First(p => p.Id == cabinet[0]) : null;
                 var first = order.PartyTerms == 0;
@@ -132,7 +132,7 @@ internal static class CharterBallot
                 }
                 else if (first || settlement == null)
                 {
-                    chamber = chamber with { Cabinet = cabinet, Confidence = support };
+                    chamber = chamber with { Cabinet = cabinet, Confidence = support, Investiture = negotiation.Ballot(date) };
                     var retain = premier.Id == order.GoverningParty;
                     order = order with { GoverningParty = premier.Id, PartyTerms = retain ? order.PartyTerms + 1 : 1 };
                     result = result with
@@ -151,6 +151,7 @@ internal static class CharterBallot
                         Pending = new(appointed, cabinet,
                         new(null, premier.Id, premier.Name), support is { } agreement ? agreement with { EffectiveOn = appointed } : null,
                             ElectionCalendar.EventId(date, "constitutional_poll", state.Id))
+                        { Negotiated = true, Division = negotiation.Ballot(appointed) }
                     };
                 }
             }
@@ -174,7 +175,9 @@ internal static class CharterBallot
     {
         if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
         {
+            var term = state.GovernmentTerm;
             state = AssemblyCalendar.Appoint(state, definition, date, events);
+            if (state.GovernmentTerm == term) return state;
             AssemblyCalendar.AnnounceConfidence(state, definition, date, events);
             var id = pending.Caretaker ? null : pending.Nominee.PartyId;
             order = order with { GoverningParty = id, PartyTerms = order.GoverningParty == id ? order.PartyTerms + 1 : 1 };

@@ -8,8 +8,13 @@ internal static partial class PoliticalBallots
 {
     internal static bool Vacant(string id) => AssemblyState.Vacant(id);
 
-    internal static int Occupied(AssemblyState chamber) =>
-        chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);
+    internal static int Occupied(AssemblyState chamber)
+    {
+        var occupied = 0;
+        foreach (var (id, seats) in chamber.Seats)
+            if (!Vacant(id)) occupied += seats;
+        return occupied;
+    }
 
     internal static PoliticalSystem Apply(PoliticalSystem system, ElectoralAct? act, DateOnly poll) =>
         act == null || act.EffectiveFrom > poll ? system : system with

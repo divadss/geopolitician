@@ -102,23 +102,40 @@ internal sealed partial class PoliticalMonth
         var opposition = Adjust(a.Opposition, 12 + .45 * (100 - reputation) +
             .22 * Math.Abs(p.Program.Progress - axes.SocialProgress) + (a.Character == "Populist" ? 10 : 0), .04);
         var wings = BuildWings(p, power, a);
-        if (country.Id == "JPN" && p.Id == "JP13" && Draw("faction finance") < .004 + .01 * power.Patronage / 100)
+        var scandal = !civic && government && gifts > 0 && power.Competition >= 35 &&
+            state.Assembly is { } house && house.Seats.GetValueOrDefault(p.Id) > 0 &&
+            house.Seats[p.Id] * 5 >= PoliticalBallots.Occupied(house) &&
+            Draw("faction finance" + p.Id) < .001 + .006 * power.Patronage / 100 * power.Corruption / 100;
+        if (scandal)
         {
-            var faction = Array.FindIndex(wings, w => w == wings.MaxBy(t => t.Share));
+            var faction = Array.IndexOf(wings, wings.MaxBy(t => t.Share));
             wings[faction] = wings[faction] with { Loyalty = Score(wings[faction].Loyalty - 20), Rank = 0 };
             reputation = Score(reputation - 12);
             Record("Party scandal", p.Name + " · " + wings[faction].Name, true);
         }
         var leader = p.Leader;
         var congress = a.Congress;
-        if (!civic && date.Month == 1 && (leader.Health < 25 || leader.Age > 81 ||
-            (date.Year - (congress?.Held ?? a.Since).Year >= (power.Competition < 40 ? 5 : 4)) ||
-            Draw("congress" + p.Id) < (100 - p.Cohesion) / 550))
+        var chair = !civic && p.Admitted && government && state.Assembly?.Cabinet is { Count: > 0 } holders && holders[0] == p.Id &&
+            CabinetSurvival.ParliamentChooses(state, state.Institutions?.Government?.Charter ?? country.Charter);
+        var last = congress?.Held ?? a.Since;
+        var months = (date.Year - last.Year) * 12 + date.Month - last.Month;
+        var challenge = chair && Draw("caucus confidence" + p.Id) < CabinetSurvival.Challenge(p, state.GovernmentSupport,
+            opposition, reputation, scandal ? 1 : 0, Previous?.Pact.Disputes ?? 0, months, Representation?.LeadershipVote == true);
+        if (!civic && (challenge || date.Month == 1 && (leader.Health < 25 || leader.Age > 81 ||
+            (date.Year - last.Year >= (power.Competition < 40 ? 5 : 4)) ||
+            Draw("congress" + p.Id) < (100 - p.Cohesion) / 550)))
         {
             var winner = wings.MaxBy(w => w.Share)!;
             var challenger = winner.Candidate;
             var votes = Score(44 + .34 * p.Cohesion + .28 * (reputation - 50) - .36 * (winner.Share - 30)
                 + 36 * (Draw("delegates" + p.Id) - .5));
+            if (chair)
+            {
+                var loss = Math.Clamp((p.Base - p.Poll) / Math.Max(5, p.Base), 0, 1);
+                var pressure = Math.Max(0, 50 - state.GovernmentSupport) * .32 + .15 * opposition +
+                    Math.Min(8, months / 8d) + loss * 10 + (challenge ? 8 : 0) + (scandal ? 9 : 0);
+                votes = Score(votes - pressure);
+            }
             if (leader.Health < 25 || leader.Age > 81) votes = 0;
             if (votes < 50)
             {
@@ -185,23 +202,29 @@ internal sealed partial class PoliticalMonth
 
     private PartyWing[] BuildWings(PoliticalParty party, PowerBalance power, PartyOrganization a)
     {
-        string[] labels = power.Competition < 30 ? ["Reformers", "Traditionalists", "Technocrats"]
-            : ["Reformers", "Traditionalists", "Regional delegates"];
-        if (country.Id == "JPN" && party.Id == "JP13") labels = ["Kōchikai", "Heisei Kenkyūkai", "Seiwa Seisaku Kenkyūkai"];
+        var historical = country.Assembly?.Parties.GetValueOrDefault(party.Id)?.Wings;
         var result = new PartyWing[3];
         for (var i = 0; i < 3; i++)
         {
             var old = a.Wings.ElementAtOrDefault(i);
             var patron = power.Blocs[i switch { 0 => 5, 1 => 0, _ => power.Competition < 30 ? 3 : 2 }];
-            var candidate = old?.Candidate ?? Person(party.Id + labels[i], outgoing: party.Leader.Name).Name;
+            var name = historical?[i] ?? i switch
+            {
+                0 => "Reformers",
+                1 => "Traditionalists",
+                _ => power.Competition < 30 ? "Technocrats" : "Regional delegates"
+            };
+            var candidate = old?.Candidate ?? Person(party.Id + name, outgoing: party.Leader.Name).Name;
             var rank = old?.Rank ?? 0;
             if (date.Month == 1 && rank < 3 && Draw("promotion" + party.Id + i) < .35 + patron.Influence / 240) rank++;
             var ideal = i switch { 0 => party.ReformWing, 1 => 100 - party.ReformWing, _ => party.Program.Devolution };
             var loyalty = Adjust(old?.Loyalty ?? 55, .4 * patron.Loyalty + .6 * party.Cohesion - rank * 4, .11);
             var share = Adjust(old?.Share ?? 33, 6 + .38 * ideal + .23 * patron.Influence + rank * 3, .11);
-            result[i] = new(labels[i], share, candidate, rank, patron.Name, loyalty);
+            result[i] = new(name, share, candidate, rank, patron.Name, loyalty);
         }
-        var total = result.Sum(w => w.Share);
-        return [.. result.Select(w => w with { Share = 100 * w.Share / total })];
+        var total = result[0].Share + result[1].Share + result[2].Share;
+        for (var i = 0; i < result.Length; i++)
+            result[i] = result[i] with { Share = 100 * result[i].Share / total };
+        return result;
     }
 }

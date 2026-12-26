@@ -33,7 +33,7 @@ internal static class CaretakerMandate
         int independents = 0)
     {
         if (seats.Provisional || !seats.Caretaker || seats.Pending != null || Supported(seats, date) ||
-            charter?.Confidence != true || country.NextElection <= date.AddDays(1) ||
+            charter?.Confidence != true || charter.Representation?.Premier != null || country.NextElection <= date.AddDays(1) ||
             country.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null })
             return null;
         var eligible = parties.Where(p => p.Admitted && seats.Seats.GetValueOrDefault(p.Id) > 0 &&
@@ -42,12 +42,13 @@ internal static class CaretakerMandate
         if (eligible.Length == 0) return null;
         var majority = PoliticalBallots.Occupied(seats) / 2 + 1;
         var proposal = PoliticalBallots.Negotiate(previous with { Parties = parties }, seats,
-            [.. eligible.Select(p => p.Id)], majority, charter.Procedure.NegativeConfidence, independents);
+            [.. eligible.Select(p => p.Id)], majority, charter.Procedure.Investiture, independents);
         if (!proposal.Supported(majority, charter)) return null;
         var assumes = date.AddDays(Math.Max(1, proposal.Delay));
         if (assumes >= country.NextElection) return null;
         var premier = eligible.First(p => p.Id == proposal.Cabinet[0]);
         return new(assumes, proposal.Cabinet, new(premier.Leader.Name, premier.Id, premier.Name),
-            proposal.Confidence is { } support ? support with { EffectiveOn = assumes } : null);
+            proposal.Confidence is { } support ? support with { EffectiveOn = assumes } : null)
+        { Negotiated = true, Division = proposal.Ballot(assumes) };
     }
 }

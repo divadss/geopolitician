@@ -31,7 +31,7 @@ internal static class InstitutionalReview
     {
         if (g.Suspended) return ExecutiveRelationship.Suspended;
         var assembly = c.Assembly;
-        if (charter.Confidence && (assembly is { Caretaker: true } or { Pending: not null } ||
+        if (charter.Confidence && (assembly is { Caretaker: true } or { Pending.LeadershipChange: false } ||
             g.NewConstitution && g.PartyTerms == 0)) return ExecutiveRelationship.Interim;
         if (charter.Executive == ExecutiveModel.Directory || charter.Head == HeadSelection.Collective)
             return ExecutiveRelationship.Collective;

@@ -1,0 +1,98 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void CabinetSurvivalUsesActualBallotsRatherThanAPluralitySeatBonus()
+    {
+        var c = RegimeCountry("GBR");
+        var p = c.Politics!.Parties[0] with { Base = 41, Poll = 48 };
+        var chamber = c.Assembly! with
+        {
+            Ballots = [new("north", 700, 500, new Dictionary<string, long> { [p.Id] = 330, ["others"] = 170 }),
+                new("south", 900, 500, new Dictionary<string, long> { [p.Id] = 320, ["others"] = 180 })
+                {
+                    ListVotes = new Dictionary<string, long> { [p.Id] = 110, ["others"] = 390 }
+                }]
+        };
+        Assert.Equal(4, CabinetSurvival.PollingGain(chamber, [p.Id], [p], 100, 65), 8);
+        Assert.Equal(7, CabinetSurvival.PollingGain(chamber with { Ballots = null }, [p.Id], [p], 100, 65), 8);
+        Assert.Equal(0, CabinetSurvival.PollingGain(chamber, [p.Id, "unidentified"], [p], 100, 65));
+    }
+
+    [Fact]
+    public void CabinetSurvivalDistinguishesInternalPressureFromAChangeOfCabinet()
+    {
+        var c = RegimeCountry("CZE");
+        var party = c.Politics!.Parties[0] with { Cohesion = 80, Base = 30, Poll = 31 };
+        var junior = c.Politics.Parties[1] with { Admitted = true };
+        Assert.Equal(0, CabinetSurvival.Challenge(party, 15, 72, 30, 1, 5, 5, true));
+        var ordinary = CabinetSurvival.Challenge(party, 70, 18, 60, 0, 0, 7, false);
+        var crisis = CabinetSurvival.Challenge(party with { Poll = 9 }, 15, 72, 30, 1, 5, 33, false);
+        Assert.InRange(crisis, ordinary + .1, .35);
+        Assert.Equal(0, CabinetSurvival.Withdrawal(junior, party, 8, 100, 15, 70, 2, 345, true));
+        var stable = CabinetSurvival.Withdrawal(junior, party, 8, 100, 83, 4, 12, 700, false);
+        var disputes = CabinetSurvival.Withdrawal(junior, party, 8, 100, 23, 100, 36, 152, true);
+        Assert.InRange(disputes, stable + .1, .35);
+        Assert.Equal(1, CabinetSurvival.Withdrawal(junior, party, 0, 100, 83, 0, 8, 540, false));
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("JPN")]
+    [InlineData("GBR")]
+    public void CabinetSurvivalTransfersOfficeOnlyAfterAWinningPartyVoteAndInvestiture(string id)
+    {
+        var country = RegimeCountry(id);
+        var def = Scenario.Countries.Single(d => d.Id == id);
+        var law = country.Institutions!.Government!.Charter!;
+        var house = country.Assembly!;
+        var lead = country.Politics!.Parties.Single(p => p.Id == house.Cabinet![0]);
+        var date = new DateOnly(2000, 4, 1);
+        var rival = lead.Leader with { Name = "new-chair" };
+        var chair = lead with
+        {
+            Admitted = true,
+            Organization = lead.Organization! with { Congress = new(date, "Reformers", 61, rival.Name) },
+            Leader = rival
+        };
+        var state = country with
+        {
+            Assembly = house with
+            {
+                Cabinet = [lead.Id],
+                Seats = new Dictionary<string, int> { [lead.Id] = 53, ["other"] = 47 },
+                Confidence = null
+            },
+            Politics = country.Politics with { Parties = [chair] }
+        };
+        var seats = state.Assembly!;
+        CabinetAppointment? Nominate(ConstitutionalRules rules, AssemblyState a, DateOnly on) =>
+            CabinetSurvival.Replacement(state, rules, [chair], a, on);
+        Assert.Null(Nominate(law, seats, date.AddDays(1)));
+        Assert.Null(Nominate(law, seats with { Caretaker = true }, date));
+        var minority = seats with { Seats = new Dictionary<string, int> { [lead.Id] = 45, ["other"] = 55 } };
+        Assert.Null(Nominate(law, minority, date));
+        Assert.Null(Nominate(law with { Executive = ExecutiveModel.Presidential }, seats, date));
+        Assert.Null(Nominate(law with { Representation = new() { Premier = new() } }, seats, date));
+        var result = Assert.IsType<CabinetAppointment>(Nominate(law, seats, date));
+        Assert.True(result.LeadershipChange);
+        Assert.True(date < result.Date);
+        var transfer = state with { Assembly = seats with { Pending = result with { CauseId = "party-vote" } } };
+        Assert.Same(transfer, AssemblyCalendar.Appoint(transfer, def, date, null));
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = ElectionCalendar.Advance(transfer, def, result.Date, events);
+        Assert.Equal(state.NextElection, next.NextElection);
+        Assert.Equal(state.GovernmentTerm + 1, next.GovernmentTerm);
+        Assert.Equal(state.GovernmentSupport, next.GovernmentSupport);
+        Assert.Equal(seats.Cabinet, next.Assembly!.Cabinet);
+        Assert.Equal(rival, next.Politics!.Power.Leader);
+        Assert.Equal("party-vote", Assert.Single(events, e => e.Type == "cabinet_formed").CauseId);
+        Assert.Null(next.Assembly.Pending);
+        Assert.Same(next, AssemblyCalendar.Appoint(next, def, result.Date, events));
+    }
+}

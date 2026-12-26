@@ -20,7 +20,11 @@ public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyPart
 }
 
 public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffiliated = false,
-    PartyPlatformPeriod? Platform = null);
+    PartyPlatformPeriod? Platform = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Wings { get; init; }
+}
 
 public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, DateOnly? Appointed = null, bool Estimated = false, string? Source = null,
@@ -68,8 +72,21 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PremierContest? Premier { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public InvestitureResult? Investiture { get; init; }
+
     public static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
 }
 
 public sealed record CabinetAppointment(DateOnly Date, IReadOnlyList<string> Parties, ElectionCandidate Nominee,
-    ConfidenceAgreement? Confidence = null, string? CauseId = null, bool Caretaker = false);
+    ConfidenceAgreement? Confidence = null, string? CauseId = null, bool Caretaker = false)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeadershipChange { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public InvestitureResult? Division { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Negotiated { get; init; }
+}
