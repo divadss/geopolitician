@@ -108,3 +108,11 @@ Způsob hlasování, uzavírací klauzule, obnova křesel a povinnost účasti v
 Členové nestranických komor hlasují jednotlivě. U regionálního rozdělení křesel se sčítají mandáty v rámci hospodářských regionů, bez dodatečných míst při změně hranic. Vyžaduje-li zákon další čtení po delegacích, má každá delegace jeden hlas. Obě čtení mohou proběhnout během jediného měsíčního období. Výsledek souhlasu panovníka se vyhodnotí jednou.
 
 U nepřímé volby výkonné hlavy státu se kontroluje, zda volby obnovily i mandáty, ze kterých lze vybírat. Částečná obměna okresních křesel sama neukončuje funkční období. Po dosažení limitu po sobě jdoucích období musí komora vybrat nového držitele. Při rovnosti hlasů se nové kolo koná při dalším projednání.
+
+## Mimořádné pravomoci
+
+Vyhlášení vyžaduje doloženou invazi, ozbrojenou vzpouru s územním ziskem, vážnou potravinovou krizi nebo souběh dlouhé stávky a ztráty kontroly nad bezpečnostními složkami. Samotné nepříznivé průzkumy veřejného mínění nestačí. Když se krizová situace zlepší, mimořádný stav končí i před uplynutím lhůty. Při změně režimu se původní pověření ruší.
+
+Ve výchozím nastavení trvá pověření dva či tři měsíce a lze je dvakrát prodloužit. Jde o modelové lhůty měnitelné v ústavním profilu. Při prodloužení rozhodují podle zřízení mandáty stran, členové kolektivní vlády či panovnická moc. Po zamítnutí nelze nepřetržitý krizový stav každý měsíc vyhlásit znovu pod stejnou záminkou. Při slabém dohledu může exekutiva obejít limit jednou. Takový postup oslabí veřejnou důvěru a občanská práva, zvýší pravděpodobnost ústavní žaloby a může ho ukončit obnovený soudní dohled.
+
+Po dobu účinnosti se část faktického rozhodování přesune k exekutivě. V humanitární a válečné krizi vzroste požadavek na výdaje na pomoc. Skutečné čerpání je omezené stejným rozpočtem, úvěrovou dostupností a schopností státu služby dodat. Datum skončení už do výdajů nepatří. Zkreslené informace mohou zpozdit zjištění místního nedostatku jídla i přípravu rozhodnutí. Spory institucí mohou o měsíc prodloužit jednání o zákonech. Projednání naléhavé pomoci má přednost, pravidla hlasování zůstávají v platnosti.

@@ -104,7 +104,8 @@ internal sealed partial class PoliticalMonth
             }
             if (bill.Status == "Proposed")
             {
-                if (!mandate || !CaretakerMandate.CanVote(assembly, date, bill.Title)) continue;
+                if (!mandate || !CaretakerMandate.CanVote(assembly, date, bill.Title) ||
+                    EmergencyProtocol.AwaitBriefing(order, bill, date)) continue;
                 var division = new Dictionary<string, int>();
                 int yes = 0, upperYes = 0;
                 foreach (var p in parties)
@@ -263,6 +264,8 @@ internal sealed partial class PoliticalMonth
                 var minister = cabinet[bill.Title switch { "Social insurance" or "Healthcare" or "Housing" => 1, "Public investment" or "Education" => 3, "Tax reform" or "Payroll relief" => 0, "Cooperation" or "Trade" => 4, _ => 2 }];
                 var pace = order?.Influence is { } balance ? .72 + .46 * balance.Capacity : 1;
                 if (order?.Legislature?.Appropriations == "Shutdown") pace *= .5;
+                if (order?.Emergency?.Applies(date) == true && bill.Title is "Healthcare" or "Social insurance" or "Public investment")
+                    pace *= 1.25 - .15 * (order.Influence?.Distortion ?? 0);
                 var step = Math.Min(1 - bill.Implementation, pace * (prior?.Direction is { } honeymoon && honeymoon.Term == state.GovernmentTerm &&
                     honeymoon.Party == Incumbent && honeymoon.Distance > 0 && honeymoon.FirstHundred(date) ? 1 + .45 * honeymoon.Power : 1) * (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
                     * (.6 + minister.Integrity / 250) * (1 - .5 * (economy.Funding?.Stress ?? 0)));

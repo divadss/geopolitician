@@ -82,6 +82,7 @@ internal static partial class RegimeCalendar
             var recent = g.LastFraud >= date.AddMonths(-9);
             var capture = country.Politics!.Direction?.Capture ?? 0;
             var severity = Math.Clamp((power.Corruption - 60) / 40 + (recent ? .5 : 0) + .6 * capture +
+                (g.Emergency is { Outcome: EmergencyOutcome.Overridden, Ended: null } ? .64 : 0) +
                 Math.Max(0, g.Protest - 50) / 80, 0, 1);
             if (!active && (severity < .35 || Axes.ExecutiveChecks < 25 ||
                 Draw("constitutional complaint") >= .012 * severity + .002 * Math.Min(6, current.StalledMonths))) return;

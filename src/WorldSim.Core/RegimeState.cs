@@ -69,6 +69,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public string? SuppressedParty { get; init; }
     public bool UnlimitedTerms { get; init; }
     public double ElectoralBias { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EmergencyDeclaration? Emergency { get; init; }
     public int EmergencyMonths { get; init; }
     public int Cooldown { get; init; }
     public string? Candidate { get; init; }

@@ -146,6 +146,22 @@ internal static class InstitutionalReview
                 Parliament = deFacto.Parliament + (seated ? .25 * delegated : 0)
             };
         }
+        var emergency = g.Emergency?.Applies(g.Reviewed) == true && !g.Suspended;
+        var abuse = emergency && g.Emergency!.Outcome == EmergencyOutcome.Overridden;
+        if (emergency)
+        {
+            var transfer = deFacto.Parliament * (abuse ? .40 : .16);
+            var headShare = charter.SovereignExecutive || charter.Executive == ExecutiveModel.Presidential ? 1 :
+                charter.Executive == ExecutiveModel.Dual ? .5 : 0;
+            deFacto = deFacto with
+            {
+                Parliament = deFacto.Parliament - transfer,
+                Head = deFacto.Head + transfer * headShare,
+                Cabinet = deFacto.Cabinet + transfer * (1 - headShare)
+            };
+            if (abuse)
+                trust = trust with { Cabinet = Score(trust.Cabinet - 2), Head = Score(trust.Head - 2 * headShare) };
+        }
         var difference = 0d;
         if (relation == ExecutiveRelationship.Cohabitation &&
             life.Parties.FirstOrDefault(x => x.Id == head) is { } president &&
@@ -171,6 +187,7 @@ internal static class InstitutionalReview
             distortion = Unit(distortion + .0013 * bureau.Concentration +
                 (bureau.LastPurge is { } on && g.Reviewed < on.AddMonths(24) ? .13 : 0));
         }
+        if (abuse) distortion = Unit(distortion + .12);
         var capacity = Unit(.27 + .34 * power.Stability / 100 + .24 * (c.Society?.Administration ?? 50) / 100 +
             .15 * (1 - checks) - .26 * friction - .13 * distortion);
         if (g.Committee is { Vacancy: > 0 }) capacity *= .55;

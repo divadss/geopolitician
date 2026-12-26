@@ -9,7 +9,7 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
     CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
-    ImmutableArray<RegionalClaim> Claims = default);
+    ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false);
 
 internal static partial class RegimeCalendar
 {
@@ -261,6 +261,7 @@ internal static partial class RegimeCalendar
             }
             if (!replaced && !drafting) Investiture();
             if (!replaced && !drafting) Legislature();
+            if (!replaced) EmergencyPowers();
             var life = result.Politics!;
             var balance = life.Power;
             var authority = g.Authority;
@@ -330,11 +331,6 @@ internal static partial class RegimeCalendar
             var bias = Math.Clamp(g.ElectoralBias + .43 * control - .92 * restore, 0, 32);
             if (bias >= 3 && g.ElectoralBias < 3) Record("Electoral commission independence weakened");
             if (bias >= 7 && g.ElectoralBias < 7) Record("Partisan electoral rules");
-            if (emergency && control > .4 && g.EmergencyMonths == 0 && Draw("emergency order") < .12)
-            {
-                Record("Emergency powers expanded");
-                control *= 1.8;
-            }
             if (control > .5 && d.Appointments > .25 && d.Capture < .32 && Draw("staff purge") < .08 &&
                 country.Politics.Parties.FirstOrDefault(p => p.Id == d.Party) is { } ruling &&
                 country.Politics.Ministers.Any(m => m.Party != ruling.Name))
@@ -378,6 +374,36 @@ internal static partial class RegimeCalendar
             if (g.Programme != null) return;
             Shift(.78 * restore - .63 * control, .9 * restore - control * (1 - d.Intent.Press),
                 restore - 1.12 * control * (1 - d.Intent.Courts), .32 * restore - .52 * control * d.Intent.Militarism);
+        }
+
+        private void EmergencyPowers()
+        {
+            var old = g.Emergency;
+            if (old == null && EmergencyProtocol.Threat(input, g, power) == null) return;
+            var order = EmergencyProtocol.Review(result, g, input, date,
+                old is { Ended: null } && old.Expires <= date ? Draw("emergency override") : 1);
+            if (order == old) return;
+            g = g with { Emergency = order };
+            if (order == null) return;
+            if (order.Outcome == EmergencyOutcome.Overridden && old?.Outcome != order.Outcome)
+            {
+                // Continuing without authority damages checks beyond the life
+                // of the decree. Ordinary relief changes no constitutional law.
+                Shift(-.4, -1.6, -1.2);
+                result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 2) };
+            }
+            Record(order.Outcome switch
+            {
+                EmergencyOutcome.Declared when order.Declared == date => "State of emergency declared",
+                EmergencyOutcome.Renewed when order.Renewals != old?.Renewals => "Emergency mandate renewed",
+                EmergencyOutcome.Overridden when old?.Outcome != order.Outcome => "Emergency continued without consent",
+                EmergencyOutcome.Lifted => "Emergency measures lifted",
+                EmergencyOutcome.Refused => "Emergency renewal rejected",
+                EmergencyOutcome.Annulled => "Emergency decree annulled",
+                EmergencyOutcome.TermLimit => "Emergency mandate expired",
+                EmergencyOutcome.Superseded => "Emergency mandate superseded",
+                _ => "Emergency priorities changed"
+            }, "emergency_review");
         }
 
         private void UpdatePressures()
@@ -472,6 +498,7 @@ internal static partial class RegimeCalendar
                 PriorYears = 0,
                 NewConstitution = true,
                 EmergencyMonths = 0,
+                Emergency = null,
                 Candidate = null,
                 CandidateMonths = 0,
                 Programme = null,
