@@ -36,6 +36,35 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NationalProposalsShareOneMorningRosterAndRespectWithdrawalsAndCouncilVotes()
+    {
+        var date = February.Value.Date;
+        var forces = February.Value.Security!.Defense.ToDictionary(f => f.CountryId);
+        foreach (var (id, size) in new[] { ("USA", 5), ("CAN", 7), ("CHN", 11), ("IND", 13), ("BRA", 17) })
+            forces[id] = forces[id] with { ActivePersonnel = size };
+        var front = new BattleState("front", "US-AK", "USA", date, 0, 0, 0, 0, [0]);
+        var war = new DisputeState("war", "war", "USA", "CHN", "", "", 0, 0, date, null, null, "",
+            [front, front with { Score = 50 }], Initiator: "CHN")
+        {
+            Partners = [new("IND", "CHN", "CHN", date, "Joint declaration", true),
+                new("BRA", "USA", "USA", date, "Defensive pact", false, LeftOn: date)],
+            Councils = [new("pact", date, "USA", true, [
+                new("CAN", "USA", WarCoalition.Military, "Treaty", date, 0),
+                new("BRA", "USA", WarCoalition.Military, "Treaty", date, 0)])]
+        };
+        var morning = new ForcePlanning.ReviewIndex([war], forces);
+        Assert.Same(front, morning.Battles(war)![front.Id]);
+        Assert.Equal(24d, morning.Opponents(war, "USA"));
+        Assert.Equal(24d, morning.Opponents(war, "CAN"));
+        Assert.Equal(12d, morning.Opponents(war, "IND"));
+        Assert.Equal(0d, morning.Opponents(war, "BRA"));
+        forces["CAN"] = forces["CAN"] with { ActivePersonnel = 3 };
+        var next = new ForcePlanning.ReviewIndex([war], forces);
+        Assert.Equal(8d, next.Opponents(war, "CHN"));
+        Assert.Equal(12d, morning.Opponents(war, "CHN"));
+    }
+
+    [Fact]
     public void CampaignReviewKeepsLocalVictoriesSeparateByDayAndFrontLine()
     {
         var date = Scenario.Start.AddDays(100);

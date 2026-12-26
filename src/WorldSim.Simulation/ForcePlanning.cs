@@ -38,20 +38,64 @@ internal static class ForcePlanning
         return expedition ? ("Expedition", .02, .12) : ("Border", .01, .08);
     }
 
+    // All national plans use the same morning strength and battle reports.
+    // Build these tables before the parallel proposals, never across days.
+    internal sealed class ReviewIndex
+    {
+        private readonly Dictionary<DisputeState, Roster> rosters = new(ReferenceEqualityComparer.Instance);
+
+        private sealed class Roster
+        {
+            internal readonly Dictionary<string, BattleState> Battles;
+            private readonly Dictionary<string, long> allies = new(StringComparer.Ordinal);
+            private readonly long total;
+
+            internal Roster(DisputeState war, IReadOnlyDictionary<string, DefenseState> forces)
+            {
+                Battles = IndexBattles([war]);
+                foreach (var id in WarProduction.Participants(war))
+                {
+                    if (war.SideOf(id) is not { } side) continue;
+                    var strength = forces.GetValueOrDefault(id)?.ActivePersonnel ?? 0;
+                    allies[side] = allies.GetValueOrDefault(side) + strength;
+                    total += strength;
+                }
+            }
+
+            internal double Opponents(DisputeState war, string country) =>
+                war.SideOf(country) is { } side ? total - allies.GetValueOrDefault(side) : 0;
+        }
+
+        internal ReviewIndex(ReadOnlySpan<DisputeState> wars, IReadOnlyDictionary<string, DefenseState> forces)
+        {
+            foreach (var war in wars)
+                if (war.WarSince != null && war.PeaceOn == null && war.DomesticOpposition == null &&
+                    (war.Partners is { Length: >= 8 } || war.Councils is { Length: > 0 }))
+                    rosters[war] = new(war, forces);
+        }
+
+        internal Dictionary<string, BattleState>? Battles(DisputeState war) => rosters.GetValueOrDefault(war)?.Battles;
+        internal double? Opponents(DisputeState war, string country) => rosters.GetValueOrDefault(war)?.Opponents(war, country);
+    }
+
+    private static Dictionary<string, BattleState> IndexBattles(ReadOnlySpan<DisputeState> wars)
+    {
+        var battles = new Dictionary<string, BattleState>(wars.Length == 1 ? wars[0].Battles.Length : 0, StringComparer.Ordinal);
+        foreach (var conflict in wars)
+            foreach (var battle in conflict.Battles) battles.TryAdd(battle.Id, battle);
+        return battles;
+    }
+
     // One national pool. All requests are evaluated against the same morning roster.
     internal static ForceBudget? Review(DefenseState force, DisputeState[] wars, FormationFront[] fronts,
         IReadOnlyDictionary<string, DefenseState> forces, DateOnly date, RegionalOperations? regions = null,
-        RegionalOperations.Layouts? layouts = null)
+        RegionalOperations.Layouts? layouts = null, ReviewIndex? index = null)
     {
         if (wars.Length == 0 || force.ActivePersonnel is not > 0 || force.Composition == null) return null;
         var active = force.ActivePersonnel.Value;
         var id = force.CountryId;
         var roster = ArmyFormations.For(force.Composition);
-        // A country may be assigned to hundreds of simultaneous theatres.
-        // Index the snapshot once, preserving the first occurrence of a battle.
-        var battles = new Dictionary<string, BattleState>(wars.Length == 1 ? wars[0].Battles.Length : 0, StringComparer.Ordinal);
-        foreach (var conflict in wars)
-            foreach (var battle in conflict.Battles) battles.TryAdd(battle.Id, battle);
+        var battles = (wars.Length == 1 ? index?.Battles(wars[0]) : null) ?? IndexBattles(wars);
         var other = 0;
         var incoming = new List<ArmyFormation>();
         foreach (var unit in roster)
@@ -121,8 +165,9 @@ internal static class ForcePlanning
             // outgrow the routine border guard as real contacts accumulate.
             if (!limited && WarEffort.InheritedFront(war))
                 band = ("Regional", .08, .08 + .26 * WarEffort.Pressure(war));
-            var enemy = group.SelectMany(WarProduction.Participants).Distinct()
-                .Where(e => group.Any(w => w.Opposes(e, id))).Sum(e => (double)(forces.GetValueOrDefault(e)?.ActivePersonnel ?? 0));
+            var enemy = (group.Count() == 1 ? index?.Opponents(war, id) : null) ??
+                group.SelectMany(WarProduction.Participants).Distinct().Where(e => group.Any(w => w.Opposes(e, id)))
+                    .Sum(e => (double)(forces.GetValueOrDefault(e)?.ActivePersonnel ?? 0));
             var danger = member?.Threat ?? 0;
             var exhaustion = member?.Exhaustion ?? 0;
             threat = Math.Max(threat, danger);

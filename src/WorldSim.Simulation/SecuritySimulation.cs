@@ -921,13 +921,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 .Append(w.SideA).Append(w.SideB).Concat(w.Campaign?.Initiators ?? [])
                 .Concat(w.Campaign?.Allies ?? []).Distinct().Select(id => (id, w))).ToLookup(x => x.id, x => x.w);
             var proposed = new ForceBudget?[forces.Length];
+            var reviewIndex = scenario.Id == "world-2000" && activeWars.Length > 0
+                ? new ForcePlanning.ReviewIndex(activeWars, defense) : null;
             var layouts = new RegionalOperations.Layouts();
             void Propose(int i)
             {
                 var force = forces[i];
                 var id = force.CountryId;
                 var wars = scenario.Id == "world-2000" ? warsByCountry[id].ToArray() : [];
-                if (ForcePlanning.Review(force, wars, fronts.GetValueOrDefault(id) ?? [], defense, date, regionalOperations, layouts) is not { } plan) return;
+                if (ForcePlanning.Review(force, wars, fronts.GetValueOrDefault(id) ?? [], defense, date,
+                    regionalOperations, layouts, reviewIndex) is not { } plan) return;
                 if (_defense[id].Logistics is { } transport)
                     plan = plan with { MovementCapacity = DeploymentLogistics.MovementLimit(force with { Deployment = plan }, transport, date) };
                 proposed[i] = plan;
