@@ -42,8 +42,11 @@ public sealed partial class WorldIntegrationTests
         {
             var order = c.Institutions!.Government! with
             {
-                NewConstitution = true, Level = RegimeState.Electoral, Authority = RegimeState.Civil,
-                System = RegimeState.Parliamentary, Form = "Republic",
+                NewConstitution = true,
+                Level = RegimeState.Electoral,
+                Authority = RegimeState.Civil,
+                System = RegimeState.Parliamentary,
+                Form = "Republic",
                 Charter = new(ExecutiveModel.Parliamentary, HeadSelection.Parliament, 10)
             };
             var date = order.Reviewed.AddMonths(3);

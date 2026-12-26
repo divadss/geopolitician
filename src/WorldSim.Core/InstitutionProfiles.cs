@@ -7,14 +7,14 @@ public static class InstitutionProfiles
         if (country.Institutions is { } recorded) return recorded;
         var (competition, checks, liberties) = country.Charter?.Rights is { } rights
             ? (rights.Competition, rights.Checks, rights.Liberties) : country.Regime switch
-        {
-            "Liberal democracy" => (88, 85, 88),
-            "Electoral democracy" or "Parliamentary democracy" or "Federal democracy" => (72, 60, 67),
-            "Electoral autocracy" => (43, 35, 38),
-            "Closed autocracy" => (12, 21, 21),
-            "Interim self-government" => (40, 35, 40),
-            _ => (48, 47, 49),
-        };
+            {
+                "Liberal democracy" => (88, 85, 88),
+                "Electoral democracy" or "Parliamentary democracy" or "Federal democracy" => (72, 60, 67),
+                "Electoral autocracy" => (43, 35, 38),
+                "Closed autocracy" => (12, 21, 21),
+                "Interim self-government" => (40, 35, 40),
+                _ => (48, 47, 49),
+            };
         var publicFinance = Math.Clamp((country.IncomeTaxRate + country.SalesTaxRate) * 1.4 + 0.22, 0.25, 0.85);
         var tax = country.IncomeTaxRate * 100;
         var (form, succession) = country.ParliamentaryProfile?.HeadOfState.Title == "Monarch" ||
