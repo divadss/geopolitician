@@ -14,6 +14,8 @@ from tempfile import TemporaryFile
 
 
 LARGE_WAR = 150
+OPERATION_COLUMNS = ["date", "budget_sectors", "land_contingents", "under_50", "marches",
+                     "past_due", "local_parties", "reports_on_opponent", "reports_in_region"]
 
 
 def coalition_summary(key, coverage, strength):
@@ -36,6 +38,20 @@ def coalition_summary(key, coverage, strength):
                 peak_pairs_with_front=max((v[0] for v in large_days), default=0),
                 peak_pairs_in_contact=max((v[1] for v in large_days), default=0),
                 peak_idle_14_days=max((v[2] for v in large_days), default=0))
+
+
+def operations_summary(key, rows, coverage):
+    """Audit the same declaration, including open sectors awaiting a first deployment."""
+    if any(len(row) != len(OPERATION_COLUMNS) for row in rows) or [r[0] for r in rows] != [r[0] for r in coverage]:
+        raise ValueError(f"{key} incomplete daily operation counts")
+    for row, fronts in zip(rows, coverage):
+        sectors, assigned, small, marching, overdue, parties, enemies, regions = map(int, row[1:])
+        if not (sectors >= 0 and 0 <= small <= assigned and 0 <= overdue <= marching and
+                0 <= enemies <= parties <= 2 * int(fronts[5]) and 0 <= regions <= parties):
+            raise ValueError(f"{key} inconsistent operation counts for {row[0]}")
+    return dict(peak_budget_sectors=max(int(r[1]) for r in rows),
+                peak_under_50=max(int(r[3]) for r in rows),
+                peak_past_due=max(int(r[5]) for r in rows))
 
 
 def paired_profiles(command, reference, target, env, days):
@@ -82,6 +98,17 @@ def paired_profiles(command, reference, target, env, days):
         return logs[before], logs[after]
 
 
+def reloaded_snapshot(log, day, checkpoints):
+    """Require a confirmed load. An older CLI may silently ignore the environment variable."""
+    entries = re.findall(r"^reloaded,(\d+),([A-F0-9]{64})$", log, re.MULTILINE)
+    if len(entries) != 1 or entries[0][0] != str(day):
+        raise ValueError(f"missing or incorrect reload at day {day}")
+    digest = entries[0][1]
+    if digest != checkpoints.get(str(day), digest):
+        raise ValueError(f"reload changed the checkpoint at day {day}")
+    return digest
+
+
 def profile(case, args, baseline, failures):
     name, days = case.split(":")
     key = f"{name}-{args.seed}-{days}"
@@ -106,9 +133,13 @@ def profile(case, args, baseline, failures):
     def fronts(log):
         return [line.split(",")[1:] for line in log.splitlines() if line.startswith("fronts,")]
 
+    def operations(log):
+        return [line.split(",")[1:] for line in log.splitlines() if line.startswith("operations,")]
+
     def environment(cores):
         env = os.environ.copy()
         env.pop("WORLDSIM_PROFILE_PAIRED", None)
+        env.pop("WORLDSIM_PROFILE_RELOAD_DAY", None)
         env["WORLDSIM_PROFILE_CHECKPOINTS"] = "1" if args.checkpoints else "0"
         env["WORLDSIM_PROFILE_INTERVAL"] = str(args.checkpoint_every or 0)
         env["WORLDSIM_PROFILE_COUNTS"] = "1"
@@ -116,9 +147,12 @@ def profile(case, args, baseline, failures):
             env["DOTNET_PROCESSOR_COUNT"] = str(cores)
         return env
 
-    def run_profile(cores, target):
+    def run_profile(cores, target, reload_at=None):
+        env = environment(cores)
+        if reload_at:
+            env["WORLDSIM_PROFILE_RELOAD_DAY"] = str(reload_at)
         with target.open("w") as stream:
-            result = subprocess.run(command, stdout=stream, stderr=subprocess.PIPE, text=True, env=environment(cores))
+            result = subprocess.run(command, stdout=stream, stderr=subprocess.PIPE, text=True, env=env)
         if result.returncode:
             raise SystemExit(f"{key} failed ({result.returncode})\n{result.stderr[-4000:]}")
         return result.stderr
@@ -181,6 +215,13 @@ def profile(case, args, baseline, failures):
                 writer.writerow(["date", "participants", "armed_neighbour_pairs", "pairs_with_front",
                                  "pairs_in_contact", "open", "fighting", "idle_14_days"])
                 writer.writerows(coverage)
+        activity = operations(run)
+        if activity:
+            report["operations"] = operations_summary(key, activity, coverage)
+            with (directory / (key + ".operations.csv")).open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(OPERATION_COLUMNS)
+                writer.writerows(activity)
         if name == "coalition" and directory == args.output:
             if not coverage or not report["coalition"]["days_at_least_150"]:
                 failures.append(key + " did not verify at least 150 countries in the declared war")
@@ -220,14 +261,29 @@ def profile(case, args, baseline, failures):
         with (baseline / filename).open() as stream:
             if list(csv.reader(stream))[1:] != fronts(run):
                 failures.append(key + " daily front counts mismatch")
+    filename = key + ".operations.csv"
+    if baseline and (baseline / filename).exists():
+        with (baseline / filename).open() as stream:
+            if list(csv.reader(stream))[1:] != operations(run):
+                failures.append(key + " daily operation counts mismatch")
+
+    def verify(other, label):
+        observed = other.split("World SHA-256 ")[-1].strip()
+        if (observed != digest or checkpoints(other) != report.get("checkpoints", {})
+                or strengths(other) != strength or fronts(other) != fronts(run) or operations(other) != operations(run)):
+            failures.append(f"{key} state mismatch {label}")
+        return observed
+
+    if args.verify_reload:
+        day = args.verify_reload
+        replay = run_profile(cores, args.output / f"{key}.reload-{day}.csv", day)
+        snapshot = reloaded_snapshot(replay, day, report.get("checkpoints", {}))
+        report["reload"] = dict(day=day, snapshot=snapshot, sha256=verify(replay, f"after reload on day {day}"))
     if args.workers:
         checked = {str(args.workers[0]): digest}
         for cores in args.workers[1:]:
             other = run_profile(cores, args.output / f"{key}.cpu{cores}.csv")
-            checked[str(cores)] = other.split("World SHA-256 ")[-1].strip()
-            if (checked[str(cores)] != digest or checkpoints(other) != report.get("checkpoints", {})
-                    or strengths(other) != strength or fronts(other) != fronts(run)):
-                failures.append(f"{key} state mismatch with {cores} logical processors")
+            checked[str(cores)] = verify(other, f"with {cores} logical processors")
         report["workers"] = checked
     print(key, report, flush=True)
     filename = key + ".json"
@@ -245,7 +301,7 @@ def profile(case, args, baseline, failures):
                             if r["operation"] in ("day", "month")]
             if expected != [(r["date"], r["operation"]) for r in steps]:
                 failures.append(key + " simulation calendar mismatch")
-        for field in (report.keys() & old.keys()) - {"sha256", "gc_ms", "workers", "checkpoints", "hit_percent", "largest_war", "coalition"}:
+        for field in (report.keys() & old.keys()) - {"sha256", "gc_ms", "workers", "checkpoints", "hit_percent", "largest_war", "coalition", "reload"}:
             if report[field] > old[field] * (1 + args.tolerance):
                 failures.append(key + " regression in " + field)
 
@@ -264,6 +320,8 @@ def main():
                         help="Compare world fingerprints with selected logical CPU counts")
     parser.add_argument("--checkpoints", action="store_true", help="Also fingerprint days 125, 180 and 270 if reached")
     parser.add_argument("--checkpoint-every", type=int, help="Fingerprint every Nth day, outside the measured step")
+    parser.add_argument("--verify-reload", type=int, metavar="DAY",
+                        help="Also replay the candidate across a save, store reopen and engine restart after DAY")
     parser.add_argument("--min-contact-pairs", type=int,
                         help="Require this many different neighbouring pairs in combat on one day of a 150+ member coalition")
     args = parser.parse_args()
@@ -275,6 +333,8 @@ def main():
         parser.error("--tolerance must be finite and nonnegative")
     if args.checkpoint_every is not None and args.checkpoint_every < 1:
         parser.error("--checkpoint-every must be positive")
+    if args.verify_reload is not None and any(not 0 < args.verify_reload < int(case.split(":")[1]) for case in args.cases):
+        parser.error("--verify-reload must leave at least one step before and after the save in every case")
     if args.min_contact_pairs is not None and (args.min_contact_pairs < 1 or
                                                not any(case.startswith("coalition:") for case in args.cases)):
         parser.error("--min-contact-pairs requires a positive count and a coalition case")

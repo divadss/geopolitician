@@ -4,6 +4,7 @@ using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Data.Sqlite;
 using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
@@ -13,7 +14,7 @@ namespace WorldSim.Cli;
 internal static class SimulationProfile
 {
     public static void Run(WorldEngine engine, int days, WorldState? initial = null,
-        (Scenario Scenario, string War)? coalition = null)
+        Scenario? scenario = null, string? coalition = null)
     {
         var state = initial ?? engine.Create();
         var phases = new Dictionary<string, double>();
@@ -51,7 +52,11 @@ internal static class SimulationProfile
             ? value : 0;
         var counts = initial != null && Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_COUNTS") == "1";
         var paired = initial != null && Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_PAIRED") == "1";
-        var fronts = counts && coalition is { } target ? new FrontCensus(target.Scenario, target.War, state) : null;
+        var fronts = counts && coalition != null && scenario != null ? new FrontCensus(scenario, coalition, state) : null;
+        var reload = 0;
+        if (scenario != null && Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_RELOAD_DAY") is { } requested &&
+            (!int.TryParse(requested, out reload) || reload < 1 || reload >= days))
+            throw new ArgumentOutOfRangeException(nameof(days), "Reload must leave at least one step to replay.");
         if (counts) ReportStrength(state, fronts);
         Console.WriteLine("date,operation,ms,allocated_bytes");
         for (var i = 0; i < days; i++)
@@ -89,9 +94,41 @@ internal static class SimulationProfile
             if (counts) ReportStrength(state, fronts);
             if (i + 1 < days && (checkpoints && (i + 1) is 125 or 180 or 270 || interval > 0 && (i + 1) % interval == 0))
                 Console.Error.WriteLine($"checkpoint,{i + 1},{Fingerprint(state)}");
+            if (i + 1 == reload && scenario != null)
+            {
+                var fingerprint = Fingerprint(state);
+                state = Reload(scenario, state);
+                if (Fingerprint(state) != fingerprint)
+                    throw new InvalidDataException($"Save changed the world at step {reload}.");
+                engine = new WorldEngine(scenario);
+                Console.Error.WriteLine($"reloaded,{reload},{fingerprint}");
+            }
         }
 
         Console.Error.WriteLine($"World SHA-256 {Fingerprint(state)}");
+    }
+
+    // Exercise the same large-world snapshot codec as the server. Reopening
+    // the store and replacing the engine also discards both in-memory caches.
+    private static WorldState Reload(Scenario scenario, WorldState state)
+    {
+        var directory = Directory.CreateTempSubdirectory("worldsim-replay-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "replay.db");
+            var run = new RunState(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, state, 1, true, 0, scenario.SaveGeneration);
+            using (var writer = new SqliteRunStore(path)) writer.Commit(run, [run], []);
+            using var reader = new SqliteRunStore(path);
+            var restored = reader.Load(scenario.Id, scenario.SaveGeneration);
+            if (restored.State == null || restored.DiscardedBranch != null)
+                throw new InvalidDataException("Unable to reopen the measured snapshot.");
+            return restored.State.World;
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            directory.Delete(recursive: true);
+        }
     }
 
     // Measure participation in each active interstate war separately. A
@@ -197,6 +234,68 @@ internal static class SimulationProfile
                 }
             }
             Console.Error.WriteLine(FormattableString.Invariant($"fronts,{state.Date:yyyy-MM-dd},{countries},{neighbours},{covered},{opposed},{open},{fighting},{idle}"));
+            ReportOperations(security, war, state.Date);
+        }
+
+        private static void ReportOperations(SecurityState security, DisputeState? war, DateOnly date)
+        {
+            var open = new HashSet<string>(StringComparer.Ordinal);
+            var parties = new Dictionary<string, (HashSet<string> Enemies, HashSet<string> Regions)>(StringComparer.Ordinal);
+            void Register(string id, string opponent, string region)
+            {
+                if (!parties.TryGetValue(id, out var area)) parties[id] = area = ([], []);
+                area.Enemies.Add(opponent);
+                area.Regions.Add(region);
+            }
+            if (war != null)
+                foreach (var b in war.Battles)
+                {
+                    if (b.ClosedOn != null) continue;
+                    open.Add(b.Id);
+                    if (b.CeasefireUntil != null) continue;
+                    var a = b.LocalParties?.SideA ?? war.SideA;
+                    var h = b.LocalParties?.SideB ?? war.SideB;
+                    Register(a, h, b.RegionId);
+                    Register(h, a, b.RegionId);
+                }
+
+            var groups = new Dictionary<string, int>(StringComparer.Ordinal);
+            int sectors = 0, assigned = 0, small = 0, marching = 0, overdue = 0, enemies = 0, regions = 0;
+            foreach (var force in security.Defense)
+            {
+                if (open.Count == 0) break;
+                foreach (var theatre in force.Deployment?.Theatres ?? [])
+                    foreach (var sector in theatre.Sectors)
+                        if (open.Contains(sector.Battle)) sectors++;
+                groups.Clear();
+                foreach (var unit in force.Composition?.Formations ?? [])
+                {
+                    if (unit.Branch != MilitaryBranch.Land || unit.Mission is not { } m ||
+                        unit.Personnel <= 0 || m.Lift?.Returning == true) continue;
+                    var battle = m.Lift?.LandingBattle ?? m.BattleId;
+                    if (!open.Contains(battle)) continue;
+                    groups[battle] = groups.GetValueOrDefault(battle) + unit.Personnel;
+                    if (unit.Movement is not { } move) continue;
+                    marching++;
+                    if (move.ArrivesOn < date) overdue++;
+                }
+                assigned += groups.Count;
+                foreach (var size in groups.Values)
+                    if (size < 50) small++;
+                if (!parties.TryGetValue(force.CountryId, out var area)) continue;
+                var opponent = false;
+                var nearby = false;
+                foreach (var contact in force.AirCampaign?.Contacts ?? [])
+                {
+                    if (contact.War != war!.Id || AirCapabilities.Freshness(contact, date) < .16) continue;
+                    opponent |= area.Enemies.Contains(contact.Enemy);
+                    nearby |= contact.Position is not { Progress: < 1 } && area.Regions.Contains(contact.Region);
+                    if (nearby && opponent) break;
+                }
+                if (opponent) enemies++;
+                if (nearby) regions++;
+            }
+            Console.Error.WriteLine(FormattableString.Invariant($"operations,{date:yyyy-MM-dd},{sectors},{assigned},{small},{marching},{overdue},{parties.Count},{enemies},{regions}"));
         }
     }
 
