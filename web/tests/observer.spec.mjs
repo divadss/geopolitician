@@ -2694,6 +2694,10 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
     expect(response.ok()).toBe(true)
     date = (await response.json()).date
   }
+  const live = await (await request.get(world + '?territory=SOM')).json()
+  const host = live.countries.find(item => item.id === 'SOM')
+  expect(host.assembly, JSON.stringify({ date: live.date, order: host.politics?.order, scheduled: host.assemblyOpening }))
+    .toMatchObject({ chamber: 'Transitional National Assembly', seats: 245 })
   await page.getByRole('button', { name: 'Back to live' }).click()
   await page.getByText('Transitional National Assembly seats', { exact: true }).click()
   await expect(page.getByRole('table', { name: 'Seat allocation' }).getByRole('row', { name: /Transitional conference delegates 245/ })).toBeVisible()

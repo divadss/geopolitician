@@ -36,6 +36,8 @@ public sealed partial class WorldIntegrationTests
         foreach (var changed in new[]
         {
             order with { Authority = RegimeState.Junta },
+            order with { Authority = RegimeState.Interim, LastRevolt = date.AddDays(-1) },
+            order with { Authority = RegimeState.Interim, LastCoup = date.AddDays(-1) },
             order with { Charter = order.Charter! with { Fragmented = false } },
             order with { History = [new(date.AddDays(-1), "Intervention", order.Level, order.Form, RegimeState.Occupation)] }
         })
@@ -45,6 +47,24 @@ public sealed partial class WorldIntegrationTests
             Assert.Same(replaced, ElectionCalendar.Advance(replaced, definition, date));
             Assert.Null(ElectionCalendar.Restore(replaced, definition, date, null).Assembly);
         }
+    }
+
+    [Fact]
+    public void RestoringAdministrationKeepsAConferenceUnderTheSameTransitionalCharter()
+    {
+        var state = RegimeCountry("SOM");
+        var definition = Scenario.Countries.Single(d => d.Id == state.Id);
+        var date = definition.Assembly!.ConvenesOn!.Value;
+        var government = state.Institutions!.Government!;
+        var quiet = WithOrder(state, government with { CalmMonths = 5, Protest = 0, RivalControl = 0 });
+        var restored = ReviewOrder(quiet with { Society = state.Society! with { Administration = 50 } }, new());
+        Assert.Equal(RegimeState.Interim, restored.Institutions!.Government!.Authority);
+        Assert.True(ElectionCalendar.IsDue(restored, definition, date));
+        var delegates = ElectionCalendar.Advance(restored, definition, date);
+        Assert.Equal(245, delegates.Assembly!.Seats.Values.Sum());
+        Assert.Null(delegates.Assembly.Cabinet);
+        Assert.Null(delegates.ElectionCycle);
+        Assert.Null(delegates.ExecutiveCycle);
     }
 
     [Fact]

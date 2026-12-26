@@ -77,12 +77,14 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
 
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
 
-    // Suspending elections does not cancel a standing agreement to seat
-    // nonpartisan delegates. A change of authority ends that agreement.
+    // A provisional administration formed during the same transition can
+    // honour a standing agreement to seat nonpartisan delegates. A takeover,
+    // occupation or replacement charter breaks that continuity.
     public bool PermitsDelegateAssembly(CountryDefinition country) =>
-        Authority == Collapse && Charter is { Fragmented: true, Executive: ExecutiveModel.Transitional, Head: HeadSelection.Appointment } &&
+        Authority is Collapse or Interim && Charter is { Fragmented: true, Executive: ExecutiveModel.Transitional, Head: HeadSelection.Appointment } &&
         country.ElectionLaw is null && country.Assembly is { ConvenesOn: { } opens, Opening.Cabinet: null } assembly &&
-        opens >= Since && LastCoup == null && History.All(change => change.Authority == Collapse) &&
+        (Authority == Interim || opens >= Since) && LastCoup == null && LastRevolt == null &&
+        History.All(change => change.Authority == Collapse || change.Authority == Authority) &&
         assembly.Opening.Seats.Count > 0 && assembly.Opening.Seats.Keys.All(id =>
             assembly.Parties.TryGetValue(id, out var party) && party.Unaffiliated);
 
