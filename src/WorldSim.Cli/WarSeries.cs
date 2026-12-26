@@ -61,7 +61,7 @@ internal static class WarSeries
         var state = engine.Create();
         var ids = new HashSet<string>();
         if (args[2] != "control") state = Declare(scenario, engine, state, Cases.Single(x => x.Name == args[2]), ids);
-        SimulationProfile.Run(engine, days, state, args[2] == "coalition" ? (scenario, ids.Single()) : null);
+        SimulationProfile.Run(engine, days, state, scenario, args[2] == "coalition" ? ids.Single() : null);
         return 0;
     }
 
