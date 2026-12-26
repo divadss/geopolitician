@@ -26,10 +26,10 @@ internal sealed partial class AirCampaignCalendar
     internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date)
         => Observe(war, enemy, date, null, new BattleAreas(war));
 
-    private sealed class BattleAreas
+    internal sealed class BattleAreas
     {
         internal readonly HashSet<string> Fronts = [];
-        internal readonly HashSet<string> Regions = [];
+        internal readonly Dictionary<string, int> Regions = [];
 
         internal BattleAreas(DisputeState war)
         {
@@ -37,9 +37,14 @@ internal sealed partial class AirCampaignCalendar
                 if (b.ClosedOn == null && b.CeasefireUntil == null)
                 {
                     Fronts.Add(b.Id);
-                    Regions.Add(b.RegionId);
+                    Regions.TryAdd(b.RegionId, Regions.Count + 1);
                 }
         }
+
+        // Zero means outside every active front. A ship's display region is
+        // its destination even when the ship is still far out at sea.
+        internal int FrontRegion(AirContact contact) => contact.Position is { Progress: < 1 } ?
+            0 : Regions.GetValueOrDefault(contact.Region);
     }
 
     private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
@@ -50,7 +55,7 @@ internal sealed partial class AirCampaignCalendar
         string? Shore(string key) => key == campaign?.Id ? coast :
             war.Campaign?.Commands?.FirstOrDefault(o => o.Dispatch == key && o.Country == enemy.CountryId)?.Theatre.Coast;
         var active = areas.Fronts;
-        bool InArea(string region) => region == coast || areas.Regions.Contains(region);
+        bool InArea(string region) => region == coast || areas.Regions.ContainsKey(region);
         var id = enemy.CountryId;
         AirContact At(StrikeTarget target, string region, string? formation = null) =>
             new(war.Id, id, target, region, formation, date, 1, "");
@@ -151,14 +156,14 @@ internal sealed partial class AirCampaignCalendar
     private volatile Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? _channels;
 
     private readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
-        double Concealed, double Electronic);
+        double Concealed, double Electronic, int FrontRegion);
 
     private const double FixedSiteAdvantage = .34;
 
-    private static Signal SignalFor(AirContact item, string key, uint[]? channels, Wing enemy, DateOnly date) =>
+    private static Signal SignalFor(AirContact item, string key, uint[]? channels, Wing enemy, DateOnly date, int frontRegion) =>
         new(item, key, channels, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? FixedSiteAdvantage : 0,
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
-            .18 * enemy.Tech.Electronic);
+            .18 * enemy.Tech.Electronic, frontRegion);
 
     private void Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date, Observations contacts)
     {
@@ -210,8 +215,10 @@ internal sealed partial class AirCampaignCalendar
             {
                 var reliability = Math.Clamp(quality[i], .06, .96);
                 if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
-                contacts.Add(available[start + i].Contact, reliability,
-                    RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability));
+                ref readonly var signal = ref available[start + i];
+                contacts.Add(signal.Contact, reliability,
+                    RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability),
+                    signal.FrontRegion);
             }
         }
     }
