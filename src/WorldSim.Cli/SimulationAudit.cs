@@ -62,6 +62,7 @@ internal static class SimulationAudit
         // The local accounting unit survives changes of administration.
         var openingRates = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Rate: rates[c.CurrencyId])))
             .ToDictionary(r => r.Id, r => r.Rate);
+        var geography = allCountries && scenario.Id == "world-2000" ? new ReferenceGeography(scenario) : null;
         var focus = scenario.Countries.Where(c => allCountries || c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
             .ToDictionary(c => c.Id, c => (Population: c.Regions.Sum(r => r.Population),
                 Statistical: c.Regions.Where(r => !PopulationScope.Separate(c.Id, r.Id)).Sum(r => r.Population),
@@ -323,12 +324,14 @@ internal static class SimulationAudit
             {
                 if (region.Accounts is not { } ledger) continue;
                 var owner = owners[region.Id];
+                geography?.Observe(region, owner, presence.GetValueOrDefault(region.Id), openingRates[region.Id]);
                 var totals = households.GetValueOrDefault(owner);
                 totals.Consumption += ledger.Expenditure.HouseholdConsumption / region.PriceIndex / openingRates[region.Id];
                 totals.Income += ledger.HouseholdIncome / region.PriceIndex / openingRates[region.Id];
                 totals.Jobs += ledger.EmployedPeople;
                 households[owner] = totals;
             }
+            geography?.Close(world.Power);
             var visitors = (world.Tourism?.Flows ?? []).Where(f => owners[f.FromRegionId] != owners[f.ToRegionId])
                 .ToLookup(f => owners[f.ToRegionId]);
             var foodByOwner = scenario.Countries.SelectMany(c => c.Regions.Select(r => assignments.GetValueOrDefault(r.Id, c.Id)))
@@ -743,6 +746,7 @@ internal static class SimulationAudit
                         return new
                         {
                             c.Id,
+                            referenceArea = geography?.Read(c.Id, openingCountry.Real),
                             peers = EconomicPeers.Group(c.Id),
                             drivers = drivers[c.Id].Summary(c),
                             technologyTransfer = c.Progress?.Review?.Industries.Sum(s => s.Transfer),

@@ -9,6 +9,28 @@ audit = runpy.run_path(str(Path(__file__).with_name("world-validation.py")))
 
 
 class WorldValidation(unittest.TestCase):
+    def test_constant_territory_keeps_all_residents_and_accounts_for_genuine_losses(self):
+        first = dict(id="AAA", population=100, statisticalPopulation=90, openingPopulation=100,
+                     openingStatisticalPopulation=90, employment=.95, annualEmployment=52, realRatio=1,
+                     annualRealConsumption=70, annualRealHouseholdIncome=80, annualGenerationTwh=15)
+        prior = dict(first, population=70, statisticalPopulation=60,
+                     referenceArea={k: v for k, v in first.items()
+                                    if k not in {"id", "openingPopulation", "openingStatisticalPopulation"}})
+        fixed = dict(prior["referenceArea"], population=98, statisticalPopulation=88,
+                     realRatio=.95, annualGenerationTwh=14)
+        live = dict(prior, currency="USD", realRatio=.55, annualGenerationTwh=8, debtRatio=.25,
+                    annualImportsUsd=4, annualExportsUsd=7, annualQuote=1, referenceArea=fixed)
+        result = {k: v for k, v, _, _ in audit["compare"](live, prior, first, {}, {}, 2001)}
+        self.assertAlmostEqual(result["growth"], -5)
+        self.assertEqual((result["population"], result["generation"]), (89, 14))
+        self.assertEqual((result["debt"], result["imports"]), (25, 4))
+        self.assertEqual(live["realRatio"], .55)
+        self.assertEqual(prior["population"], 70)
+        for override in (dict(population=1), dict(employment=2), dict(annualGenerationTwh=-1),
+                         dict(realRatio=float("nan")), dict(debtRatio=0)):
+            with self.assertRaises(ValueError):
+                audit["reference_area"](dict(live, referenceArea=dict(fixed, **override)))
+
     def test_opening_supplement_never_overwrites_or_looks_ahead(self):
         catalogs = audit["SCENARIO"].parents[1] / "catalogs"
         primary = json.loads((catalogs / "opening-calibration-2000.json").read_text())["countries"]

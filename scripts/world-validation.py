@@ -88,7 +88,22 @@ def per_capita_index(value, population, base, base_population):
     return 100 * (value / population) / (base / base_population)
 
 
+def reference_area(row):
+    """Match regional observations on consistent boundaries, preserving sovereign debt and trade."""
+    if not row or not row.get("referenceArea"):
+        return row
+    area = row["referenceArea"]
+    fields = {"population", "statisticalPopulation", "realRatio", "employment", "annualEmployment",
+              "annualRealConsumption", "annualRealHouseholdIncome", "annualGenerationTwh"}
+    if (set(area) != fields or any(not isinstance(x, (int, float)) or not math.isfinite(x) or x < 0
+                                   for x in area.values()) or area["employment"] > 1.000001 or
+            area["statisticalPopulation"] > area["population"]):
+        raise ValueError(f"Invalid fixed territory observation for {row.get('id')}")
+    return {**row, **area}
+
+
 def compare(row, previous, first, ref, initial, year):
+    row, previous, first = map(reference_area, (row, previous, first))
     observed = ref.copy()
     observed["quote"] = quote(row["currency"], year, ref.get("quote"))
     observed["growth"] = 100 * (ref["real"] / initial["real"] - 1) if ref.get("real") and initial.get("real") else ref.get("growth")
@@ -225,6 +240,13 @@ def validate(report, destination, baseline=None):
                         if year == 2004 and key not in {"consumption", "income", "productivity"}:
                             country_errors[code, key] = abs(gap)
                 previous[code] = r
+    with (destination / "reference-areas.csv").open("w", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(["year", "id", "field", "current_borders", "opening_borders"])
+        for year, sample in sorted(annual.items()):
+            for row in sample["focus"]:
+                for key, value in (row.get("referenceArea") or {}).items():
+                    writer.writerow([year, row["id"], key, row.get(key), value])
     with (destination / "trade-errors.csv").open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["year", "metric", "count", "median_absolute_pct", "p90_absolute_pct",
