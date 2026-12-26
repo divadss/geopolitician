@@ -6,9 +6,42 @@ import { t } from './observer/locale'
 import TerritoryIcon from './TerritoryIcon.vue'
 import type { Country } from './api'
 
+type PresidentialBallot = NonNullable<NonNullable<Country['executive']>['ballot']>
+const ballotNames = {
+  Electors: 'Electoral college',
+  Plurality: 'Plurality',
+  Majority: 'Two-round system',
+  Preference: 'Preferential ballot',
+  Territorial: 'Plurality with regional requirements',
+  Congress: 'Legislative vote if no majority',
+  Confirmation: 'Nomination confirmed by referendum',
+} satisfies Record<PresidentialBallot['method'], string>
+
+function requirement(b: PresidentialBallot) {
+  if (b.method === 'Territorial')
+    return prefs.language === 'cs'
+      ? `Alespoň ${b.threshold} % v ${b.districts} z ${b.of} územních celků`
+      : `At least ${b.threshold}% in ${b.districts} of ${b.of} regions`
+  if (b.threshold == null) return ''
+  const share = (v: number, inclusive: boolean) => `${inclusive ? '≥' : '>'} ${v} %`
+  const first = share(b.threshold, b.inclusive)
+  if (b.alternative == null) return first
+  const second = share(b.alternative, b.alternativeInclusive)
+  return prefs.language === 'cs'
+    ? `${first} nebo ${second} s náskokem přes ${b.margin} p. b.`
+    : `${first} or ${second} with a lead over ${b.margin} pp`
+}
+
+function pollLabel(office: NonNullable<Country['executive']>) {
+  if (office.ballot?.method === 'Confirmation') return 'Next confirmation vote'
+  if (office.runoff && office.ballot?.method === 'Congress') return 'Presidential vote in parliament'
+  return office.runoff ? 'Presidential runoff' : 'Next presidential election'
+}
+
 defineProps<{ country: Country }>()
 const emit = defineEmits<{ politics: [] }>()
 const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
+const firstRoundShare = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
 
 function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
@@ -76,6 +109,20 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         <template v-if="country.executive">
           <div><dt><span>{{ country.executive.office }}</span> <small>· Affiliation</small></dt><dd>{{ country.executive.affiliation }}</dd></div>
           <div><dt>Presidential term</dt><dd>{{ durationLabel(country.executive.termYears, 'year') }}</dd></div>
+          <template v-if="country.executive.ballot">
+            <div>
+              <dt>{{ t('Presidential voting system') }}</dt>
+              <dd>{{ t(ballotNames[country.executive.ballot.method]) }}</dd>
+            </div>
+            <div v-if="country.executive.ballot.threshold != null">
+              <dt>{{ t('First-round requirement') }}</dt>
+              <dd>{{ requirement(country.executive.ballot) }}</dd>
+            </div>
+            <div v-if="country.executive.ballot.interval > 1">
+              <dt>{{ t('Terms required out of office') }}</dt>
+              <dd>{{ country.executive.ballot.interval }}</dd>
+            </div>
+          </template>
           <div v-if="country.executive.nextTermYears != null">
             <dt>Next presidential term</dt><dd>{{ durationLabel(country.executive.nextTermYears, 'year') }}</dd>
           </div>
@@ -89,7 +136,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           </div>
           <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
           <div v-if="country.executive.nextElection">
-            <dt>{{ country.executive.runoff ? 'Presidential runoff' : 'Next presidential election' }}</dt>
+            <dt>{{ t(pollLabel(country.executive)) }}</dt>
             <dd>{{ displayDate(country.executive.nextElection) }}</dd>
           </div>
           <div v-if="country.executive.inauguration">
@@ -148,8 +195,16 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
     </details>
     <details v-if="country.executive?.candidates?.length" class="ballot overview-disclosure">
       <summary>Presidential ballot</summary>
+      <p v-if="country.executive.ballot?.firstRound" class="assembly-summary">
+        {{ t('First-round result') }} · {{ displayDate(country.executive.ballot.firstRound) }}
+      </p>
       <ul>
-        <li v-for="candidate in country.executive.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
+        <li v-for="(candidate, index) in country.executive.candidates" :key="index">
+          <span>{{ candidate.affiliation }}</span>
+          <strong v-if="country.executive.ballot?.firstShare != null && country.executive.ballot.secondShare != null">
+            · {{ firstRoundShare.format((index ? country.executive.ballot.secondShare : country.executive.ballot.firstShare) / 100) }}
+          </strong>
+        </li>
       </ul>
     </details>
   </section>

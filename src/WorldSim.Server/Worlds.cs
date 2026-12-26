@@ -176,7 +176,10 @@ internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView
 internal sealed record OfficeView(string Title, string Affiliation, DateOnly InOfficeSince, int? TermYears = null);
 internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
     DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, CandidateView? PresidentElect,
-    IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff);
+    IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PresidentialBallotView? Ballot = null);
+internal sealed record PresidentialBallotView(string Method, int? Threshold, bool Inclusive, int? Alternative, bool AlternativeInclusive,
+    int Margin, int Districts, int Of, int Interval, DateOnly? FirstRound = null, double? FirstShare = null, double? SecondShare = null);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HouseholdEnergyView? Household = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EnergyOrigin? Origin = null,
@@ -482,7 +485,9 @@ internal static class WorldViews
             rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
         var nextTermYears = pending?.TermYears ?? rules.TermYears;
         var holder = cycle.Officeholder;
-        var openingAffiliation = holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive : null;
+        var openingAffiliation = law.Nonpartisan ? PoliticalViews.Nonpartisan :
+            holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive ??
+            (definition.Leadership?.SeparateOffice != true ? definition.Affiliations?.Leader : null) : null;
         return new(holder.Acting ? $"Acting {law.Office.ToLowerInvariant()}" : law.Office,
             PoliticalViews.Affiliation(definition, holder.Party, holder.PartyId, openingAffiliation), holder.TermStarted, termYears,
             cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, !law.Estimated && cycle.NextElection == law.FirstElection,
@@ -495,7 +500,29 @@ internal static class WorldViews
                     candidate => rules.CanStand(cycle, candidate.Name) &&
                         (candidate.Name is null || cycle.DeceasedOfficeholders?.Contains(candidate.Name, StringComparer.Ordinal) != true)) : null,
             nextTermYears == termYears ? null : nextTermYears,
-            rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null);
+            rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null,
+            selected ? DescribeBallot(definition, law, cycle, state) : null);
+    }
+
+    private static PresidentialBallotView DescribeBallot(CountryDefinition definition, ExecutiveElectionLaw law,
+        ExecutiveCycle cycle, CountryState state)
+    {
+        var order = state.Institutions?.Government;
+        var voting = law.Voting;
+        var method = (order?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors ? "Electors" :
+            voting?.Method.ToString() ?? (law.RunoffDelayDays != null ? "Majority" : "Plurality");
+        var of = 0;
+        var districts = 0;
+        if (voting is { Method: PresidentialVote.Territorial, Of: > 0 })
+        {
+            of = state.Politics?.Regions.Count(r => r.Eligible > 0) ?? definition.Regions.Length;
+            districts = (of * voting.Districts + voting.Of - 1) / voting.Of;
+        }
+        return new(method, method is "Majority" or "Territorial" ? voting?.Share ?? 50 : null,
+            voting?.Inclusive == true, voting?.Alternative, voting?.AlternativeInclusive == true,
+            voting?.Lead ?? 0, districts, of,
+            order?.UnlimitedTerms == true ? 0 : law.Interval, cycle.Runoff?.FirstRound,
+            cycle.Runoff?.FirstShare, cycle.Runoff?.SecondShare);
     }
 
     private static CandidateView[]? DisplayCandidates(CountryDefinition definition, CountryState state, ElectionRoster? roster, DateOnly date,

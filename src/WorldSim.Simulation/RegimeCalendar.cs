@@ -63,7 +63,7 @@ internal static partial class RegimeCalendar
             PriorYears = years,
             PriorChanges = changes,
             Charter = country.Charter,
-            NewConstitution = authority == Collapse,
+            NewConstitution = authority is Collapse or Interim or Junta,
             Restoration = country.Charter?.Restoration
         };
     }
@@ -172,8 +172,14 @@ internal static partial class RegimeCalendar
             if (g.Charter == null && g.NewConstitution)
                 g = g with { Charter = CharterDraft.Recover(g) };
             var original = g;
-            if (first && g.Authority == Collapse)
-                result = result with { NextElection = DateOnly.MaxValue, ExecutiveCycle = null, ElectionCycle = null };
+            if (first && g.Suspended)
+                result = result with
+                {
+                    NextElection = DateOnly.MaxValue,
+                    ExecutiveCycle = null,
+                    ElectionCycle = null,
+                    Assembly = g.Authority == Junta ? null : result.Assembly
+                };
             g = g with
             {
                 Reviewed = date,

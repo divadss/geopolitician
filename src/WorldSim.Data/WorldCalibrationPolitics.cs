@@ -59,13 +59,6 @@ internal sealed partial class WorldCalibration
         var representative = country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"
             or "Parliamentary democracy" or "Federal democracy";
         var law = country.ExecutiveElectionLaw ?? (representative ? EstimatedPresidency(country) : null);
-        if (country.Id == "BRA" && law != null) law = law with { RunoffDelayDays = 21 };
-        if (country.Id == "CHE" && country.ElectionLaw is { } election)
-            country = country with
-            {
-                ElectionLaw = election with
-                { PollingMonth = 10, PollingWeekday = DayOfWeek.Sunday, PollingWeek = 3, PollingStartDay = 1 }
-            };
         return country with { ModeledPolitics = representative, ExecutiveElectionLaw = law };
     }
 
@@ -73,37 +66,15 @@ internal sealed partial class WorldCalibration
     {
         if (country.Leadership is not { Opening.Title: "President", ChangesWithCabinet: false, Appointments: null } leadership ||
             country.ElectionLaw?.FormsGovernment == true || country.ParliamentaryProfile is not null ||
-            country.Id is "ARE" or "BOL" or "BWA" or "DMA" or "FSM" or "GUY" or "IDN" or "MHL" or "MDA" or "NRU" or
-                "SUR" or "TUR" or "ZAF")
+            country.Charter is not { Head: HeadSelection.Popular } charter)
             return null;
 
-        const int termYears = 5;
+        var termYears = charter.HeadTermYears(null, null);
         const string estimate = "Scenario estimate";
         var opening = leadership.Opening;
         if (opening.InOfficeSince <= DateOnly.MinValue.AddDays(50) || opening.InOfficeSince > _world.Start ||
             !Uri.TryCreate(opening.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
             return null;
-        // The short transitional term precedes the first six-year term under the 1999 constitution.
-        if (country.Id == "VEN")
-            return new(opening.Title, 6, 2, new(1998, 12, 6), new(2000, 7, 30), new(2000, 8, 19),
-                DayOfWeek.Sunday, 5, new(opening.Holder, opening.InOfficeSince, 0, "VE8", "Fifth Republic Movement"),
-                estimate, estimate, estimate, opening.Source, ProjectByAnniversary: true, Estimated: true);
-        // The incumbent may have taken office long before the most recent vote.
-        // Store the mandate and the poll separately from original accession.
-        (DateOnly Previous, DateOnly Mandate, DateOnly Poll, DateOnly Swearing, int Terms)? dates = country.Id switch
-        {
-            "UGA" => (new(1996, 5, 9), new(1996, 5, 12), new(2001, 3, 12), new(2001, 5, 12), 1),
-            "KEN" => (new(1997, 12, 29), new(1998, 1, 5), new(2002, 12, 27), new(2002, 12, 30), 2),
-            "TZA" => (new(1995, 10, 29), new(1995, 11, 23), new(2000, 10, 29), new(2000, 11, 9), 1),
-            "MWI" => (new(1999, 6, 15), new(1999, 6, 21), new(2004, 5, 20), new(2004, 5, 24), 2),
-            "ZMB" => (new(1996, 11, 18), new(1996, 11, 21), new(2001, 12, 27), new(2002, 1, 2), 2),
-            _ => null
-        };
-        if (dates is { } vote)
-            return new(opening.Title, termYears, 2, vote.Previous, vote.Poll, vote.Swearing,
-                vote.Poll.DayOfWeek, 1, new(opening.Holder, vote.Mandate, vote.Terms), estimate, estimate, estimate,
-                opening.Source, ProjectByAnniversary: true,
-                RunoffDelayDays: country.Id == "UGA" ? 21 : null, Estimated: true);
         var election = opening.InOfficeSince.AddDays(-50);
         while (election <= _world.Start) election = election.AddYears(termYears);
         if (election.Month == 2 && election.Day == 29) election = election.AddDays(-1);
@@ -112,7 +83,6 @@ internal sealed partial class WorldCalibration
         return new(opening.Title, termYears, 2, opening.InOfficeSince.AddDays(-50), election, inauguration,
             election.DayOfWeek, 1, new(opening.Holder, opening.InOfficeSince, 1), estimate, estimate, estimate,
             opening.Source, ProjectByAnniversary: true,
-            RunoffDelayDays: country.Id is "HND" or "KOR" or "MEX" or "PAN" or "PHL" or "TWN" or "VEN" ? null : 21,
-            Estimated: true);
+            RunoffDelayDays: 21, Estimated: true);
     }
 }

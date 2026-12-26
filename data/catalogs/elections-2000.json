@@ -98,6 +98,8 @@
       "previousElection": "1998-10-04",
       "firstElection": "2002-10-06",
       "firstInauguration": "2003-01-01",
+      "runoffDelayDays": 21,
+      "voting": {"lastWeekday": true},
       "pollingWeekday": 0,
       "pollingWeek": 1,
       "openingOfficeholder": {

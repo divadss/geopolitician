@@ -238,7 +238,7 @@ internal static partial class RegimeCalendar
             // The state presidency is renewed independently of the congress.
             // A term-limited head can retain the leadership of the party.
             var due = date >= committee.StateElection || !partyRule && !rules.Separate && handover;
-            if (due && committee.Vacancy == 0)
+            if (due && committee.Vacancy == 0 && result.ExecutiveCycle == null)
             {
                 var eligible = rules.StateLimit == 0 || committee.StateTerms < rules.StateLimit || g.UnlimitedTerms;
                 var renew = !handover && eligible &&

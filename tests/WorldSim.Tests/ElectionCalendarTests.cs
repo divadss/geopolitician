@@ -496,6 +496,7 @@ public sealed class ElectionCalendarTests
             catalog["legislatures"]!.AsObject().Remove("BFA");
             catalog["legislatures"]!.AsObject().Remove("CAN");
             catalog.Remove("assembliesFile");
+            catalog.Remove("presidentialTermsFile");
             catalog.Remove("baselinesFile");
             catalog.Remove("affiliationsFile");
             catalog.Remove("institutionEvidenceFile");

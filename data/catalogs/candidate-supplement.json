@@ -786,5 +786,53 @@
         ]
       ]
     }
+  },
+  {
+    "countryId": "UGA",
+    "office": "presidency",
+    "source": "https://www.electionguide.org/elections/id/1838/",
+    "years": {
+      "2001": [
+        [
+          "movement-incumbent",
+          "Yoweri Museveni",
+          "Movement",
+          0.54
+        ],
+        [
+          "movement-challenger",
+          "Kizza Besigye",
+          "Independent",
+          0.46
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "VEN",
+    "office": "presidency",
+    "source": "https://urru.org/papers/Resultados_Elecciones_Presidenciales_2000.pdf#page=1",
+    "years": {
+      "2000": [
+        [
+          "VE8",
+          "Hugo Chávez",
+          "Fifth Republic Movement",
+          0.47
+        ],
+        [
+          "VE3",
+          "Francisco Arias Cárdenas",
+          "The Radical Cause",
+          0.5
+        ],
+        [
+          "independent",
+          "Claudio Fermín",
+          "Independent",
+          0.03
+        ]
+      ]
+    }
   }
 ]

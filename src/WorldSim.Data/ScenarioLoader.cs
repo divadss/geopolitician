@@ -402,6 +402,17 @@ public static class ScenarioLoader
 
     private static void ValidateExecutiveElectionLaw(ExecutiveElectionLaw law, DateOnly start)
     {
+        law.Voting?.Validate(law.RunoffDelayDays);
+        if (law.Transfer is { } transfer && (law.OpeningRunoff != null || transfer.Poll >= start ||
+                transfer.Poll <= law.OpeningOfficeholder?.TermStarted || transfer.Transition is not { Winner: { } incoming } ||
+                transfer.Transition.Inauguration <= start || transfer.Transition.Inauguration >= law.FirstElection ||
+                transfer.Transition.IncumbentReelected != (incoming.Name == law.OpeningOfficeholder?.Name)) ||
+            law.OpeningRunoff is { } runoff && (law.RunoffDelayDays == null || runoff.FirstRound >= start ||
+                runoff.FirstRound <= law.PreviousElection || runoff.Poll <= start || runoff.Poll >= law.FirstElection ||
+                runoff.First.PartyId == runoff.Second.PartyId || runoff.FirstShare < runoff.SecondShare ||
+                runoff.FirstShare > 50 || runoff.SecondShare <= 0 || runoff.FirstShare + runoff.SecondShare > 100) ||
+            law.Interval is < 1 or > 12 || law.Interval > 1 && (law.MaximumConsecutiveTerms != 1 || law.LifetimeLimit))
+            throw new InvalidDataException("Inconsistent opening mandate or transfer.");
         if (string.IsNullOrWhiteSpace(law.Office) || law.TermYears is < 1 or > 12 || law.MaximumConsecutiveTerms < 1 ||
             law.OpeningOfficeholder is not { } opening || string.IsNullOrWhiteSpace(opening.Name) ||
             opening.ConsecutiveTerms < 0 || opening.ConsecutiveTerms > law.MaximumConsecutiveTerms ||

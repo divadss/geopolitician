@@ -16,6 +16,7 @@ const displayNames = {
   CZ6: 'Freedom Union',
   DE36: 'CDU/CSU',
   SE5: 'Social Democratic Party',
+  UY1: 'Colorado Party',
 }
 const earlyElectionMotions = {
   GBR: [{
