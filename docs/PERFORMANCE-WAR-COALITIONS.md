@@ -11,9 +11,12 @@ Po sestavení Release spusťte v kořeni repozitáře vybranou kontrolu. Každý
 ```bash
 dotnet build -c Release
 python3 scripts/check-performance.py .local/koalice-38 --cases coalition:38 --workers 1 2 4 --checkpoint-every 7 --min-contact-pairs 20
+python3 scripts/check-performance.py .local/koalice-ulozeni --cases coalition:76 --workers 2 --checkpoint-every 31 --verify-reload 62
 python3 scripts/check-performance.py .local/koalice-365 --cases coalition:365 --workers 2 --checkpoints --checkpoint-every 31
 python3 scripts/check-performance.py .local/ostatni --cases control:125 global:31 world:365 --workers 2 --checkpoints
 ```
+
+Volba `--verify-reload 62` spustí simulaci ještě jednou. Po 62. dni uloží svět do dočasné databáze SQLite, znovu ji otevře a pokračuje s novou instancí simulátoru. Ověří stav bezprostředně po načtení i další vývoj do posledního dne. Do srovnání výkonu vstupuje pouze nepřerušený běh.
 
 Pro porovnání přidejte k druhému běhu `--baseline` s adresářem prvního měření. Použijte stejnou sadu kontrolních bodů a stejné semeno. Volba `--cli` dovoluje spustit druhé sestavení simulátoru. Při měření starší verze bez nového scénáře použijte v jejím samostatném pracovním adresáři stejné soubory `WarSeries.cs` a `SimulationProfile.cs` z projektu CLI. Simulační knihovny musí pocházet z měřené verze.
 
@@ -56,3 +59,15 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 V testu s výchozím semenem je na začátku 158 takových dvojic. Je to údaj o geografii a členství. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
 
 Volba `--min-contact-pairs 20` v krátkém příkladu vyžaduje alespoň jeden měřený den s 20 různými dvojicemi v boji při současné účasti alespoň 150 států. Ovlivňuje pouze vyhodnocení. Souhrn ukazuje také první otevření, první boj, maxima a počet dní s nejméně 150 účastníky. Při změně herních pravidel se změny průběhu hodnotí samostatně. Pro kontrolu čistých optimalizací patří na obě strany porovnání stejná pravidla.
+
+## Kam státy poslaly vojáky
+
+Soubor `*.operations.csv` umožňuje porovnat národní plány s přidělenými jednotkami. Týká se stejných otevřených front jako `*.fronts.csv`.
+
+| Sloupec | Co se počítá |
+|---|---|
+| `budget_sectors` | Záznamy o sektorech v národních plánech včetně nulových přídělů. |
+| `land_contingents`, `under_50` | Dvojice stát a fronta s přiděleným pozemním vojskem včetně posil na cestě. Druhý údaj počítá případy s méně než 50 lidmi v součtu za celý kontingent. Hranice slouží jen k vyhledání drobných oddílů. |
+| `marches`, `past_due` | Pohybové rozkazy těchto jednotek a z nich ty, jejichž odhad příjezdu leží v minulosti. Zámořská přeprava má vlastní časový plán. |
+| `local_parties` | Počet různých států v roli místního protivníka na alespoň jedné frontě bez příměří. |
+| `reports_on_opponent`, `reports_in_region` | Kolik z těchto států má využitelné letecké hlášení o přímém protivníkovi nebo v některém z vlastních bojových regionů. Oba ukazatele se počítají zvlášť. Loď na cestě se nepočítá jako přítomná v cíli. |

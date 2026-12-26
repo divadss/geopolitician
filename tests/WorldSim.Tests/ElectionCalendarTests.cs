@@ -499,6 +499,7 @@ public sealed class ElectionCalendarTests
             catalog.Remove("baselinesFile");
             catalog.Remove("affiliationsFile");
             catalog.Remove("institutionEvidenceFile");
+            catalog.Remove("constitutionsFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
             foreach (var file in new[] { "constitutions-2000.json", "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
                 "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
