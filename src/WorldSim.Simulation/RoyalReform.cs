@@ -33,6 +33,10 @@ internal static class RoyalReform
                 }
             };
         }
+        // The first election and its investiture must already use the new
+        // confidence rules, even before the next regime review.
+        if (months == 78 && state.Government is { Charter: { } charter } order)
+            state = state with { Government = order with { Charter = charter.AdoptRoyalCharter() } };
         return (power with
         {
             CharterMonths = months,

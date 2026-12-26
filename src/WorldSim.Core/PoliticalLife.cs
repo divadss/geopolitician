@@ -39,6 +39,8 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
         if (Power.CharterAdopted is { } adopted)
             definition = definition with
             {
+                Charter = definition.Charter is { Executive: ExecutiveModel.Royal } opening
+                    ? opening.AdoptRoyalCharter() : definition.Charter,
                 ElectionLaw = new("National Assembly", 5, adopted, adopted.AddMonths(3), DayOfWeek.Monday, 4,
                     null, null, HasObservedFirstPoll: false)
             };

@@ -191,8 +191,7 @@ internal static partial class RegimeCalendar
                     Authority = "Constitutional monarchy",
                     Form = "Constitutional monarchy",
                     System = Parliamentary,
-                    Charter = g.Charter is { } monarchy
-                        ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(18, monarchy.HeadPower) } : null,
+                    Charter = g.Charter?.AdoptRoyalCharter(),
                     Level = Electoral,
                     Since = date,
                     Offset = 64 - Index(Axes)

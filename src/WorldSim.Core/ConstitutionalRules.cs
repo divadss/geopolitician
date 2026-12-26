@@ -69,6 +69,9 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     [JsonIgnore]
     public bool Confidence => Executive is ExecutiveModel.Parliamentary or ExecutiveModel.Dual or ExecutiveModel.AssemblyPresident;
 
+    internal ConstitutionalRules AdoptRoyalCharter() =>
+        this with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(18, HeadPower) };
+
     [JsonIgnore]
     public string System => Executive switch
     {

@@ -85,6 +85,10 @@ public sealed partial class WorldIntegrationTests
         Assert.NotEmpty(country.Assembly.Ballots!);
         var transferred = country.Politics.WithParties(definition with { Id = "AAA" });
         Assert.Equal(country.Politics.Power.CharterAdopted.Value.AddMonths(3), transferred.ElectionLaw!.FirstElection);
+        Assert.True(transferred.Charter!.Confidence);
+        Assert.True(country.Institutions!.Government!.Charter!.Confidence);
+        Assert.Equal(definition.Charter!.Crown, transferred.Charter.Crown);
+        Assert.Equal(ExecutiveModel.Royal, definition.Charter.Executive);
         Assert.NotNull(country.Assembly.Pending);
         var appointed = ElectionCalendar.Advance(country, definition, country.Assembly.Pending.Date, events);
         Assert.Equal(country.ParliamentaryOffices!.HeadOfState.Name, appointed.ParliamentaryOffices!.HeadOfState.Name);
