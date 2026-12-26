@@ -39,8 +39,11 @@ internal static class LinkedElectionCalendar
     internal static CountryState Restore(CountryState c, CountryDefinition def, DateOnly date)
     {
         if (def.Charter?.Representation?.Presidency is not { } law ||
-            c.Institutions?.Government is not { Suspended: false, NewConstitution: false,
-                Charter: { Executive: ExecutiveModel.Presidential, Head: HeadSelection.Popular or HeadSelection.Electors } old } g ||
+            c.Institutions?.Government is not
+            {
+                Suspended: false, NewConstitution: false,
+                Charter: { Executive: ExecutiveModel.Presidential, Head: HeadSelection.Popular or HeadSelection.Electors } old
+            } g ||
             old.Representation?.Presidency != null) return c;
         var rules = old with
         {

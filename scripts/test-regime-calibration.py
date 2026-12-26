@@ -62,6 +62,27 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate coup date"):
             audit.coups(self.file)
 
+    def test_recurrence_uses_the_previous_month_and_counts_simultaneous_events_once_in_exposure(self):
+        month = 2000 * 12
+        events = {"AAA": {month - 19: [True], month: [False, True], month + 19: [False]}}
+        counts = audit.recurrence(events, {"AAA": {1999, 2000}, "BBB": {1999}}, 2000, 2001)
+        self.assertEqual({"recent": 22, "recovery": 2, "none": 12}, counts["months"])
+        self.assertEqual({"recovery": 3}, counts["attempts"])
+        self.assertEqual(1, counts["transfers"]["recovery"])
+        audit.check_recurrence(counts, (36, 3, 1))
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            audit.check_recurrence(counts, (36, 3, 2))
+
+    def test_recurrence_records_idle_months_and_expires_after_ten_years(self):
+        month = 2001 * 12
+        for distance, expected in ((18, "recent"), (36, "recovery"), (72, "medium"),
+                                   (120, "distant"), (121, "none")):
+            events = {"AAA": {month - distance: [True], month: [False]}}
+            counts = audit.recurrence(events, {"AAA": {2000}}, 2001, 2001)
+            self.assertEqual(1, counts["attempts"][expected])
+            self.assertEqual(12, sum(counts["months"].values()))
+            self.assertEqual(0, sum(counts["transfers"].values()))
+
     def test_duplicate_seed(self):
         with self.assertRaisesRegex(ValueError, "Duplicate seed"):
             self.read(2)

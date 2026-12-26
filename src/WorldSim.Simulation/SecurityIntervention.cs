@@ -23,7 +23,8 @@ internal static class SecurityIntervention
         var infiltration = ArmedControl(input) / 100;
         var crisis = Math.Clamp((strain - 35) / 65, 0, 1);
         var networks = Math.Clamp(priorRisk / .00165 + infiltration + crisis, 0, 1);
-        var motive = propensity * (.0021 + .00015 * strain + priorRisk);
+        var contested = .016 * MilitaryIntervention.Divisions(g.InterventionAttempts, g.Reviewed);
+        var motive = propensity * (.0021 + .00015 * strain + Math.Max(priorRisk, contested));
         return Math.Clamp(motive * vulnerability * networks * (1 + .3 * input.CoupWave), 0, 1);
     }
 
@@ -31,7 +32,8 @@ internal static class SecurityIntervention
     {
         var resistance = .0025 * g.Resilience + .002 * g.SecurityLoyalty + .001 * input.Intelligence;
         var backing = .0015 * strain + .001 * ArmedControl(input);
-        return Math.Clamp(baseline + backing - resistance, .03, .82);
+        var contested = .19 * MilitaryIntervention.Divisions(g.InterventionAttempts, g.Reviewed);
+        return Math.Clamp(baseline + backing - resistance - contested, .03, .82);
     }
 
     private static double ArmedControl(PoliticalSignals input) =>

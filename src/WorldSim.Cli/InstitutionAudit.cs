@@ -17,6 +17,9 @@ internal sealed class InstitutionAudit
     private readonly Dictionary<string, (int Generation, int Transfers)> succession = [];
     private readonly List<(string Country, DateOnly Since)> revolutions = [];
     private readonly Dictionary<string, int> exposures = new();
+    private readonly Dictionary<string, int> interventionMonths = new();
+    private readonly Dictionary<string, int> attempts = new();
+    private readonly Dictionary<string, int> takeovers = new();
     private readonly Dictionary<string, int> postRevolution = new();
     private readonly Dictionary<string, int> regimeMoves = new();
     private readonly Dictionary<string, int> levelChanges = new();
@@ -107,6 +110,27 @@ internal sealed class InstitutionAudit
     private void Observe(CountryState c, RegimeState g, DateOnly on)
     {
         Increment(exposures, "total");
+        // Classify the month using only information from before the event.
+        // On a ballot day the live ledger has already advanced one place.
+        var memory = g.InterventionAttempts;
+        var active = memory?.Latest == on;
+        var prior = active ? memory?.Previous : memory?.Latest;
+        var age = prior is { } last ? (on.Year - last.Year) * 12 + on.Month - last.Month : int.MaxValue;
+        var interval = age switch
+        {
+            <= 18 => "recent",
+            <= 36 => "recovery",
+            <= 72 => "medium",
+            <= 120 => "distant",
+            _ => "none"
+        };
+        Increment(interventionMonths, interval);
+        if (active) Increment(attempts, interval);
+        if (g.LastCoup == on)
+        {
+            if (!active) throw new InvalidDataException($"Missing intervention ledger for {c.Id} on {on}");
+            Increment(takeovers, interval);
+        }
         if (g.Suspended) Increment(exposures, "suspended");
         if (g.Democracy && !g.Suspended) Increment(exposures, "democracy");
         if (g.Influence is { } authority)
@@ -169,6 +193,7 @@ internal sealed class InstitutionAudit
             ballots,
             cabinetYear = ledger.Report(),
             exposures,
+            interventions = new { months = interventionMonths, attempts, transfers = takeovers },
             transitions = regimeMoves,
             recurring = levelChanges.Where(kv => kv.Value >= 3).ToDictionary(),
             terms = new

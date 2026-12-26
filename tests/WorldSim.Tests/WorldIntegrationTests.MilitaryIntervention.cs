@@ -85,6 +85,45 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(MilitaryIntervention.Networks(second, date) + .00055, MilitaryIntervention.Networks(third, date), 12);
     }
 
+    [Theory]
+    [InlineData("BRA")]
+    [InlineData("GHA")]
+    public void MilitaryInterventionRivalsCanTryAgainButFaceAnAlertGovernment(string id)
+    {
+        var date = new DateOnly(2115, 6, 1);
+        var basic = RegimeCountry(id).Institutions!.Government! with
+        {
+            Reviewed = date,
+            Since = date.AddYears(-10),
+            LastCoup = null,
+            InterventionAttempts = null,
+            Authority = Civil,
+            Cooldown = 0,
+            Resilience = 31,
+            OfficerAmbition = 70,
+            SecurityLoyalty = 42,
+            ArmyLoyalty = 40
+        };
+        var recent = basic with { InterventionAttempts = new(date.AddMonths(-12)) };
+        var recovering = basic with { InterventionAttempts = new(date.AddYears(-3)) };
+        var former = basic with { InterventionAttempts = new(date.AddYears(-6)) };
+        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1);
+        double Success(RegimeState g) => MilitaryIntervention.Success(g, new(), 28, .4, 50, 0);
+        Assert.True(Chance(recent) > Chance(recovering));
+        Assert.True(Chance(recovering) > Chance(basic));
+        Assert.True(Success(recent) < Success(recovering));
+        Assert.True(Success(recovering) < Success(basic));
+        Assert.Equal(Chance(basic), Chance(former));
+        Assert.Equal(Success(basic), Success(former));
+        Assert.Equal(0, Chance(recent with { Cooldown = 2 }));
+        Assert.Equal(0, MilitaryIntervention.Divisions(new(date.AddDays(1)), date));
+        var defeated = MilitaryIntervention.Divisions(new(date.AddMonths(-18)), date);
+        Assert.Equal(1, defeated);
+        Assert.Equal(.4, MilitaryIntervention.Divisions(recovering.InterventionAttempts, date), 9);
+        Assert.Equal(0, MilitaryIntervention.Divisions(former.InterventionAttempts, date));
+        Assert.True(Success(basic) > Success(basic with { ArmyLoyalty = 80 }));
+    }
+
     [Fact]
     public void MilitaryInterventionNetworksWeakenAfterAnAcceptedCivilianHandover()
     {
