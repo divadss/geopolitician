@@ -145,20 +145,31 @@ public sealed partial class WorldIntegrationTests
         var force = state.Defense.Single(d => d.CountryId == "GBR");
         var policy = Scenario.Security!.Defense.Single(d => d.CountryId == "GBR").Logistics!;
         var front = new FormationFront("island", "FLK", "GBR", .2, true, true, Opponent: "ARG");
-        var calendar = new OverseasCalendar(Scenario);
+        // Isolate the sea route. With the runway open a separate airlift
+        // already has soldiers on the way when the ship is recalled.
+        var transport = Scenario.CivilTransport!;
+        var scenario = Scenario with
+        {
+            CivilTransport = transport with
+            {
+                Terminals = [.. transport.Terminals.Where(t => t.RegionId != front.RegionId || t.Mode != "airport")]
+            }
+        };
+        var calendar = new OverseasCalendar(scenario);
         var countries = world.Countries.ToDictionary(c => c.Id);
-        var day = new MovementDay(Scenario, state, countries, world.Date, null, null);
+        var day = new MovementDay(scenario, state, countries, world.Date, null, null);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var sent = calendar.Move(force, [], day, policy, true, day.Date, events, [front]);
         var opening = ArmyFormations.For(sent.Composition!);
         var outbound = Assert.Single(opening, g => g.Mission?.BattleId == "relief/island");
+        Assert.Same(outbound, Assert.Single(opening, g => g.Mission?.Lift?.LandingBattle == front.BattleId));
         var lift = outbound.Mission!.Lift! with { Remaining = 6, Returning = true, LandingBattle = null };
         var recalled = outbound with { Mission = outbound.Mission with { Lift = lift } };
         var composition = sent.Composition! with { Formations = opening.Replace(outbound, recalled) };
 
         void Check(int allocation)
         {
-            var tomorrow = new MovementDay(Scenario, state, countries, world.Date.AddDays(1), null, null);
+            var tomorrow = new MovementDay(scenario, state, countries, world.Date.AddDays(1), null, null);
             var theatre = new TheatreBudget("war", "Major", 400, allocation, 0, [new("island", allocation)], 0, null);
             var unit = sent with { Composition = composition, Deployment = new(0, 0, 0, 400, [theatre]) };
             var next = calendar.Move(unit, [], tomorrow, policy, true, tomorrow.Date, events, [front]);
