@@ -141,6 +141,9 @@ public sealed class WorldCalibrationTests
             Assert.Equal(0, force.Readiness);
             Assert.Equal(0, force.MobilizedPersonnel);
             Assert.Null(scenario.Security.Defense.Single(d => d.CountryId == countryId).Mobilization);
+            Assert.Equal(0, scenario.Security.EquipmentEstimates![countryId].Fleet!.Patrol);
+            Assert.Equal(0, NavalCapabilities.Read(scenario.Security, force, state.Date).Patrol);
+            Assert.Null(FleetReadiness.At(scenario.Security, force, state.Date));
         }
         foreach (var countryId in (string[])["CZE", "FIN", "SVK"])
         {

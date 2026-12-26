@@ -12,6 +12,8 @@
 
 ## Převod do hry
 
+Pokud [výchozí pravidla služby](world-regimes.md) oddělují civilní bezpečnostní složky od stálé armády (`noStandingForce`), odečte se při načtení scénáře počet hlídkových lodí z vojenské flotily i jejího rozpisu. Například v roce 2000 jde o 2 plavidla na Haiti a 13 na Mauriciu. Zdrojový katalog zachovává počty plavidel. Taková pobřežní stráž neposkytuje armádě výsadkové kapacity ani doprovod konvojů.
+
 Každý vstupní řádek musí souhlasit se součty ještě před sloučením území. Pozemní část rozlišuje hlavní a lehké tanky, bojová vozidla pěchoty, transportéry, průzkumná vozidla a tři druhy dělostřelectva. U děl se vychází z ráže alespoň 100 mm, bez běžných minometů a protiletadlových kanónů. Raketomety se vedou samostatně v rámci dělostřelectva. Starší souhrnné výkazy mohou mít odlišné hranice kategorií. Při rozdělení země obdrží původní stát přesný zbytek každé role.
 
 Hladinové lodě zahrnují letadlové lodě právě jednou. Od počtu bojových lodí se nejprve odečtou letadlové lodě. Zbytek tvoří korvety, fregaty, torpédoborce a křižníky. Odděleně se rozdělují hlídková, zásobovací, protiminová, výsadková a ostatní pomocná plavidla. Výsadková loď přidává 1 200 modelových tun přepravní kapacity. Eskortu zajišťují bojové lodě. U ponorek se odděluje konvenční, útočná jaderná, strategická a pobřežní role. Poměry se přepočítávají ze zbývajícího stavu dané skupiny. Obecný nákup ponorky přidá konvenční kus. Kapacita letadlových lodí a podíl jaderného pohonu jsou údaje o flotile. Hra nesleduje identitu trupu.
