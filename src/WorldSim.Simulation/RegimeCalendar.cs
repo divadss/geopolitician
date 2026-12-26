@@ -16,17 +16,11 @@ internal static partial class RegimeCalendar
     internal static double WorkCapacity(CountryState c, string? region = null)
     {
         var order = c.Institutions?.Government;
-        if (region != null && RegionalAuthority.Find(order, region) is { } district)
-        {
-            var strikes = order!.StrikeMonths;
-            return RegionalAuthority.Operations(district) * (strikes > 0 ? 1 - Math.Min(.085, .025 + .01 * strikes) : 1);
-        }
-        return order switch
-        {
-            { Authority: Collapse } => .82,
-            { StrikeMonths: > 0 } g => 1 - Math.Min(.085, .025 + .01 * g.StrikeMonths),
-            _ => 1
-        };
+        if (order == null) return 1;
+        var local = region == null ? null : RegionalAuthority.Find(order, region);
+        var services = local != null ? RegionalAuthority.Operations(local) :
+            order.Authority == Collapse ? .82 : 1;
+        return services * (1 - LabourAction.LostHours(c, order));
     }
 
     private static RegimeState Opening(CountryDefinition country, DateOnly date)
@@ -294,7 +288,12 @@ internal static partial class RegimeCalendar
                     Record("Cohabitation ended", "constitutional_change");
             }
             g = g with { Influence = influence };
-            if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
+            if (g.StrikeMonths > 0)
+                result = result with
+                {
+                    GovernmentSupport = Clamp(result.GovernmentSupport -
+                    .4 - 1.1 * LabourAction.Reach(result, g.Organization))
+                };
             return result with
             {
                 Institutions = institutions with
@@ -444,13 +443,19 @@ internal static partial class RegimeCalendar
                 .27 * power.Legitimacy + .12 * backsliding - .55 * strain, .18);
             var ambition = Move(g.OfficerAmbition, 57 - .48 * a.CivilianControl + .3 * (officer?.Ambition ?? 45)
                 + .25 * strain + legacy, .12);
-            var civic = Move(g.Organization, .25 * a.CivilLiberties + .14 * a.Competition + .6 * strain +
-                4 * input.Contagion + .18 * g.Protest + 5 * risk, .14);
+            // Discontent and the ability to organize in public are different.
+            // A loyal security apparatus can disrupt coordination, not remove
+            // hardship or sympathy for a protest within the armed forces.
+            var obstruction = Math.Clamp((power.MediaControl - 55) / 45, 0, 1) *
+                (1 - a.CivilLiberties / 100) * Math.Clamp((security +
+                    (g.Committee?.Surveillance ?? input.Intelligence)) / 130, 0, 1);
+            var civic = Move(g.Organization, .25 * a.CivilLiberties + .14 * a.Competition +
+                (.6 * strain + .18 * g.Protest) * (1 - .68 * obstruction) + 4 * input.Contagion + 5 * risk, .14);
             var dissent = country.Politics?.Direction is { } d ? 29 * d.Polarization + 17 * d.Resistance +
                 (election && d.FirstHundred(date) ? 45 * d.Distance * d.Pressure : 0) : 0;
             var protest = Move(g.Protest, dissent + strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
             var mass = protest >= 51 && civic >= 36;
-            var strike = mass && (g.StrikeMonths > 0 || Draw("general strike") < .18 + .003 * protest);
+            var strike = mass && Draw("general strike") < LabourAction.Probability(country, g, protest, civic, date);
             if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
             if (strike && g.StrikeMonths == 0) Record("General strike");
             g = g with
@@ -458,6 +463,7 @@ internal static partial class RegimeCalendar
                 Protest = protest,
                 Organization = civic,
                 StrikeMonths = strike ? g.StrikeMonths + 1 : 0,
+                LastStrikeEnd = !strike && g.StrikeMonths > 0 ? date : g.LastStrikeEnd,
                 MobilizedMonths = mass ? g.MobilizedMonths + 1 : 0,
                 ArmyLoyalty = army,
                 SecurityLoyalty = security,
@@ -524,7 +530,8 @@ internal static partial class RegimeCalendar
                 CalmMonths = 0,
                 Protest = g.Protest * .55,
                 MobilizedMonths = 0,
-                StrikeMonths = 0
+                StrikeMonths = 0,
+                LastStrikeEnd = null
             };
             decision = replaced = true;
             var life = country.Politics!;
@@ -742,7 +749,18 @@ internal static partial class RegimeCalendar
             var repression = (100 - Axes.CivilLiberties) * g.SecurityLoyalty / 9200;
             if (Draw("police") < repression)
             {
-                g = g with { Protest = Clamp(g.Protest - 16), Organization = Clamp(g.Organization - 7) };
+                var remaining = Clamp(g.Protest - 16);
+                var organizers = Clamp(g.Organization - 7);
+                var dispersal = remaining < 51 || organizers < 36;
+                var stopped = g.StrikeMonths > 0 && (dispersal || Draw("strike dispersal") < repression);
+                g = g with
+                {
+                    Protest = remaining,
+                    Organization = organizers,
+                    MobilizedMonths = dispersal ? 0 : g.MobilizedMonths,
+                    StrikeMonths = stopped ? 0 : g.StrikeMonths,
+                    LastStrikeEnd = stopped ? date : g.LastStrikeEnd
+                };
                 Shift(0, -1.5, -.8);
                 Record("Demonstrations suppressed");
                 return;

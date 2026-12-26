@@ -51,8 +51,12 @@ internal static class EmergencyProtocol
         if (!exhausted && votes > seats / 2)
             return old with
             {
-                Cause = threat.Value, Expires = expires, Renewals = old.Renewals + 1,
-                Outcome = EmergencyOutcome.Renewed, Votes = votes, Seats = seats
+                Cause = threat.Value,
+                Expires = expires,
+                Renewals = old.Renewals + 1,
+                Outcome = EmergencyOutcome.Renewed,
+                Votes = votes,
+                Seats = seats
             };
         var abuse = life.Direction is { Veto: false } d ? .68 * d.Pressure + .32 * d.Capture : 0;
         var checks = c.Institutions!.Practice.Axes.ExecutiveChecks;
@@ -61,13 +65,18 @@ internal static class EmergencyProtocol
                 (1 - checks / 55) > chance)
             return old with
             {
-                Cause = threat.Value, Expires = expires, Outcome = EmergencyOutcome.Overridden,
-                Votes = votes, Seats = seats
+                Cause = threat.Value,
+                Expires = expires,
+                Outcome = EmergencyOutcome.Overridden,
+                Votes = votes,
+                Seats = seats
             };
         return old with
         {
-            Ended = date, Outcome = exhausted ? EmergencyOutcome.TermLimit : EmergencyOutcome.Refused,
-            Votes = votes, Seats = seats
+            Ended = date,
+            Outcome = exhausted ? EmergencyOutcome.TermLimit : EmergencyOutcome.Refused,
+            Votes = votes,
+            Seats = seats
         };
     }
 
