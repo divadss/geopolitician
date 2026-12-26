@@ -428,7 +428,14 @@ public sealed class InterventionTests
             episode with
             {
                 Partners = [.. episode.Members().Select(m => m with { Consent = 100 })],
-                Chronicle = episode.Chronicle with { Rounds = 10, ConsentA = 100, ConsentB = 100 }
+                Chronicle = episode.Chronicle with
+                {
+                    Rounds = 10, ConsentA = 100, ConsentB = 100,
+                    Strategy = episode.Chronicle.Strategy! with
+                    {
+                        Members = [.. episode.Chronicle.Strategy.Members.Select(m => m with { OpenToPeace = true })]
+                    }
+                }
             })
             }
         };
@@ -444,6 +451,7 @@ public sealed class InterventionTests
             var remaining = Away().Where(g => g.Mission?.Lift?.Returning == true)
                 .ToDictionary(g => g.Id, g => g.Mission!.Lift!.Remaining);
             world = engine.Advance(world, true);
+            if (day == 0) Assert.Equal(world.Date, Episode().Chronicle!.Strategy!.AcceptedOn);
             returnCost = Math.Max(returnCost, world.Security!.Defense.Sum(f => f.Travel?.Accrued.Repatriation ?? 0));
             peace.AddRange(world.Events.Where(e => e.Type == "peace_agreement" && e.CountryId == from && e.PartnerCountryId == to));
             if (world.Date == Episode().PeaceOn)

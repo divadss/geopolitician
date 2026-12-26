@@ -68,8 +68,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         // resets the ramp, and lightly manned incidents retain the original rate.
         var sustained = Math.Clamp((front.ConsecutiveContactDays - 1) / 21d, 0, 1);
         var density = Math.Min(1, Math.Min(self.Engaged, other.Engaged) / 15000d);
-        var contact = front.LimitedTheatre ? 1 : 1 + .18 * density * sustained * front.Intensity;
-        var daily = contact * atRisk * (.003 + (.0018 + .003 * sustained) * scale) * opposition * risk * exposure;
+        // Density affects the additional sustained exposure, not the opening
+        // hazard a second time. At full scale the increment is at most .003.
+        var increment = .003 * sustained * (.82 + .18 * density * Math.Clamp(front.Intensity, 0, 1));
+        var daily = atRisk * (.003 + (.0018 + increment) * scale) * opposition * risk * exposure;
         if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
         var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) *
             (other.Report is { } battery ? .75 * battery.Ammunition[2].Balance + .25 * battery.Ammunition[3].Balance : other.Ammunition)

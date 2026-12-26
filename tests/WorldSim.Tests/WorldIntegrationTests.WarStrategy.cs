@@ -13,6 +13,22 @@ public sealed partial class WorldIntegrationTests
             Minimum: minimum, Willingness: 65, OpenToPeace: true);
 
     [Fact]
+    public void AnUnanimousPeaceVoteCannotBackdateConsentOrOverrideAnOpposingCabinet()
+    {
+        var date = Scenario.Start;
+        var history = new ConflictHistory(date, date, "Fighting", 30, 30, 30, 3, 100, 100, 5, [], []);
+        var war = new DisputeState("w", "", "A", "B", "", "", 0, 0, date, null, null, "", [], Initiator: "A");
+        var council = new WarStrategy(date, [DelegateFor("A", "A"), DelegateFor("B", "B")], []);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var vote = date.AddDays(40);
+        var accepted = WarStrategyCalendar.Bargain(war, history, council, vote, events);
+        Assert.True(accepted.Accepted);
+        Assert.Equal(vote, accepted.AcceptedOn);
+        var veto = council with { Members = council.Members.SetItem(0, council.Members[0] with { OpenToPeace = false }) };
+        Assert.False(WarStrategyCalendar.Bargain(war, history, veto, vote, events).Accepted);
+    }
+
+    [Fact]
     public void WarStrategyOnlyConcedesAgainstActualGainsAndIncludesJointSignatories()
     {
         var date = Scenario.Start;

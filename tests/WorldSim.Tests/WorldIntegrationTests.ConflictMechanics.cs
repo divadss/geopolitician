@@ -21,8 +21,19 @@ public sealed partial class WorldIntegrationTests
         };
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var date = world.Date.AddDays(182);
+        // A lapse needs evidence of failed talks and a week of withdrawal.
+        // Advancing the clock alone must never expire a productive deployment.
+        var viability = new CampaignViability(Scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var forces = state.Defense.ToDictionary(f => f.CountryId);
+        var talks = viability.Advance([idle], state, countries, forces, date.AddDays(-90), events).Single();
+        Assert.NotNull(talks.Chronicle!.Operation!.Talks);
+        var withdrawing = viability.Advance([talks], state, countries, forces, date.AddDays(-7), events).Single();
+        var decision = withdrawing.Chronicle!.Operation!;
+        Assert.NotNull(decision.StandDown);
+        Assert.False(CampaignViability.Expired(decision, date.AddDays(-1)));
         var next = new SecuritySimulation(Scenario, Scenario.Security!).Advance(
-            state with { Disputes = state.Disputes.Replace(d, idle) }, world.Countries, date, events);
+            state with { Disputes = state.Disputes.Replace(d, withdrawing) }, world.Countries, date, events);
         var ended = WorldEngine.Pair(Scenario, next, "CHN", "PHL")!;
         Assert.Equal(date, ended.PeaceOn);
         Assert.Equal(SecuritySimulation.ExpiredMandate, ended.Decision);
