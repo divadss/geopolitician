@@ -8,6 +8,7 @@ import argparse
 import csv
 import io
 import json
+from statistics import median
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -92,32 +93,85 @@ internal static class CoupHistory
 """, observed
 
 
+def read_series(paths, panel_size):
+    """Keep 2026+ for diagnostics, never score those years against 2000–2025."""
+    seen = set()
+    for path in paths:
+        years = defaultdict(list)
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                row = json.loads(line)
+                if "seed" in row:
+                    years[row["seed"]].append(row)
+                elif row.get("panel") != panel_size:
+                    raise ValueError(f"Different comparison panel in {path}")
+        if not years:
+            raise ValueError(f"No observations in {path}")
+        for seed, series in years.items():
+            if seed in seen:
+                raise ValueError(f"Duplicate seed {seed} in {path}")
+            seen.add(seed)
+            if series[-1]["year"] < 2025 or [r["year"] for r in series] != list(range(2000, series[-1]["year"] + 1)):
+                raise ValueError(f"Incomplete time series for {seed} in {path}")
+            for r in series:
+                if r.get("sampled", panel_size) != panel_size:
+                    raise ValueError(f"Incomplete panel for {seed} in {r['year']}")
+                if r["changes"] != r["openings"] + r["closures"]:
+                    raise ValueError(f"Inconsistent transitions for {seed} in {r['year']}")
+                if "institutions" not in r:
+                    continue
+                observations = r["institutions"]
+                if observations["on"] != f"{r['year']}-12-31" or sum(observations["transitions"].values()) != r["changes"]:
+                    raise ValueError(f"Incomplete institutional audit for {seed} in {r['year']}")
+                if observations["ballots"].get("revolution", 0) != sum(observations["afterThreeYears"].values()) + observations["pending"]:
+                    raise ValueError(f"Unmatched revolution for {seed} in {r['year']}")
+            yield seed, series[25], series[-1]
+
+
+def summaries(paths, reference):
+    panel = list(csv.DictReader(io.StringIO(reference)))
+    for seed, row, last in read_series(paths, len(panel)):
+        events = Counter(row["events"])
+        durations = row["durations"]
+        measures = {key: row[key] for key in ("changes", "countries", "openings", "closures",
+                                               "democratizations", "autocratizations", "crossingCountries")}
+        measures.update(coups=events["Military coup"] + events["Rival officers seized power"],
+                        failed=events["Coup attempt defeated"], palace=events["Palace coup"],
+                        junta=durations.get("Military junta", {}).get("medianMonths"),
+                        interim=durations.get("Provisional government", {}).get("medianMonths"))
+        if "institutions" in last:
+            government = last["institutions"]
+            elections = Counter(government["ballots"])
+            after = Counter(government["afterThreeYears"])
+            exposures = Counter(government["exposures"])
+            measures.update(end=last["year"], cabinets=elections["cabinet_formed"], coalitions=elections["coalition"],
+                            caretaker=elections["caretaker"], general=elections["general_election"],
+                            early=elections["early_election_called"], crownTransfers=elections["crownTransfer"],
+                            committeeTransfers=elections["committeeTransfer"],
+                            postRevolutionDemocracy=after["democracy"], afterThreeYears=sum(after.values()),
+                            unresolved=government["pending"], strikeMonths=exposures["strike"],
+                            countryMonths=exposures["total"], ongoing=government["conflicts"]["ongoing"],
+                            cabinetDays=government["terms"]["completedDays"]["median"],
+                            negotiationDays=government["terms"]["negotiationDays"]["median"])
+        yield seed, measures
+
+
 def summarize(paths, reference, attempts):
     panel = list(csv.DictReader(io.StringIO(reference)))
     totals = [sum(int(row[key]) for row in panel) for key in
               ("changes", "openings", "closures", "democratizations", "autocratizations")]
-    print("seed changes countries up down to-democracy to-autocracy successful failed median-junta median-interim")
+    rows = dict(summaries(paths, reference))
+    header = list(dict.fromkeys(key for scores in rows.values() for key in scores))
+    print("seed", *header)
     print("reference", totals[0], sum(int(r["changes"]) > 0 for r in panel), *totals[1:],
-          attempts["successful"], attempts["failed"], "-", "-")
-    for path in paths:
-        years = defaultdict(list)
-        for line in path.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            if "seed" in row:
-                years[row["seed"]].append(row)
-        if not years:
-            raise ValueError(f"No observations in {path}")
-        for seed, series in years.items():
-            if [r["year"] for r in series] != list(range(2000, 2026)):
-                raise ValueError(f"Incomplete time series for {seed} in {path}")
-            row = series[-1]
-            events = Counter(row["events"])
-            durations = row["durations"]
-            print(seed, *(row[key] for key in ("changes", "countries", "openings", "closures",
-                                               "democratizations", "autocratizations")),
-                  events["Military coup"] + events["Rival officers seized power"], events["Coup attempt defeated"],
-                  *(durations.get(kind, {}).get("medianMonths", "-")
-                    for kind in ("Military junta", "Provisional government")))
+          sum(int(r["democratizations"]) + int(r["autocratizations"]) > 0 for r in panel),
+          attempts["successful"], attempts["failed"], *(["-"] * (len(header) - 9)))
+    for seed, values in rows.items():
+        print(seed, *(values.get(key) if values.get(key) is not None else "-" for key in header))
+    if len(rows) > 1:
+        for name, aggregate in (("min", min), ("median", median), ("max", max)):
+            print(name, *(aggregate([row[key] for row in rows.values()])
+                          if all(row.get(key) is not None for row in rows.values()) else "-" for key in header))
 
 
 def main():

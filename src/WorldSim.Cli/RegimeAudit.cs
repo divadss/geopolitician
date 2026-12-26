@@ -41,8 +41,9 @@ internal static class RegimeAudit
             var engine = new WorldEngine(original with { EventSeed = seed });
             var world = engine.Create();
             var last = new Dictionary<string, int>();
-            var changed = new HashSet<string>();
-            var crossed = new HashSet<string>();
+            var metrics = new InstitutionAudit();
+            var sampled = 0;
+            var through = new DateOnly(end, 12, 31);
             var events = new Dictionary<string, int>();
             var periods = new Dictionary<string, (string Authority, int Months)>();
             var completed = new Dictionary<string, List<int>>();
@@ -50,10 +51,16 @@ internal static class RegimeAudit
             var down = 0;
             var gains = 0;
             var losses = 0;
-            while (world.Date < new DateOnly(end, 12, 1))
+            while (world.Date < through)
             {
                 world = engine.Advance(world, true);
-                if (world.Date.Day != 1) continue;
+                metrics.Day(world);
+                if (world.Date.Day != 1)
+                {
+                    if (world.Date is { Month: 12, Day: 31 }) Publish();
+                    continue;
+                }
+                sampled = 0;
                 foreach (var c in world.Countries)
                 {
                     if (c.Institutions?.Government is not { } g) continue;
@@ -69,6 +76,7 @@ internal static class RegimeAudit
                     }
                     if (g.Suspended) periods[c.Id] = (g.Authority, periods.GetValueOrDefault(c.Id).Months + 1);
                     if (world.Date.Month != 12 || !rows.ContainsKey(c.Id)) continue;
+                    sampled++;
                     var level = g.Level switch
                     {
                         RegimeState.Closed => 0,
@@ -79,31 +87,33 @@ internal static class RegimeAudit
                     };
                     if (last.TryGetValue(c.Id, out var earlier) && level != earlier)
                     {
-                        changed.Add(c.Id);
+                        metrics.Transition(c.Id, earlier, level);
                         if (level > earlier) up++;
                         else down++;
                         if (earlier / 2 != level / 2)
                         {
-                            crossed.Add(c.Id);
                             if (level > earlier) gains++;
                             else losses++;
                         }
                     }
                     last[c.Id] = level;
                 }
-                if (world.Date.Month != 12) continue;
+            }
+            void Publish()
+            {
                 if (last.Count != rows.Count) throw new InvalidDataException("Incomplete country panel");
                 Console.WriteLine(JsonSerializer.Serialize(new
                 {
                     seed,
                     year = world.Date.Year,
                     changes = up + down,
-                    countries = changed.Count,
+                    countries = metrics.Affected,
                     openings = up,
                     closures = down,
                     democratizations = gains,
                     autocratizations = losses,
-                    crossingCountries = crossed.Count,
+                    crossingCountries = metrics.Crossed,
+                    sampled,
                     events,
                     durations = completed.ToDictionary(x => x.Key, x => new
                     {
@@ -111,7 +121,8 @@ internal static class RegimeAudit
                         meanMonths = Math.Round(x.Value.Average(), 1),
                         medianMonths = x.Value.Order().ElementAt(x.Value.Count / 2)
                     }),
-                    unfinished = periods.Count
+                    unfinished = periods.Count,
+                    institutions = metrics.Report(world)
                 }));
             }
         }
