@@ -217,18 +217,23 @@ internal static class SecurityViews
         var government = run.World.Countries.First(item => item.Id == countryId);
         var airDefense = (scenario.Security?.AirDefenses ?? [])
             .FirstOrDefault(item => item.CountryId == countryId && item.RegionId == regionId);
-        var roster = ArmyFormations.For(composition).Where(item => item.RegionId == regionId && item.Mission?.Lift == null).Select(item => new
+        var formations = ArmyFormations.For(composition);
+        var parents = formations.Where(g => g.DetachmentOf != null).Select(g => g.DetachmentOf!).ToHashSet(StringComparer.Ordinal);
+        var roster = formations.Where(item => item.RegionId == regionId && item.Mission?.Lift == null).Select(item => new
         {
             item.Id,
             item.RegionId,
             item.Branch,
             item.Personnel,
             item.Mobility,
+            item.ServiceType,
             item.Fatigue,
             Resting = item.RestUntil > run.World.Date,
             EquipmentCrew = item.EquipmentPurchaseId is not null,
             Home = LocationName(item.Home),
+            HomeRegionId = item.Home,
             Detachment = item.DetachmentOf is not null,
+            HasDetachments = parents.Contains(item.Id),
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
             Movement = item.Movement is { } move ? new
             {

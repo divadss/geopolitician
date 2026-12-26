@@ -749,6 +749,34 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void DividingAnUnderstrengthUnitPreservesItsStaffingAndCannotChangeTheTypeOfService()
+    {
+        var engine = new WorldEngine(StrategicFixture());
+        var world = engine.Create();
+        var initial = world.Security!.Defense.Single(d => d.CountryId == "ARV");
+        var unit = new ArmyFormation("depleted", "ARV-01", MilitaryBranch.Land, 801, Fatigue: 32)
+        {
+            Establishment = 1200, ServiceType = "Reserve", Experience = .65
+        };
+        var regular = unit with { Id = "regular", ServiceType = null };
+        var force = initial with { Composition = ArmyFormations.Apply(initial.Composition!, [unit, regular], world.Date) };
+        world = world with { Security = world.Security with { Defense = world.Security.Defense.Replace(initial, force) } };
+        var split = engine.OrderArmy(world, new(Guid.NewGuid(), "army-split", null,
+            new("ARV", unit.Id, world.Revision, Personnel: 267)));
+        var units = ArmyFormations.For(split.Security!.Defense.Single(f => f.CountryId == "ARV").Composition!);
+        var separate = Assert.Single(units, g => g.Id != unit.Id && g.Id != regular.Id);
+        Assert.Equal(400, separate.Establishment);
+        Assert.Equal(800, units.Single(g => g.Id == unit.Id).Establishment);
+        Assert.Equal(CampaignModel.Staffing(unit), CampaignModel.Staffing(separate));
+        WorldState Merge(string id) => engine.OrderArmy(split, new(Guid.NewGuid(), "army-merge", null,
+            new("ARV", unit.Id, split.Revision, MergeWith: id)));
+        Assert.Throws<InvalidOperationException>(() => Merge(regular.Id));
+        var joined = Merge(separate.Id);
+        var restored = ArmyFormations.For(joined.Security!.Defense.Single(f => f.CountryId == "ARV").Composition!);
+        Assert.Equal(unit, restored.Single(g => g.Id == unit.Id));
+    }
+
+    [Fact]
     public void SimultaneousTerritorialClaimsAreIndependentOfDisputeOrder()
     {
         var fixture = StrategicFixture();

@@ -34,17 +34,8 @@ internal sealed partial class FormationDeployments
             if (seen.TryAdd(key, i)) continue;
             var index = seen[key];
             var prior = groups[index];
-            if (prior.Home != g.Home || prior.Mobility != g.Mobility) continue;
-            var people = prior.Personnel + g.Personnel;
-            groups[index] = prior with
-            {
-                Personnel = people,
-                Establishment = prior.Establishment == 0 && g.Establishment == 0 ? 0 :
-                    Math.Max(prior.Personnel, prior.Establishment) + Math.Max(g.Personnel, g.Establishment),
-                Experience = (prior.Experience * prior.Personnel + g.Experience * g.Personnel) / people,
-                Fatigue = (prior.Fatigue * prior.Personnel + g.Fatigue * g.Personnel) / people,
-                RestUntil = prior.RestUntil.GetValueOrDefault() >= g.RestUntil.GetValueOrDefault() ? prior.RestUntil : g.RestUntil
-            };
+            if (prior.Home != g.Home || prior.Mobility != g.Mobility || prior.ServiceType != g.ServiceType) continue;
+            groups[index] = ArmyFormationOperations.Combine(prior, g);
             (removed ??= []).Add(i);
             changed = true;
         }
@@ -141,12 +132,19 @@ internal sealed partial class FormationDeployments
             if (released >= target) break;
             if (!canReturn(group)) continue;
             var count = Math.Min(group.Personnel, target - released);
-            var departing = group with { Personnel = count, Mission = null, RestUntil = date.AddDays(Math.Min(2, DateOnly.MaxValue.DayNumber - date.DayNumber)) };
+            var establishment = CampaignModel.Establishment(group, count);
+            var departing = group with
+            {
+                Personnel = count,
+                Establishment = establishment,
+                Mission = null,
+                RestUntil = ArmyFormationOperations.RecoveryUntil(group, date)
+            };
             var index = groups.IndexOf(group);
             if (count == group.Personnel) groups[index] = departing;
             else
             {
-                groups[index] = group with { Personnel = group.Personnel - count };
+                groups[index] = group with { Personnel = group.Personnel - count, Establishment = group.Establishment - establishment };
                 groups.Add(departing with { Id = group.Id + "/relief/" + date.DayNumber.ToString(System.Globalization.CultureInfo.InvariantCulture) });
             }
             released += count;

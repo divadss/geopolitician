@@ -612,7 +612,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             if (lift.Returning)
             {
                 groups[i] = lift.Remaining <= 1
-                    ? group with { Mission = null, RestUntil = date.AddDays(2) }
+                    ? group with { Mission = null, RestUntil = ArmyFormationOperations.RecoveryUntil(group, date) }
                     : group with { Mission = mission with { Lift = lift with { Remaining = lift.Remaining - 1 } } };
                 changed = true;
                 continue;

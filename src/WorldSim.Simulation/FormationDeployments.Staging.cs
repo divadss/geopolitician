@@ -103,15 +103,17 @@ internal sealed partial class FormationDeployments
             var attached = groups.Where(x => x.DetachmentOf == g.Id).Sum(x => x.Personnel);
             count = Math.Min(count, g.Personnel - (g.Personnel + attached + 3) / 4);
             if (count < 1) continue;
+            var establishment = CampaignModel.Establishment(g, count);
             var column = g with
             {
                 Id = $"{g.Id}/{order.Key}/{order.Region}/{day.Date:yyyyMMdd}",
                 DetachmentOf = g.Id,
                 HomeRegionId = g.Home,
                 Personnel = count,
+                Establishment = establishment,
                 Mission = new(order.Key, order.Region, order.Defensive)
             };
-            groups[groups.IndexOf(g)] = g with { Personnel = g.Personnel - count };
+            groups[groups.IndexOf(g)] = g with { Personnel = g.Personnel - count, Establishment = g.Establishment - establishment };
             groups.Add(schedule(column, order.Region, path, MarchPurpose.Deployment));
             return true;
         }

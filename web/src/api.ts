@@ -1602,6 +1602,7 @@ export interface RegionalArmy {
   equipment: ArmyEquipment[]
   airDefense: RegionalAirDefense | null
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
+    homeRegionId: string; hasDetachments: boolean; serviceType: string | null;
     equipmentCrew: boolean; fatigue: number; resting: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
     movement: { destinationRegionId: string; destination: string; orderId: string; purpose: 'Transfer' | 'Deployment' | 'Return' | 'Cruise' } | null }[]

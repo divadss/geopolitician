@@ -330,20 +330,27 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     var remaining = required - groups.Where(g => g.RegionId == group.RegionId &&
                         g.Id.EndsWith("/garrison", StringComparison.Ordinal)).Sum(g => g.Personnel);
                     var keep = Math.Min(group.Personnel - 1, Math.Max(1, remaining));
+                    var establishment = CampaignModel.Establishment(group, keep);
                     groups.Add(group with
                     {
                         Id = group.Id + "/garrison",
                         Personnel = keep,
+                        Establishment = establishment,
                         DetachmentOf = group.DetachmentOf ?? group.Id
                     });
-                    group = group with { Personnel = group.Personnel - keep, Mission = null };
+                    group = group with { Personnel = group.Personnel - keep, Establishment = group.Establishment - establishment, Mission = null };
                     changed = true;
                 }
                 else if (firstDay && group.DetachmentOf != null && group.Personnel >= 5)
                 {
                     var keep = (group.Personnel + 4) / 5;
-                    groups.Add(group with { Id = group.Id + "/return", Personnel = group.Personnel - keep, Mission = null });
-                    group = group with { Personnel = keep };
+                    var establishment = CampaignModel.Establishment(group, keep);
+                    groups.Add(group with
+                    {
+                        Id = group.Id + "/return", Personnel = group.Personnel - keep,
+                        Establishment = group.Establishment - establishment, Mission = null
+                    });
+                    group = group with { Personnel = keep, Establishment = establishment };
                     changed = true;
                 }
             }
@@ -355,8 +362,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 group = group with
                 {
                     Mission = null,
-                    RestUntil = scenario.GlobalCalibration
-                    ? date.AddDays(Math.Min(2, DateOnly.MaxValue.DayNumber - date.DayNumber)) : group.RestUntil
+                    RestUntil = scenario.GlobalCalibration ? ArmyFormationOperations.RecoveryUntil(group, date) : group.RestUntil
                 };
                 if (group.Movement is { } cancelled)
                     group = ArmyFormationOperations.Complete(force.CountryId, group, cancelled, false, date, events,
@@ -414,13 +420,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             if (parent.RegionId != detachment.RegionId || parent.Movement is not null || parent.Mission is not null ||
                 parent.Branch != detachment.Branch || parent.Mobility.GetValueOrDefault() != detachment.Mobility.GetValueOrDefault())
                 continue;
-            groups[parentIndex] = parent with
-            {
-                Personnel = parent.Personnel + detachment.Personnel,
-                Experience = (parent.Experience * parent.Personnel + detachment.Experience * detachment.Personnel) / (parent.Personnel + detachment.Personnel),
-                Fatigue = (parent.Fatigue * parent.Personnel + detachment.Fatigue * detachment.Personnel) / (parent.Personnel + detachment.Personnel),
-                RestUntil = detachment.RestUntil > parent.RestUntil.GetValueOrDefault() ? detachment.RestUntil : parent.RestUntil
-            };
+            groups[parentIndex] = ArmyFormationOperations.Combine(parent, detachment);
             (merged ??= []).Add(index);
             parents.Remove(detachment.Id);
             var id = FormattableString.Invariant($"army-rejoined-{detachment.Id}-{date:yyyy-MM-dd}");
@@ -684,10 +684,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var index = pool!.Position(source);
                 if (people < group.Personnel)
                 {
+                    var establishment = CampaignModel.Establishment(source, people);
                     groups[index] = source with
                     {
                         Personnel = group.Personnel - people,
-                        Establishment = source.Establishment - CampaignModel.Establishment(source, people)
+                        Establishment = source.Establishment - establishment
                     };
                     var id = FormattableString.Invariant($"{group.Id}-detachment-{date:yyyy-MM-dd}-{front.BattleId}");
                     group = group with
@@ -695,7 +696,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                         Id = id,
                         DetachmentOf = source.Id,
                         Personnel = people,
-                        Establishment = CampaignModel.Establishment(source, people)
+                        Establishment = establishment
                     };
                     groups.Add(Schedule(group, region, route, MarchPurpose.Deployment));
                     pool.Add(groups[^1], groups.Count - 1);

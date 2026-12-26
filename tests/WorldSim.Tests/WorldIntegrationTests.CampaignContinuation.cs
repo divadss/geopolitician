@@ -25,9 +25,13 @@ public sealed partial class WorldIntegrationTests
         var order = Assert.Single(simulator.Preparations(state, day)).Value;
         Assert.False(order.Defensive);
         Assert.Equal("IND", owners[order.Region]);
-        var groups = ArmyFormations.For(initial.Composition!);
+        var groups = ArmyFormations.For(initial.Composition!)
+            .Select(g => g with { Establishment = 2 * g.Personnel }).ToImmutableArray();
+        initial = initial with { Composition = ArmyFormations.Apply(initial.Composition!, groups, date) };
         var force = deployments.Advance(initial, state, [], true, date, events, day, policy, order);
         var column = Assert.Single(ArmyFormations.For(force.Composition!), FormationDeployments.Staged);
+        Assert.Equal(2 * column.Personnel, column.Establishment);
+        Assert.Equal(groups.Sum(g => g.Establishment), ArmyFormations.For(force.Composition!).Sum(g => g.Establishment));
         Assert.All(column.Movement!.Route!.Value, r => Assert.Equal("IND", owners[r]));
         Assert.True(column.Personnel <= initial.ActivePersonnel * .06);
         Assert.Equal(groups.Sum(g => g.Personnel), ArmyFormations.For(force.Composition!).Sum(g => g.Personnel));
@@ -37,6 +41,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(simulator.Preparations(peaceful, tomorrow));
         force = deployments.Advance(force, peaceful, [], true, tomorrow.Date, events, tomorrow, policy);
         Assert.DoesNotContain(ArmyFormations.For(force.Composition!), FormationDeployments.Staged);
+        Assert.Equal(groups.Sum(g => g.Establishment), ArmyFormations.For(force.Composition!).Sum(g => g.Establishment));
         Assert.Equal(groups.Sum(g => g.Personnel), ArmyFormations.For(force.Composition!).Sum(g => g.Personnel));
         var warning = new IntelligenceReport("PAK", "IND", "warning", date, date, 78, "GBR", "pact", date);
         var alert = peaceful with { Intelligence = [new("IND", 80, date, [warning])] };

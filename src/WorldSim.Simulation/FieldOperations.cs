@@ -180,7 +180,12 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                     .MinBy(g => routes.Distance(g.RegionId, region));
                 if (origin == null) continue;
                 var count = Math.Min(origin.Personnel / 2, (int)Math.Max(100, Math.Sqrt(regions[region].AreaKm2) * 55));
-                groups[groups.IndexOf(origin)] = origin with { Personnel = origin.Personnel - count };
+                var establishment = CampaignModel.Establishment(origin, count);
+                groups[groups.IndexOf(origin)] = origin with
+                {
+                    Personnel = origin.Personnel - count,
+                    Establishment = origin.Establishment - establishment
+                };
                 groups.Add(origin with
                 {
                     Id = $"{origin.Id}/contact/{battle.Id}",
@@ -188,6 +193,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                     HomeRegionId = origin.Home,
                     Mission = new(battle.Id, region, false),
                     DetachmentOf = origin.Id,
+                    Establishment = establishment,
                     Personnel = count
                 });
                 units[units.IndexOf(force)] = force with { Composition = ArmyFormations.Apply(composition, groups, date) };

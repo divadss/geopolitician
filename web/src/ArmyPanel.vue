@@ -77,13 +77,14 @@ const unitTypes: Record<string, string> = {
 
 function canEdit(item: Formation) {
   return !props.fleetOnly && props.canControl && props.paused && army.value?.commandable &&
-    !item.movement && !item.mission && !item.equipmentCrew && !item.detachment
+    item.personnel > 0 && !item.movement && !item.mission && !item.equipmentCrew && !item.detachment
 }
 
 function partners(item: Formation) {
-  return army.value?.formations.filter(other => other.id !== item.id && other.branch === item.branch &&
-    other.mobility === item.mobility && other.home === item.home && !other.movement && !other.mission &&
-    !other.equipmentCrew && !other.detachment) ?? []
+  if (item.hasDetachments) return []
+  return army.value?.formations.filter(other => other.id !== item.id && !other.hasDetachments && canEdit(other) &&
+    other.branch === item.branch && other.mobility === item.mobility && other.serviceType === item.serviceType &&
+    other.homeRegionId === item.homeRegionId) ?? []
 }
 
 async function sendOrder(kind: 'army-split' | 'army-merge', item: Formation, fields: {
