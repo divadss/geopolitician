@@ -358,6 +358,29 @@ public sealed partial class WorldIntegrationTests
         var waitingRoster = ArmyFormations.For(waiting.Composition!);
         Assert.Equal(initial, waitingRoster.Sum(g => g.Personnel));
         Assert.DoesNotContain(waitingRoster, g => g.Mission?.Lift?.LandingBattle == request.BattleId);
+
+        // Three closer runways share an isolated district without ground
+        // formations. A fourth, supplied airport must still be considered.
+        var isolated = origin == "US-ME" ? "US-NH" : "US-ME";
+        var extra = Enumerable.Range(1, 3).Select(i => Terminal("airport") with
+        { Id = $"00-away-{i}", RegionId = isolated, MonthlyCapacity = new(800000, 1, 1) });
+        var expanded = scenario with
+        {
+            CivilTransport = scenario.CivilTransport! with { Terminals = [.. extra, .. scenario.CivilTransport.Terminals] }
+        };
+        var supplied = force with
+        {
+            Composition = ArmyFormations.Apply(force.Composition!, ArmyFormations.For(force.Composition!).Select(g =>
+                g.Branch == MilitaryBranch.Land && g.RegionId == isolated ? g with { RegionId = origin, HomeRegionId = origin } : g), world.Date)
+        };
+        var departure = new MovementDay(expanded, active, governments, world.Date, null, null);
+        departure.BeginMarches(world.Regions);
+        var fallback = new OverseasCalendar(expanded).Move(supplied, [], departure, policy, true, world.Date, events, [request]);
+        var rosterAfter = ArmyFormations.For(fallback.Composition!);
+        Assert.Equal(initial, rosterAfter.Sum(g => g.Personnel));
+        Assert.Contains(rosterAfter, g => g.Mission?.BattleId == "air/trial" && g.Mission.Lift?.Terminal == "air-origin");
+        Assert.DoesNotContain(rosterAfter, g => g.Mission?.Lift?.Terminal.StartsWith("00-away-", StringComparison.Ordinal) == true);
+
         var usedRoad = false;
         var aheadOfEquipment = false;
         var hiredShipping = false;
