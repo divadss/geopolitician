@@ -190,16 +190,17 @@ public sealed partial class WorldIntegrationTests
         var date = Scenario.Start;
         static CivilTerminal Terminal(string id, string mode, string region) =>
             new(id, id, mode, region, 0, 0, new(1, 1, 1));
-        var airport = Terminal("new", "airport", "next");
-        var port = Terminal("new-port", "port", "next");
-        var old = Terminal("old", "airport", "previous");
-        var oldPort = Terminal("old-port", "port", "previous");
+        var regions = Scenario.Countries.SelectMany(c => c.Regions).Take(3).ToArray();
+        var airport = Terminal("new", "airport", regions[2].Id);
+        var port = Terminal("new-port", "port", regions[2].Id);
+        var old = Terminal("old", "airport", regions[1].Id);
+        var oldPort = Terminal("old-port", "port", regions[1].Id);
         // With no distance graph the air leg takes three days and sea twelve.
         var calendar = new OverseasCalendar(Scenario with
         {
             Security = Scenario.Security! with { FormationNetwork = null },
-            CivilTransport = new([old, oldPort, airport, port, Terminal("base", "airport", "home"),
-                Terminal("quay", "port", "home")], [], null)
+            CivilTransport = new([old, oldPort, airport, port, Terminal("base", "airport", regions[0].Id),
+                Terminal("quay", "port", regions[0].Id)], [], null)
         });
         var lift = new OverseasLift("airport", "base", 10, 40, 4)
         {

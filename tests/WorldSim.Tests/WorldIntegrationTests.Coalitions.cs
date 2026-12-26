@@ -476,7 +476,11 @@ public sealed partial class WorldIntegrationTests
                     blocked.Contains(BilateralDiplomacy.Key(buyer.Id, f.Supplier)));
             }
         }
-        Assert.True(activeRegions.Count >= 2);
+        var reviews = string.Join(", ", (war.FrontReview ?? []).GroupBy(r => r.Reason).Select(g => $"{g.Key} ({g.Count()})"));
+        var battles = string.Join(", ", war.Battles.Select(b => $"{b.RegionId} {b.ActiveDays}d {b.PauseReason ?? b.Outcome}"));
+        Assert.True(activeRegions.Count >= 2,
+            $"Fought in {activeRegions.Count} regions. {war.Chronicle?.Strategy?.Scale}, {war.Chronicle?.Days} days, " +
+            $"pressure {WarEffort.Pressure(war)}, {war.Members().Count()} partners. Reviews [{reviews}]. Fronts [{battles}].");
         Assert.NotEmpty(alliedDeployments);
         Assert.True(engine.CanRestore(next));
     }
