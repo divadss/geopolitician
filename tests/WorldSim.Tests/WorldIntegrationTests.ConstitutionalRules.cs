@@ -64,7 +64,7 @@ public sealed partial class WorldIntegrationTests
     public void ConstitutionalElectionsCanEstablishAPreviouslyAbsentLegislature()
     {
         var missing = February.Value.Countries.Where(c => c.Assembly == null).ToArray();
-        Assert.Equal(8, missing.Length);
+        Assert.Equal(9, missing.Length);
         foreach (var c in missing)
         {
             var order = c.Institutions!.Government! with

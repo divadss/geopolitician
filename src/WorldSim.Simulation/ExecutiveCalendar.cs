@@ -118,8 +118,10 @@ internal static class ExecutiveCalendar
         var rules = law.RulesFor(date, date);
         if (state.Institutions?.Government?.UnlimitedTerms == true)
             rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
+        // A caretaker has no automatic nomination, but may already be on the
+        // ballot or have qualified for a runoff in their own right.
         bool Eligible(string? name) => rules.CanStand(cycle, name) && IsLivingCandidate(cycle, name) &&
-            (name == null || name != cycle.RejectedNominee) && (!cycle.Officeholder.Acting || name != cycle.Officeholder.Name);
+            (name == null || name != cycle.RejectedNominee);
         var canRun = !cycle.Officeholder.Acting && Eligible(cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;

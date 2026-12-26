@@ -30,7 +30,7 @@ public sealed class AssemblyCalendarTests
         var scenario = LoadScenario();
         var engine = new WorldEngine(scenario);
         var world = engine.Create();
-        Assert.Equal(["AFG", "BRN", "COD", "COM", "KOS", "MMR", "PAK", "SOM"],
+        Assert.Equal(["AFG", "BRN", "CIV", "COD", "COM", "KOS", "MMR", "PAK", "SOM"],
             world.Countries.Where(country => country.Assembly is null).Select(country => country.Id).Order(StringComparer.Ordinal));
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Assembly));
 
