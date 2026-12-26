@@ -125,6 +125,14 @@ public sealed partial class WorldEngine
             Debt = parent.Debt - debt,
             ForeignPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
             Budget = Budget(false),
+            Institutions = parent.Institutions?.Government is { Districts.Length: > 0 } government
+                ? parent.Institutions with
+                {
+                    Government = government with
+                    {
+                        Districts = [.. government.Districts.Where(r => !ids.Contains(r.Region))]
+                    }
+                } : parent.Institutions,
             Banking = Bank(1 - share),
             Development = Partition(false),
             Politics = parent.Politics is { } life ? life with { Regions = [.. life.Regions.Where(r => !ids.Contains(r.Id))] } : null,

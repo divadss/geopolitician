@@ -26,7 +26,10 @@ public sealed partial class WorldEngine
             _scenario.Security!.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet());
         var policies = security.Geopolitics?.Policies.ToDictionary(p => p.Country);
         var groups = (security.Geopolitics?.Organizations ?? []).ToLookup(g => g.Host);
-        var movements = (world.Constitution?.Order?.Movements ?? []).ToLookup(m => m.Parent);
+        var movements = (world.Constitution?.Order?.Movements ?? [])
+            .Where(m => m.Phase == "Insurgency" || m.Control >= 5 && m.Phase is "Frozen" or "Peace agreement" or "Disarming")
+            .ToLookup(m => m.Parent);
+        var localFactions = (world.International?.Factions ?? []).Where(f => f.Control >= .35).ToLookup(f => f.Host);
         string Owner(string region) => world.Countries[_regionCountries[_regionIndex[region]]].Id;
         var neighbours = (_scenario.Security!.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
             .Select(l => (A: Owner(l.From), B: Owner(l.To))).Where(p => p.A != p.B)
@@ -49,10 +52,8 @@ public sealed partial class WorldEngine
                 .DefaultIfEmpty().MaxBy(x => x.Share);
             var armed = groups[c.Id].Where(g => g.Rival == c.Id).MaxBy(g => g.Strength);
             var movement = movements[c.Id].Where(m => m.Phase == "Insurgency").MaxBy(m => m.Control);
-            var insurgents = localWar?.Battles.Where(b => b.ActiveDays > 0).Select(b => -b.Score)
-                .DefaultIfEmpty().Max() ?? 0;
-            var defeated = localWar?.Battles.Any(b => b.ActiveDays > 0 && b.Score <= -99 &&
-                b.ClosedOn >= date.AddMonths(-1)) == true;
+            var insurgents = 0d;
+            var defeated = false;
             var incumbent = PoliticalMonth.IncumbentId(c);
             var challenger = c.Politics.Parties.Where(p => p.Id != incumbent)
                 .MaxBy(p => p.Support)?.Id;
@@ -97,10 +98,35 @@ public sealed partial class WorldEngine
                     exposure += Math.Min(.5, 12 * link.Residents / Math.Max(1d, c.Development?.Observation.Population ?? 1)) *
                         (1 - (date.DayNumber - uprising.DayNumber) / 400d);
             }
-            var factions = (world.International?.Factions ?? []).Where(f => f.Host == c.Id && f.Control >= .35).ToArray();
+            var factions = localFactions[c.Id];
             var strongest = factions.MaxBy(f => f.Control);
-            var divided = factions.Select(f => f.Network).Distinct().Skip(1).Any();
-            var defection = Math.Min(1, factions.Sum(f => f.Defection));
+            var divided = strongest != null && factions.Any(f => f.Network != strongest.Network);
+            var defection = strongest == null ? 0 : Math.Min(1, factions.Sum(f => f.Defection));
+            ImmutableArray<RegionalClaim> claims = [];
+            if (strongest != null || movements.Contains(c.Id) || localWar != null || occupations.Contains(c.Id))
+            {
+                var local = ImmutableArray.CreateBuilder<RegionalClaim>();
+                foreach (var occupation in occupations[c.Id])
+                    local.Add(new(occupation.RegionId, occupation.Controller, 1, LocalRule.Foreign));
+                var lastMonth = date.AddMonths(-1);
+                foreach (var episode in unrest[c.Id])
+                    foreach (var front in episode.Battles)
+                    {
+                        if (front.ActiveDays == 0 || front.ClosedOn < lastMonth) continue;
+                        insurgents = Math.Max(insurgents, -front.Score);
+                        defeated |= episode == localWar && movement == null && strongest == null &&
+                            front.Score <= -99 && front.ClosedOn >= lastMonth;
+                        local.Add(new(front.RegionId, episode.DomesticOpposition!.Id,
+                            Math.Clamp(-front.Score / 100, 0, 1), LocalRule.Rival));
+                    }
+                foreach (var group in factions)
+                    local.Add(new(group.Region, group.Network, group.Control, LocalRule.Rival,
+                        group.RecognizedBy == null ? 0 : 25));
+                foreach (var regional in movements[c.Id])
+                    local.Add(new(regional.Region, regional.Id, regional.Control / 100, LocalRule.Rival,
+                        regional.Sponsor == null ? 0 : 15));
+                claims = local.DrainToImmutable();
+            }
             var crown = (prior?.Charter ?? (prior?.NewConstitution == true ? null : def.Charter))?.Crown;
             var shared = crown?.SharedHouse is { } house ? households.GetValueOrDefault(house) : null;
             DateOnly? accession = null;
@@ -117,9 +143,9 @@ public sealed partial class WorldEngine
                 Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
-                sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? armed?.Id ?? challenger,
+                sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
-                intelligence.GetValueOrDefault(c.Id));
+                intelligence.GetValueOrDefault(c.Id), claims);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

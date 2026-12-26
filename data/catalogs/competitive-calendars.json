@@ -1,4 +1,5 @@
 {
+  "authorityFile": "political-authority-2000.json",
   "constitutionsFile": "constitutions-2000.json",
   "baselinesFile": "political-baselines.json",
   "ballotsFile": "competitive-ballots.json",

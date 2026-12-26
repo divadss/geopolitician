@@ -2,6 +2,10 @@ using System.Collections.Immutable;
 
 namespace WorldSim.Core;
 
+// Factual starting conditions, discarded as political control changes.
+public sealed record OrganizedOpposition(string Incumbent, string Movement, double Control, double Recognition);
+public sealed record OpeningAuthority(string Regime, string Pillar, OrganizedOpposition? Opposition = null);
+
 public sealed record PoliticalBaseline(IReadOnlyDictionary<string, PartyEstimate> Parties, double? Turnout = null);
 public sealed record PartyEstimate(double? Market = null, double? Progress = null, double? Welfare = null,
     double? Openness = null, double? Devolution = null, double? Liberties = null, double? Secularism = null,
@@ -67,12 +71,22 @@ public sealed record PoliticalParty(string Id, string Name, int? Family, Manifes
     double Base, double Support, double Poll, double Campaign, double Credibility, double Cohesion, double ReformWing,
     double Loyalty, double Official, bool Admitted, double PreferenceVotes = 0, PartyOrganization? Organization = null);
 public sealed record PowerBloc(string Name, double Influence, double Loyalty, double Cohesion, double Ambition, string Ally);
+// Shares in [0,1]. Capture is an informal constraint, independent of formal
+// regime and constitutional rights. Months count sustained concentration.
+public sealed record InterestBalance(double LiquidShare, double Market, double Donations, double Business,
+    double Labour, double Safeguards, double Capture, int Months)
+{
+    public bool Oligarchic => Months >= 12;
+}
+
 public sealed record PowerBalance(string Regime, string Pillar, double Legitimacy, double Loyalty, double Stability,
     double MediaControl, double Patronage, double Corruption, double Approval, double Declared, double Competition,
     ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure, SuccessionContest? Contest = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int CharterMonths { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public InterestBalance? Interests { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? CharterAdopted { get; init; }
 }

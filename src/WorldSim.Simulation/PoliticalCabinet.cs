@@ -32,7 +32,7 @@ internal sealed partial class PoliticalMonth
         if (Charter.Council) return SwissInstitutions.Council(update ?? state.Assembly, parties);
         if (update == null && prior is not null &&
             (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
-            (state.Assembly?.Caretaker == true) == (prior.Agreement == "Caretaker") && power.CrisisMonths != 3)
+            (state.Assembly?.Caretaker == true) == (prior.Agreement is "Caretaker" or "Technocratic cabinet") && power.CrisisMonths != 3)
             return prior.Ministers;
         var members = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
             (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
@@ -87,7 +87,7 @@ internal sealed partial class PoliticalMonth
         // A temporary vacancy is not the permanent council of a system without
         // a legislature. Already enacted measures can continue to take effect.
         var mandate = order?.Suspended != true && order is not { NewConstitution: true, PartyTerms: 0 } &&
-            (assembly?.Caretaker != true || assembly.Confidence != null) && (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
+            (assembly?.Caretaker != true || CaretakerMandate.Supported(assembly, date)) && (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
             state.ElectionCycle is not ({ SuspendedOn: not null } or { ReviewOn: not null } or { RerunOrderedOn: not null });
         var council = assembly is null || !assembly.Seats.Keys.Any(id => parties.Any(p => p.Id == id));
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
@@ -104,7 +104,7 @@ internal sealed partial class PoliticalMonth
             }
             if (bill.Status == "Proposed")
             {
-                if (!mandate) continue;
+                if (!mandate || !CaretakerMandate.CanVote(assembly, date, bill.Title)) continue;
                 var division = new Dictionary<string, int>();
                 int yes = 0, upperYes = 0;
                 foreach (var p in parties)
@@ -115,6 +115,7 @@ internal sealed partial class PoliticalMonth
                     var discipline = ally ? p.Cohesion * .38 : assembly?.Confidence?.Parties.Contains(p.Id) == true ? 14 : -9;
                     if (presidential != null && ally && p != lead) discipline *= 1 - .006 * presidential.Pressure;
                     var score = interest + discipline + (trust - 50) * .23 + (Draw("vote" + p.Id) - .5) * 24;
+                    if (power.Interests is { } interests) score += InterestPolitics.Influence(interests, p, bill);
                     if (bill.Sponsor == p.Id) score += 36;
                     if (bill.Amendment == p.Id) score += 17;
                     var dissent = Math.Clamp((100 - p.Cohesion) * .002 + Math.Max(0, 16 - Math.Abs(score - 53)) * .008, 0, .35);
@@ -301,7 +302,7 @@ internal sealed partial class PoliticalMonth
                 Laws = institutions.Laws with { Axes = rules }
             };
         }
-        if (Attacked && mandate && prior?.DefenseMandate != true && state.GovernmentSupport >= 55 &&
+        if (Attacked && mandate && assembly?.Caretaker != true && prior?.DefenseMandate != true && state.GovernmentSupport >= 55 &&
             !bills.Any(b => b.Title == "Collective defence mandate" && b.Proposed.Year >= date.Year - 2))
             bills.Add(new("Collective defence mandate", date, null, 0, 0, "Proposed", 0));
         if (civic != null && mandate && date.Month == 6 &&
@@ -328,6 +329,20 @@ internal sealed partial class PoliticalMonth
                         Quorum = civic.Quorum
                     }
                 });
+        }
+        if (mandate && assembly is { Caretaker: true, Pending: null } && date.Month is 2 or 5 or 8 or 11 &&
+            !bills.Any(b => b.Status is "Proposed" or "Adopted" && CaretakerMandate.CanVote(assembly, date, b.Title)))
+        {
+            // Only a supported cabinet of experts can propose a stabilisation
+            // measure. The sponsoring bloc still has to win the division.
+            var bloc = parties.Where(p => assembly.Confidence!.Parties.Contains(p.Id) && p.Admitted)
+                .MaxBy(p => assembly.Seats.GetValueOrDefault(p.Id));
+            if (bloc != null)
+            {
+                var debt = economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4;
+                var bill = debt ? "Tax reform" : "Public investment";
+                bills.Add(new(bill, date, null, 0, 0, "Proposed", 0, Sponsor: bloc.Id, Direction: 1));
+            }
         }
         if (mandate && date.Month is 2 or 5 or 8 or 11 && assembly?.Caretaker != true && assembly?.Pending == null &&
             bills.Count(b => b.Status is "Proposed" or "Adopted") < 3)

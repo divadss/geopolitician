@@ -5,39 +5,14 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    internal static (string Regime, string Pillar) Profile(CountryDefinition country) => country.Id switch
-    {
-        "CHN" => ("Single-party state", "Central committee"),
-        "VNM" => ("Single-party state", "Party congress"),
-        "CUB" => ("Single-party state", "Council of State"),
-        "LAO" => ("Single-party state", "Politburo"),
-        "PRK" => ("Dynastic personalism", "Ruling family"),
-        "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" => ("Absolute monarchy", "Royal court"),
-        "ARE" => ("Federal monarchy", "Supreme Council of Rulers"),
-        "BTN" => ("Hereditary monarchy", "Royal court"),
-        "LSO" or "NPL" => ("Constitutional monarchy", "Council of Ministers"),
-        "BHR" => ("Hereditary monarchy", "Royal court"),
-        "KWT" => ("Constitutional monarchy", "Ruling family"),
-        "IRN" => ("Clerical republic", "Clerical council"),
-        "AFG" or "VAT" => ("Theocracy", "Religious leadership"),
-        "MMR" or "PAK" or "SDN" => ("Military government", "Officer council"),
-        "LBY" => ("Personalist rule", "Revolutionary committees"),
-        "BLR" => ("Electoral autocracy", "Presidential administration"),
-        "RUS" => ("Electoral autocracy", "Federal executive"),
-        "TLS" or "BIH" => ("Transitional government", "Interim administration"),
-        "KOS" => ("International administration", "Interim administration"),
-        "MCO" => ("Constitutional monarchy", "Prince"),
-        "TON" => ("Constitutional monarchy", "Royal cabinet"),
-        "FSM" => ("Electoral democracy", "Federal Congress"),
-        "PSX" => ("Interim self-government", "Palestinian Authority"),
-        _ => country.Regime switch
+    internal static (string Regime, string Pillar) Profile(CountryDefinition country) =>
+        country.Authority is { } observed ? (observed.Regime, observed.Pillar) : country.Regime switch
         {
             "Closed autocracy" => ("Personalist rule", "Executive circle"),
             "Electoral autocracy" => ("Electoral autocracy", "Governing alliance"),
             "Unspecified" => ("Hybrid government", "Public institutions"),
             _ => (country.Regime, "Elected government")
-        }
-    };
+        };
 
     private PowerBalance Balance(double memory, out bool succession)
     {
@@ -70,7 +45,7 @@ internal sealed partial class PoliticalMonth
             if (order.NewConstitution || regime != opening) pillar = old?.Pillar ?? regime;
         }
         var stress = society.Pressure?.Severity ?? 0;
-        var capture = economy.Industries.Average(b => b.Concentration) * 100;
+        var capture = economy.Industries.IsDefaultOrEmpty ? 0 : economy.Industries.Average(b => b.Concentration) * 100;
         var patronage = Adjust(old?.Patronage ?? 85 - .7 * axes.ExecutiveChecks,
             68 - .65 * axes.ExecutiveChecks + .22 * capture - 14 * (economy.Funding?.Stress ?? 0), .06);
         var control = Adjust(old?.MediaControl ?? 100 - axes.CivilLiberties,
@@ -80,7 +55,13 @@ internal sealed partial class PoliticalMonth
             (access?.Censorship ?? control / 100) * (1 - competition / 100) : 0;
         if (access != null) control = Score(.65 * control + 35 * access.Censorship);
         var scandal = Draw("disclosure") < (.001 + (old?.Corruption ?? 20) / 4000) * (1 - control / 125);
-        var corruption = Adjust(old?.Corruption ?? patronage, .64 * patronage + .36 * (100 - axes.ExecutiveChecks), .05);
+        var interests = InterestPolitics.Close(economy, state.Institutions!, prior, scandal);
+        if (interests.Oligarchic != (old?.Interests?.Oligarchic == true))
+            Record("Economic influence", interests.Oligarchic
+                ? "Concentrated private interests gained sustained influence over public decisions."
+                : "Oversight and competition reduced concentrated private influence.", true);
+        var corruption = Adjust(old?.Corruption ?? patronage, .64 * patronage + .36 * (100 - axes.ExecutiveChecks) +
+            16 * interests.Capture * interests.Capture, .05);
         if (scandal)
         {
             corruption = Score(corruption + 12);
@@ -133,7 +114,9 @@ internal sealed partial class PoliticalMonth
             names[4] == "Senior officers" ? 52 - .26 * axes.CivilianControl :
                 controlled ? 6 + 12 * labourStress : 5 + axes.CivilLiberties * (.13 + .45 * labourStress),
             names[5] == "Party officials" ? 28 + .25 * patronage : 7 + axes.CivilLiberties * .25];
-        if (regime == opening)
+        if (names[3] == "Business groups") weights[3] += 18 * interests.Capture;
+        if (names[4] == "Trade unions") weights[4] += 3 * interests.Labour;
+        if (regime == opening && state.Institutions.Government?.NewConstitution != true)
         {
             LocalBlocs(names, weights);
             if (country.Id == "ARE") (names[2], weights[2]) = ("Emirate governments", 43);
@@ -269,6 +252,7 @@ internal sealed partial class PoliticalMonth
         return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
             declared, competition, blocs, lobby, leader, crisis, reform, contest)
         {
+            Interests = interests,
             CharterMonths = old?.CharterMonths ?? 0,
             CharterAdopted = old?.CharterAdopted
         };

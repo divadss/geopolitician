@@ -156,7 +156,7 @@ internal static class ElectionCalendar
     {
         if (country.Institutions?.Government is { } order)
         {
-            if (order.Suspended) return false;
+            if (order.Suspended) return AssemblyCalendar.ConventionDue(country, definition, date);
             if (order.NewConstitution) return date != DateOnly.MaxValue &&
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date);
         }
@@ -180,7 +180,8 @@ internal static class ElectionCalendar
     {
         if (state.Institutions?.Government is { } order)
         {
-            if (order.Suspended) return state;
+            if (order.Suspended) return AssemblyCalendar.ConventionDue(state, definition, date)
+                ? AssemblyCalendar.Convene(state, definition, date, events) : state;
             if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events);
         }
         if (state.Politics is { } politics) definition = politics.WithParties(definition);

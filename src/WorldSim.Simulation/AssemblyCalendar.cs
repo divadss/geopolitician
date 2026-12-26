@@ -14,6 +14,9 @@ internal static class AssemblyCalendar
         state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||
         (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
 
+    internal static bool ConventionDue(CountryState state, CountryDefinition definition, DateOnly date) =>
+        definition.Assembly is { } profile && profile.ConvenesOn == date && profile.CanConstitute(state);
+
     public static CountryState Convene(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
@@ -23,7 +26,17 @@ internal static class AssemblyCalendar
         const string type = "legislature_convened";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "Legislature convenes", FormattableString.Invariant($"The {chamber} convened with {profile.Opening.Size} seats."), null));
-        return state with { Assembly = Initialize(profile, date) };
+        var chamberState = Initialize(profile, date)!;
+        if (ConventionDue(state, definition, date))
+            chamberState = chamberState with
+            {
+                Constituent = true,
+                Cabinet = null,
+                Confidence = null,
+                Pending = null,
+                Chamber = chamber
+            };
+        return state with { Assembly = chamberState };
     }
 
     public static AssemblyState? Restore(CountryState state, CountryDefinition definition, DateOnly date)
@@ -107,7 +120,8 @@ internal static class AssemblyCalendar
                 FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
             var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             if (state.Politics is { } politics && politics.Parties.Any(p => p.Id == available[0]))
-                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id);
+                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id,
+                    (state.Institutions?.Government?.Charter ?? definition.Charter)?.Procedure.NegativeConfidence);
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
                 appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
                 ? appointed
@@ -172,7 +186,9 @@ internal static class AssemblyCalendar
         if (events is null || state.Assembly is not { Confidence: { } agreement } assembly || agreement.EffectiveOn != date) return;
 
         const string type = "confidence_agreement";
-        var parties = agreement.Parties.Select(id => definition.Assembly!.Parties[id].Name);
+        var parties = agreement.Parties.Select(id =>
+            state.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
+            definition.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? "Independent");
         events.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "Confidence and supply agreement takes effect",
             $"{string.Join(", ", parties)} agreed to support the government on confidence and supply.",

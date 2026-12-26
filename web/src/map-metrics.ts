@@ -50,16 +50,16 @@ export const metrics: Record<Metric, AxisMetric> = {
   },
   industryGroup: {
     label: 'Leading regional sector', legend: ['Agriculture', 'Energy', 'Industry', 'Services', 'Government'],
-    bounds: [1, 2, 3, 4], value: () => null,
+    bounds: [1, 2, 3, 4], value: item => item.industryGroup ?? null,
   },
   livingCost: {
     label: 'Regional cost of living · opening basket', legend: ['< 0.8', '0.8–1', '1–1.5', '1.5–2', '2+'],
-    bounds: [.8, 1, 1.5, 2], value: () => null,
+    bounds: [.8, 1, 1.5, 2], value: item => item.livingCost ?? null,
   },
   realIncome: {
     label: 'Regional household income per person · annualized opening USD',
     legend: ['< $2k', '$2k–5k', '$5k–10k', '$10k–25k', '$25k+'],
-    bounds: [2000, 5000, 10000, 25000], value: () => null,
+    bounds: [2000, 5000, 10000, 25000], value: item => item.realIncome ?? null,
   },
   industryTechnology: {
     label: 'Industry technology / frontier', legend: ['< 70%', '70–79%', '80–89%', '90–99%', '100%'],

@@ -61,7 +61,10 @@ const options = computed(() => {
   return [...counts].sort(([a],[b]) => t(a).localeCompare(t(b)))
 })
 // Keep summaries searchable. Large conflicts can have hundreds of reports.
-const expanded = ref(new Set(props.restore?.episode ? [props.restore.episode] : []))
+// A single local front is the requested detail. Keep larger lists lazy.
+const initial = props.restore?.episode ?? (scope.value === 'region' && scopedEpisodes.value.length === 1
+  ? scopedEpisodes.value[0]?.id : undefined)
+const expanded = ref(new Set(initial ? [initial] : []))
 function toggleEpisode(id: string, event: Event) {
   if ((event.target as HTMLDetailsElement).open) expanded.value.add(id)
   else expanded.value.delete(id)

@@ -8,16 +8,26 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
-    CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0);
+    CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
+    ImmutableArray<RegionalClaim> Claims = default);
 
 internal static partial class RegimeCalendar
 {
-    internal static double WorkCapacity(CountryState c) => c.Institutions?.Government switch
+    internal static double WorkCapacity(CountryState c, string? region = null)
     {
-        { Authority: Collapse } => .82,
-        { StrikeMonths: > 0 } g => 1 - Math.Min(.085, .025 + .01 * g.StrikeMonths),
-        _ => 1
-    };
+        var order = c.Institutions?.Government;
+        if (region != null && RegionalAuthority.Find(order, region) is { } district)
+        {
+            var strikes = order!.StrikeMonths;
+            return RegionalAuthority.Operations(district) * (strikes > 0 ? 1 - Math.Min(.085, .025 + .01 * strikes) : 1);
+        }
+        return order switch
+        {
+            { Authority: Collapse } => .82,
+            { StrikeMonths: > 0 } g => 1 - Math.Min(.085, .025 + .01 * g.StrikeMonths),
+            _ => 1
+        };
+    }
 
     private static RegimeState Opening(CountryDefinition country, DateOnly date)
     {
@@ -86,6 +96,7 @@ internal static partial class RegimeCalendar
     private sealed partial class ReviewMonth(CountryDefinition def, CountryState country, PoliticalSignals input,
         DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
     {
+        private ImmutableArray<LocalGovernment> distribution;
         private RegimeState g = country.Institutions!.Government ?? Opening(def, date);
         private readonly CalibrationParameters parameters = input.Calibration ?? CalibrationParameters.Default;
         private readonly PowerBalance power = country.Politics!.Power;
@@ -236,6 +247,17 @@ internal static partial class RegimeCalendar
             Throne(original, drafting);
             Committee();
             Participation();
+            if (g.Authority == Collapse || g.Rival != null || !input.Claims.IsDefaultOrEmpty ||
+                input.Conflict is { ResolvedOn: null } || !g.Districts.IsDefaultOrEmpty)
+            {
+                var districts = !distribution.IsDefault && !replaced ? distribution :
+                    RegionalAuthority.Allocate(result, g, input, date);
+                if (districts.IsEmpty && !g.Districts.IsDefaultOrEmpty)
+                    Record("Central services restored", "civil_authority");
+                else if (!districts.IsEmpty && g.Districts.IsDefaultOrEmpty)
+                    Record("Regional authorities assumed local services", "civil_authority");
+                g = g with { Districts = districts };
+            }
             if (!replaced && !drafting) Investiture();
             if (!replaced && !drafting) Legislature();
             var life = result.Politics!;
@@ -469,7 +491,7 @@ internal static partial class RegimeCalendar
                 SuppressedParty = null,
                 UnlimitedTerms = junta,
                 ElectoralBias = junta ? 24 : 0,
-                RivalControl = g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
+                RivalControl = vacant ? g.RivalControl : g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
                 Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
                 CalmMonths = 0,
                 Protest = g.Protest * .55,
@@ -488,7 +510,7 @@ internal static partial class RegimeCalendar
                 LegislativeWinner = null,
                 NextElection = DateOnly.MaxValue,
                 ElectionCycle = null,
-                Assembly = country.Assembly is { } chamber ? chamber with
+                Assembly = country.Assembly is { Constituent: false } chamber ? chamber with
                 {
                     Cabinet = [],
                     Pending = null,
@@ -544,7 +566,7 @@ internal static partial class RegimeCalendar
                 ElectionCycle = new(date, settlement.TermYears),
                 ExecutiveCycle = null,
                 ParliamentaryOffices = null,
-                Assembly = result.Assembly is { } chamber ? chamber with
+                Assembly = result.Assembly is { Constituent: false } chamber ? chamber with
                 {
                     Cabinet = [],
                     Caretaker = true,
@@ -580,11 +602,22 @@ internal static partial class RegimeCalendar
             var control = input.Rebellion ? Math.Max(input.RebelProgress,
                 Move(g.RivalControl, 25 + strain * .6 + Math.Min(12, input.Funding * 8), .28)) :
                 Math.Max(0, g.RivalControl - (input.Invader != null ? 1 : 4));
-            if (war is { ResolvedOn: null, Regions.Length: > 0 })
-                control = Math.Max(control, war.Regions.Average(r => r.Opposition));
             if (input.Rebellion && country.Exposure is { } support)
                 control = Clamp(control + 25 * support.Withdrawal - 16 * support.ForeignShield);
-            var rival = control >= 20 ? input.Challenger ?? g.Rival ?? "Regional opposition" : null;
+            // Territorial reach limits national claims. Winning one local battle
+            // cannot by itself depose the government of the whole country.
+            var victory = input.RebelsWon;
+            if (!input.Claims.IsDefaultOrEmpty || war is { ResolvedOn: null, Regions.Length: > 0 })
+            {
+                distribution = RegionalAuthority.Allocate(country, g, input, date);
+                var presence = RegionalAuthority.Control(distribution, country.Politics!.Regions);
+                var organized = input.Divided || input.Challenger == null ? presence :
+                    RegionalAuthority.Control(distribution, country.Politics.Regions, input.Challenger);
+                control = input.Rebellion ? Math.Clamp(control, organized, Math.Min(100, organized + 8)) : presence;
+                victory &= organized >= 50;
+            }
+            var rival = control >= 20 ? (input.Rebellion ? input.Challenger : war?.Opposition) ?? g.Rival ??
+                "Regional opposition" : null;
             var recognition = Move(g.Recognition, rival == null ? (g.ExileHost != null ? 38 : 0) : .72 * control +
                 (input.Sponsor != null ? 18 : 0) + (100 - power.Legitimacy) * .17, .24);
             g = g with
@@ -597,7 +630,7 @@ internal static partial class RegimeCalendar
             };
             if (rival != null && country.Institutions!.Government?.Rival == null)
                 Record("Rival administration formed");
-            if (g.Cooldown > 0 && !input.RebelsWon && input.Occupied < .7) return;
+            if (g.Cooldown > 0 && !victory && input.Occupied < .7) return;
             if (input.Occupied >= .45 && input.Invader != null && g.Authority != Occupation &&
                 (input.Occupied >= .7 || power.Stability < 45 || input.Fighting))
             {
@@ -609,7 +642,7 @@ internal static partial class RegimeCalendar
                 Replace(Collapse, Closed, "Rival administrations", true);
                 return;
             }
-            if (!input.Divided && (input.RebelsWon || input.Rebellion && control >= 72 && (recognition >= 43 || power.Stability < 34)) &&
+            if (!input.Divided && (victory || input.Rebellion && control >= 72 && (recognition >= 43 || power.Stability < 34)) &&
                 (g.Authority != Interim || g.GoverningParty != input.Challenger))
             {
                 if (g.Exile != null && input.Invader == null && g.FormerAuthority != null && g.Authority != Collapse &&
@@ -752,6 +785,8 @@ internal static partial class RegimeCalendar
             var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
                 .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
+            if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
+                support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);
             if (support < (referendum ? 49 : 45))
             {
                 Record("Draft constitution rejected");
