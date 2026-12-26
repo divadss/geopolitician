@@ -6,6 +6,7 @@ import CreditButton from './CreditButton.vue'
 import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import FederalResults from './FederalResults.vue'
+import RegimeTimeline from './RegimeTimeline.vue'
 import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
@@ -29,7 +30,7 @@ const axes: Record<string, string> = {
 const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.seats ?? 0
 const model = computed(() => props.life.partiesDetail)
 const name = (id: string) => props.life.parties.find(p => p.id === id)?.name ??
-  props.assembly?.groups.find(g => g.id === id)?.name ?? model.value?.archive.find(p => p.id === id)?.name ?? id
+  props.assembly?.groups.find(g => g.id === id)?.name ?? model.value?.archive.find(p => p.id === id)?.name ?? t('Independent (nonpartisan)')
 const color = (id: string) => {
   const index = props.life.parties.findIndex(p => p.id === id)
   return index < 0 ? '#8596a7' : colors[index] ?? 'hsl(' + (index * 137 % 360) + ' 64% 67%)'
@@ -101,11 +102,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       </dl>
       <p v-if="order.exile">{{ t('Government in exile') }}</p>
       <p v-if="order.unlimitedTerms && !order.suspended">{{ t('Presidential term limits lifted') }}</p>
-      <article v-for="(change, i) of [...order.history].reverse()" :key="i">
-        <small>{{ change.date }} · {{ t(change.level) }}</small>
-        <div>{{ t(change.reason) }}</div>
-      </article>
     </details>
+    <RegimeTimeline v-if="order" :history="order.history" />
     <FederalResults v-if="life.congress" :life="life" :congress="life.congress" :region-id="regionId" />
     <details class="assembly">
       <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>

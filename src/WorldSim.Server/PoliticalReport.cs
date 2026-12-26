@@ -35,9 +35,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
         var ballots = country.Assembly is { Provisional: false } chamber ? chamber.Ballots : null;
         var eligible = ballots?.Sum(b => b.Eligible);
         var results = ballots?.ToDictionary(b => b.RegionId);
-        string Party(string id) => PoliticalViews.PartyLabel(life.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
-            life.PartiesDetail?.Archive.FirstOrDefault(p => p.Id == id)?.Name ??
-            definition?.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? PoliticalViews.Nonpartisan);
+        var rules = PoliticalViews.Rules(country, definition);
+        string Party(string id) => PoliticalViews.Party(country, definition, id);
         PartyOrganization? Organization(PoliticalParty p) => p.Organization is not { } org ? null : org with
         {
             Wings = [.. org.Wings.Select(wing => wing with { Candidate = Party(p.Id) })],
@@ -46,7 +45,7 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
         var detail = life.PartiesDetail is not { } model ? null : model with
         {
             Cabinets = [.. model.Cabinets.Select(c => c with
-                { Premier = c.Parties.Count > 0 && country.Id != "CHE" ? Party(c.Parties[0]) : null })],
+                { Premier = c.Parties.Count > 0 && rules?.Executive != ExecutiveModel.Directory ? Party(c.Parties[0]) : null })],
             Archive = [.. model.Archive.Select(p => p with { Name = PoliticalViews.PartyLabel(p.Name) })]
         };
         var federal = life.Congress is not { } federalState ? null : federalState with
@@ -64,7 +63,7 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
             Leader = life.Power.Leader with { Name = PoliticalViews.OfficeParty(country, definition) }
         };
         var system = order?.Suspended == true ? new PoliticalSystem("Internal appointment", 0, 0, false) : life.System;
-        return new(life.AsOf, power.Leader.Name, country.Id is "CHE" or "AUT" or "IRL" ? life.DefenseMandate : null,
+        return new(life.AsOf, power.Leader.Name, rules is { Neutrality: not NeutralityRule.None } ? life.DefenseMandate : null,
             system, power, [.. life.Parties.Select(p =>
             new PartyReport(p.Id, PoliticalViews.PartyLabel(p.Name), p.Program, p.Leader with { Name = Party(p.Id) }, p.Support, p.Poll,
                 p.Campaign, p.Credibility, p.Cohesion, p.ReformWing, p.Loyalty, p.Admitted,

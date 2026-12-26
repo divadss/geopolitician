@@ -28,7 +28,8 @@ public sealed partial class WorldEngine
 
     // Effective after the monthly close. Historical flows stay with the government
     // that reported them. Only opening stocks are divided between the two successors.
-    private WorldState Separate(WorldState world, Independence state)
+    private WorldState Separate(WorldState world, Independence state,
+        ImmutableArray<Mandate> ballots = default, RegionalMovement? movement = null)
     {
         var index = _countryIndex[state.Parent];
         var parent = world.Countries[index];
@@ -154,12 +155,31 @@ public sealed partial class WorldEngine
                 }
             } : null
         };
-        var child = new CountryState(state.Id, parent.GovernmentSupport, parent.IncomeTaxRate, parent.IncomeBaseRatio,
+        var joined = 0;
+        var security = world.Security;
+        if (security != null && _scenario.Security is { } rules)
+        {
+            var definition = _scenario.Countries[index];
+            if (world.Countries.Length > _scenario.Countries.Length)
+            {
+                var transferred = world.Constitution?.States.Where(s => s.Parent == parent.Id && s.Since == world.Date && s.Id != state.Id &&
+                    world.Countries.Any(c => c.Id == s.Id)).SelectMany(s => s.Regions).ToHashSet();
+                if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
+            }
+            security = MilitarySuccession.Divide(security, rules, definition, state, share,
+                movement?.Defectors ?? 0, out joined);
+        }
+        var personnel = security?.Defense.FirstOrDefault(d => d.CountryId == state.Id)?.ActivePersonnel ?? 0;
+        var satisfaction = regions.Sum(r => r.Satisfaction * Math.Max(0, _regions[_regionIndex[r.Id]].Population +
+            presence.GetValueOrDefault(r.Id))) / Math.Max(1, people);
+        var local = FoundingMandate.From(ballots, parent.Politics?.Regions.Where(r => ids.Contains(r.Id)).ToImmutableArray() ?? [],
+            satisfaction, movement, joined, personnel);
+        var child = new CountryState(state.Id, local.Approval, parent.IncomeTaxRate, parent.IncomeBaseRatio,
             0, 0, 0, debt, DateOnly.MaxValue,
             1, Budget(true), Safety: Safety(true), Banking: Bank(share), Development: Partition(true),
             Institutions: parent.Institutions! with
             {
-                Government = CharterDraft.Founding(parent, state.Since, regions.Length),
+                Government = CharterDraft.Founding(parent, state.Since, regions.Length, local),
                 Statutes = parent.Institutions.Statutes is { } laws ? laws with
                 {
                     RoyalInitiative = false,
@@ -190,19 +210,6 @@ public sealed partial class WorldEngine
                 Countries = technology.Countries.SetItem(index, Portion(parent.Id, 1 - share))
                 .Add(Portion(state.Id, share))
             };
-        }
-        var security = world.Security;
-        if (security != null && _scenario.Security is { } rules)
-        {
-            var definition = _scenario.Countries[index];
-            if (world.Countries.Length > _scenario.Countries.Length)
-            {
-                var transferred = world.Constitution?.States.Where(s => s.Parent == parent.Id && s.Since == world.Date && s.Id != state.Id &&
-                    world.Countries.Any(c => c.Id == s.Id)).SelectMany(s => s.Regions).ToHashSet();
-                if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
-            }
-            security = MilitarySuccession.Divide(security, rules, definition, state, share,
-                world.Constitution?.Order?.Movements.FirstOrDefault(m => m.Id == state.Id)?.Defectors ?? 0);
         }
         if (security?.NuclearAffairs is { } diplomacy)
         {

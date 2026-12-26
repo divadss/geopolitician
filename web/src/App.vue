@@ -1788,8 +1788,9 @@ onUnmounted(() => {
                   </template>
                 </SecurityPanel>
                 <PoliticsPanel
-                  v-else-if="tab === 'politics' && country.institutions"
+                  v-else-if="tab === 'politics' && world && country.institutions"
                   :key="selected" :profile="country.institutions" :country="country"
+                  :world="world" :world-id="scenario?.id" :archive="date"
                   :region="region" @cause="openCause"
                 />
                 <p v-else-if="tab === 'economy' && !country.usesMoney">This economy tracks food and energy in quantity units.</p>

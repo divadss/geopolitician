@@ -939,6 +939,8 @@ public sealed partial class WorldEngine
             var approvalTarget = definition.Opening is { } opening
                 ? Math.Clamp(opening.GovernmentSupport + satisfaction - openingSatisfaction, 0, 100)
                 : satisfaction - 8;
+            if (previous.Institutions?.Government is { Authority: RegimeState.Interim, FoundingApproval: { } consent } provisional)
+                approvalTarget = FoundingMandate.ApprovalTarget(approvalTarget, consent, provisional.Since, date);
             if (serviceReports?.GetValueOrDefault(previous.Id) is { } service)
                 approvalTarget = Math.Max(0, approvalTarget - service.Weariness * 0.22 - service.RecoveryBurden * 0.08);
             if (people > 0)

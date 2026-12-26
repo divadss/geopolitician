@@ -117,7 +117,7 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
 }
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
-    double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
+    double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime, string Form,
     double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
     double Satisfaction, double GdpPerCapita, double RealOutput, double NominalOutput, double FoodStock,
     double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
@@ -364,8 +364,7 @@ internal static class WorldViews
     {
         if (country.Assembly is not { } state) return null;
         var profile = definition.Assembly;
-        string Party(string id) => PoliticalViews.PartyLabel(profile?.Parties.GetValueOrDefault(id)?.Name ??
-            country.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ?? PoliticalViews.Nonpartisan);
+        string Party(string id) => PoliticalViews.Party(country, definition, id);
 
         var seats = state.Seats.Values.Sum();
         var agreement = state.Confidence ?? state.Pending?.Confidence;
@@ -390,26 +389,34 @@ internal static class WorldViews
             confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent);
     }
 
-    private static IReadOnlyList<string> GoverningParties(CountryDefinition definition, CountryState state,
+    private static string[] GoverningParties(CountryDefinition definition, CountryState state,
         ParliamentaryProfile profile, ParliamentaryOffices offices)
     {
-        if (definition.Assembly is { } assembly && state.Assembly is { } chamber)
+        if (state.Assembly is { } chamber)
         {
             if (chamber.Caretaker) return [];
-            if (chamber.Election == assembly.Opening.Date) return profile.OpeningGoverningParties;
-            if (chamber.Cabinet is { } parties) return parties.Select(id => PoliticalViews.PartyLabel(assembly.Parties[id].Name)).ToArray();
+            if (chamber.Cabinet is { } parties)
+                return parties.Select(id => PoliticalViews.Party(state, definition, id)).ToArray();
         }
 
-        return offices.HeadOfGovernment.Name == profile.HeadOfGovernment.Holder ? profile.OpeningGoverningParties :
+        return offices.HeadOfGovernment.Name == profile.HeadOfGovernment.Holder
+            ? profile.OpeningGoverningParties.Select(PoliticalViews.PartyLabel).ToArray() :
             state.LegislativeWinner is { } winner ? [PoliticalViews.Candidate(definition, winner).Affiliation] : [];
     }
 
     private static OfficeView? DescribeLeader(CountryDefinition definition, CountryState state)
     {
+        if (state.Institutions?.Government is { Suspended: true }) return null;
         if (state.Institutions?.Government is { NewConstitution: true } order)
-            return order.Suspended || order.GoverningParty == null ? null :
-                new(order.System == RegimeState.Presidential ? "President" : "Prime Minister",
-                    PoliticalViews.OfficeParty(state, definition), state.NationalOffice?.InOfficeSince ?? order.Since);
+            return order.GoverningParty == null ? null :
+                new(order.Charter?.Executive switch
+                {
+                    ExecutiveModel.Presidential or ExecutiveModel.AssemblyPresident => "President",
+                    ExecutiveModel.Party => "Party leadership",
+                    ExecutiveModel.Directory or ExecutiveModel.Council => "Governing council",
+                    ExecutiveModel.Royal => "Monarch",
+                    _ => "Prime Minister"
+                }, PoliticalViews.OfficeParty(state, definition), state.NationalOffice?.InOfficeSince ?? order.Since);
         if (definition.Leadership is not { } leadership ||
             (!leadership.SeparateOffice && (state.ExecutiveCycle is not null || state.ParliamentaryOffices is not null)))
         {
@@ -437,10 +444,8 @@ internal static class WorldViews
     private static string GovernmentAffiliation(CountryDefinition definition, CountryState state)
     {
         if (state.Assembly?.Caretaker == true) return "Independent (technocratic)";
-        if (definition.Assembly is { } assembly && state.Assembly?.Cabinet is { Count: > 0 } cabinet)
-        {
-            return PoliticalViews.Affiliation(definition, assembly.Parties[cabinet[0]].Name, cabinet[0]);
-        }
+        if (state.Assembly?.Cabinet is { Count: > 0 } cabinet)
+            return PoliticalViews.Party(state, definition, cabinet[0]);
         return PoliticalViews.Affiliation(definition, state.LegislativeWinner?.Party, state.LegislativeWinner?.PartyId);
     }
 
@@ -449,19 +454,26 @@ internal static class WorldViews
     {
         var government = offices.HeadOfGovernment;
         var headOfState = offices.HeadOfState;
+        var g = state.Institutions?.Government;
+        var rules = PoliticalViews.Rules(state, definition);
+        var head = g?.Indirect is { Acting: false, Party: { } affiliation }
+            ? PoliticalViews.Party(state, definition, affiliation)
+            : headOfState.InOfficeSince == profile.HeadOfState.InOfficeSince && g?.Indirect == null
+                ? PoliticalViews.PartyLabel(definition.Affiliations?.HeadOfState ?? PoliticalViews.Nonpartisan)
+                : PoliticalViews.Nonpartisan;
         return new(new(profile.HeadOfGovernment.Title,
-                government.InOfficeSince == profile.HeadOfGovernment.InOfficeSince
-                    ? definition.Affiliations?.Leader ?? PoliticalViews.PartyLabel(profile.OpeningGoverningParties[0])
+                government.InOfficeSince == profile.HeadOfGovernment.InOfficeSince && state.Assembly?.Caretaker != true
+                    ? PoliticalViews.PartyLabel(definition.Affiliations?.Leader ?? (profile.OpeningGoverningParties.Count > 0 ? profile.OpeningGoverningParties[0] : PoliticalViews.Nonpartisan))
                     : GovernmentAffiliation(definition, state), government.InOfficeSince),
-            new(profile.HeadOfState.Title, headOfState.InOfficeSince == profile.HeadOfState.InOfficeSince
-                ? definition.Affiliations?.HeadOfState ?? PoliticalViews.Nonpartisan
-                : PoliticalViews.Nonpartisan, headOfState.InOfficeSince, profile.HeadOfStateTermYears),
+            new(profile.HeadOfState.Title, head, g?.Indirect?.Since ?? headOfState.InOfficeSince,
+                rules?.Head == HeadSelection.Parliament ? rules.HeadTermYears(g, profile) : profile.HeadOfStateTermYears),
             GoverningParties(definition, state, profile, offices));
     }
 
     private static ExecutiveView? DescribeExecutive(CountryDefinition definition, CountryState state, DateOnly date, bool selected)
     {
-        if (definition.ExecutiveElectionLaw is not { } law || state.ExecutiveCycle is not { } cycle) return null;
+        if (state.Institutions?.Government is { Suspended: true } or { NewConstitution: true } ||
+            definition.ExecutiveElectionLaw is not { } law || state.ExecutiveCycle is not { } cycle) return null;
 
         var termYears = cycle.CurrentTermYears ?? law.TermYears;
         var pending = cycle.PendingTransition;
@@ -971,6 +983,7 @@ internal static class WorldViews
             var safety = SafetyViews.Summary(state.Safety, residents);
             countries.Add(new(state.Id, definition.Name, IslandEconomy.Issuer(currency.Id) ?? currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
                 currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
+                isState ? government?.Government?.Form ?? institutions.Form : "Stateless administration",
                 area, people, state.GovernmentSupport,
                 laborForce > 0 ? employment / laborForce : 0,
                 purchasingPower / residents, satisfaction / residents,
@@ -1004,7 +1017,8 @@ internal static class WorldViews
                         cycle.RerunOrderedOn.HasValue)
                     : null,
                 isState ? DescribeExecutive(definition, state, world.Date, selected) : null,
-                isState && definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
+                isState && government?.Government is not ({ Suspended: true } or { NewConstitution: true }) &&
+                    definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
                     : null, isState ? DescribeLeader(definition, state) : null, selected && isState &&
                     (government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 }) ||
@@ -1018,7 +1032,8 @@ internal static class WorldViews
                 safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety,
                     territoryId == definition.Id ? null : territoryId) : null,
                 InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),
-                selected ? InstitutionViews.Describe(definition, state, institutions, government, world.Date) : null, isState, usesMoney, residents,
+                selected ? InstitutionViews.Describe(definition, state, institutions, government, world.Date,
+                    panel is null or "politics" ? world : null) : null, isState, usesMoney, residents,
                 TechnologyProgress: frontier is not null && knowledge is not null ? new(
                     new(industry / residents, servicesInUse / residents),
                     knowledge.Knowledge, frontier, knowledge.LastResearchShare, null, null) : null,

@@ -102,9 +102,13 @@ public static class ConstitutionalMap
         };
         // Continuity of institutions and currency. No inheritance of named officeholders,
         // country-specific electoral calendars, historical memberships or external guarantees.
+        var opening = parent.Opening ?? OpeningStatistics.Default;
+        var regionalMood = regions.Sum(r => (r.Opening ?? opening).Satisfaction * r.Population)
+            / Math.Max(1, regions.Sum(r => r.Population));
         var child = new CountryDefinition(state.Id, state.Name, parent.CurrencyId, state.Flag, parent.Regime,
             parent.IncomeTaxRate, parent.SalesTaxRate, parent.OpeningDebtMillions * share, regions,
-            Opening: parent.Opening, Institutions: parent.Institutions, ModeledPolitics: true, Fiscal: parent.Fiscal,
+            Opening: opening with { GovernmentSupport = Math.Clamp(regionalMood - 8, 0, 100) },
+            Institutions: parent.Institutions, ModeledPolitics: true, Fiscal: parent.Fiscal,
             ResearchOutputShare: parent.ResearchOutputShare, OpeningDemand: Demand(share), Historical: Series(true));
         var pensions = scenario.Pensions;
         if (pensions?.FirstOrDefault(p => p.CountryId == parent.Id) is { } p)

@@ -2,7 +2,7 @@ import type { Territory, Scenario } from './api'
 import { politicalAxes } from './political-axes'
 import type { PoliticalAxis } from './political-axes'
 
-export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'migration'
+export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'form' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
   | 'livingCost' | 'realIncome' | 'industryGroup'
   | 'industryTechnology' | 'servicesTechnology'
@@ -10,7 +10,23 @@ export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
-const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration', 'Stateless administration', 'Constitutional monarchy']
+const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration', 'Stateless administration']
+const forms = ['Republic', 'Federal republic or confederation', 'Constitutional monarchy', 'Monarchy',
+  'Elective or joint monarchy', 'Special administration', 'Stateless administration']
+function formIndex(item: Territory) {
+  if (!('form' in item) || !item.form) return null
+  switch (item.form) {
+    case 'Republic': return 0
+    case 'Federal republic': case 'Confederation': return 1
+    case 'Constitutional monarchy': case 'Principality': return 2
+    case 'Monarchy': return 3
+    case 'Co-principality': case 'Elective monarchy': return 4
+    case 'Interim self-government': case 'Transitional administration':
+    case 'Disputed administration': case 'International administration': return 5
+    case 'Stateless administration': return 6
+    default: return null
+  }
+}
 type AxisMetric = { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }
 const axisMetrics = Object.fromEntries(politicalAxes.map(([key, label], index) => [`politics-${key}`, {
   label,
@@ -72,16 +88,17 @@ export const metrics: Record<Metric, AxisMetric> = {
     value: item => item.technologyProgress ? item.technologyProgress.inUse.services / item.technologyProgress.frontier.services : null,
   },
   regime: {
-    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4, 5, 6],
+    label: 'Political rights and competition', legend: regimes, bounds: [1, 2, 3, 4, 5],
     value: item => {
       if (!('regime' in item)) return null
       const regime = String(item.regime)
-      const label = regime.startsWith('Anarcho-') ? 'Stateless administration' :
+      const label = ('isState' in item && item.isState === false) || regime.startsWith('Anarcho-') ? 'Stateless administration' :
         ['International administration', 'Disputed administration', 'Interim self-government'].includes(regime) ? 'Special administration' : regime
       const index = regimes.indexOf(label)
       return index >= 0 ? index : null
     },
   },
+  form: { label: 'State form', legend: forms, bounds: [1, 2, 3, 4, 5, 6], value: formIndex },
   crimeRate: {
     label: 'Recorded offences per 100,000', legend: ['< 500', '500–999', '1,000–1,999', '2,000–2,999', '3,000+'],
     bounds: [500, 1000, 2000, 3000],
@@ -119,7 +136,7 @@ export const metrics: Record<Metric, AxisMetric> = {
 
 export const regionOnly = (metric: Metric) => metric === 'industryGroup' || metric === 'livingCost' || metric === 'realIncome'
 
-export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
+export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'form' || metric === 'crimeRate' || metric.startsWith('politics-')
 
 export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2','#cf628c']
 export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674', '#b99bca']

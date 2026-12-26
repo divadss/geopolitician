@@ -1,0 +1,48 @@
+using System.Text.Json;
+using WorldSim.Cli;
+using WorldSim.Core;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void CabinetLedgerCountsPartnersButNotExternalSupportAndWaitsForFinalResults()
+    {
+        var world = February.Value;
+        var ledger = new CabinetLedger();
+        var c = world.Countries.Single(x => x.Id == "CZE");
+        var date = new DateOnly(2054, 12, 12);
+        var house = new AssemblyState(date, new Dictionary<string, int>
+        {
+            ["A"] = 20,
+            ["B"] = 29,
+            ["C"] = 12,
+            ["D"] = 39
+        }, ["A", "B"], Confidence: new(["C"], "Confidence and supply"));
+        void Close(AssemblyState chamber, DateOnly on, params (string Type, string Title)[] events) =>
+            ledger.Observe(world with
+            {
+                Date = on,
+                Countries = [c with { Assembly = chamber }],
+                Events = [.. events.Select(e => new WorldEvent(e.Type, e.Type, on, c.Id, null, e.Title, "", null))]
+            });
+        int CountPolls() => JsonSerializer.SerializeToElement(ledger.Report()).GetProperty("polls").GetArrayLength();
+        Close(house with { Provisional = true }, date.AddDays(-12), ("general_election", ""));
+        Assert.Equal(0, CountPolls());
+        Close(house, date, ("general_election", ""));
+        Assert.Equal(1, CountPolls());
+        Assert.Empty(ledger.Appointments);
+        Close(house, date.AddDays(20));
+        Assert.Equal(0, CountPolls());
+        Close(house, date.AddDays(30), ("cabinet_formed", ""), ("political_change", "National unity"));
+        var entry = Assert.Single(ledger.Appointments);
+        Assert.Equal(new CabinetLedger.Term(c.Id, date, date.AddDays(30), 2, 49, 100, false), entry);
+        Close(house with { Cabinet = ["A"] }, date.AddDays(60), ("political_change", "Coalition exit"));
+        Assert.Equal(20, ledger.Appointments[1].Seats);
+        Close(house with { Cabinet = [], Caretaker = true, Confidence = null }, date.AddDays(90), ("cabinet_formed", ""));
+        Assert.True(ledger.Appointments[2].Caretaker);
+        Close(house, date.AddYears(1).AddDays(20));
+        Assert.Empty(ledger.Appointments);
+    }
+}

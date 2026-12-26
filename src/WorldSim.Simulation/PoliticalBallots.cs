@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 
 internal static class PoliticalBallots
 {
-    internal static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
+    internal static bool Vacant(string id) => AssemblyState.Vacant(id);
 
     internal static int Occupied(AssemblyState chamber) =>
         chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);

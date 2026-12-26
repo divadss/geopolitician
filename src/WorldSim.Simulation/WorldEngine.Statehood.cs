@@ -80,7 +80,7 @@ public sealed partial class WorldEngine
                 var state = Settlement(world, new(path.Id, path.Name, path.Flag, path.Parent, regions, date));
                 states.Add(state);
                 busy.Add(path.Parent);
-                world = Separate(world, state);
+                world = Separate(world, state, p.Mandates);
             }
             Register(path.Id, path.Name, path.Flag, p.Stage == "Declared" ? "Partial recognition" : "Independent",
                 path.Id == "KOS" ? "SRB" : null, path.Split ? path.Parent : null);

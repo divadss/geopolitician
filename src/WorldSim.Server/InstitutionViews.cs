@@ -13,6 +13,8 @@ internal sealed record InstitutionView(string Form, string Succession, string Le
     PoliticalPreferences Preferences, PoliticalProgramView[] Programs, DateOnly? EffectiveOn, double? TransitionProgress,
     string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence, AccessState? Access, string? TradePartner, string? EconomicZone)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ConstitutionalReport? Constitution { get; init; }
     public ServiceReformView? ServiceReform { get; init; }
     public IReadOnlyDictionary<string, ServiceReformView>? RegionalContracts { get; init; }
 }
@@ -55,7 +57,7 @@ internal static class InstitutionViews
     }
 
     public static InstitutionView Describe(CountryDefinition country, CountryState state, InstitutionalProfile opening,
-        InstitutionState? current, DateOnly date)
+        InstitutionState? current, DateOnly date, WorldState? political = null)
     {
         var government = state.Assembly?.Cabinet ?? [];
         var groups = country.Assembly?.Parties;
@@ -75,17 +77,22 @@ internal static class InstitutionViews
                 goals.Sum(goal => goal.Seats * goal.Platform.SocialProgress) / total);
         }
         var order = current?.Government;
+        var charter = PoliticalViews.Rules(state, country);
         var contractual = current?.ContractReform is { Progress: 1 } && !current.HasState;
         return new(contractual ? "Anarcho-capitalism" : order?.Form ?? opening.Form,
-            contractual ? "Not applicable" : order is { NewConstitution: true } ? order.System : opening.Succession,
-            contractual ? "Not applicable" : order?.Suspended == true ? "Suspended" : order?.NewConstitution == true ? "National Assembly" : opening.Legislature,
-            contractual ? "Contractual providers" : order?.NewConstitution == true ? order.Authority : opening.Executive, true, opening.Capacity,
+            contractual ? "Not applicable" : order?.Suspended == true ? "Suspended" : charter?.Succession ?? opening.Succession,
+            contractual ? "Not applicable" : order?.Suspended == true ? "Suspended" : state.Assembly?.Chamber ??
+                (order?.NewConstitution == true ? "National Assembly" : opening.Legislature),
+            contractual ? "Contractual providers" : order?.Suspended == true ? order.Authority : charter?.System ?? opening.Executive,
+            true, state.Society?.Administration / 100 ?? opening.Capacity,
             current?.Laws ?? opening.Laws, current?.Practice ?? opening.Practice,
             current?.Since ?? default, current?.Arrangement, opening.Preferences, parties,
             current?.Transition?.EffectiveOn, current?.Transition?.Progress, current?.LastChangeId, compromise,
             country.InstitutionEvidence is not null, state.Access, country.Access?.Patron,
             country.Regions.FirstOrDefault(r => r.Id == country.Access?.Zone)?.Name)
         {
+            Constitution = political == null || charter == null ? null :
+                ConstitutionalReport.Describe(country, state, opening, charter, political),
             ServiceReform = current?.ContractReform is { } reform ? ServiceReformView.Describe(reform) : null,
             RegionalContracts = current?.RegionalContracts?.ToDictionary(p => p.Key, p => ServiceReformView.Describe(p.Value))
         };

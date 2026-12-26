@@ -7,6 +7,7 @@
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/WorldSim.Data/WorldSim.Data.csproj" />
     <Compile Include="../../src/WorldSim.Server/HistoricalViews.cs" Link="Server/HistoricalViews.cs" />
+    <Compile Include="../../src/WorldSim.Cli/CabinetLedger.cs" Link="Cli/CabinetLedger.cs" />
     <Compile Include="../../src/WorldSim.Cli/ReferenceGeography.cs" Link="Cli/ReferenceGeography.cs" />
     <Using Include="Xunit" />
     <Content Include="../../data/**/*" Exclude="../../data/research/**/*" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />

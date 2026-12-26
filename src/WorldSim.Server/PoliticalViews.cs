@@ -7,6 +7,23 @@ internal static class PoliticalViews
     public const string Nonpartisan = "Independent (nonpartisan)";
     private const string Unclassified = "Independent (unspecified ideology)";
 
+    internal static ConstitutionalRules? Rules(CountryState country, CountryDefinition? definition)
+    {
+        var g = country.Institutions?.Government;
+        if (country.Institutions?.HasState == false) return null;
+        return g?.Charter ?? (g?.NewConstitution == true ? null : definition?.Charter);
+    }
+
+    // Treat ids as opaque keys. In particular older candidate lists can use
+    // individual names as ids, so an unmatched key cannot be a display name.
+    internal static string Party(CountryState country, CountryDefinition? definition, string id)
+    {
+        if (AssemblyState.Vacant(id)) return "Vacant seats";
+        return PartyLabel(country.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
+            country.Politics?.PartiesDetail?.Archive.FirstOrDefault(p => p.Id == id)?.Name ??
+            definition?.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? Nonpartisan);
+    }
+
     public static string PartyLabel(string party) => party switch
     {
         "Freedom and Direct Democracy – Tomio Okamura" => "Freedom and Direct Democracy",
@@ -45,7 +62,7 @@ internal static class PoliticalViews
             return !regime.Suspended && state.Politics?.Parties.FirstOrDefault(p => p.Id == regime.GoverningParty) is { } party
                 ? PartyLabel(party.Name) : Nonpartisan;
         if (state.Assembly?.Caretaker == true) return Nonpartisan;
-        if (state.NationalOffice?.Affiliation is { } office && (state.Id == "CHE" ||
+        if (state.NationalOffice?.Affiliation is { } office && (Rules(state, definition)?.Executive == ExecutiveModel.Directory ||
             state.Politics?.Parties.Any(p => p.Name == office) == true)) return PartyLabel(office);
         if (state.ExecutiveCycle?.Officeholder is { } executive)
             return Affiliation(definition, executive.Party, executive.PartyId,

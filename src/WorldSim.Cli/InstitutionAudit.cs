@@ -6,6 +6,7 @@ namespace WorldSim.Cli;
 // country counters or any knowledge of a future observation date.
 internal sealed class InstitutionAudit
 {
+    private readonly CabinetLedger ledger = new();
     private readonly Dictionary<string, int> ballots = new();
     private readonly Dictionary<string, DateOnly> formed = new();
     private readonly List<int> cabinets = [];
@@ -35,6 +36,7 @@ internal sealed class InstitutionAudit
 
     public void Day(WorldState world)
     {
+        ledger.Observe(world);
         foreach (var e in world.Events)
         {
             switch (e.Type)
@@ -165,6 +167,7 @@ internal sealed class InstitutionAudit
         {
             on = world.Date,
             ballots,
+            cabinetYear = ledger.Report(),
             exposures,
             transitions = regimeMoves,
             recurring = levelChanges.Where(kv => kv.Value >= 3).ToDictionary(),

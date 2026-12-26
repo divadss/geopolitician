@@ -5,7 +5,8 @@ namespace WorldSim.Simulation;
 // A convention is an institutional bargain, not a replay of the starting election catalog.
 internal static class CharterDraft
 {
-    internal static RegimeState Founding(CountryState parent, DateOnly independence, int regions)
+    internal static RegimeState Founding(CountryState parent, DateOnly independence, int regions,
+        FoundingMandate? local = null)
     {
         var practice = parent.Institutions!.Practice.Axes;
         var previous = parent.Institutions.Government;
@@ -14,9 +15,19 @@ internal static class CharterDraft
         var rules = new ConstitutionalRules(ExecutiveModel.Transitional, HeadSelection.Appointment, 35,
             regions > 1 && practice.Decentralization > 55 ? StateStructure.Devolved : StateStructure.Unitary);
         var level = practice.Competition < 27 ? RegimeState.Closed : RegimeState.Restricted;
+        var approval = local?.Approval ?? 50;
+        var alignment = local?.Alignment ?? 0;
+        // A garrison that joined the new authority by choice has a stronger
+        // stake in it, but its officers also carry greater political weight.
+        var loyalty = .20 * (previous?.ArmyLoyalty ?? 45) + .36 * approval + .24 * practice.CivilianControl +
+            .20 * (50 + 50 * alignment);
+        var ambition = .35 * (previous?.OfficerAmbition ?? 45) + .40 * (100 - practice.CivilianControl) +
+            .25 * (40 + 60 * alignment);
         return new(independence, independence, level, rules.Form, rules.System, RegimeState.Interim,
-            0, previous?.ArmyLoyalty ?? 45, previous?.OfficerAmbition ?? 45, strength)
+            0, loyalty, ambition, strength)
         {
+            FoundingApproval = local?.Approval,
+            SecurityLoyalty = .5 * approval + .5 * strength,
             NewConstitution = true,
             Charter = rules,
             Cooldown = 6,

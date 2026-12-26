@@ -318,7 +318,8 @@ public sealed partial class WorldEngine
         // Conditional sensitivity experiments hold the February economy fixed and
         // reproduce the electoral stages without reassigning stocks.
         if (probes != null) return result;
-        foreach (var decision in decisions) result = Separate(result, decision);
+        foreach (var decision in decisions)
+            result = Separate(result, decision, processes[decision.Id].Mandates);
         return ReviewStatehood(result);
 
         double Trust(CountryState c, string partner)

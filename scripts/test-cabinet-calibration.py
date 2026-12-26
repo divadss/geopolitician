@@ -1,0 +1,87 @@
+import json
+import tempfile
+import unittest
+from datetime import date
+from importlib import import_module
+from pathlib import Path
+
+audit = import_module("cabinet-calibration")
+
+
+class CabinetCalibration(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file = Path(directory.name) / "terms.jsonl"
+        self.poll = dict(Country="XYZ", Date="2000-12-10")
+        self.cabinet = dict(Country="XYZ", Poll="2000-12-10", Start="2001-01-03",
+                            Parties=2, Seats=50, Total=100, Caretaker=False)
+        self.terms = [self.cabinet]
+        self.series = [dict(seed=21, year=year, institutions=dict(
+            on=f"{year}-12-31", cabinetYear=dict(
+                polls=[self.poll] if year == 2000 else [], appointments=self.terms if year == 2001 else [])))
+            for year in (2000, 2001)]
+
+    def summarize(self, copies=1):
+        self.file.write_text("\n".join(map(json.dumps, self.series)), encoding="utf-8")
+        return audit.summarize(audit.simulated([self.file] * copies, {"XYZ"}, 2001)[21], 2001)
+
+    def test_reference_is_reproducible_without_party_names(self):
+        data = audit.observed(audit.REFERENCE)
+        self.assertEqual(audit.summarize(data),
+                         dict(countries=35, polls=228, intervals=193, short=34, regular=368,
+                              caretaker=50, changes=150, coalitions=292, minorities=111,
+                              linked=218, medianWait=31, p90Wait=76.6, completed=334, medianDays=609))
+        self.assertEqual(tuple(next(audit.rows(audit.REFERENCE))), audit.FIELDS)
+
+    def test_election_before_new_year_and_half_of_all_seats(self):
+        result = self.summarize()
+        self.assertEqual((result["linked"], result["medianWait"], result["minorities"]), (1, 24, 1))
+        self.assertEqual(result["completed"], 0)
+        self.assertIsNone(result["medianDays"])
+
+    def test_temporary_cabinet_ends_the_previous_term_but_does_not_add_a_regular_term(self):
+        self.terms.extend([dict(self.cabinet, Start="2001-01-13", Caretaker=True, Seats=0, Parties=0),
+                           dict(self.cabinet, Start="2001-02-01", Seats=52, Parties=1)])
+        result = self.summarize()
+        self.assertEqual((result["completed"], result["medianDays"], result["changes"]), (1, 10, 1))
+        self.assertEqual((result["regular"], result["coalitions"], result["caretaker"]), (2, 1, 1))
+
+    def test_vote_without_a_regular_successor_is_retained_and_short_intervals_are_separate(self):
+        self.series[1]["institutions"]["cabinetYear"]["polls"].append(dict(self.poll, Date="2001-11-25"))
+        result = self.summarize()
+        self.assertEqual((result["polls"], result["linked"], result["short"]), (2, 1, 1))
+
+    def test_dates_are_checked_against_chamber_and_year(self):
+        self.cabinet["Poll"] = "2001-01-02"
+        with self.assertRaisesRegex(ValueError, "Unmatched appointment"):
+            self.summarize()
+        self.cabinet["Poll"] = "2000-12-10"
+        self.series[1]["institutions"]["on"] = "2001-12-01"
+        with self.assertRaisesRegex(ValueError, "Incomplete year"):
+            self.summarize()
+
+    def test_panel_is_unique_and_contiguous_per_seed(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate seed"):
+            self.summarize(2)
+        self.series.pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete annual"):
+            self.summarize()
+
+    def test_no_double_counting_or_out_of_range_seats(self):
+        self.terms.append(dict(self.cabinet))
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            self.summarize()
+        self.terms.pop()
+        self.cabinet["Seats"] = 101
+        with self.assertRaisesRegex(ValueError, "Invalid government"):
+            self.summarize()
+
+    def test_end_of_window_does_not_use_future_appointments(self):
+        panel = {("XYZ", date(2000, 12, 10)): [(date(2001, 1, 3), 2, 50, 100, 0),
+                                                 (date(2002, 1, 1), 1, 60, 100, 0)]}
+        self.assertEqual(audit.summarize(panel, 2001)["completed"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
