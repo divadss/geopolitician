@@ -12,6 +12,26 @@ public sealed partial class WorldIntegrationTests
     [Theory]
     [InlineData("CZE")]
     [InlineData("THA")]
+    public void RebellionPressureCountsEachExposedDistrictOnceAndExcludesFrozenClaims(string id)
+    {
+        var regions = RegimeCountry(id).Politics!.Regions;
+        var local = new RegionalClaim(regions[0].Id, "first", .3, LocalRule.Rival);
+        var signals = new PoliticalSignals(Rebellion: true, Claims: [
+            local, local with { Authority = "second" },
+            new(regions[1].Id, "third", .9, LocalRule.Rival, Fighting: false),
+            new(regions[^1].Id, "neighbour", 1, LocalRule.Foreign)]);
+        var share = Math.Max(1d, regions[0].Eligible) / regions.Sum(r => Math.Max(1d, r.Eligible));
+        Assert.Equal(share, RegionalAuthority.RebellionExposure(regions, signals), 12);
+        Assert.Equal(0, RegionalAuthority.RebellionExposure(regions, signals with { Rebellion = false }));
+        Assert.Equal(0, RegionalAuthority.RebellionExposure(regions, signals with { Claims = [local with { Fighting = false }] }));
+        Assert.Equal(1, RegionalAuthority.RebellionExposure(regions, signals with { Claims = default }));
+        var national = signals with { Claims = [.. regions.Select(r => local with { Region = r.Id })] };
+        Assert.Equal(1, RegionalAuthority.RebellionExposure(regions, national));
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("THA")]
     public void TerritorialAuthorityWeightsARebelVictoryByPopulationAndRemovesLostClaims(string id)
     {
         var c = RegimeCountry(id);

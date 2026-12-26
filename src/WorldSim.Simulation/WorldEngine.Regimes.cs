@@ -117,14 +117,15 @@ public sealed partial class WorldEngine
                         defeated |= episode == localWar && movement == null && strongest == null &&
                             front.Score <= -99 && front.ClosedOn >= lastMonth;
                         local.Add(new(front.RegionId, episode.DomesticOpposition!.Id,
-                            Math.Clamp(-front.Score / 100, 0, 1), LocalRule.Rival));
+                            Math.Clamp(-front.Score / 100, 0, 1), LocalRule.Rival,
+                            Fighting: front.ClosedOn >= lastMonth || front.CeasefireUntil == null && !front.Suspended));
                     }
                 foreach (var group in factions)
                     local.Add(new(group.Region, group.Network, group.Control, LocalRule.Rival,
                         group.RecognizedBy == null ? 0 : 25));
                 foreach (var regional in movements[c.Id])
                     local.Add(new(regional.Region, regional.Id, regional.Control / 100, LocalRule.Rival,
-                        regional.Sponsor == null ? 0 : 15));
+                        regional.Sponsor == null ? 0 : 15, Fighting: regional.Phase == "Insurgency"));
                 claims = local.DrainToImmutable();
             }
             var crown = (prior?.Charter ?? (prior?.NewConstitution == true ? null : def.Charter))?.Crown;
@@ -140,7 +141,7 @@ public sealed partial class WorldEngine
                         foreignHead.ParliamentaryOffices?.HeadOfState.InOfficeSince ?? foreignHead.NationalOffice?.InOfficeSince;
             }
             var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
-                Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
+                Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
