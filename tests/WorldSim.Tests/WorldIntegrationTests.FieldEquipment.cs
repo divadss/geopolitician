@@ -26,6 +26,39 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void GroundReadinessWeightsOnlyTheSoldiersCommittedToThisBattle()
+    {
+        var battle = new BattleState("front", "R", "X", FieldDate, 0, 0, 0, 0, [0]);
+        var member = new BattleParticipation("A", ConflictSide.A, .5, 80, 80, DeployedPersonnel: 1000);
+        var main = new ArmyFormation("A", "R", MilitaryBranch.Land, 900, Mission: new("front", "R", false))
+        { ServiceType = "Professional", Experience = .8 };
+        var reserve = main with
+        {
+            Id = "Z", Personnel = 300, HomeRegionId = "H", Experience = .2,
+            Establishment = 600, ServiceType = "Reserve", SuppressedUntil = FieldDate
+        };
+        var guard = reserve with { Id = "guard", Mission = null, Personnel = 5000 };
+        var pilots = guard with { Id = "pilots", Branch = MilitaryBranch.Air };
+        FieldOperations.GroundStrength Review(ArmyFormation[] here)
+        {
+            var force = new DefenseState("A", 12000, 0, 10, 85,
+                Composition: new([], [], 0, "", EvidenceStatus.Unknown, Formations: [.. here]));
+            List<UnitArrival> units = [];
+            var strength = FieldOperations.Issue(force, battle, member, [], here, default, FieldDate, null, [], units, 1, 1);
+            Assert.Equal(1000, units.Sum(u => u.Present));
+            Assert.Equal(100, units.Single(u => u.Formation == "Z").Present);
+            return strength;
+        }
+        var result = Review([reserve, main, pilots, guard]);
+        Assert.Equal(.74, result.Experience, 9);
+        Assert.Equal(.944, result.Staffing, 9);
+        Assert.Equal(.978, result.Quality, 9);
+        Assert.Equal(100, result.Suppressed);
+        Assert.Equal(100, result.Away);
+        Assert.Equal(result, Review([main with { Personnel = 450 }, main with { Id = "B", Personnel = 450 }, reserve]));
+    }
+
+    [Fact]
     public void EquipmentCohortsShareOnlyTheOpeningInventoryAcrossFronts()
     {
         ArmyFormation[] roster =

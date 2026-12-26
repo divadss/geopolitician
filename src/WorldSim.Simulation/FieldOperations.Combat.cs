@@ -132,29 +132,13 @@ internal sealed partial class FieldOperations
             var flown = false;
             var air = false;
             var sea = false;
-            int landUnits = 0, suppressedPersonnel = 0;
-            double experienceSum = 0, staffingSum = 0, qualitySum = 0;
             foreach (var formation in here)
             {
                 landed |= formation.Mission?.Lift is { Arrived: true, Mode: "port" };
                 flown |= formation.Mission?.Lift is { Arrived: true, Mode: "airport" };
                 air |= formation.Branch == MilitaryBranch.Air && formation.Personnel > 0;
                 sea |= coastal && formation.Branch == MilitaryBranch.Navy;
-                if (formation.SuppressedUntil >= date) suppressedPersonnel = checked(suppressedPersonnel + formation.Personnel);
-                if (formation.Branch != MilitaryBranch.Land) continue;
-                landUnits++;
-                experienceSum += formation.Experience;
-                staffingSum += CampaignModel.Staffing(formation);
-                qualitySum += formation.ServiceType switch
-                {
-                    "Mobilized" => .57,
-                    "Reserve" => .78,
-                    "Conscript" => .72,
-                    null => CampaignCommand.StandingQuality(force),
-                    _ => 1d
-                };
             }
-            veterans += count * (landUnits == 0 ? 0 : experienceSum / landUnits);
             var command = force.Command;
             var sector = AirBalance.At(force, battle.RegionId);
             airControl += count * (sector?.Control ?? 0);
@@ -188,8 +172,9 @@ internal sealed partial class FieldOperations
             var vessels = sea ? (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
                 fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power)) : 0;
             var start = lots.Count;
-            Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
+            var troops = Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
                 stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day, priorLots: priorLots);
+            veterans += count * troops.Experience;
             // Lots here belong to this region and battle. Do not mix in freight
             // that will only become available after today's engagements.
             int planes = 0, armour = 0, artillery = 0, systems = 0, transports = 0;
@@ -257,7 +242,7 @@ internal sealed partial class FieldOperations
             var delivered = Unit(supply.Capacity + support) * flow * industrial * (1 - .22 * overload);
             if (depot != null)
             {
-                var deployed = Math.Min(count, here.Where(DeploymentLogistics.IsAway).Sum(g => g.Personnel));
+                var deployed = troops.Away;
                 var buffer = CampaignModel.CargoCoverage(depot.Stock, depot.Demand);
                 if (depot.Demand.Tons > 0 && deployed > 0)
                 {
@@ -274,8 +259,8 @@ internal sealed partial class FieldOperations
             var country = day.Country(id);
             health += count * (country?.Development?.Health ?? .5);
             var cadre = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id)?.OfficerShortage ?? 0;
-            var staffing = landUnits == 0 ? 1 : staffingSum / landUnits;
-            var cadreQuality = landUnits == 0 ? 1 : qualitySum / landUnits;
+            var staffing = troops.Staffing;
+            var cadreQuality = troops.Quality;
             var instruction = force.Sustainment is { } field ?
                 Unit(cadreQuality + (1 - cadreQuality) * field.Training) * (.78 + .22 * field.Officers) : cadreQuality;
             instruction *= .7 + .3 * (force.Sustainment?.Capacity?.GroundTraining ?? 1);
@@ -295,7 +280,7 @@ internal sealed partial class FieldOperations
             armed += count * Unit((capability.Armed + maturity * digital * .36) * learning);
             fpv += count * Unit((maturity - .55) * 2.2) * learning * (force.Stores?.Availability ?? .5);
             electronics += count * capability.Electronic;
-            suppressed += Math.Min(count, suppressedPersonnel);
+            suppressed += troops.Suppressed;
             intel += count * Unit((service?.Quality ?? 30) / 150d + .2 * reports + .18 * digital);
         }
 

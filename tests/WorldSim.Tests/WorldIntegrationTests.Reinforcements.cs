@@ -17,6 +17,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(100, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 100,
             includeMoving: false, fieldBattles: ["fight"]));
         Assert.Equal([810, 90, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal([900, 100, 0, 0], units.Select(g => g.Establishment).ToArray());
+        Assert.All(units, g => Assert.Null(g.ServiceType));
         Assert.Equal(1, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 1,
             includeMoving: false, fieldBattles: ["fight"], offset: .98));
         Assert.Equal(899, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 1200,

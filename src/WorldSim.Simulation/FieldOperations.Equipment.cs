@@ -89,9 +89,11 @@ internal sealed partial class FieldOperations
 
     private record struct LocalUnit(ArmyFormation Unit, int People, int Previous, bool Arrived, int Trained);
 
+    internal readonly record struct GroundStrength(double Experience, double Staffing, double Quality, int Suppressed, int Away);
+
     // National shares were normalised together by ParticipationCalendar. Round only down,
     // before distributing each cohort to local units. A purchased unit needs its own crew.
-    internal static void Issue(DefenseState force, BattleState battle, BattleParticipation member,
+    internal static GroundStrength Issue(DefenseState force, BattleState battle, BattleParticipation member,
         IReadOnlyList<EquipmentInventoryEntry> inventory, ArmyFormation[] here, Ground ground, DateOnly date,
         FieldReport? prior, List<FieldLot> lots, List<UnitArrival> units, double supply, double airService, IEnumerable<ArmyFormation>? opening = null,
         EquipmentEstimate? stock = null, MovementDay? day = null, PriorLots? priorLots = null)
@@ -105,7 +107,9 @@ internal sealed partial class FieldOperations
             .09 * (prior?.Coordination ?? 0));
         var local = new LocalUnit[here.Length];
         var used = 0;
-        var experience = 0d;
+        double experience = 0, staffing = 0, quality = 0;
+        double? standing = null;
+        int suppressed = 0, away = 0;
         foreach (var g in here.Where(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0)
             .OrderByDescending(g => g.Mission != null).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
@@ -125,7 +129,20 @@ internal sealed partial class FieldOperations
                     landed.LandingBattle != battle.Id)) ? people : 0;
             var induction = Math.Min(people, arrival + (int)((last?.Integrating ?? 0) * (.55 - .3 * g.Experience)));
             local[used++] = new(g, people, priorLots?.First(id, g.Id) ?? 0, arrival != 0, (int)(people * trained));
+            // Count the soldiers on this report. A battalion can contribute
+            // only part of its roster and a small detachment is not its equal.
             experience += people * g.Experience;
+            staffing += people * CampaignModel.Staffing(g);
+            quality += people * (g.ServiceType switch
+            {
+                "Mobilized" => .57,
+                "Reserve" => .78,
+                "Conscript" => .72,
+                null => standing ??= CampaignCommand.StandingQuality(force),
+                _ => 1d
+            });
+            if (g.SuppressedUntil >= date) suppressed += people;
+            if (DeploymentLogistics.IsAway(g)) away += people;
             units.Add(new(id, g.Id, people, 0, arrival, g.Mission?.Lift?.Mode ?? "land", 0, induction));
         }
         var share = Unit(member.AllocatedShare);
@@ -232,6 +249,10 @@ internal sealed partial class FieldOperations
         Support("Engineers", support.Engineers, 3);
         Support("Recovery", support.Recovery, 2);
         Support("MobileDefence", support.MobileDefence, 3);
+        var present = count - remaining;
+        return present > 0
+            ? new(experience / present, staffing / present, quality / present, suppressed, away)
+            : new(0, 1, 1, 0, 0);
     }
 
     // Model support establishments from the equipment to be served. Daily serviceability

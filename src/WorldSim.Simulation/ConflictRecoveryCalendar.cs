@@ -638,8 +638,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 else if (loss > 0) groups[i] = group with
                 {
                     Personnel = group.Personnel - loss,
-                    Establishment = Math.Max(group.Personnel, group.Establishment),
-                    ServiceType = group.ServiceType ?? "Professional"
+                    Establishment = Math.Max(group.Personnel, group.Establishment)
                 };
                 charged = due;
             }
