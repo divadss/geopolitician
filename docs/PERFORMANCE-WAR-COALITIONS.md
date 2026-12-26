@@ -44,6 +44,21 @@ npm run bench:observers -- --countries --coalition --verify --steps=2
 - Sloupce `fronts` a `fighting` zahrnují všechny mezistátní války. První počítá otevřené fronty, druhý vyžaduje dnešní oboustranné nasazení a alespoň jednu část fronty s kladnou dobou boje. Počty formací, přidělených úkolů, přesunů a mobilizovaných vojáků pokrývají celý svět.
 - Skript porovnává kalendář kroků, otisky, denní počty a při více hodnotách `--workers` také shodu mezi různými počty logických procesorů. Součet alokovaných bajtů měří objem práce správce paměti. Špičkovou rezidentní paměť procesu uvádí zvlášť údaj `peak`.
 
+## Roční kontrola před změnami pravidel
+
+Pro scénář `coalition:365` se seedem 42 a dvěma pracovníky jsme porovnali původní simulaci z `f3b692c` doplněnou o měření s průběžnou verzí optimalizací zahrnutých později do `94815cd`. Obě sestavení používala původní pravidla pro vstup do války, fronty i přesuny. Při vyhlášení bylo v jedné válce 198 států. Po 280 z 365 kroků zůstávalo v největší válce nejméně 150 států. Poslední den jich bylo 77.
+
+| Ukazatel | Původní běh | Po optimalizaci |
+|---|---:|---:|
+| Celkem alokováno | 618,94 GB | 141,05 GB |
+| Medián alokací běžného dne | 1 759 MB | 401 MB |
+| Nové výpočty pozemní části zámořské trasy | 3 148 492 | 417 299 |
+| Opakované použití ověřeného úseku | 3 270 915 | 6 002 108 |
+
+Shodlo se všech 14 mezistavů, celý soubor `*.strength.csv` i konečný otisk světa `14331F1EA836A0286AC71913DBD0F2DA05BC1889ECEDA6F33AA63341CFB1B2AD`. Obě verze vyřídily 6 419 407 požadavků na pozemní část trasy. Rozdíl ve sloupcích `road.build` a `road.hit` ukazuje, kolikrát se dalo využít předchozí hledání. Celkový objem alokací klesl o 77,2 %. Zatížení hostitele během obou běhů kolísalo, proto z délky měření neodvozujeme zrychlení na hráčově počítači.
+
+Tento otisk patří k původním pravidlům. Pro pozdější změny mandátů, zásobování a bojů se ověřuje shoda mezi počty pracovníků a po načtení uložené hry na téže verzi.
+
 ## Kolik hranic skutečně zasáhly boje
 
 Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. Přibude-li později větší konflikt nebo se stejní protivníci střetnou v nové válce, původní řada se na něj nepřepne. Účastníci se započítají po vstupu a vyřadí po odchodu.
