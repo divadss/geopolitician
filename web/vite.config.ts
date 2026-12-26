@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { FeatureCollection, Geometry } from 'geojson'
 import { defineConfig } from 'vite'
 import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
@@ -20,14 +21,15 @@ for (const directory of ['maps', 'flags']) {
   for (const file of files) atlas.update(relative(fileURLToPath(root), file)).update(readFileSync(file))
 }
 
-const countries = JSON.parse(readFileSync(new URL('./public/maps/countries.geojson',import.meta.url),'utf8'))
-const colors = Object.fromEntries(countries.features.map(({properties:p})=>[p.id,p.color]))
+const countries: FeatureCollection<Geometry, { id: string; color: string }> =
+  JSON.parse(readFileSync(new URL('./public/maps/countries.geojson', import.meta.url), 'utf8'))
+const colors = Object.fromEntries(countries.features.map(({ properties }) => [properties.id, properties.color]))
 export default defineConfig(({command})=>({
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/maplibre-gl/')) return 'maplibre'
+        codeSplitting: {
+          groups: [{ name: 'maplibre', test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/ }],
         },
       },
     },
@@ -49,7 +51,7 @@ export default defineConfig(({command})=>({
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v4').digest('hex').slice(0, 16)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v5').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

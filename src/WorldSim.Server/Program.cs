@@ -1,4 +1,5 @@
 using System.Net;
+using MessagePack.SignalR;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.SignalR;

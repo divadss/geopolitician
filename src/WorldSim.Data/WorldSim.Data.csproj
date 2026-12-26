@@ -4,5 +4,7 @@
     <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
     <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <!-- Use the latest native engine supported by the provider. -->
+    <PackageReference Include="SQLite" />
   </ItemGroup>
 </Project>

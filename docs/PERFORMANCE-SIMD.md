@@ -6,7 +6,7 @@ Příkazy se spouštějí z kořene repozitáře s .NET 11. Při porovnávání 
 
 ```bash
 dotnet build WorldSim.slnx -c Release
-dotnet test tests/WorldSim.Tests -c Release --no-build --filter 'FullyQualifiedName~SimdTests|FullyQualifiedName~FormationTravelTests|FullyQualifiedName~OperationPlanner'
+dotnet test --project tests/WorldSim.Tests -c Release --no-build --filter 'FullyQualifiedName~SimdTests|FullyQualifiedName~FormationTravelTests|FullyQualifiedName~OperationPlanner'
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll benchmark-simd data/scenarios/00-world.json 31
 python3 scripts/check-simd.py .local/cpu-before --seed 42
 python3 scripts/check-simd.py .local/cpu-after --seed 42 --baseline .local/cpu-before

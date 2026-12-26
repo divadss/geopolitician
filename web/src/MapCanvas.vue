@@ -376,13 +376,15 @@ function changed(key: string, value: unknown) {
   styles.set(key, serialized)
   return true
 }
-function paint(layer: string, name: string, value: Parameters<MapLibreMap['setPaintProperty']>[2]) {
+type PaintArgs = Parameters<MapLibreMap['setPaintProperty']>
+function paint(layer: string, name: PaintArgs[1], value: PaintArgs[2]) {
   if (!changed(layer + ':' + name, value)) return
   map?.setPaintProperty(layer, name, value)
   const detail = detailIds.get(layer)
   if (detail) map?.setPaintProperty(detail, name, value)
 }
-function layout(layer: string, name: string, value: Parameters<MapLibreMap['setLayoutProperty']>[2]) {
+type LayoutArgs = Parameters<MapLibreMap['setLayoutProperty']>
+function layout(layer: string, name: LayoutArgs[1], value: LayoutArgs[2]) {
   if (!changed(layer + ':' + name, value)) return
   map?.setLayoutProperty(layer, name, value)
   const detail = detailIds.get(layer)
@@ -421,7 +423,7 @@ function loadLabels(layer: 'country-labels' | 'region-labels') {
     // Do not lay out or hit-test tiles from the previous language or empty source.
     const request = { url, ready: false }
     labelSources.set(layer, request)
-    void source.setData(url, true).then(() => {
+    void source.setData(url).then(() => {
       if (!map || !ready || labelSources.get(layer) !== request) return
       request.ready = true
       namesChanged = true
