@@ -86,13 +86,12 @@ internal sealed partial class OverseasCalendar
         // transport receives that amount once under its actual campaign.
         internal void Track(ArmyFormation g, int? change = null)
         {
-            if (g.Mission is not { } m) return;
+            if (DeploymentLogistics.CommittedMission(g) is not { } m) return;
             int people = change ?? g.Personnel;
             var target = m.Lift?.LandingBattle ?? m.BattleId;
             var pair = (m.BattleId, target);
             assigned[pair] = assigned.GetValueOrDefault(pair) + people;
             foreach (var total in commitments.Values) total.Change(m.BattleId, target, people);
-            if (m.Lift?.Returning == true) return;
             landed[target] = landed.GetValueOrDefault(target) + people;
             incoming[pair] = incoming.GetValueOrDefault(pair) + people;
             if (g.Branch == MilitaryBranch.Land) committed[target] = Committed(target) + people;

@@ -54,7 +54,7 @@ internal sealed partial class FormationDeployments
                 dispatched += unit.Personnel * DeploymentLogistics.Load(unit);
             if (appended && unit.DetachmentOf is { } parent)
                 attached[parent] = Detached(parent) + unit.Personnel;
-            if (unit.Mission is not { } m) return;
+            if (DeploymentLogistics.CommittedMission(unit) is not { } m) return;
             if (unit.DetachmentOf is { } source)
             {
                 if (m.Lift != null || unit.Movement?.StartedOn == date) sent.Add((source, m.BattleId));
