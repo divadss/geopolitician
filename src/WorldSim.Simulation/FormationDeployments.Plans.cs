@@ -158,8 +158,12 @@ internal sealed partial class FormationDeployments
     // soldiers before any real detachment or transport charge is created.
     internal List<DispatchOrder> AllocateGround(DefenseState force, ImmutableArray<ArmyFormation>.Builder groups,
         FormationFront[] fronts, HashSet<string> threatened, MovementDay day, Func<string, bool> transit,
-        double limit, DateOnly date, Func<FormationFront, int> remaining, Dictionary<string, FrontOrder>? byBattle = null)
+        double transport, DateOnly date, Func<FormationFront, int> remaining,
+        Dictionary<string, FrontOrder>? byBattle = null, double support = double.PositiveInfinity)
     {
+        // The flow is measured in soldiers. A shortage of people or supplies
+        // must not reduce the number of available trucks a second time.
+        var limit = Math.Min(transport, support);
         var plan = force.Operations!;
         var orders = byBattle ?? plan.Orders.ToDictionary(o => o.Battle);
         var available = groups.Index().Where(x => x.Item is
@@ -306,14 +310,38 @@ internal sealed partial class FormationDeployments
             network.Add(frontNode + j, sink, demand - tranche, 800 - order.Priority);
         }
         network.Solve(0, sink, Math.Floor(limit));
-        foreach (var choice in choices.Where(c => c.Arc.Sent >= 1)
-            .OrderByDescending(c => orders[fronts[c.Front].BattleId].Priority).ThenBy(c => c.Index))
+        var selected = choices.Where(c => c.Arc.Sent >= 1)
+            .OrderByDescending(c => orders[fronts[c.Front].BattleId].Priority).ThenBy(c => c.Index).ToArray();
+        int[]? reserved = null;
+        if (force.Deployment != null && selected.Length > 1 && fronts.Length > 1 && transport < 1.5 * limit)
         {
+            // Protect each front's first tranche in transport slots as well.
+            // Charging complete columns in priority order can otherwise leave
+            // a second front with no transport after a mechanized departure.
+            reserved = new int[selected.Length];
+            var slots = new double[fronts.Length];
+            for (var j = 0; j < fronts.Length; j++)
+                slots[j] = transport * orders[fronts[j].BattleId].Share / Math.Max(.001, requested);
+            for (var i = 0; i < selected.Length; i++)
+            {
+                var choice = selected[i];
+                var load = DeploymentLogistics.Load(groups[choice.Index]);
+                var count = (int)Math.Min(choice.Arc.Sent, Math.Floor((slots[choice.Front] + 1e-7) / load));
+                reserved[i] = count;
+                slots[choice.Front] -= count * load;
+                transport -= count * load;
+            }
+        }
+        for (var i = 0; i < selected.Length; i++)
+        {
+            var choice = selected[i];
             var g = groups[choice.Index];
             var load = force.Deployment != null ? DeploymentLogistics.Load(g) : 1;
-            var count = (int)Math.Min(choice.Arc.Sent, Math.Floor(limit / load));
+            var first = reserved?[i] ?? 0;
+            var extra = (int)Math.Min(choice.Arc.Sent - first, Math.Floor((transport + 1e-7) / load));
+            var count = first + extra;
             if (count < 1) continue;
-            limit -= count * load;
+            transport -= extra * load;
             var column = count == g.Personnel ? g : g with { Personnel = count };
             var route = choice.Router.Coordinate(column, choice.Router.Route(column) ?? choice.Route) ?? choice.Route;
             if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
