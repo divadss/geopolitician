@@ -86,6 +86,7 @@ internal sealed partial class OverseasCalendar
                     Cargo = cargo,
                     Loaded = count + cargo,
                     Remaining = days,
+                    VoyageDays = lift.VoyageDays + days,
                     Unloaded = 0,
                     LandingBattle = front.BattleId,
                     Onward = [.. Enumerable.Repeat(site.Region, days)]

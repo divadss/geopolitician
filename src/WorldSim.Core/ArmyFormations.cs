@@ -57,6 +57,10 @@ public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int L
     // Unfinished march to the departure terminal, before any seats are booked.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<string>? Approach { get; init; }
+    // Completed road stages to the departure terminal. Waiting for traffic
+    // or loading at the terminal adds no distance to the return journey.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int MarchedDays { get; init; }
     // One entry per surface travel day, starting at the receiving hub.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<string>? Onward { get; init; }

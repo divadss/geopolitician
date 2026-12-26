@@ -25,6 +25,35 @@ internal sealed partial class OverseasCalendar
         return OpenRear(region, host, day) && (country == host || day.Permission(country, host, false, null, battle) != null);
     }
 
+    private bool OpenRoad(ImmutableArray<string> road, int first, string country, MovementDay day, string? battle)
+    {
+        for (var i = first; i < road.Length; i++)
+            if ((i == first || road[i] != road[i - 1]) && !OpenCorridor(road[i], country, day, battle))
+                return false;
+        return true;
+    }
+
+    internal static OverseasLift Recall(OverseasLift lift)
+    {
+        // Reverse the stages actually covered. The first sea or air leg begins
+        // after boarding. A partial road stage still has to bring its last
+        // batch home. Old saves may have no recorded duration for the voyage.
+        var days = lift.MarchedDays + (lift.RoadProgress > 0 ? 1 : 0);
+        if (lift.Loaded > 0)
+        {
+            if (lift.VoyageDays == 0) days += lift.Mode == "airport" ? 3 : 12;
+            else days += Math.Max(0, lift.VoyageDays - (lift.Unloaded > 0 ? 0 : lift.Remaining));
+        }
+        return lift with
+        {
+            Returning = true,
+            LandingBattle = null,
+            Approach = null,
+            RoadProgress = 0,
+            Remaining = Math.Max(1, days)
+        };
+    }
+
     // A closure behind a landed column can cut its resupply or hold up its
     // slower equipment convoy. It cannot put the column back on the ship.
     internal bool Reception(string country, OverseasCampaign campaign, OverseasLift lift, MovementDay day,
@@ -46,10 +75,7 @@ internal sealed partial class OverseasCalendar
                 !Controlled(end, campaign.StagingCountry ?? campaign.Defender, day)) return false;
         }
         var first = resupply ? 0 : Math.Max(0, road.Length - remaining);
-        for (var i = first; i < road.Length; i++)
-            if ((i == first || road[i] != road[i - 1]) &&
-                !OpenCorridor(road[i], country, day, campaign.LandingBattle)) return false;
-        return true;
+        return OpenRoad(road, first, country, day, campaign.LandingBattle);
     }
 
     // Search backwards from the last legal entry into the battle. Do not cross
