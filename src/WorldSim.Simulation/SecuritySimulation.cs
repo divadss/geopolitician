@@ -849,9 +849,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 }
                 var interstate = plan.State.DomesticOpposition == null &&
                     (plan.State.Initiator != null || WarEffort.InheritedFront(plan.State));
-                var reinforce = _field != null && interstate && item.Battle.CeasefireUntil == null &&
-                    !WarStrategyCalendar.Paused(plan.State) && report != null;
                 var limited = _field?.Limited(plan.State, item.Battle) == true;
+                var reinforce = _field != null && interstate && item.Battle.CeasefireUntil == null &&
+                    !WarStrategyCalendar.Paused(plan.State);
+                // A regional operation can have a funded march long before its first
+                // field report. Only its local belligerents may complete that march.
+                var assembling = item.Active && !limited && item.Battle is { LocalParties: not null, ActiveDays: 0 };
                 var naval = item.Front.IncludesNavalEquipment || _field != null && _coastal.Contains(item.Battle.RegionId);
                 var effort = WarEffort.Pressure(plan.State);
                 double momentum = 0;
@@ -863,8 +866,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control))) continue;
                     if (count == 0) momentum = report?.Sectors.Average(s => s.Momentum) ?? 0;
                     var left = p.Side == ConflictSide.A;
+                    var principal = p.CountryId == (left
+                        ? item.Battle.LocalParties?.SideA ?? plan.State.SideA
+                        : item.Battle.LocalParties?.SideB ?? plan.State.SideB);
                     entries[count++] = new(item.Battle.Id, item.Battle.RegionId, p.CountryId, p.Commitment, naval,
-                        control == p.CountryId || (left ? controlsB : controlsA), report?.Side(p.Side), reinforce,
+                        control == p.CountryId || (left ? controlsB : controlsA), report?.Side(p.Side),
+                        reinforce && (report != null || assembling && principal),
                         Limited: limited,
                         Objective: WarStrategyCalendar.OperationalTarget(plan.State, p.CountryId) == item.Battle.RegionId ||
                             item.Battle.LocalParties == null && plan.State.Initiator == p.CountryId &&
@@ -872,9 +879,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         ActiveDays: item.Battle.ActiveDays, Effort: effort,
                         Opponent: interstate ? left ? firstB : firstA : null,
                         Contact: report?.Side(left ? ConflictSide.B : ConflictSide.A).Engaged ?? 0,
-                        Flank: p.Side, Principal: p.CountryId == (left
-                            ? item.Battle.LocalParties?.SideA ?? plan.State.SideA
-                            : item.Battle.LocalParties?.SideB ?? plan.State.SideB),
+                        Flank: p.Side, Principal: principal,
                         Retreat: (left ? -1 : 1) * momentum);
                 }
                 if (count != entries.Length) Array.Resize(ref entries, count);

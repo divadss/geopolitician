@@ -88,6 +88,14 @@ internal static class ReliefPlanning
         return fronts;
     }
 
+    internal static bool Assemble(FormationFront f, int gap, double target, CampaignOrder? order)
+    {
+        if (!f.Reinforce || !f.Principal || !f.MayEnter || f.Limited || f.ActiveDays != 0 || f.Condition != null ||
+            order is not { Phase: "Assemble" or "Combat", Shortfall: > 0 }) return false;
+        // Use the ordinary dispatch threshold, capped at half of a small command.
+        return gap > 0 && gap >= Math.Max(Math.Min(35, target * .5), target * (.065 - .035 * f.Effort));
+    }
+
     internal static bool Dispatch(FormationFront f, int gap, double target)
     {
         if (!f.Reinforce || f.Condition is not { Routes: > 0, Isolation: 0, Delivery: >= .3 } side) return false;
