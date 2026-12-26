@@ -20,16 +20,16 @@ public sealed partial class WorldIntegrationTests
         ];
         if (reverse) options.Reverse();
         var fronts = new Dictionary<string, int> { ["north"] = 3 };
-        SecuritySimulation.PrioritizeBorders(options, 0, "C", fronts);
+        Assert.Equal(3, SecuritySimulation.PrioritizeBorders(options, 0, "C", fronts));
         Assert.Equal(["C", "B", "E", "F", "D", "A"], options.Select(o => o.Region));
         // An unsuccessful first attempt leaves the next local crossing viable.
         // Once the eastern operation starts, the west becomes the open flank.
         fronts["east"] = 1;
-        SecuritySimulation.PrioritizeBorders(options, 3, "C", fronts);
+        Assert.Equal(1, SecuritySimulation.PrioritizeBorders(options, 3, "C", fronts));
         Assert.Equal(["C", "B", "E", "D", "F", "A"], options.Select(o => o.Region));
         // The bilateral planner still favours an untried approach.
         var bilateral = options.Where(o => o.Host == "north").Select(o => o with { Staged = false }).ToList();
-        SecuritySimulation.PrioritizeBorders(bilateral, 0, null, null);
+        Assert.Equal(0, SecuritySimulation.PrioritizeBorders(bilateral, 0, null, null));
         Assert.Equal(["A", "B", "C"], bilateral.Select(o => o.Region));
     }
 

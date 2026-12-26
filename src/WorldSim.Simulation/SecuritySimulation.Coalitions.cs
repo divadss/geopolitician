@@ -77,7 +77,7 @@ internal sealed partial class SecuritySimulation
     // For other coalition operations favour an uncovered neighbour over an
     // additional axis against the same opponent. Only actual openings change
     // coverage. An unsuccessful attempt need not exhaust a country's options.
-    internal static void PrioritizeBorders(List<BorderTarget> choices, int start, string? objective,
+    internal static int PrioritizeBorders(List<BorderTarget> choices, int start, string? objective,
         IReadOnlyDictionary<string, int>? coverage)
     {
         (int Goal, int Fronts, int Ready, int History) Rank(BorderTarget t) =>
@@ -88,6 +88,13 @@ internal sealed partial class SecuritySimulation
             var order = Rank(a).CompareTo(Rank(b));
             return order != 0 ? order : string.CompareOrdinal(a.Region, b.Region);
         }));
+        // A first front competes with the other viable first fronts. Provinces
+        // on an existing line or behind a truce cannot dilute that decision.
+        var uncovered = 0;
+        if (coverage != null)
+            for (var i = start; i < choices.Count; i++)
+                if (coverage.GetValueOrDefault(choices[i].Host) == 0) uncovered++;
+        return uncovered;
     }
 
     // A linked local dispute shares the episode and ledger, never the principals' territorial claims.
@@ -279,7 +286,7 @@ internal sealed partial class SecuritySimulation
                             area.SupplyCapacity(x.From) >= .65 && pool.ReadyAt(x.From) >= reservePerFront);
                         choices.Add(new(region, host, reclaim, historyByRegion[region].Count(), staged));
                     }
-                    PrioritizeBorders(choices, 0, objective, coverage);
+                    var uncovered = PrioritizeBorders(choices, 0, objective, coverage);
                     for (var i = 0; i < choices.Count; i++)
                     {
                         var (region, host, reclaim, past, _) = choices[i];
@@ -307,17 +314,16 @@ internal sealed partial class SecuritySimulation
                         var localDefense = counter && active.Any(b => b.Administrator == actor && b.ActiveDays >= 14);
                         var initiative = regional
                             ? readiness * (localDefense ? .42 : establishedBorder ? .25 : !counter ? .18 : 0) : 0;
+                        var alternatives = coverage?.GetValueOrDefault(host) == 0 ? uncovered : targets.Count;
                         var chance = Math.Clamp(.04 + countries[actor].GovernmentSupport / 500 +
                             war.Chronicle.Days / 600d + (redirect ? .23 : 0), .06, redirect ? .62 : .38) *
-                            (counter ? .55 : 1) * (independent ? .8 : 1) / Math.Sqrt(targets.Count);
+                            (counter ? .55 : 1) * (independent ? .8 : 1) / Math.Sqrt(alternatives);
                         // A second axis can relieve a supplied, contested front. Once
                         // repulsed, favour a fresh approach over another identical attack.
                         var pressure = active.Any(b => b.Administrator == actor && b.ActiveDays >= 14);
                         var relief = reclaim ? .6 : pressure || establishedBorder ? .28 :
                             active.Length == 0 && past > 0 ? .16 : 0;
-                        // Supply and command headroom, not the number of border
-                        // provinces, determine whether a second axis is viable.
-                        var width = Math.Sqrt(targets.Count / (double)Math.Min(slots, targets.Count));
+                        var width = Math.Sqrt(alternatives / (double)Math.Min(slots, alternatives));
                         chance = Math.Min(.85, chance + (initiative + relief * reserves) / width);
                         if (RandomEventCalendar.Sample(scenario.EventSeed, date, "border-spillover", episode + "/" + actor + "/" + region) >= chance)
                         { Reject("Operation deferred"); continue; }
@@ -349,7 +355,7 @@ internal sealed partial class SecuritySimulation
                         if (coverage != null)
                         {
                             coverage[host] = coverage.GetValueOrDefault(host) + 1;
-                            PrioritizeBorders(choices, i + 1, objective, coverage);
+                            uncovered = PrioritizeBorders(choices, i + 1, objective, coverage);
                         }
                     }
                 }
