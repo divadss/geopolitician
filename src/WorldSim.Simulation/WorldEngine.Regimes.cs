@@ -33,6 +33,7 @@ public sealed partial class WorldEngine
             .SelectMany(d => new[] { (d.A, d.B), (d.B, d.A) }).Distinct().ToLookup(x => x.Item1, x => x.Item2);
         // Resolve a personal union once on the pre-review snapshot. Local
         // changes of government cannot trigger extra accessions abroad.
+        var intelligence = (security.Intelligence ?? []).ToDictionary(x => x.CountryId, x => x.Quality);
         var households = CrownCalendar.Shared(world.Countries, _scenario.Countries, date, _scenario.EventSeed);
         var grants = new Dictionary<string, double>();
         foreach (var (index, c) in world.Countries.Index())
@@ -117,7 +118,8 @@ public sealed partial class WorldEngine
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? armed?.Id ?? challenger,
-                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession);
+                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
+                intelligence.GetValueOrDefault(c.Id));
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

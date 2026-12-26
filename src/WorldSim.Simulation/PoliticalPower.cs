@@ -192,6 +192,8 @@ internal sealed partial class PoliticalMonth
         var government = state.Institutions?.Government;
         var constitution = government?.Charter ?? (government?.NewConstitution == true ? null : country.Charter);
         var sovereign = constitution?.SovereignExecutive == true && government?.Suspended != true && !interim;
+        var committee = ExecutiveCommittee.Governs(constitution, government, axes);
+        if (committee && old != null) holder = old.Leader.Name;
         if (sovereign) holder = government?.Crown is { Regency: not Regency.None } ? "Regency council" : "Crown";
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
@@ -221,8 +223,8 @@ internal sealed partial class PoliticalMonth
             succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
                 !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
         }
-        if (sovereign) succession = internalOffice = false;
-        var contest = sovereign ? null : old?.Contest;
+        if (sovereign || committee) succession = internalOffice = false;
+        var contest = sovereign || committee ? null : old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))
         {

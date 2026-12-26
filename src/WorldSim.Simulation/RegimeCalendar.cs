@@ -8,7 +8,7 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
-    CrownDecision? SharedCrown = null, DateOnly? JointAccession = null);
+    CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0);
 
 internal static partial class RegimeCalendar
 {
@@ -234,6 +234,7 @@ internal static partial class RegimeCalendar
                 }
             }
             Throne(original, drafting);
+            Committee();
             if (!replaced && !drafting) Investiture();
             if (!replaced && !drafting) Legislature();
             var life = result.Politics!;
@@ -274,7 +275,7 @@ internal static partial class RegimeCalendar
                 Institutions = institutions with
                 {
                     Government = g,
-                    Statutes = g.NewConstitution && !g.Suspended && (replaced || !original.NewConstitution)
+                    Statutes = g.NewConstitution && !g.Suspended && (replaced || !original.NewConstitution || g.Elections != original.Elections)
                         ? (institutions.Statutes ?? new Statutes()) with
                         {
                             Ballot = g.Elections?.Ballot,
@@ -457,6 +458,7 @@ internal static partial class RegimeCalendar
                 Presidency = null,
                 Elections = null,
                 Influence = null,
+                Committee = null,
                 Indirect = null,
                 Legislature = null,
                 SecurityLoyalty = junta ? 69 : 48,
@@ -523,6 +525,7 @@ internal static partial class RegimeCalendar
                 Form = rules.Form,
                 Charter = rules,
                 Elections = settlement,
+                Committee = null,
                 Presidency = null,
                 Indirect = null,
                 Legislature = null,
@@ -825,6 +828,11 @@ internal static partial class RegimeCalendar
                 var mobilization = Math.Clamp((g.Protest + .5 * power.ReformPressure - 35) / 42, 0, 1);
                 if (!(country.Politics.Direction?.Recovery > .05))
                     open *= .48 + .52 * Math.Max(support, mobilization);
+                if (g.Committee is { } committee)
+                {
+                    open *= Math.Clamp(1 + .65 * committee.Agenda - .0025 * committee.Concentration, .28, 1.65);
+                    erosion *= Math.Clamp(1 - .45 * committee.Agenda, .55, 1.45);
+                }
                 var roll = Draw("constitutional programme");
                 if (g.Level != Liberal && roll < open && Axes.Competition < 95)
                 {

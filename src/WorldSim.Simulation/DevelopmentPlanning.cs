@@ -29,15 +29,15 @@ internal static class DevelopmentPlanning
         return Math.Clamp((long)Math.Round(before + arrivals * Math.Min(1, .6 + .7 * barrier) - exits - conversions), 0, people);
     }
 
-    internal static PlanningCouncil? Review(CountryState country, DateOnly month)
+    internal static PlanningCouncil? Review(CountryState country, DateOnly month, ConstitutionalRules? initial = null)
     {
-        if (country.Id is not ("CHN" or "VNM" or "LAO" or "CUB") ||
-            country.Politics?.Power.Regime is not (null or "Single-party state") ||
+        var regime = country.Institutions?.Government;
+        var charter = regime == null ? initial : regime.Charter;
+        if (regime?.Suspended == true || charter is not { Executive: ExecutiveModel.Party, Leadership.PlanTarget: { } benchmark } ||
             country.EconomyReport is not { } economy || country.Development is not { } development) return null;
         var last = country.Progress?.Council;
         var opening = (month.Year - 1) / 5 * 5 + 1;
         var renewed = last?.StartYear != opening;
-        var benchmark = country.Id switch { "CHN" => .07, "VNM" => .065, "LAO" => .06, _ => .04 };
         var target = renewed ? benchmark + .01 * ((last?.Performance ?? 1) - 1) : last!.TargetGrowth;
         var jobs = development.Observation.Employment;
         var growth = economy.AnnualGrowth;
@@ -46,8 +46,9 @@ internal static class DevelopmentPlanning
         var performance = renewed ? score : last!.Performance + (score - last.Performance) / months;
         // Influence shifts gradually with outcomes. An existing plan keeps its
         // target and allocation mandate until the next five-year review.
-        var reform = .32 + .22 * (1 - score) + .1 * (economy.External.Other?.ExportDemand ?? 1);
-        var industry = .24 + .30 * (country.Access?.Planning ?? .5) + .18 * (1 - (economy.External.Other?.InputCoverage ?? 1));
+        var caucus = regime?.Committee?.Agenda ?? 0;
+        var reform = .32 + .22 * (1 - score) + .1 * (economy.External.Other?.ExportDemand ?? 1) + .08 * caucus;
+        var industry = .24 - .08 * caucus + .30 * (country.Access?.Planning ?? .5) + .18 * (1 - (economy.External.Other?.InputCoverage ?? 1));
         var welfare = .20 + .5 * economy.Households.Poverty + .45 * (country.Access?.Grievance ?? 0);
         var sum = reform + industry + welfare;
         double Shift(double? old, double value) => old is null ? value / sum : .93 * old.Value + .07 * value / sum;

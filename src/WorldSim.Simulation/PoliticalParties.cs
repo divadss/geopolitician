@@ -170,6 +170,8 @@ internal sealed partial class PoliticalMonth
                 if (order.NewConstitution && !order.Suspended && order.Level != RegimeState.Closed)
                     admitted = order.Democracy || p == lead || p.Program.Liberties < axes.CivilLiberties + 24;
                 if (order.SuppressedParty == p.Id) admitted = false;
+                if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
+                    admitted = p == lead;
             }
             list[i] = p with
             {

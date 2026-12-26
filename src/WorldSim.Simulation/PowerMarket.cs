@@ -154,6 +154,7 @@ internal sealed partial class PowerMarket
         internal readonly List<EnergyContract> Contracts = [];
         internal readonly List<EnergyLine> Lines = [];
         internal double Paid, Earned, Receive, Liquefy, Wholesale, IslandShare;
+        internal double PipelineCapacity;
         internal RegionalPower? Profile;
         internal double[]? GenerationWeights, LoadWeights;
         internal double IslandGenerationShare;

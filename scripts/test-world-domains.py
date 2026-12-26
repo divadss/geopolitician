@@ -86,6 +86,37 @@ class DomainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "electricity"):
             m.check("CZE", dict(d, powerDemand=6), v)
 
+    def test_world_counts_use_real_annual_observations_and_keep_a_strict_error_budget(self):
+        def compare(before, after):
+            alerts, failures = [], []
+            points = [(str(i // 2), "coups" if i % 2 == 0 else "failedCoups", a, b)
+                      for i, (a, b) in enumerate(zip(before, after, strict=True))]
+            m._event_regressions(points, alerts, failures)
+            return alerts, failures
+
+        previous = [0, 3, 0, 0, 0, 2, 0, 0, 0, 0]
+        alerts, failures = compare(previous, [0, 3, 0, 0, 0, 1, 1, 0, 0, 0])
+        self.assertFalse(failures)
+        self.assertEqual(alerts, [["3", "coups", "absoluteEventError", 0, 1]])
+        # A single unexplained event, an exactly offset two-event spike,
+        # missing coverage and an increased tail remain detectable.
+        self.assertTrue(compare(previous, [0, 3, 0, 0, 0, 2, 1, 0, 0, 0])[1])
+        self.assertTrue(compare(previous, [0, 3, 0, 0, 0, 0, 2, 0, 0, 0])[1])
+        self.assertTrue(compare([0], [1])[1])
+        self.assertTrue(compare([0, 0, 0, 0, 3, 0], [1, 1, 0, 0, 1, 0])[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            columns = "id year metric model reference error unit"
+            m.write(out, "countries", columns, [])
+            m.write(out, "domain-errors", columns, [["WLD", 2000, "coups", 1, 1, 0, "count"]])
+            m.summarize(out)
+            path = out / "old.csv"
+            (out / "coverage.csv").rename(path)
+            m.write(out, "domain-errors", columns, [["WLD", 2000, "coups", 1, None, None, "count"]])
+            m.summarize(out)
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                m.regressions(out, path)
+
     def test_new_scores_feed_optimizer_without_proxy_or_missing_observations(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

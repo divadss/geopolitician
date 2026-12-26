@@ -14,7 +14,7 @@ public enum ExecutiveModel
 public enum HeadSelection
 {
     Parliament, Popular, Electors, Hereditary, RoyalElection, JointPrinces,
-    Collective, PartyCongress, ReligiousCouncil, Officers, Appointment
+    Collective, PartyCongress, ReligiousCouncil, Officers, Appointment, Plebiscite
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<StateStructure>))]
@@ -34,6 +34,9 @@ public sealed record OpeningRights(double Competition, double Checks, double Lib
 public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection Head, int HeadPower,
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LeadershipRules? Leadership { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CrownMemory? Restoration { get; init; }
 
@@ -89,6 +92,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         HeadSelection.PartyCongress => "Party leadership election",
         HeadSelection.ReligiousCouncil => "Selection by religious council",
         HeadSelection.Officers => "Officer council",
+        HeadSelection.Plebiscite => "Nomination confirmed by referendum",
         HeadSelection.Parliament => "Election by parliament",
         _ => "Appointment or internal succession"
     };
@@ -96,9 +100,12 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        Leadership?.Validate(id);
         if (!Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||
+            Leadership != null && (Crown != null || Executive is not
+                (ExecutiveModel.Party or ExecutiveModel.Council or ExecutiveModel.Presidential)) ||
             Restoration is { } memory && (Crown != null || !Enum.IsDefined(memory.Law) ||
                 memory.Law == SuccessionLaw.ExOfficio || memory.Support is < 0 or > 100 || memory.Since == default) ||
             Crown is { } crown && (!Enum.IsDefined(crown.Rule) || crown.Age is < 0 or > 115 ||

@@ -186,7 +186,9 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var senate = suspended ? null : congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust, congress, electorate.Regions);
-        var assembly = suspended || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 } ? state.Assembly : Floor(ref polls);
+        var appointed = state.Institutions?.Government is { NewConstitution: true, Charter.Executive: ExecutiveModel.Party };
+        var assembly = suspended || appointed || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 }
+            ? state.Assembly : Floor(ref polls);
         // Where there is no competitive election calendar a closed legislature
         // confirms its slate. No fictitious votes or opposition seats are added.
         if (!suspended && system.Method == "Non-competitive selection" && assembly is { } chamber &&
@@ -212,6 +214,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
+        if (appointed) agreement = "Single-party government";
         if (Charter.Council)
         {
             agreement = "Federal Council";

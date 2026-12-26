@@ -4,7 +4,18 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
-    private readonly record struct Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
+    private readonly record struct Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score,
+        double TransitRent = 0);
+
+    // Price at the destination includes the bargaining margin of pipeline
+    // intermediaries. A producer able to divert its whole surplus to other
+    // physical outlets (including LNG) can decline their terms.
+    internal static double PipelineRent(double extraction, double domestic, double alternate, int transit)
+    {
+        if (extraction <= 0 || transit == 0) return 0;
+        var captive = Math.Clamp((extraction - domestic - Math.Max(0, alternate)) / extraction, 0, 1);
+        return .55 * captive * Math.Min(1, transit / 3d);
+    }
 
     // After repeated outages, an isolated grid procures a firm share of
     // this month's generator fuel before the ordinary spot round. Contracts
@@ -51,6 +62,22 @@ internal sealed partial class PowerMarket
         double Need(Book b) => k == 4
             ? b.GridDemand - b.GridOutput + b.Exports[k] - b.Imports[k]
             : b.Need[k] + b.Target[k] - b.Balance(k) - (k == 1 ? b.AtSea : 0);
+
+        // Count each functioning border once. The path atlas may contain
+        // many downstream destinations behind the same border.
+        if (k == 1)
+        {
+            foreach (var link in network)
+            {
+                if (link?.Line is not { Carrier: 1, Capacity: > 0 } gas) continue;
+                if (sellers.TryGetValue(gas.A, out var a))
+                    a.PipelineCapacity += gas.Capacity * Access(gas.A, gas.B) *
+                        TradeAccess.Fraction(gas.A, gas.B, month, TradeSector.Energy);
+                if (sellers.TryGetValue(gas.B, out var b))
+                    b.PipelineCapacity += gas.Capacity * Access(gas.B, gas.A) *
+                        TradeAccess.Fraction(gas.B, gas.A, month, TradeSector.Energy);
+            }
+        }
 
         var observed = new HashSet<(string, string)>();
         Offer? Quote(Book b, Book s, Route route, EnergyContract? deal = null)
@@ -115,7 +142,16 @@ internal sealed partial class PowerMarket
             var established = partners.Contains(b.Id + "-" + s.Id);
             var exportBias = k == 4 && Atlas.NetImports.GetValueOrDefault(s.Id) < 0 && month.Year == _scenario.Start.Year
                 ? .16 : 0;
-            var duty = (rate + fee - .025 * route.Via.Length) * (customs?.Primary(b.Index, s.Index, true) ?? 0);
+            var rent = 0d;
+            if (k == 1 && route.Via.Length > 0 && route.Mode == "pipeline")
+            {
+                // Legs are stored from the buyer to the supplier. Exclude
+                // the seller's current outlet from the alternatives.
+                var outlet = network[route.Legs[^1]]!.Line.Capacity * Access(s.Id, route.Via[0]);
+                var alternate = s.Liquefy + Math.Max(0, s.PipelineCapacity - outlet);
+                rent = rate * PipelineRent(s.Output[k], s.Need[k], alternate, route.Via.Length);
+            }
+            var duty = (rate + fee - .025 * route.Via.Length - rent) * (customs?.Primary(b.Index, s.Index, true) ?? 0);
             var score = rate + fee + duty - (preferred ? .15 : 0) - exportBias - (established ? .11 : 0) - Math.Clamp(affinity, -80, 80) * .00025;
             if (k == 4)
             {
@@ -129,7 +165,7 @@ internal sealed partial class PowerMarket
                     score = (rate + fee + duty) / (1 - .018 * route.Via.Length);
                 }
             }
-            return new(s, route, rate, fee, access, score);
+            return new(s, route, rate, fee, access, score, rent);
         }
 
         double Limit(Book b, Offer offer)
@@ -183,6 +219,7 @@ internal sealed partial class PowerMarket
             else b.Imports[k] += q;
             s.Exports[k] += q;
             var transit = q * UnitPrice[k] * .025;
+            if (offer.TransitRent > 0) transit += q * UnitPrice[k] * offer.TransitRent / route.Via.Length;
             foreach (var id in route.Via) books[id].Fees += transit;
             var invoice = q * UnitPrice[k] * (offer.Price + offer.Fee);
             b.Paid += invoice;
@@ -197,7 +234,11 @@ internal sealed partial class PowerMarket
                     k == 4 ? 0 : longTerm ? .72 * Math.Min(q, b.Need[k] * .35) : .65 * q, offer.Price);
                 b.Contracts.Add(contract);
             }
-            b.Purchases.Add(new(s.Id, k, route.Mode, q, cap, offer.Price, offer.Fee, route.Via.FirstOrDefault(),
+            // The contract carries the delivered commodity quote forward.
+            // Only the settled flow reports the producer's net price. Never
+            // compound the transit deduction when a contract is renewed.
+            b.Purchases.Add(new(s.Id, k, route.Mode, q, cap, offer.Price - offer.TransitRent,
+                offer.Fee + offer.TransitRent, route.Via.FirstOrDefault(),
                 contract?.Months ?? 0, route.Via, invoice, transit * route.Via.Length, contract?.Minimum ?? 0));
             return q;
         }

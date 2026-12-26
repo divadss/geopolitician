@@ -16,6 +16,7 @@ internal static class InstitutionalReview
     internal static string? Cabinet(CountryState c, RegimeState? g)
     {
         if (g?.Suspended == true) return null;
+        if (g?.Charter?.Executive == ExecutiveModel.Party) return g.Committee?.Party ?? g.GoverningParty;
         if (g?.Charter?.Executive == ExecutiveModel.AssemblyPresident && g.Indirect is { } office)
             return office.Party;
         if (g?.Charter?.Executive == ExecutiveModel.Presidential)
@@ -95,7 +96,8 @@ internal static class InstitutionalReview
         var concentration = industry * (1 + corruption + power.Patronage / 100);
         var fragmented = g.Authority == RegimeState.Collapse;
         var partyState = g.Authority == "Single-party state" || charter.Executive == ExecutiveModel.Party;
-        var personal = g.Authority is "Personalist rule" or "Dynastic personalism";
+        var personal = g.Committee?.Basis is LeadershipBasis.Personal or LeadershipBasis.Family ||
+            g.Authority is "Personalist rule" or "Dynastic personalism";
         var interim = relation == ExecutiveRelationship.Interim;
         var seated = !g.Suspended && c.Assembly != null && !(g.NewConstitution && g.PartyTerms == 0);
         var trust = new InstitutionalWeights(
@@ -125,6 +127,13 @@ internal static class InstitutionalReview
             1 + 12 * concentration * (1 - .54 * checks),
             fragmented ? 33 : (law.Communities + 2 + .06 * g.Organization) * (.15 + .85 * openness)
         ).Normalized();
+        if (g.Committee is { } committee && !g.Suspended)
+        {
+            var leadership = deFacto.Head + deFacto.Party;
+            var shareOfPower = committee.Vacancy > 0 ? 0 :
+                Unit((.18 + .0075 * committee.Concentration) * (committee.JointOffice ? 1 : .76));
+            deFacto = deFacto with { Head = leadership * shareOfPower, Party = leadership * (1 - shareOfPower) };
+        }
         if (g.Crown is { Regency: not Regency.None } throne && charter.Crown != null && !g.Suspended)
         {
             var delegated = deFacto.Head * (throne.Regency is Regency.Disputed or Regency.Interregnum ? .95 : .8);
@@ -153,8 +162,15 @@ internal static class InstitutionalReview
         if (g.Crown is { Regency: not Regency.None } && charter.SovereignExecutive) share *= .2;
         var distortion = Unit(.34 * power.MediaControl / 100 + .26 * corruption + .23 * (1 - checks) +
             .17 * (1 - openness) - .10 * g.Resilience / 100);
+        if (g.Committee is { } bureau)
+        {
+            if (bureau.Vacancy > 0) share = 0;
+            distortion = Unit(distortion + .0013 * bureau.Concentration +
+                (bureau.LastPurge is { } on && g.Reviewed < on.AddMonths(24) ? .13 : 0));
+        }
         var capacity = Unit(.27 + .34 * power.Stability / 100 + .24 * (c.Society?.Administration ?? 50) / 100 +
             .15 * (1 - checks) - .26 * friction - .13 * distortion);
+        if (g.Committee is { Vacancy: > 0 }) capacity *= .55;
         return new(law, deFacto, trust, relation, months, head, premier, friction, share, capacity, distortion);
     }
 }
