@@ -218,6 +218,7 @@ internal sealed partial class OverseasCalendar
         if (!disputes.Any(Eligible)) return disputes;
         var controllers = ArmyFormations.Controllers(state);
         var survey = new LandingSurvey(this, state, date, controllers);
+        Dictionary<string, Station[]>? bases = null;
         var result = disputes.ToBuilder();
         // One dispatcher per country assigns each battalion to a single
         // transport order, even when several coasts are being prepared.
@@ -357,16 +358,15 @@ internal sealed partial class OverseasCalendar
                 foreach (var b in d.Battles) excluded.Add(b.RegionId);
                 var navy = NavalCapabilities.Read(scenario.Security!, forces[country], date);
                 var deck = Projection.For(navy, forces[country].Sustainment, 1 + orders.Count(o => o.Country == country));
-                var ports = _ports[country].Where(t => t.Mode == "port" && !t.Caspian &&
-                    controllers.GetValueOrDefault(t.RegionId, country) == country).Select(t => t.RegionId).Distinct().ToArray();
+                var ports = _ports[country].Where(t => DeparturePort(t, country, controllers))
+                    .Select(t => t.RegionId).Distinct().ToArray();
+                if (ports.Length == 0) return null;
+                if (bases == null && state.Stations is { } register)
+                    bases = MovementDay.NavalAccess(register, controllers, date, state with { Disputes = disputes });
+                var stops = bases?.GetValueOrDefault(country) ?? [];
                 double Approach(string region, double nearest)
                 {
-                    var km = current == null ? nearest : double.MaxValue;
-                    if (current != null)
-                        foreach (var port in ports) km = Math.Min(km, _routes!.Distance(port, region));
-                    if (km > 800 && deck.Capacity(km, 0) < MinimumLandingStrength &&
-                        state.Stations?.Sites.Any(s => s.Country == country && s.Host != country && s.Branch == MilitaryBranch.Navy) != true)
-                        return double.PositiveInfinity;
+                    var km = ApproachKm(ports, region, deck, stops, current == null ? nearest : 0);
                     return Math.Min(3500, Math.Sqrt(Guard(region)) * 12) +
                         800 * km / Math.Max(1, deck.RangeKm);
                 }

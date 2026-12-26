@@ -98,6 +98,59 @@ public sealed partial class WorldIntegrationTests
         var home = revised with { Sites = [site with { Country = "C", Host = "C" }], Agreements = [] };
         Assert.Single(day.NavalSites(home, "C", date));
         Assert.Empty(MovementDay.NavalAccess(home, new Dictionary<string, string> { ["coast"] = "B" }, date));
+        var enemy = new DisputeState("war", "", "A", "B", "", "", 0, 0, date, null, null, "", []);
+        var hostile = new SecurityState([], [enemy]);
+        Assert.Empty(MovementDay.NavalAccess(register, new Dictionary<string, string>(), date, hostile));
+        Assert.Empty(MovementDay.NavalAccess(register, new Dictionary<string, string>(), date,
+            hostile with { Disputes = [], BufferRegions = ["coast"] }));
+    }
+
+    [Theory]
+    [InlineData("GBR", "GB-LONDON", "USA", "US-NY")]
+    [InlineData("USA", "US-NY", "GBR", "GB-LONDON")]
+    public void ConvoyRequiresAReachableBaseAndSpendsTimeOnBothLegs(string country, string origin, string opponent, string coast)
+    {
+        var date = Scenario.Start;
+        const string hub = "IS-1";
+        var site = new Station("port", country, hub, "ISL", MilitaryBranch.Navy, 100, 40, 0,
+            .9, "Active", false, 0, 0, 0, 50, []);
+        var permit = new StationAgreement(country, site.Host, hub, date, date.AddDays(30), "Treaty", null, 50, 0);
+        var stations = new StationRegister([site], [permit], []);
+        MovementDay Access(DateOnly on) => new(Scenario, new([], [], Stations: stations),
+            new Dictionary<string, CountryState>(), on, null, null);
+        var calendar = new OverseasCalendar(Scenario);
+        var routes = new FormationRoutes(Scenario, Scenario.Security!.FormationNetwork!);
+        var direct = routes.SailingDistance(origin, coast);
+        var first = routes.SailingDistance(origin, hub);
+        var second = routes.SailingDistance(hub, coast);
+        Assert.True(Math.Max(first, second) < direct);
+        var deck = new OverseasCalendar.Projection((Math.Max(first, second) + direct) / 2, 20, 40000, 1);
+        var km = routes.Distance(origin, coast);
+        var valid = Access(date).NavalSites(stations, country, date);
+        var expired = Access(permit.Until).NavalSites(stations, country, permit.Until);
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, expired, km));
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, [site with { Condition = .4 }], km));
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, [site with { Region = "FLK" }], km));
+        Assert.Equal(first + second, calendar.ApproachKm([origin], coast, deck, valid, km));
+        var path = calendar.Voyage(origin, coast, deck, valid);
+        Assert.Equal(hub, path.Stop);
+        Assert.Equal(Math.Max(first, second), path.Longest);
+        Assert.Equal(3 + (int)Math.Ceiling(first / 650) + (int)Math.Ceiling(second / 650), path.Days);
+        Assert.Null(calendar.Voyage(origin, coast, deck with { RangeKm = direct + 1 }, valid).Stop);
+        var call = new NavalStop(hub, path.DepartureDay);
+        var later = path.Days - call.DepartureDay;
+        SeaPosition Position(int left) => AirCampaignCalendar.AtSea(origin, coast, left, path.Days, call);
+        Assert.Equal(origin, Position(path.Days).From);
+        Assert.Equal(hub, Position(path.Days).To);
+        Assert.Equal(new SeaPosition(origin, hub, 1), Position(later + 1));
+        Assert.Equal(hub, Position(later).From);
+        Assert.Equal(new SeaPosition(hub, coast, 1), Position(0));
+        var lift = new OverseasLift("port", "origin", 10, 100, path.Days) { VoyageDays = path.Days, Refuelling = call };
+        var expedition = new OverseasCampaign("sea", opponent, [country], [], []) { Destination = coast, Operation = "Amphibious" };
+        Assert.True(calendar.Reception(country, expedition, lift, Access(date)));
+        Assert.False(calendar.Reception(country, expedition, lift, Access(permit.Until)));
+        Assert.True(calendar.Reception(country, expedition, lift with { Remaining = later }, Access(permit.Until)));
+        Assert.False(calendar.Reception(country, expedition, lift with { Remaining = 0 }, Access(permit.Until), resupply: true));
     }
 
     [Fact]

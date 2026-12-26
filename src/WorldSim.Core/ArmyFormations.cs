@@ -44,12 +44,17 @@ public sealed record EquipmentConvoy(string Terminal, string? ReceivingTerminal,
 
 public sealed record ShoreTransfer(DateOnly On, int CargoPending, double Delivery, double Exposure);
 
+// Sailing time includes one day to replenish before the second leg.
+public sealed record NavalStop(string Region, int DepartureDay);
+
 public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int Loaded, int Remaining,
     bool Returning = false)
 {
     public string? LandingBattle { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int VoyageDays { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NavalStop? Refuelling { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? AdvancedOn { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -14,11 +14,31 @@ internal sealed partial class AirCampaignCalendar
     internal double DistanceTo(string site, AirContact task) => task.Position is { } position ?
         _routes.Distance(site, position) : _routes.Distance(site, task.Region);
 
-    private SeaPosition? Position(string origin, string? receiving, string destination, int remaining, int days)
+    private SeaPosition? Position(string origin, string? receiving, string destination, int remaining, int days, NavalStop? stop = null)
     {
         if (!_terminals.TryGetValue(origin, out var from)) return null;
         var to = receiving == null ? destination : _terminals.GetValueOrDefault(receiving);
         if (to == null || !_owners.ContainsKey(to)) return null;
+        return AtSea(from, to, remaining, days, stop);
+    }
+
+    internal static SeaPosition AtSea(string from, string to, int remaining, int days, NavalStop? stop)
+    {
+        if (stop is { DepartureDay: > 1 } && stop.DepartureDay < days)
+        {
+            var onward = days - stop.DepartureDay;
+            if (remaining > onward)
+            {
+                to = stop.Region;
+                days = stop.DepartureDay - 1;
+                remaining -= onward + 1;
+            }
+            else
+            {
+                from = stop.Region;
+                days = onward;
+            }
+        }
         // The middle of today's sailing leg. Ships waiting to unload are at the shore.
         return new(from, to, remaining <= 0 ? 1 : Math.Clamp(1 - (remaining - .5) / Math.Max(1, days), 0, 1));
     }
@@ -87,7 +107,7 @@ internal sealed partial class AirCampaignCalendar
                     var road = lift.Onward?.Length ?? 0;
                     var destination = Shore(mission.BattleId) ?? mission.RegionId;
                     var position = Position(lift.Terminal, lift.ReceivingTerminal, destination,
-                        lift.Remaining - road, lift.VoyageDays - road);
+                        lift.Remaining - road, lift.VoyageDays - road, lift.Refuelling);
                     if (position == null) continue;
                     offshore |= position.To == coast && position.Progress == 1;
                     yield return At(StrikeTarget.Transport, position.To, g.Id) with { Position = position };

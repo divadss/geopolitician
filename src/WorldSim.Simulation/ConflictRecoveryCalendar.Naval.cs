@@ -92,7 +92,7 @@ internal sealed partial class ConflictRecoveryCalendar
         var controllers = ArmyFormations.Controllers(state);
         var home = ControlledPorts(_portsByCountry, controllers);
         var access = state.Stations is { } register
-            ? MovementDay.NavalAccess(register, controllers, date) : null;
+            ? MovementDay.NavalAccess(register, controllers, date, state) : null;
         var sides = wars.Select(w => (War: w, Fleets: WarProduction.Participants(w)
             .Where(id => index.ContainsKey(id) && home.TryGetValue(id, out var ports) &&
                 (ports.Length > 0 || access?.ContainsKey(id) == true)).ToArray())).ToArray();

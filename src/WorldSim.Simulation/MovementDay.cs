@@ -51,7 +51,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var index = Volatile.Read(ref navalIndex);
         if (index == null || !ReferenceEquals(register, index.Register) || index.On != on)
         {
-            index = new(register, on, NavalAccess(register, Controllers, on));
+            index = new(register, on, NavalAccess(register, Controllers, on, state));
             Volatile.Write(ref navalIndex, index);
         }
         return index.Sites.GetValueOrDefault(country) ?? [];
@@ -60,15 +60,21 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     // A treaty with a former host gives no access under the new administration.
     // Check eligibility once for the register, then use it for all fronts and raids.
     internal static Dictionary<string, Station[]> NavalAccess(StationRegister register,
-        IReadOnlyDictionary<string, string> controllers, DateOnly on)
+        IReadOnlyDictionary<string, string> controllers, DateOnly on, SecurityState? security = null)
     {
         var permits = new HashSet<(string Guest, string Host, string Region)>();
         foreach (var agreement in register.Agreements)
             if (agreement.Allows(MilitaryBranch.Navy, on))
                 permits.Add((agreement.Guest, agreement.Host, agreement.Region));
+        WarOpposition? opposition = null;
+        bool Friendly(Station site) => site.Host == site.Country ||
+            permits.Contains((site.Country, site.Host, site.Region)) && (security == null ||
+                (opposition ??= new WarOpposition(security, on)).Since(site.Country, site.Host) == null);
         return register.Sites.Where(s => s.Branch == MilitaryBranch.Navy && s.Condition > 0 &&
-                s.Permanent + s.Temporary > 0 && controllers.GetValueOrDefault(s.Region, s.Host) == s.Host &&
-                (s.Host == s.Country || permits.Contains((s.Country, s.Host, s.Region))))
+                s.Status is "Active" or "Temporary" && s.Permanent + s.Temporary > 0 &&
+                controllers.GetValueOrDefault(s.Region, s.Host) == s.Host &&
+                security?.BufferRegions?.Contains(s.Region) != true &&
+                security?.ContestedControl?.Any(r => r.RegionId == s.Region) != true && Friendly(s))
             .GroupBy(s => s.Country).ToDictionary(g => g.Key, g => g.ToArray());
     }
 

@@ -1086,7 +1086,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
-        if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events, ceasefireOffers);
+        if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events, ceasefireOffers, traffic);
         var results = state with
         {
             Disputes = updatedDisputes,

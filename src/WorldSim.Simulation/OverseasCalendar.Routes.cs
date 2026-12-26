@@ -61,6 +61,11 @@ internal sealed partial class OverseasCalendar
     {
         var road = lift.Onward ?? [];
         var remaining = equipment?.Remaining ?? lift.Remaining;
+        // A ship already past the stop can finish the journey. Replacement
+        // cargo and convoys still approaching it need current access.
+        if (lift.Refuelling is { } stop && (resupply || remaining > lift.VoyageDays - stop.DepartureDay) &&
+            !day.NavalSites(day.Security.Stations, country, day.Date).Any(s => s.Region == stop.Region && s.Condition >= .5))
+            return false;
         if (resupply || remaining > road.Length)
         {
             if (campaign.StagingCountry is { } host && day.Permission(country, host, false, null, campaign.LandingBattle) == null)
