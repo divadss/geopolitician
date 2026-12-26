@@ -7,7 +7,12 @@ namespace WorldSim.Core;
 // Never persist individual names in the constitutional record.
 public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot);
 public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false);
-public sealed record IndirectMandate(string? Party, DateOnly Since, DateOnly Next, int Votes, int Round, bool Acting = false);
+public sealed record IndirectMandate(string? Party, DateOnly Since, DateOnly Next, int Votes, int Round, bool Acting = false)
+{
+    public int Terms { get; init; } = 1;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? LastPoll { get; init; }
+}
 public sealed record CharterDecision(DateOnly Date, StateStructure Previous, StateStructure Proposed,
     bool Amendment, int Yes, int Delegates, bool Passed, double? Support, double? Turnout,
     double? Quorum, double? Assenting, double? Regions)

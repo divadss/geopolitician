@@ -100,3 +100,11 @@ Dlouhodobý vliv úzké skupiny vlastníků vyžaduje slabý dohled i přístup 
 - Samostatná změna vyžaduje provedený zákon o regionálních pravomocích a dvě třetiny obsazených mandátů. Po ratifikaci se upraví podíl veřejných služeb pod místní správou. Zůstává mandát vlády, volební období, právní ochrana skupin, nástupnictví i pravidla neutrality.
 - U nové ústavy hlasují přítomné politické bloky s ohledem na program. Při všeobecném hlasování se počítá účast a podpora podle regionů. Platí zákonné kvórum a váhy regionů. Změna federálního nebo konfederálního uspořádání vyžaduje většinu hlasů i územních celků.
 - Svolaná konference delegátů může jednat o ústavě i při přerušení voleb. Zasedání samo neznamená obnovu výkonné moci. Při vojenské správě, okupaci, převaze konkurenční správy nebo po uzavřené konvenci nelze opožděně svolat původní konferenci.
+
+## Složení sněmovny a účast
+
+Způsob hlasování, uzavírací klauzule, obnova křesel a povinnost účasti vycházejí z ústavního profilu. Mohou se změnit s novou ústavou. Pokud volební povinnost platí jen v určitém regionu, zvýší se příslušná místní základna účasti. Veřejná podpora, vzdělání, důvěra, dostupnost voleb a rozložení obyvatel dál mění konečnou účast.
+
+Členové nestranických komor hlasují jednotlivě. U regionálního rozdělení křesel se sčítají mandáty v rámci hospodářských regionů, bez dodatečných míst při změně hranic. Vyžaduje-li zákon další čtení po delegacích, má každá delegace jeden hlas. Obě čtení mohou proběhnout během jediného měsíčního období. Výsledek souhlasu panovníka se vyhodnotí jednou.
+
+U nepřímé volby výkonné hlavy státu se kontroluje, zda volby obnovily i mandáty, ze kterých lze vybírat. Částečná obměna okresních křesel sama neukončuje funkční období. Po dosažení limitu po sobě jdoucích období musí komora vybrat nového držitele. Při rovnosti hlasů se nové kolo koná při dalším projednání.
