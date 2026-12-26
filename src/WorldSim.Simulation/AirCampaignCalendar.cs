@@ -236,20 +236,21 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             wing.Runway[id] = (int)(Math.Min(120, Math.Min(crews / 2d, 6 + Math.Sqrt(terminal) / 18 + Math.Sqrt(crews) / 3)) * usable);
             foreach (var item in aircraft(id)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, id)).Where(x => x.Category == EquipmentCategory.Aircraft))
-                foreach (var group in item.Groups ?? [])
+                foreach (var group in EquipmentRoster.AircraftGroups(item))
                 {
                     if (group.Type is not (EquipmentType.Fighters or EquipmentType.Bombers)) continue;
                     var capability = ServiceTechnology.For(force, item.Category, group.TechPower, date, item.Purchased);
-                    var count = (int)Math.Ceiling(Math.Min(group.Count, group.ReadyCount ?? group.Count) * capability.Availability);
+                    var count = (int)Math.Ceiling(EquipmentRoster.Serviceable(group) * capability.Availability);
                     if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
                 }
         }
         // Deck aircraft are reserved by EquipmentRoster.ByRegion. Retain the
         // real fighter type for losses instead of inventing a second fleet.
+        if (roster.CarrierAirGroups is not { Length: > 0 } carriers) return;
         var deck = national.Where(e => e.Category == EquipmentCategory.Aircraft)
-            .SelectMany(e => (e.Groups ?? []).Where(g => g.Type == EquipmentType.Fighters)
-                .Select(g => new FlightPool("", g, e.Model, false, true, g.ReadyCount ?? g.Count))).ToArray();
-        foreach (var carrier in roster.CarrierAirGroups ?? [])
+            .SelectMany(e => EquipmentRoster.AircraftGroups(e).Where(g => g.Type == EquipmentType.Fighters)
+                .Select(g => new FlightPool("", g, e.Model, false, true, EquipmentRoster.Serviceable(g)))).ToArray();
+        foreach (var carrier in carriers)
         {
             var launch = wing.Groups.TryGetValue(carrier.FormationId, out var ship) && carrier.Flight == null &&
                 !(ship.RestUntil > date) && ship.Mission?.Lift is not { Arrived: false } &&

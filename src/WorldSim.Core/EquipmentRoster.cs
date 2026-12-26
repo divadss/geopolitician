@@ -82,22 +82,40 @@ public static class EquipmentRoster
         entry.Groups?.Where(g => g.Type == EquipmentType.Fighters).Sum(g => g.Count)
         ?? (entry.Type == EquipmentType.Fighters ? entry.Count ?? 0 : 0);
 
+    // A named model with a known type and grade does not need an estimated breakdown.
+    internal static IReadOnlyList<EquipmentTechGroup> AircraftGroups(EquipmentInventoryEntry entry) =>
+        entry.Groups ?? (entry is { Category: EquipmentCategory.Aircraft, Type: { } type, Level: { } level, Count: > 0 }
+            ? [new(type, entry.Count.Value, level)] : []);
+
+    internal static int Serviceable(EquipmentTechGroup group) =>
+        Math.Clamp(group.ReadyCount ?? group.Count, 0, group.Count);
+
+    internal static int ReadyFighters(EquipmentInventoryEntry entry)
+    {
+        if (entry.Category != EquipmentCategory.Aircraft) return 0;
+        var groups = AircraftGroups(entry);
+        var count = 0;
+        for (int i = 0; i < groups.Count; i++)
+            if (groups[i].Type == EquipmentType.Fighters) count += Serviceable(groups[i]);
+        return count;
+    }
+
     // Reserve the entire ship's complement before apportioning aircraft to land regions.
     // Aircraft in flight remain assigned to their ship.
     private static IEnumerable<EquipmentInventoryEntry> ShoreInventory(IEnumerable<EquipmentInventoryEntry> inventory, int reserved)
     {
         foreach (var entry in inventory)
         {
-            var take = Math.Min(reserved, Fighters(entry));
+            var take = reserved > 0 ? Math.Min(reserved, ReadyFighters(entry)) : 0;
             if (take == 0) { yield return entry; continue; }
             reserved -= take;
             var remaining = take;
             var groups = entry.Groups?.Select(group =>
             {
                 if (group.Type != EquipmentType.Fighters) return group;
-                var removed = Math.Min(remaining, group.Count);
+                var removed = Math.Min(remaining, Serviceable(group));
                 remaining -= removed;
-                return group with { Count = group.Count - removed };
+                return group with { Count = group.Count - removed, ReadyCount = group.ReadyCount - removed };
             }).Where(g => g.Count > 0).ToArray();
             yield return entry with { Count = entry.Count - take, Groups = groups };
         }

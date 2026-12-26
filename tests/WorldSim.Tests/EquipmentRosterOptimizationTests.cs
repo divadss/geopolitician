@@ -75,6 +75,30 @@ public sealed class EquipmentRosterOptimizationTests
     }
 
     [Fact]
+    public void CarrierComplementReservesReadyFightersFromTheSameModelsAsTheLaunchRoster()
+    {
+        var roster = new MilitaryCompositionState([], [new("base", MilitaryBranch.Air, 20)],
+            0, "", EvidenceStatus.Reported, CarrierAirGroups: [new(1, "ship", 3)]);
+        EquipmentInventoryEntry[] entries = [
+            new(EquipmentCategory.Aircraft, 6, 40, Groups: [
+                new(EquipmentType.Fighters, 3, 40, 1), new(EquipmentType.Fighters, 3, 50, 0)
+            ]),
+            new(EquipmentCategory.Aircraft, 3, 60, Model: "test", Type: EquipmentType.Fighters)
+        ];
+        var shore = EquipmentRoster.ForRegion(entries, roster, "base", EquipmentCategory.Aircraft);
+        Assert.Equal(4, entries.Sum(EquipmentRoster.ReadyFighters));
+        Assert.Equal(1, shore.Sum(EquipmentRoster.ReadyFighters));
+        Assert.Equal(6, shore.Sum(EquipmentRoster.Fighters));
+        Assert.Equal(5, shore[0].Count);
+        Assert.All(shore[0].Groups!, g => Assert.Equal(0, g.ReadyCount));
+        Assert.Equal(new EquipmentTechGroup(EquipmentType.Fighters, 1, 60),
+            Assert.Single(EquipmentRoster.AircraftGroups(shore[1])));
+        var returned = EquipmentRoster.ForRegion(entries, roster with { CarrierAirGroups = null }, "base");
+        Assert.Equal(4, returned.Sum(EquipmentRoster.ReadyFighters));
+        Assert.Equal(9, returned.Sum(EquipmentRoster.Fighters));
+    }
+
+    [Fact]
     public void WorkshopsShareOutstandingLossesAcrossEntriesWithoutBorrowingPurchasedVehicles()
     {
         var ledger = new FieldInventory(EquipmentCategory.Tanks, new(2000, 3, 5), 4, 3, 0, 0, 0, 0, 0, 0)

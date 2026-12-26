@@ -25,11 +25,10 @@ internal sealed record ExpeditionAir(string Region, int Sorties, double Quality,
             var ready = roster(site.Key)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, site.Key))
                 .Where(e => e.Category == EquipmentCategory.Aircraft)
-                .SelectMany(e => (e.Groups ?? (e.Type == EquipmentType.Fighters && e.Level.HasValue ?
-                    new EquipmentTechGroup[] { new(EquipmentType.Fighters, e.Count ?? 0, e.Level.Value) } : []))
-                    .Where(g => g.Type == EquipmentType.Fighters && (g.ReadyCount ?? g.Count) > 0 &&
+                .SelectMany(e => EquipmentRoster.AircraftGroups(e)
+                    .Where(g => g.Type == EquipmentType.Fighters && EquipmentRoster.Serviceable(g) > 0 &&
                         AirCapabilities.Range(StrikePlatform.Fighter, g.TechPower, false) >= km)
-                    .Select(g => new AircraftLoss(date, site.Key, g.Type, g.TechPower, e.Model, e.Purchased, g.ReadyCount ?? g.Count)))
+                    .Select(g => new AircraftLoss(date, site.Key, g.Type, g.TechPower, e.Model, e.Purchased, EquipmentRoster.Serviceable(g))))
                 .OrderByDescending(a => a.TechPower).ToArray();
             var sorties = StrikeOperations.Capacity(force, site.Key, date, .65,
                 Math.Min(site.Sum(g => g.Personnel) / 2, ready.Sum(g => g.Count)));

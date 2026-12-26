@@ -155,8 +155,8 @@ internal sealed partial class ConflictRecoveryCalendar
                 var planes = EquipmentRoster.ForRegion(EquipmentRoster.DetailedAt(definition, target, date, force),
                     force.Composition!, incident.RegionId, EquipmentCategory.Aircraft).Concat(EquipmentRoster.PurchasesAt(force, date, incident.RegionId))
                     .Where(e => e.Category == EquipmentCategory.Aircraft)
-                    .SelectMany(e => (e.Groups ?? []).Where(g => g.Type is EquipmentType.Fighters or EquipmentType.Bombers)
-                        .Select(g => (e.Model, e.Purchased, g.Type, g.TechPower, Count: g.ReadyCount ?? g.Count)))
+                    .SelectMany(e => EquipmentRoster.AircraftGroups(e).Where(g => g.Type is EquipmentType.Fighters or EquipmentType.Bombers)
+                        .Select(g => (e.Model, e.Purchased, g.Type, g.TechPower, Count: EquipmentRoster.Serviceable(g))))
                     .OrderByDescending(x => x.Count).FirstOrDefault();
                 var destroyed = Math.Min(planes.Count, (int)Math.Floor(hits * .16 * (1 - force.Readiness / 180) + Draw("parked")));
                 if (destroyed > 0)

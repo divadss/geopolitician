@@ -283,11 +283,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             foreach (var entry in EquipmentRoster.ForRegion(national, composition, region, EquipmentCategory.Aircraft)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, region)).Where(entry => entry.Category == EquipmentCategory.Aircraft))
             {
-                if (entry.Groups is { } groups)
-                    foreach (var group in groups.Where(group => group.Type == type && (group.ReadyCount ?? group.Count) > 0))
-                        yield return new(Math.Min(group.Count, group.ReadyCount ?? group.Count), group.TechPower, entry.Model, entry.Purchased, type);
-                else if (entry.Type == type && entry is { Count: > 0, Level: { } level })
-                    yield return new(entry.Count.Value, level, entry.Model, entry.Purchased, type);
+                foreach (var group in EquipmentRoster.AircraftGroups(entry))
+                    if (group.Type == type && EquipmentRoster.Serviceable(group) is > 0 and var count)
+                        yield return new(count, group.TechPower, entry.Model, entry.Purchased, type);
             }
         }
     }

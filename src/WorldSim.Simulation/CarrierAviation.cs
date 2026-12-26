@@ -49,16 +49,15 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
         var slots = new List<ArmyFormation>();
         var navy = ArmyFormations.For(roster).Where(f => f.Branch == MilitaryBranch.Navy && f.Personnel > 0)
             .OrderBy(f => f.Id, StringComparer.Ordinal).ToArray();
-        var ready = ships.Concat(EquipmentRoster.PurchasesAt(force, date))
-            .Where(e => e.Category == EquipmentCategory.AircraftCarriers)
-            .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+        static int ReadyHulls(IEnumerable<EquipmentInventoryEntry> stock) =>
+            stock.Where(e => e.Category == EquipmentCategory.AircraftCarriers)
+                .Sum(e => e.Groups?.Sum(EquipmentRoster.Serviceable) ?? e.Count ?? 0);
+        var ready = ReadyHulls(ships.Concat(EquipmentRoster.PurchasesAt(force, date)));
         if (ready == 0) return [];
         var carriers = EquipmentRoster.ByRegion(ships, roster, EquipmentCategory.AircraftCarriers);
         foreach (var area in navy.GroupBy(f => f.RegionId))
         {
-            var count = carriers(area.Key)
-                .Concat(EquipmentRoster.PurchasesAt(force, date, area.Key))
-                .Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0);
+            var count = ReadyHulls(carriers(area.Key).Concat(EquipmentRoster.PurchasesAt(force, date, area.Key)));
             var formations = area.ToArray();
             for (var i = 0; i < count && slots.Count < ready; i++) slots.Add(formations[i % formations.Length]);
         }
@@ -68,6 +67,7 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
         var grade = EquipmentTechnology.Opening(force.CountryId, rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50).Deck;
         var type = CarrierCapability.For(rules, force.CountryId, grade);
         var fighters = Math.Min(type.Capacity * slots.Count, (inventory.Sum(EquipmentRoster.Fighters) + 4) / 5);
+        fighters = Math.Min(fighters, inventory.Sum(EquipmentRoster.ReadyFighters));
         if (scenario.OpeningDeckAircraft?.GetValueOrDefault(force.CountryId) is > 0 and var compatible)
         {
             // Deck qualifications survive only with investment and ready aircraft.
