@@ -170,6 +170,8 @@ internal static class CharterBallot
                         { Negotiated = true, Division = negotiation.Ballot(appointed) }
                     };
                 }
+                if (!first && chamber.Pending != null)
+                    chamber = CaretakerMandate.AfterElection(chamber with { Caretaker = false }, state.Assembly, date, order.Charter);
             }
             result = result with
             {

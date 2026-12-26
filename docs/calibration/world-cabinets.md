@@ -12,6 +12,14 @@ Země musí mít ve výchozím roce 2000 výkonnou moc závislou na důvěře pa
 - Délka se měří od začátku jedné řádné vlády do začátku další řádné či úřednické vlády. Vlády před prvními pozorovanými volbami a období bez známého následníka se do mediánu nezahrnují. Medián 334 dokončených intervalů je 609 dní. Při dlouhém přerušení ústavního pořádku může tato míra dobu skutečného výkonu úřadu nadhodnotit.
 - Skutečné vlády v ParlGov se mohou změnit například po demisi premiéra. Hra sleduje jmenování kabinetu, přímou volbu premiéra a změnu složení vládních stran. Výměna ministra uvnitř jedné strany sama o sobě novou vládou není. Volební jednání, která skončí zrušením prozatímního výsledku, nepřidají druhé volby. Události ve stejný den se pro jeden kabinet započtou jen jednou.
 
+## Vláda v demisi a jednání o podpoře
+
+Dosavadní vláda v demisi si ponechává příslušnost ministrů ke stranám a nemá pravomoc běžně schvalovat reformy nebo vysílat novou vojenskou výpravu. Jmenovaná úřednická vláda má samostatný mandát. Když parlamentní zvyklosti nevyžadují nové hlasování a stejné vládní strany se znovu dohodnou na stejném předsednictví, mohou ve funkci pokračovat. Při konstruktivním vyjádření nedůvěry nastává výměna až při volbě nástupce.
+
+Podle [metodiky ParlGov](https://parlgov.org/data/codebook.pdf#page=4) se pouhé pokračování vlády po volbách nebo rozpuštění parlamentu započítá teprve při trvání delším než tři kalendářní měsíce. Skutečné jmenování úřednické vlády a ztráta důvěry s přechodem do demise se počítají samostatně i při kratším trvání. Kalibrační skript vyhodnotí uplynulou dobu až po načtení všech roků daného běhu. Tři měsíce nejsou pravidlem hry. Vláda může skončit i druhý den.
+
+Při sestavení vlády rozhodují volební výsledky, rozdíly v programu, vzájemná důvěra, předchozí spolupráce a ústavní podmínky. Pro délku konzultací je důležitý efektivní počet parlamentních stran, tedy převrácená hodnota součtu čtverců jejich podílů na křeslech, a těsný souboj o vedení. Při jednání o rozpočtu může část opozice tolerovat jednotlivý návrh bez účasti ve vládě. Vzory představují [negativní parlamentarismus v Dánsku](https://www.ft.dk/-/media/sites/ft/pdf/publikationer/folketinget_the-danish-parliament-at-christiansborg_oktober_2025.pdf#page=5) a [dohody o podpoře na Novém Zélandu](https://gg.govt.nz/publications/institute-policy-studies-seminar). Národní zvyklosti a výjimky pro jednotlivé druhy rozpočtových zákonů zastupuje obecné pravidlo o typu hlasování.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

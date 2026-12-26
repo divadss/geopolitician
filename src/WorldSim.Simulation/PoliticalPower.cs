@@ -140,7 +140,8 @@ internal sealed partial class PoliticalMonth
                 - ambition * .13 - 20 * stress + .12 * ((old?.Blocs.FirstOrDefault(b => b.Name == ally)?.Loyalty ?? 50) - 50), .1);
             return new PowerBloc(name, weights[i] * 100 / sum, loyalty, cohesion, ambition, ally);
         }).ToImmutableArray();
-        var ruling = prior?.Parties.FirstOrDefault(p => p.Id == Incumbent) ?? prior?.Parties.MaxBy(p => p.Base);
+        var ruling = prior?.Parties.FirstOrDefault(p => p.Id == Incumbent) ??
+            (prior is { Parties.Length: > 0 } ? StrongestOrganization(prior.Parties) : null);
         var wings = ruling?.Organization?.Wings ?? [];
         // Patronage works in both directions. A strong caucus can reward a
         // patron or draw support away from institutions backing its rivals.

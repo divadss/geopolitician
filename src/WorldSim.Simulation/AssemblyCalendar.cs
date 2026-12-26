@@ -114,7 +114,8 @@ internal static class AssemblyCalendar
             profile.PollReviews?.Any(review => review.PollOn == poll) == true;
         var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
-            Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber);
+            Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber)
+        { OutgoingSince = state.Assembly?.OutgoingSince };
         if (law.FormsGovernment && !provisional && state.Politics != null && PremierCalendar.Law(state, definition) != null)
             assembly = PremierCalendar.Concurrent(state, assembly, poll, "general_election");
         else if (law.FormsGovernment && !provisional && (winner != null || state.Politics != null))
@@ -137,8 +138,9 @@ internal static class AssemblyCalendar
                     : assembly with
                     {
                         Pending = CaretakerMandate.Appointment(takesOffice),
-                        ConfidenceLostOn = poll
+                        ConfidenceLostOn = assembly.ConfidenceLostOn ?? poll
                     };
+                assembly = CaretakerMandate.AfterElection(assembly, state.Assembly, poll, rules);
             }
             else
             {
@@ -194,6 +196,7 @@ internal static class AssemblyCalendar
                     Pending = null,
                     Confidence = null,
                     ConfidenceLostOn = date,
+                    OutgoingSince = assembly.OutgoingSince ?? (assembly.Cabinet?.Count > 0 ? date : null),
                     Caretaker = true
                 }
             };
@@ -228,6 +231,7 @@ internal static class AssemblyCalendar
                 Confidence = appointment.Confidence,
                 Investiture = appointment.Division,
                 Caretaker = appointment.Caretaker,
+                OutgoingSince = null,
                 ConfidenceLostOn = appointment.Caretaker ? assembly.ConfidenceLostOn : null
             },
             GovernmentTerm = state.GovernmentTerm + 1,

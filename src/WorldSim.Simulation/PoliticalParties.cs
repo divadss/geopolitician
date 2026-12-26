@@ -6,9 +6,27 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    private string? Incumbent => IncumbentId(state);
+    private string? Incumbent { get; } = IncumbentId(state);
     internal static string? IncumbentId(CountryState government) =>
         InstitutionalReview.Cabinet(government, government.Institutions?.Government);
+
+    internal static double CivicSupport(PowerBalance power) =>
+        Math.Clamp(.66 * power.Approval + .24 * power.Legitimacy + .10 * power.Loyalty, 3, 97);
+
+    private static PoliticalParty StrongestOrganization(IReadOnlyList<PoliticalParty> parties, bool current = false)
+    {
+        // Unregistered public dissent can outpoll the governing bloc. That
+        // alone cannot give it the executive before it has contested a vote.
+        PoliticalParty? best = null;
+        for (var i = 0; i < parties.Count; i++)
+        {
+            var party = parties[i];
+            if (party is { Id: "civic-forum", Admitted: false } ||
+                party.Id == "civic-forum" && parties.Count == 2 && parties[0].Id == "civic-bloc") continue;
+            if (best == null || (current ? party.Support > best.Support : party.Base > best.Base)) best = party;
+        }
+        return best ?? parties[0];
+    }
 
     private PoliticalParty CreateParty(string id, AssemblyParty party, double share)
     {
@@ -82,7 +100,7 @@ internal sealed partial class PoliticalMonth
             }
         }
         if (list.Count == 0)
-            list.Add(CreateParty("civic-bloc", new(power.Pillar), 75));
+            list.Add(CreateParty("civic-bloc", new(power.Pillar), CivicSupport(power)));
         var opposition = power.Competition >= 46 ? "Civic forum" : power.Regime switch
         {
             "Dynastic personalism" => "Private dissent",
@@ -91,7 +109,17 @@ internal sealed partial class PoliticalMonth
             "Military government" => "Civilian opposition",
             _ => "Non-government opinion"
         };
-        if (list.Count == 1) list.Add(CreateParty("civic-forum", new(opposition, 40), 12));
+        if (list.Count == 1 && list[0].Id != "civic-forum")
+        {
+            var only = list[0];
+            // A monopoly of legislative seats does not measure approval.
+            // Retain a recorded competitive vote where one is available.
+            var observed = country.PoliticalBaseline?.Parties.GetValueOrDefault(only.Id)?.Votes;
+            var support = power.Competition >= 50 && observed is > 0 and < 100
+                ? observed.Value : CivicSupport(power);
+            list[0] = only with { Base = support, Support = support, Poll = support, Official = support };
+            list.Add(CreateParty("civic-forum", new(opposition, 40), 100 - support));
+        }
         for (var i = 0; i < list.Count; i++)
             if (list[i].Id == "civic-forum" && !list[i].Admitted) list[i] = list[i] with { Name = opposition };
         if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc") &&
@@ -124,7 +152,7 @@ internal sealed partial class PoliticalMonth
             for (var i = 0; i < list.Count; i++)
                 list[i] = list[i] with { Base = shares[i], Support = shares[i], Poll = shares[i] };
         }
-        var lead = list.FirstOrDefault(p => p.Id == Incumbent) ?? list.MaxBy(p => p.Base)!;
+        var lead = list.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(list);
         var days = Math.Min(state.NextElection.DayNumber, state.ExecutiveCycle?.NextElection.DayNumber ?? int.MaxValue) - date.DayNumber;
         var campaign = days is >= 0 and <= 120;
         for (int i = 0; i < list.Count; i++)

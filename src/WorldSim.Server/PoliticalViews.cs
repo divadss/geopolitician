@@ -61,7 +61,7 @@ internal static class PoliticalViews
         if (state.Institutions?.Government is { NewConstitution: true } regime)
             return !regime.Suspended && state.Politics?.Parties.FirstOrDefault(p => p.Id == regime.GoverningParty) is { } party
                 ? PartyLabel(party.Name) : Nonpartisan;
-        if (state.Assembly?.Caretaker == true) return Nonpartisan;
+        if (state.Assembly?.IndependentCaretaker == true) return Nonpartisan;
         if (state.NationalOffice?.Affiliation is { } office && (Rules(state, definition)?.Executive == ExecutiveModel.Directory ||
             state.Politics?.Parties.Any(p => p.Name == office) == true)) return PartyLabel(office);
         if (state.ExecutiveCycle?.Officeholder is { } executive)

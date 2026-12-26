@@ -331,7 +331,8 @@ internal static partial class RegimeCalendar
                     Ballots = null,
                     LastConfidenceWithdrawal = null,
                     Seats = new Dictionary<string, int> { [party.Id] = Math.Max(1, PoliticalBallots.Occupied(a)) },
-                    Caretaker = false
+                    Caretaker = false,
+                    OutgoingSince = null
                 } : null,
                 Politics = result.Politics! with { PresidentialPact = null, Senate = null, Agreement = "Single-party government" }
             };

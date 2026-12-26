@@ -55,6 +55,8 @@ internal static partial class RegimeCalendar
             result = result with
             {
                 NextElection = poll,
+                Assembly = g.Charter?.Confidence == true && result.Assembly != null
+                    ? CaretakerMandate.Continue(result.Assembly, date) : result.Assembly,
                 ElectionCycle = result.ElectionCycle! with { EarlyElectionCalledOn = date }
             };
             g = g with

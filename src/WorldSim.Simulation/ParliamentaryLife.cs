@@ -227,6 +227,8 @@ internal sealed partial class PoliticalMonth
         var charter = state.Institutions!.Government?.Charter ?? country.Charter;
         var procedure = charter?.Procedure;
         var negative = procedure?.NegativeConfidence == true || charter?.Representation?.Premier != null;
+        var supplyByVotesCast = negative || procedure?.Investiture is InvestitureRule.Cast
+            or InvestitureRule.Convention or InvestitureRule.SecondBallot;
         var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && a.Confidence == null;
         if (!budget && !exit && !collapse && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = members.Where(id => !exit || id != unrest).ToArray();
@@ -243,17 +245,23 @@ internal sealed partial class PoliticalMonth
                 (Previous?.Trust(sponsor, p.Id) ?? 50) >= 44 && friction < 55)
                 abstentions += seats;
             if (loyal) votes += (int)Math.Round(seats * Math.Clamp(1 - defect, .4, 1));
-            else if (p.Id != unrest && budget && (Previous?.Trust(sponsor, p.Id) ?? 50) > 58 && Draw("budget deal" + p.Id) < .55)
-                votes += (int)Math.Round(seats * .25);
+            else if (p.Id != unrest && budget && seats > 0 && p.Admitted)
+            {
+                var trust = Previous?.Trust(sponsor, p.Id) ?? 50;
+                if (trust > 58 && Draw("budget deal" + p.Id) < .55) votes += (int)Math.Round(seats * .25);
+                else if (supplyByVotesCast && trust >= 48 && friction < 42 &&
+                    Draw("abstain on supply" + p.Id) < Math.Clamp(.48 + (trust - 50) * .014 - .003 * friction, 0, .94))
+                    abstentions += seats;
+            }
         }
         // Independents hold real seats, especially in island parliaments.
         // Do not turn every unaffiliated legislator into a permanent no vote.
         var independents = PoliticalBallots.IndependentSeats(country.Assembly, a);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
-        var approved = !budget && negative
-            ? PoliticalBallots.Occupied(a) - votes - abstentions < majority
-            : votes >= majority;
+        var opposed = PoliticalBallots.Occupied(a) - votes - abstentions;
+        var approved = !budget && negative ? opposed < majority :
+            budget && supplyByVotesCast ? votes > opposed : votes >= majority;
         var direct = charter?.Representation?.Premier;
         var budgetExpired = !approved && pact.Budget == "Provisional" &&
             (direct == null || date.Month == direct.BudgetMonths);
@@ -281,7 +289,7 @@ internal sealed partial class PoliticalMonth
             // A no-confidence majority or expiry of the supply period ends
             // both mandates. MPs cannot substitute their own premier.
             callEarly = true;
-            return a with { ConfidenceLostOn = date, Caretaker = true, Confidence = null };
+            return CaretakerMandate.Continue(a, date) with { ConfidenceLostOn = date };
         }
         var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor &&
                 p.Id != state.Institutions?.Government?.SuppressedParty)
@@ -295,6 +303,9 @@ internal sealed partial class PoliticalMonth
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);
                 var support = offer.Confidence is { } deal ? deal with { EffectiveOn = dateOfOffice } : null;
+                // A constructive motion only removes the cabinet when
+                // the successor is elected. An ordinary defeat is immediate.
+                if (procedure?.Constructive != true) a = CaretakerMandate.Continue(a, date);
                 return a with
                 {
                     ConfidenceLostOn = date,
@@ -317,7 +328,7 @@ internal sealed partial class PoliticalMonth
         callEarly = !mandate && LegislativeConsent.MayDissolve(state, date, true);
         var supportPact = mandate ? new ConfidenceAgreement(backing, "Temporary reform mandate", date.AddDays(7)) : null;
         if (mandate) Record("Confidence vote", "A parliamentary majority supports a temporary government of experts.", true);
-        return a with
+        return CaretakerMandate.Continue(a, date) with
         {
             ConfidenceLostOn = date,
             Confidence = null,

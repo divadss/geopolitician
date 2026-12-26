@@ -85,7 +85,7 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
         var pact = c.Politics?.PresidentialPact;
         var government = c.Institutions?.Government;
         var governing = government?.GoverningParty;
-        var cabinet = !house.Caretaker && (house.Cabinet?.Count > 0 || governing != null || pact != null);
+        var cabinet = !house.IndependentCaretaker && (house.Cabinet?.Count > 0 || governing != null || pact != null);
         var members = 0;
         var allies = 0;
         var opposition = 0;

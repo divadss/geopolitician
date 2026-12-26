@@ -75,6 +75,14 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Constituent { get; init; }
 
+    // A cabinet can retain its parties, portfolios and premier while
+    // restricted to current business. A new technocratic cabinet cannot.
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? OutgoingSince { get; init; }
+
+    [global::System.Text.Json.Serialization.JsonIgnore]
+    public bool IndependentCaretaker => Caretaker && OutgoingSince == null;
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PremierContest? Premier { get; init; }
 
