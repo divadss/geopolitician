@@ -78,8 +78,7 @@ public sealed partial class WorldEngine
         }
         if (!ongoing && blocked) return (old, memory);
         var before = memory.FirstOrDefault(m => m.Partner == partner);
-        var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(c.Id, out var rows) == true
-            ? rows.FirstOrDefault(p => p.PartnerId == partner) : null;
+        var opening = BilateralDiplomacy.Opening(_scenario.Security, c.Id, partner);
         var score = disputes.Score(c.Id, partner, opening);
         var trust = before?.Trust ?? Score(50 + .28 * score.FromFirst);
         var forum = forums.FirstOrDefault(f => f.Focus == topic && f.Members.Contains(c.Id) && f.Members.Contains(partner));

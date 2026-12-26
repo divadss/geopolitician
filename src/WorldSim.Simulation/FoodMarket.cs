@@ -127,7 +127,7 @@ internal sealed class FoodMarket
             for (var i = 0; i < routes.Length; i++)
                 routes[i] = _routes[i] with { Capacity = stapleCapacities[i] };
         }
-        if (owners != null && _inland != null && WarCoalition.Hostilities(world.Security) is { Count: > 0 } wars)
+        if (owners != null && _inland != null && WarCoalition.HostilePairs(world.Security) is { Count: > 0 } wars)
         {
             // Commercial routes only. Humanitarian assistance is accounted for separately.
             if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();

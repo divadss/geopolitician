@@ -11,6 +11,19 @@ public sealed class ScenarioIndex
     public IReadOnlyDictionary<string, CountryDefinition> Countries { get; }
     public IReadOnlyDictionary<string, RegionDefinition> Regions { get; }
     public IReadOnlyDictionary<string, string> Owners { get; }
+    private readonly Dictionary<string, int> positions = new(StringComparer.Ordinal);
+
+    // The scenario supplies a position, never a cached observation. Validate
+    // it against the current snapshot, including partial or reordered lists.
+    internal RegionState? Observation(IReadOnlyList<RegionState>? states, string region)
+    {
+        if (states == null) return null;
+        if (positions.TryGetValue(region, out int index) && index < states.Count && states[index].Id == region)
+            return states[index];
+        foreach (var state in states)
+            if (state.Id == region) return state;
+        return null;
+    }
 
     private ScenarioIndex(Scenario scenario)
     {
@@ -20,6 +33,7 @@ public sealed class ScenarioIndex
         foreach (var country in scenario.Countries)
             foreach (var region in country.Regions)
             {
+                positions.Add(region.Id, positions.Count);
                 regions.Add(region.Id, region);
                 owners.Add(region.Id, country.Id);
             }

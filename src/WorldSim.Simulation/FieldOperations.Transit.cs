@@ -10,11 +10,13 @@ internal sealed partial class FieldOperations
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day)
     {
         if (day.Fronts == null) return;
-        var reserved = allocation.SelectMany(g => g).Where(p => p.ActorName == null)
-            .GroupBy(p => p.CountryId).ToDictionary(g => g.Key, g => g.Sum(p => p.AllocatedShare));
-        foreach (var country in day.Fronts.SelectMany(g => g).GroupBy(f => f.CountryId))
+        var reserved = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var group in allocation)
+            foreach (var p in group)
+                if (p.ActorName == null) reserved[p.CountryId] = reserved.GetValueOrDefault(p.CountryId) + p.AllocatedShare;
+        foreach (var country in day.Fronts.SelectMany(g => g).Select(f => f.CountryId).Distinct(StringComparer.Ordinal))
         {
-            if (forces.GetValueOrDefault(country.Key) is not { ActivePersonnel: > 0 } force) continue;
+            if (forces.GetValueOrDefault(country) is not { ActivePersonnel: > 0 } force) continue;
             var roster = force.Composition?.Formations ?? [];
             var marching = roster.Where(u => u is
             {
@@ -25,8 +27,8 @@ internal sealed partial class FieldOperations
                 .OrderBy(u => u.Id, StringComparer.Ordinal).ToArray();
             if (marching.Length == 0) continue;
             var people = marching.Sum(g => g.Personnel);
-            var share = Math.Min(Unit(1 - reserved.GetValueOrDefault(country.Key)), people / (double)force.ActivePersonnel.Value);
-            var stocks = EquipmentRoster.DetailedAt(rules, country.Key, day.Date, force)
+            var share = Math.Min(Unit(1 - reserved.GetValueOrDefault(country)), people / (double)force.ActivePersonnel.Value);
+            var stocks = EquipmentRoster.DetailedAt(rules, country, day.Date, force)
                 .Where(e => e.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery)
                 .SelectMany(e => e.Groups ?? []).GroupBy(g => (g.Type, g.TechPower));
             foreach (var cohort in stocks)
@@ -42,9 +44,9 @@ internal sealed partial class FieldOperations
                     var pieces = (int)(count * cumulative / people) - assigned;
                     assigned += pieces;
                     if (pieces == 0) continue;
-                    var key = (g.Mission!.Lift?.LandingBattle ?? g.Mission.BattleId, country.Key);
+                    var key = (g.Mission!.Lift?.LandingBattle ?? g.Mission.BattleId, country);
                     if (!day.Freight.TryGetValue(key, out var lots)) day.Freight[key] = lots = [];
-                    lots.Add(new(country.Key, g.Id, type.ToString(), grade, 0, pieces, 0, Crews[type], 0, 0, 0));
+                    lots.Add(new(country, g.Id, type.ToString(), grade, 0, pieces, 0, Crews[type], 0, 0, 0));
                 }
             }
         }

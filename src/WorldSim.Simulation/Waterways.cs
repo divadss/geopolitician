@@ -75,6 +75,12 @@ internal sealed class WaterwayMonth
         internal bool Sea, Quay, Bulk;
         internal double Capacity, Handled, Through;
         internal double Room => Math.Max(0, Capacity - Handled);
+        internal Dock? Basin;
+        // Scratch space for a single search within this monthly ledger.
+        internal long Search;
+        internal int Depth;
+        internal Dock? From;
+        internal Channel? Via;
     }
 
     private sealed class Channel(double capacity, bool gate)
@@ -106,16 +112,18 @@ internal sealed class WaterwayMonth
     private readonly Dictionary<int, Route> gateways = [];
     private readonly Dictionary<int, (double Water, string? Reason, double Damage)> status = [];
     private readonly Dictionary<string, CountryState> countries;
-    private readonly HashSet<string> wars;
+    private readonly IReadOnlySet<string> wars;
     private readonly RegionDefinition[] regions;
     private readonly Dictionary<(string, string), double> access = [];
+    private readonly Queue<Dock> pending = [];
+    private long search;
 
     internal WaterwayMonth(Scenario scenario, WorldState world, DateOnly month, RegionDefinition[] regions,
         Dictionary<string, int> index, int[] owners, (double Temperature, double Runoff)[] weather)
     {
         this.regions = regions;
         countries = world.Countries.ToDictionary(c => c.Id);
-        wars = WarCoalition.Hostilities(world.Security);
+        wars = WarCoalition.HostilePairs(world.Security);
         var closed = (world.Security?.BufferRegions ?? []).ToHashSet();
         foreach (var o in world.Security?.Occupations ?? [])
             if (o.CessionOn == null && o.WithdrawalOn == null && o.Controller != o.Sovereign) closed.Add(o.RegionId);
@@ -190,6 +198,22 @@ internal sealed class WaterwayMonth
         }
         docks = nodes.Values.GroupBy(d => d.Region).ToDictionary(g => g.Key, g => g.ToArray());
         byCountry = nodes.Values.GroupBy(d => d.Country).ToDictionary(g => g.Key, g => g.ToArray());
+        // Channel capacity only falls as cargo is booked. Separate basins
+        // cannot become connected during this settlement. In particular,
+        // two unconnected docks in one region do not constitute a canal.
+        foreach (var first in nodes.Values)
+        {
+            if (first.Basin != null) continue;
+            first.Basin = first;
+            pending.Enqueue(first);
+            while (pending.TryDequeue(out var here))
+                foreach (var (next, channel) in here.Links)
+                {
+                    if (channel.Room <= 0 || next.Basin != null) continue;
+                    next.Basin = first;
+                    pending.Enqueue(next);
+                }
+        }
         foreach (var (i, start) in docks)
         {
             // Several independent basins may serve one region. Never join
@@ -197,7 +221,7 @@ internal sealed class WaterwayMonth
             foreach (var dock in start)
             {
                 if (dock.Room <= 0) continue;
-                if (Find([dock], d => d.Sea, null) is { } outlet &&
+                if (Find([dock], null) is { } outlet &&
                     (!gateways.TryGetValue(i, out var current) || current.Room < outlet.Room))
                     gateways[i] = outlet;
                 foreach (var (other, edge) in dock.Links)
@@ -218,34 +242,56 @@ internal sealed class WaterwayMonth
             Math.Min(CivilRelations.Access(countries[a], b), CivilRelations.Access(countries[b], a));
     }
 
-    private Route? Find(Dock[] starts, Func<Dock, bool> goal, string? buyer)
+    private static bool Connected(Dock[] starts, Dock[] ends)
     {
-        var previous = new Dictionary<Dock, (Dock? From, Channel? Link)>();
-        var queue = new Queue<Dock>();
+        foreach (var start in starts)
+            foreach (var end in ends)
+                if (start.Basin == end.Basin) return true;
+        return false;
+    }
+
+    // Without a buyer, look for a sea outlet. Otherwise accept the requested
+    // destination region, or any dock in the buying country for trade quotes.
+    private Route? Find(Dock[] starts, string? buyer, int? destination = null)
+    {
+        // A stamp separates visits even if the last search returned early.
+        // Re-evaluate the remaining dock and channel room on every search.
+        search++;
+        pending.Clear();
         var owner = starts[0].Country;
         foreach (var start in starts)
-            if (start.Room > 0) { previous[start] = default; queue.Enqueue(start); }
-        while (queue.TryDequeue(out var here))
+        {
+            if (start.Room <= 0) continue;
+            start.Search = search;
+            start.Depth = 0;
+            start.From = null;
+            start.Via = null;
+            pending.Enqueue(start);
+        }
+        while (pending.TryDequeue(out var here))
         {
             foreach (var (next, channel) in here.Links)
             {
-                if (channel.Room <= 0 || previous.ContainsKey(next) || Access(owner, next.Country) <= 0 ||
+                if (channel.Room <= 0 || next.Search == search || Access(owner, next.Country) <= 0 ||
                     buyer != null && Access(buyer, next.Country) <= 0) continue;
-                previous.Add(next, (here, channel));
-                if (next.Room > 0 && goal(next))
+                next.Search = search;
+                next.Depth = here.Depth + 1;
+                next.From = here;
+                next.Via = channel;
+                if (next.Room > 0 && (buyer == null ? next.Sea : destination != null ? next.Region == destination : next.Country == buyer))
                 {
-                    var path = new List<Channel>();
-                    var stops = new List<Dock>();
+                    var path = new Channel[next.Depth];
+                    var stops = new Dock[next.Depth - 1];
                     var cursor = next;
-                    while (previous[cursor] is { From: { } source, Link: { } link })
+                    for (int i = 0; i < path.Length; i++)
                     {
-                        path.Add(link);
-                        cursor = source;
-                        if (previous[cursor].From != null) stops.Add(cursor);
+                        path[i] = cursor.Via!;
+                        cursor = cursor.From!;
+                        if (i < stops.Length) stops[i] = cursor;
                     }
-                    return new(cursor, next, [.. path], [.. stops]);
+                    return new(cursor, next, path, stops);
                 }
-                queue.Enqueue(next);
+                pending.Enqueue(next);
             }
         }
         return null;
@@ -253,9 +299,10 @@ internal sealed class WaterwayMonth
 
     private Route? Corridor(string from, string to)
     {
-        if (from == to || !byCountry.TryGetValue(from, out var start) || !byCountry.ContainsKey(to)) return null;
+        if (from == to || !byCountry.TryGetValue(from, out var start) || !byCountry.TryGetValue(to, out var end) ||
+            !Connected(start, end)) return null;
         if (!corridors.TryGetValue((from, to), out var route))
-            corridors[(from, to)] = route = Find(start, d => d.Country == to, to);
+            corridors[(from, to)] = route = Find(start, to);
         return route;
     }
 
@@ -279,7 +326,7 @@ internal sealed class WaterwayMonth
     internal double Haul(int from, int to, double tonnes)
     {
         if (from == to || !docks.TryGetValue(from, out var start) || !docks.TryGetValue(to, out var end)) return 0;
-        return Find(start, d => d.Region == to, end[0].Country)?.Book(tonnes) ?? 0;
+        return Connected(start, end) ? Find(start, end[0].Country, to)?.Book(tonnes) ?? 0 : 0;
     }
 
     internal (double Water, string? Reason) Condition(int i)

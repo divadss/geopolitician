@@ -190,45 +190,6 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
         return state with { Defense = units.ToImmutable() };
     }
 
-    // Route the main column first. Only credit a fallback that can still
-    // deliver if the primary corridor (including its depot) is lost.
-    internal static (int Count, double Shortest) Corridors(string region, Func<string, bool> depot,
-        Func<string, IEnumerable<(string Region, double Cost)>> links, List<string[]>? paths = null)
-    {
-        var excluded = new HashSet<string>();
-        double shortest = 0;
-        const int maximum = 4;
-        for (int path = 0; path < maximum; path++)
-        {
-            var queue = new PriorityQueue<(string Region, string Parent), double>();
-            var parent = new Dictionary<string, string>();
-            queue.Enqueue((region, region), 0);
-            var reached = false;
-            while (queue.TryDequeue(out var node, out var cost))
-            {
-                if (!parent.TryAdd(node.Region, node.Parent)) continue;
-                if (node.Region != region && depot(node.Region))
-                {
-                    if (path == 0) shortest = cost;
-                    var corridor = new List<string>();
-                    for (var r = node.Region; r != region; r = parent[r])
-                    {
-                        excluded.Add(r);
-                        corridor.Add(r);
-                    }
-                    paths?.Add(corridor.ToArray());
-                    reached = true;
-                    break;
-                }
-                foreach (var edge in links(node.Region))
-                    if (!excluded.Contains(edge.Region) && !parent.ContainsKey(edge.Region))
-                        queue.Enqueue((edge.Region, node.Region), cost + edge.Cost);
-            }
-            if (!reached) return (path, shortest);
-        }
-        return (maximum, shortest);
-    }
-
     private double Axis(RegionDefinition region, string id, bool reverse, string? staging = null)
     {
         if (!hubs.TryGetValue(id, out var hub)) return reverse ? 180 : 0;

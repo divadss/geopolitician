@@ -25,8 +25,7 @@ public sealed partial class InterventionMarket
             return;
         }
         var dispute = WorldEngine.Pair(_scenario, _security, a, b);
-        var opening = _scenario.Security!.OpeningRelationships?.TryGetValue(a, out var rows) == true
-            ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+        var opening = BilateralDiplomacy.Opening(_scenario.Security, a, b);
         var score = BilateralDiplomacy.Score(a, b, opening, dispute, _security.DiplomaticRelations);
         // Simulation drift can leave a fraction of a credit to the endpoint.
         // Accept only the cheapest whole-credit amount that reaches it.

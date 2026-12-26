@@ -89,7 +89,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
             Report("army_rerouted", "Journey rerouted", "The itinerary changed at the last confirmed location.");
         }
-        var permits = certified ? ImmutableArray<TransitPermit>.Empty : transit.Used(path.Skip(index + 1).SkipLast(1));
+        var permits = certified ? ImmutableArray<TransitPermit>.Empty : transit.Used(path, first: index + 1, skipLast: 1);
         if (group.SuppressedUntil >= date)
             return group with { Movement = log with { Waiting = "Regrouping", WaitingDays = movement.WaitingDays + 1 } };
         if (group.RestUntil > date || fatigue >= 80)

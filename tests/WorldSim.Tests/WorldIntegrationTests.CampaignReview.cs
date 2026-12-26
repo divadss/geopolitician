@@ -6,6 +6,74 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData(2)]
+    [InlineData(16)]
+    [InlineData(197)]
+    public void BilateralSurveyRespectsDirectionFirstEntryAndReplacement(int count)
+    {
+        var entries = Enumerable.Range(0, count)
+            .Select(i => new BilateralRelationship(i.ToString(System.Globalization.CultureInfo.InvariantCulture), i, -i))
+            .ToImmutableArray();
+        var last = entries[^1];
+        var revised = last with { FromPartner = 90, TowardPartner = -70 };
+        var surveys = new Dictionary<string, ImmutableArray<BilateralRelationship>>
+        {
+            ["A"] = [.. entries, revised],
+            ["B"] = [revised, .. entries],
+            ["empty"] = [],
+            ["unknown"] = default
+        };
+        var rules = Scenario.Security! with { OpeningRelationships = surveys };
+        Assert.Same(last, BilateralDiplomacy.Opening(rules, "A", last.PartnerId));
+        Assert.Same(revised, BilateralDiplomacy.Opening(rules, "B", last.PartnerId));
+        Assert.Null(BilateralDiplomacy.Opening(rules, last.PartnerId, "A"));
+        Assert.Null(BilateralDiplomacy.Opening(rules, "A", "other"));
+        Assert.Null(BilateralDiplomacy.Opening(rules, "empty", "A"));
+        Assert.Null(BilateralDiplomacy.Opening(rules, "unknown", "A"));
+        surveys["A"] = surveys["B"];
+        Assert.Same(revised, BilateralDiplomacy.Opening(rules, "A", last.PartnerId));
+    }
+
+    [Fact]
+    public void CampaignReviewKeepsLocalVictoriesSeparateByDayAndFrontLine()
+    {
+        var date = Scenario.Start.AddDays(100);
+        var prior = CampaignAfterBattle(date, true, 1);
+        var battle = prior.Battles[0] with { LocalParties = new("A", "B") };
+        var war = prior with { Battles = [battle, battle with { Id = "other", Score = -100, Line = null }] };
+        var state = new SecurityState([], [war]);
+        var day = new MovementDay(Scenario, state, new Dictionary<string, CountryState>(), date, null, null);
+        var closures = day.Yesterday(state, date);
+        Assert.Contains((battle.Id, "A"), closures.WonOnLine);
+        Assert.DoesNotContain((battle.Id, prior.SideA), closures.Won);
+        Assert.Contains(("other", "B"), closures.Won);
+        Assert.DoesNotContain(("other", "B"), closures.WonOnLine);
+        Assert.Empty(day.Yesterday(state with { Disputes = [war with { PeaceOn = date }] }, date).Closed);
+        Assert.Empty(day.Yesterday(state, date.AddDays(1)).Closed);
+        Assert.Equal(2, day.Yesterday(state, date).Closed.Count);
+    }
+
+    [Fact]
+    public void NavalSupportRechecksTheRegisterAndTheHostForLongVoyages()
+    {
+        var date = Scenario.Start;
+        var site = new Station("port", "A", "coast", "B", MilitaryBranch.Navy, 100, 40, 0,
+            .9, "Active", false, 0, 0, 0, 50, []);
+        var agreement = new StationAgreement("A", "B", "coast", date, date.AddDays(1), "Test", null, 50, 0);
+        var register = new StationRegister([site, site with { Country = "other" },
+            site with { Permanent = 0 }, site with { Branch = MilitaryBranch.Air }], [agreement], []);
+        var day = new MovementDay(Scenario, new([], []), new Dictionary<string, CountryState>(), date, null, null);
+        Assert.Equal(site, Assert.Single(day.NavalSites(register, "A")));
+        Assert.True(MovementDay.NavalAccess(register, site, date, matchHost: true));
+        Assert.False(MovementDay.NavalAccess(register, site, agreement.Until, matchHost: true));
+        var revised = register with { Sites = [site with { Host = "C" }] };
+        var other = Assert.Single(day.NavalSites(revised, "A"));
+        Assert.True(MovementDay.NavalAccess(revised, other, date, matchHost: false));
+        Assert.False(MovementDay.NavalAccess(revised, other, date, matchHost: true));
+        Assert.Empty(day.NavalSites(revised, "other"));
+    }
+
     [Fact]
     public void CampaignReviewCountsTheGuardAtItsLandingAndNeverAtBothEnds()
     {
@@ -53,8 +121,31 @@ public sealed partial class WorldIntegrationTests
         Assert.False(Day(war with { Partners = [guest, host with { LeftOn = date }] }).CanReinforce("IND", "BRA", battle.Id));
         Assert.False(Day(war with { Battles = [battle with { CeasefireUntil = date.AddDays(1) }] })
             .CanReinforce("IND", "BRA", battle.Id));
-        Assert.False(MovementDay.JointCorridor(war, "IND", "FRA", date));
-        Assert.False(MovementDay.JointCorridor(war, "IND", "BRA", date.AddDays(-1)));
+        Assert.False(today.JointCorridor(war, "IND", "FRA"));
+        Assert.False(today.JointCorridor(war with { Partners = [guest, host with { On = date.AddDays(1) }] },
+            "IND", "BRA"));
+
+        var second = battle with { Id = "second" };
+        var paused = battle with { Id = "paused", CeasefireUntil = date.AddDays(1) };
+        var shared = battle with { Id = "shared" };
+        var other = battle with { Id = "unrelated" };
+        var multiple = new MovementDay(Scenario, world.Security! with
+        {
+            Disputes = [
+                war with { Battles = [battle, second, paused, shared] },
+                war with { Id = "other", Battles = [other, shared], Partners = [guest] }
+            ],
+            DefensePacts = [],
+            DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
+                .Add(BilateralDiplomacy.Key("IND", "BRA"), new(0, 0))
+        }, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        Assert.False(multiple.CanReinforce("IND", "BRA", other.Id));
+        Assert.True(multiple.CanReinforce("IND", "BRA", shared.Id));
+        Assert.True(multiple.CanReinforce("IND", "BRA", battle.Id));
+        Assert.True(multiple.CanReinforce("IND", "BRA", second.Id));
+        Assert.False(multiple.CanReinforce("IND", "BRA", paused.Id));
+        Assert.Null(multiple.Permission("IND", "BRA", false, null, other.Id));
+        Assert.Null(multiple.Permission("IND", "BRA", false, null));
     }
 
     [Fact]

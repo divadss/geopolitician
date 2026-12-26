@@ -31,7 +31,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         var disputes = security.Disputes.ToBuilder();
         var pairs = BilateralDiplomacy.IndexDisputes(security.Disputes, new HashSet<string>());
         double Affinity(string a, string b) => BilateralDiplomacy.Score(a, b,
-            scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b),
+            BilateralDiplomacy.Opening(scenario.Security, a, b),
             pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), security.DiplomaticRelations).FromFirst;
         bool Enemies(string a, string b) => disputes.Any(d => d.Opposes(a, b));
 
@@ -264,17 +264,30 @@ internal sealed class CollectiveDefense(Scenario scenario)
         }
     }
 
-    public static FrontDefinition IncludeAllies(DisputeState dispute, FrontDefinition front)
+    internal static ImmutableArray<CoalitionMandate>? Mandates(DisputeState dispute)
     {
-        if (dispute.Councils is not { Length: > 0 } && dispute.Partners is not { Length: > 0 }) return front;
-        var mandates = front.Coalition ?? [];
+        if (dispute.Councils is not { Length: > 0 } && dispute.Partners is not { Length: > 0 }) return null;
+        var mandates = ImmutableArray.CreateBuilder<CoalitionMandate>(dispute.Partners?.Length ?? 0);
+        var seen = new HashSet<string>(mandates.Capacity);
         foreach (var member in dispute.Members())
         {
-            if (mandates.Any(m => m.CountryId == member.CountryId)) continue;
-            mandates = mandates.Add(new(member.CountryId, member.Ally == dispute.SideA ? ConflictSide.A : ConflictSide.B,
+            if (!seen.Add(member.CountryId)) continue;
+            mandates.Add(new(member.CountryId, member.Ally == dispute.SideA ? ConflictSide.A : ConflictSide.B,
                 member.On, null, member.JointDeclaration ? .1 : member.Sponsor == member.Ally ? .06 : .03, member.Basis));
         }
-        return front with { Coalition = mandates };
+        return mandates.DrainToImmutable();
+    }
+
+    public static FrontDefinition IncludeAllies(DisputeState dispute, FrontDefinition front) =>
+        IncludeAllies(Mandates(dispute), front);
+
+    internal static FrontDefinition IncludeAllies(ImmutableArray<CoalitionMandate>? allies, FrontDefinition front)
+    {
+        if (allies == null) return front;
+        if (front.Coalition is not { Length: > 0 } existing) return front with { Coalition = allies };
+        // Front-specific mandates take precedence over a joint declaration.
+        var assigned = existing.Select(m => m.CountryId).ToHashSet();
+        return front with { Coalition = existing.AddRange(allies.Value.Where(m => !assigned.Contains(m.CountryId))) };
     }
 
     public static WorldState ApplyPoliticalCosts(WorldState world)

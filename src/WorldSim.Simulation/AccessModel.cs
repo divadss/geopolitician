@@ -58,8 +58,7 @@ internal static class AccessModel
     {
         // States created during play have no opening row. A default ImmutableArray
         // cannot be enumerated, but their live bilateral relations still apply.
-        var opening = scenario.Security?.OpeningRelationships?.TryGetValue(from, out var relationships) == true
-            && !relationships.IsDefaultOrEmpty ? relationships.FirstOrDefault(r => r.PartnerId == to) : null;
+        var opening = BilateralDiplomacy.Opening(scenario.Security, from, to);
         var current = BilateralDiplomacy.Score(from, to, opening, null, world.Security?.DiplomaticRelations);
         return Math.Min(current.FromFirst, current.FromSecond);
     }

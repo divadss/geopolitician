@@ -83,12 +83,52 @@ public sealed partial class WorldIntegrationTests
             new("line", "KW-JA", MilitaryBranch.Land, 100, Mission: new("sector", "KW-JA", false))
         };
         var unit = force with { Deployment = plan, Composition = ArmyFormations.Apply(force.Composition!, groups, world.Date) };
-        var charged = ForcePlanning.Account(unit, world.Security with { Disputes = [war], BattleUpdates = [] }, world.Date, null);
+        var accounts = new ForcePlanning.Accounts(world.Security with { Disputes = [war], BattleUpdates = [] }, world.Date);
+        var charged = accounts.Close(unit, null);
         var report = Assert.Single(charged.Deployment!.Theatres);
         Assert.Equal(400, report.Assigned);
         Assert.Equal(180, report.Waiting);
         Assert.Equal(120, report.Travelling);
         Assert.Equal(100, report.Reserve);
         Assert.Equal("Transport queue", report.Constraint);
+    }
+
+    [Fact]
+    public void SharedCampaignChargesOnlyItsOwnReportsAndRoundsEachFrontSeparately()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var line = SuppliedLine() with { Committed = 1000, Engaged = 500, SupportPersonnel = 100 };
+        var first = new BattleState("first", "north", "defender", date, 0, 0, 0, 0, [0]);
+        var second = first with { Id = "second", RegionId = "south" };
+        var dispute = new DisputeState("one", "one", "A", "defender", "", "", 0, 0, date, null, null, "", [first],
+            ActiveWarId: "joint");
+        var linked = dispute with { Id = "two", SideA = "B", Battles = [second] };
+        BattleDay Report(string id, DateOnly on) => new(id, date, "Active", 0, 0, 1, null, "",
+            Participation: [new("A", ConflictSide.A, .1, 50, 50, null, 333),
+                new("B", ConflictSide.A, .2, 55, 60, null, 667)])
+        {
+            Line = new(on, "Holding", 0, 100, .4, 1, .2, .55, line, line,
+                [new ContactSector(.5, .5, 0, 0) { Hours = 5 }], 0, 0, 0)
+        };
+        DefenseState Force(string id, int people) => new(id, people * 2, null, 1, 60,
+            Composition: new([], [], null, "test", default, Formations: [
+                new("north", first.RegionId, MilitaryBranch.Land, people, Mission: new(first.Id, first.RegionId, false)),
+                new("south", second.RegionId, MilitaryBranch.Land, people, Mission: new(second.Id, second.RegionId, false))]))
+        {
+            Deployment = new(0, 0, 0, people * 2, [new("joint", "Major", people * 2, people * 2, 0, [], 5, null)])
+        };
+        var a = Force("A", 333);
+        var b = Force("B", 667);
+        var state = new SecurityState([a, b], [dispute, linked],
+            [Report(first.Id, date), Report(second.Id, date), Report(first.Id, date.AddDays(-1)), Report("other", date)]);
+        var accounts = new ForcePlanning.Accounts(state, date);
+        var left = Assert.Single(accounts.Close(a, null).Deployment!.Theatres);
+        var right = Assert.Single(accounts.Close(b, null).Deployment!.Theatres);
+        Assert.Equal((332, 66, 0), (left.Front, left.Rear, left.WithoutFront));
+        Assert.Equal((666, 132, 0), (right.Front, right.Rear, right.WithoutFront));
+        Assert.All(new[] { left, right }, t => Assert.Equal(t.Assigned, t.Front + t.Second + t.Reserve + t.Rear));
+        var tomorrow = new ForcePlanning.Accounts(state, date.AddDays(1));
+        var quiet = Assert.Single(tomorrow.Close(a, null).Deployment!.Theatres);
+        Assert.Equal((0, 6), (quiet.Front, quiet.WithoutFront));
     }
 }

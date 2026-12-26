@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
@@ -213,25 +214,29 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
 {
     public static Dictionary<string, long> PresenceChanges(SecurityState? security, MigrationState? migration = null)
     {
-        var changes = new Dictionary<string, long>(StringComparer.Ordinal);
+        // These two ledgers each contain at most one row per region and
+        // usually cover the same regions. Avoid repeated growth on full maps.
+        var capacity = Math.Max(security?.VitalBalances?.Length ?? 0, migration?.Regions.Length ?? 0);
+        var changes = new Dictionary<string, long>(capacity, StringComparer.Ordinal);
+        // Consume each reference before inserting another key. Callers that
+        // debit new casualties must still receive an independent ledger.
+        ref long Balance(string id) => ref CollectionsMarshal.GetValueRefOrAddDefault(changes, id, out _);
         foreach (var item in security?.Displacement ?? [])
         {
             if (item.Away <= 0) continue;
-            changes[item.OriginRegionId] = changes.GetValueOrDefault(item.OriginRegionId) - item.Away;
-            changes[item.HostRegionId] = changes.GetValueOrDefault(item.HostRegionId) + item.Away;
+            Balance(item.OriginRegionId) -= item.Away;
+            Balance(item.HostRegionId) += item.Away;
         }
         foreach (var item in security?.CivilianCasualties ?? [])
-            if (item.Deaths > 0) changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) - item.Deaths;
+            if (item.Deaths > 0) Balance(item.RegionId) -= item.Deaths;
         if (security?.ServiceDeathsByResidence is { } serviceDeaths)
-            foreach (var (region, deaths) in serviceDeaths)
-                changes[region] = changes.GetValueOrDefault(region) - deaths;
+            foreach (var (region, deaths) in serviceDeaths) Balance(region) -= deaths;
         foreach (var item in security?.VitalBalances ?? [])
-            changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalBirths - item.TotalOrdinaryDeaths;
+            Balance(item.RegionId) += item.TotalBirths - item.TotalOrdinaryDeaths;
         foreach (var item in migration?.Regions ?? [])
-            changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalArrivals - item.TotalDepartures;
+            Balance(item.RegionId) += item.TotalArrivals - item.TotalDepartures;
         if (security?.PlayerEffects is { } effects)
-            foreach (var (region, effect) in effects)
-                changes[region] = changes.GetValueOrDefault(region) + effect.Population;
+            foreach (var (region, effect) in effects) Balance(region) += effect.Population;
         return changes;
     }
 }

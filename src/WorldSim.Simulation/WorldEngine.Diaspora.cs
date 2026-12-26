@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     private sealed record CommunitySettlement(ImmutableArray<MigrationCommunity>[] Links, double[] Skills,
-        long[] Issued, long[] Expired, HashSet<string> Wars, MigrationProfile[] Profiles);
+        long[] Issued, long[] Expired, IReadOnlySet<string> Wars, MigrationProfile[] Profiles);
 
     private MigrationProfile[] MigrationProfiles(WorldState world)
     {
@@ -32,7 +32,7 @@ public sealed partial class WorldEngine
         var skilled = new double[countries.Length];
         var issued = new long[countries.Length];
         var expired = new long[countries.Length];
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var links = countries.Select(c => (c.Progress?.Diaspora ?? []).Where(x => x.Residents > 0 && _countryIndex.ContainsKey(x.Host))
             .ToDictionary(x => x.Host, x => x with
             {

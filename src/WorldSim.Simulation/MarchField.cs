@@ -54,9 +54,25 @@ internal sealed class MarchField
         if (G(r) != next) queue.Enqueue(r, (Math.Min(G(r), next), r));
     }
 
+    // Ground links have two directions, possibly with different costs.
+    // When one successor improves, only its incoming edge can lower each
+    // neighbour's minimum. Increases and closures still need the full scan.
+    private void Relax(int region, int successor, double distance)
+    {
+        if (region == goal) return;
+        ref var vertex = ref Write(region);
+        if (distance >= vertex.Rhs) return;
+        var candidate = distance + cost(region, successor);
+        if (candidate >= vertex.Rhs) return;
+        vertex.Rhs = candidate;
+        if (vertex.G != candidate) queue.Enqueue(region, (Math.Min(vertex.G, candidate), region));
+    }
+
+    internal bool Seen(int region) => Read(region)?[region & (Page - 1)].Seen == true;
+
     internal void Changed(int region)
     {
-        if (Read(region)?[region & (Page - 1)].Seen != true) return;
+        if (!Seen(region)) return;
         Update(region);
         foreach (var n in adjacent(region)) Update(n);
     }
@@ -68,13 +84,17 @@ internal sealed class MarchField
         {
             queue.Dequeue();
             if (G(r) == Rhs(r) || key.Key != Math.Min(G(r), Rhs(r))) continue;
-            if (G(r) > Rhs(r)) Write(r).G = Rhs(r);
+            if (G(r) > Rhs(r))
+            {
+                var distance = Write(r).G = Rhs(r);
+                foreach (var n in adjacent(r)) Relax(n, r, distance);
+            }
             else
             {
                 Write(r).G = double.PositiveInfinity;
                 Update(r);
+                foreach (var n in adjacent(r)) Update(n);
             }
-            foreach (var n in adjacent(r)) Update(n);
         }
         if (!double.IsFinite(G(from))) return null;
         path.Clear();

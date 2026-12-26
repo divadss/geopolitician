@@ -38,7 +38,7 @@ internal sealed class GroundReachability(FormationRoutes routes, IReadOnlyDictio
             foreach (var next in map.Adjacent(here))
             {
                 if (components.ContainsKey(next) || !Open(next) ||
-                    routes.Leg(unit, map.Names[here], map.Names[next], day.Date) is not { } link) continue;
+                    routes.Leg(unit, here, next, day.Date) is not { } link) continue;
                 cost += Bound(link);
                 components[next] = origin;
                 queue.Enqueue(next);
@@ -73,7 +73,7 @@ internal sealed class GroundReachability(FormationRoutes routes, IReadOnlyDictio
             approaches[(end, unit.Mobility)] = incoming = [];
             foreach (var next in map.Adjacent(end))
             {
-                if (!Open(next) || routes.Leg(unit, map.Names[next], destination, day.Date) is not { } last) continue;
+                if (!Open(next) || routes.Leg(unit, next, end, day.Date) is not { } last) continue;
                 var adjacent = Component(next, unit);
                 incoming.TryAdd(adjacent, upper[adjacent] + Bound(last));
             }

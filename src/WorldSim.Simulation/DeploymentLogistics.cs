@@ -33,8 +33,12 @@ internal static class DeploymentLogistics
 
     public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && (mission.Lift != null || formation.Home != mission.RegionId);
 
-    public static bool CanDeploy(DefenseState force, string region, DateOnly date) =>
-        force.DeploymentSupply?.Regions.Any(item => item.RegionId == region && item.WithdrawUntil > date) != true;
+    public static bool CanDeploy(DefenseState force, string region, DateOnly date)
+    {
+        foreach (var item in force.DeploymentSupply?.Regions ?? [])
+            if (item.WithdrawUntil > date && item.RegionId == region) return false;
+        return true;
+    }
 
     public static double EffectivePersonnel(ArmyFormation formation, DefenseState? force)
     {
@@ -129,8 +133,8 @@ internal static class DeploymentLogistics
             var personnel = demand.GetValueOrDefault(region);
             var previous = prior.GetValueOrDefault(region);
             // A review freezes reinforcements, but soldiers still in contact need supplies.
-            var inField = personnel > 0 && fronts?.Any(f => f.RegionId == region && f.Condition != null) == true;
-            if (previous?.WithdrawUntil is { } until && until > date && !inField)
+            bool InField() => personnel > 0 && fronts?.Any(f => f.RegionId == region && f.Condition != null) == true;
+            if (previous?.WithdrawUntil is { } until && until > date && !InField())
             {
                 var paused = previous.Warehouse;
                 if (paused is { ShoreTons: > 0 }) paused = paused with { ShoreTons = 0 };
@@ -154,7 +158,7 @@ internal static class DeploymentLogistics
                 shortfallDays = 0;
                 Report("deployment_supply_withdrawal", "Government withdraws an unsustainable deployment",
                     FormattableString.Invariant($"The deployment received {coverage:P0} of its supply requirement. Assignments are suspended until {withdrawUntil:yyyy-MM-dd}."));
-                if (!inField) supplied = coverage = 0;
+                if (!InField()) supplied = coverage = 0;
             }
             else if (shortfallDays == 1)
             {

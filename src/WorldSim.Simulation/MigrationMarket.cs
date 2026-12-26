@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -166,6 +167,9 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             .GroupBy(r => Owner(r.FromRegionId)).ToDictionary(g => g.Key, g => g.Sum(r => (long)r.MonthlyCapacity));
         var seniorShares = world.Countries.ToDictionary(c => c.Id, c =>
             (c.Development?.Ages.Seniors ?? 0) / (double)Math.Max(1L, c.Development?.Observation.Population ?? 1));
+        var borders = new Dictionary<(string, string), BorderDeal>();
+        foreach (var deal in world.International?.Borders ?? [])
+            borders.TryAdd((deal.Origin, deal.Destination), deal);
         var political = new List<Offer>();
         var plans = _routes.Select(route =>
         {
@@ -262,7 +266,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
             if (from != to)
             {
-                var agreement = world.International?.Borders.FirstOrDefault(d => d.Origin == from && d.Destination == to);
+                var agreement = borders.GetValueOrDefault((from, to));
                 var factor = agreement == null ? 1 : agreement.Pressure ? 1.25 : .72;
                 factor *= 1 - .65 * Math.Max(states[from].Exposure?.Restrictions ?? 0, states[to].Exposure?.Restrictions ?? 0);
                 requested = (int)Math.Min(route.MonthlyCapacity, Math.Floor(requested * factor));
@@ -346,6 +350,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }
         var immigration = new Dictionary<string, long>(StringComparer.Ordinal);
         var emigration = new Dictionary<string, long>(StringComparer.Ordinal);
+        var eventDate = date.ToString("yyyy-MM-dd-", CultureInfo.InvariantCulture);
         foreach (var item in plans)
         {
             string? cause = null;
@@ -356,15 +361,15 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 camps[key] = camp with { Away = camp.Away - item.Moved, Returned = item.Moved };
                 cause = item.Route.Id;
                 events.Add(new(cause, "refugee_return", date, item.ToCountry, camp.Origin, "Refugees return",
-                    FormattableString.Invariant($"{item.Moved:N0} people · {camp.Shelter} → {camp.Origin}"), null));
+                    string.Create(CultureInfo.InvariantCulture, $"{item.Moved:N0} people · {camp.Shelter} → {camp.Origin}"), null));
             }
             else if (item.Moved > 0)
             {
                 var asylum = item.Route.Id.StartsWith("political-", StringComparison.Ordinal);
                 var type = asylum ? "political_migration" : "residential_migration";
-                cause = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.Route.Id}");
+                cause = eventDate + type + "-" + item.Route.Id;
                 events.Add(new(cause, type, date, item.ToCountry, item.Route.ToRegionId, asylum ? "Political emigration" : "Residents relocate",
-                    FormattableString.Invariant($"{item.Moved:N0} residents moved from {item.Route.FromRegionId} to {item.Route.ToRegionId}."), null));
+                    string.Create(CultureInfo.InvariantCulture, $"{item.Moved:N0} residents moved from {item.Route.FromRegionId} to {item.Route.ToRegionId}."), null));
             }
             Record(new(item.Route.Id, item.Route.FromRegionId, item.Route.ToRegionId,
                 item.FromCountry, item.ToCountry, item.Requested, item.Moved, cause));
@@ -399,7 +404,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var id = $"{date:yyyyMMdd}/{kind}/{from}/{to}";
                 Record(new(id, from, to, Owner(from), country, request, actual, id));
                 events.Add(new(id, kind, date, country, to, kind == "refugee_return" ? "Refugees return" : "Refugees arrive",
-                    FormattableString.Invariant($"{actual:N0} people · {from} → {to}"), null));
+                    string.Create(CultureInfo.InvariantCulture, $"{actual:N0} people · {from} → {to}"), null));
                 available[from] -= actual;
                 housing[to] -= actual;
                 if (international && permits.ContainsKey(country)) permits[country] -= actual;
@@ -625,7 +630,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         foreach (var (country, moved) in reports)
             events.Add(new($"{date:yyyy-MM-dd}-{eventType}-{country}", eventType, date, country, null,
                 "Cross-border arrivals settle",
-                FormattableString.Invariant($"{moved:N0} additional residents arrived along pooled migration routes."), null));
+                string.Create(CultureInfo.InvariantCulture, $"{moved:N0} additional residents arrived along pooled migration routes."), null));
     }
 
     private static void Scale(IEnumerable<MigrationSlot> slots, long limit)

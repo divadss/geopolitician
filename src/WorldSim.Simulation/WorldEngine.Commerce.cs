@@ -71,13 +71,21 @@ public sealed partial class WorldEngine
         HashSet<string>? un, Func<int, double> recovery)
     {
         var month = world.Date.AddMonths(-1);
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var budget = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
             (c.Development?.Observation.NominalOutputUsd ?? 0) * (EconomicHistory.Commerce(c.Id)?.Outward ?? 0)
             * (1 - .6 * (c.EconomyReport?.Funding?.Stress ?? 0))).ToArray();
         var returns = world.Countries.Select(IndustrialCapital.Return).ToArray();
+        var labour = world.Countries.Select(IndustrialCapital.LabourCost).ToArray();
+        var keys = TradePairs.GetValue(_scenario, static scenario => new(scenario)).Keys;
         var projects = new double[budget.Length];
-        var offers = new List<(int Buyer, int Seller, double Priority)>();
+        var offers = new List<(int Buyer, int Seller, double Priority)>(budget.Length * budget.Count(b => b > 0));
+        static long Residents(CountryState source, string host)
+        {
+            foreach (var group in source.Progress?.Diaspora ?? [])
+                if (group.Host == host) return group.Residents;
+            return 0;
+        }
         foreach (var (buyer, target) in world.Countries.Index())
         {
             if (target.Development == null || target.Institutions?.UsesMoney == false ||
@@ -106,14 +114,14 @@ public sealed partial class WorldEngine
             foreach (var (seller, source) in world.Countries.Index())
             {
                 if (seller == buyer || budget[seller] <= 0 || sanctioned.Contains(target.Id) && un!.Contains(source.Id)
-                    || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(target.Id, source.Id))
+                    || wars.Count > 0 && wars.Contains(keys[buyer, seller])
                     || TradeAccess.Fraction(source.Id, target.Id, month, TradeSector.Investment) <= 0) continue;
                 var ties = CivilRelations.Link(target, source.Id)?.Commerce ?? 0;
                 var supplier = accounts[buyer].Investors.ContainsKey(source.Id);
-                var network = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
+                var network = Residents(source, target.Id);
                 var priority = 6 * ties + (supplier ? 3 : 0) + Math.Min(1, network / 100000d);
                 // Prefer projects of a similar size when relationships are equal.
-                priority += .7 * (returns[buyer] - returns[seller]) + .45 * IndustrialCapital.CostGap(source, target)
+                priority += .7 * (returns[buyer] - returns[seller]) + .45 * IndustrialCapital.CostGap(source, target, labour[seller], labour[buyer])
                     + .55 * NationalReviewModel.Influence(target, source.Id);
                 priority -= .1 * Math.Abs(Math.Log(budget[seller] / projects[buyer]));
                 offers.Add((buyer, seller, priority));
@@ -121,10 +129,17 @@ public sealed partial class WorldEngine
         }
         var available = (double[])budget.Clone();
         var outstanding = (double[])projects.Clone();
-        var ranked = offers.OrderByDescending(x => x.Priority).ToArray();
+        // A pair occurs once. Its two positions reproduce the original
+        // buyer-major insertion order on every equal-priority offer.
+        offers.Sort(static (a, b) =>
+        {
+            var priority = b.Priority.CompareTo(a.Priority);
+            if (priority != 0) return priority;
+            return a.Buyer != b.Buyer ? a.Buyer.CompareTo(b.Buyer) : a.Seller.CompareTo(b.Seller);
+        });
         // Diversify first, then place any uncommitted funds with eligible partners.
         for (var pass = 0; pass < 2; pass++)
-            foreach (var (buyer, seller, _) in ranked)
+            foreach (var (buyer, seller, _) in offers)
             {
                 var paid = Math.Min(available[seller], outstanding[buyer]);
                 if (paid <= 0) continue;
@@ -143,7 +158,7 @@ public sealed partial class WorldEngine
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
     {
         var month = world.Date.AddMonths(-1);
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();

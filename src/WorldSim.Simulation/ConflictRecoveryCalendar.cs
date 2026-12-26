@@ -203,7 +203,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                         estimate += artillery + (exposure - artillery) * landing;
                         shelling += artillery;
                     }
-                    var coverage = regions?.FirstOrDefault(r => r.Id == rule.Recovery.ResidentRegionId)?.HealthCoverage;
+                    var coverage = ScenarioIndex.For(scenario).Observation(regions, rule.Recovery.ResidentRegionId)?.HealthCoverage;
                     var aid = fields.Average(x => coverage.HasValue ?
                         CareAccess(x.Front.Side(x.Member.Side), coverage.Value) : x.Front.Side(x.Member.Side).Aid);
                     var treatmentCapacity = fields.Sum(x => (double)(x.Member.DeployedPersonnel ?? x.Front.Side(x.Member.Side).Committed)) *

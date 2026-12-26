@@ -66,6 +66,34 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void MarchFieldRepairsAsymmetricCostsWithoutChangingTieBreaks()
+    {
+        int[][] graph = [[2, 1], [3, 0], [3, 0], [2, 1]];
+        var toll = 1d;
+        var detour = 1d;
+        var field = new MarchField(3, r => graph[r], (from, to) => (from, to) switch
+        {
+            (1, 3) => toll,
+            (2, 3) => detour,
+            (3, _) => 5,
+            _ => 1
+        });
+        Assert.Equal([0, 1, 3], field.Path(0)!);
+        toll = 2;
+        field.Changed(1);
+        Assert.Equal([0, 2, 3], field.Path(0)!);
+        detour = double.PositiveInfinity;
+        field.Changed(2);
+        Assert.Equal([2, 0, 1, 3], field.Path(2)!);
+        detour = 2;
+        field.Changed(3);
+        Assert.Equal([0, 1, 3], field.Path(0)!);
+        detour = .5;
+        field.Changed(3);
+        Assert.Equal([0, 2, 3], field.Path(0)!);
+    }
+
+    [Fact]
     public void MarchFieldReopensAnUnreachableIslandAcrossPages()
     {
         int[] Neighbours(int i) => i == 2048 ? [1] : i == 1 ? [0, 2048] : [1];

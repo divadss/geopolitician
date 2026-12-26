@@ -117,10 +117,10 @@ public sealed partial class WorldIntegrationTests
     {
         var countries = February.Value.Countries.ToDictionary(c => c.Id);
         var c = countries["IND"];
-        var partners = NationalReviewModel.Partners(c, countries, ["USA"], [("USA", 1e9)], []);
+        var partners = NationalReviewModel.Partners(c, countries, ["USA"], [("USA", 1e9)], new HashSet<string>());
         Assert.Contains(partners, x => x.Country == "USA");
         var hostile = NationalReviewModel.Partners(c, countries, ["USA"], [("USA", 1e9)],
-            [BilateralDiplomacy.Key("USA", "IND")]);
+            new HashSet<string> { BilateralDiplomacy.Key("USA", "IND") });
         Assert.DoesNotContain(hostile, x => x.Country == "USA");
     }
 
