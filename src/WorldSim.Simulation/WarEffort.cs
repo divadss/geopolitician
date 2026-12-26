@@ -80,13 +80,39 @@ internal static class WarEffort
         return "Major war";
     }
 
-    internal static bool LocalObjective(DisputeState war) =>
-        war.Initiator != null && war.DomesticOpposition == null &&
-        war.Battles.Count(b => b.ClosedOn == null) <= 1 &&
-        war.Chronicle?.Strategy is { } strategy &&
-        strategy.Members.Any(m => m.Country == war.Initiator && m.Primary.Goal == "Limited action" &&
-            m.Primary.Priority <= 50 && m.Threat < .4 && m.Left == null) &&
-        strategy.Members.All(m => m.Threat < .6 && m.Primary.Goal != "National survival");
+    internal static bool LocalObjective(DisputeState war)
+    {
+        if (war.Initiator == null || war.DomesticOpposition != null ||
+            war.Chronicle?.Strategy is not { } strategy || strategy.Scale == "Total war") return false;
+        var active = false;
+        foreach (var battle in war.Battles)
+        {
+            if (battle.ClosedOn != null) continue;
+            if (active) return false;
+            active = true;
+        }
+
+        var limited = false;
+        foreach (var member in strategy.Members)
+        {
+            if (member.Left != null || member.Joined > strategy.Reviewed) continue;
+            if (member.Threat >= .6 || member.Primary.Goal == "National survival") return false;
+            if (member.Country == war.Initiator)
+            {
+                limited = member.Primary is { Goal: "Limited action", Priority: <= 50 } && member.Threat < .4;
+                if (!limited) return false;
+            }
+            // The initiator's narrow mandate cannot cap an entire major war
+            // when a current co-belligerent has a wider objective of its own.
+            // A pledge of protection alone does not broaden the campaign.
+            else if (strategy.Scale == "Major war" && member.Side == war.Initiator &&
+                member.Support >= 25 && member.Exhaustion < 65 && member.Primary.Priority > 50 &&
+                member.Primary.Goal is not ("Protect ally" or "Defend territory" or "Limited action") &&
+                war.Members().Any(p => p.CountryId == member.Country && p.Ally == member.Side && p.On <= strategy.Reviewed))
+                return false;
+        }
+        return limited;
+    }
 
     internal static bool LocalLandAction(DisputeState war) => war.Campaign == null &&
         war.Battles.Any(b => b.ClosedOn == null) && LocalObjective(war);

@@ -8,6 +8,34 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("A", "B")]
+    [InlineData("B", "A")]
+    public void ALimitedOpeningObjectiveDoesNotBindAnEscalatedCoalition(string attacker, string defender)
+    {
+        var date = Scenario.Start;
+        var lead = DelegateFor(attacker, attacker) with { Primary = new("Limited action", null, 36, 0) };
+        var ally = DelegateFor("partner", attacker) with { Primary = new("Regional influence", null, 57, 0) };
+        var partner = new WarPartner(ally.Country, attacker, attacker, date, "Agreement", false);
+        var history = new ConflictHistory(date, date, "Escalation", 35, 35, 1, 0, 20, 20, 40, [], []);
+        DisputeState War(WarMandate member, string scale = "Major war") =>
+            new("war", "War", "A", "B", "", "", 0, 0, date, null, null, "", [], Initiator: attacker,
+                Chronicle: history with { Strategy = new(date, [lead, DelegateFor(defender, defender), member], [], Scale: scale) },
+                Partners: [partner]);
+
+        var extended = War(ally);
+        Assert.False(WarEffort.LocalObjective(extended));
+        Assert.True(WarEffort.Pressure(extended) >= .6);
+        var escort = ally with { Primary = new("Protect ally", null, 57, 0) };
+        Assert.Equal(.15, WarEffort.Pressure(War(escort)));
+        Assert.True(WarEffort.LocalObjective(War(ally, "Regional war")));
+        Assert.True(WarEffort.LocalObjective(War(ally with { Support = 20 })));
+        Assert.True(WarEffort.LocalObjective(War(ally with { Left = date, Threat = .9 })));
+        Assert.True(WarEffort.LocalObjective(extended with { Partners = [partner with { LeftOn = date }] }));
+        Assert.True(WarEffort.LocalObjective(extended with { Partners = [partner with { On = date.AddDays(1) }] }));
+        Assert.False(WarEffort.LocalObjective(War(escort, "Total war")));
+    }
+
+    [Theory]
     [InlineData(1)]
     [InlineData(148)]
     [InlineData(196)]
