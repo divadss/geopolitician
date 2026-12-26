@@ -97,7 +97,8 @@ public sealed partial class WorldIntegrationTests
         Assert.True(Support("IN-WB") > Support("IN-UP"));
         var parties = politics.Parties.ToList();
         var poll = new DateOnly(2004, 4, 20);
-        ElectoralAlliances.Endorse(parties, null);
+        var alliances = Scenario.Countries.Single(d => d.Id == "IND").PoliticalBaseline!.Landscape!.Blocs!;
+        ElectoralAlliances.Endorse(parties, null, alliances);
         var weights = parties.ToDictionary(p => p.Id, p => p.Support);
         var nominations = ElectoralAlliances.Candidates(parties.ToArray(), weights, "IN-WB", poll);
         Assert.Equal(weights.Values.Sum(), nominations.Values.Sum(), 8);

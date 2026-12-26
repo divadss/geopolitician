@@ -57,10 +57,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(179, seats.Values.Sum());
         Assert.Equal(135, ballots.Where(b => b.RegionId.StartsWith("DK-", StringComparison.Ordinal))
             .Sum(b => b.Seats?.Values.Sum() ?? 0));
-        Assert.True(Folketing.Qualifies(2, 100, false, 0));
-        Assert.True(Folketing.Qualifies(1, 100, true, 0));
-        Assert.True(Folketing.Qualifies(1, 100, false, 2));
-        Assert.False(Folketing.Qualifies(1, 100, false, 1));
+        Assert.True(CompensatorySeats.Qualifies(2, 100, false, 0, 2, 2));
+        Assert.True(CompensatorySeats.Qualifies(1, 100, true, 0, 2, 2));
+        Assert.True(CompensatorySeats.Qualifies(1, 100, false, 2, 2, 2));
+        Assert.False(CompensatorySeats.Qualifies(1, 100, false, 1, 2, 2));
         foreach (var id in new[] { "GRL", "FRO" })
         {
             var r = world.Regions.Single(x => x.Id == id);

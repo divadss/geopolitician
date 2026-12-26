@@ -7,6 +7,12 @@ public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyPart
     IReadOnlyList<ChamberTransition>? ChamberTransitions = null, ConstituencyRule? Constituencies = null,
     IReadOnlyList<ConfidenceWithdrawal>? ConfidenceWithdrawals = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ParliamentaryGroups? Caucuses { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DistrictPlan? Map { get; init; }
+
     // A conference of delegates may meet under a transitional charter even
     // while elections are suspended. It cannot confer a governing mandate.
     public bool CanConstitute(CountryState state) =>

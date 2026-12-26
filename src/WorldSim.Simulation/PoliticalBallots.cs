@@ -41,11 +41,11 @@ internal static partial class PoliticalBallots
     }
 
     internal static Dictionary<string, int> Divide(Dictionary<string, double> votes, int seats, double threshold,
-        bool sainte = false, Dictionary<string, int>? initial = null)
+        bool sainte = false, Dictionary<string, int>? initial = null, double firstDivisor = 1)
     {
         var cutoff = votes.Values.Sum() * threshold / 100;
         var eligible = votes.Where(item => item.Value > 0 && item.Value >= cutoff).OrderBy(item => item.Key, StringComparer.Ordinal).ToArray();
-        if (eligible.Length == 0 && votes.Count > 0) eligible = [votes.MaxBy(item => item.Value)];
+        if (eligible.Length == 0 && votes.Count > 0 && cutoff > 0) eligible = [votes.MaxBy(item => item.Value)];
         var result = initial ?? new(StringComparer.Ordinal);
         if (eligible.Length == 0 || seats <= 0) return result;
         // Only the winner's quotient changes. Retain the original ordinal
@@ -53,7 +53,10 @@ internal static partial class PoliticalBallots
         var factor = sainte ? 2 : 1;
         Span<double> quotients = eligible.Length <= 128 ? stackalloc double[eligible.Length] : new double[eligible.Length];
         for (var i = 0; i < eligible.Length; i++)
-            quotients[i] = eligible[i].Value / (1 + factor * result.GetValueOrDefault(eligible[i].Key));
+        {
+            var held = result.GetValueOrDefault(eligible[i].Key);
+            quotients[i] = eligible[i].Value / (held == 0 ? firstDivisor : 1 + factor * held);
+        }
         for (var seat = 0; seat < seats; seat++)
         {
             var winner = 0;
@@ -75,21 +78,34 @@ internal static partial class PoliticalBallots
             return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
         if (system.Method == "Hagenbach–Bischoff" && system.Act?.Seats == 200 && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
             return SwissInstitutions.Count(definition, life with { System = system });
-        if (definition.Id == "BRA" && !partial && BrazilianCongress.Complete(life))
-            return BrazilianCongress.Count(life);
-        if (definition.Id == "JPN" && life.Regions.Any(r => r.Id.StartsWith("JP-", StringComparison.Ordinal)))
-            return JapaneseDiet.Count(life, poll);
-        if (definition.Id == "DNK" && life.Regions.Any(r => r.Id.StartsWith("DK-", StringComparison.Ordinal)))
-            return Folketing.Count(life, poll);
-        var parties = life.Parties.Where(p => p.Admitted).ToArray();
-        if (definition.Id == "USA" && life.Congress is { } congress)
-            return FederalElections.House(life, congress, poll);
         var act = system.Act;
+        var size = act?.Seats ?? chamber.Seats.Values.Sum();
+        var parties = life.Parties.Where(p => p.Admitted).ToArray();
+        if (parties.Length == 0) return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
+        var map = definition.Assembly?.Map;
+        // A redistricting or incompatible statute supersedes the opening
+        // map. Transferred regions retain their vote in the generic count.
+        if (!partial && map != null && act?.Allocation == null && act?.ReservedParty == null &&
+            life.Power.CharterAdopted == null)
+        {
+            var regions = life.Regions;
+            if (map.OpenLists is { } open && system.Method == "D’Hondt" && system.Preferential &&
+                open.Count == regions.Length && open.Values.Sum() == size && regions.All(r => open.ContainsKey(r.Id)))
+                return RegionalLists.Count(life, open);
+            if (map.Parallel is { } two && system.Method == "Parallel" && two.Blocks.Count == regions.Length &&
+                two.Districts == act?.Districts && size == two.Magnitudes.Sum() + two.Districts &&
+                regions.All(r => two.Blocks.ContainsKey(r.Id)))
+                return ParallelLists.Count(life, poll, two);
+            if (map.Compensation is { } balancing && CompensatorySeats.Applies(life, balancing, size))
+                return CompensatorySeats.Count(life, balancing);
+        }
+        if (life.Congress is { } congress && system.Method == "Plurality" && !partial &&
+            congress.Districts.Values.Sum() == size)
+            return FederalElections.House(life, congress, poll);
         var result = chamber.Seats.Where(x => !Vacant(x.Key) && (act?.ReservedParty == null || x.Key != "other-parties") &&
             definition.Assembly!.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true).ToDictionary(StringComparer.Ordinal);
         if (act?.ReservedParty is { } reserved && definition.Assembly!.Parties.ContainsKey(reserved))
             result[reserved] = act.Reserved;
-        var size = act?.Seats ?? chamber.Seats.Values.Sum();
         if (life.Power.CharterAdopted != null) result.Clear();
         if (result.Values.Sum() > size)
             result = RegionalVoting.Apportion(result.ToDictionary(p => p.Key, p => (double)p.Value), size)
@@ -101,7 +117,7 @@ internal static partial class PoliticalBallots
             foreach (var (id, count) in RegionalVoting.Apportion(held, (size - result.Values.Sum()) / 2))
                 result[id] = (int)count;
         }
-        return Allocate(life, parties, size, poll, result, definition.Id == "IND");
+        return Allocate(life, parties, size, poll, result, map?.JointNominations == true && system.Method == "Plurality");
     }
 
     internal static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Contest(
@@ -127,12 +143,17 @@ internal static partial class PoliticalBallots
             foreach (var (id, count) in votes) national[id] = national.GetValueOrDefault(id) + count;
             var countHere = (int)allocations.GetValueOrDefault(region.Id);
             var candidates = act?.Allocation is "Offset" or "Coalition lists" ? ElectoralAlliances.Candidates(parties, weights, region.Id, poll) : weights;
-            var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll, joint);
+            var winners = countHere > 0 && (turnout == 0 || votes.Count == 0)
+                ? new Dictionary<string, int> { ["vacant"] = countHere }
+                : Districts(system.Method, parties, candidates, countHere, region.Id, poll, joint);
             foreach (var (id, count) in winners) local[id] = local.GetValueOrDefault(id) + count;
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, countHere > 0 ? winners : null));
         }
         if (national.Count == 0 || !national.Values.Any(v => v > 0))
-            national = parties.ToDictionary(p => p.Id, p => Math.Max(.001, p.Official));
+        {
+            if (vacant > 0) result["vacant"] = result.GetValueOrDefault("vacant") + vacant;
+            return (result.ToFrozenDictionary(StringComparer.Ordinal), ballots);
+        }
         var alliances = parties.Where(p => act?.Allocation == null && p.Organization?.ListPartner is { } q &&
                 string.CompareOrdinal(p.Id, q) < 0 && parties.Any(t => t.Id == q && t.Organization?.ListPartner == p.Id))
             .ToDictionary(p => p.Id, p => p.Organization!.ListPartner!);
@@ -185,6 +206,7 @@ internal static partial class PoliticalBallots
         Dictionary<string, double> weights, int seats, string region, DateOnly date, bool jointNominations)
     {
         Dictionary<string, int> result = new();
+        if (seats > 0 && !weights.Values.Any(v => v > 0)) return new() { ["vacant"] = seats };
         if (method == "Transferable vote" && seats > 0)
         {
             // Ballots represent parties, so assume a further candidate on the same list

@@ -4,59 +4,34 @@ namespace WorldSim.Simulation;
 
 internal static class ElectoralAlliances
 {
-    internal static string? Origin(string id) => id switch
-    {
-        "IN10" or "IN4" or "IN36" or "IN43" => "Left Front",
-        "IT-DS" or "IT-PPI" or "IT-VERDI" or "IT670" => "Olive Tree",
-        "IT-FI" or "IT-AN" or "IT-CCD" or "IT660" => "House of Freedoms",
-        _ => null
-    };
-
-    // Relative regional appeal, anchored to the national base rather than the
-    // last local poll. The NDA already appears as one opening electoral list.
-    internal static double RegionalAppeal(string party, string region) => party switch
-    {
-        "IN10" => region is "IN-WB" or "IN-KL" or "IN-TR" ? 4.9 : .28,
-        "IN4" => region is "IN-KL" or "IN-TN" or "IN-WB" or "IN-AP" ? 2.8 : .58,
-        "IN36" or "IN43" or "IN32" => region == "IN-WB" ? 8 : .13,
-        "IN24" => region == "IN-UP" ? 4 : region is "IN-PB" or "IN-MP" ? 1.6 : .42,
-        "IN27" => region == "IN-UP" ? 5 : .12,
-        "IN13" => region is "IN-TN" or "IN-PY" ? 15 : .04,
-        "IN31" or "IN105" => region is "IN-BR" or "IN-JH" ? 10 : .08,
-        "IN35" or "IN56" or "IN104" => region == "IN-MH" ? 9 : .12,
-        "IN25" or "IN17" => region == "IN-PB" ? 35 : .05,
-        "IN44" => region == "IN-KA" ? 14 : .18,
-        "IN45" or "IN53" => region is "IN-JK" or "IN-LA" ? 48 : .035,
-        "IN48" or "IN72" or "IN83" => region == "IN-KL" ? 22 : .07,
-        "IN93" => region == "IN-SK" ? 150 : .01,
-        "IN21" or "IN52" => region == "IN-AS" ? 30 : .12,
-        "IN20" or "IN49" => region is "IN-AP" or "IN-TG" ? 11 : .05,
-        "IN40" => region == "IN-TG" ? 24 : .06,
-        "IN33" => region == "IN-OR" ? 20 : .06,
-        _ => 1
-    };
-
     internal static bool Allied(PoliticalParty a, PoliticalParty b) =>
         a.Organization?.Bloc is { } bloc && b.Organization?.Bloc == bloc;
 
     // Endorse a common district candidate without merging membership, manifestos or list votes.
-    internal static void Endorse(List<PoliticalParty> parties, PartySystem? memory)
+    internal static void Endorse(List<PoliticalParty> parties, PartySystem? memory, ElectoralBloc[] alliances)
     {
-        var blocs = new Dictionary<string, List<PoliticalParty>>();
-        foreach (var p in parties.Where(x => x.Admitted).OrderByDescending(x => x.Support))
+        var index = new Dictionary<string, int>(parties.Count, StringComparer.Ordinal);
+        for (var i = 0; i < parties.Count; i++) index[parties[i].Id] = i;
+        var membership = new string?[parties.Count];
+        foreach (var bloc in alliances)
         {
-            var name = Origin(p.Id);
-            if (name == null) continue;
-            if (!blocs.TryGetValue(name, out var group)) blocs[name] = group = [];
-            if (group.Any(q => (memory?.Trust(q.Id, p.Id) ?? 50) < 25 || p.Program.Distance(q.Program) > 29)) continue;
-            group.Add(p);
+            var grouped = new List<int>(bloc.Members.Length);
+            foreach (var i in bloc.Members.Select(id => index.GetValueOrDefault(id, -1))
+                .Where(i => i >= 0 && parties[i].Admitted).OrderByDescending(i => parties[i].Support))
+            {
+                var p = parties[i];
+                if (grouped.Any(other => (memory?.Trust(parties[other].Id, p.Id) ?? 50) < 25 ||
+                    p.Program.Distance(parties[other].Program) > 29 || PoliticalDirection.Incompatible(p, parties[other]))) continue;
+                grouped.Add(i);
+            }
+            if (grouped.Count > 1)
+                foreach (var i in grouped) membership[i] = bloc.Name;
         }
-        for (int i = 0; i < parties.Count; i++)
+        for (var i = 0; i < parties.Count; i++)
         {
             var p = parties[i];
-            if (p.Organization is not { } organization) continue;
-            var bloc = blocs.FirstOrDefault(b => b.Value.Count > 1 && b.Value.Contains(p)).Key;
-            parties[i] = p with { Organization = organization with { Bloc = bloc } };
+            if (p.Organization is not { } organization || organization.Bloc == membership[i]) continue;
+            parties[i] = p with { Organization = organization with { Bloc = membership[i] } };
         }
     }
 

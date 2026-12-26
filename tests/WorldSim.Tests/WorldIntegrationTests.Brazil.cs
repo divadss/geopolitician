@@ -74,8 +74,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(c.Assembly!.Cabinet);
         Assert.Equal(c.ExecutiveCycle!.Officeholder.PartyId, pact.President);
         Assert.Equal(pact.Seats, pact.Partners.Sum(id => c.Assembly.Seats.GetValueOrDefault(id)));
-        Assert.True(BrazilianCongress.Complete(life));
-        var (seats, ballots) = BrazilianCongress.Count(life);
+        Assert.Equal(life.Regions.Length, definition.Assembly!.Map!.OpenLists!.Count);
+        var (seats, ballots) = PoliticalBallots.Count(definition, c.Assembly, life, new(2002, 10, 6), false);
         Assert.Equal(513, seats.Values.Sum());
         Assert.Equal(27, ballots.Count);
         Assert.All(ballots, b => Assert.Equal(b.Turnout, b.Votes.Values.Sum()));

@@ -84,6 +84,8 @@ public sealed partial class WorldIntegrationTests
             var assembly = Assert.IsType<AssemblyState>(result.Assembly);
             var occupied = PoliticalBallots.Occupied(assembly);
             Assert.True(occupied > 0);
+            Assert.All(assembly.Ballots!, b => Assert.Equal(b.Turnout, b.Votes.Values.Sum()));
+            Assert.True(assembly.Ballots!.Sum(b => b.Turnout) > 0);
             if (assembly.Caretaker)
             {
                 Assert.Empty(assembly.Cabinet!);

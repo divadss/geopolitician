@@ -138,6 +138,7 @@ public sealed partial class WorldEngine
                 } : parent.Institutions,
             Banking = Bank(1 - share),
             Development = Partition(false),
+            Assembly = CompensatorySeats.Release(parent, _scenario.Countries[index], ids),
             Politics = parent.Politics is { } life ? life with { Regions = [.. life.Regions.Where(r => !ids.Contains(r.Id))] } : null,
             Safety = Safety(false),
             EconomyReport = parent.EconomyReport is { } e ? e with

@@ -1286,7 +1286,7 @@ public sealed partial class WorldEngine
                         currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar,
                     i => Math.Max(1, _regions[i].Population + residents.GetValueOrDefault(_regions[i].Id)) *
                         (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)) *
-                        (HomeRule.Applies(country.Id, _regions[i].Id) ? _regions[i].Id == "GRL" ? 2.4 : 1.5 : 1),
+                        HomeRule.Weight(country.Id, _regions[i].Id),
                     EconomicHistory.Advanced(country.Id)?.Devolution ?? (country.Id == "RUS" ? .26 : .16));
             }
         }

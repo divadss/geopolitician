@@ -6,9 +6,14 @@ namespace WorldSim.Simulation;
 
 internal static class AssemblyCalendar
 {
-    public static AssemblyState? Initialize(AssemblyDefinition? definition, DateOnly date) =>
-        definition is { Opening: { } opening } && !(definition.ConvenesOn > date)
-            ? new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence) : null;
+    public static AssemblyState? Initialize(AssemblyDefinition? definition, DateOnly date)
+    {
+        if (definition == null || definition.ConvenesOn > date) return null;
+        var opening = definition.Opening;
+        return definition.Caucuses is { } caucuses && caucuses.Since <= date
+            ? new(opening.Date, caucuses.Seats, caucuses.Cabinet)
+            : new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence);
+    }
 
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
         state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||

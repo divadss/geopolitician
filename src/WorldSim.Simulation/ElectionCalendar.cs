@@ -30,7 +30,7 @@ internal static class ElectionCalendar
             ExecutiveCycle = ExecutiveCalendar.Initialize(definition),
             ParliamentaryOffices = ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile),
             NationalOffice = OpeningCabinet(definition),
-            Assembly = JapaneseDiet.Opening(AssemblyCalendar.Initialize(definition.Assembly, start), definition.Id, start),
+            Assembly = AssemblyCalendar.Initialize(definition.Assembly, start),
         };
 
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,

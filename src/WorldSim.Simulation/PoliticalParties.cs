@@ -48,38 +48,37 @@ internal sealed partial class PoliticalMonth
     {
         List<PoliticalParty> list = [.. prior?.Parties ?? []];
         var chamber = state.Assembly;
+        var landscape = country.PoliticalBaseline?.Landscape;
         if (chamber != null && country.Assembly is { } catalog)
         {
             var total = Math.Max(1, PoliticalBallots.Occupied(chamber));
-            foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
-                if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
-                    list.Add(CreateParty(id, p, seats * 100d / total));
-            // The 1998 coalition holds its seats until the new Assembly is elected.
-            // Its constituents stand separately. These are starting weights, not results.
-            if (country.Id == "VEN" && chamber.Election.Year < 2000 && catalog.Parties.ContainsKey("VE8"))
+            var launch = chamber.Election == catalog.Opening.Date ? landscape?.Campaign : null;
+            if (launch?.Replace != true)
             {
-                (string Id, double Share)[] slate = [("VE8", 39), ("VE1", 17), ("VE2", 8), ("VE3", 4),
-                    ("VE4", 3), ("VE5", 8), ("VE7", 8), ("VE9", 4), ("VE14", 4), ("VE15", 2),
-                    ("VE37", 1), ("VE38", 1), ("VE39", 1)];
-                list.RemoveAll(p => chamber.Seats.ContainsKey(p.Id) && (prior == null || !slate.Any(s => s.Id == p.Id)));
-                foreach (var (id, support) in slate)
-                    if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var party))
+                foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
+                    if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
+                        list.Add(CreateParty(id, p, seats * 100d / total));
+            }
+            if (launch != null && prior == null)
+            {
+                // Starting campaign support is distinct from the last return.
+                // No seats change and a later merger cannot revive the roster.
+                if (!launch.Replace)
+                {
+                    var existing = list.Sum(p => p.Base);
+                    var scale = existing <= 0 ? 0 : (100 - launch.Support.Values.Sum()) / existing;
+                    for (int j = 0; j < list.Count; j++)
+                    {
+                        var share = list[j].Base * scale;
+                        list[j] = list[j] with { Base = share, Support = share, Poll = share, Official = share };
+                    }
+                }
+                foreach (var (id, support) in launch.Support)
+                    if (catalog.Parties.TryGetValue(id, out var party) && list.All(p => p.Id != id))
                     {
                         var member = CreateParty(id, party, support);
                         list.Add(id == Incumbent ? member with { Leader = power.Leader } : member);
                     }
-            }
-            // Founded in 1998, after the opening election. Its estimated
-            // support competes for votes without changing the 1996 mandates.
-            if (country.Id == "THA" && prior == null && chamber.Election.Year < 2001 &&
-                catalog.Parties.TryGetValue("thai-rak-thai", out var entrant) && list.All(p => p.Id != "thai-rak-thai"))
-            {
-                for (int j = 0; j < list.Count; j++)
-                {
-                    var share = list[j].Base * .69;
-                    list[j] = list[j] with { Base = share, Support = share, Poll = share, Official = share };
-                }
-                list.Add(CreateParty("thai-rak-thai", entrant, 31));
             }
         }
         if (list.Count == 0)
@@ -139,9 +138,10 @@ internal sealed partial class PoliticalMonth
             var credibility = Adjust(p.Credibility, government ? .7 * memory + .3 * (100 - power.Corruption)
                 : 30 + .35 * unity + .12 * p.Leader.Experience, .075);
             var loyalty = p.Loyalty;
-            if (country.Id == "ZAF" && p.Id == "ZA1")
+            if (landscape?.Bases?.GetValueOrDefault(p.Id) is { Legacy: > 0 } baseProfile)
             {
-                var legacy = 25 * Math.Exp(-Math.Max(0, date.Year - 2000) / 22d);
+                var elapsed = Math.Max(0, date.DayNumber - (p.Organization?.Since ?? date).DayNumber) / 365.2425;
+                var legacy = baseProfile.Legacy * Math.Exp(-elapsed / 22);
                 var scandal = Math.Max(0, power.Corruption - 42);
                 unity = Score(unity - .045 * scandal);
                 loyalty = Adjust(loyalty, Score(50 + legacy + .22 * (memory - 50) - .7 * scandal), .045);
@@ -193,7 +193,7 @@ internal sealed partial class PoliticalMonth
             Movements(list, chamber, power, issue, memory);
         for (int i = 0; i < list.Count; i++)
             list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
-        if (country.Id is "ITA" or "IND") ElectoralAlliances.Endorse(list, Previous);
+        if (landscape?.Blocs is { Length: > 0 } alliances) ElectoralAlliances.Endorse(list, Previous, alliances);
         else if (campaign && system.Threshold > 0) JointLists(list);
         return list;
     }

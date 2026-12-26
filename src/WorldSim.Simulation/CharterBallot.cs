@@ -45,10 +45,21 @@ internal static class CharterBallot
         var direct = order.System is RegimeState.Presidential or RegimeState.Dual;
         var head = direct && (order.Presidency == null ? legislature : order.Presidency.Next == date);
         if (!legislature && !head) return state;
-        var parties = life.Parties.Where(p => p.Admitted && p.Id != order.SuppressedParty).ToArray();
-        if (parties.Length == 0)
+        var rules = Rules(order, state.Institutions!, date);
+        // Legalization can precede the next survey. An organization that
+        // was ineligible had no official share, but its supporters still exist.
+        if (order.SuppressedParty != null || life.Parties.Any(p => p.Admitted && p.Official <= 0 && p.Support > 0))
         {
-            var later = date.AddMonths(1);
+            var registered = life.Parties.Select(p => p.Id == order.SuppressedParty ?
+                p with { Admitted = false } : p).ToList();
+            var weights = PoliticalMonth.BallotWeights(state, registered, registered.Select(p => p.Support).ToArray(),
+                life.Power, rules);
+            life = life with { Parties = weights };
+        }
+        var parties = life.Parties.Where(p => p.Admitted).ToArray();
+        if (parties.Length == 0 || !life.Regions.Any(r => Math.Round(r.Eligible * r.Turnout / 100) > 0))
+        {
+            var later = date.Year == 9999 && date.Month == 12 ? DateOnly.MaxValue : date.AddMonths(1);
             return state with
             {
                 NextElection = legislature ? later : state.NextElection,
@@ -91,19 +102,24 @@ internal static class CharterBallot
         }
         if (legislature)
         {
-            var rules = Rules(order, state.Institutions!, date);
             var size = rules.Act?.Seats ?? Math.Max(1, state.Assembly?.Seats.Values.Sum() ?? 100);
             // Keep the original indexes into regional support vectors.
-            var electorate = life with
-            {
-                System = rules,
-                Parties = order.SuppressedParty == null ? life.Parties :
-                [.. life.Parties.Select(p => p.Id == order.SuppressedParty ? p with { Admitted = false } : p)]
-            };
+            var electorate = life with { System = rules };
             var (seats, ballots) = PoliticalBallots.Contest(electorate, parties, size, date);
             var ranked = parties.Where(p => seats.GetValueOrDefault(p.Id) > 0)
                 .OrderByDescending(p => seats[p.Id]).ThenByDescending(p => p.Official)
                 .ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
+            if (ranked.Length == 0)
+            {
+                // No list can claim an empty chamber. An independently
+                // completed head election remains valid.
+                var retry = date.Year == 9999 && date.Month == 12 ? DateOnly.MaxValue : date.AddMonths(1);
+                return result with
+                {
+                    NextElection = retry,
+                    Institutions = result.Institutions! with { Government = order }
+                };
+            }
             var winner = ranked[0];
             var chamber = new AssemblyState(date, seats, executive ? null : state.Assembly?.Cabinet, Ballots: ballots, Chamber: "National Assembly");
             if (!executive && order.Charter?.Representation?.Premier != null)

@@ -42,6 +42,10 @@ internal sealed partial class PoliticalMonth
         var intensity = parties.Max(p => p.Campaign);
         var baseShare = parties.Select(p => Math.Max(.15, p.Base)).ToArray();
         Normalize(baseShare);
+        // Lookup each party's regional base once per survey. The optional
+        // overlay has no per-region allocation and no cost in other countries.
+        var regionalBases = country.PoliticalBaseline?.Landscape?.Bases is { } profile
+            ? parties.Select(p => profile.GetValueOrDefault(p.Id)).ToArray() : null;
         var swing = new double[parties.Count];
         var ground = new double[parties.Count];
         var alignment = new double[parties.Count];
@@ -122,19 +126,6 @@ internal sealed partial class PoliticalMonth
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
             }
             var branches = new double[parties.Count];
-            var regional = country.Id == "IND" ? parties.Select(p => ElectoralAlliances.RegionalAppeal(p.Id, region.Id)).ToArray() :
-                country.Id == "ZAF" ? parties.Select(p => (p.Id, region.Id) switch
-                {
-                    ("ZA3", "ZA-NL") => 3.8,
-                    ("ZA3", _) => .32,
-                    ("ZA5" or "ZA20", "ZA-WC") => 2.45,
-                    ("ZA20", "ZA-GT") => 1.4,
-                    ("ZA1", "ZA-EC" or "ZA-LP") => 1.44,
-                    ("ZA1", "ZA-WC") => .62,
-                    ("ZA1", _) => Math.Clamp(1 - .006 * Math.Max(0, power.Corruption - 45)
-                        - .003 * Math.Max(0, 60 - p.Cohesion), .52, 1),
-                    _ => 1d
-                }).ToArray() : null;
             var grant = region.Community is { LocalBudget: > 0 } community ?
                 Math.Clamp(community.FederalTransfer / community.LocalBudget, -.5, .5) : 0;
             var cooperation = last?.Council == incumbent.Name ? 1 : .55;
@@ -150,9 +141,20 @@ internal sealed partial class PoliticalMonth
                     (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
                     (j >= 0 && last != null ? .36 * last.Support[j] : p.Support * .35);
                 branches[i] = Adjust(before, level, last == null ? 1 : .12);
+                var scale = 1d;
+                if (regionalBases?[i] is { } area)
+                {
+                    if (!area.Regions.TryGetValue(region.Id, out scale))
+                    {
+                        scale = area.Elsewhere;
+                        if (area.Legacy > 0)
+                            scale *= Math.Clamp(1 - .006 * Math.Max(0, power.Corruption - 45)
+                                - .003 * Math.Max(0, 60 - p.Cohesion), .52, 1);
+                    }
+                }
                 pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
                     a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0,
-                    (regional?[i] ?? 1) * baseShare[i]);
+                    scale * baseShare[i]);
             }
             double voting = 0, uncommitted = 0;
             for (int group = 0; group < shares.Length; group++)

@@ -12,7 +12,7 @@ public sealed partial class WorldIntegrationTests
         var c = Scenario.Countries.Single(c => c.Id == "JPN");
         var regions = c.Regions;
         Assert.Equal(47, regions.Length);
-        Assert.Equal(11, regions.Select(r => JapaneseDiet.Block(r.Id)).Distinct().Count());
+        Assert.Equal(11, regions.Select(r => c.Assembly!.Map!.Parallel!.Blocks[r.Id]).Distinct().Count());
         Assert.All(regions, r => Assert.True(RegionalProfile.For(r.Id)?.Farm > 0));
         Assert.True(regions.Select(r => RegionalProfile.Specialization(r.Id)).Distinct().Count() >= 5);
         var workforce = regions.Sum(r => r.Population) * c.Opening!.LaborForceShare;
@@ -36,7 +36,8 @@ public sealed partial class WorldIntegrationTests
         var country = February.Value.Countries.Single(c => c.Id == "JPN");
         Assert.DoesNotContain("JP22", country.Assembly!.Seats.Keys);
         Assert.Equal(500, country.Assembly.Seats.Values.Sum());
-        var (seats, ballots) = JapaneseDiet.Count(country.Politics!, new(year, 6, 25));
+        var definition = Scenario.Countries.Single(d => d.Id == country.Id);
+        var (seats, ballots) = PoliticalBallots.Count(definition, country.Assembly, country.Politics!, new(year, 6, 25), false);
         Assert.Equal(districts + lists, seats.Values.Sum());
         Assert.Equal(districts, ballots.Sum(r => r.Seats!.Values.Sum()));
         Assert.Equal(47, ballots.Count);
