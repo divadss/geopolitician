@@ -7,7 +7,8 @@ namespace WorldSim.Simulation;
 internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, bool Rebellion = false,
     double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
-    string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false);
+    string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
+    CrownDecision? SharedCrown = null, DateOnly? JointAccession = null);
 
 internal static partial class RegimeCalendar
 {
@@ -44,7 +45,10 @@ internal static partial class RegimeCalendar
             15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
         return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
             35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100))
-        { PriorYears = years, PriorChanges = changes, Charter = country.Charter, NewConstitution = authority == Collapse };
+        {
+            PriorYears = years, PriorChanges = changes, Charter = country.Charter, NewConstitution = authority == Collapse,
+            Restoration = country.Charter?.Restoration
+        };
     }
 
     internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date)
@@ -140,6 +144,7 @@ internal static partial class RegimeCalendar
                 g = g with
                 {
                     Charter = openingCharter,
+                    Restoration = openingCharter.Restoration,
                     System = openingCharter.System,
                     Form = InstitutionProfiles.Opening(def).Form,
                     Level = g.Level == "Constitutional monarchy" ? def.Regime : g.Level
@@ -225,6 +230,7 @@ internal static partial class RegimeCalendar
                     Record("Change in political rights", "regime_transition");
                 }
             }
+            Throne(original, drafting);
             if (!replaced && !drafting) Investiture();
             if (!replaced && !drafting) Legislature();
             var life = result.Politics!;
@@ -743,8 +749,27 @@ internal static partial class RegimeCalendar
             var religious = a.Secularity < 25 && a.CivilLiberties < 42 &&
                 Draw("clerical") < .22 && !royal;
             var abolish = royal && (g.LastRevolt != null || power.Legitimacy < 38 || Draw("crown") < .18);
-            var rules = CharterDraft.Negotiate(country, g, a, royal && !abolish, religious, Draw);
-            var democratic = !religious && (support >= 54 || g.Democracy || royal);
+            // Restoration requires a separate public mandate. A constitutional
+            // convention alone cannot install a claimant or rejoin a personal union.
+            var restoration = false;
+            if (!royal && !religious && referendum && g.Restoration is { } memory &&
+                CrownCalendar.Propose(memory, date, Draw("restoration proposal")))
+            {
+                restoration = CrownCalendar.Ratify(memory, power.Legitimacy, g.Organization, Draw("restoration vote"));
+                g = g with { Restoration = memory with { LastBallot = date } };
+                if (!restoration) Record("Royal restoration rejected", "constitutional_change");
+            }
+            var rules = CharterDraft.Negotiate(country, g, a, royal && !abolish || restoration, religious, Draw);
+            if (restoration)
+            {
+                var law = g.Restoration!.Law;
+                rules = rules with
+                {
+                    Head = law == SuccessionLaw.Elective ? HeadSelection.RoyalElection : HeadSelection.Hereditary,
+                    Crown = new(law, 32 + (int)(Draw("restored court") * 34), Acceded: date)
+                };
+            }
+            var democratic = !religious && (support >= 54 || g.Democracy || royal || restoration);
             g = g with { Form = rules.Form, System = rules.System, Charter = rules };
             Replace(religious ? "Theocracy" : rules.Crown != null ? "Constitutional monarchy" : Civil,
                 religious ? Closed : g.Level == Liberal ? Liberal : democratic ? Electoral : Restricted,
@@ -752,7 +777,8 @@ internal static partial class RegimeCalendar
             g = g with { Exile = null, ExileHost = null, FormerLevel = null, FormerAuthority = null, LastConvention = date };
             Record(referendum ? "Constitutional referendum passed" : "Constituent assembly ratified charter",
                 "constitutional_change");
-            if (abolish) Record("Monarchy abolished");
+            if (abolish) Record("Monarchy abolished", "constitutional_change");
+            if (restoration) Record("Monarchy restored by referendum", "constitutional_change");
         }
 
         private void Institutions()

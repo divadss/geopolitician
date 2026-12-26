@@ -25,6 +25,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
 
     public const string Dual = "Semi-presidential system";
 
+    public CrownState? Crown { get; init; }
+    public CrownMemory? Restoration { get; init; }
     public LegislativeCrisis? Legislature { get; init; }
     public IndirectMandate? Indirect { get; init; }
     public InstitutionalAuthority? Influence { get; init; }

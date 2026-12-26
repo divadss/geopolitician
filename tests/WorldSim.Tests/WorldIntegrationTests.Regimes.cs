@@ -188,6 +188,9 @@ public sealed partial class WorldIntegrationTests
             .First(x => x.Institutions!.Government!.History.Any(h => h.Reason == "Monarchy abolished"));
         var order = ratified.Institutions!.Government!;
         Assert.Equal("Republic", order.Form);
+        Assert.Null(order.Crown);
+        Assert.NotNull(order.Restoration);
+        Assert.Equal(order.Reviewed, order.Restoration.Since);
         Assert.False(order.Suspended);
         Assert.Equal(order.Reviewed.AddMonths(3), ratified.NextElection);
         Assert.Contains(order.History, h => h.Reason == "Army relinquished power");
