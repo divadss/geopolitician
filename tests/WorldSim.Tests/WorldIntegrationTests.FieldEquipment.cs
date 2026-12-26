@@ -64,6 +64,22 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void CohortsCombineReadyStockAndKeepTheFirstClaimAmongEqualGrades()
+    {
+        EquipmentInventoryEntry[] inventory =
+        [
+            new(EquipmentCategory.Tanks, 40, 60, Groups: [new(EquipmentType.MainBattleTanks, 40, 60, 33)]),
+            new(EquipmentCategory.Artillery, 30, 60, Groups: [new(EquipmentType.TowedArtillery, 30, 60)]),
+            new(EquipmentCategory.Tanks, 12, 80, Groups: [new(EquipmentType.LightTanks, 12, 80)]),
+            new(EquipmentCategory.Tanks, 10, 60, Groups: [new(EquipmentType.MainBattleTanks, 10, 60, 9)]),
+            new(EquipmentCategory.Tanks, 50, 60, Groups: [new(EquipmentType.MainBattleTanks, 50, 60)], Purchased: true)
+        ];
+        var stock = new FieldOperations.NationalEquipment(new("A", 5000, 0, 10, 85), inventory, FieldDate, null);
+        Assert.Equal(["LightTanks", "MainBattleTanks", "TowedArtillery"], stock.Cohorts.Select(c => c.Role));
+        Assert.Equal([12, 42, 30], stock.Cohorts.Select(c => c.Ready));
+    }
+
+    [Fact]
     public void EquipmentCohortsShareOnlyTheOpeningInventoryAcrossFronts()
     {
         ArmyFormation[] roster =

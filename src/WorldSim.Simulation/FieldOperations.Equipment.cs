@@ -22,13 +22,13 @@ internal sealed partial class FieldOperations
     internal sealed class NationalEquipment
     {
         internal readonly record struct Cohort(string Role, int Grade, int Ready, int Crew,
-            ServiceTechnology Technology, bool Aircraft);
+            ServiceTechnology Technology, bool Aircraft, int Sequence);
 
         private readonly DefenseState force;
         private readonly IReadOnlyList<EquipmentInventoryEntry> inventory;
         private readonly DateOnly date;
         internal readonly Dictionary<string, ArmyFormation>? Opening;
-        internal readonly List<Cohort> Cohorts = [];
+        internal readonly Cohort[] Cohorts;
 
         internal NationalEquipment(DefenseState force, IReadOnlyList<EquipmentInventoryEntry> inventory,
             DateOnly date, IEnumerable<ArmyFormation>? opening)
@@ -37,14 +37,30 @@ internal sealed partial class FieldOperations
             this.inventory = inventory;
             this.date = date;
             Opening = opening?.ToDictionary(g => g.Id);
-            foreach (var group in inventory.Where(e => !e.Purchased && !EquipmentRoster.UsesFleetRegister(e.Category))
-                .SelectMany(e => e.Groups ?? []).GroupBy(g => (g.Type, g.TechPower)).OrderByDescending(g => g.Key.TechPower))
+            var totals = new Dictionary<(EquipmentType Type, int Grade), (int Ready, int Sequence)>(inventory.Count);
+            for (var i = 0; i < inventory.Count; i++)
             {
-                var (type, grade) = group.Key;
-                if (EquipmentRoster.CategoryOf(type) is not { } category || AircraftMix.SupportOnly(type)) continue;
-                Cohorts.Add(new(type.ToString(), grade, group.Sum(g => g.ReadyCount ?? g.Count), Crews[type],
-                    ServiceTechnology.For(force, category, grade, date), category == EquipmentCategory.Aircraft));
+                var item = inventory[i];
+                if (item.Purchased || item.Groups is not { } groups || EquipmentRoster.UsesFleetRegister(item.Category)) continue;
+                for (var j = 0; j < groups.Count; j++)
+                {
+                    var g = groups[j];
+                    if (EquipmentRoster.CategoryOf(g.Type) == null || AircraftMix.SupportOnly(g.Type)) continue;
+                    ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(totals, (g.Type, g.TechPower), out var known);
+                    if (!known) entry.Sequence = totals.Count;
+                    entry.Ready = checked(entry.Ready + (g.ReadyCount ?? g.Count));
+                }
             }
+            Cohorts = new Cohort[totals.Count];
+            var slot = 0;
+            foreach (var ((type, grade), (ready, sequence)) in totals)
+            {
+                var category = EquipmentRoster.CategoryOf(type)!.Value;
+                Cohorts[slot++] = new(type.ToString(), grade, ready, Crews[type],
+                    ServiceTechnology.For(force, category, grade, date), category == EquipmentCategory.Aircraft, sequence);
+            }
+            Array.Sort(Cohorts, static (a, b) => a.Grade != b.Grade
+                ? b.Grade.CompareTo(a.Grade) : a.Sequence.CompareTo(b.Sequence));
         }
 
         internal bool Matches(DefenseState current, IReadOnlyList<EquipmentInventoryEntry> items, DateOnly on) =>
@@ -87,7 +103,11 @@ internal sealed partial class FieldOperations
         }
     }
 
-    private record struct LocalUnit(ArmyFormation Unit, int People, int Previous, bool Arrived, int Trained);
+    private record struct LocalUnit(ArmyFormation Unit, int Index)
+    {
+        public int People, Previous, Trained;
+        public bool Arrived;
+    }
 
     internal readonly record struct GroundStrength(double Experience, double Staffing, double Quality, int Suppressed, int Away);
 
@@ -106,13 +126,31 @@ internal sealed partial class FieldOperations
         var trained = Unit(.48 + member.Readiness / 250 + .1 * (force.Sustainment?.Training ?? .5) +
             .09 * (prior?.Coordination ?? 0));
         var local = new LocalUnit[here.Length];
+        var candidates = 0;
+        ArmyFormation? air = null;
+        for (int i = 0; i < here.Length; i++)
+        {
+            var unit = here[i];
+            if (unit.Branch == MilitaryBranch.Land && unit.Personnel > 0) local[candidates++] = new(unit, i);
+            if (unit.Branch == MilitaryBranch.Air && (air == null || unit.Personnel > air.Personnel)) air = unit;
+        }
+        // Issue kit to assigned soldiers first. Equal IDs keep their original order.
+        if (candidates > 1)
+            local.AsSpan(0, candidates).Sort(static (a, b) =>
+            {
+                var assigned = (b.Unit.Mission != null).CompareTo(a.Unit.Mission != null);
+                if (assigned != 0) return assigned;
+                var id = string.CompareOrdinal(a.Unit.Id, b.Unit.Id);
+                return id == 0 ? a.Index.CompareTo(b.Index) : id;
+            });
         var used = 0;
+        double ordinary = 0, mechanized = 0;
         double experience = 0, staffing = 0, quality = 0;
         double? standing = null;
         int suppressed = 0, away = 0;
-        foreach (var g in here.Where(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0)
-            .OrderByDescending(g => g.Mission != null).ThenBy(g => g.Id, StringComparer.Ordinal))
+        foreach (ref var slot in local.AsSpan(0, candidates))
         {
+            var g = slot.Unit;
             var people = Math.Min(remaining, g.Personnel);
             if (people <= 0) break;
             remaining -= people;
@@ -128,7 +166,16 @@ internal sealed partial class FieldOperations
                 g.Mission?.Lift is { Arrived: true } && (earlier.Mission?.Lift is not { Arrived: true } landed ||
                     landed.LandingBattle != battle.Id)) ? people : 0;
             var induction = Math.Min(people, arrival + (int)((last?.Integrating ?? 0) * (.55 - .3 * g.Experience)));
-            local[used++] = new(g, people, priorLots?.First(id, g.Id) ?? 0, arrival != 0, (int)(people * trained));
+            slot.People = people;
+            slot.Previous = priorLots?.First(id, g.Id) ?? 0;
+            slot.Arrived = arrival != 0;
+            slot.Trained = (int)(people * trained);
+            used++;
+            if (g.EquipmentPurchaseId == null)
+            {
+                ordinary += people;
+                if (g.Mobility == GroundMobility.Mechanized) mechanized += people;
+            }
             // Count the soldiers on this report. A battalion can contribute
             // only part of its roster and a small detachment is not its equal.
             experience += people * g.Experience;
@@ -146,7 +193,6 @@ internal sealed partial class FieldOperations
             units.Add(new(id, g.Id, people, 0, arrival, g.Mission?.Lift?.Mode ?? "land", 0, induction));
         }
         var share = Unit(member.AllocatedShare);
-        var air = here.Where(g => g.Branch == MilitaryBranch.Air).MaxBy(g => g.Personnel);
         var main = force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Main == true;
         var home = battle.Administrator == id;
         var opened = Math.Max(0, date.DayNumber - battle.OpenedOn.DayNumber);
@@ -173,9 +219,15 @@ internal sealed partial class FieldOperations
             var release = Math.Min(1 - hold, active + (1 - hold - active) * Unit(opened / 35d) * supply * trained);
             double Weight(LocalUnit g) => g.People *
                 (heavy && g.Unit.Mobility == GroundMobility.Mechanized ? 2 : 1);
-            double weight = 0;
-            foreach (var g in local.AsSpan(0, used))
-                if (g.Unit.EquipmentPurchaseId == order) weight += Weight(g);
+            // The same pool of unassigned crews serves every national cohort.
+            var weight = ordinary + (heavy ? mechanized : 0);
+            if (order != null)
+            {
+                weight = 0;
+                foreach (ref readonly var g in local.AsSpan(0, used))
+                    if (g.Unit.EquipmentPurchaseId == order) weight += Weight(g);
+            }
+            if (weight <= 0) return;
             var end = 0d;
             var assigned = 0;
             foreach (ref var g in local.AsSpan(0, used))
@@ -226,10 +278,18 @@ internal sealed partial class FieldOperations
         {
             if (AircraftMix.SupportOnly(p.Type) || p.Status != ProcurementStatus.Delivered || p.SettledOn > date ||
                 EquipmentRoster.CategoryOf(p.Type) is not { } category || EquipmentRoster.UsesFleetRegister(category)) continue;
-            var crew = here.Where(g => g.EquipmentPurchaseId == p.Id).Sum(g => g.Personnel) / p.CrewPerUnit;
+            var people = 0;
+            var unassigned = false;
+            foreach (var unit in here)
+            {
+                if (unit.EquipmentPurchaseId != p.Id) continue;
+                people = checked(people + unit.Personnel);
+                unassigned |= unit.Mission == null;
+            }
+            var crew = people / p.CrewPerUnit;
             var remainingOrder = p.Quantity - (p.FieldLoss is { } w ? w.Destroyed + w.Abandoned + w.InRepair : 0);
             var assigned = Math.Min(crew, remainingOrder);
-            if (here.Any(g => g.EquipmentPurchaseId == p.Id && g.Mission == null))
+            if (unassigned)
                 assigned = Math.Min(assigned, (int)Math.Floor(share * remainingOrder));
             if (category == EquipmentCategory.Aircraft) assigned = Math.Min(assigned, (int)(share * remainingOrder));
             Distribute(p.Type.ToString(), p.TechPower, assigned, p.CrewPerUnit,
