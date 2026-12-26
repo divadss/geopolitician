@@ -37,13 +37,21 @@ internal sealed class RandomEventCalendar
             foreach (var region in countryRegions[country])
                 _regionalTargets[region] = Target.Create(_regions[region].Id, country, region);
 
+        _services = (scenario.PublicServices?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        var admissions = _services.Values.Where(item => item.Education is not null)
+            .Select(item => item.AdmissionMonth ?? scenario.PublicServices!.AdmissionMonth).Distinct().Count();
+        _rules = [.. (scenario.RandomEvents ?? []).Where(item => item.Runtime is not null)
+            .OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => (item, Hash(item.Id), MonthlyChance(item, admissions)))
+            .Where(item => item.Item3 > 0)];
+        _definitions = _rules.ToDictionary(item => item.Definition.Id, item => item.Definition, StringComparer.Ordinal);
+        var scopes = _rules.Select(rule => TargetScope(rule.Definition)).ToHashSet(StringComparer.Ordinal);
         var countriesById = _countries.ToDictionary(target => target.Id, StringComparer.Ordinal);
         var regionsById = _regionalTargets.ToDictionary(target => target.Id, StringComparer.Ordinal);
         var links = scenario.EnergyLinks.Select(link => (link.FromRegionId, link.ToRegionId))
             .Concat((scenario.FoodMarket?.Links ?? []).Select(link => (link.FromRegionId, link.ToRegionId)))
             .Concat((scenario.Tourism?.Links ?? []).Select(link => (link.FromRegionId, link.ToRegionId)))
             .Concat((scenario.PublicServices?.HealthcareLinks ?? []).Select(link => (link.ResidenceRegionId, link.ProviderRegionId)))
-            .Where(link => regionsById.ContainsKey(link.Item1) && regionsById.ContainsKey(link.Item2)).ToArray();
+            .Where(link => regionsById.ContainsKey(link.Item1) && regionsById.ContainsKey(link.Item2));
         var countryLinks = links.Select(link => (_countries[regionsById[link.Item1].Country].Id,
                 _countries[regionsById[link.Item2].Country].Id))
             .Concat((scenario.Security?.Disputes ?? []).Where(d => d.SideA != d.SideB).Select(dispute => (dispute.SideA, dispute.SideB)))
@@ -59,17 +67,14 @@ internal sealed class RandomEventCalendar
         {
             ["region"] = _regionalTargets,
             ["country"] = _countries,
-            ["regionPair"] = Pairs(links, regionsById),
-            ["pair"] = Pairs(countryLinks, countriesById),
-            ["diplomacy"] = scenario.Security is null ? [] : Pairs(
-                from first in _countries
-                from second in _countries
-                where string.CompareOrdinal(first.Id, second.Id) < 0
-                select (first.Id, second.Id), countriesById),
+            ["regionPair"] = scopes.Contains("regionPair") ? Pairs(links, regionsById) : [],
+            ["pair"] = scopes.Contains("pair") ? Pairs(countryLinks, countriesById) : [],
+            ["diplomacy"] = scenario.Security != null && scopes.Contains("diplomacy") ? DiplomaticPairs(_countries) : [],
             ["world"] = [Target.Create("world", -1)],
         };
-        _targetIndex = _targets.SelectMany(group => group.Value.Select(target => (group.Key, target)))
-            .ToDictionary(item => (item.Key, item.target.Id), item => item.target);
+        _targetIndex = new(_targets.Values.Sum(items => items.Length));
+        foreach (var (scope, targets) in _targets)
+            foreach (var target in targets) _targetIndex.Add((scope, target.Id), target);
         _harvest = (scenario.FoodMarket?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         _authoredHarvests = (scenario.SeasonalHarvestShortfalls ?? []).Select(item => (item.CountryId, item.Month))
             .Concat((scenario.HarvestWeather?.ObservedHarvests ?? []).Select(item => (item.CountryId, item.Month))).ToHashSet();
@@ -77,16 +82,9 @@ internal sealed class RandomEventCalendar
         _visitorSeason = (scenario.Tourism?.Destinations ?? []).Where(item => destinations.Contains(item.RegionId))
             .ToDictionary(item => item.RegionId,
                 item => Enumerable.Range(1, 12).MaxBy(month => item.SeasonWeights[month - 1]), StringComparer.Ordinal);
-        _services = (scenario.PublicServices?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         _banking = (scenario.Banking ?? []).Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
         _ports = (scenario.CivilTransport?.Terminals ?? []).Where(item => item.Mode == "port")
             .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
-        var admissions = _services.Values.Where(item => item.Education is not null)
-            .Select(item => item.AdmissionMonth ?? scenario.PublicServices!.AdmissionMonth).Distinct().Count();
-        _rules = [.. (scenario.RandomEvents ?? []).Where(item => item.Runtime is not null)
-            .OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => (item, Hash(item.Id), MonthlyChance(item, admissions)))
-            .Where(item => item.Item3 > 0)];
-        _definitions = _rules.ToDictionary(item => item.Definition.Id, item => item.Definition, StringComparer.Ordinal);
     }
 
     private static double MonthlyChance(EventDefinition item, int admissions)
@@ -386,15 +384,40 @@ internal sealed class RandomEventCalendar
     private static DateOnly AddMonths(DateOnly date, int months) =>
         date.AddMonths(Math.Min(months, (9999 - date.Year) * 12 + 12 - date.Month));
 
-    private static Target[] Pairs(IEnumerable<(string, string)> pairs, Dictionary<string, Target> lookup) =>
-        [.. pairs.Where(pair => pair.Item1 != pair.Item2)
-            .Select(pair => string.CompareOrdinal(pair.Item1, pair.Item2) < 0 ? pair : (pair.Item2, pair.Item1))
-            .Distinct().OrderBy(pair => pair.Item1, StringComparer.Ordinal).ThenBy(pair => pair.Item2, StringComparer.Ordinal)
-            .Select(pair => lookup[pair.Item1] with
-            {
-                Id = BilateralDiplomacy.Key(pair.Item1, pair.Item2), Hash = Hash(BilateralDiplomacy.Key(pair.Item1, pair.Item2)),
-                Other = lookup[pair.Item2],
-            })];
+    private static Target Pair(Target first, Target second)
+    {
+        var key = BilateralDiplomacy.Key(first.Id, second.Id);
+        return first with { Id = key, Hash = Hash(key), Other = second };
+    }
+
+    // Diplomatic events cover all unordered pairs, even without trade links.
+    // Sorting the countries once preserves the original two-key event order.
+    private static Target[] DiplomaticPairs(Target[] countries)
+    {
+        var ordered = countries.OrderBy(c => c.Id, StringComparer.Ordinal).ToArray();
+        var result = new Target[ordered.Length * (ordered.Length - 1) / 2];
+        var next = 0;
+        for (var i = 0; i < ordered.Length; i++)
+            for (var j = i + 1; j < ordered.Length; j++) result[next++] = Pair(ordered[i], ordered[j]);
+        return result;
+    }
+
+    private static Target[] Pairs(IEnumerable<(string, string)> pairs, Dictionary<string, Target> lookup)
+    {
+        var distinct = new HashSet<(string First, string Second)>();
+        foreach (var (a, b) in pairs)
+            if (a != b) distinct.Add(string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a));
+        var ordered = distinct.ToArray();
+        Array.Sort(ordered, static (a, b) =>
+        {
+            var first = string.CompareOrdinal(a.First, b.First);
+            return first != 0 ? first : string.CompareOrdinal(a.Second, b.Second);
+        });
+        var result = new Target[ordered.Length];
+        for (var i = 0; i < ordered.Length; i++)
+            result[i] = Pair(lookup[ordered[i].First], lookup[ordered[i].Second]);
+        return result;
+    }
 
     internal static uint Hash(string value) => Append(2166136261u, value);
 

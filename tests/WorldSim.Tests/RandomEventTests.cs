@@ -164,6 +164,23 @@ public sealed class RandomEventTests
     }
 
     [Fact]
+    public void DiplomaticPairsKeepTheirOrderAndBothActorsWhenTheRosterIsReversed()
+    {
+        var lab = Laboratory.Value;
+        var exchange = Certain("archival_documents_exchange");
+        var scenario = lab with
+        {
+            Countries = [.. lab.Countries.OrderByDescending(c => c.Id, StringComparer.Ordinal)],
+            RandomEvents = [exchange with { Runtime = exchange.Runtime! with { Conditions = [] } }]
+        };
+        var engine = new WorldEngine(scenario);
+        var next = Advance(engine, engine.Create(), 31);
+        var exchanges = next.Events.Where(e => e.Type == "random_archival_documents_exchange");
+        Assert.Equal(["ARV+LYD", "ARV+VES", "LYD+VES"],
+            exchanges.Select(e => $"{e.CountryId}+{e.PartnerCountryId}"));
+    }
+
+    [Fact]
     public void DiplomaticEventsChangeBothDirectionsForAnUnconnectedPairAndSaveTheNewScores()
     {
         var lab = Laboratory.Value;
