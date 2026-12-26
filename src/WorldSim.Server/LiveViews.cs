@@ -20,20 +20,31 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         Math.Clamp(configuration.GetValue("LiveViews:CacheMiB", 192), 16, 1024) * 1024L * 1024;
     private readonly long _budget = Budget(configuration);
     private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget(configuration) });
+    private readonly ConcurrentDictionary<Guid, Key> _baselines = new();
     private readonly ConcurrentDictionary<Key, Lazy<Task<Frame>>> _building = new();
     private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null, string? Panel = null);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
     private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool, bool), Lazy<Task<byte[]>>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
-        public Lazy<byte[]> Body { get; } = new(() =>
+        private readonly Lock _encoding = new();
+
+        public byte[] Body(MemoryCache cache)
         {
-            using var timing = BackendMetrics.Time("view.full.serialize");
-            return JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web);
-        });
-        // Reserve headroom for the projection and a possible full response.
+            if (cache.TryGetValue(Token, out byte[]? body)) return body!;
+            lock (_encoding)
+            {
+                if (cache.TryGetValue(Token, out body)) return body!;
+                using var timing = BackendMetrics.Time("view.full.serialize");
+                var bytes = JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web);
+                return cache.Set(Token, bytes, Payload(bytes));
+            }
+        }
+
+        // Charge only the projection here. All selections in a revision share
+        // the journeys and their path entries refer to common atlas endpoints.
         public long Weight => 1_100_000L + View.Countries.Count * 3200L +
-            View.MilitaryMarkers.Count * 900L + View.Journeys.Sum(j => 740L + j.Path.Count * 160L) +
+            View.MilitaryMarkers.Count * 900L + View.Journeys.Sum(j => 320L + j.Path.Count * 16L) +
             View.Countries.Sum(c => (c.EconomyReport?.Links?.Series.Count ?? 0) * 280L +
                 (c.Politics?.Parties.Length ?? 0) * 3600L) +
             (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
@@ -42,6 +53,13 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             (View.PassengerRoutes.Count + View.HealthcareRoutes.Count) * 1200L +
             (View.RegionValues?.Count ?? 0) * 120L + View.Countries.Sum(c => c.Regions.Count * 18_000L);
     }
+
+    // Drop a regenerable body before the baseline it was derived from. A
+    // delta-only observer never needs to hold a full JSON response per step.
+    private static MemoryCacheEntryOptions Payload(byte[] bytes) =>
+        new MemoryCacheEntryOptions().SetSize(bytes.LongLength + bytes.LongLength / 3 + 256)
+            .SetPriority(CacheItemPriority.Low)
+            .SetSlidingExpiration(TimeSpan.FromSeconds(30));
 
     // Share compressed responses only for the lifetime of the public JSON.
     // Let ASP.NET negotiate the encoding and enforce its HTTPS policy.
@@ -97,24 +115,39 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         {
             if (_cache.TryGetValue(k, out Frame? recent)) return recent!;
             var frame = new Frame(Guid.NewGuid(), await Compute("projection", build));
-            var life = TimeSpan.FromMinutes(2);
-            var weight = frame.Weight;
-            if (weight + 512 > _budget) return frame;
-            var options = new MemoryCacheEntryOptions().SetSize(weight).SetSlidingExpiration(life);
-            _cache.Set(k, frame, options);
+            var weight = frame.Weight + 512;
+            if (weight > _budget) return frame;
             // MemoryCache rejects the triggering entry before evicting old ones.
             // Give the newest view one more chance, without growing the budget.
-            if (!_cache.TryGetValue(k, out _))
+            if (!Store(k, frame, weight))
             {
                 _cache.Compact(0.15);
-                _cache.Set(k, frame, options);
-                if (!_cache.TryGetValue(k, out _)) return frame;
+                // Eviction of the first attempt can finish after the retry.
+                frame = new Frame(Guid.NewGuid(), frame.View);
+                Store(k, frame, weight);
             }
-            _cache.Set(frame.Token, k, new MemoryCacheEntryOptions().SetSize(512).SetSlidingExpiration(life));
             return frame;
         }));
         try { return await pending.Value; }
         finally { _building.TryRemove(new KeyValuePair<Key, Lazy<Task<Frame>>>(key, pending)); }
+    }
+
+    private bool Store(Key key, Frame frame, long weight)
+    {
+        // A live step can outlast the idle timeout. Retain its public baseline
+        // under the size limit and evict its token together with the projection.
+        var options = new MemoryCacheEntryOptions().SetSize(weight);
+        if (key.Scope.Archive != null) options.SetSlidingExpiration(TimeSpan.FromMinutes(2));
+        options.RegisterPostEvictionCallback(static (_, value, _, state) =>
+        {
+            if (value is Frame evicted)
+                ((ConcurrentDictionary<Guid, Key>)state!).TryRemove(evicted.Token, out _);
+        }, _baselines);
+        _baselines[frame.Token] = key;
+        _cache.Set(key, frame, options);
+        if (_cache.TryGetValue(key, out Frame? stored) && ReferenceEquals(stored, frame)) return true;
+        _baselines.TryRemove(frame.Token, out _);
+        return false;
     }
 
     private ValueTask<Frame> Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
@@ -130,9 +163,11 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     public async ValueTask<(Guid Token, byte[]? Patch)> OverviewUpdateAsync(WorldRunner runner, RunState run, double achieved, Guid previous)
     {
         var scope = new Scope(run.BranchId, null, null, Layers.Forces, null, true);
+        Frame? basis = null;
+        if (_baselines.TryGetValue(previous, out var old) && old.Scope == scope)
+            _cache.TryGetValue(old, out basis);
         var current = await Project(runner, run, achieved, new(scope, run.World.Revision, run.Paused, run.Speed));
-        if (current.Token == previous || !_cache.TryGetValue(previous, out Key? old) || old!.Scope != scope ||
-            !_cache.TryGetValue(old, out Frame? basis) || basis!.Token != previous)
+        if (current.Token == previous || basis == null || basis.Token != previous)
             return (current.Token, null);
         return (current.Token, await Patch(basis, current, countryFields: true, journeys: true));
     }
@@ -158,7 +193,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if ((since ?? fromView) is Guid token)
         {
             reason = "missing";
-            if (_cache.TryGetValue(token, out Key? previousKey) && previousKey != null)
+            if (_baselines.TryGetValue(token, out var previousKey))
             {
                 if (previousKey.Scope.Branch != scope.Branch || previousKey.Scope.Archive != scope.Archive ||
                     !fromView.HasValue && previousKey.Scope != scope) reason = "scope";
@@ -184,7 +219,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
                 !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1", headers["X-Journey-Fields"] == "1",
                 headers["X-Nested-Fields"] == "1");
             reason = "size";
-            if (!current.Body.IsValueCreated || diff.Length < current.Body.Value.Length)
+            if (!_cache.TryGetValue(current.Token, out byte[]? body) || diff.Length < body!.Length)
             {
                 Interlocked.Increment(ref BackendMetrics.Patches);
                 return Json(response, diff, monthly);
@@ -192,7 +227,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         }
         response.Headers["X-View-Full"] = reason;
         BackendMetrics.RecordFull(reason);
-        return Json(response, current.Body.Value, monthly);
+        return Json(response, current.Body(_cache), monthly);
     }
 
     private async ValueTask<byte[]> Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false, bool nested = false)
@@ -205,8 +240,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             // entry between the first cache check and GetOrAdd.
             if (_cache.TryGetValue(pair, out byte[]? ready)) return ready!;
             var bytes = await Compute("patch", () => Diff(old, current, countryFields, spans, journeys, nested));
-            return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + bytes.Length / 3 + 256)
-                .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
+            return _cache.Set(pair, bytes, Payload(bytes));
         }));
         try { return await pending.Value; }
         finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool, bool), Lazy<Task<byte[]>>>(pair, pending)); }
@@ -535,6 +569,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     public void Dispose()
     {
         _cache.Dispose();
+        _baselines.Clear();
         _slots.Dispose();
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using WorldSim.Application;
 using WorldSim.Core;
 
@@ -42,28 +43,49 @@ internal static class SecurityViews
     public static IReadOnlyList<JourneyView> Journeys(Scenario scenario, WorldState world,
         IReadOnlyDictionary<string, RouteEndpoint> territories)
     {
-        RouteEndpoint Point(string id)
+        // A convoy can share most of its waypoints. Land and sea coordinates
+        // for the same coastal region must remain distinct.
+        Dictionary<string, RouteEndpoint>? marine = null;
+        RouteEndpoint Point(string id, bool navy)
         {
-            if (territories.TryGetValue(id, out var region)) return region;
-            var sea = SeaRegionAt(scenario, id)!;
-            return new(id, sea.Name, sea.Longitude, sea.Latitude);
+            if (navy && marine?.TryGetValue(id, out var known) == true) return known;
+            if (!territories.TryGetValue(id, out var region))
+            {
+                var sea = SeaRegionAt(scenario, id)!;
+                region = new(id, sea.Name, sea.Longitude, sea.Latitude);
+            }
+            if (!navy) return region;
+            marine ??= new(StringComparer.Ordinal);
+            return marine[id] = CoastalPoint(scenario, region);
         }
         var result = new List<JourneyView>();
+        Dictionary<string, double>? rates = null;
         foreach (var force in world.Security?.Defense ?? [])
+        {
+            CountryDefinition? country = null;
+            var rate = 0d;
             foreach (var group in force.Composition?.Formations ?? [])
             {
                 if (group.Movement is not { } move) continue;
-                var country = scenario.Countries.First(item => item.Id == force.CountryId);
-                var rate = world.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
+                if (country == null)
+                {
+                    country = ScenarioIndex.For(scenario).Countries[force.CountryId];
+                    rates ??= world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar, StringComparer.Ordinal);
+                    rate = rates[country.CurrencyId];
+                }
                 var route = move.Route is { Length: > 0 } path ? path : [group.RegionId];
-                var leg = move.LegIndex < route.Length && route[move.LegIndex] == group.RegionId
+                var leg = (uint)move.LegIndex < route.Length && route[move.LegIndex] == group.RegionId
                     ? move.LegIndex : Math.Max(0, route.IndexOf(group.RegionId));
-                RouteEndpoint Waypoint(string id) => group.Branch == MilitaryBranch.Navy ? CoastalPoint(scenario, Point(id)) : Point(id);
+                var navy = group.Branch == MilitaryBranch.Navy;
+                var points = new RouteEndpoint[route.Length];
+                for (var i = 0; i < points.Length; i++) points[i] = Point(route[i], navy);
+                var destination = route[^1] == move.DestinationRegionId ? points[^1] : Point(move.DestinationRegionId, navy);
                 result.Add(new(move.OrderId, country.Id, country.Name, group.Id, group.Branch, group.Personnel, move.Purpose,
-                    route.Select(Waypoint).ToArray(), Waypoint(move.DestinationRegionId), leg, move.LegProgress, move.DistanceKm,
+                    points, destination, leg, move.LegProgress, move.DistanceKm,
                     move.Mode, move.Waiting, move.WaitingDays, world.Date.DayNumber - (move.StartedOn ?? world.Date).DayNumber,
                     move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? []));
             }
+        }
         return result;
     }
 
@@ -242,8 +264,12 @@ internal static class SecurityViews
         string LocationName(string location) => regions.GetValueOrDefault(location)?.Name ?? SeaRegionAt(scenario, location)?.Name ?? location;
     }
 
+    private static readonly ConditionalWeakTable<FormationNetwork, Dictionary<string, SeaRegion>> Seas = new();
+
     private static SeaRegion? SeaRegionAt(Scenario scenario, string id) =>
-        (scenario.Security?.FormationNetwork?.SeaRegions ?? []).FirstOrDefault(item => item.Id == id);
+        scenario.Security?.FormationNetwork is { SeaRegions.Length: > 0 } map
+            ? Seas.GetValue(map, static n => n.SeaRegions!.Value.DistinctBy(r => r.Id)
+                .ToDictionary(r => r.Id, StringComparer.Ordinal)).GetValueOrDefault(id) : null;
 
     private static IEnumerable<object> CarrierGroups(MilitaryCompositionState? roster, Func<string, string> name, string? regionId = null)
     {
