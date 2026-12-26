@@ -714,7 +714,11 @@ function drawNuclearReserves() {
   reserveMarkers = next
 }
 
-const journeyMarkers = new Map<string, { marker: Marker; item: Journey }>()
+type JourneyMarker = {
+  marker: Marker; item: Journey; language: string; selected: boolean; column: number; atBattle: boolean
+}
+const journeyMarkers = new Map<string, JourneyMarker>()
+const journeyColors = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }
 const journeyLines = new RouteSource()
 const foodLines = new RouteSource()
 const shipping = new RouteSource()
@@ -765,8 +769,10 @@ function drawJourneys() {
   cancelAnimationFrame(journeyFrame)
   const items = journeyLayout.value
   const view = map
-  const onScreen = intersectsViewport(map)
   const moving = canAnimate()
+  const onScreen = moving ? intersectsViewport(map) : undefined
+  const language = prefs.language
+  const selection = props.activeJourney
   const active = new Set(items.map(({ item }) => item.id))
   for (const [id, entry] of journeyMarkers) {
     if (!active.has(id)) {
@@ -776,13 +782,14 @@ function drawJourneys() {
   }
   const transitions: ((fraction: number) => void)[] = []
   for (const { item, current, next, lon, latitude, column, atBattle } of items) {
-    const selected = props.activeJourney === item.id
-    const color = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }[item.purpose]
+    const id = item.id
+    const selected = selection === id
+    const color = journeyColors[item.purpose]
     const here = { longitude: ((lon + 540) % 360) - 180, latitude }
-    const width = selected ? 5 : 2.5, opacity = !props.activeJourney || selected ? 1 : .45
-    const end = routePosition(current, next, 1)
-    journeyLines.journey(item.id, item.path, item.legIndex, here, { color, width, opacity })
-    let entry = journeyMarkers.get(item.id)
+    const width = selected ? 5 : 2.5, opacity = !selection || selected ? 1 : .45
+    journeyLines.journey(id, item.path, item.legIndex, here, { color, width, opacity })
+    let entry = journeyMarkers.get(id)
+    const previous = entry?.item
     if (!entry) {
       const button = document.createElement('button')
       button.type = 'button'
@@ -790,29 +797,47 @@ function drawJourneys() {
       button.append(document.createElement('span'))
       button.addEventListener('click', event => {
         event.stopPropagation()
-        const journey = props.journeys.find(j => j.id === item.id)
+        const journey = props.journeys.find(j => j.id === id)
         if (journey) emit('journey', journey)
       })
       const marker = new Marker({ element: button }).setLngLat([lon, latitude]).addTo(map)
-      entry = { marker, item }
-      journeyMarkers.set(item.id, entry)
+      entry = { marker, item, language, selected, column, atBattle }
+      journeyMarkers.set(id, entry)
     }
-    const { marker, item: previous } = entry
+    const { marker } = entry
     const button = marker.getElement()
-    button.style.setProperty('--stack', String(column))
-    const title = [displayCountry({ id: item.countryId, name: item.country }), t(item.branch), t(item.purpose), localPlace(current.name) + ' → ' + localPlace(item.destination.name),
-      t(item.waiting ?? item.mode ?? '')].filter(Boolean).join(' · ')
-    if (button.title !== title) button.title = title
-    const label = t('Inspect journey') + ' · ' + title
-    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
-    button.classList.toggle('selected', selected)
-    button.style.setProperty('--journey-color', color)
-    button.classList.toggle('waiting', !!item.waiting)
-    button.classList.toggle('at-battle', atBattle)
-    const arrow = button.firstElementChild as HTMLElement
-    arrow.style.transform = item.waiting ? '' : 'rotate(' + Math.atan2(current.latitude - end[1], end[0] - current.longitude) + 'rad)'
-    if (moving && onScreen(current, next) && previous.reroutes === item.reroutes &&
-      previous.legIndex === item.legIndex && previous.legProgress < item.legProgress) {
+    // A movement step usually changes only the position. Reuse the label
+    // and arrow even when the journey object was replaced by a live patch.
+    if (!previous || entry.language !== language || previous.countryId !== item.countryId || previous.country !== item.country ||
+      previous.branch !== item.branch || previous.purpose !== item.purpose || previous.waiting !== item.waiting ||
+      previous.mode !== item.mode || previous.destination.name !== item.destination.name || previous.path[previous.legIndex]?.name !== current.name) {
+      const title = [displayCountry({ id: item.countryId, name: item.country }), t(item.branch), t(item.purpose), localPlace(current.name) + ' → ' + localPlace(item.destination.name),
+        t(item.waiting ?? item.mode ?? '')].filter(Boolean).join(' · ')
+      button.title = title
+      button.setAttribute('aria-label', t('Inspect journey') + ' · ' + title)
+      entry.language = language
+    }
+    if (!previous || entry.column !== column) button.style.setProperty('--stack', String(column))
+    if (!previous || entry.selected !== selected) button.classList.toggle('selected', selected)
+    if (previous?.purpose !== item.purpose) button.style.setProperty('--journey-color', color)
+    if (!previous || !!previous.waiting !== !!item.waiting) button.classList.toggle('waiting', !!item.waiting)
+    if (!previous || entry.atBattle !== atBattle) button.classList.toggle('at-battle', atBattle)
+    if (!previous || previous.path !== item.path || previous.legIndex !== item.legIndex || !!previous.waiting !== !!item.waiting) {
+      const end = routePosition(current, next, 1)
+      const arrow = button.firstElementChild as HTMLElement
+      arrow.style.transform = item.waiting ? '' : 'rotate(' + Math.atan2(current.latitude - end[1], end[0] - current.longitude) + 'rad)'
+    }
+    entry.column = column
+    entry.selected = selected
+    entry.atBattle = atBattle
+    entry.item = item
+    if (!previous) continue
+    // Read the rendered position because an interrupted animation can
+    // leave the marker between two snapshots, even on an unchanged leg.
+    const position = marker.getLngLat()
+    if (position.lat === latitude && (position.lng - lon) % 360 === 0) continue
+    if (onScreen && previous.reroutes === item.reroutes &&
+      previous.legIndex === item.legIndex && previous.legProgress < item.legProgress && onScreen(current, next)) {
       const start = previous.legProgress
       // HTML markers snap to whole CSS pixels. Keep exact geographic
       // coordinates for future zooms, but skip invisible intermediate steps.
@@ -822,7 +847,6 @@ function drawJourneys() {
         transitions.push(t => marker.setLngLat(routePosition(current, next, start + t * (item.legProgress - start))))
       } else marker.setLngLat([lon, latitude])
     } else marker.setLngLat([lon, latitude])
-    entry.item = item
   }
   const source = map.getSource<GeoJSONSource>('journeys')
   if (source) {
