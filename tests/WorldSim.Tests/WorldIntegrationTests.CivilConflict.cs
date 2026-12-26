@@ -8,6 +8,61 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void DisplacementUsesTheCurrentPopulationLedgersAndExcludesAllVisitingRefugees()
+    {
+        var date = Scenario.Start;
+        var regions = Scenario.Countries.SelectMany(c => c.Regions).Where(r => r.Population > 1000).Take(3).ToArray();
+        var origin = regions[0];
+        var id = origin.Id;
+        var impacts = new ConflictImpacts(Scenario,
+            [new(id, 0, 0, 0, "Test", new(regions[1].Id, 500, 0, 500))]);
+        var state = new SecurityState([], [],
+            [new("front", date, "Active", 0, 0, 1, null, "", Intensity: BattleIntensity.High, RegionId: id)],
+            VitalBalances: [new(id, 10, 3, 0, 0, 0, 0, date)]);
+        var moves = new MigrationState(date, [new(id, 0, origin.Population - 100, 0, 0)], [],
+            [new(regions[1].Id, id, 11, 0, 0), new(regions[2].Id, id, 17, 0, 0)]);
+        int Away(SecurityState security, MigrationState? migration)
+        {
+            var events = ImmutableArray.CreateBuilder<WorldEvent>();
+            var result = impacts.Accumulate(security, date, migration, events, security);
+            return Assert.Single(result.Displacement!.Value).Away;
+        }
+
+        // 100 residents plus seven net births, less two groups of visitors
+        // and the one resident kept at home by the displacement model.
+        Assert.Equal(78, Away(state, moves));
+        Assert.Equal(78, Away(state, moves));
+        Assert.Equal(106, Away(state, moves with { Refugees = [] }));
+        Assert.Equal(71, Away(state with { VitalBalances = null }, moves));
+        Assert.Equal(128, Away(state, moves with { Regions = [moves.Regions[0] with { TotalArrivals = 50 }] }));
+        Assert.Equal(500, Away(state, null));
+        Assert.Equal(78, Away(state, moves));
+    }
+
+    [Fact]
+    public void DailyExposureCanKeepAnOlderCauseWithoutChargingThatWarAgain()
+    {
+        var date = Scenario.Start.AddDays(10);
+        var region = Scenario.Countries.Single(c => c.Id == "USA").Regions[0].Id;
+        var earlier = new DisputeState("earlier", "", "RUS", "USA", "", "", 0, 0,
+            Scenario.Start, null, null, "", []);
+        var current = earlier with { Id = "current", SideA = "CHN" };
+        var raid = new StrategicIncident("today", date, current.Id, current.SideA, region, StrategicIncidentKind.Bombardment);
+        var prior = new StrategicIncident("yesterday", date.AddDays(-1), earlier.Id, earlier.SideA, region, StrategicIncidentKind.Bombardment);
+        var state = new SecurityState([], [earlier, current], [],
+            CivilianImpacts: [new(region, 2, [], IncidentCauseId: prior.Id)],
+            StrategicHistory: [new(prior, prior.Id, AirRaid: new(2, 0, 35)), new(raid, raid.Id, AirRaid: new(2, 1, 35))]);
+        var impacts = new ConflictImpacts(Scenario, [new(region, .4, .5, 15, "Test")]);
+        var result = impacts.Accumulate(state, date, null, ImmutableArray.CreateBuilder<WorldEvent>(), state);
+        var account = Assert.Single(result.CivilianImpacts!.Value);
+        Assert.Equal(3, account.WeightedDays);
+        Assert.Equal(prior.Id, account.IncidentCauseId);
+        var exposure = Assert.Single(account.WarExposure!);
+        Assert.Equal(current.Id, exposure.Key);
+        Assert.Equal(1, exposure.Value);
+    }
+
+    [Fact]
     public void OverseasConflictCreatesRegionalAccountsInOrdinaryWorldSteps()
     {
         var engine = new WorldEngine(Scenario);

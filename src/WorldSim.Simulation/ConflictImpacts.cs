@@ -17,6 +17,55 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     private readonly CivilDamageNews _news = new(scenario);
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
 
+    // These three ledgers are settled monthly. A later day may still use the
+    // same arrays, while two saves with the same date can have different data.
+    private sealed class PopulationChanges(ImmutableArray<RegionalMigration> migration,
+        ImmutableArray<RegionalVitalBalance> vital, ImmutableArray<RefugeeGroup> refugees)
+    {
+        private readonly Dictionary<string, RegionalMigration> arrivals = First(migration, r => r.RegionId);
+        private readonly Dictionary<string, RegionalVitalBalance> births = First(vital, r => r.RegionId);
+        private readonly Dictionary<string, long> visitors = Sheltered(refugees);
+
+        private static Dictionary<string, T> First<T>(ImmutableArray<T> rows, Func<T, string> key)
+        {
+            var result = new Dictionary<string, T>(rows.Length, StringComparer.Ordinal);
+            foreach (var row in rows) result.TryAdd(key(row), row);
+            return result;
+        }
+
+        private static Dictionary<string, long> Sheltered(ImmutableArray<RefugeeGroup> groups)
+        {
+            var result = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var group in groups) result[group.Shelter] = result.GetValueOrDefault(group.Shelter) + group.Away;
+            return result;
+        }
+
+        internal bool Matches(ImmutableArray<RegionalMigration> moves, ImmutableArray<RegionalVitalBalance> balances,
+            ImmutableArray<RefugeeGroup> groups) => migration == moves && vital == balances && refugees == groups;
+
+        internal long Change(string region)
+        {
+            var moves = arrivals.GetValueOrDefault(region);
+            var balance = births.GetValueOrDefault(region);
+            return (moves?.TotalArrivals ?? 0) - (moves?.TotalDepartures ?? 0) +
+                (balance?.TotalBirths ?? 0) - (balance?.TotalOrdinaryDeaths ?? 0);
+        }
+
+        internal long Visitors(string region) => visitors.GetValueOrDefault(region);
+    }
+
+    private volatile PopulationChanges? _changes;
+
+    private PopulationChanges Changes(MigrationState? migration, SecurityState state)
+    {
+        var moves = migration?.Regions ?? [];
+        var vital = state.VitalBalances ?? [];
+        var refugees = migration?.Refugees ?? [];
+        var cached = _changes;
+        if (cached != null && cached.Matches(moves, vital, refugees)) return cached;
+        return _changes = new(moves, vital, refugees);
+    }
+
     internal static double CivilExposure(int hits, long population, double care) =>
         hits <= 0 ? 0 : Math.Sqrt(hits) * Math.Clamp(Math.Sqrt(population / 250000d), .25, 3.5) *
             (1 - .35 * Math.Clamp(care, 0, 1));
@@ -97,7 +146,11 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 BattleIds = [.. old.BattleIds.Union(group.Select(item => item.BattleId))]
             };
         }
-        foreach (var group in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
+        // Only today's incidents affect new exposure. A prior cause may
+        // still be the strongest in a region, even after a quieter raid.
+        var history = state.StrategicHistory ?? [];
+        var today = history.IsEmpty ? [] : history.Where(item => item.Incident.On == date).ToArray();
+        foreach (var group in today.Where(item =>
             (item.Mission == null || item.Mission is { Hits: > 0, Contact.Target: StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.TransportLink }) &&
             _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))
         {
@@ -125,7 +178,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 foreach (var item in group.Where(x => IncidentWeight(x) == weight))
                     Register(group.Key, weight, item.Incident.DisputeId);
             if (weight <= baseline) continue;
-            var previous = (state.StrategicHistory ?? []).FirstOrDefault(item => item.EventId == old.IncidentCauseId);
+            var previous = old.IncidentCauseId == null ? null : history.FirstOrDefault(item => item.EventId == old.IncidentCauseId);
             records[group.Key] = old with
             {
                 WeightedDays = old.WeightedDays + weight - baseline,
@@ -135,7 +188,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         }
         if (state.NuclearAffairs is { } affairs)
         {
-            foreach (var record in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
+            foreach (var record in today.Where(item =>
                 item.Incident.Kind == StrategicIncidentKind.NuclearUse && IncidentWeight(item) > 0))
             {
                 var region = record.Incident.RegionId;
@@ -206,7 +259,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         {
             // Damage to a shared network takes the daily maximum above. People are exposed
             // locally to each confirmed impact, with diminishing overlap and shelter.
-            foreach (var group in (state.StrategicHistory ?? []).Where(r => r.Incident.On == date &&
+            foreach (var group in today.Where(r =>
                 r.Incident.Kind == StrategicIncidentKind.Bombardment && IncidentWeight(r) > 0 &&
                 (r.AirRaid != null || r.MissileFlight != null)).GroupBy(r => r.Incident.RegionId))
             {
@@ -263,6 +316,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
         var movements = (state.Displacement ?? []).ToDictionary(item => item.OriginRegionId, StringComparer.Ordinal);
         var losses = (state.CivilianCasualties ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        PopulationChanges? changes = null;
         foreach (var regionId in weights.Keys.Union(movements.Keys).Union(
             (state.NuclearAffairs?.Emergencies ?? []).Select(e => e.RegionId)).ToArray())
         {
@@ -278,10 +332,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 if (host is not null) displacementPolicy = new(host, emergency.On == date ? 250 : 0, 20, 2000, 30);
             }
             if (casualtiesPolicy is null && displacementPolicy is null) continue;
-            var migrationBalance = migration?.Regions.FirstOrDefault(item => item.RegionId == entry.RegionId);
-            var vitalBalance = state.VitalBalances?.FirstOrDefault(item => item.RegionId == entry.RegionId);
-            var homePopulation = _population[entry.RegionId] + (migrationBalance?.TotalArrivals ?? 0)
-                - (migrationBalance?.TotalDepartures ?? 0) + (vitalBalance?.TotalBirths ?? 0) - (vitalBalance?.TotalOrdinaryDeaths ?? 0)
+            changes ??= Changes(migration, state);
+            var homePopulation = _population[entry.RegionId] + changes.Change(entry.RegionId)
                 - (state.ServiceDeathsByResidence?.GetValueOrDefault(entry.RegionId) ?? 0);
             var weight = direct.GetValueOrDefault(entry.RegionId);
             var ledger = movements.GetValueOrDefault(entry.RegionId);
@@ -314,8 +366,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             ledger ??= new(entry.RegionId, policy.HostRegionId);
             // Refugees temporarily staying here already have a separate home and
             // a migration balance. Do not enrol them in another displacement.
-            foreach (var camp in migration?.Refugees ?? [])
-                if (camp.Shelter == entry.RegionId) homePopulation -= camp.Away;
+            homePopulation -= changes.Visitors(entry.RegionId);
             var limit = (int)Math.Min(policy.ShelterCapacity,
                 Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
             // Sustained fighting makes evacuation more likely than a single strike.
@@ -335,12 +386,14 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         }
         if (scenario.Id == "world-2000")
         {
+            var strikes = today.Where(r => IncidentWeight(r) > 0)
+                .ToLookup(r => r.Incident.RegionId, r => r.Incident.DisputeId, StringComparer.Ordinal);
             foreach (var (region, weight) in weights)
             {
                 if (weight <= 0 || !records.TryGetValue(region, out var item)) continue;
                 var reports = (item.Reports ?? []).Where(r => r.On == date).Select(r => r.DisputeId)
-                    .Concat((state.StrategicHistory ?? []).Where(r => r.Incident.RegionId == region &&
-                        r.Incident.On == date && IncidentWeight(r) > 0).Select(r => r.Incident.DisputeId)).ToHashSet();
+                    .Concat(strikes[region]).ToHashSet();
+                if (reports.Count == 0 && !days.Contains(region)) continue;
                 var fronts = days[region].Select(d => d.BattleId).ToHashSet();
                 var wars = state.Disputes.Where(w => w.WarSince != null &&
                     (reports.Contains(w.Id) || w.Battles.Any(b => fronts.Contains(b.Id))))
