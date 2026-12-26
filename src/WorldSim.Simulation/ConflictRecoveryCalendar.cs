@@ -184,7 +184,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
         var cohorts = state.ServiceRecovery;
-        ImmutableArray<ServiceRecoveryCohort>.Builder? appended = null;
+        // Keep only today's admissions in the growing buffer. A long campaign
+        // can already have tens of thousands of cases awaiting a decision.
+        List<ServiceRecoveryCohort>? appended = null;
         var roster = state.Defense.Select((f, i) => (f.CountryId, i)).ToDictionary(x => x.CountryId, x => x.i);
         var serviceDeaths = state.ServiceDeathsByResidence;
         Dictionary<string, long>? presence = null;
@@ -359,7 +361,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 {
                     if (count == 0) return;
                     var due = date.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - date.DayNumber));
-                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch, due,
+                    (appended ??= []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
                         count, count, 0, 0, status, WarId: status == "captive" ? episode?.ActiveWarId ?? episode?.Id ?? CapturingWar(state, rule) : null,
                         Battle: status == "captive" ? battle : null));
                 }
@@ -375,7 +377,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var critical = episode == null || injured == 0 ? 0 : (int)Math.Floor(injured * LateMortality(strain, care) +
                     RandomEventCalendar.Sample(scenario.EventSeed, date, "late mortality", id));
                 if (critical > 0)
-                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch,
+                    (appended ??= []).Add(new(id, rule.CountryId, residence, rule.Branch,
                         date.AddDays(Math.Min(7, DateOnly.MaxValue.DayNumber - date.DayNumber)), critical, 0, 0, 0,
                         "critical", WarId: episode!.ActiveWarId ?? episode.Id, Origin: claim?.Cause,
                         Battle: battle, InjuryMonth: battle == null ? null : new DateOnly(date.Year, date.Month, 1)));
@@ -409,10 +411,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     if (light > 0)
                     {
                         var earlier = date.AddDays(Math.Max(0, (due.DayNumber - date.DayNumber) / 3));
-                        (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch,
+                        (appended ??= []).Add(new(id, rule.CountryId, residence, rule.Branch,
                             earlier, light, light, 0, 0, "minor"));
                     }
-                    (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch, due,
+                    (appended ??= []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
                         treated - light, eligible - light, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths,
                         DisabilityCases: disability));
                 }
@@ -472,7 +474,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         {
             Defense = defense.ToImmutable(),
             ServiceLosses = [.. losses.Values],
-            ServiceRecovery = appended?.ToImmutable() ?? cohorts,
+            ServiceRecovery = appended == null ? cohorts : (cohorts ?? []).AddRange(appended),
             ServiceDeathsByResidence = serviceDeaths
         } : state;
     }
@@ -483,22 +485,26 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         if (state.ServiceRecovery is not { IsEmpty: false } cohorts) return state;
         // Preserve the ledger's insertion order, including overdue cohorts and
         // releases brought forward by an exchange on this very day.
-        var firstDue = cohorts.Length;
+        var firstDue = -1;
+        var due = 0;
+        var reviewed = false;
         for (var i = 0; i < cohorts.Length; i++)
         {
-            if (cohorts[i] is { Status: "captive", WarId: not null })
+            if (!reviewed && cohorts[i] is { Status: "captive", WarId: not null })
             {
+                // This is the first entry an exchange can affect. Count the
+                // released portion here and any split remainder at the tail.
                 cohorts = Exchange(state, cohorts, date, events);
-                firstDue = 0;
-                while (firstDue < cohorts.Length && cohorts[firstDue].DueOn > date) firstDue++;
-                break;
+                reviewed = true;
             }
-            if (cohorts[i].DueOn <= date && firstDue == cohorts.Length) firstDue = i;
+            if (cohorts[i].DueOn > date) continue;
+            if (firstDue < 0) firstDue = i;
+            due++;
         }
-        if (firstDue == cohorts.Length) return state;
+        if (firstDue < 0) return state;
         var forces = state.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var accounts = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
-        var remaining = ImmutableArray.CreateBuilder<ServiceRecoveryCohort>(cohorts.Length - 1);
+        var remaining = ImmutableArray.CreateBuilder<ServiceRecoveryCohort>(cohorts.Length - due);
         remaining.AddRange(cohorts.AsSpan(0, firstDue));
         ImmutableArray<VeteranBenefitCohort>.Builder? benefits = null;
         List<ServiceRecoveryCohort>? fatalities = null;
@@ -579,7 +585,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         {
             Defense = [.. state.Defense.Select(item => forces[item.CountryId])],
             ServiceLosses = [.. accounts.Values],
-            ServiceRecovery = remaining.ToImmutable(),
+            ServiceRecovery = remaining.MoveToImmutable(),
             VeteranBenefits = benefits?.ToImmutable() ?? state.VeteranBenefits
         };
     }

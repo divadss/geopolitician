@@ -100,6 +100,39 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RecoveryProcessesAPartialExchangeAndKeepsTheRemainderInLedgerOrder()
+    {
+        var world = February.Value;
+        var date = new DateOnly(2000, 2, 1);
+        var war = new DisputeState("war", "War", "RUS", "UKR", "", "", 0, 0, date.AddMonths(-1), null, null, "", [],
+            MediationOfferedOn: date);
+        var captive = new ServiceRecoveryCohort("left", "RUS", "home", MilitaryBranch.Land, date.AddDays(40),
+            11, 9, 0, 0, "captive", WarId: "war");
+        var other = captive with { CauseId = "right", CountryId = "UKR", Personnel = 5, EligibleForService = 4 };
+        var waiting = captive with { CauseId = "waiting", Status = "recovery", WarId = null, Personnel = 2, EligibleForService = 1 };
+        var security = world.Security! with
+        {
+            Disputes = [war],
+            ServiceRecovery = [waiting, captive, other],
+            ServiceLosses = [new("RUS", MilitaryBranch.Land, 13, date, 0, 2, 2, 0, 0, Captive: 11),
+                new("UKR", MilitaryBranch.Land, 5, date, 0, 0, 0, 0, 0, Captive: 5)]
+        };
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var next = ConflictRecoveryCalendar.AdvanceServiceRecovery(security, countries, date, events);
+        var pending = next.ServiceRecovery!.Value;
+        Assert.Equal(2, pending.Length);
+        Assert.Equal(waiting, pending[0]);
+        Assert.Equal(6, pending[1].Personnel);
+        Assert.Equal(4, pending[1].EligibleForService);
+        Assert.Equal(captive.DueOn, pending[1].DueOn);
+        Assert.Equal(10, next.ServiceLosses!.Value.Sum(a => a.Released));
+        Assert.Equal(6, next.ServiceLosses.Value.Sum(a => a.Captive));
+        Assert.Same(next, ConflictRecoveryCalendar.AdvanceServiceRecovery(next, countries, date, events));
+        Assert.Equal(["prisoner_exchange", "personnel_released", "personnel_released"], events.Select(e => e.Type));
+    }
+
+    [Fact]
     public void ReopeningADisputePreservesTheReleaseOfPrisonersFromItsPreviousEpisode()
     {
         var date = new DateOnly(2000, 3, 10);
