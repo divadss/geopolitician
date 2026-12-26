@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Text.Json;
 using WorldSim.Core;
 using WorldSim.Simulation;
@@ -7,48 +6,6 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
-    [Theory]
-    [InlineData("SOM")]
-    [InlineData("ALT")]
-    public void AppointedDelegatesCanConveneDuringFragmentationWithoutRestoringElections(string id)
-    {
-        var state = RegimeCountry("SOM") with { Id = id };
-        var definition = Scenario.Countries.Single(d => d.Id == "SOM") with { Id = id };
-        var date = definition.Assembly!.ConvenesOn!.Value;
-        var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var order = state.Institutions!.Government!;
-        Assert.True(order.Suspended);
-        Assert.False(ElectionCalendar.IsDue(state, definition, date.AddDays(-1)));
-        Assert.Null(ElectionCalendar.Restore(state, definition, date.AddDays(-1), null).Assembly);
-        Assert.True(ElectionCalendar.IsDue(state, definition, date));
-        var convened = ElectionCalendar.Advance(state, definition, date, events);
-        Assert.Equal(245, convened.Assembly!.Seats.Values.Sum());
-        Assert.Null(convened.Assembly.Cabinet);
-        Assert.Null(convened.ExecutiveCycle);
-        Assert.Null(convened.ElectionCycle);
-        Assert.Equal(DateOnly.MaxValue, convened.NextElection);
-        Assert.Same(order, convened.Institutions!.Government);
-        Assert.False(ElectionCalendar.IsDue(convened, definition, date));
-        Assert.Same(convened, ElectionCalendar.Advance(convened, definition, date, events));
-        Assert.Equal($"{date:yyyy-MM-dd}/legislature_convened/{id}", Assert.Single(events).Id);
-        Assert.Equal(convened.Assembly, ElectionCalendar.Restore(state, definition, date, null).Assembly);
-
-        foreach (var changed in new[]
-        {
-            order with { Authority = RegimeState.Junta },
-            order with { Authority = RegimeState.Interim, LastRevolt = date.AddDays(-1) },
-            order with { Authority = RegimeState.Interim, LastCoup = date.AddDays(-1) },
-            order with { Charter = order.Charter! with { Fragmented = false } },
-            order with { History = [new(date.AddDays(-1), "Intervention", order.Level, order.Form, RegimeState.Occupation)] }
-        })
-        {
-            var replaced = state with { Institutions = state.Institutions with { Government = changed } };
-            Assert.False(ElectionCalendar.IsDue(replaced, definition, date));
-            Assert.Same(replaced, ElectionCalendar.Advance(replaced, definition, date));
-            Assert.Null(ElectionCalendar.Restore(replaced, definition, date, null).Assembly);
-        }
-    }
-
     [Fact]
     public void RestoringAdministrationKeepsAConferenceUnderTheSameTransitionalCharter()
     {
@@ -62,6 +19,7 @@ public sealed partial class WorldIntegrationTests
         Assert.True(ElectionCalendar.IsDue(restored, definition, date));
         var delegates = ElectionCalendar.Advance(restored, definition, date);
         Assert.Equal(245, delegates.Assembly!.Seats.Values.Sum());
+        Assert.True(delegates.Assembly.Constituent);
         Assert.Null(delegates.Assembly.Cabinet);
         Assert.Null(delegates.ElectionCycle);
         Assert.Null(delegates.ExecutiveCycle);
@@ -82,12 +40,15 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(charter.System, order.System);
             Assert.Equal(charter.Crown != null, order.Monarchy);
             Assert.NotEqual("Constitutional monarchy", order.Level);
-            // ImmutableArray equality compares backing arrays. Check every
-            // persisted value, including the order of regions and lists.
-            var json = JsonSerializer.Serialize(charter);
-            var restored = Assert.IsType<ConstitutionalRules>(JsonSerializer.Deserialize<ConstitutionalRules>(json));
-            Assert.Equal(json, JsonSerializer.Serialize(restored));
-            Assert.Equal(charter.Procedure, restored.Procedure);
+            // ImmutableArray compares storage identity. Verify every serialized
+            // field and the ordering of regional and community lists after reload.
+            var stored = JsonSerializer.Serialize(charter);
+            var reloaded = Assert.IsType<ConstitutionalRules>(JsonSerializer.Deserialize<ConstitutionalRules>(stored));
+            reloaded.Validate(c.Id);
+            Assert.Equal(stored, JsonSerializer.Serialize(reloaded));
+            Assert.Equal(charter.Procedure, reloaded.Procedure);
+            Assert.Equal(charter.Form, reloaded.Form);
+            Assert.Equal(charter.Succession, reloaded.Succession);
         }
         Assert.Equal(RegimeState.Collapse, RegimeCountry("SOM").Institutions!.Government!.Authority);
         var france = RegimeCountry("FRA");

@@ -1141,6 +1141,7 @@ export interface Country extends Territory {
     caretaker: boolean
     confidenceLostOn: string | null
     provisional: boolean
+    constituent?: boolean
   } | null
   assemblyOpening: { chamber: string; date: string } | null
   safety: PublicSafety | null

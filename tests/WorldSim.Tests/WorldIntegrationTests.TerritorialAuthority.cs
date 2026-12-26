@@ -1,0 +1,124 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+using static WorldSim.Core.RegimeState;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("THA")]
+    public void TerritorialAuthorityWeightsARebelVictoryByPopulationAndRemovesLostClaims(string id)
+    {
+        var c = RegimeCountry(id);
+        var regions = c.Politics!.Regions;
+        var small = regions.MinBy(x => x.Eligible)!;
+        var signals = new PoliticalSignals(Rebellion: true, RebelProgress: 100, RebelsWon: true, Challenger: "movement",
+            Claims: [new(small.Id, "movement", 1, LocalRule.Rival)]);
+        var narrow = ReviewOrder(c, signals);
+        var order = narrow.Institutions!.Government!;
+        Assert.NotEqual(Interim, order.Authority);
+        Assert.True(order.RivalControl < 20);
+        var disputed = Assert.Single(order.Districts);
+        Assert.Equal(small.Id, disputed.Region);
+        Assert.Equal("movement", disputed.Authority);
+        Assert.True(RegimeCalendar.WorkCapacity(narrow, small.Id) < RegimeCalendar.WorkCapacity(narrow));
+        Assert.Equal(RegimeCalendar.WorkCapacity(narrow), RegimeCalendar.WorkCapacity(narrow, "outside"));
+        var resolved = ReviewOrder(narrow, new());
+        Assert.Empty(resolved.Institutions!.Government!.Districts);
+
+        var broad = ReviewOrder(c, signals with
+        {
+            Claims = [.. regions.Select(r => new RegionalClaim(r.Id, "movement", .79, LocalRule.Rival))]
+        }).Institutions!.Government!;
+        Assert.Equal(Interim, broad.Authority);
+        Assert.Equal("movement", broad.GoverningParty);
+        Assert.Empty(broad.Districts);
+    }
+
+    [Fact]
+    public void TerritorialAuthoritySettlesOnlyOneClaimAndKeepsLocalServicesWithinRevenue()
+    {
+        var country = RegimeCountry("CZE");
+        var g = country.Institutions!.Government!;
+        var region = country.Politics!.Regions[0];
+        var claims = new PoliticalSignals(Claims: [
+            new(region.Id, "west", .6, LocalRule.Rival),
+            new(region.Id, "east", .6, LocalRule.Rival),
+            new(region.Id, "south", .15, LocalRule.Rival),
+            new("missing", "north", 1, LocalRule.Rival)]);
+        var original = RegionalAuthority.Allocate(country, g, claims, g.Reviewed);
+        var opposite = RegionalAuthority.Allocate(country, g, claims with { Claims = [.. claims.Claims.Reverse()] }, g.Reviewed);
+        var one = Assert.Single(original);
+        Assert.Equal("east", one.Authority);
+        Assert.Equal(one, Assert.Single(opposite));
+        var state = g with { Districts = original };
+        var snapshot = JsonSerializer.Serialize(state, ScenarioLoader.JsonOptions);
+        var restored = JsonSerializer.Deserialize<RegimeState>(snapshot, ScenarioLoader.JsonOptions);
+        Assert.Equal(one, RegionalAuthority.Find(restored, region.Id));
+        var budget = RegionalAuthority.Settle(one, 100, 25);
+        Assert.Equal(60, budget.TaxBase, 10);
+        Assert.Equal(15, budget.Retained, 10);
+        Assert.Equal(0, budget.Unfunded);
+        var scarce = RegionalAuthority.Settle(one, 12, 100);
+        Assert.InRange(scarce.Retained, 0, 7.2);
+        Assert.Equal(60 - scarce.Retained, scarce.Unfunded, 10);
+        Assert.Equal(0, RegionalAuthority.Settle(one, -1, 200).Retained);
+        Assert.Equal(0, RegionalAuthority.Settle(one, 200, -1).Retained);
+        var administrations = RegionalAuthority.Allocate(country, state with { Authority = Collapse }, claims, g.Reviewed);
+        Assert.Equal(country.Politics.Regions.Length, administrations.Length);
+        Assert.Contains(administrations, item => item.Rule == LocalRule.Council);
+        Assert.Equal(one, RegionalAuthority.Find(state, region.Id));
+        Assert.True(RegionalAuthority.Operations(one with { Capacity = .3 }) <
+            RegionalAuthority.Operations(one with { Capacity = .8 }));
+    }
+
+    [Fact]
+    public void TerritorialAuthorityConsolidatesRealMonthlyTaxesOnceAndRestoresCentralControl()
+    {
+        var world = February.Value;
+        var country = RegimeCountry("CZE");
+        var at = world.Countries.IndexOf(country);
+        var g = country.Institutions!.Government!;
+        var region = country.Politics!.Regions.MaxBy(r => r.Eligible)!;
+        var claims = new PoliticalSignals(Claims: [new(region.Id, "local", .8, LocalRule.Rival)]);
+        var local = RegionalAuthority.Allocate(country, g, claims, world.Date);
+        world = world with { Countries = world.Countries.SetItem(at, WithOrder(country, g with { Districts = local })) };
+        var engine = new WorldEngine(Scenario);
+        var end = world.Date.AddMonths(1);
+        while (world.Date < end) world = engine.Advance(world, true);
+        var budget = world.Countries[at].Budget!;
+        var ledger = Assert.IsType<TerritorialAccounts>(budget.Local);
+        var item = Assert.Single(ledger.Regions);
+        var accounts = world.Regions.Single(r => r.Id == region.Id).Accounts!;
+        Assert.True(item.Retained > 0);
+        Assert.Equal(.8 * accounts.Production.PublicServices, item.Services, 7);
+        Assert.Equal(budget.Revenue, budget.CentralRevenue + ledger.Revenue, 7);
+        Assert.Equal(budget.PublicConsumption, budget.CentralConsumption + ledger.Services, 7);
+        Assert.True(budget.CentralRevenue >= 0);
+        Assert.True(budget.CentralConsumption >= 0);
+        Assert.Empty(world.Countries[at].Institutions!.Government!.Districts);
+        var initial = RegimeCountry("SOM");
+        Assert.All(initial.Institutions!.Government!.Districts,
+            area => Assert.NotNull(RegionalAuthority.Find(initial.Institutions.Government, area.Region)));
+        Assert.NotEmpty(initial.Institutions.Government.Districts);
+    }
+
+    [Fact]
+    public void TerritorialAuthorityUsesOpeningOppositionOnlyUnderTheSameIncumbentAndOrder()
+    {
+        var definition = Scenario.Countries.Single(c => c.Id == "AFG");
+        var c = RegimeCountry(definition.Id);
+        var opposition = WorldEngine.OpeningOpposition(definition, c);
+        Assert.Equal("Northern Alliance", opposition?.Movement);
+        Assert.Equal(opposition, WorldEngine.OpeningOpposition(definition with { Id = "other" }, c));
+        Assert.Null(WorldEngine.OpeningOpposition(definition with { Authority = null }, c));
+        Assert.Null(WorldEngine.OpeningOpposition(definition, WithOrder(c,
+            c.Institutions!.Government! with { NewConstitution = true })));
+        Assert.Null(WorldEngine.OpeningOpposition(definition, c with { NationalOffice = new(null, February.Value.Date, "Successor") }));
+    }
+}

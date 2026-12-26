@@ -109,7 +109,8 @@ internal static class CharterBallot
             if (!executive)
             {
                 var majority = size / 2 + 1;
-                var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority);
+                var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority,
+                    negative: order.Charter?.Procedure.NegativeConfidence);
                 var cabinet = negotiation.Cabinet;
                 var premier = parties.First(p => p.Id == cabinet[0]);
                 var first = order.PartyTerms == 0;

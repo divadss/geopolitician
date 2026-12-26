@@ -15,6 +15,8 @@ internal static class PoliticalCatalogLoader
 
         var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs"));
         var catalog = Read<Catalog>(directory, catalogName);
+        var authority = catalog.AuthorityFile is { } authorityFile
+            ? Read<Dictionary<string, OpeningAuthority>>(directory, authorityFile) : null;
         var charters = catalog.ConstitutionsFile is { } rulesFile
             ? Read<Dictionary<string, ConstitutionalRules>>(directory, rulesFile) : null;
         var baselines = catalog.BaselinesFile is { } file
@@ -31,6 +33,13 @@ internal static class PoliticalCatalogLoader
         var ids = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var institutionEvidence = catalog.InstitutionEvidenceFile is { } evidenceFile
             ? Read<InstitutionEvidenceCatalog>(directory, evidenceFile).Validate(scenario.Start, ids) : null;
+        if (authority != null)
+            foreach (var (id, profile) in authority)
+                if (!ids.Contains(id) || string.IsNullOrWhiteSpace(profile.Regime) || string.IsNullOrWhiteSpace(profile.Pillar) ||
+                    profile.Opposition is { } rival &&
+                    (string.IsNullOrWhiteSpace(rival.Movement) || string.IsNullOrWhiteSpace(rival.Incumbent) ||
+                     rival.Incumbent == rival.Movement || rival.Control is <= 0 or > 100 || rival.Recognition is < 0 or > 100))
+                    throw new InvalidDataException($"Invalid political authority for {id}.");
         if (charters != null)
         {
             if (!ids.SetEquals(charters.Keys)) throw new InvalidDataException("A constitutional profile is required for every opening polity.");
@@ -94,6 +103,7 @@ internal static class PoliticalCatalogLoader
                 ExecutiveElectionLaw = presidency,
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
                 Assembly = chamber,
+                Authority = authority?.GetValueOrDefault(country.Id) ?? country.Authority,
                 PoliticalBaseline = baseline ?? country.PoliticalBaseline,
                 Affiliations = affiliations?.GetValueOrDefault(country.Id) ?? country.Affiliations,
                 InstitutionEvidence = country.Institutions is null
@@ -185,7 +195,7 @@ internal static class PoliticalCatalogLoader
         Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null,
         string? AssembliesFile = null, string? AffiliationsFile = null, string? AdditionalAssembliesFile = null,
         string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null,
-        string? ConstitutionsFile = null);
+        string? ConstitutionsFile = null, string? AuthorityFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
         string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);

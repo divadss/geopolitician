@@ -102,6 +102,12 @@ internal sealed partial class PoliticalMonth
             var satisfaction = Score(.42 * memory + .36 * region.Satisfaction + .12 * (state.Society?.LivingStandard ?? region.Satisfaction) + .1 * power.Approval - 20 * (1 - region.Employment));
             var authority = Adjust(last?.Authority ?? 75, 35 + satisfaction * .45 + power.Loyalty * .24
                 - (society.Pressure?.Severity ?? 0) * 28 - local.Disagreement * .2 + (last?.Council == incumbent.Name ? 5 : last?.Mayor == incumbent.Name ? 2 : 0), .13);
+            if (RegionalAuthority.Find(state.Institutions?.Government, region.Id) is { } district)
+            {
+                var influence = district.Rule == LocalRule.Council ? district.Capacity : .22 * district.Capacity;
+                authority = Adjust(authority, 100 * influence, .23 * district.Control);
+                satisfaction = Score(satisfaction + 10 * district.Control * (district.Capacity - .55));
+            }
             var turnout = Math.Clamp(54 + .10 * power.Legitimacy + education * 7 + seniors * 14 - youth * 12 +
                 local.Disagreement * .16 + intensity * .09 + (country.Id is "AUS" or "BEL" or "BRA" ? 15 : 0)
                 + Math.Max(0, 30 - power.Competition) * .63 - (100 - authority) * .13, 22, 98);

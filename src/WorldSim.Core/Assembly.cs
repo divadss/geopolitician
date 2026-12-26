@@ -5,7 +5,19 @@ public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyPart
     string? ConveningSource = null, IReadOnlyList<EarlyElectionMotion>? EarlyElectionMotions = null,
     IReadOnlyList<NoConfidenceMotion>? NoConfidenceMotions = null, IReadOnlyList<PollReview>? PollReviews = null,
     IReadOnlyList<ChamberTransition>? ChamberTransitions = null, ConstituencyRule? Constituencies = null,
-    IReadOnlyList<ConfidenceWithdrawal>? ConfidenceWithdrawals = null);
+    IReadOnlyList<ConfidenceWithdrawal>? ConfidenceWithdrawals = null)
+{
+    // A conference of delegates may meet under a transitional charter even
+    // while elections are suspended. It cannot confer a governing mandate.
+    public bool CanConstitute(CountryState state) =>
+        state.Assembly == null && ConvenesOn != null && Opening.Cabinet == null &&
+        state.Institutions?.Government is
+        {
+            Authority: RegimeState.Collapse or RegimeState.Interim,
+            Charter.Executive: ExecutiveModel.Transitional, LastConvention: null,
+            RivalControl: < 65, PartyTerms: 0
+        };
+}
 
 public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffiliated = false,
     PartyPlatformPeriod? Platform = null);
@@ -41,7 +53,11 @@ public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout
 public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, CabinetAppointment? Pending = null, ConfidenceAgreement? Confidence = null,
     DateOnly? ConfidenceLostOn = null, bool Caretaker = false, IReadOnlyList<RegionalBallot>? Ballots = null,
-    bool Provisional = false, string? Chamber = null, DateOnly? LastConfidenceWithdrawal = null);
+    bool Provisional = false, string? Chamber = null, DateOnly? LastConfidenceWithdrawal = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Constituent { get; init; }
+}
 
 public sealed record CabinetAppointment(DateOnly Date, IReadOnlyList<string> Parties, ElectionCandidate Nominee,
     ConfidenceAgreement? Confidence = null, string? CauseId = null, bool Caretaker = false);

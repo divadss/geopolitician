@@ -75,3 +75,19 @@ U hlasování se ukládá lhůta, počet podpisů, případná podmínka účast
 - [Itálie](https://www.senato.it/istituzione/la-costituzione/parte-ii/titolo-i/sezione-ii/articolo-75) umožňuje zrušení platné úpravy po získání 500 tisíc podpisů a při účasti více než poloviny voličů. Rozpočtová, daňová a smluvní rozhodnutí jsou vyloučena.
 - [Austrálie](https://peo.gov.au/understand-our-parliament/your-questions-on-notice/questions/why-are-territory-votes-only-counted-in-the-national-majority-in-a-referendum-and-could-this-ever-change) při změně ústavy vyžaduje souhlas voličů i většinu šesti států. Ostatní území přispívají pouze do celostátního součtu. V [Irsku](https://www.irishstatutebook.ie/pdf/ga.cons.pdf) je nezbytné celostátní schválení ústavní změny.
 - Omezení vstupu do obranných aliancí se řídí platnou ústavou a přijatým mandátem. Rakousko vyžaduje kvalifikovanou většinu. U Irska model používá veřejný mandát při zásadní změně politiky neutrality jako aproximaci politické překážky. Nejde o univerzální právní povinnost u každé vojenské spolupráce.
+
+## Místní správa při rozpadu státu
+
+Katalog výchozích poměrů odlišuje skupinu držící skutečnou moc od psané ústavy. Po změně vládnoucího hnutí či ústavy přestane platit vstupní údaj o jeho soupeři. O vzniku konfliktu rozhoduje vývoj simulace.
+
+Každý měsíc se v regionu porovnají nároky místních hnutí, ozbrojených frakcí, aktivních front a stran občanského konfliktu. Rozhoduje nejsilnější doložený nárok. Pro vítězství povstalců na základě bojů musí vítězná síla ovládat území alespoň poloviny voličů. Mezinárodní uznání se vyhodnocuje samostatně. Při rozpadu státu v ostatních regionech dál působí místní rady. Jejich schopnost poskytovat služby závisí na příjmech, bezpečnosti, kvalitě správy a místní autoritě. Stávky a spory o kontrolu se projeví v cestovním ruchu i ve skutečné výrobě.
+
+Místní příjmy jsou položkou uvnitř již vybraných daní. Správa může použít nejvýše svůj podíl na uskutečněných nákupech civilních veřejných služeb. Výpočet vylučuje obranu i sociální pojištění. Souhrnné příjmy i výdaje obsahují každou částku jednou, centrální část ji nezahrnuje. Rozdíl mezi službami a vlastními příjmy vyjadřuje závislost na dalších poskytovatelích. Převodem pravomoci nevzniká hotovost, půjčka ani dodatečný HDP. Při osamostatnění zůstávají uzavřené účty původní zemi, budoucí povinnosti přecházejí s územím.
+
+## Dočasný mandát a hospodářské zájmy
+
+Úřednická vláda s důvěrou většiny má 180 dní od účinnosti dohody. Smí řešit stabilizační opatření v daních, službách a investicích. Její návrhy vyžadují hlasování. Po skončení dohody nebo ztrátě většiny může parlament sestavit jinou vládu i tam, kde předčasné volby ústava vylučuje. Běžná dočasná správa bez mandátu nemůže prosazovat vlastní program.
+
+Vliv podnikatelských skupin vychází z rozdělení čistých likvidních úspor, soukromého vlastnictví kapitálu, koncentrace trhů a podílu darů na financování stran. U domácností s nízkými úsporami má větší váhu rozdělení příjmů. Rozložení majetku mezi příjmové pětiny zachycuje jen část rozdílů uvnitř země. Moc odborů závisí na svobodě sdružování a podmínkách na trhu práce. Při hlasování může součet těchto tlaků změnit hodnocení návrhu nejvýše o šest bodů. Výsledek stále závisí na programu, koalici a disciplíně poslanců.
+
+Dlouhodobý vliv úzké skupiny vlastníků vyžaduje slabý dohled i přístup k rozhodování. Hodnocení se objeví po dvanácti měsících vysokého vlivu. Veřejná kontrola, konkurence a vyšetřování jej mohou snížit. Jde o průběžný ukazatel, který může provázet různé ústavní formy i úrovně politických práv.

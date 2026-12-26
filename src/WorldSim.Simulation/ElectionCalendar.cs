@@ -36,12 +36,7 @@ internal static class ElectionCalendar
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
         Func<string, WorldEvent?>? readEvent)
     {
-        if (state.Institutions?.Government is { } order && (order.NewConstitution || order.Suspended))
-        {
-            if (state.Assembly == null && definition.Assembly?.ConvenesOn <= date && order.PermitsDelegateAssembly(definition))
-                return state with { Assembly = AssemblyCalendar.Restore(state, definition, date) };
-            return state;
-        }
+        if (state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }) return state;
         if (state.Politics?.Power.CharterAdopted != null) definition = state.Politics.WithParties(definition);
         var restored = RestoreLegislature(state, definition, date, readEvent);
         restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
@@ -161,8 +156,7 @@ internal static class ElectionCalendar
     {
         if (country.Institutions?.Government is { } order)
         {
-            if (order.Suspended) return country.Assembly == null && definition.Assembly?.ConvenesOn == date &&
-                country.ElectionCycle?.SuspendedOn == null && order.PermitsDelegateAssembly(definition);
+            if (order.Suspended) return AssemblyCalendar.ConventionDue(country, definition, date);
             if (order.NewConstitution) return date != DateOnly.MaxValue &&
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date);
         }
@@ -186,7 +180,7 @@ internal static class ElectionCalendar
     {
         if (state.Institutions?.Government is { } order)
         {
-            if (order.Suspended) return IsDue(state, definition, date)
+            if (order.Suspended) return AssemblyCalendar.ConventionDue(state, definition, date)
                 ? AssemblyCalendar.Convene(state, definition, date, events) : state;
             if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events);
         }

@@ -5,6 +5,17 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    internal static OrganizedOpposition? OpeningOpposition(CountryDefinition definition, CountryState country)
+    {
+        if (definition.Authority?.Opposition is not { } rival ||
+            country.Institutions?.Government is { NewConstitution: true } or { Suspended: true } or { LastRevolt: not null } ||
+            country.Institutions?.Government is { } order && order.Authority != definition.Authority.Regime)
+            return null;
+        var affiliation = country.NationalOffice?.Affiliation ?? country.ParliamentaryOffices?.HeadOfGovernment.Affiliation ??
+            definition.Affiliations?.Leader;
+        return affiliation == rival.Incumbent ? rival : null;
+    }
+
     // Close only the month just completed. Today's new contacts belong to next month's accounts.
     private WorldState CloseCivilConflicts(WorldState opening, WorldState world)
     {
@@ -47,16 +58,14 @@ public sealed partial class WorldEngine
             var politics = host.Politics?.Power;
             var domestic = security.Disputes.FirstOrDefault(d => d.SideA == id && d.DomesticOpposition != null &&
                 d.WarSince != null && d.PeaceOn == null);
-            // Opening political context, never a scheduled change of government.
-            var alliance = id == "AFG" && definition.Affiliations?.Leader == "Taliban" &&
-                politics?.Leader.Name == definition.Leadership?.Opening.Holder;
-            var organized = alliance || domestic != null;
+            var alliance = OpeningOpposition(definition, host);
+            var organized = alliance != null || domestic != null;
             var start = old == null || old.ResolvedOn != null;
             if (start)
             {
-                var name = alliance ? "Northern Alliance" : domestic?.DomesticOpposition?.Name ?? "Regional opposition";
+                var name = alliance?.Movement ?? domestic?.DomesticOpposition?.Name ?? "Regional opposition";
                 old = new(id, war!.ActiveWarId ?? war.Id, war.Initiator!, date, date.AddDays(-1), name,
-                    organized ? CivilTransition.Change : CivilTransition.Limited, alliance ? 12 : organized ? 50 : 75,
+                    organized ? CivilTransition.Change : CivilTransition.Limited, alliance?.Recognition ?? (organized ? 50 : 75),
                     0, CivilTransition.Active, [], 0, 0);
             }
             var current = old!;
@@ -82,8 +91,8 @@ public sealed partial class WorldEngine
                 var confidence = Math.Clamp(.55 * host.GovernmentSupport + .45 * r.Satisfaction -
                     (last?.Intensity ?? 0) * .3 - 25 * Nutrition.Risk(r), 0, 100);
                 var services = 100 * Math.Clamp(1 - (r.Infrastructure?.CapitalShare ?? 0), 0, 1);
-                var local = new LocalAuthority(r.Id, last?.Opposition ?? (alliance ? 10 :
-                    domestic?.DomesticOpposition?.PublicSupport * .5 ?? 0), foreign, confidence,
+                var local = new LocalAuthority(r.Id, last?.Opposition ?? alliance?.Control ??
+                    domestic?.DomesticOpposition?.PublicSupport * .5 ?? 0, foreign, confidence,
                     last?.Administration ?? conditions.Administration,
                     Math.Clamp((host.Safety?.SenseOfSafety ?? 50) - 3 * burden, 0, 100),
                     services, last?.Intensity ?? 0);

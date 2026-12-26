@@ -25,6 +25,7 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
 
     public const string Dual = "Semi-presidential system";
 
+    public ImmutableArray<LocalGovernment> Districts { get; init; } = [];
     public CollectivePresidency? College { get; init; }
     public CandidateReview? Vetting { get; init; }
     public ExecutiveCouncil? Committee { get; init; }
@@ -76,18 +77,6 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
         country.Institutions?.Government?.LastCoup == on;
 
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
-
-    // A provisional administration formed during the same transition can
-    // honour a standing agreement to seat nonpartisan delegates. A takeover,
-    // occupation or replacement charter breaks that continuity.
-    public bool PermitsDelegateAssembly(CountryDefinition country) =>
-        Authority is Collapse or Interim && Charter is { Fragmented: true, Executive: ExecutiveModel.Transitional, Head: HeadSelection.Appointment } &&
-        country.ElectionLaw is null && country.Assembly is { ConvenesOn: { } opens, Opening.Cabinet: null } assembly &&
-        (Authority == Interim || opens >= Since) && LastCoup == null && LastRevolt == null &&
-        History.All(change => change.Authority == Collapse || change.Authority == Authority) &&
-        assembly.Opening.Seats.Count > 0 && assembly.Opening.Seats.Keys.All(id =>
-            assembly.Parties.TryGetValue(id, out var party) && party.Unaffiliated);
-
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;
     public bool Monarchy => Form is "Monarchy" or "Constitutional monarchy" or "Principality" or "Co-principality" or "Elective monarchy";
