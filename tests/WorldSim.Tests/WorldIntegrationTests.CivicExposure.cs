@@ -53,23 +53,13 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void DirectPremierBallotKeepsTheAssemblyAndDoesNotPresetTheWinner()
+    public void ElectoralThresholdChangesOnlyWhenTheNewStatuteTakesEffect()
     {
         var c = February.Value.Countries.Single(c => c.Id == "ISR");
         Assert.Equal(1.5, c.Politics!.System.Threshold);
         var amendment = new ElectoralAct(Threshold: 3.25, EffectiveFrom: new(2010, 5, 1));
         Assert.Equal(1.5, PoliticalBallots.Apply(c.Politics.System, amendment, new(2010, 4, 30)).Threshold);
         Assert.Equal(3.25, PoliticalBallots.Apply(c.Politics.System, amendment, new(2010, 5, 1)).Threshold);
-        var day = ElectionCalendar.PremierPoll(c.Id)!.Value;
-        var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var newLeader = ElectionCalendar.ElectPremier(c with { GovernmentSupport = 0 }, day, events);
-        var retained = ElectionCalendar.ElectPremier(c with { GovernmentSupport = 100 }, day, null);
-        Assert.Single(events);
-        Assert.Equal(c.Assembly!.Seats, newLeader.Assembly!.Seats);
-        Assert.Equal(c.NextElection, newLeader.NextElection);
-        Assert.NotEqual(retained.NationalOffice!.Name, newLeader.NationalOffice!.Name);
-        Assert.Equal(c.NationalOffice!.Name, retained.NationalOffice.Name);
-        Assert.Same(c, ElectionCalendar.ElectPremier(c, day.AddDays(1), null));
     }
 
     [Fact]

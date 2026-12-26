@@ -10,6 +10,7 @@ internal sealed record CommitteeView(LeadershipBasis Basis, int Seats, int Refor
 internal sealed record PresidencyView(int Members, double Consensus, DateOnly ChairSince, int? RotationMonths,
     string[] Affiliations);
 internal sealed record MandateView(string Conflict, string Opponent, DeploymentConsent Consent);
+internal sealed record PremierView(int FormationDays, PremierStage? Stage, DateOnly? Due, string? First, string? Second);
 internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acting, int Round = 0, int Votes = 0)
 {
     internal static HeadTerm? Read(CountryDefinition definition, CountryState c, ConstitutionalRules rules, DateOnly date)
@@ -111,6 +112,7 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
     int Districts, bool Constituent)
 {
     public HeadTerm? Mandate { get; init; }
+    public PremierView? Premier { get; init; }
     public LegislativeCrisis? Legislature { get; init; }
     public EmergencyDeclaration? Emergency { get; init; }
     public CharterDecision? Ratification { get; init; }
@@ -136,6 +138,7 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
         var head = influence?.HeadParty;
         var cabinet = influence?.CabinetParty;
         var palace = g?.Crown;
+        var contest = c.Assembly?.Premier;
         var sharing = rule.Sharing;
         return new(summary, rule.Procedure, rule.Confidence,
             rule.Articles?.WarChamber ?? WarChamber.Assembly, rule.Articles?.RatificationDays,
@@ -148,6 +151,10 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
             g?.Districts.Length ?? 0, c.Assembly?.Constituent == true)
         {
             Mandate = HeadTerm.Read(definition, c, rule, world.Date),
+            Premier = rule.Representation?.Premier is { } direct && !summary.Suspended && g?.Level != RegimeState.Closed
+                ? new(direct.FormationDays, contest?.Stage, contest?.Due,
+                    contest?.First is { } first ? Party(first) : null, contest?.Second is { } second ? Party(second) : null)
+                : null,
             Legislature = chamber,
             Emergency = g?.Emergency,
             Ratification = g?.LastRatification,

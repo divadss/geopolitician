@@ -50,6 +50,10 @@ export interface ConstitutionalReport {
   head: string | null; cabinet: string | null; relationshipMonths: number | null
   friction: number | null; securityShare: number | null; communityVeto: boolean; chiefs: string
   mandatoryBallot: boolean; excluded: number; oligarchic: boolean; districts: number; constituent: boolean
+  premier?: {
+    formationDays: number; stage: 'Poll' | 'Runoff' | 'Formation' | null; due: string | null
+    first: string | null; second: string | null
+  } | null
   mandate?: { years: number; limit: number | null; next: string | null; acting: boolean; round: number; votes: number } | null
   legislature?: {
     stalledMonths: number; budgetMonths: number; appropriations: string; dissolved?: string | null

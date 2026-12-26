@@ -270,7 +270,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
-            NextElection = callEarly ? date.AddDays(60) : state.NextElection
+            NextElection = callEarly ? Representation?.Premier is { } law
+                ? PremierCalendar.SpecialDate(date, law) : date.AddDays(60) : state.NextElection
         };
         if (Charter.Council)
             result = result with { NationalOffice = new(null, new DateOnly(date.Year, 1, 1), power.Leader.Name) };
@@ -290,6 +291,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 ElectionCycle = new(date, 5),
                 NextElection = date.AddMonths(3)
             };
+        if (Representation?.Premier != null && !suspended && !callEarly)
+            result = PremierCalendar.Review(result, country, date, Draw("premier resignation"), events);
         return result;
     }
 }

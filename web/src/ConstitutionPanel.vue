@@ -84,6 +84,21 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
       <p v-if="s.suspended" class="warning">{{ t('These rules are suspended.') }}</p>
       <dl>
         <div><dt>{{ t('Succession') }}</dt><dd>{{ translated(s.succession) }}</dd></div>
+        <div v-if="report.premier">
+          <dt>{{ t('Selection of the prime minister') }}</dt><dd>{{ t('Direct election') }}</dd>
+        </div>
+        <div v-if="report.premier">
+          <dt>{{ t('Cabinet presentation period') }}</dt><dd>{{ durationLabel(report.premier.formationDays, 'day') }}</dd>
+        </div>
+        <div v-if="report.premier?.due">
+          <dt>{{ t(report.premier.stage === 'Runoff' ? 'Prime ministerial runoff'
+            : report.premier.stage === 'Formation' ? 'Government formation deadline' : 'Direct election of the prime minister') }}</dt>
+          <dd>{{ t(report.premier.due) }}</dd>
+        </div>
+        <div v-if="report.premier?.first">
+          <dt>{{ t(report.premier.second ? 'Runoff parties' : 'Premier-elect’s party') }}</dt>
+          <dd>{{ report.premier.first }}<template v-if="report.premier.second"> · {{ report.premier.second }}</template></dd>
+        </div>
         <div v-if="report.mandate">
           <dt>{{ t('Term of the head of state') }}</dt><dd>{{ durationLabel(report.mandate.years, 'year') }}</dd>
         </div>

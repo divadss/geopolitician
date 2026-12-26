@@ -4425,3 +4425,21 @@ test('shows actual influence and succession in Czech on a phone without personal
     await expect.poll(() => block.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
   }
 })
+
+test('distinguishes direct election of a premier from head of state succession', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  await country.selectOption('ISR')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const profile = page.getByRole('region', { name: 'Political profile' })
+  await profile.getByText('Succession and constitutional rules').click()
+  const field = name => profile.locator('.constitution dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
+  await expect(field('Succession')).toHaveText('Election by parliament')
+  await expect(field('Selection of the prime minister')).toHaveText('Direct election')
+  await expect(field('Cabinet presentation period')).toContainText('45')
+  await expect(profile.locator('.constitution')).not.toContainText(/Barak|Sharon|Weizman/i)
+  await country.selectOption('CZE')
+  await expect(field('Selection of the prime minister')).toHaveCount(0)
+})

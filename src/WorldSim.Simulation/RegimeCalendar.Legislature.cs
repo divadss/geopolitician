@@ -36,7 +36,7 @@ internal static partial class RegimeCalendar
             }
             ReviewCharges(current);
             if (decision || current.StalledMonths < 6 || current.Case is { Decided: null } ||
-                result.Assembly.Pending != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
+                result.Assembly.Pending != null || result.Assembly.Premier != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
                 !LegislativeConsent.MayDissolve(result, date, result.Assembly.ConfidenceLostOn != null) ||
                 Draw("dissolution") >= Math.Min(.45, .05 * (current.StalledMonths - 5))) return;
             if (result.NextElection <= date.AddMonths(2)) return;
@@ -46,7 +46,8 @@ internal static partial class RegimeCalendar
 
         private void CallElection(int months)
         {
-            var poll = date.AddMonths(months);
+            var poll = g.Charter?.Representation?.Premier is { } law
+                ? PremierCalendar.SpecialDate(date, law) : date.AddMonths(months);
             if (poll >= result.NextElection) return;
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id),
                 "early_election_called", date, country.Id, null, "Early legislative election called",

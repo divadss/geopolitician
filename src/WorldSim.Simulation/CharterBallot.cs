@@ -106,7 +106,9 @@ internal static class CharterBallot
                 .ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
             var winner = ranked[0];
             var chamber = new AssemblyState(date, seats, executive ? null : state.Assembly?.Cabinet, Ballots: ballots, Chamber: "National Assembly");
-            if (!executive)
+            if (!executive && order.Charter?.Representation?.Premier != null)
+                chamber = PremierCalendar.Concurrent(state, chamber, date, "constitutional_poll");
+            else if (!executive)
             {
                 var majority = size / 2 + 1;
                 var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority,
@@ -182,6 +184,6 @@ internal static class CharterBallot
                 Institutions = state.Institutions! with { Government = order }
             };
         }
-        return Hold(state, order, date, events);
+        return PremierCalendar.Advance(Hold(state, order, date, events), definition, date, events);
     }
 }
