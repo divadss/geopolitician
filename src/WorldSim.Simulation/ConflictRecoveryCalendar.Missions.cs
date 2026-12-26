@@ -119,16 +119,16 @@ internal sealed partial class ConflictRecoveryCalendar
     private SecurityState MissionLosses(SecurityState state, DateOnly date, List<CrewClaim> claims)
     {
         if (state.StrategicHistory is not { IsEmpty: false } history || history[^1].Incident.On != date) return state;
-        var records = history.ToBuilder();
+        ImmutableArray<StrategicIncidentRecord>.Builder? records = null;
         var forces = state.Defense.ToBuilder();
         var wars = state.Disputes.ToBuilder();
         var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
         var struck = new Dictionary<(string Owner, string Unit, EquipmentCategory Category), int>();
         var first = history.Length;
         while (first > 0 && history[first - 1].Incident.On == date) first--;
-        for (var i = first; i < records.Count; i++)
+        for (var i = first; i < history.Length; i++)
         {
-            var raid = records[i];
+            var raid = history[i];
             if (raid.Mission is not { } report) continue;
             var contact = report.Contact;
             var war = wars.First(w => w.Id == contact.War);
@@ -310,8 +310,14 @@ internal sealed partial class ConflictRecoveryCalendar
                 }
             }
             forces[index[target]] = force;
+            records ??= history.ToBuilder();
             records[i] = raid with { Mission = report };
         }
-        return state with { Defense = forces.ToImmutable(), Disputes = wars.ToImmutable(), StrategicHistory = records.ToImmutable() };
+        return state with
+        {
+            Defense = forces.DrainToImmutable(),
+            Disputes = wars.DrainToImmutable(),
+            StrategicHistory = records?.DrainToImmutable() ?? history
+        };
     }
 }

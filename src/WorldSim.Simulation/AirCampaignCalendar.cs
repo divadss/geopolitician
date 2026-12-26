@@ -296,12 +296,13 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         bool Valid(AirContact contact) => ValidBase(contact,
             controllers.GetValueOrDefault(contact.Region, _owners.GetValueOrDefault(contact.Region, "")));
         var reports = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
-        var today = (state.StrategicHistory ?? []).Reverse().TakeWhile(r => r.Incident.On == date).ToArray();
-        var legacy = today.Where(r => r.Incident.Kind == StrategicIncidentKind.Bombardment)
+        var history = state.StrategicHistory ?? [];
+        var legacy = StrategicIncidentCalendar.NewestFirst(history).TakeWhile(r => r.Incident.On == date)
+            .Where(r => r.Incident.Kind == StrategicIncidentKind.Bombardment)
             .Select(r => r.Incident.CountryId).ToHashSet();
         var blocked = (state.BufferRegions ?? []).ToHashSet();
         blocked.UnionWith(_limited);
-        var assessed = (state.StrategicHistory ?? []).Reverse()
+        var assessed = StrategicIncidentCalendar.NewestFirst(history)
             .TakeWhile(r => date.DayNumber - r.Incident.On.DayNumber <= 5)
             .Where(r => r.Mission is { Assessed: true, Hits: > 0 })
             .Select(r => Identity(r.Mission!.Contact)).ToHashSet();

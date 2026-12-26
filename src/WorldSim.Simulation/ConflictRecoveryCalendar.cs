@@ -426,7 +426,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 if (r.Mission != null && missionLosses.TryGetValue(r.EventId, out var actual))
                     results[i] = r with { Mission = r.Mission with { Personnel = actual.Personnel, Killed = actual.Dead } };
             }
-            state = state with { StrategicHistory = results.ToImmutable() };
+            state = state with { StrategicHistory = results.DrainToImmutable() };
         }
         if (recorded)
             for (var i = 0; i < defense.Count; i++)

@@ -99,9 +99,10 @@ internal sealed partial class ConflictRecoveryCalendar
         var defense = state.Defense.ToBuilder();
         var changed = false;
         Dictionary<string, string>? controllers = null;
-        foreach (var raid in (state.StrategicHistory ?? []).Reverse().TakeWhile(r => r.Incident.On >= date))
+        foreach (var raid in StrategicIncidentCalendar.NewestFirst(state.StrategicHistory ?? []))
         {
             var incident = raid.Incident;
+            if (incident.On < date) break;
             if (raid.Mission != null || incident.On != date || incident.Kind != StrategicIncidentKind.Bombardment ||
                 !_home.TryGetValue(incident.RegionId, out var home)) continue;
             var hits = raid.AirRaid?.Reached ?? raid.MissileFlight?.Reached ?? 0;

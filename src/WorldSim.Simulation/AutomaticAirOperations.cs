@@ -24,9 +24,13 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         var history = state.StrategicHistory ?? [];
         var raids = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
         var modern = scenario.Id == "world-2000";
-        var recent = history.Reverse().TakeWhile(item => date.DayNumber - item.Incident.On.DayNumber < 7)
-            .Where(item => item.Mission == null && item.Incident.Kind == StrategicIncidentKind.Bombardment)
-            .GroupBy(item => item.Incident.CountryId).ToDictionary(g => g.Key, g => g.First().Incident.On);
+        var recent = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
+        foreach (var item in StrategicIncidentCalendar.NewestFirst(history))
+        {
+            if (date.DayNumber - item.Incident.On.DayNumber >= 7) break;
+            if (item.Mission == null && item.Incident.Kind == StrategicIncidentKind.Bombardment)
+                recent.TryAdd(item.Incident.CountryId, item.Incident.On);
+        }
         var recentAttackers = new HashSet<string>();
         bool Cooling(string id, DisputeState war)
         {
