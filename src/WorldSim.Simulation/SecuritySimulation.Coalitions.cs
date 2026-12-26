@@ -71,6 +71,25 @@ internal sealed partial class SecuritySimulation
         return regional || borders.Count == 0 ? borders : null;
     }
 
+    internal readonly record struct BorderTarget(string Region, string Host, bool Reclaim, int Past, bool Staged);
+
+    // Keep the authorised objective and the recovery of home territory first.
+    // For other coalition operations favour an uncovered neighbour over an
+    // additional axis against the same opponent. Only actual openings change
+    // coverage. An unsuccessful attempt need not exhaust a country's options.
+    internal static void PrioritizeBorders(List<BorderTarget> choices, int start, string? objective,
+        IReadOnlyDictionary<string, int>? coverage)
+    {
+        (int Goal, int Fronts, int Ready, int History) Rank(BorderTarget t) =>
+            (t.Region == objective ? 0 : coverage != null && t.Reclaim ? 1 : 2,
+                coverage?.GetValueOrDefault(t.Host) ?? 0, t.Staged ? 0 : 1, t.Past);
+        choices.Sort(start, choices.Count - start, Comparer<BorderTarget>.Create((a, b) =>
+        {
+            var order = Rank(a).CompareTo(Rank(b));
+            return order != 0 ? order : string.CompareOrdinal(a.Region, b.Region);
+        }));
+    }
+
     // A linked local dispute shares the episode and ledger, never the principals' territorial claims.
     private ImmutableArray<DisputeState> RegionalConflicts(ImmutableArray<DisputeState> disputes,
         Dictionary<string, CountryState> countries, Dictionary<string, DefenseState> forces, DateOnly date,
@@ -115,6 +134,7 @@ internal sealed partial class SecuritySimulation
             var episode = war.ActiveWarId ?? war.Id;
             var additions = war.Battles.ToBuilder();
             var review = ImmutableArray.CreateBuilder<DeploymentBlock>();
+            var historyByRegion = war.Battles.ToLookup(b => b.RegionId, StringComparer.Ordinal);
 
             BattleState[] Active(string actor) => additions.Where(b => b.ClosedOn == null &&
                 (members[actor] == war.SideA ? b.LocalParties?.SideA ?? war.SideA : b.LocalParties?.SideB ?? war.SideB) == actor).ToArray();
@@ -193,11 +213,6 @@ internal sealed partial class SecuritySimulation
                         !war.Members().Any(p => p.CountryId == actor && p.JointDeclaration)) continue;
                     var policy = WarStrategyCalendar.Mandate(war.Chronicle.Strategy, actor, active: true) ??
                         WarStrategyCalendar.Mandate(war.Chronicle.Strategy, actor);
-                    // Do not discard another usable origin for the same destination.
-                    var targets = direction.GroupBy(x => x.To).OrderByDescending(x =>
-                        x.Key == WarStrategyCalendar.Target(war, actor))
-                        .ThenBy(x => war.Battles.Count(b => b.RegionId == x.Key))
-                        .ThenBy(x => x.Key, StringComparer.Ordinal).ToArray();
                     var active = Active(actor);
                     // Early reviews give each actor a first viable axis. Broadening
                     // an established theatre remains a regular command decision.
@@ -218,7 +233,9 @@ internal sealed partial class SecuritySimulation
                     var support = policy?.Support ?? 0;
                     var pool = Reserve(actor);
                     var free = pool.Ready();
-                    var slots = Slots(actor, active, free, targets.Length, policy);
+                    // Retain every origin, including alternatives when a route is cut.
+                    var targets = direction.ToLookup(x => x.To, StringComparer.Ordinal);
+                    var slots = Slots(actor, active, free, targets.Count, policy);
                     var redirect = Review(war) && !counter;
                     var established = active.Length == 0 || active.Any(b => b.ActiveDays >= 21 &&
                         b.Line is { LimitedTheatre: false } line &&
@@ -229,21 +246,42 @@ internal sealed partial class SecuritySimulation
                         continue;
                     }
                     var area = Rear();
+                    var objective = WarStrategyCalendar.Target(war, actor);
+                    var coverage = regional ? new Dictionary<string, int>(StringComparer.Ordinal) : null;
+                    if (coverage != null)
+                        foreach (var front in active)
+                        {
+                            var enemy = side == war.SideA ? front.LocalParties?.SideB ?? war.SideB :
+                                front.LocalParties?.SideA ?? war.SideA;
+                            coverage[enemy] = coverage.GetValueOrDefault(enemy) + 1;
+                        }
+                    bool Ready(string origin) => !area.Blocked(origin) && !area.Contested.Contains(origin) &&
+                        !area.Severed(actor).Contains(origin) &&
+                        area.Controllers.GetValueOrDefault(origin, _administrators[origin]) == actor;
+                    var choices = new List<BorderTarget>(targets.Count);
                     foreach (var crossings in targets)
                     {
-                        if (slots <= 0 || free < reservePerFront) break;
                         var region = crossings.Key;
                         var reclaim = _administrators[region] == actor;
                         if ((!permitted && !reclaim) || used.Contains(region) || (state.BufferRegions ?? []).Contains(region)) continue;
                         var host = area.Controllers.GetValueOrDefault(region, _administrators[region]);
                         if (!members.TryGetValue(host, out var opponent) || opponent == side ||
                             restrictions.Count > 0 && restrictions.Contains(BilateralDiplomacy.Key(actor, host)) ||
-                            !CanDefend(host) || disputes.Any(d => d.Id != war.Id && d.Opposes(actor, host)) ||
-                            !crossings.Any(x => x.Right == host && Ready(x.From))) continue;
-                        bool Ready(string origin) => !area.Blocked(origin) && !area.Contested.Contains(origin) &&
-                            !area.Severed(actor).Contains(origin) &&
-                            area.Controllers.GetValueOrDefault(origin, _administrators[origin]) == actor;
-                        var history = war.Battles.Where(b => b.RegionId == region).ToArray();
+                            !CanDefend(host) || disputes.Any(d => d.Id != war.Id && d.Opposes(actor, host))) continue;
+                        if (!crossings.Any(x => x.Right == host && Ready(x.From)))
+                        {
+                            review.Add(new(actor + "/" + region, "No supplied crossing"));
+                            continue;
+                        }
+                        var staged = regional && crossings.Any(x => x.Right == host && Ready(x.From) &&
+                            area.SupplyCapacity(x.From) >= .65 && pool.ReadyAt(x.From) >= reservePerFront);
+                        choices.Add(new(region, host, reclaim, historyByRegion[region].Count(), staged));
+                    }
+                    PrioritizeBorders(choices, 0, objective, coverage);
+                    for (var i = 0; i < choices.Count; i++)
+                    {
+                        var (region, host, reclaim, past, _) = choices[i];
+                        var history = historyByRegion[region];
                         void Reject(string reason) => review.Add(new(actor + "/" + region, reason));
                         // A shortage on a distant line cannot strand an independently
                         // supplied reserve already at a different border.
@@ -251,7 +289,7 @@ internal sealed partial class SecuritySimulation
                         HashSet<string>? origins = null;
                         if (sustained && !established && !redirect && active.All(b => b.Administrator != host))
                         {
-                            origins = crossings.Where(x => x.Right == host && Ready(x.From) &&
+                            origins = targets[region].Where(x => x.Right == host && Ready(x.From) &&
                                 area.SupplyCapacity(x.From) >= .65).Select(x => x.From).ToHashSet();
                             local = pool.Ready(origins);
                         }
@@ -265,19 +303,19 @@ internal sealed partial class SecuritySimulation
                         var independent = actor != war.SideA && actor != war.SideB;
                         var establishedBorder = active.Any(b => b.Administrator == host && b.ActiveDays >= 21);
                         var localDefense = counter && active.Any(b => b.Administrator == actor && b.ActiveDays >= 14);
-                        var initiative = effort >= .6 && members.Count > 2
+                        var initiative = regional
                             ? readiness * (localDefense ? .42 : establishedBorder ? .25 : !counter ? .18 : 0) : 0;
                         var chance = Math.Clamp(.04 + countries[actor].GovernmentSupport / 500 +
                             war.Chronicle.Days / 600d + (redirect ? .23 : 0), .06, redirect ? .62 : .38) *
-                            (counter ? .55 : 1) * (independent ? .8 : 1) / Math.Sqrt(targets.Length);
+                            (counter ? .55 : 1) * (independent ? .8 : 1) / Math.Sqrt(targets.Count);
                         // A second axis can relieve a supplied, contested front. Once
                         // repulsed, favour a fresh approach over another identical attack.
                         var pressure = active.Any(b => b.Administrator == actor && b.ActiveDays >= 14);
                         var relief = reclaim ? .6 : pressure || establishedBorder ? .28 :
-                            active.Length == 0 && history.Length > 0 ? .16 : 0;
+                            active.Length == 0 && past > 0 ? .16 : 0;
                         // Supply and command headroom, not the number of border
                         // provinces, determine whether a second axis is viable.
-                        var width = Math.Sqrt(targets.Length / (double)Math.Min(slots, targets.Length));
+                        var width = Math.Sqrt(targets.Count / (double)Math.Min(slots, targets.Count));
                         chance = Math.Min(.85, chance + (initiative + relief * reserves) / width);
                         if (RandomEventCalendar.Sample(scenario.EventSeed, date, "border-spillover", episode + "/" + actor + "/" + region) >= chance)
                         { Reject("Operation deferred"); continue; }
@@ -294,8 +332,23 @@ internal sealed partial class SecuritySimulation
                         used.Add(region);
                         slots--;
                         free -= reservePerFront;
+                        if (i + 1 == choices.Count) break;
+                        if (slots <= 0 || free < reservePerFront)
+                        {
+                            review.Add(new(actor, free < reservePerFront ? "No ready reserve" : "Command capacity"));
+                            break;
+                        }
                         // Establish a supply line before further expansion from rest.
-                        if (active.Length == 0 || local > 0) break;
+                        if (active.Length == 0 || local > 0)
+                        {
+                            review.Add(new(actor, "Establish supply"));
+                            break;
+                        }
+                        if (coverage != null)
+                        {
+                            coverage[host] = coverage.GetValueOrDefault(host) + 1;
+                            PrioritizeBorders(choices, i + 1, objective, coverage);
+                        }
                     }
                 }
             if (additions.Count != war.Battles.Length || review.Count > 0 || war.FrontReview != null)

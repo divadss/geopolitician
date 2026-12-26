@@ -8,6 +8,32 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BorderPrioritiesRespondToActualOpeningsRegardlessOfInputOrder(bool reverse)
+    {
+        List<SecuritySimulation.BorderTarget> options =
+        [
+            new("A", "north", false, 0, true), new("B", "north", true, 1, false),
+            new("C", "north", false, 3, false), new("D", "west", false, 0, false),
+            new("E", "east", false, 0, true), new("F", "east", false, 1, true)
+        ];
+        if (reverse) options.Reverse();
+        var fronts = new Dictionary<string, int> { ["north"] = 3 };
+        SecuritySimulation.PrioritizeBorders(options, 0, "C", fronts);
+        Assert.Equal(["C", "B", "E", "F", "D", "A"], options.Select(o => o.Region));
+        // An unsuccessful first attempt leaves the next local crossing viable.
+        // Once the eastern operation starts, the west becomes the open flank.
+        fronts["east"] = 1;
+        SecuritySimulation.PrioritizeBorders(options, 3, "C", fronts);
+        Assert.Equal(["C", "B", "E", "D", "F", "A"], options.Select(o => o.Region));
+        // The bilateral planner still favours an untried approach.
+        var bilateral = options.Where(o => o.Host == "north").Select(o => o with { Staged = false }).ToList();
+        SecuritySimulation.PrioritizeBorders(bilateral, 0, null, null);
+        Assert.Equal(["A", "B", "C"], bilateral.Select(o => o.Region));
+    }
+
+    [Theory]
     [InlineData("C", "D")]
     [InlineData("D", "C")]
     public void LocalCeasefiresBindBothDirectionsWithoutFreezingUnrelatedCoalitionBorders(string a, string b)
@@ -143,12 +169,16 @@ public sealed partial class WorldIntegrationTests
         Assert.True(CanOpen(company with { RestUntil = world.Date }));
         var pool = Pool(company);
         Assert.Equal(3000, pool.Ready());
+        Assert.Equal(3000, pool.ReadyAt(origin));
+        Assert.Equal(0, pool.ReadyAt(goal));
         Assert.False(pool.TryAssign(goal, 3001));
         Assert.False(pool.TryAssign(goal, 3000, new HashSet<string> { goal }));
         threatened.Add(origin);
+        Assert.Equal(0, pool.ReadyAt(origin));
         Assert.False(pool.TryAssign(goal, 1));
         threatened.Clear();
         Assert.True(pool.TryAssign(goal, 2800));
+        Assert.Equal(200, pool.ReadyAt(origin));
         Assert.Equal(200, pool.Ready());
         Assert.False(pool.TryAssign(goal, 201));
         Assert.True(pool.TryAssign(goal, 200));
