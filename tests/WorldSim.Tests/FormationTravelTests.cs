@@ -656,6 +656,40 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void MarchTrafficFollowsTheCurrentLegIncludingCounterflowAndIgnoresOtherRoutes()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var scenario = _scenario with { GlobalCalibration = true };
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var single = world.Security!.Defense[0];
+        var column = new ArmyFormation("column", "ARV-01", MilitaryBranch.Land, 2500,
+            new("ARV-02", world.Date.AddDays(3), "test", Route: ["ARV-01", "ARV-02"]));
+        double Pace(params ArmyFormation[] groups)
+        {
+            var force = single with { Composition = single.Composition! with { Formations = [column, .. groups] } };
+            var day = new MovementDay(scenario, world.Security with { Defense = [force] },
+                governments, world.Date, null, null);
+            return day.Pace(column, "ARV-02", 60, null, 1);
+        }
+        var other = column with { Id = "other", Personnel = 50000 };
+        var uncongested = Pace();
+        var congested = Pace(other);
+        Assert.True(congested < uncongested);
+        Assert.Equal(uncongested, Pace(other with { Branch = MilitaryBranch.Air }));
+        Assert.Equal(uncongested, Pace(other with
+        {
+            Movement = other.Movement! with { Route = ["ARV-01", "LYD-01", "ARV-02"] }
+        }));
+        Assert.Equal(congested, Pace(other with
+        {
+            RegionId = "ARV-02",
+            Movement = new("ARV-01", world.Date.AddDays(3), "opposite",
+                Route: ["LYD-01", "ARV-02", "ARV-01"], LegIndex: 1)
+        }));
+        Assert.Equal(congested, Pace(other with { Movement = other.Movement! with { Route = null } }));
+    }
+
+    [Fact]
     public void SeasonFundingCongestionAndFatigueAffectTravelInCalibratedWorld()
     {
         var world = new WorldEngine(_scenario).Create();

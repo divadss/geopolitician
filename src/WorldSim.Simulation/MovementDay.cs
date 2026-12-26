@@ -403,19 +403,39 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return _depots[country];
     }
 
-    private readonly Dictionary<string, long> _traffic = Traffic(state);
+    private readonly Dictionary<(string, string, MilitaryBranch), long>? _traffic =
+        scenario.GlobalCalibration ? Traffic(state) : null;
     private ILookup<string, string>? _controlled;
     public IReadOnlyDictionary<string, string> Controllers { get; } = ArmyFormations.Controllers(state);
     public HashSet<string> Contested { get; } = (state.ContestedControl ?? [])
         .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
 
-    private static Dictionary<string, long> Traffic(SecurityState state)
+    // Columns on different approaches out of the same region do not all use
+    // the same road. Opposing directions on one leg share its right of way.
+    // MarchBoard and the terminal accounts still cap shared facilities.
+    private static (string, string, MilitaryBranch) Corridor(string from, string to, MilitaryBranch branch)
     {
-        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
+        if (branch == MilitaryBranch.Joint) branch = MilitaryBranch.Land;
+        return string.CompareOrdinal(from, to) <= 0 ? (from, to, branch) : (to, from, branch);
+    }
+
+    private static string NextStop(ArmyFormation group, FormationMovement movement)
+    {
+        var index = movement.LegIndex;
+        return movement.Route is { } path && index >= 0 && index < path.Length - 1 && path[index] == group.RegionId
+            ? path[index + 1] : movement.DestinationRegionId;
+    }
+
+    private static Dictionary<(string, string, MilitaryBranch), long> Traffic(SecurityState state)
+    {
+        var counts = new Dictionary<(string, string, MilitaryBranch), long>();
         foreach (var force in state.Defense)
             foreach (var group in force.Composition?.Formations ?? [])
-                if (group.Movement is not null)
-                    counts[group.RegionId] = checked(counts.GetValueOrDefault(group.RegionId) + group.Personnel);
+            {
+                if (group.Movement is not { } movement || group.Personnel <= 0) continue;
+                var key = Corridor(group.RegionId, NextStop(group, movement), group.Branch);
+                counts[key] = checked(counts.GetValueOrDefault(key) + group.Personnel);
+            }
         return counts;
     }
 
@@ -455,10 +475,12 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
         var weather = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60) - (seed % 11 == 0 ? .22 : 0);
-        // Traffic is the morning census. A column reaching a second leg
-        // during the day was not counted at this new departure station.
+        // A column that has turned onto a new leg or rerouted since the
+        // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
-        var others = Math.Max(0, _traffic.GetValueOrDefault(from) - (from == group.RegionId ? group.Personnel : 0));
+        var load = _traffic!.GetValueOrDefault(Corridor(from, next, group.Branch));
+        var included = from == group.RegionId && group.Movement is { } movement && NextStop(group, movement) == next;
+        var others = Math.Max(0, load - (included ? group.Personnel : 0));
         var congestion = 1 / (1 + others / 50_000d + Math.Sqrt(group.Personnel / 100_000d));
         if (terminal is not null)
         {
