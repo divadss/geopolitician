@@ -469,18 +469,41 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal static double WithFatigue(double pace, double fatigue) =>
         Math.Clamp(pace * (1 - fatigue / 200), .15, 1);
 
+    private const double StormPenalty = .22;
+    private const int StormInterval = 11;
+    private readonly double _winter = Winter(date.DayOfYear);
+
+    private static double Winter(double dayOfYear) => Math.Cos((dayOfYear - 15) * 2 * Math.PI / 365.25);
+
+    private static double Season(double winter, double latitude) =>
+        1 - .24 * Math.Max(0, winter * Math.Sign(latitude)) * Math.Min(1, Math.Abs(latitude) / 60);
+
+    // Keep today's observed congestion and road condition, but let a long
+    // march cross seasons. Use the same storm frequency in both directions.
+    internal double ForecastPace(double pace, double latitude, double offset, double duration)
+    {
+        var mid = offset + duration / 2;
+        if (mid < 3 || latitude == 0) return pace;
+        const double storms = StormPenalty / StormInterval;
+        double Expected(double delta) => Season(Winter(date.DayOfYear + delta), latitude) - storms;
+        var expected = Expected(mid);
+        if (duration >= 24)
+        {
+            var step = duration / 3;
+            expected = (Expected(mid - step) + expected + Expected(mid + step)) / 3;
+        }
+        return pace * expected / (Season(_winter, latitude) - storms);
+    }
+
     public (double Today, double Seasonal) Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
         string? departure = null, double? fatigue = null)
     {
         if (!scenario.GlobalCalibration) return (1, 1);
-        var winter = Math.Max(0, Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365.25) * Math.Sign(latitude));
         // Reproducible regional weather, independent of iteration order and process hash randomization.
-        const double penalty = .22;
-        const int interval = 11;
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
-        var season = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60);
-        var weather = season - (seed % interval == 0 ? penalty : 0);
+        var season = Season(_winter, latitude);
+        var weather = season - (seed % StormInterval == 0 ? StormPenalty : 0);
         // A column that has turned onto a new leg or rerouted since the
         // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
@@ -502,7 +525,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         double Speed(double conditions) => roads * conditions * congestion * (.55 + .45 * funding);
         // Use the incidence of storms for planning. Today's weather affects
         // actual progress once, without predicting any future weather draw.
-        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - penalty / interval));
+        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - StormPenalty / StormInterval));
     }
 
     // Passenger-less freight ports still have berth time. A small landing

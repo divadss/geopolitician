@@ -698,6 +698,43 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void TrafficFurtherAlongTheRouteDelaysArrivalButNotTheFirstLeg()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var scenario = _scenario with { GlobalCalibration = true };
+        var network = new FormationNetwork([new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01")], DistanceScale: 3);
+        var travel = new FormationTravel(scenario, new(scenario, network));
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var allowed = owners.Keys.ToHashSet();
+        var date = world.Date.AddDays(1);
+        var column = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000,
+            new("LYD-01", date.AddDays(4), "test", Route: ["ARV-02", "ARV-01", "LYD-01"]), Fatigue: 45);
+        var other = new ArmyFormation("passing", "ARV-01", MilitaryBranch.Land, 180000,
+            new("LYD-01", date.AddDays(8), "other", Route: ["ARV-01", "LYD-01"]));
+        var quiet = Step();
+        var busy = Step(other);
+
+        Assert.Equal(0, busy.LegIndex);
+        Assert.True(busy.LegProgress > 0);
+        Assert.Equal(quiet.LegProgress, busy.LegProgress);
+        Assert.Equal(quiet.LegArrivalDays!.Value[1], busy.LegArrivalDays!.Value[1]);
+        Assert.True(busy.ArrivesOn > quiet.ArrivesOn);
+        Assert.Equal(busy.ArrivesOn, date.AddDays(busy.LegArrivalDays.Value[2] - busy.LegArrivalDays.Value[0]));
+
+        FormationMovement Step(params ArmyFormation[] traffic)
+        {
+            var force = world.Security!.Defense[0];
+            force = force with { Composition = force.Composition! with { Formations = [column, .. traffic] } };
+            var day = new MovementDay(scenario, world.Security with { Defense = [force] },
+                governments, date, null, null);
+            var transit = new TransitAccess(day, "ARV", allowed, owners, day.Controllers, [], false);
+            return travel.Advance("ARV", column, column.Movement!, true, allowed, transit, day, date, 1, .000001,
+                ImmutableArray.CreateBuilder<WorldEvent>(), out _).Movement!;
+        }
+    }
+
+    [Fact]
     public void MarchTrafficFollowsTheCurrentLegIncludingCounterflowAndIgnoresOtherRoutes()
     {
         var world = new WorldEngine(_scenario).Create();
@@ -747,6 +784,27 @@ public sealed class FormationTravelTests
         Assert.False(routes.CanUseAirfield("VES", "VES-01", date, control, null));
         Assert.True(routes.CanUseAirfield("LYD", "VES-01", date, control, null));
         Assert.False(routes.CanUseAirfield("LYD", "VES-01", date, control, ["VES-01"]));
+    }
+
+    [Fact]
+    public void ALongMarchCrossesSeasonsInTheDirectionOfItsHemisphere()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var scenario = _scenario with { GlobalCalibration = true };
+        var january = new MovementDay(scenario, world.Security!, governments, new(2000, 1, 15), null, null);
+        var july = new MovementDay(scenario, world.Security!, governments, new(2000, 7, 15), null, null);
+        var group = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000);
+        foreach (var latitude in new[] { -60d, 0, 60 })
+        {
+            var start = january.Pace(group, "ARV-01", latitude, null, 1).Seasonal;
+            var later = july.Pace(group, "ARV-01", latitude, null, 1).Seasonal;
+            Assert.Equal(start, january.ForecastPace(start, latitude, 0, 2));
+            Assert.Equal(later, january.ForecastPace(start, latitude, 181, 2), 8);
+            var longLeg = january.ForecastPace(start, latitude, 0, 182);
+            Assert.InRange(longLeg, Math.Min(start, later), Math.Max(start, later));
+            Assert.Equal(Math.Sign(latitude), Math.Sign(longLeg - start));
+        }
     }
 
     [Fact]

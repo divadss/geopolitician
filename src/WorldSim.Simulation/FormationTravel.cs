@@ -12,7 +12,10 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
 
     // Work is expressed in days at full speed. Rest is due only if another
     // day of movement is needed, never at the far end of the last leg.
-    internal static double MarchDays(double work, double pace, double fatigue, string mode)
+    internal static double MarchDays(double work, double pace, double fatigue, string mode) =>
+        MarchDays(work, pace, ref fatigue, mode);
+
+    private static double MarchDays(double work, double pace, ref double fatigue, string mode)
     {
         if (work <= 0) return 0;
         var effort = Effort(mode);
@@ -25,7 +28,12 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 fatigue -= 40;
             }
             var speed = MovementDay.WithFatigue(pace, fatigue);
-            if (work <= speed + 1e-9) return days + work / speed;
+            if (work <= speed + 1e-9)
+            {
+                var last = work / speed;
+                fatigue += last * effort;
+                return days + last;
+            }
             work -= speed;
             fatigue += effort;
             days++;
@@ -34,7 +42,9 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         // cycles between 40 and 80 fatigue, recovering 40 per two-day stop.
         var moving = work / MovementDay.WithFatigue(pace, 60);
         var load = fatigue + Math.Max(0, Math.Ceiling(moving - 1e-9) - 1) * effort;
-        return days + moving + (load < 80 ? 0 : 2 * (1 + Math.Floor((load - 80) / 40)));
+        var stops = load < 80 ? 0 : 1 + Math.Floor((load - 80) / 40);
+        fatigue += moving * effort - 40 * stops;
+        return days + moving + 2 * stops;
     }
 
     internal static bool HasPassage(FormationMovement movement) =>
@@ -220,7 +230,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             if (scenario.GlobalCalibration && mode is not null && mode != leg.Mode && progress == 0)
                 remaining = Math.Max(0, remaining - .25);
             mode = leg.Mode;
-            var pace = Speed(next, fromSite ?? toSite, fatigue, rate);
+            var pace = Speed(location, next, fromSite ?? toSite, fatigue, rate);
             var days = leg.Days / pace.Today;
             observed = (leg.Days, pace.Seasonal, 0);
             var step = Math.Min(1 - progress, remaining / days);
@@ -299,10 +309,10 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 ? day.Marches.PreferRiver(group, location, next, leg) : leg;
         }
 
-        (double Today, double Seasonal) Speed(string next, CivilTerminal? site, double tiredness, double rate)
+        (double Today, double Seasonal) Speed(string from, string next, CivilTerminal? site, double tiredness, double rate)
         {
             var funding = baseCost == 0 ? 1 : Math.Min(1, allowance / (baseCost * (rate + .5)));
-            return day.Pace(group, next, routes.Latitude(next), site, funding, location, tiredness);
+            return day.Pace(group, next, routes.Latitude(next), site, funding, from, tiredness);
         }
 
         void Divert(FormationRoute route)
@@ -310,6 +320,19 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             if (path.Length <= index + 1 || path[index + 1] != route.Regions[1]) progress = 0;
             path = [.. path.Take(index), .. route.Regions];
             log = log with { Reroutes = log.Reroutes + 1 };
+        }
+
+        double Forecast(double work, double pace, string next, string legMode, double offset, ref double strain)
+        {
+            // Locate the leg in the calendar using mid-cycle fatigue and
+            // twenty points of recovery per rest day. MarchDays then uses
+            // the actual carried fatigue for the arrival and the next leg.
+            if (pace > .10 && work > 0)
+            {
+                var duration = work / MovementDay.WithFatigue(pace, 60) * (1 + Effort(legMode) / 20);
+                pace = day.ForecastPace(pace, routes.Latitude(next), offset, duration);
+            }
+            return MarchDays(work, pace, ref strain, legMode);
         }
 
         // The staff can observe today's pace on the current leg. Later
@@ -322,6 +345,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             var offset = !plan.IsDefault && index < plan.Length ? plan[index] : index;
             ImmutableArray<int>.Builder? changed = null;
             var days = (double)hold;
+            var strain = resumeFatigue ?? Math.Max(0, fatigue - 20 * hold);
             var previous = mode;
             var delay = 1;
             for (int i = index + 1; i < path.Length; i++)
@@ -330,24 +354,25 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 if (i == index + 1 && observed.Work > 0)
                 {
                     var work = observed.Work * (1 - done);
-                    var moving = scenario.GlobalCalibration ?
-                        MarchDays(work, observed.Pace, Math.Max(0, fatigue - 20 * hold), previous!) : work;
+                    var moving = scenario.GlobalCalibration
+                        ? Forecast(work, observed.Pace, path[i], previous!, days, ref strain) : work;
                     // Time waiting for a seat does not exhaust the column.
                     days += Math.Max(moving, observed.CapacityDays * (1 - done));
                 }
                 else
                 {
-                    var resuming = resumeFatigue.HasValue && scenario.GlobalCalibration && i == index + 1;
-                    var leg = resuming ? CurrentLeg(path[i]) : routes.Leg(group, path[i - 1], path[i], date)!.Value;
+                    var from = path[i - 1];
+                    var next = path[i];
+                    var leg = i == index + 1 && scenario.GlobalCalibration ? CurrentLeg(next) : routes.Leg(group, from, next, date)!.Value;
                     if (scenario.GlobalCalibration && previous != null && previous != leg.Mode && done == 0) days += .25;
-                    // A rest stop cannot turn a congested road into an empty one.
-                    // Use today's conditions and the fatigue after the ordered pause.
                     var work = leg.Days * (1 - done);
-                    if (resuming)
+                    if (scenario.GlobalCalibration)
                     {
-                        var site = Terminal(location, leg.Mode, day, true) ?? Terminal(path[i], leg.Mode, day, true);
-                        var speed = Speed(path[i], site, resumeFatigue!.Value, Rate(leg.Mode));
-                        days += MarchDays(work, speed.Seasonal, resumeFatigue.Value, leg.Mode);
+                        // Forecast each link at its own current load. A change of region
+                        // does not reset the column's fatigue or cancel a forced rest.
+                        var site = Terminal(from, leg.Mode, day, true) ?? Terminal(next, leg.Mode, day, true);
+                        var speed = Speed(from, next, site, strain, Rate(leg.Mode));
+                        days += Forecast(work, speed.Seasonal, next, leg.Mode, days, ref strain);
                     }
                     else days += work;
                     previous = leg.Mode;
