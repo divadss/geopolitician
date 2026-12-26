@@ -1276,10 +1276,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (_strategy != null)
             dispute = _strategy.Review(dispute, security, countries, defense, date, events);
         var deploying = dispute.Initiator is { } lead && FieldOperations.EnRoute(dispute, defense.GetValueOrDefault(lead));
-        if (input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null && !deploying &&
+        var canExtend = input.Modeled && date.Day == 1 && !WarStrategyCalendar.Paused(dispute) &&
+            !CeasefireNegotiations.General(dispute, security.CeasefireOffers, date) &&
+            !CeasefireNegotiations.Between(dispute, dispute.SideA, dispute.SideB);
+        if (canExtend && dispute.Initiator != null && dispute.DomesticOpposition == null && !deploying &&
             !DeploymentAuthorization.Restricted(dispute, dispute.Initiator) &&
-            dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } && date.Day == 1 &&
-            dispute.Battles.Any(b => b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
+            dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } &&
+            dispute.Battles.Any(b => b.LocalParties == null && b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
         {
             var nextSite = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
                 .FirstOrDefault(b => b.Administrator != dispute.Initiator &&
@@ -1289,7 +1292,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             {
                 dispute = dispute with
                 {
-                    Battles = [.. dispute.Battles.Select(b => b.Suspended && b.ActiveDays == 0
+                    Battles = [.. dispute.Battles.Select(b => b.LocalParties == null && b.ClosedOn == null && b.Suspended && b.ActiveDays == 0
                     ? b with { ClosedOn = date, Outcome = "Deployment redirected" } : b), nextSite],
                     Campaign = null
                 };
@@ -1297,17 +1300,17 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     "The original front remained inaccessible.", nextSite);
             }
         }
-        if (_calendar is not null && input.Modeled && date.Day == 1 && !WarStrategyCalendar.Paused(dispute) &&
+        if (_calendar is not null && canExtend &&
             !WarStrategyCalendar.Secured(dispute) && dispute.Battles.Count(b => b.LocalParties == null) < input.Fronts.Length &&
             date.DayNumber - dispute.WarSince!.Value.DayNumber >= 45 && dispute.Battles.Any(battle =>
-                battle.ActiveDays >= 21 && !FinishedOrPaused(battle)) && dispute.Politics is { } politics &&
+                battle.LocalParties == null && battle.ActiveDays >= 21 && !FinishedOrPaused(battle)) && dispute.Politics is { } politics &&
             politics.GoalA != "Seek a settlement" && politics.GoalB != "Seek a settlement" && politics.Pressure >= 72 &&
             CampaignCommand.CanExpand(dispute, dispute.Initiator == null ? null : defense.GetValueOrDefault(dispute.Initiator)))
         {
             var target = dispute.Initiator is { } actor ? WarStrategyCalendar.Target(dispute, actor) : null;
             var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
                 .OrderByDescending(b => b.RegionId == target).FirstOrDefault(b =>
-                !dispute.Battles.Any(old => old.LocalParties == null && old.RegionId == b.RegionId) &&
+                !dispute.Battles.Any(old => old.RegionId == b.RegionId && (old.LocalParties == null || old.ClosedOn == null)) &&
                 (_field == null || input.DomesticOpposition != null ||
                  _landAccess.Contains((b.Administrator == dispute.SideA ? dispute.SideB : dispute.SideA, b.RegionId))));
             if (next != null)

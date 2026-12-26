@@ -145,7 +145,7 @@ internal sealed partial class OverseasCalendar
         var id = force.CountryId;
         var warned = new HashSet<string>();
         foreach (var war in wars.Where(w => w.Campaign?.Defender == id && w.PeaceOn == null && w.Surrender == null &&
-            !WarStrategyCalendar.Paused(w) && !w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)))
+            !WarStrategyCalendar.Paused(w) && !day.GeneralCeasefire(w)))
         {
             foreach (var report in (force.AirCampaign?.Contacts ?? []).Where(c => c.War == war.Id &&
                 c.Target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy &&
@@ -153,7 +153,8 @@ internal sealed partial class OverseasCalendar
             {
                 var region = report.Region;
                 if (!_coast.Contains(region) || _owners.GetValueOrDefault(region) != id || _links.Contains(region) ||
-                    war.Battles.Any(b => b.RegionId == region) || !OpenRear(region, id, day) || !warned.Add(region)) continue;
+                    war.Battles.Any(b => b.RegionId == region) || !OpenRear(region, id, day) ||
+                    CeasefireNegotiations.Between(war, id, report.Enemy) || !warned.Add(region)) continue;
                 var target = Math.Min(.004, _beachCapacity[region] * .25 / force.ActivePersonnel.Value);
                 if (target > 0) yield return new(ShoreKey(war, region), region, id, target, true, true, Opponent: report.Enemy);
             }
@@ -161,7 +162,8 @@ internal sealed partial class OverseasCalendar
             // Guard exposed hubs while the naval threat persists. A patrol
             // report expiring is not an order to recall the entire garrison.
             if (war.Chronicle is not { SeaContactDays: >= 3, LastSeaContact: { } last } ||
-                day.Date.DayNumber - last.DayNumber > 45 || war.Initiator is not { } attacker) continue;
+                day.Date.DayNumber - last.DayNumber > 45 || war.Initiator is not { } attacker ||
+                CeasefireNegotiations.Between(war, id, attacker)) continue;
             var pool = force.ActivePersonnel.Value * .008;
             foreach (var region in strategicIslands[id].OrderByDescending(r => _beachCapacity[r]).ThenBy(r => r, StringComparer.Ordinal))
             {
@@ -219,7 +221,16 @@ internal sealed partial class OverseasCalendar
                 leaders[c.Id] != d.Id || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
             var battles = d.Battles.ToBuilder();
             var reserved = new HashSet<string>();
-            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor);
+            HashSet<string>? truce = null;
+            foreach (var front in d.Battles)
+            {
+                if (front.ClosedOn != null || front.CeasefireUntil == null) continue;
+                var a = front.LocalParties?.SideA ?? d.SideA;
+                var b = front.LocalParties?.SideB ?? d.SideB;
+                if (a == c.Defender || b == c.Defender) (truce ??= []).Add(a == c.Defender ? b : a);
+            }
+            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor) ||
+                truce?.Contains(actor) == true;
             var orders = ImmutableArray.CreateBuilder<ExpeditionCommand>();
             var partners = d.Members().Where(m => m.Ally == actor && c.Initiators.Contains(m.CountryId))
                 .OrderByDescending(m => m.JointDeclaration).ThenBy(m => m.CountryId, StringComparer.Ordinal).ToArray();
@@ -248,7 +259,7 @@ internal sealed partial class OverseasCalendar
                 {
                     // A support contingent stays with the main landing unless it has
                     // its own mandate, embarkation facilities and an independent fleet.
-                    if (DeploymentAuthorization.Restricted(d, country) ||
+                    if (truce?.Contains(country) == true || DeploymentAuthorization.Restricted(d, country) ||
                         !partner.JointDeclaration && WarEffort.Level(d) < .6 ||
                         force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
                         force.ActivePersonnel is not >= 15000 || Fleet(force) < 1 ||
@@ -315,6 +326,7 @@ internal sealed partial class OverseasCalendar
 
             string? Select(string country, string? current)
             {
+                if (truce?.Contains(country) == true) return null;
                 var excluded = new HashSet<string>(used);
                 excluded.UnionWith(reserved);
                 foreach (var b in d.Battles) excluded.Add(b.RegionId);
@@ -370,7 +382,7 @@ internal sealed partial class OverseasCalendar
                 }
                 if (theatre.Reviewed != null && date.Day is not (1 or 8 or 15 or 22)) return plan;
                 if (d.Chronicle is not { } history || ConflictEvolution.Approved(history) ||
-                    d.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) return Wait("Ceasefire");
+                    truce?.Contains(country) == true) return Wait("Ceasefire");
                 var force = forces[country];
                 if (force.Governance?.CanContinue == false) return Wait("No authority");
                 if (force.Composition == null || Fleet(force) <= 0) return Wait("Fleet unavailable");
@@ -419,7 +431,7 @@ internal sealed partial class OverseasCalendar
                 if (theatre.SeaBalance < -.45 + Math.Min(.28, coastGuard / 60000d)) return Wait("Sea control");
                 double Ready(string member)
                 {
-                    if (forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
+                    if (truce?.Contains(member) == true || forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
                         Fleet(army) <= 0 || !DeploymentLogistics.CanDeploy(army, region, date)) return 0;
                     return ArmyFormations.For(pool).Where(g => g.Mission?.BattleId == plan.Id &&
                         g.Mission.Lift is { Equipped: true, Mode: "port", LandingBattle: null })

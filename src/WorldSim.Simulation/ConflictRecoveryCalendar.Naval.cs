@@ -85,7 +85,7 @@ internal sealed partial class ConflictRecoveryCalendar
         }
         var wars = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null && w.Surrender == null &&
             w.DomesticOpposition == null && index.ContainsKey(w.SideA) && index.ContainsKey(w.SideB) &&
-            w.SideA != w.SideB && !WarStrategyCalendar.Paused(w) &&
+            w.SideA != w.SideB && !WarStrategyCalendar.Paused(w) && !CeasefireNegotiations.General(w, state.CeasefireOffers, date) &&
             !(w.Battles.Any(b => b.ClosedOn == null) && w.Battles.Where(b => b.ClosedOn == null)
                 .All(b => b.CeasefireUntil >= date))).ToArray();
         if (_patrolRoutes == null) return state;

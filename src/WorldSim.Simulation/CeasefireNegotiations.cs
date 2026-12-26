@@ -18,6 +18,32 @@ internal static class CeasefireNegotiations
         return false;
     }
 
+    // An unsettled regional truce still requires a renewed mandate. It must
+    // not be bypassed by opening another axis against the same opponent.
+    internal static bool Between(DisputeState war, string first, string second)
+    {
+        foreach (var front in war.Battles)
+        {
+            if (front.ClosedOn != null || front.CeasefireUntil == null) continue;
+            var a = front.LocalParties?.SideA ?? war.SideA;
+            var b = front.LocalParties?.SideB ?? war.SideB;
+            if (a == first && b == second || a == second && b == first) return true;
+        }
+        return false;
+    }
+
+    internal static bool CoversFronts(DisputeState war, string? commander = null)
+    {
+        var any = false;
+        foreach (var front in war.Battles)
+        {
+            if (front.ClosedOn != null || commander != null && !WarEffort.Commands(war, front, commander)) continue;
+            if (front.CeasefireUntil == null) return false;
+            any = true;
+        }
+        return any;
+    }
+
     public static WorldState Order(WorldState world, WorldCommand command)
     {
         if (world.Security is not { } security || command.Ceasefire is not { } order)

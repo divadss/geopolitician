@@ -159,12 +159,13 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var active = actions != ContactKind.None;
             var first = active && old.FirstContact == null;
             var quiet = active ? 0 : old.QuietDays + 1;
-            var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
+            var general = CeasefireNegotiations.General(d, after.CeasefireOffers, date);
+            var ceased = !active && (general || CeasefireNegotiations.CoversFronts(d));
             var totalDays = old.Days + (active ? 1 : 0);
             var intensity = days.Length > 0 ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : active ? 1 : 0;
             var offshore = (actions & ContactKind.Naval) != 0;
             var escorts = days.Length > 0 && ConflictRecoveryCalendar.IslandScreen(d, date, id => forces[id]) != null;
-            var atSea = offshore || escorts || MeetAtSea(d, forces);
+            var atSea = offshore || escorts || !general && MeetAtSea(d, forces);
             if (atSea && !offshore && old.LastSeaContact != date.AddDays(-1))
                 events.Add(new($"{date:yyyyMMdd}/sea-contact-{d.Id}", "maritime_encounter", date, d.SideA, null,
                     "Maritime encounter", escorts ? "Opposing convoys are supplying the island." :

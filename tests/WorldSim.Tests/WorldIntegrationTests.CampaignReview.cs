@@ -195,6 +195,10 @@ public sealed partial class WorldIntegrationTests
         var guard = Watch(war);
         Assert.Contains(guard, f => f.RegionId == "GUM");
         Assert.InRange(guard.Sum(f => f.Commitment), 0, .008001);
+        var remote = new BattleState("regional", "IN-PB", "IND", Scenario.Start, 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(15), LocalParties: new("PAK", "IND"));
+        Assert.Contains(Watch(war with { Battles = [remote] }), f => f.RegionId == "GUM");
+        Assert.Empty(Watch(war with { Battles = [remote with { RegionId = "US-AK", Administrator = "USA", LocalParties = null }] }));
         Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(-46) } }));
         Assert.Empty(Watch(war with { PeaceOn = date }));
         Assert.Contains(IslandDefence.Hubs(Scenario), h => h.Country != "USA");

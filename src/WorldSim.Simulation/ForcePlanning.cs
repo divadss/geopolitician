@@ -175,7 +175,7 @@ internal static class ForcePlanning
                 share = Math.Min(band.High, .65 * share + .35 * previous.Requested / active);
             var wanted = (int)Math.Round(active * share);
             var interruption = areas.Any(f => f.Condition is { Engaged: > 0 } && f.Contact > 0) ? null :
-                group.Any(w => w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) ? "Ceasefire" :
+                group.All(w => CeasefireNegotiations.CoversFronts(w, id)) ? "Ceasefire" :
                 WarStrategyCalendar.Paused(war) ? "Operational pause" :
                 areas.Length > 0 ? "Awaiting contact" : war.Campaign != null ? "No beachhead" : "No open front";
             var days = previous?.WithoutFront ?? 0;

@@ -151,6 +151,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
 
     internal DateOnly Date => date;
+    internal bool GeneralCeasefire(DisputeState war) => CeasefireNegotiations.General(war, state.CeasefireOffers, date);
     private HashSet<string>? _paused;
     private HashSet<(string Actor, string Key)>? _withdrawn;
 
@@ -164,8 +165,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         {
             _paused = [];
             ILookup<string, DisputeState>? operating = null;
-            bool Halted(DisputeState war) => WarStrategyCalendar.Paused(war) || war.Surrender != null ||
-                CeasefireNegotiations.General(war, state.CeasefireOffers, date);
+            bool Halted(DisputeState war) => WarStrategyCalendar.Paused(war) || war.Surrender != null || GeneralCeasefire(war);
             void Hold(OverseasCampaign expedition, string id)
             {
                 _withdrawn ??= [];

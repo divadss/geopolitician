@@ -240,6 +240,13 @@ public sealed partial class WorldIntegrationTests
         var tomorrow = calendar.Theatres([next], state, forces, date.AddDays(1), ImmutableArray.CreateBuilder<WorldEvent>())[0];
         Assert.Equal(extra.Dispatch, Assert.Single(tomorrow.Campaign!.Commands ?? []).Dispatch);
         Assert.Single(tomorrow.Battles);
+        var remote = new BattleState("regional", "PK-PB", "PAK", Scenario.Start, 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(15), LocalParties: new("IND", "PAK"));
+        war = war with { Battles = [beach, remote] };
+        Assert.Equal(extra.Dispatch, Assert.Single(Plan().Campaign!.Commands ?? []).Dispatch);
+        war = war with { Battles = [beach with { CeasefireUntil = date.AddDays(15) }] };
+        Assert.Null(Plan().Campaign!.Commands);
+        war = war with { Battles = [beach] };
         forces["RUS"] = forces["RUS"] with { ApprovedMonthlyBudget = 0 };
         Assert.Null(Plan().Campaign!.Commands);
     }
