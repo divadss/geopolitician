@@ -86,6 +86,10 @@ Výchozí vojenský stav musí respektovat institucionální působnost. Příto
 
 Tato vymezení jsou vstupní data v `opening-calibration-2000.json`. Pozdější historické založení nebo rozpuštění armády se nevynucuje.
 
+### Vliv dřívějších převratů
+
+[Collier a Hoeffler](https://ora.ox.ac.uk/objects/uuid%3A51403b51-4530-457f-a7a1-f17c787fdfc4/files/m7aa1f9689878544644716eaddd09b3c3#page=12) pozorují po převratu vyšší riziko dalšího zásahu, které postupně klesá. [Předání úřadu civilistům](https://press.anu.edu.au/downloads/press/p33231/mobile/ch01.html) samo nedokládá, že armáda ztratila politický vliv. Ve hře se proto po každém úspěšném zásahu eviduje jeho skutečné datum. Přímý přístup účastníků ke státnímu aparátu slábne šest let. Dopad na ambice důstojníků a odolnost institucí slábne deset let. U obou vlivů se po obnovení civilní moci postupně zohledňuje její trvání a loajalita obou ozbrojených složek. Samotné vyhlášení přechodné vlády k poklesu nestačí. Delší civilní správa se silnou podporou může během dvou let zeslabit přetrvávající účinky až o tři čtvrtiny. Horizonty, váhy a lineární útlum jsou kalibrační předpoklady.
+
 ### Bezpečnostní složky a nestandardní převzetí moci
 
 Definice [Powella a Thyna](https://www.uky.edu/~clthyn2/powell-thyne-JPR-2010.pdf) zahrnuje i pokus jiných složek státního aparátu o odstranění nejvyššího představitele. Důležitý je cíl převzít výkonnou moc. Stávka policie, běžné nástupnictví, potlačení protestu ani vzpoura proti vlastnímu veliteli samy nestačí.

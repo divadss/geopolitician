@@ -10,6 +10,20 @@ internal static class MilitaryIntervention
         contest is { Forced: true, Winner: "Senior officers" or "Security services" } &&
         contest.Winner == contest.Challenger && contest.Establishment != contest.Challenger;
 
+    // The personnel and political contacts from an earlier seizure
+    // outlast a formal handover. They lose influence as both commands
+    // accept a civilian authority and the new administration endures.
+    internal static double Legacy(RegimeState g, DateOnly date, int years)
+    {
+        if (g.LastCoup is not { } last || last > date) return 0;
+        var elapsed = date.DayNumber - last.DayNumber;
+        var remaining = Math.Max(0, 1 - elapsed / (365.2425 * years));
+        if (remaining <= 0 || g.Suspended || g.Military || g.Since <= last) return remaining;
+        var tenure = Math.Clamp((date.DayNumber - g.Since.DayNumber) / 730.485, 0, 1);
+        var acceptance = Math.Clamp((Math.Min(g.ArmyLoyalty, g.SecurityLoyalty) - 30) / 50, 0, 1);
+        return remaining * (1 - .75 * tenure * acceptance);
+    }
+
     internal static double Attempt(RegimeState g, PoliticalSignals input, DateOnly date, double strain,
         double priorRisk, double capture, double propensity)
     {
@@ -17,7 +31,7 @@ internal static class MilitaryIntervention
         var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
         // A recent seizure and an incumbent junta are overlapping sources of
         // access. Count decay from the actual turnover, including after a handover.
-        var recent = g.LastCoup is { } last ? Math.Clamp(1 - (date.DayNumber - last.DayNumber) / 2191d, 0, 1) : 0;
+        var recent = Legacy(g, date, 6);
         var access = g.Military ? .003 + .0015 * recent : .003 * recent;
         var rate = propensity * (.0021 + strain * .00015 + priorRisk + access);
         rate *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
