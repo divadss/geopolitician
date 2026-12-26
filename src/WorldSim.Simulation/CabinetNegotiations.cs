@@ -124,6 +124,7 @@ internal static partial class PoliticalBallots
         var active = new int[count];
         var nearest = new double[count];
         var options = new int[count - 1];
+        var assurances = details == null || rule == InvestitureRule.Absolute ? null : new int[count];
         var burden = Math.Min(14, (count - 2) * 2);
         // The inverse Herfindahl index avoids treating the appearance
         // of a single deputy as a whole additional negotiating bloc.
@@ -174,6 +175,7 @@ internal static partial class PoliticalBallots
                     {
                         var abstentions = 0;
                         var absent = 0;
+                        var committed = 0;
                         for (var i = 0; i < count; i++)
                         {
                             if (active.AsSpan(0, members).Contains(i)) continue;
@@ -181,6 +183,10 @@ internal static partial class PoliticalBallots
                             for (var j = 0; j < members; j++)
                                 difference = Math.Max(difference, gaps[active[j] * count + i]);
                             if (difference > (negative ? 30 : 22)) continue;
+                            // One abstention does not bind subsequent votes.
+                            // A working relationship can support a longer pact.
+                            if (assurances != null && ties[lead * count + i] is { Trust: >= 55, Rivalry: < 35 })
+                                assurances[committed++] = i;
                             // In a vote of those present, some sympathetic
                             // opposition MPs can leave rather than endorse.
                             var leave = rule is InvestitureRule.Present or InvestitureRule.TwoFifths
@@ -196,7 +202,14 @@ internal static partial class PoliticalBallots
                             if (score < best)
                             {
                                 best = score;
-                                answer = Offer(Names(members), null, Days(members, cost, true), votes, abstentions, absent);
+                                ConfidenceAgreement? pact = null;
+                                if (committed > 0)
+                                {
+                                    var partners = new string[committed];
+                                    for (var j = 0; j < committed; j++) partners[j] = eligible[assurances![j]];
+                                    pact = new(partners, "Negotiated tolerance") { AbstainOnly = true };
+                                }
+                                answer = Offer(Names(members), pact, Days(members, cost, true), votes, abstentions, absent);
                             }
                         }
                     }

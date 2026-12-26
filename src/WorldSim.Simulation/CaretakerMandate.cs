@@ -19,11 +19,13 @@ internal static class CaretakerMandate
             chamber.Pending is not { } incoming) return chamber;
         // A re-elected government under a convention can stay in office
         // without resigning and without a separate confirmation vote.
-        if (!former.Caretaker && !incoming.Caretaker && rules?.Procedure.Investiture.RequiresVote() == false &&
+        if (!chamber.Caretaker && chamber.Cabinet is { Count: > 0 } && !former.Caretaker &&
+            !incoming.Caretaker && rules?.Procedure.Investiture.RequiresVote() == false &&
             former.Cabinet is { } cabinet && cabinet.Count == incoming.Parties.Count && cabinet.Count > 0 &&
             cabinet[0] == incoming.Parties[0] && cabinet.All(member => incoming.Parties.Contains(member)))
             return chamber;
-        if (former.IndependentCaretaker) return chamber with { Caretaker = true, Cabinet = [] };
+        if (former.IndependentCaretaker || former.Cabinet is not { Count: > 0 })
+            return chamber with { Caretaker = true, Cabinet = [], OutgoingSince = null };
         return Continue(chamber with
         {
             Cabinet = former.Cabinet,
@@ -43,7 +45,7 @@ internal static class CaretakerMandate
     internal static bool Supported(AssemblyState? chamber, DateOnly on)
     {
         if (chamber is not { Caretaker: true, Confidence: { } agreement } ||
-            agreement.EffectiveOn > on || on >= Expires(chamber))
+            agreement.AbstainOnly || !agreement.Active(on) || on >= Expires(chamber))
             return false;
         var votes = 0;
         foreach (var member in agreement.Parties.Distinct(StringComparer.Ordinal))

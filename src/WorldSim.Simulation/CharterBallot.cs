@@ -171,7 +171,7 @@ internal static class CharterBallot
                     };
                 }
                 if (!first && chamber.Pending != null)
-                    chamber = CaretakerMandate.AfterElection(chamber with { Caretaker = false }, state.Assembly, date, order.Charter);
+                    chamber = CaretakerMandate.AfterElection(chamber, state.Assembly, date, order.Charter);
             }
             result = result with
             {

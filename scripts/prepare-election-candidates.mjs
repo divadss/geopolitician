@@ -20,6 +20,7 @@ const baseline = readJson('data/scenarios/00-world.json')
 const calendars = readJson('data/catalogs/competitive-calendars.json')
 const supplements = Object.groupBy(readJson('data/catalogs/candidate-supplement.json'), entry => entry.countryId)
 const preferredNames = {
+  AU30: 'One Nation',
   BR9: "Workers' Party",
   BR33: 'Liberal Party',
   CZ22: 'ANO 2011',

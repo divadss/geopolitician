@@ -68,7 +68,7 @@ with (research.parent / "ipu-opening-turnout.csv").open(encoding="utf-8") as fil
         profile(k).setdefault("turnout", float(row["turnout"]))
 
 # Exact matches to sitting groups, using pre-start parliamentary results only.
-# Keep the more precise local series. Separate Australian lists share one alliance.
+# Keep the more precise local series. Entries for the same parliamentary group add up.
 shares = {}
 with (research.parent / "parlgov-opening.csv").open(encoding="utf-8") as file:
     for row in csv.DictReader(file):
@@ -119,6 +119,31 @@ for k, country in profiles.items():
                     jitter = hashlib.sha256((code + axis).encode()).digest()[0] % 11 - 5
                     row[axis] = min(100, max(0, round(row[axis] + delta + jitter)))
             row["inferred"] = True
+
+# Preserve country studies of pre-start splits, territorial bases and alliances.
+# A party study can refine selected axes without erasing measured vote shares.
+adjustments = json.loads((research.parent / "party-adjustments-2000.json").read_text(encoding="utf-8"))
+for k, study in adjustments.items():
+    update = study.get("politics", {})
+    for key, fields in update.get("parties", {}).items():
+        assert key in assemblies[k]["parties"]
+        party(k, key).update(fields)
+    if "landscape" in update:
+        profile(k)["landscape"] = update["landscape"]
+
+# These lists were on the ballot but won no mandate. They enter once, without
+# creating seats, and can subsequently split, merge or dissolve in the game.
+with (research.parent / "parlgov-challengers-2000.csv").open(encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        k, key = row["country"], row["party_id"]
+        opening = assemblies[k]["opening"]
+        assert row["date"] < "2000-01-01" and row["date"][:4] == opening["date"][:4]
+        assert key in assemblies[k]["parties"] and key not in opening["seats"]
+        campaign = profile(k).setdefault("landscape", {}).setdefault("campaign", {"support": {}})
+        share = float(row["vote_share"])
+        assert key not in campaign["support"] and not campaign.get("replace")
+        assert 0 < share < 100 - sum(campaign["support"].values())
+        campaign["support"][key] = share
 
 lines = [f'  "{key}": ' + json.dumps(value, sort_keys=True, separators=(",", ":"))
          for key, value in sorted(profiles.items())]

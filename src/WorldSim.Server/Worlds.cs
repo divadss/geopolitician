@@ -165,9 +165,10 @@ internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, 
     ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? OutgoingSince = null);
-internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment);
+internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ToleratesGovernment = false);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
-    int SeatsWithSupport);
+    int SeatsWithSupport, int ToleratingSeats, bool AbstainOnly);
 internal sealed record AssemblyOpeningView(string Chamber, DateOnly Date);
 internal sealed record CandidateView(string Affiliation);
 internal sealed record EventView(string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
@@ -372,19 +373,27 @@ internal static class WorldViews
 
         var seats = state.Seats.Values.Sum();
         var agreement = state.Confidence ?? state.Pending?.Confidence;
-        var active = state.Confidence is { } current && !(current.EffectiveOn > date);
+        var active = state.Confidence?.Active(date) == true;
         ConfidenceAgreementView? confidence = null;
         if (agreement is not null)
         {
             var cabinet = state.Confidence is not null ? state.Cabinet ?? [] : state.Pending!.Parties;
-            var supportedSeats = cabinet.Concat(agreement.Parties).Distinct(StringComparer.Ordinal).Sum(id => state.Seats.GetValueOrDefault(id));
-            confidence = new(agreement.Parties.Select(Party).ToArray(),
-                active, agreement.EffectiveOn, supportedSeats);
+            var internalSeats = 0;
+            var externalSeats = 0;
+            foreach (var (id, count) in state.Seats)
+            {
+                if (cabinet.Contains(id)) internalSeats += count;
+                else if (agreement.Parties.Contains(id)) externalSeats += count;
+            }
+            confidence = new(agreement.Parties.Select(Party).ToArray(), active, agreement.EffectiveOn,
+                internalSeats + (agreement.AbstainOnly ? 0 : externalSeats),
+                agreement.AbstainOnly ? externalSeats : 0, agreement.AbstainOnly);
         }
         var groups = state.Seats.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => new AssemblyGroupView(pair.Key, Party(pair.Key), pair.Value,
                 state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true,
-                active && agreement!.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
+                active && agreement!.Backs(pair.Key, date),
+                active && agreement!.AbstainOnly && agreement.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
         var formed = state.Election == profile?.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
         return new(state.Chamber ?? profile?.Chamber ?? definition.ElectionLaw?.Chamber ?? "National Assembly", formed, seats, seats / 2 + 1,
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),

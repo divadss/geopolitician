@@ -230,7 +230,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var agreement = assembly?.OutgoingSince != null ? "Outgoing cabinet" :
             assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is { LeadershipChange: false } ? "Negotiations" :
-            partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
+            partners.Count == 0 ? power.Pillar : assembly?.Confidence is { } pactOn && pactOn.Active(date)
+                ? pactOn.AbstainOnly ? "Tolerance agreement" : "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
         if (appointed) agreement = "Single-party government";
         if (Charter.Council)

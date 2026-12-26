@@ -95,10 +95,14 @@ internal static class MilitaryGovernance
     private static bool HasLegislativeSupport(AssemblyState? assembly, DateOnly date)
     {
         if (assembly is not { Cabinet.Count: > 0 }) return false;
-        var partners = assembly.Confidence is { } confidence && (confidence.EffectiveOn is null || confidence.EffectiveOn <= date)
-            ? confidence.Parties : [];
-        var supportingSeats = assembly.Cabinet.Concat(partners).Distinct(StringComparer.Ordinal)
-            .Sum(party => assembly.Seats.GetValueOrDefault(party));
-        return supportingSeats > assembly.Seats.Values.Sum() / 2;
+        var supportingSeats = 0;
+        var occupied = 0;
+        foreach (var (id, seats) in assembly.Seats)
+        {
+            if (AssemblyState.Vacant(id)) continue;
+            occupied += seats;
+            if (assembly.Cabinet.Contains(id) || assembly.Confidence?.Backs(id, date) == true) supportingSeats += seats;
+        }
+        return supportingSeats > occupied / 2;
     }
 }

@@ -35,10 +35,14 @@ public sealed partial class WorldIntegrationTests
         var second = ElectionCalendar.Advance(restored, def, restored.NextElection);
         Assert.Equal(first.Institutions.Government.Presidency, second.Institutions!.Government!.Presidency);
         Assert.True(second.Assembly!.Caretaker);
+        Assert.Equal(restored.Assembly!.Cabinet, second.Assembly.Cabinet);
+        Assert.Equal(restored.NextElection, second.Assembly.OutgoingSince);
+        Assert.False(second.Assembly.IndependentCaretaker);
         var pending = Assert.IsType<CabinetAppointment>(second.Assembly.Pending);
         Assert.True(ElectionCalendar.IsDue(second, def, pending.Date));
         var cabinet = ElectionCalendar.Advance(second, def, pending.Date);
         Assert.False(cabinet.Assembly!.Caretaker);
+        Assert.Null(cabinet.Assembly.OutgoingSince);
         Assert.Null(cabinet.Assembly.Pending);
         Assert.Equal(pending.Parties, cabinet.Assembly.Cabinet);
         Assert.Equal(pending.Parties[0], cabinet.Institutions!.Government!.GoverningParty);

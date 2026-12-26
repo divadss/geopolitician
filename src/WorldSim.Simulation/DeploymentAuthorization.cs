@@ -166,8 +166,7 @@ internal static class DeploymentAuthorization
                 var party = life?.Parties.FirstOrDefault(p => p.Id == id);
                 var allied = chamber.Cabinet?.Contains(id) == true || g?.GoverningParty == id ||
                     authority?.HeadParty == id || life?.PresidentialPact?.Partners.Contains(id) == true;
-                var partner = chamber.Confidence is { } confidence && (confidence.EffectiveOn == null ||
-                    confidence.EffectiveOn <= date) && confidence.Parties.Contains(id);
+                var partner = chamber.Confidence?.Backs(id, date) == true;
                 var loyalty = allied ? 6 + .12 * (party?.Cohesion ?? 55) : partner ? 4 : -5;
                 var score = value + loyalty + .29 * ((party?.Program.Defence ?? 50) - 50);
                 favourable += Approve(number, score);

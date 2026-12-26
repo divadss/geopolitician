@@ -165,12 +165,17 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         Incoming government · {{ country.assembly.proposedParties.map(t).join(', ') }}
       </p>
       <template v-if="country.assembly.confidence">
-        <p class="assembly-summary">
+        <p v-if="country.assembly.confidence.abstainOnly" class="assembly-summary">
+          {{ country.assembly.confidence.active ? 'Seats pledged to abstain on confidence' : 'Proposed abstentions on confidence' }}
+          {{ country.assembly.confidence.toleratingSeats }}
+        </p>
+        <p v-else class="assembly-summary">
           {{ country.assembly.confidence.active ? 'Government and support seats' : 'Proposed government and support seats' }}
           {{ country.assembly.confidence.seatsWithSupport }}
         </p>
         <p v-if="!country.assembly.confidence.active" class="assembly-summary">
-          Confidence and supply · {{ country.assembly.confidence.parties.map(t).join(', ') }}
+          {{ country.assembly.confidence.abstainOnly ? 'Tolerance agreement ·' : 'Confidence and supply ·' }}
+          {{ country.assembly.confidence.parties.map(t).join(', ') }}
           <template v-if="country.assembly.confidence.effectiveOn">
             · {{ displayDate(country.assembly.confidence.effectiveOn) }}
           </template>
@@ -184,6 +189,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
               {{ group.name }}
               <small v-if="group.governing">Government</small>
               <small v-else-if="group.supportsGovernment">Confidence support</small>
+              <small v-else-if="group.toleratesGovernment">Tolerance agreement</small>
             </th>
             <td>{{ group.seats }}</td>
           </tr>

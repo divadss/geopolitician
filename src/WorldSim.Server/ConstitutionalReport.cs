@@ -81,7 +81,7 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
     private static OfficeShares? Tally(CountryState c, DateOnly on)
     {
         if (c.Assembly is not { Constituent: false, Provisional: false } house) return null;
-        var agreement = house.Confidence is { } deal && !(deal.EffectiveOn > on) ? deal : null;
+        var agreement = house.Confidence is { AbstainOnly: false } deal && deal.Active(on) ? deal : null;
         var pact = c.Politics?.PresidentialPact;
         var government = c.Institutions?.Government;
         var governing = government?.GoverningParty;

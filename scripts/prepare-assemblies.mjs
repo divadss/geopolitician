@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readCsv } from './data-csv.mjs'
+import { prepareOpeningAssemblies } from './opening-assemblies.mjs'
 
 const [input, output = 'data/catalogs/assemblies-2000.json'] = process.argv.slice(2)
 if (!input) throw new Error('Provide the directory with the PPEG parliamentary and government CSV files.')
@@ -155,6 +156,4 @@ for (const country of world.countries) {
     earlyElectionMotions: earlyElectionMotions[id], noConfidenceMotions: noConfidenceMotions[id] }
 }
 
-const profiles = Object.entries(result).map(([id, profile]) => '  ' + JSON.stringify(id) + ': ' + JSON.stringify(profile))
-writeFileSync(output, '{\n' + profiles.join(',\n') + '\n}\n')
-console.log('Prepared ' + profiles.length + ' opening chamber snapshots.')
+prepareOpeningAssemblies(result, output)

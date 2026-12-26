@@ -15,6 +15,19 @@ internal static class CivicContinuity
         (safety.CourtTrust < 40 || safety.CourtTrust <= PublicSafetyModel.StartingTrust(definition) - 4) &&
         RandomEventCalendar.Sample(0, date, "poll-review", c.Id) < .15;
 
+    internal static bool Tolerated(AssemblyState chamber, CountryState c, ConfidenceAgreement pact)
+    {
+        if (chamber.Cabinet is not { Count: > 0 } partners) return false;
+        foreach (var id in pact.Parties)
+        {
+            if (partners.Contains(id) || !chamber.Seats.ContainsKey(id) ||
+                id == c.Institutions?.Government?.SuppressedParty ||
+                c.Politics?.Parties.FirstOrDefault(p => p.Id == id) is { Admitted: false } ||
+                c.Politics?.PartiesDetail?.Trust(partners[0], id) < 30) return false;
+        }
+        return true;
+    }
+
     internal static CountryState Review(CountryState c, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
@@ -48,11 +61,12 @@ internal static class CivicContinuity
                 ElectionCycle = cycle with { SuspendedOn = date }
             };
         }
-        if (chamber.Confidence is { Parties.Count: > 0 } pact && !(pact.EffectiveOn > date) &&
-            c.GovernmentSupport < 25 && c.Politics?.Power.CrisisMonths >= 2)
+        if (chamber.Confidence is { Parties.Count: > 0 } pact && pact.Active(date) &&
+            (c.GovernmentSupport < 25 && c.Politics?.Power.CrisisMonths >= 2 ||
+             pact.AbstainOnly && !Tolerated(chamber, c, pact)))
         {
             events?.Add(new(ElectionCalendar.EventId(date, "confidence_withdrawn", c.Id), "confidence_withdrawn",
-                date, c.Id, null, "Confidence and supply withdrawn", "Support parties withdrew from the agreement.", null));
+                date, c.Id, null, pact.AbstainOnly ? "Tolerance agreement withdrawn" : "Confidence and supply withdrawn", "Support parties withdrew from the agreement.", null));
             return c with { Assembly = chamber with { Confidence = null, LastConfidenceWithdrawal = date } };
         }
         return c;

@@ -117,7 +117,7 @@ internal sealed partial class PoliticalMonth
                     var interest = Position(p.Program, bill.Title);
                     if (bill.Direction < 0) interest = 100 - interest;
                     var ally = p == lead || partner.Contains(p);
-                    var discipline = ally ? p.Cohesion * .38 : assembly?.Confidence?.Parties.Contains(p.Id) == true ? 14 : -9;
+                    var discipline = ally ? p.Cohesion * .38 : assembly?.Confidence?.Backs(p.Id, date) == true ? 14 : -9;
                     if (presidential != null && ally && p != lead) discipline *= 1 - .006 * presidential.Pressure;
                     var score = interest + discipline + (trust - 50) * .23 + (Draw("vote" + p.Id) - .5) * 24;
                     if (power.Interests is { } interests) score += InterestPolitics.Influence(interests, p, bill);

@@ -20,6 +20,22 @@ Podle [metodiky ParlGov](https://parlgov.org/data/codebook.pdf#page=4) se pouhé
 
 Při sestavení vlády rozhodují volební výsledky, rozdíly v programu, vzájemná důvěra, předchozí spolupráce a ústavní podmínky. Pro délku konzultací je důležitý efektivní počet parlamentních stran, tedy převrácená hodnota součtu čtverců jejich podílů na křeslech, a těsný souboj o vedení. Při jednání o rozpočtu může část opozice tolerovat jednotlivý návrh bez účasti ve vládě. Vzory představují [negativní parlamentarismus v Dánsku](https://www.ft.dk/-/media/sites/ft/pdf/publikationer/folketinget_the-danish-parliament-at-christiansborg_oktober_2025.pdf#page=5) a [dohody o podpoře na Novém Zélandu](https://gg.govt.nz/publications/institute-policy-studies-seminar). Národní zvyklosti a výjimky pro jednotlivé druhy rozpočtových zákonů zastupuje obecné pravidlo o typu hlasování.
 
+## Opoziční smlouvy a podpora při hlasování
+
+Složení kabinetu, závazek kladně hlasovat o důvěře a rozpočtu a závazek nehlasovat pro pád vlády mají rozdílné důsledky. Tolerující strana zůstává v opozici. Na jednotlivých zákonech a rozpočtu musí kabinet teprve získat podporu. Dohoda sama nezajistí souhlas s vojenskou výpravou ani s dodatečnými výdaji na obranu. Hlasování o přítomných rozlišuje člena, který se zdržel, od člena, který opustil sál.
+
+- V Česku má na začátku vládní strana 74 z 200 poslanců. Druhá strana se 63 mandáty se podle [smlouvy z 9. července 1998](https://vlada.gov.cz/assets/clenove-vlady/historie-minulych-vlad/prehled-vlad-cr/1993-2010-cr/milos-zeman/Opozicni-smlouva.pdf#page=1) zavázala nevyvolávat ani nepodpořit vyslovení nedůvěry. Pro hlasování o rozpočtu se žádný budoucí dodatek nepředpokládá.
+- Na Novém Zélandu je ve vládě 59 ze 120 poslanců. Sedm poslanců s dohodou o důvěře a rozpočtu tvoří v těchto hlasováních součást většiny. Jejich strana zůstává mimo kabinet.
+- V libovolném dalším parlamentu může při jednání vzniknout dlouhodobější dohoda o toleranci mezi stranami, které spolu dokážou jednat a mají historii spolupráce. Jedno zdržení při volbě premiéra k tomu nestačí. Při ztrátě důvěry nebo zákazu strany může dohoda skončit. Při vstupu do vlády odpadá závazek opoziční strany. Po volbách se podpora vyjednává znovu.
+
+## Soutěž o mandáty
+
+[Výběr z ParlGov](../../data/research/parlgov-challengers-2000.csv) doplňuje 34 kandidujících stran v 17 zemích. V posledních parlamentních volbách před začátkem simulace dostaly hlasy, ale nezískaly mandát. Hlasování má vlastní identifikátor i datum. U vícedenních voleb se evidované datum může lišit od dne otevření volebních místností. Seznam je omezený na identifikovatelné organizace. Nezachycený zbytek hlasů se rozděluje poměrně mezi původní poslanecké strany. Podíl nově doplněné strany je vstupem pro první průzkum. Její dlouhodobá životaschopnost se odvíjí od podpory, členstva a ochoty ostatních stran ke spolupráci.
+
+V Austrálii kandidují členové koalice samostatně. Ve volbách 1998 získali podle [Australské volební komise](https://www.aec.gov.au/About_AEC/Publications/electoral_pocketbook/archived/2013-electoral-pocketbook.pdf#page=88) liberálové 64 a národní strana 16 křesel ze 148. [Rozdělení mandátů](https://www.aec.gov.au/about_aec/Publications/electoral_pocketbook/archived/2013-electoral-pocketbook.pdf#page=90) určuje hrubou regionální sílu národní strany. Programové rozdíly obou partnerů jsou odvozené z původního společného profilu. V Kanadě vychází soustředění podpory Québeckého bloku z [volebních výsledků roku 1997](https://elections.ca/content.aspx?dir=rep%2Foff%2Fdec3097&document=res_table08&lang=e&section=res). Váhy regionálních základen a politických os jsou aproximací. Simulace nepřebírá výsledky budoucích voleb ani načasování fúzí.
+
+Lokální úpravy vstupů a stran uchovává [evidence změn](../../data/research/party-adjustments-2000.json). Při aktualizaci nejprve spusťte `node scripts/opening-assemblies.mjs`, potom `python3 scripts/political-baselines.py`. Při importu PPEG provede první krok přímo `prepare-assemblies.mjs`. Před výměnou výchozího parlamentu je nutné ověřit použitelnost jeho volební mapy, pozdější sestavy klubů a dalších studií.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

@@ -36,7 +36,22 @@ public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictiona
     IReadOnlyList<string>? Cabinet = null, DateOnly? Appointed = null, bool Estimated = false, string? Source = null,
     ConfidenceAgreement? Confidence = null);
 
-public sealed record ConfidenceAgreement(IReadOnlyList<string> Parties, string Source, DateOnly? EffectiveOn = null);
+public sealed record ConfidenceAgreement(IReadOnlyList<string> Parties, string Source, DateOnly? EffectiveOn = null)
+{
+    // A tolerance pact restrains a motion of no confidence. It grants no
+    // cabinet seats, supply votes, or legislative and military majority.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AbstainOnly { get; init; }
+
+    public bool Active(DateOnly on) => !(EffectiveOn > on);
+    public bool Backs(string party, DateOnly on) => !AbstainOnly && Active(on) && Parties.Contains(party);
+
+    public ConfidenceAgreement? Without(string party)
+    {
+        if (!Parties.Contains(party)) return this;
+        return Parties.Count == 1 ? null : this with { Parties = Parties.Where(p => p != party).ToArray() };
+    }
+}
 
 public sealed record EarlyElectionMotion(DateOnly AssemblyElectedOn, DateOnly VoteOn, DateOnly PollOn,
     string Sponsor, IReadOnlyList<string> SupportingParties, int SupportNumerator, int SupportDenominator, string Source);

@@ -47,7 +47,9 @@ internal static class PremierCalendar
         var lead = a.Cabinet[0];
         var vacancy = a.Seats.GetValueOrDefault(lead) == 0 || life.Power.Leader.Health < 8;
         var stress = life.PartiesDetail?.Pact.Disputes ?? 0;
-        var backing = a.Cabinet.Concat(a.Confidence?.Parties ?? []).Distinct().Sum(id => a.Seats.GetValueOrDefault(id));
+        var backing = 0;
+        foreach (var (id, count) in a.Seats)
+            if (a.Cabinet.Contains(id) || a.Confidence?.Backs(id, date) == true) backing += count;
         if (!vacancy && (c.GovernmentSupport >= 35 || stress < 2 ||
             backing * 2 > PoliticalBallots.Occupied(a) ||
             draw >= Math.Min(.45, .012 * (35 - c.GovernmentSupport) + .022 * stress))) return c;

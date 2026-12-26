@@ -2641,6 +2641,16 @@ test('shows confidence support separately from government seats', async ({ page 
   const greens = chamber.getByRole('row').filter({ hasText: 'Green Party of Aotearoa' })
   await expect(greens.getByText('Confidence support', { exact: true })).toBeVisible()
   await expect(greens.getByText('Government', { exact: true })).toHaveCount(0)
+
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  const deputies = page.locator('details.assembly').filter({ hasText: 'Chamber of Deputies seats' })
+  await deputies.locator('summary').click()
+  await expect(deputies.getByText('Government seats 74', { exact: true })).toBeVisible()
+  await expect(deputies.getByText('Seats pledged to abstain on confidence 63', { exact: true })).toBeVisible()
+  await expect(deputies.getByText(/Government and support seats/)).toHaveCount(0)
+  const opposition = deputies.getByRole('row').filter({ hasText: 'Civic Democratic Party' })
+  await expect(opposition.getByText('Tolerance agreement', { exact: true })).toBeVisible()
+  await expect(opposition.getByText('Confidence support', { exact: true })).toHaveCount(0)
 })
 
 test('distinguishes an open runoff, an incoming mandate and a confirmation vote', async ({ page, request }) => {

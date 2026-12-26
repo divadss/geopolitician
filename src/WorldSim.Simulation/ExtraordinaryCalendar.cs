@@ -22,8 +22,12 @@ internal static class ExtraordinaryCalendar
         var assembly = state.Assembly!;
         var occupied = PoliticalBallots.Occupied(assembly);
         var majority = occupied / 2 + 1;
-        var backers = assembly.Cabinet!.Concat(assembly.Confidence?.Parties ?? []).Distinct(StringComparer.Ordinal);
-        var support = backers.Sum(id => assembly.Seats.GetValueOrDefault(id));
+        // A confidence motion also needs votes against. Both pledged
+        // supporters and members bound to abstain reduce that maximum.
+        var support = 0;
+        var pact = assembly.Confidence;
+        foreach (var (id, count) in assembly.Seats)
+            if (assembly.Cabinet!.Contains(id) || pact?.Active(date) == true && pact.Parties.Contains(id)) support += count;
         if (support >= majority) return state;
 
         var hasMajorityAgainst = occupied - support >= majority;
@@ -90,7 +94,8 @@ internal static class ExtraordinaryCalendar
             if (leaving.Length > 0)
             {
                 var remaining = agreement.Parties.Except(leaving, StringComparer.Ordinal).ToArray();
-                Add(events, date, "confidence_withdrawn", country.Id, "Confidence and supply withdrawn",
+                Add(events, date, "confidence_withdrawn", country.Id,
+                    agreement.AbstainOnly ? "Tolerance agreement withdrawn" : "Confidence and supply withdrawn",
                     $"{string.Join(", ", leaving.Select(id => profile.Parties[id].Name))} withdrew parliamentary support.", null);
                 assembly = assembly with
                 {

@@ -45,7 +45,7 @@ internal static class DefensePolitics
         var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .045 * (government.Politics?.Direction?.Defence ?? 0) + .02 * alert + .035 * exposure + .06 * Math.Min(1, mobilisation) +
             .0002 * business + .00015 * union + (active ? .02 + .12 * conversion : 0), .01, .08 + .1 * conversion);
         var reason = active ? "Emergency appropriation" : exposure > .12 ? "Regional job losses" : "Industrial investment";
-        var vote = Decide(government, report, request, debt, reason);
+        var vote = Decide(government, report, request, debt, reason, month);
         events.Add(new($"industry-vote-{force.CountryId}-{month:yyyyMM}", "DefenseAppropriation", month.AddMonths(1),
             force.CountryId, null, vote.Approved > 0 ? "Extraordinary spending approved" : "Extraordinary spending rejected",
             FormattableString.Invariant($"{vote.Authority} · {vote.Yes}/{vote.Total} · {vote.Reason} · public support {support:F1}%"), null));
@@ -60,7 +60,8 @@ internal static class DefensePolitics
         };
     }
 
-    internal static DefenseVote Decide(CountryState government, DefenseReview review, double request, double debt, string reason)
+    internal static DefenseVote Decide(CountryState government, DefenseReview review, double request, double debt, string reason,
+        DateOnly? on = null)
     {
         var assembly = government.Assembly;
         var politics = government.Politics;
@@ -76,11 +77,11 @@ internal static class DefensePolitics
         bool Supports(PoliticalParty p)
         {
             var discipline = assembly.Cabinet?.Contains(p.Id) == true ? .26 * p.Cohesion :
-                assembly.Confidence?.Parties.Contains(p.Id) == true ? 6 : -8;
+                assembly.Confidence?.Backs(p.Id, on ?? politics!.AsOf) == true ? 6 : -8;
             return p.Program.Defence + discipline + pressure - .12 * (p.Program.Welfare - 50) >= 50;
         }
         var coalition = parties.Where(Supports).Select(p => p.Id).ToHashSet();
-        var seats = assembly.Seats.Values.Sum();
+        var seats = PoliticalBallots.Occupied(assembly);
         var yes = coalition.Sum(id => assembly.Seats.GetValueOrDefault(id));
         var senate = politics?.Senate;
         var upperTotal = senate?.Values.Sum();

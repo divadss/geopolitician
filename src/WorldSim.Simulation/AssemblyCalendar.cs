@@ -250,8 +250,9 @@ internal static class AssemblyCalendar
             state.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
             definition.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? "Independent");
         events.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
-            "Confidence and supply agreement takes effect",
-            $"{string.Join(", ", parties)} agreed to support the government on confidence and supply.",
+            agreement.AbstainOnly ? "Tolerance agreement takes effect" : "Confidence and supply agreement takes effect",
+            agreement.AbstainOnly ? $"{string.Join(", ", parties)} agreed not to vote against the cabinet on confidence." :
+                $"{string.Join(", ", parties)} agreed to support the government on confidence and supply.",
             ElectionCalendar.EventId(assembly.Election, "general_election", definition.Id)));
     }
 

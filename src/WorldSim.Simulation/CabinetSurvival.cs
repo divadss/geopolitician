@@ -95,22 +95,25 @@ internal static class CabinetSurvival
             proposal.LeadershipChange && rules?.Representation?.Premier != null) return false;
 
         var pledged = 0;
-        bool Admitted(string id)
+        var verified = new HashSet<string>(StringComparer.Ordinal);
+        bool Admitted(string id, bool backs)
         {
+            if (!verified.Add(id)) return false;
             if (id == order?.SuppressedParty || !seats.Seats.TryGetValue(id, out var count) || count <= 0) return false;
             foreach (var party in life.Parties)
             {
                 if (party.Id != id) continue;
                 if (!party.Admitted) return false;
-                pledged += count;
+                if (backs) pledged += count;
                 return true;
             }
             return false;
         }
         foreach (var id in proposal.Parties)
-            if (!Admitted(id)) return false;
-        foreach (var id in proposal.Confidence?.Parties ?? [])
-            if (!Admitted(id)) return false;
+            if (!Admitted(id, true)) return false;
+        if (proposal.Confidence is { } pact)
+            foreach (var id in pact.Parties)
+                if (!Admitted(id, pact.Backs(id, proposal.Date))) return false;
         var required = rules?.Procedure.Investiture ?? InvestitureRule.Absolute;
         if (proposal.Division is not { } vote) return !required.RequiresVote();
         if (vote.On != proposal.Date || vote.Votes.Total != PoliticalBallots.Occupied(seats) ||
@@ -140,10 +143,11 @@ internal static class CabinetSurvival
             if (count == 0) continue;
             if (c.Institutions?.Government?.SuppressedParty == p.Id) continue;
             var trust = c.Politics.PartiesDetail?.Trust(nominee.Id, p.Id) ?? 50;
-            var allied = members.Contains(p.Id) || house.Confidence?.Parties.Contains(p.Id) == true;
+            var allied = members.Contains(p.Id) || house.Confidence?.Backs(p.Id, date) == true;
             if (p.Id == nominee.Id || allied && trust >= 35 && !PoliticalDirection.Incompatible(nominee, p))
                 support += count;
-            else if (rule != InvestitureRule.Absolute && trust >= 50 && !PoliticalDirection.Incompatible(nominee, p))
+            else if (rule != InvestitureRule.Absolute && (trust >= 50 && !PoliticalDirection.Incompatible(nominee, p) ||
+                     house.Confidence is { AbstainOnly: true } agreement && agreement.Active(date) && agreement.Parties.Contains(p.Id)))
                 abstain += count;
         }
         var total = PoliticalBallots.Occupied(house);

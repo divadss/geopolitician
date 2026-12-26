@@ -158,7 +158,7 @@ internal sealed partial class PoliticalMonth
                 var joint = members.Append(ally.Id).ToArray();
                 pact = pact with { Partners = joint };
                 Record("National unity", $"{ally.Name} joined the government during a national crisis.", true);
-                return a with { Cabinet = joint };
+                return a with { Cabinet = joint, Confidence = a.Confidence?.Without(ally.Id) };
             }
         }
         // In flexible parliamentary terms a minority cabinet may seek a
@@ -229,16 +229,24 @@ internal sealed partial class PoliticalMonth
         var negative = procedure?.NegativeConfidence == true || charter?.Representation?.Premier != null;
         var supplyByVotesCast = negative || procedure?.Investiture is InvestitureRule.Cast
             or InvestitureRule.Convention or InvestitureRule.SecondBallot;
-        var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && a.Confidence == null;
+        var agreement = a.Confidence?.Active(date) == true ? a.Confidence : null;
+        var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && agreement == null;
         if (!budget && !exit && !collapse && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = members.Where(id => !exit || id != unrest).ToArray();
-        var allies = partners.Concat(a.Confidence?.Parties ?? []).ToHashSet();
         var votes = 0;
         var abstentions = 0;
+        var tolerance = 0;
         foreach (var p in parties)
         {
             var seats = a.Seats.GetValueOrDefault(p.Id);
-            var loyal = allies.Contains(p.Id);
+            if (seats == 0) continue;
+            var loyal = partners.Contains(p.Id) || agreement?.Backs(p.Id, date) == true;
+            if (!loyal && agreement is { AbstainOnly: true } && agreement.Parties.Contains(p.Id) &&
+                p.Admitted && p.Id != unrest && p.Id != state.Institutions!.Government?.SuppressedParty)
+            {
+                tolerance += seats;
+                if (!budget) continue;
+            }
             var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
             var defect = dissent / 160;
             if (!loyal && !budget && negative && p.Id != unrest &&
@@ -260,7 +268,7 @@ internal sealed partial class PoliticalMonth
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
         var opposed = PoliticalBallots.Occupied(a) - votes - abstentions;
-        var approved = !budget && negative ? opposed < majority :
+        var approved = !budget && (negative || tolerance > 0) ? opposed - tolerance < majority :
             budget && supplyByVotesCast ? votes > opposed : votes >= majority;
         var direct = charter?.Representation?.Premier;
         var budgetExpired = !approved && pact.Budget == "Provisional" &&
@@ -284,6 +292,12 @@ internal sealed partial class PoliticalMonth
         if (!confidence) return a;
         Record("Confidence vote", $"{votes}/{PoliticalBallots.Occupied(a)}", true);
         if (approved) return a;
+        // A failed appropriation is not proof of a majority for dismissal.
+        // Tolerating MPs make no budget pledge. In a separate confidence
+        // motion only the cabinet and their promised abstentions are safe.
+        if (budget && tolerance > 0 && direct == null &&
+            PoliticalBallots.Occupied(a) - partners.Sum(id => a.Seats.GetValueOrDefault(id)) - tolerance < majority)
+            return a;
         if (direct != null)
         {
             // A no-confidence majority or expiry of the supply period ends
