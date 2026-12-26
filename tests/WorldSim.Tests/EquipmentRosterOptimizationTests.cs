@@ -27,6 +27,29 @@ public sealed class EquipmentRosterOptimizationTests
     }
 
     [Fact]
+    public void EquipmentRemaindersIncludeUnassignedCrewsAndUseOrdinalTiesAcrossDetachments()
+    {
+        var roster = new MilitaryCompositionState([new(new(MilitaryBranch.Land, 8, 0, 1), 0)], [
+            new("b", MilitaryBranch.Land, 1), new("A", MilitaryBranch.Land, 2),
+            new("b", MilitaryBranch.Land, 1), new("c", MilitaryBranch.Land, 2),
+            new("c", MilitaryBranch.Air, 20)
+        ], 2, "", EvidenceStatus.Reported);
+        EquipmentInventoryEntry[] entries = [
+            new(EquipmentCategory.Tanks, 7, 45),
+            new(EquipmentCategory.ArmoredVehicles, 6, 65),
+            new(EquipmentCategory.Artillery, 9, 45)
+        ];
+        var bases = EquipmentRoster.ByRegion(entries, roster, null);
+        int[] Counts(string region) => bases(region).Where(e => e.Category != EquipmentCategory.Aircraft)
+            .Select(e => e.Count!.Value).ToArray();
+        Assert.Equal([2, 1, 2], Counts("c"));
+        Assert.Equal([2, 2, 3], Counts("A"));
+        Assert.Equal([2, 2, 2], Counts("b"));
+        Assert.Empty(Counts("a"));
+        Assert.Equal([2, 1, 2], Counts("c"));
+    }
+
+    [Fact]
     public void EquipmentRosterCanCrossRegisterDatesInBothDirections()
     {
         var day = new DateOnly(2000, 1, 1);

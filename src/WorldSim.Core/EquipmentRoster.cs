@@ -15,13 +15,22 @@ public static class EquipmentRoster
         IReadOnlyList<EquipmentInventoryEntry> inventory, MilitaryCompositionState composition, EquipmentCategory? only)
     {
         var reserved = composition.CarrierAirGroups?.Sum(group => group.Fighters) ?? 0;
-        var national = (reserved > 0 ? ShoreInventory(inventory, reserved) : inventory).ToLookup(item => item.Category);
-        var personnel = composition.Presence.Where(item => item.Personnel > 0).GroupBy(item => item.Branch)
-            .ToDictionary(g => g.Key, g => g.ToArray());
-        var divisions = new Dictionary<(MilitaryBranch, int), Dictionary<string, int>>();
+        var source = reserved > 0 ? ShoreInventory(inventory, reserved) : inventory;
+        if (only is { } selected) source = source.Where(item => item.Category == selected);
+        var national = source.ToLookup(item => item.Category);
         var services = composition.Services.ToDictionary(item => item.Plan.Branch, item => item.Plan);
+        var filter = only == null ? (MilitaryBranch?)null : Branch(only.Value);
+        var personnel = composition.Presence.Where(item => item.Personnel > 0 && (filter == null || item.Branch == filter))
+            .GroupBy(item => item.Branch).ToDictionary(g => g.Key, g => new RegionalShares(g, services.GetValueOrDefault(g.Key)?.Personnel));
         EquipmentCategory[] categories = only is { } one ? [one] : Enum.GetValues<EquipmentCategory>();
         return Region;
+
+        static MilitaryBranch Branch(EquipmentCategory category) => category switch
+        {
+            EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery => MilitaryBranch.Land,
+            EquipmentCategory.Aircraft => MilitaryBranch.Air,
+            _ => MilitaryBranch.Navy
+        };
 
         IReadOnlyList<EquipmentInventoryEntry> Region(string regionId)
         {
@@ -29,21 +38,11 @@ public static class EquipmentRoster
             foreach (var category in categories)
             {
                 if (category == EquipmentCategory.Artillery && !national.Contains(category)) continue;
-                var branch = category switch
-                {
-                    EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery => MilitaryBranch.Land,
-                    EquipmentCategory.Aircraft => MilitaryBranch.Air,
-                    _ => MilitaryBranch.Navy
-                };
-                if (!personnel.TryGetValue(branch, out var regions) || !regions.Any(item => item.RegionId == regionId)) continue;
+                var branch = Branch(category);
+                if (!personnel.TryGetValue(branch, out var regions) || !regions.Index.TryGetValue(regionId, out var index)) continue;
 
                 var service = services.GetValueOrDefault(branch);
-                int RegionalCount(int count)
-                {
-                    if (!divisions.TryGetValue((branch, count), out var amounts))
-                        divisions[(branch, count)] = amounts = Apportion(count, regions, service?.Personnel);
-                    return amounts[regionId];
-                }
+                int RegionalCount(int count) => regions.Apportion(count)[index];
                 var entries = national[category].DefaultIfEmpty(new(category, category switch
                 {
                     EquipmentCategory.Aircraft => service?.Aircraft,
@@ -104,29 +103,57 @@ public static class EquipmentRoster
         }
     }
 
-    private static Dictionary<string, int> Apportion(int count, MilitaryPresence[] regions, int? servicePersonnel)
+    // Merge detachments and rank regional ids only once per service.
+    // The unassigned share comes last on equal remainders.
+    private sealed class RegionalShares
     {
-        var personnel = regions.Sum(item => (long)item.Personnel);
-        var total = Math.Max(personnel, servicePersonnel ?? 0);
-        var shares = regions.GroupBy(item => item.RegionId)
-            .Select(group => Share(group.Key, group.Sum(item => (long)item.Personnel))).ToList();
-        if (total > personnel) shares.Add(Share(null, total - personnel));
+        internal readonly Dictionary<string, int> Index;
+        private readonly long[] weights;
+        private readonly long total;
+        private readonly Dictionary<int, int[]> amounts = [];
 
-        // Distribute indivisible units by largest remainder, including the unassigned share.
-        var remaining = count - shares.Sum(item => item.Units);
-        var result = new Dictionary<string, int>(shares.Count, StringComparer.Ordinal);
-        foreach (var item in shares.OrderByDescending(item => item.Remainder).ThenBy(item => item.Region is null)
-            .ThenBy(item => item.Region, StringComparer.Ordinal))
+        internal RegionalShares(IEnumerable<MilitaryPresence> regions, int? servicePersonnel)
         {
-            if (item.Region != null) result.Add(item.Region, item.Units + (remaining > 0 ? 1 : 0));
-            remaining--;
+            var personnel = 0L;
+            var stations = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var item in regions)
+            {
+                stations[item.RegionId] = stations.GetValueOrDefault(item.RegionId) + item.Personnel;
+                personnel += item.Personnel;
+            }
+            total = Math.Max(personnel, servicePersonnel ?? 0);
+            var ids = stations.Keys.ToArray();
+            Array.Sort(ids, StringComparer.Ordinal);
+            Index = new(ids.Length, StringComparer.Ordinal);
+            weights = new long[ids.Length + (total > personnel ? 1 : 0)];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Index.Add(ids[i], i);
+                weights[i] = stations[ids[i]];
+            }
+            if (total > personnel) weights[^1] = total - personnel;
         }
-        return result;
 
-        (string? Region, int Units, long Remainder) Share(string? region, long weight)
+        internal int[] Apportion(int count)
         {
-            var product = count * weight;
-            return (region, (int)(product / total), product % total);
+            if (amounts.TryGetValue(count, out var values)) return values;
+            values = new int[weights.Length];
+            Span<(long Priority, int Region)> ranking = weights.Length <= 128
+                ? stackalloc (long, int)[weights.Length] : new (long, int)[weights.Length];
+            var remaining = count;
+            for (int i = 0; i < weights.Length; i++)
+            {
+                var product = count * weights[i];
+                values[i] = (int)(product / total);
+                remaining -= values[i];
+                ranking[i] = (-(product % total), i);
+            }
+            if (remaining > 0)
+            {
+                ranking.Sort();
+                for (int i = 0; i < remaining; i++) values[ranking[i].Region]++;
+            }
+            return amounts[count] = values;
         }
     }
 
