@@ -113,6 +113,8 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        if (Articles is { WarChamber: not WarChamber.Assembly } && Representation is not { Upper: > 0 })
+            throw new InvalidDataException($"Missing upper chamber for war approval in {id}.");
         Representation?.Validate(id, this);
         Leadership?.Validate(id);
         Sharing?.Validate(id, Head);

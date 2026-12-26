@@ -17,7 +17,8 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
     int? DissolutionInterval = null, bool Constructive = false, bool? Impeachment = null,
     int? AppropriationMonths = null, int? IndirectYears = null, int? EmergencyTerm = null,
     int? Renewals = null, WarApproval? Deployment = null, int? ReviewMonths = null,
-    bool GuardianReview = false, bool NegativeConfidence = false)
+    bool GuardianReview = false, bool NegativeConfidence = false,
+    WarChamber WarChamber = WarChamber.Assembly, int? RatificationDays = null, bool TerritorialDefence = false)
 {
     internal void Validate(string id)
     {
@@ -26,7 +27,8 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
             Deployment is { } war && !Enum.IsDefined(war) ||
             DissolutionInterval is < 0 or > 60 || AppropriationMonths is < 0 or > 12 ||
             IndirectYears is < 1 or > 10 || EmergencyTerm is < 1 or > 12 || Renewals is < 0 or > 12 ||
-            ReviewMonths is < 1 or > 36)
+            ReviewMonths is < 1 or > 36 || !Enum.IsDefined(WarChamber) || RatificationDays is < 1 or > 365 ||
+            RatificationDays != null && Deployment != WarApproval.Review)
             throw new InvalidDataException($"Invalid constitutional procedure for {id}.");
     }
 }

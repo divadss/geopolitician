@@ -146,6 +146,12 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     internal DateOnly Date => date;
     private HashSet<string>? _paused;
+    private HashSet<(string Actor, string Key)>? _withdrawn;
+
+    internal bool CanDispatch(OverseasCampaign campaign, string actor) =>
+        !Paused(campaign) && _withdrawn?.Contains((actor, campaign.Id)) != true &&
+        (campaign.LandingBattle == null || _withdrawn?.Contains((actor, campaign.LandingBattle)) != true);
+
     internal bool Paused(OverseasCampaign campaign)
     {
         if (_paused == null)
@@ -154,6 +160,21 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             foreach (var war in state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null))
             {
                 var paused = WarStrategyCalendar.Paused(war) || war.Surrender != null;
+                if (!paused && war.Chronicle?.Strategy is { } strategy)
+                    foreach (var member in strategy.Members)
+                    {
+                        if (member.Left != null || member.Consent is not { Permitted: false }) continue;
+                        _withdrawn ??= [];
+                        if (war.Campaign is { } expedition)
+                        {
+                            _withdrawn.Add((member.Country, expedition.Id));
+                            foreach (var order in expedition.Commands ?? [])
+                                if (order.Dispatch != null) _withdrawn.Add((member.Country, order.Dispatch));
+                        }
+                        foreach (var front in war.Battles)
+                            if (front.ClosedOn == null && front.Administrator != member.Country)
+                                _withdrawn.Add((member.Country, front.Id));
+                    }
                 if (paused && war.Campaign != null)
                 {
                     _paused.Add(war.Campaign.Id);

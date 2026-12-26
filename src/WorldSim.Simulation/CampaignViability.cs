@@ -13,7 +13,8 @@ internal sealed class CampaignViability(Scenario scenario)
     private readonly ILookup<string, CivilTerminal> terminals = (scenario.CivilTransport?.Terminals ?? [])
         .Where(t => t.Mode is "airport" or "port").ToLookup(t => t.RegionId);
 
-    internal static bool GroundClosed(DisputeState w, string id) => w.Initiator == id &&
+    internal static bool GroundClosed(DisputeState w, string id) =>
+        DeploymentAuthorization.Restricted(w, id) || w.Initiator == id &&
         w.Chronicle?.Operation?.Posture is "Air" or "Naval" or "Support" or "Embargo" or "Defence" or "Withdraw";
 
     internal static bool Advances(ArmyFormation g, DateOnly on) =>
@@ -220,7 +221,8 @@ internal sealed class CampaignViability(Scenario scenario)
                 (.6 + (f.Sustainment?.Officers ?? .5) * .25 + countries[f.CountryId].GovernmentSupport / 500);
         }
         foreach (var group in wars.Where(w => w.WarSince <= date.AddDays(-14) && w.Chronicle?.Operation?.StandDown == null &&
-            !WarStrategyCalendar.Paused(w) && forces[w.Initiator!].Governance?.CanAuthorize != false &&
+            !WarStrategyCalendar.Paused(w) && !DeploymentAuthorization.Restricted(w, w.Initiator!) &&
+            forces[w.Initiator!].Governance?.CanAuthorize != false &&
             countries[w.Initiator!].GovernmentSupport >= 30).GroupBy(Enemy))
         {
             if (group.Count() < 2) continue;

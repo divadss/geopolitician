@@ -36,7 +36,8 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
     {
         if (war.WarSince == null || war.PeaceOn != null || WarStrategyCalendar.Paused(war) || war.DomesticOpposition != null ||
             war.Surrender != null || war.Chronicle is { } history && ConflictEvolution.Approved(history) ||
-            war.Initiator is { } actor && state.Defense.FirstOrDefault(d => d.CountryId == actor)?.Governance?.CanAuthorize == false ||
+            war.Initiator is { } actor && (DeploymentAuthorization.Restricted(war, actor) ||
+                state.Defense.FirstOrDefault(d => d.CountryId == actor)?.Governance?.CanAuthorize == false) ||
             war.Politics == null && WarEffort.Level(war) < .6 ||
             war.Politics?.GoalA == "Seek a settlement" || war.Politics?.GoalB == "Seek a settlement" || war.Battles.Any(b => b.CeasefireUntil != null || b.OpenedOn > date.AddDays(-28))) return war;
         var lead = state.Defense.FirstOrDefault(d => d.CountryId == war.Initiator);

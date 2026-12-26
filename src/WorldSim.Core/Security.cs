@@ -428,6 +428,8 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<DeploymentBlock>? FrontReview { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DeploymentConsent? OpeningConsent { get; init; }
 }
 
 public sealed partial record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,

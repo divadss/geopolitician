@@ -311,7 +311,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             var force = forces[government.Id];
             if (force.Governance?.CanAuthorize == false) return "Authorization withheld";
             if (PoliticalBacking(government) < 45) return "Insufficient political backing";
-            var margin = policy.Pressure - 72 + 9 * (a.Politics?.Direction?.Escalation ?? 0) + (policy.Demand is { Status: "Refused" } rejected &&
+            var margin = policy.Pressure - 72 + 9 * (government.Politics?.Direction?.Escalation ?? 0) + (policy.Demand is { Status: "Refused" } rejected &&
                 rejected.Issuer == government.Id ? 10 * rejected.PerceivedOdds : 0);
             var cost = Deterrence(assessment?.PoliticalCost ?? 0, caution);
             if (margin < cost) return "Deterrence";

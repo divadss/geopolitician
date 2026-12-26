@@ -135,16 +135,23 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
         {
             var id = offer.Country;
             var conflict = acceptedThisRound.Any(p => p.Ally == offer.Ally ? Opposed(p.Id, id) : Incompatible(p.Id, id));
-            var accepted = !conflict && offer.Score + (offer.Draw - .5) * 32 >= 64;
+            var willing = !conflict && offer.Score + (offer.Draw - .5) * 32 >= 64;
+            var cabinet = countries[id];
+            var accepted = willing && DeploymentAuthorization.Decide(cabinet,
+                cabinet.Institutions?.Government == null ? scenario.Countries.FirstOrDefault(c => c.Id == id)?.Charter : null,
+                date, offer.Ally == war.Initiator ? DeploymentMission.Expedition : DeploymentMission.CollectiveDefence)
+                is not { Permitted: false };
+            var declined = conflict ? "Conflicting obligations" :
+                willing ? "Deployment authorization denied" : "Insufficient support";
             var talk = $"{date:yyyyMMdd}/talks/{episode}/{id}";
             var target = offer.Ally == war.SideA ? war.SideB : war.SideA;
             events.Add(new(talk, "negotiation", date, offer.Sponsor, null,
-                    accepted ? "Coalition agreement reached" : conflict ? "Conflicting obligations" : "Insufficient support",
+                    accepted ? "Coalition agreement reached" : declined,
                     $"{offer.Sponsor} + {id} · {target} · {offer.Basis}", crisis?.Invited is { Length: > 0 }
                         ? crisis.EventId + "/invitations" : null, PartnerCountryId: id));
             if (!accepted)
             {
-                refusals[id] = new(id, offer.Ally, offer.Score, date, conflict ? "Conflicting obligations" : "Insufficient support");
+                refusals[id] = new(id, offer.Ally, offer.Score, date, declined);
                 continue;
             }
             refusals.Remove(id);

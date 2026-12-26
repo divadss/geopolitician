@@ -1205,6 +1205,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 _strategy.OpeningCase(initiator, initiator == dispute.SideA ? dispute.SideB : dispute.SideA,
                     input, countries[initiator], security, defense, date) < 12)
                 return new(RecordBlock(dispute, date, "Military feasibility") with { Decision = "Military objectives out of reach", LastConsultation = date }, []);
+            if (dispute.DomesticOpposition == null && _strategy != null)
+            {
+                DeploymentConsent? Approve(string country) => DeploymentAuthorization.Decide(countries[country],
+                    _countries[country].Charter, date, DeploymentMission.Expedition,
+                    crisis: (country == dispute.SideA ? dispute.AttitudeA : dispute.AttitudeB) <= -95);
+                var consent = Approve(initiator ?? dispute.SideA);
+                if (initiator == null && consent is not { Permitted: false }) consent = Approve(dispute.SideB);
+                dispute = dispute with { OpeningConsent = consent };
+                if (consent is { Permitted: false }) return Block("Deployment authorization denied");
+            }
             var decision = dispute.DomesticOpposition is not null ? "Domestic political negotiations broke down"
                 : initiator is null ? "Both governments authorized armed participation"
                 : $"{_countries[initiator].Name} authorized escalation of a sustained bilateral dispute";
@@ -1230,6 +1240,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             dispute = _strategy.Review(dispute, security, countries, defense, date, events);
         var deploying = dispute.Initiator is { } lead && FieldOperations.EnRoute(dispute, defense.GetValueOrDefault(lead));
         if (input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null && !deploying &&
+            !DeploymentAuthorization.Restricted(dispute, dispute.Initiator) &&
             dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } && date.Day == 1 &&
             dispute.Battles.Any(b => b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
         {
@@ -1623,6 +1634,17 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             return updated with { Decision = "Renewed participation was declined" };
         }
 
+        DeploymentConsent? consent = null;
+        if (_strategy != null && dispute.DomesticOpposition == null)
+        {
+            DeploymentConsent? Renewal(string actor) => DeploymentAuthorization.Decide(countries[actor],
+                _countries[actor].Charter, date, DeploymentMission.Expedition,
+                crisis: (actor == updated.SideA ? updated.AttitudeA : updated.AttitudeB) <= -95);
+            consent = Renewal(initiator ?? updated.SideA);
+            if (initiator == null && consent is not { Permitted: false }) consent = Renewal(updated.SideB);
+            if (consent is { Permitted: false })
+                return RecordBlock(updated with { OpeningConsent = consent }, date, "Deployment authorization denied");
+        }
         var id = $"{dispute.Id}-{trigger.Id}";
         var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
             peace, dynamicReview ? "Mutual peace agreement" : dispute.Decision, dispute.Battles, dispute.Chronicle,
@@ -1646,6 +1668,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return updated with
         {
             ActiveWarId = id,
+            OpeningConsent = consent,
             Initiator = dispute.DomesticOpposition == null ? initiator : null,
             Councils = null,
             Partners = null,

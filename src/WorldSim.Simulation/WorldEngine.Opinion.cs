@@ -83,7 +83,21 @@ public sealed partial class WorldEngine
             // An older checkpoint may already be past the consultation window.
             if (days >= 5 || days >= 2 && RandomEventCalendar.Sample(_scenario.EventSeed, world.Date,
                 "opinion-crisis", a + "/" + b) < 1d / (6 - days))
-                world = Declare(world, a, b, id);
+            {
+                var country = world.Countries[_countryIndex[a]];
+                var consent = DeploymentAuthorization.Decide(country, _scenario.Countries[_countryIndex[a]].Charter,
+                    world.Date, DeploymentMission.Expedition, crisis: true);
+                if (consent is { Permitted: false })
+                {
+                    world = world with
+                    {
+                        Events = world.Events.Add(new(id + "-denied", "war_consent_denied", world.Date,
+                            a, null, "Deployment authorization denied", consent.Basis.ToString(), id, PartnerCountryId: b))
+                    };
+                    continue;
+                }
+                world = Declare(world, a, b, id, consent);
+            }
             else if (crisis.Invited == null && _scenario.Id == "world-2000")
             {
                 var events = world.Events.ToBuilder();
@@ -104,7 +118,7 @@ public sealed partial class WorldEngine
         return world with { Security = world.Security! with { OpinionCrises = open.IsEmpty ? null : open } };
     }
 
-    internal WorldState Declare(WorldState world, string a, string b, string? cause)
+    internal WorldState Declare(WorldState world, string a, string b, string? cause, DeploymentConsent? consent = null)
     {
         var state = world.Security!;
         if (a == b || world.Countries.Any(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState == false) ||
@@ -137,6 +151,8 @@ public sealed partial class WorldEngine
         var war = dispute with
         {
             Initiator = a,
+            OpeningConsent = consent ?? DeploymentAuthorization.Decide(world.Countries[_countryIndex[a]],
+                _scenario.Countries[_countryIndex[a]].Charter, world.Date, DeploymentMission.Expedition, imposed: true),
             Councils = null,
             Partners = null,
             Refusals = null,

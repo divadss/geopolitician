@@ -35,7 +35,7 @@ internal static class WarEffort
         war is { PeaceOn: null, Surrender: null, Campaign: null, DomesticOpposition: null } &&
         Level(war) >= .6 && !WarStrategyCalendar.Paused(war) &&
         war.Chronicle!.Strategy!.Members.Any(m => m.Country == id && m.Left == null &&
-            m.Primary.Progress < 85 && m.Support >= 35 && m.Exhaustion < 55 &&
+            m.Consent is not { Permitted: false } && m.Primary.Progress < 85 && m.Support >= 35 && m.Exhaustion < 55 &&
             m.Primary.Goal is "Weaken opponent" or "Territorial control" or "Unification" or "Resource access" or "Regime change") &&
         war.Battles.Any(b => RecoveredBorder(b, id, war.SideA, date));
 

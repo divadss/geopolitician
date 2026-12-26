@@ -1,0 +1,164 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Theory]
+    [InlineData("CZE", ConsentBasis.Joint)]
+    [InlineData("RUS", ConsentBasis.Upper)]
+    [InlineData("DEU", ConsentBasis.Chamber)]
+    [InlineData("GBR", ConsentBasis.Executive)]
+    [InlineData("CHN", ConsentBasis.Committee)]
+    [InlineData("CHE", ConsentBasis.Committee)]
+    public void DeploymentConsentFollowsConstitutionAcrossIdentifiers(string id, ConsentBasis basis)
+    {
+        var c = RegimeCountry(id) with { Id = "XYZ", GovernmentSupport = 100 };
+        var g = c.Institutions!.Government!;
+        var date = g.Reviewed;
+        var consent = DeploymentAuthorization.Decide(c, null, date, DeploymentMission.Expedition)!;
+        Assert.Equal("XYZ", consent.Country);
+        Assert.True(consent.Permitted);
+        Assert.Equal(basis, consent.Basis);
+        Assert.Equal(ConsentStatus.Granted, consent.Status);
+        Assert.Equal(consent, JsonSerializer.Deserialize<DeploymentConsent>(JsonSerializer.Serialize(consent)));
+        if (basis is ConsentBasis.Chamber or ConsentBasis.Joint) Assert.True(consent.Votes > consent.Seats / 2);
+        if (basis is ConsentBasis.Upper or ConsentBasis.Joint) Assert.True(consent.UpperVotes > consent.UpperSeats / 2);
+        Assert.NotNull(consent.ReviewOn);
+        var threatened = WithOrder(c with { GovernmentSupport = 0 }, g with { Authority = RegimeState.Interim });
+        var denied = DeploymentAuthorization.Decide(threatened, null, date, DeploymentMission.Expedition)!;
+        Assert.False(denied.Permitted);
+        Assert.Equal(ConsentBasis.NoAuthority, denied.Basis);
+        var defence = DeploymentAuthorization.Decide(threatened, null, date, DeploymentMission.Defence)!;
+        Assert.True(defence.Permitted);
+        Assert.Null(defence.ReviewOn);
+        Assert.Equal(ConsentStatus.Defence, defence.Status);
+    }
+
+    [Fact]
+    public void DeploymentConsentRequiresEachAuthorizedChamberAndExcludesVacancies()
+    {
+        var c = RegimeCountry("CZE");
+        var party = c.Politics!.Parties[0];
+        var quiet = party with { Program = party.Program with { Defence = 10 } };
+        var hawk = quiet with { Id = "majority", Program = quiet.Program with { Defence = 90 } };
+        c = c with
+        {
+            GovernmentSupport = 49,
+            Assembly = new(c.Assembly!.Election, new Dictionary<string, int>
+            { [hawk.Id] = 81, [quiet.Id] = 19, ["vacant"] = 20 }, [hawk.Id]),
+            Politics = c.Politics with
+            {
+                Parties = [hawk, quiet],
+                Senate = new Dictionary<string, int> { [quiet.Id] = 77, ["vacant-seats"] = 4 }
+            }
+        };
+        var g = c.Institutions!.Government!;
+        g = g with { GoverningParty = hawk.Id, Influence = null };
+        c = WithOrder(c, g);
+        var vote = DeploymentAuthorization.Decide(c, null, g.Reviewed, DeploymentMission.Expedition)!;
+        Assert.Equal(100, vote.Seats);
+        Assert.Equal(77, vote.UpperSeats);
+        Assert.True(vote.Votes > 50);
+        Assert.InRange(vote.UpperVotes, 0, 38);
+        Assert.False(vote.Permitted);
+        var supported = DeploymentAuthorization.Decide(c with { GovernmentSupport = 88 }, null, g.Reviewed,
+            DeploymentMission.CollectiveDefence)!;
+        Assert.True(supported.Permitted);
+        var caretaker = c with { Assembly = c.Assembly! with { Caretaker = true }, GovernmentSupport = 100 };
+        Assert.Equal(ConsentBasis.Caretaker, DeploymentAuthorization.Decide(caretaker, null, g.Reviewed, DeploymentMission.Expedition)!.Basis);
+    }
+
+    [Fact]
+    public void DeploymentConsentReviewCanExpireBetweenStrategyMeetingsWithoutForcingPeace()
+    {
+        var world = February.Value;
+        var date = world.Date.AddDays(6);
+        var forces = world.Security!.Defense.ToDictionary(f => f.CountryId);
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var c = governments["USA"];
+        var first = DeploymentAuthorization.Decide(c, null, date, DeploymentMission.Expedition)!;
+        Assert.Equal(ConsentStatus.Provisional, first.Status);
+        Assert.Equal(date.AddDays(60), first.ReviewOn);
+        Assert.False(DeploymentAuthorization.Due(c, first, date.AddDays(59)));
+        Assert.True(DeploymentAuthorization.Due(c, first, date.AddDays(60)));
+        Assert.True(DeploymentAuthorization.Due(c with { GovernmentTerm = c.GovernmentTerm + 1 }, first, date.AddDays(8)));
+        var denied = DeploymentAuthorization.Decide(c, null, date.AddDays(60), DeploymentMission.Expedition,
+            first, 3, 92, 0)!;
+        Assert.Equal(ConsentStatus.Withdrawn, denied.Status);
+        var council = new WarStrategy(date.AddDays(59), [
+            DelegateFor("USA", "USA") with { Consent = first, Support = 3, Exhaustion = 92, OpenToPeace = false },
+            DelegateFor("RUS", "RUS") with { Consent = DeploymentAuthorization.Decide(governments["RUS"], null, date, DeploymentMission.Defence) }
+        ], []);
+        var history = new ConflictHistory(date, date, "Fighting", 60, 60, 60, 3, 50, 50, 5, [], []) { Strategy = council };
+        var campaign = new OverseasCampaign("convoy", "RUS", ["USA"], [], []);
+        var war = new DisputeState("campaign", "", "USA", "RUS", "", "", 0, 0, date, null, null, "", [],
+            Initiator: "USA", Campaign: campaign, Chronicle: history, ActiveWarId: "consent-test");
+        var calendar = new WarStrategyCalendar(Scenario);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = calendar.Review(war, world.Security, governments, forces, date.AddDays(60), events);
+        Assert.Null(next.PeaceOn);
+        Assert.Single(events, e => e.Type == "war_consent" && e.CountryId == c.Id);
+        Assert.True(DeploymentAuthorization.Restricted(next, "USA"));
+        Assert.False(DeploymentAuthorization.Restricted(next, "RUS"));
+        Assert.True(CampaignViability.GroundClosed(next, "USA"));
+        Assert.False(CampaignCommand.CanExpand(next, forces["USA"]));
+        var day = new MovementDay(Scenario, world.Security with { Disputes = [next] }, governments, date.AddDays(60), null, null);
+        Assert.False(day.CanDispatch(campaign, "USA"));
+        Assert.True(day.CanDispatch(campaign, "RUS"));
+        Assert.False(day.Paused(campaign));
+        var saved = JsonSerializer.Deserialize<DisputeState>(JsonSerializer.Serialize(next))!;
+        Assert.True(DeploymentAuthorization.Restricted(saved, "USA"));
+        Assert.Same(saved, calendar.Review(saved, world.Security, governments, forces, date.AddDays(60), events));
+        Assert.Single(events, e => e.Type == "war_consent");
+    }
+
+    [Fact]
+    public void DeploymentConsentAtMinusOneHundredStillRequiresALegalMandate()
+    {
+        var world = CoalitionWorld(["CZE", "FJI"], ("CZE", "FJI", -100));
+        var before = world.Countries.Single(c => c.Id == "CZE");
+        var caretaker = before with { Assembly = before.Assembly! with { Caretaker = true } };
+        world = world with { Countries = world.Countries.Replace(before, caretaker) };
+        var open = WorldEngine.BeginCrisis(world, "CZE", "FJI", null);
+        var engine = new WorldEngine(Scenario);
+        var denied = engine.ReviewCrises(open with { Date = open.Date.AddDays(5) });
+        Assert.Null(denied.Security!.OpinionCrises);
+        Assert.Single(denied.Events, e => e.Type == "war_consent_denied" && e.CountryId == "CZE");
+        Assert.DoesNotContain(denied.Security.Disputes, d => d.Opposes("CZE", "FJI"));
+        var resolved = engine.ReviewCrises(denied);
+        Assert.Same(denied, resolved);
+        var authorized = engine.ReviewCrises(WorldEngine.BeginCrisis(world with
+        { Countries = world.Countries.Replace(caretaker, before) }, "CZE", "FJI", null) with
+        { Date = open.Date.AddDays(5) });
+        var war = Assert.Single(authorized.Security!.Disputes, d => d.Opposes("CZE", "FJI"));
+        Assert.Equal(ConsentStatus.Granted, war.OpeningConsent!.Status);
+        Assert.Equal(war.OpeningConsent, WarStrategyCalendar.Mandate(war.Chronicle!.Strategy, "CZE")!.Consent);
+    }
+
+    [Fact]
+    public void DeploymentConsentSeparatesForeignExpeditionsFromDefenceAndCivilianControl()
+    {
+        var home = RegimeCountry("JPN") with { GovernmentSupport = 100 };
+        var on = home.Institutions!.Government!.Reviewed;
+        Assert.Equal(ConsentBasis.TerritorialLimit,
+            DeploymentAuthorization.Decide(home, null, on, DeploymentMission.Expedition)!.Basis);
+        Assert.True(DeploymentAuthorization.Decide(home, null, on, DeploymentMission.Defence)!.Permitted);
+        var g = home.Institutions.Government!;
+        var free = WithOrder(home, g with { Charter = g.Charter! with { Articles = new(Deployment: WarApproval.Executive) } });
+        Assert.True(DeploymentAuthorization.Decide(free, g.Charter, on, DeploymentMission.Expedition)!.Permitted);
+        var military = WithOrder(home, g with { Authority = RegimeState.Junta, ArmyLoyalty = 95 });
+        Assert.Equal(ConsentBasis.MilitaryCouncil,
+            DeploymentAuthorization.Decide(military, null, on, DeploymentMission.Expedition)!.Basis);
+        var open = RegimeCountry("CZE");
+        var secret = RegimeCountry("PRK");
+        Assert.True(DeploymentAuthorization.CasualtyPressure(open, .1, 0) >
+            DeploymentAuthorization.CasualtyPressure(secret, .1, 0));
+        Assert.True(DeploymentAuthorization.CasualtyPressure(secret, .1, 90) >
+            DeploymentAuthorization.CasualtyPressure(secret, .1, 0));
+        Assert.True(DeploymentAuthorization.ReportQuality(80, open) > DeploymentAuthorization.ReportQuality(80, secret));
+    }
+}

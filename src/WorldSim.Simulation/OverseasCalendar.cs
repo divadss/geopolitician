@@ -158,7 +158,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         }
         return result.ToImmutable();
 
-        bool NeedsRoster(DisputeState d) => Eligible(d) && (d.Campaign == null ||
+        bool NeedsRoster(DisputeState d) => Eligible(d) && (!DeploymentAuthorization.Restricted(d, d.Initiator!) &&
+            d.Campaign == null ||
             d.Partners?.Any(m => m.On == date || m.LeftOn == date) == true || d.Councils?.Any(c => c.On == date && c.Activated) == true);
         static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null && (d.Battles.IsEmpty || d.Campaign != null) &&
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
@@ -168,7 +169,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         if (WarStrategyCalendar.Paused(d) || d.Campaign?.Theatre != null || d.Initiator is not { } attacker || d.WarSince is not { } since || d.PeaceOn != null ||
-            d.DomesticOpposition != null || d.Battles.IsEmpty || date.DayNumber - since.DayNumber < 7) return d;
+            d.DomesticOpposition != null || d.Battles.IsEmpty || date.DayNumber - since.DayNumber < 7 ||
+            DeploymentAuthorization.Restricted(d, attacker)) return d;
         var defender = attacker == d.SideA ? d.SideB : d.SideA;
         var target = WarStrategyCalendar.Target(d, attacker);
         var battle = d.Battles.OrderByDescending(b => b.RegionId == target).FirstOrDefault(b => b.LocalParties == null && b.ClosedOn == null &&
@@ -386,7 +388,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         }
         var dispatched = DeploymentLogistics.Dispatched(groups, date);
         var allowance = Math.Max(0, limit - dispatched);
-        bool Mandate(OverseasCampaign c) => !day.Paused(c) && (force.Governance?.CanAuthorize != false ||
+        bool Mandate(OverseasCampaign c) => day.CanDispatch(c, id) && (force.Governance?.CanAuthorize != false ||
             force.Governance.CanContinue && (c.Theatre?.AuthorizedBy == id ||
                 groups.Any(g => g.Mission?.BattleId == c.Id && g.Mission.Lift is { Returning: false }) ||
                 c.LandingBattle != null && fronts?.Any(f => f.BattleId == c.LandingBattle && f.ActiveDays > 0) == true));
