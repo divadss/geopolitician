@@ -276,6 +276,10 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         !state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Opposes(permit.Guest, permit.Host)) &&
         ArmyFormations.Controllers(state).GetValueOrDefault(permit.Region, permit.Host) == permit.Host;
 
+    // A calendar may process concurrent replays. Only one caller can own
+    // this set of empty selections and every result is a detached snapshot.
+    private Stack<ContactSelection>? _selections;
+
     internal SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var wars = state.Disputes.Where(w => w.WarSince < date && w.PeaceOn == null && w.DomesticOpposition == null &&
@@ -289,9 +293,11 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             w.Battles.All(b => b.ClosedOn != null) && w.Chronicle is { QuietDays: < 30 } h && !ConflictEvolution.Approved(h))).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
         if (wars.Length == 0)
         {
+            _selections = null;
             _channels = null;
             return state;
         }
+        var unused = Interlocked.Exchange(ref _selections, null) ?? new Stack<ContactSelection>();
         var forces = state.Defense.ToDictionary(f => f.CountryId);
         var wings = new Dictionary<string, Wing>();
         var controllers = ArmyFormations.Controllers(state);
@@ -385,7 +391,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var wing = wings[id];
                 if (wing.Selection == null)
                 {
-                    wing.Selection = new ContactSelection(Math.Min(ContactSelection.Limit, wing.Account.Contacts.Length));
+                    wing.Selection = unused.TryPop(out var empty) ? empty :
+                        new ContactSelection(Math.Min(ContactSelection.Limit, wing.Account.Contacts.Length));
                     foreach (var c in wing.Account.Contacts)
                         if (Valid(c)) wing.Selection.Offer(c, date);
                 }
@@ -495,8 +502,14 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         }
         _channels = channels;
         if (wings.Count == 0) return state;
+        unused.Clear();
         foreach (var wing in wings.Values)
         {
+            if (wing.Selection is { } selection)
+            {
+                selection.Reset();
+                unused.Push(selection);
+            }
             var load = Math.Min(1, wing.Used / (.18 * wing.Strength));
             var account = wing.Account;
             var fatigue = Math.Min(1, account.CrewFatigue + .22 * load);
@@ -508,6 +521,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 { CrewFatigue = fatigue, Maintenance = maintenance, LossPressure = losses }
             };
         }
+        Interlocked.Exchange(ref _selections, unused);
         return state with
         {
             Defense = [.. state.Defense.Select(f => forces[f.CountryId])],

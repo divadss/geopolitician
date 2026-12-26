@@ -32,6 +32,33 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReusedAirPictureForgetsThePreviousWingWithoutChangingItsReports()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var selection = new AirCampaignCalendar.ContactSelection();
+        for (var i = 0; i < AirCampaignCalendar.ContactSelection.Limit; i++)
+            selection.Offer(new("war", "target", StrikeTarget.Port, $"port-{i}", null, date, .9, "first"), date);
+        var first = selection.Snapshot();
+        Assert.True(selection.Full);
+        selection.Reset();
+        Assert.False(selection.Full);
+        Assert.Empty(selection.Snapshot());
+
+        var second = first[0] with { Quality = .2, Source = "second" };
+        selection.Offer(second, date);
+        var retained = selection.Snapshot();
+        Assert.Equal(second, Assert.Single(retained));
+        selection.Remove(second);
+        Assert.Empty(selection.Snapshot());
+        selection.Reset();
+        selection.Offer(second, date, war: "elsewhere");
+        Assert.Equal("elsewhere", Assert.Single(selection.Snapshot()).War);
+        Assert.Equal("war", Assert.Single(retained).War);
+        Assert.Equal(AirCampaignCalendar.ContactSelection.Limit, first.Length);
+        Assert.All(first, c => Assert.Equal("first", c.Source));
+    }
+
+    [Fact]
     public void AFullAirPictureKeepsActionableFrontReportsAtTheirActualConfidence()
     {
         var date = new DateOnly(2000, 3, 5);

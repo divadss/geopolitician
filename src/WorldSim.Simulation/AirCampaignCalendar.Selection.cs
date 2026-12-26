@@ -129,9 +129,23 @@ internal sealed partial class AirCampaignCalendar
         }
 
         private readonly List<Slot> ranking = new(capacity);
+        private readonly Stack<Slot> spare = new(capacity);
         private readonly Dictionary<(string, string, StrikeTarget, string), Slot> keys = new(capacity);
         private double threshold = double.NegativeInfinity;
         private ImmutableArray<AirContact> snapshot;
+
+        internal void Reset()
+        {
+            foreach (var slot in ranking)
+            {
+                slot.Report = default;
+                spare.Push(slot);
+            }
+            ranking.Clear();
+            keys.Clear();
+            threshold = double.NegativeInfinity;
+            snapshot = default;
+        }
 
         internal void Offer(AirContact contact, DateOnly date, double multiplier = 1, string? war = null)
         {
@@ -188,7 +202,7 @@ internal sealed partial class AirCampaignCalendar
                     keys.Remove(key);
                     ranking.RemoveAt(Limit - 1);
                 }
-                else slot = new();
+                else slot = spare.TryPop(out var free) ? free : new();
                 keys.Add(identity, slot);
             }
             slot.Report = new(contact, identity.War, quality, source, falseReport);
@@ -211,6 +225,8 @@ internal sealed partial class AirCampaignCalendar
         {
             if (!keys.Remove(Identity(contact), out var slot)) return;
             ranking.Remove(slot);
+            slot.Report = default;
+            spare.Push(slot);
             threshold = double.NegativeInfinity;
             snapshot = default;
         }
