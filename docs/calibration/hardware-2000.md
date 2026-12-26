@@ -1,6 +1,8 @@
 # Pozemní a námořní technika na počátku roku 2000
 
-[Katalog](../../data/catalogs/equipment-2000.tsv) obsahuje 200 území. Po přičtení Černé Hory k Jugoslávii a Jižního Súdánu k Súdánu má scénář 198 národních inventářů. Tanky má 126 států, jiná obrněná vozidla 152 a dělostřelectvo 141. U 139 států jsou plavidla, včetně říčních a jezerních člunů. Z toho 62 má aspoň jednu korvetu či větší bojovou loď, 43 má ponorky a 9 má letadlové lodě.
+[Katalog](../../data/catalogs/equipment-2000.tsv) obsahuje 200 území. Po přičtení Černé Hory k Jugoslávii a Jižního Súdánu k Súdánu má scénář 198 národních inventářů. Tanky má 126 států, jiná obrněná vozidla 152 a dělostřelectvo 141. U 137 států jsou plavidla, včetně říčních a jezerních člunů. Z toho 62 má aspoň jednu korvetu či větší bojovou loď, 43 má ponorky a 9 má letadlové lodě.
+
+Do vojenského inventáře se počítají jen lodě ve vojenském velení. Dva hlídkové čluny [haitské policejní pobřežní stráže](https://2009-2017.state.gov/j/inl/rls/nrcrpt/1999/919.htm) a třináct plavidel [pobřežní stráže Mauricia](https://police.govmu.org/police/%3Fpage_id%3D4922) spadaly pod policii. [Dobová zpráva o Mauriciu](https://1997-2001.state.gov/global/human_rights/1999_hrp_report/mauritiu.html) potvrzuje společné policejní velení. Tato plavidla proto neslouží k vojenskému nasazení ani nevytvářejí požadavek na posádky námořnictva.
 
 ## Podklady a nejistoty
 
