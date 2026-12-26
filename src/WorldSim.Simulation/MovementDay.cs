@@ -478,9 +478,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         // A column that has turned onto a new leg or rerouted since the
         // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
-        var load = _traffic!.GetValueOrDefault(Corridor(from, next, group.Branch));
+        var corridorLoad = _traffic!.GetValueOrDefault(Corridor(from, next, group.Branch));
         var included = from == group.RegionId && group.Movement is { } movement && NextStop(group, movement) == next;
-        var others = Math.Max(0, load - (included ? group.Personnel : 0));
+        var others = Math.Max(0, corridorLoad - (included ? group.Personnel : 0));
         var congestion = 1 / (1 + others / 50_000d + Math.Sqrt(group.Personnel / 100_000d));
         if (terminal is not null)
         {
