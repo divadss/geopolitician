@@ -12,7 +12,8 @@ namespace WorldSim.Cli;
 
 internal static class SimulationProfile
 {
-    public static void Run(WorldEngine engine, int days, WorldState? initial = null)
+    public static void Run(WorldEngine engine, int days, WorldState? initial = null,
+        (Scenario Scenario, string War)? coalition = null)
     {
         var state = initial ?? engine.Create();
         var phases = new Dictionary<string, double>();
@@ -46,9 +47,22 @@ internal static class SimulationProfile
         });
         listener.Start();
         var checkpoints = Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_CHECKPOINTS") == "1";
+        var interval = int.TryParse(Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_INTERVAL"), out var value)
+            ? value : 0;
+        var counts = initial != null && Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_COUNTS") == "1";
+        var paired = initial != null && Environment.GetEnvironmentVariable("WORLDSIM_PROFILE_PAIRED") == "1";
+        var fronts = counts && coalition is { } target ? new FrontCensus(target.Scenario, target.War, state) : null;
+        if (counts) ReportStrength(state, fronts);
         Console.WriteLine("date,operation,ms,allocated_bytes");
         for (var i = 0; i < days; i++)
         {
+            // The benchmark alternates two warm processes on the same cores.
+            // Keep the handshake outside the time, GC and allocation counters.
+            if (paired)
+            {
+                Console.WriteLine(FormattableString.Invariant($"ready,{i}"));
+                if (Console.ReadLine() == null) throw new EndOfStreamException();
+            }
             phases.Clear();
             lookups.Clear();
             var pauses = GC.GetTotalPauseDuration();
@@ -72,11 +86,118 @@ internal static class SimulationProfile
                 Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},{phase},{ms:F3},"));
             // Serialize outside the measured step. A later convergence should
             // not hide a different decision in an earlier campaign.
-            if (checkpoints && i + 1 < days && (i + 1) is 125 or 180 or 270)
+            if (counts) ReportStrength(state, fronts);
+            if (i + 1 < days && (checkpoints && (i + 1) is 125 or 180 or 270 || interval > 0 && (i + 1) % interval == 0))
                 Console.Error.WriteLine($"checkpoint,{i + 1},{Fingerprint(state)}");
         }
 
         Console.Error.WriteLine($"World SHA-256 {Fingerprint(state)}");
+    }
+
+    // Measure participation in each active interstate war separately. A
+    // country fighting several wars counts only once in the world total.
+    private static void ReportStrength(WorldState state, FrontCensus? census)
+    {
+        var countries = new HashSet<string>(StringComparer.Ordinal);
+        int wars = 0, largest = 0, fronts = 0, fighting = 0, formations = 0, assigned = 0, moving = 0;
+        long mobilized = 0;
+        if (state.Security is { } security)
+        {
+            foreach (var war in security.Disputes)
+            {
+                if (war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null || war.SideA == war.SideB) continue;
+                wars++;
+                var participants = WarProduction.Participants(war).ToArray();
+                countries.UnionWith(participants);
+                largest = Math.Max(largest, participants.Length);
+                foreach (var battle in war.Battles)
+                {
+                    if (battle.ClosedOn == null) fronts++;
+                    if (Fighting(battle, state.Date)) fighting++;
+                }
+            }
+            foreach (var force in security.Defense)
+            {
+                mobilized += force.MobilizedPersonnel;
+                foreach (var g in force.Composition?.Formations ?? [])
+                {
+                    formations++;
+                    if (g.Mission != null) assigned++;
+                    if (g.Movement != null) moving++;
+                }
+            }
+        }
+        Console.Error.WriteLine(FormattableString.Invariant($"strength,{state.Date:yyyy-MM-dd},{wars},{countries.Count},{largest},{fronts},{fighting},{formations},{assigned},{moving},{mobilized}"));
+        census?.Report(state);
+    }
+
+    private static bool Fighting(BattleState battle, DateOnly date) =>
+        battle.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 } line &&
+        line.On == date && line.Sectors.Any(x => x.Hours > 0);
+
+    // Follow this declaration even if another war becomes larger. Count a
+    // shared border once, however many regional crossings the map contains.
+    private sealed class FrontCensus
+    {
+        private readonly string id;
+        private readonly DateOnly? since;
+        private readonly (string, string)[] borders;
+
+        private static (string, string) Pair(string a, string b) =>
+            string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
+
+        internal FrontCensus(Scenario scenario, string war, WorldState opening)
+        {
+            id = war;
+            since = opening.Security!.Disputes.Single(d => d.Id == id).WarSince;
+            var owners = ArmyFormations.RegionOwners(scenario);
+            var pairs = new HashSet<(string, string)>();
+            foreach (var link in scenario.Security!.FormationNetwork!.Links)
+                if (!link.SeaCrossing && !link.FleetOnly && owners.TryGetValue(link.From, out var a) &&
+                    owners.TryGetValue(link.To, out var b) && a != b) pairs.Add(Pair(a, b));
+            borders = [.. pairs];
+        }
+
+        internal void Report(WorldState state)
+        {
+            var security = state.Security!;
+            var war = security.Disputes.FirstOrDefault(d => d.Id == id && d.WarSince == since && d.PeaceOn == null);
+            int countries = 0, neighbours = 0, covered = 0, opposed = 0, open = 0, fighting = 0, idle = 0;
+            if (war != null)
+            {
+                var sides = war.Members().Where(p => p.On <= state.Date).DistinctBy(p => p.CountryId)
+                    .ToDictionary(p => p.CountryId, p => p.Ally);
+                sides[war.SideA] = war.SideA;
+                sides[war.SideB] = war.SideB;
+                countries = sides.Count;
+                var armed = security.Defense.Where(f => f.ActivePersonnel > 0).Select(f => f.CountryId).ToHashSet();
+                var lines = new HashSet<(string, string)>();
+                var contact = new HashSet<(string, string)>();
+                foreach (var battle in war.Battles)
+                {
+                    if (battle.ClosedOn != null) continue;
+                    open++;
+                    var pair = Pair(battle.LocalParties?.SideA ?? war.SideA, battle.LocalParties?.SideB ?? war.SideB);
+                    lines.Add(pair);
+                    if (Fighting(battle, state.Date))
+                    {
+                        fighting++;
+                        contact.Add(pair);
+                    }
+                    else if (battle.ActiveDays == 0 && battle.CeasefireUntil == null &&
+                        state.Date.DayNumber - battle.OpenedOn.DayNumber >= 14) idle++;
+                }
+                foreach (var (a, b) in borders)
+                {
+                    if (!sides.TryGetValue(a, out var left) || !sides.TryGetValue(b, out var right) || left == right ||
+                        !armed.Contains(a) || !armed.Contains(b)) continue;
+                    neighbours++;
+                    if (lines.Contains((a, b))) covered++;
+                    if (contact.Contains((a, b))) opposed++;
+                }
+            }
+            Console.Error.WriteLine(FormattableString.Invariant($"fronts,{state.Date:yyyy-MM-dd},{countries},{neighbours},{covered},{opposed},{open},{fighting},{idle}"));
+        }
     }
 
     internal static string Fingerprint(WorldState state)
