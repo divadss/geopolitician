@@ -35,7 +35,7 @@
 button, select, input { border-radius:8px; accent-color:var(--mint) }
 button, summary { transition:background .16s ease,color .16s ease,border-color .16s ease }
 button:not(:disabled,:where(.primary)):hover {background-color:var(--hover); border-color:var(--mint)}
-.masthead,.clock,.timeline,.rail,.desk,.dispatches,.country-peek,.ticker,.inspector {
+.masthead,.clock,.timeline,.rail,.desk,.dispatches,.country-peek,.inspector {
   background:var(--glass); color:var(--text); border-radius:var(--round); border:1px solid var(--line);
   box-shadow:var(--shadow); backdrop-filter:blur(16px); font-variant-numeric:tabular-nums;
 }
@@ -65,17 +65,13 @@ button:not(:disabled,:where(.primary)):hover {background-color:var(--hover); bor
 .rail.collapsed button:not(.rail-trigger,.rail-search,.rail-continue) {display:none}
 .leave-focus {position:absolute;top:12px;right:12px;z-index:3;display:grid;place-items:center}
 .immersive :is(.top-controls,.lower,.map-toolbar,.map-footer,.map-tools,.maplibregl-control-container,.inspector) {display:none}
-.ticker {
-  position:absolute;bottom:12px;right:90px;left:605px;z-index:1;display:flex;align-items:center;gap:14px;
-  min-height:52px;padding:9px 16px;font-size:13px;text-align:left;overflow:hidden;white-space:nowrap;
-}
+.ticker {display:flex;align-items:center;gap:10px;flex:2;min-width:0;text-align:left;white-space:nowrap}
 .ticker b,.story small {color:var(--tone,var(--mint));font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .level-4 {--tone:var(--bad)} .level-3 {--tone:var(--gold)} .level-2 {--tone:var(--ok)}
-.ticker time {color:var(--muted)}
 .ticker span {overflow:hidden;text-overflow:ellipsis}
-.inspector-open .ticker,.archived .ticker {display:none}
-.map-footer {left:72px;bottom:calc(var(--lower-height,52px) + 22px);font-size:12px}
-.shell:has(.map-canvas.moving) :is(.masthead,.clock,.timeline,.rail,.desk,.dispatches,.ticker,.inspector) {
+.map-footer {left:64px;bottom:var(--lower-height,52px);font-size:12px}
+.shell:has(.map-toolbar.options-open) .rail {visibility:hidden}
+.shell:has(.map-canvas.moving) :is(.masthead,.clock,.timeline,.rail,.desk,.dispatches,.inspector) {
   backdrop-filter:none;
   background:var(--panel);
 }

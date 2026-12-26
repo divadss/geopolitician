@@ -47,12 +47,12 @@
 :root[data-theme=light] button.primary {background:#8c381b;color:white}
 :root .shell .top-controls {
   inset:0 0 auto; align-items:center; flex-direction:row; background:var(--ink);
-  padding:0 clamp(8px,1.3vw,24px); gap:12px; min-height:58px; pointer-events:auto;
+  padding:0 clamp(8px,1vw,20px); gap:12px; min-height:50px; pointer-events:auto;
 }
 :root .shell .top-controls :is(.masthead,.clock),:root .shell .timeline {
   border:0;box-shadow:none;background:var(--ink);color:var(--ivory);border-radius:0;padding:5px 0;
 }
-:root .identity h1 { font:700 23px/1 var(--serif);letter-spacing:-.8px }
+:root .identity h1 { font:700 21px/1 var(--serif);letter-spacing:-.7px }
 :root .identity .brand-mark {border:none;background:none;width:32px;height:32px}
 :root .shell :is(.top-controls,.timeline) :is(select,button):not(dialog *, .primary) {
   color-scheme:dark;background:transparent;color:var(--ivory);border:1px solid transparent;
@@ -67,13 +67,26 @@
 :root .shell .clock :is(.clock-secondary,.eyebrow,.pause-level) {color:#ced9d7}
 :root .shell .clock-date strong {font:600 18px/1.1 var(--serif)}
 :root .shell .clock-actions :is(select,button) {font-size:12px;padding-inline:6px}
+.masthead .rail-search {display:flex;align-items:center;gap:6px;padding:3px 6px}
+.masthead .rail-search kbd {font-family:inherit;font-size:12px;white-space:nowrap;color:#dce6e5}
+.masthead .rail-search svg {width:17px}
 :root .shell .lower {left:0;bottom:0;width:100%;max-width:100%;gap:0;pointer-events:none}
 :root .shell .lower > * {pointer-events:auto}
 :root .shell .timeline {width:100%;padding:5px 14px;min-height:44px;gap:6px}
 .shell .timeline label {margin-left:auto}
 .shell .timeline label span {color:#c6d1d1}
 .shell .timeline select {max-width:180px}
-.shell .timeline .time-track {flex:1;min-width:60px;margin:0 12px;accent-color:var(--brass);cursor:pointer}
+#atlas-headlines,#atlas-search {display:contents}
+.back-live span:last-child {display:none}
+.shell .timeline .ticker {--mint:var(--brass);--bad:#ffa58f;--gold:var(--brass);--ok:#94d4b8}
+.timeline .ticker::before {content:'';height:18px;border-left:1px solid #51656b}
+.shell .archive-track {position:relative;display:flex;flex:1;min-width:60px;margin:0 10px}
+.shell .lower:has(.archive-preview) {z-index:4}
+.shell .timeline .time-track {width:100%;margin:0;accent-color:var(--brass);cursor:pointer}
+.archive-preview {
+  position:absolute;z-index:1;bottom:calc(100% + 9px);transform:translateX(-50%);white-space:nowrap;
+  padding:6px 10px;background:var(--ink);color:var(--ivory);border:1px solid #51656b;pointer-events:none
+}
 .shell .lower .dispatches {width:min(540px,100%);box-shadow:none}
 .shell.inspector-open:not(.inspector-modal,.immersive) .lower .dispatches {max-width:max(320px,calc(100vw - var(--inspector-width)))}
 .shell .maplibregl-ctrl-bottom-right {bottom:var(--lower-height,52px)}
@@ -83,14 +96,67 @@
 :root[data-theme=dark] .maplibregl-ctrl-icon {filter:invert(1)}
 :root .maplibregl-ctrl-group button:hover {background:var(--hover)}
 :root .map-toolbar :is(.segmented,select,summary),:root .rail {box-shadow:var(--shadow)}
-:root .map-toolbar :is(.segmented button,select,.map-layers summary), :root .map-layer-options {
+:root[data-theme] .map-toolbar :is(.segmented button,select,.map-layers summary,.map-options), :root .map-layer-options {
   background:var(--panel);border-color:var(--line);color:var(--text);border-radius:2px
 }
-:root .map-toolbar .segmented button[aria-pressed=true], :root .map-toolbar .map-layers[open] summary {
+:root[data-theme] .map-toolbar .segmented button[aria-pressed=true], :root[data-theme] .map-toolbar .map-layers[open] summary {
   color:var(--mint);font-weight:bold;box-shadow:inset 0 -2px var(--mint);background:var(--panel);
 }
-:root .map-toolbar .segmented button:hover,:root .rail button:hover {background:var(--hover)}
-:root .rail button {background:transparent;border-color:transparent}
+:root[data-theme] .shell .rail button {background:transparent;border-color:transparent}
+:root[data-theme] .map-toolbar :is(.segmented button,summary,.map-options,select):hover,
+:root[data-theme] .shell .rail button:hover {background:var(--hover)}
+.map-layers summary {display:flex;align-items:center;gap:6px;list-style:none;padding-block:5px}
+.map-layers summary::-webkit-details-marker {display:none}
+.map-layers summary svg {width:17px;height:17px}
+.shell .map-toolbar > select {text-overflow:ellipsis}
+.shell .map-footer {gap:3px;grid-template-columns:minmax(0,1fr);max-width:calc(100vw - 126px)}
+.shell .legend {padding:4px 7px;line-height:1.3;max-width:100%}
+.shell .legend i {border-radius:0;width:10px;height:10px}
+.shell .legend-indicator {flex-basis:100%}
+.shell .occupation-key {display:flex;flex-wrap:nowrap;align-items:center}
+.occupation-key::before {
+  content:'';flex:none;width:14px;height:10px;border:1px solid var(--muted);
+  background:repeating-linear-gradient(-45deg,transparent 0 2px,var(--muted) 2px 3px)
+}
+@media(min-width:961px) and (min-height:681px) {
+  .shell .rail {width:44px;padding:2px;gap:0}
+  .shell .rail button span {border-radius:2px;box-shadow:var(--shadow)}
+  :root[data-theme] .shell .rail :is(.rail-trigger,button:last-child) {border-radius:0}
+  :root[data-theme] .shell .rail .rail-trigger {border-bottom-color:var(--line)}
+  :root[data-theme] .shell .rail button:last-child {border-top-color:var(--line)}
+}
+@media(min-width:791px) {
+  .shell .map-toolbar {gap:0;flex-wrap:nowrap;container:toolbar / inline-size}
+  .shell .map-toolbar > select:first-of-type {field-sizing:content;min-width:170px;max-width:340px}
+  .shell.inspector-open .map-toolbar > select:first-of-type {flex-basis:auto;min-width:0}
+  :root[data-theme] .map-toolbar :is(.segmented button,select,.map-layers summary) {border-radius:0}
+  :root[data-theme] .map-toolbar > select,:root[data-theme] .map-toolbar .map-layers summary {border-left:0}
+  .shell .map-toolbar > select,.shell .map-layers summary,.shell .map-toolbar .segmented {box-shadow:none}
+  .shell .map-toolbar .map-layers {position:static}
+  .shell .map-layer-options {
+    left:0;right:auto;max-height:calc(100dvh - var(--panel-top) - var(--timeline-height,52px));
+    width:min(340px,100%);padding:12px
+  }
+}
+@container toolbar (max-width:560px) {
+  .shell .map-toolbar .map-options {display:block}
+  .shell .map-toolbar:not(.options-open) > :is(.segmented,select) {display:none}
+  .shell .map-toolbar.options-open .segmented {position:absolute;top:38px;left:0}
+  .shell .map-toolbar.options-open > select {position:absolute;top:76px;left:0;width:58%}
+  .shell .map-toolbar.options-open > select:last-of-type {left:58%;width:42%}
+  .shell .map-toolbar.options-open > :is(.segmented,select) {pointer-events:auto}
+  .shell .map-toolbar .map-layer-options {z-index:3}
+}
+@container toolbar (min-width:620px) {
+  .shell .map-layer-options {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;
+    width:min(680px,100%);padding:10px 14px;align-items:start
+  }
+  .map-layer-options .security-layers {grid-area:1/2/3/3;border-left:1px solid var(--line);padding-left:14px}
+  .map-layer-options .layer-footer {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .map-layer-options .layer-footer button {flex:none}
+  .map-layer-options label {min-height:30px;padding-block:4px}
+}
 .map-toolbar .map-options {display:none}
 .map-layer-options .layer-title {margin:14px 0 6px;padding:6px 0;border-top:1px solid var(--text);font:600 17px var(--serif)}
 .map-layer-options .layer-preset,.map-layer-options .infrastructure-picker {max-width:100%}
@@ -105,47 +171,47 @@
   border:none;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--panel);animation:none
 }
 :root .inspector .inspector-header {background:var(--panel);border-bottom-color:var(--line)}
-:root .inspector .territory-header {gap:8px;padding-block:14px 8px;border-bottom:none}
-:root .inspector .territory-title h2 {font:700 clamp(25px,6cqi,38px)/1.15 var(--serif);letter-spacing:-.035em}
-:root .inspector .territory-header .flag {border-radius:0;box-shadow:0 0 0 1px #1f31362b}
+:root .inspector .territory-header {border-bottom:none}
+:root .inspector .territory-title h2 {font:700 clamp(22px,5cqi,30px)/1.15 var(--serif);letter-spacing:-.035em}
+:root .inspector .territory-header .flag {flex:none;border-radius:0;box-shadow:0 0 0 1px #1f31362b}
 :root .inspector .territory-action,:root .inspector .overview-link,:root .inspector .text-button {background:transparent;border-color:transparent}
 :root .inspector .territory-action:hover,:root .inspector .overview-link:hover {background:var(--hover)}
 :root .territory-header .territory-picker select {border:1px solid var(--line);background:var(--panel);font-weight:500}
-:root .territory-navigation :is(.territory-tab,summary.territory-tab) {
-  min-height:42px;padding:7px 2px;color:var(--muted);background:none;border:none;border-radius:0;
+:root .territory-navigation .territory-tab {
+  min-height:40px;padding:6px 3px;color:var(--muted);background:none;border:none;border-radius:0;
   font-size:clamp(12px,2.4cqi,14px);font-weight:500;line-height:1.15
 }
-:root .territory-navigation .territory-tab:is([aria-pressed=true],.has-active-view),
+:root .territory-navigation:not(:has(.territory-menu[open])) .territory-tab:is([aria-pressed=true],.has-active-view),
 :root .territory-navigation .territory-menu[open] summary.territory-tab {
   color:var(--mint);font-weight:700;box-shadow:inset 0 -3px currentColor
 }
+:root .territory-navigation:has(.territory-menu[open]) button.territory-tab {color:var(--muted)}
 :root .territory-navigation .territory-tab:hover {background:var(--hover)}
-.territory-navigation .territory-tab svg,.overview-indicators dt > svg,.territory-body h3 > .territory-icon,.overview-disclosure summary > svg {display:none}
+.territory-body h3 > .territory-icon,.overview-disclosure summary > svg {display:none}
 :root .territory-overview .overview-section, :root .territory-body .overview-disclosure {
   padding:0;border:none;border-radius:0;background:none;box-shadow:none
 }
 :root .territory-overview .overview-heading,
 :root .economic-edition h3 {font-size:calc(20px * var(--reading-scale));margin:0;padding:0 0 7px;border-bottom:2px solid var(--text)}
-:root .territory-overview .overview-section-header {align-items:baseline;border-bottom:2px solid var(--text);padding-bottom:5px}
-:root .overview-section-header .overview-heading {border:none;padding:0}
+:root .territory-overview .overview-section-header {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  border-bottom:2px solid var(--text);padding-bottom:2px
+}
+:root .territory-overview .overview-section-header button {font-size:13px;font-weight:600;min-height:32px;color:var(--mint)}
+:root .territory-overview .overview-section-header h3 {line-height:1.15}
+:root .territory-overview .overview-section-header .overview-heading {border:none;padding:0}
+:root .inspector .overview-indicators button.edit-stat {border-color:var(--line);color:var(--gold)}
+:root .inspector .overview-indicators button.edit-stat:hover {border-color:var(--mint);background:var(--hover)}
 :root .territory-overview .overview-disclosure {border-bottom:1px solid var(--line)}
 :root .territory-overview .overview-disclosure > summary {color:var(--mint);padding-block:6px}
-:root .territory-overview .overview-indicators {display:block}
-:root .territory-overview .overview-indicators > div {
-  padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;
-  gap:10px;border:none;border-bottom:1px solid var(--line);border-radius:0;background:none
+:root .territory-body .pulse .tile-grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 20px;
 }
-:root .overview-indicators > div.editing {grid-template-columns:1fr}
-:root .overview-indicators dt {display:flex;min-height:28px;font-size:calc(14px * var(--reading-scale));font-weight:400}
-:root .overview-indicators dd {text-align:right;font:normal calc(22px * var(--reading-scale))/1.25 var(--serif);letter-spacing:0}
-:root .overview-indicators [data-indicator=population] dd {font-size:calc(26px * var(--reading-scale));font-weight:bold}
-:root .overview-indicators dd small {font:14px Arial,sans-serif}
-.overview-indicators .indicator-track {display:none}
-:root .territory-body .pulse .tile-grid {display:block}
 :root .territory-body .pulse .data-tile {
-  display:grid;grid-template-columns:1fr minmax(65px,25%);width:100%;text-align:left;background:none;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,27%);width:100%;text-align:left;background:none;
   padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0
 }
+:root .territory-body .pulse .data-tile:hover {background:var(--hover)}
 .pulse .data-tile .spark {grid-column:2;grid-row:1/3;align-self:center}
 .pulse .data-tile .movement {font-size:12px;color:var(--muted);grid-column:1/-1}
 .figure-switch {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding-bottom:9px}
@@ -160,14 +226,13 @@
 
 /* Journal and statistical yearbook */
 :root dialog.journal {padding:0 22px 18px;font-size:14px}
-:root .journal header {padding:12px 0;border-bottom:3px double var(--text);background:var(--panel)}
-:root .journal header h2 {font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}
+:root .journal header {padding:8px 0;border-bottom:3px double var(--text);background:var(--panel)}
+:root .journal header h2 {font-size:clamp(23px,2.4vw,32px);letter-spacing:-.03em}
 :root .journal :is(p,small,dt),:root .ranking :is(.topline span,label,.context,.pinned span) {color:var(--muted)}
 :root .journal header small {letter-spacing:.08em;text-transform:uppercase;font-size:11px}
-:root .journal .controls {gap:6px;margin:6px 0;align-items:center}
-:root .journal header + .controls {border-bottom:1px solid var(--line);margin:0 0 10px}
-:root .journal header + .controls button {background:none;border:none;border-radius:0;font-size:14px}
-:root .journal header + .controls button[aria-pressed=true] {color:var(--mint);box-shadow:inset 0 -3px currentColor;font-weight:600}
+:root .journal .journal-bar nav button {background:none;border:none;border-radius:0;font-size:14px}
+:root .journal .journal-bar nav button:hover {background:var(--hover)}
+:root .journal .journal-bar nav button[aria-pressed=true] {color:var(--mint);box-shadow:inset 0 -3px currentColor;font-weight:600}
 :root .journal .headlines {gap:0;border-block:1px solid var(--text)}
 :root .journal .headlines button {font:600 16px/1.26 var(--serif);background:none;border:0;border-inline-end:1px solid var(--line);border-radius:0}
 :root .journal .headlines small {font:600 12px Arial,sans-serif;color:var(--mint)}
@@ -188,15 +253,11 @@
 :root .journal .ranking .row-tools small {margin:0 0 0 auto}
 :root .journal .ranking .row-tools select {max-width:100%}
 :root .journal .ranking :is(.context,.pinned) {display:inline-flex;gap:8px;margin:2px 15px 7px 0}
-:root .journal .ranking .grid {border-radius:0;border-inline:none;border-top:2px solid var(--text);max-height:60dvh;scrollbar-color:var(--muted) var(--raised)}
+:root .journal .ranking .grid {border-top:2px solid var(--text);max-height:max(300px,95dvh - 322px);scrollbar-color:var(--muted) var(--raised)}
 :root .journal .ranking table thead th {background:var(--raised);border-bottom-color:var(--muted)}
 :root .journal .ranking thead button,:root .journal .ranking .country button {background:transparent}
 :root .journal .ranking thead small {margin:2px 0 0}
 :root .journal .ranking tbody tr:is(:hover,.pinnedRow) {background:var(--hover)}
-:root .journal .ranking .track {background:var(--line);height:2px}
-:root .journal .ranking .track i {background:var(--mint)}
-:root .journal .ranking .track .negative {background:var(--bad)}
-:root .journal :is(.chart,input[type=search]) {background:var(--raised);border-color:var(--line)}
 :root .journal .ranking .country button:hover {text-decoration:underline}
 :root .journal .ranking :is(th,td) {font-size:calc(13px * var(--reading-scale))}
 :root .shell .top-controls .clock .account-trigger svg {vertical-align:middle}
@@ -220,7 +281,7 @@
   .shell .clock-actions {gap:3px}
   .shell .clock .account-trigger {max-width:90px}
   .shell .masthead .identity .brand-mark {width:23px;height:23px}
-  .shell .timeline .time-track {margin:0;min-width:30px}
+  .shell .archive-track {margin:0;min-width:30px}
 }
 @media(max-width:790px) {
   .shell .clock-date .eyebrow {font-size:9px;letter-spacing:.03em;display:block}
@@ -237,10 +298,11 @@
   .shell .clock .account-trigger {font-size:0;width:38px;min-height:40px;padding:0}
   .shell .clock .account-trigger svg {width:20px;height:20px;margin:0}
   .shell .top-controls select {font-size:13px;min-height:40px}
-  :root .shell .timeline {padding:2px 6px;gap:2px;font-size:12px}
+  :root .shell .timeline {padding:2px 6px;gap:2px;font-size:12px;flex-wrap:nowrap}
   .shell .timeline button,.shell .timeline select {min-height:42px;padding:4px 6px}
-  .shell .timeline select {max-width:106px}
-  .shell .timeline .time-track {display:none}
+  .shell .timeline select {min-width:0;max-width:120px;text-overflow:ellipsis}
+  .shell .map-footer {left:8px;max-width:calc(100vw - 72px)}
+  .shell .archive-track {display:none}
   .shell .maplibregl-ctrl-group button,.shell .map-tools button {min-width:42px;min-height:42px}
   .shell .map-tools {bottom:calc(var(--lower-height,52px) + 103px)}
   :root .shell .map-toolbar {top:var(--toolbar-top);gap:4px}
@@ -259,32 +321,21 @@
   .shell .rail.collapsed {top:var(--toolbar-top);padding:0;gap:0}
   .shell .rail.collapsed button {min-height:40px}
   .shell .rail:not(.collapsed) {top:calc(var(--toolbar-top) + 46px);background:var(--panel)}
-  .shell:has(.map-toolbar.options-open) .rail {visibility:hidden}
   :root .shell.inspector-modal .inspector[data-sheet] {border-radius:0;transition:none}
-  :root .inspector .territory-header {padding-block:15px 4px;gap:4px}
   :root .inspector .territory-title h2 {font-size:24px}
   :root .territory-header .flag {width:36px;height:27px}
   .territory-header .inspector-meta:has(>span:only-child) {display:none}
   .shell.inspector-modal:has([data-sheet="1"]) :is(.map-toolbar,.rail,.ticker,.map-footer,.map-tools,.maplibregl-control-container) {visibility:hidden}
-  :root .shell .territory-body {padding-block-start:12px}
-  :root .overview-indicators dd {font-size:calc(18px * var(--reading-scale))}
-  :root .overview-indicators [data-indicator=population] dd {font-size:calc(21px * var(--reading-scale))}
-  :root .overview-indicators dt {font-size:calc(13px * var(--reading-scale))}
-  :root .territory-overview .overview-indicators>div {padding:5px 0}
   :root dialog.journal {padding-inline:12px}
   :root .journal .ranking .topline > div {gap:5px;flex-basis:100%}
   :root .journal .ranking .country button {min-height:42px;white-space:normal;line-height:1.15}
   :root .journal .ranking tbody th {max-width:155px}
   :root .journal .ranking :is(th,td) {font-size:12px}
-  :root .journal header + .controls {overflow-x:auto;flex-wrap:nowrap}
-  .journal header + .controls button {flex:none;min-height:42px}
 }
 @container(max-width:470px) {
-  :root .territory-navigation {grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;padding-inline:4px}
-  :root .territory-navigation .territory-tab {font-size:13px;min-height:42px}
+  :root .territory-navigation {padding-inline:2px}
+  :root .territory-navigation .territory-tab {font-size:clamp(11px,3.35cqi,13px);padding-inline:2px;min-height:42px}
   :root .territory-overview .overview-heading,:root .economic-edition h3 {font-size:calc(17px * var(--reading-scale))}
-  :root .inspector .overview-indicators:not(.editing) > div {grid-template-columns:minmax(0,1fr) minmax(0,max-content)}
-  :root .inspector .overview-indicators > div.editing {grid-template-columns:1fr}
   .territory-body dl:not(.overview-indicators) > div:has(dd small),
   .territory-body .economic-edition:has(.figure-switch input:checked) dl > div {grid-template-columns:1fr;gap:4px}
 }
@@ -294,10 +345,9 @@
 }
 
 
-.shell .ticker {bottom:calc(var(--lower-height,52px) + 10px);min-height:40px}
 :root[data-theme] .shell .timeline .time-track {appearance:none;height:26px;padding:0;border:0;background:linear-gradient(#8a999b,#8a999b) center/100% 1px no-repeat}
-.time-track::-webkit-slider-thumb {appearance:none;width:11px;height:11px;background:var(--brass);border-radius:50%}
-.time-track::-moz-range-thumb {width:11px;height:11px;background:var(--brass);border:none;border-radius:50%}
+.time-track::-webkit-slider-thumb {appearance:none;width:var(--thumb);height:var(--thumb);background:var(--brass);border-radius:50%}
+.time-track::-moz-range-thumb {width:var(--thumb);height:var(--thumb);background:var(--brass);border:none;border-radius:50%}
 :root[data-theme] .shell .inspector :is(.territory-action,.overview-link,.text-button):not(:hover) {background:transparent}
 :root[data-theme] .shell .inspector .territory-tab:not(:hover) {background:transparent}
 @media(max-width:790px) {
@@ -314,15 +364,14 @@
 .shell .map-canvas .maplibregl-canvas-container {height:100%}
 :root[data-theme=light] .map-canvas {background:#aac9d1}
 :root[data-theme=dark] .map-canvas {background:#18333e}
-:root .territory-overview .overview-section-header {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-:root .territory-overview .overview-section-header button {font-size:13px;font-weight:600;min-height:32px;color:var(--mint)}
-:root .territory-overview .overview-section-header h3 {line-height:1.15}
-:root .territory-overview .overview-section-header .overview-heading {border:none}
-:root .inspector .territory-header .flag {flex:none}
 :root .journal .edition-stories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
-:root .journal .edition-stories .report {padding:16px 0}
+:root .journal .edition-stories .report {padding:12px 0}
 :root .journal .edition-stories .report:first-child {grid-column:1/-1}
-:root .journal[data-section=news] header h2 {font-size:clamp(28px,4vw,40px)}
+:root .journal[data-section=news] header h2 {font-size:clamp(23px,3vw,38px)}
+@media(min-width:1080px) {
+  :root .journal .edition-stories {grid-template-columns:repeat(3,minmax(0,1fr))}
+  :root .journal .edition-stories .report:first-child:not(:has(.migration-reports)) {grid-column:span 2}
+}
 :root .journal .report[data-priority="4"] {border-top:2px solid var(--bad)}
 :root .journal .headlines button {overflow-wrap:anywhere}
 :root .journal .report:has(.migration-reports) {grid-column:1/-1}
@@ -333,6 +382,10 @@
 
 
 @media(max-width:480px) {
+  .shell .timeline button,.shell .timeline select {padding-inline:4px}
+  .shell .back-live span:first-child {display:none}
+  .shell .back-live span:last-child {display:inline;color:var(--brass)}
+  .shell .map-layers summary svg {display:none}
   /* The globe is the scenario picker. Keep the native menu and accessible label. */
   .shell .top-controls .masthead {position:relative;gap:4px}
   .shell .masthead .identity {flex:0 0 42px;justify-content:center}
@@ -352,7 +405,9 @@
 :root .shell .map-toolbar .map-layer-options fieldset {border-color:var(--line);border-radius:0}
 :root .shell .map-toolbar .map-layer-options .overlay-presets {margin-top:8px}
 :root .shell .map-toolbar .map-layer-options .layer-title:first-of-type {border-top:0;margin-top:8px}
-:root .shell .map-toolbar .map-layer-options > button:last-child {width:100%}
+.map-layer-options .layer-footer {border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.map-layer-options .layer-footer .map-layer-hint {margin:0}
+.map-layer-options .layer-footer button {margin-block:4px}
 :root .shell button.trade-marker {color:var(--brass);border-color:var(--brass)}
 :root .shell .map-keyboard {background:var(--panel);color:var(--text)}
 :root .shell .desk :is(.story,.data-tile,.modes button) {background:var(--panel);border-radius:0;border:none;border-top:1px solid var(--line);padding:10px 0}

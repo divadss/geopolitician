@@ -3,7 +3,7 @@ import { currencyUnits } from './money'
 import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import { t } from './observer/locale'
-import TerritoryIcon, { type TerritoryIconName } from './TerritoryIcon.vue'
+import TerritoryIcon from './TerritoryIcon.vue'
 import type { Pulse } from './observer/atlas'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
@@ -80,30 +80,30 @@ const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
 const editing = ref<InlineStatistic>()
 watch([() => !!props.intervention, () => prefs.currency], () => { editing.value = undefined })
-type Card = { icon: TerritoryIconName; level?: number; name: string; value: string; unit?: string; stat?: InlineStatistic }
+type OverviewIndicator = { id: InlineStatistic['metric'] | 'food'; name: string; value: string; unit?: string; stat?: InlineStatistic }
 const indicators = computed(() => {
   const people = currentPopulation.value
   const a = accounts.value
   const employment = a ? a.employed / Math.max(1, a.workforce) : territory.value.employment
   const satisfaction = a ? a.satisfactionTotal / Math.max(1, people) : territory.value.satisfaction
-  const cards: Card[] = [
-    { icon: 'population', name: 'Population', value: population.format(people), stat: { metric: 'population', value: people } },
+  const cards: OverviewIndicator[] = [
+    { id: 'population', name: 'Population', value: population.format(people), stat: { metric: 'population', value: people } },
   ]
   if (props.country.usesMoney) {
     const ranked = !props.region ? props.rows.find(r => r.id === props.country.id)?.perCapita : null
     const usd = ranked ?? (a?.nominalOutput ?? territory.value.nominalOutput) * 12e6 / props.country.unitsPerDollar / Math.max(1, people)
     const rate = prefs.currency === 'USD' ? 1 : props.world?.countries.find(c => c.currency === prefs.currency)?.unitsPerDollar
     cards.push({
-      icon: 'perCapita', name: 'Nominal GDP per capita',
+      id: 'perCapita', name: 'Nominal GDP per capita',
       value: (prefs.currency !== 'USD' || prefs.language === 'cs') && props.world ? currency(usd, props.world.countries) : '$' + number.format(usd),
       stat: { metric: 'perCapita', value: usd * (rate ?? 1), unit: rate ? prefs.currency : 'USD' },
     })
   } else if (props.region?.stapleCoverage != null) {
-    cards.push({ icon: 'food', level: props.region.stapleCoverage * 100, name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) })
+    cards.push({ id: 'food', name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) })
   }
   cards.push(
-    { icon: 'employment', level: employment * 100, name: 'Employment', value: percentage.format(employment), stat: { metric: 'employment', value: employment * 100, unit: '%' } },
-    { icon: 'satisfaction', level: satisfaction, name: 'Satisfaction', value: number.format(satisfaction), unit: '/ 100', stat: { metric: 'satisfaction', value: satisfaction, unit: '/ 100' } },
+    { id: 'employment', name: 'Employment', value: percentage.format(employment), stat: { metric: 'employment', value: employment * 100, unit: '%' } },
+    { id: 'satisfaction', name: 'Satisfaction', value: number.format(satisfaction), unit: '/ 100', stat: { metric: 'satisfaction', value: satisfaction, unit: '/ 100' } },
   )
   return cards
 })
@@ -129,9 +129,8 @@ const indicators = computed(() => {
         </button>
       </div>
       <dl class="overview-indicators">
-        <div v-for="item in indicators" :key="item.name" :data-indicator="item.icon" :class="{ editing: editing && editing.metric === item.stat?.metric }">
+        <div v-for="item in indicators" :key="item.id" :data-indicator="item.id" :class="{ editing: editing && editing.metric === item.stat?.metric }">
           <dt>
-            <TerritoryIcon :name="item.icon" />
             <button
               v-if="item.name === 'Nominal GDP per capita' && !region && rows.some(r => r.id === country.id && r.perCapita != null)"
               class="text-button indicator-link" :title="t('Current prices · monthly output × 12 per resident')" @click="emit('trend','perCapita')"
@@ -145,11 +144,7 @@ const indicators = computed(() => {
           <dd v-if="intervention && editing && editing.metric === item.stat?.metric">
             <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
           </dd>
-          <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
-            <span v-if="item.level != null" class="indicator-track" aria-hidden="true">
-              <span :style="{ width: Math.min(100, Math.max(0, item.level)) + '%' }" />
-            </span>
-          </dd>
+          <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small></dd>
         </div>
       </dl>
       <button v-if="region?.causeId" type="button" class="overview-link overview-explanation" @click="emit('cause', region.causeId)">

@@ -240,7 +240,7 @@ button.trade-marker {
   right: calc(var(--inspector-width) + 24px);
 }
 .inspector-open:not(.inspector-modal) .map-tools { right: calc(var(--inspector-width) + 34px); }
-.inspector-open:not(.inspector-modal) :is(.lower, .map-footer) { max-width: calc(100vw - var(--inspector-width) - 100px); }
+.inspector-open:not(.inspector-modal) .map-footer { max-width: calc(100vw - var(--inspector-width) - 144px); }
 .inspector-open:not(.inspector-modal) .map-toolbar > select:first-of-type { flex: 0 1 clamp(116px, 12vw, 220px); }
 .inspector-content { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .inspector-header {
@@ -494,7 +494,6 @@ td:first-child, th:first-child { text-align: left; }
   .timeline { gap: 5px; padding: 5px; }
   .timeline button, .timeline select { min-height: 35px; padding: 4px 6px; font-size: 12px; }
   .timeline label span { display: none; }
-  .shell.archived .map-footer { bottom: 105px; }
   .map-footer { left: 8px; bottom: 66px; max-width: calc(100vw - 72px); }
 }
 @media (max-width: 365px) {
@@ -502,7 +501,6 @@ td:first-child, th:first-child { text-align: left; }
   .clock-date strong { margin: 0; }
   .clock-actions button, .clock-actions select { font-size: 11px; padding-inline: 3px; }
   .clock-actions .primary { min-width: 52px; }
-  .brand-mark { display: none; }
   .map-toolbar .segmented button { font-size: 11px; }
   .map-toolbar > select:last-of-type { max-width: 94px; }
 }

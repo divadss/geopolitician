@@ -10,7 +10,7 @@ import type { WorldRecord } from './api'
 import { flagAsset } from './map-assets'
 import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
 
-const props = defineProps<{ data?: RankingSnapshot; failed: boolean; selected?: string; organization?:string; records?:WorldRecord[] | null }>()
+const props = defineProps<{ data?: RankingSnapshot; failed: boolean; selected?: string; organization?:string; records?:WorldRecord[] | null; toolsOpen: boolean }>()
 const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
 const data = toRef(props, 'data')
 const busy = computed(() => !props.failed && !data.value)
@@ -115,7 +115,7 @@ const visible = computed(() => ordered.value.filter(({ row }) =>
 const showAll = ref(false)
 const offset = ref(0)
 const height = ref(600)
-const rowHeight = 56
+const rowHeight = 48
 watch(table, (grid, _, cleanup) => {
   offset.value = grid?.scrollTop ?? 0
   if (!grid) return
@@ -182,7 +182,7 @@ function spark(row: RankedCountry) {
 </script>
 
 <template>
-  <section class="ranking" aria-label="World rankings" :aria-busy="busy">
+  <section class="ranking" :class="{ 'tools-open': toolsOpen }" aria-label="World rankings" :aria-busy="busy">
     <p v-if="failed" role="alert">Could not load country data. <button @click="emit('refresh')">Retry</button></p>
     <p v-else-if="!data" role="status">Loading country data…</p>
     <template v-else>
@@ -190,14 +190,14 @@ function spark(row: RankedCountry) {
         <div><h3>{{ indicators[metric][0] }}</h3><span>{{ indicators[metric][1] }} · {{ replay || data.date }}</span></div>
         <label><input v-model="showAll" type="checkbox"> Show all rows</label>
         <button :disabled="!visible.length" @click="download">Export CSV</button>
+        <details v-if="!replay && visibleRecords.length" class="records">
+          <summary>World records</summary>
+          <div v-for="r in visibleRecords" :key="r.metric">
+            <span>{{ r.metric }} <small>{{ r.achieved }}</small></span>
+            <button @click="emit('inspect',r.holder)">{{ r.holder }} · {{ recordValue(r) }}</button>
+          </div>
+        </details>
       </div>
-      <details v-if="!replay && visibleRecords.length" class="records">
-        <summary>World records</summary>
-        <div v-for="r in visibleRecords" :key="r.metric">
-          <span>{{ r.metric }} <small>{{ r.achieved }}</small></span>
-          <button @click="emit('inspect',r.holder)">{{ r.holder }} · {{ recordValue(r) }}</button>
-        </div>
-      </details>
       <div class="filters">
         <label>Rank by
           <select v-model="metric" aria-label="Rank by" @change="ascending = false">
@@ -220,7 +220,7 @@ function spark(row: RankedCountry) {
         <select v-model="org" aria-label="Opening membership"><option value="">Opening membership</option><option v-for="(_,k) in organizations" :key="k" :value="k">{{ k }}</option></select>
         <button @click="regime = ''; org = ''; continent = ''; extraFilters = false">Reset filters</button>
       </div>
-      <div class="row-tools">
+      <div class="row-tools" :class="{ replaying: replay }">
         <button :disabled="!!replay" @click="emit('map',metric)">Map this indicator</button>
         <template v-if="historical && dates.length>1">
           <button @click="play">{{ playing?'Stop replay':'Replay ranks' }}</button>
@@ -294,16 +294,18 @@ function spark(row: RankedCountry) {
                 </div>
               </th>
               <td v-for="key in columns" :key="key" :class="{ activeMetric: key === metric }">
-                <span :title="formatValue(row, key)">{{ cell(row, key) }}</span>
+                <div class="measure">
+                  <span :title="formatValue(row, key)">{{ cell(row, key) }}</span>
+                  <svg
+                    v-if="key === metric && ['gdp','perCapita','realGdp','population'].includes(key) && row.history.length > 1"
+                    class="spark" viewBox="0 0 76 26" role="img" :aria-label="displayCountry(row) + ' · ' + t('Monthly trend')"
+                  >
+                    <polyline :points="spark(row)" fill="none" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                </div>
                 <div v-if="key === metric && row[key] != null" class="track">
                   <i :class="{ negative: row[key]! < 0 }" :style="{ width: Math.abs(row[key]!) / maximum * 100 + '%' }" />
                 </div>
-                <svg
-                  v-if="key === metric && ['gdp','perCapita','realGdp','population'].includes(key) && row.history.length > 1"
-                  class="spark" viewBox="0 0 76 26" role="img" :aria-label="displayCountry(row) + ' · ' + t('Monthly trend')"
-                >
-                  <polyline :points="spark(row)" fill="none" stroke="currentColor" stroke-width="2" />
-                </svg>
               </td>
             </tr>
             <tr v-if="remaining" aria-hidden="true"><td class="gap" :colspan="columns.length + 2" :style="{ height: remaining * rowHeight + 'px' }" /></tr>
@@ -317,30 +319,31 @@ function spark(row: RankedCountry) {
 </template>
 
 <style scoped>
-.records {padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.records { padding: 6px 0; }
+.records[open] { flex-basis: 100%; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .records summary {cursor:pointer;color:var(--gold)}
 .records div {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
 .records small {color:var(--muted)}
 
 .ranking { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 0; }
-.topline, .context, .choices, .pinned, .country { display: flex; align-items: center; gap: 7px; }
-.topline, .context, .choices, .pinned { flex-wrap: wrap; margin: 10px 0; }
-.topline, .context { justify-content: space-between; }
-.topline span, .context, small, .pinned span, label { color: #b6c6d0; }
-h3 { font-size: 21px; }
+.topline, .context, .pinned, .country { display: flex; align-items: center; gap: 7px; }
+.topline, .context, .pinned { flex-wrap: wrap; }
+.topline > div { margin-right: auto; }
+.topline label { display: flex; align-items: center; gap: 4px; }
 small { display: block; font-size: 12px; margin-top: 6px; font-weight: 400; }
 .filters { display: grid; grid-template-columns: 1.3fr auto 1fr auto; gap: 8px; align-items: end; }
 .filters label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
 .filters select, input[type=search] { width: 100%; min-width: 0; height: 36px; font-size: 14px; }
-input[type=search] { background: #101c25; color: var(--text); border: 1px solid #435767; border-radius: 5px; padding: 6px 9px; }
-button[aria-pressed=true], button[aria-expanded=true] { border-color: #609c8c; color: var(--mint); background: #28443e; }
-.grid { max-height: 48dvh; overflow: auto; border: 1px solid var(--line); border-radius: 7px; scrollbar-color: #48606e #101c25; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+input[type=search] { background: var(--raised); color: var(--text); border: 1px solid var(--line); padding: 6px 9px; }
+button[aria-expanded=true] { border-color: var(--mint); color: var(--mint); background: var(--hover); }
+.grid { overflow: auto; overflow-anchor: none; border-bottom: 1px solid var(--line); }
+table { width: 100%; margin-top: 0; border-collapse: separate; border-spacing: 0; }
 th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--line); }
-thead th { position: sticky; top: 0; z-index: 1; background: #243543; }
+thead th { position: sticky; top: 0; z-index: 1; }
 thead button, .country button { min-height: 30px; border: none; background: transparent; padding: 3px; font-weight: 600; }
 .ranking-table td.gap { padding: 0; border: 0; }
-.grid { overflow-anchor: none; }
+.ranking-table tbody :is(th,td) { padding-block: 2px; }
+.ranking-table tbody small { margin: 0; }
 .country button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .country input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--mint); }
 .country svg { width: 23px; flex: none; }
@@ -348,19 +351,27 @@ tbody th, thead th:nth-child(2) { text-align: left; }
 tbody th { min-width: 160px; max-width: 225px; }
 tbody td { white-space: nowrap; }
 tr:nth-child(even) { background: #ffffff04; }
-tbody tr:hover, tr.pinnedRow { background: #274139; }
 .focusRow td:first-child { border-left: 3px solid var(--gold); }
 .activeMetric, b, [aria-sort=ascending] button, [aria-sort=descending] button { color: var(--mint); }
-.track { width: 100%; height: 3px; margin-top: 5px; background: #324451; }
-.track i { display: block; background: #72bcac; height: 100%; }
-.track .negative { background: #e6a786; }
-.spark { width: 70px; height: 16px; display: block; margin: 3px 0 0 auto; }
+.track { width: 100%; height: 2px; margin-top: 3px; background: var(--line); }
+.track i { display: block; background: var(--mint); height: 100%; }
+.track .negative { background: var(--bad); }
+.spark { width: 64px; height: 16px; display: block; margin-left: auto; }
+@media (min-width: 980px) {
+  .measure { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .spark { order: -1; margin: 0 auto 0 0; width: 56px; }
+  .filters label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+}
 @media (max-width: 680px) {
+  .ranking:not(.tools-open) .topline > :is(button, label, details),
+  .ranking:not(.tools-open) .row-tools:not(.additional, .replaying) { display: none; }
   .filters { grid-template-columns: 1fr 1fr; }
   .country svg { display: none; }
   th, td { padding: 7px 4px; }
   tbody th { min-width: 110px; }
-  .grid { max-height: 54dvh; }
+  .filters button, .filters select, .filters input[type=search], .row-tools :is(button,select), .topline :is(button,label,summary) { min-height: 42px; }
+  .records summary { line-height: 42px; }
+  .records { padding: 0; }
   table.ranking-table :is(td, th):nth-child(n+4) { display: none; }
   .country button { font-size: 12px; }
   table.comparison-table th:first-child { position: sticky; left: 0; background: var(--raised); max-width: 125px; }

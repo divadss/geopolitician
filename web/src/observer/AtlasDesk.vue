@@ -24,7 +24,28 @@ watch(() => shown.value && ['dashboard', 'watch', 'search'].includes(page.value)
 onUnmounted(() => { deskOpen.value = false })
 const pauseAt = ref(5)
 const trying = ref(false)
-const compactGuide = ref(false)
+const compactViewport = matchMedia('(max-width:960px),(max-height:680px)')
+const compactGuide = ref(compactViewport.matches)
+const compactExpanded = ref(false)
+const toolButton = ref<HTMLButtonElement>()
+const collapsed = computed(() => compactGuide.value ? !compactExpanded.value : prefs.collapsed)
+const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
+function updateTools() {
+  compactGuide.value = compactViewport.matches
+  compactExpanded.value = false
+}
+function toggleTools() {
+  if (compactGuide.value) compactExpanded.value = !compactExpanded.value
+  else prefs.collapsed = !prefs.collapsed
+}
+function dismissTools(event: KeyboardEvent) {
+  if (!compactExpanded.value) return
+  event.stopPropagation()
+  compactExpanded.value = false
+  toolButton.value?.focus()
+}
+compactViewport.addEventListener('change', updateTools)
+onUnmounted(() => compactViewport.removeEventListener('change', updateTools))
 const index = ref(0)
 const tour = ref(0)
 const guideSteps = [
@@ -44,6 +65,12 @@ const headlines = computed(()=>{
 const cursor = ref(0)
 const ticker = ref<HTMLButtonElement>()
 const headline = computed(()=>headlines.value[cursor.value] ?? headlines.value[0])
+const headlineText = computed(() => {
+  const event = headline.value
+  if (!event) return ''
+  const country = props.atlas.find(c => c.id === event.countryId)
+  return country ? displayCountry(country) + ' · ' + t(event.title) : t(event.title)
+})
 watch(()=>headlines.value[0]?.id,()=>{ cursor.value=0 })
 const rotate = window.setInterval(()=>{
   if (prefs.reduced || prefs.saver || document.hidden || !ticker.value || ticker.value.matches(':hover,:focus') || shown.value || props.snapshot || !headlines.value.length) return
@@ -70,8 +97,7 @@ watch(()=>props.world,(next,old)=>{
   if (next.events.some(e=>e.date>old.date && priority(e)>=pauseAt.value)) emit('pause')
 })
 function open(key:Page) {
-  compactGuide.value = matchMedia('(max-width:960px),(max-height:680px)').matches
-  if (compactGuide.value) prefs.collapsed = true
+  compactExpanded.value = false
   if (key === 'modes') { close(); emit('layers'); return }
   if (key === 'news') { close(); emit('events',false); return }
   if (key === 'help') trying.value = false
@@ -96,11 +122,19 @@ defineExpose({ open, pauseLevel })
 </script>
 <template>
   <div class="atlas-tools" :inert="blocked || undefined">
-    <nav v-if="!immersive" class="rail" :class="{collapsed:prefs.collapsed}" aria-label="Atlas tools">
-      <button class="rail-trigger" aria-label="Toggle tools" :aria-expanded="!prefs.collapsed" @click="prefs.collapsed=!prefs.collapsed"><Glyph name="menu" /></button>
+    <nav v-if="!immersive" class="rail" :class="{ collapsed }" aria-label="Atlas tools" @keydown.esc="dismissTools">
+      <button ref="toolButton" class="rail-trigger" aria-label="Toggle tools" :aria-expanded="!collapsed" @click="toggleTools"><Glyph name="menu" /></button>
       <button v-if="trying" class="rail-continue" aria-label="Continue tour" @click="continueTour"><Glyph name="help" /><span>Continue tour</span></button>
+      <Teleport to="#atlas-search" :disabled="compactGuide">
+        <button
+          class="rail-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
+          :aria-label="t('Search atlas')" :title="t('Search atlas') + ' · ' + searchShortcut" @click="open('search')"
+        >
+          <Glyph name="search" /><span v-if="compactGuide">Search atlas</span><kbd v-else>{{ searchShortcut }}</kbd>
+        </button>
+      </Teleport>
       <template v-for="(label,key) of pages" :key="key">
-        <button v-if="key!=='news' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ 'rail-search': key==='search', invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
+        <button v-if="key!=='news' && key!=='search' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
           <Glyph :name="key" /><span>{{ t(label) }}</span>
         </button>
       </template>
@@ -108,10 +142,15 @@ defineExpose({ open, pauseLevel })
     </nav>
     <small v-if="immersive && snapshot" class="focus-date">{{ t('Snapshot') }} · {{ snapshot }}</small>
     <button v-if="immersive" class="leave-focus" aria-label="Exit focus mode" @click="emit('expand')"><Glyph name="expand" /></button>
-    <button v-if="headline && !immersive && prefs.ticker" ref="ticker" class="ticker" :class="'level-'+priority(headline)" @click="story(headline)">
-      <b>{{ concerns(headline,subscribed) ? '★ ' : '' }}{{ t(importance[priority(headline)]!) }}</b>
-      <time>{{ headline.date }}</time><span>{{ headline.title }}</span>
-    </button>
+    <Teleport defer to="#atlas-headlines">
+      <button
+        v-if="headline && !immersive && !snapshot && prefs.ticker" ref="ticker" class="ticker"
+        :class="'level-'+priority(headline)" :title="t(headline.date) + ' · ' + headlineText" @click="story(headline)"
+      >
+        <b>{{ concerns(headline,subscribed) ? '★ ' : '' }}{{ t(importance[priority(headline)]!) }}</b>
+        <span>{{ headlineText }}</span>
+      </button>
+    </Teleport>
   </div>
   <Teleport to="body">
     <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','search','help'].includes(page) }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
