@@ -101,7 +101,7 @@ public sealed partial class WorldEngine
             double Need(int j) => population[j] * Math.Clamp(1 - (opening.Regions[j].District?.Divergence ?? 0), .25, 2);
             var needs = eu == null && worksFunding == 0 ? 0 : ids.Sum(Need);
             var finance = Math.Clamp(help.Where(p => p.Organization == null || p.Purpose == "Reconstruction").Sum(p => p.DisbursedUsd) / income, 0, .05);
-            var council = DevelopmentPlanning.Review(c, world.Date.AddMonths(-1));
+            var council = DevelopmentPlanning.Review(c, world.Date.AddMonths(-1), _scenario.Countries[i].Charter);
             double Appeal(int j)
             {
                 var region = regions[j];

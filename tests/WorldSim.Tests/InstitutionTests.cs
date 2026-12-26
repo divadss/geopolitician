@@ -268,9 +268,16 @@ public sealed class InstitutionTests
     public void TheChineseLegislatureSelectsAPresidentWithoutAPopularElection()
     {
         var scenario = Historical("CHN");
+        var definition = scenario.Countries[0];
+        var profile = definition.Leadership!;
+        Assert.Empty(profile.Appointments ?? []);
+        // Scenarios can still specify an appointment explicitly. The world
+        // campaign derives the date and outcome from the current rules.
+        var selection = new LeadershipAppointment(scenario.Start.AddYears(2).AddDays(48),
+            "Legislature", definition.Affiliations!.Leader!, profile.Opening.Source);
+        scenario = scenario with { Countries = [definition with { Leadership = profile with { Appointments = [selection] } }] };
         var engine = new WorldEngine(scenario);
         var prior = engine.Create();
-        var selection = scenario.Countries[0].Leadership!.Appointments!.Single();
         var world = engine.Advance(prior with { Date = selection.Date.AddDays(-1) }, true);
         var country = Get(world);
         Assert.Equal(selection.Date, country.NationalOffice!.InOfficeSince);

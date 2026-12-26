@@ -38,7 +38,9 @@ internal static class PoliticalCatalogLoader
             foreach (var (id, law) in charters)
             {
                 law.Validate(id);
-                if (law.Restoration?.Since > scenario.Start || law.Restoration?.LastBallot > scenario.Start ||
+                if (law.Leadership?.StateSince > scenario.Start || law.Leadership?.LastCongress > scenario.Start ||
+                    law.Leadership?.LeadershipSince > scenario.Start ||
+                    law.Restoration?.Since > scenario.Start || law.Restoration?.LastBallot > scenario.Start ||
                     law.Crown?.Acceded > scenario.Start ||
                     law.Crown?.LinkedOffice is { } link && !ids.Contains(link))
                     throw new InvalidDataException($"Invalid opening succession for {id}.");
