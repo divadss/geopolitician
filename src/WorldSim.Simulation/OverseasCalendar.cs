@@ -845,6 +845,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 g.Where(t => CapacityAt(t) > 0).OrderByDescending(CapacityAt).Take(3).ToArray()).ToArray();
             var assaults = Math.Max(1, requested.Count(x => x.Operation is "Amphibious" or "Relief"));
             int CapacityAt(CivilTerminal t) => ranks[t.Id];
+            int DeliveryDays(CivilTerminal port, OverseasCampaign campaign) =>
+                TravelDays(port, null, campaign.Destination) + (int)Math.Ceiling(Math.Min(4000, limit * .45) / CapacityAt(port));
             IEnumerable<CivilTerminal> Departures(OverseasCampaign c)
             {
                 // Loading and reservation updates finish before this pass.
@@ -873,8 +875,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 // Minimise time to deliver the first echelon, including queues at origin.
                 return RankedDepartures(usable.Where(t => t.Mode == "port" && t.RegionId != c.Destination &&
                         !PopulationScope.Separate(id, t.RegionId) && CapacityAt(t) > 0),
-                    t => (TravelDays(t, null, c.Destination) +
-                        Math.Ceiling(Math.Min(4000, limit * .45) / CapacityAt(t)), -CapacityAt(t)));
+                    t => (DeliveryDays(t, c), -CapacityAt(t)));
             }
             var detached = new Dictionary<string, long>();
             var reserves = new EmbarkationRanks(_routes);
@@ -913,6 +914,11 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var sites = failedSites.Count == 0 ? candidates as CivilTerminal[] ?? candidates.ToArray() :
                     candidates.OrderBy(site => failedSites.Contains((c.Id, site.Id))).ToArray();
                 if (sites.Length == 0) day.BlockDispatch(id, c.LandingBattle ?? c.Id, "No open departure terminal");
+                var reserve = force.Operations?.Reserve ?? .25;
+                var ready = c.Operation == "Relief" && sites.Length != 0 && convoys.Route(c.Id, "port").Count == 0
+                    ? reserves.AtPort(unit => PopulationScope.Separate(id, unit.Home) ? 0 :
+                        Embarkable(unit, detached.GetValueOrDefault(unit.Id), ExpeditionReserve(unit, reserve), true))
+                    : null;
                 // Keep the normal three choices. If none can load a column,
                 // look beyond disconnected ports and airfields for one viable
                 // route. Every fallback faces the same capacity and access checks.
@@ -1031,7 +1037,6 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         continue;
                     }
                     var reliefWave = c.Operation == "Relief" && delivered == 0;
-                    var reserve = force.Operations?.Reserve ?? .25;
                     // Trained replacements are already organized for service away from home.
                     // Give follow-up waves the same tranche as an initial relief column.
                     int Available(ArmyFormation unit, long attached) => Embarkable(unit, attached,
@@ -1058,6 +1063,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     }
                     var home = staged;
                     ImmutableArray<string> approach = [];
+                    if (home == null && reliefWave && ready != null) home = ready.GetValueOrDefault(site.RegionId);
                     if (home == null)
                         foreach (var candidate in reserves.Ranked(site.RegionId, reliefWave || delivered > 0))
                         {
@@ -1073,6 +1079,13 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (home == null)
                     {
                         Block("No ready embarkation unit");
+                        continue;
+                    }
+                    if (reliefWave && ready != null && !approach.IsEmpty &&
+                        EarlierRelief(sites, siteIndex, approach.Length, ready, port =>
+                            failedSites.Contains((c.Id, port.Id)) ? int.MaxValue : DeliveryDays(port, c)))
+                    {
+                        siteIndex--;
                         continue;
                     }
                     var attached = detached.GetValueOrDefault(home.Id);

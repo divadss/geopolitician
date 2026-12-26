@@ -66,6 +66,29 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void FirstReliefPrefersAnEarlierArrivalAndRetainsTheOriginalPortAsFallback()
+    {
+        var ranks = new OverseasCalendar.EmbarkationRanks(null);
+        var local = new ArmyFormation("local", "west", MilitaryBranch.Land, 500);
+        ranks.Add(local with { Id = "detached", Personnel = 20 });
+        ranks.Add(local);
+        ranks.Add(local with { Id = "other", RegionId = "south", Personnel = 150 });
+        ranks.Add(local with { Id = "small", RegionId = "north", Personnel = 21 });
+        var ready = ranks.AtPort(g => OverseasCalendar.Embarkable(g, 0, .25, true));
+        Assert.Same(local, ready["west"]);
+        Assert.False(ready.ContainsKey("north"));
+        static CivilTerminal Port(string region) => new(region, region, "port", region, 0, 0, new(1, 0, 0));
+        CivilTerminal[] sites = [Port("north"), Port("west"), Port("south")];
+        static int Days(CivilTerminal t) => t.RegionId switch { "north" => 18, "west" => 21, _ => 28 };
+        Assert.False(OverseasCalendar.EarlierRelief(sites, 0, 3, ready, Days));
+        Assert.True(OverseasCalendar.EarlierRelief(sites, 0, 86, ready, Days));
+        Assert.Equal(["west", "north", "south"], sites.Select(t => t.Id));
+        Assert.False(OverseasCalendar.EarlierRelief(sites, 0, 0, ready, Days));
+        ranks.Update(local, null);
+        Assert.False(ranks.AtPort(g => OverseasCalendar.Embarkable(g, 0, .25, true)).ContainsKey("west"));
+    }
+
+    [Fact]
     public void MarchFieldRepairsAsymmetricCostsWithoutChangingTieBreaks()
     {
         int[][] graph = [[2, 1], [3, 0], [3, 0], [2, 1]];
