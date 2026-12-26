@@ -27,17 +27,12 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
     public ImmutableArray<IntelligenceService> Open(IEnumerable<CountryState> countries, DateOnly date) =>
         [.. countries.OrderBy(c => c.Id, StringComparer.Ordinal).Select(c => new IntelligenceService(c.Id, Quality(c), date, []))];
 
-    private static Dictionary<string, DateOnly> Wars(SecurityState state, DateOnly date) =>
-        state.Disputes.Where(d => d.DomesticOpposition == null && d.PeaceOn == null && d.WarSince <= date)
-            .GroupBy(d => BilateralDiplomacy.Key(d.SideA, d.SideB))
-            .ToDictionary(g => g.Key, g => g.Min(d => d.WarSince!.Value));
-
     // Opinion changes can open a conflict between daily steps. Update the status of
     // existing reports immediately, without drawing a second assessment that day.
     public static SecurityState OnDeclaration(SecurityState state, DateOnly date)
     {
         if (state.Intelligence is not { } services) return state;
-        var wars = Wars(state, date);
+        var wars = new WarOpposition(state, date);
         return state with
         {
             Intelligence = [.. services.Select(s => s.Reports.IsEmpty ? s :
@@ -46,13 +41,13 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
     }
 
     private static ImmutableArray<IntelligenceReport> Current(IntelligenceService service,
-        Dictionary<string, DateOnly> wars, DateOnly date)
+        WarOpposition wars, DateOnly date)
     {
         var kept = ImmutableArray.CreateBuilder<IntelligenceReport>();
         foreach (var r in service.Reports)
         {
-            if (wars.ContainsKey(BilateralDiplomacy.Key(service.CountryId, r.Concerned))) continue;
-            if (wars.TryGetValue(BilateralDiplomacy.Key(r.Subject, r.Concerned), out var start))
+            if (wars.Since(service.CountryId, r.Concerned) != null) continue;
+            if (wars.Since(r.Subject, r.Concerned) is { } start)
             {
                 if (r.ActivityMonth is { } month)
                 {
@@ -75,8 +70,8 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
         var weekly = state.Intelligence == null || (date.DayNumber - scenario.Start.DayNumber) % 7 == 3;
         var fresh = (state.OpinionCrises ?? []).Where(c => c.Since == date.AddDays(-1)).ToArray();
         var review = weekly || date.Day == 2 || fresh.Length != 0;
-        var wars = Wars(state, date);
-        bool AtWar(string a, string b) => wars.ContainsKey(BilateralDiplomacy.Key(a, b));
+        var wars = new WarOpposition(state, date);
+        bool AtWar(string a, string b) => wars.Since(a, b) != null;
         var existing = (state.Intelligence ?? []).ToDictionary(i => i.CountryId);
         var services = countries.Values.OrderBy(c => c.Id, StringComparer.Ordinal).Select(c =>
         {
@@ -107,30 +102,31 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
             if (!AtWar(crisis.Country, crisis.Partner))
                 Assess(crisis.Country, crisis.Partner, null);
         var pairs = BilateralDiplomacy.IndexDisputes(state.Disputes, new HashSet<string>());
-        foreach (var (key, d) in pairs)
+        foreach (var d in pairs.Values)
         {
-            if (wars.ContainsKey(key))
-            {
-                if (date.Day == 2 && wars[key] < date.AddDays(-1))
-                {
-                    var month = date.AddDays(-1).AddMonths(-1);
-                    if (activity.Contains(d.SideA)) Assess(d.SideA, d.SideB, month);
-                    if (activity.Contains(d.SideB)) Assess(d.SideB, d.SideA, month);
-                }
-            }
+            if (wars.Since(d.SideA, d.SideB) is { } start) Activity(d.SideA, d.SideB, start);
             else if (weekly && (d.PeaceOn == null || d.Politics?.Pressure >= 40 && d.PeaceOn < date))
             {
                 Consider(d.SideA, d.SideB, d.AttitudeA, d.Politics?.Pressure ?? 0);
                 Consider(d.SideB, d.SideA, d.AttitudeB, d.Politics?.Pressure ?? 0);
             }
         }
+        if (date.Day == 2 && activity.Count > 0)
+            foreach (var war in state.Disputes)
+            {
+                if (war.DomesticOpposition != null || war.WarSince == null || war.PeaceOn != null) continue;
+                foreach (var battle in war.Battles)
+                    if (battle.ClosedOn == null && battle.LocalParties is { } pair &&
+                        wars.Since(pair.SideA, pair.SideB) is { } joined)
+                        Activity(pair.SideA, pair.SideB, joined);
+            }
         if (weekly && state.DiplomaticRelations != null)
             foreach (var (key, score) in state.DiplomaticRelations
                 .Where(x => Math.Min(x.Value.FromFirst, x.Value.FromSecond) <= -70)
                 .OrderBy(x => x.Key, StringComparer.Ordinal))
             {
                 if (pairs.ContainsKey(key)) continue;
-                if (key.Split('+') is not [var a, var b]) continue;
+                if (key.Split('+') is not [var a, var b] || AtWar(a, b)) continue;
                 Consider(a, b, score.FromFirst, 0);
                 Consider(b, a, score.FromSecond, 0);
             }
@@ -143,6 +139,14 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
                 .ThenBy(r => r.Kind, StringComparer.Ordinal)]
         })]
         };
+
+        void Activity(string a, string b, DateOnly since)
+        {
+            if (date.Day != 2 || since >= date.AddDays(-1)) return;
+            var month = date.AddDays(-1).AddMonths(-1);
+            if (activity.Contains(a)) Assess(a, b, month);
+            if (activity.Contains(b)) Assess(b, a, month);
+        }
 
         void Consider(string subject, string concerned, double attitude, double pressure)
         {
@@ -203,13 +207,14 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
         }
     }
 
-    public static double CareContinuity(SecurityState state, string country, DateOnly date, string? disputeId)
+    public static double CareContinuity(SecurityState state, string country, DateOnly date, string? disputeId,
+        string? opponent = null)
     {
         if (disputeId == null) return 0;
         var dispute = state.Disputes.FirstOrDefault(d => d.Id == disputeId);
         if (dispute == null) return 0;
-        var other = dispute.SideA == country ? dispute.SideB : dispute.SideB == country ? dispute.SideA : null;
-        if (other == null) return 0;
+        var other = opponent ?? (dispute.SideA == country ? dispute.SideB : dispute.SideB == country ? dispute.SideA : null);
+        if (other == null || opponent != null && !dispute.Opposes(country, other)) return 0;
         var reports = state.Intelligence?.FirstOrDefault(s => s.CountryId == country)?.Reports ?? [];
         return reports.Where(r => r.Concerned == country && r.Subject == other && r.PreparedOn < date)
             .Select(r => r.PreparedOn < r.ConfirmedOn ? .25 : r.ActivityMonth != null ? .10 : 0)

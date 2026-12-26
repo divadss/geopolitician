@@ -311,12 +311,15 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var claimed = new HashSet<(string, StrikeTarget, string)>();
         Dictionary<(string, string), double>? trustByPair = null;
         var exchanges = new Dictionary<string, ILookup<string, AirContact>>();
+        WarOpposition? opposition = null;
+        WarOpposition Conflicts() => opposition ??= new(state, date);
         var previous = _channels;
         Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? channels = null;
         foreach (var war in wars)
         {
-            var actors = war.Members().Where(p => p.JointDeclaration || war.Campaign?.Engaged.Contains(p.CountryId) == true ||
-                war.Battles.Any(b => b.ClosedOn == null && b.Coalition?.Any(m => m.CountryId == p.CountryId && m.LeftOn == null) == true))
+            var actors = war.Members().Where(p => p.On <= date && (p.JointDeclaration ||
+                war.Campaign?.Engaged.Contains(p.CountryId) == true ||
+                war.Battles.Any(b => b.ClosedOn == null && b.Coalition?.Any(m => m.CountryId == p.CountryId && m.LeftOn == null) == true)))
                 .Select(p => p.CountryId).Prepend(war.SideA).Append(war.SideB).Distinct()
                 .Where(id => forces.GetValueOrDefault(id)?.Composition != null).Order(StringComparer.Ordinal).ToArray();
             foreach (var id in actors)
@@ -389,7 +392,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 // Keep the original timestamp, prohibit relays and check the target again.
                 foreach (var partner in CampaignViability.Partners(war, id))
                 {
-                    if (!forces.TryGetValue(partner, out var source) || source.AirCampaign == null) continue;
+                    if (!forces.TryGetValue(partner, out var source) || source.AirCampaign == null ||
+                        Conflicts().Since(id, partner) != null) continue;
                     var enemy = war.SideA == id ? war.SideB : war.SideA;
                     if (!exchanges.TryGetValue(partner, out var index))
                         exchanges[partner] = index = wings.TryGetValue(partner, out var friend) ? friend.Reports :
@@ -399,10 +403,12 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                             selection.Offer(c, date, .68, war.Id);
                 }
                 var factors = local == null ? null : local[id] = new double[actors.Length];
+                var otherWars = actors.Length > 2 && state.Disputes.Length > 1 && Conflicts().InMultipleWars(id);
                 for (var i = 0; i < actors.Length; i++)
                 {
                     var ally = actors[i];
-                    if (ally == id || hostiles[id].Contains(ally)) continue;
+                    // Co-belligerents in one campaign can be at war elsewhere.
+                    if (ally == id || hostiles[id].Contains(ally) || otherWars && Conflicts().Since(id, ally) != null) continue;
                     if (trustByPair == null)
                     {
                         trustByPair = [];

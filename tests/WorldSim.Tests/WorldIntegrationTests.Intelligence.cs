@@ -94,6 +94,65 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void SharingACampaignDoesNotEndIndependentHostilitiesBetweenTwoOfItsMembers()
+    {
+        var date = Scenario.Start.AddMonths(1);
+        var ally = new WarPartner("BRA", "USA", "USA", date.AddDays(-4), "Joint declaration", true);
+        var opponent = new WarPartner("AGO", "RUS", "RUS", date.AddDays(-3), "Joint declaration", true);
+        var joint = new DisputeState("joint", "", "USA", "RUS", "", "", 0, 0,
+            Scenario.Start, null, null, "", [], Partners: [ally, opponent]);
+        var separate = new DisputeState("separate", "", "BRA", "USA", "", "", 0, 0,
+            date.AddDays(-8), null, null, "", []);
+        var dual = new WarOpposition(new([], [joint, separate]), date);
+        Assert.True(dual.InMultipleWars("BRA"));
+        Assert.False(dual.InMultipleWars("AGO"));
+        Assert.Equal(separate.WarSince, dual.Since("USA", "BRA"));
+        Assert.Equal(opponent.On, dual.Since("BRA", "AGO"));
+        Assert.Equal(dual.Since("BRA", "AGO"), dual.Since("AGO", "BRA"));
+        var peace = new WarOpposition(new([], [joint, separate with { PeaceOn = date }]), date);
+        Assert.False(peace.InMultipleWars("BRA"));
+        Assert.Null(peace.Since("USA", "BRA"));
+        Assert.Equal(opponent.On, peace.Since("BRA", "AGO"));
+    }
+
+    [Fact]
+    public void ACoalitionWarningIsConfirmedOnTheLaterEntryAndOnlyProtectsTheLocalFront()
+    {
+        var date = Scenario.Start.AddMonths(2);
+        var joined = date.AddDays(-2);
+        var region = Scenario.Countries.Single(c => c.Id == "AGO").Regions[0].Id;
+        var warning = new IntelligenceReport("BRA", "AGO", "warning", date.AddDays(-5), date.AddDays(-5),
+            85, "AGO", null, date.AddDays(-5));
+        var battle = new BattleState("sector", region, "AGO", joined, 0, 1, 0, 0, [],
+            LocalParties: new("BRA", "AGO"));
+        var attacker = new WarPartner("BRA", "USA", "USA", date.AddDays(-10), "Joint declaration", true);
+        var defender = new WarPartner("AGO", "RUS", "RUS", joined, "Joint declaration", true);
+        var war = new DisputeState("war", "", "USA", "RUS", "", "", 0, 0, date.AddDays(-40), null, null, "",
+            [battle], Partners: [attacker, defender]);
+        var reported = new BattleDay(battle.Id, date, "Active", 0, 0, 1, null, "",
+            Intensity: BattleIntensity.High, RegionId: region);
+        var state = new SecurityState([], [war], [reported], Intelligence:
+            [new("AGO", 80, date, [warning]), new("BRA", 80, date, [warning])]);
+        var active = IntelligenceCalendar.OnDeclaration(state, date);
+        Assert.Equal(joined, Assert.Single(active.Intelligence!.Value[0].Reports).ConfirmedOn);
+        Assert.Empty(active.Intelligence.Value[1].Reports);
+        var impacts = new ConflictImpacts(Scenario, [new(region, .4, .5, 15, "Test")]);
+        double Care(SecurityState s) => Assert.Single(impacts.Accumulate(s, date, null,
+            ImmutableArray.CreateBuilder<WorldEvent>(), s).CivilianImpacts!.Value).ProtectedCareDays;
+        Assert.Equal(.25, Care(active));
+        Assert.Equal(0, Care(active with
+        {
+            Disputes = [war with { Battles = [battle with { LocalParties = new("USA", "AGO") }] }]
+        }));
+        var before = IntelligenceCalendar.OnDeclaration(state, joined.AddDays(-1));
+        Assert.Null(Assert.Single(before.Intelligence!.Value[0].Reports).ConfirmedOn);
+        Assert.Single(before.Intelligence.Value[1].Reports);
+        var left = active with { Disputes = [war with { Partners = [attacker with { LeftOn = date }, defender] }] };
+        Assert.Empty(IntelligenceCalendar.OnDeclaration(left, date).Intelligence!.Value[0].Reports);
+        Assert.Equal(0, Care(left));
+    }
+
+    [Fact]
     public void AdvanceNoticeProtectsCivilCareOnlyAfterPreparationAndForLimitedTime()
     {
         var world = February.Value;
