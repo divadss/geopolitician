@@ -63,6 +63,33 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReceivingTerminalKeepsThePreviousRoadUnlessStalledAndBreaksTiesStably()
+    {
+        var today = new DateOnly(2000, 3, 5);
+        var lift = new OverseasLift("port", "origin", 0, 0, 2)
+        {
+            ReceivingTerminal = "Z",
+            Onward = ["road"],
+            OrderedOn = today.AddDays(-13)
+        };
+        static OverseasCalendar.Gateway Choice(string id, string road, double cost) =>
+            new(new(id, id, "port", "coast", 0, 0, new(1, 1, 1)), "host", [road], cost);
+        var continuing = Choice("Z", "road", 10);
+        var alternative = Choice("A", "first", 3);
+        var arrivals = new OverseasCalendar.Arrival(lift, today);
+        arrivals.Offer(Choice("Z", "different", 1));
+        arrivals.Offer(continuing);
+        arrivals.Offer(alternative);
+        Assert.Equal(continuing, arrivals.Best);
+        var stalled = new OverseasCalendar.Arrival(lift, today.AddDays(1));
+        stalled.Offer(Choice("B", "road", 3));
+        stalled.Offer(alternative);
+        stalled.Offer(Choice("A", "second", 3));
+        stalled.Offer(continuing with { Cost = 1 });
+        Assert.Equal(alternative, stalled.Best);
+    }
+
+    [Fact]
     public void OverseasAirAndSeaCanShareAnAlliedHubButNeedAnOpenRoadAndPermission()
     {
         var engine = new WorldEngine(Scenario);
@@ -112,6 +139,16 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(road, e.Road[^1]);
             Assert.Equal("GBR", e.Host);
         });
+        var departures = Day(active);
+        var arrivals = calendar.Gateways("USA", request, departures).ToArray();
+        var airport = arrivals.Single(e => e.Terminal.Mode == "airport");
+        var port = arrivals.Single(e => e.Terminal.Mode == "port");
+        Assert.True(departures.Load(airport.Terminal, int.MaxValue, "flight") > 0);
+        var revised = calendar.Gateways("USA", request, departures).ToArray();
+        Assert.True(revised.Single(e => e.Terminal.Mode == "airport").Cost > airport.Cost);
+        Assert.Equal(port.Cost, revised.Single(e => e.Terminal.Mode == "port").Cost);
+        Assert.Empty(calendar.Gateways("USA", request with { BattleId = "unrelated" }, departures));
+        Assert.Equal(2, calendar.Gateways("USA", request, departures).Count());
         Assert.Empty(calendar.Gateways("USA", request, Day(active with { BufferRegions = [road] })));
         Assert.Empty(calendar.Gateways("USA", request, Day(active with { BufferRegions = [hub] })));
         // The intermediate host can differ from both the port and front.
@@ -122,6 +159,17 @@ public sealed partial class WorldIntegrationTests
         var mixed = corridor.Gateways("USA", request, Day(active)).ToArray();
         Assert.Equal(2, mixed.Length);
         Assert.All(mixed, e => Assert.Contains(transit, e.Road));
+        var morning = Day(active);
+        morning.BeginMarches(null);
+        var before = corridor.Gateways("USA", request, morning).First().Cost;
+        Assert.Equal(before, corridor.Gateways("USA", request, morning).First().Cost);
+        morning.Marches!.Book(new("column", hub, MilitaryBranch.Land, 5000),
+            new(transit, world.Date.AddDays(1), "move", Route: [hub, transit], LegArrivalDays: [0, 1]));
+        var after = corridor.Gateways("USA", request, morning).First().Cost;
+        Assert.True(after > before);
+        Assert.Equal(after, corridor.Gateways("USA", request, morning).First().Cost);
+        morning.BeginMarches(null);
+        Assert.Equal(before, corridor.Gateways("USA", request, morning).First().Cost);
         Assert.Empty(corridor.Gateways("USA", request, Day(active with { BufferRegions = [transit] })));
         var denied = active with
         {

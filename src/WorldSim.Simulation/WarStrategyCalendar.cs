@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -689,17 +690,51 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
     internal static bool Secured(DisputeState war) => war.Initiator is { } id && Target(war, id) is { } target && !ContestedObjective(war, target) &&
         war.Chronicle!.Strategy!.Members.Any(m => m.Country == id && m.Primary.Progress >= 90);
 
+    // Historical accounts ask for the first mandate. Target selection asks
+    // for the first one still active, which can differ after a re-entry.
+    private static readonly ConditionalWeakTable<WarStrategy, Dictionary<string, (WarMandate First, WarMandate? Active)>>
+        Mandates = new();
+
+    internal static WarMandate? Mandate(WarStrategy? strategy, string id, bool active = false)
+    {
+        if (strategy == null) return null;
+        if (strategy.Members.Length < 16)
+        {
+            foreach (var m in strategy.Members)
+                if (m.Country == id && (!active || m.Left == null)) return m;
+            return null;
+        }
+        var index = Mandates.GetValue(strategy, static s =>
+        {
+            var members = new Dictionary<string, (WarMandate First, WarMandate? Active)>(s.Members.Length);
+            foreach (var m in s.Members)
+            {
+                var previous = members.GetValueOrDefault(m.Country);
+                members[m.Country] = (previous.First ?? m, previous.Active ?? (m.Left == null ? m : null));
+            }
+            return members;
+        });
+        if (!index.TryGetValue(id, out var item)) return null;
+        return active ? item.Active : item.First;
+    }
+
     internal static string? OperationalTarget(DisputeState war, string id)
     {
-        var member = war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id && m.Left == null);
-        return member != null && member.Side != war.Initiator ? member.Secondary.Region : Target(war, id);
+        var member = Mandate(war.Chronicle?.Strategy, id, active: true);
+        if (member == null) return null;
+        return member.Side != war.Initiator ? member.Secondary.Region : Target(war, member);
     }
 
     internal static string? Target(DisputeState war, string id)
     {
-        if (war.Initiator == null || war.Chronicle?.Strategy is not { } strategy) return null;
-        var mandate = strategy.Members.FirstOrDefault(m => m.Country == id && m.Left == null);
+        var mandate = Mandate(war.Chronicle?.Strategy, id, active: true);
         if (mandate == null || mandate.Side != war.Initiator) return null;
+        return Target(war, mandate);
+    }
+
+    private static string? Target(DisputeState war, WarMandate mandate)
+    {
+        if (war.Initiator == null || war.Chronicle?.Strategy is not { } strategy) return null;
         var aim = mandate.Primary;
         if (aim.Goal == "Protect ally") aim = strategy.Members.First(m => m.Country == mandate.Side).Primary;
         return aim.Goal is "Territorial control" or "Unification" or "Resource access" ? aim.Region : null;

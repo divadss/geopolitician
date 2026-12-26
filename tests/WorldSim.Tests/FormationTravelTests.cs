@@ -186,6 +186,45 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void SailingUsesTheFirstParallelCrossingForLengthAndPolarCostsOnlyForRouting()
+    {
+        var network = new FormationNetwork([
+            new("sea-a", "sea-b", SeaCrossing: true, SeaDistanceKm: 1600),
+            new("sea-a", "sea-b", SeaCrossing: true, SeaDistanceKm: 500),
+            new("sea-b", "sea-c", SeaCrossing: true, SeaDistanceKm: 700),
+            new("sea-a", "sea-c", SeaCrossing: true, SeaDistanceKm: 1500)],
+            SeaRegions: [new("sea-a", 0, 68, -1, 67, 1, 69), new("sea-b", 6, 68, 5, 67, 7, 69),
+                new("sea-c", 12, 68, 11, 67, 13, 69), new("sea-d", 16, 68, 15, 67, 17, 69)]);
+        var routes = new FormationRoutes(_scenario, network);
+        Assert.Equal(2300, routes.SailingDistance("sea-a", "sea-c"));
+        Assert.Equal(routes.Distance("sea-d", "sea-a"), routes.SailingDistance("sea-d", "sea-a"));
+        var shared = new FormationRoutes(_scenario, network);
+        Assert.Equal(new SeaPosition("sea-a", "sea-b", 1150d / 1600),
+            shared.SailingLeg(new("sea-a", "sea-c", .5)));
+        var polar = network with
+        {
+            SeaRegions = network.SeaRegions!.Value.SetItem(1, new("sea-b", 6, 71, 5, 70, 7, 72))
+        };
+        Assert.Equal(1500, new FormationRoutes(_scenario, polar).SailingDistance("sea-a", "sea-c"));
+        Assert.Equal(2300, routes.SailingDistance("sea-a", "sea-c"));
+    }
+
+    [Fact]
+    public void ObservationChecksTheCurrentSnapshotEvenWhenRegionOrderChanges()
+    {
+        var regions = new WorldEngine(_scenario).Create().Regions;
+        var index = ScenarioIndex.For(_scenario);
+        var first = regions[0];
+        var last = regions[^1];
+        Assert.Same(first, index.Observation(regions, first.Id));
+        var changed = first with { };
+        Assert.Same(changed, index.Observation([last, changed], first.Id));
+        Assert.Same(last, index.Observation([last], last.Id));
+        Assert.Null(index.Observation([last], first.Id));
+        Assert.Null(index.Observation(null, last.Id));
+    }
+
+    [Fact]
     public void EmbarkationCannotUseSeaTransportToReachTheDeparturePort()
     {
         var routes = new FormationRoutes(_scenario, new FormationNetwork([
@@ -336,6 +375,8 @@ public sealed class FormationTravelTests
         var path = routes.Find(group, "ARV-02", stations, transit: transit.Allowed)!;
         var permit = Assert.Single(transit.Used(path.Regions));
         Assert.Equal("Temporary", permit.Basis);
+        Assert.Equal(permit, Assert.Single(transit.Used(["ARV-01", "VES-01", "VES-01", "ARV-02"], first: 1, skipLast: 1)));
+        Assert.Empty(transit.Used(["VES-01", "ARV-01", "VES-01"], first: 1, skipLast: 1));
         Assert.Null(routes.Find(group, "VES-01", stations, transit: transit.Allowed));
         Assert.Null(Day(70, 30).Permission("ARV", "VES", false, permit));
         Assert.Null(Day(-30).Permission("ARV", "VES", false, permit));

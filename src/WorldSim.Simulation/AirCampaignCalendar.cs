@@ -285,7 +285,11 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 w.Chronicle is { } history && !ConflictEvolution.Approved(history) ||
             w.Campaign is { Theatre: not null, MaritimeDays: >= 4 } && WarEffort.Level(w) >= .6 &&
             w.Battles.All(b => b.ClosedOn != null) && w.Chronicle is { QuietDays: < 30 } h && !ConflictEvolution.Approved(h))).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
-        if (wars.Length == 0) return state;
+        if (wars.Length == 0)
+        {
+            _channels = null;
+            return state;
+        }
         var forces = state.Defense.ToDictionary(f => f.CountryId);
         var wings = new Dictionary<string, Wing>();
         var controllers = ArmyFormations.Controllers(state);
@@ -302,12 +306,13 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             .Where(r => r.Mission is { Assessed: true, Hits: > 0 })
             .Select(r => Identity(r.Mission!.Contact)).ToHashSet();
         var targets = new TargetIndex(_routes);
-        var scratch = new AirContact[64];
         var tasks = new PriorityQueue<AirContact, (double Score, int Order)>();
         var candidates = new List<(AirContact, (double, int))>();
         var claimed = new HashSet<(string, StrikeTarget, string)>();
-        var trustByPair = new Dictionary<(string, string), double>();
+        Dictionary<(string, string), double>? trustByPair = null;
         var exchanges = new Dictionary<string, ILookup<string, AirContact>>();
+        var previous = _channels;
+        Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? channels = null;
         foreach (var war in wars)
         {
             var actors = war.Members().Where(p => p.JointDeclaration || war.Campaign?.Engaged.Contains(p.CountryId) == true ||
@@ -316,42 +321,57 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 .Where(id => forces.GetValueOrDefault(id)?.Composition != null).Order(StringComparer.Ordinal).ToArray();
             foreach (var id in actors)
                 if (!wings.ContainsKey(id)) wings[id] = Open(forces[id], state, date);
-            var hostiles = actors.ToDictionary(id => id, id => actors.Where(other => war.Opposes(id, other)).ToHashSet());
             var reality = new Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), AirContact>();
             var byEnemy = new Dictionary<string, List<Signal>>(actors.Length);
+            var areas = new BattleAreas(war);
             foreach (var actor in actors)
             {
                 var signals = byEnemy[actor] = [];
-                foreach (var c in Observe(war, forces[actor], date, wings[actor]))
+                foreach (var c in Observe(war, forces[actor], date, wings[actor], areas))
                 {
                     if (!_owners.TryGetValue(c.Region, out var owner) || !Valid(c) || blocked.Contains(c.Region) ||
                         !Maritime(c.Target) && !war.Involves(controllers.GetValueOrDefault(c.Region, owner))) continue;
                     var identity = Identity(c);
-                    if (reality.TryAdd(identity, c)) signals.Add(SignalFor(c, identity.Key, wings[actor], date));
+                    if (!reality.TryAdd(identity, c)) continue;
+                    uint[]? row = null;
+                    if (actors.Length >= 16)
+                    {
+                        channels ??= new(previous?.Count ?? 0);
+                        channels[identity] = row = previous?.GetValueOrDefault(identity) ?? new uint[_observers.Count];
+                    }
+                    signals.Add(SignalFor(c, identity.Key, row, wings[actor], date));
                 }
             }
-            // Observation reads only the common opening snapshot. Exchange,
-            // claims and flights below still commit in the original order.
-            List<AirContact> Scan(string id, AirContact[] buffer) => Detect(war, wings[id],
-                actors.Where(hostiles[id].Contains).SelectMany(enemy => byEnemy[enemy]), date, buffer);
+            // Members of one side see the same ordered set of possible targets.
+            // Detection itself still uses each wing's own intelligence and rolls.
+            var hostiles = new Dictionary<string, HashSet<string>>(actors.Length);
+            var signalsByActor = new Dictionary<string, Signal[]>(actors.Length);
+            using var observed = new Reconnaissance(actors.Length);
+            foreach (var side in actors.GroupBy(war.SideOf))
+            {
+                var first = side.First();
+                var enemies = actors.Where(other => war.Opposes(first, other)).ToHashSet();
+                var targetsForSide = actors.Where(enemies.Contains).SelectMany(enemy => byEnemy[enemy]).ToArray();
+                observed.Prepare(side, targetsForSide.Length);
+                foreach (var id in side)
+                {
+                    hostiles[id] = enemies;
+                    signalsByActor[id] = targetsForSide;
+                }
+            }
+            void Scan(string id) => Detect(war, wings[id], signalsByActor[id], date, observed[id]);
             var workers = SecuritySimulation.PlanningWorkers(actors.Length, reality.Count, Environment.ProcessorCount);
-            var observed = new Dictionary<string, List<AirContact>>(actors.Length);
             if (workers == 1)
             {
-                foreach (var id in actors) observed.Add(id, Scan(id, scratch));
+                foreach (var id in actors) Scan(id);
             }
             else
             {
-                var results = new List<AirContact>[actors.Length];
-                var pool = System.Buffers.ArrayPool<AirContact>.Shared;
                 Parallel.For(0, actors.Length, new ParallelOptions { MaxDegreeOfParallelism = workers },
-                    () => pool.Rent(64), (i, _, buffer) =>
-                    {
-                        results[i] = Scan(actors[i], buffer);
-                        return buffer;
-                    }, buffer => pool.Return(buffer, clearArray: true));
-                for (int i = 0; i < actors.Length; i++) observed.Add(actors[i], results[i]);
+                    i => Scan(actors[i]));
             }
+            var pressure = WarEffort.Pressure(war);
+            var principals = war.Members().Where(p => p.JointDeclaration).Select(p => p.CountryId).ToHashSet();
             foreach (var id in actors)
             {
                 var wing = wings[id];
@@ -362,7 +382,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                         if (Valid(c)) wing.Selection.Offer(c, date);
                 }
                 var selection = wing.Selection;
-                foreach (var c in observed[id]) selection.Offer(c, date);
+                selection.Offer(observed[id]);
                 // A partner can pass on its own recent reports about the shared enemy.
                 // Keep the original timestamp, prohibit relays and check the target again.
                 foreach (var partner in CampaignViability.Partners(war, id))
@@ -379,32 +399,39 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 foreach (var ally in actors)
                 {
                     if (ally == id || hostiles[id].Contains(ally)) continue;
-                    if (!trustByPair.TryGetValue((id, ally), out var trust))
+                    if (trustByPair == null)
                     {
-                        var pact = state.DefensePacts?.FirstOrDefault(p => p.Since <= date && p.DissolvedOn == null &&
-                            p.Members.Contains(ally) && p.Members.Contains(id));
-                        trustByPair[(id, ally)] = trust = pact == null ? .68 : Math.Clamp(.65 + .003 * pact.Credibility, .65, .95);
+                        trustByPair = [];
+                        foreach (var pact in state.DefensePacts ?? [])
+                        {
+                            if (pact.Since > date || pact.DissolvedOn != null) continue;
+                            var value = Math.Clamp(.65 + .003 * pact.Credibility, .65, .95);
+                            foreach (var a in pact.Members)
+                                foreach (var b in pact.Members)
+                                    if (a != b) trustByPair.TryAdd((a, b), value);
+                        }
                     }
+                    var trust = trustByPair.GetValueOrDefault((id, ally), .68);
                     var factor = Math.Min(1, trust + .08 * wing.Support.Satellites);
-                    foreach (var c in observed[ally]) selection.Offer(c, date, factor);
+                    selection.Offer(observed[ally], factor);
                 }
                 var known = selection.Snapshot();
                 if (wing.Account.Contacts != known) wing.Account = wing.Account with { Contacts = known };
                 if (legacy.Contains(id) || wing.Missions == int.MaxValue ||
                     id == war.Initiator && war.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support") continue;
-                var pressure = WarEffort.Pressure(war);
-                var principal = id == war.SideA || id == war.SideB || war.Members().Any(p => p.CountryId == id && p.JointDeclaration);
+                var principal = id == war.SideA || id == war.SideB || principals.Contains(id);
                 var sustained = principal && pressure >= .6 && wing.Force.Stores?.Availability is not < .6;
                 var missionLimit = principal ? Math.Clamp(1 + wing.Strength / (sustained ? 120 : 170), 1, sustained ? 9 : 6) : 1;
                 if (wing.Missions >= missionLimit || Draw(date, war.Id, "tempo/" + id) >
                     (.26 + .56 * pressure + .002 * wing.Force.Readiness + (id == war.Initiator && war.Chronicle?.Operation?.Posture == "Air" ? .12 : 0)) * (1 - .7 * wing.Account.LossPressure) * (principal ? 1 : .35)) continue;
                 candidates.Clear();
+                var goal = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id)?.Primary;
                 foreach (var c in known)
                 {
                     if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region)) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
-                    var score = Priority(c, war, id) + .4 * freshness +
+                    var score = Priority(c, war, goal) + .4 * freshness +
                         Draw(date, war.Id, $"{id}/{c.Enemy}/{c.Region}/{c.Target}/{c.Formation}");
                     candidates.Add((c, (-score, candidates.Count)));
                 }
@@ -443,6 +470,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 }
             }
         }
+        _channels = channels;
         if (wings.Count == 0) return state;
         foreach (var wing in wings.Values)
         {

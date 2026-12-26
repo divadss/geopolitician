@@ -35,8 +35,8 @@ public sealed partial class WorldIntegrationTests
             ["south"] = [("pass", 2), ("front", 3)],
             ["pass"] = [("base1", 1), ("base2", 1)]
         };
-        (int, double) Routes() => FieldOperations.Corridors("front", id => id.StartsWith("base", StringComparison.Ordinal),
-            id => links.GetValueOrDefault(id, []));
+        (int, double) Routes() => new SupplyNetwork([.. links.Keys, "base1", "base2"], id => links.GetValueOrDefault(id, []))
+            .Corridors("front", id => id.StartsWith("base", StringComparison.Ordinal), _ => 1, []);
         Assert.Equal((1, 4d), Routes());
         links["south"] = [("base2", 4)];
         Assert.Equal((2, 4d), Routes());
@@ -44,6 +44,34 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal((1, 7d), Routes());
         links["south"] = [];
         Assert.Equal((0, 0d), Routes());
+    }
+
+    [Fact]
+    public void SupplyNetworkKeepsInputTiesButRechecksTransitAndDepotChanges()
+    {
+        var network = new SupplyNetwork(["front", "A", "B", "C"], id => id switch
+        {
+            "front" => [("B", 2), ("A", 2), ("C", 1)],
+            "C" => [("B", 1)],
+            _ => []
+        });
+        var paths = new List<string[]>();
+        var blocked = "C";
+        var stock = new HashSet<string> { "A", "B", "C" };
+        (int, double) Routes()
+        {
+            paths.Clear();
+            return network.Corridors("front", stock.Contains, r => r == blocked ? 0 : 1, paths);
+        }
+        Assert.Equal((2, 2d), Routes());
+        Assert.Equal(["B"], paths[0]);
+        Assert.Equal(["A"], paths[1]);
+        blocked = "B";
+        Assert.Equal((2, 1d), Routes());
+        Assert.Equal(["C"], paths[0]);
+        stock.Remove("C");
+        Assert.Equal((1, 2d), Routes());
+        Assert.Equal(["A"], Assert.Single(paths));
     }
 
     [Fact]
@@ -103,6 +131,44 @@ public sealed partial class WorldIntegrationTests
         var entries = ParticipationCalendar.Allocate([new("battle", "front", "RUS", ConflictSide.A, .1, 50)],
             new Dictionary<string, DefenseState> { ["RUS"] = force }, true);
         Assert.Equal(500, Assert.Single(entries["battle"]).DeployedPersonnel);
+    }
+
+    [Fact]
+    public void ParallelFrontsShareTheLocalReserveAndKeepTheirOwnDetachments()
+    {
+        var date = new DateOnly(2000, 1, 1);
+        var ready = new ArmyFormation("garrison", "front", MilitaryBranch.Land, 90);
+        var posted = ready with { Id = "posted", Personnel = 100, Mission = new("A", "front", false) };
+        var landing = new OverseasLift("port", "base", 200, 200, 0) { LandingBattle = "B" };
+        var landed = ready with
+        {
+            Id = "landing",
+            RegionId = "base",
+            Personnel = 200,
+            Mission = new("expedition", "front", false, landing)
+        };
+        var force = new DefenseState("ally", 1000, null, null, 65, Composition: new([], [], null, "test", default,
+            Formations: [ready, posted, landed,
+                posted with { Id = "en-route", Movement = new("front", date.AddDays(1), "deploy") },
+                landed with { Id = "at-sea", Mission = landed.Mission! with { Lift = landing with { Remaining = 1 } } },
+                landed with { Id = "return", Mission = landed.Mission! with { Lift = landing with { Returning = true } } }]));
+        var entries = ParticipationCalendar.Allocate([
+            new("empty", "elsewhere", "ally", ConflictSide.B, .1, 50),
+            new("A", "front", "ally", ConflictSide.B, .3, 60),
+            new("A", "front", "local", ConflictSide.A, .8, 40, 35, "local"),
+            new("B", "front", "ally", ConflictSide.A, .6, 55),
+            new("B", "front", "inactive", ConflictSide.B, 1, 55)],
+            new Dictionary<string, DefenseState>
+            {
+                ["ally"] = force,
+                ["inactive"] = force with { CountryId = "inactive", ActivePersonnel = 0 }
+            }, landOnly: true);
+        Assert.False(entries.Contains("empty"));
+        Assert.Equal(["ally", "local"], entries["A"].Select(p => p.CountryId).ToArray());
+        Assert.Equal(130, entries["A"].First().DeployedPersonnel);
+        Assert.Equal(260, Assert.Single(entries["B"]).DeployedPersonnel);
+        Assert.Null(entries["A"].Last().DeployedPersonnel);
+        Assert.Equal(35, entries["A"].Last().Readiness);
     }
 
     [Fact]

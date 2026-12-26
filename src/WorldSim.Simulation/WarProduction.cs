@@ -129,9 +129,15 @@ internal static class WarProduction
             var fatalities = (state.ServiceLosses ?? []).Where(l => l.CountryId == id).Sum(l => (long)(l.Deaths ?? 0));
             var newDeaths = Math.Max(0, fatalities - old.RecordedDeaths);
             old = old with { RecordedDeaths = fatalities, Officers = Unit(old.Officers - 1.4 * newDeaths / Math.Max(1d, f.ActivePersonnel ?? 0)) };
-            var rivals = roles[id].SelectMany(WarProduction.Participants).Distinct()
-                .Count(other => roles[id].Any(w => w.Opposes(id, other)));
-            var risk = pressure * Unit(rivals / 5d + (f.Approaches?.Interdiction ?? 0));
+            var interdiction = f.Approaches?.Interdiction ?? 0;
+            var rivals = 0;
+            // Once risk has saturated, further opponents cannot change it.
+            foreach (var other in roles[id].SelectMany(Participants).Distinct())
+            {
+                if (!roles[id].Any(w => w.Opposes(id, other))) continue;
+                if (++rivals / 5d + interdiction >= 1) break;
+            }
+            var risk = pressure * Unit(rivals / 5d + interdiction);
             var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
             var dissent = roles[id].Select(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id))
                 .OfType<WarMandate>().Select(m => Unit((m.Primary.Priority - m.Support) / 100) *

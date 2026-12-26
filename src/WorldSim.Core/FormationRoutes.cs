@@ -75,8 +75,14 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
             var km = Distance(from, to);
             return km <= 2400 && _airfields.Contains(from) && _airfields.Contains(to) ? new(km, Math.Max(.01, km / 1200), "Air") : null;
         }
-        JourneyLeg? best = null;
         if (!_links.Ids.TryGetValue(from, out var source) || !_links.Ids.TryGetValue(to, out var target)) return null;
+        return Leg(group, source, target, date);
+    }
+
+    internal JourneyLeg? Leg(ArmyFormation group, int source, int target, DateOnly? date)
+    {
+        if (group.Branch == MilitaryBranch.Air) return Leg(group, _links.Names[source], _links.Names[target], date);
+        JourneyLeg? best = null;
         for (int i = _links.Start(source); i < _links.End(source); i++)
             if (_links.Targets[i] == target && Step(group, i, date) is { } leg &&
                 (best is null || leg.Days < best.Value.Days)) best = leg;

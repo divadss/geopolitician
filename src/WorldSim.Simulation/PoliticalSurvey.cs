@@ -66,8 +66,17 @@ internal sealed partial class PoliticalMonth
             (RandomEventCalendar.Sample(seed, contest, "campaign reception", country.Id + "/" + p.Id) - .5) *
             (75 + .65 * p.Campaign) * mobility * Math.Clamp(power.Competition / 70, .2, 1)).ToArray();
         var speed = campaigning ? .38 : .19;
-        var tactics = parties.Select(p => system.Threshold > 0 && p.Admitted && p.Campaign > 0 && p.Poll < system.Threshold && p.Organization?.ListPartner == null ?
-            parties.FindIndex(q => q == parties.Where(t => t.Admitted && t.Poll >= system.Threshold).MinBy(t => t.Program.Distance(p.Program))) : -1).ToArray();
+        var tactics = new List<(int From, int To, double Loyalty)>();
+        for (int i = 0; i < parties.Count; i++)
+        {
+            var p = parties[i];
+            if (!(system.Threshold > 0 && p.Admitted && p.Campaign > 0 && p.Poll < system.Threshold && p.Organization?.ListPartner == null)) continue;
+            var next = parties.Where(t => t.Admitted && t.Poll >= system.Threshold).MinBy(t => t.Program.Distance(p.Program));
+            if (next != null) tactics.Add((i, parties.IndexOf(next), p.Loyalty));
+        }
+        var concern = state.Society?.Civic?.ReputationLoss ?? 0;
+        var pressure = new (double Base, double Home, double Share)[parties.Count];
+        var shares = new double[labels.Length];
         foreach (var (definition, region, residents) in regions)
         {
             var local = InstitutionProfiles.Region(national, country, definition);
@@ -81,8 +90,13 @@ internal sealed partial class PoliticalMonth
             var rural = (1 - urban) * .52;
             var workers = (1 - rural) * industry;
             var skilled = (1 - workers - rural) * (.33 + education * .49);
-            double[] shares = [youth, seniors, rest * poor, rest * (1 - poor) * rural, rest * (1 - poor) * workers,
-                rest * (1 - poor) * skilled, rest * (1 - poor) * Math.Max(0, 1 - rural - workers - skilled)];
+            shares[0] = youth;
+            shares[1] = seniors;
+            shares[2] = rest * poor;
+            shares[3] = rest * (1 - poor) * rural;
+            shares[4] = rest * (1 - poor) * workers;
+            shares[5] = rest * (1 - poor) * skilled;
+            shares[6] = rest * (1 - poor) * Math.Max(0, 1 - rural - workers - skilled);
             Array.Clear(support);
             Array.Clear(programmeEffects);
             var satisfaction = Score(.42 * memory + .36 * region.Satisfaction + .12 * (state.Society?.LivingStandard ?? region.Satisfaction) + .1 * power.Approval - 20 * (1 - region.Employment));
@@ -114,6 +128,7 @@ internal sealed partial class PoliticalMonth
             var grant = region.Community is { LocalBudget: > 0 } community ?
                 Math.Clamp(community.FederalTransfer / community.LocalBudget, -.5, .5) : 0;
             var cooperation = last?.Council == incumbent.Name ? 1 : .55;
+            var identity = (region.District?.Identity ?? 50) - 50;
             for (var i = 0; i < parties.Count; i++)
             {
                 var p = parties[i];
@@ -125,9 +140,11 @@ internal sealed partial class PoliticalMonth
                     (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
                     (j >= 0 && last != null ? .36 * last.Support[j] : p.Support * .35);
                 branches[i] = Adjust(before, level, last == null ? 1 : .12);
+                pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
+                    a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0,
+                    (regional?[i] ?? 1) * baseShare[i]);
             }
             double voting = 0, uncommitted = 0;
-            var identity = (region.District?.Identity ?? 50) - 50;
             for (int group = 0; group < shares.Length; group++)
             {
                 var count = shares[group] * Math.Max(1, eligible);
@@ -162,14 +179,15 @@ internal sealed partial class PoliticalMonth
                 uncommitted += shares[group] * unsure;
                 var weight = shares[group] * groupTurnout * (1 - unsure / 100);
                 voting += shares[group] * groupTurnout;
+                var change = rating - normal - fatigue - 8 * (state.EconomyReport?.Links?.LivingPressure ?? 0) + 14 * grant * cooperation;
+                var protest = Math.Max(0, 52 - rating) * .58;
                 for (int i = 0; i < parties.Count; i++)
                 {
                     var p = parties[i];
                     var a = p.Organization!;
-                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue - 8 * (state.EconomyReport?.Links?.LivingPressure ?? 0) + 14 * grant * cooperation) + .15 * (a.Reputation - 50);
-                    var pressure = .23 * (branches[i] - 25) - .19 * a.Opposition +
-                        (a.Character == "Protest" ? Math.Max(0, 52 - rating) * .58 : 0) +
-                        (a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0);
+                    var performance = (governing[i] ? 1 : -.5) * change + .15 * (a.Reputation - 50);
+                    var (localBase, home, share) = pressure[i];
+                    var influence = localBase + (a.Character == "Protest" ? protest : 0) + home;
                     var priority = issue switch
                     {
                         "Employment" => Math.Abs(preference.Market - p.Program.Market),
@@ -179,10 +197,9 @@ internal sealed partial class PoliticalMonth
                     };
                     var distance = 1.15 * preference.Distance(p.Program) + .5 * priority
                         + .16 * Math.Abs(preference.Secularism - p.Program.Secularism);
-                    var concern = state.Society?.Civic?.ReputationLoss ?? 0;
-                    double Appeal(double value) => (regional?[i] ?? 1) * baseShare[i] * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
+                    double Appeal(double value) => share * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
                     swing[i] = Appeal(performance);
-                    var appeal = performance + credibility[i] + pressure + personal[i] + momentum[i] +
+                    var appeal = performance + credibility[i] + influence + personal[i] + momentum[i] +
                         concern * (.22 * (p.Program.Defence - 50) + .1 * (p.Credibility - 50));
                     ground[i] = Appeal(appeal);
                     alignment[i] = Appeal(appeal - distance);
@@ -190,18 +207,17 @@ internal sealed partial class PoliticalMonth
                 Normalize(swing, UseSimd);
                 Normalize(ground, UseSimd);
                 Normalize(alignment, UseSimd);
-                for (var i = 0; i < tactics.Length; i++)
+                foreach (var (from, to, loyalty) in tactics)
                 {
-                    if (tactics[i] < 0) continue;
-                    var moved = alignment[i] * .24 * (1 - parties[i].Loyalty / 100);
-                    alignment[i] -= moved;
-                    alignment[tactics[i]] += moved;
+                    var moved = alignment[from] * .24 * (1 - loyalty / 100);
+                    alignment[from] -= moved;
+                    alignment[to] += moved;
                 }
+                var mass = speed * eligible * weight;
                 for (int i = 0; i < parties.Count; i++)
                 {
                     affinities[group, i] += alignment[i] * count;
                     support[i] += alignment[i] * weight;
-                    var mass = speed * eligible * weight;
                     response[i] += mass * (swing[i] - baseShare[i]);
                     organization[i] += mass * (ground[i] - swing[i]);
                     programmeEffects[i] += mass * (alignment[i] - ground[i]);
@@ -274,7 +290,8 @@ internal sealed partial class PoliticalMonth
             organization[i] /= Math.Max(1, cast);
             ideology[i] /= Math.Max(1, cast);
         }
-        var groups = labels.Select((label, g) => new Electorate(label, population[g] * 100 / Math.Max(1, population.Sum()),
+        var populationTotal = Math.Max(1, population.Sum());
+        var groups = labels.Select((label, g) => new Electorate(label, population[g] * 100 / populationTotal,
             approval[g] / Math.Max(1, population[g]), parties[Enumerable.Range(0, parties.Count).MaxBy(i => affinities[g, i])].Name, participation[g] / Math.Max(1, population[g]), undecided[g] / Math.Max(1, population[g])));
         return (constituencies.ToImmutable(), [.. groups], cast / Math.Max(1, electorate));
     }

@@ -61,7 +61,7 @@ internal sealed partial class DefenseIndustryMarket
         var regions = world.Regions.ToDictionary(r => r.Id);
         var governments = world.Countries.ToDictionary(c => c.Id);
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
-        var wars = WarCoalition.Hostilities(security);
+        var wars = WarCoalition.HostilePairs(security);
         var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, new HashSet<string>());
         var materials = world.Commodities?.MaterialCost ?? 1;
         foreach (var force in forces)

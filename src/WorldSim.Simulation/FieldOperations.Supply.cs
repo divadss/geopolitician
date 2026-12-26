@@ -128,10 +128,11 @@ internal sealed partial class FieldOperations
         var primary = new Dictionary<(string, string), (double Load, int Delay, string[] Path)>();
         var depots = new Dictionary<string, double>();
         var capacity = new Dictionary<string, double>();
+        var geography = ScenarioIndex.For(scenario);
         double Daily(string r)
         {
             if (!capacity.TryGetValue(r, out var value))
-                capacity[r] = value = Throughput(observations?.FirstOrDefault(s => s.Id == r)?.Transport,
+                capacity[r] = value = Throughput(geography.Observation(observations, r)?.Transport,
                     scenario.History?.Terrain.GetValueOrDefault(r)?.SurfaceCapacity ?? 1, day.SupplyCapacity(r));
             return value;
         }
@@ -145,8 +146,9 @@ internal sealed partial class FieldOperations
         {
             var key = (pending.Battle, pending.Country);
             if (!day.Supplies.ContainsKey(key)) continue;
-            var transit = new TransitAccess(day, pending.Country, day.Stations(owners, pending.Country), owners,
-                day.Controllers, day.Contested, false);
+            var transit = day.Rear.TryGetValue(pending.Country, out var rear) ? rear.Transit :
+                new TransitAccess(day, pending.Country, day.Stations(owners, pending.Country), owners,
+                    day.Controllers, day.Contested, false);
             if (pending.Path.Any(r => day.Blocked(r) || day.Contested.Contains(r) ||
                 day.Severed(pending.Country).Contains(r) || !transit.Allowed(r))) continue;
             if (pending.Due > date) onward.Add(pending);
@@ -275,6 +277,8 @@ internal sealed partial class FieldOperations
         return supply;
     }
 
+    private SupplyNetwork? supplyNetwork;
+
     private LandSupply FindSupply(string id, string region, MovementDay day, List<string[]> paths)
     {
         if (day.Blocked(region)) return new(0, 0, 0, false, false);
@@ -292,7 +296,6 @@ internal sealed partial class FieldOperations
             day.Rear[id] = map = (stations, transit, day.Depots(id).ToHashSet(StringComparer.Ordinal), cutOff);
         }
         var (access, permits, bases, separated) = map;
-        bool Allowed(string r) => regions.ContainsKey(r) && !day.Contested.Contains(r) && !day.Blocked(r) && permits.Allowed(r);
         var inland = access.Contains(region) && owners[region] == id;
         bool Depot(string r) => access.Contains(r) && (owners[r] != id
             ? day.Controllers.GetValueOrDefault(r, owners[r]) == owners[r] && (ports.Contains(r) || bases.Contains(r))
@@ -304,16 +307,15 @@ internal sealed partial class FieldOperations
             paths.Add([region]);
             return new(1, 0, 1, true, false);
         }
-        IEnumerable<(string Region, double Cost)> Links(string from)
+        double Speed(string next)
         {
-            foreach (var next in land[from])
-            {
-                if (next == region || severed.Contains(next) || !Allowed(next)) continue;
-                var surface = scenario.History?.Terrain.GetValueOrDefault(next)?.SurfaceCapacity ?? 1;
-                yield return (next, routes.Distance(from, next) / Math.Max(.05, surface * day.SupplyCapacity(next)));
-            }
+            if (severed.Contains(next) || day.Contested.Contains(next) || !permits.Allowed(next)) return 0;
+            var surface = scenario.History?.Terrain.GetValueOrDefault(next)?.SurfaceCapacity ?? 1;
+            return Math.Max(.05, surface * day.SupplyCapacity(next));
         }
-        var (count, shortest) = Corridors(region, Depot, Links, paths);
+        supplyNetwork ??= new(regions.Keys, from => land[from].Where(regions.ContainsKey)
+            .Select(next => (next, routes.Distance(from, next))));
+        var (count, shortest) = supplyNetwork.Corridors(region, Depot, Speed, paths);
         var cut = count == 0 && (separated.Contains(region) ||
             !inland && land[region].Any(r => separated.Contains(r) && !day.Blocked(r) && !day.Contested.Contains(r)));
         var capacity = count == 0 ? (inland ? .08 : 0) : (count == 1 ? .85 : 1) / (1 + shortest / 2600);

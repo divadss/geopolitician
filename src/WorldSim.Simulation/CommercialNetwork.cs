@@ -45,9 +45,7 @@ internal sealed class CommercialNetwork
         for (var b = 0; b < hubs.Length; b++)
         {
             var buyer = scenario.Countries[b].Id;
-            var links = (scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer, []) ?? [])
-                .DistinctBy(link => link.PartnerId).ToDictionary(link => link.PartnerId);
-            var candidates = new List<Pair>();
+            var candidates = new List<Pair>(hubs.Length);
             var to = hubs[b];
             for (var s = 0; s < hubs.Length; s++)
             {
@@ -62,7 +60,7 @@ internal sealed class CommercialNetwork
                 var capacity = values.GetValueOrDefault((s, b));
                 var basket = capacity > 0 && scenario.Id == "world-2000" ? IndustrialAccounts.Route(seller, buyer) : null;
                 candidates.Add(new(from, to, capacity, distance,
-                    links.GetValueOrDefault(seller), BilateralDiplomacy.Key(buyer, seller), basket));
+                    BilateralDiplomacy.Opening(scenario.Security, buyer, seller), BilateralDiplomacy.Key(buyer, seller), basket));
             }
             _markets[b] = [.. candidates];
         }
@@ -126,7 +124,7 @@ internal sealed class CommercialNetwork
             committed[_owners[pair.To]] += amount;
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();
@@ -159,16 +157,18 @@ internal sealed class CommercialNetwork
             var options = new List<(double Score, Offer Contract)>(supplierLimit);
             foreach (var pair in _markets[b])
             {
-                var seller = world.Countries[_owners[pair.From]];
-                var spare = room[_owners[pair.From]];
+                var originCountry = _owners[pair.From];
+                var seller = world.Countries[originCountry];
+                var spare = room[originCountry];
                 if (seller.Institutions?.UsesMoney == false || pair.Base <= 0 && (target <= 0 || spare <= 0)) continue;
-                var previous = suppliers.GetValueOrDefault(seller.Id);
-                var old = previous?.ReviewOn > world.Date ? previous : null;
-                var standingOrder = standing?.GetValueOrDefault(seller.Id);
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations, pair.Key).FromFirst;
                 var quota = affinity <= -85 || wars.Contains(pair.Key) ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
+                // Established contracts still count toward unfilled demand.
+                // A prohibited new bid cannot qualify for a concession.
+                if (quota == 0 && pair.Base <= 0) continue;
+                var standingOrder = standing?.GetValueOrDefault(seller.Id);
                 // Separate binding restrictions from routine delivery friction. Only
                 // unrestricted partners can expand their orders in response to tariffs.
                 var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
@@ -179,8 +179,8 @@ internal sealed class CommercialNetwork
                     if (civic.Accord && quota > 0) quota = Math.Min(1, quota * 1.06);
                     quota *= 1 - .24 * (1 - (buyer.Society?.Civic?.Autonomy ?? 1)) * (1 - civic.Contact);
                 }
-                var partner = _access[b]?.Patron == seller.Id || _access[_owners[pair.From]]?.Patron == buyer.Id;
-                var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
+                var partner = _access[b]?.Patron == seller.Id || _access[originCountry]?.Patron == buyer.Id;
+                var embargo = _access[b]?.Embargo == seller.Id || _access[originCountry]?.Embargo == buyer.Id;
                 if (embargo && affinity < 20) quota = 0;
                 quota *= sectorAccess;
                 if (standingOrder != null && !restricted)
@@ -194,7 +194,8 @@ internal sealed class CommercialNetwork
                     quota *= 1 - .25 * client.Dependence;
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
-                var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);
+                if (quota <= 0 && pair.Base <= 0) continue;
+                var terms = customs?.Quote(b, originCountry, pair.Basket?.EffectiveRates);
                 var duties = terms is { } quote && pair.Basket != null
                     ? pair.Basket.Apply(quote.Rates, world.Date.Month) : terms?.Rates;
                 var tariff = duties is { } applied ? applied.Average
@@ -205,7 +206,7 @@ internal sealed class CommercialNetwork
                 var origin = world.Regions[originId];
                 var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
-                var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
+                var inlandCost = transport == null ? 1 : (transport[originCountry] + transport[b]) / 2;
                 var charge = pair.Basket?.Freight(world.Date.Month) ?? (.01 + .048 * pair.Distance / infrastructure);
                 if (links != null && pair.Distance > 0)
                     charge += Math.Min(1, pair.Distance) * (links.Defence.ShippingPremium +
@@ -215,6 +216,8 @@ internal sealed class CommercialNetwork
                 var burden = 1 - Math.Min(_terrain[originId], _terrain[destinationId]);
                 inlandCost *= 1 + .85 * burden / infrastructure;
                 var freight = charge * inlandCost * (1 - (waterways?.Discount(seller.Id, buyer.Id) ?? 0)) + .04 * (1 - quality);
+                var previous = suppliers.GetValueOrDefault(seller.Id);
+                var old = previous?.ReviewOn > world.Date ? previous : null;
                 // Historical routes have reserved capacity and do not compete for bid slots.
                 if (pair.Base > 0)
                 {
@@ -248,7 +251,6 @@ internal sealed class CommercialNetwork
                 var amount = Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.
-                var originCountry = _owners[pair.From];
                 var reserved = capacity[originCountry] - spare;
                 score *= StockScore(availableUsd[originCountry] - reserved, amount);
                 if (previous is null && prior.Length > 0)

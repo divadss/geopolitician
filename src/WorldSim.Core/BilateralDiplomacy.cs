@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace WorldSim.Core;
 
 public readonly record struct BilateralScore(double FromFirst, double FromSecond)
@@ -8,6 +11,29 @@ public readonly record struct BilateralScore(double FromFirst, double FromSecond
 
 public static class BilateralDiplomacy
 {
+    // The opening survey is immutable. New scenario data or a reordered row
+    // gets its own index. Today's treaties, opinions and disputes remain live.
+    private static readonly ConditionalWeakTable<BilateralRelationship[], Dictionary<string, BilateralRelationship>> Surveys = new();
+
+    internal static BilateralRelationship? Opening(SecurityDefinition? rules, string from, string to)
+    {
+        if (rules?.OpeningRelationships?.TryGetValue(from, out var rows) != true || rows.IsDefaultOrEmpty) return null;
+        if (rows.Length < 16)
+        {
+            foreach (var row in rows)
+                if (row.PartnerId == to) return row;
+            return null;
+        }
+        // Use the immutable array's identity without copying or mutating it.
+        var index = Surveys.GetValue(ImmutableCollectionsMarshal.AsArray(rows)!, static entries =>
+        {
+            var first = new Dictionary<string, BilateralRelationship>(entries.Length, StringComparer.Ordinal);
+            foreach (var entry in entries) first.TryAdd(entry.PartnerId, entry);
+            return first;
+        });
+        return index.GetValueOrDefault(to);
+    }
+
     // Both views of a relationship share an entry in ordinal country ID order.
     public static string Key(string first, string second) =>
         string.CompareOrdinal(first, second) < 0 ? first + "+" + second : second + "+" + first;

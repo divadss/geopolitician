@@ -93,7 +93,7 @@ internal static class WartimeDiplomacy
             var pairs = BilateralDiplomacy.IndexDisputes(state.Disputes,
                 scenario.Security!.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet(StringComparer.Ordinal));
             double Ties(string a, string b) => BilateralDiplomacy.Score(a, b,
-                scenario.Security.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b),
+                BilateralDiplomacy.Opening(scenario.Security, a, b),
                 pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), state.DiplomaticRelations).FromFirst;
             bool Allied(string a, string b) => (state.DefensePacts ?? []).Any(p => p.DissolvedOn == null &&
                 p.Since <= date && p.Members.Contains(a) && p.Members.Contains(b));

@@ -23,16 +23,17 @@ internal static class IndustrialCapital
             - .25 * (target.Progress?.Course?.Flight ?? 0) - .15 * (target.Progress?.Damage ?? 0), -.6, .35);
     }
 
-    internal static double CostGap(CountryState source, CountryState target)
+    // Compare payroll per worker relative to output per worker in the same currency.
+    internal static double LabourCost(CountryState country) => country.EconomyReport is { } e
+        ? e.Industries.Sum(x => x.Payroll) / Math.Max(.001, e.Industries.Sum(x => x.ValueAdded)) : 0;
+
+    internal static double CostGap(CountryState source, CountryState target, double? sourceCost = null, double? targetCost = null)
     {
         var home = source.EconomyReport?.RealPerCapita ?? 0;
         var host = target.EconomyReport?.RealPerCapita ?? 0;
         if (home <= 0 || host <= 0 || target.Development is not { } d) return 0;
         var links = target.Progress?.Review?.Affairs?.Production;
-        // Compare payroll per worker relative to output per worker in the same currency.
-        static double LabourCost(EconomicReport e) =>
-            e.Industries.Sum(x => x.Payroll) / Math.Max(.001, e.Industries.Sum(x => x.ValueAdded));
-        var wage = LabourCost(target.EconomyReport!) / Math.Max(.01, LabourCost(source.EconomyReport!));
+        var wage = (targetCost ?? LabourCost(target)) / Math.Max(.01, sourceCost ?? LabourCost(source));
         var conditions = Math.Clamp(1.05 - .12 * (wage - 1) - .25 * (links?.Disruption ?? 0)
             - .25 * (target.Exposure?.PaymentBlock ?? 0) - .3 * (target.Progress?.Damage ?? 0), .3, 1.15);
         return Math.Clamp((1 - host / home) * conditions, 0, 1) * d.InputCoverage * d.Observation.EnergyCoverage *

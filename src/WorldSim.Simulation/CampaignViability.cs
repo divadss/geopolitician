@@ -207,11 +207,12 @@ internal sealed class CampaignViability(Scenario scenario)
         Dictionary<string, string> controllers)
     {
         var result = new Dictionary<string, JointCommand>();
+        if (wars.Length < 2) return result;
         var review = date.Day is 1 or 15;
         var relations = review ? BilateralDiplomacy.IndexDisputes(state.Disputes, new HashSet<string>()) : null;
-        var opposed = WarCoalition.Hostilities(state);
-        var pacts = (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date)
-            .SelectMany(p => p.Members.Select(id => (id, p))).ToLookup(x => x.id, x => x.p);
+        IReadOnlySet<string>? opposed = null;
+        var pacts = review ? (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date)
+            .SelectMany(p => p.Members.Select(id => (id, p))).ToLookup(x => x.id, x => x.p) : null;
         double Staff(DisputeState w)
         {
             var f = forces[w.Initiator!];
@@ -222,20 +223,27 @@ internal sealed class CampaignViability(Scenario scenario)
             !WarStrategyCalendar.Paused(w) && forces[w.Initiator!].Governance?.CanAuthorize != false &&
             countries[w.Initiator!].GovernmentSupport >= 30).GroupBy(Enemy))
         {
-            var remaining = group.OrderByDescending(Staff).ThenBy(w => w.Initiator, StringComparer.Ordinal).ToList();
+            if (group.Count() < 2) continue;
+            // Between reviews only a mutual, existing command can be renewed.
+            // Keep each war's own delegation even if the same state leads several.
+            var remaining = group.Where(w => review || w.Chronicle?.Operation is { Command: not null } or { Partner: not null })
+                .OrderByDescending(Staff).ThenBy(w => w.Initiator, StringComparer.Ordinal).ToList();
+            if (remaining.Count < 2) continue;
+            var delegates = remaining.ToDictionary(w => w.Id, w => Partners(w, w.Initiator!).ToHashSet());
             double Score(DisputeState left, DisputeState right)
             {
                 var a = left.Initiator!;
                 var b = right.Initiator!;
+                var prev = delegates[left.Id].Contains(b) && delegates[right.Id].Contains(a);
+                if (a == b || !review && !prev) return -1;
                 var key = BilateralDiplomacy.Key(a, b);
-                if (a == b || opposed.Contains(key)) return -1;
-                var prev = Partners(left, a).Contains(b) && Partners(right, b).Contains(a);
-                if (!review) return prev ? 50 : -1;
-                var opening = scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b);
-                var ties = BilateralDiplomacy.Score(a, b, opening, relations!.GetValueOrDefault(key), state.DiplomaticRelations);
+                if ((opposed ??= WarCoalition.HostilePairs(state)).Contains(key)) return -1;
+                if (!review) return 50;
+                var opening = BilateralDiplomacy.Opening(scenario.Security, a, b);
+                var ties = BilateralDiplomacy.Score(a, b, opening, relations!.GetValueOrDefault(key), state.DiplomaticRelations, key);
                 var trust = Math.Min(ties.FromFirst, ties.FromSecond);
                 if (trust < 0) return -1;
-                var pact = pacts[a].Any(p => p.Members.Contains(b));
+                var pact = pacts![a].Any(p => p.Members.Contains(b));
                 var conflict = WarStrategyCalendar.Target(left, a) is { } goal && goal == WarStrategyCalendar.Target(right, b);
                 return trust + (pact ? 35 : 0) + (prev ? 8 : 0) - (conflict ? 24 : 0) -
                     .15 * Math.Max(left.Chronicle?.Operation?.IdleDays ?? 0, right.Chronicle?.Operation?.IdleDays ?? 0);

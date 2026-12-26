@@ -27,8 +27,8 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
         var key = BilateralDiplomacy.Key(a, b);
         var pair = _pairs.GetValueOrDefault(key);
         var opening = pair == null && security.DiplomaticRelations?.ContainsKey(key) != true
-            ? scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b) : null;
-        return BilateralDiplomacy.Score(a, b, opening, pair, security.DiplomaticRelations);
+            ? BilateralDiplomacy.Opening(scenario.Security, a, b) : null;
+        return BilateralDiplomacy.Score(a, b, opening, pair, security.DiplomaticRelations, key);
     }
 
     private bool Authorized(string id) => countries.TryGetValue(id, out var government) &&

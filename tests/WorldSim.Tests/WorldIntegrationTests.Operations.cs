@@ -99,11 +99,26 @@ public sealed partial class WorldIntegrationTests
     public void OperationPlannerInfluenceAndReportsRespectBarriersAndTime()
     {
         var date = Scenario.Start;
-        var influence = FieldOperations.Influence([("here", 100)], r => r == "here" ? ["locked", "open"] : ["next"],
-            r => r != "locked");
-        Assert.DoesNotContain("locked", influence.Keys);
+        var network = new FormationRoutes(Scenario, new([new("here", "locked"), new("here", "open"),
+            new("here", "open"), new("open", "next"), new("locked", "next"), new("next", "far"),
+            new("here", "island", SeaCrossing: true), new("here", "sea", FleetOnly: true)])).Network;
+        using var influence = new FieldOperations.PressureMap(network, [("here", 100)], r => r != "locked");
+        Assert.Equal(0, influence["locked"]);
         Assert.Equal(42, influence["open"], 6);
         Assert.Equal(17.64, influence["next"], 6);
+        Assert.Equal(0, influence["far"]);
+        Assert.Equal(0, influence["island"]);
+        Assert.Equal(0, influence["sea"]);
+        Assert.Equal(100, influence["here"]);
+        Parallel.For(0, 16, i =>
+        {
+            using var observer = new FieldOperations.PressureMap(network, [("here", 100), ("here", -10), ("next", 5)],
+                region => region != "open" || i % 2 == 0);
+            Assert.Equal(i % 2 == 0 ? 39.9 : 0, observer["open"], 6);
+            Assert.Equal(39.9, observer["locked"], 6);
+            Assert.Equal(20.876, observer["next"], 6);
+        });
+        Assert.Equal(0, influence["locked"]);
         IntelligenceService service = new("A", 60, date, [new("B", "A", "Activity", date, date, 90, "Ally", "pact")]);
         var current = FieldOperations.Confidence(service, "B", date);
         Assert.True(current > FieldOperations.Confidence(service, "C", date));
@@ -176,6 +191,39 @@ public sealed partial class WorldIntegrationTests
         var closed = new MarchRouter(routes, owners, day, "KW-JA", r => r != "IR-10", true,
             (_, to, _) => to != "KW-FA");
         Assert.Null(closed.Coordinate(group, null));
+    }
+
+    [Fact]
+    public void ReinforcementChecksEveryDetachmentOfTheParentOnThatFront()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var today = world.Date;
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), today, null, null);
+        var network = new FormationNetwork([new("IQ-BG", "KW-JA")]);
+        var field = new FieldOperations(Scenario, network);
+        var force = state.Defense.Single(d => d.CountryId == "IRQ") with { ActivePersonnel = 10000, ApprovedMonthlyBudget = 500 };
+        var front = new FormationFront("first", "KW-JA", "IRQ", .8, false, true, Objective: true, Opponent: "KWT");
+        var ordered = field.Plan(force, [front], state, day);
+        var deployment = new FormationDeployments(Scenario, network);
+        var parent = new ArmyFormation("one", "IQ-BG", MilitaryBranch.Land, 9000);
+        var old = new ArmyFormation("old", "KW-JA", MilitaryBranch.Land, 500, Mission: new("first", "KW-JA", false),
+            DetachmentOf: parent.Id);
+        var sent = old with { Id = "sent", Movement = new("KW-JA", today.AddDays(1), "move", StartedOn: today) };
+        var sea = old with { Id = "sea", Mission = new("first", "KW-JA", false, new("port", "dock", 0, 500, 3)) };
+        int Count(bool reinforce, params ArmyFormation[] columns)
+        {
+            var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
+            groups.Add(parent);
+            groups.AddRange(columns);
+            return deployment.AllocateGround(ordered, groups, [front with { Reinforce = reinforce }],
+                ["KW-JA"], day, _ => false, 10000, today, _ => 8000).Count;
+        }
+        Assert.Equal(0, Count(false, old));
+        Assert.Equal(1, Count(true, old));
+        Assert.Equal(0, Count(true, sent, old));
+        Assert.Equal(0, Count(true, old, sea));
+        Assert.Equal(1, Count(true, old, sent with { Mission = new("other", "KW-JA", false) }));
     }
 
     [Fact]
