@@ -1,4 +1,5 @@
-import { addProtocol, type LayerSpecification, type VectorSourceSpecification } from 'maplibre-gl'
+import { addProtocol, setWorkerUrl, type LayerSpecification, type VectorSourceSpecification } from 'maplibre-gl'
+import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { mapAsset } from './map-assets'
 import { detailZoom } from './atlas-tile'
 
@@ -10,6 +11,8 @@ let next = 0
 let worker: Worker | undefined
 const pending = new Map<number,(value:{bytes:Uint8Array;error?:string})=>void>()
 
+// Vite fingerprints both bundles, so MapLibre cannot locate its worker relative to its own URL.
+setWorkerUrl(mapWorkerUrl)
 addProtocol('atlas',async (request, controller) => {
   const {hostname:layer,pathname} = new URL(request.url)
   const [z=0,x=0,y=0] = pathname.slice(1).split('/').map(Number)

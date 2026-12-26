@@ -6,7 +6,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" />
+    <PackageReference Include="MessagePack.SignalR" />
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
     <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
     <ProjectReference Include="../WorldSim.Data/WorldSim.Data.csproj" />

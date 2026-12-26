@@ -4,13 +4,15 @@ World 2000 is a browser-based observer simulation. It opens on 1 January 2000 wi
 
 ## Run locally
 
-Install .NET SDK 11.0.100 or a compatible 11.0 patch and Node.js 24 LTS. From the repository root, run one command.
+Install [.NET SDK 11.0.101](global.json) or a later 11.0.1xx patch and [Node.js 26.15.1 LTS](.node-version). CI uses [npm 12.2.3](web/package.json). To match it locally, run `npm install --global npm@12.2.3` in your Node.js environment. The calibration scripts use [Python 3.15.3](.python-version).
+
+From the repository root, run the following command.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
 ```
 
-On systems with PowerShell 7, run `pwsh -File scripts/dev.ps1`. Open **http://127.0.0.1:5066**. Use `-Port 5070` for another local port or `-SkipRestore` after the dependencies have been installed. The server persists compatible saves in `.local/worlds.db`. The client and map load from local files, and the running application requires no hosted service.
+On systems with PowerShell 7 (tested with 7.7.1), run `pwsh -File scripts/dev.ps1`. Open **http://127.0.0.1:5066**. Use `-Port 5070` for another local port or `-SkipRestore` after the dependencies have been installed. The server persists compatible saves in `.local/worlds.db`. The client and map load from local files, and the running application requires no hosted service.
 
 The local world is available to observe immediately. For [local Google sign-in](docs/ACCOUNTS.md#google-pro-místní-hru), register `http://127.0.0.1:5066/signin-google` as a redirect URI, download the web client JSON, run `./scripts/configure-google.ps1` in PowerShell, then restart the server. [Administrator access and other providers](docs/ACCOUNTS.md) are configured separately.
 
@@ -71,6 +73,10 @@ Historická data k dohledání a postup rešerše bez buildu jsou v [zadání pr
 ```powershell
 pwsh -File scripts/dev.ps1 -Mode Check
 ```
+
+The check runs xUnit v3 through Microsoft.Testing.Platform. To select a test class, use `dotnet test --project tests/WorldSim.Tests -c Release --filter-class WorldSim.Tests.SimdTests`.
+
+The web check runs TypeScript 7.1.2 (`@typescript/native`) on the Vite configuration and client modules that do not import Vue components directly. The full client, including Vue templates, is checked by `vue-tsc` with TypeScript 6.0.3. Both `vue-tsc` and ESLint still need the JavaScript compiler API. Version 3.4.4 is the last `vue-tsc` release with a stable Volar dependency chain. Version 3.4.5 pins Volar 2.5.0-alpha.3.
 
 For the browser check, run `npx playwright install chromium` from `web`, then use `pwsh -File scripts/dev.ps1 -Mode Check -Browser` from the repository root. Set `WORLDSIM_BROWSER_CHANNEL=msedge` in the environment to use a compatible local Edge installation.
 

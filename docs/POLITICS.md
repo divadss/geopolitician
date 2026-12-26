@@ -85,7 +85,7 @@ The observer receives the latest completed monthly report only for the selected 
 Build Release and run the following from the repository root.
 
 ```sh
-dotnet test tests/WorldSim.Tests -c Release --no-build --filter FullyQualifiedName~PoliticsTests
+dotnet test --project tests/WorldSim.Tests -c Release --no-build --filter FullyQualifiedName~PoliticsTests
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll audit data/scenarios/00-world.json 7305 2000
 ```
 

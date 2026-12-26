@@ -394,7 +394,7 @@ Run from the repository root in Release on an idle machine with hardware acceler
 ```powershell
 dotnet build src/WorldSim.Cli -c Release
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll benchmark-simd data/scenarios/00-world.json 367
-dotnet test tests/WorldSim.Tests -c Release --filter FullyQualifiedName~SimdTests
+dotnet test --project tests/WorldSim.Tests -c Release --filter FullyQualifiedName~SimdTests
 ```
 
 The two engines share the scenario and advance independently with shocks enabled. Warm-up covers up to 367 days per engine. Six timed pairs start from a fresh world and alternate the first implementation. Only advancing time is measured. Scenario loading, initial state creation, serialization, SQLite and the browser are excluded. The command stops on any mismatch between the two final world fingerprints in a pair.
