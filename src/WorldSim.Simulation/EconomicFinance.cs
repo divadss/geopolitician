@@ -483,6 +483,7 @@ internal static class EconomicFinance
         var access = Math.Clamp((initialAccess + (1 - initialAccess) * integration) * shortage *
             (country.Access?.FinancialAccess ?? 1), 0, 1);
         var capacity = Math.Min((.12 + .25 * access) * receipts, (.045 + .09 * access) * output) * confidenceFactor;
+        var remainingCapacity = capacity;
         var conversion = Math.Min(capacity, gap / (18 - 12 * access) * (1 + .35 * margin));
         // Advanced floats already have a separate asset demand and intervention
         // rule. A member of a common currency has no national import-cover target.
@@ -505,6 +506,7 @@ internal static class EconomicFinance
             conversion *= (1 - decline) * (dollarized ? officialShare : 1);
             var financing = .68 * access * confidenceFactor * credit * (1 - decline);
             desired += conversion + financing;
+            remainingCapacity = Math.Max(0, remainingCapacity - conversion);
             if (parameters != null)
                 drawn = Math.Min(Math.Max(0, receipts - tradePrincipal + repaid), parameters.CreditShare * financing);
         }
@@ -547,7 +549,8 @@ internal static class EconomicFinance
             available = Math.Min(stock, Math.Max(0, stock - protectedStock) * .15);
             if (!band && !commonCurrency && !euroMember && stock < operating)
             {
-                var purchase = Math.Min(capacity, (operating - stock) / 18);
+                var purchase = Math.Min(remainingCapacity, (operating - stock) / 18);
+                remainingCapacity -= purchase;
                 desired += purchase;
                 flow += purchase;
                 if (flow > 0) interventionShare = Math.Max(interventionShare, Math.Min(1, purchase / flow));
@@ -651,8 +654,8 @@ internal static class EconomicFinance
             var shortfall = Math.Max(0, procurement * targetCover - stock);
             var participation = account.Integration * (1 - structure.Weight * structure.Established);
             participation += (1 - participation) * precautionary;
-            var purchase = Math.Min(.085 * (exports + inward), shortfall / 24) * participation *
-                (1 - flight) * (1 - account.Fx.Shortage);
+            var purchase = Math.Min(remainingCapacity, Math.Min(.085 * (exports + inward), shortfall / 24) *
+                participation * (1 - flight) * (1 - account.Fx.Shortage));
             flow += purchase;
             desired += purchase;
             if (flow < 0 && !peg) interventionShare *= 1 - .45 * participation * Math.Clamp(shortfall / procurement, 0, 1);
