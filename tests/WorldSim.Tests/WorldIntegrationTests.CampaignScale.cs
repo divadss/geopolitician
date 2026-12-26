@@ -153,7 +153,8 @@ public sealed partial class WorldIntegrationTests
             Mission: new(front.Id, front.RegionId, false));
         var guard = trapped with { Id = "guard", Mission = new(other.Id, other.RegionId, false) };
         var day = new BattleDay(front.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 0, 0),
-            RegionId: front.RegionId, Participation: [new(country, side, 1, 50, 50, DeployedPersonnel: 6000)]) { Line = line };
+            RegionId: front.RegionId, Participation: [new(country, side, 1, 50, 50, DeployedPersonnel: 6000)])
+        { Line = line };
         var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
         foreach (var both in new[] { false, true })
         {
