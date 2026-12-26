@@ -49,14 +49,21 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         // A plan covers only the crisis that triggered it. For tied daily maxima
         // keep the common relief, regardless of report order.
         var relief = new Dictionary<string, (double Intensity, double Rate)>(StringComparer.Ordinal);
-        void Register(string region, double intensity, string? disputeId)
+        void Register(string region, double intensity, string? disputeId, string? opponent = null)
         {
             if (state.Intelligence == null || intensity <= 0) return;
             var prior = relief.GetValueOrDefault(region);
             if (intensity < prior.Intensity) return;
-            var rate = IntelligenceCalendar.CareContinuity(state, _regions[region], date, disputeId);
+            var rate = IntelligenceCalendar.CareContinuity(state, _regions[region], date, disputeId, opponent);
             relief[region] = (intensity, intensity > prior.Intensity ? rate : Math.Min(prior.Rate, rate));
         }
+        // A local clash can involve two allies far from both leading states.
+        // A warning about another front does not prepare this region for it.
+        var engagements = new Dictionary<string, (string War, RegionalParties? Parties)>();
+        if (state.Intelligence != null && days.Count > 0)
+            foreach (var war in state.Disputes)
+                foreach (var battle in war.Battles)
+                    engagements.TryAdd(battle.Id, (war.Id, battle.LocalParties));
         foreach (var group in days)
         {
             var old = records.GetValueOrDefault(group.Key) ?? new(group.Key, 0, []);
@@ -75,8 +82,11 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             {
                 foreach (var item in group.Where(x => x.Intensity == highest))
                 {
-                    var id = state.Disputes.FirstOrDefault(d => d.Battles.Any(b => b.Id == item.BattleId))?.Id;
-                    Register(group.Key, weight, id);
+                    var (id, parties) = engagements.GetValueOrDefault(item.BattleId);
+                    var host = _regions[group.Key];
+                    var opponent = parties == null ? null : parties.SideA == host ? parties.SideB :
+                        parties.SideB == host ? parties.SideA : null;
+                    Register(group.Key, weight, parties != null && opponent == null ? null : id, opponent);
                 }
             }
             ground[group.Key] = weight;
@@ -123,7 +133,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
             if (weight >= baseline && state.Intelligence != null)
                 foreach (var item in group.Where(x => IncidentWeight(x) == weight))
-                    Register(group.Key, weight, item.Incident.DisputeId);
+                    Register(group.Key, weight, item.Incident.DisputeId, item.Incident.CountryId);
             if (weight <= baseline) continue;
             var previous = (state.StrategicHistory ?? []).FirstOrDefault(item => item.EventId == old.IncidentCauseId);
             records[group.Key] = old with
