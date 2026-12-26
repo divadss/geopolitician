@@ -360,9 +360,12 @@ internal static class WorldViews
     private static MigrationView MigrationTotals(DateOnly month, long arrivals, long departures, long residents) =>
         new(month, arrivals, departures, (arrivals - departures) * 1_000.0 / Math.Max(1, residents));
 
-    private static AssemblyView? DescribeAssembly(CountryDefinition definition, AssemblyState? state, DateOnly date)
+    private static AssemblyView? DescribeAssembly(CountryDefinition definition, CountryState country, DateOnly date)
     {
-        if (definition.Assembly is not { } profile || state is null) return null;
+        if (country.Assembly is not { } state) return null;
+        var profile = definition.Assembly;
+        string Party(string id) => PoliticalViews.PartyLabel(profile?.Parties.GetValueOrDefault(id)?.Name ??
+            country.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ?? PoliticalViews.Nonpartisan);
 
         var seats = state.Seats.Values.Sum();
         var agreement = state.Confidence ?? state.Pending?.Confidence;
@@ -372,18 +375,18 @@ internal static class WorldViews
         {
             var cabinet = state.Confidence is not null ? state.Cabinet! : state.Pending!.Parties;
             var supportedSeats = cabinet.Concat(agreement.Parties).Sum(id => state.Seats.GetValueOrDefault(id));
-            confidence = new(agreement.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
+            confidence = new(agreement.Parties.Select(Party).ToArray(),
                 active, agreement.EffectiveOn, supportedSeats);
         }
         var groups = state.Seats.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => new AssemblyGroupView(pair.Key, PoliticalViews.PartyLabel(profile.Parties[pair.Key].Name), pair.Value,
+            .Select(pair => new AssemblyGroupView(pair.Key, Party(pair.Key), pair.Value,
                 state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true,
                 active && agreement!.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
-        var formed = state.Election == profile.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
-        return new(state.Chamber ?? profile.Chamber ?? definition.ElectionLaw!.Chamber, formed, seats, seats / 2 + 1,
+        var formed = state.Election == profile?.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
+        return new(state.Chamber ?? profile?.Chamber ?? definition.ElectionLaw?.Chamber ?? "National Assembly", formed, seats, seats / 2 + 1,
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
-                state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
+                state.Pending?.Parties.Select(Party).ToArray(),
             confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional);
     }
 
@@ -1004,7 +1007,7 @@ internal static class WorldViews
                     ? DescribeParliamentary(definition, state, profile, offices)
                     : null, isState ? DescribeLeader(definition, state) : null, selected && isState &&
                     government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 })
-                    ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
+                    ? DescribeAssembly(definition, state, world.Date) : null,
                 government?.Government?.NewConstitution == true ? null : selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
                 selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,

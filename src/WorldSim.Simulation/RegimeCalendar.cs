@@ -25,9 +25,9 @@ internal static class RegimeCalendar
         var level = country.Regime;
         var form = baseline.Form;
         var authority = PoliticalMonth.Profile(country).Regime;
-        if (authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase)) form = authority == "Constitutional monarchy" ? authority : "Monarchy";
-        var system = country.ExecutiveElectionLaw != null ? Presidential :
-            country.ElectionLaw?.FormsGovernment == true ? Parliamentary : baseline.Succession;
+        if (country.Charter?.Fragmented == true) authority = Collapse;
+        var system = country.Charter?.System ?? (country.ExecutiveElectionLaw != null ? Presidential :
+            country.ElectionLaw?.FormsGovernment == true ? Parliamentary : baseline.Succession);
         var index = Index(a);
         // Keep the historical category at the origin. Crossing a boundary always
         // requires a change in the corresponding direction, even for outliers.
@@ -44,7 +44,7 @@ internal static class RegimeCalendar
             15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
         return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
             35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100))
-        { PriorYears = years, PriorChanges = changes };
+        { PriorYears = years, PriorChanges = changes, Charter = country.Charter, NewConstitution = authority == Collapse };
     }
 
     internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date)
@@ -134,8 +134,19 @@ internal static class RegimeCalendar
         public CountryState Run()
         {
             result = country;
-            var original = g;
             var first = country.Institutions!.Government == null;
+            // Upgrade old opening snapshots without undoing an intervening revolution.
+            if (!first && g.Charter == null && !g.NewConstitution && def.Charter is { } openingCharter)
+                g = g with
+                {
+                    Charter = openingCharter,
+                    System = openingCharter.System,
+                    Form = InstitutionProfiles.Opening(def).Form,
+                    Level = g.Level == "Constitutional monarchy" ? def.Regime : g.Level
+                };
+            var original = g;
+            if (first && g.Authority == Collapse)
+                result = result with { NextElection = DateOnly.MaxValue, ExecutiveCycle = null, ElectionCycle = null };
             g = g with
             {
                 Reviewed = date,
@@ -175,7 +186,7 @@ internal static class RegimeCalendar
                 {
                     if (g.Democracy && g.Monarchy)
                     {
-                        if (g.Form != "Constitutional monarchy" && g.Authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase))
+                        if (g.Form == "Monarchy" && g.Authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase))
                             g = g with { Form = "Constitutional monarchy", Authority = "Constitutional monarchy", System = Parliamentary };
                         if (result.NextElection == DateOnly.MaxValue && result.ExecutiveCycle == null) LaunchElections();
                         g = g with { SuppressedParty = null };

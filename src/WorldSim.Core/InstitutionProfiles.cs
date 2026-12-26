@@ -5,14 +5,13 @@ public static class InstitutionProfiles
     public static InstitutionalProfile Opening(CountryDefinition country)
     {
         if (country.Institutions is { } recorded) return recorded;
-        var (competition, checks, liberties) = country.Regime switch
+        var (competition, checks, liberties) = country.Charter?.Rights is { } rights
+            ? (rights.Competition, rights.Checks, rights.Liberties) : country.Regime switch
         {
             "Liberal democracy" => (88, 85, 88),
             "Electoral democracy" or "Parliamentary democracy" or "Federal democracy" => (72, 60, 67),
             "Electoral autocracy" => (43, 35, 38),
             "Closed autocracy" => (12, 21, 21),
-            "Constitutional monarchy" when country.Id == "TON" => (32, 34, 52),
-            "Constitutional monarchy" when country.Id == "MCO" => (58, 52, 77),
             "Interim self-government" => (40, 35, 40),
             _ => (48, 47, 49),
         };
@@ -25,10 +24,12 @@ public static class InstitutionProfiles
                 : country.ElectionLaw?.FormsGovernment == true
                     ? ("Parliamentary government", "Legislative cabinet appointment")
                     : ("Separate executive", "Appointment or internal succession");
+        if (country.Charter is { } charter)
+            (form, succession) = (charter.Form, charter.Succession);
         (form, succession) = country.Id switch
         {
             "MCO" => ("Principality", "Dynastic succession"),
-            "TON" => ("Monarchy", "Royal appointment of the prime minister"),
+            "TON" => ("Constitutional monarchy", "Royal appointment of the prime minister"),
             "FSM" => ("Federal republic", "Presidential election by Congress"),
             "AND" => ("Co-principality", "Election by the General Council and appointment by the co-princes"),
             "ATG" or "BHS" or "LCA" or "VCT" or "KNA" =>

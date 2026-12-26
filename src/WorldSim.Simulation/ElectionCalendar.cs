@@ -82,7 +82,7 @@ internal static class ElectionCalendar
             GovernmentTerm = state.GovernmentTerm + 1,
             LegislativeWinner = new(null, winner.Id, winner.Name),
             NationalOffice = new(null, renew ? state.NationalOffice?.InOfficeSince ?? date : date, winner.Name),
-            Assembly = state.Assembly == null ? null : new(date, seats, cabinet),
+            Assembly = new(date, seats, cabinet, Chamber: "National Assembly"),
             Institutions = state.Institutions! with { Government = changed },
             ElectionCycle = new(date, 4),
             NextElection = next

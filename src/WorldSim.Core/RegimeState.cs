@@ -20,6 +20,9 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public const string Parliamentary = "Parliamentary system";
     public const string Presidential = "Presidential system";
 
+    public const string Dual = "Semi-presidential system";
+
+    public ConstitutionalRules? Charter { get; init; }
     public int PriorYears { get; init; }
     public int PriorChanges { get; init; }
     public double SecurityLoyalty { get; init; } = 60;

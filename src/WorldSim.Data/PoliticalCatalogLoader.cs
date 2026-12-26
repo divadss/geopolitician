@@ -15,6 +15,8 @@ internal static class PoliticalCatalogLoader
 
         var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs"));
         var catalog = Read<Catalog>(directory, catalogName);
+        var charters = catalog.ConstitutionsFile is { } rulesFile
+            ? Read<Dictionary<string, ConstitutionalRules>>(directory, rulesFile) : null;
         var baselines = catalog.BaselinesFile is { } file
             ? Read<Dictionary<string, PoliticalBaseline>>(directory, file) : null;
         var ballots = Read<Dictionary<string, CountryBallots>>(directory, catalog.BallotsFile);
@@ -29,6 +31,11 @@ internal static class PoliticalCatalogLoader
         var ids = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var institutionEvidence = catalog.InstitutionEvidenceFile is { } evidenceFile
             ? Read<InstitutionEvidenceCatalog>(directory, evidenceFile).Validate(scenario.Start, ids) : null;
+        if (charters != null)
+        {
+            if (!ids.SetEquals(charters.Keys)) throw new InvalidDataException("A constitutional profile is required for every opening polity.");
+            foreach (var (id, law) in charters) law.Validate(id);
+        }
         if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys)
             .Concat(baselines is null ? [] : baselines.Keys)
             .Concat(assemblies is null ? [] : assemblies.Keys).Concat(additionalAssemblies is null ? [] : additionalAssemblies.Keys)
@@ -60,10 +67,10 @@ internal static class PoliticalCatalogLoader
                 Regime = scenario.Id == "world-2000" && country.Regime == "Unspecified" ? country.Id switch
                 {
                     "FSM" => "Electoral democracy",
-                    "MCO" or "TON" => "Constitutional monarchy",
                     "PSX" => "Interim self-government",
                     _ => country.Regime
                 } : country.Regime,
+                Charter = charters?.GetValueOrDefault(country.Id) ?? country.Charter,
                 ElectionLaw = legislature,
                 ExecutiveElectionLaw = presidency,
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
@@ -158,7 +165,8 @@ internal static class PoliticalCatalogLoader
     private sealed record Catalog(string BallotsFile, Dictionary<string, ElectionSchedule> Schedules,
         Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null,
         string? AssembliesFile = null, string? AffiliationsFile = null, string? AdditionalAssembliesFile = null,
-        string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null);
+        string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null,
+        string? ConstitutionsFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
         string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);
