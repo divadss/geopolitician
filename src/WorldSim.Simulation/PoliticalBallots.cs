@@ -99,9 +99,11 @@ internal static partial class PoliticalBallots
             if (map.Compensation is { } balancing && CompensatorySeats.Applies(life, balancing, size))
                 return CompensatorySeats.Count(life, balancing);
         }
-        if (life.Congress is { } congress && system.Method == "Plurality" && !partial &&
-            congress.Districts.Values.Sum() == size)
-            return FederalElections.House(life, congress, poll);
+        if (map?.Federal is { } federal && life.Congress is { } congress && life.Power.CharterAdopted == null &&
+            system.Method == "Plurality" && !partial && act?.Allocation == null && act?.ReservedParty == null &&
+            congress.Districts.Values.Sum() == size &&
+            life.Regions.Count(r => congress.Districts.ContainsKey(r.Id)) == congress.Districts.Count)
+            return FederalElections.House(life, congress, poll, federal);
         var result = chamber.Seats.Where(x => !Vacant(x.Key) && (act?.ReservedParty == null || x.Key != "other-parties") &&
             definition.Assembly!.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true).ToDictionary(StringComparer.Ordinal);
         if (act?.ReservedParty is { } reserved && definition.Assembly!.Parties.ContainsKey(reserved))

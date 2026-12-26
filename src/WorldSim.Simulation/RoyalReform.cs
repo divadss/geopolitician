@@ -13,6 +13,20 @@ internal static class RoyalReform
         _ => null
     };
 
+    // The charter, offices and election calendar become effective together.
+    // Appointment checks can run before the next monthly regime review.
+    internal static RegimeState Enact(RegimeState government, PoliticalAxes axes, DateOnly date) => government with
+    {
+        Authority = "Constitutional monarchy",
+        Form = "Constitutional monarchy",
+        System = RegimeState.Parliamentary,
+        Charter = government.Charter is { } monarchy
+            ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(18, monarchy.HeadPower) } : null,
+        Level = RegimeState.Electoral,
+        Since = date,
+        Offset = 64 - RegimeState.Index(axes)
+    };
+
     internal static (PowerBalance, InstitutionState) Advance(PowerBalance power, InstitutionState state, DateOnly date)
     {
         if (power.CharterAdopted != null || state.Transition != null || state.Statutes?.RoyalInitiative != true ||
@@ -33,15 +47,14 @@ internal static class RoyalReform
                 }
             };
         }
-        // The first election and its investiture must already use the new
-        // confidence rules, even before the next regime review.
-        if (months == 78 && state.Government is { Charter: { } charter } order)
-            state = state with { Government = order with { Charter = charter.AdoptRoyalCharter() } };
+        var practice = Reform(state.Practice);
+        var order = state.Government;
+        if (months == 78 && order != null) order = Enact(order, practice.Axes, date);
         return (power with
         {
             CharterMonths = months,
             CharterAdopted = months == 78 ? date : null,
             Regime = months == 78 ? "Constitutional monarchy" : power.Regime
-        }, state with { Laws = Reform(state.Laws), Practice = Reform(state.Practice) });
+        }, state with { Laws = Reform(state.Laws), Practice = practice, Government = order });
     }
 }

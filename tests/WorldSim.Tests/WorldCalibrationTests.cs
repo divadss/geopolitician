@@ -131,13 +131,16 @@ public sealed class WorldCalibrationTests
             Assert.NotNull(force.Reserves);
         }
 
-        foreach (var countryId in (string[])["CRI", "ISL", "PAN"])
+        foreach (var countryId in (string[])["CRI", "ISL", "PAN", "KOS", "HTI", "PSX", "MUS"])
         {
             var force = state.Security.Defense.Single(item => item.CountryId == countryId);
             Assert.Equal(0, force.ActivePersonnel);
             Assert.Equal(0, force.Reserves);
             Assert.Equal(0, force.ApprovedMonthlyBudget);
             Assert.Empty(force.Composition!.Presence);
+            Assert.Equal(0, force.Readiness);
+            Assert.Equal(0, force.MobilizedPersonnel);
+            Assert.Null(scenario.Security.Defense.Single(d => d.CountryId == countryId).Mobilization);
         }
         foreach (var countryId in (string[])["CZE", "FIN", "SVK"])
         {

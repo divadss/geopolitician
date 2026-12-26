@@ -1,7 +1,6 @@
 {
   "US-AK": {
     "concentration": 8,
-    "democratic": 0.395715,
     "earnings": 36994,
     "industry": 0.259568,
     "jobless": 0.063,
@@ -11,17 +10,11 @@
     "perCapita": 31996,
     "price": 144200,
     "rent": 720,
-    "seats": 1,
     "sector": "Mining",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.030831
   },
   "US-AL": {
     "concentration": 1.499,
-    "democratic": 0.462661,
     "earnings": 27932,
     "industry": 0.268618,
     "jobless": 0.047,
@@ -31,17 +24,11 @@
     "perCapita": 24258,
     "price": 85100,
     "rent": 447,
-    "seats": 7,
     "sector": "Agriculture",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.046548
   },
   "US-AR": {
     "concentration": 3.1694,
-    "democratic": 0.593528,
     "earnings": 26360,
     "industry": 0.288749,
     "jobless": 0.042,
@@ -51,17 +38,11 @@
     "perCapita": 22731,
     "price": 72800,
     "rent": 453,
-    "seats": 4,
     "sector": "Agriculture",
-    "senate": {
-      "2": "US8",
-      "3": "US1"
-    },
     "tech": 0.04391
   },
   "US-AZ": {
     "concentration": 3.1418,
-    "democratic": 0.512238,
     "earnings": 31782,
     "industry": 0.229696,
     "jobless": 0.04,
@@ -71,17 +52,11 @@
     "perCapita": 26271,
     "price": 121300,
     "rent": 619,
-    "seats": 6,
     "sector": "Electronics",
-    "senate": {
-      "1": "US8",
-      "3": "US8"
-    },
     "tech": 0.107628
   },
   "US-CA": {
     "concentration": 2.7102,
-    "democratic": 0.572163,
     "earnings": 39804,
     "industry": 0.211288,
     "jobless": 0.049,
@@ -91,17 +66,11 @@
     "perCapita": 33175,
     "price": 211500,
     "rent": 747,
-    "seats": 52,
     "sector": "Electronics",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.139541
   },
   "US-CO": {
     "concentration": 2.1516,
-    "democratic": 0.492408,
     "earnings": 37763,
     "industry": 0.177118,
     "jobless": 0.027,
@@ -111,17 +80,11 @@
     "perCapita": 33872,
     "price": 166600,
     "rent": 671,
-    "seats": 6,
     "sector": "IT and communications",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.151483
   },
   "US-CT": {
     "concentration": 2.1139,
-    "democratic": 0.603635,
     "earnings": 45291,
     "industry": 0.191193,
     "jobless": 0.021,
@@ -131,17 +94,11 @@
     "perCapita": 42857,
     "price": 166900,
     "rent": 681,
-    "seats": 6,
     "sector": "Finance",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.064074
   },
   "US-DC": {
     "concentration": 2.0341,
-    "democratic": 0.901235,
     "earnings": 120951,
     "industry": 0.029081,
     "jobless": 0.057,
@@ -151,14 +108,11 @@
     "perCapita": 43401,
     "price": 157200,
     "rent": 618,
-    "seats": 0,
     "sector": "Tourism",
-    "senate": {},
     "tech": 0.068641
   },
   "US-DE": {
     "concentration": 3.847,
-    "democratic": 0.586237,
     "earnings": 39339,
     "industry": 0.148227,
     "jobless": 0.034,
@@ -168,17 +122,11 @@
     "perCapita": 33810,
     "price": 130400,
     "rent": 639,
-    "seats": 1,
     "sector": "Finance",
-    "senate": {
-      "1": "US8",
-      "2": "US1"
-    },
     "tech": 0.033474
   },
   "US-FL": {
     "concentration": 1.8362,
-    "democratic": 0.53155,
     "earnings": 30364,
     "industry": 0.143159,
     "jobless": 0.037,
@@ -188,17 +136,11 @@
     "perCapita": 29387,
     "price": 105500,
     "rent": 641,
-    "seats": 23,
     "sector": "Tourism",
-    "senate": {
-      "1": "US8",
-      "3": "US1"
-    },
     "tech": 0.062096
   },
   "US-GA": {
     "concentration": 1.5605,
-    "democratic": 0.493677,
     "earnings": 35047,
     "industry": 0.220673,
     "jobless": 0.035,
@@ -208,17 +150,11 @@
     "perCapita": 28760,
     "price": 111200,
     "rent": 613,
-    "seats": 11,
     "sector": "IT and communications",
-    "senate": {
-      "2": "US1",
-      "3": "US8"
-    },
     "tech": 0.094739
   },
   "US-HI": {
     "concentration": 7.8774,
-    "democratic": 0.642762,
     "earnings": 33042,
     "industry": 0.090768,
     "jobless": 0.042,
@@ -228,17 +164,11 @@
     "perCapita": 29174,
     "price": 272700,
     "rent": 779,
-    "seats": 2,
     "sector": "Tourism",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.031877
   },
   "US-IA": {
     "concentration": 3.5036,
-    "democratic": 0.557334,
     "earnings": 27005,
     "industry": 0.281807,
     "jobless": 0.027,
@@ -248,17 +178,11 @@
     "perCapita": 27341,
     "price": 82500,
     "rent": 470,
-    "seats": 5,
     "sector": "Machinery",
-    "senate": {
-      "2": "US1",
-      "3": "US8"
-    },
     "tech": 0.043137
   },
   "US-ID": {
     "concentration": 4.9825,
-    "democratic": 0.39201,
     "earnings": 26380,
     "industry": 0.274968,
     "jobless": 0.046,
@@ -268,17 +192,11 @@
     "perCapita": 25139,
     "price": 106300,
     "rent": 515,
-    "seats": 2,
     "sector": "Electronics",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.133022
   },
   "US-IL": {
     "concentration": 1.8746,
-    "democratic": 0.596051,
     "earnings": 38225,
     "industry": 0.225858,
     "jobless": 0.045,
@@ -288,17 +206,11 @@
     "perCapita": 33072,
     "price": 130800,
     "rent": 605,
-    "seats": 20,
     "sector": "Machinery",
-    "senate": {
-      "2": "US1",
-      "3": "US8"
-    },
     "tech": 0.059701
   },
   "US-IN": {
     "concentration": 4.4512,
-    "democratic": 0.468516,
     "earnings": 31587,
     "industry": 0.368939,
     "jobless": 0.03,
@@ -308,17 +220,11 @@
     "perCapita": 28075,
     "price": 94300,
     "rent": 521,
-    "seats": 10,
     "sector": "Vehicles",
-    "senate": {
-      "1": "US8",
-      "3": "US1"
-    },
     "tech": 0.031363
   },
   "US-KS": {
     "concentration": 2.139,
-    "democratic": 0.399276,
     "earnings": 30922,
     "industry": 0.245605,
     "jobless": 0.037,
@@ -328,17 +234,11 @@
     "perCapita": 28166,
     "price": 83500,
     "rent": 498,
-    "seats": 4,
     "sector": "Agriculture",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.074575
   },
   "US-KY": {
     "concentration": 3.8247,
-    "democratic": 0.505291,
     "earnings": 28803,
     "industry": 0.299381,
     "jobless": 0.042,
@@ -348,17 +248,11 @@
     "perCapita": 24815,
     "price": 86700,
     "rent": 445,
-    "seats": 6,
     "sector": "Vehicles",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.032352
   },
   "US-LA": {
     "concentration": 8,
-    "democratic": 0.565608,
     "earnings": 29197,
     "industry": 0.336219,
     "jobless": 0.051,
@@ -368,17 +262,11 @@
     "perCapita": 23907,
     "price": 85000,
     "rent": 466,
-    "seats": 7,
     "sector": "Mining",
-    "senate": {
-      "2": "US1",
-      "3": "US1"
-    },
     "tech": 0.023433
   },
   "US-MA": {
     "concentration": 2.4381,
-    "democratic": 0.686398,
     "earnings": 46076,
     "industry": 0.194846,
     "jobless": 0.028,
@@ -388,17 +276,11 @@
     "perCapita": 38381,
     "price": 185700,
     "rent": 684,
-    "seats": 10,
     "sector": "Electronics",
-    "senate": {
-      "1": "US1",
-      "2": "US1"
-    },
     "tech": 0.118189
   },
   "US-MD": {
     "concentration": 1.0862,
-    "democratic": 0.586384,
     "earnings": 34952,
     "industry": 0.144888,
     "jobless": 0.036,
@@ -408,17 +290,11 @@
     "perCapita": 35480,
     "price": 146000,
     "rent": 689,
-    "seats": 8,
     "sector": "IT and communications",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.069483
   },
   "US-ME": {
     "concentration": 2.4542,
-    "democratic": 0.626621,
     "earnings": 26471,
     "industry": 0.208234,
     "jobless": 0.033,
@@ -428,17 +304,11 @@
     "perCapita": 27478,
     "price": 98700,
     "rent": 497,
-    "seats": 2,
     "sector": "Agriculture",
-    "senate": {
-      "1": "US8",
-      "2": "US8"
-    },
     "tech": 0.043316
   },
   "US-MI": {
     "concentration": 8,
-    "democratic": 0.573244,
     "earnings": 35035,
     "industry": 0.314316,
     "jobless": 0.036,
@@ -448,17 +318,11 @@
     "perCapita": 30250,
     "price": 115600,
     "rent": 546,
-    "seats": 16,
     "sector": "Vehicles",
-    "senate": {
-      "1": "US8",
-      "2": "US1"
-    },
     "tech": 0.038858
   },
   "US-MN": {
     "concentration": 1.2628,
-    "democratic": 0.593794,
     "earnings": 35271,
     "industry": 0.227163,
     "jobless": 0.031,
@@ -468,17 +332,11 @@
     "perCapita": 32348,
     "price": 122400,
     "rent": 566,
-    "seats": 8,
     "sector": "Finance",
-    "senate": {
-      "1": "US8",
-      "2": "US1"
-    },
     "tech": 0.070853
   },
   "US-MO": {
     "concentration": 1.7941,
-    "democratic": 0.53547,
     "earnings": 31261,
     "industry": 0.228105,
     "jobless": 0.034,
@@ -488,17 +346,11 @@
     "perCapita": 27857,
     "price": 89900,
     "rent": 484,
-    "seats": 9,
     "sector": "Vehicles",
-    "senate": {
-      "1": "US8",
-      "3": "US8"
-    },
     "tech": 0.05598
   },
   "US-MS": {
     "concentration": 2.3812,
-    "democratic": 0.472528,
     "earnings": 25084,
     "industry": 0.253437,
     "jobless": 0.053,
@@ -508,17 +360,11 @@
     "perCapita": 21628,
     "price": 71400,
     "rent": 439,
-    "seats": 5,
     "sector": "Tourism",
-    "senate": {
-      "1": "US8",
-      "2": "US8"
-    },
     "tech": 0.029572
   },
   "US-MT": {
     "concentration": 3.1558,
-    "democratic": 0.483126,
     "earnings": 22091,
     "industry": 0.182914,
     "jobless": 0.048,
@@ -528,17 +374,11 @@
     "perCapita": 22982,
     "price": 99500,
     "rent": 447,
-    "seats": 1,
     "sector": "Agriculture",
-    "senate": {
-      "1": "US8",
-      "2": "US1"
-    },
     "tech": 0.031771
   },
   "US-NC": {
     "concentration": 2.3702,
-    "democratic": 0.4747,
     "earnings": 32493,
     "industry": 0.323641,
     "jobless": 0.038,
@@ -548,17 +388,11 @@
     "perCapita": 27410,
     "price": 108300,
     "rent": 548,
-    "seats": 12,
     "sector": "Chemicals",
-    "senate": {
-      "2": "US8",
-      "3": "US1"
-    },
     "tech": 0.057305
   },
   "US-ND": {
     "concentration": 5.8556,
-    "democratic": 0.460887,
     "earnings": 25052,
     "industry": 0.172293,
     "jobless": 0.029,
@@ -568,17 +402,11 @@
     "perCapita": 25842,
     "price": 74400,
     "rent": 412,
-    "seats": 1,
     "sector": "Agriculture",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.035865
   },
   "US-NE": {
     "concentration": 3.8783,
-    "democratic": 0.394452,
     "earnings": 29525,
     "industry": 0.195655,
     "jobless": 0.028,
@@ -588,17 +416,11 @@
     "perCapita": 28924,
     "price": 88000,
     "rent": 491,
-    "seats": 3,
     "sector": "Agriculture",
-    "senate": {
-      "1": "US1",
-      "2": "US8"
-    },
     "tech": 0.046707
   },
   "US-NH": {
     "concentration": 2.2121,
-    "democratic": 0.556107,
     "earnings": 32453,
     "industry": 0.232545,
     "jobless": 0.027,
@@ -608,17 +430,11 @@
     "perCapita": 35323,
     "price": 133300,
     "rent": 646,
-    "seats": 2,
     "sector": "Electronics",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.091391
   },
   "US-NJ": {
     "concentration": 2.7164,
-    "democratic": 0.599668,
     "earnings": 42234,
     "industry": 0.194862,
     "jobless": 0.037,
@@ -628,17 +444,11 @@
     "perCapita": 39095,
     "price": 170800,
     "rent": 751,
-    "seats": 13,
     "sector": "Chemicals",
-    "senate": {
-      "1": "US1",
-      "2": "US1"
-    },
     "tech": 0.076122
   },
   "US-NM": {
     "concentration": 5.4055,
-    "democratic": 0.540241,
     "earnings": 27226,
     "industry": 0.253959,
     "jobless": 0.05,
@@ -648,17 +458,11 @@
     "perCapita": 23019,
     "price": 108100,
     "rent": 503,
-    "seats": 3,
     "sector": "Mining",
-    "senate": {
-      "1": "US1",
-      "2": "US8"
-    },
     "tech": 0.12934
   },
   "US-NV": {
     "concentration": 8,
-    "democratic": 0.505865,
     "earnings": 34200,
     "industry": 0.157349,
     "jobless": 0.042,
@@ -668,17 +472,11 @@
     "perCapita": 31858,
     "price": 142000,
     "rent": 699,
-    "seats": 2,
     "sector": "Tourism",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.030673
   },
   "US-NY": {
     "concentration": 2.3526,
-    "democratic": 0.660175,
     "earnings": 45250,
     "industry": 0.122971,
     "jobless": 0.045,
@@ -688,17 +486,11 @@
     "perCapita": 35955,
     "price": 148700,
     "rent": 672,
-    "seats": 31,
     "sector": "Finance",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.089496
   },
   "US-OH": {
     "concentration": 3.4229,
-    "democratic": 0.535969,
     "earnings": 33794,
     "industry": 0.290799,
     "jobless": 0.041,
@@ -708,17 +500,11 @@
     "perCapita": 28496,
     "price": 103700,
     "rent": 515,
-    "seats": 19,
     "sector": "Vehicles",
-    "senate": {
-      "1": "US8",
-      "3": "US8"
-    },
     "tech": 0.044818
   },
   "US-OK": {
     "concentration": 4.6796,
-    "democratic": 0.455994,
     "earnings": 26447,
     "industry": 0.253926,
     "jobless": 0.03,
@@ -728,17 +514,11 @@
     "perCapita": 24124,
     "price": 70700,
     "rent": 456,
-    "seats": 6,
     "sector": "Mining",
-    "senate": {
-      "2": "US8",
-      "3": "US8"
-    },
     "tech": 0.050218
   },
   "US-OR": {
     "concentration": 4.1077,
-    "democratic": 0.546931,
     "earnings": 32119,
     "industry": 0.251914,
     "jobless": 0.052,
@@ -748,17 +528,11 @@
     "perCapita": 28257,
     "price": 152100,
     "rent": 620,
-    "seats": 5,
     "sector": "Electronics",
-    "senate": {
-      "2": "US8",
-      "3": "US1"
-    },
     "tech": 0.13127
   },
   "US-PA": {
     "concentration": 2.1782,
-    "democratic": 0.551612,
     "earnings": 33485,
     "industry": 0.250227,
     "jobless": 0.042,
@@ -768,17 +542,11 @@
     "perCapita": 30339,
     "price": 97000,
     "rent": 531,
-    "seats": 21,
     "sector": "Chemicals",
-    "senate": {
-      "1": "US8",
-      "3": "US8"
-    },
     "tech": 0.056643
   },
   "US-RI": {
     "concentration": 1.1855,
-    "democratic": 0.690042,
     "earnings": 30989,
     "industry": 0.192025,
     "jobless": 0.04,
@@ -788,17 +556,11 @@
     "perCapita": 30350,
     "price": 133000,
     "rent": 553,
-    "seats": 2,
     "sector": "Finance",
-    "senate": {
-      "1": "US8",
-      "2": "US1"
-    },
     "tech": 0.053418
   },
   "US-SC": {
     "concentration": 2.0084,
-    "democratic": 0.468893,
     "earnings": 29167,
     "industry": 0.296234,
     "jobless": 0.037,
@@ -808,17 +570,11 @@
     "perCapita": 25025,
     "price": 94900,
     "rent": 510,
-    "seats": 6,
     "sector": "Machinery",
-    "senate": {
-      "2": "US8",
-      "3": "US1"
-    },
     "tech": 0.033394
   },
   "US-SD": {
     "concentration": 7.3195,
-    "democratic": 0.480664,
     "earnings": 24272,
     "industry": 0.199583,
     "jobless": 0.025,
@@ -828,17 +584,11 @@
     "perCapita": 26727,
     "price": 79600,
     "rent": 426,
-    "seats": 1,
     "sector": "Agriculture",
-    "senate": {
-      "2": "US1",
-      "3": "US1"
-    },
     "tech": 0.068663
   },
   "US-TN": {
     "concentration": 1.8111,
-    "democratic": 0.512866,
     "earnings": 30969,
     "industry": 0.24185,
     "jobless": 0.038,
@@ -848,17 +598,11 @@
     "perCapita": 26998,
     "price": 93000,
     "rent": 505,
-    "seats": 9,
     "sector": "Vehicles",
-    "senate": {
-      "1": "US8",
-      "2": "US8"
-    },
     "tech": 0.038954
   },
   "US-TX": {
     "concentration": 5.4242,
-    "democratic": 0.473394,
     "earnings": 34096,
     "industry": 0.277518,
     "jobless": 0.044,
@@ -868,17 +612,11 @@
     "perCapita": 28253,
     "price": 82500,
     "rent": 574,
-    "seats": 30,
     "sector": "Mining",
-    "senate": {
-      "1": "US8",
-      "2": "US8"
-    },
     "tech": 0.086325
   },
   "US-UT": {
     "concentration": 1.2957,
-    "democratic": 0.379805,
     "earnings": 29955,
     "industry": 0.219424,
     "jobless": 0.033,
@@ -888,17 +626,11 @@
     "perCapita": 24162,
     "price": 146100,
     "rent": 597,
-    "seats": 3,
     "sector": "Transport",
-    "senate": {
-      "1": "US8",
-      "3": "US8"
-    },
     "tech": 0.070712
   },
   "US-VA": {
     "concentration": 1.4436,
-    "democratic": 0.489394,
     "earnings": 37529,
     "industry": 0.197871,
     "jobless": 0.023,
@@ -908,17 +640,11 @@
     "perCapita": 32631,
     "price": 125400,
     "rent": 650,
-    "seats": 11,
     "sector": "IT and communications",
-    "senate": {
-      "1": "US1",
-      "2": "US8"
-    },
     "tech": 0.09059
   },
   "US-VT": {
     "concentration": 2.8774,
-    "democratic": 0.631828,
     "earnings": 27368,
     "industry": 0.229142,
     "jobless": 0.028,
@@ -928,17 +654,11 @@
     "perCapita": 29002,
     "price": 111500,
     "rent": 553,
-    "seats": 1,
     "sector": "Tourism",
-    "senate": {
-      "1": "US8",
-      "3": "US1"
-    },
     "tech": 0.084416
   },
   "US-WA": {
     "concentration": 1.8981,
-    "democratic": 0.571947,
     "earnings": 37552,
     "industry": 0.206088,
     "jobless": 0.051,
@@ -948,17 +668,11 @@
     "perCapita": 32538,
     "price": 168300,
     "rent": 663,
-    "seats": 9,
     "sector": "IT and communications",
-    "senate": {
-      "1": "US8",
-      "3": "US1"
-    },
     "tech": 0.11958
   },
   "US-WI": {
     "concentration": 3.0583,
-    "democratic": 0.559192,
     "earnings": 30705,
     "industry": 0.309893,
     "jobless": 0.034,
@@ -968,17 +682,11 @@
     "perCapita": 29493,
     "price": 112200,
     "rent": 540,
-    "seats": 9,
     "sector": "Machinery",
-    "senate": {
-      "1": "US1",
-      "3": "US1"
-    },
     "tech": 0.042685
   },
   "US-WV": {
     "concentration": 6.293,
-    "democratic": 0.583547,
     "earnings": 25517,
     "industry": 0.281342,
     "jobless": 0.056,
@@ -988,17 +696,11 @@
     "perCapita": 22275,
     "price": 72800,
     "rent": 401,
-    "seats": 3,
     "sector": "Mining",
-    "senate": {
-      "1": "US1",
-      "2": "US1"
-    },
     "tech": 0.028704
   },
   "US-WY": {
     "concentration": 8,
-    "democratic": 0.425121,
     "earnings": 26719,
     "industry": 0.33749,
     "jobless": 0.038,
@@ -1008,12 +710,7 @@
     "perCapita": 29426,
     "price": 96600,
     "rent": 437,
-    "seats": 1,
     "sector": "Mining",
-    "senate": {
-      "1": "US8",
-      "2": "US8"
-    },
     "tech": 0.018678
   }
 }

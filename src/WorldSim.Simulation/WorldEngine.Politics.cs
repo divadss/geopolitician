@@ -152,7 +152,10 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var parties = Organize(power, memory, issue);
         var suspended = state.Institutions?.Government?.Suspended == true;
         var originalCharter = state.Institutions?.Government?.NewConstitution != true;
-        var snapshot = country.Id == "USA" && originalCharter ? regions.ToArray() : null;
+        var charter = state.Institutions?.Government?.Charter ?? country.Charter;
+        var federation = !suspended && originalCharter && charter?.Structure == StateStructure.Federal &&
+            Representation?.Renewal != null && system.UpperSeats > 0 ? country.Assembly?.Map?.Federal : null;
+        var snapshot = federation != null ? regions.ToArray() : null;
         var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
         presidential = suspended || snapshot != null ? null : Negotiate(polls, power);
@@ -170,7 +173,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var trust = Adjust(prior?.Trust ?? 60, .4 * memory + .35 * cabinet.Average(m => m.Integrity)
             + .25 * (100 - power.Corruption), .12);
         var congress = snapshot == null ? null : FederalElections.Close(prior, date, polls, electorate.Regions,
-            snapshot.ToDictionary(r => r.Item1.Id, r => r.Item3));
+            snapshot.ToDictionary(r => r.Item1.Id, r => r.Item3), federation!, Representation!.Renewal!,
+            system.Act?.Seats ?? country.Assembly!.Opening.Size);
         if (congress != null)
         {
             congress = FederalPolitics.Close(congress, prior?.Congress, country, state, polls, electorate.Regions, date, seed);

@@ -137,7 +137,7 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
                 if (RegimeState.TookPower(c, world.Date)) Add(r, "coups");
                 foreach (var change in order.History.Reverse().TakeWhile(h => h.Date == world.Date))
                 {
-                    if (change.Reason == "Coup attempt defeated") Add(r, "failedCoups");
+                    if (change.Reason is "Coup attempt defeated" or Simulation.SecurityIntervention.Defeat) Add(r, "failedCoups");
                     if (change.Reason == "Revolutionary government formed") Add(r, "revolutions");
                     if (change.Reason == "Central authority collapsed") Add(r, "collapses");
                 }

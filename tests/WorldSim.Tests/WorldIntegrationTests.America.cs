@@ -38,6 +38,9 @@ public sealed partial class WorldIntegrationTests
     {
         var life = February.Value.Countries.Single(c => c.Id == "USA").Politics!;
         var map = life.Congress!;
+        var def = Scenario.Countries.Single(c => c.Id == "USA");
+        var plan = def.Assembly!.Map!.Federal!;
+        var renewal = def.Charter!.Representation!.Renewal!;
         Assert.Equal(50, map.Districts.Count);
         Assert.Equal(435, map.Districts.Values.Sum());
         Assert.Equal(52, map.Districts["US-CA"]);
@@ -45,20 +48,20 @@ public sealed partial class WorldIntegrationTests
         Assert.All(map.Districts.Keys, id => Assert.Equal(2, map.Senators.Count(s => s.State == id)));
         var residents = Scenario.Countries.Single(c => c.Id == "USA").Regions.ToDictionary(r => r.Id, r => r.Population);
         var poll = new DateOnly(2000, 11, 7);
-        var (seats, ballots) = FederalElections.House(life, map, poll);
+        var (seats, ballots) = FederalElections.House(life, map, poll, plan);
         Assert.Equal(435, seats.Values.Sum());
         Assert.Equal(50, ballots.Count);
-        var voted = FederalElections.Close(life, new(2000, 12, 1), life.Parties, life.Regions, residents)!;
+        var voted = FederalElections.Close(life, new(2000, 12, 1), life.Parties, life.Regions, residents, plan, renewal, 435)!;
         Assert.Same(map.Districts, voted.Districts);
         Assert.Equal(33, voted.Senators.Count(s => s.PollYear == 2000));
         Assert.Equal(map.Senators.Where(s => s.Class != 1), voted.Senators.Where(s => s.Class != 1));
         residents["US-WY"] = residents["US-CA"];
-        var next = FederalElections.Close(life with { Congress = voted }, new(2001, 1, 1), life.Parties, life.Regions, residents)!;
+        var next = FederalElections.Close(life with { Congress = voted }, new(2001, 1, 1), life.Parties, life.Regions, residents, plan, renewal, 435)!;
         Assert.Equal(2000, next.CensusYear);
         Assert.True(next.Districts["US-WY"] > 1);
         Assert.Equal(435, next.Districts.Values.Sum());
         Assert.Equal(voted.Senators.ToArray(), next.Senators.ToArray());
-        var midterm = FederalElections.Close(life with { Congress = next }, new(2002, 12, 1), life.Parties, life.Regions, residents)!;
+        var midterm = FederalElections.Close(life with { Congress = next }, new(2002, 12, 1), life.Parties, life.Regions, residents, plan, renewal, 435)!;
         Assert.Equal(33, midterm.Senators.Count(s => s.PollYear == 2002));
         Assert.Same(next.Districts, midterm.Districts);
     }
@@ -69,6 +72,7 @@ public sealed partial class WorldIntegrationTests
         var state = February.Value.Countries.Single(c => c.Id == "USA");
         var country = Scenario.Countries.Single(c => c.Id == "USA");
         var poll = new DateOnly(2000, 11, 7);
+        var plan = country.Assembly!.Map!.Federal!;
         var result = ExecutiveCalendar.Advance(state, country, poll).ExecutiveCycle!.Result!;
         Assert.Equal(538, result.States.Sum(r => r.Electors.Values.Sum()));
         Assert.Equal(3, result.States.Single(r => r.State == "US-DC").Electors.Values.Sum());
@@ -76,9 +80,9 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("Al Gore", result.Candidates["US1"]);
         Assert.Equal("George W. Bush", result.Candidates["US8"]);
         Dictionary<string, long> nearTie = new() { ["US1"] = 501, ["US8"] = 499 };
-        Assert.Single(FederalElections.Allocate("US-CA", 52, nearTie, poll).Electors);
-        Assert.Equal(2, FederalElections.Allocate("US-ME", 2, nearTie, poll).Electors.Count);
-        Assert.Equal(2, FederalElections.Allocate("US-NE", 3, nearTie, poll).Electors.Count);
+        Assert.Single(FederalElections.Allocate("US-CA", 52, nearTie, poll, plan).Electors);
+        Assert.Equal(2, FederalElections.Allocate("US-ME", 2, nearTie, poll, plan).Electors.Count);
+        Assert.Equal(2, FederalElections.Allocate("US-NE", 3, nearTie, poll, plan).Electors.Count);
         var life = state.Politics!;
         var test = life with
         {
@@ -92,7 +96,7 @@ public sealed partial class WorldIntegrationTests
                 })]
             })]
         };
-        var counted = FederalElections.President(test, null, poll, [new("A", "US1", "A"), new("B", "US8", "B")]);
+        var counted = FederalElections.President(test, poll, [new("A", "US1", "A"), new("B", "US8", "B")], plan);
         Assert.Equal("US1", counted.Winner);
         Assert.True(counted.States.Sum(s => s.Votes.GetValueOrDefault("US1")) < counted.States.Sum(s => s.Votes.GetValueOrDefault("US8")));
     }

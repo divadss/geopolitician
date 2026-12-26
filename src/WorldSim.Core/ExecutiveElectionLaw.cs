@@ -49,7 +49,13 @@ public sealed record ExecutiveOfficeholder(string? Name, DateOnly TermStarted, i
 public sealed record ExecutiveCycle(ExecutiveOfficeholder Officeholder, DateOnly LastElection,
     DateOnly NextElection, ExecutiveTransition? PendingTransition = null,
     IReadOnlyDictionary<string, int>? EarlierTerms = null, int? CurrentTermYears = null, ExecutiveRunoff? Runoff = null,
-    IReadOnlyList<string>? DeceasedOfficeholders = null, PresidentialResult? Result = null);
+    IReadOnlyList<string>? DeceasedOfficeholders = null, PresidentialResult? Result = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DelegationVote? Delegation { get; init; }
+}
+
+public sealed record DelegationVote(DateOnly Next, DateOnly Inauguration, ElectionCandidate[] Finalists, int TermYears);
 
 public sealed record ExecutiveRunoff(DateOnly Poll, DateOnly FirstRound, ElectionCandidate First, ElectionCandidate Second,
     double FirstShare, double SecondShare);

@@ -2940,6 +2940,56 @@ test('counts American federal seats and excludes DC from Congress', async ({ pag
   await expect(seats).toHaveText(['0', '0', '1990'])
 })
 
+test('shows a tied electoral college without reporting a false winner', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=USA/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const profile = snapshot.countries.find(c => c.id === 'USA')?.politics
+    if (profile?.congress) {
+      const first = new Set('AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MT'.split(' '))
+      const states = Object.entries({ ...profile.congress.districts, 'US-DC': 1 }).map(([state, seats]) => {
+        const party = first.has(state.slice(3)) ? 'US1' : 'US8'
+        return { state, electors: { [party]: seats + 2 }, votes: { [party]: 70 } }
+      })
+      const delegations = Object.keys(profile.congress.districts).sort().filter(id => id !== 'US-TX')
+      profile.presidentialElection = {
+        poll: '2000-11-07', winner: '', houseDecision: true, candidates: { US1: 'Democrats', US8: 'Republicans' },
+        states,
+        division: {
+          round: 2, states: 50, present: 50, required: 26, quorum: true,
+          delegations: Object.fromEntries(delegations.map((id, i) => [id, i < 25 ? 'US1' : 'US8'])),
+          votes: { US1: 25, US8: 24 },
+        },
+      }
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const block = page.locator('details.federal')
+  await block.getByText('Federal elections').press('Enter')
+  await expect(block.getByText('Waiting for a majority of state delegations')).toBeVisible()
+  await expect(block.getByText('Elected by the House')).toHaveCount(0)
+  await expect(block.locator('tbody tr td:last-child')).toHaveText(['269', '269'])
+  await expect(block.getByText('Votes needed').locator('..').locator('dd')).toHaveText('26')
+  const state = block.getByLabel('State or district')
+  await state.selectOption('US-CA')
+  const delegation = block.getByText('Delegation vote', { exact: true }).locator('..')
+  await expect(delegation).toContainText('Democrats')
+  await state.selectOption('US-TX')
+  await expect(delegation).toContainText('No majority')
+  await state.selectOption('US-DC')
+  await expect(delegation).toHaveCount(0)
+  await expect(block).not.toContainText('undefined')
+})
+
 test('keeps Italian parties separate in electoral alliances', async ({ page, request }) => {
   test.setTimeout(90_000)
   const path = '/api/v1/worlds/world-2000'

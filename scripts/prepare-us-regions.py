@@ -112,4 +112,24 @@ assert [sum(str(k) in r['senate'] for r in states.values()) for k in (1, 2, 3)] 
 assert sum(list(r['senate'].values()).count('US1') for r in states.values()) == 45
 assert states['US-CA']['rent'] == 747 and states['US-NY']['rent'] == 672
 assert all(r['lodging'] and r['perCapita'] and r['earnings'] for r in states.values())
+# The previous presidential result, congressional districts and Senate
+# classes form a political map. Economic traits can move to another country
+# without carrying the former US congressional mandate with them.
+members = {}
+for code, info in states.items():
+    members[code] = dict(seats=info.pop("seats"), senate=info.pop("senate"), firstShare=info.pop("democratic"))
+    if code in ("US-ME", "US-NE"):
+        members[code]["byDistrict"] = True
+    if code == "US-DC":
+        members[code]["fixedElectors"] = 3
+federal = dict(censusYear=1990, censusInterval=10, first="US1", second="US8", firstShare=.547,
+               referenceYear=1996, countMonth=1, countDay=6, states=dict(sorted(members.items())))
+path = root / 'data/catalogs/assemblies-2000.json'
+lines = path.read_text().splitlines(keepends=True)
+assembly = json.loads("".join(lines))["USA"]
+assembly["map"] = {"federal": federal}
+index = next(n for n, line in enumerate(lines) if line.startswith('  "USA": '))
+suffix = ",\n" if lines[index].endswith(",\n") else "\n"
+lines[index] = '  "USA": ' + json.dumps(assembly, ensure_ascii=False, separators=(",", ":")) + suffix
+path.write_text("".join(lines))
 (root / 'data/catalogs/usa-2000.json').write_text(json.dumps(states, indent=2, sort_keys=True) + '\n')

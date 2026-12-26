@@ -58,7 +58,7 @@ internal static class FederalPolitics
     internal static FederalCongress Close(FederalCongress current, FederalCongress? prior, CountryDefinition definition,
         CountryState country, ImmutableArray<PoliticalParty> parties, ImmutableArray<Constituency> states, DateOnly date, int seed)
     {
-        var result = current with
+        var result = ReferenceEquals(current, prior) ? current : current with
         {
             Appropriations = prior?.Appropriations ?? "Funded",
             BudgetRounds = prior?.BudgetRounds ?? 0,
@@ -67,11 +67,13 @@ internal static class FederalPolitics
             Primaries = prior?.Primaries
         };
         var cycle = country.ExecutiveCycle;
-        if (cycle == null) return result;
+        if (cycle == null || country.Institutions?.Government?.Suspended == true) return result;
         if ((date.Month == 10 || result.BudgetRounds > 0) && country.Assembly is { } chamber)
         {
             var executive = cycle.Officeholder.PartyId;
-            var majority = chamber.Seats.MaxBy(p => p.Value).Key;
+            var occupied = PoliticalBallots.Occupied(chamber);
+            if (occupied == 0) return Budget(result, 0, 0, 0, false, false);
+            var majority = chamber.Seats.Where(p => !AssemblyState.Vacant(p.Key)).MaxBy(p => p.Value).Key;
             var pressure = Math.Min(.42, result.BudgetRounds * .09);
             var stress = Math.Min(.3, (country.EconomyReport?.Funding?.Stress ?? 0) * .5);
             double Support(string party, string chamberId)
@@ -81,16 +83,27 @@ internal static class FederalPolitics
                 return Math.Clamp(loyal + pressure - stress +
                     .26 * (RandomEventCalendar.Sample(seed, date, chamberId, party) - .5), 0, 1);
             }
-            var house = chamber.Seats.Sum(p => (int)Math.Round(p.Value * Support(p.Key, "appropriations-house")));
-            var senate = current.Senators.Count(s => RandomEventCalendar.Sample(seed, date,
-                "appropriations-senator", s.State + s.Class) < Support(s.Party, "appropriations-senate"));
+            var house = chamber.Seats.Sum(p => AssemblyState.Vacant(p.Key) ? 0 :
+                (int)Math.Round(p.Value * Support(p.Key, "appropriations-house")));
+            var backing = new Dictionary<string, double>(StringComparer.Ordinal);
+            var senate = 0;
+            foreach (var member in current.Senators)
+            {
+                if (AssemblyState.Vacant(member.Party)) continue;
+                if (!backing.TryGetValue(member.Party, out var support))
+                    backing[member.Party] = support = Support(member.Party, "appropriations-senate");
+                if (RandomEventCalendar.Sample(seed, date, "appropriations-senator",
+                        member.State + member.Class) < support) senate++;
+            }
             var signed = majority == executive || RandomEventCalendar.Sample(seed, date, "budget-assent", country.Id) < .48 + pressure;
             var temporary = RandomEventCalendar.Sample(seed, date, "interim-budget", country.Id) < .84 - stress + pressure / 3;
-            result = Budget(result, house, PoliticalBallots.Occupied(chamber), senate, signed, temporary);
+            result = Budget(result, house, occupied, senate, signed, temporary);
         }
         // Keep the documented opening ballot. Subsequent contests accumulate
         // district-weighted state delegations between February and June.
-        if (definition.ExecutiveElectionLaw is not { } law || date.Year <= law.FirstElection.Year ||
+        if (definition.Assembly?.Map?.Federal is not { } plan || definition.ExecutiveElectionLaw is not { } law ||
+            (country.Institutions?.Government?.Charter ?? definition.Charter)?.Head != HeadSelection.Electors ||
+            date.Year <= law.FirstElection.Year ||
             cycle.NextElection.Year != date.Year || date.Month is < 2 or > 6) return result;
         var rules = law.RulesFor(cycle.NextElection, cycle.NextElection);
         List<PrimaryCandidate> candidates = [];
@@ -123,7 +136,8 @@ internal static class FederalPolitics
             }
             if (field.Count == 0) continue;
             var j = parties.IndexOf(party);
-            foreach (var region in states.Where(r => current.Districts.ContainsKey(r.Id) || r.Id == "US-DC"))
+            foreach (var region in states.Where(r => current.Districts.ContainsKey(r.Id) ||
+                current.SeparateElectors?.ContainsKey(r.Id) == true))
             {
                 var slot = 2 + (int)(5 * RandomEventCalendar.Sample(seed, new(date.Year, 1, 1), "primary-month", region.Id));
                 if (slot != date.Month) continue;
@@ -136,7 +150,7 @@ internal static class FederalPolitics
                 field[field.IndexOf(best)] = best with
                 {
                     States = best.States + 1,
-                    Delegates = best.Delegates + current.Districts.GetValueOrDefault(region.Id, 1) + 2
+                    Delegates = best.Delegates + plan.States[region.Id].Electors(current.Districts.GetValueOrDefault(region.Id))
                 };
             }
             candidates.AddRange(field);

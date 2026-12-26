@@ -50,6 +50,8 @@ internal static class SimulationAudit
         var episodes = 0;
         var currencyCrises = 0;
         var creditSqueezes = 0;
+        // Preserve the checkpoint key. It counts every successful forced
+        // takeover by state security organs, including a non-army takeover.
         var militaryTakeovers = 0;
         var countryMonths = 0L;
         var defaultEpisodes = 0;

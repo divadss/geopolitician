@@ -111,6 +111,8 @@ internal static class ExecutiveCalendar
             return state with { ExecutiveCycle = Inaugurate(cycle, law, definition, date, transition, events) };
         }
 
+        if (cycle.Delegation is { } vote)
+            return ContingentElection.Review(state, definition, date, cycle, vote, events);
         var rules = law.RulesFor(date, date);
         if (state.Institutions?.Government?.UnlimitedTerms == true)
             rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
@@ -126,11 +128,41 @@ internal static class ExecutiveCalendar
             winner = Score(runoff.First, runoff.FirstShare) >= Score(runoff.Second, runoff.SecondShare) ? runoff.First : runoff.Second;
             reformId ??= ElectionCalendar.EventId(runoff.FirstRound, "executive_first_round", definition.Id);
         }
-        else if (definition.Id == "USA" && state.Politics is { Congress: not null } federalLife &&
+        else if (definition.Assembly?.Map?.Federal is { } plan &&
+            (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors &&
+            state.Institutions?.Government?.NewConstitution != true && state.Politics is { Congress: not null } federalLife &&
             Candidates(definition, state, date, roster, law.Estimated).Where(c => Eligible(c.Name))
                 .DistinctBy(c => c.PartyId).ToArray() is { Length: > 0 } slate)
         {
-            result = FederalElections.President(federalLife, state.Assembly, date, slate);
+            result = FederalElections.President(federalLife, date, slate, plan);
+            if (result.HouseDecision)
+            {
+                var count = ContingentElection.FirstVote(date, plan);
+                var transfer = ProjectInauguration(law, rules.Inauguration, date);
+                const string kind = "executive_delegations";
+                events?.Add(new(ElectionCalendar.EventId(date, kind, definition.Id), kind, date, definition.Id, null,
+                    "No majority of electors", "The election goes to a vote of state delegations.", reformId));
+                return state with
+                {
+                    ExecutiveCycle = cycle with
+                    {
+                        LastElection = date,
+                        NextElection = ProjectElection(law, date, rules.TermYears),
+                        Result = result,
+                        Delegation = new(count < transfer ? count : transfer, transfer,
+                            FederalElections.Finalists(result, slate), rules.TermYears)
+                    }
+                };
+            }
+            if (result.Winner.Length == 0)
+                return state with
+                {
+                    ExecutiveCycle = cycle with
+                    {
+                        NextElection = date.AddDays(Math.Min(30, DateOnly.MaxValue.DayNumber - date.DayNumber)),
+                        Result = result
+                    }
+                };
             winner = slate.Single(c => c.PartyId == result.Winner);
         }
         else if (law.RunoffDelayDays is { } delay &&
@@ -218,7 +250,9 @@ internal static class ExecutiveCalendar
             return [new("Yoweri Museveni", "movement-incumbent", "Movement", backing),
                 new("Kizza Besigye", "movement-challenger", "Independent", 100 - backing)];
         }
-        if (definition.Id == "USA" && date == definition.ExecutiveElectionLaw!.FirstElection &&
+        if (definition.Assembly?.Map?.Federal != null && date == definition.ExecutiveElectionLaw!.FirstElection &&
+            (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors &&
+            state.Institutions?.Government?.NewConstitution != true &&
             roster?.Candidates(date.Year) is { Length: > 0 } opening && state.Politics is { } first)
         {
             // Use names from the opening ballot. The outcome follows current preferences.
@@ -350,7 +384,8 @@ internal static class ExecutiveCalendar
             ? holder with { PartyId = id, Party = roster.OpeningParty }
             : holder;
 
-    internal static DateOnly NextChange(ExecutiveCycle cycle) => cycle.PendingTransition?.Inauguration ?? cycle.NextElection;
+    internal static DateOnly NextChange(ExecutiveCycle cycle) =>
+        cycle.PendingTransition?.Inauguration ?? cycle.Delegation?.Next ?? cycle.NextElection;
 
     private static DateOnly ProjectElection(ExecutiveElectionLaw law, DateOnly election, int years) =>
         law.ProjectByAnniversary ? ElectionCalendar.AddYears(election, years) :

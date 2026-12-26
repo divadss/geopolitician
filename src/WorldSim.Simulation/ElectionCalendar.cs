@@ -16,7 +16,7 @@ internal static class ElectionCalendar
             NextElection = country.NextElection <= restored ? next : country.NextElection,
             ElectionCycle = country.ElectionCycle is { } cycle ? cycle with { EarlyElectionCalledOn = null } : null,
             ExecutiveCycle = country.ExecutiveCycle is { } executive && executive.NextElection <= restored
-                ? executive with { NextElection = next, PendingTransition = null, Runoff = null } : country.ExecutiveCycle,
+                ? executive with { NextElection = next, PendingTransition = null, Runoff = null, Delegation = null } : country.ExecutiveCycle,
             Assembly = country.Assembly is { Pending: { } pending } assembly && pending.Date <= restored
                 ? assembly with { Pending = null } : country.Assembly,
         };
@@ -37,7 +37,21 @@ internal static class ElectionCalendar
         Func<string, WorldEvent?>? readEvent)
     {
         if (state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }) return state;
-        if (state.Politics?.Power.CharterAdopted != null) definition = state.Politics.WithParties(definition);
+        if (state.Politics?.Power.CharterAdopted is { } adopted)
+        {
+            definition = state.Politics.WithParties(definition);
+            // Recover a save taken after enactment but before the monthly
+            // review. Never overwrite a later decision to restore royal rule.
+            if (adopted <= date && state.Institutions is { Government: { } order } institutions &&
+                order.Since <= adopted && (order.Charter ?? definition.Charter) is { Executive: ExecutiveModel.Royal } crown)
+                state = state with
+                {
+                    Institutions = institutions with
+                    {
+                        Government = RoyalReform.Enact(order with { Charter = crown }, institutions.Practice.Axes, adopted)
+                    }
+                };
+        }
         var restored = RestoreLegislature(state, definition, date, readEvent);
         restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
         var executive = ExecutiveCalendar.Restore(state, definition, date);
