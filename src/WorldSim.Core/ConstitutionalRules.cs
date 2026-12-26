@@ -25,13 +25,22 @@ public enum SuccessionLaw { Equal, MalePreference, MaleLine, FamilyCouncil, Elec
 
 // SharedHouse identifies a personal union, never a shared government or treasury.
 public sealed record CrownLaw(SuccessionLaw Rule, int Age, string? SharedHouse = null,
-    int? HeirAge = null, int TermYears = 0, int ServedMonths = 0);
+    int? HeirAge = null, int TermYears = 0, int ServedMonths = 0,
+    bool Female = false, bool HeirFemale = false, bool Rotating = false,
+    DateOnly? Acceded = null, string? LinkedOffice = null);
 
 public sealed record OpeningRights(double Competition, double Checks, double Liberties);
 
 public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection Head, int HeadPower,
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CrownMemory? Restoration { get; init; }
+
+    [JsonIgnore]
+    public bool SovereignExecutive => Crown != null && (Executive == ExecutiveModel.Royal ||
+        Executive == ExecutiveModel.Council && Head == HeadSelection.RoyalElection);
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProcedureArticles? Articles { get; init; }
 
@@ -90,8 +99,16 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         if (!Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||
+            Restoration is { } memory && (Crown != null || !Enum.IsDefined(memory.Law) ||
+                memory.Law == SuccessionLaw.ExOfficio || memory.Support is < 0 or > 100 || memory.Since == default) ||
             Crown is { } crown && (!Enum.IsDefined(crown.Rule) || crown.Age is < 0 or > 115 ||
                 crown.HeirAge is < 0 or > 110 || crown.TermYears is < 0 or > 25 ||
+                crown.HeirFemale && (crown.HeirAge == null || crown.Rule == SuccessionLaw.MaleLine) ||
+                crown.Rotating && crown.TermYears == 0 || crown.TermYears > 0 && crown.Rule != SuccessionLaw.Elective ||
+                crown.SharedHouse != null && (string.IsNullOrWhiteSpace(crown.SharedHouse) ||
+                    crown.Rule is SuccessionLaw.Elective or SuccessionLaw.ExOfficio) ||
+                crown.LinkedOffice != null && (crown.LinkedOffice == id || crown.Rule != SuccessionLaw.ExOfficio) ||
+                crown.Rule is SuccessionLaw.Elective or SuccessionLaw.ExOfficio && crown.HeirAge != null ||
                 crown.ServedMonths < 0 || crown.ServedMonths >= Math.Max(1, crown.TermYears * 12) ||
                 (crown.Rule == SuccessionLaw.Elective) != (Head == HeadSelection.RoyalElection) ||
                 (crown.Rule == SuccessionLaw.ExOfficio) != (Head == HeadSelection.JointPrinces)))

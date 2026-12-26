@@ -34,7 +34,17 @@ internal static class PoliticalCatalogLoader
         if (charters != null)
         {
             if (!ids.SetEquals(charters.Keys)) throw new InvalidDataException("A constitutional profile is required for every opening polity.");
-            foreach (var (id, law) in charters) law.Validate(id);
+            var houses = new Dictionary<string, CrownLaw>(StringComparer.Ordinal);
+            foreach (var (id, law) in charters)
+            {
+                law.Validate(id);
+                if (law.Restoration?.Since > scenario.Start || law.Restoration?.LastBallot > scenario.Start ||
+                    law.Crown?.Acceded > scenario.Start ||
+                    law.Crown?.LinkedOffice is { } link && !ids.Contains(link))
+                    throw new InvalidDataException($"Invalid opening succession for {id}.");
+                if (law.Crown is { SharedHouse: { } key } crown && !houses.TryAdd(key, crown) && crown != houses[key])
+                    throw new InvalidDataException($"Inconsistent rules for the shared crown of {id}.");
+            }
         }
         if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys)
             .Concat(baselines is null ? [] : baselines.Keys)

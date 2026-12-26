@@ -206,8 +206,15 @@ public sealed class InstitutionTests
         Assert.Contains(finale.Events, item => item.Type == "executive_election" && item.CauseId?.Contains("first_round", StringComparison.Ordinal) == true);
 
         var britain = Historical("GBR");
+        var definition = britain.Countries[0];
+        var profile = definition.ParliamentaryProfile!;
+        Assert.Empty(profile.Successions ?? []);
+        // Only a custom fixture may prescribe a future handover. The full
+        // world elects or inherits heads of state from the live crown state.
+        var succession = new HeadOfStateSuccession(britain.Start.AddMonths(8).AddDays(2),
+            "dynastic succession", profile.CabinetSource);
+        britain = britain with { Countries = [definition with { ParliamentaryProfile = profile with { Successions = [succession] } }] };
         var parliamentary = new WorldEngine(britain);
-        var succession = britain.Countries[0].ParliamentaryProfile!.Successions!.Single();
         var previous = parliamentary.Create() with { Date = succession.Date.AddDays(-1) };
         var acceded = parliamentary.Advance(previous, true);
         Assert.Equal(succession.Date, Get(acceded).ParliamentaryOffices!.HeadOfState.InOfficeSince);

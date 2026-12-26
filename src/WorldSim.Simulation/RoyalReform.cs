@@ -4,22 +4,6 @@ namespace WorldSim.Simulation;
 
 internal static class RoyalReform
 {
-    internal const string King = "Jigme Singye Wangchuck";
-    internal const string Heir = "Jigme Khesar Namgyel Wangchuck";
-
-    internal static Politician Age(Politician leader, DateOnly date)
-    {
-        DateOnly? birth = leader.Name switch
-        {
-            King => new(1955, 11, 11),
-            Heir => new(1980, 2, 21),
-            _ => null
-        };
-        if (birth is not { } born) return leader;
-        var age = date.Year - born.Year;
-        return leader with { Age = age - (born.AddYears(age) > date ? 1 : 0) };
-    }
-
     internal static string? Milestone(int months) => months switch
     {
         1 => "The king commissioned a draft constitution.",

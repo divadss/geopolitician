@@ -189,10 +189,17 @@ internal sealed partial class PoliticalMonth
         if (Charter.Council) holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
         if (state.Institutions?.Government is { NewConstitution: true })
             holder = state.NationalOffice?.Name ?? state.NationalOffice?.Affiliation;
-        if (royal) holder = state.ParliamentaryOffices?.HeadOfState.Name ?? state.NationalOffice?.Name ?? country.Leadership?.Opening.Holder;
+        var government = state.Institutions?.Government;
+        var constitution = government?.Charter ?? (government?.NewConstitution == true ? null : country.Charter);
+        var sovereign = constitution?.SovereignExecutive == true && government?.Suspended != true && !interim;
+        if (sovereign) holder = government?.Crown is { Regency: not Regency.None } ? "Regency council" : "Crown";
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
-        if (royal) leader = RoyalReform.Age(leader, date);
+        if (sovereign) leader = leader with
+        {
+            Age = government?.Crown?.Age ?? constitution!.Crown!.Age,
+            Health = government?.Crown?.Health ?? leader.Health
+        };
         var rival = blocs.Skip(1).MaxBy(b => b.Influence * b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
         var internalOffice = country.Leadership?.SeparateOffice == true ||
             state.ExecutiveCycle is null && state.ParliamentaryOffices is null && country.ElectionLaw?.FormsGovernment != true;
@@ -208,17 +215,14 @@ internal sealed partial class PoliticalMonth
         if (Charter.Council) succession = false;
         if (country.Id == "FSM")
             succession = CongressRenewal(leader, support, approval);
-        if (country.Id is "MCO" or "VAT")
-            succession = internalOffice && leader.Health < 23;
-        if (royal) succession = leader.Health < 23 || leader.Age >= 65 ||
-            leader.Age >= 55 && old?.CharterMonths >= 54 && stability >= 40;
         if (state.Institutions?.Government is { NewConstitution: true } successor)
         {
             internalOffice = !successor.Suspended && successor.Level == RegimeState.Closed;
             succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
                 !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
         }
-        var contest = old?.Contest;
+        if (sovereign) succession = internalOffice = false;
+        var contest = sovereign ? null : old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))
         {
@@ -238,7 +242,7 @@ internal sealed partial class PoliticalMonth
         else if (contest is { Winner: null }) contest = null;
         if (succession)
         {
-            var winner = country.Id is "TON" or "MCO" or "VAT" or "FSM" ? pillar :
+            var winner = constitution?.Executive == ExecutiveModel.AssemblyPresident ? pillar :
                 contest is { Winner: null, ChallengerSupport: >= 50 } ? contest.Challenger : pillar;
             if (contest != null) contest = contest with { Winner = winner };
             var nominee = wings.Where(w => w.Rank >= 2 && w.Candidate != leader.Name)
@@ -247,9 +251,7 @@ internal sealed partial class PoliticalMonth
             var heir = family == null ? null : country.Leadership?.FictionalNames
                 .Where(n => n.StartsWith(family + " ", StringComparison.Ordinal) && n != leader.Name)
                 .MaxBy(n => Draw("succession " + n));
-            if (royal && leader.Name == RoyalReform.King) heir = RoyalReform.Heir;
             var incoming = Person(winner, heir ?? (regime == "Single-party state" ? nominee?.Candidate : null), leader.Name);
-            if (royal) incoming = RoyalReform.Age(incoming, date);
             stability = Score(stability - cult * (heir == null ? 16 : 7));
             Record("Succession", winner, true);
             leader = incoming;
