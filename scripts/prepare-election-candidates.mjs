@@ -26,6 +26,7 @@ const preferredNames = {
   CZ681: 'SPOLU',
   DE36: 'CDU/CSU',
   SE5: 'Social Democratic Party',
+  UY1: 'Colorado Party',
   PT41: 'Chega',
 }
 const nameCorrections = {
@@ -84,7 +85,7 @@ function presidencyBallots(elections) {
   const ballots = {}
   for (const [year, rows] of Object.entries(Object.groupBy(elections.filter(row =>
     row.edate >= baseline.start && row.pres_not_by_elec === 'no' && row.candidate &&
-    !isResidual(row.party_id) && Number(row.v_share) > 0), row => row.edate.slice(0, 4)))) {
+    !isResidual(row.party_id) && !row.party_id.endsWith('995') && Number(row.v_share) > 0), row => row.edate.slice(0, 4)))) {
     const date = rows.map(row => row.edate).sort()[0]
     ballots[year] = rows.filter(row => row.edate === date)
       .map(row => {
@@ -110,7 +111,7 @@ for (const country of baseline.countries) {
   const expansion = calendars.legislatures[id]
   const hasLegislature = law || expansion || country.regime.endsWith('democracy')
   const hasPresidency = country.executiveElectionLaw || calendars.presidencies[id]
-  if (!hasLegislature && !hasPresidency) continue
+  if (!hasLegislature && !hasPresidency && !supplements[id]) continue
 
   const formsGovernment = law?.formsGovernment ?? calendars.schedules[expansion?.schedule]?.formsGovernment ?? true
   const electionRows = parliamentary[id] ?? []
@@ -124,16 +125,17 @@ for (const country of baseline.countries) {
     if (!supplement.source.startsWith('https://') || !Object.hasOwn(ballots, supplement.office)) throw new Error('Invalid candidate supplement for ' + id)
     for (const [year, candidates] of Object.entries(supplement.years)) {
       const slate = ballots[supplement.office][year] ??= []
-      for (const [partyId, name, party] of candidates) {
+      for (const [partyId, name, party, weight] of candidates) {
         const prior = slate.find(candidate => candidate.id === partyId)
         if (prior) {
           prior.name = name
           if (party) prior.party = party
+          if (weight != null) prior.weight = weight
           continue
         }
         const label = party ?? preferredNames[partyId] ?? [...electionRows, ...presidentialRows].find(row => row.party_id === partyId)?.pname_en
         if (!label) throw new Error('Missing party on candidate supplement for ' + id + ' ' + partyId)
-        slate.push({ id: partyId, name, party: label, weight: 0.15 / (1 + slate.length) })
+        slate.push({ id: partyId, name, party: label, weight: weight ?? 0.15 / (1 + slate.length) })
       }
     }
   }
@@ -143,7 +145,8 @@ for (const country of baseline.countries) {
   for (const [office, slates] of Object.entries(ballots)) {
     if (!Object.keys(slates).length) continue
 
-    const opening = openingParty(presidentialRows, electionRows, governmentRows, formsGovernment, office === 'presidency')
+    const opening = office === 'presidency' && !hasPresidency ? null
+      : openingParty(presidentialRows, electionRows, governmentRows, formsGovernment, office === 'presidency')
     const openingIndependent = office === 'presidency' && opening?.party_id?.endsWith('998')
     const openingId = openingIndependent ? independentKey(opening.party_id, nominationName(opening.candidate)) : opening?.party_id
     const partyName = openingIndependent ? 'Independent' : preferredNames[openingId] ?? opening?.pname_en ?? opening?.pinitials

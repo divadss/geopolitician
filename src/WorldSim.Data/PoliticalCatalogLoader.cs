@@ -24,6 +24,8 @@ internal static class PoliticalCatalogLoader
         var ballots = Read<Dictionary<string, CountryBallots>>(directory, catalog.BallotsFile);
         var leadership = catalog.LeadershipFile is { } leadershipFile
             ? Read<Dictionary<string, LeadershipProfile>>(directory, leadershipFile) : null;
+        var terms = catalog.PresidentialTermsFile is { } termsFile
+            ? Read<Dictionary<string, PresidentialMandate>>(directory, termsFile) : null;
         var assemblies = catalog.AssembliesFile is { } assembliesFile
             ? Read<Dictionary<string, AssemblyDefinition>>(directory, assembliesFile) : null;
         var additionalAssemblies = catalog.AdditionalAssembliesFile is { } additionalAssembliesFile
@@ -65,6 +67,7 @@ internal static class PoliticalCatalogLoader
             }
         }
         if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys)
+            .Concat(terms is null ? [] : terms.Keys)
             .Concat(baselines is null ? [] : baselines.Keys)
             .Concat(assemblies is null ? [] : assemblies.Keys).Concat(additionalAssemblies is null ? [] : additionalAssemblies.Keys)
             .Concat(affiliations is null ? [] : affiliations.Keys).Concat(catalog.NoOpeningLegislatures ?? [])
@@ -81,7 +84,17 @@ internal static class PoliticalCatalogLoader
             var candidates = ballots.GetValueOrDefault(country.Id);
             var baseline = baselines?.GetValueOrDefault(country.Id);
             var chamber = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly;
-            if (charters?.GetValueOrDefault(country.Id)?.Representation is { } seats &&
+            var charter = charters?.GetValueOrDefault(country.Id) ?? country.Charter;
+            var office = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership;
+            if (terms?.GetValueOrDefault(country.Id) is { } mandate)
+            {
+                if (presidency != null || office == null || charter?.Head is not (HeadSelection.Popular or HeadSelection.Plebiscite) ||
+                    (charter.Head == HeadSelection.Plebiscite) != (mandate.Voting?.Method == PresidentialVote.Confirmation))
+                    throw new InvalidDataException($"Conflicting presidential mandate for {country.Id}.");
+                presidency = mandate.Expand(country.Id, office, chamber);
+                if (office.ChangesWithCabinet) office = office with { SeparateOffice = true };
+            }
+            if (charter?.Representation is { } seats &&
                 (seats.Constituencies is { } byRegion && (chamber == null ||
                     byRegion.Values.Sum(x => (long)x) != chamber.Opening.Size ||
                     byRegion.Keys.Any(key => !country.Regions.Any(r => r.Id == key))) ||
@@ -99,10 +112,10 @@ internal static class PoliticalCatalogLoader
                 throw new InvalidDataException($"Invalid political baseline for {country.Id}.");
             return country with
             {
-                Charter = charters?.GetValueOrDefault(country.Id) ?? country.Charter,
+                Charter = charter,
                 ElectionLaw = legislature,
                 ExecutiveElectionLaw = presidency,
-                Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
+                Leadership = office,
                 Assembly = chamber,
                 Authority = authority?.GetValueOrDefault(country.Id) ?? country.Authority,
                 PoliticalBaseline = baseline ?? country.PoliticalBaseline,
@@ -196,7 +209,7 @@ internal static class PoliticalCatalogLoader
         Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null,
         string? AssembliesFile = null, string? AffiliationsFile = null, string? AdditionalAssembliesFile = null,
         string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null,
-        string? ConstitutionsFile = null, string? AuthorityFile = null);
+        string? ConstitutionsFile = null, string? AuthorityFile = null, string? PresidentialTermsFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
         string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);

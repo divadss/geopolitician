@@ -4054,7 +4054,7 @@
   "KEN": {
     "parties": {
       "kenyan-african-national-union": {
-        "name": "Kenyan African National Union"
+        "name": "Kenya African National Union"
       },
       "democratic-party": {
         "name": "Democratic Party"
@@ -4086,9 +4086,6 @@
       "ex-officio-members": {
         "name": "Ex officio members",
         "unaffiliated": true
-      },
-      "kenya-african-national-union": {
-        "name": "Kenya African National Union"
       },
       "liberal-democratic-party": {
         "name": "Liberal Democratic Party"
@@ -4195,7 +4192,7 @@
         "date": "2002-12-27",
         "size": 222,
         "seats": {
-          "kenya-african-national-union": 68,
+          "kenyan-african-national-union": 68,
           "liberal-democratic-party": 66,
           "democratic-party": 39,
           "ford-kenya": 21,
@@ -4215,7 +4212,7 @@
           "orange-democratic-movement": 100,
           "party-of-national-unity": 44,
           "orange-democratic-movement-kenya": 16,
-          "kenya-african-national-union": 15,
+          "kenyan-african-national-union": 15,
           "safina": 5,
           "national-rainbow-coalition-kenya": 4,
           "national-rainbow-coalition": 3,

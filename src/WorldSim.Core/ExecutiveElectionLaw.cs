@@ -7,6 +7,12 @@ public sealed record ExecutiveElectionLaw(string Office, int TermYears, int Maxi
     bool ProjectByAnniversary = false, bool LifetimeLimit = false, IReadOnlyList<ExecutiveElectionAmendment>? Amendments = null,
     int? RunoffDelayDays = null, bool Estimated = false)
 {
+    public PresidentialRule? Voting { get; init; }
+    public int Interval { get; init; } = 1;
+    public bool Nonpartisan { get; init; }
+    public OpeningTransfer? Transfer { get; init; }
+    public ExecutiveRunoff? OpeningRunoff { get; init; }
+
     public ExecutiveElectionRules RulesFor(DateOnly knownOn, DateOnly election)
     {
         var rules = new ExecutiveElectionRules(TermYears, MaximumConsecutiveTerms, LifetimeLimit,
@@ -37,6 +43,8 @@ public readonly record struct ExecutiveElectionRules(int TermYears, int MaximumT
 {
     public bool CanStand(ExecutiveCycle cycle, string? name)
     {
+        if (name != null && MaximumTerms != int.MaxValue &&
+            cycle.Waiting?.GetValueOrDefault(name) > 0) return false;
         var terms = name == cycle.Officeholder.Name ? cycle.Officeholder.ConsecutiveTerms : 0;
         if (LifetimeLimit && name is not null) terms += cycle.EarlierTerms?.GetValueOrDefault(name) ?? 0;
         return terms < MaximumTerms;
@@ -53,12 +61,22 @@ public sealed record ExecutiveCycle(ExecutiveOfficeholder Officeholder, DateOnly
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DelegationVote? Delegation { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? Waiting { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? RejectedNominee { get; init; }
 }
 
 public sealed record DelegationVote(DateOnly Next, DateOnly Inauguration, ElectionCandidate[] Finalists, int TermYears);
 
 public sealed record ExecutiveRunoff(DateOnly Poll, DateOnly FirstRound, ElectionCandidate First, ElectionCandidate Second,
-    double FirstShare, double SecondShare);
+    double FirstShare, double SecondShare)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int Repetitions { get; init; }
+}
 
 public sealed record ExecutiveTransition(DateOnly Inauguration, bool IncumbentReelected, ElectionCandidate? Winner = null,
     int? TermYears = null);

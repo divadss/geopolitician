@@ -22,8 +22,18 @@ internal static class ElectionCalendar
         };
     }
 
-    public static CountryState Initialize(CountryState state, CountryDefinition definition, DateOnly start, bool useFixtureCycle) =>
-        (definition.ElectionLaw is { } law
+    public static CountryState Initialize(CountryState state, CountryDefinition definition, DateOnly start, bool useFixtureCycle)
+    {
+        if (definition.Authority?.Regime is RegimeState.Junta or RegimeState.Interim)
+            return state with
+            {
+                NextElection = DateOnly.MaxValue,
+                ElectionCycle = null,
+                ExecutiveCycle = null,
+                Assembly = definition.Authority.Regime == RegimeState.Interim
+                    ? AssemblyCalendar.Initialize(definition.Assembly, start) : null,
+            };
+        return (definition.ElectionLaw is { } law
             ? ScheduleLegislature(state, law)
             : state with { NextElection = useFixtureCycle ? AddYears(start, 4) : DateOnly.MaxValue }) with
         {
@@ -32,11 +42,14 @@ internal static class ElectionCalendar
             NationalOffice = OpeningCabinet(definition),
             Assembly = AssemblyCalendar.Initialize(definition.Assembly, start),
         };
+    }
 
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
         Func<string, WorldEvent?>? readEvent)
     {
-        if (state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }) return state;
+        if (state.Institutions?.Government is { NewConstitution: true } or { Suspended: true } ||
+            state.Institutions?.Government == null && definition.Authority?.Regime is RegimeState.Junta or RegimeState.Interim)
+            return state;
         if (state.Politics?.Power.CharterAdopted is { } adopted)
         {
             definition = state.Politics.WithParties(definition);
@@ -71,9 +84,9 @@ internal static class ElectionCalendar
     private static ParliamentaryOfficeholder? OpeningCabinet(CountryDefinition definition) =>
         definition is
         {
-            ExecutiveElectionLaw: null, ParliamentaryProfile: null, ElectionLaw.FormsGovernment: true,
+            ParliamentaryProfile: null, ElectionLaw.FormsGovernment: true,
             Leadership: { ChangesWithCabinet: true, Opening: { } opening },
-        }
+        } && (definition.ExecutiveElectionLaw == null || definition.Leadership.SeparateOffice)
             ? new(opening.Holder, opening.InOfficeSince) : null;
 
     private static CountryState ScheduleLegislature(CountryState state, ElectionLaw law) =>

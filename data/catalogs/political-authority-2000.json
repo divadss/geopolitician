@@ -7,6 +7,8 @@
   "BRN": {"regime":"Absolute monarchy","pillar":"Royal court"},
   "BTN": {"regime":"Hereditary monarchy","pillar":"Royal court"},
   "CHN": {"regime":"Single-party state","pillar":"Central committee"},
+  "CIV": {"regime":"Military junta","pillar":"Officer council"},
+  "COG": {"regime":"Provisional government","pillar":"Transitional executive"},
   "CUB": {"regime":"Single-party state","pillar":"Council of State"},
   "FSM": {"regime":"Electoral democracy","pillar":"Federal Congress","groups":[{"role":"Local","name":"State delegations","scale":1.8}]},
   "IRN": {"regime":"Clerical republic","pillar":"Clerical council"},

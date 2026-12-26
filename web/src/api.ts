@@ -1173,6 +1173,20 @@ export interface Country extends Territory {
     maximumTerms: number | null
     lifetimeLimit: boolean
     runoff: boolean
+    ballot?: {
+      method: 'Electors' | 'Plurality' | 'Majority' | 'Territorial' | 'Congress' | 'Preference' | 'Confirmation'
+      threshold: number | null
+      inclusive: boolean
+      alternative: number | null
+      alternativeInclusive: boolean
+      margin: number
+      districts: number
+      of: number
+      interval: number
+      firstRound: string | null
+      firstShare: number | null
+      secondShare: number | null
+    }
     nextElection: string | null
     recordedPollingDate: boolean
     inauguration: string | null

@@ -4061,11 +4061,6 @@
             "weight": 587
           },
           {
-            "partyId": "BG995",
-            "name": "Against all candidates",
-            "weight": 559
-          },
-          {
             "partyId": "BG30",
             "name": "Ivailo Kalfin",
             "weight": 328
@@ -4106,11 +4101,6 @@
             "partyId": "BG998-lozan-panov",
             "name": "Lozan Panov",
             "weight": 368
-          },
-          {
-            "partyId": "BG995",
-            "name": "Against all candidates",
-            "weight": 227
           },
           {
             "partyId": "BG998-luna-yordanova",
@@ -16523,7 +16513,7 @@
   },
   "PRY": {
     "parties": {
-      "PY1": "National Republican Association - Colored Party",
+      "PY1": "National Republican Association - Colorado Party",
       "PY2": "Authentic Radical Liberal Party",
       "PY7": "Beloved Fatherland Movement",
       "PY8": "National Union of Ethical Citizens",
@@ -19073,11 +19063,6 @@
             "weight": 272
           },
           {
-            "partyId": "RU995",
-            "name": "Against all candidates",
-            "weight": 190
-          },
-          {
             "partyId": "RU998-konstantin-titov",
             "name": "Konstantin Titov",
             "weight": 149
@@ -19128,11 +19113,6 @@
             "partyId": "RU998-irina-mutsuavna-khakamada",
             "name": "Irina Mutsuavna Khakamada",
             "weight": 388
-          },
-          {
-            "partyId": "RU995",
-            "name": "Against all candidates",
-            "weight": 348
           },
           {
             "partyId": "RU1",
@@ -23350,11 +23330,6 @@
             "weight": 239
           },
           {
-            "partyId": "UA995",
-            "name": "Against all candidates",
-            "weight": 224
-          },
-          {
             "partyId": "UA29",
             "name": "Oleh Tyahnybok",
             "weight": 146
@@ -24277,7 +24252,7 @@
     "parties": {
       "UY603": "Progressive Encounter-Broad Front",
       "UY2": "National Party",
-      "UY1": "Colored Party",
+      "UY1": "Colorado Party",
       "UY6": "Independent Party",
       "UY10": "Popular Assembly",
       "UY600": "Broad Front",
@@ -24430,7 +24405,8 @@
       "VE10": "Venezuelan Communist Party",
       "VE606": "A New Time - Union and Change",
       "VE43": "Pencil Aliance",
-      "VE46": "Neighborhood Force"
+      "VE46": "Neighborhood Force",
+      "independent": "Independent"
     },
     "legislature": {
       "openingPartyId": "VE1",
@@ -24569,6 +24545,49 @@
           {
             "partyId": "VE996",
             "weight": 1
+          }
+        ]
+      }
+    },
+    "presidency": {
+      "ballots": {
+        "2000": [
+          {
+            "partyId": "VE3",
+            "name": "Francisco Arias Cárdenas",
+            "weight": 5000
+          },
+          {
+            "partyId": "VE8",
+            "name": "Hugo Chávez",
+            "weight": 4700
+          },
+          {
+            "partyId": "independent",
+            "name": "Claudio Fermín",
+            "weight": 300
+          }
+        ]
+      }
+    }
+  },
+  "UGA": {
+    "parties": {
+      "movement-incumbent": "Movement",
+      "movement-challenger": "Independent"
+    },
+    "presidency": {
+      "ballots": {
+        "2001": [
+          {
+            "partyId": "movement-incumbent",
+            "name": "Yoweri Museveni",
+            "weight": 5400
+          },
+          {
+            "partyId": "movement-challenger",
+            "name": "Kizza Besigye",
+            "weight": 4600
           }
         ]
       }
