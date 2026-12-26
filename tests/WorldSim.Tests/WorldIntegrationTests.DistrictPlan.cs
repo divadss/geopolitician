@@ -8,6 +8,7 @@ public sealed partial class WorldIntegrationTests
 {
     [Theory]
     [InlineData("BRA", 513)]
+    [InlineData("ESP", 350)]
     [InlineData("JPN", 480)]
     [InlineData("DNK", 179)]
     public void DistrictPlanFollowsTheElectoralLawAndRegionalMap(string country, int size)
@@ -37,6 +38,57 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(size, reapportioned.Values.Sum());
         Assert.DoesNotContain(votes, x => x.RegionId == missing);
         Assert.Contains(votes, x => x.RegionId == "new-territory");
+    }
+
+    [Fact]
+    public void DistrictPlanKeepsProvincialThresholdsLocalAndReapportionsTheResidual()
+    {
+        var def = Scenario.Countries.Single(d => d.Id == "ESP");
+        var c = RegimeCountry(def.Id);
+        var life = c.Politics!;
+        var plan = def.Assembly!.Map!.ClosedLists!;
+        Assert.Equal(350, plan.Opening.Values.Sum());
+        Assert.Equal(52, plan.Opening.Count);
+        Assert.Equal(34, plan.Opening["ES-M"]);
+        Assert.Equal(31, plan.Opening["ES-B"]);
+        Assert.True(plan.Applies(life.System, life.Regions, 350));
+        Assert.False(plan.Applies(life.System, life.Regions, 349));
+        Assert.False(plan.Applies(life.System with { Preferential = true }, life.Regions, 350));
+        Assert.False(plan.Applies(life.System with { Act = new(Districts: 50) }, life.Regions, 350));
+        Assert.Throws<InvalidDataException>(() => new DistrictPlan(ClosedLists:
+            plan with { Fixed = ["ES-CE", "ES-CE"] }).Validate(def));
+
+        var (result, ballots) = PoliticalBallots.Count(def, c.Assembly!, life, new(2000, 3, 12), false);
+        var votes = ballots.Sum(b => b.Votes.GetValueOrDefault("ES15"));
+        Assert.InRange(votes / (double)ballots.Sum(b => b.Turnout), .005, .0299);
+        Assert.True(result.GetValueOrDefault("ES15") > 0);
+        Assert.Equal(result["ES15"], ballots.Sum(b => b.Seats!.GetValueOrDefault("ES15")));
+        Assert.Equal(350, ballots.Sum(b => b.Seats!.Values.Sum()));
+        Assert.All(ballots, b => Assert.InRange(b.Seats!.Values.Sum(), plan.Fixed.Contains(b.RegionId) ? 1 : 2, 350));
+        Assert.All(ballots.Where(b => plan.Fixed.Contains(b.RegionId)), b => Assert.Equal(1, b.Seats!.Values.Sum()));
+        var moved = life.Regions.Select(r => r with { Eligible = r.Id == "ES-M" ? 300_000 : 1000 }).ToImmutableArray();
+        var redrawn = RegionalLists.Redistribute(plan, moved);
+        Assert.Equal(350, redrawn.Values.Sum());
+        Assert.True(redrawn["ES-M"] > 200);
+        Assert.Equal(1, redrawn["ES-CE"]);
+        Assert.Equal(1, redrawn["ES-ML"]);
+        Assert.Equal(plan.Opening, RegionalLists.Redistribute(plan,
+            life.Regions.Select(r => r with { Eligible = 0 }).ToImmutableArray()));
+        Assert.False(RegionalLists.SharedDistrict(life, "ES15", "ES627", 3));
+    }
+
+    [Fact]
+    public void DistrictPlanComparesThresholdWithValidVotesInTheConstituency()
+    {
+        var partners = new Dictionary<string, string>(StringComparer.Ordinal);
+        Assert.Equal(3, RegionalLists.Allocate(new() { ["A"] = 97, ["B"] = 3 }, 100, partners, 3)["B"]);
+        Assert.False(RegionalLists.Allocate(new() { ["A"] = 98, ["B"] = 2 }, 100, partners, 3).ContainsKey("B"));
+        Assert.Equal(1, RegionalLists.Allocate(new() { ["A"] = 51, ["B"] = 49 }, 1, partners, 3)["A"]);
+        Assert.Equal(5, RegionalLists.Allocate([], 5, partners, 3)["vacant"]);
+        partners.Add("C", "B");
+        var combined = RegionalLists.Allocate(new() { ["A"] = 97, ["B"] = 2, ["C"] = 1 }, 100, partners, 3);
+        Assert.Equal(2, combined["B"]);
+        Assert.Equal(1, combined["C"]);
     }
 
     [Fact]

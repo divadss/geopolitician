@@ -12,7 +12,20 @@ internal sealed partial class PoliticalMonth
             chamber.Pending?.Parties.Contains(p.Id) == true || chamber.Pending?.Confidence?.Parties.Contains(p.Id) == true ||
             chamber.Confidence?.Parties.Contains(p.Id) == true || prior?.Senate?.ContainsKey(p.Id) == true ||
             p.Id == Incumbent || p.Id.StartsWith("civic-", StringComparison.Ordinal);
-        var weak = list.Where(p => p.Support < 2 && !Protected(p) &&
+        // A small national share can still finance a viable district
+        // organization. Reassess local support, including after secession.
+        bool LocalSupport(PoliticalParty party)
+        {
+            if (prior == null || party.Organization is { WeakMonths: >= 24 }) return false;
+            var index = -1;
+            for (var i = 0; i < prior.Parties.Length; i++)
+                if (prior.Parties[i].Id == party.Id) { index = i; break; }
+            if (index < 0) return false;
+            foreach (var region in prior.Regions)
+                if (region.Eligible > 0 && region.Support.Length > index && region.Support[index] >= 5) return true;
+            return false;
+        }
+        var weak = list.Where(p => p.Support < 2 && !Protected(p) && !LocalSupport(p) &&
             (p.Support < .55 || p.Organization?.WeakMonths >= 12 || p.Organization?.MemberAge > 65 ||
              Draw("decline" + p.Id) < .15)).MinBy(p => p.Support);
         if (weak is not null && list.Count > 2)
@@ -169,15 +182,23 @@ internal sealed partial class PoliticalMonth
         return $"{roots.Split('|')[index]} · {home ?? country.Name} {date.Year}";
     }
 
+    private bool ProvincialThreshold =>
+        system.Threshold > 0 && country.Assembly?.Map?.ClosedLists is { } law &&
+        prior?.Power.CharterAdopted == null && state.Institutions?.Government?.NewConstitution != true &&
+        state.Assembly is { } chamber &&
+        law.Applies(system, prior?.Regions ?? default, chamber.OrdinarySize(system.Act));
+
     private void JointLists(List<PoliticalParty> list)
     {
         if (system.Method is not ("D’Hondt" or "Sainte-Laguë" or "Parallel")) return;
+        var local = ProvincialThreshold;
         for (var i = 0; i < list.Count; i++)
         {
             var p = list[i];
-            if (!p.Admitted || p.Support >= system.Threshold || p.Organization?.ListPartner != null) continue;
+            if (!p.Admitted || !local && p.Support >= system.Threshold || p.Organization?.ListPartner != null) continue;
             var match = list.Where(q => q != p && q.Admitted && q.Organization?.ListPartner == null &&
-                q.Support < system.Threshold * 1.6 && q.Support + p.Support >= system.Threshold &&
+                (local ? RegionalLists.SharedDistrict(prior, p.Id, q.Id, system.Threshold)
+                    : q.Support < system.Threshold * 1.6 && q.Support + p.Support >= system.Threshold) &&
                 (Previous?.Trust(q.Id, p.Id) ?? 50) > 48).MinBy(q => p.Program.Distance(q.Program));
             if (match == null || p.Program.Distance(match.Program) > 14) continue;
             list[i] = p with { Organization = p.Organization! with { ListPartner = match.Id } };

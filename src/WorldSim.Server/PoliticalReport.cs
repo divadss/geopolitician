@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WorldSim.Core;
 
 namespace WorldSim.Server;
@@ -28,6 +29,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
 {
     public MandateReport? Mandate { get; init; }
     public GovernmentReport? Order { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DistrictThreshold { get; init; }
 
     internal static PoliticalReport? Describe(CountryState country, CountryDefinition? definition = null)
     {
@@ -78,6 +81,9 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
             ballots is null ? null : country.Assembly?.Election,
             eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, order is { NewConstitution: true } or { Suspended: true } ? null : federal, presidential)
         {
+            DistrictThreshold = system.Threshold > 0 && order?.NewConstitution != true && power.CharterAdopted == null &&
+                definition?.Assembly?.Map?.ClosedLists is { } plan && country.Assembly is { } house &&
+                plan.Applies(system, life.Regions, house.OrdinarySize(system.Act)),
             Mandate = life.Direction is { } d && d.Term == country.GovernmentTerm && order?.Suspended != true
                 ? new(d.Polarization, d.Resistance, d.Militias, d.Veto, d.Draft, d.CrisisMonths) : null,
             Order = order is { } g ? new(g.Level, g.Form, g.System, g.Authority, g.Suspended, g.Since,

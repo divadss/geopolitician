@@ -109,8 +109,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(34, seats["B"]);
         var house = new AssemblyState(new(2090, 1, 1), seats) { CorrectiveSeats = 4 };
         Assert.Equal(69, PoliticalBallots.Occupied(house));
-        Assert.Equal(65, PoliticalBallots.OrdinarySize(house, null));
-        Assert.Equal(85, PoliticalBallots.OrdinarySize(house, new(Seats: 85)));
+        Assert.Equal(65, house.OrdinarySize(null));
+        Assert.Equal(85, house.OrdinarySize(new(Seats: 85)));
         var multi = new Dictionary<string, int> { ["A"] = 29, ["B"] = 30, ["C"] = 6 };
         PoliticalBallots.CorrectMajority(new() { ["A"] = 49, ["B"] = 48, ["C"] = 3 }, multi);
         Assert.Equal(29, multi["A"]);

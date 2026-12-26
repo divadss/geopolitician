@@ -52,12 +52,20 @@ internal sealed partial class PoliticalMonth
         var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var issue = LeadingIssue();
         var intensity = parties.Max(p => p.Campaign);
-        var baseShare = parties.Select(p => Math.Max(.15, p.Base)).ToArray();
-        Normalize(baseShare);
-        // Lookup each party's regional base once per survey. The optional
-        // overlay has no per-region allocation and no cost in other countries.
         var regionalBases = country.PoliticalBaseline?.Landscape?.Bases is { } profile
             ? parties.Select(p => profile.GetValueOrDefault(p.Id)).ToArray() : null;
+        var baseShare = new double[parties.Count];
+        for (var i = 0; i < parties.Count; i++)
+            baseShare[i] = Math.Max(regionalBases?[i] == null ? .15 : .01, parties[i].Base);
+        Normalize(baseShare);
+        double[][]? opening = null;
+        if (prior == null && regionalBases != null)
+        {
+            var ordered = regions.ToArray();
+            regions = ordered;
+            opening = OpeningSupport.Fit(ordered.Select(r => (r.Item1.Id, r.Item3)).ToArray(),
+                parties.Select(p => p.Support).ToArray(), regionalBases);
+        }
         var swing = new double[parties.Count];
         var ground = new double[parties.Count];
         var alignment = new double[parties.Count];
@@ -95,20 +103,44 @@ internal sealed partial class PoliticalMonth
         }
         var speed = campaigning ? .38 : .19;
         var tactics = new List<(int From, int To, double Loyalty)>();
-        for (int i = 0; i < parties.Count; i++)
+        var tactical = system.Threshold > 0 && intensity > 0;
+        var provincial = tactical && ProvincialThreshold;
+        if (tactical && !provincial) PlanTransfers(null, null);
+        void PlanTransfers(Constituency? region, double[]? starting)
         {
-            var p = parties[i];
-            if (!(system.Threshold > 0 && p.Admitted && p.Campaign > 0 && p.Poll < system.Threshold && p.Organization?.ListPartner == null)) continue;
-            var next = parties.Where(t => t.Admitted && t.Poll >= system.Threshold).MinBy(t => t.Program.Distance(p.Program));
-            if (next != null) tactics.Add((i, parties.IndexOf(next), p.Loyalty));
+            tactics.Clear();
+            double Support(int i)
+            {
+                var j = priorParty[i];
+                return region != null && j >= 0 && j < region.Support.Length
+                    ? region.Support[j] : starting?[i] ?? parties[i].Poll;
+            }
+            for (var i = 0; i < parties.Count; i++)
+            {
+                var p = parties[i];
+                if (!p.Admitted || p.Campaign <= 0 || p.Organization?.ListPartner != null || Support(i) >= system.Threshold) continue;
+                var closest = double.PositiveInfinity;
+                var next = -1;
+                for (var j = 0; j < parties.Count; j++)
+                {
+                    if (i == j || !parties[j].Admitted || Support(j) < system.Threshold) continue;
+                    var distance = parties[j].Program.Distance(p.Program);
+                    if (distance >= closest) continue;
+                    closest = distance;
+                    next = j;
+                }
+                if (next >= 0) tactics.Add((i, next, p.Loyalty));
+            }
         }
         var concern = state.Society?.Civic?.ReputationLoss ?? 0;
         var pressure = new (double Base, double Home, double Share)[parties.Count];
         var shares = new double[labels.Length];
         foreach (var (definition, region, residents) in regions)
         {
+            var initial = opening?[constituencies.Count];
             var local = InstitutionProfiles.Region(national, country, definition);
             var last = old?.GetValueOrDefault(region.Id);
+            if (provincial) PlanTransfers(last, initial);
             var eligible = (long)Math.Round(residents * adultShare);
             var urban = region.Community?.Urban ?? Math.Clamp(Math.Log10(1 + residents / Math.Max(1, definition.AreaKm2)) / 3.2, .08, .97);
             var industry = Math.Clamp(definition.IndustrialShare, 0, 1);
@@ -157,10 +189,11 @@ internal sealed partial class PoliticalMonth
                 var j = priorParty[i];
                 var a = p.Organization!;
                 var before = j >= 0 && last?.Branches?.Count > j ? last.Branches[j] : 24;
+                var home = regionalBases?[i] == null ? a.Home : null;
                 var level = 12 + Math.Min(34, 25000d * a.Activists / Math.Max(1, society.Observation.Population))
-                    + (a.Home == region.Id ? 59 : a.Home != null ? -19 : 0) +
+                    + (home == region.Id ? 59 : home != null ? -19 : 0) +
                     (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
-                    (j >= 0 && last != null ? .36 * last.Support[j] : p.Support * .35);
+                    (j >= 0 && last != null ? .36 * last.Support[j] : (initial?[i] ?? p.Support) * .35);
                 branches[i] = Adjust(before, level, last == null ? 1 : .12);
                 var scale = 1d;
                 if (regionalBases?[i] is { } area)
@@ -174,7 +207,7 @@ internal sealed partial class PoliticalMonth
                     }
                 }
                 pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
-                    a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0,
+                    home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : home != null ? -24 : 0,
                     scale * baseShare[i]);
             }
             double voting = 0, uncommitted = 0;
@@ -183,14 +216,12 @@ internal sealed partial class PoliticalMonth
                 var count = shares[group] * Math.Max(1, eligible);
                 var market = Score(local.EconomicFreedom + group switch { 2 => -21, 4 => -12, 6 => 22, 5 => 8, _ => -5 });
                 var social = Score(local.SocialProgress + (state.Society?.GenerationShift ?? 0) + group switch { 0 => 18, 1 => -17, 3 => -14, 5 => 12, _ => 0 });
-                var preference = new Manifesto(market, 100 - market, Score(100 - market + (group is 1 or 2 ? 18 : 0)),
+                var preference = new PolicyPosition(market, 100 - market, Score(100 - market + (group is 1 or 2 ? 18 : 0)),
                     social, Score(social - 16 * (state.Exposure?.MigrationPressure ?? 0)),
                     Score((market + social) / 2 + (state.Exposure?.Influence ?? 0)), (social + axes.InternationalOpenness) / 2,
                     Score(social + (group == 0 ? 18 : 0)), group == 3 ? 73 : axes.Decentralization,
-                    Score(social + local.Disagreement * .4), (axes.Secularity + social) / 2, 100 - social)
-                {
-                    StateScope = Score(90 - .68 * market + (group is 1 or 2 ? 14 : 0) - .22 * power.Corruption)
-                };
+                    Score(social + local.Disagreement * .4), (axes.Secularity + social) / 2, 100 - social,
+                    Score(90 - .68 * market + (group is 1 or 2 ? 14 : 0) - .22 * power.Corruption));
                 var classApproval = state.Society?.Strata[group switch { 2 => 0, 6 => 2, _ => 1 }].Approval ?? satisfaction;
                 var rating = Score(.78 * satisfaction + .22 * classApproval - group switch
                 {
@@ -264,7 +295,7 @@ internal sealed partial class PoliticalMonth
             {
                 var id = parties[i].Id;
                 var index = priorParty[i];
-                var start = index >= 0 && last != null ? last.Support[index] : parties[i].Support;
+                var start = index >= 0 && last != null ? last.Support[index] : initial?[i] ?? parties[i].Support;
                 if (last != null && previousIndex != null)
                 {
                     foreach (var (child, pair) in splits)

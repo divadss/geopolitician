@@ -57,6 +57,16 @@ public sealed record Manifesto(double Market, double Taxes, double Welfare, doub
     // Desired scope of compulsory government, independent of social and market freedoms.
     public double StateScope { get; init; } = Math.Clamp(.4 * Welfare + .3 * Taxes + .3 * Defence, 25, 95);
 
+    public double Distance(Manifesto other) => new PolicyPosition(Market, Taxes, Welfare, Progress, Migration, Openness,
+        Integration, Environment, Devolution, Liberties, Secularism, Defence, StateScope).Distance(other);
+}
+
+// An ephemeral voter profile. The monthly survey evaluates one per
+// cohort and region without allocating a persistent party manifesto.
+public readonly record struct PolicyPosition(double Market, double Taxes, double Welfare, double Progress,
+    double Migration, double Openness, double Integration, double Environment, double Devolution, double Liberties,
+    double Secularism, double Defence, double StateScope)
+{
     public double Distance(Manifesto other) =>
         (Math.Abs(Market - other.Market) + Math.Abs(Taxes - other.Taxes) + Math.Abs(Welfare - other.Welfare)
         + Math.Abs(Progress - other.Progress) + Math.Abs(Migration - other.Migration) + Math.Abs(Openness - other.Openness)

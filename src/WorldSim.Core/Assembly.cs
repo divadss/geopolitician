@@ -94,6 +94,8 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int CorrectiveSeats { get; init; }
 
+    public int OrdinarySize(ElectoralAct? act) => act?.Seats ?? Math.Max(0, Seats.Values.Sum() - CorrectiveSeats);
+
     // A cabinet can retain its parties, portfolios and premier while
     // restricted to current business. A new technocratic cabinet cannot.
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

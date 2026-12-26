@@ -80,7 +80,7 @@ internal static partial class PoliticalBallots
         if (system.Method == "Hagenbach–Bischoff" && system.Act?.Seats == 200 && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
             return SwissInstitutions.Count(definition, life with { System = system });
         var act = system.Act;
-        var size = OrdinarySize(chamber, act);
+        var size = chamber.OrdinarySize(act);
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (parties.Length == 0) return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
         var map = definition.Assembly?.Map;
@@ -90,6 +90,8 @@ internal static partial class PoliticalBallots
             life.Power.CharterAdopted == null)
         {
             var regions = life.Regions;
+            if (map.ClosedLists is { } closed && closed.Applies(system, regions, size))
+                return RegionalLists.Count(life, RegionalLists.Redistribute(closed, regions), system.Threshold);
             if (map.OpenLists is { } open && system.Method == "D’Hondt" && system.Preferential &&
                 open.Count == regions.Length && open.Values.Sum() == size && regions.All(r => open.ContainsKey(r.Id)))
                 return RegionalLists.Count(life, open);
@@ -208,9 +210,6 @@ internal static partial class PoliticalBallots
             CorrectMajority(national, result);
         return (System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(result, StringComparer.Ordinal), ballots);
     }
-
-    internal static int OrdinarySize(AssemblyState chamber, ElectoralAct? act) =>
-        act?.Seats ?? Math.Max(0, chamber.Seats.Values.Sum() - chamber.CorrectiveSeats);
 
     internal static void CorrectMajority(Dictionary<string, double> votes, Dictionary<string, int> seats)
     {
