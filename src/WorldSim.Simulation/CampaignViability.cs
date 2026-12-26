@@ -148,12 +148,16 @@ internal sealed class CampaignViability(Scenario scenario)
             var op = new CampaignReview(date, last, idle, phase, posture, obstacle, talks, stop, peer, role, hub, rival, replans,
                 (old?.CoordinationDays ?? 0) + (peer != null ? 1 : 0), (old?.SupportDays ?? 0) + (aid ? 1 : 0),
                 (old?.AirDays ?? 0) + (posture == "Air" ? 1 : 0), (old?.NavalDays ?? 0) + (posture == "Naval" ? 1 : 0),
-                (old?.EconomicDays ?? 0) + (embargo ? 1 : 0), (old?.TransitDays ?? 0) + (moving ? 1 : 0)) { Command = command };
+                (old?.EconomicDays ?? 0) + (embargo ? 1 : 0), (old?.TransitDays ?? 0) + (moving ? 1 : 0))
+            { Command = command };
             op = op with
             {
-                Stage = CampaignCommand.Stage(op, member, invaded), Activity = old?.Activity ?? [],
-                Milestones = old?.Milestones ?? [], DeliveredKits = old?.DeliveredKits ?? 0,
-                Volunteers = old?.Volunteers ?? 0, AidUsd = old?.AidUsd ?? 0
+                Stage = CampaignCommand.Stage(op, member, invaded),
+                Activity = old?.Activity ?? [],
+                Milestones = old?.Milestones ?? [],
+                DeliveredKits = old?.DeliveredKits ?? 0,
+                Volunteers = old?.Volunteers ?? 0,
+                AidUsd = old?.AidUsd ?? 0
             };
             if (peer != old?.Partner || posture != (old?.Posture ?? "Mobilize"))
                 events.Add(new($"{date:yyyyMMdd}/operation/{war.Id}", "operation_review", date, actor, target,

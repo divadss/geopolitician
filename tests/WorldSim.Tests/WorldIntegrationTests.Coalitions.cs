@@ -210,14 +210,20 @@ public sealed partial class WorldIntegrationTests
                 {
                     var history = war.Chronicle with
                     {
-                        FirstContact = world.Date, LastContact = world.Date, Days = 1, QuietDays = 0,
+                        FirstContact = world.Date,
+                        LastContact = world.Date,
+                        Days = 1,
+                        QuietDays = 0,
                         OpeningActions = ContactKind.Naval
                     };
                     var security = world.Security!;
-                    world = world with { Security = security with
+                    world = world with
                     {
-                        Disputes = security.Disputes.Replace(war, war with { Chronicle = history })
-                    } };
+                        Security = security with
+                        {
+                            Disputes = security.Disputes.Replace(war, war with { Chronicle = history })
+                        }
+                    };
                 }
             }
             if (day == 30)

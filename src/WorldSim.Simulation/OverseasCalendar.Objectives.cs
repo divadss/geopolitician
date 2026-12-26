@@ -9,8 +9,11 @@ internal sealed partial class OverseasCalendar
     // embarkation and first contact still have to succeed independently.
     internal DisputeState OpeningOrder(DisputeState war, SecurityState security, DateOnly date)
     {
-        if (war is not { WarSince: { } since, PeaceOn: null, Initiator: { } actor, DomesticOpposition: null,
-                Campaign: null, Surrender: null } || date.DayNumber - since.DayNumber is < 0 or > 1 ||
+        if (war is not
+            {
+                WarSince: { } since, PeaceOn: null, Initiator: { } actor, DomesticOpposition: null,
+                Campaign: null, Surrender: null
+            } || date.DayNumber - since.DayNumber is < 0 or > 1 ||
             WarStrategyCalendar.Paused(war) || IsMaritime(war) ||
             WarStrategyCalendar.Target(war, actor) is not { } target ||
             war.Battles.Length > 1 || war.Battles.Any(b => b.RegionId == target || b.LocalParties != null ||
@@ -36,8 +39,11 @@ internal sealed partial class OverseasCalendar
             _ports[actor].Any(t => t.Mode == "port" && !t.Caspian && Holder(t.RegionId) == actor);
         if (!land && !transit && !sea) return war;
         var id = $"{war.ActiveWarId ?? war.Id}-{target}";
-        return war with { Battles = [new BattleState(id, target, defender, date, 0, 0, 0, 0, [0], Dynamic: true)],
-            AllQuietSince = null };
+        return war with
+        {
+            Battles = [new BattleState(id, target, defender, date, 0, 0, 0, 0, [0], Dynamic: true)],
+            AllQuietSince = null
+        };
     }
 
     // One named expedition commits at most 22% of a major fleet in the
