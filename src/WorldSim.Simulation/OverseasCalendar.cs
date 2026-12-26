@@ -578,7 +578,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 activeFronts.Any(f => f.BattleId == lift.LandingBattle && f.RegionId == mission.RegionId) &&
                 !_links.Contains(mission.RegionId) && _owners.GetValueOrDefault(mission.RegionId) == id &&
                 day.Controllers.GetValueOrDefault(mission.RegionId, id) == id) continue;
-            var keep = !CampaignViability.Stuck(lift, date) && group.Id != recalled && authorized && request != null && !day.Blocked(mission.RegionId) &&
+            var keep = !lift.Returning && !CampaignViability.Stuck(lift, date) && group.Id != recalled && authorized && request != null && !day.Blocked(mission.RegionId) &&
                 (request.Theatre == null || lift.LandingBattle == null ||
                     lift.LandingBattle == request.LandingBattle || lift.LandingBattle == request.PortBattle) &&
                 (request.PortBattle == null || request.Site is { } siteOfLanding &&
@@ -586,7 +586,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         !day.Severed(id).Contains(siteOfLanding.Region) && !day.Blocked(siteOfLanding.Region))) &&
                 (lift.Loaded >= group.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
                     _terminals.TryGetValue(lift.Terminal, out var embark) && Origin(embark)) &&
-                (lift.Approach == null || lift.Approach.Value.All(r => OpenCorridor(r, id, day, lift.LandingBattle))) &&
+                (lift.Approach == null || OpenRoad(lift.Approach.Value, 0, id, day, lift.LandingBattle)) &&
                 Reception(id, request, lift, day) &&
                 (DeploymentLogistics.CanDeploy(force, mission.RegionId, date) && limit > 0 ||
                     lift.Arrived && activeFronts.Any(f => f.BattleId == lift.LandingBattle && f.Condition != null));
@@ -596,7 +596,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 // only incurs expenses for the share that travelled.
                 repatriation += Math.Min(lift.Loaded + (lift.Freight?.Loaded ?? 0), group.Personnel + lift.Cargo) *
                     (policy?.DailyCostMillionsPerThousand ?? 0) / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
-                lift = lift with { Returning = true, LandingBattle = null, Remaining = lift.Loaded == 0 ? 1 : lift.VoyageDays > 0 ? lift.VoyageDays : Duration(lift.Mode) };
+                lift = Recall(lift);
             }
             if (lift.Returning)
             {
@@ -618,6 +618,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     {
                         AdvancedOn = date,
                         RoadProgress = progress,
+                        MarchedDays = lift.MarchedDays + approach.Length - remaining,
                         Approach = remaining == 0 ? null : remaining < approach.Length ? approach.RemoveAt(0) : approach
                     };
                     groups[i] = group with { Mission = mission with { Lift = lift } };
@@ -1235,8 +1236,6 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             Composition = ArmyFormations.Apply(composition, groups, date),
             Travel = travel with { Accrued = travel.Accrued.Add(new(Transport: spent, Repatriation: repatriation)) }
         };
-
-        static int Duration(string mode) => mode == "airport" ? 3 : 12;
     }
 
     internal static bool IsMaritime(DisputeState d) => ConflictArea.ByPair[BilateralDiplomacy.Key(d.SideA, d.SideB)]

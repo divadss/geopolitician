@@ -444,8 +444,10 @@ public sealed class InterventionTests
         var returnCost = 0d;
         IEnumerable<ArmyFormation> Away() => world.Security!.Defense.SelectMany(f => f.Composition?.Formations ?? [])
             .Where(g => g.Mission?.BattleId == episode.Campaign.Id);
-        // The diplomatic deadline does not include sailing the route home.
-        // Measure the return against the actual transit time at settlement.
+        // The diplomatic deadline does not include repatriation. After sailing
+        // back the detachment still has to retrace its march from home.
+        static int Journey(ArmyFormation unit) => unit.Mission?.Lift is { } lift
+            ? lift.MarchedDays + lift.VoyageDays : 0;
         var deadline = world.Date.AddDays(40);
         for (var day = 0; day < 40 || world.Date < deadline && Away().Any(); day++)
         {
@@ -458,14 +460,14 @@ public sealed class InterventionTests
             if (world.Date == Episode().PeaceOn)
             {
                 Assert.True(day < 40);
-                deadline = world.Date.AddDays(Away().Max(g => (int?)g.Mission?.Lift?.VoyageDays) ?? 0);
+                deadline = world.Date.AddDays(Away().Select(Journey).DefaultIfEmpty().Max());
             }
             if (world.Date > Episode().PeaceOn)
                 Assert.All(Away(), g =>
                 {
                     var lift = g.Mission!.Lift!;
                     Assert.True(lift.Returning);
-                    Assert.InRange(lift.Remaining, 1, lift.VoyageDays);
+                    Assert.InRange(lift.Remaining, 1, Journey(g));
                     if (remaining.TryGetValue(g.Id, out var before)) Assert.Equal(before - 1, lift.Remaining);
                 });
         }

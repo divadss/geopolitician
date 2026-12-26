@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json;
 using WorldSim.Core;
 using WorldSim.Simulation;
 
@@ -6,6 +7,76 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void RecalledConvoyRetracesCompletedStagesAndDoesNotSailAnUnstartedLeg()
+    {
+        var lift = new OverseasLift("port", "dock", 25, 0, 18)
+        {
+            VoyageDays = 18,
+            LandingBattle = "island",
+            MarchedDays = 8,
+            Approach = ["inland", "coast"]
+        };
+        var restored = JsonSerializer.Deserialize<OverseasLift>(JsonSerializer.Serialize(lift))!;
+        var home = OverseasCalendar.Recall(restored);
+        Assert.True(home.Returning);
+        Assert.Null(home.Approach);
+        Assert.Null(home.LandingBattle);
+        Assert.Equal(8, home.Remaining);
+        Assert.Equal(9, OverseasCalendar.Recall(lift with { RoadProgress = .3 }).Remaining);
+        var loading = lift with { Approach = null, Loaded = 20 };
+        Assert.Equal(8, OverseasCalendar.Recall(loading).Remaining);
+        Assert.Equal(1, OverseasCalendar.Recall(loading with { MarchedDays = 0 }).Remaining);
+        var sailing = loading with { Loaded = 125, Remaining = 15 };
+        Assert.Equal(11, OverseasCalendar.Recall(sailing).Remaining);
+        Assert.Equal(26, OverseasCalendar.Recall(sailing with { Remaining = 1, Unloaded = 12 }).Remaining);
+        Assert.Equal(26, OverseasCalendar.Recall(sailing with { Remaining = 0 }).Remaining);
+        var legacy = new OverseasLift("airport", "base", 10, 100, 0);
+        Assert.DoesNotContain("MarchedDays", JsonSerializer.Serialize(legacy));
+        Assert.Equal(3, OverseasCalendar.Recall(legacy).Remaining);
+    }
+
+    [Theory]
+    [InlineData("GBR")]
+    [InlineData("FRA")]
+    public void ACancelledMarchDoesNotRestoreTheDetachmentUntilItGetsHome(string country)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var force = state.Defense.Single(d => d.CountryId == country);
+        var policy = Scenario.Security!.Defense.Single(d => d.CountryId == country).Logistics!;
+        var calendar = new OverseasCalendar(Scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var roster = ArmyFormations.For(force.Composition!);
+        var group = roster.First(g => g.Branch == MilitaryBranch.Land && g.Mission == null && g.Movement == null);
+        var lift = new OverseasLift("port", "dock", 10, 0, 20)
+        {
+            MarchedDays = 4,
+            Approach = [group.Home],
+            VoyageDays = 20
+        };
+        var away = group with { Mission = new("cancelled", group.Home, false, lift) };
+        force = force with { Composition = force.Composition! with { Formations = roster.Replace(group, away) } };
+        for (var n = 1; n <= 4; n++)
+        {
+            var day = new MovementDay(Scenario, state, countries, world.Date.AddDays(n), null, null);
+            force = calendar.Move(force, [], day, policy, false, day.Date, events);
+            var unit = ArmyFormations.For(force.Composition!).Single(g => g.Id == group.Id);
+            Assert.Equal(group.Personnel, unit.Personnel);
+            if (n < 4)
+            {
+                Assert.True(unit.Mission!.Lift!.Returning);
+                Assert.Equal(4 - n, unit.Mission.Lift.Remaining);
+            }
+            else
+            {
+                Assert.Null(unit.Mission);
+                Assert.Equal(day.Date.AddDays(2), unit.RestUntil);
+            }
+        }
+    }
+
     [Fact]
     public void CampaignViabilityRequiresObservableProgressAndAllowsTimeForLoading()
     {
