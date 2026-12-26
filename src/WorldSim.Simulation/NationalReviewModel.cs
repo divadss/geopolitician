@@ -77,13 +77,17 @@ internal static class NationalReviewModel
             (previous?.WarMonths ?? 0) + (war ? 1 : 0));
     }
 
-    internal static double Influence(CountryState c, string partner) =>
-        c.Progress?.Review?.Partners.FirstOrDefault(x => x.Country == partner)?.Weight ?? 0;
+    internal static double Influence(CountryState c, string partner)
+    {
+        foreach (var link in c.Progress?.Review?.Partners ?? [])
+            if (link.Country == partner) return link.Weight;
+        return 0;
+    }
 
     // Aid, trade and military protection confer influence without granting control.
     // Rank competing powers, with inertia and immediate exclusion of belligerents.
     internal static ImmutableArray<ForeignPartner> Partners(CountryState c, IReadOnlyDictionary<string, CountryState> countries,
-        IEnumerable<string> allies, IEnumerable<(string Id, double Aid)> sponsors, HashSet<string> enemies)
+        IEnumerable<string> allies, IEnumerable<(string Id, double Aid)> sponsors, IReadOnlySet<string> enemies)
     {
         var p = c.Progress!;
         var values = new Dictionary<string, (double Economy, double Defense)>();

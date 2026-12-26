@@ -4,60 +4,99 @@ namespace WorldSim.Core;
 
 public sealed partial class FormationRoutes
 {
-    private sealed record Passage(string[] Nodes, double[] Km);
-    private readonly RouteCache<(string From, string To), Passage> _voyages = new(65536);
-    private readonly ConcurrentDictionary<string, string> _anchorages = new();
+    internal sealed record Passage(string[] Nodes, double[] Km);
+    internal readonly record struct Mooring(string Cell, double Outbound, double Inbound);
+    internal readonly record struct SeaEdge(int Source, double Distance, double Cost);
+
+    // Patrols, transport and interception use the same immutable graph. Only
+    // geometry is shared. Blockades, weather and access are evaluated by callers.
+    internal sealed class SailingMap
+    {
+        private readonly RouteCache<(string From, string To), Passage> voyages = new(65536);
+        private readonly RouteCache<int, int[]> trees = new(256);
+        internal readonly ConcurrentDictionary<string, Mooring> Anchorages = new();
+        private SeaEdge[]? legs;
+
+        internal Passage Voyage(FormationRoutes routes, string from, string to) =>
+            voyages.Get((from, to), routes, static (r, key) => r.PlanSailing(key.From, key.To));
+
+        internal int[] Tree(FormationRoutes routes, int start) =>
+            trees.Get(start, routes, static (r, id) => r.BuildTree(id));
+
+        internal SeaEdge[] Legs(FormationRoutes routes) =>
+            Volatile.Read(ref legs) ?? LazyInitializer.EnsureInitialized(ref legs, routes.SailingCosts);
+    }
 
     // An open beach has no port link. Join the nearest offshore cell, without
     // granting the shore any of the port's unloading or storage capabilities.
-    private string Anchorage(string region) => _anchorages.GetOrAdd(region, id =>
-    {
-        if (_seaRegions.Contains(id)) return id;
-        var berth = _links[id].FirstOrDefault(l => l.FleetOnly && _seaRegions.Contains(l.To));
-        if (berth != null) return berth.To;
-        return network.SeaRegions!.Value.Where(r => r.Basin == null)
-            .MinBy(r => Distance(id, r.Id))?.Id ?? id;
-    });
+    private Mooring Anchorage(string region) => _links.Sailing.Anchorages.GetOrAdd(region,
+        static (id, routes) => routes.FindAnchorage(id), this);
 
-    private Passage Voyage(string from, string to) =>
-        _voyages.Get((from, to), this, static (routes, key) => routes.PlanSailing(key.From, key.To));
+    private Mooring FindAnchorage(string id)
+    {
+        if (_seaRegions.Contains(id)) return new(id, 0, 0);
+        var berth = _links[id].FirstOrDefault(l => l.FleetOnly && _seaRegions.Contains(l.To));
+        var cell = berth?.To ?? network.SeaRegions!.Value.Where(r => r.Basin == null)
+            .MinBy(r => Distance(id, r.Id))?.Id ?? id;
+        if (cell == id) return new(id, 0, 0);
+        double Approach(string a, string b)
+        {
+            var link = _links[a].FirstOrDefault(l => l.SeaCrossing && l.To == b);
+            var km = Distance(a, b);
+            return link == null ? km : Math.Max(km, link.SeaDistanceKm ?? 0);
+        }
+        return new(cell, Approach(id, cell), Approach(cell, id));
+    }
 
     private Passage PlanSailing(string from, string to)
     {
-        var direct = Distance(from, to);
-        Passage Local() => new([from, to], [0, direct]);
-        if (_seaRegions.Count == 0 || from == to) return Local();
-        var start = Anchorage(from);
-        var end = Anchorage(to);
-        if (start == end || !_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local();
+        Passage Local(double km) => new([from, to], [0, km]);
+        if (_seaRegions.Count == 0 || from == to) return Local(Distance(from, to));
+        var origin = Anchorage(from);
+        var destination = Anchorage(to);
+        var start = origin.Cell;
+        var end = destination.Cell;
+        if (start == end || !_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local(Distance(from, to));
 
-        var previous = _trees.Get(start, this, static (routes, origin) => routes.BuildTree(origin));
-        if (!previous.ContainsKey(end)) return Local(); // disconnected regional test networks
-        var nodes = new List<string> { to };
-        if (to != end) nodes.Add(end);
-        for (var node = end; node != start;)
-        {
-            node = previous[node];
-            nodes.Add(node);
-        }
-        if (from != start) nodes.Add(from);
-        nodes.Reverse();
+        var source = _links.Ids[start];
+        var target = _links.Ids[end];
+        var previous = _links.Sailing.Tree(this, source);
+        if (previous[target] < 0) return Local(Distance(from, to)); // disconnected regional test networks
+        var legs = _links.Sailing.Legs(this);
+        var count = 1 + (from == start ? 0 : 1) + (to == end ? 0 : 1);
+        for (var node = target; node != source; node = legs[previous[node]].Source) count++;
         // Nearby coasts in adjoining cells should not require a detour to
         // both cell centres. Longer voyages follow each ocean segment.
-        if (nodes.Count <= 4 && direct < 450) return Local();
-        var lengths = new double[nodes.Count];
-        for (int i = 1; i < nodes.Count; i++)
+        if (count <= 4)
         {
-            var a = nodes[i - 1];
-            var b = nodes[i];
-            var link = _links[a].FirstOrDefault(l => l.SeaCrossing && l.To == b);
-            lengths[i] = lengths[i - 1] + Math.Max(Distance(a, b), link?.SeaDistanceKm ?? 0);
+            var direct = Distance(from, to);
+            if (direct < 450) return Local(direct);
         }
-        return new([.. nodes], lengths);
+        var nodes = new string[count];
+        var lengths = new double[count];
+        int index = count - 1;
+        if (to != end)
+        {
+            nodes[index] = to;
+            lengths[index--] = destination.Inbound;
+        }
+        for (var node = target; node != source;)
+        {
+            var leg = legs[previous[node]];
+            nodes[index] = _links.Names[node];
+            lengths[index--] = leg.Distance;
+            node = leg.Source;
+        }
+        nodes[index] = start;
+        if (from != start)
+        {
+            lengths[index] = origin.Outbound;
+            nodes[0] = from;
+        }
+        // Accumulate in sailing order, including both harbour approaches.
+        for (int i = 1; i < count; i++) lengths[i] = lengths[i - 1] + lengths[i];
+        return new(nodes, lengths);
     }
-
-    // Owned by this immutable network. Never cache blockades or day-specific access here.
-    private readonly RouteCache<string, Dictionary<string, string>> _trees = new(256);
 
     private sealed class RouteCache<TKey, TValue>(int limit) where TKey : notnull
     {
@@ -83,39 +122,68 @@ public sealed partial class FormationRoutes
             => new(() => build(owner, key));
     }
 
-    private Dictionary<string, string> BuildTree(string start)
+    private SeaEdge[] SailingCosts()
     {
-        var cost = new Dictionary<string, double> { [start] = 0 };
-        var previous = new Dictionary<string, string>();
-        var queue = new PriorityQueue<string, double>();
+        var legs = new SeaEdge[_links.Targets.Length];
+        Array.Fill(legs, new SeaEdge(-1, 0, double.PositiveInfinity));
+        foreach (var here in _seaRegions)
+        {
+            var id = _links.Ids[here];
+            for (int i = _links.Start(id); i < _links.End(id); i++)
+            {
+                var link = _links.Link(i);
+                if (!link.SeaCrossing || !_seaRegions.Contains(link.To)) continue;
+                // The polar penalty affects routing only, never the physical distance.
+                var polar = Math.Max(Math.Abs(Latitude(here)), Math.Abs(Latitude(link.To)));
+                var km = Math.Max(Distance(here, link.To), link.SeaDistanceKm ?? 0);
+                // The first crossing in catalogue order measures a physical
+                // segment even when a parallel crossing costs less to sail.
+                var distance = km;
+                for (int j = _links.Start(id); j < i; j++)
+                    if (legs[j].Source == id && _links.Targets[j] == _links.Targets[i])
+                    {
+                        distance = legs[j].Distance;
+                        break;
+                    }
+                legs[i] = new(id, distance, km * (1 + Math.Max(0, polar - 69) * .35));
+            }
+        }
+        return legs;
+    }
+
+    private int[] BuildTree(int start)
+    {
+        var legs = _links.Sailing.Legs(this);
+        var cost = new double[_links.Names.Length];
+        var previous = new int[cost.Length];
+        Array.Fill(cost, double.PositiveInfinity);
+        Array.Fill(previous, -1);
+        cost[start] = 0;
+        var queue = new PriorityQueue<int, double>();
         queue.Enqueue(start, 0);
         while (queue.TryDequeue(out var here, out var km))
         {
             if (km > cost[here]) continue;
 
-            foreach (var link in _links[here])
+            for (int i = _links.Start(here); i < _links.End(here); i++)
             {
-                if (!link.SeaCrossing || !_seaRegions.Contains(link.To)) continue;
-                // The aggregate fleet grid also contains polar cells. Prefer
-                // navigable temperate waters to an artificial shortcut over ice.
-                var polar = Math.Max(Math.Abs(Latitude(here)), Math.Abs(Latitude(link.To)));
-                var leg = Math.Max(Distance(here, link.To), link.SeaDistanceKm ?? 0);
-                var next = km + leg * (1 + Math.Max(0, polar - 69) * .35);
-                if (next >= cost.GetValueOrDefault(link.To, double.PositiveInfinity)) continue;
-                cost[link.To] = next;
-                previous[link.To] = here;
-                queue.Enqueue(link.To, next);
+                var target = _links.Targets[i];
+                var next = km + legs[i].Cost;
+                if (next >= cost[target]) continue;
+                cost[target] = next;
+                previous[target] = i;
+                queue.Enqueue(target, next);
             }
         }
         return previous;
     }
 
-    public double SailingDistance(string from, string to) => Voyage(from, to).Km[^1];
+    public double SailingDistance(string from, string to) => _links.Sailing.Voyage(this, from, to).Km[^1];
 
     internal SeaPosition SailingLeg(SeaPosition location)
     {
         if (location.Progress is <= 0 or >= 1) return location;
-        var route = Voyage(location.From, location.To);
+        var route = _links.Sailing.Voyage(this, location.From, location.To);
         if (route.Nodes.Length == 2) return location;
         var km = route.Km[^1] * location.Progress;
         var i = Array.BinarySearch(route.Km, km);

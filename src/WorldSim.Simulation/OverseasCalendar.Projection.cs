@@ -32,18 +32,15 @@ internal sealed partial class OverseasCalendar
         }
     }
 
-    private double Leg(string id, string origin, string coast, SecurityState state, DateOnly date,
-        IReadOnlyDictionary<string, string> controllers)
+    private double Leg(string id, string origin, string coast, MovementDay day, DateOnly date)
     {
         var leg = _routes!.SailingDistance(origin, coast);
-        if (leg < 1200 || state.Stations is not { } register) return leg;
-        foreach (var station in register.Sites)
+        if (leg < 1200 || day.Security.Stations is not { } register) return leg;
+        foreach (var station in day.NavalSites(register, id))
         {
-            if (station.Country != id || station.Branch != MilitaryBranch.Navy || station.Condition < .5 ||
-                station.Permanent + station.Temporary <= 0 || station.Region == origin || station.Region == coast ||
-                controllers.GetValueOrDefault(station.Region, station.Host) != station.Host ||
-                station.Host != id && !register.Agreements.Any(a => a.Guest == id && a.Host == station.Host &&
-                    a.Region == station.Region && a.Allows(MilitaryBranch.Navy, date))) continue;
+            if (station.Condition < .5 || station.Region == origin || station.Region == coast ||
+                day.Controllers.GetValueOrDefault(station.Region, station.Host) != station.Host ||
+                !MovementDay.NavalAccess(register, station, date, matchHost: true)) continue;
             leg = Math.Min(leg, Math.Max(_routes.SailingDistance(origin, station.Region),
                 _routes.SailingDistance(station.Region, coast)));
         }

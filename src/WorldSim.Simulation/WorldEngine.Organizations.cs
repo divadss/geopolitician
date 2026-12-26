@@ -42,8 +42,7 @@ public sealed partial class WorldEngine
             if (a == b || !_countryIndex.ContainsKey(a) || !_countryIndex.ContainsKey(b)) return;
             if (string.CompareOrdinal(a, b) > 0) (a, b) = (b, a);
             var key = BilateralDiplomacy.Key(a, b);
-            var baseline = _scenario.Security?.OpeningRelationships?.TryGetValue(a, out var rows) == true
-                ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+            var baseline = BilateralDiplomacy.Opening(_scenario.Security, a, b);
             var score = BilateralDiplomacy.Score(a, b, baseline, null, relations);
             relations[key] = score.Shift(points);
             for (var k = 0; k < disputes.Length; k++)

@@ -48,7 +48,7 @@ internal sealed class IndustrialTradeMarket(
             orders[LocalMarket(i)] += demand[i];
         }
 
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
         var candidates = network?.Match(world, offers, changedOwners, customs, transport, waterways) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -88,7 +89,16 @@ internal static class WarEffort
         && war.SideA != war.SideB && war.Battles.Any(b => b.ClosedOn == null &&
             b.Line is { LimitedTheatre: false, Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 });
 
-    internal static double Pressure(DisputeState war)
+    // All participants evaluate the same immutable front and strategy.
+    // A changed dispute (including a ceasefire) gets its own assessment.
+    private sealed record Assessment(double Pressure);
+    private static readonly ConditionalWeakTable<DisputeState, Assessment> Assessments = new();
+
+    internal static double Pressure(DisputeState war) => war.Chronicle?.Strategy?.Members.Length >= 16
+        ? Assessments.GetValue(war, static w => new(CalculatePressure(w))).Pressure
+        : CalculatePressure(war);
+
+    private static double CalculatePressure(DisputeState war)
     {
         if (war.PeaceOn != null || WarStrategyCalendar.Paused(war)) return 0;
         if (InheritedFront(war))

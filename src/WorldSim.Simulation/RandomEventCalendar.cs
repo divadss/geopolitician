@@ -229,8 +229,7 @@ internal sealed class RandomEventCalendar
         DiplomaticContext Relation(Target target, Target other)
         {
             var first = _countries[target.Country].Id;
-            var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(first, out var relationships) == true
-                ? relationships.FirstOrDefault(row => row.PartnerId == other.Id) : null;
+            var opening = BilateralDiplomacy.Opening(_scenario.Security, first, other.Id);
             var dispute = disputes.GetValueOrDefault(target.Id);
             var score = BilateralDiplomacy.Score(first, other.Id, opening, dispute, world.Security?.DiplomaticRelations);
             return new(score, dispute, _landBorders.Contains(target.Id));

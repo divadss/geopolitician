@@ -13,37 +13,76 @@ internal static class ReliefPlanning
 
     // Only participants with an existing mandate may respond. Divide one shortfall
     // among eligible partners before their national budgets and regional cap apply.
-    internal static IEnumerable<FormationFront> Request(IEnumerable<FormationFront> source,
+    internal static Dictionary<string, FormationFront[]> Request(FormationFront[][] requests,
         IReadOnlyDictionary<string, DefenseState> forces, SecurityState security, DateOnly date)
     {
-        var intel = (security.Intelligence ?? []).ToDictionary(i => i.CountryId);
-        foreach (var group in source.GroupBy(f => (f.BattleId, f.Flank)))
+        // A wide coalition can submit tens of thousands of requests per day.
+        // Group their positions instead of copying whole fronts twice. Keep
+        // first-seen order both within each flank and across national plans.
+        var sides = new Dictionary<(string, ConflictSide), List<(int Row, int Slot)>>();
+        var remaining = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var row = 0; row < requests.Length; row++)
+            for (var slot = 0; slot < requests[row].Length; slot++)
+            {
+                ref readonly var front = ref requests[row][slot];
+                var key = (front.BattleId, front.Flank);
+                if (!sides.TryGetValue(key, out var positions)) sides[key] = positions = [];
+                positions.Add((row, slot));
+                remaining[front.CountryId] = remaining.GetValueOrDefault(front.CountryId) + 1;
+            }
+        var fronts = new Dictionary<string, FormationFront[]>(remaining.Count, StringComparer.Ordinal);
+        void Allocate(in FormationFront front)
         {
-            var members = group.ToArray();
-            var first = members[0];
+            var country = front.CountryId;
+            var left = remaining[country];
+            if (!fronts.TryGetValue(country, out var entries)) fronts[country] = entries = new FormationFront[left];
+            entries[entries.Length - left] = front;
+            remaining[country] = left - 1;
+        }
+
+        var intel = (security.Intelligence ?? []).ToDictionary(i => i.CountryId);
+        var warnings = new Dictionary<(string, string?), double>();
+        double Warning(string country, string? opponent)
+        {
+            if (warnings.TryGetValue((country, opponent), out var known)) return known;
+            double? best = null;
+            if (intel.TryGetValue(country, out var service))
+                foreach (var r in service.Reports)
+                    if (r.Subject == opponent && date.DayNumber - r.On.DayNumber is >= 0 and <= 10 &&
+                        (r.Concerned == country || r.Treaty != null))
+                        best = Math.Max(best ?? double.NegativeInfinity, r.Confidence / 100d);
+            return warnings[(country, opponent)] = best ?? 0;
+        }
+        bool Ally(in FormationFront f) => !f.Principal && forces.GetValueOrDefault(f.CountryId)
+            is { ActivePersonnel: > 0, Governance.CanAuthorize: not false } or { ActivePersonnel: > 0, Governance: null };
+        foreach (var group in sides.Values)
+        {
+            ref readonly var first = ref requests[group[0].Row][group[0].Slot];
             if (first.Condition is not { } own || first.Limited || !first.Reinforce)
             {
-                foreach (var f in members) yield return f;
+                foreach (var (row, slot) in group) Allocate(requests[row][slot]);
                 continue;
             }
             var need = Math.Max(0, first.Contact * 1.15 - own.Engaged - (own.Committed - own.Engaged) * .55 -
                 (own.Report?.Units.Sum(u => u.Incoming) ?? 0));
-            var principal = members.FirstOrDefault(x => x.Principal).CountryId;
-            var allies = members.Where(f => !f.Principal && forces.GetValueOrDefault(f.CountryId)
-                is { ActivePersonnel: > 0, Governance.CanAuthorize: not false } or { ActivePersonnel: > 0, Governance: null }).ToArray();
-            var pool = allies.Sum(f => (double)(forces[f.CountryId].ActivePersonnel ?? 0));
-            foreach (var f in members)
+            var principal = false;
+            var pool = 0d;
+            foreach (var (row, slot) in group)
             {
-                var warning = intel.GetValueOrDefault(f.CountryId)?.Reports
-                    .Where(r => r.Subject == f.Opponent && r.On <= date && r.On >= date.AddDays(-10) &&
-                        (r.Concerned == f.CountryId || r.Treaty != null))
-                    .Select(r => r.Confidence / 100d).DefaultIfEmpty().Max() ?? 0;
-                var pressure = Pressure(own, first.Contact, first.Retreat, warning);
-                var request = principal != null && allies.Contains(f) && pool > 0 && pressure >= .28
+                ref readonly var member = ref requests[row][slot];
+                principal |= member.Principal;
+                if (Ally(member)) pool += forces[member.CountryId].ActivePersonnel ?? 0;
+            }
+            foreach (var (row, slot) in group)
+            {
+                ref readonly var f = ref requests[row][slot];
+                var pressure = Pressure(own, first.Contact, first.Retreat, Warning(f.CountryId, f.Opponent));
+                var request = principal && pool > 0 && pressure >= .28 && Ally(f)
                     ? (int)Math.Floor(Math.Min(.035, need / pool) * (forces[f.CountryId].ActivePersonnel ?? 0)) : 0;
-                yield return f with { Urgency = pressure, AidRequested = request };
+                Allocate(f with { Urgency = pressure, AidRequested = request });
             }
         }
+        return fronts;
     }
 
     internal static bool Dispatch(FormationFront f, int gap, double target)

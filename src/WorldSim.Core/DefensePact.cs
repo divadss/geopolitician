@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace WorldSim.Core;
 
@@ -72,23 +74,65 @@ public static class WarCoalition
     public static IEnumerable<WarPartner> Members(this DisputeState war) =>
         Members(war.Partners, war.Councils).Where(p => p.LeftOn == null);
 
-    public static HashSet<string> Hostilities(SecurityState? security)
+    // Markets settling the same month all need the same embargo pairs. Index
+    // the immutable dispute list, including membership and peace decisions,
+    // and keep the public mutable result independent of that shared view.
+    private static readonly ConditionalWeakTable<DisputeState[], IReadOnlySet<string>> Embargoes = new();
+
+    internal static IReadOnlySet<string> HostilePairs(SecurityState? security) =>
+        Embargoes.GetValue(ImmutableCollectionsMarshal.AsArray(security?.Disputes ?? []) ?? [],
+            static disputes => BuildHostilities(disputes).AsReadOnly());
+
+    public static HashSet<string> Hostilities(SecurityState? security) =>
+        BuildHostilities((security?.Disputes ?? []).AsSpan());
+
+    private static HashSet<string> BuildHostilities(ReadOnlySpan<DisputeState> disputes)
     {
         var pairs = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var war in security?.Disputes ?? [])
+        foreach (var war in disputes)
         {
             if (war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null || war.SideA == war.SideB) continue;
-            var members = war.Members().ToLookup(p => p.Ally, p => p.CountryId);
-            foreach (var a in members[war.SideA].Prepend(war.SideA))
-                foreach (var b in members[war.SideB].Prepend(war.SideB))
+            if (war.Partners is not { Length: > 0 } && war.Councils is not { Length: > 0 })
+            {
+                pairs.Add(BilateralDiplomacy.Key(war.SideA, war.SideB));
+                continue;
+            }
+            var left = new List<string> { war.SideA };
+            var right = new List<string> { war.SideB };
+            foreach (var member in war.Members())
+            {
+                if (member.Ally == war.SideA) left.Add(member.CountryId);
+                else if (member.Ally == war.SideB) right.Add(member.CountryId);
+            }
+            pairs.EnsureCapacity(left.Count * right.Count);
+            foreach (var a in left)
+                foreach (var b in right)
                     pairs.Add(BilateralDiplomacy.Key(a, b));
         }
         return pairs;
     }
 
-    private static string? SideOf(this DisputeState war, string id)
+    // Large coalitions ask about every pair of actors repeatedly. Key the
+    // index by the immutable snapshot so an exit or a new vote cannot leak
+    // into another day, branch or replay. An explicit exit masks older votes.
+    private static readonly ConditionalWeakTable<DisputeState, Dictionary<string, string?>> Sides = new();
+
+    private static Dictionary<string, string?> IndexSides(DisputeState war)
+    {
+        var sides = new Dictionary<string, string?>(war.Partners?.Length ?? 0, StringComparer.Ordinal);
+        foreach (var partner in war.Partners ?? [])
+            sides.TryAdd(partner.CountryId, partner.LeftOn == null ? partner.Ally : null);
+        foreach (var council in war.Councils ?? [])
+            if (council.Activated)
+                foreach (var vote in council.Decisions)
+                    if (vote.Decision == Military) sides.TryAdd(vote.CountryId, council.Defender);
+        return sides;
+    }
+
+    internal static string? SideOf(this DisputeState war, string id)
     {
         if (id == war.SideA || id == war.SideB) return id;
+        if (war.Partners is { Length: >= 16 }) return Sides.GetValue(war, IndexSides).GetValueOrDefault(id);
         foreach (var partner in war.Partners ?? [])
             if (partner.CountryId == id) return partner.LeftOn == null ? partner.Ally : null;
         foreach (var council in war.Councils ?? [])

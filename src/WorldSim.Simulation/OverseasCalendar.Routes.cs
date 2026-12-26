@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
-    internal sealed record Gateway(CivilTerminal Terminal, string Host, ImmutableArray<string> Road, double Cost);
+    internal readonly record struct Gateway(CivilTerminal Terminal, string Host, ImmutableArray<string> Road, double Cost);
 
     private bool OpenRear(string region, string host, MovementDay day)
     {
@@ -32,16 +32,12 @@ internal sealed partial class OverseasCalendar
         if (_routes == null || day.Blocked(front.RegionId) ||
             !_owners.TryGetValue(front.RegionId, out var owner)) yield break;
         var controller = day.Controllers.GetValueOrDefault(front.RegionId, owner);
-        if (controller != country && !day.CanReinforce(country, controller, front.BattleId) &&
+        var passage = day.Outbound(country, front.BattleId);
+        if (controller != country && !passage.Reinforce(controller) &&
             (!front.MayEnter || controller != front.Opponent)) yield break;
-        foreach (var (region, road, cost) in Roads(country, front, day))
+        foreach (var (region, road, cost) in Roads(passage, front, day))
         {
-            var host = day.Controllers.GetValueOrDefault(region, _owners[region]);
-            if (!OpenRear(region, host, day) || !day.SupplyHost(country, host, region, front.BattleId)) continue;
-            var baseAccess = day.ReceivingBase(country, host, region);
-            if (!day.ReceivingSites.TryGetValue((region, host), out var sites))
-                day.ReceivingSites[(region, host)] = sites = receiving[region]
-                    .Where(t => day.Open(t) && (t.Mode != "airport" || _owners[region] == host)).ToArray();
+            var (host, sites, baseAccess) = passage.Arrival(region, this);
             foreach (var t in sites)
             {
                 var capacity = day.Available(t);
@@ -51,96 +47,14 @@ internal sealed partial class OverseasCalendar
         }
     }
 
-    private sealed record Road(string Region, ImmutableArray<string> Path, double Cost);
-    private sealed record Reach(Road[] Terminals, Dictionary<string, double> Access,
-        Dictionary<(string Region, int Days), double> Delays);
-    private readonly Dictionary<string, List<Reach>> corridors = new();
-    private readonly Dictionary<(string From, string To), double> distance = new();
-
-    // Share only the road part. Terminal capacity, reservations, hosts and
-    // permission to unload are evaluated against the current movement board.
-    private Road[] Roads(string country, FormationFront front, MovementDay day)
+    internal (string Host, CivilTerminal[] Sites) Receiving(string region, MovementDay day)
     {
-        lock (corridors)
-        {
-            if (!corridors.TryGetValue(front.RegionId, out var saved))
-            {
-                if (corridors.Count >= 128) corridors.Remove(corridors.Keys.First());
-                corridors[front.RegionId] = saved = [];
-            }
-            var timing = SettlementTimer.Detailed();
-            double Speed(string region) => OpenCorridor(region, country, day, front.BattleId)
-                ? Math.Max(.15, day.Surface(region) * day.SupplyCapacity(region)) : 0;
-            double Wait((string Region, int Days) key) =>
-                Math.Min(6, day.Marches?.Congestion(key.Region, key.Days) ?? 0);
-            bool Valid(Reach prior)
-            {
-                foreach (var (region, speed) in prior.Access)
-                    if (Speed(region) != speed) return false;
-                foreach (var (key, delay) in prior.Delays)
-                    if (Wait(key) != delay) return false;
-                return true;
-            }
-            foreach (var old in saved)
-                if (Valid(old))
-                {
-                    SettlementTimer.Lookup("road.hit");
-                    timing.Next("route.validate");
-                    return old.Terminals;
-                }
-            timing.Next("route.validate");
-            SettlementTimer.Lookup("road.build");
-
-            // The common hit path allocates no new dependency maps.
-            var access = new Dictionary<string, double>();
-            var delays = new Dictionary<(string Region, int Days), double>();
-            double Access(string r) => access.TryGetValue(r, out var cached) ? cached : access[r] = Speed(r);
-            double Delay((string Region, int Days) key) => delays.TryGetValue(key, out var cached) ? cached : delays[key] = Wait(key);
-            var paths = new List<Road>();
-            // The heap stores parent indices, not copies of the entire itinerary.
-            // Expand a path only for actual receiving regions.
-            var queue = new PriorityQueue<(string Region, int Parent, int Length), double>();
-            var nodes = new List<(string Region, int Parent, int Days)>();
-            var seen = new HashSet<string>();
-            queue.Enqueue((front.RegionId, -1, 0), 0);
-            while (queue.TryDequeue(out var node, out var cost))
-            {
-                var (region, parent, length) = node;
-                if (!seen.Add(region)) continue;
-                if (receiving.Contains(region))
-                {
-                    var path = ImmutableArray.CreateBuilder<string>(length);
-                    for (int k = parent; k != -1; k = nodes[k].Parent)
-                    {
-                        var step = nodes[k];
-                        for (int j = 0; j < step.Days; j++) path.Add(step.Region);
-                    }
-                    paths.Add(new(region, path.MoveToImmutable(), cost));
-                }
-                if (length >= 18) continue;
-                foreach (var previous in _links[region])
-                {
-                    if (seen.Contains(previous) || !_owners.ContainsKey(previous)) continue;
-                    var speed = Access(previous);
-                    if (speed == 0) continue;
-                    if (!distance.TryGetValue((previous, region), out var km))
-                        distance[(previous, region)] = km = _routes!.Distance(previous, region);
-                    var days = Math.Max(1, (int)Math.Ceiling(km / (180 * speed)));
-                    if (days + length > 18) continue;
-                    var key = (previous, days);
-                    var delay = Delay(key);
-                    nodes.Add((previous, parent, days));
-                    queue.Enqueue((previous, nodes.Count - 1, length + days), cost + days + delay);
-                }
-            }
-            // Both denied and traversed regions are dependencies. Newly opened
-            // borders can invalidate an otherwise unchanged successful path.
-            if (saved.Count == 4) saved.RemoveAt(0);
-            var result = new Reach(paths.ToArray(), access, delays);
-            saved.Add(result);
-            timing.Next("route.rebuild");
-            return result.Terminals;
-        }
+        if (day.ReceivingSites.TryGetValue(region, out var result)) return result;
+        var owner = _owners[region];
+        var host = day.Controllers.GetValueOrDefault(region, owner);
+        CivilTerminal[] sites = OpenRear(region, host, day) ? [.. receiving[region]
+            .Where(t => day.Open(t) && (t.Mode != "airport" || owner == host))] : [];
+        return day.ReceivingSites[region] = (host, sites);
     }
 
     private readonly ILookup<string, CivilTerminal> _byRegion = (scenario.CivilTransport?.Terminals ?? [])
@@ -204,47 +118,86 @@ internal sealed partial class OverseasCalendar
         return remaining - 1;
     }
 
-    private IEnumerable<OverseasCampaign> Bridges(DefenseState force, IEnumerable<FormationFront> fronts,
+    // Keep an existing viable itinerary first and a stalled one last.
+    // Resolve equal costs by terminal id and then by original visit order.
+    internal struct Arrival(OverseasLift? previous, DateOnly date)
+    {
+        private readonly bool stalled = previous != null && CampaignViability.Stuck(previous, date);
+        private int rank;
+        internal Gateway? Best { get; private set; }
+
+        internal void Offer(Gateway candidate)
+        {
+            var preference = candidate.Terminal.Id == previous?.ReceivingTerminal &&
+                candidate.Road.SequenceEqual(previous.Onward ?? []) ? stalled ? 2 : 0 : 1;
+            if (Best is { } current)
+            {
+                if (preference > rank) return;
+                if (preference == rank)
+                {
+                    var cost = candidate.Cost.CompareTo(current.Cost);
+                    if (cost > 0 || cost == 0 && string.CompareOrdinal(candidate.Terminal.Id, current.Terminal.Id) >= 0) return;
+                }
+            }
+            Best = candidate;
+            rank = preference;
+        }
+    }
+
+    private IEnumerable<OverseasCampaign> Bridges(DefenseState force, FormationFront[] fronts,
         MovementDay day, Dictionary<string, Gateway> gateways, bool airOnly = false)
     {
+        if (fronts.Length == 0) yield break;
         var id = force.CountryId;
-        var groups = ArmyFormations.For(force.Composition!);
-        var missions = groups.Where(g => g.Mission != null).ToLookup(g => g.Mission!.BattleId);
+        // Preserve the first outbound lift in roster order. The arrival
+        // test and the time limit are common to all fronts for this force.
+        var missions = new Dictionary<string, (int OnTime, OverseasLift? Prior)>();
+        foreach (var group in ArmyFormations.For(force.Composition!))
+        {
+            if (group.Mission is not { } mission) continue;
+            var status = missions.GetValueOrDefault(mission.BattleId);
+            if (mission.Lift is { Returning: false } lift) status.Prior ??= lift;
+            if (group.Branch == MilitaryBranch.Land && (group.Movement == null ||
+                group.Movement.WaitingDays < 7 && group.Movement.ArrivesOn.DayNumber <= day.Date.DayNumber + 7))
+                status.OnTime = checked(status.OnTime + group.Personnel);
+            missions[mission.BattleId] = status;
+        }
+        bool? hasFleet = null;
+        ImmutableArray<string> initiators = [id];
         foreach (var front in fronts.DistinctBy(f => f.BattleId))
         {
             if (front.Limited || front.Commitment <= 0 || day.Blocked(front.RegionId)) continue;
-            var airKey = "air/" + front.BattleId;
-            var seaKey = "sea/" + front.BattleId;
-            var onTime = missions[front.BattleId].Where(g => g.Branch == MilitaryBranch.Land &&
-                (g.Movement == null ||
-                    g.Movement.WaitingDays < 7 && g.Movement.ArrivesOn.DayNumber <= day.Date.DayNumber + 7))
-                .Sum(g => g.Personnel);
-            var active = missions[airKey].Concat(missions[seaKey])
-                .Where(g => g.Mission?.Lift is { Returning: false }).ToArray();
-            if (active.Length == 0 && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
-            // Air and sea selection consume one validated set of paths.
-            var choices = Gateways(id, front, day).ToArray();
-            if (choices.Length == 0 && onTime == 0)
-                day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");
-            foreach (var mode in new[] { "airport", "port" })
+            var (airKey, seaKey) = day.BridgeKeys(front.BattleId);
+            var onTime = missions.GetValueOrDefault(front.BattleId).OnTime;
+            var flight = missions.GetValueOrDefault(airKey).Prior;
+            var voyage = missions.GetValueOrDefault(seaKey).Prior;
+            if (flight == null && voyage == null && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
+            // Rank both modes in a single pass without materializing every
+            // possible receiving terminal for every coalition member.
+            var airports = new Arrival(flight, day.Date);
+            var ports = new Arrival(voyage, day.Date);
+            var any = false;
+            foreach (var entry in Gateways(id, front, day))
             {
-                var air = mode == "airport";
-                var key = air ? airKey : seaKey;
-                var previous = active.FirstOrDefault(g => g.Mission!.BattleId == key)?.Mission!.Lift;
-                var stalled = previous != null && CampaignViability.Stuck(previous, day.Date);
+                any = true;
+                if (entry.Terminal.Mode == "airport") airports.Offer(entry);
                 // Island relief already uses a dedicated ship-to-shore plan.
-                if (!air && (airOnly || !_links.Contains(front.RegionId) || Fleet(force) <= 0)) continue;
-                var best = choices.Where(x => x.Terminal.Mode == mode &&
-                        (air || x.Host != id || !_links.Contains(x.Terminal.RegionId) || x.Road.Length > 0))
-                    .OrderBy(x => x.Terminal.Id == previous?.ReceivingTerminal && x.Road.SequenceEqual(previous.Onward ?? []) ? stalled ? 2 : 0 : 1)
-                    .ThenBy(x => x.Cost).ThenBy(x => x.Terminal.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (best == null) continue;
+                else if (!airOnly && _links.Contains(front.RegionId) && (hasFleet ??= Fleet(force) > 0) &&
+                    (entry.Host != id || !_links.Contains(entry.Terminal.RegionId) || entry.Road.Length > 0)) ports.Offer(entry);
+            }
+            if (!any && onTime == 0) day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");
+            if (airports.Best == null && ports.Best == null) continue;
+            var defending = _owners[front.RegionId] == id ||
+                day.CanReinforce(id, _owners[front.RegionId], front.BattleId);
+            if (airports.Best is { } airport) yield return Bridge(airKey, airport, "Airlift");
+            if (ports.Best is { } port) yield return Bridge(seaKey, port, "Sealift");
+
+            OverseasCampaign Bridge(string key, Gateway best, string operation)
+            {
                 gateways[key] = best;
-                var defending = _owners[front.RegionId] == id ||
-                    day.CanReinforce(id, _owners[front.RegionId], front.BattleId);
-                yield return new OverseasCampaign(key, best.Host, defending ? [] : [id], [], [])
+                return new OverseasCampaign(key, best.Host, defending ? [] : initiators, [], [])
                 {
-                    Operation = air ? "Airlift" : "Sealift",
+                    Operation = operation,
                     LandingBattle = front.BattleId,
                     StagingCountry = best.Host == id ? null : best.Host,
                     StagingRegion = best.Terminal.RegionId,

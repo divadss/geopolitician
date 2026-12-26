@@ -53,7 +53,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
                 var from = map.Names[edge.From];
                 var to = map.Names[edge.To];
                 if (profile.Unit.Personnel == unit.Personnel && !day.Marches!.ChangedSince(from, to, profile.RiverRevision)) continue;
-                var next = day.Marches!.PreferRiver(unit, from, to, legs[(edge.From, edge.To, mode)]!.Value);
+                var next = day.Marches!.PreferRiver(unit, from, to, legs[(edge.From, edge.To, mode)].Leg!.Value);
                 if (next == prior) continue;
                 profile.Crossings[edge] = next;
                 if (!dirty.Contains(edge.To)) dirty.Add(edge.To);
@@ -69,8 +69,8 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         profile.RiverRevision = revision;
         return profile;
     }
-    private readonly Dictionary<(int, int, GroundMobility), JourneyLeg?> legs = new();
-    private readonly Dictionary<int, int[]> graph = new();
+    private readonly Dictionary<(int, int, GroundMobility), (JourneyLeg? Leg, bool River)> legs = new();
+    private Dictionary<int, int[]>? customGraph;
     private readonly FormationRoutes.Graph map = routes.Network;
     private Dictionary<string, HashSet<string>?>? corridors;
     private ILookup<string, string>? clustersByOwner;
@@ -88,30 +88,36 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
 
     private int[] Adjacent(int r)
     {
-        if (graph.TryGetValue(r, out var result)) return result;
+        if (ReferenceEquals(owners, map.Owners)) return map.OwnedNeighbours[r];
+        customGraph ??= [];
+        if (customGraph.TryGetValue(r, out var result)) return result;
         result = map.Adjacent(r).ToArray();
         int length = 0;
         foreach (var n in result)
             if (owners.ContainsKey(map.Names[n])) result[length++] = n;
         if (length != result.Length) Array.Resize(ref result, length);
-        return graph[r] = result;
+        return customGraph[r] = result;
     }
 
     private JourneyLeg? Leg(ArmyFormation group, int source, int destination)
     {
-        var from = map.Names[source];
-        var to = map.Names[destination];
         var mode = group.Mobility ?? GroundMobility.Infantry;
         var key = (source, destination, mode);
         if (!legs.TryGetValue(key, out var value))
-            legs[key] = value = Open(destination) && routes.Leg(group, from, to, day.Date) is { } stage &&
-                openLeg?.Invoke(from, to, stage.Mode) != false ? stage : null;
-        if (value is not { Mode: "Road" or "Rail" or "Foot" } land || day.Marches is not { } board ||
-            !Waterways.Crossings.ContainsKey((from, to)) || !transit(to) || !transit(from)) return value;
+        {
+            var from = map.Names[source];
+            var to = map.Names[destination];
+            if (Open(destination) && routes.Leg(group, source, destination, day.Date) is { } stage &&
+                openLeg?.Invoke(from, to, stage.Mode) != false)
+                value = (stage, stage.Mode is "Road" or "Rail" or "Foot" &&
+                    Waterways.Crossings.ContainsKey((from, to)) && transit(to) && transit(from));
+            legs[key] = value;
+        }
+        if (!value.River || day.Marches is not { } board) return value.Leg;
         var crossings = profiles[mode].Crossings;
         var edge = (key.Item1, key.Item2);
         if (!crossings.TryGetValue(edge, out var crossing))
-            crossings[edge] = crossing = board.PreferRiver(group, from, to, land);
+            crossings[edge] = crossing = board.PreferRiver(group, map.Names[source], map.Names[destination], value.Leg!.Value);
         return crossing;
     }
 
@@ -125,7 +131,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
     internal FormationRoute? Route(ArmyFormation group)
     {
         if (group.RegionId == goal) return new(0, [goal]);
-        if (!Open(map.Ids[goal]) || !owners.ContainsKey(group.RegionId)) return null;
+        if (!Open(map.Ids[goal]) || !owners.ContainsKey(goal) || !owners.ContainsKey(group.RegionId)) return null;
         var profile = Select(group);
         var origin = map.Ids[group.RegionId];
         if (profile.Paths.TryGetValue(origin, out var cached))
@@ -151,9 +157,10 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             corridors?.Clear();
             return;
         }
-        if (!map.Ids.TryGetValue(region, out var id) || !graph.ContainsKey(id) && region != goal) return;
+        if (!map.Ids.TryGetValue(region, out var id)) return;
         foreach (var profile in profiles.Values)
         {
+            if (profile.Field?.Seen(id) != true) continue;
             // Capacity bookings can only increase the cost of entering this
             // region. A path avoiding it remains optimal, including tie order.
             var stale = profile.Stale;
@@ -161,7 +168,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             foreach (var (origin, path) in profile.Paths)
                 if (path != null && path.Regions.Contains(region)) stale.Add(origin);
             foreach (var origin in stale) profile.Paths.Remove(origin);
-            profile.Field?.Changed(id);
+            profile.Field.Changed(id);
         }
     }
 
@@ -308,7 +315,8 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         var start = owners[origin];
         var target = owners[goal];
         var parent = new Dictionary<string, string> { [start] = start };
-        var clusters = clustersByOwner ??= owners.ToLookup(p => p.Value, p => p.Key);
+        var clusters = clustersByOwner ??= ReferenceEquals(owners, map.Owners)
+            ? map.Clusters : owners.ToLookup(p => p.Value, p => p.Key);
         var queue = new Queue<string>();
         queue.Enqueue(start);
         while (queue.TryDequeue(out var country))

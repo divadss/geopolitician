@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using WorldSim.Core;
 
@@ -5,36 +6,79 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
+    private const double FirstRing = .42;
+    private static readonly double SecondRing = Math.Pow(FirstRing, 2);
+
     // One map per observer. Only known combat contacts, activity briefs and
     // friendly positions are inputs. Never consult another government's roster.
-    internal static Dictionary<string, double> Influence(IEnumerable<(string Region, double Value)> sources,
-        Func<string, IEnumerable<string>> neighbours, Func<string, bool> passable)
+    internal sealed class PressureMap : IDisposable
     {
-        var result = new Dictionary<string, double>(StringComparer.Ordinal);
-        var queue = new Queue<(string Id, int Depth)>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (region, value) in sources)
+        private struct Cell
         {
-            seen.Clear();
-            seen.Add(region);
-            queue.Enqueue((region, 0));
-            while (queue.TryDequeue(out var cell))
+            internal double Total;
+            internal int Seen;
+            internal bool Checked, Open;
+        }
+
+        private readonly FormationRoutes.Graph map;
+        private readonly Cell[] cells;
+
+        internal PressureMap(FormationRoutes.Graph map, List<(string Region, double Value)> sources,
+            Func<string, bool> passable)
+        {
+            this.map = map;
+            cells = ArrayPool<Cell>.Shared.Rent(map.Names.Length);
+            Array.Clear(cells, 0, map.Names.Length);
+            var adjacent = new List<int>();
+            int current = 0;
+            foreach (var (region, value) in sources)
             {
-                result[cell.Id] = result.GetValueOrDefault(cell.Id) + value * Math.Pow(.42, cell.Depth);
-                if (cell.Depth == 2) continue;
-                foreach (var next in neighbours(cell.Id))
-                    if (seen.Add(next) && passable(next)) queue.Enqueue((next, cell.Depth + 1));
+                // Off-map units have no links to a front or expansion target.
+                if (!map.Ids.TryGetValue(region, out int origin)) continue;
+                cells[origin].Seen = ++current;
+                cells[origin].Total += value;
+                adjacent.Clear();
+                Spread(origin, value * FirstRing, true);
+                foreach (int next in adjacent) Spread(next, value * SecondRing, false);
+            }
+
+            // Visit the entire first ring before the second. Parallel edges
+            // and multiple approaches credit the shortest distance only once.
+            void Spread(int from, double amount, bool expand)
+            {
+                for (int i = map.Start(from); i < map.End(from); i++)
+                {
+                    int to = map.Targets[i];
+                    ref var cell = ref cells[to];
+                    if (cell.Seen == current || map.Link(i) is { SeaCrossing: true } or { FleetOnly: true }) continue;
+                    cell.Seen = current;
+                    if (!cell.Checked)
+                    {
+                        cell.Open = passable(map.Names[to]);
+                        cell.Checked = true;
+                    }
+                    if (!cell.Open) continue;
+                    cell.Total += amount;
+                    if (expand) adjacent.Add(to);
+                }
             }
         }
-        return result;
+
+        internal double this[string region] => cells[map.Ids[region]].Total;
+        public void Dispose() => ArrayPool<Cell>.Shared.Return(cells);
     }
 
     internal static int Confidence(IntelligenceService? service, string enemy, DateOnly date)
     {
         if (service == null) return 0;
-        var evidence = service.Reports.Where(r => r.Subject == enemy && r.On <= date)
-            .Select(r => r.Confidence * Math.Max(0, 1 - (date.DayNumber - r.On.DayNumber) / 60d))
-            .DefaultIfEmpty().Max();
+        double? best = null;
+        foreach (var report in service.Reports)
+        {
+            if (report.Subject != enemy || report.On > date) continue;
+            var value = report.Confidence * Math.Max(0, 1 - (date.DayNumber - report.On.DayNumber) / 60d);
+            if (best == null || value > best) best = value;
+        }
+        var evidence = best ?? 0;
         return (int)Math.Clamp(.45 * service.Quality + .55 * evidence, 0, 100);
     }
 
@@ -58,10 +102,13 @@ internal sealed partial class FieldOperations
         var cycle = CampaignCommand.Review(force, fronts, state, date, scenario.EventSeed, scenario.Security);
         var service = state.Intelligence?.FirstOrDefault(s => s.CountryId == id);
         var roster = ArmyFormations.For(force.Composition);
-        var sources = new List<(string, double)>();
+        var sources = new List<(string, double)>(fronts.Length + roster.Length);
+        var opponents = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var f in fronts)
         {
-            var confidence = Confidence(service, f.Opponent!, date) / 100d;
+            if (!opponents.TryGetValue(f.Opponent!, out var estimate))
+                opponents[f.Opponent!] = estimate = Confidence(service, f.Opponent!, date);
+            var confidence = estimate / 100d;
             var observed = f.Condition == null ? 0 : f.Contact / (double)Math.Max(500, f.Condition.Engaged);
             var expected = Math.Clamp(observed, 0, 3) * confidence + (1 - confidence);
             sources.Add((f.RegionId, 35 * expected + 15 * (1 - confidence)));
@@ -71,27 +118,30 @@ internal sealed partial class FieldOperations
             .GroupBy(g => g.Mission?.Lift == null ? g.RegionId : g.Mission.RegionId))
             sources.Add((local.Key, -Math.Min(14, local.Sum(g => g.Personnel) / 1800d)));
 
-        var influence = Influence(sources, r => land[r], r => !Blocked(r) &&
-            (owners.GetValueOrDefault(r) == id || fronts.Any(f => f.Opponent == owners.GetValueOrDefault(r))));
-        var orders = new List<FrontOrder>();
+        using var influence = new PressureMap(routes.Network, sources, r => !Blocked(r) &&
+            owners.TryGetValue(r, out var owner) && (owner == id || opponents.ContainsKey(owner)));
+        var orders = new List<FrontOrder>(fronts.Length);
+        var main = previous?.Orders.Where(o => o.Main).Select(o => o.Battle).ToHashSet();
         var air = roster.Any(g => g.Branch == MilitaryBranch.Air && g.Personnel > 0);
         var sea = roster.Any(g => g.Branch == MilitaryBranch.Navy && g.Personnel > 0);
         foreach (var f in fronts)
         {
             var home = day.Controllers.GetValueOrDefault(f.RegionId, owners[f.RegionId]) == id;
-            var confidence = Confidence(service, f.Opponent!, date);
-            var pressure = (int)Math.Clamp(influence.GetValueOrDefault(f.RegionId), 0, 100);
+            var confidence = opponents[f.Opponent!];
+            var pressure = (int)Math.Clamp(influence[f.RegionId], 0, 100);
             var supply = Blocked(f.RegionId) ? 0 : f.Condition?.Delivery ?? .65;
             var value = regions[f.RegionId].MonthlyOutputMillions / Math.Max(1d, regions[hubs[id]].MonthlyOutputMillions);
             var utility = 20 + 30 * f.Urgency + (f.AidRequested > 0 ? 9 : 0) + (home ? 24 : 0) + (f.Objective ? 36 : 0) + 10 * Math.Min(1, value)
                 + (home ? .35 : -.15) * pressure + 16 * supply + 8 * f.Effort
-                + (previous?.Orders.Any(o => o.Battle == f.BattleId && o.Main) == true ? 6 : 0);
+                + (main?.Contains(f.BattleId) == true ? 6 : 0);
             var phase = Decompose(f, home, Blocked(f.RegionId), air, sea);
-            var plan = force.Deployment?.Theatres.FirstOrDefault(t => t.Sectors.Any(s => s.Battle == f.BattleId));
-            if (plan?.Commands?.FirstOrDefault(c => c.MainBattle == f.BattleId) is { } command)
+            var plan = day.Theatre(force.Deployment, f.BattleId);
+            foreach (var command in plan?.Commands ?? [])
             {
+                if (command.MainBattle != f.BattleId) continue;
                 utility += command.Objective == "Reinforce island" ? 14 : 8;
                 if (command.Dispersion > .15 && !home && phase == "Advance" && !f.Objective) phase = "Cover";
+                break;
             }
             if (plan?.Order is { } campaign)
             {
@@ -120,19 +170,26 @@ internal sealed partial class FieldOperations
             var expansion = phase == "Advance" && confidence >= 20
                 ? land[f.RegionId].Where(r => owners.GetValueOrDefault(r) == f.Opponent &&
                     !Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))
-                    .OrderBy(r => influence.GetValueOrDefault(r) - (ports.Contains(r) || airfields.Contains(r) ? 5 : 0))
+                    .OrderBy(r => influence[r] - (ports.Contains(r) || airfields.Contains(r) ? 5 : 0))
                     .ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault() : null;
             orders.Add(new(f.BattleId, f.RegionId, false, phase == "Withdraw" ? 0 : (int)Math.Clamp(utility, 1, 100),
                 confidence, pressure, phase, air && (pressure > 15 || f.Objective || !home), sea && f.Naval, 0, expansion));
         }
-        var sorted = orders.OrderByDescending(o => o.Priority).ThenBy(o => o.Battle, StringComparer.Ordinal).ToArray();
-        double Weight(FrontOrder o) => o.Priority * (o == sorted[0] ? 1.45 : 1);
+        // Distinct battle ids fully order equal priorities. No stable-sort
+        // buffers are needed for countries with hundreds of assignments.
+        orders.Sort(static (a, b) => a.Priority != b.Priority
+            ? b.Priority.CompareTo(a.Priority) : string.CompareOrdinal(a.Battle, b.Battle));
+        var sorted = orders.ToArray();
+        double Weight(FrontOrder o) => o.Priority * (ReferenceEquals(o, sorted[0]) ? 1.45 : 1);
         var total = Math.Max(1, sorted.Sum(Weight));
         var reserve = ReserveSearch.Choose(scenario.EventSeed, date, id, sorted, force.Stores?.Availability ?? 1);
+        var approved = ImmutableArray.CreateBuilder<FrontOrder>(sorted.Length);
+        for (int i = 0; i < sorted.Length; i++)
+            approved.Add(sorted[i] with { Main = i == 0, Share = Weight(sorted[i]) / total });
         return force with
         {
             Command = cycle,
-            Operations = new(date, Math.Clamp(.5 * (reserve + cycle.Reserve), .25, .4), [.. sorted.Select((o, i) => o with { Main = i == 0, Share = Weight(o) / total })])
+            Operations = new(date, Math.Clamp(.5 * (reserve + cycle.Reserve), .25, .4), approved.MoveToImmutable())
         };
 
         bool Withdraw(FormationFront f) => NeedsWithdrawal(f, day.Controllers.GetValueOrDefault(f.RegionId, owners[f.RegionId]) == id);
