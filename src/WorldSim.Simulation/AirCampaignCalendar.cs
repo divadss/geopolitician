@@ -437,10 +437,12 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 if (wing.Missions >= missionLimit || Draw(date, war.Id, "tempo/" + id) >
                     (.26 + .56 * pressure + .002 * wing.Force.Readiness + (id == war.Initiator && war.Chronicle?.Operation?.Posture == "Air" ? .12 : 0)) * (1 - .7 * wing.Account.LossPressure) * (principal ? 1 : .35)) continue;
                 candidates.Clear();
-                var goal = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id)?.Primary;
+                var mandate = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true);
+                var goal = mandate?.Primary;
                 foreach (var c in known)
                 {
-                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region)) continue;
+                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) ||
+                        mandate?.Consent is { Permitted: false } && _owners.GetValueOrDefault(c.Region) != id) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
                     var score = Priority(c, war, goal) + .4 * freshness +

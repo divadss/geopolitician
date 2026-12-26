@@ -99,7 +99,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
                         !countries.TryGetValue(id, out var member)) continue;
                     var decision = !external ? (member.Institutions?.HasState == false ? "Neutral" : "Offered mediation") :
                         Enemies(id, defender) || ConflictingObligation(id) ? Declined :
-                        Decide(member, forces.GetValueOrDefault(id), pact, Affinity(id, defender), d);
+                        Decide(member, forces.GetValueOrDefault(id), pact, Affinity(id, defender), d, date);
                     if (decision == Declined)
                     {
                         var ties = Affinity(id, defender);
@@ -167,7 +167,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
     }
 
-    private string Decide(CountryState member, DefenseState? force, DefensePact pact, double affinity, DisputeState d)
+    private string Decide(CountryState member, DefenseState? force, DefensePact pact, double affinity, DisputeState d, DateOnly date)
     {
         if (member.Institutions?.HasState == false || member.GovernmentSupport < 25 || affinity < -35) return Declined;
         var draw = RandomEventCalendar.Sample(scenario.EventSeed, d.WarSince!.Value, "allied-response",
@@ -176,7 +176,10 @@ internal sealed class CollectiveDefense(Scenario scenario)
             - .35 * (force?.Service?.Weariness ?? 0) + (draw - .5) * 32;
         if (will < 32) return Declined;
         if (will >= 64 && (d.Battles.Length > 0 || OverseasCalendar.CanLift(scenario, member.Id)) && force is { ActivePersonnel: > 0 } &&
-            force.Governance?.CanAuthorize != false && force.Governance?.CanContinue != false)
+            force.Governance?.CanAuthorize != false && force.Governance?.CanContinue != false &&
+            DeploymentAuthorization.Decide(member,
+                member.Institutions?.Government == null ? scenario.Countries.FirstOrDefault(c => c.Id == member.Id)?.Charter : null,
+                date, DeploymentMission.CollectiveDefence) is not { Permitted: false })
             return Military;
         if (will < 42) return "Backed diplomatic consultations";
         if (member.Budget?.PaymentArrears > 0 || draw < .32) return "Economic sanctions";

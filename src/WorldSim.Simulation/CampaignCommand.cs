@@ -46,6 +46,7 @@ internal static class CampaignCommand
 
     internal static bool CanExpand(DisputeState war, DefenseState? force)
     {
+        if (war.Initiator is { } actor && DeploymentAuthorization.Restricted(war, actor)) return false;
         if (force?.Deployment == null) return true;
         var plan = force.Deployment.Theatres.FirstOrDefault(t => t.War == ForcePlanning.Key(war));
         if (plan == null) return true;

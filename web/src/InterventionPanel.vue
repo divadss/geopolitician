@@ -380,7 +380,7 @@ function typeValue(event: Event) {
       </div>
       <label v-if="preview?.declaresWar" class="warn">
         <input v-model="confirmed" type="checkbox">
-        I confirm the start of a diplomatic crisis. If opinion does not improve, {{ name }} will declare war on {{ partner }}.
+        I confirm the start of a diplomatic crisis. If opinion does not improve, {{ name }} may authorize war against {{ partner }}.
       </label>
     </template>
     <p v-if="message" role="status">{{ message }}</p>
@@ -517,7 +517,7 @@ function typeValue(event: Event) {
             <button v-if="paid" class="primary" @click="show('edit')">Another change</button>
             <template v-else>
               <label v-if="preview?.declaresWar" class="warn line"><input v-model="confirmed" type="checkbox">
-                Opinion will fall to −100. I confirm the start of a diplomatic crisis. If the relationship fails to improve, {{ name }} will declare war in a few days on {{ partner }}.
+                Opinion will fall to −100. I confirm the start of a diplomatic crisis. If the relationship fails to improve, {{ name }} may authorize war within a few days against {{ partner }}.
               </label>
               <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Enter a positive whole number of credits.</small>
               <small v-else-if="amount > balance">Short by {{ credits(amount - balance) }}</small>

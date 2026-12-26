@@ -19,7 +19,7 @@ internal sealed partial class OverseasCalendar
             if (war.Battles.Any(b => b.Id == c.PortBattle && b.ClosedOn == null)) return war;
             return war with { Campaign = c with { PortBattle = null, Site = site with { PortObjective = null } } };
         }
-        if (c.LandingBattle == null || busy.Contains(port) || !_links[site.Region].Contains(port) ||
+        if (DeploymentAuthorization.Restricted(war, actor) || c.LandingBattle == null || busy.Contains(port) || !_links[site.Region].Contains(port) ||
             !Harbour(port) || WarStrategyCalendar.Secured(war) || c.SeaBalance <= -.5 ||
             (state.BufferRegions ?? []).Any(r => r == site.Region || r == port) ||
             (state.ContestedControl ?? []).Any(r => r.RegionId == site.Region || r.RegionId == port) ||

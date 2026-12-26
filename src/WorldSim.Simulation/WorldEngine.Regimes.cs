@@ -63,6 +63,7 @@ public sealed partial class WorldEngine
         // changes of government cannot trigger extra accessions abroad.
         var intelligence = (security.Intelligence ?? []).ToDictionary(x => x.CountryId, x => x.Quality);
         var households = CrownCalendar.Shared(world.Countries, _scenario.Countries, date, _scenario.EventSeed);
+        var authorityRegions = AccountingRegions(security);
         var grants = new Dictionary<string, double>();
         foreach (var (index, c) in world.Countries.Index())
         {
@@ -165,13 +166,23 @@ public sealed partial class WorldEngine
                         foreignHead.ExecutiveCycle?.Officeholder.TermStarted ??
                         foreignHead.ParliamentaryOffices?.HeadOfState.InOfficeSince ?? foreignHead.NationalOffice?.InOfficeSince;
             }
+            double need = 0, affected = 0;
+            var known = false;
+            foreach (var region in authorityRegions?[index] ?? _countryRegions[index].RegionIndexes)
+            {
+                if (world.Regions[region].Accounts?.Food is not { Demand: > 0 } food) continue;
+                need += food.Demand;
+                if (food.Nutrition is not { Stage: >= 4, Months: >= 2 } nutrition) continue;
+                affected += food.Demand;
+                known |= nutrition.ReportedStage >= 4 || nutrition.Months >= 5;
+            }
             var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
                 Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
-                intelligence.GetValueOrDefault(c.Id), claims);
+                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

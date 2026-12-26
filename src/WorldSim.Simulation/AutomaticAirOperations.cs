@@ -54,6 +54,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     defender != left && defender != right ||
                     attacker == dispute.Initiator && dispute.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support" ||
                     Cooling(attacker, dispute) ||
+                    DeploymentAuthorization.Restricted(dispute, attacker) && _owners[battle.RegionId] != attacker ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
                     attackingForce.Governance?.CanContinue == false) continue;
                 var mission = ArmyFormations.For(aviation).FirstOrDefault(item =>
@@ -137,7 +138,8 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             {
                 var response = actor == campaign.Defender;
                 var force = forces[actor];
-                if (Cooling(actor, war) || force.Governance?.CanAuthorize == false ||
+                if (Cooling(actor, war) || DeploymentAuthorization.Restricted(war, actor) ||
+                    force.Governance?.CanAuthorize == false ||
                     force.Composition is not { } pool || force.Stores?.Availability < .25) continue;
                 double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, war.Id + "/" + actor, key);
                 if (Draw("raid") >= (.14 + force.Readiness / 450 + .35 * effort) * (response ? 1.25 : 1)) continue;

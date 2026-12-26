@@ -30,6 +30,8 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
     double Threat = 0, double Propaganda = 0, double WarEconomy = 0, double OfficerShortage = 0,
     long OccupationDeaths = 0, long MarchDeaths = 0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DeploymentConsent? Consent { get; init; }
     public DateOnly? ContinueUntil { get; init; }
     public double MilitaryStrain { get; init; }
     public double EconomicStrain { get; init; }

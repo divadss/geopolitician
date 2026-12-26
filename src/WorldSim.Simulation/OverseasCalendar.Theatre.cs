@@ -189,7 +189,7 @@ internal sealed partial class OverseasCalendar
         if (current.Campaign?.Theatre != null || !group.Skip(1).Any()) return current;
         double Capacity(DisputeState war)
         {
-            if (war.Initiator is not { } id || WarStrategyCalendar.Paused(war) ||
+            if (war.Initiator is not { } id || WarStrategyCalendar.Paused(war) || DeploymentAuthorization.Restricted(war, id) ||
                 !forces.TryGetValue(id, out var f) || f.Governance?.CanAuthorize == false ||
                 !_ports[id].Any(t => t.Mode == "port" && !t.Caspian)) return 0;
             return Fleet(f);
@@ -219,7 +219,7 @@ internal sealed partial class OverseasCalendar
                 leaders[c.Id] != d.Id || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
             var battles = d.Battles.ToBuilder();
             var reserved = new HashSet<string>();
-            var leadUnavailable = Fleet(forces[actor]) <= 0;
+            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor);
             var orders = ImmutableArray.CreateBuilder<ExpeditionCommand>();
             var partners = d.Members().Where(m => m.Ally == actor && c.Initiators.Contains(m.CountryId))
                 .OrderByDescending(m => m.JointDeclaration).ThenBy(m => m.CountryId, StringComparer.Ordinal).ToArray();
@@ -232,7 +232,7 @@ internal sealed partial class OverseasCalendar
                 {
                     leadUnavailable = true;
                     coast = partners.Where(m => m.JointDeclaration && forces.TryGetValue(m.CountryId, out var partner) &&
-                        Fleet(partner) > 0 && partner.Governance?.CanAuthorize != false)
+                        Fleet(partner) > 0 && partner.Governance?.CanAuthorize != false && !DeploymentAuthorization.Restricted(d, m.CountryId))
                         .Select(m => Select(m.CountryId, null)).FirstOrDefault(candidate => candidate != null);
                 }
                 if (coast == null) continue;
@@ -248,7 +248,8 @@ internal sealed partial class OverseasCalendar
                 {
                     // A support contingent stays with the main landing unless it has
                     // its own mandate, embarkation facilities and an independent fleet.
-                    if (!partner.JointDeclaration && WarEffort.Level(d) < .6 ||
+                    if (DeploymentAuthorization.Restricted(d, country) ||
+                        !partner.JointDeclaration && WarEffort.Level(d) < .6 ||
                         force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
                         force.ActivePersonnel is not >= 15000 || Fleet(force) < 1 ||
                         force.ApprovedMonthlyBudget is not > 0 || force.Composition?.Formations?.Any(g =>
@@ -282,7 +283,7 @@ internal sealed partial class OverseasCalendar
                 }
                 if (date.Day != 1 || WarEffort.Pressure(d) < .6 || WarStrategyCalendar.Secured(d) ||
                     d.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == country) is not
-                    { Left: null, Support: >= 30, Exhaustion: < 60 } policy ||
+                    { Left: null, Support: >= 30, Exhaustion: < 60, Consent: not { Permitted: false } } policy ||
                     forces[country] is not { ApprovedMonthlyBudget: > 0, ActivePersonnel: > 0 } army ||
                     army.Governance?.CanAuthorize == false || army.Governance?.CanContinue == false) continue;
                 var primary = country == actor ? main.LandingBattle : orders.First(o => o.Country == country).Battle;
@@ -374,7 +375,8 @@ internal sealed partial class OverseasCalendar
                 if (force.Governance?.CanContinue == false) return Wait("No authority");
                 if (force.Composition == null || Fleet(force) <= 0) return Wait("Fleet unavailable");
                 var mandate = history.Strategy?.Members.FirstOrDefault(m => m.Country == country && m.Left == null);
-                if (mandate is { LowSupportMonths: >= 2, OpenToPeace: true }) return Wait("No offensive mandate");
+                if (mandate is { Consent.Permitted: false } or { LowSupportMonths: >= 2, OpenToPeace: true })
+                    return Wait("No offensive mandate");
                 var prior = d.Battles.Where(b => b.RegionId == region).ToArray();
                 var last = prior.MaxBy(b => b.OpenedOn);
                 var retry = last?.ClosedOn is { } end && (theatre.ReadyOn == null || theatre.ReadyOn <= end);

@@ -35,7 +35,7 @@ internal sealed partial class FieldOperations
         var actor = war.Initiator!;
         var enemy = actor == war.SideA ? war.SideB : war.SideA;
         var policy = war.Chronicle!.Strategy!.Members.First(m => m.Country == actor && m.Left == null);
-        if (policy.Support < 35 || policy.Exhaustion >= 60 || policy.Primary.Goal is "Defend territory" or "Protect ally" ||
+        if (policy.Consent is { Permitted: false } || policy.Support < 35 || policy.Exhaustion >= 60 || policy.Primary.Goal is "Defend territory" or "Protect ally" ||
             state.Defense.FirstOrDefault(d => d.CountryId == actor) is not
             { ActivePersonnel: > 0, ApprovedMonthlyBudget: > 0, Readiness: >= 35 } force ||
             force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||

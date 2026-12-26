@@ -159,11 +159,11 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var cost = (reach ? shared ? 2 : 5 : 8) + (1 - supply) * 12 + Math.Min(8, Debt(government) / 20);
         var resolve = (government.GovernmentSupport - 50) * .08 +
             (50 - (government.Politics?.Power?.Competition ?? 50)) * .05;
-        return Points(Assessment(actor, other, reach, state, forces, date) + benefit - cost + resolve);
+        return Points(Assessment(actor, other, reach, state, forces, date, government) + benefit - cost + resolve);
     }
 
     internal double Assessment(string actor, string other, bool reach, SecurityState state,
-        Dictionary<string, DefenseState> forces, DateOnly date)
+        Dictionary<string, DefenseState> forces, DateOnly date, CountryState? government = null)
     {
         var allies = state.DefensePacts ?? [];
         int Backing(string id) => allies.Where(p => p.DissolvedOn == null && p.Since <= date && p.Members.Contains(id)).SelectMany(p => p.Members)
@@ -171,6 +171,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         // Misjudgements persist through repeated weekly meetings. Limited intelligence
         // increases the range in either direction.
         var quality = Quality(state, actor, other);
+        if (government != null) quality = DeploymentAuthorization.ReportQuality(quality, government);
         var margin = (100 - quality) * .55;
         var quarter = new DateOnly(date.Year, 1 + 3 * ((date.Month - 1) / 3), 1);
         return Points(Feasibility(forces.GetValueOrDefault(actor), forces.GetValueOrDefault(other), reach,
@@ -206,7 +207,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         members[war.SideA] = war.SideA;
         members[war.SideB] = war.SideB;
         if (!due && prior != null && prior.Members.Count(p => p.Left == null) == members.Count &&
-            prior.Members.All(p => p.Left != null || members.GetValueOrDefault(p.Country) == p.Side)) return war;
+            prior.Members.All(p => p.Left != null || members.GetValueOrDefault(p.Country) == p.Side &&
+                !DeploymentAuthorization.Due(countries[p.Country], p.Consent, date))) return war;
         var mandates = ImmutableArray.CreateBuilder<WarMandate>();
         var declarations = war.Partners ?? [];
         var conflict = war.ActiveWarId ?? war.Id;
@@ -256,6 +258,10 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var attack = side == war.Initiator;
             var partner = id != side;
             var joint = declarations.Any(p => p.CountryId == id && p.JointDeclaration);
+            var mission = attack ? DeploymentMission.Expedition :
+                partner ? DeploymentMission.CollectiveDefence : DeploymentMission.Defence;
+            ConstitutionalRules? OpeningLaw() => govt.Institutions?.Government == null ?
+                scenario.Countries.FirstOrDefault(c => c.Id == id)?.Charter : null;
             var regime = govt.Politics?.Power?.Regime;
             var allies = members.Count(p => p.Value == side) - 1;
             var invaded = latest.Any(b => b.Administrator == id && b.ActiveDays > 0 &&
@@ -273,7 +279,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             {
                 var border = neighbours[id].Any(n => members.GetValueOrDefault(n) == enemy);
                 var lift = OverseasCalendar.CanLift(scenario, id);
-                var feasible = Assessment(id, enemy, border || main != null || naval || lift, state, forces, date);
+                var feasible = Assessment(id, enemy, border || main != null || naval || lift, state, forces, date, govt);
                 var existential = !attack && !partner && (Microstates.Invaded(war) ||
                     Strength(rival) > Math.Max(1, Strength(force)) * 6 && main != null);
                 var grievance = war.Politics?.Cause ?? "";
@@ -311,9 +317,26 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     new WarObjective(objective, objective is "Territorial control" or "Resource access" or "Unification" ? region : null, priority, 0)
                     { StartDays = history.Days, StartSeaDays = history.SeaContactDays },
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
-                    Minimum: 50 + priority * .3, PrestigeCost: priority * .15);
+                    Minimum: 50 + priority * .3, PrestigeCost: priority * .15)
+                {
+                    Consent = id == war.Initiator && war.OpeningConsent is { Permitted: true } authorization
+                        ? authorization : DeploymentAuthorization.Decide(govt, OpeningLaw(), date, mission)
+                };
                 mandates.Add(entry);
                 continue;
+            }
+            var consent = entry.Consent;
+            if (DeploymentAuthorization.Due(govt, consent, date))
+            {
+                consent = DeploymentAuthorization.Decide(govt, OpeningLaw(), date, mission,
+                    consent, entry.Support, entry.Exhaustion, entry.Primary.Progress);
+                if (consent != null && (consent.Status != entry.Consent?.Status || consent.Basis != entry.Consent?.Basis))
+                    events.Add(new($"{date:yyyyMMdd}/authorization/{conflict}/{id}", "war_consent", date, id,
+                        null, consent.Permitted ? "Deployment authorized" : "Deployment authorization withdrawn",
+                        consent.Basis.ToString(), null, PartnerCountryId: enemy));
+                entry = consent is { Permitted: false }
+                    ? entry with { Consent = consent, OpenToPeace = true, Position = "Mandate lost", ContinueUntil = null }
+                    : entry with { Consent = consent };
             }
             if (!due) { mandates.Add(entry); continue; }
 
@@ -415,8 +438,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var tolerance = Math.Clamp(.35 + .4 * threat + .25 * govt.GovernmentSupport / 100 - .2 * fatigue / 100, .15, 1);
             var divergence = partner && !invaded ? (1 - threat) * (1 - progress / 100) * (1 + stalled / 12d) : 0;
             var dependency = (capacity?.AidShare ?? 0) * (1 - (force?.Sustainment?.ShellCoverage ?? 1));
+            var politicalCost = DeploymentAuthorization.CasualtyPressure(govt, threat, fatigue);
             var support = Points(.8 * entry.Support + .2 * govt.GovernmentSupport + .08 * optimism + .035 * radical +
-                (invaded ? 2 : 0) + propaganda * (2.5 - .045 * losses - .02 * civilians) - .055 * fatigue - .035 * losses * (1.55 - tolerance)
+                (invaded ? 2 : 0) + propaganda * (2.5 - .045 * losses - .02 * civilians) - .055 * fatigue - .035 * losses * (1.55 - tolerance) * politicalCost
                 - Math.Min(1.6, stalled * .07) - Math.Min(2, divergence) - 3 * dependency - 2 * (capacity?.Friction ?? 0));
             var operation = id == war.Initiator ? history.Operation : null;
             if (operation is { IdleDays: >= 14 } && !invaded)
@@ -471,7 +495,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 events.Add(new($"{date:yyyyMMdd}/mandate/{conflict}/{id}", "war_objective", date, id, revised.Region,
                     "War aims revised", revised.Goal, null, PartnerCountryId: enemy));
             }
-            var quality = Quality(state, id, enemy);
+            var quality = DeploymentAuthorization.ReportQuality(Quality(state, id, enemy), govt);
             var bias = (Draw(conflict + id, entry.Joined, "campaign bias") - .5) * .32 +
                 (Draw(conflict + id, date, "field reports") - .5) * .23;
             var perceived = Points(progress + (100 - quality) * bias + optimism * .55);
@@ -485,7 +509,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 (support < 25 || fatigue >= 32 || force?.Governance?.CanAuthorize == false) &&
                 (primary.Goal != "Maritime dominance" || balance <= 0);
             var lowSupport = support < 20 ? entry.LowSupportMonths + 1 : 0;
-            var lostMandate = LostMandate(attack, revised.Goal == "National survival", lowSupport,
+            var lostMandate = consent is { Permitted: false } && !invaded ||
+                LostMandate(attack, revised.Goal == "National survival", lowSupport,
                 threat, progress, stalled, fatigue);
             // Co-belligerents review their own objectives when their sponsor
             // can no longer sustain an offensive. Formal joint peace still
@@ -559,7 +584,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 MilitaryStrain = strain,
                 EconomicStrain = Points(.5 * contraction + .5 * finances),
                 PoliticalStrain = Points(.5 * instability + .5 * (100 - support)),
-                ContinueUntil = force?.Governance?.CanContinue == false || fatigue >= 75 || support < 35 ||
+                ContinueUntil = consent is { Permitted: false } || force?.Governance?.CanContinue == false || fatigue >= 75 || support < 35 ||
                     entry.Left != null || progress >= 95 ? null :
                     force?.Governance?.CanAuthorize != false ? date.AddDays(Math.Min(120, DateOnly.MaxValue.DayNumber - date.DayNumber)) : entry.ContinueUntil,
                 Optimism = optimism,

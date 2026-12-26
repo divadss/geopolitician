@@ -1236,6 +1236,8 @@ public sealed partial class WorldEngine
                         NationalPlanning.TransferFactor(state.Countries[index]),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };
+            if (state.Countries[index].Institutions is { HasState: true, UsesMoney: true, Government.Emergency: not null } system)
+                plan = EmergencyProtocol.Relief(plan, system.Government, month);
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
                 plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index], state.Countries[index].Maturities, imf.Contains(country.Id));
             if (_scenario.Id == "world-2000" && PetroleumEconomy.Profile(country.Id) != null && regions.Length > 0)

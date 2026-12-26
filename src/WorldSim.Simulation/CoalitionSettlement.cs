@@ -26,7 +26,8 @@ internal static class CoalitionSettlement
             if (p.LeftOn != null || p.On >= date) continue;
             var government = countries[p.CountryId];
             var force = forces.GetValueOrDefault(p.CountryId);
-            var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
+            var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false ||
+                DeploymentAuthorization.Restricted(war, p.CountryId) && !DefendingHome(war, p.CountryId, date);
             if (!lostMandate && scheduleSeed is { } seed && date.Day != ReviewDay(seed, war, p.CountryId, date)) continue;
             var age = date.DayNumber - p.On.DayNumber;
             var fatigue = force?.Service?.Weariness ?? 0;
