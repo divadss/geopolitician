@@ -62,6 +62,15 @@ Pro tuto část voličů se dosah strany mění s odmocninou velikosti základny
 
 [Místní a regionální volby](local-elections.md) mají samostatný kalendář. Obecní a regionální hlasování se do statistiky celostátních voleb nezapočítává.
 
+## Prezidentská volba navázaná na sněmovnu
+
+U obou způsobů se nejprve uzavírá volba zákonodárného sboru. Zrušený výsledek neobnoví mandát prezidenta. Přijetí nové ústavy ukončí původní postup i rozpracovanou nominaci. Samostatnou volbu prezidenta systém ve stejné době nevyhodnotí podruhé.
+
+- V **Guyaně** [článek 177 ústavy](https://parliament.gov.gy/documents/documents-laid/9249-constitution_of_guyana_1980.pdf#page=81) spojuje kandidaturu na prezidenta s kandidátní listinou. Vítězí označená listina s nejvyšším součtem hlasů. Pořadí podle počtu křesel může být jiné. Při shodě rozhodne los. [Výchozí volby](https://data.ipu.org/election-summary/HTML/2135_97.htm) proběhly v prosinci 1997. [Článek 70](https://parliament.gov.gy/documents/documents-laid/9249-constitution_of_guyana_1980.pdf#page=26) vymezuje pětileté období. [Pozdější změna článku 90](https://staging.ccj.org/wp-content/uploads/2023/03/2018_CCJ_17_AJ.pdf#page=19) se do výchozího světa automaticky nepřebírá.
+- Na **Kiribati** [články 32 až 35 ústavy](https://www.constituteproject.org/constitution/Kiribati_1995) spojují přímou volbu s nominací tří až čtyř poslanců. Pro [období kolem roku 2000](https://www.rangevoting.org/ReillySCSS.pdf#page=13) používá hra při více zájemcích pořadí se čtyřmi, třemi, dvěma a jedním bodem. Při přímém hlasování rozhoduje prostá převaha hlasů. Jeden držitel může úřad vykonávat nejvýše třikrát. Stejnou stranu potom může zastupovat jiný poslanec. Výchozí politická příslušnost a druhé období vycházejí z [přehledu IPU](https://data.ipu.org/election-summary/HTML/2169_98.htm) a [prezidentské volby z listopadu 1998](https://en.wikipedia.org/wiki/1998_Kiribati_presidential_election). Při [ztrátě důvěry](https://www.president.gov.ki/government-of-kiribati/cabinet.html) musí návrh podpořit většina celé sněmovny. Následuje dočasná správa a nové volby obou institucí.
+
+Model pracuje s příslušností, počtem způsobilých mandátů a odlišnými kandidaturami uvnitř jedné skupiny. Při změně držitele se počítání období obnoví. Hra nesleduje individuální kariéry po odchodu z úřadu. Zastoupení jmenovaných členů a členů z titulu funkce v souhrnné položce je z nominace vyřazeno. Složení kandidátek, šedesátidenní příprava přímé volby, rozřešení rovnosti při nominaci a opakování nerozhodného přímého hlasování po dvou týdnech jsou zjednodušené předpoklady. Podrobnější [právní rozbor](https://radar.brookes.ac.uk/radar/file/b9778f10-23ec-423e-8210-300045fd00c4/1/Kiribati%20Report.pdf#page=4) popisuje také vývoj nominačního systému.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

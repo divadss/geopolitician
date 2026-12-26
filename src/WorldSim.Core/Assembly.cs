@@ -30,6 +30,9 @@ public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffil
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Wings { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Appointed { get; init; }
 }
 
 public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictionary<string, int> Seats,
@@ -106,6 +109,12 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PremierContest? Premier { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public NominationBallot? Nomination { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LinkedResult? PresidentialResult { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public InvestitureResult? Investiture { get; init; }

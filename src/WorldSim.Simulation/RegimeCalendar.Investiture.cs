@@ -11,6 +11,13 @@ internal static partial class RegimeCalendar
             var rules = g.Charter;
             if (rules == null || g.Suspended || g.Level == RegimeState.Closed ||
                 g.NewConstitution && g.PartyTerms == 0) return;
+            if (rules.Representation?.Presidency is { } joint && !g.NewConstitution)
+            {
+                // Both elections are settled by the daily calendar. Monthly
+                // review may repair an old snapshot but cannot elect again.
+                g = LinkedElectionCalendar.Align(result, def, g, joint, date);
+                return;
+            }
             var votes = result.Assembly;
             var parliamentary = rules.Head == HeadSelection.Parliament;
             // Supplement missing calendars only. Direct elections with a dedicated

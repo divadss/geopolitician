@@ -409,7 +409,7 @@ public sealed partial class WorldEngine
                 if (!electionDue && !civicDue && !institutionsDue) continue;
 
                 electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>();
-                var current = electionDue ? ElectionCalendar.Advance(previous, definition, date, electionEvents) : previous;
+                var current = electionDue ? ElectionCalendar.Advance(previous, definition, date, electionEvents, seed: _scenario.EventSeed) : previous;
                 if (institutionsDue) current = _institutions[index].Advance(current, date, electionEvents);
                 if (civicDue) current = current with { Safety = safety!.Advance(previous.Safety!, date, electionEvents) };
                 if (!ReferenceEquals(previous, current))
@@ -1055,7 +1055,7 @@ public sealed partial class WorldEngine
                 CrisisInvestmentRisk = investmentRisk,
             };
             // Legislative ballots use the approval available before the accounting period closes.
-            if (hasState) updated = ElectionCalendar.Advance(updated, definition, date, notices, previous.GovernmentSupport);
+            if (hasState) updated = ElectionCalendar.Advance(updated, definition, date, notices, previous.GovernmentSupport, _scenario.EventSeed);
             if (randomEvents?.Get("presidentialSuccession", index).Cause is { } succession)
                 updated = ExecutiveCalendar.Succeed(updated, definition, date, succession, notices);
             var closed = hasState ? CloseCountry(updated, date, nominal, ratio, incomeTax, salesTax, budget, definition.Fiscal is null)

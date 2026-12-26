@@ -33,6 +33,9 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     public LocalBallots? Local { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkedPresidency? Presidency { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DirectPremierLaw? Premier { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -50,6 +53,7 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     internal void Validate(string id, ConstitutionalRules charter)
     {
         Local?.Validate(id);
+        Presidency?.Validate(id, charter);
         if (Method != null && string.IsNullOrWhiteSpace(Method) ||
             Threshold is < 0 or > 100 || Upper is < 0 or > 5000 ||
             MajorityCorrection && Method != "Transferable vote" ||

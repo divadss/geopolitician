@@ -58,7 +58,13 @@ export interface ConstitutionalReport {
     formationDays: number; stage: 'Poll' | 'Runoff' | 'Formation' | null; due: string | null
     first: string | null; second: string | null
   } | null
-  mandate?: { years: number; limit: number | null; next: string | null; acting: boolean; round: number; votes: number } | null
+  mandate?: {
+    years: number; limit: number | null; next: string | null; acting: boolean; round: number; votes: number
+    joint?: {
+      terms: number; confidenceDissolves: boolean; nominees: string[]
+      result?: { date: string; votes: number; total: number; candidates: number } | null
+    }
+  } | null
   legislature?: {
     stalledMonths: number; budgetMonths: number; appropriations: string; dissolved?: string | null
     lastRejection?: string | null; dispute?: string | null; caretakerUntil?: string | null

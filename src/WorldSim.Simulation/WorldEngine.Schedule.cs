@@ -105,6 +105,7 @@ public sealed partial class WorldEngine
                         Schedule(c.NextElection);
                         Schedule(c.Institutions?.Government?.Presidency?.Next);
                         Schedule(c.Assembly?.Premier?.Due);
+                        Schedule(c.Assembly?.Nomination?.Due);
                         if (c.ExecutiveCycle is { } cycle) Schedule(ExecutiveCalendar.NextChange(cycle));
                         if (c.ParliamentaryOffices is { } offices)
                             Schedule(ParliamentaryCalendar.NextHeadOfStateTerm(offices, _scenario.Countries[i].ParliamentaryProfile));

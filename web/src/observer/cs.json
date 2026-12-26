@@ -5489,5 +5489,18 @@
   "Last regional election": "Poslední regionální volby",
   "Municipal leadership": "Vedení obcí",
   "Regional leadership": "Vedení regionu",
-  "Vote postponed since": "Volby odloženy od"
+  "Vote postponed since": "Volby odloženy od",
+  "Candidates nominated by parliament": "Kandidáti navržení parlamentem",
+  "Loss of confidence": "Vyslovení nedůvěry",
+  "New legislative and presidential elections": "Nové parlamentní a prezidentské volby",
+  "New presidential ballot required": "Prezidentské hlasování se musí opakovat",
+  "Popular election after parliamentary nomination": "Přímá volba z kandidátů navržených parlamentem",
+  "Presidency decided by list votes": "Prezident podle hlasů pro kandidátní listinu",
+  "Presidency vacated after loss of confidence": "Po vyslovení nedůvěry se uvolnil úřad prezidenta",
+  "Presidential candidates nominated": "Parlament navrhl kandidáty na prezidenta",
+  "Terms served": "Počet funkčních období",
+  "The assembly could not produce a valid presidential ballot.": "Parlamentu se nepodařilo zajistit platnou volbu prezidenta.",
+  "The national ballot did not produce a unique winner.": "V celostátním hlasování se nepodařilo určit jediného vítěze.",
+  "The presidential mandate was decided by popular vote.": "O prezidentském mandátu rozhodli voliči.",
+  "Winning presidential vote": "Hlasy pro vítěze prezidentské volby"
 }
