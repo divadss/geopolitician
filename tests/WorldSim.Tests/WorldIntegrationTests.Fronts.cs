@@ -313,7 +313,7 @@ public sealed partial class WorldIntegrationTests
         var front = new FormationFront("front", region, country, .535, false, true, Reinforce: true);
         var order = new CampaignOrder(date, date, phase, 533, 0, 0, 0, 0, null);
         var theatre = new TheatreBudget("war", "Major", 535, 535, 0, [new(front.BattleId, 535)], 0, null);
-        int Dispatch(FormationFront request, CampaignOrder command, int committed = 2)
+        int Dispatch(FormationFront request, CampaignOrder command, int committed = 2, int capacity = 1000)
         {
             var guard = new ArmyFormation("guard", origin, MilitaryBranch.Land, 1000 - committed);
             var scouts = new ArmyFormation("scouts", region, MilitaryBranch.Land, committed, HomeRegionId: origin,
@@ -323,7 +323,7 @@ public sealed partial class WorldIntegrationTests
                 ActivePersonnel = 1000,
                 ApprovedMonthlyBudget = 10,
                 Composition = ArmyFormations.Apply(initial.Composition!, [guard, scouts], date),
-                Deployment = new(0, 0, 0, 535, [theatre with { Order = command }]),
+                Deployment = new(0, 0, 0, 535, [theatre with { Order = command }], MovementCapacity: capacity),
                 Operations = null
             };
             var traffic = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
@@ -331,15 +331,50 @@ public sealed partial class WorldIntegrationTests
                 ImmutableArray.CreateBuilder<WorldEvent>(), traffic, null);
             var units = ArmyFormations.For(after.Composition!);
             Assert.Equal(1000, units.Sum(g => g.Personnel));
+            Assert.Equal(committed, units.Single(g => g.Id == "scouts").Personnel);
+            Assert.InRange(DeploymentLogistics.Dispatched(units, date), 0, capacity);
             return units.Where(g => g.Mission?.BattleId == front.BattleId && g.Movement != null).Sum(g => g.Personnel);
         }
         Assert.Equal(533, Dispatch(front, order));
+        Assert.Equal(0, Dispatch(front, order, capacity: 0));
+        Assert.Equal(100, Dispatch(front, order, capacity: 115));
         Assert.Equal(0, Dispatch(front, order, 534));
         Assert.Equal(0, Dispatch(front, order with { Phase = "Reorganize" }));
         Assert.Equal(0, Dispatch(front, order with { Shortfall = 0 }));
         Assert.Equal(0, Dispatch(front with { Principal = false }, order));
         Assert.Equal(0, Dispatch(front with { Reinforce = false }, order));
         Assert.Equal(0, Dispatch(front with { Limited = true }, order));
+    }
+
+    [Fact]
+    public void ZeroTransportStillAllowsTheGarrisonToDefendAndWithdrawnTroopsToReturn()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var date = world.Date;
+        var initial = state.Defense.Single(d => d.CountryId == "IND");
+        var deployments = new FormationDeployments(Scenario, new FormationNetwork([new("IN-PB", "IN-RJ")]));
+        var front = new FormationFront("defence", "IN-PB", "IND", .5, false, false);
+        var guard = new ArmyFormation("guard", "IN-PB", MilitaryBranch.Land, 80);
+        var reserve = new ArmyFormation("reserve", "IN-RJ", MilitaryBranch.Land, 200);
+        var recalled = new ArmyFormation("recalled", "IN-PB", MilitaryBranch.Land, 30, HomeRegionId: "IN-RJ");
+        var force = initial with
+        {
+            ActivePersonnel = 310,
+            ApprovedMonthlyBudget = 10,
+            Composition = ArmyFormations.Apply(initial.Composition!, [guard, reserve, recalled], date),
+            Deployment = new(0, 0, 0, 155, [], MovementCapacity: 0),
+            Operations = null
+        };
+        var traffic = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var after = deployments.Advance(force, state, [front], true, date,
+            ImmutableArray.CreateBuilder<WorldEvent>(), traffic, null);
+        var units = ArmyFormations.For(after.Composition!);
+        Assert.Equal(front.BattleId, units.Single(g => g.Id == "guard").Mission?.BattleId);
+        Assert.Equal(MarchPurpose.Return, units.Single(g => g.Id == "recalled").Movement?.Purpose);
+        Assert.Null(units.Single(g => g.Id == "reserve").Movement);
+        Assert.Equal(0, DeploymentLogistics.Dispatched(units, date));
+        Assert.Equal(310, units.Sum(g => g.Personnel));
     }
 
     [Fact]

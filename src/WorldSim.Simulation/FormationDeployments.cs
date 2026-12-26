@@ -26,8 +26,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         // Reserve a share only for columns ready to load. After ground
         // dispatch, transport may also use any remaining daily allowance.
         int? groundLimit = null;
-        int GroundLimit(DeploymentLogisticsPolicy logistics)
+        int GroundLimit(DeploymentLogisticsPolicy? logistics)
         {
+            // A legacy roster can outlive its transport policy. An explicit
+            // allocation still limits departures, even when it is zero.
+            if (logistics == null) return force.Deployment?.MovementCapacity ?? int.MaxValue;
             if (groundLimit is { } cached) return cached;
             var limit = DeploymentLogistics.MovementLimit(force, logistics, date);
             var loading = (composition.Formations ?? []).Where(g => g.Mission?.Lift is
@@ -288,7 +291,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 holding = staging?.Key == stage.BattleId && (staging.Region == stage.RegionId || staging.Additional.Contains(stage.RegionId)) ||
                     next.BattleId != null && group.Movement != null || campaigns?.Any(c => c.Defender == other && c.Initiators.Contains(force.CountryId) ||
                         c.Initiators.Contains(other) && c.Defender == force.CountryId) == true;
-                if (group.Movement == null && next.BattleId != null && policy != null &&
+                if (group.Movement == null && next.BattleId != null && group.RegionId != next.RegionId &&
+                    (policy != null || scenario.GlobalCalibration && force.Deployment != null) &&
                     DeploymentLogistics.Dispatched(groups, date) + group.Personnel * DeploymentLogistics.Load(group) >
                     GroundLimit(policy))
                 {
@@ -621,7 +625,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var support = Math.Floor(free * weight / pendingWeight);
                 var transport = double.PositiveInfinity;
                 pendingWeight -= weight;
-                if (policy != null && scenario.GlobalCalibration && (force.Deployment != null || front.ActiveDays >= 14 && !front.Limited))
+                if (scenario.GlobalCalibration && (force.Deployment != null || policy != null && front.ActiveDays >= 14 && !front.Limited))
                 {
                     // Established routes carry more daily supplies, but a reinforcement wave
                     // still shares the ordinary movement budget with the other columns.
