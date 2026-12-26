@@ -74,7 +74,9 @@ internal sealed partial class ConflictRecoveryCalendar
                     if (m.Country != cohort.CountryId) continue;
                     members[i] = m with
                     {
-                        Killed = m.Killed + n, Wounded = m.Wounded - n, DiedOfWounds = m.DiedOfWounds + n,
+                        Killed = m.Killed + n,
+                        Wounded = m.Wounded - n,
+                        DiedOfWounds = m.DiedOfWounds + n,
                         TransportDeaths = m.TransportDeaths + (cohort.Origin == "transport" ? n : 0),
                         BaseDeaths = m.BaseDeaths + (cohort.Origin == "base" ? n : 0),
                         OccupationDeaths = m.OccupationDeaths + (cohort.Origin == "occupation" ? n : 0),
