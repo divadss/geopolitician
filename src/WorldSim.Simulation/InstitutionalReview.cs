@@ -94,7 +94,8 @@ internal static class InstitutionalReview
         var capital = c.EconomyReport is { } e && e.Industries.Any() ? e.Industries.Average(i => i.Concentration) : 0;
         var corruption = power.Corruption / 100;
         var industry = capital * (.25 + .75 * institutions.Practice.Ownership.Industry.Private);
-        var concentration = industry * (1 + corruption + power.Patronage / 100);
+        var interests = power.Interests;
+        var concentration = industry * (1 + corruption + power.Patronage / 100) + (interests?.Capture ?? 0);
         var fragmented = g.Authority == RegimeState.Collapse;
         var partyState = g.Authority == "Single-party state" || charter.Executive == ExecutiveModel.Party;
         var personal = g.Committee?.Basis is LeadershipBasis.Personal or LeadershipBasis.Family ||

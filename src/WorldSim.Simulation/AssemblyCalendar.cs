@@ -107,7 +107,8 @@ internal static class AssemblyCalendar
                 FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
             var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             if (state.Politics is { } politics && politics.Parties.Any(p => p.Id == available[0]))
-                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id);
+                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id,
+                    (state.Institutions?.Government?.Charter ?? definition.Charter)?.Procedure.NegativeConfidence);
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
                 appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
                 ? appointed
@@ -172,7 +173,9 @@ internal static class AssemblyCalendar
         if (events is null || state.Assembly is not { Confidence: { } agreement } assembly || agreement.EffectiveOn != date) return;
 
         const string type = "confidence_agreement";
-        var parties = agreement.Parties.Select(id => definition.Assembly!.Parties[id].Name);
+        var parties = agreement.Parties.Select(id =>
+            state.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
+            definition.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? "Independent");
         events.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "Confidence and supply agreement takes effect",
             $"{string.Join(", ", parties)} agreed to support the government on confidence and supply.",

@@ -287,7 +287,7 @@ internal static class PoliticalBallots
     }
 
     internal static (string[] Cabinet, ConfidenceAgreement? Confidence, int Delay, bool Tolerated) Negotiate(
-        PoliticalLife life, AssemblyState chamber, string[] ranked, int majority, string? country = null)
+        PoliticalLife life, AssemblyState chamber, string[] ranked, int majority, string? country = null, bool? negative = null)
     {
         var parties = life.Parties.ToDictionary(p => p.Id);
         var eligible = ranked.Where(id => parties.TryGetValue(id, out var p) && p.Admitted &&
@@ -310,7 +310,7 @@ internal static class PoliticalBallots
                 (chamber.Cabinet?.Contains(a) == true && chamber.Cabinet.Contains(b) ? 3 : 0);
         }
 
-        if (Folketing.Negative(country))
+        if (negative ?? Folketing.Negative(country))
         {
             // A party may tolerate a cabinet without voting for its budget.
             foreach (var lead in eligible)

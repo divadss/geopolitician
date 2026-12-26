@@ -122,6 +122,14 @@ internal static class PoliticalDirection
         var checks = Unit((axes.ExecutiveChecks + axes.CivilLiberties + (g?.Resilience ?? 50)) / 300);
         var room = Unit((axes.CivilLiberties + axes.Competition + axes.ExecutiveChecks - 300 * intent.Democracy) / 95);
         var pressure = veto ? 0 : Unit(room * hostility * power * (1.22 - .8 * checks) * (mandate ? 1.28 : 1));
+        // Independent regional and judicial power can delay executive capture.
+        // Already captured institutions cannot exercise their nominal veto.
+        if (g?.Influence is { } oversight && pressure > 0)
+        {
+            var resistanceToCapture = Unit((oversight.Actual.Courts * oversight.Trust.Courts +
+                oversight.Actual.Regions * oversight.Trust.Regions) / 2600);
+            pressure *= 1 - .30 * resistanceToCapture;
+        }
         var appointments = Move(change ? 0 : old!.Appointments, power, .025 + .065 * pressure);
         var inherited = old?.Capture ?? 0;
         var recovery = Unit((intent.Democracy - .49) / .35) * power * Unit(inherited * 8);

@@ -85,12 +85,27 @@ internal sealed partial class PoliticalMonth
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
-        if (a is { Caretaker: true, Pending: null, ConfidenceLostOn: { } lost, Confidence: not null } &&
-            date.DayNumber - lost.DayNumber >= 180 && state.NextElection > date.AddDays(60) && state.ElectionCycle != null)
+        if (a is { Caretaker: true, Pending: null, Provisional: false } && prior != null)
         {
-            callEarly = LegislativeConsent.MayDissolve(state, date, true);
-            Record("Confidence vote", "The temporary reform mandate expired.", true);
-            return a with { Confidence = null };
+            if (CaretakerMandate.Supported(a, date)) return a;
+            if (a.Confidence != null)
+            {
+                Record("Confidence vote", date >= CaretakerMandate.Expires(a)
+                    ? "The temporary reform mandate expired." : "Parliament withdrew support from the interim cabinet.", true);
+                a = a with { Confidence = null, ConfidenceLostOn = a.ConfidenceLostOn ?? date };
+            }
+            if (a.ConfidenceLostOn == null || state.ElectionCycle?.EarlyElectionCalledOn != null) return a;
+            var rules = state.Institutions?.Government?.Charter ?? country.Charter;
+            var replacementPact = CaretakerMandate.SeekConfidence(state, a, prior, parties, date, rules);
+            if (replacementPact != null)
+            {
+                Record("Confidence vote", "A parliamentary majority or confidence agreement permits a return to party government.", true);
+                return a with { Pending = replacementPact with { CauseId = events[^1].Id } };
+            }
+            if (rules?.Confidence == true && state.ElectionCycle is
+                { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null })
+                callEarly = LegislativeConsent.MayDissolve(state, date, true);
+            return a;
         }
         if (a is not { Provisional: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
@@ -246,7 +261,7 @@ internal sealed partial class PoliticalMonth
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
         if (eligible.Length > 0 && prior != null)
         {
-            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority, country.Id);
+            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority, country.Id, negative);
             var alternative = offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Distinct()
                 .Sum(id => a.Seats.GetValueOrDefault(id));
             if (LegislativeConsent.CanReplace(charter, alternative >= majority, offer.Tolerated))
