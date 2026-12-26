@@ -733,6 +733,27 @@ test('recent views remain usable during cache eviction', async ({ request }) => 
   }
 })
 
+test('a failed initial negotiation returns to live updates without reloading the map', async ({ page }) => {
+  test.setTimeout(60_000)
+  await useBasemapOnly(page)
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ saver: false, tourDone: true }))
+  })
+  let negotiations = 0
+  await page.route('**/live/negotiate**', route => {
+    negotiations++
+    return negotiations === 1 ? route.abort('failed') : route.continue()
+  })
+  let subscribed = false
+  page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
+    if (Buffer.isBuffer(payload) && payload.includes('updated')) subscribed = true
+  }))
+  await page.goto('/')
+  await expect(page.getByTestId('simulation-date')).toHaveText(/\d{4}/)
+  await expect.poll(() => subscribed, { timeout: 30_000 }).toBe(true)
+  expect(negotiations).toBe(2)
+})
+
 test('a live overview receives the confirmed day without a separate world request', async ({ page, request }) => {
   test.setTimeout(120000)
   const { csrfToken } = await (await request.get('/api/v1/session')).json()
