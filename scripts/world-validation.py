@@ -257,28 +257,43 @@ def validate(report, destination, baseline=None):
     if baseline:
         if report["eventSeed"] != 2000 or report["calibration"] != "historical":
             raise ValueError("Baseline requires historical mode and seed 2000")
-        check_countries(baseline.with_name("world-country-errors-2004.csv"), country_errors)
+        # Complete every comparison so a single country does not conceal
+        # unrelated regressions or prevent the diagnostic exports.
+        failures = []
+        try:
+            check_countries(baseline.with_name("world-country-errors-2004.csv"), country_errors)
+        except ValueError as error:
+            failures.append(str(error))
         if any(s.get("domains") for s in annual.values()):
-            world_domains.regressions(destination)
+            try:
+                world_domains.regressions(destination)
+            except ValueError as error:
+                failures.append(str(error))
         with baseline.open() as file:
             for r in csv.DictReader(file):
                 year, key = int(r["year"]), r["metric"]
-                n, error = summary[year, key]
+                n, error = summary.get((year, key), (0, math.inf))
                 threshold = float(r["median_absolute_error"]) * 1.1 + (.25 if key in POINTS else .5)
                 if n < int(r["count"]) or error > threshold:
-                    raise ValueError(f"{year} {key} fell below coverage or exceeded tolerance ({n}, {error}, {threshold})")
+                    failures.append(f"{year} {key} fell below coverage or exceeded tolerance ({n}, {error}, {threshold})")
+        if failures:
+            raise ValueError("\n".join(failures))
 
 
 def check_countries(path, errors):
     # A single broken country can go undetected by the worldwide median.
     limits = dict(debt=12, population=3, growth=8, inflation=6, unemployment=4, generation=30,
                   imports=40, exports=40, reserves=100, quote=50)
+    failures = []
     with path.open() as file:
         for r in csv.DictReader(file):
             code, key = r["id"], r["metric"]
             limit = float(r["absolute_error_2004"]) * 1.35 + limits[key]
-            if (code, key) not in errors or errors[code, key] > limit:
-                raise ValueError(f"{code} {key} missing or above tolerance in 2004 ({errors.get((code, key))}, {limit})")
+            value = errors.get((code, key))
+            if value is None or not math.isfinite(value) or value > limit:
+                failures.append(f"{code} {key} missing or above tolerance in 2004 ({value}, {limit})")
+    if failures:
+        raise ValueError("\n".join(failures))
 
 
 def main():

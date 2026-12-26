@@ -144,6 +144,8 @@ internal static class RegimeCalendar
                     Form = InstitutionProfiles.Opening(def).Form,
                     Level = g.Level == "Constitutional monarchy" ? def.Regime : g.Level
                 };
+            if (g.Charter == null && g.NewConstitution)
+                g = g with { Charter = CharterDraft.Recover(g) };
             var original = g;
             if (first && g.Authority == Collapse)
                 result = result with { NextElection = DateOnly.MaxValue, ExecutiveCycle = null, ElectionCycle = null };
@@ -164,6 +166,8 @@ internal static class RegimeCalendar
                     Authority = "Constitutional monarchy",
                     Form = "Constitutional monarchy",
                     System = Parliamentary,
+                    Charter = g.Charter is { } monarchy
+                        ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(18, monarchy.HeadPower) } : null,
                     Level = Electoral,
                     Since = date,
                     Offset = 64 - Index(Axes)
@@ -187,7 +191,14 @@ internal static class RegimeCalendar
                     if (g.Democracy && g.Monarchy)
                     {
                         if (g.Form == "Monarchy" && g.Authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase))
-                            g = g with { Form = "Constitutional monarchy", Authority = "Constitutional monarchy", System = Parliamentary };
+                            g = g with
+                            {
+                                Form = "Constitutional monarchy",
+                                Authority = "Constitutional monarchy",
+                                System = Parliamentary,
+                                Charter = g.Charter is { } monarchy
+                                    ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(22, monarchy.HeadPower) } : null
+                            };
                         if (result.NextElection == DateOnly.MaxValue && result.ExecutiveCycle == null) LaunchElections();
                         g = g with { SuppressedParty = null };
                     }
@@ -202,7 +213,15 @@ internal static class RegimeCalendar
                     if (old == Closed && g.Level == Restricted && result.NextElection == DateOnly.MaxValue &&
                         result.ExecutiveCycle == null) LaunchElections();
                     if (g.Level == Closed && g.NewConstitution)
-                        result = result with { NextElection = DateOnly.MaxValue, ElectionCycle = null };
+                    {
+                        g = g with { Presidency = null };
+                        result = result with
+                        {
+                            NextElection = DateOnly.MaxValue,
+                            ElectionCycle = null,
+                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Confidence = null } : null
+                        };
+                    }
                     Record("Change in political rights", "regime_transition");
                 }
             }
@@ -229,13 +248,32 @@ internal static class RegimeCalendar
                 MediaControl = Math.Max(balance.MediaControl, g.ElectoralBias * 2),
                 Contest = changed ? null : balance.Contest
             };
+            var influence = InstitutionalReview.Evaluate(result, institutions, g, input);
+            if (!first && !replaced && g.Influence?.Relationship != influence.Relationship)
+            {
+                if (influence.Relationship == ExecutiveRelationship.Cohabitation)
+                    Record("Cohabitation began", "constitutional_change");
+                else if (g.Influence?.Relationship == ExecutiveRelationship.Cohabitation)
+                    Record("Cohabitation ended", "constitutional_change");
+            }
+            g = g with { Influence = influence };
             if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
             return result with
             {
                 Institutions = institutions with
                 {
                     Government = g,
-                    Statutes = g.NewConstitution && institutions.Government?.NewConstitution != true ? null : institutions.Statutes
+                    Statutes = g.NewConstitution && !g.Suspended && (replaced || !original.NewConstitution)
+                        ? (institutions.Statutes ?? new Statutes()) with
+                        {
+                            Ballot = g.Elections?.Ballot,
+                            PendingBallot = null,
+                            RoyalInitiative = false,
+                            Council = g.Charter?.Executive == ExecutiveModel.Directory,
+                            Rotation = g.Charter?.Executive == ExecutiveModel.Directory,
+                            Proposal = null,
+                            Introduced = null
+                        } : institutions.Statutes
                 },
                 Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement }
             };
@@ -405,6 +443,9 @@ internal static class RegimeCalendar
                 Cooldown = 10,
                 PartyTerms = 0,
                 GoverningParty = null,
+                Presidency = null,
+                Elections = null,
+                Influence = null,
                 SecurityLoyalty = junta ? 69 : 48,
                 ArmyLoyalty = junta ? 68 : 46,
                 SuppressedParty = null,
@@ -456,18 +497,39 @@ internal static class RegimeCalendar
 
         private void LaunchElections()
         {
+            var rules = g.Charter;
+            if (rules == null || rules.Executive is ExecutiveModel.Party or ExecutiveModel.Council or
+                ExecutiveModel.Transitional or ExecutiveModel.Royal)
+                rules = CharterDraft.Negotiate(country, g, Axes, g.Monarchy, false, Draw);
+            var settlement = CharterDraft.Elections(country, rules, Axes, Draw);
             g = g with
             {
                 NewConstitution = true,
                 SuppressedParty = null,
-                System = g.System is Presidential or Parliamentary ? g.System : Parliamentary
+                System = rules.System,
+                Form = rules.Form,
+                Charter = rules,
+                Elections = settlement,
+                Presidency = null,
+                PartyTerms = 0,
+                GoverningParty = null
             };
+            var months = country.Assembly == null ? 6 : g.Protest >= 60 ? 4 : 3;
             result = result with
             {
-                NextElection = date.AddMonths(3),
-                ElectionCycle = new(date, 4),
+                NextElection = date.AddMonths(months),
+                ElectionCycle = new(date, settlement.TermYears),
                 ExecutiveCycle = null,
-                ParliamentaryOffices = null
+                ParliamentaryOffices = null,
+                Assembly = result.Assembly is { } chamber ? chamber with
+                {
+                    Cabinet = [],
+                    Caretaker = true,
+                    Confidence = null,
+                    Pending = null,
+                    Provisional = false,
+                    Ballots = null
+                } : null
             };
         }
 
@@ -675,12 +737,10 @@ internal static class RegimeCalendar
             var religious = a.Secularity < 25 && a.CivilLiberties < 42 &&
                 Draw("clerical") < .22 && !royal;
             var abolish = royal && (g.LastRevolt != null || power.Legitimacy < 38 || Draw("crown") < .18);
-            var form = religious ? "Theocracy" : royal && !abolish ? "Constitutional monarchy" : "Republic";
-            var system = form == "Constitutional monarchy" ? Parliamentary : religious ? "Clerical council" :
-                Draw("division of powers") < (g.System == Presidential ? .65 : .4) ? Parliamentary : Presidential;
+            var rules = CharterDraft.Negotiate(country, g, a, royal && !abolish, religious, Draw);
             var democratic = !religious && (support >= 54 || g.Democracy || royal);
-            g = g with { Form = form, System = system };
-            Replace(religious ? "Theocracy" : form == "Constitutional monarchy" ? form : Civil,
+            g = g with { Form = rules.Form, System = rules.System, Charter = rules };
+            Replace(religious ? "Theocracy" : rules.Crown != null ? "Constitutional monarchy" : Civil,
                 religious ? Closed : g.Level == Liberal ? Liberal : democratic ? Electoral : Restricted,
                 "Constitution adopted", false);
             g = g with { Exile = null, ExileHost = null, FormerLevel = null, FormerAuthority = null, LastConvention = date };

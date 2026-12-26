@@ -107,13 +107,13 @@ internal sealed partial class InternationalReview
         // Review every counterpart once at accession, including countries without a diplomatic channel.
         foreach (var c in countries.Values)
         {
-            if (!Live(c.Id) || c.Politics?.Direction is not { Distance: > .08, Power: > .1 } d || d.Since != date) continue;
+            if (!Live(c.Id) || c.Politics?.Direction is not { ForeignDistance: > .08, ForeignPower: > .1 } d || d.ForeignSince != date) continue;
             foreach (var other in countries.Values)
             {
                 if (other.Id == c.Id || !Live(other.Id)) continue;
-                var gap = other.Politics?.Direction is { } partner ? d.Platform.Distance(partner.Platform)
-                    : Math.Abs(d.Platform.Liberties - other.Institutions!.Practice.Axes.CivilLiberties);
-                var shift = Math.Clamp((20 - gap) * d.Distance * d.Power, -12, 8);
+                var gap = other.Politics?.Direction is { } partner ? d.ForeignPolicy.Distance(partner.ForeignPolicy)
+                    : Math.Abs(d.ForeignPolicy.Liberties - other.Institutions!.Practice.Axes.CivilLiberties);
+                var shift = Math.Clamp((20 - gap) * d.ForeignDistance * d.ForeignPower, -12, 8);
                 if (Math.Abs(shift) < .5) continue;
                 var (a, b) = string.CompareOrdinal(c.Id, other.Id) < 0 ? (c.Id, other.Id) : (other.Id, c.Id);
                 var key = Key(a, b);

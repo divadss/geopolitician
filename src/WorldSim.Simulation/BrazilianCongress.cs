@@ -86,8 +86,14 @@ internal sealed partial class PoliticalMonth
 
     private PresidentialPact? Negotiate(ImmutableArray<PoliticalParty> parties, PowerBalance power)
     {
-        if (country.Id != "BRA" || state.Assembly is not { } chamber ||
-            parties.FirstOrDefault(p => p.Id == Incumbent) is not { } president) return null;
+        var order = state.Institutions?.Government;
+        if ((order?.Charter ?? country.Charter)?.Executive != ExecutiveModel.Presidential ||
+            state.Assembly is not { Provisional: false } chamber || power.Competition < 32 ||
+            order is { NewConstitution: true, PartyTerms: 0 }) return null;
+        // A two-party separation of powers does not imply a coalition cabinet.
+        var incumbent = InstitutionalReview.President(state, order);
+        if (incumbent == null || chamber.Seats.Count(p => p.Value > 0 && !PoliticalBallots.Vacant(p.Key)) < 3 ||
+            parties.FirstOrDefault(p => p.Id == incumbent && p.Admitted) is not { } president) return null;
         var last = prior?.PresidentialPact;
         var mandate = PoliticalBallots.Occupied(chamber) / 2 + 1;
         var recession = Math.Clamp(-(state.EconomyReport?.AnnualGrowth ?? 0), 0, .18);
@@ -100,10 +106,11 @@ internal sealed partial class PoliticalMonth
             + (last?.Partners.Contains(p.Id) == true && last.President == president.Id ? 8 : 0);
         var partners = new List<string> { president.Id };
         var votes = chamber.Seats.GetValueOrDefault(president.Id);
-        foreach (var party in parties.Where(p => p.Id != president.Id && chamber.Seats.GetValueOrDefault(p.Id) > 0)
+        foreach (var party in parties.Where(p => p.Admitted && p.Id != president.Id && chamber.Seats.GetValueOrDefault(p.Id) > 0 &&
+            !PoliticalDirection.Incompatible(president, p))
             .OrderByDescending(p => Affinity(p) + Math.Sqrt(chamber.Seats[p.Id])))
         {
-            if (votes >= mandate + 20) break;
+            if (votes >= mandate + Math.Max(1, (int)Math.Round(.08 * mandate))) break;
             if (Affinity(party) < 14 + pressure * .85) continue;
             partners.Add(party.Id);
             votes += chamber.Seats[party.Id];

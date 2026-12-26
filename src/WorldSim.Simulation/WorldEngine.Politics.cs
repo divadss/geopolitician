@@ -54,7 +54,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private readonly Development society = state.Development!;
     private readonly List<PoliticalRecord> records = [];
     private readonly PoliticalSystem system = state.Institutions?.Government is { NewConstitution: true } charter
-        ? new(charter.Suspended || charter.Level == RegimeState.Closed ? "Internal appointment" : "Largest remainder", 0, 0, false)
+        ? CharterBallot.Rules(charter, state.Institutions, date)
         : PoliticalBallots.Apply(PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition),
             Legislation.Current(state.Institutions).Ballot, date);
     private Statutes Charter => Legislation.Current(state.Institutions);
@@ -161,7 +161,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             succession = true;
             Record("Cabinet", governing.Name, true);
         }
-        presidential = originalCharter ? Negotiate(polls, power) : null;
+        presidential = suspended || snapshot != null ? null : Negotiate(polls, power);
         if (presidential != null)
         {
             var drag = presidential.Crisis ? 3 : presidential.MinorityMonths > 0 ? .55 : -.22;
@@ -183,10 +183,10 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             if (congress.Appropriations != (prior?.Congress?.Appropriations ?? "Funded"))
                 Record("Federal budget", congress.Appropriations, true);
         }
-        var senate = !originalCharter ? null : congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
+        var senate = suspended ? null : congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust, congress, electorate.Regions);
-        var assembly = !originalCharter ? state.Assembly : Floor(ref polls);
+        var assembly = suspended || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 } ? state.Assembly : Floor(ref polls);
         // Where there is no competitive election calendar a closed legislature
         // confirms its slate. No fictitious votes or opposition seats are added.
         if (!suspended && system.Method == "Non-competitive selection" && assembly is { } chamber &&

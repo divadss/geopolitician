@@ -74,7 +74,7 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
                 r.Branches, results?.GetValueOrDefault(r.Id)?.Votes, results?.GetValueOrDefault(r.Id)?.Seats))],
             [.. life.Groups.Select(g => new GroupReport(g.Name, g.Share, g.Approval, g.Preference, g.Undecided))],
             order?.Suspended == true ? [] : [.. life.Ministers.Select(m => m with { Name = "", Party = PoliticalViews.PartyLabel(m.Party) })], life.Bills,
-            [.. life.History.Select(r => r with { Detail = PoliticalViews.Detail(r.Kind, r.Detail) })], order?.NewConstitution == true ? null : life.Senate, life.Memory, life.Trust,
+            [.. life.History.Select(r => r with { Detail = PoliticalViews.Detail(r.Kind, r.Detail) })], order?.Suspended == true ? null : life.Senate, life.Memory, life.Trust,
             life.Services, life.Transfers, life.Payroll, life.PresidentialPact, life.Agreement, life.Issue,
             ballots is null ? null : country.Assembly?.Election,
             eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, order?.NewConstitution == true ? null : federal, presidential)

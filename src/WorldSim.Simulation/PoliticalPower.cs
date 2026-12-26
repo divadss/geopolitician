@@ -212,7 +212,12 @@ internal sealed partial class PoliticalMonth
             succession = internalOffice && leader.Health < 23;
         if (royal) succession = leader.Health < 23 || leader.Age >= 65 ||
             leader.Age >= 55 && old?.CharterMonths >= 54 && stability >= 40;
-        if (state.Institutions?.Government is { NewConstitution: true }) succession = false;
+        if (state.Institutions?.Government is { NewConstitution: true } successor)
+        {
+            internalOffice = !successor.Suspended && successor.Level == RegimeState.Closed;
+            succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
+                !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
+        }
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))

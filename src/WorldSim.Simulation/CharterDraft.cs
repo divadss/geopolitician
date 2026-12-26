@@ -1,0 +1,118 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// A convention is an institutional bargain, not a replay of the starting election catalog.
+internal static class CharterDraft
+{
+    internal static RegimeState Founding(CountryState parent, DateOnly independence, int regions)
+    {
+        var practice = parent.Institutions!.Practice.Axes;
+        var previous = parent.Institutions.Government;
+        var strength = Math.Clamp(.45 * practice.ExecutiveChecks + .35 * practice.CivilianControl +
+            .2 * (parent.Society?.Administration ?? 50), 0, 100);
+        var rules = new ConstitutionalRules(ExecutiveModel.Transitional, HeadSelection.Appointment, 35,
+            regions > 1 && practice.Decentralization > 55 ? StateStructure.Devolved : StateStructure.Unitary);
+        var level = practice.Competition < 27 ? RegimeState.Closed : RegimeState.Restricted;
+        return new(independence, independence, level, rules.Form, rules.System, RegimeState.Interim,
+            0, previous?.ArmyLoyalty ?? 45, previous?.OfficerAmbition ?? 45, strength)
+        {
+            NewConstitution = true,
+            Charter = rules,
+            Cooldown = 6,
+            History = [new(independence, "Founding convention convened", level, rules.Form, RegimeState.Interim)]
+        };
+    }
+
+    // Existing saves may contain an elected post-revolution government but no
+    // charter. Infer its rules from that settlement, never from its predecessor.
+    internal static ConstitutionalRules Recover(RegimeState government)
+    {
+        var seat = government.System switch
+        {
+            RegimeState.Dual => ExecutiveModel.Dual,
+            RegimeState.Presidential when !government.Monarchy => ExecutiveModel.Presidential,
+            _ when government.Authority == "Single-party state" => ExecutiveModel.Party,
+            _ when government.Authority == "Theocracy" => ExecutiveModel.Council,
+            _ when government.Level == RegimeState.Closed && !government.Suspended => ExecutiveModel.Presidential,
+            _ => ExecutiveModel.Parliamentary
+        };
+        var head = government.Monarchy ? HeadSelection.Hereditary : seat switch
+        {
+            ExecutiveModel.Party => HeadSelection.PartyCongress,
+            ExecutiveModel.Council => HeadSelection.ReligiousCouncil,
+            ExecutiveModel.Presidential or ExecutiveModel.Dual => HeadSelection.Popular,
+            _ => HeadSelection.Parliament
+        };
+        return new(seat, head, seat == ExecutiveModel.Parliamentary ? 10 : seat == ExecutiveModel.Dual ? 45 : 72,
+            Crown: government.Monarchy ? new(SuccessionLaw.FamilyCouncil, 50) : null);
+    }
+
+    internal static ConstitutionalRules Negotiate(CountryState country, RegimeState government,
+        PoliticalAxes axes, bool preserveCrown, bool religious, Func<string, double> draw)
+    {
+        var life = country.Politics!;
+        var economicRegions = life.Regions.Length;
+        var previous = government.Charter;
+        var structure = previous?.Structure ?? StateStructure.Unitary;
+        var parties = life.Parties;
+        var leading = parties.Length == 0 ? 0 : parties.Max(p => p.Support);
+        var local = axes.Decentralization;
+        var effectiveChecks = .60 * axes.ExecutiveChecks + .40 * government.Resilience;
+        var president = .42 * leading + .28 * (100 - effectiveChecks) + .20 * life.Power.Loyalty +
+            .10 * (government.System is RegimeState.Presidential or RegimeState.Dual ? 100 : 0);
+        var compromise = 24 * (draw("division of powers") - .5);
+        var executive = president + compromise;
+        var model = religious ? ExecutiveModel.Council : preserveCrown ? ExecutiveModel.Parliamentary :
+            economicRegions > 1 && local > 65 && leading < 30 && draw("collegial pact") < .28 ? ExecutiveModel.Directory :
+            executive < 38 && economicRegions < 6 && draw("assembly mandate") < .35 ? ExecutiveModel.AssemblyPresident :
+            executive < 42 ? ExecutiveModel.Parliamentary : executive < 55 ? ExecutiveModel.Dual : ExecutiveModel.Presidential;
+        var head = religious ? HeadSelection.ReligiousCouncil :
+            preserveCrown ? previous?.Head is HeadSelection.RoyalElection or HeadSelection.JointPrinces
+                ? previous.Head : HeadSelection.Hereditary :
+            model switch
+            {
+                ExecutiveModel.Directory => HeadSelection.Collective,
+                ExecutiveModel.Presidential or ExecutiveModel.Dual => HeadSelection.Popular,
+                _ => HeadSelection.Parliament
+            };
+        var strength = model switch
+        {
+            ExecutiveModel.Parliamentary => Math.Clamp(executive / 4, 3, 24),
+            ExecutiveModel.Directory => 6,
+            ExecutiveModel.Dual => Math.Clamp(executive, 28, 62),
+            ExecutiveModel.AssemblyPresident => 55,
+            _ => Math.Clamp(executive + 12, 60, 90)
+        };
+        return new(model, head, (int)Math.Round(strength), structure,
+            preserveCrown ? previous?.Crown ?? new(SuccessionLaw.FamilyCouncil, 50) : null);
+    }
+
+    internal static ElectionSettlement Elections(CountryState country, ConstitutionalRules charter,
+        PoliticalAxes axes, Func<string, double> draw)
+    {
+        var life = country.Politics!;
+        var electorate = life.Regions.Sum(r => (double)r.Eligible);
+        // When a former commission comprised just a few appointees, use the
+        // cube root rule for the first popular chamber instead of copying it.
+        var oldSize = country.Assembly?.Seats.Values.Sum() ?? 0;
+        var representative = oldSize >= 10 && life.System.Method is not ("Internal appointment" or
+            "Non-competitive selection" or "Appointed commission");
+        var size = representative ? oldSize : (int)Math.Clamp(Math.Round(Math.Cbrt(electorate)), 15, 750);
+        var leading = life.Parties.Length == 0 ? 0 : life.Parties.Max(p => p.Support);
+        var coalition = life.Parties.Count(p => p.Support >= 8);
+        var concentration = .63 * leading + .37 * (100 - axes.ExecutiveChecks);
+        var term = concentration < 32 && draw("short legislative term") < .40 ? 3 :
+            concentration + 14 * draw("legislative term") >= 57 ? 5 : 4;
+        var headTerm = Math.Clamp(term + (draw("executive term") < .6 ? 1 : 0), 4, 6);
+        var limit = axes.ExecutiveChecks > 72 && draw("term limit") < .25 ? 1 : 2;
+        var districts = life.Regions.Length > 1 && axes.Decentralization > 40;
+        var method = districts && concentration > 57 ? "Plurality" :
+            districts && coalition >= 3 && draw("district compromise") < .55 ? "Mixed compensatory" :
+            coalition >= 4 ? "Sainte-Laguë" : "D’Hondt";
+        var threshold = method == "Plurality" ? 0 : concentration < 33 ? 2 : concentration > 55 ? 5 : 3;
+        var upper = charter.Structure is StateStructure.Federal or StateStructure.Confederation && life.Regions.Length > 1
+            ? Math.Clamp(2 * life.Regions.Length, 6, Math.Max(6, size / 2)) : 0;
+        return new(term, headTerm, limit, new ElectoralAct(method, size, threshold, Upper: upper));
+    }
+}

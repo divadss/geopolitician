@@ -251,6 +251,16 @@ class WorldValidation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ZMB population"):
                     audit["check_countries"](path, errors)
 
+    def test_country_gate_reports_all_failures_without_relaxing_tolerance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "baseline.csv"
+            path.write_text("id,metric,absolute_error_2004\nZMB,population,1.2\nAFG,growth,1\nESP,debt,0\n")
+            current = {("ZMB", "population"): 5, ("AFG", "growth"): float("nan")}
+            with self.assertRaises(ValueError) as failure:
+                audit["check_countries"](path, current)
+            self.assertEqual(["ZMB population", "AFG growth", "ESP debt"],
+                             [line.split(" missing")[0] for line in str(failure.exception).splitlines()])
+
 
 if __name__ == "__main__":
     unittest.main()

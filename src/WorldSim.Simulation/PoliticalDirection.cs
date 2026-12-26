@@ -37,12 +37,54 @@ internal static class PoliticalDirection
         return x.Character == "Extremist" && y.Democracy > .53 || y.Character == "Extremist" && x.Democracy > .53;
     }
 
+    // Only a dual executive has two independent political programmes. A
+    // ceremonial presidency cannot displace the ministry's foreign policy.
+    private static ForeignAgenda? ExternalPolicy(CountryState c, GovernmentDirection? previous,
+        GovernmentDirection cabinet, DateOnly date)
+    {
+        if (c.Institutions?.Government is not { Charter.Executive: ExecutiveModel.Dual } g) return null;
+        var id = InstitutionalReview.President(c, g);
+        var incumbent = id != null && id != cabinet.Party ? c.Politics!.Parties.FirstOrDefault(p => p.Id == id) : null;
+        var share = incumbent == null ? 0 : g.Influence?.SecurityShare ?? Unit(.22 + .0083 * g.Charter.HeadPower);
+        var p = cabinet.Platform;
+        var policy = p;
+        var intent = cabinet.Intent;
+        var power = cabinet.Power;
+        if (incumbent != null)
+        {
+            double Mix(double x, double y) => x + (y - x) * share;
+            var head = incumbent.Program;
+            var outlook = Assess(incumbent);
+            policy = p with
+            {
+                Migration = Mix(p.Migration, head.Migration),
+                Openness = Mix(p.Openness, head.Openness),
+                Integration = Mix(p.Integration, head.Integration),
+                Defence = Mix(p.Defence, head.Defence)
+            };
+            intent = intent with
+            {
+                Militarism = Mix(intent.Militarism, outlook.Militarism),
+                Nationalism = Mix(intent.Nationalism, outlook.Nationalism),
+                Revisionism = Mix(intent.Revisionism, outlook.Revisionism),
+                Violence = Mix(intent.Violence, outlook.Violence)
+            };
+            var legitimacy = (g.Influence?.Trust.Head ?? c.Politics!.Power.Legitimacy) / 100;
+            power = Unit(Mix(power, .32 + .60 * legitimacy) * (1 - .24 * (g.Influence?.Friction ?? 0)));
+        }
+        var same = previous?.External is { } prior && prior.Head == id && previous.Party == cabinet.Party &&
+            previous.Term == cabinet.Term;
+        var distance = same ? previous!.ForeignDistance : (previous?.ForeignPolicy.Distance(policy) ?? 0) / 100;
+        return new(id, same ? previous!.ForeignSince : date, policy, intent, distance, power);
+    }
+
     internal static CountryState Close(CountryState c, DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events,
         bool hasMilitary = false)
     {
         var life = c.Politics!;
         var old = life.Direction;
-        var lead = life.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(c));
+        var incumbent = PoliticalMonth.IncumbentId(c);
+        var lead = life.Parties.FirstOrDefault(p => p.Id == incumbent);
         var institutions = c.Institutions!;
         var axes = institutions.Practice.Axes;
         var assembly = c.Assembly;
@@ -68,6 +110,13 @@ internal static class PoliticalDirection
         var interim = assembly is { Caretaker: true } or { Pending: not null } or { Provisional: true };
         var power = interim ? 0 : Unit((.25 + .75 * Unit((coalition - .25) / .42)) *
             (.6 + .4 * lead.Cohesion / 100) * (.55 + .45 * share / Math.Max(.01, coalition)) * (veto ? .32 : 1));
+        if (g?.Influence is { } distribution)
+        {
+            var legal = distribution.Legal;
+            var actual = distribution.Actual;
+            var impediment = Unit((actual.Courts - legal.Courts + actual.Regions - legal.Regions) / 60);
+            power *= 1 - .20 * distribution.Friction - .15 * impediment;
+        }
         var mandate = old != null && date.DayNumber - since.DayNumber < 100 && distance > .025;
         var hostility = Unit((.44 - intent.Democracy) / .35);
         var checks = Unit((axes.ExecutiveChecks + axes.CivilLiberties + (g?.Resilience ?? 50)) / 300);
@@ -97,6 +146,8 @@ internal static class PoliticalDirection
         }
         var direction = new GovernmentDirection(lead.Id, c.GovernmentTerm, since, p, intent, distance, power, veto,
             pressure, recovery, appointments, capture, shock, controls, bank, polarization, militias, resistance, crisis, draft);
+        if (g?.Charter?.Executive == ExecutiveModel.Dual)
+            direction = direction with { External = ExternalPolicy(c, old, direction, date) };
         void Report(string title) => events.Add(new($"{date:yyyyMMdd}/mandate/{c.Id}/{title}", "political_crisis",
             date, c.Id, null, title, life.Power.Regime, null));
         if (change && shock > .13) Report("Markets react to government programme");

@@ -66,7 +66,8 @@ internal sealed class GeopoliticalCalendar
         var government = parties.Where(p => country.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         if (government.Length == 0 && parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(country)) is { } incumbent)
             government = [incumbent];
-        double Policy(Func<Manifesto, double> score) => government.Length == 0 ? 50 :
+        double Policy(Func<Manifesto, double> score) => country.Politics?.Direction?.External is { } split
+            ? score(split.Platform) : government.Length == 0 ? 50 :
             government.Sum(p => score(p.Program) * Math.Max(1, p.Support)) / government.Sum(p => Math.Max(1, p.Support));
         var orientation = .35 * (axes?.InternationalOpenness ?? 50) +
             .35 * Policy(p => p.Integration) + .30 * Policy(p => p.Openness);
@@ -75,7 +76,7 @@ internal sealed class GeopoliticalCalendar
         if (country.Politics?.Direction is { } d)
         {
             orientation = Math.Max(0, orientation - 16 * d.Isolation);
-            revision += d.Intent.Revisionism * d.Power * (lostLand ? 31 : 14);
+            revision += d.ForeignIntent.Revisionism * d.ForeignPower * (lostLand ? 31 : 14);
         }
         return (orientation, Math.Clamp(revision + (lostLand ? 14 : 0), 0, 100));
     }
@@ -210,7 +211,7 @@ internal sealed class GeopoliticalCalendar
                 var stress = Math.Min(100, (.6 * h.Community + .4 * h.Language) * exclusion * 3 * dissatisfaction);
                 var revival = countries[a].Politics?.Direction;
                 var salience = Math.Min(100, 100 * h.Claim *
-                    (1 + .65 * (revival?.Intent.Revisionism ?? 0) * (revival?.Power ?? 0)));
+                    (1 + .65 * (revival?.ForeignIntent.Revisionism ?? 0) * (revival?.ForeignPower ?? 0)));
                 if (stress + salience > grievance + claim) region = h.Region;
                 grievance = Math.Max(grievance, stress);
                 claim = Math.Max(claim, salience);

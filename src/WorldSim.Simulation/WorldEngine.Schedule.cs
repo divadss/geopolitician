@@ -103,6 +103,7 @@ public sealed partial class WorldEngine
                         }
                         Schedule(c.ElectionCycle?.ReviewOn);
                         Schedule(c.NextElection);
+                        Schedule(c.Institutions?.Government?.Presidency?.Next);
                         Schedule(ElectionCalendar.PremierPoll(c.Id));
                         if (c.ExecutiveCycle is { } cycle) Schedule(ExecutiveCalendar.NextChange(cycle));
                         if (c.ParliamentaryOffices is { } offices)
