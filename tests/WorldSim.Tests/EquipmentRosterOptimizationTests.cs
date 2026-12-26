@@ -50,6 +50,31 @@ public sealed class EquipmentRosterOptimizationTests
     }
 
     [Fact]
+    public void ReadyAircraftNeverDisappearWhenRoundingWouldAssignMoreThanTheLocalStock()
+    {
+        var roster = new MilitaryCompositionState([], [
+            new("c", MilitaryBranch.Air, 1), new("b", MilitaryBranch.Air, 3), new("a", MilitaryBranch.Air, 5)
+        ], 0, "", EvidenceStatus.Reported);
+        EquipmentInventoryEntry[] entries = [
+            new(EquipmentCategory.Aircraft, 14, 65, Groups: [
+                new(EquipmentType.Fighters, 5, 65, 4), new(EquipmentType.Bombers, 9, 65, 4)
+            ])
+        ];
+        var bases = EquipmentRoster.ByRegion(entries, roster, EquipmentCategory.Aircraft);
+        // Independent rounding gives c one ready fighter but no airframe.
+        // The bomber allocation can use all three bases and must remain unchanged.
+        foreach (var (region, fighters, ready, bombers, operational) in new[]
+            { ("b", 2, 2, 3, 1), ("c", 0, 0, 1, 1), ("a", 3, 2, 5, 2), ("b", 2, 2, 3, 1) })
+        {
+            var groups = Assert.Single(bases(region)).Groups!;
+            var fighter = groups.SingleOrDefault(g => g.Type == EquipmentType.Fighters);
+            var bomber = groups.Single(g => g.Type == EquipmentType.Bombers);
+            Assert.Equal((fighters, ready), (fighter?.Count ?? 0, fighter?.ReadyCount ?? 0));
+            Assert.Equal((bombers, operational), (bomber.Count, bomber.ReadyCount!.Value));
+        }
+    }
+
+    [Fact]
     public void WorkshopsShareOutstandingLossesAcrossEntriesWithoutBorrowingPurchasedVehicles()
     {
         var ledger = new FieldInventory(EquipmentCategory.Tanks, new(2000, 3, 5), 4, 3, 0, 0, 0, 0, 0, 0)

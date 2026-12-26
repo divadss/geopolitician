@@ -59,8 +59,8 @@ public static class EquipmentRoster
                             return group with
                             {
                                 Count = count,
-                                ReadyCount = group.ReadyCount is { } ready ? Math.Min(count,
-                                    RegionalCount(ready)) : null
+                                ReadyCount = group.ReadyCount is { } ready
+                                    ? regions.Ready(group.Count, ready)[index] : null
                             };
                         })
                             .Where(group => group.Count > 0).ToArray();
@@ -111,6 +111,7 @@ public static class EquipmentRoster
         private readonly long[] weights;
         private readonly long total;
         private readonly Dictionary<int, int[]> amounts = [];
+        private Dictionary<(int Count, int Ready), int[]>? readiness;
 
         internal RegionalShares(IEnumerable<MilitaryPresence> regions, int? servicePersonnel)
         {
@@ -154,6 +155,42 @@ public static class EquipmentRoster
                 for (int i = 0; i < remaining; i++) values[ranking[i].Region]++;
             }
             return amounts[count] = values;
+        }
+
+        internal int[] Ready(int count, int ready)
+        {
+            if (ready >= count || ready <= 0) return Apportion(ready <= 0 ? 0 : count);
+            readiness ??= [];
+            if (readiness.TryGetValue((count, ready), out var values)) return values;
+            var stock = Apportion(count);
+            values = Apportion(ready);
+            // Largest remainders can give a region more ready units than it
+            // has equipment. Move just that excess to the largest deficits.
+            int surplus = 0;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] <= stock[i]) continue;
+                if (surplus == 0) values = (int[])values.Clone();
+                surplus += values[i] - stock[i];
+                values[i] = stock[i];
+            }
+            if (surplus > 0) Redistribute(values, stock, ready, surplus);
+            return readiness[(count, ready)] = values;
+        }
+
+        private void Redistribute(int[] values, int[] stock, int ready, int surplus)
+        {
+            Span<(long Priority, int Region)> ranking = weights.Length <= 128
+                ? stackalloc (long, int)[weights.Length] : new (long, int)[weights.Length];
+            while (surplus > 0)
+            {
+                int n = 0;
+                for (int i = 0; i < stock.Length; i++)
+                    if (values[i] < stock[i])
+                        ranking[n++] = (values[i] * total - ready * weights[i], i);
+                ranking[..n].Sort();
+                for (int i = 0; i < n && surplus > 0; i++, surplus--) values[ranking[i].Region]++;
+            }
         }
     }
 
