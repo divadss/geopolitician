@@ -105,6 +105,13 @@ public sealed partial class WorldIntegrationTests
         Assert.True(DeploymentAuthorization.Restricted(next, "USA"));
         Assert.False(DeploymentAuthorization.Restricted(next, "RUS"));
         Assert.True(CampaignViability.GroundClosed(next, "USA"));
+        Assert.False(DeploymentAuthorization.CanOpenAbroad(next, c, null, false));
+        var foreign = new BattleState("regional", "area", "RUS", date, 0, 15, 0, 0, [0]);
+        Assert.True(DeploymentAuthorization.MayResume(war, foreign, "RUS"));
+        Assert.False(DeploymentAuthorization.MayResume(next, foreign, "RUS"));
+        Assert.True(DeploymentAuthorization.MayResume(next, foreign, "USA"));
+        var unrelated = foreign with { LocalParties = new("A", "B") };
+        Assert.True(DeploymentAuthorization.MayResume(next, unrelated, "A"));
         Assert.False(CampaignCommand.CanExpand(next, forces["USA"]));
         var day = new MovementDay(Scenario, world.Security with { Disputes = [next] }, governments, date.AddDays(60), null, null);
         Assert.False(day.CanDispatch(campaign, "USA"));
@@ -150,6 +157,10 @@ public sealed partial class WorldIntegrationTests
         var g = home.Institutions.Government!;
         var free = WithOrder(home, g with { Charter = g.Charter! with { Articles = new(Deployment: WarApproval.Executive) } });
         Assert.True(DeploymentAuthorization.Decide(free, g.Charter, on, DeploymentMission.Expedition)!.Permitted);
+        var war = new DisputeState("border", "War", "attacker", home.Id, "", "", 0, 0, on, null, null, "", [], Initiator: "attacker");
+        Assert.False(DeploymentAuthorization.CanOpenAbroad(war, home, null, false));
+        Assert.True(DeploymentAuthorization.CanOpenAbroad(war, free, g.Charter, false));
+        Assert.False(DeploymentAuthorization.CanOpenAbroad(war, free, g.Charter, true));
         var military = WithOrder(home, g with { Authority = RegimeState.Junta, ArmyLoyalty = 95 });
         Assert.Equal(ConsentBasis.MilitaryCouncil,
             DeploymentAuthorization.Decide(military, null, on, DeploymentMission.Expedition)!.Basis);

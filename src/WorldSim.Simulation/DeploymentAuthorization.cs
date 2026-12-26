@@ -7,6 +7,23 @@ internal static class DeploymentAuthorization
     internal static bool Restricted(DisputeState war, string id) =>
         WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true)?.Consent is { Permitted: false };
 
+    // A defensive mandate is not a way around a territorial defence clause.
+    // A regional operation also needs an army that can actually be dispatched.
+    internal static bool CanOpenAbroad(DisputeState war, CountryState government, ConstitutionalRules? opening, bool guard)
+    {
+        if (guard || CampaignViability.GroundClosed(war, government.Id)) return false;
+        var g = government.Institutions?.Government;
+        var law = g?.Charter ?? (g is { NewConstitution: true } ? null : opening);
+        return g?.Military == true || law?.Articles?.TerritorialDefence != true;
+    }
+
+    internal static bool MayResume(DisputeState war, BattleState front, string? sovereign)
+    {
+        var a = front.LocalParties?.SideA ?? war.SideA;
+        var b = front.LocalParties?.SideB ?? war.SideB;
+        return (a == sovereign || !Restricted(war, a)) && (b == sovereign || !Restricted(war, b));
+    }
+
     internal static double CasualtyPressure(CountryState government, double threat, double exhaustion)
     {
         if (government.Institutions?.Government is not { Influence: { } influence } g) return 1;
