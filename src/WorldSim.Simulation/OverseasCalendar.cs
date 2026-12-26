@@ -376,7 +376,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 c.LandingBattle != null && fronts?.Any(f => f.BattleId == c.LandingBattle && f.ActiveDays > 0) == true));
         var spent = 0d;
         var repatriation = 0d;
-        var local = day.Joint.Own(id, Aircraft(force, date));
+        var local = day.Joint.Own(id, Aircraft(force, date, day));
         var leases = day.Joint.Leases(id);
         var aircraft = leases.Aggregate(local, (current, lease) => JointLogistics.Combine(current, lease.Aircraft));
         var foreignSeats = leases.Select(l => l.Aircraft.Seats).ToArray();

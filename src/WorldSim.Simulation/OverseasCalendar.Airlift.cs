@@ -6,17 +6,31 @@ internal sealed partial class OverseasCalendar
 {
     internal int AirCapacity(DefenseState force, DateOnly date) => Aircraft(force, date).Seats;
 
-    internal TransportFleet Aircraft(DefenseState force, DateOnly date)
+    internal TransportFleet Aircraft(DefenseState force, DateOnly date, MovementDay? day = null)
     {
-        if (force.Composition is not { } roster || !ArmyFormations.For(roster).Any(g =>
-            g.Branch == MilitaryBranch.Air && g.Personnel > 0 && g.Movement == null)) return default;
+        if (force.Composition is not { } roster) return default;
+        // The national lift estimate presumes the full complement of crews.
+        // Stations that cannot launch today cannot contribute charter flights.
+        long assigned = 0;
+        double ready = 0;
+        foreach (var group in ArmyFormations.For(roster))
+        {
+            if (group.Branch != MilitaryBranch.Air || group.Personnel <= 0) continue;
+            assigned += group.Personnel;
+            if (!StrikeOperations.ReadyAircrew(group, date) || day != null &&
+                (day.Blocked(group.RegionId) || _routes?.CanUseAirfield(force.CountryId, group.RegionId,
+                    date, day.Controllers, null, day.Security) == false)) continue;
+            ready += group.Personnel * StrikeOperations.Availability(force, group.RegionId, date);
+        }
+        if (ready <= 0) return default;
         var inventory = EquipmentRoster.DetailedAt(scenario.Security!, force.CountryId, date, force)
             .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
         var profile = EquipmentTechnology.Opening(force.CountryId,
             scenario.Security!.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.TechBaseline ?? 50);
         var support = AirSupport.From(force, date, profile.Air, inventory,
             scenario.Security!.EquipmentEstimates?.GetValueOrDefault(force.CountryId)?.Airframes != null);
-        return TransportFleet.From(inventory, support, force.Sustainment?.FuelCoverage ?? 1);
+        var fleet = TransportFleet.From(inventory, support, force.Sustainment?.FuelCoverage ?? 1);
+        return ready >= assigned ? fleet : JointLogistics.Scale(fleet, ready / assigned);
     }
 
     private bool Controlled(CivilTerminal site, string host, MovementDay day) =>

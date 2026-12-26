@@ -35,6 +35,44 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void TransportAvailabilityTracksTheCrewsThatCanUseTheirAirfieldToday()
+    {
+        var world = February.Value;
+        var force = world.Security!.Defense.Single(f => f.CountryId == "USA") with { Bases = null };
+        var calendar = new OverseasCalendar(Scenario);
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var first = new ArmyFormation("first", "US-CA", MilitaryBranch.Air, 2000);
+        var second = first with { Id = "second" };
+        TransportFleet Fleet(ArmyFormation a, ArmyFormation b, bool blocked = false)
+        {
+            var roster = force.Composition! with { Formations = [a, b] };
+            var state = blocked ? world.Security with { BufferRegions = ["US-CA"] } : world.Security;
+            var day = new MovementDay(Scenario, state, governments, world.Date, null, null);
+            return calendar.Aircraft(force with { Composition = roster }, world.Date, day);
+        }
+
+        var full = Fleet(first, second);
+        Assert.True(full.Seats > 0);
+        var tired = second with { RestUntil = world.Date.AddDays(1) };
+        Assert.Equal(JointLogistics.Scale(full, .5), Fleet(first, tired));
+        Assert.Equal(0, Fleet(first with { SuppressedUntil = world.Date }, tired).Seats);
+        Assert.Equal(0, Fleet(first, second, blocked: true).Seats);
+        Assert.Equal(full, Fleet(first, tired with { RestUntil = world.Date }));
+    }
+
+    [Fact]
+    public void BorrowingShortHaulAircraftCannotGroundTheLongRangeFleet()
+    {
+        var heavy = new TransportFleet(0, 0, 3, 0, 1);
+        var light = new TransportFleet(6, 0, 0, 0, 0);
+        Assert.True(heavy.Capacity(11000, true) > 0);
+        Assert.Equal(0, light.Capacity(11000, true));
+        Assert.Equal(JointLogistics.Combine(heavy, light), JointLogistics.Combine(light, heavy));
+        Assert.Equal(heavy.Capacity(11000, true), JointLogistics.Combine(heavy, light).Capacity(11000, true));
+        Assert.Equal(heavy.Seats + light.Seats, JointLogistics.Combine(heavy, light).Seats);
+    }
+
+    [Fact]
     public void ExpeditionAirRequiresReachableFightersCrewsAndRotations()
     {
         var world = February.Value;
