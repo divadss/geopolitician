@@ -9,6 +9,19 @@ import unittest
 profiles = import_module("check-performance")
 
 
+class ReloadTests(unittest.TestCase):
+    def test_requires_exactly_one_reopen_at_the_requested_checkpoint(self):
+        digest = "A" * 64
+        marker = f"reloaded,62,{digest}\n"
+        self.assertEqual(digest, profiles.reloaded_snapshot(marker, 62, {"62": digest}))
+        self.assertEqual(digest, profiles.reloaded_snapshot(marker, 62, {}))
+        for log in ["", marker * 2, marker.replace("62", "63"), marker.lower()]:
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                profiles.reloaded_snapshot(log, 62, {})
+        with self.assertRaises(ValueError):
+            profiles.reloaded_snapshot(marker, 62, {"62": "B" * 64})
+
+
 class CoverageTests(unittest.TestCase):
     def setUp(self):
         self.strength = [
@@ -45,6 +58,21 @@ class CoverageTests(unittest.TestCase):
                 profiles.coalition_summary("test", rows, self.strength)
         with self.assertRaises(ValueError):
             profiles.coalition_summary("test", self.fronts[:-1], self.strength)
+
+
+class OperationsTests(unittest.TestCase):
+    def test_orders_are_distinct_from_contingents_and_marches(self):
+        fronts = [["2000-01-05", 198, 158, 2, 1, 2, 1, 0]]
+        row = ["2000-01-05", 8, 5, 1, 7, 2, 3, 3, 2]
+        result = profiles.operations_summary("test", [row], fronts)
+        self.assertEqual(dict(peak_budget_sectors=8, peak_under_50=1, peak_past_due=2), result)
+        for column, value in [(0, "2000-01-04"), (1, -1), (3, 6), (5, 8), (6, 5), (7, 4), (8, -1)]:
+            with self.subTest(column=column), self.assertRaises(ValueError):
+                invalid = row[:]
+                invalid[column] = value
+                profiles.operations_summary("test", [invalid], fronts)
+        with self.assertRaises(ValueError):
+            profiles.operations_summary("test", [], fronts)
 
 
 class PairedTests(unittest.TestCase):
