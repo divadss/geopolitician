@@ -110,11 +110,11 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null)
 {
-    // Private to the compact regional indicator endpoint. No extra map data
-    // in the regular country and regional snapshots.
-    [JsonIgnore] public double? LivingCost { get; init; }
-    [JsonIgnore] public double? RealIncome { get; init; }
-    [JsonIgnore] public int? IndustryGroup { get; init; }
+    // The full regionalMetrics projection and compact indicators share these
+    // values. Ordinary country and territory snapshots omit them.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LivingCost { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? RealIncome { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IndustryGroup { get; init; }
 }
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
@@ -579,7 +579,7 @@ internal static class WorldViews
             presence, migrationByRegion, migrationIn, migrationOut);
         var summary = Build(runner, run, data, null, null);
         var territories = atlas.Territories;
-        return new(data, summary, new(() => Build(runner, run, data, null, summary)),
+        return new(data, summary, new(() => Build(runner, run, data, null, summary, regionalMetrics: true)),
             new(() => world.FoodMarket is { } market
                 ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
                     territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered,
@@ -717,7 +717,7 @@ internal static class WorldViews
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
         var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
-        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common, panel);
+        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common, panel, regionalMetrics);
         return view with
         {
             Historical = historical,
@@ -755,7 +755,8 @@ internal static class WorldViews
         internal int Selected { get; set; } = -1;
     }
 
-    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common, string? panel = null)
+    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common,
+        string? panel = null, bool regionalMetrics = false)
     {
         var world = run.World;
         var (scenario, atlas, projects, maintenance, foreignReceipts, currencies, presence,
@@ -872,6 +873,7 @@ internal static class WorldViews
 
                 // Only an inspected country or a regional map needs the regional objects.
                 if (common is null) continue;
+                var price = regionalMetrics && published != null ? RegionalIndicators.Cost(value) : (double?)null;
                 var tourism = visitors is null ? null : new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
                     foreign, visitors.VisitorValueAdded, value.NominalOutput - value.Accounts!.Production.ProductTaxes);
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
@@ -946,10 +948,10 @@ internal static class WorldViews
                         local.Delivery
                     } : null)
                 {
-                    LivingCost = published == null ? null : RegionalIndicators.Cost(value),
-                    RealIncome = published == null || present <= 0 ? null : published.HouseholdIncome * 12_000_000 /
-                        (referenceExchangeRate * present * RegionalIndicators.Cost(value)),
-                    IndustryGroup = published == null ? null : RegionalIndicators.Specialization(published.Production)
+                    LivingCost = price,
+                    RealIncome = price == null || present <= 0 ? null : published!.HouseholdIncome * 12_000_000 /
+                        (referenceExchangeRate * present * price.Value),
+                    IndustryGroup = price == null ? null : RegionalIndicators.Specialization(published!.Production)
                 });
             }
 
