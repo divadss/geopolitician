@@ -501,11 +501,15 @@ public sealed class ElectionCalendarTests
             catalog.Remove("institutionEvidenceFile");
             catalog.Remove("constitutionsFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
-            foreach (var file in new[] { "constitutions-2000.json", "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
+            // Preserve the dependencies of the reduced catalogue, including
+            // the opening authority used by the government model.
+            var dependencies = catalog.Where(p => p.Key.EndsWith("File", StringComparison.Ordinal) && p.Value != null)
+                .Select(p => p.Value!.GetValue<string>());
+            foreach (var file in dependencies.Concat(new[] { "constitutions-2000.json", "leadership-2000.json",
                 "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
                 "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
                 "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",
-                "opening-economy-completion-2000.json", "regional-economy-2000.json" })
+                "opening-economy-completion-2000.json", "regional-economy-2000.json" }).Distinct(StringComparer.Ordinal))
             {
                 File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, file), Path.Combine(catalogs.FullName, file));
             }
