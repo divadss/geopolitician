@@ -11,30 +11,18 @@ internal sealed partial class PoliticalMonth
             return null;
         if (!parties.Any(p => p.Admitted)) return prior?.Senate?.Values.Sum() == system.UpperSeats ? prior.Senate : null;
         var replacement = state.Institutions?.Government is { NewConstitution: true };
-        var (years, portion, month) = replacement ? (state.ElectionCycle?.TermYears ?? 4, 1, date.Month) : country.Id switch
-        {
-            "USA" => (2, 3, 11),
-            "CZE" => (2, 3, 10),
-            "JPN" => (3, 2, 7),
-            "AUS" => (3, 2, 10),
-            "FRA" => (3, 3, 9),
-            "BRA" => (4, 3, 10),
-            "IND" => (2, 3, 4),
-            "ARG" => (2, 3, 10),
-            "CAN" or "GBR" => (1, 12, 1),
-            "DEU" or "AUT" => (1, 5, 10),
-            _ => (country.ElectionLaw?.TermYears is > 0 and < 10 ? country.ElectionLaw.TermYears : 4, 1, 10)
-        };
+        var schedule = Representation?.Renewal;
+        var years = schedule?.Years ?? (country.ElectionLaw?.TermYears is > 0 and < 10 ? country.ElectionLaw.TermYears : 4);
+        var portion = schedule?.Portion ?? 1;
         var old = prior?.Senate;
-        // Both Italian chambers are elected together, including early elections.
-        var renewalDue = (replacement || country.Id == "ITA") && state.Assembly is { } sitting
+        var renewalDue = (replacement || schedule?.Concurrent == true) && state.Assembly is { } sitting
             ? sitting.Election > date.AddMonths(-1) && sitting.Election <= date
-            : date.Month == month && (date.Year - (country.Id == "JPN" ? 2001 : 2000)) % years == 0;
+            : date.Month == (schedule?.Month ?? 10) && (date.Year - (schedule?.FirstYear ?? 2000)) % years == 0;
         if (old != null && old.Values.Sum() == system.UpperSeats && !renewalDue) return old;
         var total = system.UpperSeats;
         var renew = old == null ? total : Math.Max(1, total / portion);
         var weights = parties.Where(p => p.Admitted).ToDictionary(p => p.Id, p => p.Official);
-        if (!replacement && country.Id is "DEU" or "AUT" or "IND")
+        if (!replacement && schedule?.Regional == true)
             foreach (var party in parties.Where(p => p.Admitted))
                 weights[party.Id] += (prior?.Regions.Count(r => r.Council == party.Name) ?? 0) * 2;
         var result = PoliticalBallots.Divide(weights, renew, 0);
@@ -174,7 +162,8 @@ internal sealed partial class PoliticalMonth
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
         if (LegislativeConsent.MayDissolve(state, date, false) &&
-            (replacement || country.ElectionLaw?.TermIsMaximum == true || country.Id == "JPN") && (date.Month == 6 || country.Id == "JPN" && date.Month == 9) && pact.Months >= 18 &&
+            (replacement || country.ElectionLaw?.TermIsMaximum == true || Representation?.SecondWindow != null) &&
+            (date.Month == 6 || date.Month == Representation?.SecondWindow) && pact.Months >= 18 &&
             state.NextElection > date.AddMonths(6) && a.Election.AddMonths(18) < date && a.Confidence == null)
         {
             var held = members.Sum(id => a.Seats.GetValueOrDefault(id));
@@ -184,7 +173,7 @@ internal sealed partial class PoliticalMonth
             var contested = a.Seats.Where(x => country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated != true)
                 .Sum(x => x.Value);
             var advantage = polling - 100d * held / Math.Max(1, contested);
-            if (contested >= majority && (held < majority || pact.Disputes > 0 || country.Id == "JPN") && advantage > 3 &&
+            if (contested >= majority && (held < majority || pact.Disputes > 0 || Representation?.SecondWindow != null) && advantage > 3 &&
                 Draw("seek mandate") < Math.Min(.5, advantage * .035))
             {
                 callEarly = true;

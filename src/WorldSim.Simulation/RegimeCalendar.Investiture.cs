@@ -24,6 +24,12 @@ internal static partial class RegimeCalendar
             var office = g.Indirect;
             var from = result.ParliamentaryOffices?.HeadOfState.InOfficeSince ??
                 (executive ? result.NationalOffice?.InOfficeSince : null);
+            var representation = rules.Representation ?? (g.NewConstitution ? null : def.Charter?.Representation);
+            if (executive && parliamentary && representation?.MemberVotes == true && votes != null)
+            {
+                IndependentExecutive(votes, representation, from, term);
+                return;
+            }
             if (office == null && !g.NewConstitution)
             {
                 var since = from ?? votes?.Election ?? date;
@@ -102,6 +108,97 @@ internal static partial class RegimeCalendar
                 };
             }
             Record(direct ? "Direct presidential mandate renewed" : "Parliament elected head of state", "constitutional_change");
+        }
+
+        // Some legislatures renew the district seats more frequently than the
+        // at-large seats from which the executive is selected. There is only
+        // one investiture and one government term per successful ballot.
+        private void IndependentExecutive(AssemblyState chamber, RepresentationRules representation,
+            DateOnly? officeSince, int term)
+        {
+            if (chamber.Provisional || chamber.Pending != null || chamber.Constituent) return;
+            var count = PoliticalBallots.Occupied(chamber);
+            if (count < 1) return;
+            var staggered = representation.Delegations > 0 && def.ElectionLaw != null;
+            var interval = staggered ? term : result.ElectionCycle?.TermYears ?? term;
+            var poll = chamber.Election;
+            var old = g.Indirect;
+            var electionDue = result.NextElection > date && result.NextElection < DateOnly.MaxValue;
+            var lastRegular = staggered ? def.ElectionLaw!.PreviousElection : poll;
+            if (old == null)
+            {
+                var since = officeSince ?? lastRegular;
+                var expiry = !staggered && electionDue ? result.NextElection : lastRegular.AddYears(interval);
+                while (expiry < date) expiry = expiry.AddYears(interval);
+                g = g with { Indirect = new(null, since, expiry, 0, 0) { LastPoll = poll } };
+                return;
+            }
+            var newPoll = poll > (old.LastPoll ?? old.Since);
+            var unfit = power.Leader.Health < 8 || power.Leader.Age >= 95;
+            if (newPoll && staggered && (poll.Year - lastRegular.Year) % interval != 0 && !unfit)
+            {
+                g = g with { Indirect = old with { LastPoll = poll, Next = electionDue ? result.NextElection : old.Next } };
+                Record("Partial legislative renewal", "constitutional_change");
+                return;
+            }
+            // An unfilled seat or delayed election does not by itself renew a mandate.
+            if (old.Acting ? date < old.Next : !newPoll && !unfit) return;
+            var eligible = !old.Acting && !unfit && power.Leader.Health >= 23 &&
+                (representation.IndirectLimit == 0 || old.Terms < representation.IndirectLimit);
+            var support = .55 * power.Loyalty + .45 * power.Approval;
+            var yes = 0;
+            if (eligible)
+                for (var i = 0; i < count; i++)
+                    if (Draw("nonpartisan mandate/" + i) * 100 < support) yes++;
+            var renewed = yes * 2 > count;
+            // Members elect a replacement in a runoff if the incumbent cannot
+            // stand or lacks an absolute majority. A tied chamber votes again.
+            var votes = renewed ? yes : 0;
+            if (!renewed)
+            {
+                for (var i = 0; i < count; i++)
+                    if (Draw("nonpartisan runoff/" + i) < .54) votes++;
+                votes = Math.Max(votes, count - votes);
+                if (votes * 2 <= count)
+                {
+                    g = g with
+                    {
+                        Indirect = old with
+                        {
+                            Acting = true,
+                            Round = old.Acting ? old.Round + 1 : 2,
+                            Votes = votes,
+                            Next = date.AddMonths(1)
+                        }
+                    };
+                    Record("Parliament requested another ballot", "constitutional_change");
+                    return;
+                }
+            }
+            var next = !staggered && electionDue ? result.NextElection :
+                unfit && !newPoll && old.Next > date ? old.Next : poll.AddYears(interval);
+            if (next <= date) next = date.AddYears(interval);
+            var sinceDate = renewed ? old.Since : date;
+            var round = old.Acting ? old.Round + 1 : renewed ? 1 : 2;
+            g = g with
+            {
+                Indirect = new(null, sinceDate, next, votes, round)
+                {
+                    LastPoll = poll,
+                    Terms = renewed ? old.Terms + 1 : 1
+                },
+                GoverningParty = null
+            };
+            var leader = renewed ? power.Leader : new Politician("Independent", 40 + (int)(Draw("at large age") * 26),
+                80 + Draw("at large health") * 20, 50, 50, 50);
+            var life = result.Politics!;
+            result = result with
+            {
+                GovernmentTerm = result.GovernmentTerm + 1,
+                NationalOffice = new(null, sinceDate, "Independent"),
+                Politics = life with { Power = life.Power with { Leader = leader, Contest = null } }
+            };
+            Record(renewed ? "Independent executive re-elected" : "Independent executive elected", "constitutional_change");
         }
     }
 }

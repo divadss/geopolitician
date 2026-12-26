@@ -31,6 +31,9 @@ internal sealed partial class PoliticalMonth
         var affinities = new double[labels.Length, parties.Count];
         var constituencies = ImmutableArray.CreateBuilder<Constituency>();
         double cast = 0, electorate = 0;
+        var participationLaw = state.Institutions?.Government?.Suspended == true ? null : Representation;
+        var presidentialYear = Representation?.ConcurrentTurnout == true && state.ExecutiveCycle is { } polls &&
+            (date.Year == polls.NextElection.Year || date.Year == polls.LastElection.Year);
         var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Base)!;
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
         var old = prior?.Regions.ToDictionary(r => r.Id);
@@ -109,12 +112,13 @@ internal sealed partial class PoliticalMonth
                 satisfaction = Score(satisfaction + 10 * district.Control * (district.Capacity - .55));
             }
             var turnout = Math.Clamp(54 + .10 * power.Legitimacy + education * 7 + seniors * 14 - youth * 12 +
-                local.Disagreement * .16 + intensity * .09 + (country.Id is "AUS" or "BEL" or "BRA" ? 15 : 0)
+                local.Disagreement * .16 + intensity * .09 + (participationLaw?.RequiresParticipation(region.Id) == true ? 15 : 0)
                 + Math.Max(0, 30 - power.Competition) * .63 - (100 - authority) * .13, 22, 98);
             if (country.PoliticalBaseline?.Turnout is { } anchor)
             {
-                // The American reference is the 1998 midterm. Allow a presidential-year uplift.
-                if (country.Id == "USA" && date.Year % 4 == 0) anchor += 15;
+                // A reference from a midterm ballot can understate participation
+                // in presidential years. Follow the actual executive calendar.
+                if (presidentialYear) anchor += 15;
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
             }
             var branches = new double[parties.Count];

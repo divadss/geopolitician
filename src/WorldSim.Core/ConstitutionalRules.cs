@@ -35,6 +35,9 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RepresentationRules? Representation { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PowerSharingRules? Sharing { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -85,6 +88,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         HeadSelection.Hereditary => "Constitutional monarchy",
         _ when Executive == ExecutiveModel.Transitional => "Transitional administration",
         _ when Structure == StateStructure.Federal => "Federal republic",
+        _ when Structure == StateStructure.Confederation => "Confederation",
         _ => "Republic"
     };
 
@@ -109,6 +113,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        Representation?.Validate(id, this);
         Leadership?.Validate(id);
         Sharing?.Validate(id, Head);
         Civic?.Validate(id);

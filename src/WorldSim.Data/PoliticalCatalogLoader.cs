@@ -35,7 +35,7 @@ internal static class PoliticalCatalogLoader
             ? Read<InstitutionEvidenceCatalog>(directory, evidenceFile).Validate(scenario.Start, ids) : null;
         if (authority != null)
             foreach (var (id, profile) in authority)
-                if (!ids.Contains(id) || string.IsNullOrWhiteSpace(profile.Regime) || string.IsNullOrWhiteSpace(profile.Pillar) ||
+                if (!ids.Contains(id) || string.IsNullOrWhiteSpace(profile.Regime) || string.IsNullOrWhiteSpace(profile.Pillar) || AuthorityBloc.Invalid(profile.Groups) ||
                     profile.Opposition is { } rival &&
                     (string.IsNullOrWhiteSpace(rival.Movement) || string.IsNullOrWhiteSpace(rival.Incumbent) ||
                      rival.Incumbent == rival.Movement || rival.Control is <= 0 or > 100 || rival.Recognition is < 0 or > 100))
@@ -81,6 +81,13 @@ internal static class PoliticalCatalogLoader
             var candidates = ballots.GetValueOrDefault(country.Id);
             var baseline = baselines?.GetValueOrDefault(country.Id);
             var chamber = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly;
+            if (charters?.GetValueOrDefault(country.Id)?.Representation is { } seats &&
+                (seats.Constituencies is { } byRegion && (chamber == null ||
+                    byRegion.Values.Sum(x => (long)x) != chamber.Opening.Size ||
+                    byRegion.Keys.Any(key => !country.Regions.Any(r => r.Id == key))) ||
+                    seats.CompulsoryRegions is { } compulsory && compulsory.Any(id => !country.Regions.Any(r => r.Id == id)) ||
+                    seats.Delegations > (chamber?.Opening.Size ?? 0)))
+                throw new InvalidDataException($"Invalid constituent distribution for {country.Id}.");
             if (baseline != null && (baseline.Turnout is < 0 or > 100 || baseline.Parties.Any(entry =>
                 // A party founded after the previous poll may have a platform,
                 // but cannot receive a vote share from that election.
@@ -92,12 +99,6 @@ internal static class PoliticalCatalogLoader
                 throw new InvalidDataException($"Invalid political baseline for {country.Id}.");
             return country with
             {
-                Regime = scenario.Id == "world-2000" && country.Regime == "Unspecified" ? country.Id switch
-                {
-                    "FSM" => "Electoral democracy",
-                    "PSX" => "Interim self-government",
-                    _ => country.Regime
-                } : country.Regime,
                 Charter = charters?.GetValueOrDefault(country.Id) ?? country.Charter,
                 ElectionLaw = legislature,
                 ExecutiveElectionLaw = presidency,

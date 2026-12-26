@@ -4,7 +4,8 @@ namespace WorldSim.Core;
 
 // Factual starting conditions, discarded as political control changes.
 public sealed record OrganizedOpposition(string Incumbent, string Movement, double Control, double Recognition);
-public sealed record OpeningAuthority(string Regime, string Pillar, OrganizedOpposition? Opposition = null);
+public sealed record OpeningAuthority(string Regime, string Pillar, OrganizedOpposition? Opposition = null,
+    ImmutableArray<AuthorityBloc>? Groups = null);
 
 public sealed record PoliticalBaseline(IReadOnlyDictionary<string, PartyEstimate> Parties, double? Turnout = null);
 public sealed record PartyEstimate(double? Market = null, double? Progress = null, double? Welfare = null,

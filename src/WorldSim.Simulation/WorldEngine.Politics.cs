@@ -58,6 +58,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         ? CharterBallot.Rules(charter, state.Institutions, date)
         : PoliticalBallots.Apply(PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition),
             Legislation.Current(state.Institutions).Ballot, date);
+    private readonly RepresentationRules? Representation = state.Institutions?.Government is { NewConstitution: true } g
+        ? g.Charter?.Representation : state.Institutions?.Government?.Charter?.Representation ?? country.Charter?.Representation;
     private Statutes Charter => Legislation.Current(state.Institutions);
     private double Draw(string key) => RandomEventCalendar.Sample(seed, date, key, country.Id);
     private static double Score(double value) => Math.Clamp(value, 0, 100);
@@ -153,7 +155,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var snapshot = country.Id == "USA" && originalCharter ? regions.ToArray() : null;
         var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
-        if (originalCharter && country.Id == "JPN" && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
+        if (Representation?.LeadershipVote == true && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
             polls.FirstOrDefault(p => p.Id == diet.Cabinet[0]) is { } governing &&
             prior?.Parties.FirstOrDefault(p => p.Id == governing.Id) is { } former &&
             governing.Leader.Name != former.Leader.Name && diet.Cabinet.Sum(id => diet.Seats.GetValueOrDefault(id)) > diet.Seats.Values.Sum() / 2)

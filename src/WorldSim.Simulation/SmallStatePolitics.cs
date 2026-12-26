@@ -4,59 +4,18 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    // Proxies for relative leverage, not seat counts. The latter come from the assembly.
-    private void LocalBlocs(string[] names, double[] weights)
+    // One observer profile supplies the opening leverage of local bodies.
+    // Transfers of power discard it. Seat counts live only in the assembly.
+    private void LocalBlocs(string[] names, double[] weights, double competition)
     {
-        switch (country.Id)
+        if (country.Authority?.Groups is not { } groups) return;
+        foreach (var group in groups)
         {
-            case "PLW":
-                names[1] = "Traditional leaders";
-                names[2] = "State delegates";
-                weights[2] *= 1.65;
-                break;
-            case "FSM":
-                names[2] = "State delegations";
-                weights[2] *= 1.8;
-                break;
-            case "TON":
-                names[1] = "Nobles";
-                names[2] = "People’s representatives";
-                weights[1] = weights[2] = 30;
-                break;
-            case "MCO":
-                names[1] = "National Council";
-                names[2] = "Municipal council";
-                weights[1] *= 1.6;
-                break;
-            case "VAT":
-                names[1] = "College of Cardinals";
-                names[2] = "Pontifical Commission";
-                weights[1] *= 2;
-                break;
-            case "PSX":
-                names[1] = "Legislative Council";
-                names[2] = "Local councils";
-                break;
+            var index = group.Role switch { BlocRole.Local => 2, BlocRole.Public => 5, _ => 1 };
+            names[index] = group.Name;
+            weights[index] = (group.Influence ?? weights[index]) * group.Scale +
+                group.Competition * competition + group.Checks * axes.ExecutiveChecks;
         }
-    }
-
-    private bool CongressRenewal(Politician leader, double support, double approval)
-    {
-        if (state.Assembly is not { Provisional: false } chamber || country.ElectionLaw is not { } law ||
-            chamber.Election <= (prior?.AsOf ?? law.PreviousElection)) return false;
-        // Ten district seats are contested every two years. The four at-large
-        // members eligible for the presidency are elected every second poll.
-        bool full = (chamber.Election.Year - law.PreviousElection.Year) % 4 == 0;
-        if (!full)
-        {
-            Record("Partial renewal", "Ten district seats renewed in Congress.");
-            return false;
-        }
-        int yes = MembersSupporting("president", 14, .55 * support + .45 * approval);
-        bool renew = yes >= 8 && leader.Health >= 23;
-        Record("Congressional election", $"Independent · {yes}/14 votes. " +
-            (renew ? "Mandate renewed." : "Congress selected another at-large member."), true);
-        return !renew;
     }
 
     private int MembersSupporting(string key, int seats, double backing)
@@ -71,51 +30,46 @@ internal sealed partial class PoliticalMonth
         Bill bill, PowerBalance power, AssemblyState? chamber, Dictionary<string, int> division,
         int yes, int total, bool passed)
     {
-        if (chamber == null) return (yes, total, null, null, passed);
+        if (chamber == null || Representation?.MemberVotes != true) return (yes, total, null, null, passed);
         var key = $"division/{bill.Title}/{bill.Proposed:yyyy-MM-dd}";
         var court = .6 * power.Loyalty + .4 * power.Legitimacy;
         var local = .7 * power.Approval + .3 * power.Legitimacy;
-        if (country.Id is "TON" or "FSM" or "VAT" or "NRU" or "TUV" or "PLW")
+        total = PoliticalBallots.Occupied(chamber);
+        yes = 0;
+        division.Clear();
+        foreach (var (group, seats) in chamber.Seats)
         {
-            total = chamber.Seats.Values.Sum();
-            yes = 0;
-            division.Clear();
-            foreach (var (group, seats) in chamber.Seats)
+            if (PoliticalBallots.Vacant(group)) continue;
+            // Grouping small regions in the atlas never changes the number
+            // of delegates. Use the national backing for missing districts.
+            if (Representation.Constituencies is { } weights && seats == total && prior != null)
             {
-                // Palau elects one delegate per state. The atlas groups the
-                // sixteen constituencies into four economic regions.
-                if (country.Id == "PLW" && seats == 16 && prior is { Regions.Length: 4 })
+                int votes = 0, represented = 0;
+                foreach (var r in prior.Regions)
                 {
-                    int votes = 0;
-                    foreach (var r in prior.Regions)
-                    {
-                        var count = r.Id switch { "PW-227" => 5, "PW-224" => 3, _ => 4 };
-                        votes += MembersSupporting(key + group + r.Id, count, .75 * local + .25 * r.Authority);
-                    }
-                    yes += division[group] = votes;
-                    continue;
+                    var count = Math.Min(seats - represented, weights.GetValueOrDefault(r.Id));
+                    votes += MembersSupporting(key + group + r.Id, count, .75 * local + .25 * r.Authority);
+                    represented += count;
                 }
-                var backing = group switch
-                {
-                    "nobles-representatives" => court + 6,
-                    "appointed-ministers" or "appointed-commissioners" => court + 28,
-                    _ => local
-                };
-                yes += division[group] = MembersSupporting(key + group, seats, backing);
+                yes += division[group] = votes + MembersSupporting(key + group, seats - represented, local);
+                continue;
             }
-            if (country.Id == "FSM")
+            var backing = group switch
             {
-                int? states = 3 * yes >= 2 * total ? MembersSupporting(key + "/states", 4, local + 5) : null;
-                return (yes, total, states, null, states >= 3);
-            }
-            passed = 2 * yes > total;
+                "nobles-representatives" => court + 6,
+                "appointed-ministers" or "appointed-commissioners" => court + 28,
+                _ => local
+            };
+            yes += division[group] = MembersSupporting(key + group, seats, backing);
         }
-        if (passed && country.Id is "MCO" or "TON")
+        // Separate readings. The state delegations ratify only after the
+        // specified supermajority of individual members has approved.
+        var groups = Representation.Delegations;
+        if (groups > 0)
         {
-            var tension = bill.Title == "Electoral safeguards" ? 22 : 0;
-            bool assent = Draw(key + "/assent") * 100 < Score(46 + .8 * court - tension);
-            return (yes, total, null, assent, assent);
+            int? states = total > 0 && 3 * yes >= 2 * total ? MembersSupporting(key + "/states", groups, local + 5) : null;
+            return (yes, total, states, null, 3 * states >= 2 * groups);
         }
-        return (yes, total, null, null, passed);
+        return (yes, total, null, null, 2 * yes > total);
     }
 }

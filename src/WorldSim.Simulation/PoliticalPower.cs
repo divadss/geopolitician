@@ -118,11 +118,7 @@ internal sealed partial class PoliticalMonth
         if (names[4] == "Trade unions") weights[4] += 3 * interests.Labour;
         if (regime == opening && state.Institutions.Government?.NewConstitution != true)
         {
-            LocalBlocs(names, weights);
-            if (country.Id == "ARE") (names[2], weights[2]) = ("Emirate governments", 43);
-            if (country.Id == "KWT") (names[5], weights[5]) = ("National Assembly", 24 + .28 * competition);
-            if (country.Id is "QAT" or "OMN" or "SAU" or "BHR")
-                (names[5], weights[5]) = ("Consultative council", 10 + .14 * axes.ExecutiveChecks);
+            LocalBlocs(names, weights, competition);
         }
         if (royal)
         {
@@ -198,15 +194,15 @@ internal sealed partial class PoliticalMonth
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
         if (Charter.Council) succession = false;
-        if (country.Id == "FSM")
-            succession = CongressRenewal(leader, support, approval);
         if (state.Institutions?.Government is { NewConstitution: true } successor)
         {
             internalOffice = !successor.Suspended && successor.Level == RegimeState.Closed;
             succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
                 !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
         }
-        if (sovereign || committee) succession = internalOffice = false;
+        if (sovereign || committee || constitution?.Executive == ExecutiveModel.AssemblyPresident &&
+            !interim && government?.Suspended != true && government?.Level != RegimeState.Closed)
+            succession = internalOffice = false;
         var contest = sovereign || committee ? null : old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))

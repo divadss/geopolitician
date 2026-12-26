@@ -108,7 +108,7 @@ internal static class PowerSharing
         return ticket;
     }
 
-    internal static bool Protected(string title) => title is "Executive powers" or "Electoral safeguards" or
+    internal static bool Protected(string title) => title is "Constitution" or "Executive powers" or "Electoral safeguards" or
         "Regional powers" or "Regional autonomy" or "Collective defence mandate";
 
     internal static string? ObjectingGroup(PowerSharingRules law, AssemblyState chamber, Bill bill,
