@@ -110,6 +110,22 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             if (alternative is not { Days: > 0 })
             {
                 var reason = permitted ? NoRoute : NoAccess;
+                var denied = HasPassage(movement) ? 1 : movement.WaitingDays + 1;
+                // The itinerary has failed its daily review, including the
+                // search for a detour. Release an automatic commitment after
+                // a full reinforcement window. A return must still be routed
+                // from the last confirmed location. Player transfers wait.
+                if (denied >= DeploymentLogistics.ReinforcementHorizon && movement.Purpose == MarchPurpose.Deployment &&
+                    group is { Branch: MilitaryBranch.Land, Mission: { Lift: null } })
+                {
+                    var rest = Later(2);
+                    return ArmyFormationOperations.Complete(country, group, movement, false, date, events,
+                        "No permitted route to the front remained available for a week.") with
+                    {
+                        Fatigue = Math.Max(0, fatigue - 8),
+                        RestUntil = group.RestUntil > rest ? group.RestUntil : rest
+                    };
+                }
                 if (movement.Waiting != reason) Report("army_waiting", "Journey suspended", reason);
                 return group with
                 {
@@ -117,7 +133,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                     Movement = movement with
                     {
                         Waiting = reason,
-                        WaitingDays = movement.WaitingDays + 1,
+                        WaitingDays = denied,
                         LegIndex = index,
                         ArrivesOn = Later(Math.Max(1, movement.ArrivesOn.DayNumber - date.DayNumber + 1)),
                         StartedOn = started

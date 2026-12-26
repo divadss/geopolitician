@@ -806,6 +806,9 @@ internal sealed class TransitAccess(MovementDay day, string country, HashSet<str
                     prior = item;
                     break;
                 }
+            // An expired document cannot grant passage. Apply again under
+            // today's terms, just as a new column at the same border would.
+            if (prior?.Until <= day.Date) prior = null;
             _decisions[host] = permit = day.Permission(country, host, returning, prior);
         }
         return permit;

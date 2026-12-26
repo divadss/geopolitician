@@ -526,6 +526,79 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void ExpiredTransitRequiresAFreshDecisionAndCannotOverrideNewRestrictions()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var day = world.Date.AddDays(14);
+        var expired = new TransitPermit("VES", "Paid", day);
+        TransitAccess Request(double consent, double budget, bool returning = false)
+        {
+            var governments = world.Countries.ToDictionary(item => item.Id);
+            governments["ARV"] = governments["ARV"] with { BudgetBalance = budget };
+            var relations = ImmutableDictionary<string, BilateralScore>.Empty.Add("ARV+VES", new(0, consent));
+            var traffic = new MovementDay(_scenario, world.Security! with { DiplomaticRelations = relations },
+                governments, day, null, null);
+            Assert.Null(traffic.Permission("ARV", "VES", returning, expired));
+            return new(traffic, "ARV", ["ARV-01", "ARV-02"], owners, traffic.Controllers, [], returning, [expired]);
+        }
+        var paid = Request(35, 1);
+        Assert.True(paid.Allowed("VES-01"));
+        Assert.True(paid.Paid("VES-01"));
+        Assert.Equal(expired with { Until = day.AddDays(14) }, Assert.Single(paid.Used(["VES-01"])));
+        Assert.False(Request(35, -1).Allowed("VES-01"));
+        Assert.False(Request(-20, 1).Allowed("VES-01"));
+        Assert.False(Request(15, 1).Allowed("VES-01"));
+        Assert.Equal("Humanitarian return", Assert.Single(Request(15, 1, true).Used(["VES-01"])).Basis);
+        Assert.Equal("Single journey", Assert.Single(Request(50, -1).Used(["VES-01"])).Basis);
+    }
+
+    [Theory]
+    [InlineData(MarchPurpose.Deployment)]
+    [InlineData(MarchPurpose.Transfer)]
+    [InlineData(MarchPurpose.Return)]
+    public void OnlyAnAutomaticDeploymentIsReleasedAfterAWeekWithoutALegalRoute(MarchPurpose purpose)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var routes = new FormationRoutes(_scenario, new([new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01")]));
+        var travel = new FormationTravel(_scenario, routes);
+        var group = new ArmyFormation("column", "ARV-02", MilitaryBranch.Land, 50,
+            new("LYD-01", world.Date.AddDays(3), "test", purpose, ["ARV-02", "ARV-01", "LYD-01"],
+                LegProgress: .4, Waiting: "Rest", WaitingDays: 2), "ARV-01",
+            Mission: purpose == MarchPurpose.Deployment ? new("battle", "LYD-01", false) : null);
+        var state = world.Security! with { BufferRegions = ["ARV-01"] };
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        for (var n = 1; n <= DeploymentLogistics.ReinforcementHorizon; n++)
+        {
+            var date = world.Date.AddDays(n);
+            var day = new MovementDay(_scenario, state, countries, date, null, null);
+            var stations = day.Stations(owners, "ARV");
+            var transit = new TransitAccess(day, "ARV", stations, owners, day.Controllers, [], purpose == MarchPurpose.Return);
+            group = travel.Advance("ARV", group, group.Movement!, purpose == MarchPurpose.Deployment, stations,
+                transit, day, date, 1, .001, events, out var cost);
+            Assert.Equal(0, cost.Total);
+            Assert.Equal("ARV-02", group.RegionId);
+            Assert.Equal("ARV-01", group.Home);
+            Assert.Equal(50, group.Personnel);
+            if (n < DeploymentLogistics.ReinforcementHorizon || purpose != MarchPurpose.Deployment)
+            {
+                Assert.Equal(n, group.Movement!.WaitingDays);
+                Assert.Equal(.4, group.Movement.LegProgress);
+            }
+        }
+        Assert.Single(events, e => e.Type == "army_waiting");
+        if (purpose == MarchPurpose.Deployment)
+        {
+            Assert.Null(group.Movement);
+            Assert.Null(group.Mission);
+            Assert.Single(events, e => e.Type == "army_move_cancelled");
+        }
+        else Assert.DoesNotContain(events, e => e.Type == "army_move_cancelled");
+    }
+
+    [Fact]
     public void TransitIsSeparateFromStationingAndExpiresOrCanBeRevoked()
     {
         var world = new WorldEngine(_scenario).Create();
