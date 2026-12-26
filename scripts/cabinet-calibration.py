@@ -1,0 +1,191 @@
+"""Compare annual regime-audit output with anonymized ParlGov observations.
+
+Run this after the simulation. The engine does not read the benchmark.
+No individual officer, party or cabinet names are retained.
+"""
+import argparse
+import csv
+import json
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+from statistics import median, quantiles
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = ROOT / 'docs/calibration/cabinet-benchmark.csv'
+FIRST, LAST = 2000, 2022
+FIELDS = ('country', 'poll', 'start', 'parties', 'seats', 'total', 'caretaker')
+
+
+def rows(path):
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        yield from csv.DictReader(stream)
+
+
+def in_period(day):
+    return FIRST <= date.fromisoformat(day).year <= LAST
+
+
+def extract(elections, cabinets, target):
+    """Build the public, fixed-country comparison panel from two independent source tables."""
+    rules = json.loads((ROOT / 'data/catalogs/constitutions-2000.json').read_text(encoding='utf-8'))
+    eligible = {c for c, law in rules.items() if law['executive'] in ('Parliamentary', 'Dual', 'AssemblyPresident')}
+    polls = {r['election_id']: (r['country_name_short'], r['election_date']) for r in rows(elections)
+             if r['election_type'] == 'parliament' and r['country_name_short'] in eligible and in_period(r['election_date'])}
+    if not polls or len(set(polls.values())) != len(polls):
+        raise ValueError('Missing or duplicated elections')
+    groups = defaultdict(list)
+    for r in rows(cabinets):
+        if r['election_id'] in polls and r['cabinet_party'] == '1' and in_period(r['start_date']):
+            if polls[r['election_id']] != (r['country_name_short'], r['election_date']):
+                raise ValueError('Elections do not match cabinet table')
+            groups[r['cabinet_id']].append(r)
+    if not groups:
+        raise ValueError('No matching cabinet observations')
+    ledger = defaultdict(list)
+    for group in groups.values():
+        day = group[0]['start_date']
+        poll = polls[group[0]['election_id']]
+        if len(set(r['party_id'] for r in group)) != len(group) or any(
+                any(r[k] != group[0][k] for k in ('start_date', 'election_id', 'election_seats_total', 'caretaker'))
+                for r in group):
+            raise ValueError(f'Inconsistent cabinet at {poll} on {day}')
+        ledger[poll].append((day, len(group), sum(int(r['seats']) for r in group),
+                             int(group[0]['election_seats_total']), int(group[0]['caretaker'])))
+    with target.open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(FIELDS)
+        for poll in sorted(polls.values()):
+            for term in sorted(ledger[poll]) or [('', '', '', '', '')]:
+                writer.writerow((*poll, *term))
+
+
+def observed(path):
+    panel = defaultdict(list)
+    for row in rows(path):
+        code, day = row['country'], date.fromisoformat(row['poll'])
+        entries = panel[code, day]
+        if row['start']:
+            entries.append((date.fromisoformat(row['start']), *(int(row[k]) for k in FIELDS[3:])))
+    if not panel:
+        raise ValueError('Missing parliamentary panel')
+    return panel
+
+
+def simulated(paths, countries, until):
+    by_seed = {}
+    for path in paths:
+        covered = defaultdict(set)
+        for line in path.read_text(encoding='utf-8').splitlines():
+            obj = json.loads(line)
+            if 'seed' not in obj or not FIRST <= obj['year'] <= until:
+                continue
+            seed, year = obj['seed'], obj['year']
+            if seed in by_seed and seed not in covered:
+                raise ValueError(f'Duplicate seed {seed} in {path}')
+            if year != FIRST + len(covered[seed]):
+                raise ValueError(f'Unexpected year {year} for seed {seed} in {path}')
+            covered[seed].add(year)
+            panel = by_seed.setdefault(seed, defaultdict(list))
+            if obj['institutions'].get('on', f'{year}-12-31') != f'{year}-12-31':
+                raise ValueError(f'Incomplete year {year} for seed {seed} in {path}')
+            series = obj['institutions']['cabinetYear']
+            for row in series['polls']:
+                c, day = row['Country'], date.fromisoformat(row['Date'])
+                if c not in countries:
+                    continue
+                if (c, day) in panel or day.year != year:
+                    raise ValueError(f'Invalid parliamentary election {c} {day}')
+                panel[c, day] = []
+            for row in series['appointments']:
+                poll = row['Country'], date.fromisoformat(row['Poll'])
+                if poll[0] not in countries or poll[1].year < FIRST:
+                    continue
+                start = date.fromisoformat(row['Start'])
+                if start.year != year or poll not in panel:
+                    raise ValueError(f'Unmatched appointment at {poll} on {start}')
+                panel[poll].append((start, row['Parties'], row['Seats'], row['Total'], int(row['Caretaker'])))
+        if not covered:
+            raise ValueError(f'No observations in {path}')
+        for seed, years in covered.items():
+            if years != set(range(FIRST, until + 1)):
+                raise ValueError(f'Incomplete annual series for seed {seed} in {path}')
+    return by_seed
+
+
+def summarize(panel, until=LAST):
+    """Keep polls without a permanent cabinet. Censor uncompleted spells at the end."""
+    last_vote = {}
+    cabinets = defaultdict(list)
+    delays, tenures = [], []
+    coalitions = minorities = caretaker = changes = short = polls = 0
+    for (country, day), terms in sorted(panel.items()):
+        if day.year > until:
+            continue
+        polls += 1
+        if cabinets[country] and day < cabinets[country][-1][0]:
+            raise ValueError(f'Appointment after subsequent election in {country} on {day}')
+        if country in last_vote:
+            short += (day - last_vote[country]).days < 913
+        last_vote[country] = day
+        first = True
+        for start, count, seats, total, temporary in sorted(terms):
+            if start.year > until:
+                continue
+            if (start < day or temporary not in (0, 1) or not 0 <= seats <= total or total <= 0
+                    or count < 0 or count == 0 and not temporary):
+                raise ValueError(f'Invalid government in {country} on {start}')
+            previous = cabinets[country]
+            if previous:
+                if start <= previous[-1][0]:
+                    raise ValueError(f'Overlapping government in {country} on {start}')
+                if not previous[-1][1]:
+                    tenures.append((start - previous[-1][0]).days)
+            previous.append((start, temporary))
+            if temporary:
+                caretaker += 1
+                continue
+            if first:
+                delays.append((start - day).days)
+                first = False
+            else:
+                changes += 1
+            coalitions += count > 1
+            minorities += 2 * seats <= total
+    if not polls or not delays:
+        raise ValueError('A comparison requires elections and governments')
+    return dict(countries=len(last_vote), polls=polls, intervals=polls - len(last_vote), short=short,
+                regular=len(delays) + changes, caretaker=caretaker, changes=changes, coalitions=coalitions,
+                minorities=minorities, linked=len(delays), medianWait=median(delays),
+                p90Wait=round(quantiles(delays, n=10, method='inclusive')[8], 1) if len(delays) > 1 else None,
+                completed=len(tenures), medianDays=median(tenures) if tenures else None)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('paths', nargs='*', type=Path)
+    parser.add_argument('--extract', type=Path, nargs=2, metavar=('ELECTIONS', 'CABINETS'))
+    parser.add_argument('--reference', type=Path, default=REFERENCE)
+    parser.add_argument('--until', type=int, default=LAST)
+    args = parser.parse_args()
+    if not FIRST <= args.until <= LAST:
+        parser.error('Comparison year outside the observation period')
+    if args.extract:
+        extract(*args.extract, args.reference)
+    reference = observed(args.reference)
+    countries = {key[0] for key in reference}
+    summary = summarize(reference, args.until)
+    print('sample', *summary)
+    print('ParlGov', *summary.values())
+    samples = []
+    for seed, panel in simulated(args.paths, countries, args.until).items():
+        result = summarize(panel, args.until)
+        samples.append(result)
+        print(seed, *result.values())
+    if samples:
+        print('median', *(median(sorted(s[k] for s in samples)) if all(s[k] is not None for s in samples)
+                          else None for k in summary))
+
+
+if __name__ == '__main__':
+    main()
