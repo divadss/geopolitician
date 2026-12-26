@@ -193,8 +193,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         foreach (var carrier in force.Composition.CarrierAirGroups ?? [])
         {
             if (reserve == 0) break;
-            if (!wing.Groups.TryGetValue(carrier.FormationId, out var ship) || ship.Movement != null ||
-                ship.Mission?.Lift != null || ship.RestUntil > date) continue;
+            if (!wing.Groups.TryGetValue(carrier.FormationId, out var ship) || !StrikeOperations.ReadySailors(ship, date)) continue;
             var assigned = Math.Min(2, reserve);
             reserve -= assigned;
             screens -= assigned;
@@ -205,7 +204,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         {
             personnel += group.Personnel;
             var share = (int)Math.Round(screens * (double)personnel / total);
-            if (group.Movement == null && group.Mission?.Lift == null && !(group.RestUntil > date))
+            if (StrikeOperations.ReadySailors(group, date))
                 wing.Screens[group.RegionId] = wing.Screens.GetValueOrDefault(group.RegionId) + share - allocated;
             allocated = share;
         }
@@ -252,7 +251,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         foreach (var carrier in carriers)
         {
             var launch = wing.Groups.TryGetValue(carrier.FormationId, out var ship) && carrier.Flight == null &&
-                !(ship.RestUntil > date) && ship.Mission?.Lift is not { Arrived: false } &&
+                StrikeOperations.OnDuty(ship, date) &&
                 (ship.Mission != null || !_owners.ContainsKey(ship.RegionId));
             var assigned = carrier.Fighters;
             var free = launch ? (int)Math.Ceiling(assigned * wing.Fleet.Decks.Availability *

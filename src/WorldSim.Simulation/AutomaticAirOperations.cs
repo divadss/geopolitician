@@ -174,10 +174,11 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                         g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null })) yield break;
                 var escorts = Combatants(navy);
                 var count = escorts.Sum(g => g.ReadyCount ?? g.Count);
-                if (count < 4) yield break;
+                var crewed = Math.Min(count, StrikeOperations.CrewedCombatants(navy, date));
+                if (crewed < 4) yield break;
                 screenUsed.Add(country);
                 var level = (int)Math.Round(escorts.Sum(g => (g.ReadyCount ?? g.Count) * (double)g.TechPower) / count);
-                yield return new(region, InterceptionSource.AirDefense, level, Math.Min(3, count / 4));
+                yield return new(region, InterceptionSource.AirDefense, level, Math.Min(3, crewed / 4));
             }
 
             foreach (var actor in attackers.Append(campaign.Defender))
@@ -218,7 +219,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                             layers.Add(new(region, InterceptionSource.MissileDefense, defence.MissileDefenseLevel, defence.MissileDefenseSystems));
                         else if (scenario.GlobalCalibration && forces[opponent] is { Composition: { } guard } defender &&
                             defender.Governance?.CanContinue != false && ArmyFormations.For(guard).Any(g =>
-                                g.RegionId == region && g.Personnel > 0 && g.Movement == null &&
+                                g.RegionId == region && StrikeOperations.OnDuty(g, date) && g.Movement == null &&
                                 g.Branch is MilitaryBranch.Navy or MilitaryBranch.Air))
                         {
                             var sensors = EquipmentTechnology.Opening(opponent, rules.EquipmentEstimates?

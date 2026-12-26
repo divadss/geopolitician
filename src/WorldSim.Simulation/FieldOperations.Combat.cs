@@ -131,13 +131,13 @@ internal sealed partial class FieldOperations
             var landed = false;
             var flown = false;
             var air = false;
-            var sea = false;
+            var sailors = 0;
             foreach (var formation in here)
             {
                 landed |= formation.Mission?.Lift is { Arrived: true, Mode: "port" };
                 flown |= formation.Mission?.Lift is { Arrived: true, Mode: "airport" };
                 air |= StrikeOperations.ReadyAircrew(formation, date);
-                sea |= coastal && formation.Branch == MilitaryBranch.Navy;
+                if (coastal && StrikeOperations.ReadySailors(formation, date)) sailors += formation.Personnel;
             }
             var command = force.Command;
             var sector = AirBalance.At(force, battle.RegionId);
@@ -168,9 +168,11 @@ internal sealed partial class FieldOperations
             if (force.Sustainment is { } flyers)
                 airService *= flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage;
             // Landing vessels add lift, but only surface combatants can provide the escort screen.
+            var sea = sailors >= StrikeOperations.CombatantCrew;
             var fleet = sea || landed ? day.Fleet(force) : default;
-            var vessels = sea ? (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
-                fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power)) : 0;
+            var vessels = sea ? Math.Min(sailors / StrikeOperations.CombatantCrew,
+                (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
+                    fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power))) : 0;
             var start = lots.Count;
             var troops = Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
                 stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day, priorLots: priorLots);

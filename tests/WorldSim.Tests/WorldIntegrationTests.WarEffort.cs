@@ -48,6 +48,31 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NavalFireRequiresAnAvailableCrewForEachCombatant()
+    {
+        var date = February.Value.Date;
+        var force = February.Value.Security!.Defense.Single(f => f.CountryId == "USA");
+        var crew = EquipmentMarket.Offers.Single(o => o.Type == EquipmentType.SurfaceCombatants).CrewPerUnit;
+        var shortWatch = new ArmyFormation("watch", "US-CA", MilitaryBranch.Navy, crew - 1);
+        var relief = shortWatch with { Id = "relief", Personnel = 1 };
+        DefenseState Manning(ArmyFormation unit) => force with
+        {
+            Composition = force.Composition! with { Formations = [shortWatch, unit] },
+            Strikes = null
+        };
+        int Salvo(ArmyFormation unit) => StrikeOperations.Capacity(Manning(unit), "target", date, 1, 200, sea: true);
+
+        Assert.Equal(1, Salvo(relief));
+        Assert.Equal(0, Salvo(relief with { Branch = MilitaryBranch.Air }));
+        Assert.Equal(0, Salvo(relief with { RestUntil = date.AddDays(1) }));
+        Assert.Equal(1, Salvo(relief with { RestUntil = date }));
+        Assert.Equal(0, Salvo(relief with { SuppressedUntil = date }));
+        Assert.Equal(0, Salvo(relief with { DispersedUntil = date }));
+        Assert.Equal(0, Salvo(relief with { Mission = new("troopship", "shore", false, new("port", "berth", 0, 1, 2)) }));
+        Assert.Equal(3, StrikeOperations.CrewedCombatants(Manning(relief with { Personnel = 2 * crew + 1 }), date));
+    }
+
+    [Fact]
     public void WarEffortTrainingAndReleaseConservePersonnel()
     {
         var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA");

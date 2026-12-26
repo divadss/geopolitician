@@ -1318,7 +1318,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         ? patrols.GetValueOrDefault(id) < Patrols(Fleet(forces[id]))
                         : !airMissions.Contains(id)) &&
                         forces[id].Governance?.CanContinue != false && forces[id].Composition is { } pool &&
-                        ArmyFormations.For(pool).Any(g => g.Branch == branch && g.Movement == null && g.Personnel > 0 &&
+                        ArmyFormations.For(pool).Any(g => g.Branch == branch && g.Movement == null && StrikeOperations.OnDuty(g, date) &&
                             (g.Mission == null || d.Battles.Any(b => b.Id == g.Mission.BattleId)));
                     bool sea = (c.Destination == null || _coast.Contains(c.Destination)) && Ready(actor, MilitaryBranch.Navy) && Ready(c.Defender, MilitaryBranch.Navy) &&
                         Fleet(forces[actor]) > 0 && Fleet(forces[c.Defender]) > 0;
