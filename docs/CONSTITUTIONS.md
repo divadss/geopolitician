@@ -182,3 +182,11 @@ V `political-baselines.json` jsou volitelné počáteční váhy pro kandidáty,
 Volební mapa `map` náleží sněmovně. Může určit velikost obvodů s otevřenými listinami, bloky nezávislé poměrné části, vyrovnávací mandáty se samostatnými delegacemi nebo společné nominace. Použití vyžaduje slučitelný volební zákon a úplnost mapy. Při změně počtu křesel nebo území dostávají hlas i nové regiony podle obecného přepočtu. Pakt pro jednomandátové obvody nepřevádí hlasy pro poměrnou část. Oblasti a velikosti obvodů jsou agregované na hranice modelu. Parametry přenosu hlasů, síly místních organizací a doby poklesu historické podpory jsou aproximace.
 
 Při odchodu samostatného obvodu zaniká právě jeho delegace. Její křesla se odečtou z aktuálního složení sněmovny při rozdělení státu. Původní výsledky hlasování zůstávají v historii. Zbývající samostatné obvody dál volí podle svého statutu. Ve všeobecném hlasování bez odevzdaných hlasů se soutěžená místa ponechají neobsazená. Odevzdané hlasy pro jinou část voleb se počítají zvlášť.
+
+## Převzetí moci silou
+
+Řádné vystřídání vedoucí skupiny kvůli věku nebo zdraví se samo o sobě nepočítá jako převrat. I při vítězství ozbrojené frakce je pro takovou klasifikaci nutné rozlišit vynucený střet s dosavadním vedením. Samostatná palácová výměna v politbyru se dál sleduje zvlášť.
+
+`MilitaryIntervention` odděluje podnět k pokusu od pravděpodobnosti jeho úspěchu. Vliv nedávné změny moci slábne postupně. Úřadující junta a vlastní dřívější převrat se překrývají, proto se nepočítají jako dva nezávislé vlivy. Povstalci mohou stáhnout část ochotných jednotek na svou stranu. Při pokusu rozhoduje také připravenost, soudržnost důstojníků a loajalita bezpečnostních složek včetně jejich schopnosti plán včas odhalit.
+
+Polohy oddílů se kontrolují až při pokusu. Započtou se přítomné pozemní síly u vlastních sídel státní moci. Oddíly v přesunu, na misi, v nuceném odpočinku nebo vyřazené z činnosti místní posádku neposilují. Únava její účinnost snižuje. Při neznámé poloze sídla se nepřidává místní výhoda ani postih.

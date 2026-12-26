@@ -42,7 +42,7 @@ internal sealed record CalibrationParameters
     public double HealthBurdenPersistence { get; init; } = 0.8;
     public double CrimeResponse { get; init; } = 0.25;
     public double CoupRisk { get; init; } = 1;
-    public double CoupSuccess { get; init; } = 0.435;
+    public double CoupSuccess { get; init; } = 0.40;
     public double ReformRisk { get; init; } = 1;
     public double ProtestResponse { get; init; } = 0.23;
     public double UrbanFertilityGap { get; init; } = 0.24;

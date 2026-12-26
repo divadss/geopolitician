@@ -46,8 +46,11 @@ public sealed partial class WorldIntegrationTests
         var at = new DateOnly(2002, 1, 21);
         var order = c.Institutions!.Government! with
         {
-            Level = RegimeState.Electoral, System = RegimeState.Presidential, Authority = RegimeState.Civil,
-            NewConstitution = true, Presidency = null
+            Level = RegimeState.Electoral,
+            System = RegimeState.Presidential,
+            Authority = RegimeState.Civil,
+            NewConstitution = true,
+            Presidency = null
         };
         var life = c.Politics! with { Regions = [.. c.Politics!.Regions.Select(r => r with { Turnout = 0 })] };
         var election = WithOrder(c, order) with { NextElection = at, Politics = life };

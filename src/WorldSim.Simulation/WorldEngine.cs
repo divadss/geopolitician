@@ -6,6 +6,7 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     private readonly Scenario _scenario;
+    private readonly HashSet<string>? _capitalRegions;
     private readonly Dictionary<string, long>? _housingCapacity;
     private readonly HashSet<int> _sharedCurrencies;
     private readonly Dictionary<string, string> _terminalRegions;
@@ -73,6 +74,7 @@ public sealed partial class WorldEngine
         _useSimd = useSimd;
         scenario = AutonomousWorld.Open(scenario);
         _scenario = scenario;
+        _capitalRegions = scenario.CapitalRegions?.ToHashSet(StringComparer.Ordinal);
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0)
             _power = sameMap?._power is { } power ? new(scenario, power) : new(scenario);
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];

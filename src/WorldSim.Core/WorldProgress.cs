@@ -98,4 +98,8 @@ public sealed record EconomicBloc(string Id, ImmutableArray<string> Members, Imm
     double Cohesion, int FractureYears, DateOnly? Dissolved);
 public sealed record WorldRecord(string Metric, string Holder, double Value, DateOnly Achieved);
 public sealed record SuccessionContest(string Establishment, string Challenger, double ChallengerSupport,
-    DateOnly Opened, string? Winner = null);
+    DateOnly Opened, string? Winner = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Forced { get; init; }
+}
