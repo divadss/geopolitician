@@ -347,8 +347,10 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     var establishment = CampaignModel.Establishment(group, keep);
                     groups.Add(group with
                     {
-                        Id = group.Id + "/return", Personnel = group.Personnel - keep,
-                        Establishment = group.Establishment - establishment, Mission = null
+                        Id = group.Id + "/return",
+                        Personnel = group.Personnel - keep,
+                        Establishment = group.Establishment - establishment,
+                        Mission = null
                     });
                     group = group with { Personnel = keep, Establishment = establishment };
                     changed = true;

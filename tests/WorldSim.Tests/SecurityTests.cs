@@ -756,7 +756,9 @@ public sealed class SecurityTests
         var initial = world.Security!.Defense.Single(d => d.CountryId == "ARV");
         var unit = new ArmyFormation("depleted", "ARV-01", MilitaryBranch.Land, 801, Fatigue: 32)
         {
-            Establishment = 1200, ServiceType = "Reserve", Experience = .65
+            Establishment = 1200,
+            ServiceType = "Reserve",
+            Experience = .65
         };
         var regular = unit with { Id = "regular", ServiceType = null };
         var force = initial with { Composition = ArmyFormations.Apply(initial.Composition!, [unit, regular], world.Date) };

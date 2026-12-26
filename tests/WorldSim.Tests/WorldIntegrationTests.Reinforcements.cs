@@ -65,8 +65,13 @@ public sealed partial class WorldIntegrationTests
         { Experience = .8, Establishment = 420 };
         var next = first with
         {
-            Id = "two", Personnel = 100, Experience = 0, Fatigue = 0, Establishment = 0,
-            SuppressedUntil = Scenario.Start.AddDays(2), DispersedUntil = Scenario.Start.AddDays(3)
+            Id = "two",
+            Personnel = 100,
+            Experience = 0,
+            Fatigue = 0,
+            Establishment = 0,
+            SuppressedUntil = Scenario.Start.AddDays(2),
+            DispersedUntil = Scenario.Start.AddDays(3)
         };
         var moving = next with { Id = "march", Movement = new("front", Scenario.Start.AddDays(1), "move") };
         var other = next with { Id = "other", DetachmentOf = "another" };

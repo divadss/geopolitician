@@ -34,8 +34,13 @@ public sealed partial class WorldIntegrationTests
         { ServiceType = "Professional", Experience = .8 };
         var reserve = main with
         {
-            Id = "Z", Personnel = 300, HomeRegionId = "H", Experience = .2,
-            Establishment = 600, ServiceType = "Reserve", SuppressedUntil = FieldDate
+            Id = "Z",
+            Personnel = 300,
+            HomeRegionId = "H",
+            Experience = .2,
+            Establishment = 600,
+            ServiceType = "Reserve",
+            SuppressedUntil = FieldDate
         };
         var guard = reserve with { Id = "guard", Mission = null, Personnel = 5000 };
         var pilots = guard with { Id = "pilots", Branch = MilitaryBranch.Air };
