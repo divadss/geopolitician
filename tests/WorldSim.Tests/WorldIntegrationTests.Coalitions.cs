@@ -8,6 +8,32 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("C", "D")]
+    [InlineData("D", "C")]
+    public void LocalCeasefiresBindBothDirectionsWithoutFreezingUnrelatedCoalitionBorders(string a, string b)
+    {
+        var date = Scenario.Start;
+        var front = new BattleState("regional", "area", b, date, 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(30), LocalParties: new(a, b));
+        var history = new ConflictHistory(date, date, "War", 20, 20, 1, 0, 20, 20, 40, [], []);
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date, null, null, "", [front],
+            Initiator: "A", Chronicle: history, Partners: [
+                new(a, "A", "A", date, "Agreement", true), new(b, "B", "B", date, "Agreement", true)]);
+        var held = SecuritySimulation.RestrictedBorders(war, true, false);
+        Assert.NotNull(held);
+        Assert.Equal(BilateralDiplomacy.Key(b, a), Assert.Single(held));
+        Assert.DoesNotContain(BilateralDiplomacy.Key("A", "B"), held);
+        Assert.DoesNotContain(BilateralDiplomacy.Key("A", b), held);
+        Assert.Null(SecuritySimulation.RestrictedBorders(war, false, false));
+        var resumed = war with { Battles = [front with { CeasefireUntil = null }] };
+        Assert.Empty(SecuritySimulation.RestrictedBorders(resumed, true, false)!);
+        Assert.Equal(BilateralDiplomacy.Key("A", "B"), Assert.Single(SecuritySimulation.RestrictedBorders(resumed, true, true)!));
+        var frozen = history with { Strategy = new(date, [], [], FrozenSince: date) };
+        Assert.Null(SecuritySimulation.RestrictedBorders(war with { Chronicle = frozen }, true, false));
+        Assert.Null(SecuritySimulation.RestrictedBorders(war with { PeaceOn = date }, true, false));
+    }
+
+    [Theory]
     [InlineData("A", "B")]
     [InlineData("B", "A")]
     public void ALimitedOpeningObjectiveDoesNotBindAnEscalatedCoalition(string attacker, string defender)
