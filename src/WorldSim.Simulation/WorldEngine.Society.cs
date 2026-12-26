@@ -277,12 +277,12 @@ public sealed partial class WorldEngine
         var receipts = advanced == null ? 0 : Math.Min(budget, Math.Max(0, a.IncomeTax) * advanced.Devolution);
         if (advanced != null) transfer = a.ServiceEqualization * delegated;
         HomeAdministration? autonomy = null;
-        if (HomeRule.Applies(country.Id, r.Id))
+        if (HomeRule.Find(r.Id) is { } charter && charter.Parent == country.Id)
         {
             var grant = Math.Clamp(transfer, 0, budget);
             receipts = Math.Min(Math.Max(0, a.IncomeTax), budget - grant);
             budget = receipts + grant;
-            autonomy = HomeRule.Close(r, country, date, old?.Autonomy, receipts, grant, budget);
+            autonomy = HomeRule.Close(charter, r, country, date, old?.Autonomy, receipts, grant, budget);
         }
         StateBudget? ledger = null;
         if (country.Id == "CHE")

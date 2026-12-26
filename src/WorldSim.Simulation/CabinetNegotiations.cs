@@ -5,8 +5,21 @@ namespace WorldSim.Simulation;
 internal readonly record struct CabinetOffer(string[] Cabinet, ConfidenceAgreement? Confidence,
     int Delay, int Votes, int Abstentions, bool Tolerated)
 {
-    internal bool Supported(int majority, ConstitutionalRules? rules) =>
-        Cabinet.Length != 0 && LegislativeConsent.CanReplace(rules, Votes >= majority, Tolerated);
+    internal ConfidenceDivision Division { get; init; }
+    internal InvestitureRule Rule { get; init; }
+    internal bool SecondBallot => Rule == InvestitureRule.SecondBallot && !Division.Approves(Rule);
+
+    internal InvestitureResult? Ballot(DateOnly date) => !Rule.RequiresVote() || Cabinet.Length == 0
+        ? null : new(date, Rule, Division, SecondBallot);
+
+    internal bool Supported(int majority, ConstitutionalRules? rules, bool replacing = false)
+    {
+        if (Cabinet.Length == 0) return false;
+        if (Votes >= majority) return true;
+        if (replacing && !LegislativeConsent.CanReplace(rules, false, Tolerated)) return false;
+        var required = rules?.Procedure.Investiture ?? InvestitureRule.Absolute;
+        return Tolerated && Division.Approves(required, SecondBallot);
+    }
 
     internal static CabinetOffer Failed => new([], null, 42, 0, 0, false);
 }
@@ -20,7 +33,7 @@ internal static partial class PoliticalBallots
             profile.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true).Sum(x => x.Value);
 
     internal static CabinetOffer Negotiate(PoliticalLife life, AssemblyState chamber, string[] ranked, int majority,
-        bool negative = false, int independents = 0, string? requiredLeader = null)
+        InvestitureRule rule = InvestitureRule.Absolute, int independents = 0, string? requiredLeader = null)
     {
         if (ranked.Length == 0) return CabinetOffer.Failed;
         var parties = life.Parties.ToDictionary(p => p.Id, StringComparer.Ordinal);
@@ -29,6 +42,16 @@ internal static partial class PoliticalBallots
         var count = eligible.Length;
         if (count == 0 || requiredLeader != null && !eligible.Contains(requiredLeader)) return CabinetOffer.Failed;
         var total = Occupied(chamber);
+        var negative = rule is InvestitureRule.NoInitialVote or InvestitureRule.NoMajorityAgainst;
+        CabinetOffer Offer(string[] cabinet, ConfidenceAgreement? pact, int delay, int yes, int abstain = 0, int absent = 0)
+        {
+            var extra = rule == InvestitureRule.SecondBallot && yes < majority ? 2 : 0;
+            return new(cabinet, pact, delay + extra, yes, abstain, yes < majority)
+            {
+                Division = new(total, yes, abstain, absent),
+                Rule = rule
+            };
+        }
         var prior = chamber.Cabinet;
         var details = life.PartiesDetail;
         var election = chamber.Election.DayNumber >= life.AsOf.DayNumber - 1;
@@ -42,7 +65,7 @@ internal static partial class PoliticalBallots
             var swiftTransfer = life.System.Method is "Plurality" or "Alternative vote";
             var delay = swiftTransfer ? continuity ? 1 : 3 :
                 (continuity ? 5 : 10) + Math.Min(12, count) + (int)Math.Round((100 - life.Trust) / 10);
-            return new([majorityParty], null, delay, chamber.Seats[majorityParty], 0, false);
+            return Offer([majorityParty], null, delay, chamber.Seats[majorityParty]);
         }
 
         // Resolve each pair once. The repeated formateur trials below only
@@ -124,7 +147,7 @@ internal static partial class PoliticalBallots
                 if (score < best)
                 {
                     best = score;
-                    answer = new([eligible[lead]], null, 18 + burden, electorate, 0, false);
+                    answer = Offer([eligible[lead]], null, 18 + burden, electorate);
                 }
                 continue;
             }
@@ -134,29 +157,40 @@ internal static partial class PoliticalBallots
                 active[0] = lead;
                 var votes = electorate;
                 double cost = 0;
-                for (var step = -1; step < n; step++)
+                for (var step = -1; step <= n; step++)
                 {
                     if (step == first) continue;
-                    if (negative && votes * 5 >= majority * 3 && votes < majority)
+                    if (rule != InvestitureRule.Absolute && votes * 5 >= majority * 3 && votes < majority)
                     {
                         var abstentions = 0;
+                        var absent = 0;
                         for (var i = 0; i < count; i++)
                         {
                             if (active.AsSpan(0, members).Contains(i)) continue;
-                            if (gaps[lead * count + i] <= 30) abstentions += seats[i];
+                            var difference = 0d;
+                            for (var j = 0; j < members; j++)
+                                difference = Math.Max(difference, gaps[active[j] * count + i]);
+                            if (difference > (negative ? 30 : 22)) continue;
+                            // In a vote of those present, some sympathetic
+                            // opposition MPs can leave rather than endorse.
+                            var leave = rule is InvestitureRule.Present or InvestitureRule.TwoFifths
+                                ? (int)Math.Round(seats[i] * Math.Clamp(.22 - .009 * difference, 0, .22)) : 0;
+                            absent += leave;
+                            abstentions += seats[i] - leave;
                         }
-                        if (total - votes - abstentions < majority)
+                        var vote = new ConfidenceDivision(total, votes, abstentions, absent);
+                        if (vote.Approves(rule, second: true))
                         {
-                            var score = cost + 9 + 12d * (majority - votes) / majority -
+                            var score = cost + (negative ? 9 : 15) + 12d * (majority - votes) / majority -
                                 10d * seats[lead] / majority;
                             if (score < best)
                             {
                                 best = score;
-                                answer = new(Names(members), null, Days(members, cost, true), votes, abstentions, true);
+                                answer = Offer(Names(members), null, Days(members, cost, true), votes, abstentions, absent);
                             }
                         }
                     }
-                    if (n == 0) break;
+                    if (n == 0 || step == n) break;
                     var next = options[step < 0 ? first : step];
                     var gap = 0d;
                     for (int j = 0; j < members; j++) gap = Math.Max(gap, gaps[active[j] * count + next]);
@@ -175,9 +209,9 @@ internal static partial class PoliticalBallots
                     {
                         best = price;
                         active[members] = next;
-                        answer = new(Names(outside ? members : members + 1),
+                        answer = Offer(Names(outside ? members : members + 1),
                             outside ? new([eligible[next]], "Negotiated parliamentary support") : null,
-                            Days(members + 1, cost, outside), votes, 0, false);
+                            Days(members + 1, cost, outside), votes);
                     }
                     break;
                 }

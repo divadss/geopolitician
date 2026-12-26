@@ -54,6 +54,13 @@ internal static class PremierCalendar
         return Call(c, date, events, law, vacancy ? "Vacancy in the premiership" : "Prime minister resigns");
     }
 
+    internal static CountryState FailedNomination(CountryState c, CountryDefinition definition, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder? events, string cause, string? failed)
+    {
+        if (c.NextElection <= date || Law(c, definition) is not { } law) return c;
+        return Call(c, date, events, law, "Repeat election of the prime minister", cause, failed, 1);
+    }
+
     private static CountryState Call(CountryState c, DateOnly date, ImmutableArray<WorldEvent>.Builder? events,
         DirectPremierLaw law, string reason, string? cause = null, string? failed = null, int failures = 0)
     {
@@ -176,7 +183,7 @@ internal static class PremierCalendar
         var ranked = qualified.OrderByDescending(p => house.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal);
         var charter = c.Institutions?.Government?.Charter ?? definition.Charter;
         var proposal = PoliticalBallots.Negotiate(life, house, [.. ranked.Select(p => p.Id)], majority,
-            charter?.Procedure.NegativeConfidence == true, PoliticalBallots.IndependentSeats(definition.Assembly, house), winner.Id);
+            charter?.Procedure.Investiture ?? InvestitureRule.Absolute, PoliticalBallots.IndependentSeats(definition.Assembly, house), winner.Id);
         if (!proposal.Supported(majority, charter) || proposal.Delay > law.FormationDays)
             return c with
             {
@@ -201,6 +208,7 @@ internal static class PremierCalendar
                 Premier = null,
                 Pending = new(appointment, proposal.Cabinet, nominee,
                     proposal.Confidence is { } deal ? deal with { EffectiveOn = appointment } : null, elected)
+                { Negotiated = true, Division = proposal.Ballot(appointment) }
             }
         };
     }

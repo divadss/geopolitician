@@ -146,7 +146,8 @@ public sealed partial class WorldEngine
             var factions = localFactions[c.Id];
             var strongest = factions.MaxBy(f => f.Control);
             var divided = strongest != null && factions.Any(f => f.Network != strongest.Network);
-            var defection = strongest == null ? 0 : DefectionShare(defense.GetValueOrDefault(c.Id), factions);
+            var nationalForce = defense.GetValueOrDefault(c.Id);
+            var defection = strongest == null ? 0 : DefectionShare(nationalForce, factions);
             ImmutableArray<RegionalClaim> claims = [];
             if (strongest != null || movements.Contains(c.Id) || localWar != null || occupations.Contains(c.Id))
             {
@@ -195,13 +196,13 @@ public sealed partial class WorldEngine
                 affected += food.Demand;
                 known |= nutrition.ReportedStage >= 4 || nutrition.Months >= 5;
             }
-            var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
+            var backing = new PoliticalSignals(!guards.Contains(c.Id) && nationalForce?.ActivePersonnel > 0,
                 Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
-                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known);
+                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

@@ -110,6 +110,7 @@ public static class ScenarioLoader
             {
                 ValidateAssembly(country, assembly, scenario.Start);
             }
+            country.PoliticalBaseline?.Landscape?.Validate(country);
             if (country.Leadership?.Appointments is { } appointments)
             {
                 var previousAppointment = scenario.Start;
@@ -310,15 +311,20 @@ public static class ScenarioLoader
         if ((country.ElectionLaw is null && (string.IsNullOrWhiteSpace(assembly.Chamber) || assembly.Results is { Count: > 0 })) ||
             assembly.Parties is not { Count: > 0 } ||
             assembly.Parties.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value?.Name) ||
+                pair.Value.Wings is { } wings && (pair.Value.Unaffiliated || wings.Count != 3 ||
+                    wings.Any(string.IsNullOrWhiteSpace) || wings.Distinct(StringComparer.Ordinal).Count() != wings.Count) ||
                 pair.Value.Platform is { } platform && (pair.Value.Unaffiliated || platform.From == default || platform.Until <= platform.From ||
                     !InScoreRange(platform.EconomicFreedom) || !InScoreRange(platform.SocialProgress))) ||
             !validOpeningDate || !ValidAssemblyBaseline(assembly.Opening, assembly.Parties) ||
+            assembly.Caucuses is { } sitting && (sitting.Since < assembly.Opening.Date || sitting.Since > start ||
+                !ValidAssemblyBaseline(new(sitting.Since, assembly.Opening.Size, sitting.Seats, sitting.Cabinet), assembly.Parties)) ||
             assembly.Results is null || assembly.Results.Any(pair => pair.Value is not { } result ||
                 pair.Key != result.Date.Year || result.Date < start || result.Date <= convening ||
                 !ValidAssemblyBaseline(result, assembly.Parties)))
         {
             throw new InvalidDataException($"Invalid assembly data for {country.Id}.");
         }
+        assembly.Map?.Validate(country);
         ValidateEarlyElectionMotions(country, assembly, start);
         ParliamentaryEventsData.Validate(country, assembly, start);
     }

@@ -162,3 +162,31 @@ Srovnání v politickém detailu načítá dvě země najednou přes `GET /api/w
 Při rozdělení se souhlas s oddělením váží podle počtu oprávněných voličů a účasti v jednotlivých regionech. Nízká účast oslabuje vliv výsledku na počáteční podporu prozatímní vlády. Pokud hlasování neproběhlo, do rozhodování vstupuje místní podpora hnutí a spokojenost obyvatel. Samotné ovládnutí území hnutím není mandátem od voličů. Vliv počátečního souhlasu na dlouhodobý cíl podpory postupně zanikne za dva roky. Politika a výsledky vládnutí působí už od prvního měsíce.
 
 Za počáteční spojence nové správy se z řad ozbrojených sil počítají jen skutečně převedení přeběhlíci. Převzatá výzbroj, nerozdělené rezervy a automatický podíl na zděděných jednotkách takovou podporu nezajišťují. Připojení armády současně dává důstojníkům větší politickou váhu. Koeficienty přenosu a délka odeznívání jsou parametry modelu.
+
+## Vyslovení důvěry a výměna kabinetu
+
+Pravidla jmenování a odvolání vlády se vyhodnocují odděleně. Záleží na počtu obsazených křesel, přítomných, hlasů pro a proti a na tom, zda je nutné hlasovat. Například v Česku musí být přítomna alespoň třetina poslanců. Zdržení se hlasování o důvěře nesnižuje počet přítomných. K vyslovení nedůvěry je třeba většina všech poslanců. Řecká úprava při hlasování o důvěře vyžaduje vedle většiny přítomných alespoň dvě pětiny všech poslanců. Ve Španělsku může po 48 hodinách uspět ve druhém kole kandidát s prostou většinou hlasů. Při konstruktivním hlasování o nedůvěře musí nástupce získat nadpoloviční většinu všech poslanců.
+
+V zemích bez povinného hlasování při jmenování ověřuje vyjednávání, zda kabinet může v parlamentu obstát. Ve westminsterské tradici přichází zkouška podpory při projednání programu nebo rozpočtu. V jiných soustavách stačí, pokud se proti kabinetu nesejde většina. V žádném z těchto případů se do přehledu nedoplňují hlasy z neuskutečněného hlasování. Jestliže ústava požaduje formální souhlas, zobrazí se až při skutečném převzetí mandátu. Ztráta způsobilosti strany nebo změna zákonné podmínky během jednání může zabránit jmenování.
+
+O vládě rozhoduje také dění uvnitř stran. Pokles podpory, skandál, únava, vnitřní opozice nebo opakované spory zvyšují šanci vyvolat souboj o vedení. Nový předseda automaticky nezíská premiérský úřad. Vyžaduje se odpovídající forma vlády, souhlas sněmovny podle platných pravidel a předání funkce. Menší koaliční strany mohou odejít i kvůli ztrátě voličů nebo snaze odlišit se před volbami. Při úvaze o předčasných volbách se porovnávají aktuální preference s podílem minulých hlasů. Rozdíl mezi mandáty a hlasy ve většinovém systému tak sám o sobě nevyvolá volby.
+
+Počty hlasujících se odvozují z velikosti klubů, vztahů, programů, dohod a individuální podpory nezařazených. Přepočet jednání na dny, odhad absence, volební motivace a společné datum jmenování a dokončené investitury jsou zjednodušení. Datum zahájení historicky doloženého kabinetu se při plánování nepoužívá. Přehledy skutečných voleb a vlád slouží k [nezávislé kontrole výsledků](calibration/world-cabinets.md).
+
+## Kluby a regionální volební mapy
+
+V souboru `assemblies-2000.json` zůstává u každé sněmovny výsledek posledních voleb. Pokud se před zahájením scénáře změnily kluby, pole `caucuses` určuje skutečně zasedající skupiny a vládu k uvedenému dni. Tak lze oddělit rozpad volební aliance od pozdější soutěže jejích členů. Po načtení uložené hry se znovu nerozdělují již převedená křesla.
+
+V `political-baselines.json` jsou volitelné počáteční váhy pro kandidáty, kteří nevystupovali pod svou současnou značkou v předchozích volbách. Pole `landscape.campaign` vstupuje jen do založení stran. Může rozdělit celou podporu nebo vyhradit podíl pro nový subjekt, bez změny výsledku minulého hlasování. Další vývoj vychází z preferencí a politické soutěže. Pokles podpory, spory a zánik stran dál ovlivňují i regionální základny a společné nominace.
+
+Volební mapa `map` náleží sněmovně. Může určit velikost obvodů s otevřenými listinami, bloky nezávislé poměrné části, vyrovnávací mandáty se samostatnými delegacemi nebo společné nominace. Použití vyžaduje slučitelný volební zákon a úplnost mapy. Při změně počtu křesel nebo území dostávají hlas i nové regiony podle obecného přepočtu. Pakt pro jednomandátové obvody nepřevádí hlasy pro poměrnou část. Oblasti a velikosti obvodů jsou agregované na hranice modelu. Parametry přenosu hlasů, síly místních organizací a doby poklesu historické podpory jsou aproximace.
+
+Při odchodu samostatného obvodu zaniká právě jeho delegace. Její křesla se odečtou z aktuálního složení sněmovny při rozdělení státu. Původní výsledky hlasování zůstávají v historii. Zbývající samostatné obvody dál volí podle svého statutu. Ve všeobecném hlasování bez odevzdaných hlasů se soutěžená místa ponechají neobsazená. Odevzdané hlasy pro jinou část voleb se počítají zvlášť.
+
+## Převzetí moci silou
+
+Řádné vystřídání vedoucí skupiny kvůli věku nebo zdraví se samo o sobě nepočítá jako převrat. I při vítězství ozbrojené frakce je pro takovou klasifikaci nutné rozlišit vynucený střet s dosavadním vedením. Samostatná palácová výměna v politbyru se dál sleduje zvlášť.
+
+`MilitaryIntervention` odděluje podnět k pokusu od pravděpodobnosti jeho úspěchu. Vliv nedávné změny moci slábne postupně. Úřadující junta a vlastní dřívější převrat se překrývají, proto se nepočítají jako dva nezávislé vlivy. Povstalci mohou stáhnout část ochotných jednotek na svou stranu. Při pokusu rozhoduje také připravenost, soudržnost důstojníků a loajalita bezpečnostních složek včetně jejich schopnosti plán včas odhalit.
+
+Polohy oddílů se kontrolují až při pokusu. Započtou se přítomné pozemní síly u vlastních sídel státní moci. Oddíly v přesunu, na misi, v nuceném odpočinku nebo vyřazené z činnosti místní posádku neposilují. Únava její účinnost snižuje. Při neznámé poloze sídla se nepřidává místní výhoda ani postih.

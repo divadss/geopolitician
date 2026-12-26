@@ -69,8 +69,9 @@ na čtyři měsíce a kapacitu přístavů i pro její obnovu. Námořní spojen
 
 Ve Folketingu obsazuje pět modelových regionů 135 obvodních a 40 vyrovnávacích
 mandátů. Vstup do přepočtu umožní 2 % hlasů, obvodní mandát nebo dosažení
-volebního čísla ve dvou ze tří oblastí. Do roku 2007 se používá upravená
-Sainte-Laguëova metoda, poté d’Hondtova. Jde o aproximaci na herních hranicích.
+volebního čísla ve dvou ze tří oblastí. Výchozí upravená Sainte-Laguëova metoda
+používá první dělitel 1,4. O dalším přepočtu rozhoduje platný zákon, historická
+změna z roku 2007 se v simulaci automaticky nepřebírá. Jde o aproximaci na herních hranicích.
 Při účasti obou ostrovních území volí každé dva poslance z místních stran.
 Dánsko, Norsko, Švédsko a Island připouštějí menšinovou vládu tolerovanou
 parlamentem. Tolerance sama nezajistí souhlas s rozpočtem.

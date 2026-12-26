@@ -20,9 +20,13 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
     bool GuardianReview = false, bool NegativeConfidence = false,
     WarChamber WarChamber = WarChamber.Assembly, int? RatificationDays = null, bool TerritorialDefence = false)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InvestitureRule? Investiture { get; init; }
+
     internal void Validate(string id)
     {
-        if (Assent is { } veto && !Enum.IsDefined(veto) ||
+        if (Investiture is { } rule && !Enum.IsDefined(rule) ||
+            Assent is { } veto && !Enum.IsDefined(veto) ||
             Dissolution is { } poll && !Enum.IsDefined(poll) ||
             Deployment is { } war && !Enum.IsDefined(war) ||
             DissolutionInterval is < 0 or > 60 || AppropriationMonths is < 0 or > 12 ||
@@ -38,6 +42,8 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
     int IndirectYears, int EmergencyTerm, int Renewals, WarApproval Deployment, int ReviewMonths,
     bool GuardianReview, bool NegativeConfidence)
 {
+    public InvestitureRule Investiture { get; init; }
+
     public static ConstitutionalProcedure For(ConstitutionalRules rules)
     {
         var overrides = rules.Articles;
@@ -58,7 +64,11 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
             overrides?.EmergencyTerm ?? (president || royal ? 3 : 2), overrides?.Renewals ?? 2,
             overrides?.Deployment ?? (committee ? WarApproval.Council :
                 royal ? WarApproval.Executive : rules.Confidence ? WarApproval.Prior : WarApproval.Review),
-            overrides?.ReviewMonths ?? 6, overrides?.GuardianReview ?? false, overrides?.NegativeConfidence ?? rules.Representation?.Premier != null);
+            overrides?.ReviewMonths ?? 6, overrides?.GuardianReview ?? false, overrides?.NegativeConfidence == true)
+        {
+            Investiture = overrides?.Investiture ?? (overrides?.NegativeConfidence == true
+                ? InvestitureRule.NoMajorityAgainst : InvestitureRule.Absolute)
+        };
     }
 }
 

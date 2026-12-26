@@ -7,7 +7,6 @@ public sealed record OrganizedOpposition(string Incumbent, string Movement, doub
 public sealed record OpeningAuthority(string Regime, string Pillar, OrganizedOpposition? Opposition = null,
     ImmutableArray<AuthorityBloc>? Groups = null);
 
-public sealed record PoliticalBaseline(IReadOnlyDictionary<string, PartyEstimate> Parties, double? Turnout = null);
 public sealed record PartyEstimate(double? Market = null, double? Progress = null, double? Welfare = null,
     double? Openness = null, double? Devolution = null, double? Liberties = null, double? Secularism = null,
     double? Votes = null, bool Inferred = false);

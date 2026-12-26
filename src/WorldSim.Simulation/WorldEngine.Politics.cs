@@ -155,15 +155,6 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var snapshot = country.Id == "USA" && originalCharter ? regions.ToArray() : null;
         var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
-        if (Representation?.LeadershipVote == true && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
-            polls.FirstOrDefault(p => p.Id == diet.Cabinet[0]) is { } governing &&
-            prior?.Parties.FirstOrDefault(p => p.Id == governing.Id) is { } former &&
-            governing.Leader.Name != former.Leader.Name && diet.Cabinet.Sum(id => diet.Seats.GetValueOrDefault(id)) > diet.Seats.Values.Sum() / 2)
-        {
-            power = power with { Leader = governing.Leader, Pillar = governing.Name };
-            succession = true;
-            Record("Cabinet", governing.Name, true);
-        }
         presidential = suspended || snapshot != null ? null : Negotiate(polls, power);
         if (presidential != null)
         {
@@ -192,6 +183,13 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var appointed = state.Institutions?.Government is { NewConstitution: true, Charter.Executive: ExecutiveModel.Party };
         var assembly = suspended || appointed || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 }
             ? state.Assembly : Floor(ref polls);
+        if (!suspended && !callEarly && assembly is { Cabinet.Count: > 0 } seats &&
+            CabinetSurvival.Replacement(state, state.Institutions?.Government?.Charter ?? country.Charter,
+                polls, seats, date) is { } handover)
+        {
+            Record("Leadership vote", handover.Nominee.Party, true);
+            assembly = seats with { Pending = handover with { CauseId = events[^1].Id } };
+        }
         // Where there is no competitive election calendar a closed legislature
         // confirms its slate. No fictitious votes or opposition seats are added.
         if (!suspended && system.Method == "Non-competitive selection" && assembly is { } chamber &&
@@ -224,7 +222,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var partners = assembly?.Cabinet ?? [];
         var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
         var agreement = assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
-            assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
+            assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is { LeadershipChange: false } ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
         if (appointed) agreement = "Single-party government";

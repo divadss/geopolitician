@@ -6,6 +6,7 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     private readonly Scenario _scenario;
+    private readonly HashSet<string>? _capitalRegions;
     private readonly Dictionary<string, long>? _housingCapacity;
     private readonly HashSet<int> _sharedCurrencies;
     private readonly Dictionary<string, string> _terminalRegions;
@@ -73,6 +74,7 @@ public sealed partial class WorldEngine
         _useSimd = useSimd;
         scenario = AutonomousWorld.Open(scenario);
         _scenario = scenario;
+        _capitalRegions = scenario.CapitalRegions?.ToHashSet(StringComparer.Ordinal);
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0)
             _power = sameMap?._power is { } power ? new(scenario, power) : new(scenario);
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
@@ -1286,7 +1288,7 @@ public sealed partial class WorldEngine
                         currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar,
                     i => Math.Max(1, _regions[i].Population + residents.GetValueOrDefault(_regions[i].Id)) *
                         (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)) *
-                        (HomeRule.Applies(country.Id, _regions[i].Id) ? _regions[i].Id == "GRL" ? 2.4 : 1.5 : 1),
+                        HomeRule.Weight(country.Id, _regions[i].Id),
                     EconomicHistory.Advanced(country.Id)?.Devolution ?? (country.Id == "RUS" ? .26 : .16));
             }
         }

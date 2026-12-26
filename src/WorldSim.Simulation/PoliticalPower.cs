@@ -210,7 +210,10 @@ internal sealed partial class PoliticalMonth
             if (contest is not { Winner: null })
             {
                 contest = new(pillar, rival.Name, Score(.28 * rival.Ambition + .25 * rival.Cohesion +
-                    .25 * (100 - support) + .22 * (50 + rival.Influence - incumbent.Influence)), date);
+                    .25 * (100 - support) + .22 * (50 + rival.Influence - incumbent.Influence)), date)
+                {
+                    Forced = leader.Health >= 23 && leader.Age < retirement && challenge
+                };
                 Record("Succession contest", $"Leadership contest between {rival.Name} and {pillar}.", true);
             }
             var backing = blocs.FirstOrDefault(b => b.Name == contest.Challenger) ?? rival;

@@ -1,0 +1,162 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class CabinetSurvival
+{
+    internal static bool ParliamentChooses(CountryState c, ConstitutionalRules? rules) =>
+        rules is { Executive: ExecutiveModel.Parliamentary or ExecutiveModel.Dual } &&
+        rules.Representation?.Premier == null && c.Institutions?.Government is not
+            ({ Suspended: true } or { Level: RegimeState.Closed } or { NewConstitution: true, PartyTerms: 0 }) &&
+        c.Assembly is
+        {
+            Caretaker: false, Constituent: false, Provisional: false, Pending: null,
+            Premier: null, ConfidenceLostOn: null, Cabinet.Count: > 0
+        } &&
+        c.ElectionCycle is { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null };
+
+    // The caucus can challenge a party leader between scheduled conventions.
+    // Success is decided separately by the delegates and then by the chamber.
+    internal static double Challenge(PoliticalParty party, double approval, double opposition, double reputation,
+        double scandal, int disputes, int months, bool leadershipVote)
+    {
+        if (months < 6) return 0;
+        var loss = Math.Clamp((party.Base - party.Poll) / Math.Max(5, party.Base), 0, 1);
+        var fatigue = Math.Clamp((months - 12) / 36d, 0, 1);
+        var support = Math.Max(0, 52 - approval) + Math.Max(0, 52 - reputation);
+        var caucus = Math.Max(0, 72 - party.Cohesion) + Math.Max(0, opposition - 30);
+        return Math.Clamp((.004 + .009 * fatigue + .024 * loss + .0007 * support + .0005 * caucus +
+            .012 * Math.Min(4, disputes) + .11 * scandal) * (leadershipVote ? 1.6 : 1), 0, .35);
+    }
+
+    // A coalition partner can gain by distancing itself from a larger party,
+    // even if the legislature regularly passes the agreed programme.
+    internal static double Withdrawal(PoliticalParty member, PoliticalParty lead, int held, int total,
+        double trust, double pressure, int months, int untilPoll, bool pivotal)
+    {
+        if (months < 4 || total == 0) return 0;
+        if (held == 0 || !member.Admitted) return 1;
+        var voteLoss = Math.Clamp((member.Base - member.Poll) / Math.Max(4, member.Base), 0, 1);
+        var competition = Math.Min(1, (member.Organization?.Opposition ?? 30) / 65);
+        var constraint = .5 + .5 * (1 - member.Cohesion / 100);
+        var gap = Math.Clamp(member.Program.Distance(lead.Program) / 30, 0, 1);
+        var fatigue = Math.Clamp((months - 9) / 30d, 0, 1);
+        var pressureRisk = Math.Max(0, pressure - 8) / 650;
+        var ordinary = .0015 + .0045 * competition + .0035 * gap + .003 * fatigue +
+            .008 * voteLoss + .0003 * Math.Max(0, 58 - trust);
+        if (untilPoll <= 220) ordinary *= 1.45;
+        if (pivotal) ordinary *= 1.2;
+        if (ElectoralAlliances.Allied(member, lead)) ordinary *= .45;
+        return Math.Clamp(ordinary * constraint + pressureRisk, 0, .35);
+    }
+
+    // Compare opinion polls with ballots cast, not the seat bonus of a
+    // plurality system. Opening chambers can predate our regional returns.
+    internal static double PollingGain(AssemblyState chamber, IReadOnlyList<string> caucus,
+        ImmutableArray<PoliticalParty> parties, int contested, int seats)
+    {
+        double support = 0;
+        double baseline = 0;
+        var observed = 0;
+        foreach (var party in parties)
+        {
+            if (!caucus.Contains(party.Id)) continue;
+            support += party.Poll;
+            baseline += party.Base;
+            observed++;
+        }
+        if (observed != caucus.Count) return 0;
+        long cast = 0;
+        long won = 0;
+        foreach (var district in chamber.Ballots ?? [])
+        {
+            var votes = district.ListVotes is { Count: > 0 } list ? list : district.Votes;
+            foreach (var (party, count) in votes)
+            {
+                cast += count;
+                if (caucus.Contains(party)) won += count;
+            }
+        }
+        if (cast > 0 && won > 0) return support - 100d * won / cast;
+        return support - (baseline > 0 ? baseline : 100d * seats / Math.Max(1, contested));
+    }
+
+    internal static bool CanAppoint(CountryState state, CountryDefinition definition, AssemblyState seats,
+        CabinetAppointment proposal)
+    {
+        var order = state.Institutions?.Government;
+        if (state.Politics is not { } life || proposal.Parties.Count == 0 || proposal.Parties[0] != proposal.Nominee.PartyId ||
+            seats is { Provisional: true } or { Constituent: true } || order?.Suspended == true ||
+            state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null })
+            return false;
+        var rules = order?.Charter ?? (order?.NewConstitution == true ? null : definition.Charter);
+        if (rules is { Confidence: false } ||
+            proposal.LeadershipChange && rules?.Representation?.Premier != null) return false;
+
+        var pledged = 0;
+        bool Admitted(string id)
+        {
+            if (id == order?.SuppressedParty || !seats.Seats.TryGetValue(id, out var count) || count <= 0) return false;
+            foreach (var party in life.Parties)
+            {
+                if (party.Id != id) continue;
+                if (!party.Admitted) return false;
+                pledged += count;
+                return true;
+            }
+            return false;
+        }
+        foreach (var id in proposal.Parties)
+            if (!Admitted(id)) return false;
+        foreach (var id in proposal.Confidence?.Parties ?? [])
+            if (!Admitted(id)) return false;
+        var required = rules?.Procedure.Investiture ?? InvestitureRule.Absolute;
+        if (proposal.Division is not { } vote) return !required.RequiresVote();
+        if (vote.On != proposal.Date || vote.Votes.Total != PoliticalBallots.Occupied(seats) ||
+            vote.Votes.Yes > pledged + PoliticalBallots.IndependentSeats(definition.Assembly, seats)) return false;
+        if (rules?.Procedure.Constructive == true && seats.ConfidenceLostOn > seats.Election && !seats.Caretaker)
+            required = InvestitureRule.Absolute;
+        return vote.Rule == required && vote.Votes.Approves(required, vote.SecondBallot);
+    }
+
+    internal static CabinetAppointment? Replacement(CountryState c, ConstitutionalRules? rules,
+        ImmutableArray<PoliticalParty> parties, AssemblyState house, DateOnly date)
+    {
+        if (!ParliamentChooses(c, rules) || c.Politics == null || c.NextElection.DayNumber - date.DayNumber < 45 ||
+            house.Cabinet is not { Count: > 0 } members || house.Pending != null || house.Caretaker || house.ConfidenceLostOn != null)
+            return null;
+        var nominee = parties.FirstOrDefault(p => p.Id == members[0]);
+        if (nominee is not { Admitted: true, Organization.Congress: { } vote } ||
+            vote.Held != date || vote.Winner == "Incumbent" || c.Institutions?.Government?.SuppressedParty == nominee.Id ||
+            house.Seats.GetValueOrDefault(nominee.Id) == 0) return null;
+        var support = 0;
+        var abstain = 0;
+        var rule = rules!.Procedure.Investiture;
+        foreach (var p in parties)
+        {
+            if (!p.Admitted) continue;
+            var count = house.Seats.GetValueOrDefault(p.Id);
+            if (count == 0) continue;
+            if (c.Institutions?.Government?.SuppressedParty == p.Id) continue;
+            var trust = c.Politics.PartiesDetail?.Trust(nominee.Id, p.Id) ?? 50;
+            var allied = members.Contains(p.Id) || house.Confidence?.Parties.Contains(p.Id) == true;
+            if (p.Id == nominee.Id || allied && trust >= 35 && !PoliticalDirection.Incompatible(nominee, p))
+                support += count;
+            else if (rule != InvestitureRule.Absolute && trust >= 50 && !PoliticalDirection.Incompatible(nominee, p))
+                abstain += count;
+        }
+        var total = PoliticalBallots.Occupied(house);
+        var division = new ConfidenceDivision(total, support, abstain);
+        if (!division.Approves(rule, second: true)) return null;
+        var second = rule == InvestitureRule.SecondBallot && !division.Approves(rule);
+        var delay = rules.Representation?.LeadershipVote == true ? 3 : 5 + Math.Min(12, 2 * members.Count);
+        var dateOfOffice = date.AddDays(delay + (second ? 2 : 0));
+        return new(dateOfOffice, members, new(nominee.Leader.Name, nominee.Id, nominee.Name), house.Confidence)
+        {
+            LeadershipChange = true,
+            Negotiated = true,
+            Division = rule.RequiresVote() ? new(dateOfOffice, rule, division, second) : null
+        };
+    }
+}

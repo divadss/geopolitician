@@ -70,7 +70,7 @@ internal sealed partial class WorldCalibration
         var standing = defense?.Defense.ToDictionary(row => row.CountryId, row => (row.BudgetShare ?? 0) * 0.75);
         return _world with
         {
-            Countries = [.. _nations.Select(nation => PartyGroups(Politics(nation.Country)) with
+            Countries = [.. _nations.Select(nation => Politics(nation.Country) with
             {
                 Fiscal = nation.Country.Fiscal ?? Fiscal(nation, standing?.GetValueOrDefault(nation.Id) ?? 0),
                 Safety = nation.Country.Safety ?? Safety(nation)

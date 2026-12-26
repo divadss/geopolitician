@@ -168,20 +168,21 @@ internal sealed partial class PoliticalMonth
             (a.Election.Month == date.Month || date.Month == (Representation?.SecondWindow ?? (a.Election.Month + 5) % 12 + 1) ||
                 pact.Disputes >= 2 && date.Month is 3 or 9))
         {
-            var held = members.Sum(id => a.Seats.GetValueOrDefault(id));
-            var polling = parties.Where(p => members.Contains(p.Id)).Sum(p => p.Poll);
+            var held = seatsHeld;
+            var competing = PoliticalBallots.Occupied(a);
             // Compare like with like. Party polls exclude the nonpartisan
             // mandates that the ballot model reserves (11 of 20 on Niue).
-            var contested = a.Seats.Where(x => country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated != true)
-                .Sum(x => x.Value);
-            var advantage = polling - 100d * held / Math.Max(1, contested);
+            var contested = competing - PoliticalBallots.IndependentSeats(country.Assembly, a);
+            var advantage = CabinetSurvival.PollingGain(a, members, parties, contested, held);
             // The cabinet needs a plausible seat benefit. Party support
             // outside government is a reason to wait, not a binding veto.
             var fragile = held < majority || held - majority < .08 * majority || pact.Disputes > 0;
-            var risk = (fragile ? .10 : .015) + .043 * Math.Max(0, advantage - 1) +
-                Math.Min(.15, .035 * pact.Disputes);
-            if (contested >= majority && advantage > (fragile ? 1 : 4) &&
-                Draw("seek mandate") < Math.Min(.65, risk * (a.Confidence == null ? 1 : .65)))
+            var risk = (fragile ? .22 : .07) + .052 * Math.Max(0, advantage - 1) +
+                Math.Min(.18, .045 * pact.Disputes);
+            // A fragile ministry can also risk a snap election from a tied
+            // position. A comfortable majority needs a clearer gain.
+            if (contested >= majority && advantage > (fragile ? -.25 : 2) &&
+                Draw("seek mandate") < Math.Min(.70, risk * (a.Confidence == null ? 1 : .78)))
             {
                 callEarly = true;
                 return a;
@@ -191,24 +192,41 @@ internal sealed partial class PoliticalMonth
         var broken = pledges.Count(g => g.Term == pact.Term && g.Agreed && g.Status is "Missed" or "Blocked" &&
             g.Reason != "External shock");
         var sponsor = members[0];
-        var manifestos = parties.ToDictionary(p => p.Id, p => p.Program);
+        var caucus = members.Count > 1 ? parties.ToDictionary(p => p.Id) : null;
         double Leverage(string id)
         {
             var pivotal = seatsHeld >= majority && seatsHeld - a.Seats.GetValueOrDefault(id) < majority;
             var missed = pledges.Any(g => g.Term == pact.Term && g.Agreed && g.Sponsor == id &&
                 g.Status is "Missed" or "Blocked" && g.Reason != "External shock");
-            var division = manifestos.TryGetValue(id, out var small) && manifestos.TryGetValue(sponsor, out var lead)
-                ? Math.Max(0, Math.Abs(lead.Secularism - small.Secularism) - 25) : 0;
+            var division = caucus != null && caucus.TryGetValue(id, out var small) && caucus.TryGetValue(sponsor, out var lead)
+                ? Math.Max(0, Math.Abs(lead.Program.Secularism - small.Program.Secularism) - 25) : 0;
             return (missed ? pivotal ? 26 : 15 : 0) + .31 * division;
         }
-        var unrest = members.Skip(1).OrderBy(id => (Previous?.Trust(sponsor, id) ?? 50) - Leverage(id)).FirstOrDefault();
         var friction = 8 * pact.Disputes + 6 * broken + 25 * stress + 42 - state.GovernmentSupport;
-        var veto = pledges.Any(g => g.Term == pact.Term && g.Sponsor == unrest && g.Reason == "Coalition veto");
-        var exitPressure = friction + (unrest == null ? 0 : Leverage(unrest)) + (veto ? 13 : 0) + 60 - (unrest == null ? 60 : Previous?.Trust(sponsor, unrest) ?? 50);
-        var exit = unrest != null && exitPressure > 10 && Draw("coalition exit") < Math.Min(.5, exitPressure / 400);
+        string? unrest = null;
+        var largestExcess = 0d;
+        if (caucus != null && caucus.TryGetValue(sponsor, out var sponsorParty))
+        {
+            var total = PoliticalBallots.Occupied(a);
+            for (var i = 1; i < members.Count; i++)
+            {
+                var id = members[i];
+                if (!caucus.TryGetValue(id, out var junior)) { unrest = id; break; }
+                var seats = a.Seats.GetValueOrDefault(id);
+                var trust = Previous?.Trust(sponsor, id) ?? 50;
+                var veto = pledges.Any(g => g.Term == pact.Term && g.Sponsor == id && g.Reason == "Coalition veto");
+                var pressure = friction + Leverage(id) + (veto ? 13 : 0) + 60 - trust;
+                var risk = CabinetSurvival.Withdrawal(junior, sponsorParty, seats, total, trust, pressure,
+                    pact.Months, state.NextElection.DayNumber - date.DayNumber, seatsHeld - seats < majority);
+                var distance = risk - Draw("coalition exit" + id);
+                if (distance > largestExcess) { largestExcess = distance; unrest = id; }
+            }
+        }
+        var exit = unrest != null;
         var budget = date.Month == 12 || pact.Budget == "Provisional";
         var charter = state.Institutions!.Government?.Charter ?? country.Charter;
-        var negative = charter?.Procedure.NegativeConfidence == true;
+        var procedure = charter?.Procedure;
+        var negative = procedure?.NegativeConfidence == true || charter?.Representation?.Premier != null;
         var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && a.Confidence == null;
         if (!budget && !exit && !collapse && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = members.Where(id => !exit || id != unrest).ToArray();
@@ -271,8 +289,8 @@ internal sealed partial class PoliticalMonth
         if (eligible.Length > 0 && prior != null)
         {
             var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority,
-                negative, independents);
-            if (offer.Supported(majority, charter) && date.AddDays(offer.Delay) < state.NextElection)
+                procedure is { Constructive: false } rule ? rule.Investiture : InvestitureRule.Absolute, independents);
+            if (offer.Supported(majority, charter, replacing: true) && date.AddDays(offer.Delay) < state.NextElection)
             {
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);
@@ -283,6 +301,7 @@ internal sealed partial class PoliticalMonth
                     Confidence = null,
                     Pending = new(dateOfOffice,
                     offer.Cabinet, new(leader.Leader.Name, leader.Id, leader.Name), support, events[^1].Id)
+                    { Negotiated = true, Division = offer.Ballot(dateOfOffice) }
                 };
             }
         }

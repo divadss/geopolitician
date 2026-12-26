@@ -159,7 +159,7 @@ const preferenceGroups = computed(() => {
       <summary>Laws and practice</summary>
       <dl>
         <div><dt>Legal authority</dt><dd>{{ authority[profile.laws.authority] }}</dd></div>
-        <div><dt>Succession</dt><dd>{{ t(profile.succession) }}</dd></div>
+        <div v-if="!profile.constitution"><dt>Succession</dt><dd>{{ t(profile.succession) }}</dd></div>
         <div><dt>Legislature</dt><dd>{{ country.assembly?.chamber ?? profile.legislature }}</dd></div>
         <div><dt>Executive</dt><dd>{{ t(profile.executive) }}</dd></div>
         <div><dt>Administrative capacity</dt><dd>{{ percentages.format(profile.capacity) }}</dd></div>

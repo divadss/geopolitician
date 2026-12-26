@@ -323,6 +323,8 @@ internal static partial class RegimeCalendar
                     Election = date,
                     Provisional = false,
                     Pending = null,
+                    Premier = null,
+                    Investiture = null,
                     Confidence = null,
                     ConfidenceLostOn = null,
                     Cabinet = [party.Id],

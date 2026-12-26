@@ -82,11 +82,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(PoliticalBallots.Negotiate(model, house, ids, 101).Cabinet);
         // Either bloc can govern without 101 votes against it. Ask the
         // smaller party to lead so that it actually needs an abstention.
-        var plurality = PoliticalBallots.Negotiate(model, house, ids, 101, negative: true);
+        var plurality = PoliticalBallots.Negotiate(model, house, ids, 101, InvestitureRule.NoMajorityAgainst);
         Assert.True(plurality.Tolerated);
         Assert.Equal(100, plurality.Votes);
         Assert.Equal(0, plurality.Abstentions);
-        var minority = PoliticalBallots.Negotiate(model, house, ids, 101, negative: true, requiredLeader: ids[0]);
+        var minority = PoliticalBallots.Negotiate(model, house, ids, 101, InvestitureRule.NoMajorityAgainst, requiredLeader: ids[0]);
         Assert.True(minority.Tolerated);
         Assert.Equal(84, minority.Votes);
         Assert.Equal(16, minority.Abstentions);
@@ -97,7 +97,7 @@ public sealed partial class WorldIntegrationTests
         {
             Seats = new Dictionary<string, int> { [ids[0]] = 84, [ids[1]] = 15, [ids[2]] = 101 }
         };
-        Assert.Empty(PoliticalBallots.Negotiate(model, contested, ids, 101, negative: true, requiredLeader: ids[0]).Cabinet);
+        Assert.Empty(PoliticalBallots.Negotiate(model, contested, ids, 101, InvestitureRule.NoMajorityAgainst, requiredLeader: ids[0]).Cabinet);
     }
 
     [Fact]

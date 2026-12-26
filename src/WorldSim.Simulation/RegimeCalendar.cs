@@ -9,7 +9,8 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
     CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
-    ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false);
+    ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false,
+    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null);
 
 internal static partial class RegimeCalendar
 {
@@ -243,7 +244,7 @@ internal static partial class RegimeCalendar
                         {
                             NextElection = DateOnly.MaxValue,
                             ElectionCycle = null,
-                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Confidence = null } : null
+                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Premier = null, Investiture = null, Confidence = null } : null
                         };
                     }
                     Record("Change in political rights", "regime_transition");
@@ -561,6 +562,8 @@ internal static partial class RegimeCalendar
                 {
                     Cabinet = [],
                     Pending = null,
+                    Premier = null,
+                    Investiture = null,
                     Confidence = null,
                     ConfidenceLostOn = null,
                     Caretaker = true,
@@ -619,6 +622,9 @@ internal static partial class RegimeCalendar
                     Caretaker = true,
                     Confidence = null,
                     Pending = null,
+                    Premier = null,
+                    Investiture = null,
+                    ConfidenceLostOn = null,
                     Provisional = false,
                     Ballots = null
                 } : null
@@ -727,21 +733,17 @@ internal static partial class RegimeCalendar
         private void Military()
         {
             if (!input.Army || g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
-            var contest = power.Contest;
-            var internalVictory = contest is { Winner: "Senior officers" or "Security services" } &&
-                contest.Challenger == contest.Winner && country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
-            var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
+            var internalVictory = MilitaryIntervention.CoerciveSuccession(power.Contest) &&
+                country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
             var past = CoupHistory.PriorCoups(country.Id);
             var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
-            var chance = parameters.CoupRisk * vulnerability * (.0021 + strain * .00015 + priorRisk + (g.Military ? .003 : 0) +
-                (g.LastCoup >= date.AddYears(-6) ? .003 : 0));
-            // Only a vulnerable officer corps responds to a nearby takeover.
-            chance *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
-            if (country.Politics?.Direction is { } direction)
-                chance += .012 * direction.Pressure * direction.Capture * vulnerability;
+            var capture = country.Politics?.Direction is { } direction ? direction.Pressure * direction.Capture : 0;
+            var chance = MilitaryIntervention.Attempt(g, input, date, strain, priorRisk, capture, parameters.CoupRisk);
             if (!internalVictory && Draw("putsch") >= chance) return;
-            var success = parameters.CoupSuccess + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
-                .004 * (50 - g.Resilience) + .002 * strain;
+
+            var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
+            var access = MilitaryIntervention.Access(def, input, date);
+            var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access);
             g = g with { Cooldown = 6 };
             if (!internalVictory && Draw("garrison") >= success)
             {
