@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -7,19 +8,19 @@ namespace WorldSim.Simulation;
 internal sealed record ExpeditionAir(string Region, int Sorties, double Quality, AircraftLoss[] Aircraft)
 {
     internal static ExpeditionAir? Prepare(SecurityDefinition rules, FormationRoutes? routes,
-        DefenseState force, DateOnly date, string? target)
+        DefenseState force, DateOnly date, string? target, IReadOnlyDictionary<string, string>? controllers = null,
+        ImmutableArray<string>? buffers = null)
     {
         if (routes == null || target == null || force.Composition == null || force.Governance?.CanContinue == false ||
             StrikeOperations.Stock(force, date).Sorties < 1) return null;
         Func<string, IReadOnlyList<EquipmentInventoryEntry>>? roster = null;
         ExpeditionAir? best = null;
         var radius = AirCapabilities.Range(StrikePlatform.Fighter, 100, false);
-        foreach (var site in ArmyFormations.For(force.Composition).Where(g => g.Branch == MilitaryBranch.Air &&
-            g.Personnel > 0 && g.Movement == null && g.Mission == null && !(g.RestUntil > date) &&
-            !(g.DispersedUntil > date)).GroupBy(g => g.RegionId))
+        foreach (var site in ArmyFormations.For(force.Composition).Where(g => g.Mission == null &&
+            StrikeOperations.ReadyAircrew(g, date)).GroupBy(g => g.RegionId))
         {
             var km = routes.Distance(site.Key, target);
-            if (km > radius || !routes.CanStation(MilitaryBranch.Air, site.Key)) continue;
+            if (km > radius || !routes.CanUseAirfield(force.CountryId, site.Key, date, controllers, buffers)) continue;
             roster ??= EquipmentRoster.ByRegion(EquipmentRoster.DetailedAt(rules, force.CountryId, date, force),
                 force.Composition, EquipmentCategory.Aircraft);
             var ready = roster(site.Key)

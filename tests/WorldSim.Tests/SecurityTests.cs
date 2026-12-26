@@ -1831,6 +1831,53 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void FrontRaidsRequireAnAvailableCrewAtAnAccessibleAirfield()
+    {
+        var fixture = StrategicFixture();
+        var rules = fixture.Security! with { StrategicIncidents = [] };
+        var world = Advance(new WorldEngine(fixture with { Security = rules }), fixture.Start.AddDays(1));
+        var date = world.Date.AddDays(1);
+        var state = world.Security!;
+        var war = Dispute(world);
+        var battle = Assert.Single(war.Battles) with { ActiveDays = 2, Line = null };
+        var force = state.Defense.Single(f => f.CountryId == "ARV");
+        var composition = force.Composition!;
+        var roster = ArmyFormations.For(composition);
+        var other = roster.Where(g => g.Branch != MilitaryBranch.Air);
+        var ready = roster.First(g => g.Branch == MilitaryBranch.Air) with
+        {
+            RegionId = "ARV-02",
+            Personnel = 100,
+            Mission = new(battle.Id, battle.RegionId, false),
+            Movement = null,
+            RestUntil = date
+        };
+        var calendar = new AutomaticAirOperations(fixture, rules);
+        SecurityState Fly(params ArmyFormation[] units)
+        {
+            var deployed = force with { Composition = ArmyFormations.Apply(composition, other.Concat(units), date) };
+            var input = state with
+            {
+                Disputes = [war with { Battles = [battle] }],
+                Defense = state.Defense.Replace(force, deployed),
+                StrategicHistory = []
+            };
+            return calendar.Advance(input, date, ImmutableArray.CreateBuilder<WorldEvent>());
+        }
+
+        Assert.Single(Fly(ready).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { RestUntil = date.AddDays(1) }).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { DispersedUntil = date }).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { SuppressedUntil = date }).StrategicHistory ?? []);
+        var stranded = ready with { Id = "stranded", RegionId = "ARV-01" };
+        Assert.Empty(Fly(stranded).StrategicHistory ?? []);
+        var recovered = Fly(stranded with { Personnel = 10 }, ready with { Personnel = 90 });
+        Assert.Single(recovered.StrategicHistory ?? []);
+        Assert.All(recovered.Defense.Single(f => f.CountryId == "ARV").AircraftLosses ?? [],
+            loss => Assert.Equal("ARV-02", loss.RegionId));
+    }
+
+    [Fact]
     public void AnIntercontinentalMissileCanBeStoppedWhileCrossingADefendedRegion()
     {
         var fixture = StrategicFixture();

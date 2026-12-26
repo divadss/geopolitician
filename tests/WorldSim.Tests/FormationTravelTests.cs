@@ -732,6 +732,24 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void SortiesRequireAUsableBaseAndValidAccessToItsCurrentController()
+    {
+        var date = _scenario.Start;
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([], Airfields: ["VES-01"]));
+        var control = new Dictionary<string, string>();
+        Assert.False(routes.CanUseAirfield("ARV", "ARV-01", date, control, null));
+        Assert.True(routes.CanUseAirfield("ARV", "ARV-02", date, control, null));
+        Assert.True(routes.CanUseAirfield("ARV", "VES-01", date, control, null));
+        Assert.False(routes.CanUseAirfield("ARV", "VES-01", date.AddYears(1), control, null));
+        Assert.False(routes.CanUseAirfield("LYD", "VES-01", date, control, null));
+        control["VES-01"] = "LYD";
+        Assert.False(routes.CanUseAirfield("ARV", "VES-01", date, control, null));
+        Assert.False(routes.CanUseAirfield("VES", "VES-01", date, control, null));
+        Assert.True(routes.CanUseAirfield("LYD", "VES-01", date, control, null));
+        Assert.False(routes.CanUseAirfield("LYD", "VES-01", date, control, ["VES-01"]));
+    }
+
+    [Fact]
     public void TomorrowDoesNotInheritTodaysStorm()
     {
         var world = new WorldEngine(_scenario).Create();

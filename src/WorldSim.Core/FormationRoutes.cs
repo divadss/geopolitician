@@ -31,6 +31,22 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
         _ => false
     };
 
+    // Test a single sortie origin without building a list of the country's
+    // entire territory. A permit from the host lapses if it loses the base.
+    internal bool CanUseAirfield(string country, string region, DateOnly date,
+        IReadOnlyDictionary<string, string>? controllers, ImmutableArray<string>? buffers)
+    {
+        if (!_airfields.Contains(region) || buffers?.Contains(region) == true ||
+            !ArmyFormations.RegionOwners(scenario).TryGetValue(region, out var host)) return false;
+        var control = controllers?.GetValueOrDefault(region, host) ?? host;
+        if (control == country) return true;
+        if (control != host) return false;
+        foreach (var permit in scenario.Security?.BasingPermits ?? [])
+            if (permit.RegionId == region && permit.CountryId == country && permit.From <= date && date < permit.Until)
+                return true;
+        return false;
+    }
+
     public double Distance(string from, string to)
     {
         const double radians = Math.PI / 180;

@@ -50,6 +50,33 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(Prepare(force with { Strikes = StrikeOperations.Stock(force, world.Date) with { Sorties = 0 } }, "US-CA"));
         var grounded = force.Composition!.Formations!.Value.Select(g => g with { RestUntil = world.Date.AddDays(1) });
         Assert.Null(Prepare(force with { Composition = force.Composition with { Formations = [.. grounded] } }, "US-CA"));
+        var origins = ArmyFormations.For(force.Composition).Where(g => g.Branch == MilitaryBranch.Air)
+            .Select(g => g.RegionId).Distinct().ToArray();
+        var occupied = origins.ToDictionary(region => region, _ => "CAN");
+        Assert.Null(ExpeditionAir.Prepare(rules, routes, force, world.Date, "US-CA", occupied));
+        Assert.Null(ExpeditionAir.Prepare(rules, routes, force, world.Date, "US-CA", buffers: [.. origins]));
+        occupied[flight.Region] = force.CountryId;
+        var reopened = ExpeditionAir.Prepare(rules, routes, force, world.Date, "US-CA", occupied);
+        Assert.Equal(flight.Region, Assert.IsType<ExpeditionAir>(reopened).Region);
+    }
+
+    [Theory]
+    [InlineData(StrikePlatform.Bomber)]
+    [InlineData(StrikePlatform.Fighter)]
+    public void RefuellingSlotsAreSharedOnlyByAircraftThatNeedAndCanUseThem(StrikePlatform role)
+    {
+        var support = new AirSupport(4, 0, 0, 0, 0, 0, false, new(1, 1, 1, 1, 1, 0, 0));
+        var slots = support.Refuelling;
+        var radius = support.Radius(role, 50, false);
+        var extended = support.Radius(role, 50, true);
+        Assert.True(extended > radius);
+        Assert.Equal(0, support.Reachable(role, 50, extended + 1, 5, ref slots));
+        Assert.Equal(5, support.Reachable(role, 50, radius, 5, ref slots));
+        Assert.Equal(4, slots);
+        Assert.Equal(3, support.Reachable(role, 50, extended, 3, ref slots));
+        Assert.Equal(1, support.Reachable(role, 50, radius + 1, 2, ref slots));
+        Assert.Equal(0, support.Reachable(role, 50, extended, 2, ref slots));
+        Assert.Equal(0, slots);
     }
 
     [Fact]

@@ -4,6 +4,11 @@ namespace WorldSim.Simulation;
 
 internal static class StrikeOperations
 {
+    internal static bool ReadyAircrew(ArmyFormation group, DateOnly date) =>
+        group is { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } &&
+        group.Mission?.Lift == null && !(group.RestUntil > date) &&
+        !(group.SuppressedUntil >= date) && !(group.DispersedUntil >= date);
+
     internal static double Shipping(DefenseState force, DateOnly date) => force.SealiftDamage is { } loss ?
         1 - Math.Max(0, loss.Damage - Math.Max(0, date.DayNumber - loss.On.DayNumber) *
             .012 * (force.Stores?.Availability ?? 1)) : 1;
@@ -77,8 +82,12 @@ internal static class StrikeOperations
         if (ready <= 0 || force.ActivePersonnel <= 0) return 0;
         var stock = Stock(force, date);
         var supply = force.Stores?.Availability ?? 1;
-        var personnel = (force.Composition?.Formations ?? []).Where(g => g.Movement == null &&
-            (sea ? g.Branch == MilitaryBranch.Navy : g.Branch == MilitaryBranch.Air && g.RegionId == site)).Sum(g => g.Personnel);
+        var personnel = 0;
+        if (force.Composition is { } composition)
+            foreach (var group in ArmyFormations.For(composition))
+                if (sea ? group.Branch == MilitaryBranch.Navy && group.Movement == null :
+                    group.RegionId == site && ReadyAircrew(group, date))
+                    personnel += group.Personnel;
         var serviceable = Math.Min(ready, personnel / (sea ? 20 : 2));
         if (serviceable == 0 || supply <= 0 || weather <= 0) return 0;
         var sustained = Math.Clamp((effort - .5) * 2, 0, 1) * supply * Math.Clamp(force.Readiness / 100, 0, 1);

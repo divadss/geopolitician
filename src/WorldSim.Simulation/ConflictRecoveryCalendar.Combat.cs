@@ -177,6 +177,7 @@ internal sealed partial class ConflictRecoveryCalendar
     {
         var defense = state.Defense.ToBuilder();
         var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
+        IReadOnlyDictionary<string, string>? airfieldControl = null;
         var modified = false;
         // Field inventory already debited ships supporting coastal fronts. Assign only
         // today's losses, once per nation, before resolving independent offshore hits.
@@ -247,7 +248,8 @@ internal sealed partial class ConflictRecoveryCalendar
             if (!sea)
                 foreach (var id in campaign.Engaged)
                     if (ExpeditionAir.Prepare(definition, _patrolRoutes, defense[index[id]], date,
-                        campaign.Destination ?? campaign.Theatre?.Coast) is { } flight) flights[id] = flight;
+                        campaign.Destination ?? campaign.Theatre?.Coast, airfieldControl ??= ArmyFormations.Controllers(state),
+                        state.BufferRegions) is { } flight) flights[id] = flight;
             var offensive = powers.Where(p => Attacking(p.Key)).Sum(p => p.Value.Power);
             var defensive = powers.Where(p => !Attacking(p.Key)).Sum(p => p.Value.Power);
             foreach (var country in campaign.Engaged)

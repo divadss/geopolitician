@@ -33,6 +33,20 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 recent.TryAdd(item.Incident.CountryId, item.Incident.On);
         }
         var recentAttackers = new HashSet<string>();
+        // A loss creates a new force record. Recompute the apportionment
+        // then, but share it across roles and bases of the same inventory.
+        Dictionary<DefenseState, AirInventory>? inventories = null;
+        AirInventory Aircraft(DefenseState force)
+        {
+            inventories ??= new(ReferenceEqualityComparer.Instance);
+            if (!inventories.TryGetValue(force, out var inventory))
+                inventories.Add(force, inventory = new(rules, force, date));
+            return inventory;
+        }
+
+        bool Airfield(string actor, string region) =>
+            _routes?.CanUseAirfield(actor, region, date, controllers, state.BufferRegions) == true;
+
         bool Cooling(string id, DisputeState war)
         {
             if (recentAttackers.Contains(id)) return true;
@@ -62,21 +76,10 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     DeploymentAuthorization.Restricted(dispute, attacker) && _owners[battle.RegionId] != attacker ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
                     attackingForce.Governance?.CanContinue == false) continue;
-                var mission = ArmyFormations.For(aviation).FirstOrDefault(item =>
-                    item is { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } && item.Mission?.BattleId == battle.Id);
-                if (mission is null || !ArmyFormations.Stationable(scenario, _owners, controllers, attacker, date).Contains(mission.RegionId))
-                    continue;
                 var support = attacker == left ? battle.Line?.Left : battle.Line?.Right;
                 if (support is { Rest: > 0 } or { Fuel: < .15 } or { Ammunition: < .15 }) continue;
-                var capacity = modern ? StrikeOperations.Capacity(attackingForce, mission.RegionId, date,
-                    WarEffort.Pressure(dispute), support == null ? 40 : Math.Max(0, support.Aircraft - support.Sorties),
-                    (battle.Line?.Weather ?? 1) * Math.Min(1, (support?.Fuel ?? 1) * 2)) : 4;
-                var aircraft = Aircraft(attackingForce, mission.RegionId, EquipmentType.Bombers).OrderByDescending(g => g.TechPower);
-                var fighters = battle.Line != null ? Aircraft(attackingForce, mission.RegionId, EquipmentType.Fighters)
-                    .Where(g => g.Count >= 3).Select(g => g with { Count = g.Count / 3 }) : [];
-                var bombers = aircraft.Concat(fighters).SelectMany(item => Enumerable.Repeat(item, Math.Min(capacity, item.Count)))
-                    .Take(capacity).ToArray();
-                if (bombers.Length == 0) continue;
+                if (FrontRaid(dispute, battle, attackingForce, aviation, support) is not { } raid) continue;
+                var (origin, bombers) = raid;
 
                 var id = FormattableString.Invariant($"air-raid-{battle.Id}-{attacker}-{date:yyyy-MM-dd}");
                 var (outcome, lost) = InterceptionModel.Resolve(id, bombers.Select(item => item.TechPower).ToArray(),
@@ -85,7 +88,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 {
                     var losses = (attackingForce.AircraftLosses ?? []).ToBuilder();
                     foreach (var group in bombers.Where((_, index) => lost[index]).GroupBy(item => (item.Type, item.TechPower, item.Model, item.Purchased)))
-                        losses.Add(new(date, mission.RegionId, group.Key.Type, group.Key.TechPower, group.Key.Model,
+                        losses.Add(new(date, origin, group.Key.Type, group.Key.TechPower, group.Key.Model,
                             group.Key.Purchased, group.Count()));
                     forces[attacker] = attackingForce with { AircraftLosses = losses.ToImmutable() };
                 }
@@ -106,6 +109,44 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             StrategicHistory = history.AddRange(raids),
             Defense = [.. state.Defense.Select(item => forces[item.CountryId])]
         };
+
+        (string Origin, List<AircraftGroup> Wave)? FrontRaid(DisputeState war, BattleState battle,
+            DefenseState force, MilitaryCompositionState aviation, FieldForce? line)
+        {
+            if (_routes == null) return null;
+            // A grounded or out-of-range squadron must not mask a later
+            // detachment assigned to the same battle.
+            foreach (var group in ArmyFormations.For(aviation))
+            {
+                if (group.Mission?.BattleId != battle.Id || !StrikeOperations.ReadyAircrew(group, date) ||
+                    !Airfield(force.CountryId, group.RegionId)) continue;
+                var region = group.RegionId;
+                var capacity = modern ? StrikeOperations.Capacity(force, region, date, WarEffort.Pressure(war),
+                    line == null ? 40 : Math.Max(0, line.Aircraft - line.Sorties),
+                    (battle.Line?.Weather ?? 1) * Math.Min(1, (line?.Fuel ?? 1) * 2)) : 4;
+                if (capacity <= 0) continue;
+                var distance = _routes.Distance(region, battle.RegionId);
+                var stock = Aircraft(force);
+                var ready = stock.At(region);
+                var wave = new List<AircraftGroup>();
+                var tankers = modern ? stock.Support.Refuelling : 0;
+                foreach (var plane in ready.OrderByDescending(p => p.Type == EquipmentType.Bombers)
+                    .ThenByDescending(p => p.Type == EquipmentType.Bombers ? p.TechPower : 0))
+                {
+                    var bomber = plane.Type == EquipmentType.Bombers;
+                    if (!bomber && line == null) continue;
+                    var count = Math.Min(capacity, bomber ? plane.Count : plane.Count / 3);
+                    var role = bomber ? StrikePlatform.Bomber : StrikePlatform.Fighter;
+                    if (modern) count = stock.Support.Reachable(role, plane.TechPower, distance, count, ref tankers);
+                    else if (distance > AirCapabilities.Range(role, plane.TechPower, false)) continue;
+                    for (var i = 0; i < count; i++) wave.Add(plane);
+                    capacity -= count;
+                    if (capacity == 0) break;
+                }
+                if (wave.Count > 0) return (region, wave);
+            }
+            return null;
+        }
 
         void Offshore(DisputeState war, OverseasCampaign campaign)
         {
@@ -195,36 +236,32 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                         continue;
                     }
                 }
-                var sites = roster.Where(g => g is { Branch: MilitaryBranch.Air, Movement: null, Mission: null, Personnel: > 0 } &&
-                    (controllers.GetValueOrDefault(g.RegionId) ?? _owners.GetValueOrDefault(g.RegionId)) == actor)
+                var sites = roster.Where(g => g.Mission == null && StrikeOperations.ReadyAircrew(g, date) &&
+                    Airfield(actor, g.RegionId))
                     .Select(g => g.RegionId).Distinct().Select(r => (Region: r, Distance: _routes.Distance(r, region)))
                     .Where(x => x.Distance <= 8000).OrderBy(x => x.Distance);
                 // Assemble one wave from eligible bases. Preserve the actual origin,
                 // aircraft model and owner when resolving intercepted aircraft.
                 var wave = new List<(string Region, AircraftGroup Plane)>();
-                var profile = EquipmentTechnology.Opening(actor, rules.EquipmentEstimates?.GetValueOrDefault(actor)?.TechBaseline ?? 50);
-                var inventory = EquipmentRoster.DetailedAt(rules, actor, date, force).Concat(EquipmentRoster.PurchasesAt(force, date));
-                var support = AirSupport.From(force, date, profile.Air, inventory,
-                    rules.EquipmentEstimates?.GetValueOrDefault(actor)?.Airframes != null);
+                var inventory = Aircraft(force);
+                var support = inventory.Support;
                 var tankerSlots = support.Refuelling;
                 var stock = (int)StrikeOperations.Stock(force, date).Sorties;
                 foreach (var site in sites)
                 {
                     if (wave.Count >= stock) break;
-                    var ready = Aircraft(force, site.Region, EquipmentType.Bombers)
-                        .Concat(site.Distance <= 1800 ? Aircraft(force, site.Region, EquipmentType.Fighters) : [])
-                        .OrderByDescending(g => g.TechPower).ToArray();
+                    var ready = inventory.At(site.Region)
+                        .OrderByDescending(g => g.TechPower).ThenByDescending(g => g.Type == EquipmentType.Bombers).ToArray();
                     var capacity = Math.Min(stock - wave.Count, StrikeOperations.Capacity(force, site.Region, date,
                         effort, ready.Sum(g => g.Count), 1 - .6 * site.Distance / 8000));
                     if (capacity <= 0) continue;
                     foreach (var plane in ready)
                     {
                         var role = plane.Type == EquipmentType.Bombers ? StrikePlatform.Bomber : StrikePlatform.Fighter;
-                        var refuel = site.Distance > support.Radius(role, plane.TechPower, false);
-                        if (refuel && (tankerSlots == 0 || site.Distance > support.Radius(role, plane.TechPower, true))) continue;
-                        var assign = Math.Min(plane.Count, refuel ? Math.Min(tankerSlots, capacity) : capacity);
+                        var assign = support.Reachable(role, plane.TechPower, site.Distance,
+                            Math.Min(plane.Count, capacity), ref tankerSlots);
+                        if (assign == 0) continue;
                         wave.AddRange(Enumerable.Repeat((site.Region, plane), assign));
-                        if (refuel) tankerSlots -= assign;
                         capacity -= assign;
                         if (capacity == 0) break;
                     }
@@ -265,27 +302,55 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 if (available > 0) yield return new(region, InterceptionSource.AirDefense, ground.Level, available);
             }
             if (!forces.TryGetValue(owner, out var force) || force.Governance?.CanContinue == false ||
-                force.Composition is not { } composition || !ArmyFormations.For(composition).Any(item =>
-                    item is { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } && item.RegionId == region)) yield break;
+                force.Composition is not { } composition || !Airfield(owner, region)) yield break;
             var committed = line?.Sorties ?? 0;
-            foreach (var group in Aircraft(force, region, EquipmentType.Fighters).GroupBy(item => item.TechPower).OrderByDescending(item => item.Key))
+            var crews = ArmyFormations.For(composition).Where(g => g.RegionId == region && StrikeOperations.ReadyAircrew(g, date))
+                .Sum(g => g.Personnel) / 2 - committed;
+            if (crews <= 0) yield break;
+            foreach (var group in Aircraft(force).At(region).Where(a => a.Type == EquipmentType.Fighters)
+                .GroupBy(item => item.TechPower).OrderByDescending(item => item.Key))
             {
-                var available = (int)(group.Sum(item => item.Count) * StrikeOperations.Availability(force, region, date)) - committed;
+                var available = Math.Min(crews, (int)(group.Sum(item => item.Count) *
+                    StrikeOperations.Availability(force, region, date)) - committed);
                 committed = Math.Max(0, -available);
-                if (available > 0) yield return new(region, InterceptionSource.Fighters, group.Key, available);
+                if (available <= 0) continue;
+                yield return new(region, InterceptionSource.Fighters, group.Key, available);
+                crews -= available;
+                if (crews == 0) yield break;
+            }
+        }
+    }
+
+    private sealed class AirInventory(SecurityDefinition rules, DefenseState force, DateOnly date)
+    {
+        private readonly IReadOnlyList<EquipmentInventoryEntry> national =
+            EquipmentRoster.DetailedAt(rules, force.CountryId, date, force);
+        private Func<string, IReadOnlyList<EquipmentInventoryEntry>>? byRegion;
+        private AirSupport? support;
+
+        internal AirSupport Support
+        {
+            get
+            {
+                if (support is { } available) return available;
+                var estimate = rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId);
+                var profile = EquipmentTechnology.Opening(force.CountryId, estimate?.TechBaseline ?? 50);
+                support = AirSupport.From(force, date, profile.Air, national.Concat(EquipmentRoster.PurchasesAt(force, date)),
+                    estimate?.Airframes != null);
+                return support.Value;
             }
         }
 
-        IEnumerable<AircraftGroup> Aircraft(DefenseState force, string region, EquipmentType type)
+        internal IEnumerable<AircraftGroup> At(string region)
         {
-            if (force.Composition is not { } composition) yield break;
-            var national = EquipmentRoster.DetailedAt(rules, force.CountryId, date, force);
-            foreach (var entry in EquipmentRoster.ForRegion(national, composition, region, EquipmentCategory.Aircraft)
-                .Concat(EquipmentRoster.PurchasesAt(force, date, region)).Where(entry => entry.Category == EquipmentCategory.Aircraft))
+            byRegion ??= EquipmentRoster.ByRegion(national, force.Composition!, EquipmentCategory.Aircraft);
+            foreach (var entry in byRegion(region).Concat(EquipmentRoster.PurchasesAt(force, date, region)))
             {
+                if (entry.Category != EquipmentCategory.Aircraft) continue;
                 foreach (var group in EquipmentRoster.AircraftGroups(entry))
-                    if (group.Type == type && EquipmentRoster.Serviceable(group) is > 0 and var count)
-                        yield return new(count, group.TechPower, entry.Model, entry.Purchased, type);
+                    if (group.Type is EquipmentType.Fighters or EquipmentType.Bombers &&
+                        EquipmentRoster.Serviceable(group) is > 0 and var count)
+                        yield return new(count, group.TechPower, entry.Model, entry.Purchased, group.Type);
             }
         }
     }

@@ -1272,6 +1272,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var result = disputes.ToBuilder();
         var occupied = new HashSet<string>(active);
         var fleets = new Dictionary<string, NavalCapabilities>();
+        bool CanFly(string country, string? target) =>
+            ExpeditionAir.Prepare(scenario.Security!, _routes, forces[country], date, target,
+                day?.Controllers, day?.Security.BufferRegions) != null;
         NavalCapabilities Navy(string id)
         {
             if (!fleets.TryGetValue(id, out var fleet))
@@ -1332,8 +1335,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var airDay = !standDown && !seaDay && engagement > (posture == "Air" ? .80 : .88) && c.Destination != null &&
                         !_capacity.ContainsKey(c.Destination) && !IsMaritime(d) && Ready(actor, MilitaryBranch.Air) &&
                         Ready(c.Defender, MilitaryBranch.Air) &&
-                        ExpeditionAir.Prepare(scenario.Security!, _routes, forces[actor], date, c.Destination) != null &&
-                        ExpeditionAir.Prepare(scenario.Security!, _routes, forces[c.Defender], date, c.Destination) != null;
+                        CanFly(actor, c.Destination) && CanFly(c.Defender, c.Destination);
                     ImmutableArray<string> engaged = seaDay || airDay ? [actor, c.Defender] : [];
                     if (landed && c.LandingDays == 0 || airDay && c.AirDays == 0 || seaDay && c.MaritimeDays == 0)
                         events.Add(new($"{date:yyyyMMdd}/contact/{c.Id}", "expedition_contact", date, actor, c.Destination,
@@ -1421,7 +1423,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (!sea || RandomEventCalendar.Sample(scenario.EventSeed, date, "air-contact", c.Id) < .38)
                     {
                         var local = engaged.Where(id => !airMissions.Contains(id) &&
-                            ExpeditionAir.Prepare(scenario.Security!, _routes, forces[id], date, theatre.Coast) != null).ToImmutableArray();
+                            CanFly(id, theatre.Coast)).ToImmutableArray();
                         air = local.Any(selected.Present.Contains) && local.Any(defending.Contains);
                         if (air) { sea = false; engaged = local; }
                     }

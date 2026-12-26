@@ -214,7 +214,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         return wing;
     }
 
-    private void Load(Wing wing, DateOnly date, IReadOnlyDictionary<string, string> controllers)
+    private void Load(Wing wing, DateOnly date, IReadOnlyDictionary<string, string> controllers, ImmutableArray<string>? buffers)
     {
         if (wing.AssetsLoaded) return;
         wing.AssetsLoaded = true;
@@ -223,9 +223,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var national = EquipmentRoster.DetailedAt(rules, wing.Id, date, force);
         var aircraft = EquipmentRoster.ByRegion(national,
             roster, EquipmentCategory.Aircraft);
-        var groups = wing.Groups.Values.Where(g => g.Branch == MilitaryBranch.Air && g.Movement == null && !(g.RestUntil > date))
-            .Where(g => g.Personnel > 0 && g.Mission?.Lift == null && _owners.ContainsKey(g.RegionId) &&
-                controllers.GetValueOrDefault(g.RegionId, _owners[g.RegionId]) == wing.Id)
+        var groups = wing.Groups.Values.Where(g => StrikeOperations.ReadyAircrew(g, date) &&
+                _routes.CanUseAirfield(wing.Id, g.RegionId, date, controllers, buffers))
             .GroupBy(g => g.RegionId).OrderBy(g => g.Key, StringComparer.Ordinal);
         foreach (var area in groups)
         {
@@ -479,9 +478,9 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if ((installation || task.Target == StrikeTarget.Pier) && !reality.ContainsKey(identity)) continue;
                     if (installation && (!Valid(task) || fixedTargets >= Math.Max(1, missionLimit / 3) ||
                         assessed.Contains(identity))) continue;
-                    Load(wing, date, controllers);
+                    Load(wing, date, controllers, state.BufferRegions);
                     var defender = wings[task.Enemy];
-                    Load(defender, date, controllers);
+                    Load(defender, date, controllers, state.BufferRegions);
                     var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
                     var report = Fly(wing, defender, war, task, accurate, date, targets);
