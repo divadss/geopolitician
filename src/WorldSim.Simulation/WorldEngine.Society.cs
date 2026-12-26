@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     // One close after market settlement. All physical and financial effects use last month's stock.
-    private WorldState CloseSociety(WorldState opening, WorldState world, int[][]? moved)
+    private WorldState CloseSociety(WorldState opening, WorldState world, int[][]? moved, IReadOnlySet<string>? occupied)
     {
         if (_scenario.Id != "world-2000") return world;
         var date = world.Date;
@@ -80,7 +80,7 @@ public sealed partial class WorldEngine
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
                     administration, axes.Decentralization, council, e, c, front ? 1 : conflict, coastal.Contains(region.Id),
                     _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage,
-                    needs > 0 ? pool * Need(j) / needs / Exchange(j) - Contribution(j) : 0, arrivals.GetValueOrDefault(region.Id));
+                    needs > 0 ? pool * Need(j) / needs / Exchange(j) - Contribution(j) : 0, arrivals.GetValueOrDefault(region.Id), occupied);
                 var localRisk = community.Resilience!;
                 risk += localRisk.Risk * weight;
                 peak = Math.Max(peak, localRisk.Risk);
@@ -212,7 +212,7 @@ public sealed partial class WorldEngine
         resources * .012 * Math.Clamp((old?.StateBudget?.InformalWork ?? 0) + 2 * (old?.InformalHousing ?? 0), 0, 1);
 
     private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
-        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks, double gridCoverage, double transfer, double arrivals)
+        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks, double gridCoverage, double transfer, double arrivals, IReadOnlySet<string>? occupied)
     {
         var a = r.Accounts!;
         var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
@@ -282,7 +282,9 @@ public sealed partial class WorldEngine
             var grant = Math.Clamp(transfer, 0, budget);
             receipts = Math.Min(Math.Max(0, a.IncomeTax), budget - grant);
             budget = receipts + grant;
-            autonomy = HomeRule.Close(charter, r, country, date, old?.Autonomy, receipts, grant, budget);
+            var blocked = residents == 0 || LocalElectionCalendar.Obstructed(occupied, r.Id,
+                RegionalAuthority.Find(country.Institutions?.Government, r.Id));
+            autonomy = HomeRule.Close(charter, r, country, date, old?.Autonomy, receipts, grant, budget, blocked);
         }
         StateBudget? ledger = null;
         if (country.Id == "CHE")

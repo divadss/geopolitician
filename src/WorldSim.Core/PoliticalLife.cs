@@ -105,6 +105,15 @@ public sealed record Constituency(string Id, string Name, long Eligible, double 
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? LocalSupport { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LocalMandate? RegionalVote { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LocalMandate? MunicipalVote { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SharedCouncil { get; init; }
 }
 public sealed record Electorate(string Name, double Share, double Approval, string Preference, double Participation = 0, double Undecided = 0);
 public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity)

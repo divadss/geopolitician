@@ -3,7 +3,7 @@ import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { localRegion } from './observer/place-names'
 import CreditButton from './CreditButton.vue'
-import { percentLabel, durationLabel, numberFormat } from './format'
+import { percentLabel, periodLabel, durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import FederalResults from './FederalResults.vue'
 import RegimeTimeline from './RegimeTimeline.vue'
@@ -179,8 +179,16 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
             <h4>{{ t('Cantonal seats') }} · {{ life.pollDate }}</h4>
             <div v-for="(count, id) of r.seats" :key="id" class="row"><span>{{ name(id) }}</span><b>{{ count }}</b></div>
           </template>
-          <p v-if="r.council">Regional majority · {{ r.council }}</p>
-          <p v-if="r.mayor">Municipal leadership · {{ r.mayor }}</p>
+          <p v-if="!r.sharedCouncil && (r.council || r.regionalVote)">
+            {{ t('Regional leadership') }}<template v-if="r.council"> · {{ t(r.council) }}</template>
+            <small v-if="r.regionalVote?.elected">{{ t('Last regional election') }} · {{ periodLabel(r.regionalVote.elected) }}</small>
+            <small v-if="r.regionalVote?.postponed">{{ t('Vote postponed since') }} · {{ periodLabel(r.regionalVote.postponed) }}</small>
+          </p>
+          <p v-if="r.mayor || r.municipalVote">
+            {{ t(r.sharedCouncil ? 'Joint city and regional council' : 'Municipal leadership') }}<template v-if="r.mayor"> · {{ t(r.mayor) }}</template>
+            <small v-if="r.municipalVote?.elected">{{ t('Last municipal election') }} · {{ periodLabel(r.municipalVote.elected) }}</small>
+            <small v-if="r.municipalVote?.postponed">{{ t('Vote postponed since') }} · {{ periodLabel(r.municipalVote.postponed) }}</small>
+          </p>
           <div v-for="(v, i) of r.support" :key="i" class="row"><span>{{ life.parties[i]?.name }}<small v-if="r.branches">Local network · {{ n(r.branches[i]!) }}</small></span>{{ pct(v) }}</div>
         </details>
       </template>

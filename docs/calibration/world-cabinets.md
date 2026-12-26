@@ -60,6 +60,8 @@ Místní průzkum odděluje dlouhodobé příznivce od voličů, kteří zvažuj
 
 Pro tuto část voličů se dosah strany mění s odmocninou velikosti základny a s místní přítomností. Úhrnná váha zúčastněných stran v regionu zůstává stejná. Vliv programu, organizační sítě, výsledků vlády a probíhající kampaně se posuzuje až nad těmito váhami. Krátký vzestup během kampaně v otevřené soutěži se do trvalého jádra strany přímo nepřenáší. Rychlost změn a váhy jsou parametry modelu.
 
+[Místní a regionální volby](local-elections.md) mají samostatný kalendář. Obecní a regionální hlasování se do statistiky celostátních voleb nezapočítává.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

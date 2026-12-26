@@ -9,7 +9,10 @@ internal sealed record PartyReport(string Id, string Name, Manifesto Program, Po
 
 internal sealed record RegionalOpinion(string Id, string Name, long Eligible, double Authority,
     IReadOnlyList<double> Support, string? Council, string? Mayor, double Undecided,
-    IReadOnlyList<double>? Branches, IReadOnlyDictionary<string, long>? Votes, IReadOnlyDictionary<string, int>? Seats);
+    IReadOnlyList<double>? Branches, IReadOnlyDictionary<string, long>? Votes, IReadOnlyDictionary<string, int>? Seats,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LocalMandate? RegionalVote,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LocalMandate? MunicipalVote,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool SharedCouncil);
 
 internal sealed record GroupReport(string Name, double Share, double Approval, string Preference, double Undecided);
 
@@ -73,7 +76,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
                 ballots?.Sum(b => b.Votes.GetValueOrDefault(p.Id)), Organization(p)))],
             [.. life.Regions.Select(r => new RegionalOpinion(r.Id, r.Name, r.Eligible, r.Authority, r.Support,
                 r.Council == null ? null : PoliticalViews.PartyLabel(r.Council), r.Mayor == null ? null : PoliticalViews.PartyLabel(r.Mayor), r.Undecided,
-                r.Branches, results?.GetValueOrDefault(r.Id)?.Votes, results?.GetValueOrDefault(r.Id)?.Seats))],
+                r.Branches, results?.GetValueOrDefault(r.Id)?.Votes, results?.GetValueOrDefault(r.Id)?.Seats,
+                r.RegionalVote, r.MunicipalVote, r.SharedCouncil))],
             [.. life.Groups.Select(g => new GroupReport(g.Name, g.Share, g.Approval, g.Preference, g.Undecided))],
             order?.Suspended == true ? [] : [.. life.Ministers.Select(m => m with { Name = "", Party = PoliticalViews.PartyLabel(m.Party) })], life.Bills,
             [.. life.History.Select(r => r with { Detail = PoliticalViews.Detail(r.Kind, r.Detail) })], order?.Suspended == true ? null : life.Senate, life.Memory, life.Trust,

@@ -98,6 +98,7 @@ internal static class PoliticalCatalogLoader
                 (seats.Constituencies is { } byRegion && (chamber == null ||
                     byRegion.Values.Sum(x => (long)x) != chamber.Opening.Size ||
                     byRegion.Keys.Any(key => !country.Regions.Any(r => r.Id == key))) ||
+                    seats.Local?.Matches(country, scenario.Start) == false ||
                     seats.CompulsoryRegions is { } compulsory && compulsory.Any(id => !country.Regions.Any(r => r.Id == id)) ||
                     seats.Delegations > (chamber?.Opening.Size ?? 0)))
                 throw new InvalidDataException($"Invalid constituent distribution for {country.Id}.");

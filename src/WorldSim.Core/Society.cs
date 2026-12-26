@@ -6,7 +6,11 @@ namespace WorldSim.Core;
 public sealed record SocialStratum(string Name, double Share, double EssentialShare, double BufferMonths,
     double Approval, double Opportunity, double RelativeFertility = 1);
 public sealed record HomeAdministration(string Government, DateOnly Elected, double Support, double TaxRate,
-    double OwnRevenue, double BlockGrant, double Spending, double CostIndex, double FoodMonths, bool EuMember);
+    double OwnRevenue, double BlockGrant, double Spending, double CostIndex, double FoodMonths, bool EuMember)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? Postponed { get; init; }
+}
 public sealed record StateBudget(double OwnReceipts, double SharedRevenue, double NetTransfer, double OpeningDebt,
     double Borrowing, double Interest, double Repayment, double Debt, double Spending, double InformalWork,
     double FamilyAid, double Coverage);
