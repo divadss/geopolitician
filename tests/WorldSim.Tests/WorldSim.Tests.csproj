@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/WorldSim.Data/WorldSim.Data.csproj" />
     <Compile Include="../../src/WorldSim.Server/HistoricalViews.cs" Link="Server/HistoricalViews.cs" />
     <Compile Include="../../src/WorldSim.Cli/ReferenceGeography.cs" Link="Cli/ReferenceGeography.cs" />

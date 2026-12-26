@@ -61,9 +61,10 @@ observations.ukCommercialMovements = worksheet('uk-03_1_Aircraft_Movements_1999.
   .filter(row => row.commercial > 0).map(({ label, commercial }) => ({ label, value: commercial }))
 
 async function pdfRows(name) {
-  const pdf = await getDocument({ data: new Uint8Array(input(name)), verbosity: 0, useSystemFonts: true }).promise
+  const task = getDocument({ data: new Uint8Array(input(name)), verbosity: 0, useSystemFonts: true })
   const rows = []
   try {
+    const pdf = await task.promise
     for (let page = 1; page <= pdf.numPages; page++) {
       const { items } = await (await pdf.getPage(page)).getTextContent()
       const lines = Map.groupBy(items.filter(item => item.str?.trim()), item => Math.round(item.transform[5] * 2) / 2)
@@ -72,7 +73,7 @@ async function pdfRows(name) {
     }
     return rows
   } finally {
-    await pdf.destroy()
+    await task.destroy()
   }
 }
 

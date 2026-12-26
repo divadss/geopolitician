@@ -9,6 +9,7 @@ on:
       - 'docs/calibration/world-*.csv'
       - '.github/workflows/world-validation.yml'
       - 'global.json'
+      - '.python-version'
       - 'Directory.*'
   pull_request:
     paths: *inputs
@@ -37,13 +38,13 @@ jobs:
     env:
       YEARS: ${{ inputs.years || '5' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.12'
+          python-version-file: .python-version
       - run: python scripts/test-world-domains.py
       - run: python scripts/test-world-validation.py
       - run: python scripts/test-world-ensemble.py
@@ -67,7 +68,7 @@ jobs:
             python scripts/world-validation.py --years 5 --seed "$seed" --out ".local/alternate-$seed"
           done
           python scripts/world-ensemble.py --reports .local/validation/audit.json .local/alternate-*/audit.json --out .local/validation/ensemble
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: world-${{ env.YEARS }}-years

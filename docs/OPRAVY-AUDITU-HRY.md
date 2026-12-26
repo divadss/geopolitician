@@ -111,5 +111,5 @@ python3 scripts/global-calibration.py free.json
 python3 scripts/validate-growth.py year10.json
 dotnet run --file scripts/sector-audit.cs -- 120 > sector.jsonl
 python3 scripts/validate-growth.py sector.jsonl
-dotnet test tests/WorldSim.Tests -c Release
+dotnet test --project tests/WorldSim.Tests -c Release
 ```
