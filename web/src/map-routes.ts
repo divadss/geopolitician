@@ -58,7 +58,7 @@ export class RouteSource {
       if (samePoint(from, to)) return
       const slot = 2 * index + Number(completed)
       let saved = segments[slot]
-      if (!saved || saved.entry.from !== from || saved.entry.to !== to) {
+      if (!saved || !samePoint(saved.entry.from, from) || !samePoint(saved.entry.to!, to)) {
         const key = saved?.key ?? '0:' + id + '/' + index + '/' + Number(completed)
         const entry = { from, to, properties: { ...style, completed } }
         saved = segments[slot] = { key, entry }
