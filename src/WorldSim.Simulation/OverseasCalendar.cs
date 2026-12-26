@@ -422,7 +422,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var shippingService = StrikeOperations.Shipping(force, date) * (.7 + .3 * (merchant?.FleetTraining ?? 1));
         var naval = Projection.For(transport, force.Sustainment, 1).Tons;
         var occupied = Occupied("port");
-        var shipping = Math.Max(0, (int)Math.Min(int.MaxValue, (naval + charter) * shippingService) - occupied);
+        var shipping = new SealiftCapacity(naval, charter, shippingService, occupied, returning.Sum(r => r.CharteredSlots));
         // Escort and turnaround constrain the share of civilian shipping
         // available for a sustained supply service through friendly terminals.
         var convoySpace = Math.Max(0, (naval + Math.Min(charter, naval)) * shippingService - occupied);
@@ -433,33 +433,33 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var seats = Math.Min(aircraft.Seats, airSpace);
         int Seats(double cost) => (int)Math.Floor(seats / cost);
         var reserved = (int)Math.Ceiling(bridgeLift.SeaReserved / BridgeTransport.SeaPayload);
-        shipping = Math.Max(0, shipping - reserved);
-        occupied += reserved;
+        shipping.Book(reserved, portTransfer: true);
         Projection? projection = null;
         var parallel = requested.Count(c => c.Initiators.Contains(id) && (c.Theatre != null || c.Operation == "Amphibious"));
         double Deck(OverseasCampaign c, CivilTerminal port)
         {
             if (_routes == null || !c.Initiators.Contains(id) ||
-                (c.Theatre?.Coast ?? (c.Operation == "Amphibious" ? c.Destination : null)) is not { } target) return shipping;
+                (c.Theatre?.Coast ?? (c.Operation == "Amphibious" ? c.Destination : null)) is not { } target) return shipping.Available;
             var km = Leg(id, port.RegionId, target, day, date);
             // Short crossings can supplement military decks with local ferries,
             // but civilian terminals cannot provide unlimited assault capacity.
             var deck = projection ??= Projection.For(transport,
                 force.Sustainment, parallel);
-            var coastal = Math.Clamp(1 - km / 800, 0, 1) * Math.Min(charter, 800 + deck.Tons * .08);
-            return Math.Max(0, deck.Capacity(km, c.SeaBalance) + coastal - occupied);
+            var coastal = Math.Clamp(1 - km / 800, 0, 1) * Math.Min(shipping.FreeCharter, 800 + deck.Tons * .08);
+            return Math.Max(0, deck.Capacity(km, c.SeaBalance) + coastal - shipping.NavalUsed);
         }
         int Sealift(OverseasCampaign c)
         {
-            if (c.Site == null || !surf.TryGetValue(c.Id, out var coast) || coast.SupplyTons == null) return shipping;
+            if (c.Site == null || !surf.TryGetValue(c.Id, out var coast) || coast.SupplyTons == null) return shipping.Available;
             var protection = transport.ConvoyEscort;
-            return Math.Min(shipping, AssaultLift(fleet, protection, charter, shippingService,
-                occupied, c.Site.WorkDays, c.SeaBalance));
+            return Math.Min(shipping.Available, AssaultLift(fleet, protection, shipping.FreeCharter, shippingService,
+                shipping.NavalUsed, c.Site.WorkDays, c.SeaBalance));
         }
-        void Book(CivilTerminal site, int passengers, int freight, int days, double cost)
+        void Book(CivilTerminal site, CivilTerminal? receiving, int passengers, int freight, int days, double cost)
         {
             if (passengers + freight <= 0) return;
             int? slots = null;
+            var hiredSlots = 0;
             if (site.Mode == "airport")
             {
                 slots = (int)Math.Ceiling((passengers + freight) * cost);
@@ -467,8 +467,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             }
             else
             {
-                shipping -= passengers + freight;
-                occupied += passengers + freight;
+                hiredSlots = shipping.Book(passengers + freight, portTransfer: receiving?.Mode == "port");
             }
             for (var i = 0; i < leases.Count && slots is > 0; i++)
             {
@@ -484,7 +483,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 if (slots == 0) return;
             }
             returning.Add(new(site.Mode, date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), passengers, freight, site.Id)
-            { AircraftSlots = slots });
+            { AircraftSlots = slots, CharteredSlots = hiredSlots });
         }
 
         bool Origin(CivilTerminal t) => (Controlled(t, id, day) || forward.TryGetValue(t.RegionId, out var host) && Controlled(t, host, day)) &&
@@ -770,7 +769,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 if (amount == 0) continue;
                 day.Reserve(receiving, amount, mission.BattleId);
                 var passengers = Math.Min(amount, Math.Max(0, group.Personnel - lift.Loaded));
-                Book(site, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), cost);
+                Book(site, receiving, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), cost);
                 allowance -= amount;
                 spent += amount * policy!.DailyCostMillionsPerThousand / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
                 lift = lift with { Loaded = lift.Loaded + amount, Terminal = site.Id };
@@ -811,11 +810,11 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var receiving = cargo.ReceivingTerminal == null ? null : _terminals.GetValueOrDefault(cargo.ReceivingTerminal);
                     var spare = (int)Math.Min(lift.Cargo - cargo.Loaded, allowance);
                     var cost = Cost(dock, receiving, campaign.Destination, true);
-                    spare = Math.Min(spare, dock.Mode == "airport" ? Seats(cost) : shipping);
+                    spare = Math.Min(spare, dock.Mode == "airport" ? Seats(cost) : shipping.Available);
                     if (receiving != null) spare = Math.Min(spare, day.Available(receiving));
                     var volume = day.Load(dock, spare, mission.BattleId);
                     day.Reserve(receiving, volume, mission.BattleId);
-                    Book(dock, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), cost);
+                    Book(dock, receiving, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), cost);
                     spent += volume * policy!.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
                     allowance -= volume;
                     cargo = cargo with { Loaded = cargo.Loaded + volume };

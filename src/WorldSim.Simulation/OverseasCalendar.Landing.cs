@@ -69,6 +69,27 @@ internal sealed partial class OverseasCalendar
         return (int)(.8 * conditions.NominalTons * access / (Math.Max(1, partners) * load));
     }
 
+    // Friendly port traffic can use commercial hulls before drawing on the
+    // navy. All traffic shares the total limit, but a chartered freighter on
+    // a supply run does not take a landing craft out of service.
+    internal struct SealiftCapacity(double naval, double charter, double service, int occupied, int hired)
+    {
+        private readonly int charterSlots = (int)Math.Min(int.MaxValue, charter * service);
+        private int chartered = hired;
+        public int Available { get; private set; } = Math.Max(0, (int)Math.Min(int.MaxValue, (naval + charter) * service) - occupied);
+        public int NavalUsed { get; private set; } = occupied - hired;
+        public readonly double FreeCharter => service <= 0 ? 0 : Math.Max(0, charter - chartered / service);
+
+        public int Book(int load, bool portTransfer)
+        {
+            var civil = portTransfer ? Math.Min(load, Math.Max(0, charterSlots - chartered)) : 0;
+            chartered += civil;
+            NavalUsed += load - civil;
+            Available = Math.Max(0, Available - load);
+            return civil;
+        }
+    }
+
     // Before a pier is operational, the last leg needs dedicated landing
     // craft. Once built, a pier can take a share of the chartered tonnage.
     // Tours already booked include the return leg and are shared by all wars.

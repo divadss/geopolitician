@@ -360,12 +360,18 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(waitingRoster, g => g.Mission?.Lift?.LandingBattle == request.BattleId);
         var usedRoad = false;
         var aheadOfEquipment = false;
+        var hiredShipping = false;
         for (var i = 0; i < 60; i++)
         {
             var day = new MovementDay(scenario, active, governments, world.Date.AddDays(i), null, null);
             day.BeginMarches(world.Regions);
             force = calendar.Move(force, [], day, policy, true, day.Date, events, [request]);
             var roster = ArmyFormations.For(force.Composition!);
+            foreach (var trip in force.ReturningLift ?? [])
+            {
+                Assert.InRange(trip.CharteredSlots, 0, trip.Mode == "port" ? trip.Seats + trip.Freight : 0);
+                hiredShipping |= trip.Terminal == "sea-origin" && trip.CharteredSlots > 0;
+            }
             Assert.Equal(initial, roster.Sum(g => g.Personnel));
             Assert.All(day.Reservations.Values, r => Assert.InRange(r.Share, 0, .25));
             var flight = roster.First(g => g.Mission?.BattleId == "air/trial").Mission!.Lift!;
@@ -378,6 +384,7 @@ public sealed partial class WorldIntegrationTests
             if (!flight.Equipped) continue;
             Assert.True(usedRoad);
             Assert.True(aheadOfEquipment);
+            Assert.True(hiredShipping);
             var recall = new MovementDay(scenario, revoked, governments, day.Date.AddDays(1), null, null);
             var next = calendar.Move(force, [], recall, policy, true, recall.Date, events, [request]);
             Assert.DoesNotContain(ArmyFormations.For(next.Composition!), g => g.Mission?.Lift?.LandingBattle == "trial");
