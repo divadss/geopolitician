@@ -42,7 +42,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(next.NationalOffice.Name);
         Assert.Equal(state.GovernmentTerm, next.GovernmentTerm);
         Assert.Equal(SwissInstitutions.Chair(life.Ministers, 2000), SwissInstitutions.Chair(life.Ministers, 2105));
-        Assert.Equal(23, life.Regions.Sum(c => SwissInstitutions.Weight(c.Id)));
+        Assert.Equal(23, life.Regions.Sum(c => CivicCalendar.Weight(definition.Charter!.Civic!, c.Id)));
         Assert.True(life.System.Preferential);
         var (seats, ballots) = PoliticalBallots.Count(definition, state.Assembly!, life, new(2003, 10, 19), false);
         Assert.Equal(200, seats.Values.Sum());
@@ -61,10 +61,10 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void DelayedReferendumCanSettleAfterAListLosesAllItsSeats()
     {
-        Assert.False(SwissInstitutions.Accepted(55, 11.5, 23, true));
-        Assert.False(SwissInstitutions.Accepted(50, 16, 23, true));
-        Assert.True(SwissInstitutions.Accepted(51, 12, 23, true));
-        Assert.True(SwissInstitutions.Accepted(51, 9, 23, false));
+        Assert.False(CivicCalendar.Accepted(55, 11.5, 23, true));
+        Assert.False(CivicCalendar.Accepted(50, 16, 23, true));
+        Assert.True(CivicCalendar.Accepted(51, 12, 23, true));
+        Assert.True(CivicCalendar.Accepted(51, 9, 23, false));
         var definition = Scenario.Countries.Single(c => c.Id == "CHE");
         var state = February.Value.Countries.Single(c => c.Id == "CHE");
         var end = new DateOnly(2000, 3, 1);

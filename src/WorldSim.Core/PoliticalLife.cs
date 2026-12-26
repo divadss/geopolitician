@@ -83,13 +83,25 @@ public sealed record Constituency(string Id, string Name, long Eligible, double 
     public double? LocalSupport { get; init; }
 }
 public sealed record Electorate(string Name, double Share, double Approval, string Preference, double Participation = 0, double Undecided = 0);
-public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
-public sealed record PublicVote(string Kind, DateOnly Deadline, int Signatures = 0, double? CantonsYes = null, double? CantonsTotal = null);
+public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Community { get; init; }
+}
+public sealed record PublicVote(string Kind, DateOnly Deadline, long Signatures = 0, double? CantonsYes = null, double? CantonsTotal = null)
+{
+    public int? Required { get; init; }
+    public double? Quorum { get; init; }
+    public double? Turnout { get; init; }
+    public bool? DoubleMajority { get; init; }
+}
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
     double Implementation, double? Referendum = null, int? UpperYes = null, string? Sponsor = null, string? Amendment = null,
     IReadOnlyDictionary<string, int>? Division = null, double Direction = 1,
     bool? Assent = null, int? DelegationsYes = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? CommunityReview { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Review { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

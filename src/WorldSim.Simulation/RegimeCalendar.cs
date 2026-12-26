@@ -235,6 +235,7 @@ internal static partial class RegimeCalendar
             }
             Throne(original, drafting);
             Committee();
+            Participation();
             if (!replaced && !drafting) Investiture();
             if (!replaced && !drafting) Legislature();
             var life = result.Politics!;
@@ -459,6 +460,8 @@ internal static partial class RegimeCalendar
                 Elections = null,
                 Influence = null,
                 Committee = null,
+                College = null,
+                Vetting = null,
                 Indirect = null,
                 Legislature = null,
                 SecurityLoyalty = junta ? 69 : 48,
@@ -526,6 +529,8 @@ internal static partial class RegimeCalendar
                 Charter = rules,
                 Elections = settlement,
                 Committee = null,
+                College = null,
+                Vetting = null,
                 Presidency = null,
                 Indirect = null,
                 Legislature = null,
