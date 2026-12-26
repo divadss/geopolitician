@@ -159,6 +159,9 @@ export interface TechnologyProgress {
 }
 
 export interface Territory {
+  industryGroup?: number
+  livingCost?: number
+  realIncome?: number
   damageShare?: number
   presentPopulation?: number
   migration?: { month: string; arrivals: number; departures: number; netPerThousand: number; admissionLimit?: number | null } | null
@@ -1138,6 +1141,7 @@ export interface Country extends Territory {
     caretaker: boolean
     confidenceLostOn: string | null
     provisional: boolean
+    constituent?: boolean
   } | null
   assemblyOpening: { chamber: string; date: string } | null
   safety: PublicSafety | null

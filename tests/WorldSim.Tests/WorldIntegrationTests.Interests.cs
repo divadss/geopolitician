@@ -64,17 +64,20 @@ public sealed partial class WorldIntegrationTests
         var report = economic with { Industries = [.. companies], Households = households };
         var law = c.Institutions!.Practice;
         OwnershipShares owners = new(1, 0, 0, 0);
-        var rules = c.Institutions with { Practice = law with
+        var rules = c.Institutions with
         {
-            Ownership = new(owners, owners),
-            Axes = law.Axes with
+            Practice = law with
             {
-                Competition = 12,
-                ExecutiveChecks = 4,
-                CivilLiberties = 8,
-                Economic = law.Axes.Economic with { BusinessEntry = 8 }
+                Ownership = new(owners, owners),
+                Axes = law.Axes with
+                {
+                    Competition = 12,
+                    ExecutiveChecks = 4,
+                    CivilLiberties = 8,
+                    Economic = law.Axes.Economic with { BusinessEntry = 8 }
+                }
             }
-        } };
+        };
         var politics = c.Politics! with { Power = c.Politics.Power with { Patronage = 95, Interests = null } };
         void AdvanceMonths(int months)
         {
@@ -97,11 +100,19 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(-favor, InterestPolitics.Influence(peak, party, bill with { Direction = -1 }), 10);
         Assert.True(InterestPolitics.Influence(peak, party, bill with { Title = "Electoral safeguards" }) < 0);
         Assert.Equal(0, InterestPolitics.Influence(peak, party, bill with { Title = "Regional powers" }));
-        rules = rules with { Practice = rules.Practice with
+        rules = rules with
         {
-            Axes = law.Axes with { Competition = 96, ExecutiveChecks = 98, CivilLiberties = 96,
-                Economic = law.Axes.Economic with { BusinessEntry = 98 } }
-        } };
+            Practice = rules.Practice with
+            {
+                Axes = law.Axes with
+                {
+                    Competition = 96,
+                    ExecutiveChecks = 98,
+                    CivilLiberties = 96,
+                    Economic = law.Axes.Economic with { BusinessEntry = 98 }
+                }
+            }
+        };
         var scrutinized = InterestPolitics.Close(report, rules, politics, true);
         Assert.True(scrutinized.Capture < InterestPolitics.Close(report, rules, politics, false).Capture);
         AdvanceMonths(36);

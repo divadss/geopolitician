@@ -110,11 +110,10 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null)
 {
-    // Private to the compact regional indicator endpoint. No extra map data
-    // in the regular country and regional snapshots.
-    [JsonIgnore] public double? LivingCost { get; init; }
-    [JsonIgnore] public double? RealIncome { get; init; }
-    [JsonIgnore] public int? IndustryGroup { get; init; }
+    // Only the explicit regional-metrics projection includes these fields.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LivingCost { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? RealIncome { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IndustryGroup { get; init; }
 }
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
@@ -163,7 +162,8 @@ internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? Nex
     IReadOnlyList<CandidateView>? Candidates, bool Rerun);
 internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, int Majority, int? GovernmentSeats,
     IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties,
-    ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional);
+    ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false);
 internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
     int SeatsWithSupport);
@@ -373,8 +373,8 @@ internal static class WorldViews
         ConfidenceAgreementView? confidence = null;
         if (agreement is not null)
         {
-            var cabinet = state.Confidence is not null ? state.Cabinet! : state.Pending!.Parties;
-            var supportedSeats = cabinet.Concat(agreement.Parties).Sum(id => state.Seats.GetValueOrDefault(id));
+            var cabinet = state.Confidence is not null ? state.Cabinet ?? [] : state.Pending!.Parties;
+            var supportedSeats = cabinet.Concat(agreement.Parties).Distinct(StringComparer.Ordinal).Sum(id => state.Seats.GetValueOrDefault(id));
             confidence = new(agreement.Parties.Select(Party).ToArray(),
                 active, agreement.EffectiveOn, supportedSeats);
         }
@@ -387,7 +387,7 @@ internal static class WorldViews
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
                 state.Pending?.Parties.Select(Party).ToArray(),
-            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional);
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent);
     }
 
     private static IReadOnlyList<string> GoverningParties(CountryDefinition definition, CountryState state,
@@ -579,7 +579,7 @@ internal static class WorldViews
             presence, migrationByRegion, migrationIn, migrationOut);
         var summary = Build(runner, run, data, null, null);
         var territories = atlas.Territories;
-        return new(data, summary, new(() => Build(runner, run, data, null, summary)),
+        return new(data, summary, new(() => Build(runner, run, data, null, summary, regionalMetrics: true)),
             new(() => world.FoodMarket is { } market
                 ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
                     territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered,
@@ -717,7 +717,7 @@ internal static class WorldViews
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
         var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
-        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common, panel);
+        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common, panel, regionalMetrics);
         return view with
         {
             Historical = historical,
@@ -755,7 +755,7 @@ internal static class WorldViews
         internal int Selected { get; set; } = -1;
     }
 
-    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common, string? panel = null)
+    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common, string? panel = null, bool regionalMetrics = false)
     {
         var world = run.World;
         var (scenario, atlas, projects, maintenance, foreignReceipts, currencies, presence,
@@ -874,6 +874,7 @@ internal static class WorldViews
                 if (common is null) continue;
                 var tourism = visitors is null ? null : new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
                     foreign, visitors.VisitorValueAdded, value.NominalOutput - value.Accounts!.Production.ProductTaxes);
+                var livingCost = regionalMetrics && published != null ? RegionalIndicators.Cost(value) : (double?)null;
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
                     value.Employment, value.PurchasingPower, value.Satisfaction,
                     value.RealOutput * 12_000_000 / referenceExchangeRate / present,
@@ -946,10 +947,10 @@ internal static class WorldViews
                         local.Delivery
                     } : null)
                 {
-                    LivingCost = published == null ? null : RegionalIndicators.Cost(value),
-                    RealIncome = published == null || present <= 0 ? null : published.HouseholdIncome * 12_000_000 /
-                        (referenceExchangeRate * present * RegionalIndicators.Cost(value)),
-                    IndustryGroup = published == null ? null : RegionalIndicators.Specialization(published.Production)
+                    LivingCost = livingCost,
+                    RealIncome = livingCost == null || present <= 0 ? null : published!.HouseholdIncome * 12_000_000 /
+                        (referenceExchangeRate * present * livingCost.Value),
+                    IndustryGroup = !regionalMetrics || published == null ? null : RegionalIndicators.Specialization(published.Production)
                 });
             }
 
@@ -1006,11 +1007,14 @@ internal static class WorldViews
                 isState && definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
                     : null, isState ? DescribeLeader(definition, state) : null, selected && isState &&
-                    government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 })
+                    (government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 }) ||
+                     state.Assembly?.Constituent == true && government?.Government?.Authority is RegimeState.Collapse or RegimeState.Interim)
                     ? DescribeAssembly(definition, state, world.Date) : null,
-                government?.Government?.NewConstitution == true ? null : selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
-                selected && isState && opens is { } scheduled && scheduled > world.Date
-                    ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
+                !selected || !isState ? null :
+                government?.Government?.NewConstitution == true && definition.Assembly?.CanConstitute(state) != true ? null :
+                chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
+                state.Assembly == null && opens is { } scheduled && scheduled > world.Date
+                    ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw?.Chamber ?? "Assembly", scheduled) : null,
                 safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety,
                     territoryId == definition.Id ? null : territoryId) : null,
                 InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),

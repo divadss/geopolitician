@@ -510,7 +510,7 @@ internal static partial class RegimeCalendar
                 LegislativeWinner = null,
                 NextElection = DateOnly.MaxValue,
                 ElectionCycle = null,
-                Assembly = country.Assembly is { } chamber ? chamber with
+                Assembly = country.Assembly is { Constituent: false } chamber ? chamber with
                 {
                     Cabinet = [],
                     Pending = null,
@@ -566,7 +566,7 @@ internal static partial class RegimeCalendar
                 ElectionCycle = new(date, settlement.TermYears),
                 ExecutiveCycle = null,
                 ParliamentaryOffices = null,
-                Assembly = result.Assembly is { } chamber ? chamber with
+                Assembly = result.Assembly is { Constituent: false } chamber ? chamber with
                 {
                     Cabinet = [],
                     Caretaker = true,
@@ -785,6 +785,8 @@ internal static partial class RegimeCalendar
             var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
                 .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
+            if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
+                support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);
             if (support < (referendum ? 49 : 45))
             {
                 Record("Draft constitution rejected");

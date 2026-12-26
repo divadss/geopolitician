@@ -14,6 +14,9 @@ internal static class AssemblyCalendar
         state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||
         (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
 
+    internal static bool ConventionDue(CountryState state, CountryDefinition definition, DateOnly date) =>
+        definition.Assembly is { } profile && profile.ConvenesOn == date && profile.CanConstitute(state);
+
     public static CountryState Convene(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
@@ -23,7 +26,17 @@ internal static class AssemblyCalendar
         const string type = "legislature_convened";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "Legislature convenes", FormattableString.Invariant($"The {chamber} convened with {profile.Opening.Size} seats."), null));
-        return state with { Assembly = Initialize(profile, date) };
+        var chamberState = Initialize(profile, date)!;
+        if (ConventionDue(state, definition, date))
+            chamberState = chamberState with
+            {
+                Constituent = true,
+                Cabinet = null,
+                Confidence = null,
+                Pending = null,
+                Chamber = chamber
+            };
+        return state with { Assembly = chamberState };
     }
 
     public static AssemblyState? Restore(CountryState state, CountryDefinition definition, DateOnly date)
