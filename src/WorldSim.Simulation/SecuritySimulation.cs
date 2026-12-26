@@ -1404,15 +1404,17 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var mandateA = local == null ? forceA : defense.GetValueOrDefault(local.SideA);
             var mandateB = local == null ? forceB : defense.GetValueOrDefault(local.SideB);
             var authority = govA.Institutions?.HasState != false && govB.Institutions?.HasState != false;
-            var authorized = mandateA?.Governance?.CanAuthorize != false && mandateB?.Governance?.CanAuthorize != false;
+            var home = _administrators.GetValueOrDefault(battle.RegionId);
+            var consent = DeploymentAuthorization.MayResume(dispute, battle, home);
+            var authorized = consent && mandateA?.Governance?.CanAuthorize != false && mandateB?.Governance?.CanAuthorize != false;
             var continuing = mandateA?.Governance?.CanContinue != false && mandateB?.Governance?.CanContinue != false;
-            if (!authorized && authority && continuing && _administrators.GetValueOrDefault(battle.RegionId) == battle.Administrator)
+            if (!authorized && consent && authority && continuing && home == battle.Administrator)
                 authorized = WarEffort.HomeDefence(dispute, battle, mandateA, mandateB);
             var offerA = local == null && seekA || WantsTalks(govA, battle.ExhaustionA, costA);
             var offerB = local == null && seekB || WantsTalks(govB, battle.ExhaustionB, costB);
             var strategicPause = WarStrategyCalendar.Paused(dispute);
-            var defence = !authorized && dynamic && review && authority && continuing &&
-                _administrators.GetValueOrDefault(battle.RegionId) == battle.Administrator &&
+            var defence = !authorized && consent && dynamic && review && authority && continuing &&
+                home == battle.Administrator &&
                 WarEffort.DefensiveRenewal(dispute, battle, mandateA, mandateB, date);
             // Do not reserve a coalition crossing indefinitely for a deployment
             // that never arrived and can no longer be authorized.
@@ -1428,7 +1430,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     front, false, ExpiredMandate));
                 continue;
             }
-            var resume = !strategicPause && dynamic && review && battle.CeasefireUntil is { } until && date >= until && authority &&
+            var resume = !strategicPause && consent && dynamic && review && battle.CeasefireUntil is { } until && date >= until && authority &&
                 (authorized || defence || continuing && local == null && battle.ActiveDays > 0 &&
                     WarEffort.Renewed(dispute, mandateA, date) && WarEffort.Renewed(dispute, mandateB, date)) &&
                 RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "talks fail") <
