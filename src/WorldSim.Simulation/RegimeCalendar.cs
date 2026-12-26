@@ -244,6 +244,7 @@ internal static partial class RegimeCalendar
                     Record("Change in political rights", "regime_transition");
                 }
             }
+            if (!decision && !drafting) TerritorialAmendment();
             Throne(original, drafting);
             Committee();
             Participation();
@@ -781,13 +782,19 @@ internal static partial class RegimeCalendar
         {
             var a = Axes;
             var royal = g.Monarchy;
-            var referendum = a.DirectParticipation > 45 || Draw("ratification") < .45;
+            var current = g.Charter?.Structure ?? StateStructure.Unitary;
+            var target = CharterRatification.Proposal(current, country.Politics!, a.Decentralization);
+            var civic = Franchise(g.Charter);
+            var referendum = CharterRatification.RequiresVote(civic, current, target) ||
+                a.DirectParticipation > 45 || Draw("ratification") < .45;
             var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
                 .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
             if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
                 support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);
-            if (support < (referendum ? 49 : 45))
+            var ratification = CharterRatification.Count(country, current, target, civic, referendum, support, date, Draw);
+            g = g with { LastRatification = ratification };
+            if (!ratification.Passed)
             {
                 Record("Draft constitution rejected");
                 return;
@@ -805,7 +812,17 @@ internal static partial class RegimeCalendar
                 g = g with { Restoration = memory with { LastBallot = date } };
                 if (!restoration) Record("Royal restoration rejected", "constitutional_change");
             }
-            var rules = CharterDraft.Negotiate(country, g, a, royal && !abolish || restoration, religious, Draw);
+            var rules = CharterDraft.Negotiate(country, g, a, royal && !abolish || restoration, religious, Draw)
+                with
+            { Structure = target };
+            if (civic != null && target != current)
+                rules = rules with
+                {
+                    Civic = civic with
+                    {
+                        DoubleMajority = civic.DoubleMajority || CharterRatification.Federal(target)
+                    }
+                };
             if (restoration)
             {
                 var law = g.Restoration!.Law;
@@ -815,7 +832,8 @@ internal static partial class RegimeCalendar
                     Crown = new(law, 32 + (int)(Draw("restored court") * 34), Acceded: date)
                 };
             }
-            var democratic = !religious && (support >= 54 || g.Democracy || royal || restoration);
+            var democratic = !religious && ((ratification.Support ?? support) >= 54 || g.Democracy || royal || restoration);
+            ApplyTerritory(current, rules);
             g = g with { Form = rules.Form, System = rules.System, Charter = rules };
             Replace(religious ? "Theocracy" : rules.Crown != null ? "Constitutional monarchy" : Civil,
                 religious ? Closed : g.Level == Liberal ? Liberal : democratic ? Electoral : Restricted,

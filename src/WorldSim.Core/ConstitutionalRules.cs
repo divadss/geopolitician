@@ -85,6 +85,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         HeadSelection.Hereditary => "Constitutional monarchy",
         _ when Executive == ExecutiveModel.Transitional => "Transitional administration",
         _ when Structure == StateStructure.Federal => "Federal republic",
+        _ when Structure == StateStructure.Confederation => "Confederation",
         _ => "Republic"
     };
 

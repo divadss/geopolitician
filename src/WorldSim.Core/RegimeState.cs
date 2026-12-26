@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -7,6 +8,12 @@ namespace WorldSim.Core;
 public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot);
 public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false);
 public sealed record IndirectMandate(string? Party, DateOnly Since, DateOnly Next, int Votes, int Round, bool Acting = false);
+public sealed record CharterDecision(DateOnly Date, StateStructure Previous, StateStructure Proposed,
+    bool Amendment, int Yes, int Delegates, bool Passed, double? Support, double? Turnout,
+    double? Quorum, double? Assenting, double? Regions)
+{
+    public string? Objection { get; init; }
+}
 public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority);
 public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level, string Form, string System,
     string Authority, double Offset, double ArmyLoyalty, double OfficerAmbition, double Resilience)
@@ -69,6 +76,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public DateOnly? LastRevolt { get; init; }
     public DateOnly? LastCoup { get; init; }
     public DateOnly? LastFraud { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CharterDecision? LastRatification { get; init; }
     public DateOnly? LastConvention { get; init; }
     public ImmutableArray<RegimeChange> History { get; init; } = [];
     // The contest is cleared on transfer. Only a dated takeover counts, including

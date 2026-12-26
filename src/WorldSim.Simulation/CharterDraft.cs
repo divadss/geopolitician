@@ -92,9 +92,21 @@ internal static class CharterDraft
             effectiveChecks > 65 && head == HeadSelection.Parliament ? AssentRule.Judicial : AssentRule.Formal;
         var dissolution = !parliamentary ? DissolutionRule.Fixed : replace || effectiveChecks > 58 ?
             DissolutionRule.FailedConfidence : DissolutionRule.Discretionary;
+        // Preserve guarantees for communities even if the new presidency
+        // is single-member. A collective term may begin only with a new vote.
+        var sharing = previous?.Sharing;
+        if (sharing != null)
+            sharing = sharing.Members > 0 && head != HeadSelection.Collective
+                ? sharing with { Members = 0, Since = null, RotationMonths = 0, Direct = false }
+                : sharing with { Since = null };
+        if (head == HeadSelection.Collective && sharing is { Members: 0 })
+            sharing = sharing with { Members = sharing.Groups?.Length ?? 7, RotationMonths = Math.Min(12, sharing.TermMonths) };
         return new ConstitutionalRules(model, head, (int)Math.Round(strength), structure,
             preserveCrown ? previous?.Crown ?? new(SuccessionLaw.FamilyCouncil, 50) : null)
         {
+            Sharing = sharing,
+            Neutrality = previous?.Neutrality ?? NeutralityRule.None,
+            Civic = previous?.Civic,
             Articles = new(Assent: consent, Dissolution: dissolution, Constructive: replace,
                 AppropriationMonths: model == ExecutiveModel.Presidential && effectiveChecks >= 55 &&
                     draw("appropriation limits") < .25 ? 2 : null,
@@ -112,7 +124,7 @@ internal static class CharterDraft
         // When a former commission comprised just a few appointees, use the
         // cube root rule for the first popular chamber instead of copying it.
         var oldSize = country.Assembly?.Seats.Values.Sum() ?? 0;
-        var representative = oldSize >= 10 && life.System.Method is not ("Internal appointment" or
+        var representative = country.Assembly?.Constituent != true && oldSize >= 10 && life.System.Method is not ("Internal appointment" or
             "Non-competitive selection" or "Appointed commission");
         var size = representative ? oldSize : (int)Math.Clamp(Math.Round(Math.Cbrt(electorate)), 15, 750);
         var leading = life.Parties.Length == 0 ? 0 : life.Parties.Max(p => p.Support);

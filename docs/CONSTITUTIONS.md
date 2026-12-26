@@ -91,3 +91,12 @@ Místní příjmy jsou položkou uvnitř již vybraných daní. Správa může p
 Vliv podnikatelských skupin vychází z rozdělení čistých likvidních úspor, soukromého vlastnictví kapitálu, koncentrace trhů a podílu darů na financování stran. U domácností s nízkými úsporami má větší váhu rozdělení příjmů. Rozložení majetku mezi příjmové pětiny zachycuje jen část rozdílů uvnitř země. Moc odborů závisí na svobodě sdružování a podmínkách na trhu práce. Při hlasování může součet těchto tlaků změnit hodnocení návrhu nejvýše o šest bodů. Výsledek stále závisí na programu, koalici a disciplíně poslanců.
 
 Dlouhodobý vliv úzké skupiny vlastníků vyžaduje slabý dohled i přístup k rozhodování. Hodnocení se objeví po dvanácti měsících vysokého vlivu. Veřejná kontrola, konkurence a vyšetřování jej mohou snížit. Jde o průběžný ukazatel, který může provázet různé ústavní formy i úrovně politických práv.
+
+## Územní pravomoci a ratifikace
+
+Územní uspořádání se může měnit v obou směrech mezi unitárním státem, přenesenou samosprávou, federací a konfederací. Jde o pravomoci uvnitř jedné mezinárodní hranice. Sjednocení států a odtržení mají vlastní územní řízení. Jediný správní celek se sám nefederalizuje.
+
+- O návrhu rozhoduje trvalý rozsah místních kompetencí a poptávka voličů vyjádřená podporou stran. V jednom kole lze změnit uspořádání jen o jeden stupeň.
+- Samostatná změna vyžaduje provedený zákon o regionálních pravomocích a dvě třetiny obsazených mandátů. Po ratifikaci se upraví podíl veřejných služeb pod místní správou. Zůstává mandát vlády, volební období, právní ochrana skupin, nástupnictví i pravidla neutrality.
+- U nové ústavy hlasují přítomné politické bloky s ohledem na program. Při všeobecném hlasování se počítá účast a podpora podle regionů. Platí zákonné kvórum a váhy regionů. Změna federálního nebo konfederálního uspořádání vyžaduje většinu hlasů i územních celků.
+- Svolaná konference delegátů může jednat o ústavě i při přerušení voleb. Zasedání samo neznamená obnovu výkonné moci. Při vojenské správě, okupaci, převaze konkurenční správy nebo po uzavřené konvenci nelze opožděně svolat původní konferenci.
