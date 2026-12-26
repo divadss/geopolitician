@@ -430,7 +430,9 @@ public sealed class InterventionTests
                 Partners = [.. episode.Members().Select(m => m with { Consent = 100 })],
                 Chronicle = episode.Chronicle with
                 {
-                    Rounds = 10, ConsentA = 100, ConsentB = 100,
+                    Rounds = 10,
+                    ConsentA = 100,
+                    ConsentB = 100,
                     Strategy = episode.Chronicle.Strategy! with
                     {
                         Members = [.. episode.Chronicle.Strategy.Members.Select(m => m with { OpenToPeace = true })]
