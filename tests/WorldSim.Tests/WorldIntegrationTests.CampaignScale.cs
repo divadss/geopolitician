@@ -114,7 +114,8 @@ public sealed partial class WorldIntegrationTests
         var unit = roster.Where(g => g.Branch == MilitaryBranch.Land).MaxBy(g => g.Personnel)!;
         var deployed = unit with { RegionId = front.RegionId, Mission = new(front.Id, front.RegionId, false), Movement = null };
         var day = new BattleDay(front.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 0, 0),
-            RegionId: front.RegionId, Participation: [new("IRQ", ConflictSide.A, 1, 50, 50, DeployedPersonnel: 6000)]) { Line = line };
+            RegionId: front.RegionId, Participation: [new("IRQ", ConflictSide.A, 1, 50, 50, DeployedPersonnel: 6000)])
+        { Line = line };
         var state = world.Security with
         {
             Defense = [army with { Composition = ArmyFormations.Apply(army.Composition!, roster.Replace(unit, deployed), date) }],
