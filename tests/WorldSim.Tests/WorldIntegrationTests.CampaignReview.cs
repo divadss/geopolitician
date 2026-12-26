@@ -154,6 +154,56 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void AWithdrawnLandingReleasesTheCoastButAnAlliedReliefColumnKeepsItOpen()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var date = world.Date;
+        var side = SuppliedLine();
+        var battle = new BattleState("beach", "US-AK", "USA", date, 0, 12, 0, 0, [0],
+            Suspended: true, Dynamic: true, PauseReason: WarEffort.AwaitingForces)
+        { Line = new(date, "Holding", 0, 100, .4, 1, .2, .55, side, side, [new(.4, .4, 0, 0)], 0, 0, 0) };
+        var campaign = new OverseasCampaign("invasion", "USA", ["RUS", "CHN"], [], [])
+        {
+            Theatre = new("US-AK"),
+            LandingBattle = battle.Id,
+            Commands = [new ExpeditionCommand("CHN", new("GUM"), new("GUM", true, null), "flank", 3)
+                { Dispatch = "other" }]
+        };
+        var war = new DisputeState("war", "war", "RUS", "USA", "", "", 0, 0, date, null, null, "", [battle],
+            Initiator: "RUS", Campaign: campaign);
+        var forces = state.Defense.ToDictionary(f => f.CountryId);
+        var ally = forces["CHN"];
+        var lift = new OverseasLift("port", "departure", 0, 100, 2);
+        void Dispatch(string key, OverseasLift passage) => forces["CHN"] = ally with
+        {
+            Composition = ally.Composition! with
+            {
+                Formations = [new("guard", "CN-GD", MilitaryBranch.Land, 100,
+                    Mission: new(key, "US-AK", false, passage))]
+            }
+        };
+        bool Vacated(int days = 28, BattleState? front = null, SecurityState? control = null) =>
+            SecuritySimulation.VacatedLanding(war, front ?? battle, "USA", forces, control ?? state, date.AddDays(days));
+
+        Assert.False(Vacated(27));
+        Assert.True(Vacated());
+        Assert.False(Vacated(front: battle with { CeasefireUntil = date.AddDays(40) }));
+        Assert.False(Vacated(front: battle with { Id = "unrelated" }));
+        Assert.False(Vacated(control: state with { Occupations = [new("US-AK", "USA", "RUS", war.Id, war.Id, battle.Id, date)] }));
+        Dispatch("other", lift);
+        Assert.True(Vacated());
+        Dispatch(campaign.Id, lift);
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id });
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id, Remaining = 0 });
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id, Returning = true });
+        Assert.True(Vacated());
+    }
+
+    [Fact]
     public void CampaignReviewCountsTheGuardAtItsLandingAndNeverAtBothEnds()
     {
         var lift = new OverseasLift("airport", "departure", 0, 100, 0) { LandingBattle = "watch" };

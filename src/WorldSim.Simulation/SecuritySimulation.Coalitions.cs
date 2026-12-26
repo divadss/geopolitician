@@ -11,6 +11,39 @@ internal sealed partial class SecuritySimulation
         .Where(l => !l.FleetOnly && !l.SeaCrossing)
         .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(x => x.Item1, x => x.Item2);
 
+    // Allow four weekly reviews for a rotation, as for a renewed landing.
+    // A defender holding the coast alone cannot keep an invasion open forever.
+    internal static bool VacatedLanding(DisputeState war, BattleState battle, string? sovereign,
+        IReadOnlyDictionary<string, DefenseState> forces, SecurityState state, DateOnly date)
+    {
+        if (war.Campaign is not { Theatre: not null } campaign || !WarEffort.Regrouping(battle) ||
+            date.DayNumber - battle.Line!.On.DayNumber < 28 || !battle.Dynamic ||
+            campaign.Defender != sovereign || battle.Administrator != sovereign ||
+            campaign.LandingBattle != battle.Id && !(campaign.Commands ?? []).Any(o => o.Battle == battle.Id) ||
+            CeasefireNegotiations.General(war, state.CeasefireOffers, date) ||
+            CeasefireNegotiations.Between(war, battle.LocalParties?.SideA ?? war.SideA, battle.LocalParties?.SideB ?? war.SideB) ||
+            ArmyFormations.Controllers(state).GetValueOrDefault(battle.RegionId, sovereign) != sovereign ||
+            (state.ContestedControl ?? []).Any(c => c.RegionId == battle.RegionId)) return false;
+        foreach (var country in campaign.Initiators)
+        {
+            if (!forces.TryGetValue(country, out var force)) continue;
+            foreach (var unit in force.Composition?.Formations ?? [])
+            {
+                if (unit.Branch != MilitaryBranch.Land || unit.Personnel <= 0 ||
+                    DeploymentLogistics.CommittedMission(unit) is not { } mission) continue;
+                if ((mission.Lift?.LandingBattle ?? mission.BattleId) == battle.Id &&
+                    (DeploymentLogistics.PresentAt(unit, battle.Id, battle.RegionId) ||
+                        DeploymentLogistics.Approaching(unit.Movement, battle.RegionId) ||
+                        mission.Lift is { Arrived: false })) return false;
+                // Until disembarkation, the lift carries the dispatch key.
+                // A convoy for a different coast must not hold this one open.
+                if (mission.Lift is { LandingBattle: null } && campaign.Owns(mission.BattleId) &&
+                    campaign.Operations(country).Any(c => c.Id == mission.BattleId && c.LandingBattle == battle.Id)) return false;
+            }
+        }
+        return true;
+    }
+
     // Rebuild local crossings after an occupation. A new line is possible
     // both for a counterattack from home and for a supplied advance inland.
     private IEnumerable<(string Left, string Right, string From, string To)> Crossings(

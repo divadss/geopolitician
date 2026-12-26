@@ -1454,6 +1454,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var defence = !authorized && consent && dynamic && review && authority && continuing &&
                 home == battle.Administrator &&
                 WarEffort.DefensiveRenewal(dispute, battle, mandateA, mandateB, date);
+            if (review && !wantsPeace && !strategicPause && VacatedLanding(dispute, battle, home, defense, security, date))
+            {
+                const string reason = "Landing withdrawn";
+                battles.Add(new(battle with { ClosedOn = date, Outcome = reason, Suspended = false }, front, false, reason));
+                continue;
+            }
             // Do not reserve a coalition crossing indefinitely for a deployment
             // that never arrived and can no longer be authorized.
             if (!wantsPeace && local != null && review && !authorized && !strategicPause &&
