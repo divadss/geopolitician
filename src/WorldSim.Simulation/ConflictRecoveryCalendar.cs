@@ -134,9 +134,18 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             state = Patrols(state, date, claims, events, shipping);
         lossesTimer.Next("losses.crews");
         if (state.BattleUpdates.IsDefaultOrEmpty && claims.Count == 0) return state;
-        // Landed troops already exposed in a field battle must not be charged again offshore.
-        var landed = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
-            .Select(u => u.BattleId).ToHashSet();
+        // A region can host battles from several wars. Use the same field
+        // report for the battle, medical ledger and prisoner exchange.
+        var fieldWars = new Dictionary<string, DisputeState>(StringComparer.Ordinal);
+        var campaigns = new Dictionary<string, DisputeState>(StringComparer.Ordinal);
+        if (scenario.Id == "world-2000")
+            foreach (var war in state.Disputes)
+            {
+                if (war.Chronicle?.Strategy == null) continue;
+                if (claims.Count > 0) campaigns.TryAdd(war.Id, war);
+                if (war.PeaceOn != null || war.WarSince == null) continue;
+                foreach (var front in war.Battles) fieldWars.TryAdd(front.Id, war);
+            }
         var additional = _regional.Additional(state);
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
@@ -284,12 +293,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 presence ??= DisplacementLedger.PresenceChanges(state, migration);
                 var residence = recovery.ResidentRegionId;
                 var residents = Math.Max(0, _population[residence] + presence.GetValueOrDefault(residence) - 1);
-                var episode = scenario.Id != "world-2000" ? null : state.Disputes.FirstOrDefault(w =>
-                    w.Chronicle?.Strategy != null && (claim != null ? w.Id == claim.War :
-                        w.PeaceOn == null && w.Involves(rule.CountryId) && w.Battles.Any(b =>
-                            b.RegionId == rule.RegionId && landed.Contains(b.Id))));
-                var battle = claim != null || fields.Length == 0 ? null : state.BattleUpdates.First(u =>
-                    u.Line == fields[0].Front && u.RegionId == rule.RegionId && u.Calculation != null).BattleId;
+                var battle = claim != null || fields.Length == 0 ? null : fields[0].BattleId;
+                var episode = claim != null ? campaigns.GetValueOrDefault(claim.War) :
+                    battle != null && fieldWars.TryGetValue(battle, out var war) && war.Involves(rule.CountryId) ? war : null;
                 var strain = episode == null ? 0 : MedicalStrain(careLoad.GetValueOrDefault(rule.CountryId) + lost,
                     active, care,
                     force.Stores?.Availability ?? 1);
@@ -322,7 +328,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     if (count == 0) return;
                     var due = date.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - date.DayNumber));
                     (appended ??= (cohorts ?? []).ToBuilder()).Add(new(id, rule.CountryId, residence, rule.Branch, due,
-                        count, count, 0, 0, status, WarId: status == "captive" ? episode?.ActiveWarId ?? episode?.Id ?? CapturingWar(state, rule) : null));
+                        count, count, 0, 0, status, WarId: status == "captive" ? episode?.ActiveWarId ?? episode?.Id ?? CapturingWar(state, rule) : null,
+                        Battle: status == "captive" ? battle : null));
                 }
                 if (deaths > 0)
                 {

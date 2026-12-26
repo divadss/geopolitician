@@ -69,6 +69,37 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void PrisonerExchangeRespectsCoalitionSidesLocalTrucesAndFormerAlliesAtPeace()
+    {
+        var date = new DateOnly(2000, 2, 1);
+        var front = new BattleState("coast", "north", "D", date.AddDays(-20), 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(10), LocalParties: new("C", "D"));
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date.AddMonths(-1), null, null, "",
+            [front, front with { Id = "south", RegionId = "south", CeasefireUntil = null }],
+            Partners: [new("C", "A", "A", date.AddDays(-20), "Treaty", true),
+                new("D", "B", "B", date.AddDays(-20), "Treaty", true),
+                new("E", "B", "B", date.AddDays(-20), "Treaty", true, LeftOn: date.AddDays(-2))]);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        ServiceRecoveryCohort Captive(string country, int count, string? battle) =>
+            new(country, country, country, MilitaryBranch.Land, date.AddDays(90), count, count - 1, 0, 0,
+                "captive", WarId: war.Id, Battle: battle);
+        ImmutableArray<ServiceRecoveryCohort> prisoners = [Captive("C", 10, "coast"), Captive("D", 4, "coast"),
+            Captive("B", 3, "south"), Captive("E", 9, null)];
+        var truce = ConflictRecoveryCalendar.Exchange(new([], [war]), prisoners, date, events);
+        Assert.Equal(8, truce.Where(c => c.DueOn == date).Sum(c => c.Personnel));
+        Assert.All(truce.Where(c => c.DueOn == date), c => Assert.Equal("coast", c.Battle));
+        var mediated = ConflictRecoveryCalendar.Exchange(new([], [war with { MediationOfferedOn = date }]), prisoners, date, events);
+        Assert.Equal(14, mediated.Where(c => c.DueOn == date).Sum(c => c.Personnel));
+        Assert.Equal(22, mediated.Sum(c => c.EligibleForService));
+        Assert.DoesNotContain(mediated, c => c.CountryId == "E" && c.DueOn == date);
+        var peace = ConflictRecoveryCalendar.Exchange(new([], [war with { PeaceOn = date.AddDays(1) }]),
+            prisoners, date.AddDays(1), events);
+        Assert.All(peace, c => Assert.Equal(date.AddDays(1), c.DueOn));
+        Assert.Equal(26, peace.Sum(c => c.Personnel));
+        Assert.Equal(3, events.Count);
+    }
+
+    [Fact]
     public void FieldShipmentsArriveOnceAndFailWhenTheDepotIsCutOff()
     {
         var world = new WorldEngine(Scenario).Create();

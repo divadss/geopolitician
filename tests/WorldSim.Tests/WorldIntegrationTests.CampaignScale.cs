@@ -99,6 +99,43 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void CampaignLossesFollowTheParticipatingFrontWhenTwoWarsShareARegion()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var war = CampaignAfterBattle(date, false, 0);
+        var force = SuppliedLine() with { Engaged = 10000, Committed = 12000, CutOffDays = 14, Ammunition = .1, Delivery = .1 };
+        var line = new FieldFront(date, "Encirclement", 0, 100, .4, 1, .2, .55, force, force,
+            [new(.3, .7, .1, .1) { PocketA = 14, EngagedA = 4000 }], 0, 0, 0);
+        var front = war.Battles.Single() with { ClosedOn = null, Line = line };
+        var other = war with { Id = "other", Battles = [front with { Id = "other-front" }] };
+        var army = world.Security!.Defense.Single(f => f.CountryId == "IRQ");
+        var roster = ArmyFormations.For(army.Composition!);
+        var unit = roster.Where(g => g.Branch == MilitaryBranch.Land).MaxBy(g => g.Personnel)!;
+        var deployed = unit with { RegionId = front.RegionId, Mission = new(front.Id, front.RegionId, false), Movement = null };
+        var day = new BattleDay(front.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 0, 0),
+            RegionId: front.RegionId, Participation: [new("IRQ", ConflictSide.A, 1, 50, 50, DeployedPersonnel: 6000)]) { Line = line };
+        var state = world.Security with
+        {
+            Defense = [army with { Composition = ArmyFormations.Apply(army.Composition!, roster.Replace(unit, deployed), date) }],
+            Disputes = [other, war with { Battles = [front] }],
+            BattleUpdates = [day with { BattleId = "other-front", Participation = [] }, day],
+            ServiceLosses = [],
+            ServiceRecovery = [],
+            StrategicHistory = []
+        };
+        var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
+        var changes = new List<ServiceChange>();
+        var after = calendar.CountServiceLosses(state, date, ImmutableArray.CreateBuilder<WorldEvent>(), null, changes, state);
+        var report = Assert.Single(changes, c => c.Battle != null);
+        Assert.Equal(war.Id, report.Dispute);
+        Assert.Equal(front.Id, report.Battle);
+        var captive = Assert.Single(after.ServiceRecovery!.Value, c => c.Status == "captive");
+        Assert.Equal(war.Id, captive.WarId);
+        Assert.Equal(front.Id, captive.Battle);
+    }
+
+    [Fact]
     public void CampaignScaleMarchAndGarrisonRiskRequireActualPresence()
     {
         var move = new FormationMovement("B", Scenario.Start.AddDays(10), "move", MarchPurpose.Deployment);
