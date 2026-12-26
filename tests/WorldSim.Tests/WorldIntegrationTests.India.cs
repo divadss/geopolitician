@@ -100,11 +100,22 @@ public sealed partial class WorldIntegrationTests
         var alliances = Scenario.Countries.Single(d => d.Id == "IND").PoliticalBaseline!.Landscape!.Blocs!;
         ElectoralAlliances.Endorse(parties, null, alliances);
         var weights = parties.ToDictionary(p => p.Id, p => p.Support);
-        var nominations = ElectoralAlliances.Candidates(parties.ToArray(), weights, "IN-WB", poll);
+        var slate = new ElectoralAlliances.Nominations(parties.ToArray());
+        var nominations = slate.Candidates(weights, "IN-WB", poll);
         Assert.Equal(weights.Values.Sum(), nominations.Values.Sum(), 8);
         Assert.Single(parties, p => p.Organization?.Bloc == "Left Front" && nominations.ContainsKey(p.Id));
         Assert.DoesNotContain(parties, p => p.Organization?.Bloc == "Congress alliance");
         Assert.All(parties.Where(p => p.Organization?.Bloc == null), p => Assert.Contains(p.Id, nominations.Keys));
         Assert.Contains("IN600", nominations.Keys);
+        var first = nominations.ToDictionary();
+        var pooled = weights.Values.Sum();
+        for (var i = 1; i <= 30; i++)
+        {
+            var next = slate.Candidates(weights, i % 2 == 0 ? "IN-WB" : "IN-TN", poll, i);
+            Assert.Equal(pooled, next.Values.Sum(), 8);
+            Assert.Single(parties, p => p.Organization?.Bloc == "Left Front" && next.ContainsKey(p.Id));
+        }
+        Assert.Equal(first, slate.Candidates(weights, "IN-WB", poll));
+        Assert.Equal(pooled, weights.Values.Sum());
     }
 }

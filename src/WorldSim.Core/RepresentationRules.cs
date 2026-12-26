@@ -6,6 +6,16 @@ namespace WorldSim.Core;
 public sealed record UpperRenewal(int Years, int Portion, int Month, int FirstYear = 2000,
     bool Regional = false, bool Concurrent = false);
 
+// Single-member lower-house elections. Qualification can be a share of
+// the registered electorate, not just of valid ballots in the first round.
+public sealed record DistrictRunoff(double First = 50, double FirstRegistered = 0,
+    double AdvanceRegistered = 0, bool Inclusive = false)
+{
+    internal bool Decisive(double votes, double total, double turnout) =>
+        total > 0 && turnout > 0 && (Inclusive ? 100 * votes >= First * total : 100 * votes > First * total) &&
+        votes * turnout >= FirstRegistered * total;
+}
+
 public sealed record DirectPremierLaw(int SpecialDays = 60, int FormationDays = 45,
     DayOfWeek Day = DayOfWeek.Tuesday, int ConcurrentMonths = 12, int Sponsors = 10,
     int Signatures = 50000, int RunoffDays = 14, int BudgetMonths = 3);
@@ -22,6 +32,15 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DirectPremierLaw? Premier { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DistrictRunoff? Runoff { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? DistrictSize { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MajorityCorrection { get; init; }
+
     public bool RequiresParticipation(string region) => Compulsory ||
         CompulsoryRegions is { } regions && regions.Contains(region);
 
@@ -29,6 +48,11 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     {
         if (Method != null && string.IsNullOrWhiteSpace(Method) ||
             Threshold is < 0 or > 100 || Upper is < 0 or > 5000 ||
+            MajorityCorrection && Method != "Transferable vote" ||
+            DistrictSize != null && (Method != "Transferable vote" || DistrictSize is < 2 or > 99) ||
+            Runoff is { } runoff && (Method != "Two rounds" ||
+                runoff.First is not (> 0 and <= 100) || runoff.FirstRegistered is not (>= 0 and <= 100) ||
+                runoff.AdvanceRegistered is not (>= 0 and <= 100)) ||
             Renewal is { } renewal && (Upper == 0 || renewal.Years is < 1 or > 12 ||
                 renewal.Month is < 1 or > 12 || renewal.Portion < 1 || renewal.Portion > Upper ||
                 renewal.FirstYear is < 1 or > 9999) ||

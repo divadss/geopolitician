@@ -67,6 +67,41 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void MilitaryInterventionNetworksWeakenAfterAnAcceptedCivilianHandover()
+    {
+        var day = new DateOnly(2114, 8, 1);
+        var last = day.AddYears(-4);
+        var c = RegimeCountry("BRA").Institutions!.Government! with
+        {
+            LastCoup = last,
+            Since = last.AddYears(1),
+            Authority = Civil,
+            Cooldown = 0,
+            SecurityLoyalty = 68,
+            ArmyLoyalty = 72,
+            OfficerAmbition = 67,
+            Resilience = 52
+        };
+        var handover = c with { Since = day };
+        var raw = MilitaryIntervention.Legacy(handover, day, 10);
+        Assert.InRange(raw, .599, .601);
+        Assert.Equal(raw, MilitaryIntervention.Legacy(c with { Authority = Interim }, day, 10));
+        Assert.Equal(raw, MilitaryIntervention.Legacy(c with { Authority = Junta }, day, 10));
+        Assert.Equal(raw, MilitaryIntervention.Legacy(c with { SecurityLoyalty = 20 }, day, 10));
+        Assert.Equal(raw, MilitaryIntervention.Legacy(c with { ArmyLoyalty = 20 }, day, 10));
+        var stable = MilitaryIntervention.Legacy(c, day, 10);
+        Assert.InRange(stable, .01, raw - .1);
+        Assert.InRange(MilitaryIntervention.Legacy(c with { Since = day.AddMonths(-6) }, day, 10), stable, raw);
+        Assert.Equal(0, MilitaryIntervention.Legacy(c, day.AddYears(3), 6));
+        Assert.True(MilitaryIntervention.Legacy(c, day.AddYears(3), 10) > 0);
+        Assert.Equal(0, MilitaryIntervention.Legacy(c, day.AddYears(7), 10));
+        Assert.Equal(0, MilitaryIntervention.Legacy(c with { LastCoup = null }, day, 10));
+        double Risk(RegimeState g) => MilitaryIntervention.Attempt(g, new(), day, 15, 0, 0, 1);
+        Assert.True(Risk(handover) > Risk(c));
+        Assert.True(Risk(c) > Risk(c with { LastCoup = null }));
+    }
+
+    [Fact]
     public void MilitaryInterventionOnlyCountsAvailableLocalLandForces()
     {
         var def = Scenario.Countries.Single(d => d.Id == "BRA");

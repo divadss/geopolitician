@@ -52,7 +52,7 @@ internal static class ParallelLists
                 var count = (int)districts.GetValueOrDefault(region.Id);
                 var won = count > 0 && individual.Count == 0
                     ? new Dictionary<string, int> { ["vacant"] = count }
-                    : PoliticalBallots.Districts("Plurality", parties, weights, count, region.Id, poll, false);
+                    : PoliticalBallots.Districts("Plurality", weights, count, region.Id, poll);
                 foreach (var (id, n) in won) seats[id] = seats.GetValueOrDefault(id) + n;
                 ballots.Add(new(region.Id, region.Eligible, turnout, individual, won) { ListVotes = votes });
             }

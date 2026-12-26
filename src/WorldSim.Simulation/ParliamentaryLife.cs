@@ -70,6 +70,54 @@ internal sealed partial class PoliticalMonth
         return ties;
     }
 
+    private AssemblyState TransferMandates(AssemblyState chamber, ref ImmutableArray<PoliticalParty> parties)
+    {
+        Dictionary<string, int>? changed = null;
+        // A merger transfers only seats held by the absorbed party. It
+        // does not trigger an extra review of unrelated parliamentary groups.
+        foreach (var (former, partner) in mergers)
+        {
+            if (!chamber.Seats.ContainsKey(former)) continue;
+            changed ??= chamber.Seats.ToDictionary(StringComparer.Ordinal);
+            if (changed.Remove(former, out var transfer))
+                changed[partner] = changed.GetValueOrDefault(partner) + transfer;
+        }
+        if (date.Month == 3)
+        {
+            PoliticalParty? weakest = null;
+            for (var i = 0; i < parties.Length; i++)
+            {
+                var p = parties[i];
+                if (!p.Admitted) continue;
+                var seats = changed ?? chamber.Seats;
+                if (seats.GetValueOrDefault(p.Id) > 2 && (weakest == null || p.Cohesion < weakest.Cohesion))
+                    weakest = p;
+                if (p.Organization is not { Parent: { } source, Defectors: 0 } wing || wing.Since.Year != date.Year ||
+                    seats.GetValueOrDefault(source) < 3 || Draw("defect" + p.Id) > .52) continue;
+                var transferred = Math.Clamp((int)(seats[source] * (.03 + .13 * Draw("defectors" + p.Id))), 1, seats[source] - 1);
+                changed ??= chamber.Seats.ToDictionary(StringComparer.Ordinal);
+                changed[source] -= transferred;
+                changed[p.Id] = changed.GetValueOrDefault(p.Id) + transferred;
+                parties = parties.SetItem(i, p with { Organization = wing with { Defectors = transferred } });
+                Record("Floor crossing", $"{transferred} members joined {p.Name}.", true);
+            }
+            if (changed == null && weakest is { Cohesion: < 72 } from &&
+                Draw("crossing") < (72 - from.Cohesion) * .013)
+            {
+                var to = parties.Where(p => p.Admitted && p != from && chamber.Seats.GetValueOrDefault(p.Id) > 0 &&
+                    (Previous?.Trust(from.Id, p.Id) ?? 50) > 35).MinBy(p => p.Program.Distance(from.Program));
+                if (to != null && to.Program.Distance(from.Program) < 28)
+                {
+                    changed = chamber.Seats.ToDictionary(StringComparer.Ordinal);
+                    changed[from.Id]--;
+                    changed[to.Id]++;
+                    Record("Floor crossing", $"One member moved from {from.Name} to {to.Name}.", true);
+                }
+            }
+        }
+        return changed == null ? chamber : chamber with { Seats = changed };
+    }
+
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
@@ -99,49 +147,8 @@ internal sealed partial class PoliticalMonth
         }
         if (a is not { Provisional: false, Constituent: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
-        // A merger transfers the retiring party's own seats immediately.
-        // It must not trigger the March review of unrelated defections.
-        var review = date.Month == 3;
-        if (Charter.FreeMandate && (review || mergers.Count > 0 && mergers.Keys.Any(a.Seats.ContainsKey)))
-        {
-            var seats = a.Seats.ToDictionary(StringComparer.Ordinal);
-            var changed = false;
-            foreach (var (former, partner) in mergers)
-                if (seats.Remove(former, out var transfer))
-                {
-                    seats[partner] = seats.GetValueOrDefault(partner) + transfer;
-                    changed = true;
-                }
-            for (var i = 0; review && i < parties.Length; i++)
-            {
-                var p = parties[i];
-                if (p.Organization is not { Parent: { } source, Defectors: 0 } wing || wing.Since.Year != date.Year ||
-                    !p.Admitted || seats.GetValueOrDefault(source) < 3 || Draw("defect" + p.Id) > .52) continue;
-                var transferred = Math.Clamp((int)(seats[source] * (.03 + .13 * Draw("defectors" + p.Id))), 1, seats[source] - 1);
-                changed = true;
-                seats[source] -= transferred;
-                seats[p.Id] = seats.GetValueOrDefault(p.Id) + transferred;
-                parties = parties.SetItem(i, p with { Organization = wing with { Defectors = transferred } });
-                Record("Floor crossing", $"{transferred} members joined {p.Name}.", true);
-            }
-            // Even without a split a dissident can join an existing caucus.
-            var sourceParty = review && !changed ? parties.Where(p => p.Admitted && seats.GetValueOrDefault(p.Id) > 2)
-                .MinBy(p => p.Cohesion) : null;
-            if (sourceParty is { Cohesion: < 72 } from &&
-                Draw("crossing") < (72 - from.Cohesion) * .013)
-            {
-                var to = parties.Where(p => p.Admitted && p != from && seats.GetValueOrDefault(p.Id) > 0 &&
-                    (Previous?.Trust(from.Id, p.Id) ?? 50) > 35).MinBy(p => p.Program.Distance(from.Program));
-                if (to != null && to.Program.Distance(from.Program) < 28)
-                {
-                    seats[from.Id]--;
-                    seats[to.Id]++;
-                    changed = true;
-                    Record("Floor crossing", $"One member moved from {from.Name} to {to.Name}.", true);
-                }
-            }
-            if (changed) a = a with { Seats = seats };
-        }
+        if (Charter.FreeMandate && (date.Month == 3 || mergers.Count > 0))
+            a = TransferMandates(a, ref parties);
         var replacement = state.Institutions?.Government is { NewConstitution: true };
         var needsConfidence = replacement ? state.Institutions!.Government!.Charter?.Confidence ??
             state.Institutions.Government.System == RegimeState.Parliamentary : country.ElectionLaw?.FormsGovernment == true;

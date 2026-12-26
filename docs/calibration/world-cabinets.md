@@ -36,6 +36,14 @@ V Austrálii kandidují členové koalice samostatně. Ve volbách 1998 získali
 
 Lokální úpravy vstupů a stran uchovává [evidence změn](../../data/research/party-adjustments-2000.json). Při aktualizaci nejprve spusťte `node scripts/opening-assemblies.mjs`, potom `python3 scripts/political-baselines.py`. Při importu PPEG provede první krok přímo `prepare-assemblies.mjs`. Před výměnou výchozího parlamentu je nutné ověřit použitelnost jeho volební mapy, pozdější sestavy klubů a dalších studií.
 
+## Preferenční hlasy a druhá kola
+
+Ve francouzských obvodech potřebuje kandidát v prvním kole [nadpoloviční většinu hlasů a čtvrtinu registrovaných voličů](https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006134754/1999-03-26/). Do dalšího kola postupují [kandidáti s podporou alespoň 12,5 % registrovaných](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353379/2000-06-07), případně se výběr doplní na dva nejlepší. Mohou tak zůstat i tři soupeři. Pro Írán platí [hranice čtvrtiny hlasů](https://wwwex.ilo.org/dyn/natlex2/natlex2/files/download/91816/IRN91816%20Eng.pdf#page=2). Podmínky jsou součástí volebního předpisu. Změna metody nebo přijetí nové ústavy je může nahradit.
+
+Při [alternativním hlasování](https://aec.gov.au/Elections/Federal_Elections/1998/report/voting.htm) vypadává postupně poslední kandidát. Hlasující přecházejí k dosud přítomným stranám podle programové blízkosti, vzájemné přijatelnosti a síly kandidátů. Vliv společné nominace nebo doporučení stran se odděluje od samotného hlasování. Celostátní podíl vychází z prvních preferencí. Obě kola parlamentních voleb se počítají ve stejném termínu. Část voličů vyřazených stran se druhého kola neúčastní. Ve vícečlenných většinových obvodech Íránu a Mali se jednotlivé mandáty zatím modelují odděleně.
+
+U [přenosného hlasu](https://www.electoralcommission.ie/irelands-voting-system/) určuje Droopova kvóta počet mandátů. Po jejím dosažení využije přebytek nejprve další kandidát stejné strany. Po vyřazení celé listiny se hlasy přenášejí mimo ni. Model pracuje se skupinami kandidátů a přibližnou velikostí volebních obvodů uvnitř regionu. Pro Irsko vychází z [rozdělení 166 křesel mezi 41 obvodů](https://data.oireachtas.ie/ie/oireachtas/libraryResearch/2023/2023-11-21_bill-digest-electoral-amendment-bill-2023_en.pdf#page=10), pro Maltu z [pěti mandátů na obvod](https://electoral.gov.mt/ElectoralDivisions). [Maltská ústavní novela z roku 1996](https://legislation.mt/eli/act/1996/11/eng/pdf#page=2) umožňuje při splnění podmínek většinovou opravu. Dočasně přidaná křesla se po volbách evidují zvlášť. Při dalším hlasování se opět začíná standardním počtem mandátů.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

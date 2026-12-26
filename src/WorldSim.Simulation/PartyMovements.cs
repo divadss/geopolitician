@@ -6,7 +6,7 @@ internal sealed partial class PoliticalMonth
 {
     private void Movements(List<PoliticalParty> list, AssemblyState chamber, PowerBalance power, string issue, double memory)
     {
-        bool transferable = Charter.FreeMandate && chamber is { Provisional: false, Pending: null, Caretaker: false } &&
+        bool transferable = Charter.FreeMandate && chamber is { Provisional: false, Constituent: false, Premier: null, Pending: null, Caretaker: false } &&
             state.ElectionCycle is { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null };
         bool Protected(PoliticalParty p) => !transferable && chamber.Seats.ContainsKey(p.Id) || chamber.Cabinet?.Contains(p.Id) == true ||
             chamber.Pending?.Parties.Contains(p.Id) == true || chamber.Pending?.Confidence?.Parties.Contains(p.Id) == true ||

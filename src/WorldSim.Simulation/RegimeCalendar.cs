@@ -444,7 +444,7 @@ internal static partial class RegimeCalendar
             var police = power.Blocs.FirstOrDefault(b => b.Name == "Security services");
             var age = Math.Clamp((date.DayNumber - g.Since.DayNumber) / 7300d +
                 (g.Since.Year == 2000 ? g.PriorYears / 20d : 0), 0, 1);
-            var legacy = g.LastCoup >= date.AddYears(-10) ? 15 : 0;
+            var legacy = 15 * MilitaryIntervention.Legacy(g, date, 10);
             var resilience = Move(g.Resilience, .32 * a.ExecutiveChecks + .31 * a.CivilianControl +
                 .22 * (country.Society?.Administration ?? 50) + 15 * age - legacy - 2 * g.PriorChanges * Math.Clamp((2020 - date.Year) / 20d, 0, 1), .025);
             var army = Move(g.ArmyLoyalty, 16 + .34 * (officer?.Loyalty ?? power.Loyalty) +
