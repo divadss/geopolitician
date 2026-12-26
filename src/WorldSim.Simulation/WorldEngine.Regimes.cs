@@ -31,6 +31,9 @@ public sealed partial class WorldEngine
         var neighbours = (_scenario.Security!.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
             .Select(l => (A: Owner(l.From), B: Owner(l.To))).Where(p => p.A != p.B)
             .SelectMany(d => new[] { (d.A, d.B), (d.B, d.A) }).Distinct().ToLookup(x => x.Item1, x => x.Item2);
+        // Resolve a personal union once on the pre-review snapshot. Local
+        // changes of government cannot trigger extra accessions abroad.
+        var households = CrownCalendar.Shared(world.Countries, _scenario.Countries, date, _scenario.EventSeed);
         var grants = new Dictionary<string, double>();
         foreach (var (index, c) in world.Countries.Index())
         {
@@ -97,12 +100,24 @@ public sealed partial class WorldEngine
             var strongest = factions.MaxBy(f => f.Control);
             var divided = factions.Select(f => f.Network).Distinct().Skip(1).Any();
             var defection = Math.Min(1, factions.Sum(f => f.Defection));
+            var crown = (prior?.Charter ?? (prior?.NewConstitution == true ? null : def.Charter))?.Crown;
+            var shared = crown?.SharedHouse is { } house ? households.GetValueOrDefault(house) : null;
+            DateOnly? accession = null;
+            if (crown?.LinkedOffice is { } linkedCountry && _countryIndex.TryGetValue(linkedCountry, out var partner))
+            {
+                var foreignHead = world.Countries[partner];
+                var order = foreignHead.Institutions?.Government;
+                if (foreignHead.Institutions?.HasState == true && order?.Suspended != true)
+                    accession = order?.Presidency?.Since ?? order?.Indirect?.Since ?? order?.Crown?.Acceded ??
+                        foreignHead.ExecutiveCycle?.Officeholder.TermStarted ??
+                        foreignHead.ParliamentaryOffices?.HeadOfState.InOfficeSince ?? foreignHead.NationalOffice?.InOfficeSince;
+            }
             var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
                 Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? armed?.Id ?? challenger,
-                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided);
+                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

@@ -212,7 +212,40 @@ public sealed class PoliticsTests
         var saudi = first.Countries.Single(c => c.Id == "SAU");
         var life = saudi.Politics!;
         var retired = life.Power.Leader with { Age = 85 };
-        var successor = Settle(saudi with { Politics = life with { Power = life.Power with { Leader = retired } } }, 42);
+        // A royal household follows its own calendar. Retirement in a party
+        // committee must not generate a second claimant to the same throne.
+        var royal = Settle(saudi with { Politics = life with { Power = life.Power with { Leader = retired } } }, 42);
+        Assert.Null(royal.Politics!.Power.Contest);
+        var order = royal.Institutions!.Government!;
+        var dying = order.Crown! with { Age = 110 };
+        var definition = scenario.Countries.Single(d => d.Id == royal.Id);
+        var inherited = RegimeCalendar.Review(definition, royal with
+        {
+            Institutions = royal.Institutions with { Government = order with { Crown = dying, Cooldown = 2 } }
+        }, new(Army: false), date, 42, ImmutableArray.CreateBuilder<WorldEvent>());
+        Assert.Equal(1, inherited.Institutions!.Government!.Crown!.Generation);
+        Assert.Equal(date, inherited.NationalOffice!.InOfficeSince);
+        Assert.Null(inherited.Politics!.Power.Contest);
+
+        // A non-royal system without a scheduled poll can still conduct an
+        // internal leadership contest with the same population and economy.
+        var appointed = saudi with
+        {
+            NationalOffice = new(retired.Name, first.Date),
+            Institutions = saudi.Institutions! with
+            {
+                Government = order with
+                {
+                    Form = "Republic",
+                    Level = RegimeState.Restricted,
+                    Authority = "Personalist rule",
+                    Charter = new(ExecutiveModel.Presidential, HeadSelection.Appointment, 69),
+                    Crown = null
+                }
+            },
+            Politics = life with { Power = life.Power with { Leader = retired } }
+        };
+        var successor = Settle(appointed, 42);
         Assert.NotNull(successor.Politics!.Power.Contest);
         Assert.Null(successor.Politics.Power.Contest.Winner);
         for (var i = 0; i < 3; i++)

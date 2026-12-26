@@ -125,6 +125,16 @@ internal static class InstitutionalReview
             1 + 12 * concentration * (1 - .54 * checks),
             fragmented ? 33 : (law.Communities + 2 + .06 * g.Organization) * (.15 + .85 * openness)
         ).Normalized();
+        if (g.Crown is { Regency: not Regency.None } throne && charter.Crown != null && !g.Suspended)
+        {
+            var delegated = deFacto.Head * (throne.Regency is Regency.Disputed or Regency.Interregnum ? .95 : .8);
+            deFacto = deFacto with
+            {
+                Head = deFacto.Head - delegated,
+                Cabinet = deFacto.Cabinet + delegated * (seated ? .75 : 1),
+                Parliament = deFacto.Parliament + (seated ? .25 * delegated : 0)
+            };
+        }
         var difference = 0d;
         if (relation == ExecutiveRelationship.Cohabitation &&
             life.Parties.FirstOrDefault(x => x.Id == head) is { } president &&
@@ -140,6 +150,7 @@ internal static class InstitutionalReview
         var share = charter.Executive == ExecutiveModel.Dual ?
             Unit(.22 + .83 * deFacto.Head / Math.Max(1, deFacto.Head + deFacto.Cabinet)) :
             charter.Executive is ExecutiveModel.Presidential or ExecutiveModel.Royal ? 1 : 0;
+        if (g.Crown is { Regency: not Regency.None } && charter.SovereignExecutive) share *= .2;
         var distortion = Unit(.34 * power.MediaControl / 100 + .26 * corruption + .23 * (1 - checks) +
             .17 * (1 - openness) - .10 * g.Resilience / 100);
         var capacity = Unit(.27 + .34 * power.Stability / 100 + .24 * (c.Society?.Administration ?? 50) / 100 +

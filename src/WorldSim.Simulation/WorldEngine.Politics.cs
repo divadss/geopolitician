@@ -261,8 +261,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         else if (succession)
         {
             var successor = new ParliamentaryOfficeholder(power.Leader.Name, date, power.Pillar);
-            result = Charter.RoyalInitiative && result.ParliamentaryOffices is { } offices
-                ? result with { ParliamentaryOffices = offices with { HeadOfState = successor } }
+            result = result.ParliamentaryOffices is { } offices
+                ? result with { ParliamentaryOffices = offices with { HeadOfGovernment = successor } }
                 : result with { NationalOffice = successor };
         }
         if (adopted)
