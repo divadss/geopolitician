@@ -711,7 +711,7 @@ public sealed class FormationTravelTests
             var force = single with { Composition = single.Composition! with { Formations = [column, .. groups] } };
             var day = new MovementDay(scenario, world.Security with { Defense = [force] },
                 governments, world.Date, null, null);
-            return day.Pace(column, "ARV-02", 60, null, 1);
+            return day.Pace(column, "ARV-02", 60, null, 1).Today;
         }
         var other = column with { Id = "other", Personnel = 50000 };
         var uncongested = Pace();
@@ -732,6 +732,36 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void TomorrowDoesNotInheritTodaysStorm()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var scenario = _scenario with { GlobalCalibration = true };
+        var group = new ArmyFormation("test", "ARV-01", MilitaryBranch.Land, 1000);
+        var speeds = Enumerable.Range(0, 60).Select(offset =>
+            new MovementDay(scenario, world.Security!, governments, world.Date.AddDays(offset), null, null)
+                .Pace(group, "ARV-02", 0, null, 1)).ToArray();
+        var expected = Assert.Single(speeds.Select(s => s.Seasonal).Distinct());
+        Assert.Contains(speeds, s => s.Today < expected);
+        Assert.Contains(speeds, s => s.Today > expected);
+    }
+
+    [Theory]
+    [InlineData("Foot", 69)]
+    [InlineData("Road", 73)]
+    [InlineData("Rail", 76)]
+    public void AForcedRestDelaysOnlyTheUnfinishedPartOfTheMarch(string mode, double fatigue)
+    {
+        var firstDay = 1 - fatigue / 200;
+        Assert.Equal(0, FormationTravel.MarchDays(0, 1, 80, mode));
+        Assert.Equal(1, FormationTravel.MarchDays(firstDay, 1, fatigue, mode), 8);
+        Assert.Equal(4, FormationTravel.MarchDays(firstDay + .8, 1, fatigue, mode), 8);
+        Assert.Equal(3, FormationTravel.MarchDays(.8, 1, 80, mode), 8);
+        Assert.Equal(1, FormationTravel.MarchDays(.15, .12, 0, mode), 8);
+        Assert.True(FormationTravel.MarchDays(45, 1, 0, mode) > 45);
+    }
+
+    [Fact]
     public void SeasonFundingCongestionAndFatigueAffectTravelInCalibratedWorld()
     {
         var world = new WorldEngine(_scenario).Create();
@@ -740,17 +770,17 @@ public sealed class FormationTravelTests
         var group = new ArmyFormation("test", "ARV-01", MilitaryBranch.Land, 1000,
             new("ARV-02", world.Date.AddDays(3), "test", Route: ["ARV-01", "ARV-02"]));
         var day = new MovementDay(scenario, world.Security!, governments, world.Date, null, null);
-        var pace = day.Pace(group, "ARV-02", 60, null, 1);
-        Assert.True(day.Pace(group, "ARV-02", -60, null, 1) > pace);
-        Assert.True(day.Pace(group, "ARV-02", 60, null, 0) < pace);
-        Assert.True(day.Pace(group with { Fatigue = 70 }, "ARV-02", 60, null, 1) < pace);
+        var pace = day.Pace(group, "ARV-02", 60, null, 1).Today;
+        Assert.True(day.Pace(group, "ARV-02", -60, null, 1).Today > pace);
+        Assert.True(day.Pace(group, "ARV-02", 60, null, 0).Today < pace);
+        Assert.True(day.Pace(group with { Fatigue = 70 }, "ARV-02", 60, null, 1).Today < pace);
         var force = world.Security!.Defense[0];
         var busy = force with { Composition = force.Composition! with { Formations = [group, group with { Id = "other" }] } };
         var traffic = new MovementDay(scenario, world.Security with { Defense = [busy] }, governments, world.Date, null, null);
-        Assert.True(traffic.Pace(group, "ARV-02", 60, null, 1) < pace);
-        Assert.Equal(pace, traffic.Pace(group, "ARV-02", 60, null, 1, departure: "LYD-01"));
+        Assert.True(traffic.Pace(group, "ARV-02", 60, null, 1).Today < pace);
+        Assert.Equal(pace, traffic.Pace(group, "ARV-02", 60, null, 1, departure: "LYD-01").Today);
         var passing = group with { RegionId = "LYD-01" };
-        Assert.True(traffic.Pace(passing, "ARV-02", 60, null, 1, departure: "ARV-01") <
-            traffic.Pace(group, "ARV-02", 60, null, 1));
+        Assert.True(traffic.Pace(passing, "ARV-02", 60, null, 1, departure: "ARV-01").Today <
+            traffic.Pace(group, "ARV-02", 60, null, 1).Today);
     }
 }

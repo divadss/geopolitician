@@ -466,15 +466,21 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     private Dictionary<string, TerminalActivity>? activityByTerminal;
 
-    public double Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
+    internal static double WithFatigue(double pace, double fatigue) =>
+        Math.Clamp(pace * (1 - fatigue / 200), .15, 1);
+
+    public (double Today, double Seasonal) Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
         string? departure = null, double? fatigue = null)
     {
-        if (!scenario.GlobalCalibration) return 1;
+        if (!scenario.GlobalCalibration) return (1, 1);
         var winter = Math.Max(0, Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365.25) * Math.Sign(latitude));
         // Reproducible regional weather, independent of iteration order and process hash randomization.
+        const double penalty = .22;
+        const int interval = 11;
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
-        var weather = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60) - (seed % 11 == 0 ? .22 : 0);
+        var season = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60);
+        var weather = season - (seed % interval == 0 ? penalty : 0);
         // A column that has turned onto a new leg or rerouted since the
         // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
@@ -492,8 +498,11 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             congestion *= (1 - .35 * Math.Clamp(load, 0, 1)) * (1 - (losses?.GetValueOrDefault(terminal.RegionId) ?? 0));
         }
         var network = 1 - Math.Max(Disruption(from)?.Transit ?? 0, Disruption(next)?.Transit ?? 0);
-        return Math.Clamp(network * (1 - .42 * BridgeDamage(next)) * weather * congestion * (.55 + .45 * funding) *
-            (1 - (fatigue ?? group.Fatigue) / 200), .15, 1);
+        var roads = network * (1 - .42 * BridgeDamage(next));
+        double Speed(double conditions) => roads * conditions * congestion * (.55 + .45 * funding);
+        // Use the incidence of storms for planning. Today's weather affects
+        // actual progress once, without predicting any future weather draw.
+        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - penalty / interval));
     }
 
     // Passenger-less freight ports still have berth time. A small landing
