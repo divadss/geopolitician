@@ -424,19 +424,20 @@ public sealed class InterventionTests
         {
             Security = security with
             {
-                Disputes = security.Disputes.Replace(episode,
-            episode with
-            {
-                Partners = [.. episode.Members().Select(m => m with { Consent = 100 })],
-                Chronicle = episode.Chronicle with
+                Disputes = security.Disputes.Replace(episode, episode with
                 {
-                    Rounds = 10, ConsentA = 100, ConsentB = 100,
-                    Strategy = episode.Chronicle.Strategy! with
+                    Partners = [.. episode.Members().Select(m => m with { Consent = 100 })],
+                    Chronicle = episode.Chronicle with
                     {
-                        Members = [.. episode.Chronicle.Strategy.Members.Select(m => m with { OpenToPeace = true })]
+                        Rounds = 10,
+                        ConsentA = 100,
+                        ConsentB = 100,
+                        Strategy = episode.Chronicle.Strategy! with
+                        {
+                            Members = [.. episode.Chronicle.Strategy.Members.Select(m => m with { OpenToPeace = true })]
+                        }
                     }
-                }
-            })
+                })
             }
         };
         var peace = new List<WorldEvent>();
