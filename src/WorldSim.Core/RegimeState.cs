@@ -40,6 +40,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public ImmutableArray<LocalGovernment> Districts { get; init; } = [];
     public CollectivePresidency? College { get; init; }
     public CandidateReview? Vetting { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? FoundingApproval { get; init; }
     public ExecutiveCouncil? Committee { get; init; }
     public CrownState? Crown { get; init; }
     public CrownMemory? Restoration { get; init; }

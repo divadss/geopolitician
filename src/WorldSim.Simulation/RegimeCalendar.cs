@@ -155,6 +155,8 @@ internal static partial class RegimeCalendar
         public CountryState Run()
         {
             result = country;
+            if (g.FoundingApproval != null && (g.Authority != Interim || g.Since.AddYears(2) <= date))
+                g = g with { FoundingApproval = null };
             var first = country.Institutions!.Government == null;
             // Upgrade old opening snapshots without undoing an intervening revolution.
             if (!first && g.Charter == null && !g.NewConstitution && def.Charter is { } openingCharter)

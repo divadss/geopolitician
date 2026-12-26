@@ -136,3 +136,9 @@ Profily zachycují výchozí podmínky roku 2000. Oddělené schvalování oběm
 Na mapě lze odděleně zobrazit státní zřízení a politická práva. V detailu politiky má každá instituce vlastní řádek. Plná délka sloupce ukazuje skutečný vliv, značka představuje ústavní podíl. Každá z těchto dvou sad podílů dává před zaokrouhlením dohromady 100 %. Důvěra se vyhodnocuje zvlášť pro každou instituci. Pokud ještě neproběhlo měsíční hodnocení, zobrazuje se pouze dostupný údaj. Neobsazená křesla, křesla bez zařazení a podpora zvenčí se do vládního bloku nepřičítají.
 
 Srovnání v politickém detailu načítá dvě země najednou přes `GET /api/worlds/{id}/institutions?first=CZE&second=FRA`. Odpověď vždy používá jednu revizi a větev světa. Při prohlížení minulosti bere oba sloupce ze stejné uložené uzávěrky podle parametru `date`. Srovnání nevyžaduje načtení druhého úplného detailu země. V přehledech jsou u politických funkcí pouze stranické příslušnosti, případně nestranický status.
+
+## Vznik samostatného státu
+
+Při rozdělení se souhlas s oddělením váží podle počtu oprávněných voličů a účasti v jednotlivých regionech. Nízká účast oslabuje vliv výsledku na počáteční podporu prozatímní vlády. Pokud hlasování neproběhlo, do rozhodování vstupuje místní podpora hnutí a spokojenost obyvatel. Samotné ovládnutí území hnutím není mandátem od voličů. Vliv počátečního souhlasu na dlouhodobý cíl podpory postupně zanikne za dva roky. Politika a výsledky vládnutí působí už od prvního měsíce.
+
+Za počáteční spojence nové správy se z řad ozbrojených sil počítají jen skutečně převedení přeběhlíci. Převzatá výzbroj, nerozdělené rezervy a automatický podíl na zděděných jednotkách takovou podporu nezajišťují. Připojení armády současně dává důstojníkům větší politickou váhu. Koeficienty přenosu a délka odeznívání jsou parametry modelu.

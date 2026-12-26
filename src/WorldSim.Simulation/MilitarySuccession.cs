@@ -6,8 +6,9 @@ namespace WorldSim.Simulation;
 internal static class MilitarySuccession
 {
     internal static SecurityState Divide(SecurityState security, SecurityDefinition rules, CountryDefinition parent,
-        Independence state, double budgetShare, int defectors)
+        Independence state, double budgetShare, int defectors, out int joined)
     {
+        joined = 0;
         var force = security.Defense.FirstOrDefault(d => d.CountryId == state.Parent);
         if (force?.Composition is not { } roster) return security;
         var ids = state.Regions.ToHashSet();
@@ -25,7 +26,7 @@ internal static class MilitarySuccession
             bool local = ids.Contains(group.Home);
             bool ship = group.Branch == MilitaryBranch.Navy;
             int n = ship ? local ? group.Personnel : 0 : split.Part(group.Personnel, true);
-            if (!ship && group.Branch == MilitaryBranch.Land && left > 0)
+            if (!group.EquipmentPurchaseId.HasValue && group.Branch == MilitaryBranch.Land && left > 0)
             {
                 int extra = Math.Min(left, group.Personnel - n);
                 n += extra;
@@ -59,6 +60,7 @@ internal static class MilitarySuccession
             } :
                 group with { Personnel = group.Personnel - n });
         }
+        joined = defectors - left;
         DefenseState Portion(bool child)
         {
             var groups = child ? departing : retained;

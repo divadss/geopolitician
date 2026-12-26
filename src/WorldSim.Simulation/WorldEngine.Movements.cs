@@ -176,7 +176,8 @@ public sealed partial class WorldEngine
                     {
                         var state = new Independence(code, m.Name, existing?.Flag ?? "sim-regional", id, [r.Id], date);
                         state = Settlement(world, state, next);
-                        world = Separate(world with { Constitution = constitution with { States = states.ToImmutable() } }, state);
+                        world = Separate(world with { Constitution = constitution with { States = states.ToImmutable() } },
+                            state, movement: next);
                         states.Add(state);
                         governments.Add(new(code, m.Name, state.Flag, unilateral || breakup ? "Unrecognized" : "Independent",
                             date, unilateral || breakup ? id : null, sponsor, [], Predecessor: id));
