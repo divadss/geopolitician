@@ -14,6 +14,19 @@ internal sealed partial class FieldOperations
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, OverseasCalendar? overseas)
     {
         if (requests.Length < 2) return;
+        static bool Standing(ImmutableArray<CoalitionMandate>? roster, string country, DateOnly date)
+        {
+            foreach (var member in roster ?? [])
+                if (member.CountryId == country && member.From <= date && !(member.Until <= date)) return true;
+            return false;
+        }
+        static bool LandingAt(OverseasCampaign campaign, string battle)
+        {
+            if (campaign.LandingBattle == battle) return true;
+            foreach (var order in campaign.Commands ?? [])
+                if (order.Battle == battle) return true;
+            return false;
+        }
         var claims = new Dictionary<string, List<(int Row, int Slot, bool Required)>>(StringComparer.Ordinal);
         var shortage = new Dictionary<string, double>(StringComparer.Ordinal);
         var reviewed = new HashSet<string>(StringComparer.Ordinal);
@@ -26,14 +39,19 @@ internal sealed partial class FieldOperations
                 foreach (var member in strategy.Members)
                     shortage[member.Country] = Math.Max(shortage.GetValueOrDefault(member.Country), member.OfficerShortage);
             var controller = day.Controllers.GetValueOrDefault(battle.RegionId, battle.Administrator);
+            // Most inland sectors are unrelated to any landing. Test the
+            // campaign once per battle before scanning either coalition.
+            var campaign = war.Campaign;
+            if (campaign != null && !LandingAt(campaign, battle.Id)) campaign = null;
+            var capacity = Math.Min(war.Battles.Length, requests.Length - row);
             for (var slot = 0; slot < requests[row].Length; slot++)
             {
                 ref readonly var front = ref requests[row][slot];
                 var id = front.CountryId;
-                if (!claims.TryGetValue(id, out var orders)) claims.Add(id, orders = []);
+                if (!claims.TryGetValue(id, out var orders)) claims.Add(id, orders = new(capacity));
                 var required = front.Principal || front.Limited || id == controller || id == battle.Administrator ||
-                    standing?.Any(p => p.CountryId == id && p.From <= day.Date && !(p.Until <= day.Date)) == true ||
-                    war.Campaign is { } campaign && (campaign.Defender == id ||
+                    Standing(standing, id, day.Date) ||
+                    campaign != null && (campaign.Defender == id ||
                         campaign.Initiators.Contains(id) || campaign.Allies.Contains(id)) &&
                     campaign.HasLanding(id, battle.Id);
                 orders.Add((row, slot, required));
@@ -60,7 +78,7 @@ internal sealed partial class FieldOperations
                 else if (unit.Branch == MilitaryBranch.Land && unit.Movement == null && unit.Mission == null)
                     local.Add(unit.RegionId);
             }
-            var candidates = new List<(int Row, int Slot)>();
+            var candidates = new List<(int Row, int Slot)>(orders.Count);
             foreach (var (row, slot, required) in orders)
             {
                 ref readonly var f = ref requests[row][slot];
@@ -88,7 +106,8 @@ internal sealed partial class FieldOperations
             double Priority(FormationFront f)
             {
                 var pressure = f.Condition == null ? 0 : ReliefPlanning.Pressure(f.Condition, f.Contact, f.Retreat, 0);
-                var distance = reserves.Min(g => routes.Distance(g.Home, f.RegionId));
+                var distance = double.PositiveInfinity;
+                foreach (var unit in reserves) distance = Math.Min(distance, routes.Distance(unit.Home, f.RegionId));
                 return (1 + pressure + (previous?.Contains(f.BattleId) == true ? .2 : 0)) / (1 + distance / 1000);
             }
             foreach (var (row, slot) in candidates
@@ -99,8 +118,14 @@ internal sealed partial class FieldOperations
                 var f = requests[row][slot];
                 var host = day.Controllers.GetValueOrDefault(f.RegionId, owners[f.RegionId]);
                 var enter = f.MayEnter || f.Effort >= .6 && day.CanReinforce(id, host, f.BattleId);
-                if (!reserves.Any(unit => reach.Connects(unit, f.RegionId, enter) == true) &&
-                    (overseas == null || !(bridge ??= overseas.SupportBridge(force, day))(f))) continue;
+                var connected = false;
+                foreach (var unit in reserves)
+                {
+                    if (reach.Connects(unit, f.RegionId, enter) != true) continue;
+                    connected = true;
+                    break;
+                }
+                if (!connected && (overseas == null || !(bridge ??= overseas.SupportBridge(force, day))(f))) continue;
                 omitted[row][slot] = false;
                 if (--slots == 0) break;
             }

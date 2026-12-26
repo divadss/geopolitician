@@ -802,6 +802,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         clock.Next("strategy");
         detail.Next("other");
         MovementDay? traffic = null;
+        IEnumerable<ParticipationRequest> combatRequests;
         if (_deployments is not null)
         {
             var controllers = ArmyFormations.Controllers(state);
@@ -812,6 +813,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 (plan.State.DomesticOpposition is not null || governments[plan.State.SideB].Institutions?.HasState != false &&
                     defense.GetValueOrDefault(plan.State.SideB)?.Governance?.CanContinue != false)).Select(item => (plan, item))).ToArray();
             var requests = new FormationFront[jobs.Length][];
+            var regionalRosters = new ParticipationRequest[jobs.Length][];
             void Prepare(int index)
             {
                 var (plan, item) = jobs[index];
@@ -850,6 +852,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var interstate = plan.State.DomesticOpposition == null &&
                     (plan.State.Initiator != null || WarEffort.InheritedFront(plan.State));
                 var limited = _field?.Limited(plan.State, item.Battle) == true;
+                // Only unrestricted local rosters are independent of changes to
+                // the forces during movement. Keep the full diplomatic request,
+                // before selecting which allies can actually send columns.
+                if (item.Active && item.Battle.LocalParties != null && !limited)
+                    regionalRosters[index] = participants;
                 var reinforce = _field != null && interstate && item.Battle.CeasefireUntil == null &&
                     !WarStrategyCalendar.Paused(plan.State);
                 // A regional operation can have a funded march long before its first
@@ -1003,9 +1010,21 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             clock.Next("movement");
             detail.Next("other");
             defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+            IEnumerable<ParticipationRequest> AfterMovement()
+            {
+                for (var index = 0; index < jobs.Length; index++)
+                {
+                    var (plan, item) = jobs[index];
+                    if (!item.Active) continue;
+                    var roster = regionalRosters[index] ?? Requests(plan.State, item.Battle, item.Front);
+                    foreach (var member in roster) yield return member;
+                }
+            }
+            combatRequests = AfterMovement();
         }
-        var allocated = ParticipationCalendar.Allocate(plans.SelectMany(plan => plan.Battles.Where(item => item.Active)
-            .SelectMany(item => Requests(plan.State, item.Battle, item.Front))).Select(p =>
+        else combatRequests = plans.SelectMany(plan => plan.Battles.Where(item => item.Active)
+            .SelectMany(item => Requests(plan.State, item.Battle, item.Front)));
+        var allocated = ParticipationCalendar.Allocate(combatRequests.Select(p =>
                 defense.GetValueOrDefault(p.CountryId) is { Deployment: not null } f ?
                     p with { Commitment = ForcePlanning.Share(f, p.BattleId, p.Commitment, traffic) } : p), defense, landOnly: _field != null);
         if (_field != null && traffic != null)
