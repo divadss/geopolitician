@@ -5,6 +5,7 @@ namespace WorldSim.Core;
 public sealed partial class FormationRoutes
 {
     internal sealed record Passage(string[] Nodes, double[] Km);
+    internal readonly record struct SailingPlan(double Km, Passage? Course);
     internal readonly record struct Mooring(string Cell, double Outbound, double Inbound);
     internal readonly record struct SeaEdge(int Source, double Distance, double Cost);
 
@@ -12,13 +13,36 @@ public sealed partial class FormationRoutes
     // geometry is shared. Blockades, weather and access are evaluated by callers.
     internal sealed class SailingMap
     {
-        private readonly RouteCache<(string From, string To), Passage> voyages = new(65536);
+        private readonly Dictionary<(string From, string To), SailingPlan> voyages = [];
+        private readonly Queue<(string From, string To)> order = [];
         private readonly RouteCache<int, int[]> trees = new(256);
         internal readonly ConcurrentDictionary<string, Mooring> Anchorages = new();
         private SeaEdge[]? legs;
 
-        internal Passage Voyage(FormationRoutes routes, string from, string to) =>
-            voyages.Get((from, to), routes, static (r, key) => r.PlanSailing(key.From, key.To));
+        // Most pairs are compared for reach or ETA and never sailed. Store
+        // the length alone until a position along this course is requested.
+        internal SailingPlan Voyage(FormationRoutes routes, string from, string to, bool course)
+        {
+            var key = (from, to);
+            lock (voyages)
+                if (voyages.TryGetValue(key, out var saved) && (!course || saved.Course != null)) return saved;
+
+            var plan = routes.PlanSailing(from, to, course);
+            lock (voyages)
+            {
+                if (voyages.TryGetValue(key, out var saved))
+                {
+                    // A concurrent request may already have added the course.
+                    if (!course || saved.Course != null) return saved;
+                }
+                else
+                {
+                    if (voyages.Count == 65536) voyages.Remove(order.Dequeue());
+                    order.Enqueue(key);
+                }
+                return voyages[key] = plan;
+            }
+        }
 
         internal int[] Tree(FormationRoutes routes, int start) =>
             trees.Get(start, routes, static (r, id) => r.BuildTree(id));
@@ -48,9 +72,9 @@ public sealed partial class FormationRoutes
         return new(cell, Approach(id, cell), Approach(cell, id));
     }
 
-    private Passage PlanSailing(string from, string to)
+    private SailingPlan PlanSailing(string from, string to, bool course)
     {
-        Passage Local(double km) => new([from, to], [0, km]);
+        SailingPlan Local(double km) => new(km, course ? new([from, to], [0, km]) : null);
         if (_seaRegions.Count == 0 || from == to) return Local(Distance(from, to));
         var origin = Anchorage(from);
         var destination = Anchorage(to);
@@ -72,30 +96,32 @@ public sealed partial class FormationRoutes
             var direct = Distance(from, to);
             if (direct < 450) return Local(direct);
         }
-        var nodes = new string[count];
-        var lengths = new double[count];
+        var nodes = course ? new string[count] : null;
+        var stored = course || count > 128 ? new double[count] : null;
+        Span<double> lengths = stored != null ? stored : stackalloc double[count];
+        lengths[0] = 0;
         int index = count - 1;
         if (to != end)
         {
-            nodes[index] = to;
+            if (nodes != null) nodes[index] = to;
             lengths[index--] = destination.Inbound;
         }
         for (var node = target; node != source;)
         {
             var leg = legs[previous[node]];
-            nodes[index] = _links.Names[node];
+            if (nodes != null) nodes[index] = _links.Names[node];
             lengths[index--] = leg.Distance;
             node = leg.Source;
         }
-        nodes[index] = start;
+        if (nodes != null) nodes[index] = start;
         if (from != start)
         {
             lengths[index] = origin.Outbound;
-            nodes[0] = from;
+            if (nodes != null) nodes[0] = from;
         }
         // Accumulate in sailing order, including both harbour approaches.
         for (int i = 1; i < count; i++) lengths[i] = lengths[i - 1] + lengths[i];
-        return new(nodes, lengths);
+        return new(lengths[^1], nodes == null ? null : new(nodes, stored!));
     }
 
     private sealed class RouteCache<TKey, TValue>(int limit) where TKey : notnull
@@ -178,12 +204,12 @@ public sealed partial class FormationRoutes
         return previous;
     }
 
-    public double SailingDistance(string from, string to) => _links.Sailing.Voyage(this, from, to).Km[^1];
+    public double SailingDistance(string from, string to) => _links.Sailing.Voyage(this, from, to, false).Km;
 
     internal SeaPosition SailingLeg(SeaPosition location)
     {
         if (location.Progress is <= 0 or >= 1) return location;
-        var route = _links.Sailing.Voyage(this, location.From, location.To);
+        var route = _links.Sailing.Voyage(this, location.From, location.To, true).Course!;
         if (route.Nodes.Length == 2) return location;
         var km = route.Km[^1] * location.Progress;
         var i = Array.BinarySearch(route.Km, km);

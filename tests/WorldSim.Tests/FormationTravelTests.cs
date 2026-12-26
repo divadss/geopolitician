@@ -212,6 +212,32 @@ public sealed class FormationTravelTests
         Assert.Equal(2300, routes.SailingDistance("sea-a", "sea-c"));
     }
 
+    [Theory]
+    [InlineData(12)]
+    [InlineData(160)]
+    public void ConcurrentSailingPositionsAndDistancesUseTheSameCourse(int legs)
+    {
+        var cells = Enumerable.Range(0, legs + 1).Select(i =>
+            new SeaRegion($"sea-{i}", i, 0, i - .5, -.5, i + .5, .5)).ToImmutableArray();
+        var links = Enumerable.Range(0, legs).Select(i =>
+            new FormationLink(cells[i].Id, cells[i + 1].Id, true, true, SeaDistanceKm: 150)).ToImmutableArray();
+        var network = new FormationNetwork(links, SeaRegions: cells);
+        var routes = new FormationRoutes(_scenario, network);
+        var shared = new FormationRoutes(_scenario, network);
+        var start = cells[0].Id;
+        var end = cells[^1].Id;
+        var middle = new SeaPosition(start, end, .5);
+        var expected = new SeaPosition(cells[legs / 2 - 1].Id, cells[legs / 2].Id, 1);
+        Assert.Equal(150d * legs, routes.SailingDistance(start, end));
+        Parallel.For(0, 32, i =>
+        {
+            if (i % 2 == 0) Assert.Equal(expected, shared.SailingLeg(middle));
+            else Assert.Equal(150d * legs, routes.SailingDistance(start, end));
+        });
+        Assert.Equal(expected, routes.SailingLeg(middle));
+        Assert.Equal(150d * legs, shared.SailingDistance(start, end));
+    }
+
     [Fact]
     public void ObservationChecksTheCurrentSnapshotEvenWhenRegionOrderChanges()
     {
