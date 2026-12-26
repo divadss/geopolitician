@@ -162,7 +162,9 @@ public sealed partial class WorldIntegrationTests
         var count = ArmyFormations.For(roster).Where(g => g.Branch == MilitaryBranch.Land).Sum(g => g.Personnel);
         var first = new OverseasLift("port", port, 0, 40, 6)
         {
-            LandingBattle = front.BattleId, VoyageDays = 18, OrderedOn = world.Date.AddDays(-12)
+            LandingBattle = front.BattleId,
+            VoyageDays = 18,
+            OrderedOn = world.Date.AddDays(-12)
         };
         ArmyFormation sailing = new("first", origin, MilitaryBranch.Land, 40,
             Mission: new("relief/island", island, false, first), DetachmentOf: "coast");
