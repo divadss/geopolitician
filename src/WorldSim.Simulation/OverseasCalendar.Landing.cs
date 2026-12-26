@@ -141,13 +141,41 @@ internal sealed partial class OverseasCalendar
             (surf.People == 0 ? 1800 : 250000d / Math.Max(150, surf.People)) - (nearbyPort ? 250 : 0);
     }
 
+    // All planners looking at a shore on the same morning see the same
+    // garrison, weather, obstacles and port access. Fleet reach is separate.
+    internal sealed class LandingSurvey(OverseasCalendar owner, SecurityState state, DateOnly date,
+        IReadOnlyDictionary<string, string> controllers)
+    {
+        private readonly Dictionary<string, (LandingSite Site, double Cost)> sites = [];
+        private readonly Dictionary<string, Dictionary<string, int>> defenders = [];
+        internal SecurityState State => state;
+
+        internal (LandingSite Site, double Cost) At(string region)
+        {
+            if (sites.TryGetValue(region, out var item)) return item;
+            var country = owner._owners[region];
+            if (!defenders.TryGetValue(country, out var garrison))
+            {
+                defenders[country] = garrison = [];
+                var force = state.Defense.FirstOrDefault(f => f.CountryId == country);
+                foreach (var group in force?.Composition?.Formations ?? [])
+                    if (OnShore(group))
+                        garrison[group.RegionId] = checked(garrison.GetValueOrDefault(group.RegionId) + group.Personnel);
+            }
+            var site = owner.ApproachSite(region, state, date, controllers, out var cost, garrison.GetValueOrDefault(region));
+            return sites[region] = (site, cost);
+        }
+    }
+
+    private static bool OnShore(ArmyFormation group) => group.Branch == MilitaryBranch.Land &&
+        group.Movement == null && group.Mission?.Lift == null;
+
     private LandingSite ApproachSite(string region, SecurityState state, DateOnly date,
-        IReadOnlyDictionary<string, string> controllers, out double cost)
+        IReadOnlyDictionary<string, string> controllers, out double cost, int? garrison = null)
     {
         var owner = _owners[region];
-        var defence = state.Defense.FirstOrDefault(f => f.CountryId == owner);
-        var defenders = (defence?.Composition?.Formations ?? []).Where(g => g.RegionId == region &&
-            g.Branch == MilitaryBranch.Land && g.Movement == null && g.Mission?.Lift == null).Sum(g => g.Personnel);
+        var defenders = garrison ?? (state.Defense.FirstOrDefault(f => f.CountryId == owner)?.Composition?.Formations ?? [])
+            .Where(g => g.RegionId == region && OnShore(g)).Sum(g => g.Personnel);
         var beach = Site(region, false, controllers, state.BufferRegions);
         cost = LandingCost(Conditions(beach, date, 0), false, defenders, beach.PortObjective != null);
         if (!Harbour(region)) return beach;

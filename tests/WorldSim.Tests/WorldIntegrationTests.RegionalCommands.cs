@@ -283,6 +283,31 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("UMI", calendar.Coast("USA", ["US-HI"], control, "UMI", excluded));
     }
 
+    [Theory]
+    [InlineData("USA", "FLK", "GB-LONDON")]
+    [InlineData("GBR", "US-HI", "US-AK")]
+    public void CoastReviewEvaluatesEachEligibleShoreOnceAndKeepsTheNearestOrigin(string defender, string first, string second)
+    {
+        var calendar = new OverseasCalendar(Scenario);
+        var state = February.Value.Security!;
+        var controls = new Dictionary<string, string>();
+        var survey = new OverseasCalendar.LandingSurvey(calendar, state, February.Value.Date, controls);
+        var routes = new FormationRoutes(Scenario, Scenario.Security!.FormationNetwork!);
+        var visited = new HashSet<string>();
+        double Assess(string region, double km)
+        {
+            Assert.True(visited.Add(region));
+            Assert.Equal(Math.Min(routes.Distance(first, region), routes.Distance(second, region)), km);
+            return 0;
+        }
+        var selected = calendar.Coast(defender, [first, second, first], controls, survey: survey, approach: Assess);
+        Assert.NotNull(selected);
+        Assert.Contains(selected, visited);
+        Assert.Same(survey.At(selected).Site, survey.At(selected).Site);
+        Assert.Equal(selected, calendar.Coast(defender, [second, first], controls, survey: survey));
+        Assert.Null(calendar.Coast(defender, [first], controls, survey: survey, approach: (_, _) => double.PositiveInfinity));
+    }
+
     [Fact]
     public void RegionalCommandSharesOnlyIdleCapacityWithAnAuthorizedPartner()
     {
