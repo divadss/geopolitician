@@ -798,7 +798,10 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         cargo.RoadProgress, lift.AdvancedOn ?? lift.OrderedOn);
                     cargo = cargo with { Remaining = leg.Remaining, RoadProgress = leg.Progress };
                 }
-                else if (_terminals.TryGetValue(cargo.Terminal, out var dock) && Origin(dock) &&
+                // A column already on the line can outlive its deployment
+                // budget. Keep cargo in transit moving, but do not load or
+                // charge another shipment without funded transport.
+                else if (policy != null && allowance >= 1 && _terminals.TryGetValue(cargo.Terminal, out var dock) && Origin(dock) &&
                     (dock.Mode != "port" || fleet > 0))
                 {
                     var receiving = cargo.ReceivingTerminal == null ? null : _terminals.GetValueOrDefault(cargo.ReceivingTerminal);
@@ -809,7 +812,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var volume = day.Load(dock, spare, mission.BattleId);
                     day.Reserve(receiving, volume, mission.BattleId);
                     Book(dock, receiving, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), cost);
-                    spent += volume * policy!.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
+                    spent += volume * policy.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
                     allowance -= volume;
                     cargo = cargo with { Loaded = cargo.Loaded + volume };
                 }
