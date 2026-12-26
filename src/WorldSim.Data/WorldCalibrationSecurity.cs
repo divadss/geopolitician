@@ -1,4 +1,3 @@
-using System.Collections.Frozen;
 using System.Collections.Immutable;
 using WorldSim.Core;
 
@@ -8,20 +7,10 @@ internal sealed partial class WorldCalibration
 {
     private SecurityDefinition Security(SecurityDefinition security, CivilTransportDefinition transport)
     {
-        // A civilian coast guard can operate patrol boats without a navy.
-        // Keep the catalogue observations, but do not mobilize those crews or
-        // make the hulls available for battle, convoy escorts or troop lift.
-        var equipment = security.EquipmentEstimates?.ToFrozenDictionary(row => row.Key, row =>
-        {
-            var stock = row.Value;
-            if (stock.Fleet is not { Patrol: > 0 } fleet ||
-                _opening.Countries.GetValueOrDefault(row.Key)?.Defense?.NoStandingForce != true) return stock;
-            return stock with { SurfaceFleet = stock.SurfaceFleet - fleet.Patrol, Fleet = fleet with { Patrol = 0 } };
-        }, StringComparer.Ordinal);
         var known = security.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var airfields = (security.FormationNetwork?.Airfields ?? []).ToHashSet(StringComparer.Ordinal);
         var forces = _nations.Select(nation => Force(nation, known.GetValueOrDefault(nation.Id),
-            equipment?.GetValueOrDefault(nation.Id), airfields, security.FormationNetwork is not null)).ToImmutableArray();
+            security.EquipmentEstimates?.GetValueOrDefault(nation.Id), airfields, security.FormationNetwork is not null)).ToImmutableArray();
         var openingRelationships = Relationships(security);
         var disputes = Disputes(security, openingRelationships);
         var fronts = disputes.SelectMany(dispute => dispute.Fronts).Select(front => front.RegionId).Distinct(StringComparer.Ordinal).ToArray();
@@ -29,7 +18,6 @@ internal sealed partial class WorldCalibration
         return security with
         {
             Defense = forces,
-            EquipmentEstimates = equipment,
             PeriodEvidence = [.. (security.PeriodEvidence ?? []), .. _nations.Where(nation =>
                 _opening.Countries.GetValueOrDefault(nation.Id)?.Defense is not null).Select(nation =>
             {
