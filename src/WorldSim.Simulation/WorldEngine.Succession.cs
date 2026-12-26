@@ -23,7 +23,9 @@ public sealed partial class WorldEngine
             .ThenBy(id => id, StringComparer.Ordinal).FirstOrDefault();
         var endowment = state.Regions.Average(id => world.Regions[_regionIndex[id]].Community?.Resources ?? .5);
         var local = movement?.ResourceShare ?? Math.Clamp(.4 + .4 * endowment, .25, .85);
-        return state with { Terms = new(local, partner, port) };
+        var account = world.Power?.Countries.GetValueOrDefault(state.Parent);
+        var capacity = PowerMarket.TransferCapacity(_scenario, account, ids);
+        return state with { Terms = new(local, partner, port) { GridCapacity = capacity } };
     }
 
     // Effective after the monthly close. Historical flows stay with the government
@@ -218,13 +220,8 @@ public sealed partial class WorldEngine
             security = security with { NuclearAffairs = diplomacy with { Countries = diplomacy.Countries.Add(child.Id, neutral) } };
         }
         var power = world.Power;
-        if (power?.Countries.GetValueOrDefault(parent.Id) is { } account)
-        {
-            var books = power.Countries.ToDictionary();
-            books[parent.Id] = PowerMarket.Partition(account, ids, false, 1 - share);
-            books[child.Id] = PowerMarket.Partition(account, ids, true, share);
-            power = power with { Countries = books };
-        }
+        if (power?.Countries.ContainsKey(parent.Id) == true)
+            power = PowerMarket.Partition(power, _scenario, state, ids, share);
         return world with
         {
             Power = power,

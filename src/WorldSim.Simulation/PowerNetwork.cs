@@ -88,7 +88,7 @@ internal sealed partial class PowerMarket
         }
     }
 
-    private static Link?[] OpenNetwork(Dictionary<string, Book> books, DateOnly month)
+    private Link?[] OpenNetwork(Dictionary<string, Book> books, DateOnly month)
     {
         var network = new Link?[Atlas.Lines.Length];
         foreach (var (index, l) in Atlas.Lines.Index())

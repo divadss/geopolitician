@@ -10,7 +10,12 @@ public sealed record ConstitutionalProcess(string Id, string Name, string Kind, 
 {
     public string? ObserverMission { get; init; }
 }
-public sealed record SettlementTerms(double ResourceShare, string? TransitPartner, bool HasPort);
+public sealed record SettlementTerms(double ResourceShare, string? TransitPartner, bool HasPort)
+{
+    // Monthly capacity of the domestic lines that now cross a border.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double GridCapacity { get; init; }
+}
 public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since)
 {
     public SettlementTerms? Terms { get; init; }
@@ -149,6 +154,7 @@ public static class ConstitutionalMap
             Pensions = pensions,
             Banking = banking,
             EnergyOrigins = origins,
+            Successions = scenario.Successions.Add(state),
             Security = scenario.Security is { } rules ? ForcePartition.From(parent, state, rules).Divide(rules, state) : null
         };
     }

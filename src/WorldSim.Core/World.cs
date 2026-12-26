@@ -88,6 +88,10 @@ public sealed record Scenario(
     [JsonIgnore]
     public IReadOnlyDictionary<string, OpeningTariffs> Tariffs { get; init; } = new Dictionary<string, OpeningTariffs>();
 
+    // Derived from the saved territorial history. Never part of the opening scenario.
+    [JsonIgnore]
+    public ImmutableArray<Independence> Successions { get; init; } = [];
+
     [JsonIgnore]
     public IReadOnlyDictionary<string, EnergyOrigin> EnergyOrigins { get; init; } = new Dictionary<string, EnergyOrigin>();
 
