@@ -59,8 +59,15 @@ public sealed partial class WorldIntegrationTests
         Assert.True(CanFight(battle));
         Assert.False(CanFight(battle with { Administrator = opponent }));
         Assert.False(CanFight(battle with { CeasefireUntil = world.Date }));
+        var truce = battle with { ActiveDays = 30, CeasefireUntil = world.Date.AddDays(-14) };
+        bool CanRenew(BattleState line) => WarEffort.DefensiveRenewal(war, line, sideA ? host : entrant,
+            sideA ? entrant : host, world.Date);
+        Assert.True(CanRenew(truce));
+        Assert.False(CanRenew(truce with { Administrator = opponent }));
+        Assert.False(CanRenew(truce with { CeasefireUntil = world.Date }));
         entrant = entrant with { Governance = host.Governance };
         Assert.False(CanFight(battle));
+        Assert.False(CanRenew(truce));
     }
 
     [Fact]

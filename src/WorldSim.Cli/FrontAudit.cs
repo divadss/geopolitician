@@ -258,7 +258,7 @@ internal static class FrontAudit
                                         force.Governance?.CanAuthorize,
                                         force.Governance?.Reason,
                                         operationPlan = war.Campaign?.Initiators.Contains(country) == true ?
-                                            war.Campaign.ForMember(country).Theatre : null,
+                                            war.Campaign.TheatreFor(country) : null,
                                         target.WithoutFront,
                                         budget.MovementCapacity,
                                         budget.MovementUsed,

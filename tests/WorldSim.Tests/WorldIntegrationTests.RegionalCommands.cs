@@ -7,6 +7,32 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void RegionalOrdersCountOnlyPresentNationalContingentsAfterReload()
+    {
+        var line = SuppliedLine() with
+        {
+            Contributions = [("own", 0, 0, 0), ("partner", 7, 0, 0), ("support", 10, 0, 0)],
+            Report = Kit([]) with
+            {
+                Units = [
+                    new("partner", "engineers", 110, 0, 0, "land", 0, 0),
+                    new("own", "guard", 430, 0, 0, "land", 0, 0),
+                    new("partner", "brigade", 820, 0, 0, "land", 0, 0),
+                    new("support", "battery", 240, 0, 0, "port", 0, 0),
+                    new("travelling", "column", 0, 1600, 0, "land", 2, 0)]
+            }
+        };
+        var reloaded = JsonSerializer.Deserialize<FieldForce>(JsonSerializer.Serialize(line))!;
+        Assert.Empty(reloaded.Contributions);
+        foreach (var flank in new[] { line, reloaded })
+        {
+            Assert.Equal((430, 2), ForcePlanning.OnLine(flank, "own"));
+            Assert.Equal((930, 2), ForcePlanning.OnLine(flank, "partner"));
+            Assert.Equal((0, 3), ForcePlanning.OnLine(flank, "travelling"));
+        }
+    }
+
     private static BattleState RegionalBattle(string region, double km, int hours)
     {
         var force = SuppliedLine();
@@ -96,6 +122,22 @@ public sealed partial class WorldIntegrationTests
         var revised = force with { Deployment = plan with { Theatres = [changed] } };
         Assert.Equal(.02, ForcePlanning.Share(revised, "front-150", .7, day));
         Assert.Equal(.01, ForcePlanning.Share(force, "front-150", .7, day));
+    }
+
+    [Fact]
+    public void OnlyFullyLoadedTransportsCanReportATravelTime()
+    {
+        var lift = new OverseasLift("port", "origin", 35, 100, 4) { LandingBattle = "front" };
+        int Days(OverseasLift carrier) => DeploymentLogistics.IncomingDays(
+            new("unit", "home", MilitaryBranch.Land, 100, Mission: new("lift", "front", false, carrier)), FieldDate);
+
+        Assert.Equal(0, Days(lift));
+        Assert.Equal(0, Days(lift with { Loaded = 134 }));
+        Assert.Equal(4, Days(lift with { Loaded = 135 }));
+        Assert.Equal(0, Days(lift with { Loaded = 135, Returning = true }));
+        Assert.Equal(0, Days(lift with { Loaded = 135, Approach = ["hub"] }));
+        Assert.Equal(4, Days(lift with { Freight = new("origin", "pier", 0, 6) }));
+        Assert.Equal(0, Days(lift with { Loaded = 99, Freight = new("origin", "pier", 35, 6) }));
     }
 
     [Fact]

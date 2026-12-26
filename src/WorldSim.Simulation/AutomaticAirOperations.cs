@@ -145,7 +145,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 if (Draw("raid") >= (.14 + force.Readiness / 450 + .35 * effort) * (response ? 1.25 : 1)) continue;
                 var opponent = response ? attackers[(int)(Draw("opponent") * attackers.Length)] : campaign.Defender;
                 // Counter-strikes are confined to the other end of an active transport route.
-                var region = !response ? campaign.ForMember(actor).Theatre!.Coast : ArmyFormations.For(forces[opponent].Composition!)
+                var region = !response ? campaign.TheatreFor(actor)!.Coast : ArmyFormations.For(forces[opponent].Composition!)
                     .Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) && g.Mission.Lift is { Arrived: true })
                     .Select(g => _terminals.GetValueOrDefault(g.Mission!.Lift!.Terminal))
                     .OfType<CivilTerminal>().OrderByDescending(t => t.Mode == "port")

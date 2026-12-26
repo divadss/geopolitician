@@ -71,6 +71,47 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void FriendlyConvoysShareShippingWithoutReservingUnusedLandingCraft()
+    {
+        var pool = new OverseasCalendar.SealiftCapacity(8000, 100000, .8, 0, 0);
+        Assert.Equal(86400, pool.Available);
+        Assert.Equal(65000, pool.Book(65000, portTransfer: true));
+        Assert.Equal(21400, pool.Available);
+        Assert.Equal(0, pool.NavalUsed);
+        Assert.Equal(18750, pool.FreeCharter, 6);
+        Assert.Equal(0, pool.Book(1400, portTransfer: false));
+        Assert.Equal(1400, pool.NavalUsed);
+        Assert.Equal(15000, pool.Book(20000, portTransfer: true));
+        Assert.Equal(6400, pool.NavalUsed);
+        Assert.Equal(0, pool.FreeCharter);
+        Assert.Equal(0, pool.Available);
+        var naval = new OverseasCalendar.SealiftCapacity(6000, 0, 1, 1200, 0);
+        Assert.Equal(0, naval.Book(4800, portTransfer: true));
+        Assert.Equal(6000, naval.NavalUsed);
+        Assert.Equal(0, naval.Available);
+    }
+
+    [Fact]
+    public void CharterAllocationsSurviveReloadWithoutFreeingOlderNavalRotations()
+    {
+        var rotation = new ReturnLift("port", new(2000, 5, 1), 1100, 900, "departure");
+        var old = JsonSerializer.Serialize(rotation);
+        Assert.DoesNotContain(nameof(ReturnLift.CharteredSlots), old);
+        var booked = rotation with { CharteredSlots = 1700 };
+        var back = JsonSerializer.Deserialize<ReturnLift>(JsonSerializer.Serialize(booked))!;
+        Assert.Equal(booked, back);
+        var legacy = JsonSerializer.Deserialize<ReturnLift>(old)!;
+        var day = new OverseasCalendar.SealiftCapacity(4000, 3000, 1,
+            back.Seats + back.Freight + legacy.Seats + legacy.Freight, back.CharteredSlots + legacy.CharteredSlots);
+        Assert.Equal(3000, day.Available);
+        Assert.Equal(2300, day.NavalUsed);
+        Assert.Equal(1300, day.FreeCharter);
+        var closed = new OverseasCalendar.SealiftCapacity(4000, 3000, 0, 2000, 1700);
+        Assert.Equal(0, closed.Available);
+        Assert.Equal(0, closed.FreeCharter);
+    }
+
+    [Fact]
     public void OverseasSurveyedBeachesUseActualTonnageAndAllowDailyReinforcement()
     {
         int Room(int supported, int days = 0, double delivery = 1, double balance = 0) =>

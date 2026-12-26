@@ -15,12 +15,21 @@ internal static partial class RegimeCalendar
 {
     internal static double WorkCapacity(CountryState c, string? region = null)
     {
+        var (labour, loss) = ProductionConstraints(c, region, 0);
+        return labour * (1 - loss);
+    }
+
+    // A contested district limits the factories and services that can operate.
+    // It does not lower every worker's productivity or payroll in addition to
+    // closing those facilities. A strike can still reduce the workforce.
+    internal static (double Labour, double Loss) ProductionConstraints(CountryState c, string? region, double damage)
+    {
         var order = c.Institutions?.Government;
-        if (order == null) return 1;
-        var local = region == null ? null : RegionalAuthority.Find(order, region);
-        var services = local != null ? RegionalAuthority.Operations(local) :
-            order.Authority == Collapse ? .82 : 1;
-        return services * (1 - LabourAction.LostHours(c, order));
+        if (order == null) return (1, damage);
+        var district = region == null ? null : RegionalAuthority.Find(order, region);
+        var labour = order.StrikeMonths > 0 ? 1 - LabourAction.LostHours(c, order) : 1;
+        if (district == null && order.Authority == Collapse) return (.82 * labour, damage);
+        return (labour, district == null ? damage : Math.Max(damage, 1 - RegionalAuthority.Operations(district)));
     }
 
     private static RegimeState Opening(CountryDefinition country, DateOnly date)

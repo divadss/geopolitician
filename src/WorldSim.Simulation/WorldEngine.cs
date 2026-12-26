@@ -624,13 +624,15 @@ public sealed partial class WorldEngine
                         presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id), state.Migration, previous.Id);
                     var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
                     var pensions = pensionPerResident * retirementBase * localRate / pensionCurrency;
+                    var constraints = RegimeCalendar.ProductionConstraints(previousCountry, previous.Id,
+                        conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0);
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, month, allottedEnergy[index],
                         localRate,
                         previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(previous.Id)),
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, foodAid?[index] ?? default,
-                        ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
+                        ProductionLoss(constraints.Loss, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], RegimeCalendar.WorkCapacity(previousCountry, previous.Id) * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], constraints.Labour * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
                         previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
@@ -752,16 +754,17 @@ public sealed partial class WorldEngine
                 }
                 var pensions = pensionPerResident * pensionBasis / fiscalRate;
                 pensionPopulation += pensionBasis;
+                var constraints = RegimeCalendar.ProductionConstraints(previous, region.Id, pressure.ProductionLoss);
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
                     definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], civilFunding[regionIndex], hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, foodAid?[regionIndex] ?? default, investmentRisk,
-                    ProductionLoss(pressure.ProductionLoss, regionIndex), workingAgeChange, pressure.CapitalDamageShare,
+                    ProductionLoss(constraints.Loss, regionIndex), workingAgeChange, pressure.CapitalDamageShare,
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    RegimeCalendar.WorkCapacity(previous, region.Id) * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
+                    constraints.Labour * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,

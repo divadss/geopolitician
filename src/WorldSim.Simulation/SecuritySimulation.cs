@@ -867,7 +867,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         ActiveDays: item.Battle.ActiveDays, Effort: effort,
                         Opponent: interstate ? left ? firstB : firstA : null,
                         Contact: report?.Side(left ? ConflictSide.B : ConflictSide.A).Engaged ?? 0,
-                        Flank: p.Side, Principal: p.CountryId == (left ? plan.State.SideA : plan.State.SideB),
+                        Flank: p.Side, Principal: p.CountryId == (left
+                            ? item.Battle.LocalParties?.SideA ?? plan.State.SideA
+                            : item.Battle.LocalParties?.SideB ?? plan.State.SideB),
                         Retreat: (left ? -1 : 1) * momentum);
                 }
                 if (count != entries.Length) Array.Resize(ref entries, count);
@@ -879,14 +881,20 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (requestWorkers > 1)
                 Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
             else for (int i = 0; i < jobs.Length; i++) Prepare(i);
-            var fronts = ReliefPlanning.Request(requests, defense, state, date);
             var regionalLosses = _transport?.RegionalLosses(state);
             var planned = state with { Disputes = [.. plans.Select(plan => plan.State)], Defense = forces };
-            traffic = new(scenario, planned, governments, date, civil, regionalLosses)
+            traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+            _field?.ConcentrateSupport(requests, row =>
             {
-                Fronts = fronts.Values.SelectMany(g => g).ToLookup(f => f.BattleId,
-                    f => (f.CountryId, f.Flank, f.AidRequested))
-            };
+                var (plan, item) = jobs[row];
+                var standing = item.Battle.LocalParties == null
+                    ? _disputes[plan.State.Id].Fronts.FirstOrDefault(f => f.RegionId == item.Battle.RegionId)?.Coalition
+                    : null;
+                return (plan.State, item.Battle, standing);
+            }, defense, traffic, _overseas);
+            var fronts = ReliefPlanning.Request(requests, defense, state, date);
+            traffic.Fronts = fronts.Values.SelectMany(g => g).ToLookup(f => f.BattleId,
+                f => (f.CountryId, f.Flank, f.AidRequested));
             var staging = Preparations(planned, traffic);
             var activeWars = plans.Where(p => !p.Peace && p.State is { WarSince: not null, PeaceOn: null, DomesticOpposition: null })
                 .Select(p => p.State).ToArray();
@@ -1413,7 +1421,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 date.DayNumber - battle.OpenedOn.DayNumber >= 60 &&
                 !(mandateA?.Composition?.Formations ?? []).Concat(mandateB?.Composition?.Formations ?? []).Any(g =>
                     g.Branch == MilitaryBranch.Land && (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == battle.Id &&
-                    (g.Movement is { WaitingDays: < 7 } || g.Mission?.Lift is { Returning: false, Arrived: false })))
+                    (DeploymentLogistics.Approaching(g.Movement, battle.RegionId) ||
+                        g.Mission?.Lift is { Returning: false, Arrived: false })))
             {
                 battles.Add(new(battle with { ClosedOn = date, Outcome = ExpiredMandate, Suspended = false },
                     front, false, ExpiredMandate));
@@ -1536,7 +1545,21 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 participants = prepared.Members;
                 var opposed = prepared.Result != null;
                 var field = traffic == null ? null : _field;
+                FieldFront? line = null;
                 if (opposed || field != null && FieldOperations.CanEnter(dispute, battle, participants, forces))
+                {
+                    calculation = prepared.Result ??
+                        new(battle.Score, 0, 0, 0, 0, 0, item.Front.Availability, 0);
+                    if (field != null)
+                    {
+                        var advance = field.Advance(dispute, battle, participants, forces, traffic!, state, date, calculation);
+                        line = advance.Line;
+                        calculation = FieldOperations.HasAction(dispute, battle, line) ? advance.Calculation : null;
+                    }
+                }
+                // Posting a unit is not contact. Do not start a combat day or
+                // report a resumption when all personnel are still forming up.
+                if (calculation != null)
                 {
                     if (battle.CeasefireUntil is not null || battle.Suspended)
                     {
@@ -1544,18 +1567,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         reason = "Regional operations resumed";
                         Publish(events, dispute, date, "battle_resumed", "Regional contest resumes", reason, battle);
                     }
-                    if (!opposed) reason = "Unopposed ground advance";
-                    calculation = prepared.Result ??
-                        new(battle.Score, 0, 0, 0, 0, 0, item.Front.Availability, 0);
-                    if (field != null)
+                    if (line != null)
                     {
-                        var advance = field.Advance(dispute, battle, participants, forces, traffic!, state, date, calculation);
-                        calculation = advance.Calculation;
-                        if (advance.Line.Phase == "Consolidation") reason = "Securing control without resistance";
+                        if (line.Unopposed) reason = line.Phase == "Consolidation"
+                            ? "Securing control without resistance" : "Unopposed ground advance";
                         battle = battle with
                         {
-                            Line = advance.Line,
-                            Track = [.. (battle.Track ?? []).Where(x => x.On >= date.AddDays(-30)), advance.Line.Sample()]
+                            Line = line,
+                            Track = [.. (battle.Track ?? []).Where(x => x.On >= date.AddDays(-30)), line.Sample()]
                         };
                     }
                     result = Contest(dispute, battle, calculation, date, events);

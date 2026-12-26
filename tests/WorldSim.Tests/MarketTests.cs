@@ -202,6 +202,48 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void TradeConcessionsCannotOverrideAnActiveEmbargoFromEitherSide()
+    {
+        var source = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+        var state = new WorldEngine(source).Create();
+        var regions = source.Countries.SelectMany(c => c.Regions).ToArray();
+        var lookup = regions.Select((r, i) => (r.Id, i)).ToDictionary();
+        var owners = source.Countries.SelectMany((c, i) => c.Regions.Select(_ => i)).ToArray();
+        var currencies = source.Currencies.Select((c, i) => (c.Id, i)).ToDictionary();
+        var quotes = owners.Select(i => currencies[source.Countries[i].CurrencyId]).ToArray();
+        var stock = Enumerable.Repeat(100d, source.Countries.Length).ToArray();
+        foreach (var (seller, buyer) in new[] { (0, 1), (2, 0) })
+        {
+            var a = source.Countries[seller];
+            var b = source.Countries[buyer];
+            var politics = new ConflictPolitics("", 0, 0, "", "", [], [])
+            {
+                Demand = new(a.Id, b.Id, "Trade concessions", source.Start, "Accepted", .5, .5)
+            };
+            foreach (var (index, partner) in new[] { (seller, b.Id), (buyer, a.Id) })
+            {
+                var access = new AccessProfile(0, 0, 0, 0, 0, 0, 100, 100, 0, Embargo: partner);
+                var scenario = source with
+                {
+                    Countries = source.Countries.SetItem(index, source.Countries[index] with { Access = access }),
+                    IndustrialTrade = [new(a.Regions[0].Id, b.Regions[0].Id, 10)]
+                };
+                var network = new CommercialNetwork(scenario, regions, owners, quotes, lookup);
+                CommercialNetwork.Offer Trade(int attitude)
+                {
+                    var dispute = new DisputeState("d", "", a.Id, b.Id, "", "", attitude, attitude,
+                        null, null, null, "", [], Politics: politics);
+                    return Assert.Single(network.Match(state with { Security = new([], [dispute]) }, stock),
+                        o => o.Historical && owners[o.Route.From] == seller && owners[o.Route.To] == buyer);
+                }
+                Assert.True(Trade(19).Restricted);
+                Assert.Equal(0, Trade(19).Quota);
+                Assert.True(Trade(20).Quota > 0);
+            }
+        }
+    }
+
+    [Fact]
     public void BidsReflectAvailableInventoryAndPreserveOpeningContracts()
     {
         var scenario = Load();

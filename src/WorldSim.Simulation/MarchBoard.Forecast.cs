@@ -21,11 +21,13 @@ internal sealed partial class MarchBoard
                 next.Clear();
                 foreach (var force in state.Defense)
                     foreach (var g in force.Composition?.Formations ?? [])
-                        if (g.Branch == MilitaryBranch.Land && g.Movement is { Route: { Length: > 1 } route } m)
+                        if (g.Branch == MilitaryBranch.Land && g.Movement is { Route: { Length: > 1 } route } m &&
+                            FormationTravel.HasPassage(m))
                         {
                             var key = new Load(route, m.LegArrivalDays, Math.Max(0, m.LegIndex));
                             next[key] = next.GetValueOrDefault(key) + g.Personnel;
                         }
+                        else if (g.Mission?.Lift is { } lift) board.QueueTransfer(g, lift);
                 foreach (var (key, old) in prior)
                     if (!next.ContainsKey(key)) Change(key, -old);
                 foreach (var (key, current) in next)

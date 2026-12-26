@@ -54,9 +54,7 @@ internal sealed partial class FieldOperations
         var key = (force.CountryId, battle.Id, battle.RegionId);
         if (day.Present.TryGetValue(key, out var known) && ReferenceEquals(known.Force, force)) return known.Units;
         var roster = force.Composition?.Formations ?? [];
-        var units = roster.Where(g => g.Movement == null && (g.Mission?.Lift == null || g.Mission.Lift.Arrived) &&
-            (g.Mission == null ? g.RegionId == battle.RegionId : g.Mission.Lift != null ?
-                g.Mission.Lift.LandingBattle == battle.Id : g.Mission.BattleId == battle.Id)).ToArray();
+        var units = roster.Where(g => DeploymentLogistics.PresentAt(g, battle.Id, battle.RegionId)).ToArray();
         day.Present[key] = (force, units);
         return units;
     }
@@ -81,8 +79,7 @@ internal sealed partial class FieldOperations
                     m.Lift?.Returning == true || g.Movement == null && m.Lift is not { Arrived: false }) continue;
                 var battle = m.Lift?.LandingBattle ?? m.BattleId;
                 if (!Incoming.TryGetValue(battle, out var units)) Incoming[battle] = units = [];
-                var eta = g.Movement is { } march ? march.Waiting == null ? Math.Max(1, march.ArrivesOn.DayNumber - date.DayNumber) : 0 :
-                    m.Lift is { } lift && lift.Loaded >= g.Personnel && lift.Approach == null ? lift.Remaining : 0;
+                var eta = DeploymentLogistics.IncomingDays(g, date);
                 units.Add(new(id, g.Id, 0, g.Personnel, 0, m.Lift?.Mode ?? "land", eta, 0));
             }
         }
@@ -523,19 +520,25 @@ internal sealed partial class FieldOperations
     }
 
 
-    internal static bool CanEnter(DisputeState war, BattleState battle, ImmutableArray<BattleParticipation> participants,
-        IReadOnlyDictionary<string, DefenseState> forces)
+    private static bool CanAdvanceAlone(DisputeState war, BattleState battle, ConflictSide side)
     {
         if (war.DomesticOpposition != null) return false;
         var home = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA) ? ConflictSide.A : ConflictSide.B;
-        return participants.Any(p => p.DeployedPersonnel > 0 &&
-            (p.Side != home || battle.Line != null && (battle.Line.Unopposed ||
-                (home == ConflictSide.A ? battle.Line.ControlA : battle.Line.ControlB) < .999)) &&
-            forces.GetValueOrDefault(p.CountryId)?.Composition?.Formations?.Any(g =>
-                g.Branch == MilitaryBranch.Land && g.Personnel > 0 && g.Movement == null &&
-                (g.Mission?.Lift is { } lift ? lift.Arrived && lift.LandingBattle == battle.Id :
-                    g.RegionId == battle.RegionId && (g.Mission == null || g.Mission.BattleId == battle.Id))) == true);
+        return side != home || battle.Line != null && (battle.Line.Unopposed ||
+            (home == ConflictSide.A ? battle.Line.ControlA : battle.Line.ControlB) < .999);
     }
+
+    internal static bool CanEnter(DisputeState war, BattleState battle, ImmutableArray<BattleParticipation> participants,
+        IReadOnlyDictionary<string, DefenseState> forces) =>
+        participants.Any(p => p.DeployedPersonnel > 0 && CanAdvanceAlone(war, battle, p.Side) &&
+            forces.GetValueOrDefault(p.CountryId)?.Composition?.Formations?.Any(g =>
+                g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
+                DeploymentLogistics.PresentAt(g, battle.Id, battle.RegionId)) == true);
+
+    internal static bool HasAction(DisputeState war, BattleState battle, FieldFront line) =>
+        line.Left.Engaged > 0 && line.Right.Engaged > 0 ||
+        line.Left.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.A) ||
+        line.Right.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.B);
 
     internal (FieldFront Line, BattleCalculation Calculation) Advance(DisputeState war, BattleState battle,
         ImmutableArray<BattleParticipation> participants, IReadOnlyDictionary<string, DefenseState> forces,
@@ -634,6 +637,13 @@ internal sealed partial class FieldOperations
         var a = Build(ConflictSide.A);
         var b = Build(ConflictSide.B);
         (a, b) = Coordinate(a, b);
+        // A small contingent can be entirely in support or still forming.
+        // Its orders remain in force, but it cannot contest the line yet.
+        if (a.Engaged == 0 || b.Engaged == 0)
+        {
+            opposed = false;
+            intensity = a.Engaged == 0 && b.Engaged == 0 ? 0 : Math.Min(intensity, Intensity(battle, false));
+        }
         var engineering = TheatreEngineering.Advance(prior?.Works, a, b, Cover("Water"), Cover("Wetland vegetation"),
             intensity, weather, opposed);
         if (a.Rest > 0 || b.Rest > 0) intensity *= .55;
@@ -683,7 +693,7 @@ internal sealed partial class FieldOperations
             FieldAdjustment = Effect(a, b) - Effect(b, a) + JointEffect(a, b, urban) - JointEffect(b, a, urban) + defence + initiative + relief +
                 DoctrineEffect(a, rough, urban, homeA) - DoctrineEffect(b, rough, urban, !homeA)
         };
-        var signal = opposed ? calc.Difference + calc.Noise : (a.Engaged > 0 ? 45 : -45);
+        var signal = opposed ? calc.Difference + calc.Noise : a.Engaged > 0 ? 45 : b.Engaged > 0 ? -45 : 0;
         var mines = Unit((prior?.Mines ?? security.Clearance?.FirstOrDefault(h => h.Region == region.Id)?.Hazard ?? 0) + (opposed ? .003 * intensity : -.005));
         var lanes = ImmutableArray.CreateBuilder<ContactSector>(count);
         // Concentrate the available ground force on one approach. The other
@@ -733,9 +743,18 @@ internal sealed partial class FieldOperations
             Math.Clamp(Math.Min(offensive.Routes, Math.Min((int)(width / (coordinated ? 48 : 70)), Math.Min(a.Engaged, b.Engaged) / 6500)), 1, count / 2) : 1;
         var breach = false;
         var siege = false;
+        var empty = 0;
         for (int i = 0; i < count; i++)
         {
             var s = prior?.Sectors[i] ?? initial;
+            // Positions remain where they were last confirmed. No local
+            // troops means no advance, new field works or hours of contact.
+            if (left[i] == 0 && right[i] == 0)
+            {
+                empty++;
+                lanes.Add(new(s.A, s.B, s.WorksA, s.WorksB) { Momentum = Math.Round(.55 * s.Momentum, 4) });
+                continue;
+            }
             var centre = (1 + s.A - s.B) / 2;
             var district = .35 + .30 * Draw(region.Id, scenario.Start, $"district-{i}");
             var town = Math.Abs(centre - district) < .19;
@@ -791,12 +810,13 @@ internal sealed partial class FieldOperations
             }
             var works = local > 0 ? s.WorksB : s.WorksA;
             var pressure = Math.Sign(local) * Math.Max(0, Math.Abs(local) - (opposed ? 3 + 9 * works : 0));
+            if (pressure > 0 && left[i] == 0 || pressure < 0 && right[i] == 0) pressure = 0;
             var attacker = pressure > 0 ? a : b;
             var defender = pressure > 0 ? b : a;
-            var broken = opposed && Math.Abs(pressure) > 24 && (works < .2 || defender.Isolation > 6);
-            breach |= broken && (pressure > 0 ? s.A < 1 : s.B < 1);
-            siege |= town && urban > .55 && opposed && (works > .35 || defender.Isolation >= 5);
             var both = left[i] > 0 && right[i] > 0;
+            var broken = both && Math.Abs(pressure) > 24 && (works < .2 || defender.Isolation > 6);
+            breach |= broken && (pressure > 0 ? s.A < 1 : s.B < 1);
+            siege |= town && urban > .55 && both && (works > .35 || defender.Isolation >= 5);
             var densityFactor = Math.Min(2, (left[i] + right[i]) * count / Math.Max(1d, a.Engaged + b.Engaged));
             var random = Draw(battle.Id, date, $"contact-{i}");
             var sectorIntensity = !both || intensity <= 0 ? 0 : Unit(axisTempo * intensity * (.55 + .3 * densityFactor + .3 * random) +
@@ -830,8 +850,9 @@ internal sealed partial class FieldOperations
                 Math.Clamp(510 / depth, 1.2, limited ? 50 : 8) / (1 + resistance);
             if (island && opposed && !broken && both)
                 motion *= .5 + .5 * Unit(attacker.Delivery - defender.Delivery);
-            double BuildWorks(FieldForce force) => force.Engaged == 0 ? 0 : (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
-            lanes.Add(Shift(s, motion, pressure, sectorIntensity, BuildWorks(a), BuildWorks(b)) with
+            double BuildWorks(FieldForce force, int people) => people == 0 ? 0 :
+                (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
+            lanes.Add(Shift(s, motion, pressure, sectorIntensity, BuildWorks(a, left[i]), BuildWorks(b, right[i])) with
             {
                 EngagedA = left[i],
                 EngagedB = right[i],
@@ -848,7 +869,8 @@ internal sealed partial class FieldOperations
         var delta = sectors.Average(s => s.A - s.B) - (prior == null ? initial.A - initial.B : prior.ControlA - prior.ControlB);
         var reversing = prior != null && battle.Track is { Length: > 1 } old &&
             delta * (prior.ControlA - prior.ControlB - old[^2].A + old[^2].B) < 0;
-        var consolidating = !opposed && prior != null && (a.Engaged > 0 ? prior.ControlA : prior.ControlB) >= .999;
+        var consolidating = !opposed && prior != null &&
+            (a.Engaged > 0 && prior.ControlA >= .999 || b.Engaged > 0 && prior.ControlB >= .999);
         var regionalCut = a.CutOffDays > 0 || b.CutOffDays > 0;
         var reconnected = prior != null && (prior.Left.CutOffDays > 0 && a.Routes > 0 ||
             prior.Right.CutOffDays > 0 && b.Routes > 0);
@@ -876,6 +898,7 @@ internal sealed partial class FieldOperations
         if (opposed)
             line = line with { Left = CloseField(line, ConflictSide.A, battle.Id), Right = CloseField(line, ConflictSide.B, battle.Id) };
         var change = RegionalContest.BaseChange(signal) * (opposed ? intensity * .25 : 1);
+        if (!opposed && empty > 0) change *= (count - empty) / (double)count;
         if (!opposed && (homeA ? change < 0 : change > 0)) change *= 1 - protection;
         // Once the last local position falls there is no strategic depth to trade for time.
         if (limited && (homeA ? line.ControlB : line.ControlA) >= .999 && offensive.Engaged > 0 && basic.Availability > 0)

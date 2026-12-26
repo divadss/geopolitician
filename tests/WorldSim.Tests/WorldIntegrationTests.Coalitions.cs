@@ -7,6 +7,130 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("A", "B")]
+    [InlineData("B", "A")]
+    public void ALimitedOpeningObjectiveDoesNotBindAnEscalatedCoalition(string attacker, string defender)
+    {
+        var date = Scenario.Start;
+        var lead = DelegateFor(attacker, attacker) with { Primary = new("Limited action", null, 36, 0) };
+        var ally = DelegateFor("partner", attacker) with { Primary = new("Regional influence", null, 57, 0) };
+        var partner = new WarPartner(ally.Country, attacker, attacker, date, "Agreement", false);
+        var history = new ConflictHistory(date, date, "Escalation", 35, 35, 1, 0, 20, 20, 40, [], []);
+        DisputeState War(WarMandate member, string scale = "Major war") =>
+            new("war", "War", "A", "B", "", "", 0, 0, date, null, null, "", [], Initiator: attacker,
+                Chronicle: history with { Strategy = new(date, [lead, DelegateFor(defender, defender), member], [], Scale: scale) },
+                Partners: [partner]);
+
+        var extended = War(ally);
+        Assert.False(WarEffort.LocalObjective(extended));
+        Assert.True(WarEffort.Pressure(extended) >= .6);
+        var escort = ally with { Primary = new("Protect ally", null, 57, 0) };
+        Assert.Equal(.15, WarEffort.Pressure(War(escort)));
+        Assert.True(WarEffort.LocalObjective(War(ally, "Regional war")));
+        Assert.True(WarEffort.LocalObjective(War(ally with { Support = 20 })));
+        Assert.True(WarEffort.LocalObjective(War(ally with { Left = date, Threat = .9 })));
+        Assert.True(WarEffort.LocalObjective(extended with { Partners = [partner with { LeftOn = date }] }));
+        Assert.True(WarEffort.LocalObjective(extended with { Partners = [partner with { On = date.AddDays(1) }] }));
+        Assert.False(WarEffort.LocalObjective(War(escort, "Total war")));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(148)]
+    [InlineData(196)]
+    public void OpeningReviewIsMeasuredFromDeclarationEvenWithoutContact(int allies)
+    {
+        var start = new DateOnly(2000, 2, 26);
+        var strategy = new WarStrategy(start, [], [], Scale: "Major war");
+        var history = new ConflictHistory(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []) { Strategy = strategy };
+        var members = Enumerable.Range(0, allies).Select(i =>
+            new WarPartner($"p{i}", i % 2 == 0 ? "A" : "B", "A", start, "Agreement", true)).ToImmutableArray();
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, start, null, null, "", [],
+            Partners: members, Chronicle: history, Initiator: "A");
+        Assert.Equal([3, 10, 17, 24], Enumerable.Range(0, 45).Where(i =>
+            SecuritySimulation.OpeningBorderReview(war, start.AddDays(i))).ToArray());
+        var first = start.AddDays(3);
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { PeaceOn = first }, first));
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Partners = null }, first));
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Partners = [.. members.Select(m => m with { LeftOn = first })] }, first));
+        var limited = war with { Chronicle = history with { Strategy = strategy with { Scale = "Limited war" } } };
+        Assert.False(SecuritySimulation.OpeningBorderReview(limited, first));
+    }
+
+    [Theory]
+    [InlineData("A", "B")]
+    [InlineData("B", "A")]
+    public void MobilizedSignatoriesCanOpenAFirstAxisWithoutStartingAWarEconomy(string attacker, string defender)
+    {
+        var date = Scenario.Start;
+        WarMandate Member(string id, string side, int strength)
+        {
+            var m = DelegateFor(id, side);
+            return m with { Entry = m.Entry with { Personnel = strength } };
+        }
+        var coalition = Member("partner", attacker, 4000);
+        var strategy = new WarStrategy(date,
+            [Member(attacker, attacker, 399000), Member(defender, defender, 400000), coalition], [], Scale: "Limited war");
+        var history = new ConflictHistory(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []) { Strategy = strategy };
+        var ally = new WarPartner("partner", attacker, attacker, date, "Agreement", true);
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date, null, null, "", [],
+            Partners: [ally], Chronicle: history, Initiator: attacker);
+        var review = date.AddDays(3);
+        Assert.True(SecuritySimulation.OpeningBorderReview(war, review));
+        Assert.Equal(0, WarEffort.Pressure(war));
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Partners = [ally with { JointDeclaration = false }] }, review));
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Partners = [ally with { LeftOn = review }] }, review));
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Partners = [ally with { On = review.AddDays(1) }] }, review));
+        var shortfall = strategy with { Members = strategy.Members.SetItem(2, Member("partner", attacker, 3999)) };
+        Assert.False(SecuritySimulation.OpeningBorderReview(war with { Chronicle = history with { Strategy = shortfall } }, review));
+    }
+
+    [Theory]
+    [InlineData("IRQ", "IQ-BA", "KW-JA")]
+    [InlineData("CZE", "CZ-32", "DE-BY")]
+    public void NewFrontNeedsAnAvailableReserveWithASuppliedCrossing(string id, string origin, string goal)
+    {
+        var world = February.Value;
+        var field = new FieldOperations(Scenario, Scenario.Security!.FormationNetwork!);
+        var source = world.Security!.Defense.Single(d => d.CountryId == id);
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var battalion = new ArmyFormation("garrison", origin, MilitaryBranch.Land, 3600);
+        var company = battalion with { Id = "reserve", Personnel = 400 };
+        var threatened = new HashSet<string>();
+        FieldOperations.BorderReserve Pool(ArmyFormation reserve, params string[] blocked)
+        {
+            var state = world.Security with { BufferRegions = [.. blocked] };
+            var day = new MovementDay(Scenario, state, governments, world.Date, null, null);
+            var force = source with { Operations = null, Composition = source.Composition! with { Formations = [battalion, reserve] } };
+            return new(field, force, day, threatened);
+        }
+        bool CanOpen(ArmyFormation reserve, params string[] blocked) => Pool(reserve, blocked).TryAssign(goal, 3000);
+        Assert.True(CanOpen(company));
+        Assert.False(CanOpen(company with { Personnel = 399 }));
+        Assert.False(CanOpen(company with { RestUntil = world.Date.AddDays(1) }));
+        Assert.False(CanOpen(company with { Movement = new(goal, world.Date.AddDays(1), "deploy") }));
+        Assert.False(CanOpen(company with { Mission = new("other", origin, true) }));
+        Assert.False(CanOpen(company with { DetachmentOf = "garrison" }));
+        Assert.False(CanOpen(company, origin));
+        Assert.False(CanOpen(company, goal));
+        Assert.True(CanOpen(company with { RestUntil = world.Date }));
+        var pool = Pool(company);
+        Assert.Equal(3000, pool.Ready());
+        Assert.False(pool.TryAssign(goal, 3001));
+        Assert.False(pool.TryAssign(goal, 3000, new HashSet<string> { goal }));
+        threatened.Add(origin);
+        Assert.False(pool.TryAssign(goal, 1));
+        threatened.Clear();
+        Assert.True(pool.TryAssign(goal, 2800));
+        Assert.Equal(200, pool.Ready());
+        Assert.False(pool.TryAssign(goal, 201));
+        Assert.True(pool.TryAssign(goal, 200));
+        Assert.Equal(0, pool.Ready());
+        Assert.False(pool.TryAssign(goal, 1));
+        Assert.Equal(2600, Pool(company with { DetachmentOf = battalion.Id }).Ready());
+    }
+
     private static WorldState CoalitionWorld(string[] participants, params (string First, string Second, int Score)[] ties)
     {
         var world = February.Value;
@@ -380,7 +504,11 @@ public sealed partial class WorldIntegrationTests
                     blocked.Contains(BilateralDiplomacy.Key(buyer.Id, f.Supplier)));
             }
         }
-        Assert.True(activeRegions.Count >= 2);
+        var reviews = string.Join(", ", (war.FrontReview ?? []).GroupBy(r => r.Reason).Select(g => $"{g.Key} ({g.Count()})"));
+        var battles = string.Join(", ", war.Battles.Select(b => $"{b.RegionId} {b.ActiveDays}d {b.PauseReason ?? b.Outcome}"));
+        Assert.True(activeRegions.Count >= 2,
+            $"Fought in {activeRegions.Count} regions. {war.Chronicle?.Strategy?.Scale}, {war.Chronicle?.Days} days, " +
+            $"pressure {WarEffort.Pressure(war)}, {war.Members().Count()} partners. Reviews [{reviews}]. Fronts [{battles}].");
         Assert.NotEmpty(alliedDeployments);
         Assert.True(engine.CanRestore(next));
     }

@@ -6,6 +6,8 @@ namespace WorldSim.Simulation;
 internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly RegionalServicePolicies _regional = new(scenario, definition);
+    private static readonly uint StatusChannel = RandomEventCalendar.Hash("service-status");
+    private static readonly uint DisabilityChannel = RandomEventCalendar.Hash("service-disability");
     private readonly Dictionary<string, int> _home = scenario.Countries.SelectMany((country, index) =>
         country.Regions.Select(region => (region.Id, index))).ToDictionary(item => item.Id, item => item.index);
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
@@ -298,6 +300,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var survivors = combatLoss - deaths;
                 var missing = 0;
                 var captive = lost - combatLoss;
+                var cohortKey = scenario.GlobalCalibration ? RandomEventCalendar.Append(RandomEventCalendar.Hash(id), "/") : 0;
                 if (captive > 0) events.Add(new($"{date:yyyyMMdd}/collapse/{rule.CountryId}/{rule.RegionId}/{sequence}",
                     "field_collapse", date, rule.CountryId, rule.RegionId, "Encircled units surrender",
                     FormattableString.Invariant($"{captive} troops laid down their arms."), null));
@@ -305,7 +308,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 {
                     for (var n = 0; n < survivors; n++)
                     {
-                        var status = RandomEventCalendar.Sample(scenario.EventSeed, date, "service-status", $"{id}/{n}");
+                        var status = RandomEventCalendar.Roll(scenario.EventSeed, date, StatusChannel,
+                            RandomEventCalendar.AppendIndex(cohortKey, n));
                         if (status < .025 + .04 * collapse) missing++;
                         else if (claim == null && status < .045 + .23 * collapse) captive++;
                     }
@@ -354,7 +358,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     {
                         var probability = Math.Clamp(.1 + recovery.RecoveryDays / 450d, .1, .6);
                         for (var n = eligible; n < treated; n++)
-                            if (RandomEventCalendar.Sample(scenario.EventSeed, date, "service-disability", $"{id}/{n}") < probability)
+                            if (RandomEventCalendar.Roll(scenario.EventSeed, date, DisabilityChannel,
+                                RandomEventCalendar.AppendIndex(cohortKey, n)) < probability)
                                 disability++;
                     }
                     var light = fields.Length == 0 ? 0 : Math.Min(treated - criticalSurvivors, eligible / 3);

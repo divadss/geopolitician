@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Text.Json;
 using WorldSim.Core;
+using WorldSim.Data;
 using WorldSim.Simulation;
 
 namespace WorldSim.Tests;
@@ -19,12 +21,132 @@ public sealed partial class WorldIntegrationTests
         var capacity = board.Capacity(region);
         Assert.True(capacity > 200);
         board.Passage(region, capacity - 100);
-        Assert.Equal(2, OverseasCalendar.AdvanceTransfer(2, [region, region], 200, day));
-        Assert.Equal(1, OverseasCalendar.AdvanceTransfer(2, [region, region], 100, day));
+        Assert.Equal((2, 0d), OverseasCalendar.AdvanceTransfer(2, [region, region], 200, day));
+        Assert.Equal((1, 0d), OverseasCalendar.AdvanceTransfer(2, [region, region], 100, day));
         Assert.Equal(capacity, board.Occupied(region), 5);
         var closed = new MovementDay(Scenario, state with { BufferRegions = [region] }, governments, world.Date, null, null);
-        Assert.Equal(1, OverseasCalendar.AdvanceTransfer(1, [region], 10, closed));
-        Assert.Equal(2, OverseasCalendar.AdvanceTransfer(3, [region], 10, closed));
+        Assert.Equal((1, 0d), OverseasCalendar.AdvanceTransfer(1, [region], 10, closed));
+        Assert.Equal((2, 0d), OverseasCalendar.AdvanceTransfer(3, [region], 10, closed));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OverdueTransfersGetARoadSlotEvenWhenMarchesAreProcessedFirst(bool cached)
+    {
+        var world = February.Value;
+        var security = world.Security!;
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var region = Scenario.Countries.SelectMany(c => c.Regions).MaxBy(r => r.Population)!.Id;
+        var date = world.Date;
+        var last = date.AddDays(-MarchBoard.QueueDays);
+        var force = security.Defense.First(f => f.Composition != null);
+        var forecast = cached ? new MarchBoard.Forecast() : null;
+        var lift = new OverseasLift("port", "dock", 20, 100, 1) { Onward = [region], AdvancedOn = last };
+        MovementDay Road(OverseasLift journey)
+        {
+            var group = new ArmyFormation("column", region, MilitaryBranch.Land, 80,
+                Mission: new("front", region, true, journey));
+            var army = force with { Composition = force.Composition! with { Formations = [group] } };
+            var day = new MovementDay(Scenario, security with { Defense = [army] }, governments, date, null, null);
+            day.BeginMarches(world.Regions, forecast);
+            return day;
+        }
+
+        var queued = Road(lift);
+        var board = queued.Marches!;
+        var capacity = board.Capacity(region);
+        Assert.True(capacity > 200);
+        Assert.Equal(capacity - 100, board.Passage(region, capacity), 6);
+        Assert.Equal((1, 0d), OverseasCalendar.AdvanceTransfer(1, [region], 50, queued, last: date));
+        Assert.Equal((0, 0d), OverseasCalendar.AdvanceTransfer(1, [region], 100, queued, last: last));
+        Assert.Equal(capacity, board.Occupied(region), 6);
+
+        var delayedCargo = lift with { Remaining = 0, Freight = new("dock", null, 20, 1) { RoadProgress = .25 } };
+        Assert.Equal(capacity - 15, Road(delayedCargo).Marches!.Available(region), 6);
+        Assert.Equal(capacity, Road(lift with { AdvancedOn = last.AddDays(1) }).Marches!.Available(region));
+        Assert.Equal(capacity, Road(lift with { Remaining = 2 }).Marches!.Available(region));
+        Assert.Equal(capacity, Road(lift with { Loaded = 99 }).Marches!.Available(region));
+        Assert.Equal(capacity, Road(lift with { Returning = true }).Marches!.Available(region));
+    }
+
+    [Fact]
+    public void OverseasColumnsCanClearABottleneckInStagesWithoutCreditingAnEarlyArrival()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var region = Scenario.Countries.SelectMany(c => c.Regions).MaxBy(r => r.Population)!.Id;
+        MovementDay Road(int offset)
+        {
+            var day = new MovementDay(Scenario, state, governments, world.Date.AddDays(offset), null, null);
+            day.BeginMarches(world.Regions);
+            return day;
+        }
+        var first = Road(0);
+        var capacity = first.Marches!.Capacity(region);
+        Assert.True(capacity > 200);
+        var leg = OverseasCalendar.AdvanceTransfer(1, [region], 2 * capacity, first);
+        Assert.Equal((1, .5), leg);
+        Assert.Equal(capacity, first.Marches.Occupied(region), 6);
+        var lift = new OverseasLift("port", "quay", 500, 300, leg.Remaining)
+        {
+            Onward = [region],
+            RoadProgress = leg.Progress,
+            Freight = new("dock", null, 500, 1) { RoadProgress = .25 }
+        };
+        var saved = JsonSerializer.Serialize(lift, ScenarioLoader.JsonOptions);
+        var restored = JsonSerializer.Deserialize<OverseasLift>(saved, ScenarioLoader.JsonOptions)!;
+        Assert.False(restored.Arrived);
+        Assert.Equal(.25, restored.Freight!.RoadProgress);
+        var closed = new MovementDay(Scenario, state with { BufferRegions = [region] }, governments,
+            world.Date.AddDays(1), null, null);
+        Assert.Equal(leg, OverseasCalendar.AdvanceTransfer(1, restored.Onward, 2 * capacity, closed, restored.RoadProgress));
+        var last = Road(2);
+        Assert.Equal((0, 0d), OverseasCalendar.AdvanceTransfer(1, restored.Onward, 2 * capacity, last, restored.RoadProgress));
+        Assert.Equal(capacity, last.Marches!.Occupied(region), 6);
+
+        var congested = Road(3);
+        congested.Marches!.Passage(region, capacity - 100);
+        var waiting = OverseasCalendar.AdvanceTransfer(2, [region, region], 200, congested, last: world.Date);
+        Assert.Equal(2, waiting.Remaining);
+        Assert.Equal(.5, waiting.Progress, 6);
+        Assert.Equal(capacity, congested.Marches.Occupied(region), 6);
+    }
+
+    [Fact]
+    public void ClosingTheRoadBehindTroopsStillStopsTheFollowingConvoyAndResupply()
+    {
+        var governments = February.Value.Countries.ToDictionary(c => c.Id);
+        foreach (var country in Scenario.Countries.Where(c => c.Regions.Length >= 3).Take(2))
+        {
+            var start = country.Regions[0].Id;
+            var next = country.Regions[1].Id;
+            var port = new CivilTerminal("dock", "Dock", "port", start, 0, 0, new(8000, 0, 0));
+            var scenario = Scenario with { CivilTransport = Scenario.CivilTransport! with { Terminals = [port] } };
+            var calendar = new OverseasCalendar(scenario);
+            var bridge = new OverseasCampaign("bridge", country.Id, [], [], [])
+            {
+                StagingRegion = start,
+                Destination = country.Regions[2].Id,
+                Operation = "Sealift"
+            };
+            var lift = new OverseasLift("port", "base", 10, 100, 1)
+            {
+                Onward = [start, start, next],
+                ReceivingTerminal = port.Id,
+                Freight = new("base", port.Id, 10, 2)
+            };
+            MovementDay Roads(params string[] blocked) => new(scenario, new([], [], BufferRegions: [.. blocked]),
+                governments, scenario.Start, null, null);
+            var day = Roads(start);
+            Assert.True(calendar.Reception(country.Id, bridge, lift, day));
+            Assert.False(calendar.Reception(country.Id, bridge, lift, day, lift.Freight));
+            Assert.False(calendar.Reception(country.Id, bridge, lift, day, resupply: true));
+            Assert.False(calendar.Reception(country.Id, bridge, lift, Roads(next)));
+            Assert.True(calendar.Reception(country.Id, bridge, lift, Roads(), lift.Freight));
+            Assert.True(calendar.Reception(country.Id, bridge, lift, Roads(), resupply: true));
+        }
     }
 
     [Fact]
@@ -60,6 +182,51 @@ public sealed partial class WorldIntegrationTests
             Battles = [defeat, defeat with
             { Id = "other", RegionId = "US-WA", ClosedOn = null }]
         }, end.AddDays(90)));
+    }
+
+    [Fact]
+    public void DiversionPreservesElapsedTimeAndDoesNotBookUnshippedEquipmentTwice()
+    {
+        var date = Scenario.Start;
+        static CivilTerminal Terminal(string id, string mode, string region) =>
+            new(id, id, mode, region, 0, 0, new(1, 1, 1));
+        var regions = Scenario.Countries.SelectMany(c => c.Regions).Take(3).ToArray();
+        var airport = Terminal("new", "airport", regions[2].Id);
+        var port = Terminal("new-port", "port", regions[2].Id);
+        var old = Terminal("old", "airport", regions[1].Id);
+        var oldPort = Terminal("old-port", "port", regions[1].Id);
+        // With no distance graph the air leg takes three days and sea twelve.
+        var calendar = new OverseasCalendar(Scenario with
+        {
+            Security = Scenario.Security! with { FormationNetwork = null },
+            CivilTransport = new([old, oldPort, airport, port, Terminal("base", "airport", regions[0].Id),
+                Terminal("quay", "port", regions[0].Id)], [], null)
+        });
+        var lift = new OverseasLift("airport", "base", 10, 40, 4)
+        {
+            ReceivingTerminal = old.Id,
+            Onward = ["a", "b"],
+            VoyageDays = 5,
+            Freight = new("quay", oldPort.Id, 0, 15)
+        };
+        var gateway = new OverseasCalendar.Gateway(airport, "host", ["via"], 0);
+        var rerouted = calendar.Divert(lift, gateway, port, date);
+        Assert.Equal(6, rerouted.Remaining);
+        Assert.Equal(7, rerouted.VoyageDays);
+        Assert.Equal(date, rerouted.AdvancedOn);
+        Assert.Equal(14, rerouted.Freight!.Remaining);
+        Assert.Equal(port.Id, rerouted.Freight.ReceivingTerminal);
+        var shipped = lift with { Freight = lift.Freight! with { Loaded = 10, Remaining = 9 } };
+        Assert.Equal(20, calendar.Divert(shipped, gateway, port, date).Freight!.Remaining);
+        var shorter = calendar.Divert(shipped, gateway with { Terminal = old }, oldPort, date);
+        Assert.Equal(3, shorter.Remaining);
+        Assert.Equal(4, shorter.VoyageDays);
+        Assert.Equal(8, shorter.Freight!.Remaining);
+        var landed = shipped with { Remaining = 2 };
+        Assert.Same(landed, calendar.Divert(landed, gateway, port, date));
+        Assert.Same(shipped, calendar.Divert(shipped, gateway, null, date));
+        var legacy = calendar.Divert(lift with { VoyageDays = 0 }, gateway, port, date);
+        Assert.Equal(legacy.Remaining, legacy.VoyageDays);
     }
 
     [Fact]
@@ -183,14 +350,28 @@ public sealed partial class WorldIntegrationTests
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var policy = scenario.Security!.Defense.Single(f => f.CountryId == "USA").Logistics!;
         var initial = ArmyFormations.For(force.Composition!).Sum(g => g.Personnel);
+        var undersized = request with { Commitment = 9.5 / force.ActivePersonnel!.Value };
+        var support = calendar.SupportBridge(force, Day(active));
+        Assert.False(support(undersized));
+        Assert.True(support(request with { Commitment = 10.5 / force.ActivePersonnel.Value }));
+        var waiting = calendar.Move(force, [], Day(active), policy, true, world.Date, events, [undersized]);
+        var waitingRoster = ArmyFormations.For(waiting.Composition!);
+        Assert.Equal(initial, waitingRoster.Sum(g => g.Personnel));
+        Assert.DoesNotContain(waitingRoster, g => g.Mission?.Lift?.LandingBattle == request.BattleId);
         var usedRoad = false;
         var aheadOfEquipment = false;
+        var hiredShipping = false;
         for (var i = 0; i < 60; i++)
         {
             var day = new MovementDay(scenario, active, governments, world.Date.AddDays(i), null, null);
             day.BeginMarches(world.Regions);
             force = calendar.Move(force, [], day, policy, true, day.Date, events, [request]);
             var roster = ArmyFormations.For(force.Composition!);
+            foreach (var trip in force.ReturningLift ?? [])
+            {
+                Assert.InRange(trip.CharteredSlots, 0, trip.Mode == "port" ? trip.Seats + trip.Freight : 0);
+                hiredShipping |= trip.Terminal == "sea-origin" && trip.CharteredSlots > 0;
+            }
             Assert.Equal(initial, roster.Sum(g => g.Personnel));
             Assert.All(day.Reservations.Values, r => Assert.InRange(r.Share, 0, .25));
             var flight = roster.First(g => g.Mission?.BattleId == "air/trial").Mission!.Lift!;
@@ -203,6 +384,7 @@ public sealed partial class WorldIntegrationTests
             if (!flight.Equipped) continue;
             Assert.True(usedRoad);
             Assert.True(aheadOfEquipment);
+            Assert.True(hiredShipping);
             var recall = new MovementDay(scenario, revoked, governments, day.Date.AddDays(1), null, null);
             var next = calendar.Move(force, [], recall, policy, true, recall.Date, events, [request]);
             Assert.DoesNotContain(ArmyFormations.For(next.Composition!), g => g.Mission?.Lift?.LandingBattle == "trial");

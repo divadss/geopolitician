@@ -406,7 +406,7 @@ internal sealed partial class OverseasCalendar
                     force.Governance?.CanAuthorize != false && mandate is { Support: >= 25, Exhaustion: < 70 } &&
                     !WarStrategyCalendar.Secured(d) && Select(country, region) is { } alternate)
                     return Reposition(alternate, theatre.SeaBalance);
-                if (used.Contains(region) || plan.Id != c.Id && region == c.ForMember(country).Theatre?.Coast || controllers.GetValueOrDefault(region, c.Defender) != c.Defender ||
+                if (used.Contains(region) || plan.Id != c.Id && region == c.TheatreFor(country)?.Coast || controllers.GetValueOrDefault(region, c.Defender) != c.Defender ||
                     orders.Any(o => o.Country != country && o.Theatre.Coast == region))
                     return Wait("Coast unavailable");
                 if (theatre.AuthorizedBy != country && force.Governance?.CanAuthorize == false)

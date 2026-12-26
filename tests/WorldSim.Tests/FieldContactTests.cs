@@ -1,0 +1,169 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class FieldContactTests
+{
+    [Fact]
+    public void AlliedSupportRespectsCommandRangeWithoutAbandoningExistingPositions()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+        var world = new WorldEngine(scenario).Create();
+        var date = world.Date;
+        var network = scenario.Security!.FormationNetwork!;
+        // The laboratory has public ferries. Restrict its sea lanes to the
+        // fleet for this case and provide one accessible land crossing.
+        var roads = network with
+        {
+            Links = [.. network.Links.Select(l => l.SeaCrossing ? l with { FleetOnly = true } : l),
+                new("ARV-02", "LYD-01")]
+        };
+        var field = new FieldOperations(scenario, roads);
+        var first = new BattleState("near", "LYD-01", "LYD", date, 0, 0, 0, 0, [0]);
+        var second = first with { Id = "island", RegionId = "VES-01", Administrator = "VES" };
+        var war = new DisputeState("war", "war", "LYD", "VES", "", "", 0, 0, date, null, null, "", [first, second],
+            Initiator: "LYD", Partners: [new("ARV", "LYD", "LYD", date, "Joint declaration", true)]);
+        var force = world.Security!.Defense.Single(d => d.CountryId == "ARV");
+        var unit = new ArmyFormation("reserve", "ARV-02", MilitaryBranch.Land, 2000);
+        var near = new FormationFront("near", "LYD-01", "ARV", .1, false, true, Effort: 1, Principal: false);
+        var island = near with { BattleId = "island", RegionId = "VES-01", Objective = true };
+        string[] Select(FormationFront other, ImmutableArray<ArmyFormation> units, bool closed = false,
+            ImmutableArray<CoalitionMandate>? standing = null)
+        {
+            var national = force with
+            {
+                ActivePersonnel = 2000,
+                Composition = new([], [], null, "test", EvidenceStatus.Estimated, Formations: units)
+            };
+            var snapshot = world.Security with { Defense = [national], Disputes = [war], BufferRegions = closed ? ["LYD-01"] : null };
+            var traffic = new MovementDay(scenario, snapshot, world.Countries.ToDictionary(c => c.Id), date, null, null);
+            FormationFront[][] requests = [[near], [other]];
+            field.ConcentrateSupport(requests, i => (war, war.Battles[i], i == 1 ? standing : null),
+                new Dictionary<string, DefenseState> { ["ARV"] = national }, traffic, null);
+            return requests.SelectMany(r => r).Select(f => f.BattleId).ToArray();
+        }
+
+        Assert.Equal(["near"], Select(island, [unit]));
+        Assert.Empty(Select(island, [unit], closed: true));
+        Assert.Equal(["island"], Select(island with { Principal = true }, [unit]));
+        Assert.Equal(["island"], Select(island, [unit], standing: [new("ARV", ConflictSide.A, date, null, .1, "Guard")]));
+        Assert.Equal(["near"], Select(island, [unit], standing: [new("ARV", ConflictSide.A, date, date, .1, "Guard")]));
+        Assert.Equal(["island"], Select(island, [unit with { Mission = new("island", "VES-01", false) }]));
+        field = new FieldOperations(scenario, network);
+        Assert.Equal(["island"], Select(island, [unit]));
+    }
+
+    [Fact]
+    public void ABlockedOrDivertedMarchDoesNotCoverAFront()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var battle = new BattleState("sector", "front", "B", date, 0, 0, 0, 0, [0]);
+        var war = new DisputeState("war", "war", "A", "B", "", "", 0, 0, date, null, null, "", [battle]);
+        var order = new FormationMovement("front", date.AddDays(4), "march", MarchPurpose.Deployment);
+        var unit = new ArmyFormation("column", "base", MilitaryBranch.Land, 100, order, Mission: new("sector", "front", false));
+        bool EnRoute(ArmyFormation group, bool includePresent = false) => FieldOperations.EnRoute(war,
+            new("A", 100, 0, 0, 60, Composition: new([], [], null, "test", default, Formations: [group])), includePresent);
+        Assert.True(EnRoute(unit));
+        Assert.Equal(4, DeploymentLogistics.IncomingDays(unit, date));
+        var delayed = unit with { Movement = order with { Waiting = "Rest", WaitingDays = 1 } };
+        Assert.True(EnRoute(delayed));
+        Assert.Equal(0, DeploymentLogistics.IncomingDays(delayed, date));
+        Assert.False(EnRoute(unit with { Movement = order with { Waiting = "Destination access suspended", WaitingDays = 1 } }));
+        Assert.False(EnRoute(unit with { Movement = order with { Waiting = "Corridor at capacity", WaitingDays = 7 } }));
+        var diverted = unit with { Movement = order with { DestinationRegionId = "other" } };
+        Assert.False(EnRoute(diverted));
+        Assert.Equal(0, DeploymentLogistics.IncomingDays(diverted, date));
+        Assert.False(EnRoute(unit with { Movement = null }, true));
+        var landed = unit with
+        {
+            Movement = null,
+            Mission = new("fleet", "front", false, new OverseasLift("port", "base", 10, 110, 0) { LandingBattle = "sector" })
+        };
+        Assert.False(EnRoute(landed));
+        Assert.True(EnRoute(landed, true));
+        Assert.False(EnRoute(landed with { Mission = landed.Mission! with { RegionId = "other" } }, true));
+        Assert.False(EnRoute(landed with { Mission = landed.Mission! with { Lift = landed.Mission.Lift! with { Returning = true } } }, true));
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 1)]
+    [InlineData(3, 0)]
+    [InlineData(0, 3)]
+    [InlineData(3, 1)]
+    [InlineData(1, 3)]
+    public void EmptySectorsCannotAdvanceOrBuildDefences(int left, int right)
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+        var world = new WorldEngine(scenario).Create();
+        var date = world.Date.AddDays(1);
+        var state = world.Security!;
+        var fields = new FieldOperations(scenario, scenario.Security!.FormationNetwork!);
+        var prior = new FieldForce(4000, 2500, .68, .87, .8, .8, .2, .5, 0, 0, .5, .5, 0, 0, 0, 0, 2, 50, .5, 0, 0, 0, 0, 0, 0);
+        var sector = new ContactSector(.4, .6, .1, .2)
+        {
+            Hours = 3,
+            EngagedA = 100,
+            EngagedB = 120,
+            Intensity = .7,
+            Momentum = .08
+        };
+        var battle = new BattleState("sector", "ARV-02", "ARV", world.Date, 0, 20, 10, 10, [0])
+        {
+            Line = new(world.Date, "Holding", 0, 100, .4, 1, .2, .55, prior, prior, [sector, sector, sector], 0, 0, 0)
+        };
+        var history = new ConflictHistory(world.Date, world.Date, "Fighting", 60, 60, 1, 4, 40, 40, 20, [], [])
+        { Strategy = new(date, [], [], Scale: "Major war") };
+        var war = new DisputeState("war", "war", "ARV", "LYD", "", "", 0, 0, world.Date,
+            null, null, "", [battle], Chronicle: history, Initiator: "LYD");
+        var forces = state.Defense.ToDictionary(f => f.CountryId);
+        var participants = ImmutableArray.CreateBuilder<BattleParticipation>();
+        foreach (var (id, side, n) in new[] { ("ARV", ConflictSide.A, left), ("LYD", ConflictSide.B, right) })
+        {
+            if (n == 0) continue;
+            var force = forces[id];
+            forces[id] = force with
+            {
+                Composition = force.Composition! with
+                {
+                    Formations = [new("troops", battle.RegionId, MilitaryBranch.Land, n, Mission: new(battle.Id, battle.RegionId, false))]
+                }
+            };
+            participants.Add(new(id, side, n / (double)force.ActivePersonnel!.Value, 50, 50, null, n));
+        }
+        var snapshot = state with { Defense = [.. forces.Values], Disputes = [war] };
+        var day = new MovementDay(scenario, snapshot, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        fields.PlanSupply([(war, battle)], participants.ToLookup(_ => battle.Id), forces, day, null);
+        var (line, result) = fields.Advance(war, battle, [.. participants], forces, day, snapshot, date,
+            new(0, 0, 0, 0, 0, 0, 1, 0));
+
+        Assert.Equal(line.Left.Engaged, line.Sectors.Sum(s => s.EngagedA));
+        Assert.Equal(line.Right.Engaged, line.Sectors.Sum(s => s.EngagedB));
+        Assert.All(line.Sectors, s => Assert.Equal(0, s.Hours));
+        var empty = line.Sectors.Where(s => s.EngagedA + s.EngagedB == 0).ToArray();
+        Assert.NotEmpty(empty);
+        Assert.All(empty, s =>
+        {
+            Assert.Equal((sector.A, sector.B), (s.A, s.B));
+            Assert.Equal((sector.WorksA, sector.WorksB), (s.WorksA, s.WorksB));
+            Assert.Equal(0, s.Intensity);
+        });
+        if (left + right <= 2)
+        {
+            Assert.False(FieldOperations.HasAction(war, battle, line));
+            Assert.Equal(0, line.Left.Engaged + line.Right.Engaged);
+            Assert.Equal(0, result.BaseChange);
+        }
+        else
+        {
+            Assert.True(FieldOperations.HasAction(war, battle, line));
+            Assert.InRange(Math.Abs(result.BaseChange), .00001, 10 * (1 - empty.Length / (double)line.Sectors.Length));
+            Assert.Equal(Math.Sign(left - right), Math.Sign(result.BaseChange));
+            Assert.Contains(line.Sectors, s => (left - right) * (s.A - s.B - (sector.A - sector.B)) > 0);
+        }
+    }
+}

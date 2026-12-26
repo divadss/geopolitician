@@ -20,8 +20,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
 
     public static bool Approved(ConflictHistory h) => h.Rounds >= 2 && h.ConsentA >= 55 && h.ConsentB >= 55 &&
         h.Factions.All(f => f.Support < 15 || f.Consent >= 40) &&
-        (h.Strategy is not { Accepted: false } council || h.ConsentA == 100 && h.ConsentB == 100 &&
-            council.Members.Where(m => m.Country == m.Side && m.Left == null).All(m => m.OpenToPeace));
+        h.Strategy is not { Accepted: false };
 
     public DisputeState Negotiate(DisputeState d, DateOnly date, CountryState a, CountryState b)
     {

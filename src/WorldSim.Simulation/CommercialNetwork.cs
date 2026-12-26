@@ -164,7 +164,9 @@ internal sealed class CommercialNetwork
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations, pair.Key).FromFirst;
-                var quota = affinity <= -85 || wars.Contains(pair.Key) ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
+                var embargo = affinity < 20 && (_access[b]?.Embargo == seller.Id || _access[originCountry]?.Embargo == buyer.Id);
+                var quota = embargo || affinity <= -85 || wars.Contains(pair.Key) ? 0 :
+                    affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
                 // Established contracts still count toward unfilled demand.
                 // A prohibited new bid cannot qualify for a concession.
                 if (quota == 0 && pair.Base <= 0) continue;
@@ -180,8 +182,6 @@ internal sealed class CommercialNetwork
                     quota *= 1 - .24 * (1 - (buyer.Society?.Civic?.Autonomy ?? 1)) * (1 - civic.Contact);
                 }
                 var partner = _access[b]?.Patron == seller.Id || _access[originCountry]?.Patron == buyer.Id;
-                var embargo = _access[b]?.Embargo == seller.Id || _access[originCountry]?.Embargo == buyer.Id;
-                if (embargo && affinity < 20) quota = 0;
                 quota *= sectorAccess;
                 if (standingOrder != null && !restricted)
                     quota *= .92 + .08 * standingOrder.Reliability;
