@@ -150,6 +150,8 @@ internal sealed partial class SecuritySimulation
 
             bool Offensive(string actor, WarMandate? policy, bool defending) =>
                 CanFight(actor) && policy is not { Support: < 25 } &&
+                DeploymentAuthorization.CanOpenAbroad(war, countries[actor], _countries[actor].Charter,
+                    _defense.GetValueOrDefault(actor)?.ProtectiveGuard == true) &&
                 (members[actor] == war.Initiator || effort >= .6 && war.Chronicle.Days >= 35 &&
                     (Authorized(actor) || defending && countries[actor].GovernmentSupport >= 30));
 
