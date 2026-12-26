@@ -24,70 +24,15 @@ internal static class PoliticalBallots
     // National approximations where district boundaries and constituency exceptions are unavailable.
     internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null)
     {
-        if (country.Id == "VAT") return new("Appointed commission", 0, 0, false);
+        var representation = country.Charter?.Representation;
+        if (representation?.Method == "Appointed commission") return new("Appointed commission", 0, 0, false);
         if (country.Regime == "Closed autocracy" && country.ElectionLaw is null &&
             (competition ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition) < 46)
             return new(country.Assembly == null ? "Internal appointment" : "Non-competitive selection", 0, 0, false);
         var rule = country.Assembly?.Constituencies;
-        var method = country.Id switch
-        {
-            "BTN" => "Plurality",
-            "FSM" => "Nonpartisan federal constituencies",
-            "TON" => "Separate popular and noble elections",
-            "MCO" => "Parallel",
-            "TUV" or "NRU" or "PLW" => "Nonpartisan constituencies",
-            "PSX" => "Interim council",
-            "GBR" or "USA" or "CAN" or "IND" or "PAK" or "BGD" or "NGA" or "GHA" or "KEN" or "MYS" => "Plurality",
-            "AUS" or "FJI" => "Alternative vote",
-            "FRA" or "MLI" or "IRN" => "Two rounds",
-            "DEU" or "NZL" or "BOL" => "Mixed compensatory",
-            "JPN" or "RUS" or "UKR" or "KOR" or "MEX" or "ITA" or "HUN" => "Parallel",
-            "SWE" or "NOR" or "DNK" or "LVA" => "Sainte-Laguë",
-            "IRL" or "MLT" => "Transferable vote",
-            _ => rule?.Allocation == "plurality" ? "Plurality" : "D’Hondt"
-        };
-        var threshold = country.Id switch
-        {
-            "DNK" => 2,
-            "ISR" => 1.5,
-            "ITA" => 4,
-            "TUR" => 10,
-            "DEU" or "CZE" or "SVK" or "POL" or "HUN" or "NZL" or "RUS" or "LVA" => 5,
-            "SWE" or "NOR" or "AUT" or "BGR" => 4,
-            "ESP" or "GRC" => 3,
-            _ => (rule?.Threshold ?? 0) * 100
-        };
-        var upper = country.Id switch
-        {
-            "CZE" => 81,
-            "USA" => 100,
-            "AUS" => 76,
-            "FRA" => 321,
-            "JPN" => 252,
-            "ITA" => 315,
-            "POL" => 100,
-            "BRA" => 81,
-            "MEX" => 128,
-            "IND" => 245,
-            "GBR" => 669,
-            "CAN" => 105,
-            "DEU" => 69,
-            "ESP" => 259,
-            "CHE" => 46,
-            "AUT" => 64,
-            "NLD" => 75,
-            "IRL" => 60,
-            "ARG" => 72,
-            "CHL" => 48,
-            "BEL" => 71,
-            "RUS" => 178,
-            "ZAF" => 90,
-            "NGA" => 109,
-            "PAK" => 87,
-            "FJI" => 32,
-            _ => 0
-        };
-        return new(method, threshold, upper, country.Id is "CZE" or "SVK" or "FIN" or "POL" or "BRA" or "IRL" or "MLT" or "AUS");
+        return new(representation?.Method ?? (rule?.Allocation == "plurality" ? "Plurality" : "D’Hondt"),
+            representation?.Threshold ?? (rule?.Threshold ?? 0) * 100, representation?.Upper ?? 0,
+            representation?.Preferential == true);
     }
 
     internal static Dictionary<string, int> Divide(Dictionary<string, double> votes, int seats, double threshold,

@@ -478,15 +478,6 @@ public sealed class ElectionCalendarTests
         Assert.Equal(1, successor.Officeholder.ConsecutiveTerms);
     }
 
-    private static readonly string[] FallbackCatalogues =
-    [
-        "constitutions-2000.json", "leadership-2000.json",
-        "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
-        "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
-        "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",
-        "opening-economy-completion-2000.json", "regional-economy-2000.json"
-    ];
-
     [Fact]
     public void DemocracyWithoutAnObservedScheduleUsesTheSharedFourYearFallback()
     {
@@ -509,12 +500,13 @@ public sealed class ElectionCalendarTests
             catalog.Remove("affiliationsFile");
             catalog.Remove("institutionEvidenceFile");
             catalog.Remove("constitutionsFile");
+            catalog.Remove("authorityFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
-            // Preserve the dependencies of the reduced catalogue, including
-            // the opening authority used by the government model.
-            var dependencies = catalog.Where(p => p.Key.EndsWith("File", StringComparison.Ordinal) && p.Value != null)
-                .Select(p => p.Value!.GetValue<string>());
-            foreach (var file in dependencies.Concat(FallbackCatalogues).Distinct(StringComparer.Ordinal))
+            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
+                "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
+                "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
+                "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",
+                "opening-economy-completion-2000.json", "regional-economy-2000.json" })
             {
                 File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, file), Path.Combine(catalogs.FullName, file));
             }

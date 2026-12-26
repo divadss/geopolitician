@@ -142,6 +142,8 @@ internal sealed partial class PoliticalMonth
                 var passed = !veto && yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
                 var vote = ChamberVote(bill, power, assembly, division, yes, total, passed);
+                if (Representation?.MemberVotes == true)
+                    vote.Passed &= !veto && (upper == null || upper > system.UpperSeats / 2) && referendum is null or > 50;
                 if (vote.Passed && charter?.Sharing is { } rules)
                 {
                     if (assembly != null && PowerSharing.ObjectingGroup(rules, assembly, bill, division) is { } group)
@@ -177,7 +179,8 @@ internal sealed partial class PoliticalMonth
                     vote.Assent = !opposed;
                     bill = bill with { Review = assent };
                 }
-                else if (vote.Passed && !council && charter != null && charter.Procedure.Assent != AssentRule.Formal)
+                else if (vote.Passed && charter != null && (!council || assembly != null && charter.SovereignExecutive) &&
+                    charter.Procedure.Assent != AssentRule.Formal)
                 {
                     var reconsidered = bill.Review == "Returned for reconsideration";
                     var head = InstitutionalReview.President(state, order);
@@ -186,7 +189,11 @@ internal sealed partial class PoliticalMonth
                     var weakensChecks = bill.Title == "Executive powers" && bill.Direction > 0;
                     var legalChallenge = weakensChecks && axes.ExecutiveChecks > 55 &&
                         Draw("constitutional court/" + bill.Title) < axes.ExecutiveChecks / 125;
+                    var royalAssent = review == AssentRule.Absolute && charter.Crown != null && charter.SovereignExecutive;
+                    var court = .6 * power.Loyalty + .4 * power.Legitimacy;
                     var against = reconsidered || (review == AssentRule.Judicial ? legalChallenge :
+                        royalAssent ? Draw($"division/{bill.Title}/{bill.Proposed:yyyy-MM-dd}/assent") * 100 >=
+                            Score(46 + .8 * court - (bill.Title == "Electoral safeguards" ? 22 : 0)) :
                         agenda != null ? bill.Sponsor != head &&
                             (bill.Direction < 0 ? 100 - Position(agenda, bill.Title) : Position(agenda, bill.Title)) < 36 :
                         review == AssentRule.Absolute && bill.Title == "Electoral safeguards" && bill.Direction > 0 &&
