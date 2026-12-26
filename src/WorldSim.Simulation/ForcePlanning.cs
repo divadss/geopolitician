@@ -373,7 +373,7 @@ internal static class ForcePlanning
                 var order = force.Operations?.Orders.FirstOrDefault(o => o.Main &&
                     (traffic != null ? traffic.Sector(t, o.Battle) != null : t.Sectors.Any(s => s.Battle == o.Battle)));
                 var blocks = traffic?.Blocks(force.CountryId, t).ToList() ?? [];
-                var operation = report.Offensives.GetValueOrDefault(force.CountryId)?.ForMember(force.CountryId).Theatre;
+                var operation = report.Offensives.GetValueOrDefault(force.CountryId)?.TheatreFor(force.CountryId);
                 foreach (var o in campaign?.Commands ?? [])
                     if (o.Country == force.CountryId && o.Dispatch != null && o.Theatre.Constraint is { } block)
                         blocks.Add(new(o.Theatre.Coast, block));

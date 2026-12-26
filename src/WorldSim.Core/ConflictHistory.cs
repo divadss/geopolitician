@@ -90,10 +90,32 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
             if (order.Country == country && order.Dispatch != null) yield return Flank(order);
     }
 
+    private ExpeditionCommand? MainOrder(string country)
+    {
+        foreach (var order in Commands ?? [])
+            if (order.Country == country && order.Dispatch == null) return order;
+        return null;
+    }
+
+    // Equivalent to checking Operations(country) for this battle, without
+    // copying the coalition roster for every country on every front.
+    internal bool HasLanding(string country, string battle)
+    {
+        // A separate main order still overrides the common landing when
+        // its battle is null (the expedition is preparing to sail).
+        var main = MainOrder(country);
+        if ((main == null ? LandingBattle : main.Battle) == battle) return true;
+        foreach (var order in Commands ?? [])
+            if (order.Dispatch != null && order.Country == country && order.Battle == battle) return true;
+        return false;
+    }
+
+    internal OverseasTheatre? TheatreFor(string country) => MainOrder(country)?.Theatre ?? Theatre;
+
     public OverseasCampaign ForMember(string country)
     {
-        if (Commands is not { Length: > 0 } orders) return this;
-        if (orders.FirstOrDefault(o => o.Country == country && o.Dispatch == null) is { } own)
+        if (Commands is not { Length: > 0 }) return this;
+        if (MainOrder(country) is { } own)
             return this with
             {
                 Initiators = [country],
@@ -104,7 +126,7 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
                 PortBattle = null,
                 Commands = null
             };
-        return this with { Initiators = [.. Initiators.Where(i => !orders.Any(o => o.Country == i && o.Dispatch == null))], Commands = null };
+        return this with { Initiators = [.. Initiators.Where(i => MainOrder(i) == null)], Commands = null };
     }
 }
 

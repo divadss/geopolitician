@@ -35,7 +35,7 @@ internal sealed partial class FieldOperations
                     standing?.Any(p => p.CountryId == id && p.From <= day.Date && !(p.Until <= day.Date)) == true ||
                     war.Campaign is { } campaign && (campaign.Defender == id ||
                         campaign.Initiators.Contains(id) || campaign.Allies.Contains(id)) &&
-                    campaign.Operations(id).Any(op => op.LandingBattle == battle.Id);
+                    campaign.HasLanding(id, battle.Id);
                 orders.Add((row, slot, required));
             }
         }
