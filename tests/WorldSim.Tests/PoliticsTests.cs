@@ -262,6 +262,8 @@ public sealed class PoliticsTests
         var seed = Enumerable.Range(0, 1000).First(s => RandomEventCalendar.Sample(s, date, "entry", "CZE") < .03);
         var split = Settle(czechia with { Politics = divided }, seed);
         Assert.Contains(split.Politics!.History, r => r.Kind == "Party split");
+        Assert.Contains(split.Politics.History, r => r.Date == date && r.Kind == "Merger");
+        Assert.DoesNotContain(split.Politics.History, r => r.Date == date && r.Kind == "Floor crossing");
         Assert.Equal(100, split.Politics.Parties.Sum(p => p.Support), 7);
         Assert.Equal(czechia.Assembly, split.Assembly);
     }

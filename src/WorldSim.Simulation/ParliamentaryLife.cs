@@ -99,7 +99,10 @@ internal sealed partial class PoliticalMonth
         }
         if (a is not { Provisional: false, Constituent: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
-        if (Charter.FreeMandate && (date.Month == 3 || mergers.Count > 0))
+        // A merger transfers the retiring party's own seats immediately.
+        // It must not trigger the March review of unrelated defections.
+        var review = date.Month == 3;
+        if (Charter.FreeMandate && (review || mergers.Count > 0 && mergers.Keys.Any(a.Seats.ContainsKey)))
         {
             var seats = a.Seats.ToDictionary(StringComparer.Ordinal);
             var changed = false;
@@ -109,7 +112,7 @@ internal sealed partial class PoliticalMonth
                     seats[partner] = seats.GetValueOrDefault(partner) + transfer;
                     changed = true;
                 }
-            for (var i = 0; i < parties.Length; i++)
+            for (var i = 0; review && i < parties.Length; i++)
             {
                 var p = parties[i];
                 if (p.Organization is not { Parent: { } source, Defectors: 0 } wing || wing.Since.Year != date.Year ||
@@ -122,9 +125,9 @@ internal sealed partial class PoliticalMonth
                 Record("Floor crossing", $"{transferred} members joined {p.Name}.", true);
             }
             // Even without a split a dissident can join an existing caucus.
-            var sourceParty = parties.Where(p => p.Admitted && seats.GetValueOrDefault(p.Id) > 2)
-                .MinBy(p => p.Cohesion);
-            if (!changed && sourceParty is { Cohesion: < 72 } from &&
+            var sourceParty = review && !changed ? parties.Where(p => p.Admitted && seats.GetValueOrDefault(p.Id) > 2)
+                .MinBy(p => p.Cohesion) : null;
+            if (sourceParty is { Cohesion: < 72 } from &&
                 Draw("crossing") < (72 - from.Cohesion) * .013)
             {
                 var to = parties.Where(p => p.Admitted && p != from && seats.GetValueOrDefault(p.Id) > 0 &&
