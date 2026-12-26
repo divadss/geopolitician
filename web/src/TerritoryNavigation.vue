@@ -61,10 +61,10 @@ function escape(event: KeyboardEvent) {
     <button
       v-for="tab in visiblePrimary" :key="tab" type="button" class="territory-tab"
       :aria-pressed="activeView === tab" @pointerenter="warm(tab)" @focus="warm(tab)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="choose(tab)"
-    ><TerritoryIcon :name="tab" /><span>{{ territoryTabLabels[tab] }}</span></button>
+    ><span>{{ territoryTabLabels[tab] }}</span></button>
     <details v-if="visibleGroups.length" ref="menu" class="territory-menu" @focusout="blurMenu">
       <summary aria-label="More sections" class="territory-tab" :class="{ 'has-active-view': moreActive }">
-        <TerritoryIcon name="more" /><span>More</span>
+        <span>More</span>
       </summary>
       <div class="territory-menu-panel">
         <section v-for="group in visibleGroups" :key="group.name">

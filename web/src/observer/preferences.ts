@@ -14,7 +14,7 @@ const constrained = slowConnection() || (device.deviceMemory ?? Infinity) <= 2 |
   (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2)
 export const defaults = {
   language: 'en', theme: 'light', density: 'comfortable', scale: 100, currency: 'USD',
-  saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: window.matchMedia('(max-width: 760px), (max-height: 580px)').matches, ticker: true, alerts: true,
+  saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: false, ticker: true, alerts: true,
   stars: [] as string[], tourDone: false, briefOverview: false,
 }
 export const prefs = reactive({ ...defaults })

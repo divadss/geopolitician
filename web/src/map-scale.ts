@@ -1,5 +1,8 @@
 import type { CivilTerminal, HistoricalTransportSite, MilitaryMarker } from './api'
 
+// Keep the full longitude range while reserving less of the opening view for polar ice.
+export const worldFrame = { west: -179.999, east: 179.999, south: -70, north: 80, padding: 18 }
+
 // Sum before ranking so the first badge to claim space represents the largest total.
 export function armyBadges(markers: readonly MilitaryMarker[], scale: 'country' | 'region' | 'detail') {
   const groups = new Map<string, { anchor: MilitaryMarker; personnel: number }>()

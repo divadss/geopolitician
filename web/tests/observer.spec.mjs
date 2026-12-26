@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
+import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks, worldFrame } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { mergeView } from '../src/live-view.ts'
 import { territoryAnchors } from '../territory-anchors.mjs'
@@ -2520,9 +2520,10 @@ function containsPoint(geometry, [x, y]) {
 const mercatorY = degrees => -Math.asinh(Math.tan(degrees * Math.PI / 180)) / (2 * Math.PI)
 
 function projectWorldPoint([longitude, latitude], { x, y, width, height }) {
-  const north = mercatorY(83.7)
-  const south = mercatorY(-77)
-  const scale = Math.min((width - 36) / (359.998 / 360), (height - 36) / (south - north))
+  const north = mercatorY(worldFrame.north)
+  const south = mercatorY(worldFrame.south)
+  const inset = 2 * worldFrame.padding
+  const scale = Math.min((width - inset) / ((worldFrame.east - worldFrame.west) / 360), (height - inset) / (south - north))
   return {
     x: x + width / 2 + longitude / 360 * scale,
     y: y + height / 2 + (mercatorY(latitude) - (north + south) / 2) * scale,
@@ -3864,6 +3865,12 @@ test('reads the journal and compares monthly results without exposing later hist
   await modal.getByLabel('Chart period').selectOption({ label:'All history' })
   expect((await fullSeries).ok()).toBe(true)
   await modal.getByLabel('Chart metric').selectOption('births')
+  const period = modal.getByRole('slider', { name: 'Chart date' })
+  await modal.locator('.chart svg').click({ position: { x: 10, y: 15 } })
+  await expect(period).toHaveValue('0')
+  await expect(modal.locator('.series-key time')).toHaveAttribute('datetime', edition.primary.history[0].published)
+  await period.press('End')
+  await expect(modal.locator('.series-key time')).toHaveAttribute('datetime', edition.primary.history.at(-1).published)
   await modal.getByText('Monthly data by publication date').click()
   await expect(modal.locator('tbody tr')).toHaveCount(edition.primary.history.length)
   await page.setViewportSize({ width: 320, height: 640 })

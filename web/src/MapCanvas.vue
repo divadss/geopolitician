@@ -27,7 +27,7 @@ import { siteImage, siteScale, type SiteKind } from './infrastructure-icons'
 import { addCivicIcons, addSiteIcons, civicBadge, civicPoints, infrastructureZoom, pointLayers, sitePoints } from './map-points'
 import { inlandExits, portPoint, sitePosition, terminalPosition } from './port-points'
 import { eventImage } from './event-icons'
-import { activitySize, armyBadges, hubLimit, terminalRanks } from './map-scale'
+import { activitySize, armyBadges, hubLimit, terminalRanks, worldFrame } from './map-scale'
 import { capitalPlaces } from './capital-places'
 import { visibleNames } from './map-labels'
 import { itinerary, passengerLegs } from './passenger-legs'
@@ -1958,7 +1958,7 @@ function home(duration = 400) {
   if(reducedMotion()) duration=0
   const bounds = fictionalBounds
     ? map.cameraForBounds(fictionalBounds, { padding: { top: 135, bottom: 95, left: 48, right: 48 } })
-    : map.cameraForBounds([[-179.999, -77], [179.999, 83.7]], { padding: 18 })
+    : map.cameraForBounds([[worldFrame.west, worldFrame.south], [worldFrame.east, worldFrame.north]], { padding: worldFrame.padding })
   if (bounds?.center && bounds.zoom !== undefined) map.easeTo({ center: bounds.center, zoom: bounds.zoom, duration })
 }
 

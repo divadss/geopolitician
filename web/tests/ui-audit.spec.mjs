@@ -5,6 +5,7 @@ import { capitalPlaces } from '../src/capital-places.ts'
 import { budgetTotals } from '../src/budget.ts'
 import { mainTab, adjacentTab, groups, primary, territoryTabLabels } from '../src/territory-tabs.ts'
 import { useBasemapOnly } from './map-fixture.mjs'
+import { worldFrame } from '../src/map-scale.ts'
 
 test('budget totals reconcile grants, contributions, investment and interest', () => {
   const base = { revenue: 80, publicConsumption: 40, publicInvestment: 8, transfers: 25, interest: 3 }
@@ -190,7 +191,7 @@ test('dense civic events use map symbols and remain accessible by keyboard', asy
     const world = await response.json()
     // Place one event at the Mercator midpoint of the initial world bounds.
     const y = degrees => Math.asinh(Math.tan(degrees * Math.PI / 180))
-    const latitude = Math.atan(Math.sinh((y(-77) + y(83.7)) / 2)) * 180 / Math.PI
+    const latitude = Math.atan(Math.sinh((y(worldFrame.south) + y(worldFrame.north)) / 2)) * 180 / Math.PI
     world.civicMarkers = Array.from({ length: 101 }, (_, i) => ({
       id:'event-' + i, status:'Opened', kind:'Petition',
       territory: i ? { id:'test-' + i, name:'Site ' + i, longitude:100 + i / 50, latitude:5 } :

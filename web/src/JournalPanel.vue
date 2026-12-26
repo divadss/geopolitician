@@ -104,6 +104,7 @@ function name(id: string) {
   return country ? displayCountry(country) : (id || 'World')
 }
 const organization = ref('')
+const rankingToolsOpen = ref(false)
 function ranks(org:string) { show('ranks'); organization.value=org }
 function trend(key: Indicator) { show('compare'); comparePair(props.selected || primary.value,'',key) }
 async function chainOf(id:string) { show('news'); await nextTick(); trace(id) }
@@ -118,7 +119,9 @@ function show(start: Tab) {
   if (start === 'compare' && !partner.value) through.value = ''
   active.value = true
   dialog.value?.showModal()
+  dialog.value?.scrollTo(0, 0)
 }
+watch(tab, () => dialog.value?.scrollTo(0, 0))
 watch(primary, () => { if (partner.value === primary.value) partner.value = '' })
 watch([primary, days, through, local], () => { page.value = 0 })
 watch([active, () => props.period, () => tab.value === 'ranks', () => months.value === Infinity, primary, partner, days, through, local, page, revision], async (_, __, cleanup) => {
@@ -154,6 +157,9 @@ const partyLines = computed(()=>{
   const rows=edition.value?.primary.history.slice(-months.value) ?? []
   return (rows.at(-1)?.parties ?? []).map(p=>({...p, values:rows.flatMap(h=>h.parties?.filter(a=>a.id===p.id).map(a=>a.support) ?? [])}))
 })
+function chartX(index: number, count: number) {
+  return count < 2 ? 320 : 8 + 624 * index / (count - 1)
+}
 const chart = computed(() => {
   const dates = [...new Set(profiles.value.flatMap(p => p.history.map(row => row.published)))].sort().slice(-months.value)
   const series = profiles.value.map(p => {
@@ -194,7 +200,7 @@ const chart = computed(() => {
     let next = 'M'
     const path = s.values.map((n, i) => {
       if (n === undefined) { next = 'M'; return '' }
-      const x = dates.length === 1 ? 320 : 8 + 624 * i / (dates.length - 1)
+      const x = chartX(i, dates.length)
       const y = high === low ? 90 : 170 - 160 * (n - low) / (high - low)
       const point = next + x + ',' + y + 'l0.01,0'
       next = 'L'
@@ -205,6 +211,12 @@ const chart = computed(() => {
 })
 watch(chart, () => { cursor.value = undefined })
 const point = computed(() => cursor.value ?? chart.value.dates.length - 1)
+const cursorX = computed(() => chartX(point.value, chart.value.dates.length))
+function choosePoint(event: MouseEvent) {
+  const { left, width } = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+  const fraction = ((event.clientX - left) * 640 / width - 8) / 624
+  cursor.value = Math.round(Math.max(0, Math.min(1, fraction)) * (chart.value.dates.length - 1))
+}
 const playerEvents = shallowRef<WorldEvent[]>([])
 watch([active, tab, primary, () => props.snapshot, revision], async (_, __, cleanup) => {
   playerEvents.value = []
@@ -219,7 +231,7 @@ watch([active, tab, primary, () => props.snapshot, revision], async (_, __, clea
 })
 const monthPositions = computed(() => {
   const dates = chart.value.dates
-  return new Map(dates.map((date, i) => [date.slice(0,7), 8 + 624 * i / Math.max(1, dates.length - 1)]))
+  return new Map(dates.map((date, i) => [date.slice(0,7), chartX(i, dates.length)]))
 })
 function plot(events: WorldEvent[]) {
   return events.flatMap(e => {
@@ -258,19 +270,26 @@ function format(n?: number) {
     <dialog ref="dialog" class="journal" :data-section="tab" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
       <template v-if="mounted">
         <header>
-          <div><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small><h2 id="journal-title">World journal</h2></div>
+          <div class="mast"><h2 id="journal-title">World journal</h2><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small></div>
           <button aria-label="Close journal" @click="dialog?.close()">Close</button>
         </header>
-        <div class="controls">
-          <button :aria-pressed="tab === 'news'" @click="tab = 'news'">Newspaper</button>
-          <button :aria-pressed="tab === 'compare'" @click="tab = 'compare'">Compare &amp; trends</button>
-          <button :aria-pressed="tab === 'ranks'" @click="tab = 'ranks'">Rankings</button>
-          <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
-          <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
-          <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
-            <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-          </select>
-          <button v-if="!snapshot" @click="through = ''; tab === 'ranks' ? refresh() : revision++">Refresh</button>
+        <div class="journal-bar">
+          <nav aria-labelledby="journal-title">
+            <button :aria-pressed="tab === 'news'" @click="tab = 'news'">Newspaper</button>
+            <button :aria-pressed="tab === 'compare'" @click="tab = 'compare'">Compare &amp; trends</button>
+            <button :aria-pressed="tab === 'ranks'" @click="tab = 'ranks'">Rankings</button>
+            <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
+            <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
+          </nav>
+          <div class="journal-tools">
+            <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
+              <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+            </select>
+            <button v-else class="ranking-tools-toggle" :aria-expanded="rankingToolsOpen" @click="rankingToolsOpen = !rankingToolsOpen">
+              {{ rankingToolsOpen ? 'Close tools' : 'Ranking tools' }}
+            </button>
+            <button v-if="!snapshot" @click="through = ''; tab === 'ranks' ? refresh() : revision++">Refresh</button>
+          </div>
         </div>
         <section v-if="traceId" aria-label="Chain of events">
           <button @click="traceId = ''">← Back</button>
@@ -288,7 +307,7 @@ function format(n?: number) {
         </section>
         <KeepAlive>
           <CountryRankings
-            v-if="active && tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError"
+            v-if="active && tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError" :tools-open="rankingToolsOpen"
             :records="records" :organization="organization" @map="dialog?.close();emit('map',$event)" @refresh="refresh()" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
           />
         </KeepAlive>
@@ -304,7 +323,7 @@ function format(n?: number) {
             <p v-else>No society report is available for this date.</p>
           </section>
           <section v-else-if="tab === 'news'" v-show="!traceId" :aria-busy="busy">
-            <div class="controls">
+            <div class="controls edition-date">
               <select v-model="days" aria-label="Edition length">
                 <option :value="1">Daily</option><option :value="7">Weekly</option><option :value="31">31 days</option>
               </select>
@@ -313,8 +332,8 @@ function format(n?: number) {
                 @change="through = ($event.target as HTMLInputElement).value"
               ></label>
               <label><input v-model="local" type="checkbox"> Only {{ name(primary) }}</label>
+              <span>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</span>
             </div>
-            <p>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</p>
             <p v-if="!edition.total">No reports in this edition. Try a longer interval or a different day.</p>
             <div v-if="!page && edition.sections.length" class="headlines">
               <button v-for="s of edition.sections" :key="s.name" @click="trace(s.lead.id)">
@@ -339,8 +358,8 @@ function format(n?: number) {
             </div>
           </section>
           <section v-else :aria-busy="busy">
-            <div class="controls">
-              <select v-model="partner" aria-label="Compare with">
+            <div class="controls chart-controls">
+              <select v-model="partner" :aria-label="prefs.language === 'cs' ? t('Comparison country') : 'Compare with'">
                 <option value="">Compare with…</option>
                 <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
               </select>
@@ -370,35 +389,35 @@ function format(n?: number) {
             <p v-else-if="!chart.available">No comparable values yet. Annual comparisons require a full year of history and indexing requires a positive starting value.</p>
             <template v-else>
               <div class="chart">
-                <div class="legend">
-                  <strong v-for="line in chart.lines" :key="line.name">{{ line.name }} · {{ format(line.values[point]) }}</strong>
+                <div class="series-key">
+                  <strong v-for="(line, i) in chart.lines" :key="line.name" :class="{ secondary: i === 1 }">{{ line.name }} · {{ format(line.values[point]) }}</strong>
+                  <time :datetime="chart.dates[point]">{{ chart.dates[point] }}</time>
                 </div>
-                <small v-if="chart.dates.length === 1">{{ chart.dates[0] }}</small>
-                <template v-else>
+                <template v-if="chart.dates.length > 1">
                   <small>{{ format(chart.high) }}</small>
-                  <svg viewBox="0 0 640 180" role="img" :aria-label="t(metrics[metric]) + ' · ' + t('By publication date')">
-                    <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="#ecbb74" cy="170" @click="trace(e.id)">
+                  <svg viewBox="0 0 640 180" role="img" :aria-label="t(metrics[metric]) + ' · ' + t('By publication date')" @click="choosePoint">
+                    <path d="M8 10H632M8 90H632M8 170H632" stroke="var(--line)" />
+                    <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="var(--gold)" cy="170" @click.stop="trace(e.id)">
                       <title>{{ e.title }}</title>
                     </circle>
-                    <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
+                    <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="var(--ok)" @click.stop="trace(e.id)">
                       <title>{{ e.date }} · {{ e.title }}</title>
                     </circle>
-                    <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
                     <path
-                      v-for="line in chart.lines" :key="line.name" v-memo="[line.path]" :d="line.path" fill="none" stroke="currentColor"
+                      v-for="(line, i) in chart.lines" :key="line.name" :class="{ secondary: i === 1 }" :d="line.path" fill="none" stroke="currentColor"
                       stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
                     />
                     <line
-                      v-if="chart.dates.length > 1" :x1="8 + point * 624 / (chart.dates.length - 1)" :x2="8 + point * 624 / (chart.dates.length - 1)"
-                      y1="8" y2="172" stroke="#92a7b3" stroke-dasharray="4 4"
+                      :x1="cursorX" :x2="cursorX"
+                      y1="8" y2="172" stroke="var(--muted)" stroke-dasharray="4 4"
                     />
                   </svg>
-                  <small>{{ format(chart.low) }} · {{ chart.dates[point] }}</small>
+                  <small>{{ format(chart.low) }}</small>
                   <input
-                    v-if="chart.dates.length > 1" type="range" min="0" :max="chart.dates.length - 1" :value="point"
+                    type="range" min="0" :max="chart.dates.length - 1" :value="point"
                     aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
                   >
-                  <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
+                  <div class="date-range">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
                 </template>
               </div>
               <details v-if="markers.length">
@@ -461,33 +480,51 @@ function format(n?: number) {
 </template>
 
 <style scoped>
-dialog { width: min(840px, 96vw); max-width: 96vw; max-height: 92dvh; padding: 0 20px 20px; border: 1px solid #526775; border-radius: 12px; background: var(--panel); color: var(--text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-dialog.wide { width: min(1050px, 96vw); }
-.headlines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px,100%),1fr)); gap: 6px; margin: 14px 0; }
+dialog { width: min(1020px, 96vw); max-width: 96vw; max-height: 95dvh; line-height: 1.5; overflow-wrap: anywhere; overscroll-behavior: contain; scroll-padding-top: 70px; }
+dialog.wide, dialog[data-section=news] { width: min(1240px, 96vw); }
+.headlines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%),1fr)); margin: 10px 0; }
 .headlines button { text-align: left; padding: 10px; white-space: normal; }
 .headlines small { color: var(--mint); display: block; margin-bottom: 4px; }
-.chart input { width: 100%; accent-color: var(--mint); }
-dialog::backdrop { background: #041019bc; }
-header, .controls, .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-header, .legend { justify-content: space-between; }
-header { position: sticky; top: 0; background: var(--panel); padding: 16px 0; border-bottom: 1px solid var(--line); z-index: 1; }
-.controls { margin: 12px 0; }
+header, .journal-bar, .date-range { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header { position: sticky; top: 0; z-index: 3; }
+header > button { flex: none; white-space: nowrap; }
+.mast { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; column-gap: 16px; }
+.journal-bar { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+nav { display: flex; overflow-x: auto; scrollbar-width: thin; }
+nav button { flex: none; min-height: 42px; }
+.journal-tools, .controls, .series-key { display: flex; align-items: center; gap: 8px; }
+.journal-tools { min-width: 0; }
+.ranking-tools-toggle { display: none; }
+.journal-tools select { width: 220px; }
+.controls, .series-key { flex-wrap: wrap; }
+.controls { margin: 8px 0; }
+.controls label { display: flex; align-items: center; gap: 5px; }
+.edition-date span { color: var(--muted); font-size: 13px; margin-left: auto; }
+.chart-controls select { flex: 1 1 150px; }
+.chart-controls select:nth-child(2) { flex: 2 1 240px; }
 select, input { max-width: 100%; }
 select { min-width: 0; }
-input[type=date] { background: var(--raised); padding: 6px; border: 1px solid var(--line); border-radius: 5px; }
-button[aria-pressed=true] { background: #28443e; border-color: #609c8c; color: var(--mint); }
+input[type=date] { background: var(--raised); padding: 5px; border: 1px solid var(--line); }
 section[aria-busy=true] { opacity: .65; }
 article { border-top: 1px solid var(--line); padding: 14px 0; }
-small, p, dt { color: #b6c6d0; }
 p { margin: 4px 0 8px; }
 h3 { font-size: 18px; }
 article:first-of-type h3 { font-size: 22px; }
 h3 button { color: var(--text); text-align: left; padding: 0; font-weight: 650; border: none; background: none; }
 h3 button:hover { color: var(--mint); text-decoration: underline; }
-.chart { background: #101c25; padding: 12px 16px; border-radius: 8px; font-variant-numeric: tabular-nums; }
-svg { display: block; width: 100%; max-height: 200px; }
-strong, path:nth-child(2) { color: var(--mint); }
-strong:nth-child(2), path:nth-child(3), .pressure { color: var(--gold); }
+.chart { background: var(--raised); padding: 10px 12px; border-block: 1px solid var(--line); }
+.chart input { width: 100%; margin: 0; cursor: pointer; }
+.series-key { gap: 4px 20px; margin-bottom: 4px; }
+.series-key time { margin-left: auto; color: var(--muted); }
+.series-key strong::before { content: ''; display: inline-block; vertical-align: middle; width: 24px; border-top: 3px solid; margin-right: 6px; }
+.series-key .secondary::before { border-top-style: dashed; }
+.date-range { color: var(--muted); font-size: 12px; }
+.chart svg { display: block; width: 100%; cursor: crosshair; }
+.chart svg :is(path,line) { pointer-events: none; }
+.chart circle { cursor: pointer; }
+strong, .chart svg { color: var(--mint); }
+.chart .secondary { color: var(--ok); stroke-dasharray: 8 4; }
+.pressure { color: var(--gold); }
 .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
 .profiles article h3 { font-size: 18px; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
@@ -498,5 +535,21 @@ article { content-visibility: auto; contain-intrinsic-block-size: auto 96px; }
 tbody tr { height: var(--row-height); white-space: nowrap; }
 table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
 th, td { padding: 5px; }
-@media (max-width: 540px) { dialog { padding: 0 12px 12px; font-size: 13px; } .controls select { flex: 1 1 140px; } }
+@media (max-width: 860px) {
+  .journal-bar { flex-wrap: wrap; gap: 0; }
+  .journal-tools { flex: 1 1 220px; justify-content: flex-end; padding-block: 4px; }
+  .journal-tools select { flex: 1; }
+  .edition-date span { margin-left: 0; }
+  .chart-controls select { flex: 1 1 40%; }
+}
+@media (max-width: 680px) {
+  .ranking-tools-toggle { display: block; margin-right: auto; }
+  .chart { padding: 8px; }
+  .chart-controls select, .controls label { flex: 1 1 auto; }
+  .chart-controls select { width: 100%; }
+  .chart-controls select:last-of-type { width: 40%; }
+  .headlines { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(78%, 245px); overflow-x: auto; scroll-snap-type: x proximity; }
+  .headlines button { scroll-snap-align: start; }
+  .journal-tools button, select, header button, .controls label, input[type=date] { min-height: 42px; }
+}
 </style>
