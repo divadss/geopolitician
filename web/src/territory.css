@@ -8,22 +8,22 @@
 }
 .territory-icon { flex: none; display: block; }
 .territory-header {
-  gap: 5px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
   padding-block: 9px 5px;
-  grid-template-columns: minmax(0, 1fr);
 }
+/* Keep the range in the same flex row throughout a resize. Switching layout
+   modes during a drag breaks pointer capture in Chromium. */
+.territory-header .panel-sizing { flex: 0 0 100%; min-width: 0; }
+.territory-header .inspector-heading, .territory-header .territory-tools { flex: 1 1 100%; min-width: 0; }
 /* Keep tools beside short names, but give long names their own line. */
 @container (min-width: 520px) {
-  .territory-header {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: 12px;
-    padding-inline-end: calc(var(--inspector-padding) + 52px);
-  }
-  .territory-header .panel-sizing { flex-basis: 100%; padding-inline-end: 0; }
-  .territory-header .inspector-heading { flex: 1 1 max-content; padding-inline-end: 0; }
-  .territory-header .territory-tools { flex: 1 1 290px; }
+  .territory-header { padding-inline-end: calc(var(--inspector-padding) + 56px); }
+  .territory-header .panel-sizing { padding-inline-end: 0; }
+  .territory-header .inspector-heading { flex-basis: max-content; padding-inline-end: 0; }
+  .territory-header .territory-tools { flex-basis: 290px; }
 }
 .territory-header .flag { width: 42px; height: 32px; }
 .territory-header .territory-title { gap: 10px; min-height: 45px; }

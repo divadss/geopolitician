@@ -1931,7 +1931,21 @@ function frame(id: string, panelWidth: number, click?: { x: number }) {
   }
   const point = entry.region ?? entry.country
   const { x, y } = area.project(point)
-  if (x > 92 && x < free - 96 && y > 135 && y < area.height - 96) return
+  const clearY = y > 135 && y < area.height - 96
+  if (x > 92 && x < free - 96 && clearY) {
+    // A previous selection may still be sliding behind the inspector.
+    if (map.isMoving()) map.stop()
+    return
+  }
+  // When the whole world fits, bring the selection into the middle half of
+  // the available map. Recentering every time can cross the date line and
+  // request a second copy of the same tiles when switching continents.
+  if (512 * 2 ** map.getZoom() <= area.width) {
+    const targetX = Math.max(free / 4, Math.min(x, free * 3 / 4))
+    const targetY = clearY ? y : area.height / 2 + 22
+    map.panBy([x - targetX, y - targetY], { duration: reducedMotion() ? 0 : 280 })
+    return
+  }
   map.easeTo({ center: [area.longitude(point), point.latitude], offset: [-panelWidth / 2, 22],
     duration: reducedMotion() ? 0 : 280 })
 }
