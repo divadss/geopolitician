@@ -20,16 +20,16 @@ public sealed partial class WorldIntegrationTests
         ];
         if (reverse) options.Reverse();
         var fronts = new Dictionary<string, int> { ["north"] = 3 };
-        SecuritySimulation.PrioritizeBorders(options, 0, "C", fronts);
+        Assert.Equal(3, SecuritySimulation.PrioritizeBorders(options, 0, "C", fronts));
         Assert.Equal(["C", "B", "E", "F", "D", "A"], options.Select(o => o.Region));
         // An unsuccessful first attempt leaves the next local crossing viable.
         // Once the eastern operation starts, the west becomes the open flank.
         fronts["east"] = 1;
-        SecuritySimulation.PrioritizeBorders(options, 3, "C", fronts);
+        Assert.Equal(1, SecuritySimulation.PrioritizeBorders(options, 3, "C", fronts));
         Assert.Equal(["C", "B", "E", "D", "F", "A"], options.Select(o => o.Region));
         // The bilateral planner still favours an untried approach.
         var bilateral = options.Where(o => o.Host == "north").Select(o => o with { Staged = false }).ToList();
-        SecuritySimulation.PrioritizeBorders(bilateral, 0, null, null);
+        Assert.Equal(0, SecuritySimulation.PrioritizeBorders(bilateral, 0, null, null));
         Assert.Equal(["A", "B", "C"], bilateral.Select(o => o.Region));
     }
 
@@ -51,7 +51,20 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(BilateralDiplomacy.Key("A", "B"), held);
         Assert.DoesNotContain(BilateralDiplomacy.Key("A", b), held);
         Assert.Null(SecuritySimulation.RestrictedBorders(war, false, false));
+        Assert.True(CeasefireNegotiations.Between(war, a, b));
+        Assert.True(CeasefireNegotiations.Between(war, b, a));
+        Assert.False(CeasefireNegotiations.Between(war, "A", b));
+        var own = front with { Id = "own", LocalParties = null, Administrator = "B", CeasefireUntil = null };
+        var mixed = war with { Battles = [front, own] };
+        Assert.False(CeasefireNegotiations.CoversFronts(mixed));
+        Assert.False(CeasefireNegotiations.CoversFronts(mixed, "A"));
+        Assert.True(CeasefireNegotiations.CoversFronts(mixed, b));
+        Assert.True(CeasefireNegotiations.CoversFronts(mixed with { Battles = [front, own with { ClosedOn = date }] }));
+        var closed = war with { Battles = [front with { ClosedOn = date }] };
+        Assert.False(CeasefireNegotiations.CoversFronts(closed));
+        Assert.False(CeasefireNegotiations.Between(closed, a, b));
         var resumed = war with { Battles = [front with { CeasefireUntil = null }] };
+        Assert.False(CeasefireNegotiations.Between(resumed, b, a));
         Assert.Empty(SecuritySimulation.RestrictedBorders(resumed, true, false)!);
         Assert.Equal(BilateralDiplomacy.Key("A", "B"), Assert.Single(SecuritySimulation.RestrictedBorders(resumed, true, true)!));
         var frozen = history with { Strategy = new(date, [], [], FrozenSince: date) };
@@ -332,6 +345,45 @@ public sealed partial class WorldIntegrationTests
         var withdrawn = strategy with { Members = strategy.Members.RemoveAt(strategy.Members.Length - 1) };
         Assert.Null(WarStrategyCalendar.Mandate(withdrawn, "guest", active: true));
         Assert.Same(returned, WarStrategyCalendar.Mandate(strategy, "guest", active: true));
+    }
+
+    [Fact]
+    public void FullCeasefireCoversNewDispatchesAndSeaContactOnlyWithinTheAgreedEpisode()
+    {
+        var date = Scenario.Start.AddDays(40);
+        var start = date.AddDays(-30);
+        var campaign = new OverseasCampaign("fleet", "B", ["A", "C"], [], ["A", "B"]) { Destination = "coast" };
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, start, null, null, "", [],
+            Initiator: "A", Campaign: campaign);
+        var offer = new CeasefireOffer(Guid.Empty, war.Id, start, "A", "B", 7, date.AddDays(-2), date.AddDays(1),
+            date.AddDays(-1), true, date, date.AddDays(7), date);
+        Assert.False(CeasefireNegotiations.General(war, [offer], date.AddDays(-1)));
+        Assert.True(CeasefireNegotiations.General(war, [offer], date));
+        Assert.True(CeasefireNegotiations.General(war, [offer], date.AddDays(6)));
+        Assert.False(CeasefireNegotiations.General(war, [offer], date.AddDays(7)));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { RegionId = "coast" }], date));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { VoidedOn = date }], date));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { ImplementedOn = null }], date));
+        Assert.False(CeasefireNegotiations.General(war with { WarSince = date }, [offer], date));
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var calendar = new OverseasCalendar(Scenario);
+        var next = calendar.Contact([war], [], date, [], events, [offer]);
+        Assert.Empty(next[0].Campaign!.Engaged);
+        Assert.Empty(events);
+
+        MovementDay Traffic(params DisputeState[] wars) => new(Scenario, new([], [.. wars], CeasefireOffers: [offer]),
+            new Dictionary<string, CountryState>(), date, null, null);
+        var paused = Traffic(war);
+        Assert.False(paused.CanDispatch(campaign, "A"));
+        Assert.False(paused.CanDispatch(campaign, "B"));
+        // The same shipping pool also serves a different, continuing war.
+        var other = war with { Id = "other", SideA = "C", Initiator = "C" };
+        foreach (var day in new[] { Traffic(war, other), Traffic(other, war) })
+        {
+            Assert.False(day.CanDispatch(campaign, "A"));
+            Assert.True(day.CanDispatch(campaign, "C"));
+            Assert.True(day.CanDispatch(campaign, "B"));
+        }
     }
 
     [Fact]

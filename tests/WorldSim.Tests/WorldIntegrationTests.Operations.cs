@@ -253,6 +253,45 @@ public sealed partial class WorldIntegrationTests
         Assert.InRange(orders.Sum(o => o.People), 1, 10000 - (int)Math.Ceiling(plan.Reserve * 10000));
     }
 
+    [Theory]
+    [InlineData("IRQ", "IQ-BG", "IQ-BA", "KW-JA", "KW-FA")]
+    [InlineData("IND", "IN-PB", "IN-RJ", "PK-PB", "PK-SD")]
+    public void TwoFrontsReceiveTheirTransportSharesBeforeUsingSpareCapacity(
+        string country, string west, string east, string first, string second)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var network = new FormationNetwork([new(west, first), new(east, second)]);
+        var deployments = new FormationDeployments(Scenario, network);
+        var a = new FormationFront("first", first, country, .5, false, true);
+        var b = new FormationFront("second", second, country, .5, false, true);
+        var force = state.Defense.Single(d => d.CountryId == country) with
+        {
+            ActivePersonnel = 2000,
+            ApprovedMonthlyBudget = 500,
+            Deployment = new(0, 0, 0, 2000, []),
+            Operations = new(world.Date, .25, [
+                new(a.BattleId, first, true, 90, 50, 50, "Deploy", false, false, .5, null),
+                new(b.BattleId, second, false, 70, 50, 50, "Deploy", false, false, .5, null)])
+        };
+        (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000)
+        {
+            var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var units = ImmutableArray.CreateBuilder<ArmyFormation>();
+            units.Add(new("heavy", west, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Mechanized));
+            units.Add(new("light", east, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Infantry));
+            var orders = deployments.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
+                slots, day.Date, f => f == b ? secondNeed : 1000, support: support);
+            Assert.True(orders.Sum(o => o.People * DeploymentLogistics.Load(units[o.Index])) <= slots + 1e-7);
+            Assert.True(orders.Sum(o => o.People) <= support);
+            return (orders.Where(o => o.Front == a).Sum(o => o.People), orders.Where(o => o.Front == b).Sum(o => o.People));
+        }
+        Assert.Equal((230, 300), March(690, 2000));
+        Assert.Equal((160, 160), March(690, 320));
+        Assert.Equal((750, 750), March(2250, 2000));
+        Assert.Equal((437, 30), March(690, 2000, 30));
+    }
+
     [Fact]
     public void OperationPlannerWithdrawalRequiresAnExitAndProtectsTheHomeFront()
     {

@@ -22,8 +22,16 @@ internal sealed partial class ConflictRecoveryCalendar
             x.Item.DueOn > date).GroupBy(x => x.Item.WarId))
         {
             var war = state.Disputes.FirstOrDefault(w => (w.ActiveWarId ?? w.Id) == group.Key);
-            if (war == null) continue;
-            var peace = war.PeaceOn <= date;
+            var peace = war?.PeaceOn <= date;
+            if (war == null)
+            {
+                // A renewed dispute has a new episode. Its fighting must not
+                // delay the release of prisoners covered by the earlier peace.
+                war = state.Disputes.FirstOrDefault(w => w.EarlierWars?.Any(e =>
+                    e.Id == group.Key && e.EndedOn <= date) == true);
+                if (war == null) continue;
+                peace = true;
+            }
             if (peace)
             {
                 // The episode, not today's coalition roster, identifies the
@@ -67,7 +75,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 return true;
             }
         }
-        return result?.ToImmutable() ?? cohorts;
+        return result?.DrainToImmutable() ?? cohorts;
     }
 
     private static void Release(ImmutableArray<ServiceRecoveryCohort>.Builder result,

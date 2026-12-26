@@ -43,27 +43,39 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return result;
     }
 
-    private StationRegister? navalRegister;
-    private Dictionary<string, Station[]>? navalSites;
-    internal Station[] NavalSites(StationRegister? register, string country)
+    private sealed record NavalIndex(StationRegister Register, DateOnly On, Dictionary<string, Station[]> Sites);
+    private NavalIndex? navalIndex;
+    internal Station[] NavalSites(StationRegister? register, string country, DateOnly on)
     {
         if (register == null) return [];
-        if (!ReferenceEquals(register, navalRegister))
+        var index = Volatile.Read(ref navalIndex);
+        if (index == null || !ReferenceEquals(register, index.Register) || index.On != on)
         {
-            navalSites = register.Sites.Where(s => s.Branch == MilitaryBranch.Navy && s.Permanent + s.Temporary > 0)
-                .GroupBy(s => s.Country).ToDictionary(g => g.Key, g => g.ToArray());
-            navalRegister = register;
+            index = new(register, on, NavalAccess(register, Controllers, on, state));
+            Volatile.Write(ref navalIndex, index);
         }
-        return navalSites!.GetValueOrDefault(country) ?? [];
+        return index.Sites.GetValueOrDefault(country) ?? [];
     }
 
-    internal static bool NavalAccess(StationRegister register, Station site, DateOnly on, bool matchHost)
+    // A treaty with a former host gives no access under the new administration.
+    // Check eligibility once for the register, then use it for all fronts and raids.
+    internal static Dictionary<string, Station[]> NavalAccess(StationRegister register,
+        IReadOnlyDictionary<string, string> controllers, DateOnly on, SecurityState? security = null)
     {
-        if (site.Host == site.Country) return true;
+        var permits = new HashSet<(string Guest, string Host, string Region)>();
         foreach (var agreement in register.Agreements)
-            if (agreement.Guest == site.Country && (!matchHost || agreement.Host == site.Host) &&
-                agreement.Region == site.Region && agreement.Allows(MilitaryBranch.Navy, on)) return true;
-        return false;
+            if (agreement.Allows(MilitaryBranch.Navy, on))
+                permits.Add((agreement.Guest, agreement.Host, agreement.Region));
+        WarOpposition? opposition = null;
+        bool Friendly(Station site) => site.Host == site.Country ||
+            permits.Contains((site.Country, site.Host, site.Region)) && (security == null ||
+                (opposition ??= new WarOpposition(security, on)).Since(site.Country, site.Host) == null);
+        return register.Sites.Where(s => s.Branch == MilitaryBranch.Navy && s.Condition > 0 &&
+                s.Status is "Active" or "Temporary" && s.Permanent + s.Temporary > 0 &&
+                controllers.GetValueOrDefault(s.Region, s.Host) == s.Host &&
+                security?.BufferRegions?.Contains(s.Region) != true &&
+                security?.ContestedControl?.Any(r => r.RegionId == s.Region) != true && Friendly(s))
+            .GroupBy(s => s.Country).ToDictionary(g => g.Key, g => g.ToArray());
     }
 
     internal JointLogistics Joint { get; } = new();
@@ -145,6 +157,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
 
     internal DateOnly Date => date;
+    internal bool GeneralCeasefire(DisputeState war) => CeasefireNegotiations.General(war, state.CeasefireOffers, date);
     private HashSet<string>? _paused;
     private HashSet<(string Actor, string Key)>? _withdrawn;
 
@@ -157,29 +170,46 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         if (_paused == null)
         {
             _paused = [];
+            ILookup<string, DisputeState>? operating = null;
+            bool Halted(DisputeState war) => WarStrategyCalendar.Paused(war) || war.Surrender != null || GeneralCeasefire(war);
+            void Hold(OverseasCampaign expedition, string id)
+            {
+                _withdrawn ??= [];
+                _withdrawn.Add((id, expedition.Id));
+                foreach (var order in expedition.Commands ?? [])
+                    if (order.Dispatch != null) _withdrawn.Add((id, order.Dispatch));
+            }
             foreach (var war in state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null))
             {
-                var paused = WarStrategyCalendar.Paused(war) || war.Surrender != null;
+                var paused = Halted(war);
                 if (!paused && war.Chronicle?.Strategy is { } strategy)
                     foreach (var member in strategy.Members)
                     {
                         if (member.Left != null || member.Consent is not { Permitted: false }) continue;
                         _withdrawn ??= [];
-                        if (war.Campaign is { } expedition)
-                        {
-                            _withdrawn.Add((member.Country, expedition.Id));
-                            foreach (var order in expedition.Commands ?? [])
-                                if (order.Dispatch != null) _withdrawn.Add((member.Country, order.Dispatch));
-                        }
+                        if (war.Campaign is { } expedition) Hold(expedition, member.Country);
                         foreach (var front in war.Battles)
                             if (front.ClosedOn == null && front.Administrator != member.Country)
                                 _withdrawn.Add((member.Country, front.Id));
                     }
-                if (paused && war.Campaign != null)
+                if (paused && war.Campaign is { } campaignAtRest)
                 {
-                    _paused.Add(war.Campaign.Id);
-                    foreach (var o in war.Campaign.Commands ?? [])
-                        if (o.Dispatch != null) _paused.Add(o.Dispatch);
+                    // A shared fleet can serve several independent wars. An
+                    // agreement in one cannot ground every other signatory.
+                    operating ??= state.Disputes.Where(w => w.Campaign != null && w.WarSince != null &&
+                        w.PeaceOn == null && !Halted(w)).ToLookup(w => w.Campaign!.Id);
+                    var ongoing = operating[campaignAtRest.Id];
+                    if (!ongoing.Any())
+                    {
+                        _paused.Add(campaignAtRest.Id);
+                        foreach (var o in campaignAtRest.Commands ?? [])
+                            if (o.Dispatch != null) _paused.Add(o.Dispatch);
+                    }
+                    else
+                    {
+                        foreach (var country in campaignAtRest.Initiators.Concat(campaignAtRest.Allies).Append(campaignAtRest.Defender))
+                            if (war.Involves(country) && !ongoing.Any(w => w.Involves(country))) Hold(campaignAtRest, country);
+                    }
                 }
                 foreach (var battle in war.Battles)
                     if (battle.ClosedOn == null && (paused || battle.CeasefireUntil != null)) _paused.Add(battle.Id);
@@ -373,19 +403,39 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return _depots[country];
     }
 
-    private readonly Dictionary<string, long> _traffic = Traffic(state);
+    private readonly Dictionary<(string, string, MilitaryBranch), long>? _traffic =
+        scenario.GlobalCalibration ? Traffic(state) : null;
     private ILookup<string, string>? _controlled;
     public IReadOnlyDictionary<string, string> Controllers { get; } = ArmyFormations.Controllers(state);
     public HashSet<string> Contested { get; } = (state.ContestedControl ?? [])
         .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
 
-    private static Dictionary<string, long> Traffic(SecurityState state)
+    // Columns on different approaches out of the same region do not all use
+    // the same road. Opposing directions on one leg share its right of way.
+    // MarchBoard and the terminal accounts still cap shared facilities.
+    private static (string, string, MilitaryBranch) Corridor(string from, string to, MilitaryBranch branch)
     {
-        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
+        if (branch == MilitaryBranch.Joint) branch = MilitaryBranch.Land;
+        return string.CompareOrdinal(from, to) <= 0 ? (from, to, branch) : (to, from, branch);
+    }
+
+    private static string NextStop(ArmyFormation group, FormationMovement movement)
+    {
+        var index = movement.LegIndex;
+        return movement.Route is { } path && index >= 0 && index < path.Length - 1 && path[index] == group.RegionId
+            ? path[index + 1] : movement.DestinationRegionId;
+    }
+
+    private static Dictionary<(string, string, MilitaryBranch), long> Traffic(SecurityState state)
+    {
+        var counts = new Dictionary<(string, string, MilitaryBranch), long>();
         foreach (var force in state.Defense)
             foreach (var group in force.Composition?.Formations ?? [])
-                if (group.Movement is not null)
-                    counts[group.RegionId] = checked(counts.GetValueOrDefault(group.RegionId) + group.Personnel);
+            {
+                if (group.Movement is not { } movement || group.Personnel <= 0) continue;
+                var key = Corridor(group.RegionId, NextStop(group, movement), group.Branch);
+                counts[key] = checked(counts.GetValueOrDefault(key) + group.Personnel);
+            }
         return counts;
     }
 
@@ -416,19 +466,27 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     private Dictionary<string, TerminalActivity>? activityByTerminal;
 
-    public double Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
+    internal static double WithFatigue(double pace, double fatigue) =>
+        Math.Clamp(pace * (1 - fatigue / 200), .15, 1);
+
+    public (double Today, double Seasonal) Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
         string? departure = null, double? fatigue = null)
     {
-        if (!scenario.GlobalCalibration) return 1;
+        if (!scenario.GlobalCalibration) return (1, 1);
         var winter = Math.Max(0, Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365.25) * Math.Sign(latitude));
         // Reproducible regional weather, independent of iteration order and process hash randomization.
+        const double penalty = .22;
+        const int interval = 11;
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
-        var weather = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60) - (seed % 11 == 0 ? .22 : 0);
-        // Traffic is the morning census. A column reaching a second leg
-        // during the day was not counted at this new departure station.
+        var season = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60);
+        var weather = season - (seed % interval == 0 ? penalty : 0);
+        // A column that has turned onto a new leg or rerouted since the
+        // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
-        var others = Math.Max(0, _traffic.GetValueOrDefault(from) - (from == group.RegionId ? group.Personnel : 0));
+        var corridorLoad = _traffic!.GetValueOrDefault(Corridor(from, next, group.Branch));
+        var included = from == group.RegionId && group.Movement is { } movement && NextStop(group, movement) == next;
+        var others = Math.Max(0, corridorLoad - (included ? group.Personnel : 0));
         var congestion = 1 / (1 + others / 50_000d + Math.Sqrt(group.Personnel / 100_000d));
         if (terminal is not null)
         {
@@ -440,8 +498,11 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             congestion *= (1 - .35 * Math.Clamp(load, 0, 1)) * (1 - (losses?.GetValueOrDefault(terminal.RegionId) ?? 0));
         }
         var network = 1 - Math.Max(Disruption(from)?.Transit ?? 0, Disruption(next)?.Transit ?? 0);
-        return Math.Clamp(network * (1 - .42 * BridgeDamage(next)) * weather * congestion * (.55 + .45 * funding) *
-            (1 - (fatigue ?? group.Fatigue) / 200), .15, 1);
+        var roads = network * (1 - .42 * BridgeDamage(next));
+        double Speed(double conditions) => roads * conditions * congestion * (.55 + .45 * funding);
+        // Use the incidence of storms for planning. Today's weather affects
+        // actual progress once, without predicting any future weather draw.
+        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - penalty / interval));
     }
 
     // Passenger-less freight ports still have berth time. A small landing

@@ -50,8 +50,11 @@ internal static class CampaignCommand
         if (force?.Deployment == null) return true;
         var plan = force.Deployment.Theatres.FirstOrDefault(t => t.War == ForcePlanning.Key(war));
         if (plan == null) return true;
-        var open = war.Battles.Where(b => b.ClosedOn == null && !b.Suspended && b.Line != null).ToArray();
-        var needed = open.Sum(b => b.Line!.WidthKm) * 12 + 1200;
+        var width = 0d;
+        foreach (var battle in war.Battles)
+            if (battle.ClosedOn == null && !battle.Suspended && battle.Line != null &&
+                WarEffort.Commands(war, battle, force.CountryId)) width += battle.Line.WidthKm;
+        var needed = width * 12 + 1200;
         var free = plan.Allocated - plan.Waiting - plan.Travelling;
         return free >= needed && plan.Exhaustion < 75 && force.Stores?.Availability is not < .35;
     }

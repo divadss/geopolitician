@@ -212,6 +212,37 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void DeckCrewsCannotLaunchFightersFromTheRepairQueue()
+    {
+        var world = new WorldEngine(Scenario).Create();
+        var state = world.Security!;
+        var aviation = new CarrierAviation(Scenario, Scenario.Security!);
+        var fleets = state.Defense.Where(f => f.Composition?.CarrierAirGroups?.Any(g => g.Fighters > 0) == true)
+            .Take(2).ToArray();
+        Assert.Equal(2, fleets.Length);
+        foreach (var force in fleets)
+        {
+            var total = EquipmentRoster.DetailedAt(Scenario.Security!, force.CountryId, world.Date, force)
+                .Where(e => e.Category == EquipmentCategory.Aircraft).Sum(e => e.Count ?? 0);
+            var grounded = force with
+            {
+                FieldInventory = [new(EquipmentCategory.Aircraft, world.Date, 0, total, 0, 0, 0, 0, 0, 0)]
+            };
+            var blocked = aviation.Update(state with { Defense = [grounded] }, world.Date, advance: true);
+            var deck = blocked.Defense.Single().Composition!.CarrierAirGroups!.Value;
+            Assert.NotEmpty(deck);
+            Assert.All(deck, group =>
+            {
+                Assert.Equal(0, group.Fighters);
+                Assert.Null(group.Flight);
+            });
+            var repaired = blocked.Defense.Single() with { FieldInventory = null };
+            var restored = aviation.Update(blocked with { Defense = [repaired] }, world.Date);
+            Assert.Contains(restored.Defense.Single().Composition!.CarrierAirGroups!.Value, g => g.Fighters > 0);
+        }
+    }
+
+    [Fact]
     public void NavalCalibrationRetiredDeckAircraftAreNotReplacedByLandFighters()
     {
         var world = new WorldEngine(Scenario).Create();

@@ -116,6 +116,9 @@ public sealed partial class WorldIntegrationTests
         {
             var budget = Assert.IsType<ForceBudget>(f.Deployment);
             Assert.InRange(budget.MovementUsed, 0, budget.MovementCapacity);
+            var committed = ArmyFormations.For(f.Composition!)
+                .Where(g => DeploymentLogistics.CommittedMission(g) != null).Sum(g => g.Personnel);
+            Assert.InRange(budget.Theatres.Sum(t => t.Assigned), 0, committed);
             Assert.Contains(budget.Theatres, t => t.Order is { DailyTons: > 0 } && t.Order.Approved < world.Date);
         });
         Assert.Contains(forces.SelectMany(f => f.DeploymentSupply?.Regions ?? []),

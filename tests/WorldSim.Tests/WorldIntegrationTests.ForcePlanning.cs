@@ -121,6 +121,39 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void CasualtiesReduceCommittedStrengthWithoutRefundingTheDeparturesOfTheDay()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var battle = new BattleState("sector", "north", "B", date, 0, 0, 0, 0, [0]);
+        var war = new DisputeState("war", "war", "A", "B", "", "", 0, 0, date, null, null, "", [battle]);
+        var column = new ArmyFormation("column", "south", MilitaryBranch.Land, 350,
+            new("north", date.AddDays(3), "march", MarchPurpose.Deployment, StartedOn: date),
+            Mission: new("sector", "north", false));
+        var line = new ArmyFormation("guard", "north", MilitaryBranch.Land, 100,
+            Mission: new("sector", "north", false));
+        var morning = new MilitaryCompositionState([], [], null, "test", default, Formations: [column, line]);
+        var force = new DefenseState("A", 450, null, 1, 60, Composition: morning)
+        {
+            Deployment = new(0, 0, 0, 450, [new("war", "Major", 450, 450, 0, [new("sector", 450)], 0, null)],
+                MovementCapacity: 1000)
+        };
+        var accounts = new ForcePlanning.Accounts(new([force], [war], []), date);
+        var after = force with
+        {
+            ActivePersonnel = 275,
+            Composition = morning with { Formations = [column with { Personnel = 200 }, line with { Personnel = 75 }] }
+        };
+        var balance = accounts.Close(after, null, morning).Deployment!;
+        var budget = Assert.Single(balance.Theatres);
+        Assert.Equal(275, budget.Assigned);
+        Assert.Equal(200, budget.Travelling);
+        Assert.Equal(75, budget.Front + budget.Second + budget.Reserve + budget.Rear);
+        Assert.Equal(DeploymentLogistics.Dispatched([column, line], date), balance.MovementUsed);
+        Assert.True(balance.MovementUsed > budget.Travelling);
+        Assert.Equal(450, budget.Allocated);
+    }
+
+    [Fact]
     public void SharedCampaignChargesOnlyItsOwnReportsAndRoundsEachFrontSeparately()
     {
         var date = new DateOnly(2000, 3, 10);

@@ -7,6 +7,12 @@ internal static class WarEffort
 {
     internal const string AwaitingForces = "One side lacks available participation";
 
+    // Staff capacity is national. The two local commanders own a regional
+    // front, even when other coalition forces supply or reinforce it.
+    internal static bool Commands(DisputeState war, BattleState battle, string country) =>
+        (battle.LocalParties?.SideA ?? war.SideA) == country ||
+        (battle.LocalParties?.SideB ?? war.SideB) == country;
+
     // A gap in physical contact does not cancel an existing field mandate.
     // Political suspensions and ceasefires still require a fresh decision.
     internal static bool Regrouping(BattleState battle) =>

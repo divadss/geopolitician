@@ -7,6 +7,39 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void LocalTruceDoesNotAddAWarWidePauseWhileOtherBattlesContinue()
+    {
+        var world = February.Value;
+        var date = world.Date.AddDays(1);
+        var h = new ConflictHistory(Scenario.Start, world.Date, "Open conflict", 25, 30, 2, 0, 10, 10, 15, [], []);
+        var primary = new BattleState("main", "KW-JA", "KWT", Scenario.Start, 0, 20, 0, 0, [0]);
+        var regional = new BattleState("local", "PK-PB", "PAK", Scenario.Start, 0, 10, 0, 0, [0],
+            CeasefireUntil: date.AddDays(14), LocalParties: new("IND", "PAK"));
+        var war = new DisputeState("war", "", "IRQ", "KWT", "", "", 0, 0, Scenario.Start,
+            null, null, "", [primary, regional], Initiator: "IRQ", Chronicle: h, Partners: [
+                new("IND", "IRQ", "IRQ", Scenario.Start, "Agreement", true),
+                new("PAK", "KWT", "KWT", Scenario.Start, "Agreement", true)]);
+        var report = new BattleDay(primary.Id, date, "Active", 0, 0, 21, null, "",
+            Calculation: new(0, 0, 0, 0, 0, 0, 0, 0), Intensity: BattleIntensity.Medium,
+            Participation: [new("IRQ", ConflictSide.A, .1, 50, 50), new("KWT", ConflictSide.B, .1, 50, 50)],
+            RegionId: primary.RegionId);
+        var state = world.Security! with { Disputes = [war], StrategicHistory = [], BattleUpdates = [] };
+        var model = new ConflictEvolution(Scenario);
+        ConflictHistory Record(SecurityState next) =>
+            model.Record(state, next, date, ImmutableArray.CreateBuilder<WorldEvent>()).Disputes[0].Chronicle!;
+        var active = Record(state with { BattleUpdates = [report] });
+        Assert.NotEqual("Ceasefire", active.Phase);
+        Assert.Equal(h.Pauses, active.Pauses);
+        Assert.Equal(h.Days + 1, active.Days);
+        Assert.NotEqual("Ceasefire", Record(state).Phase);
+        var covered = war with { Battles = [primary with { CeasefireUntil = date.AddDays(10) }, regional] };
+        var quiet = Record(state with { Disputes = [covered] });
+        Assert.Equal("Ceasefire", quiet.Phase);
+        Assert.Equal(h.Pauses + 1, quiet.Pauses);
+        Assert.Equal(h.Days, quiet.Days);
+    }
+
     [Theory]
     [InlineData(true, "war_renewed")]
     [InlineData(false, "war_opened")]

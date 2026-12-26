@@ -41,6 +41,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(2, result["days_at_least_150"])
         self.assertEqual(9, result["peak_pairs_with_front"])
         self.assertEqual(4, result["peak_pairs_in_contact"])
+        self.assertEqual(1, result["longest_contact_streak"])
         self.assertEqual(1, result["peak_idle_14_days"])
         self.assertEqual(21, result["peak_fighting"])
 
@@ -48,6 +49,21 @@ class CoverageTests(unittest.TestCase):
         result = profiles.coalition_summary("test", self.fronts[:1], self.strength[:1])
         self.assertEqual(0, result["days_at_least_150"])
         self.assertIsNone(result["first_contact"])
+        self.assertEqual(0, result["longest_contact_streak"])
+
+    def test_sustained_combat_requires_both_thresholds_every_day(self):
+        for country_gap, contact_gap in [(149, 5), (198, 3)]:
+            with self.subTest(countries=country_gap, pairs=contact_gap):
+                coverage = [[f"2000-01-0{i}", 150, 100, 8, 4, 14, 11, 0] for i in range(1, 8)]
+                strength = [[r[0], *self.strength[0][1:]] for r in coverage]
+                coverage[3][1] = country_gap
+                coverage[3][4] = contact_gap
+                coverage[5][4] = 8
+                result = profiles.coalition_summary("test", coverage, strength, 4)
+                self.assertEqual(3, result["longest_contact_streak"])
+                self.assertEqual(4, result["contact_pair_threshold"])
+                self.assertEqual(1, profiles.coalition_summary("test", coverage, strength, 8)["longest_contact_streak"])
+                self.assertEqual(0, profiles.coalition_summary("test", coverage, strength, 9)["longest_contact_streak"])
 
     def test_dates_and_physical_bounds(self):
         for column, value in [(0, "2000-02-01"), (1, 199), (2, 7), (3, 15), (4, 9),

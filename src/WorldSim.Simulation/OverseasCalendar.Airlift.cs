@@ -102,7 +102,7 @@ internal sealed partial class OverseasCalendar
                 _routes.SailingDistance(from.RegionId, target);
             if (durations.Count >= 32768) durations.Remove(oldest.Dequeue());
             oldest.Enqueue(key);
-            return durations[key] = from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650);
+            return durations[key] = from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : SailingDays(km);
         }
     }
 }

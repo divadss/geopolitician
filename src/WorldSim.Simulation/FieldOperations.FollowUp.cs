@@ -21,9 +21,9 @@ internal sealed partial class FieldOperations
             Chronicle: { FirstContact: not null, Strategy: { Accepted: false, FrozenSince: null } } history
         } &&
         !ConflictEvolution.Approved(history) && !WarStrategyCalendar.Secured(war) &&
-        war.Battles.Any(b => b.ClosedOn is { } end && date.DayNumber - end.DayNumber is >= 10 &&
+        war.Battles.Any(b => b.LocalParties == null && b.ClosedOn is { } end && date.DayNumber - end.DayNumber is >= 10 &&
             b.ActiveDays > 0 && Math.Abs(b.Score) == 100 && b.Line is { LimitedTheatre: false }) &&
-        !war.Battles.Any(b => b.ClosedOn == null && (b.CeasefireUntil != null || date.DayNumber - b.OpenedOn.DayNumber < 28));
+        !war.Battles.Any(b => b.LocalParties == null && b.ClosedOn == null && date.DayNumber - b.OpenedOn.DayNumber < 28);
 
     // An occupied region can supply a subsequent advance. A local coalition
     // victory grants no territorial rights, so it only permits a new border review.
@@ -41,8 +41,8 @@ internal sealed partial class FieldOperations
             force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
             day.Country(actor)?.Institutions?.HasState == false || force.Stores?.Availability < .4) return war;
         var goal = WarStrategyCalendar.Target(war, actor);
-        var open = war.Battles.Count(b => b.ClosedOn == null);
-        var latest = war.Battles.Where(b => b.ClosedOn != null && b.ActiveDays > 0).MaxBy(b => b.ClosedOn)!;
+        var open = war.Battles.Count(b => b.ClosedOn == null && WarEffort.Commands(war, b, actor));
+        var latest = war.Battles.Where(b => b.LocalParties == null && b.ClosedOn != null && b.ActiveDays > 0).MaxBy(b => b.ClosedOn)!;
         var elapsed = date.DayNumber - latest.ClosedOn!.Value.DayNumber;
         if (elapsed < 10 || Math.Abs(latest.Score) != 100 || latest.Line is not { LimitedTheatre: false } ||
             open >= CampaignModel.FrontLimit(force.ActivePersonnel.Value, WarEffort.Level(war),
@@ -60,7 +60,7 @@ internal sealed partial class FieldOperations
             { Isolation: 0, Delivery: >= .4, Ammunition: >= .25 };
         // One advance per victory. A defeated force must regroup before
         // trying another crossing. A repeated assault takes at least two months.
-        if (war.Battles.Any(b => b.OpenedOn > latest.ClosedOn) ||
+        if (war.Battles.Any(b => b.OpenedOn > latest.ClosedOn && WarEffort.Commands(war, b, actor)) ||
             !pursue && (open != 0 || elapsed < (won ? 21 : 42) ||
                 WarEffort.Level(war) < .6 && goal == null || OverseasCalendar.IsMaritime(war))) return war;
 
@@ -73,6 +73,7 @@ internal sealed partial class FieldOperations
         {
             var host = owners[target];
             if (day.Controllers.GetValueOrDefault(target, host) != host || !war.Opposes(actor, host) ||
+                CeasefireNegotiations.Between(war, actor, host) ||
                 (pursue || goal != null) && host != enemy || day.Country(host)?.Institutions?.HasState == false ||
                 state.Defense.FirstOrDefault(f => f.CountryId == host) is not { ActivePersonnel: > 0 } defender ||
                 defender.Governance?.CanContinue == false || state.Disputes.Any(d => d.Id != war.Id && d.Opposes(actor, host))) continue;

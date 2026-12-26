@@ -47,22 +47,30 @@ internal static class FrontReports
         return rows;
     }
 
-    internal static ImmutableArray<FrontMonth>? Reclassify(ImmutableArray<FrontMonth>? prior, ServiceRecoveryCohort cohort)
+    internal static ImmutableArray<FrontMonth>? Reclassify(ImmutableArray<FrontMonth>? prior,
+        IEnumerable<ServiceRecoveryCohort> deaths)
     {
-        if (prior is not { } rows || cohort.Battle == null) return prior;
-        for (var i = rows.Length - 1; i >= 0; i--)
+        if (prior is not { } rows) return prior;
+        ImmutableArray<FrontMonth>.Builder? updated = null;
+        foreach (var cohort in deaths)
         {
-            var row = rows[i];
-            if (row.Month != cohort.InjuryMonth || row.Battle != cohort.Battle) continue;
-            var n = cohort.Personnel;
-            return rows.SetItem(i, row with
+            if (cohort.Battle == null) continue;
+            for (var i = rows.Length - 1; i >= 0; i--)
             {
-                Wounded = row.Wounded - n,
-                Critical = row.Critical - n,
-                Killed = row.Killed + n,
-                DiedOfWounds = row.DiedOfWounds + n
-            });
+                if (rows[i].Month != cohort.InjuryMonth || rows[i].Battle != cohort.Battle) continue;
+                updated ??= rows.ToBuilder();
+                var row = updated[i];
+                var n = cohort.Personnel;
+                updated[i] = row with
+                {
+                    Wounded = row.Wounded - n,
+                    Critical = row.Critical - n,
+                    Killed = row.Killed + n,
+                    DiedOfWounds = row.DiedOfWounds + n
+                };
+                break;
+            }
         }
-        return prior;
+        return updated?.MoveToImmutable() ?? prior;
     }
 }

@@ -240,6 +240,13 @@ public sealed partial class WorldIntegrationTests
         var tomorrow = calendar.Theatres([next], state, forces, date.AddDays(1), ImmutableArray.CreateBuilder<WorldEvent>())[0];
         Assert.Equal(extra.Dispatch, Assert.Single(tomorrow.Campaign!.Commands ?? []).Dispatch);
         Assert.Single(tomorrow.Battles);
+        var remote = new BattleState("regional", "PK-PB", "PAK", Scenario.Start, 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(15), LocalParties: new("IND", "PAK"));
+        war = war with { Battles = [beach, remote] };
+        Assert.Equal(extra.Dispatch, Assert.Single(Plan().Campaign!.Commands ?? []).Dispatch);
+        war = war with { Battles = [beach with { CeasefireUntil = date.AddDays(15) }] };
+        Assert.Null(Plan().Campaign!.Commands);
+        war = war with { Battles = [beach] };
         forces["RUS"] = forces["RUS"] with { ApprovedMonthlyBudget = 0 };
         Assert.Null(Plan().Campaign!.Commands);
     }
@@ -274,6 +281,31 @@ public sealed partial class WorldIntegrationTests
         var control = new Dictionary<string, string>();
         Assert.Null(calendar.Coast("USA", ["US-HI"], control, excluded: excluded));
         Assert.Equal("UMI", calendar.Coast("USA", ["US-HI"], control, "UMI", excluded));
+    }
+
+    [Theory]
+    [InlineData("USA", "FLK", "GB-LONDON")]
+    [InlineData("GBR", "US-HI", "US-AK")]
+    public void CoastReviewEvaluatesEachEligibleShoreOnceAndKeepsTheNearestOrigin(string defender, string first, string second)
+    {
+        var calendar = new OverseasCalendar(Scenario);
+        var state = February.Value.Security!;
+        var controls = new Dictionary<string, string>();
+        var survey = new OverseasCalendar.LandingSurvey(calendar, state, February.Value.Date, controls);
+        var routes = new FormationRoutes(Scenario, Scenario.Security!.FormationNetwork!);
+        var visited = new HashSet<string>();
+        double Assess(string region, double km)
+        {
+            Assert.True(visited.Add(region));
+            Assert.Equal(Math.Min(routes.Distance(first, region), routes.Distance(second, region)), km);
+            return 0;
+        }
+        var selected = calendar.Coast(defender, [first, second, first], controls, survey: survey, approach: Assess);
+        Assert.NotNull(selected);
+        Assert.Contains(selected, visited);
+        Assert.Same(survey.At(selected).Site, survey.At(selected).Site);
+        Assert.Equal(selected, calendar.Coast(defender, [second, first], controls, survey: survey));
+        Assert.Null(calendar.Coast(defender, [first], controls, survey: survey, approach: (_, _) => double.PositiveInfinity));
     }
 
     [Fact]

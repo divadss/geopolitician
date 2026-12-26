@@ -254,6 +254,26 @@ public sealed partial class WorldIntegrationTests
         stalled.Offer(Choice("A", "second", 3));
         stalled.Offer(continuing with { Cost = 1 });
         Assert.Equal(alternative, stalled.Best);
+
+        var full = continuing with { Cost = 60, HasCapacity = false };
+        var distant = alternative with { Cost = 120 };
+        var fresh = new OverseasCalendar.Arrival(null, today);
+        fresh.Offer(full);
+        fresh.Offer(distant);
+        fresh.Offer(full);
+        Assert.Equal(distant, fresh.Best);
+        var moving = new OverseasCalendar.Arrival(lift, today);
+        moving.Offer(distant);
+        moving.Offer(full);
+        Assert.Equal(full, moving.Best);
+        var delayed = new OverseasCalendar.Arrival(lift, today.AddDays(1));
+        delayed.Offer(full);
+        delayed.Offer(distant);
+        Assert.Equal(distant, delayed.Best);
+        var reopened = new OverseasCalendar.Arrival(lift, today.AddDays(1));
+        reopened.Offer(continuing);
+        reopened.Offer(alternative with { HasCapacity = false });
+        Assert.Equal(continuing, reopened.Best);
     }
 
     [Fact]
@@ -312,6 +332,9 @@ public sealed partial class WorldIntegrationTests
         var port = arrivals.Single(e => e.Terminal.Mode == "port");
         Assert.True(departures.Load(airport.Terminal, int.MaxValue, "flight") > 0);
         var revised = calendar.Gateways("USA", request, departures).ToArray();
+        Assert.True(airport.HasCapacity);
+        Assert.False(revised.Single(e => e.Terminal.Mode == "airport").HasCapacity);
+        Assert.True(revised.Single(e => e.Terminal.Mode == "port").HasCapacity);
         Assert.True(revised.Single(e => e.Terminal.Mode == "airport").Cost > airport.Cost);
         Assert.Equal(port.Cost, revised.Single(e => e.Terminal.Mode == "port").Cost);
         Assert.Empty(calendar.Gateways("USA", request with { BattleId = "unrelated" }, departures));
@@ -397,13 +420,38 @@ public sealed partial class WorldIntegrationTests
             }
             Assert.Equal(initial, roster.Sum(g => g.Personnel));
             Assert.All(day.Reservations.Values, r => Assert.InRange(r.Share, 0, .25));
-            var flight = roster.First(g => g.Mission?.BattleId == "air/trial").Mission!.Lift!;
+            var column = roster.First(g => g.Mission?.BattleId == "air/trial");
+            var flight = column.Mission!.Lift!;
             Assert.Equal("airport", flight.ReceivingTerminal);
             Assert.Equal("sea-origin", flight.Freight!.Terminal);
             Assert.Equal("port", flight.Freight.ReceivingTerminal);
             Assert.Equal(hub, flight.Onward!.Value[0]);
             usedRoad |= day.Marches!.Occupied(road) > 0;
-            aheadOfEquipment |= flight.Arrived && !flight.Equipped;
+            if (!aheadOfEquipment && flight.Arrived && !flight.Equipped)
+            {
+                aheadOfEquipment = true;
+                // A saved detachment may still hold the line after losing
+                // permission to fund new departures. Only freight already
+                // aboard should move on the following day.
+                var days = flight.Onward.Value.Length + 4;
+                EquipmentConvoy WithoutFunding(int loaded)
+                {
+                    var cargo = flight.Freight with { Loaded = loaded, Remaining = days, RoadProgress = 0 };
+                    var deployed = column with { Mission = column.Mission with { Lift = flight with { Freight = cargo } } };
+                    var before = force with { Composition = force.Composition! with { Formations = roster.Replace(column, deployed) } };
+                    var tomorrow = new MovementDay(scenario, active, governments, day.Date.AddDays(1), null, null);
+                    tomorrow.BeginMarches(world.Regions);
+                    var after = calendar.Move(before, [], tomorrow, null, true, tomorrow.Date,
+                        ImmutableArray.CreateBuilder<WorldEvent>(), [request with { Condition = SuppliedLine() }]);
+                    var held = ArmyFormations.For(after.Composition!).Single(g => g.Id == column.Id).Mission!.Lift!;
+                    Assert.False(held.Returning);
+                    Assert.Equal(loaded, held.Freight!.Loaded);
+                    return held.Freight;
+                }
+                Assert.True(flight.Cargo > 0);
+                Assert.Equal(days, WithoutFunding(0).Remaining);
+                Assert.Equal(days - 1, WithoutFunding(flight.Cargo).Remaining);
+            }
             if (!flight.Equipped) continue;
             Assert.True(usedRoad);
             Assert.True(aheadOfEquipment);

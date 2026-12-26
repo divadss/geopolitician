@@ -489,15 +489,21 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             int Remaining(FormationFront front)
             {
                 var request = Math.Min(1, front.Commitment) * (force.ActivePersonnel ?? 0);
-                var target = front.Limited ? Math.Round(request) : Math.Ceiling(request);
+                var target = front.Limited || front.Reinforce && front.Condition == null
+                    ? Math.Round(request) : Math.Ceiling(request);
                 var assigned = pool!.Assigned(front.BattleId);
                 return (int)Math.Max(0, target - assigned);
             }
-            bool Reinforce(FormationFront front) => ReliefPlanning.Dispatch(front, Remaining(front),
-                front.Commitment * (force.ActivePersonnel ?? 0)) ||
-                front.Reinforce && front.Condition == null && Remaining(front) > 0 &&
-                    force.Deployment?.Theatres.Any(t => t.Order is { Phase: "Assemble", Shortfall: > 0 } &&
-                        traffic.Sector(t, front.BattleId) != null) == true;
+            bool Reinforce(FormationFront front)
+            {
+                if (!front.Reinforce) return false;
+                var target = front.Commitment * (force.ActivePersonnel ?? 0);
+                if (front.Condition != null) return ReliefPlanning.Dispatch(front, Remaining(front), target);
+                // Combat elsewhere in the theatre does not mean every sector is
+                // already in contact. Count troops en route against this sector.
+                return ReliefPlanning.Assemble(front, Remaining(front), target,
+                    traffic.Theatre(force.Deployment, front.BattleId)?.Order);
+            }
             bool Priority(FormationFront front) => front.Objective && !front.Limited &&
                 front.Condition is not ({ Isolation: > 0 } or { Delivery: < .3 } or { Routes: 0 });
             var hasObjective = fronts.Any(Priority);
@@ -534,8 +540,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     var ground = joint.Sum(f => pending[(f.BattleId, MilitaryBranch.Land)]);
                     var free = Room();
                     var room = Math.Floor(Math.Max(0, free) * ground / pendingWeight);
-                    var limit = Math.Min(room, Math.Max(0, GroundLimit(policy) -
-                        pool!.Dispatched));
+                    var transport = Math.Max(0, GroundLimit(policy) - pool!.Dispatched);
                     int ReachableDemand(FormationFront front)
                     {
                         var demand = Remaining(front);
@@ -546,7 +551,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     }
                     timer.Next("deploy.demand");
                     var movements = AllocateGround(force, groups, joint, threatened, traffic, Access(false).Allowed,
-                        limit, date, ReachableDemand, ordersByFront.Count == orders.Length ? ordersByFront : null);
+                        transport, date, ReachableDemand, ordersByFront.Count == orders.Length ? ordersByFront : null, room);
                     timer.Next("deploy.ground");
                     pendingWeight -= ground;
                     foreach (var f in joint) pending.Remove((f.BattleId, MilitaryBranch.Land));
@@ -613,16 +618,18 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             {
                 if (!pending.Remove((front.BattleId, branch), out var weight)) return;
                 var free = Room();
-                var share = Math.Floor(free * weight / pendingWeight);
+                var support = Math.Floor(free * weight / pendingWeight);
+                var transport = double.PositiveInfinity;
                 pendingWeight -= weight;
                 if (policy != null && scenario.GlobalCalibration && (force.Deployment != null || front.ActiveDays >= 14 && !front.Limited))
                 {
                     // Established routes carry more daily supplies, but a reinforcement wave
                     // still shares the ordinary movement budget with the other columns.
                     var movingToday = pool!.Dispatched;
-                    share = Math.Min(share, Math.Max(0, GroundLimit(policy) - movingToday));
+                    transport = Math.Max(0, GroundLimit(policy) - movingToday);
                 }
-                if (branch == MilitaryBranch.Land && (front.Reinforce || front.Limited)) share = Math.Min(share, Remaining(front));
+                if (branch == MilitaryBranch.Land && (front.Reinforce || front.Limited))
+                    support = Math.Min(support, Remaining(front));
                 var reserves = pool!.Reserves(branch);
                 bool? allowed = null;
                 Dispatch? best = null;
@@ -637,7 +644,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                         front.Reinforce && branch == MilitaryBranch.Land && pool.Sent(group.Id, front.BattleId)) continue;
                     if (group.RegionId != front.RegionId && (scenario.GlobalCalibration && !(force.ApprovedMonthlyBudget > 0) ||
                         threatened.Contains(group.RegionId) || !(allowed ??= DeploymentLogistics.CanDeploy(force, front.RegionId, date)))) continue;
-                    var people = Deployable(group, front, share);
+                    var people = Deployable(group, front, transport, support);
                     if (people <= 0) continue;
                     // Defer both searches until a reserve can actually leave.
                     transit ??= Access(false).Allowed;
@@ -697,13 +704,16 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 changed = true;
             }
 
-            int Deployable(ArmyFormation group, FormationFront front, double available)
+            int Deployable(ArmyFormation group, FormationFront front, double transport, double support)
             {
                 // Local ground defenders stay put. Air and naval support may
                 // still need to move to a different operating base.
                 if (group.RegionId == front.RegionId && group.Branch == MilitaryBranch.Land) return front.Limited
                     ? Math.Min(group.Personnel, (int)Math.Round(front.Commitment * (force.ActivePersonnel ?? 0))) : group.Personnel;
-                if (force.Deployment != null) available = Math.Floor(available / DeploymentLogistics.Load(group));
+                // Transport slots carry a mobility cost. The sector shortfall
+                // is already expressed in people, so apply it after conversion.
+                var load = force.Deployment == null ? 1 : DeploymentLogistics.Load(group);
+                var available = Math.Min(Math.Floor(transport / load), support);
                 if (group.DetachmentOf is not null) return group.Personnel <= available ? group.Personnel : 0;
                 if (group.Branch != MilitaryBranch.Land)
                     return (int)Math.Max(0, Math.Min(group.Personnel, available));

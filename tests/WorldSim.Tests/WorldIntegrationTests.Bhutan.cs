@@ -93,6 +93,10 @@ public sealed partial class WorldIntegrationTests
         var older = WithOrder(country, charter with { Charter = definition.Charter });
         var restored = ElectionCalendar.Restore(older, definition, country.Assembly.Election, null);
         Assert.Equal(charter.Charter, restored.Institutions!.Government!.Charter);
+        var missing = WithOrder(country, charter with { Charter = null });
+        var recovered = ElectionCalendar.Restore(missing, definition, country.Assembly.Election, null);
+        Assert.Equal(charter.Charter, recovered.Institutions!.Government!.Charter);
+        Assert.Equal(ExecutiveModel.Royal, definition.Charter.Executive);
         var later = WithOrder(older, older.Institutions!.Government! with { Since = country.Assembly.Election });
         Assert.Equal(ExecutiveModel.Royal,
             ElectionCalendar.Restore(later, definition, country.Assembly.Election, null).Institutions!.Government!.Charter!.Executive);

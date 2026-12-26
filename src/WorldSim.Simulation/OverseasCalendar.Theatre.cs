@@ -101,16 +101,13 @@ internal sealed partial class OverseasCalendar
     }
 
     internal string? Coast(string country, IEnumerable<string> origins, IReadOnlyDictionary<string, string> controllers, string? objective = null,
-        IReadOnlySet<string>? excluded = null, SecurityState? state = null, DateOnly date = default, Func<string, double>? approach = null)
+        IReadOnlySet<string>? excluded = null, LandingSurvey? survey = null, Func<string, double, double>? approach = null)
     {
-        var from = origins.Distinct().ToArray();
-        if (from.Length == 0 || _routes == null) return null;
-        double Cost(string region)
-        {
-            if (state == null) return Harbour(region) ? 0 : 400;
-            ApproachSite(region, state, date, controllers, out var cost);
-            return cost;
-        }
+        var from = origins as string[] ?? origins.Distinct().ToArray();
+        if (from.Length == 0 || _routes == null ||
+            !ScenarioIndex.For(scenario).Countries.TryGetValue(country, out var host)) return null;
+        var state = survey?.State;
+        double Cost(string region) => survey?.At(region).Cost ?? (Harbour(region) ? 0 : 400);
         // A remote outpost without a usable base is a poor substitute for
         // access to the opponent's forces. Keep explicit territorial objectives.
         var bases = state?.Stations?.Sites.Where(s => s.Host == country && s.Permanent + s.Temporary > 0)
@@ -126,13 +123,28 @@ internal sealed partial class OverseasCalendar
                 t.MonthlyCapacity.Passengers >= MinimumLandingStrength) ||
             state?.Defense.FirstOrDefault(f => f.CountryId == country)?.Composition?.Formations?.Any(g =>
                 g.RegionId == r && g.Personnel > 0 && g.Movement == null && g.Mission?.Lift == null) == true;
-        return _coast.Where(r => _owners.GetValueOrDefault(r) == country && controllers.GetValueOrDefault(r, country) == country &&
-                excluded?.Contains(r) != true && Relevant(r) && !double.IsInfinity(approach?.Invoke(r) ?? 0))
-            .OrderBy(r => from.Min(o => _routes.Distance(o, r)) +
-                (objective != null && _owners.GetValueOrDefault(objective) == country ?
-                    .65 * _routes.Distance(r, objective) : 0) +
+        var focus = objective != null && _owners.GetValueOrDefault(objective) == country ? objective : null;
+        string? selected = null;
+        var best = double.PositiveInfinity;
+        foreach (var region in host.Regions)
+        {
+            var r = region.Id;
+            if (!_coast.Contains(r) || controllers.GetValueOrDefault(r, country) != country ||
+                excluded?.Contains(r) == true || !Relevant(r)) continue;
+            var nearest = double.PositiveInfinity;
+            foreach (var origin in from) nearest = Math.Min(nearest, _routes.Distance(origin, r));
+            var penalty = approach?.Invoke(r, nearest) ?? 0;
+            if (double.IsInfinity(penalty)) continue;
+            var cost = nearest + (focus != null ? .65 * _routes.Distance(r, focus) : 0) +
                 1800 * Math.Clamp(1 - _beachCapacity.GetValueOrDefault(r) / 80000d, 0, 1) +
-                (_links.Contains(r) ? 0 : 1250) + Isolation(r) + Cost(r) + (approach?.Invoke(r) ?? 0)).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+                (_links.Contains(r) ? 0 : 1250) + Isolation(r) + Cost(r) + penalty;
+            if (selected == null || cost < best || cost == best && string.CompareOrdinal(r, selected) < 0)
+            {
+                best = cost;
+                selected = r;
+            }
+        }
+        return selected;
     }
 
     private static string ShoreKey(DisputeState war, string region) => (war.ActiveWarId ?? war.Id) + "-coast-" + region;
@@ -145,7 +157,7 @@ internal sealed partial class OverseasCalendar
         var id = force.CountryId;
         var warned = new HashSet<string>();
         foreach (var war in wars.Where(w => w.Campaign?.Defender == id && w.PeaceOn == null && w.Surrender == null &&
-            !WarStrategyCalendar.Paused(w) && !w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)))
+            !WarStrategyCalendar.Paused(w) && !day.GeneralCeasefire(w)))
         {
             foreach (var report in (force.AirCampaign?.Contacts ?? []).Where(c => c.War == war.Id &&
                 c.Target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy &&
@@ -153,7 +165,8 @@ internal sealed partial class OverseasCalendar
             {
                 var region = report.Region;
                 if (!_coast.Contains(region) || _owners.GetValueOrDefault(region) != id || _links.Contains(region) ||
-                    war.Battles.Any(b => b.RegionId == region) || !OpenRear(region, id, day) || !warned.Add(region)) continue;
+                    war.Battles.Any(b => b.RegionId == region) || !OpenRear(region, id, day) ||
+                    CeasefireNegotiations.Between(war, id, report.Enemy) || !warned.Add(region)) continue;
                 var target = Math.Min(.004, _beachCapacity[region] * .25 / force.ActivePersonnel.Value);
                 if (target > 0) yield return new(ShoreKey(war, region), region, id, target, true, true, Opponent: report.Enemy);
             }
@@ -161,7 +174,8 @@ internal sealed partial class OverseasCalendar
             // Guard exposed hubs while the naval threat persists. A patrol
             // report expiring is not an order to recall the entire garrison.
             if (war.Chronicle is not { SeaContactDays: >= 3, LastSeaContact: { } last } ||
-                day.Date.DayNumber - last.DayNumber > 45 || war.Initiator is not { } attacker) continue;
+                day.Date.DayNumber - last.DayNumber > 45 || war.Initiator is not { } attacker ||
+                CeasefireNegotiations.Between(war, id, attacker)) continue;
             var pool = force.ActivePersonnel.Value * .008;
             foreach (var region in strategicIslands[id].OrderByDescending(r => _beachCapacity[r]).ThenBy(r => r, StringComparer.Ordinal))
             {
@@ -203,6 +217,8 @@ internal sealed partial class OverseasCalendar
     {
         if (!disputes.Any(Eligible)) return disputes;
         var controllers = ArmyFormations.Controllers(state);
+        var survey = new LandingSurvey(this, state, date, controllers);
+        Dictionary<string, Station[]>? bases = null;
         var result = disputes.ToBuilder();
         // One dispatcher per country assigns each battalion to a single
         // transport order, even when several coasts are being prepared.
@@ -219,7 +235,28 @@ internal sealed partial class OverseasCalendar
                 leaders[c.Id] != d.Id || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
             var battles = d.Battles.ToBuilder();
             var reserved = new HashSet<string>();
-            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor);
+            Dictionary<string, int>? guards = null;
+            int Guard(string region)
+            {
+                if (guards == null)
+                {
+                    guards = new(StringComparer.Ordinal);
+                    foreach (var group in forces[c.Defender].Composition?.Formations ?? [])
+                        if (DefendedRegion(group) is { } location)
+                            guards[location] = checked(guards.GetValueOrDefault(location) + group.Personnel);
+                }
+                return guards.GetValueOrDefault(region);
+            }
+            HashSet<string>? truce = null;
+            foreach (var front in d.Battles)
+            {
+                if (front.ClosedOn != null || front.CeasefireUntil == null) continue;
+                var a = front.LocalParties?.SideA ?? d.SideA;
+                var b = front.LocalParties?.SideB ?? d.SideB;
+                if (a == c.Defender || b == c.Defender) (truce ??= []).Add(a == c.Defender ? b : a);
+            }
+            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor) ||
+                truce?.Contains(actor) == true;
             var orders = ImmutableArray.CreateBuilder<ExpeditionCommand>();
             var partners = d.Members().Where(m => m.Ally == actor && c.Initiators.Contains(m.CountryId))
                 .OrderByDescending(m => m.JointDeclaration).ThenBy(m => m.CountryId, StringComparer.Ordinal).ToArray();
@@ -236,7 +273,7 @@ internal sealed partial class OverseasCalendar
                         .Select(m => Select(m.CountryId, null)).FirstOrDefault(candidate => candidate != null);
                 }
                 if (coast == null) continue;
-                c = c with { Theatre = new(coast), Site = ApproachSite(coast, state, date, controllers, out _) };
+                c = c with { Theatre = new(coast), Site = survey.At(coast).Site };
             }
             reserved.Add(c.Theatre!.Coast);
             foreach (var partner in partners)
@@ -248,7 +285,7 @@ internal sealed partial class OverseasCalendar
                 {
                     // A support contingent stays with the main landing unless it has
                     // its own mandate, embarkation facilities and an independent fleet.
-                    if (DeploymentAuthorization.Restricted(d, country) ||
+                    if (truce?.Contains(country) == true || DeploymentAuthorization.Restricted(d, country) ||
                         !partner.JointDeclaration && WarEffort.Level(d) < .6 ||
                         force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
                         force.ActivePersonnel is not >= 15000 || Fleet(force) < 1 ||
@@ -258,7 +295,7 @@ internal sealed partial class OverseasCalendar
                     { Left: not null } or { Exhaustion: >= 70 } or { Support: < 25 } ||
                         (leadUnavailable && orders.Count == 0 ? c.Theatre.Coast : Select(country, null)) is not { } coast) continue;
                     reserved.Add(coast);
-                    old = new(country, new(coast), ApproachSite(coast, state, date, controllers, out _), null, 0);
+                    old = new(country, new(coast), survey.At(coast).Site, null, 0);
                 }
                 orders.Add(old);
             }
@@ -298,7 +335,7 @@ internal sealed partial class OverseasCalendar
                     Select(country, null) is not { } target) continue;
                 reserved.Add(target);
                 orders.Add(new(country, new(target) { Constraint = "Awaiting equipped convoy" },
-                    ApproachSite(target, state, date, controllers, out _), null, 0)
+                    survey.At(target).Site, null, 0)
                 { Dispatch = $"{c.Id}/flank/{country}/{date:yyyyMMdd}" });
             }
             result[index] = d with
@@ -315,26 +352,26 @@ internal sealed partial class OverseasCalendar
 
             string? Select(string country, string? current)
             {
+                if (truce?.Contains(country) == true) return null;
                 var excluded = new HashSet<string>(used);
                 excluded.UnionWith(reserved);
                 foreach (var b in d.Battles) excluded.Add(b.RegionId);
-                var from = current == null ? _ports[country].Where(t => t.Mode == "port" && !t.Caspian &&
-                    controllers.GetValueOrDefault(t.RegionId, country) == country).Select(t => t.RegionId) : [current];
                 var navy = NavalCapabilities.Read(scenario.Security!, forces[country], date);
                 var deck = Projection.For(navy, forces[country].Sustainment, 1 + orders.Count(o => o.Country == country));
-                var ports = _ports[country].Where(t => t.Mode == "port" && !t.Caspian &&
-                    controllers.GetValueOrDefault(t.RegionId, country) == country).Select(t => t.RegionId).Distinct().ToArray();
-                var guards = (forces[c.Defender].Composition?.Formations ?? []).ToLookup(DefendedRegion);
-                double Approach(string region)
+                var ports = _ports[country].Where(t => DeparturePort(t, country, controllers))
+                    .Select(t => t.RegionId).Distinct().ToArray();
+                if (ports.Length == 0) return null;
+                if (bases == null && state.Stations is { } register)
+                    bases = MovementDay.NavalAccess(register, controllers, date, state with { Disputes = disputes });
+                var stops = bases?.GetValueOrDefault(country) ?? [];
+                double Approach(string region, double nearest)
                 {
-                    var km = ports.Select(p => _routes!.Distance(p, region)).DefaultIfEmpty(double.MaxValue).Min();
-                    if (km > 800 && deck.Capacity(km, 0) < MinimumLandingStrength &&
-                        state.Stations?.Sites.Any(s => s.Country == country && s.Host != country && s.Branch == MilitaryBranch.Navy) != true)
-                        return double.PositiveInfinity;
-                    return Math.Min(3500, Math.Sqrt(guards[region].Sum(g => g.Personnel)) * 12) +
+                    var km = ApproachKm(ports, region, deck, stops, current == null ? nearest : 0);
+                    return Math.Min(3500, Math.Sqrt(Guard(region)) * 12) +
                         800 * km / Math.Max(1, deck.RangeKm);
                 }
-                return Coast(c.Defender, from, controllers, WarStrategyCalendar.Target(d, country), excluded, state, date, Approach);
+                return Coast(c.Defender, current == null ? ports : [current], controllers,
+                    WarStrategyCalendar.Target(d, country), excluded, survey, Approach);
             }
 
             OverseasCampaign Review(string country, OverseasCampaign plan)
@@ -351,7 +388,7 @@ internal sealed partial class OverseasCalendar
                     reserved.Add(target);
                     return plan with
                     {
-                        Site = ApproachSite(target, state, date, controllers, out _),
+                        Site = survey.At(target).Site,
                         Theatre = new(target, balance)
                         {
                             PriorLandingDays = plan.LandingDays,
@@ -370,7 +407,7 @@ internal sealed partial class OverseasCalendar
                 }
                 if (theatre.Reviewed != null && date.Day is not (1 or 8 or 15 or 22)) return plan;
                 if (d.Chronicle is not { } history || ConflictEvolution.Approved(history) ||
-                    d.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) return Wait("Ceasefire");
+                    truce?.Contains(country) == true) return Wait("Ceasefire");
                 var force = forces[country];
                 if (force.Governance?.CanContinue == false) return Wait("No authority");
                 if (force.Composition == null || Fleet(force) <= 0) return Wait("Fleet unavailable");
@@ -414,12 +451,11 @@ internal sealed partial class OverseasCalendar
                 var unopposed = date.DayNumber - d.WarSince!.Value.DayNumber >= 28 &&
                     c.Allies.Append(c.Defender).All(id => Fleet(forces[id]) <= 0);
                 if (!unopposed && c.MaritimeDays < 4) return Wait("Awaiting sea contact");
-                var coastGuard = (forces[c.Defender].Composition?.Formations ?? [])
-                    .Where(g => DefendedRegion(g) == region).Sum(g => g.Personnel);
+                var coastGuard = Guard(region);
                 if (theatre.SeaBalance < -.45 + Math.Min(.28, coastGuard / 60000d)) return Wait("Sea control");
                 double Ready(string member)
                 {
-                    if (forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
+                    if (truce?.Contains(member) == true || forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
                         Fleet(army) <= 0 || !DeploymentLogistics.CanDeploy(army, region, date)) return 0;
                     return ArmyFormations.For(pool).Where(g => g.Mission?.BattleId == plan.Id &&
                         g.Mission.Lift is { Equipped: true, Mode: "port", LandingBattle: null })
@@ -455,8 +491,8 @@ internal sealed partial class OverseasCalendar
         }
         return result.ToImmutable();
 
-        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
+        bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
             !WarStrategyCalendar.Paused(d) && d.Initiator != null &&
-            d.Campaign is { Destination: null, Operation: null };
+            d.Campaign is { Destination: null, Operation: null } && !CeasefireNegotiations.General(d, state.CeasefireOffers, date);
     }
 }

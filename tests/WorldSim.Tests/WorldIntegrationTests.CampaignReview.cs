@@ -55,23 +55,102 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void NavalSupportRechecksTheRegisterAndTheHostForLongVoyages()
+    public void OccupiedPortsAreUnavailableToPatrolsUntilControlReturns()
+    {
+        var pier = new CivilTerminal("pier", "Pier", "port", "coast", 0, 0, new(1, 1, 1));
+        var second = pier with { Id = "south", RegionId = "south" };
+        var third = pier with { Id = "island", RegionId = "island" };
+        var ports = new Dictionary<string, CivilTerminal[]> { ["A"] = [pier, second], ["B"] = [third] };
+        var controls = new Dictionary<string, string> { ["coast"] = "B" };
+        var held = ConflictRecoveryCalendar.ControlledPorts(ports, controls);
+        Assert.Equal(second, Assert.Single(held["A"]));
+        Assert.Same(ports["B"], held["B"]);
+        controls["island"] = "A";
+        controls["south"] = "B";
+        held = ConflictRecoveryCalendar.ControlledPorts(ports, controls);
+        Assert.Empty(held["A"]);
+        Assert.Empty(held["B"]);
+        controls.Clear();
+        Assert.Same(ports, ConflictRecoveryCalendar.ControlledPorts(ports, controls));
+        Assert.Equal([pier, second], ports["A"]);
+    }
+
+    [Fact]
+    public void NavalSupportRequiresTheCurrentHostForPatrolsLandingsAndLongVoyages()
     {
         var date = Scenario.Start;
         var site = new Station("port", "A", "coast", "B", MilitaryBranch.Navy, 100, 40, 0,
             .9, "Active", false, 0, 0, 0, 50, []);
         var agreement = new StationAgreement("A", "B", "coast", date, date.AddDays(1), "Test", null, 50, 0);
-        var register = new StationRegister([site, site with { Country = "other" },
+        var register = new StationRegister([site, site with { Country = "other" }, site with { Condition = 0 },
             site with { Permanent = 0 }, site with { Branch = MilitaryBranch.Air }], [agreement], []);
         var day = new MovementDay(Scenario, new([], []), new Dictionary<string, CountryState>(), date, null, null);
-        Assert.Equal(site, Assert.Single(day.NavalSites(register, "A")));
-        Assert.True(MovementDay.NavalAccess(register, site, date, matchHost: true));
-        Assert.False(MovementDay.NavalAccess(register, site, agreement.Until, matchHost: true));
+        Assert.Equal(site, Assert.Single(day.NavalSites(register, "A", date)));
+        Assert.Empty(day.NavalSites(register, "A", agreement.Until));
+        Assert.Empty(day.NavalSites(register, "other", date));
+        var controllers = new Dictionary<string, string> { ["coast"] = "C" };
+        Assert.Empty(MovementDay.NavalAccess(register, controllers, date));
         var revised = register with { Sites = [site with { Host = "C" }] };
-        var other = Assert.Single(day.NavalSites(revised, "A"));
-        Assert.True(MovementDay.NavalAccess(revised, other, date, matchHost: false));
-        Assert.False(MovementDay.NavalAccess(revised, other, date, matchHost: true));
-        Assert.Empty(day.NavalSites(revised, "other"));
+        Assert.Empty(day.NavalSites(revised, "A", date));
+        var renewed = revised with { Agreements = [agreement with { Host = "C" }] };
+        Assert.Equal("C", Assert.Single(day.NavalSites(renewed, "A", date)).Host);
+        Assert.Equal("C", Assert.Single(MovementDay.NavalAccess(renewed, controllers, date)["A"]).Host);
+        var home = revised with { Sites = [site with { Country = "C", Host = "C" }], Agreements = [] };
+        Assert.Single(day.NavalSites(home, "C", date));
+        Assert.Empty(MovementDay.NavalAccess(home, new Dictionary<string, string> { ["coast"] = "B" }, date));
+        var enemy = new DisputeState("war", "", "A", "B", "", "", 0, 0, date, null, null, "", []);
+        var hostile = new SecurityState([], [enemy]);
+        Assert.Empty(MovementDay.NavalAccess(register, new Dictionary<string, string>(), date, hostile));
+        Assert.Empty(MovementDay.NavalAccess(register, new Dictionary<string, string>(), date,
+            hostile with { Disputes = [], BufferRegions = ["coast"] }));
+    }
+
+    [Theory]
+    [InlineData("GBR", "GB-LONDON", "USA", "US-NY")]
+    [InlineData("USA", "US-NY", "GBR", "GB-LONDON")]
+    public void ConvoyRequiresAReachableBaseAndSpendsTimeOnBothLegs(string country, string origin, string opponent, string coast)
+    {
+        var date = Scenario.Start;
+        const string hub = "IS-1";
+        var site = new Station("port", country, hub, "ISL", MilitaryBranch.Navy, 100, 40, 0,
+            .9, "Active", false, 0, 0, 0, 50, []);
+        var permit = new StationAgreement(country, site.Host, hub, date, date.AddDays(30), "Treaty", null, 50, 0);
+        var stations = new StationRegister([site], [permit], []);
+        MovementDay Access(DateOnly on) => new(Scenario, new([], [], Stations: stations),
+            new Dictionary<string, CountryState>(), on, null, null);
+        var calendar = new OverseasCalendar(Scenario);
+        var routes = new FormationRoutes(Scenario, Scenario.Security!.FormationNetwork!);
+        var direct = routes.SailingDistance(origin, coast);
+        var first = routes.SailingDistance(origin, hub);
+        var second = routes.SailingDistance(hub, coast);
+        Assert.True(Math.Max(first, second) < direct);
+        var deck = new OverseasCalendar.Projection((Math.Max(first, second) + direct) / 2, 20, 40000, 1);
+        var km = routes.Distance(origin, coast);
+        var valid = Access(date).NavalSites(stations, country, date);
+        var expired = Access(permit.Until).NavalSites(stations, country, permit.Until);
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, expired, km));
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, [site with { Condition = .4 }], km));
+        Assert.Equal(double.PositiveInfinity, calendar.ApproachKm([origin], coast, deck, [site with { Region = "FLK" }], km));
+        Assert.Equal(first + second, calendar.ApproachKm([origin], coast, deck, valid, km));
+        var path = calendar.Voyage(origin, coast, deck, valid);
+        Assert.Equal(hub, path.Stop);
+        Assert.Equal(Math.Max(first, second), path.Longest);
+        Assert.Equal(3 + (int)Math.Ceiling(first / 650) + (int)Math.Ceiling(second / 650), path.Days);
+        Assert.Null(calendar.Voyage(origin, coast, deck with { RangeKm = direct + 1 }, valid).Stop);
+        var call = new NavalStop(hub, path.DepartureDay);
+        var later = path.Days - call.DepartureDay;
+        SeaPosition Position(int left) => AirCampaignCalendar.AtSea(origin, coast, left, path.Days, call);
+        Assert.Equal(origin, Position(path.Days).From);
+        Assert.Equal(hub, Position(path.Days).To);
+        Assert.Equal(new SeaPosition(origin, hub, 1), Position(later + 1));
+        Assert.Equal(hub, Position(later).From);
+        Assert.Equal(new SeaPosition(hub, coast, 1), Position(0));
+        var lift = new OverseasLift("port", "origin", 10, 100, path.Days) { VoyageDays = path.Days, Refuelling = call };
+        var expedition = new OverseasCampaign("sea", opponent, [country], [], []) { Destination = coast, Operation = "Amphibious" };
+        Assert.True(calendar.Reception(country, expedition, lift, Access(date)));
+        Assert.False(calendar.Reception(country, expedition, lift, Access(permit.Until)));
+        Assert.True(calendar.Reception(country, expedition, lift with { Remaining = later }, Access(permit.Until)));
+        Assert.False(calendar.Reception(country, expedition, lift with { Remaining = 0 }, Access(permit.Until), resupply: true));
     }
 
     [Fact]
@@ -169,6 +248,10 @@ public sealed partial class WorldIntegrationTests
         var guard = Watch(war);
         Assert.Contains(guard, f => f.RegionId == "GUM");
         Assert.InRange(guard.Sum(f => f.Commitment), 0, .008001);
+        var remote = new BattleState("regional", "IN-PB", "IND", Scenario.Start, 0, 20, 0, 0, [0],
+            CeasefireUntil: date.AddDays(15), LocalParties: new("PAK", "IND"));
+        Assert.Contains(Watch(war with { Battles = [remote] }), f => f.RegionId == "GUM");
+        Assert.Empty(Watch(war with { Battles = [remote with { RegionId = "US-AK", Administrator = "USA", LocalParties = null }] }));
         Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(-46) } }));
         Assert.Empty(Watch(war with { PeaceOn = date }));
         Assert.Contains(IslandDefence.Hubs(Scenario), h => h.Country != "USA");

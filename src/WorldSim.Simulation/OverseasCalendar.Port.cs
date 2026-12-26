@@ -23,7 +23,7 @@ internal sealed partial class OverseasCalendar
             !Harbour(port) || WarStrategyCalendar.Secured(war) || c.SeaBalance <= -.5 ||
             (state.BufferRegions ?? []).Any(r => r == site.Region || r == port) ||
             (state.ContestedControl ?? []).Any(r => r.RegionId == site.Region || r.RegionId == port) ||
-            war.Battles.Any(b => b.RegionId == port || b.ClosedOn == null && b.CeasefireUntil != null) ||
+            war.Battles.Any(b => b.RegionId == port) || CeasefireNegotiations.Between(war, actor, c.Defender) ||
             !war.Battles.Any(b => b.Id == c.LandingBattle && b.RegionId == site.Region && b.ClosedOn != null) ||
             !(state.Occupations ?? []).Any(o => o.BattleId == c.LandingBattle && o.Controller == actor &&
                 o.RegionId == site.Region && o.WithdrawalOn == null && o.CessionOn == null && !o.Disrupted) ||

@@ -111,6 +111,35 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void AFinalistAppointedCaretakerStillHasToWinAFirstTerm()
+    {
+        var def = Scenario.Countries.Single(d => d.Id == "CHL");
+        var opening = ExecutiveCalendar.Initialize(def)!;
+        var ballot = opening.Runoff! with { FirstShare = 70, SecondShare = 30 };
+        var finalist = ballot.First;
+        Assert.NotNull(finalist.Name);
+        var cycle = opening with
+        {
+            Officeholder = new(finalist.Name, Scenario.Start, 0, finalist.PartyId, finalist.Party, Acting: true),
+            Runoff = ballot
+        };
+        var state = RegimeCountry(def.Id) with { ExecutiveCycle = cycle };
+        var poll = ExecutiveCalendar.Advance(state, def, ballot.Poll);
+        var transition = Assert.IsType<ExecutiveTransition>(poll.ExecutiveCycle!.PendingTransition);
+        Assert.Equal(finalist.Name, transition.Winner!.Name);
+        Assert.False(transition.IncumbentReelected);
+        var elected = ExecutiveCalendar.Advance(poll, def, transition.Inauguration).ExecutiveCycle!.Officeholder;
+        Assert.Equal(finalist.Name, elected.Name);
+        Assert.False(elected.Acting);
+        Assert.Equal(1, elected.ConsecutiveTerms);
+
+        var barred = state with { ExecutiveCycle = cycle with { RejectedNominee = finalist.Name } };
+        var repeated = ExecutiveCalendar.Advance(barred, def, ballot.Poll).ExecutiveCycle!;
+        Assert.Null(repeated.PendingTransition);
+        Assert.True(repeated.NextElection > ballot.Poll);
+    }
+
+    [Fact]
     public void PresidentialVotesReopenNominationsAfterTiesAndRespondToFreshSupport()
     {
         var def = Scenario.Countries.Single(d => d.Id == "CHL");

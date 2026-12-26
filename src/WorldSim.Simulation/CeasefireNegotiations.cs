@@ -8,6 +8,42 @@ internal static class CeasefireNegotiations
     private const string InEffect = "Negotiated ceasefire in effect";
     private const string Regional = "Negotiated regional ceasefire in effect";
 
+    // Applying a general agreement to today's battles is insufficient. New
+    // fronts and offshore campaigns may not have had a battle when it began.
+    internal static bool General(DisputeState war, ImmutableArray<CeasefireOffer>? offers, DateOnly date)
+    {
+        foreach (var offer in offers ?? [])
+            if (offer is { RegionId: null, Accepted: true, VoidedOn: null } &&
+                offer.ImplementedOn <= date && date < offer.EndsOn && offer.IsFor(war)) return true;
+        return false;
+    }
+
+    // An unsettled regional truce still requires a renewed mandate. It must
+    // not be bypassed by opening another axis against the same opponent.
+    internal static bool Between(DisputeState war, string first, string second)
+    {
+        foreach (var front in war.Battles)
+        {
+            if (front.ClosedOn != null || front.CeasefireUntil == null) continue;
+            var a = front.LocalParties?.SideA ?? war.SideA;
+            var b = front.LocalParties?.SideB ?? war.SideB;
+            if (a == first && b == second || a == second && b == first) return true;
+        }
+        return false;
+    }
+
+    internal static bool CoversFronts(DisputeState war, string? commander = null)
+    {
+        var any = false;
+        foreach (var front in war.Battles)
+        {
+            if (front.ClosedOn != null || commander != null && !WarEffort.Commands(war, front, commander)) continue;
+            if (front.CeasefireUntil == null) return false;
+            any = true;
+        }
+        return any;
+    }
+
     public static WorldState Order(WorldState world, WorldCommand command)
     {
         if (world.Security is not { } security || command.Ceasefire is not { } order)

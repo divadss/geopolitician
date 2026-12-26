@@ -12,6 +12,7 @@ Po sestavení Release spusťte v kořeni repozitáře vybranou kontrolu. Každý
 dotnet build -c Release
 python3 scripts/check-performance.py .local/koalice-38 --cases coalition:38 --workers 1 2 4 --checkpoint-every 7 --min-contact-pairs 20
 python3 scripts/check-performance.py .local/koalice-ulozeni --cases coalition:76 --workers 2 --checkpoint-every 31 --verify-reload 62
+python3 scripts/check-performance.py .local/koalice-fronty --cases coalition:150 --workers 2 --min-contact-pairs 60 --min-contact-days 30
 python3 scripts/check-performance.py .local/koalice-365 --cases coalition:365 --workers 2 --checkpoints --checkpoint-every 31
 python3 scripts/check-performance.py .local/ostatni --cases control:125 global:31 world:365 --workers 2 --checkpoints
 ```
@@ -43,6 +44,21 @@ npm run bench:observers -- --countries --coalition --verify --steps=2
 - Sloupce `fronts` a `fighting` zahrnují všechny mezistátní války. První počítá otevřené fronty, druhý vyžaduje dnešní oboustranné nasazení a alespoň jednu část fronty s kladnou dobou boje. Počty formací, přidělených úkolů, přesunů a mobilizovaných vojáků pokrývají celý svět.
 - Skript porovnává kalendář kroků, otisky, denní počty a při více hodnotách `--workers` také shodu mezi různými počty logických procesorů. Součet alokovaných bajtů měří objem práce správce paměti. Špičkovou rezidentní paměť procesu uvádí zvlášť údaj `peak`.
 
+## Roční kontrola před změnami pravidel
+
+Pro scénář `coalition:365` se seedem 42 a dvěma pracovníky jsme porovnali původní simulaci z `f3b692c` doplněnou o měření s průběžnou verzí optimalizací zahrnutých později do `94815cd`. Obě sestavení používala původní pravidla pro vstup do války, fronty i přesuny. Při vyhlášení bylo v jedné válce 198 států. Po 280 z 365 kroků zůstávalo v největší válce nejméně 150 států. Poslední den jich bylo 77.
+
+| Ukazatel | Původní běh | Po optimalizaci |
+|---|---:|---:|
+| Celkem alokováno | 618,94 GB | 141,05 GB |
+| Medián alokací běžného dne | 1 759 MB | 401 MB |
+| Nové výpočty pozemní části zámořské trasy | 3 148 492 | 417 299 |
+| Opakované použití ověřeného úseku | 3 270 915 | 6 002 108 |
+
+Shodlo se všech 14 mezistavů, celý soubor `*.strength.csv` i konečný otisk světa `14331F1EA836A0286AC71913DBD0F2DA05BC1889ECEDA6F33AA63341CFB1B2AD`. Obě verze vyřídily 6 419 407 požadavků na pozemní část trasy. Rozdíl ve sloupcích `road.build` a `road.hit` ukazuje, kolikrát se dalo využít předchozí hledání. Celkový objem alokací klesl o 77,2 %. Zatížení hostitele během obou běhů kolísalo, proto z délky měření neodvozujeme zrychlení na hráčově počítači.
+
+Tento otisk patří k původním pravidlům. Pro pozdější změny mandátů, zásobování a bojů se ověřuje shoda mezi počty pracovníků a po načtení uložené hry na téže verzi.
+
 ## Kolik hranic skutečně zasáhly boje
 
 Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. Přibude-li později větší konflikt nebo se stejní protivníci střetnou v nové válce, původní řada se na něj nepřepne. Účastníci se započítají po vstupu a vyřadí po odchodu.
@@ -50,7 +66,7 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 | Sloupec | Význam |
 |---|---|
 | `participants` | Počet různých států v tomto konfliktu. |
-| `armed_neighbour_pairs` | Dvojice států s aktivními vojáky na opačných stranách, které spojuje alespoň jeden pozemní přechod ve výchozí síti regionů. |
+| `armed_neighbour_pairs` | Dvojice států s aktivními vojáky na opačných stranách, které spojuje alespoň jeden pozemní přechod. Po vzniku nového státu se hranice přepočítají. Samotná okupace je nemění. |
 | `pairs_with_front` | Kolik z těchto dvojic má alespoň jednu otevřenou frontu podle místních protivníků. |
 | `pairs_in_contact` | Kolik z nich se dnes na otevřené frontě opravdu střetlo. |
 | `open`, `fighting` | Všechny otevřené fronty této války a z nich ty s dnešním bojem. Zahrnují i zámořská vylodění a více os na jedné hranici. |
@@ -59,6 +75,8 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 V testu s výchozím semenem je na začátku 158 takových dvojic. Je to údaj o geografii a členství. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
 
 Volba `--min-contact-pairs 20` v krátkém příkladu vyžaduje alespoň jeden měřený den s 20 různými dvojicemi v boji při současné účasti alespoň 150 států. Ovlivňuje pouze vyhodnocení. Souhrn ukazuje také první otevření, první boj, maxima a počet dní s nejméně 150 účastníky. Při změně herních pravidel se změny průběhu hodnotí samostatně. Pro kontrolu čistých optimalizací patří na obě strany porovnání stejná pravidla.
+
+Delší příklad s `--min-contact-pairs 60 --min-contact-days 30` vyžaduje 30 po sobě jdoucích dní, kdy ve válce zůstává alespoň 150 států a každý den bojuje alespoň 60 různých dvojic sousedů. Jednotlivé dvojice se mohou měnit. Pokles pod kteroukoli mez přeruší řadu. Souhrn uvádí použitý práh `contact_pair_threshold` i nejdelší takovou řadu `longest_contact_streak`. Bez zadaného prahu se délka řady počítá od jedné bojující dvojice.
 
 ## Kam státy poslaly vojáky
 

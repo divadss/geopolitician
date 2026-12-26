@@ -16,7 +16,8 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var active = state.Disputes.Where(item => item.WarSince is not null && item.PeaceOn is null &&
-            item.DomesticOpposition is null && !WarStrategyCalendar.Paused(item) && (item.Battles.Any(CanBomb) ||
+            item.DomesticOpposition is null && !WarStrategyCalendar.Paused(item) &&
+            !CeasefireNegotiations.General(item, state.CeasefireOffers, date) && (item.Battles.Any(CanBomb) ||
                 item.Campaign is { Theatre: not null, Engaged.Length: > 0 } && item.Chronicle is { Days: >= 5 })).ToArray();
         if (active.Length == 0) return state;
         var controllers = ArmyFormations.Controllers(state);
@@ -24,9 +25,13 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         var history = state.StrategicHistory ?? [];
         var raids = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
         var modern = scenario.Id == "world-2000";
-        var recent = history.Reverse().TakeWhile(item => date.DayNumber - item.Incident.On.DayNumber < 7)
-            .Where(item => item.Mission == null && item.Incident.Kind == StrategicIncidentKind.Bombardment)
-            .GroupBy(item => item.Incident.CountryId).ToDictionary(g => g.Key, g => g.First().Incident.On);
+        var recent = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
+        foreach (var item in StrategicIncidentCalendar.NewestFirst(history))
+        {
+            if (date.DayNumber - item.Incident.On.DayNumber >= 7) break;
+            if (item.Mission == null && item.Incident.Kind == StrategicIncidentKind.Bombardment)
+                recent.TryAdd(item.Incident.CountryId, item.Incident.On);
+        }
         var recentAttackers = new HashSet<string>();
         bool Cooling(string id, DisputeState war)
         {
@@ -278,11 +283,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             foreach (var entry in EquipmentRoster.ForRegion(national, composition, region, EquipmentCategory.Aircraft)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, region)).Where(entry => entry.Category == EquipmentCategory.Aircraft))
             {
-                if (entry.Groups is { } groups)
-                    foreach (var group in groups.Where(group => group.Type == type && (group.ReadyCount ?? group.Count) > 0))
-                        yield return new(Math.Min(group.Count, group.ReadyCount ?? group.Count), group.TechPower, entry.Model, entry.Purchased, type);
-                else if (entry.Type == type && entry is { Count: > 0, Level: { } level })
-                    yield return new(entry.Count.Value, level, entry.Model, entry.Purchased, type);
+                foreach (var group in EquipmentRoster.AircraftGroups(entry))
+                    if (group.Type == type && EquipmentRoster.Serviceable(group) is > 0 and var count)
+                        yield return new(count, group.TechPower, entry.Model, entry.Purchased, type);
             }
         }
     }

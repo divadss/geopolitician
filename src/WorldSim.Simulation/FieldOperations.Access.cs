@@ -113,7 +113,7 @@ internal sealed partial class FieldOperations
             war.PeaceOn != null || war.DomesticOpposition != null || war.Campaign is not (null or { Operation: "Air and naval", LandingBattle: null }) ||
             war.Surrender != null || WarStrategyCalendar.Paused(war) || WarStrategyCalendar.Secured(war) ||
             war.Chronicle is not { FirstContact: not null } history || ConflictEvolution.Approved(history) ||
-            war.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null) ||
+            CeasefireNegotiations.Between(war, war.SideA, war.SideB) ||
             history.Strategy?.Members.Any(m => m.Country == attacker && m.Left == null &&
                 m.Exhaustion < 70 && m.Support >= 25) != true) return war;
         var defender = attacker == war.SideA ? war.SideB : war.SideA;
@@ -156,13 +156,13 @@ internal sealed partial class FieldOperations
     {
         if (war.Initiator == null || war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null ||
             war.Surrender != null || WarStrategyCalendar.Paused(war) ||
-            war.Chronicle is not { Strategy.Accepted: false } history || ConflictEvolution.Approved(history) ||
-            war.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) return war;
+            war.Chronicle is not { Strategy.Accepted: false } history || ConflictEvolution.Approved(history)) return war;
         foreach (var o in state.Occupations ?? [])
         {
             if (o.DisputeId != war.Id || o.WarId != (war.ActiveWarId ?? war.Id) || !war.Opposes(o.Controller, o.Sovereign) ||
                 o.WithdrawalOn != null || o.CessionOn != null || day.Date.DayNumber - o.Since.DayNumber < 7 ||
                 !PopulationScope.Separate(o.Sovereign, o.RegionId) || land.Contains(o.RegionId) ||
+                CeasefireNegotiations.Between(war, o.Sovereign, o.Controller) ||
                 day.Contested.Contains(o.RegionId) || day.Blocked(o.RegionId) ||
                 !Regrouped(war.Battles.Where(b => b.PreviousBattleId == o.BattleId),
                     day.Date, history.Strategy.Members.FirstOrDefault(m => m.Country == o.Sovereign)?.Exhaustion ?? 0) ||

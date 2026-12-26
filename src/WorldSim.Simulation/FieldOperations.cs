@@ -39,21 +39,26 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             war.Initiator is { } actor && (DeploymentAuthorization.Restricted(war, actor) ||
                 state.Defense.FirstOrDefault(d => d.CountryId == actor)?.Governance?.CanAuthorize == false) ||
             war.Politics == null && WarEffort.Level(war) < .6 ||
-            war.Politics?.GoalA == "Seek a settlement" || war.Politics?.GoalB == "Seek a settlement" || war.Battles.Any(b => b.CeasefireUntil != null || b.OpenedOn > date.AddDays(-28))) return war;
+            war.Politics?.GoalA == "Seek a settlement" || war.Politics?.GoalB == "Seek a settlement" ||
+            CeasefireNegotiations.Between(war, war.SideA, war.SideB) ||
+            war.Battles.Any(b => b.LocalParties == null && b.OpenedOn > date.AddDays(-28))) return war;
+        bool Assigned(BattleState battle) => war.Initiator is { } id
+            ? WarEffort.Commands(war, battle, id) : battle.LocalParties == null;
         var lead = state.Defense.FirstOrDefault(d => d.CountryId == war.Initiator);
         var limit = CampaignModel.FrontLimit(lead?.ActivePersonnel ?? 0, WarEffort.Pressure(war),
-            Math.Max(2, war.Battles.SelectMany(b => land[b.RegionId]).Distinct().Count()),
+            Math.Max(2, war.Battles.Where(Assigned).SelectMany(b => land[b.RegionId]).Distinct().Count()),
             war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.OfficerShortage ?? 0);
+        var open = war.Battles.Count(b => b.ClosedOn == null && Assigned(b));
+        if (open >= limit) return war;
         // RegionalConflicts manages local occupations with their actual belligerents.
-        var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.CessionOn == null &&
+        var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.WarId == (war.ActiveWarId ?? war.Id) && o.CessionOn == null &&
             o.WithdrawalOn == null && !war.Battles.Any(b => b.Id == o.BattleId && b.LocalParties != null)).ToArray();
         if (held.Length == 0)
         {
             // Extend a supplied border laterally. Only connected enemy territory
             // with independent access from home can host a parallel front.
-            if (date.Day != 1 || war.Initiator is not { } attacker ||
-                WarStrategyCalendar.Secured(war) || war.Battles.Count(b => b.ClosedOn == null) >= limit) return war;
-            var pursuit = war.Battles.All(b => b.ClosedOn != null);
+            if (date.Day != 1 || war.Initiator is not { } attacker || WarStrategyCalendar.Secured(war)) return war;
+            var pursuit = war.Battles.All(b => b.LocalParties != null || b.ClosedOn != null);
             if (pursuit ? !WarEffort.CanContinueCampaign(war, date, state.Defense.FirstOrDefault(d => d.CountryId == attacker))
                 : WarEffort.Pressure(war) < .6) return war;
             var defender = attacker == war.SideA ? war.SideB : war.SideA;
@@ -97,7 +102,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
         var controllers = ArmyFormations.Controllers(state);
         var occupied = held.Select(o => o.RegionId).ToHashSet();
         var last = war.Battles.Where(b => b.LocalParties == null).ToLookup(b => b.RegionId);
-        var open = war.Battles.Count(b => b.ClosedOn == null);
+        if (open >= 1 + held.Length || (open > 0 && war.Politics?.Pressure < 60)) return war;
         // A new advance needs a connection to the rear or an existing lift
         // still delivering to this particular bridgehead.
         bool Supplied(RegionalOccupation o) => !o.Disrupted && !day.Blocked(o.RegionId) &&
@@ -134,7 +139,6 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             .ThenByDescending(x => ports.Contains(x.Region) || airfields.Contains(x.Region))
             .ThenByDescending(x => regions[x.Region].MonthlyOutputMillions)
             .ThenBy(x => x.Region, StringComparer.Ordinal).ToArray();
-        if (open >= Math.Min(limit, 1 + held.Length) || (open > 0 && war.Politics?.Pressure < 60)) return war;
         var target = options.FirstOrDefault().Region;
         // A counter-offensive needs a friendly neighbouring staging region.
         if (held.Any(o => date.DayNumber - o.Since.DayNumber >= 45) && (target == null || Draw(war.Id, date, "relief") < .3))
@@ -146,7 +150,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                     LandAccess(o.Sovereign, r, day, []).Routes > 0));
             if (retake != null) target = retake.RegionId;
         }
-        if (target == null || state.Disputes.Any(d => d.Id != war.Id && d.Battles.Any(b => b.RegionId == target && b.ClosedOn == null))) return war;
+        if (target == null || state.Disputes.Any(d => d.PeaceOn == null && d.Battles.Any(b => b.RegionId == target && b.ClosedOn == null))) return war;
         var previous = last[target].LastOrDefault();
         var id = $"{war.ActiveWarId ?? war.Id}-{target}-{date:yyyyMMdd}";
         var battle = new BattleState(id, target, controllers.GetValueOrDefault(target, owners[target]),

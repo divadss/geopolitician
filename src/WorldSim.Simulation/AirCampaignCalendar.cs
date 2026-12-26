@@ -236,20 +236,21 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             wing.Runway[id] = (int)(Math.Min(120, Math.Min(crews / 2d, 6 + Math.Sqrt(terminal) / 18 + Math.Sqrt(crews) / 3)) * usable);
             foreach (var item in aircraft(id)
                 .Concat(EquipmentRoster.PurchasesAt(force, date, id)).Where(x => x.Category == EquipmentCategory.Aircraft))
-                foreach (var group in item.Groups ?? [])
+                foreach (var group in EquipmentRoster.AircraftGroups(item))
                 {
                     if (group.Type is not (EquipmentType.Fighters or EquipmentType.Bombers)) continue;
                     var capability = ServiceTechnology.For(force, item.Category, group.TechPower, date, item.Purchased);
-                    var count = (int)Math.Ceiling(Math.Min(group.Count, group.ReadyCount ?? group.Count) * capability.Availability);
+                    var count = (int)Math.Ceiling(EquipmentRoster.Serviceable(group) * capability.Availability);
                     if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
                 }
         }
         // Deck aircraft are reserved by EquipmentRoster.ByRegion. Retain the
         // real fighter type for losses instead of inventing a second fleet.
+        if (roster.CarrierAirGroups is not { Length: > 0 } carriers) return;
         var deck = national.Where(e => e.Category == EquipmentCategory.Aircraft)
-            .SelectMany(e => (e.Groups ?? []).Where(g => g.Type == EquipmentType.Fighters)
-                .Select(g => new FlightPool("", g, e.Model, false, true, g.ReadyCount ?? g.Count))).ToArray();
-        foreach (var carrier in roster.CarrierAirGroups ?? [])
+            .SelectMany(e => EquipmentRoster.AircraftGroups(e).Where(g => g.Type == EquipmentType.Fighters)
+                .Select(g => new FlightPool("", g, e.Model, false, true, EquipmentRoster.Serviceable(g)))).ToArray();
+        foreach (var carrier in carriers)
         {
             var launch = wing.Groups.TryGetValue(carrier.FormationId, out var ship) && carrier.Flight == null &&
                 !(ship.RestUntil > date) && ship.Mission?.Lift is not { Arrived: false } &&
@@ -275,10 +276,15 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         !state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Opposes(permit.Guest, permit.Host)) &&
         ArmyFormations.Controllers(state).GetValueOrDefault(permit.Region, permit.Host) == permit.Host;
 
+    // A calendar may process concurrent replays. Only one caller can own
+    // this set of empty selections and every result is a detached snapshot.
+    private Stack<ContactSelection>? _selections;
+
     internal SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var wars = state.Disputes.Where(w => w.WarSince < date && w.PeaceOn == null && w.DomesticOpposition == null &&
-            !WarStrategyCalendar.Paused(w) && (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
+            !WarStrategyCalendar.Paused(w) && !CeasefireNegotiations.General(w, state.CeasefireOffers, date) &&
+            (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
             w.Campaign is { Engaged.Length: > 0 } ||
             // An air-only opening does not require a fictitious ground battle.
             w.Battles.Length == 0 && w.Surrender == null && w.WarSince <= date.AddDays(-7) &&
@@ -287,21 +293,24 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             w.Battles.All(b => b.ClosedOn != null) && w.Chronicle is { QuietDays: < 30 } h && !ConflictEvolution.Approved(h))).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
         if (wars.Length == 0)
         {
+            _selections = null;
             _channels = null;
             return state;
         }
+        var unused = Interlocked.Exchange(ref _selections, null) ?? new Stack<ContactSelection>();
         var forces = state.Defense.ToDictionary(f => f.CountryId);
         var wings = new Dictionary<string, Wing>();
         var controllers = ArmyFormations.Controllers(state);
         bool Valid(AirContact contact) => ValidBase(contact,
             controllers.GetValueOrDefault(contact.Region, _owners.GetValueOrDefault(contact.Region, "")));
         var reports = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
-        var today = (state.StrategicHistory ?? []).Reverse().TakeWhile(r => r.Incident.On == date).ToArray();
-        var legacy = today.Where(r => r.Incident.Kind == StrategicIncidentKind.Bombardment)
+        var history = state.StrategicHistory ?? [];
+        var legacy = StrategicIncidentCalendar.NewestFirst(history).TakeWhile(r => r.Incident.On == date)
+            .Where(r => r.Incident.Kind == StrategicIncidentKind.Bombardment)
             .Select(r => r.Incident.CountryId).ToHashSet();
         var blocked = (state.BufferRegions ?? []).ToHashSet();
         blocked.UnionWith(_limited);
-        var assessed = (state.StrategicHistory ?? []).Reverse()
+        var assessed = StrategicIncidentCalendar.NewestFirst(history)
             .TakeWhile(r => date.DayNumber - r.Incident.On.DayNumber <= 5)
             .Where(r => r.Mission is { Assessed: true, Hits: > 0 })
             .Select(r => Identity(r.Mission!.Contact)).ToHashSet();
@@ -382,7 +391,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var wing = wings[id];
                 if (wing.Selection == null)
                 {
-                    wing.Selection = new ContactSelection(Math.Min(ContactSelection.Limit, wing.Account.Contacts.Length));
+                    wing.Selection = unused.TryPop(out var empty) ? empty :
+                        new ContactSelection(Math.Min(ContactSelection.Limit, wing.Account.Contacts.Length));
                     foreach (var c in wing.Account.Contacts)
                         if (Valid(c)) wing.Selection.Offer(c, date);
                 }
@@ -447,7 +457,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var goal = mandate?.Primary;
                 foreach (var c in known)
                 {
-                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) ||
+                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
                         mandate?.Consent is { Permitted: false } && _owners.GetValueOrDefault(c.Region) != id) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
@@ -492,8 +502,14 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         }
         _channels = channels;
         if (wings.Count == 0) return state;
+        unused.Clear();
         foreach (var wing in wings.Values)
         {
+            if (wing.Selection is { } selection)
+            {
+                selection.Reset();
+                unused.Push(selection);
+            }
             var load = Math.Min(1, wing.Used / (.18 * wing.Strength));
             var account = wing.Account;
             var fatigue = Math.Min(1, account.CrewFatigue + .22 * load);
@@ -505,6 +521,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 { CrewFatigue = fatigue, Maintenance = maintenance, LossPressure = losses }
             };
         }
+        Interlocked.Exchange(ref _selections, unused);
         return state with
         {
             Defense = [.. state.Defense.Select(f => forces[f.CountryId])],

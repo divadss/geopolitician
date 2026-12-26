@@ -5,6 +5,13 @@ namespace WorldSim.Simulation;
 
 internal sealed class StrategicIncidentCalendar(Scenario scenario, SecurityDefinition definition)
 {
+    // History is appended in date order. Walk the tail directly so each
+    // short lookback can stop without buffering the entire campaign.
+    internal static IEnumerable<StrategicIncidentRecord> NewestFirst(ImmutableArray<StrategicIncidentRecord> history)
+    {
+        for (var i = history.Length - 1; i >= 0; i--) yield return history[i];
+    }
+
     private readonly ILookup<DateOnly, StrategicIncident> _schedule = (definition.StrategicIncidents ?? []).ToLookup(item => item.On);
     private readonly Dictionary<(string Country, string Region), int> _reserves = (definition.NuclearReserves ?? [])
         .ToDictionary(item => (item.CountryId, item.RegionId), item => item.GameUnits);
