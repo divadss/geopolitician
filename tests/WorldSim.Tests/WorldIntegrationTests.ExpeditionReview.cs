@@ -36,6 +36,35 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void LandingChecksMatchTheMainOrderAndEveryIndependentFlank()
+    {
+        var expedition = new OverseasCampaign("war", "D", ["A", "B", "C"], ["E"], [])
+        {
+            Theatre = new("main"),
+            LandingBattle = "beach",
+            Commands =
+            [
+                new("A", new("north"), new("north", true, null), "north", 2) { Dispatch = "other" },
+                new("B", new("east"), new("east", false, null), "east", 1) { Dispatch = "earlier" },
+                new("B", new("south"), new("south", true, null), "south", 4),
+                new("B", new("west"), new("west", false, null), "west", 1) { Dispatch = "later" },
+                new("C", new("waiting"), new("waiting", true, null), null, 0)
+            ]
+        };
+        foreach (var campaign in new[] { expedition, expedition with { Commands = [] }, expedition with { Commands = null } })
+            foreach (var id in campaign.Initiators.Concat(campaign.Allies).Append(campaign.Defender))
+            {
+                var operations = campaign.Operations(id).ToArray();
+                Assert.Equal(operations[0].Theatre, campaign.TheatreFor(id));
+                foreach (var battle in new[] { "beach", "north", "south", "east", "west", "waiting", "inland" })
+                    Assert.Equal(operations.Any(op => op.LandingBattle == battle), campaign.HasLanding(id, battle));
+            }
+        Assert.False(expedition.HasLanding("C", "beach"));
+        Assert.True(expedition.HasLanding("B", "east"));
+        Assert.False(expedition.HasLanding("B", "beach"));
+    }
+
+    [Fact]
     public void ExpeditionReviewRespectsAnExistingMandateAndRegroupingEvenWhileTalking()
     {
         var world = February.Value;

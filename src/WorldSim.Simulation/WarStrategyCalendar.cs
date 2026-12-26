@@ -605,7 +605,26 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         history is { ConsentA: 100, ConsentB: 100, Rounds: >= 2 } &&
         council.Members.Any(m => m.Country == war.SideA && m.Left == null && m.OpenToPeace) &&
         council.Members.Any(m => m.Country == war.SideB && m.Left == null && m.OpenToPeace) &&
-        history.Factions.All(f => f.Support < 15 || f.Consent >= 40) && CoalitionSettlement.Approved(war);
+        history.Factions.All(f => f.Support < 15 || f.Consent >= 40) && CoalitionSettlement.Approved(war) &&
+        JointConsent(war, council, recordedVote: true);
+
+    // Both paths need the current joint signatories. A recorded vote gives
+    // their actual consent. For a new bid the council estimates willingness.
+    private static bool JointConsent(DisputeState war, WarStrategy council, bool recordedVote)
+    {
+        HashSet<string>? required = null;
+        foreach (var partner in war.Members())
+        {
+            if (!partner.JointPeace && !partner.JointDeclaration) continue;
+            if (recordedVote && partner.Consent < 50) return false;
+            (required ??= []).Add(partner.CountryId);
+        }
+        if (required == null) return true;
+        foreach (var member in council.Members)
+            if (member.Left == null && member.OpenToPeace && (recordedVote || member.Willingness >= 40))
+                required.Remove(member.Country);
+        return required.Count == 0;
+    }
 
     private static WarStrategy Sign(WarStrategy council, DateOnly date) =>
         council with { Accepted = true, AcceptedOn = date, FrozenSince = null };
@@ -638,10 +657,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var amount = history.FirstContact == null ? 0 : Math.Abs(share - 50) * history.CostUsd *
             (limited ? .003 : council.Scale == "Total war" ? .008 : .006);
         var payer = amount < .001 ? null : share > 50 ? war.SideB : war.SideA;
-        var partners = war.Members().Where(p => p.JointPeace || p.JointDeclaration).Select(p => p.CountryId).ToHashSet();
-        var jointConsent = active.Where(m => partners.Contains(m.Country)).All(m => m.OpenToPeace && m.Willingness >= 40);
         var accept = last != null && (emergency || overlap && a.OpenToPeace && b.OpenToPeace &&
-            a.Willingness >= 45 && b.Willingness >= 45 && jointConsent);
+            a.Willingness >= 45 && b.Willingness >= 45 && JointConsent(war, council, recordedVote: false));
         var status = accept ? "Accepted" : last == null ? "Proposal" : "Counterproposal";
         var bids = council.Bids.Add(new(date, author.Country, share, observers, payer == null ? 0 : amount, payer, status));
         // A mandate without a single hostile action has no ceasefire to

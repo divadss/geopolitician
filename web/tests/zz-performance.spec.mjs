@@ -392,6 +392,13 @@ test('compact map metrics match the full regional accounts for every region', as
   const original = await (await request.get(path + '?regionalMetrics=true')).json()
   const regions = original.countries.flatMap(country => country.regions)
   expect(regions).toHaveLength(3470)
+  const selected = await (await request.get(path + '?territory=CZE&layers=0')).json()
+  const detail = selected.countries.find(country => country.id === 'CZE').regions
+  expect(detail.length).toBeGreaterThan(0)
+  for (const key of ['industryGroup', 'livingCost', 'realIncome']) {
+    expect(detail.every(region => !(key in region)), key).toBe(true)
+    if (original.date >= '2000-02-01') expect(regions.some(region => Number.isFinite(region[key])), key).toBe(true)
+  }
   for (const [key, metric] of Object.entries(metrics)) {
     if (key === 'none' || nationalMetric(key)) continue
     const response = await request.get(path + '?layers=0&metric=' + key)

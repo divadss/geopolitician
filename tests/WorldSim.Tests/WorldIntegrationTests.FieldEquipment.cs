@@ -149,6 +149,26 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReliefOnlyCountsReinforcementsThatCanArriveWithinThePlanningWeek()
+    {
+        var forces = new Dictionary<string, DefenseState> { ["B"] = new("B", 30000, 0, 15, 60) };
+        int Request(int days)
+        {
+            var report = Kit([]) with { Units = [new("A", "en route", 0, 30000, 0, "land", days, 0)] };
+            var lead = new FormationFront("battle", "region", "A", .1, false, true,
+                SuppliedLine() with { Report = report }, true, Contact: 20000, Retreat: .2);
+            var ally = lead with { CountryId = "B", Principal = false };
+            var plans = ReliefPlanning.Request([[lead, ally]], forces, new([], []), FieldDate);
+            return Assert.Single(plans["B"]).AidRequested;
+        }
+
+        Assert.True(Request(0) > 0);
+        Assert.Equal(0, Request(1));
+        Assert.Equal(0, Request(7));
+        Assert.Equal(Request(0), Request(8));
+    }
+
+    [Fact]
     public void ReliefPreservesFirstFlankOrderAndSharesOnlyWithinTheSameBattleAndSide()
     {
         var lead = new FormationFront("first", "region", "A", .1, false, true, SuppliedLine(), true,

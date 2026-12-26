@@ -86,6 +86,10 @@ public sealed record ReturnLift(string Mode, DateOnly Available, int Seats, int 
 {
     // Older rotations used one slot per passenger or cargo unit.
     public int? AircraftSlots { get; init; }
+    // Included in Seats + Freight. An unmarked rotation in an older save
+    // continues to tie up military decks until its recorded return date.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int CharteredSlots { get; init; }
 }
 public sealed record RecruitingState(int Establishment, int Level, int TrainingCapacity, int NewClass, int ReturningWorkers);
 public sealed record CampaignOrder(DateOnly Approved, DateOnly Reviewed, string Phase, int Shortfall,

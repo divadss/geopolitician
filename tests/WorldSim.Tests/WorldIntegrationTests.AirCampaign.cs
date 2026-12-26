@@ -8,6 +8,30 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void AFullAirPictureKeepsActionableFrontReportsAtTheirActualConfidence()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var selection = new AirCampaignCalendar.ContactSelection();
+        for (var i = 0; i < AirCampaignCalendar.ContactSelection.Limit; i++)
+            selection.Offer(new("war", "target", StrikeTarget.Port, $"port-{i}", null, date, .7, "wing"), date);
+        var column = new AirContact("war", "target", StrikeTarget.Column, "front", "march", date, 1, "");
+        var report = new AirCampaignCalendar.Observations.Sighting(column, .8, true);
+        selection.Prioritize(report, "partner", .68);
+        selection.Prioritize(report with { FalseReport = false }, "other", .68);
+        var picture = selection.Snapshot();
+        Assert.Equal(AirCampaignCalendar.ContactSelection.Limit, picture.Length);
+        var contact = Assert.Single(picture, c => c.Target == StrikeTarget.Column);
+        Assert.Equal(.8 * .68, contact.Quality);
+        Assert.Equal(date, contact.Seen);
+        Assert.Equal("partner", contact.Source);
+        Assert.True(contact.FalseReport);
+        Assert.DoesNotContain(picture, c => c.Region == $"port-{AirCampaignCalendar.ContactSelection.Limit - 1}");
+        selection.Remove(contact);
+        selection.Prioritize(report with { Quality = .15 }, "weak", 1);
+        Assert.DoesNotContain(selection.Snapshot(), c => c.Target == StrikeTarget.Column);
+    }
+
+    [Fact]
     public void AirCampaignHonoursEraFundingAndLocalAdoption()
     {
         var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA") with

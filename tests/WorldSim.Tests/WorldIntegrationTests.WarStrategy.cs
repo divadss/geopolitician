@@ -13,6 +13,35 @@ public sealed partial class WorldIntegrationTests
             Minimum: minimum, Willingness: 65, OpenToPeace: true);
 
     [Fact]
+    public void UnanimousDelegationsCannotBackdateTermsOrOverruleAJointSignatory()
+    {
+        var date = Scenario.Start;
+        var today = date.AddDays(90);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, date, null, null, "", [], Initiator: "A",
+            Partners: [new("C", "A", "A", date, "", true, Consent: 100)]);
+        var a = DelegateFor("A", "A");
+        var b = DelegateFor("B", "B");
+        var c = DelegateFor("C", "A");
+        var history = new ConflictHistory(date, date, "Ceasefire", 90, 0, 0, 2, 100, 100, 40, [], [], QuietDays: 89);
+        var council = new WarStrategy(today, [a, b, c], []);
+        Assert.False(ConflictEvolution.Approved(history with { Strategy = council }));
+        var absent = council with { Members = [a, b] };
+        var bid = WarStrategyCalendar.Bargain(war, history, absent, today, events);
+        Assert.False(bid.Accepted);
+        Assert.False(WarStrategyCalendar.Bargain(war, history, bid, today.AddDays(1), events).Accepted);
+        foreach (var member in council.Members)
+        {
+            var veto = council with { Members = council.Members.Replace(member, member with { OpenToPeace = false }) };
+            Assert.False(WarStrategyCalendar.Bargain(war, history, veto, today, events).Accepted);
+        }
+        var accepted = WarStrategyCalendar.Bargain(war, history, council, today, events);
+        Assert.True(ConflictEvolution.Approved(history with { Strategy = accepted }));
+        Assert.Equal(today, accepted.AcceptedOn);
+        Assert.Same(accepted, WarStrategyCalendar.Bargain(war, history, accepted, today.AddDays(1), events));
+    }
+
+    [Fact]
     public void AnUnanimousPeaceVoteCannotBackdateConsentOrOverrideAnOpposingCabinet()
     {
         var date = Scenario.Start;

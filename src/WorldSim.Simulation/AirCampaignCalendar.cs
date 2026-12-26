@@ -372,6 +372,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             }
             var pressure = WarEffort.Pressure(war);
             var principals = war.Members().Where(p => p.JointDeclaration).Select(p => p.CountryId).ToHashSet();
+            Dictionary<string, double[]>? local = actors.Length > 2 && reality.Count > ContactSelection.Limit &&
+                areas.Regions.Count > 0 ? new(actors.Length) : null;
             foreach (var id in actors)
             {
                 var wing = wings[id];
@@ -396,8 +398,10 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                         if (c.Seen < date && AirCapabilities.Freshness(c, date) >= .16 && Valid(c))
                             selection.Offer(c, date, .68, war.Id);
                 }
-                foreach (var ally in actors)
+                var factors = local == null ? null : local[id] = new double[actors.Length];
+                for (var i = 0; i < actors.Length; i++)
                 {
+                    var ally = actors[i];
                     if (ally == id || hostiles[id].Contains(ally)) continue;
                     if (trustByPair == null)
                     {
@@ -414,7 +418,15 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     var trust = trustByPair.GetValueOrDefault((id, ally), .68);
                     var factor = Math.Min(1, trust + .08 * wing.Support.Satellites);
                     selection.Offer(observed[ally], factor);
+                    // Same-side observers share exactly the same enemy set.
+                    if (factors != null && ReferenceEquals(hostiles[id], hostiles[ally])) factors[i] = factor;
                 }
+            }
+            if (local != null) FrontReports(war, date, actors, observed, wings, local);
+            foreach (var id in actors)
+            {
+                var wing = wings[id];
+                var selection = wing.Selection!;
                 var known = selection.Snapshot();
                 if (wing.Account.Contacts != known) wing.Account = wing.Account with { Contacts = known };
                 if (legacy.Contains(id) || wing.Missions == int.MaxValue ||

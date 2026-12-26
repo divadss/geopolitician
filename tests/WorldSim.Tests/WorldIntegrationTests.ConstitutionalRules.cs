@@ -7,6 +7,25 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void RestoringAdministrationKeepsAConferenceUnderTheSameTransitionalCharter()
+    {
+        var state = RegimeCountry("SOM");
+        var definition = Scenario.Countries.Single(d => d.Id == state.Id);
+        var date = definition.Assembly!.ConvenesOn!.Value;
+        var government = state.Institutions!.Government!;
+        var quiet = WithOrder(state, government with { CalmMonths = 5, Protest = 0, RivalControl = 0 });
+        var restored = ReviewOrder(quiet with { Society = state.Society! with { Administration = 50 } }, new());
+        Assert.Equal(RegimeState.Interim, restored.Institutions!.Government!.Authority);
+        Assert.True(ElectionCalendar.IsDue(restored, definition, date));
+        var delegates = ElectionCalendar.Advance(restored, definition, date);
+        Assert.Equal(245, delegates.Assembly!.Seats.Values.Sum());
+        Assert.True(delegates.Assembly.Constituent);
+        Assert.Null(delegates.Assembly.Cabinet);
+        Assert.Null(delegates.ElectionCycle);
+        Assert.Null(delegates.ExecutiveCycle);
+    }
+
+    [Fact]
     public void ConstitutionalProfilesSeparateTitlesVotingAndPower()
     {
         const string monarchies = "GBR ATG AUS BHS BRB BLZ CAN GRD JAM NZL PNG KNA LCA VCT SLB TUV " +

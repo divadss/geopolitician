@@ -153,8 +153,10 @@ internal sealed partial class AirCampaignCalendar
     private readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
         double Concealed, double Electronic);
 
+    private const double FixedSiteAdvantage = .34;
+
     private static Signal SignalFor(AirContact item, string key, uint[]? channels, Wing enemy, DateOnly date) =>
-        new(item, key, channels, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? .34 : 0,
+        new(item, key, channels, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? FixedSiteAdvantage : 0,
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic);
 

@@ -5,12 +5,36 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes routes)
 {
+    private const string NoRoute = "No open route with transit permission";
+    private const string NoAccess = "Destination access suspended";
+
+    internal static bool HasPassage(FormationMovement movement) =>
+        movement.Waiting is not (NoRoute or NoAccess);
+
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
     private readonly ILookup<(string, string), CivilTerminal> _sites = (scenario.CivilTransport?.Terminals ?? [])
         .ToLookup(item => (item.RegionId, item.Mode));
 
-    private CivilTerminal? Terminal(string region, string mode) => mode is "Air" or "Sea"
-        ? _sites[(region, mode == "Air" ? "airport" : "port")].MaxBy(item => item.MonthlyCapacity.Passengers) : null;
+    // Missing passenger data represents an unmodelled facility. Explicitly
+    // closed sites still block access. A small working port can take over
+    // when the main one is closed or has exhausted today's capacity.
+    private int Seats(CivilTerminal? site, MovementDay day) =>
+        site == null || !scenario.GlobalCalibration || site.Mode != "port" && site.MonthlyCapacity.Passengers <= 0
+            ? int.MaxValue : day.Available(site);
+
+    private CivilTerminal? Terminal(string region, string mode, MovementDay day, bool boarding = false)
+    {
+        if (mode is not ("Air" or "Sea")) return null;
+        CivilTerminal? best = null;
+        var bestRank = -1;
+        foreach (var site in _sites[(region, mode == "Air" ? "airport" : "port")])
+        {
+            var rank = !day.Open(site) ? 0 : boarding && Seats(site, day) == 0 ? 1 : 2;
+            if (rank > bestRank || rank == bestRank && site.MonthlyCapacity.Passengers > best!.MonthlyCapacity.Passengers)
+                (best, bestRank) = (site, rank);
+        }
+        return best;
+    }
 
     public ArmyFormation Advance(string country, ArmyFormation group, FormationMovement movement, bool forward,
         HashSet<string> stations, TransitAccess transit, MovementDay day, DateOnly date, double allowance, double unitCost,
@@ -18,11 +42,27 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
     {
         spent = new();
         var destination = movement.DestinationRegionId;
-        var path = movement.Route ?? [group.RegionId];
-        var index = Math.Max(0, movement.LegIndex);
-        if (index >= path.Length || path[index] != group.RegionId) index = Math.Max(0, path.IndexOf(group.RegionId));
+        var path = movement.Route is { Length: > 0 } saved ? saved : [group.RegionId];
+        var index = movement.LegIndex;
+        if (index < 0 || index >= path.Length || path[index] != group.RegionId)
+        {
+            index = path.IndexOf(group.RegionId);
+            // Progress belongs to the old edge, not to an arbitrary leg
+            // following the corrected position.
+            movement = movement with { LegIndex = index, LegProgress = 0, LegArrivalDays = null };
+        }
+        // A superseded itinerary can start somewhere the formation has never
+        // reached. Replan from the roster position, never from that first leg.
+        if (index < 0)
+        {
+            index = 0;
+            path = [group.RegionId];
+            movement = movement with { Route = path, LegIndex = 0, LegProgress = 0, LegArrivalDays = null };
+        }
+        if (index == path.Length - 1 && group.RegionId == destination)
+            return ArmyFormationOperations.Complete(country, group, movement, true, date, events);
         var progress = movement.LegProgress;
-        var started = movement.StartedOn ?? date.AddDays(-1);
+        var started = movement.StartedOn ?? (date == DateOnly.MinValue ? date : date.AddDays(-1));
         var mode = movement.Mode;
         var log = movement;
         var distance = movement.DistanceKm;
@@ -32,7 +72,8 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         var staged = FormationDeployments.Staged(group);
         bool Open(string from, string to, string method) =>
             (!staged || owners.GetValueOrDefault(to) == country &&
-                day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) && !day.Blocked(to) && day.Open(Terminal(from, method)) && day.Open(Terminal(to, method));
+                day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) &&
+                !day.Blocked(to) && day.Open(Terminal(from, method, day)) && day.Open(Terminal(to, method, day));
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;
         bool certified = accessible && !staged && group.Branch == MilitaryBranch.Land &&
             corridors?.Covers(routes, group, path, index, stations, day) == true;
@@ -51,8 +92,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                     + Math.Min(14, movement.WaitingDays * 2))
             {
                 certified = false;
-                path = [.. path.Take(index), .. detour.Regions];
-                log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
+                Divert(detour);
                 Report("army_rerouted", "Journey rerouted", "A permitted bypass avoids a saturated corridor.");
             }
         }
@@ -69,7 +109,23 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             else if (permitted) alternative = routes.Find(group, destination, stations, transit.Allowed, forward, date, Open);
             if (alternative is not { Days: > 0 })
             {
-                var reason = permitted ? "No open route with transit permission" : "Destination access suspended";
+                var reason = permitted ? NoRoute : NoAccess;
+                var denied = HasPassage(movement) ? 1 : movement.WaitingDays + 1;
+                // The itinerary has failed its daily review, including the
+                // search for a detour. Release an automatic commitment after
+                // a full reinforcement window. A return must still be routed
+                // from the last confirmed location. Player transfers wait.
+                if (denied >= DeploymentLogistics.ReinforcementHorizon && movement.Purpose == MarchPurpose.Deployment &&
+                    group is { Branch: MilitaryBranch.Land, Mission: { Lift: null } })
+                {
+                    var rest = Later(2);
+                    return ArmyFormationOperations.Complete(country, group, movement, false, date, events,
+                        "No permitted route to the front remained available for a week.") with
+                    {
+                        Fatigue = Math.Max(0, fatigue - 8),
+                        RestUntil = group.RestUntil > rest ? group.RestUntil : rest
+                    };
+                }
                 if (movement.Waiting != reason) Report("army_waiting", "Journey suspended", reason);
                 return group with
                 {
@@ -77,38 +133,47 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                     Movement = movement with
                     {
                         Waiting = reason,
-                        WaitingDays = movement.WaitingDays + 1,
+                        WaitingDays = denied,
                         LegIndex = index,
-                        LegProgress = 0,
+                        ArrivesOn = Later(Math.Max(1, movement.ArrivesOn.DayNumber - date.DayNumber + 1)),
                         StartedOn = started
                     }
                 };
             }
-            if (path.Length <= index + 1 || path[index + 1] != alternative.Regions[1]) progress = 0;
-            path = [.. path.Take(index), .. alternative.Regions];
-            log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
+            Divert(alternative);
             Report("army_rerouted", "Journey rerouted", "The itinerary changed at the last confirmed location.");
         }
         var permits = certified ? ImmutableArray<TransitPermit>.Empty : transit.Used(path, first: index + 1, skipLast: 1);
-        if (group.SuppressedUntil >= date)
-            return group with { Movement = log with { Waiting = "Regrouping", WaitingDays = movement.WaitingDays + 1 } };
-        if (group.RestUntil > date || fatigue >= 80)
+        // A column under fire can receive a new itinerary without moving.
+        // Keep the new legs and permissions so tomorrow starts on the route
+        // announced today, without repeating the same diversion.
+        var regrouping = group.SuppressedUntil >= date;
+        if (regrouping || group.RestUntil > date || fatigue >= 80)
+        {
+            var rest = !regrouping && fatigue >= 80 ? Later(2) : group.RestUntil;
+            var hold = Math.Max(group.SuppressedUntil?.DayNumber ?? 0, (rest?.DayNumber ?? 0) - 1);
+            var paused = Estimate(0, Math.Max(0, hold - date.DayNumber));
             return group with
             {
-                Fatigue = Math.Max(0, fatigue - 20),
-                RestUntil = fatigue >= 80 ? Later(2) : group.RestUntil,
+                Fatigue = regrouping ? fatigue : Math.Max(0, fatigue - 20),
+                RestUntil = rest,
                 Movement = log with
                 {
                     Route = path,
+                    ArrivesOn = paused.Arrival,
+                    LegArrivalDays = paused.Schedule,
                     LegIndex = index,
                     LegProgress = progress,
                     Transit = permits,
-                    Waiting = "Rest",
+                    StartedOn = started,
+                    Waiting = regrouping ? "Regrouping" : "Rest",
                     WaitingDays = movement.WaitingDays + 1
                 }
             };
+        }
 
         var queued = false;
+        var currentDays = 0d;
         var remaining = 1d;
         var cost = new MovementCosts();
         while (remaining > 1e-9 && index < path.Length - 1)
@@ -117,26 +182,32 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             var leg = routes.Leg(group, location, next, date)!.Value;
             if (day.Marches != null && transit.Allowed(location) && transit.Allowed(next))
                 leg = day.Marches.PreferRiver(group, location, next, leg);
-            var fromSite = Terminal(location, leg.Mode);
-            var toSite = Terminal(next, leg.Mode);
+            var fromSite = Terminal(location, leg.Mode, day, true);
+            var toSite = Terminal(next, leg.Mode, day, true);
             var rate = leg.Mode switch { "Air" => 3, "Sea" => 1.4, "River" => .45, "Rail" => .7, "Road" => 1, _ => .25 };
             var baseCost = group.Personnel * unitCost;
             var funding = baseCost == 0 ? 1 : Math.Min(1, allowance / (baseCost * (rate + .5)));
-            var pace = day.Pace(group, next, routes.Latitude(next), fromSite ?? toSite, funding);
+            var pace = day.Pace(group, next, routes.Latitude(next), fromSite ?? toSite, funding, location, fatigue);
             if (scenario.GlobalCalibration && mode is not null && mode != leg.Mode && progress == 0)
                 remaining = Math.Max(0, remaining - .25);
             mode = leg.Mode;
             var days = leg.Days / pace;
+            currentDays = days;
             var step = Math.Min(1 - progress, remaining / days);
-            if (day.Marches != null && group.Branch == MilitaryBranch.Land && group.Personnel > 0)
+            if (group.Personnel > 0)
             {
-                step = (mode == "River" ? day.Marches.Embark(group, location, next, step * group.Personnel)
-                    : day.Marches.Passage(next, step * group.Personnel)) / group.Personnel;
+                var requested = step;
+                if (fromSite != null || toSite != null)
+                    step = Math.Min(step, Math.Min(Seats(fromSite, day), Seats(toSite, day)) / (double)group.Personnel);
+                if (day.Marches != null && group.Branch == MilitaryBranch.Land)
+                    step = (mode == "River" ? day.Marches.Embark(group, location, next, step * group.Personnel)
+                        : day.Marches.Passage(next, step * group.Personnel)) / group.Personnel;
                 if (step <= 1e-9)
                 {
                     queued = remaining > 1e-9;
                     break;
                 }
+                if (step < requested) currentDays = remaining / step;
             }
             var elapsed = days * step;
             var shared = fromSite is not null || toSite is not null;
@@ -154,17 +225,21 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             location = next;
             index++;
             progress = 0;
+            currentDays = 0;
         }
         spent = cost.Total > allowance ? cost.Scale(allowance / cost.Total) : cost;
         group = group with { RegionId = location, HomeRegionId = group.Home, Fatigue = fatigue, RestUntil = null };
         if (index == path.Length - 1)
             return ArmyFormationOperations.Complete(country, group, log, true, date, events) with
             { RestUntil = scenario.GlobalCalibration ? Later(2) : null };
+        var estimate = Estimate(currentDays, fatigue >= 80 ? 2 : 0);
         return group with
         {
             Movement = log with
             {
                 Route = path,
+                ArrivesOn = estimate.Arrival,
+                LegArrivalDays = estimate.Schedule,
                 LegIndex = index,
                 LegProgress = progress,
                 DistanceKm = distance,
@@ -176,6 +251,48 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 Costs = (log.Costs ?? new()).Add(spent)
             }
         };
+
+        void Divert(FormationRoute route)
+        {
+            if (path.Length <= index + 1 || path[index + 1] != route.Regions[1]) progress = 0;
+            path = [.. path.Take(index), .. route.Regions];
+            log = log with { Reroutes = log.Reroutes + 1 };
+        }
+
+        // The staff can observe today's pace on the current leg. Later
+        // legs use today's network, with no knowledge of future closures.
+        // The traffic forecast needs the same offsets as the dispatch plan.
+        // Reuse the schedule until an arrival actually changes day.
+        (DateOnly Arrival, ImmutableArray<int> Schedule) Estimate(double current, int hold)
+        {
+            var plan = movement.LegArrivalDays.GetValueOrDefault();
+            var offset = !plan.IsDefault && index < plan.Length ? plan[index] : index;
+            ImmutableArray<int>.Builder? changed = null;
+            var days = (double)hold;
+            var previous = mode;
+            var delay = 1;
+            for (int i = index + 1; i < path.Length; i++)
+            {
+                var done = i == index + 1 ? progress : 0;
+                if (i == index + 1 && current > 0) days += current * (1 - done);
+                else
+                {
+                    var leg = routes.Leg(group, path[i - 1], path[i], date)!.Value;
+                    if (scenario.GlobalCalibration && previous != null && previous != leg.Mode && done == 0) days += .25;
+                    days += leg.Days * (1 - done);
+                    previous = leg.Mode;
+                }
+                delay = (int)Math.Clamp(Math.Ceiling(days - 1e-9), 1, DateOnly.MaxValue.DayNumber);
+                var arrival = offset + delay;
+                if (changed == null && (plan.IsDefault || plan.Length != path.Length || plan[i] != arrival))
+                {
+                    changed = ImmutableArray.CreateBuilder<int>(path.Length);
+                    for (int j = 0; j < i; j++) changed.Add(!plan.IsDefault && j < plan.Length ? plan[j] : j);
+                }
+                changed?.Add(arrival);
+            }
+            return (Later(delay), changed?.MoveToImmutable() ?? plan);
+        }
 
         DateOnly Later(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
         void Report(string type, string title, string reason) => events.Add(new(

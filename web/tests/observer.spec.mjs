@@ -163,8 +163,14 @@ test('scopes conflicts to the selection and restores filters after visiting a ba
   await region.selectOption('CD-NK')
   await chooseAdditionalSection(page, 'Military')
   await conflicts.click()
+  await expect(scope).toHaveValue('region')
   await expect(register.locator('[data-battle]')).toHaveCount(1)
   await expect(register.locator('[data-battle]')).toContainText('North Kivu')
+  const episode = register.locator('summary').filter({ hasText: /^COD · UGA/ })
+  await episode.click()
+  await expect(register.locator('[data-battle]')).toHaveCount(0)
+  await episode.click()
+  await expect(register.locator('[data-battle]')).toHaveCount(1)
 })
 
 test('limits agreements and refugee counts to their actual regions', async ({ request }) => {
@@ -2696,6 +2702,10 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
     expect(response.ok()).toBe(true)
     date = (await response.json()).date
   }
+  const live = await (await request.get(world + '?territory=SOM')).json()
+  const host = live.countries.find(item => item.id === 'SOM')
+  expect(host.assembly, JSON.stringify({ date: live.date, order: host.politics?.order, scheduled: host.assemblyOpening }))
+    .toMatchObject({ chamber: 'Transitional National Assembly', seats: 245, constituent: true })
   await page.getByRole('button', { name: 'Back to live' }).click()
   await page.getByText('Transitional National Assembly seats', { exact: true }).click()
   await expect(page.getByRole('table', { name: 'Seat allocation' }).getByRole('row', { name: /Transitional conference delegates 245/ })).toBeVisible()
