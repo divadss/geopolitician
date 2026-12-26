@@ -24,7 +24,8 @@ public sealed partial class WorldEngine
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
             {
                 UseSimd = _useSimd,
-                Attacked = country.Id is "CHE" or "AUT" or "IRL" && world.Security?.Disputes.Any(d =>
+                Attacked = (country.Institutions?.Government?.Charter ?? _scenario.Countries[index].Charter)
+                    is { Neutrality: not NeutralityRule.None } && world.Security?.Disputes.Any(d =>
                     d.WarSince != null && d.Initiator != country.Id && d.Initiator != null &&
                     (d.SideA == country.Id || d.SideB == country.Id) && (d.PeaceOn == null || d.PeaceOn.Value.Year >= world.Date.Year - 3)) == true
             };

@@ -9,6 +9,9 @@ internal sealed class CollectiveDefense(Scenario scenario)
     internal const string Relief = "Humanitarian assistance";
     internal const string Finance = "Financial assistance";
     internal const string Declined = "Declined allied assistance";
+    private readonly Dictionary<string, NeutralityRule> _neutral = scenario.Countries
+        .Where(c => c.Charter is { Neutrality: not NeutralityRule.None })
+        .ToDictionary(c => c.Id, c => c.Charter!.Neutrality, StringComparer.Ordinal);
     private readonly SecurityAssurance[] _rules = (scenario.History?.Assurances ?? [])
         .Where(DefensePact.Covers).ToArray();
 
@@ -181,8 +184,12 @@ internal sealed class CollectiveDefense(Scenario scenario)
     }
 
     // Existing collective treaties have regional candidate pools. New pacts are open worldwide.
-    internal static bool CanCommit(CountryState country) =>
-        country.Id is not ("CHE" or "AUT" or "IRL") || country.Politics?.DefenseMandate == true;
+    internal static bool CanCommit(CountryState country, NeutralityRule opening = NeutralityRule.None)
+    {
+        var order = country.Institutions?.Government;
+        var neutrality = order == null ? opening : order.Charter?.Neutrality ?? NeutralityRule.None;
+        return order?.Suspended != true && (neutrality == NeutralityRule.None || country.Politics?.DefenseMandate == true);
+    }
 
     private DefensePact Membership(DefensePact pact, Dictionary<string, CountryState> countries,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity, Func<string, bool> atWar)
@@ -212,7 +219,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         {
             if (countries[id].Politics?.Direction?.Isolation > .55 || pact.Members.Contains(id) || Recent(id) || Draw(id) >= (newPact ? .025 : .08) || pact.Credibility < 55 ||
                 !countries.TryGetValue(id, out var c) || c.Institutions?.HasState == false ||
-                !CanCommit(c) || c.GovernmentSupport < 50 || atWar(id)) continue;
+                !CanCommit(c, _neutral.GetValueOrDefault(c.Id)) || c.GovernmentSupport < 50 || atWar(id)) continue;
             if (pact.Members.All(m => countries[m].Institutions?.HasState != false && affinity(m, id) >= 0) &&
                 pact.Members.Average(m => affinity(id, m)) >= (newPact ? 35 : 15)) return Change(id, true);
         }
@@ -243,7 +250,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity,
         Func<string, bool> unavailable)
     {
-        var eligible = countries.Values.Where(c => CanCommit(c) && !unavailable(c.Id) && c.Institutions?.HasState == true &&
+        var eligible = countries.Values.Where(c => CanCommit(c, _neutral.GetValueOrDefault(c.Id)) && !unavailable(c.Id) && c.Institutions?.HasState == true &&
             c.GovernmentSupport >= 50 && !pacts.Any(p => p.Changes.Any(x => x.CountryId == c.Id && x.On.AddYears(5) > date)))
             .Select(c => c.Id).Order(StringComparer.Ordinal).ToArray();
         // One proposal per pair, independent of dictionary order. Select at most one founding pair per year.

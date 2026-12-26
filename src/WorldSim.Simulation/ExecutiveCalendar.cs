@@ -232,8 +232,16 @@ internal static class ExecutiveCalendar
         {
             var incumbent = state.ExecutiveCycle!.Officeholder;
             var approval = Math.Clamp((state.GovernmentSupport - 45) / 60, -.65, .65);
-            var candidates = ballot.Where(c => c.Name != null && c.PartyId != "RU995" &&
-                (state.Politics?.Parties.All(p => p.Id != c.PartyId || p.Admitted) ?? true)).ToArray();
+            var order = state.Institutions?.Government;
+            var charter = order?.Charter ?? definition.Charter;
+            bool Registered(string? ticket)
+            {
+                var id = PowerSharing.Alliance(charter, ticket);
+                if (charter?.Procedure.GuardianReview == true && order?.Vetting?.Bars(id, date) == true)
+                    return false;
+                return state.Politics?.Parties.All(p => p.Id != id || p.Admitted) ?? true;
+            }
+            var candidates = ballot.Where(c => c.Name != null && c.PartyId != "RU995" && Registered(c.PartyId)).ToArray();
             if (candidates.Length > 0)
                 return candidates.Select(c => c with
                 {

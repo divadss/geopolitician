@@ -38,7 +38,14 @@ internal static class PoliticalCatalogLoader
             foreach (var (id, law) in charters)
             {
                 law.Validate(id);
-                if (law.Leadership?.StateSince > scenario.Start || law.Leadership?.LastCongress > scenario.Start ||
+                if (law.Civic is { } civic && (civic.HalfWeights.HasValue || civic.VotingRegions.HasValue))
+                {
+                    var regions = scenario.Countries.Single(c => c.Id == id).Regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+                    if (civic.HalfWeights?.Any(r => !regions.Contains(r)) == true ||
+                        civic.VotingRegions?.Any(r => !regions.Contains(r)) == true)
+                        throw new InvalidDataException($"Unknown regional electorate for {id}.");
+                }
+                if (law.Sharing?.Since > scenario.Start || law.Leadership?.StateSince > scenario.Start || law.Leadership?.LastCongress > scenario.Start ||
                     law.Leadership?.LeadershipSince > scenario.Start ||
                     law.Restoration?.Since > scenario.Start || law.Restoration?.LastBallot > scenario.Start ||
                     law.Crown?.Acceded > scenario.Start ||

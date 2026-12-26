@@ -25,6 +25,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
 
     public const string Dual = "Semi-presidential system";
 
+    public CollectivePresidency? College { get; init; }
+    public CandidateReview? Vetting { get; init; }
     public ExecutiveCouncil? Committee { get; init; }
     public CrownState? Crown { get; init; }
     public CrownMemory? Restoration { get; init; }

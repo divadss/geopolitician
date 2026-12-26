@@ -35,6 +35,15 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PowerSharingRules? Sharing { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CivicRules? Civic { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public NeutralityRule Neutrality { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LeadershipRules? Leadership { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -101,7 +110,9 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     {
         Articles?.Validate(id);
         Leadership?.Validate(id);
-        if (!Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
+        Sharing?.Validate(id, Head);
+        Civic?.Validate(id);
+        if (!Enum.IsDefined(Neutrality) || !Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||
             Leadership != null && (Crown != null || Executive is not

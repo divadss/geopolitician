@@ -66,7 +66,8 @@ internal static class InstitutionalReview
             4 + .16 * law.ExecutiveChecks, upper,
             rules.Head == HeadSelection.Officers ? 36 : 0, executive == ExecutiveModel.Party ? 40 : 0,
             rules.Head == HeadSelection.ReligiousCouncil ? 29 : 0, 0,
-            10 * Unit((law.DirectParticipation - 35) / 65)).Normalized();
+            10 * Unit((law.DirectParticipation - 35) / 65) +
+                (rules.Sharing is { VitalInterest: true } ? 12 : rules.Sharing is { Chiefs: not ChiefsRole.None } ? 5 : 0)).Normalized();
     }
 
     internal static InstitutionalAuthority Evaluate(CountryState c, InstitutionState institutions,
@@ -153,6 +154,7 @@ internal static class InstitutionalReview
         {
             ExecutiveRelationship.Cohabitation => Unit(.18 + difference / 65),
             ExecutiveRelationship.DividedLegislature => Unit(.25 + .5 * (life.PresidentialPact?.Pressure / 100 ?? 0)),
+            ExecutiveRelationship.Collective when g.College != null => .8 * (1 - g.College.Consensus / 100),
             ExecutiveRelationship.Interim => .62,
             _ => 0
         };

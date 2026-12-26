@@ -302,6 +302,8 @@ internal static partial class RegimeCalendar
                 Presidency = null,
                 Indirect = null,
                 Legislature = null,
+                College = null,
+                Vetting = null,
                 Programme = null,
                 ReformMonths = 0,
                 SuppressedParty = null,
