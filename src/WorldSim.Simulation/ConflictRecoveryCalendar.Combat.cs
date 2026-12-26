@@ -249,7 +249,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 foreach (var id in campaign.Engaged)
                     if (ExpeditionAir.Prepare(definition, _patrolRoutes, defense[index[id]], date,
                         campaign.Destination ?? campaign.Theatre?.Coast, airfieldControl ??= ArmyFormations.Controllers(state),
-                        state.BufferRegions) is { } flight) flights[id] = flight;
+                        security: state) is { } flight) flights[id] = flight;
             var offensive = powers.Where(p => Attacking(p.Key)).Sum(p => p.Value.Power);
             var defensive = powers.Where(p => !Attacking(p.Key)).Sum(p => p.Value.Power);
             foreach (var country in campaign.Engaged)

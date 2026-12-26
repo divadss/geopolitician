@@ -399,7 +399,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     public IEnumerable<string> Depots(string country)
     {
         _depots ??= (state.Stations?.Sites ?? []).Where(s => s.Branch == MilitaryBranch.Land &&
-            s.Status == "Active" && s.Permanent >= 500 && s.Condition >= .6).ToLookup(s => s.Country, s => s.Region);
+            s.Status == "Active" && s.Permanent >= 500 && s.Condition >= .6 &&
+            Controllers.GetValueOrDefault(s.Region, s.Host) == s.Host && !Contested.Contains(s.Region) && !Blocked(s.Region) &&
+            (s.Country == s.Host || StationAccess(s.Country, s.Host, s.Region))).ToLookup(s => s.Country, s => s.Region);
         return _depots[country];
     }
 
@@ -444,7 +446,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         // Preserve the region order of the original per-country scan.
         _controlled ??= owners.ToLookup(item => Controllers.GetValueOrDefault(item.Key, item.Value),
             item => item.Key, StringComparer.Ordinal);
-        var allowed = ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country]);
+        var allowed = ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country], state);
         if (state.BufferRegions is { Length: > 0 } buffers) allowed.ExceptWith(buffers);
         return allowed;
     }
@@ -669,10 +671,16 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal readonly Dictionary<(string Region, string Host), bool> RearAccess = [];
 
     private HashSet<(string, string, string)>? stations;
-    internal bool StationAccess(string guest, string host, string region) =>
-        Access(guest, host)?.Hub == region || state.Stations != null &&
-        (stations ??= state.Stations.Agreements.Where(a => a.Allows(MilitaryBranch.Land, date))
-            .Select(a => (a.Guest, a.Host, a.Region)).ToHashSet()).Contains((guest, host, region));
+    internal bool StationAccess(string guest, string host, string region)
+    {
+        if (Access(guest, host)?.Hub == region)
+            return Controllers.GetValueOrDefault(region, host) == host &&
+                ArmyFormations.HostAvailable(state, guest, host, region, date);
+        if (state.Stations == null) return false;
+        stations ??= state.Stations.Agreements.Where(a => a.Usable(MilitaryBranch.Land, date, state, Controllers))
+            .Select(a => (a.Guest, a.Host, a.Region)).ToHashSet();
+        return stations.Contains((guest, host, region));
+    }
 
     // An open battle selects its war for both reinforcement and joint
     // transit. Only share a decision when the battle unambiguously selects
@@ -811,10 +819,10 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             .ToDictionary(item => BilateralDiplomacy.Key(item.SideA, item.SideB), StringComparer.Ordinal);
         var pair = BilateralDiplomacy.Key(guest, host);
         var dispute = _disputes.GetValueOrDefault(pair);
-        if (dispute?.WarSince is not null) return null;
+        if (dispute?.WarSince <= date) return null;
         _coalitions ??= [.. state.Disputes.Where(d => d.PeaceOn == null && (d.Partners != null || d.Councils is { Length: > 0 }))];
         foreach (var war in _coalitions)
-            if (war.Opposes(guest, host)) return null;
+            if (war.Opposes(guest, host, date)) return null;
         var rules = scenario.Security!;
         sanctions ??= (rules.Sanctions ?? []).Where(rule => state.Sanctions?.Any(item =>
             item.Id == rule.Id && item.ImplementedOn <= date && item.EndedOn is null) == true)

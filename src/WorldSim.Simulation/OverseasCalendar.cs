@@ -165,9 +165,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         if (d.Campaign == null && (!battle.Suspended || battle.ActiveDays > 0 && d.Chronicle is not { QuietDays: >= 14 })) return d;
         if (d.Campaign == null && FieldOperations.EnRoute(d, security.Defense.FirstOrDefault(f => f.CountryId == attacker), includePresent: true)) return d;
         var staging = (security.Stations?.Agreements ?? []).Where(p => p.Guest == attacker && p.Host != defender &&
-            p.Allows(MilitaryBranch.Land, date) && controllers.GetValueOrDefault(p.Region, p.Host) == p.Host &&
-            _links[battle.RegionId].Contains(p.Region) &&
-            !security.Disputes.Any(w => w.Opposes(p.Host, attacker))).OrderByDescending(p => p.Support).FirstOrDefault();
+            _links[battle.RegionId].Contains(p.Region) && p.Usable(MilitaryBranch.Land, date, security, controllers))
+            .OrderByDescending(p => p.Support).FirstOrDefault();
         // An outlying island may have beaches but no fleet berth in the port graph.
         var island = scenario.Security?.FormationNetwork?.LandingCoasts == null && PopulationScope.Separate(defender, battle.RegionId) && !_links.Contains(battle.RegionId);
         var landing = (_coast.Contains(battle.RegionId) || island) && _ports[attacker].Any(t => t.Mode == "port") &&
@@ -1274,7 +1273,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var fleets = new Dictionary<string, NavalCapabilities>();
         bool CanFly(string country, string? target) =>
             ExpeditionAir.Prepare(scenario.Security!, _routes, forces[country], date, target,
-                day?.Controllers, day?.Security.BufferRegions) != null;
+                day?.Controllers, security: day?.Security) != null;
         NavalCapabilities Navy(string id)
         {
             if (!fleets.TryGetValue(id, out var fleet))

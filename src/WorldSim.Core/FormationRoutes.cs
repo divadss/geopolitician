@@ -34,16 +34,22 @@ public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork 
     // Test a single sortie origin without building a list of the country's
     // entire territory. A permit from the host lapses if it loses the base.
     internal bool CanUseAirfield(string country, string region, DateOnly date,
-        IReadOnlyDictionary<string, string>? controllers, ImmutableArray<string>? buffers)
+        IReadOnlyDictionary<string, string>? controllers, ImmutableArray<string>? buffers, SecurityState? security = null)
     {
-        if (!_airfields.Contains(region) || buffers?.Contains(region) == true ||
+        if (!_airfields.Contains(region) || (buffers ?? security?.BufferRegions)?.Contains(region) == true ||
             !ArmyFormations.RegionOwners(scenario).TryGetValue(region, out var host)) return false;
+        if (controllers == null && security != null) controllers = ArmyFormations.Controllers(security);
         var control = controllers?.GetValueOrDefault(region, host) ?? host;
         if (control == country) return true;
         if (control != host) return false;
         foreach (var permit in scenario.Security?.BasingPermits ?? [])
             if (permit.RegionId == region && permit.CountryId == country && permit.From <= date && date < permit.Until)
-                return true;
+                return ArmyFormations.HostAvailable(security, country, host, region, date);
+        if (security?.Stations is { } register)
+            foreach (var agreement in register.Agreements)
+                if (agreement.Guest == country && agreement.Host == host && agreement.Region == region &&
+                    agreement.Usable(MilitaryBranch.Air, date, security, controllers!))
+                    return true;
         return false;
     }
 

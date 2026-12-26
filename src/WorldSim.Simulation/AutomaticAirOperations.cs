@@ -45,7 +45,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         }
 
         bool Airfield(string actor, string region) =>
-            _routes?.CanUseAirfield(actor, region, date, controllers, state.BufferRegions) == true;
+            _routes?.CanUseAirfield(actor, region, date, controllers, state.BufferRegions, state) == true;
 
         bool Cooling(string id, DisputeState war)
         {

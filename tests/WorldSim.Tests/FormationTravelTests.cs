@@ -787,6 +787,93 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void AnAirAgreementCannotGrantMoreRightsThanTheHostStillHas()
+    {
+        var date = _scenario.Start;
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([], Airfields: ["VES-01"]));
+        var security = new WorldEngine(_scenario).Create().Security! with { Disputes = [] };
+        var permit = new StationAgreement("LYD", "VES", "VES-01", date, date.AddYears(1), "base", null, 60, 0);
+        bool Sortie(StationAgreement agreement, string? captor = null)
+        {
+            var control = new Dictionary<string, string>();
+            if (captor != null) control[permit.Region] = captor;
+            return routes.CanUseAirfield(permit.Guest, permit.Region, date, control, null,
+                security with { Stations = new([], [agreement], []) });
+        }
+
+        Assert.True(Sortie(permit));
+        Assert.False(Sortie(permit with { Air = false }));
+        Assert.False(Sortie(permit with { Capacity = 0 }));
+        Assert.False(Sortie(permit with { Support = 49 }));
+        Assert.False(Sortie(permit with { Ended = date }));
+        Assert.False(Sortie(permit, "ARV"));
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    public void RebasingAircraftRequiresAirRightsRegardlessOfLandRights(bool land, bool air, bool arrives)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var date = world.Date.AddDays(1);
+        var network = new FormationNetwork([], Airfields: ["ARV-02", "LYD-01"], DistanceScale: .1);
+        var permit = new StationAgreement("ARV", "LYD", "LYD-01", world.Date, date.AddYears(1), "base", null, 60, 0)
+        {
+            Land = land,
+            Air = air
+        };
+        var flight = new ArmyFormation("crew", "ARV-02", MilitaryBranch.Air, 20,
+            new("LYD-01", date, "air-transfer", Route: ["ARV-02", "LYD-01"]));
+        var force = world.Security!.Defense.Single(f => f.CountryId == "ARV");
+        force = force with { Composition = force.Composition! with { Formations = [flight] } };
+        var security = world.Security with { Defense = [force], Disputes = [], Stations = new([], [permit], []) };
+        var day = new MovementDay(_scenario, security, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var result = new FormationDeployments(_scenario, network).Advance(force, security, [], true, date,
+            ImmutableArray.CreateBuilder<WorldEvent>(), day, null);
+        var crew = Assert.Single(ArmyFormations.For(result.Composition!));
+        Assert.Equal(arrives ? "LYD-01" : "ARV-02", crew.RegionId);
+        if (!arrives) Assert.Equal("Destination access suspended", crew.Movement!.Waiting);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(20)]
+    public void BaseAndTransitRightsStopOnJoiningAnEnemyCoalition(int additionalMembers)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([], Airfields: ["VES-01"]));
+        var on = _scenario.Start.AddDays(1);
+        var accession = new WarPartner("ARV", "LYD", "LYD", on, "alliance", false);
+        var war = new DisputeState("war", "war", "LYD", "VES", "", "", 0, 0, world.Date, null, null, "", [],
+            Partners: [accession, .. Enumerable.Range(0, additionalMembers)
+                .Select(i => accession with { CountryId = $"ally-{i}" })]);
+        var permit = new StationAgreement("ARV", "VES", "VES-01", world.Date, on.AddYears(1), "base", null, 60, 0);
+        var depot = new Station("depot", "ARV", "VES-01", "VES", MilitaryBranch.Land, 1000, 900, 0,
+            .9, "Active", false, 0, 0, 0, 50, []);
+        var state = world.Security! with { Stations = new([depot], [permit], []), Disputes = [war] };
+        Check(world.Date, state, true);
+        Check(on, state, false);
+        Check(on, state with { Disputes = [war with { PeaceOn = on }] }, true);
+        Check(on, state with { Disputes = [war with { Partners = [accession with { Ally = "VES" }] }] }, true);
+        Check(on, state with { BufferRegions = [permit.Region], Disputes = [] }, false);
+
+        void Check(DateOnly date, SecurityState security, bool expected)
+        {
+            var day = new MovementDay(_scenario, security, governments, date, null, null);
+            var stations = day.Stations(owners, permit.Guest);
+            Assert.Equal(expected, stations.Contains(permit.Region));
+            Assert.Equal(expected, day.StationAccess(permit.Guest, permit.Host, permit.Region));
+            Assert.Equal(expected, day.Depots(permit.Guest).Contains(permit.Region));
+            Assert.Equal(expected, AirCampaignCalendar.MayStage(security, permit, date));
+            Assert.Equal(expected, routes.CanUseAirfield(permit.Guest, permit.Region, date, day.Controllers, null, security));
+            var transit = new TransitAccess(day, permit.Guest, stations, owners, day.Controllers, [], false);
+            Assert.Equal(expected, transit.Allowed(permit.Region));
+        }
+    }
+
+    [Fact]
     public void ALongMarchCrossesSeasonsInTheDirectionOfItsHemisphere()
     {
         var world = new WorldEngine(_scenario).Create();

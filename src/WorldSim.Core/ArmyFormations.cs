@@ -226,13 +226,25 @@ public static class ArmyFormations
             owners.Where(item => controllers.GetValueOrDefault(item.Key, item.Value) == country).Select(item => item.Key));
 
     public static HashSet<string> Stationable(Scenario scenario, IReadOnlyDictionary<string, string> owners,
-        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date, IEnumerable<string> controlled)
+        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date, IEnumerable<string> controlled,
+        SecurityState? security = null)
     {
         var regions = controlled.ToHashSet(StringComparer.Ordinal);
         foreach (var permit in scenario.Security?.BasingPermits ?? [])
             if (permit.CountryId == country && permit.From <= date && date < permit.Until &&
-                controllers.GetValueOrDefault(permit.RegionId, owners[permit.RegionId]) == owners[permit.RegionId])
+                owners.TryGetValue(permit.RegionId, out var host) &&
+                controllers.GetValueOrDefault(permit.RegionId, host) == host &&
+                HostAvailable(security, country, host, permit.RegionId, date))
                 regions.Add(permit.RegionId);
         return regions;
+    }
+
+    internal static bool HostAvailable(SecurityState? security, string guest, string host, string region, DateOnly date)
+    {
+        if (security == null) return true;
+        if (security.BufferRegions?.Contains(region) == true || security.AtWar(guest, host, date)) return false;
+        foreach (var contest in security.ContestedControl ?? [])
+            if (contest.RegionId == region) return false;
+        return true;
     }
 }

@@ -263,7 +263,7 @@ internal sealed class StationCalendar(Scenario scenario)
                         .MaxBy(s => s.Capacity - s.Permanent - s.Temporary);
                     if (site == null || accords.Any(a => a.Region == site.Region && a.Ended == null)) continue;
                     var guest = pact.Members.FirstOrDefault(g => pact.Owes(g, host) && countries.GetValueOrDefault(g)?.GovernmentSupport >= 45 &&
-                        !state.Disputes.Any(d => d.Opposes(host, g)) &&
+                        !state.AtWar(host, g, date) &&
                         !accords.Any(a => a.Host == host && a.Guest == g && (a.Ended == null || a.Ended.Value.AddYears(3) > date)) &&
                         RandomEventCalendar.Sample(scenario.EventSeed, date, "base/" + host, g) < .008);
                     if (guest == null) continue;
@@ -288,7 +288,7 @@ internal sealed class StationCalendar(Scenario scenario)
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
             var reason = p.Treaty != null && !(state.DefensePacts ?? []).Any(t => t.Id == p.Treaty && t.Owes(p.Guest, p.Host)) ||
                 controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
-                countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.Opposes(p.Host, p.Guest))
+                countries[p.Guest].Institutions?.HasState == false || state.AtWar(p.Host, p.Guest, date)
                 ? "Authority withdrawn" :
                 support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;
             var idx = units.IndexOf(units.First(x => x.CountryId == p.Guest));

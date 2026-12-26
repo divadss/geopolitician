@@ -19,6 +19,12 @@ public sealed record StationAgreement(string Guest, string Host, string Region, 
     public bool Allows(MilitaryBranch branch, DateOnly date, int personnel = 1) =>
         From <= date && date < Until && Ended == null && Support >= 30 && personnel <= Capacity &&
         (branch == MilitaryBranch.Air ? Air : branch == MilitaryBranch.Navy ? Naval : Land);
+
+    internal bool Usable(MilitaryBranch branch, DateOnly date, SecurityState security,
+        IReadOnlyDictionary<string, string> controllers) =>
+        Allows(branch, date) && (branch != MilitaryBranch.Air || Support >= 50) &&
+        controllers.GetValueOrDefault(Region, Host) == Host &&
+        ArmyFormations.HostAvailable(security, Guest, Host, Region, date);
 }
 public sealed record Posting(string Formation, string Region, DateOnly Since, int Personnel);
 public sealed record StationRegister(ImmutableArray<Station> Sites, ImmutableArray<StationAgreement> Agreements,

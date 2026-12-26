@@ -214,7 +214,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         return wing;
     }
 
-    private void Load(Wing wing, DateOnly date, IReadOnlyDictionary<string, string> controllers, ImmutableArray<string>? buffers)
+    private void Load(Wing wing, DateOnly date, IReadOnlyDictionary<string, string> controllers, SecurityState security)
     {
         if (wing.AssetsLoaded) return;
         wing.AssetsLoaded = true;
@@ -224,7 +224,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var aircraft = EquipmentRoster.ByRegion(national,
             roster, EquipmentCategory.Aircraft);
         var groups = wing.Groups.Values.Where(g => StrikeOperations.ReadyAircrew(g, date) &&
-                _routes.CanUseAirfield(wing.Id, g.RegionId, date, controllers, buffers))
+                _routes.CanUseAirfield(wing.Id, g.RegionId, date, controllers, security.BufferRegions, security))
             .GroupBy(g => g.RegionId).OrderBy(g => g.Key, StringComparer.Ordinal);
         foreach (var area in groups)
         {
@@ -271,9 +271,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
     }
 
     internal static bool MayStage(SecurityState state, StationAgreement permit, DateOnly date) =>
-        permit.Allows(MilitaryBranch.Air, date) && permit.Support >= 50 &&
-        !state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Opposes(permit.Guest, permit.Host)) &&
-        ArmyFormations.Controllers(state).GetValueOrDefault(permit.Region, permit.Host) == permit.Host;
+        permit.Usable(MilitaryBranch.Air, date, state, ArmyFormations.Controllers(state));
 
     // A calendar may process concurrent replays. Only one caller can own
     // this set of empty selections and every result is a detached snapshot.
@@ -478,9 +476,9 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if ((installation || task.Target == StrikeTarget.Pier) && !reality.ContainsKey(identity)) continue;
                     if (installation && (!Valid(task) || fixedTargets >= Math.Max(1, missionLimit / 3) ||
                         assessed.Contains(identity))) continue;
-                    Load(wing, date, controllers, state.BufferRegions);
+                    Load(wing, date, controllers, state);
                     var defender = wings[task.Enemy];
-                    Load(defender, date, controllers, state.BufferRegions);
+                    Load(defender, date, controllers, state);
                     var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
                     var report = Fly(wing, defender, war, task, accurate, date, targets);

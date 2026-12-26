@@ -9,7 +9,7 @@ internal sealed record ExpeditionAir(string Region, int Sorties, double Quality,
 {
     internal static ExpeditionAir? Prepare(SecurityDefinition rules, FormationRoutes? routes,
         DefenseState force, DateOnly date, string? target, IReadOnlyDictionary<string, string>? controllers = null,
-        ImmutableArray<string>? buffers = null)
+        ImmutableArray<string>? buffers = null, SecurityState? security = null)
     {
         if (routes == null || target == null || force.Composition == null || force.Governance?.CanContinue == false ||
             StrikeOperations.Stock(force, date).Sorties < 1) return null;
@@ -20,7 +20,7 @@ internal sealed record ExpeditionAir(string Region, int Sorties, double Quality,
             StrikeOperations.ReadyAircrew(g, date)).GroupBy(g => g.RegionId))
         {
             var km = routes.Distance(site.Key, target);
-            if (km > radius || !routes.CanUseAirfield(force.CountryId, site.Key, date, controllers, buffers)) continue;
+            if (km > radius || !routes.CanUseAirfield(force.CountryId, site.Key, date, controllers, buffers, security)) continue;
             roster ??= EquipmentRoster.ByRegion(EquipmentRoster.DetailedAt(rules, force.CountryId, date, force),
                 force.Composition, EquipmentCategory.Aircraft);
             var ready = roster(site.Key)
