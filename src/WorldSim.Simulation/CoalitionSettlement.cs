@@ -85,10 +85,13 @@ internal static class CoalitionSettlement
         return war with { Partners = roster.ToImmutable() };
     }
 
+    internal static bool RecentEngagement(BattleState battle, DateOnly date) =>
+        battle.ClosedOn == null && battle.CeasefireUntil == null && !battle.Suspended &&
+        battle.ActiveDays > 0 && battle.Line is { } line && date.DayNumber - line.On.DayNumber is >= 0 and <= 7 &&
+        line.Sectors.Any(s => s.Hours > 0);
+
     internal static bool DefendingHome(DisputeState war, string country, DateOnly date) =>
-        war.Battles.Any(b => b.Administrator == country && b.ClosedOn == null && b.CeasefireUntil == null &&
-            b.ActiveDays > 0 && b.Line is { } line && date.DayNumber - line.On.DayNumber is >= 0 and <= 7 &&
-            line.Sectors.Any(s => s.Hours > 0));
+        war.Battles.Any(b => b.Administrator == country && RecentEngagement(b, date));
 
     internal static bool Approved(DisputeState war)
     {

@@ -8,6 +8,40 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("C", "D")]
+    [InlineData("D", "C")]
+    public void GovernmentsReactOnlyToRecentFightingOnTheirOwnSoil(string host, string enemy)
+    {
+        var date = Scenario.Start.AddDays(40);
+        var start = date.AddDays(-35);
+        var side = new FieldForce(100, 100, .8, .8, .8, .8, 0, .5, 0, 0, .5, .5, 0, 0, 0, 0, 1, 50, .5, 0, 0, 0, 0, 0, 0);
+        var line = new FieldFront(date, "Advance", 20, 100, .4, .8, .1, .6, side, side,
+            [new(.4, .5, 0, 0) { Hours = 4 }], .4, .1, .2);
+        var contact = new BattleState("front", "area", host, start, 0, 22, 0, 0, [0],
+            LocalParties: new("C", "D")) { Line = line };
+        var first = new WarPartner("C", "A", "A", start, "Agreement", false);
+        var second = new WarPartner("D", "B", "B", start, "Agreement", false);
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, start, null, null, "", [contact],
+            Initiator: "A", Chronicle: new(start, date, "War", 35, 35, 1, 0, 20, 20, 40, [], []), Partners: [first, second]);
+        var local = Assert.Single(WorldEngine.LocalInvasions(war, date, _ => host));
+        Assert.Equal((host, enemy, 22), local);
+        Assert.Empty(WorldEngine.LocalInvasions(war, date, _ => "neutral"));
+        Assert.Empty(WorldEngine.LocalInvasions(war with { PeaceOn = date }, date, _ => host));
+        Assert.Empty(WorldEngine.LocalInvasions(war with { Partners = [first, second with { LeftOn = date }] }, date, _ => host));
+        foreach (var quiet in new[]
+        {
+            contact with { ClosedOn = date }, contact with { CeasefireUntil = date }, contact with { Suspended = true },
+            contact with { Line = line with { On = date.AddDays(-8) } },
+            contact with { Line = line with { Sectors = [new(.4, .5, 0, 0)] } }
+        })
+            Assert.Empty(WorldEngine.LocalInvasions(war with { Battles = [quiet] }, date, _ => host));
+        var counterattack = contact with { LocalParties = null, Administrator = "A", Line = null };
+        var original = war with { Battles = [counterattack] };
+        Assert.Equal(("A", "B", 22), Assert.Single(WorldEngine.LocalInvasions(original, date, _ => "A")));
+        Assert.Empty(WorldEngine.LocalInvasions(original, date.AddDays(8), _ => "A"));
+    }
+
+    [Theory]
     [InlineData("A", "B")]
     [InlineData("B", "A")]
     public void ALimitedOpeningObjectiveDoesNotBindAnEscalatedCoalition(string attacker, string defender)
