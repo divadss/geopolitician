@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -6,6 +7,24 @@ namespace WorldSim.Simulation;
 internal static class ForcePlanning
 {
     internal static string Key(DisputeState war) => war.Campaign?.Id ?? war.ActiveWarId ?? war.Id;
+
+    // The equipment ledger is transient. Use the same saved head counts on a
+    // fresh engine and a running one, even if several units belong to one ally.
+    private static readonly ConditionalWeakTable<FieldReport, Dictionary<string, int>> Contingents = new();
+
+    internal static (int Personnel, int Partners) OnLine(FieldForce? flank, string country)
+    {
+        if (flank?.Report is not { Units.Length: > 0 } report) return default;
+        var people = Contingents.GetValue(report, static r =>
+        {
+            var totals = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var unit in r.Units)
+                if (unit.Present > 0)
+                    totals[unit.Country] = totals.GetValueOrDefault(unit.Country) + unit.Present;
+            return totals;
+        });
+        return people.TryGetValue(country, out var own) ? (own, people.Count - 1) : (0, people.Count);
+    }
 
     internal static (string Scale, double Low, double High) Band(WarStrategy? strategy, bool expedition, bool limited)
     {
@@ -38,8 +57,7 @@ internal static class ForcePlanning
         foreach (var unit in roster)
         {
             if (unit.Mission is not { } mission) continue;
-            if (mission.Lift is { Returning: false, Remaining: > 0 and <= 7 } lift && lift.Loaded >= unit.Personnel ||
-                unit.Movement is { WaitingDays: 0 } travel && travel.ArrivesOn.DayNumber <= date.DayNumber + 7)
+            if (DeploymentLogistics.IncomingDays(unit, date) is > 0 and <= DeploymentLogistics.ReinforcementHorizon)
                 incoming.Add(unit);
             if (FormationDeployments.Staged(unit) || battles.ContainsKey(mission.Lift?.LandingBattle ?? mission.BattleId)) continue;
             bool owned = false;
@@ -215,7 +233,7 @@ internal static class ForcePlanning
                 var coordination = 1d;
                 if (f.AidRequested > 0)
                 {
-                    var partners = line?.Side(f.Flank).Contributions.Count(p => p.Country != id) ?? 0;
+                    var partners = OnLine(line?.Side(f.Flank), id).Partners;
                     coordination += .4 / (1 + partners);
                 }
                 return coordination * regions.AccessWeight(f) * (1 + 1.35 * f.Urgency + (f.AidRequested > 0 ? .35 : 0)) * (1 + Math.Min(.6, (line?.WidthKm ?? 0) / 400)) *
