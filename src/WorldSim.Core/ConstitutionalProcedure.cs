@@ -58,7 +58,7 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
             overrides?.EmergencyTerm ?? (president || royal ? 3 : 2), overrides?.Renewals ?? 2,
             overrides?.Deployment ?? (committee ? WarApproval.Council :
                 royal ? WarApproval.Executive : rules.Confidence ? WarApproval.Prior : WarApproval.Review),
-            overrides?.ReviewMonths ?? 6, overrides?.GuardianReview ?? false, overrides?.NegativeConfidence ?? false);
+            overrides?.ReviewMonths ?? 6, overrides?.GuardianReview ?? false, overrides?.NegativeConfidence ?? rules.Representation?.Premier != null);
     }
 }
 

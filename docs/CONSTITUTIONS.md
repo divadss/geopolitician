@@ -33,6 +33,16 @@ Hlasy nezávislých při jmenování nezaručují pozdější podporu rozpočtu.
 
 Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
 
+### Přímo volený předseda vlády
+
+Pravomoc je součástí volebního práva dané ústavy. V roce 2000 ji má Izrael podle [základního zákona o vládě z roku 1992](https://www.refworld.org/legal/legislation/natlegbod/1992/93849), zejména článků 3 až 15 a 19 až 24. [Dobový přehled voleb](https://www.gov.il/en/pages/elections-in-israel-1996-background) vysvětluje oba hlasovací lístky. První nabízí strany do parlamentu, druhý přímo vybírá premiéra. Změna podpory tak může v jedněch volbách přinést dvě různá vítězství.
+
+Po rezignaci nebo uvolnění úřadu se při tehdejší úpravě koná hlasování poslední úterý před uplynutím 60 dnů. Pokud by do běžných voleb zbýval rok nebo méně, obě hlasování se spojí. Po vyslovení nedůvěry nebo marném uplynutí rozpočtové lhůty jdou k volbám oba mandáty. Hra nezadává budoucí rezignaci, volební výsledek ani pozdější změnu zákona.
+
+Uchazeč potřebuje nominaci a místo ve sněmovně. Při prvním hlasování potřebuje více než polovinu platných hlasů. Jinak následuje další hlasování o dvou nejúspěšnějších. Jediného kandidáta mohou voliči odmítnout. Zvolený musí nejpozději do 45 dnů představit vládu. Při neúspěchu následuje další hlasování. Dvakrát neúspěšného kandidáta lze nahradit uvnitř stejné strany. Po opakovaném selhání může většina parlamentu přímou volbu zrušit. Tento poslední mechanismus je modelové rozhodnutí parlamentu.
+
+Hra pracuje s podporou stran a odhaduje podpisy z deklarované podpory. Jako den zveřejnění výsledků používá den voleb, neupravuje termíny podle státních svátků a nezpracovává jednotlivé petice. V rozhraní i přehledech se zveřejňuje stranická příslušnost.
+
 ## Skutečné rozdělení vlivu
 
 Při měsíční uzávěrce vlády vzniknou dva rozklady po 100 bodech. První popisuje ústavní rozdělení kompetencí, druhý zahrnuje i reálnou možnost rozhodnutí prosadit. Politické strany, armáda, duchovenstvo, podnikatelé a obce mají vedle ústavních orgánů vlastní podíl. Vliv podnikatelů závisí na skutečné koncentraci odvětví, soukromém vlastnictví, korupci a kontrolách. Když není žádná armáda, její faktický podíl je nulový. Při vojenském převratu parlament přestává rozhodovat. U každé instituce se odděleně sleduje důvěra na škále 0 až 100. Tyto hodnoty se nesčítají.

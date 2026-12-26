@@ -109,10 +109,12 @@ internal static class AssemblyCalendar
         var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber);
-        if (winner is not null && law.FormsGovernment && !provisional)
+        if (law.FormsGovernment && !provisional && state.Politics != null && PremierCalendar.Law(state, definition) != null)
+            assembly = PremierCalendar.Concurrent(state, assembly, poll, "general_election");
+        else if (law.FormsGovernment && !provisional && (winner != null || state.Politics != null))
         {
             var majority = PoliticalBallots.Occupied(assembly) / 2 + 1;
-            if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted && seats.ContainsKey(p.Id)))
+            if (state.Politics is { } politics)
             {
                 var rules = state.Institutions?.Government?.Charter ?? definition.Charter;
                 var proposal = PoliticalBallots.Negotiate(politics, assembly, available, majority,
@@ -130,7 +132,7 @@ internal static class AssemblyCalendar
             }
             else
             {
-                var historical = state.Politics is null ? profile.Results.GetValueOrDefault(poll.Year) : null;
+                var historical = profile.Results.GetValueOrDefault(poll.Year);
                 var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
                 var modeled = historical?.Cabinet is null && confidence is null && definition.ModeledPolitics
                     ? ModeledConfidence(profile, assembly, available, majority) : null;

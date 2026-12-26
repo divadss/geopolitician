@@ -6,6 +6,10 @@ namespace WorldSim.Core;
 public sealed record UpperRenewal(int Years, int Portion, int Month, int FirstYear = 2000,
     bool Regional = false, bool Concurrent = false);
 
+public sealed record DirectPremierLaw(int SpecialDays = 60, int FormationDays = 45,
+    DayOfWeek Day = DayOfWeek.Tuesday, int ConcurrentMonths = 12, int Sponsors = 10,
+    int Signatures = 50000, int RunoffDays = 14, int BudgetMonths = 3);
+
 // Specifics of a legislature. A replacement charter negotiates its own
 // electoral settlement and does not inherit the original participation law.
 public sealed record RepresentationRules(string? Method = null, double? Threshold = null,
@@ -15,6 +19,9 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     bool LeadershipVote = false, int? SecondWindow = null, int IndirectLimit = 0,
     ImmutableArray<string>? CompulsoryRegions = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DirectPremierLaw? Premier { get; init; }
+
     public bool RequiresParticipation(string region) => Compulsory ||
         CompulsoryRegions is { } regions && regions.Contains(region);
 
@@ -32,6 +39,11 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
                 (!MemberVotes || charter.Head != HeadSelection.Parliament || charter.Executive != ExecutiveModel.AssemblyPresident) ||
             Constituencies is { } seats && (!MemberVotes || seats.Count == 0 ||
                 seats.Any(s => string.IsNullOrWhiteSpace(s.Key) || s.Value is < 1 or > 5000)) ||
+            Premier is { } direct && (charter.Executive != ExecutiveModel.Parliamentary ||
+                !Enum.IsDefined(direct.Day) || direct.SpecialDays is < 15 or > 180 ||
+                direct.FormationDays is < 7 or > 180 || direct.RunoffDays is < 1 or > 60 ||
+                direct.Sponsors < 1 || direct.Signatures < 1 || direct.BudgetMonths is < 1 or > 12 ||
+                direct.ConcurrentMonths is < 0 or > 24 || charter.Articles?.Constructive == true) ||
             SecondWindow is < 1 or > 12 || SecondWindow != null && !charter.Confidence)
             throw new InvalidDataException($"Invalid representation rules for {id}.");
     }

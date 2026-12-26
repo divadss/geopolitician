@@ -73,6 +73,7 @@ internal sealed partial class PoliticalMonth
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
+        if (a?.Premier != null) return a;
         if (a is { Caretaker: true, Pending: null, Provisional: false } && prior != null)
         {
             if (CaretakerMandate.Supported(a, date)) return a;
@@ -235,7 +236,10 @@ internal sealed partial class PoliticalMonth
         var approved = !budget && negative
             ? PoliticalBallots.Occupied(a) - votes - abstentions < majority
             : votes >= majority;
-        var confidence = exit || !budget || !approved && pact.Budget == "Provisional";
+        var direct = charter?.Representation?.Premier;
+        var budgetExpired = !approved && pact.Budget == "Provisional" &&
+            (direct == null || date.Month == direct.BudgetMonths);
+        var confidence = exit || !budget || budgetExpired;
         pact = pact with
         {
             Budget = budget ? approved ? "In force" : "Provisional" : pact.Budget,
@@ -254,6 +258,13 @@ internal sealed partial class PoliticalMonth
         if (!confidence) return a;
         Record("Confidence vote", $"{votes}/{PoliticalBallots.Occupied(a)}", true);
         if (approved) return a;
+        if (direct != null)
+        {
+            // A no-confidence majority or expiry of the supply period ends
+            // both mandates. MPs cannot substitute their own premier.
+            callEarly = true;
+            return a with { ConfidenceLostOn = date, Caretaker = true, Confidence = null };
+        }
         var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor &&
                 p.Id != state.Institutions?.Government?.SuppressedParty)
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();

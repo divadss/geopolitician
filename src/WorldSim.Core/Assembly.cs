@@ -50,6 +50,13 @@ public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout
     public IReadOnlyDictionary<string, long>? ListVotes { get; init; }
 }
 
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PremierStage>))]
+public enum PremierStage { Poll, Runoff, Formation }
+
+// Party IDs only. Officeholders need no personal identity in the public record.
+public sealed record PremierContest(DateOnly Due, PremierStage Stage, string Cause,
+    string? First = null, string? Second = null, string? Failed = null, int Failures = 0);
+
 public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, CabinetAppointment? Pending = null, ConfidenceAgreement? Confidence = null,
     DateOnly? ConfidenceLostOn = null, bool Caretaker = false, IReadOnlyList<RegionalBallot>? Ballots = null,
@@ -57,6 +64,9 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Constituent { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PremierContest? Premier { get; init; }
 
     public static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
 }

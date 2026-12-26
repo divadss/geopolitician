@@ -34,7 +34,8 @@ internal sealed class CabinetLedger
                 // A founding convention can name the cabinet on polling day.
                 if (e.Type != "constitutional_poll" || house?.Pending != null || house?.Cabinet?.Count is not > 0) continue;
             }
-            if (house == null || house.Provisional || changed && (house.Pending != null || house.ConfidenceLostOn != null)) continue;
+            if (house == null || house.Provisional || house.Premier != null ||
+                e.Type == "premier_election" && house.Pending != null || changed && (house.Pending != null || house.ConfidenceLostOn != null)) continue;
             var seats = house.Cabinet?.Distinct(StringComparer.Ordinal).Sum(id => house.Seats.GetValueOrDefault(id)) ?? 0;
             // Coalition membership and the appointment may change on the same
             // day. There is only one incoming cabinet in the closing snapshot.
