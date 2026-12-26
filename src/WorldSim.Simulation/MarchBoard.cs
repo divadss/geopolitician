@@ -93,9 +93,54 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
             surface, day.SupplyCapacity(region)) * .4;
     }
 
-    internal double Passage(string region, double load)
+    // Marches are processed before transfers from a port or airfield. Without
+    // a queue an inland column can repeatedly lose its slot to new departures.
+    // Rebuild the oldest request for each bottleneck from saved progress.
+    internal const int QueueDays = 3;
+    private Dictionary<string, (DateOnly Since, double Load)>? waiting;
+
+    internal void QueueTransfer(ArmyFormation group, OverseasLift lift)
     {
-        var volume = Math.Max(0, Math.Min(load, Capacity(region) - used.GetValueOrDefault(region)));
+        if (lift.Returning || (lift.AdvancedOn ?? lift.OrderedOn) is not { } last ||
+            day.Date.DayNumber - last.DayNumber < QueueDays) return;
+        if (lift.Approach is { Length: > 0 } road)
+        {
+            Queue(road[0], (group.Personnel + lift.Cargo) * (1 - lift.RoadProgress));
+            return;
+        }
+        var load = group.Personnel + (lift.Freight == null ? lift.Cargo : 0);
+        if (lift.Loaded < load || lift.Onward is not { Length: > 0 } onward) return;
+        if (lift.Remaining > 0 && lift.Remaining <= onward.Length)
+            Queue(onward[^lift.Remaining], load * (1 - lift.RoadProgress));
+        if (lift.Freight is { Remaining: > 0 } freight && freight.Loaded >= lift.Cargo &&
+            freight.Remaining <= onward.Length)
+            Queue(onward[^freight.Remaining], lift.Cargo * (1 - freight.RoadProgress));
+
+        void Queue(string region, double pending)
+        {
+            if (pending <= 0 || day.Contested.Contains(region) || day.Blocked(region)) return;
+            waiting ??= new(StringComparer.Ordinal);
+            if (!waiting.TryGetValue(region, out var first) ||
+                last < first.Since || last == first.Since && pending > first.Load)
+                waiting[region] = (last, pending);
+        }
+    }
+
+    internal double Available(string region, DateOnly? since = null)
+    {
+        var limit = Capacity(region);
+        // The same half-road ceiling as a new bridge dispatch leaves room
+        // for regular marches even when several large transfers are queued.
+        if (waiting != null && waiting.TryGetValue(region, out var first) &&
+            (since == null || since > first.Since)) limit -= Math.Min(limit * .5, first.Load);
+        return Math.Max(0, limit - Occupied(region));
+    }
+
+    internal double Passage(string region, double load, DateOnly? since = null)
+    {
+        var volume = Math.Max(0, Math.Min(load, Available(region, since)));
+        if (volume > 0 && since != null && waiting != null &&
+            waiting.TryGetValue(region, out var first) && since <= first.Since) waiting.Remove(region);
         used[region] = used.GetValueOrDefault(region) + volume;
         return volume;
     }
@@ -122,7 +167,8 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
 
     internal void Book(ArmyFormation group, FormationMovement movement, Action<string>? tomorrow = null)
     {
-        if (group.Branch != MilitaryBranch.Land || movement.Route is not { Length: > 1 } route) return;
+        if (group.Branch != MilitaryBranch.Land || movement.Route is not { Length: > 1 } route ||
+            !FormationTravel.HasPassage(movement)) return;
         var index = Math.Max(0, movement.LegIndex);
         var times = movement.LegArrivalDays;
         for (int i = index + 1; i < route.Length; i++)

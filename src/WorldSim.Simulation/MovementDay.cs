@@ -264,6 +264,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         foreach (var force in state.Defense)
             foreach (var g in force.Composition?.Formations ?? [])
                 if (g.Movement is { } move) Marches.Book(g, move);
+                else if (g.Mission?.Lift is { } lift) Marches.QueueTransfer(g, lift);
     }
     internal FieldLogistics? Logistics { get; set; } = state.FieldLogistics;
     public CountryState? Country(string id) => countries.GetValueOrDefault(id);
@@ -394,7 +395,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     private Dictionary<string, TerminalActivity>? activityByTerminal;
 
-    public double Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding)
+    public double Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
+        string? departure = null, double? fatigue = null)
     {
         if (!scenario.GlobalCalibration) return 1;
         var winter = Math.Max(0, Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365.25) * Math.Sign(latitude));
@@ -402,7 +404,10 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
         var weather = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60) - (seed % 11 == 0 ? .22 : 0);
-        var others = Math.Max(0, _traffic.GetValueOrDefault(group.RegionId) - group.Personnel);
+        // Traffic is the morning census. A column reaching a second leg
+        // during the day was not counted at this new departure station.
+        var from = departure ?? group.RegionId;
+        var others = Math.Max(0, _traffic.GetValueOrDefault(from) - (from == group.RegionId ? group.Personnel : 0));
         var congestion = 1 / (1 + others / 50_000d + Math.Sqrt(group.Personnel / 100_000d));
         if (terminal is not null)
         {
@@ -413,8 +418,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
                 Math.Max(Load(activity.Handled.Food, activity.Available.Food), Load(activity.Handled.Energy, activity.Available.Energy)));
             congestion *= (1 - .35 * Math.Clamp(load, 0, 1)) * (1 - (losses?.GetValueOrDefault(terminal.RegionId) ?? 0));
         }
-        var network = 1 - Math.Max(Disruption(group.RegionId)?.Transit ?? 0, Disruption(next)?.Transit ?? 0);
-        return Math.Clamp(network * (1 - .42 * BridgeDamage(next)) * weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
+        var network = 1 - Math.Max(Disruption(from)?.Transit ?? 0, Disruption(next)?.Transit ?? 0);
+        return Math.Clamp(network * (1 - .42 * BridgeDamage(next)) * weather * congestion * (.55 + .45 * funding) *
+            (1 - (fatigue ?? group.Fatigue) / 200), .15, 1);
     }
 
     // Passenger-less freight ports still have berth time. A small landing
@@ -543,7 +549,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         // Only calibrated scenarios share freight-only berths with civilian
         // traffic. A standalone cargo flow has no passenger reservation pool.
         if (!scenario.GlobalCalibration && site.MonthlyCapacity.Passengers <= 0) return;
-        var capacity = TerminalCapacity(site);
+        // Charge the same effective handling capacity used to admit the
+        // passengers. Otherwise splitting a load can bypass port damage.
+        var capacity = Handling(site);
         if (capacity <= 0) return;
         availability.Remove(site.Id);
         var old = Reservations.GetValueOrDefault(site.Id);

@@ -39,11 +39,28 @@ internal static class WarEffort
             m.Primary.Goal is "Weaken opponent" or "Territorial control" or "Unification" or "Resource access" or "Regime change") &&
         war.Battles.Any(b => RecoveredBorder(b, id, war.SideA, date));
 
+    private const int MajorStrength = 400000;
+
+    private static double[] SideStrength(IEnumerable<WarMandate> actors) => actors.GroupBy(m => m.Side)
+        .Select(g => g.Sum(m => (double)m.Entry.Personnel * (m.Side == m.Country ? 1 : .25))).ToArray();
+
+    // A joint declaration can put armies on opposite borders before there
+    // have been enough days in contact to classify the war or convert industry.
+    internal static bool JointMobilization(DisputeState war, DateOnly date)
+    {
+        if (war.Initiator == null || war.Chronicle?.Strategy is not { } strategy || LocalObjective(war)) return false;
+        var declared = war.Members().Where(m => m.JointDeclaration && m.On <= date).ToArray();
+        if (!declared.Any(p => p.Ally == war.Initiator)) return false;
+        var signatories = declared.Select(p => p.CountryId).ToHashSet(StringComparer.Ordinal);
+        var sides = SideStrength(strategy.Members.Where(m => m.Left == null &&
+            (m.Country == m.Side || signatories.Contains(m.Country))));
+        return sides.Length == 2 && sides.Min() >= MajorStrength;
+    }
+
     internal static string Classify(WarStrategy council, int days, int fronts, bool existential)
     {
         var actors = council.Members.Where(m => m.Left == null).ToArray();
-        var sides = actors.GroupBy(m => m.Side).Select(g => g.Sum(m => (double)m.Entry.Personnel *
-            (m.Side == m.Country ? 1 : .25))).ToArray();
+        var sides = SideStrength(actors);
         if (sides.Length != 2 || days < 7 || sides.Min() < 15000) return "Limited war";
         // National headcount alone cannot escalate a local punitive raid.
         // Re-evaluate the mandate, losses and geography every review.
@@ -54,7 +71,7 @@ internal static class WarEffort
                 m.Threat < .35 && m.StalledMonths < 3 && m.Killed + m.Wounded < .01 * m.Entry.Personnel))
             return "Limited war";
         var stalled = actors.Any(m => m.Country == m.Side && m.StalledMonths >= 3 && !m.OpenToPeace);
-        var large = sides.Min() >= 400000 && days >= 20 ||
+        var large = sides.Min() >= MajorStrength && days >= 20 ||
             sides.Min() >= 90000 && days >= 60 && (fronts >= 2 || stalled);
         if (existential && days >= 90 && sides.Min() >= 90000) return "Total war";
         if (!large) return "Regional war";
@@ -155,7 +172,9 @@ internal static class WarEffort
             battle.ClosedOn != null || battle.ActiveDays < 7 || battle.Line is not { LimitedTheatre: false } ||
             war.Initiator == null || war.WarSince == null || Unfinished(war) <= 0 ||
             ConflictEvolution.Approved(war.Chronicle!) || a == null || b == null) return false;
-        var (attacker, defender) = war.Initiator == war.SideA ? (a, b) : (b, a);
+        // On a counterstroke the original initiator or one of its allies
+        // may be the country defending its own territory.
+        var (attacker, defender) = battle.Administrator == a.CountryId ? (b, a) : (a, b);
         return battle.Administrator == defender.CountryId && attacker.Governance?.CanAuthorize != false &&
             attacker.Governance?.CanContinue != false && attacker.ActivePersonnel > 0 &&
             defender.Governance is { CanContinue: true, CanAuthorize: false } && defender.ActivePersonnel > 0 &&

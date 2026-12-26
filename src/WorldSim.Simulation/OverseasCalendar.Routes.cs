@@ -25,6 +25,33 @@ internal sealed partial class OverseasCalendar
         return OpenRear(region, host, day) && (country == host || day.Permission(country, host, false, null, battle) != null);
     }
 
+    // A closure behind a landed column can cut its resupply or hold up its
+    // slower equipment convoy. It cannot put the column back on the ship.
+    internal bool Reception(string country, OverseasCampaign campaign, OverseasLift lift, MovementDay day,
+        EquipmentConvoy? equipment = null, bool resupply = false)
+    {
+        var road = lift.Onward ?? [];
+        var remaining = equipment?.Remaining ?? lift.Remaining;
+        if (resupply || remaining > road.Length)
+        {
+            if (campaign.StagingCountry is { } host && day.Permission(country, host, false, null, campaign.LandingBattle) == null)
+                return false;
+            var terminal = equipment == null ? lift.ReceivingTerminal : equipment.ReceivingTerminal;
+            if (terminal == null)
+            {
+                if (equipment == null && campaign.Operation is "Transit" or "Airlift" or "Sealift") return false;
+            }
+            else if (!_terminals.TryGetValue(terminal, out var end) ||
+                end.RegionId != (campaign.StagingRegion ?? campaign.Destination) ||
+                !Controlled(end, campaign.StagingCountry ?? campaign.Defender, day)) return false;
+        }
+        var first = resupply ? 0 : Math.Max(0, road.Length - remaining);
+        for (var i = first; i < road.Length; i++)
+            if ((i == first || road[i] != road[i - 1]) &&
+                !OpenCorridor(road[i], country, day, campaign.LandingBattle)) return false;
+        return true;
+    }
+
     // Search backwards from the last legal entry into the battle. Do not cross
     // neutral territory on the way from a friendly port or airport.
     internal IEnumerable<Gateway> Gateways(string country, FormationFront front, MovementDay day)
@@ -104,18 +131,65 @@ internal sealed partial class OverseasCalendar
 
     // Road time is part of the itinerary, not an instantaneous offset after
     // landing. The last leg uses the same daily road budget as normal marches.
-    internal static int AdvanceTransfer(int remaining, ImmutableArray<string>? road, double load, MovementDay day)
+    internal static (int Remaining, double Progress) AdvanceTransfer(int remaining, ImmutableArray<string>? road,
+        double load, MovementDay day, double progress = 0, DateOnly? last = null)
     {
-        if (remaining <= 0) return 0;
-        if (road is not { } itinerary || remaining > itinerary.Length) return remaining - 1;
+        if (remaining <= 0) return (0, 0);
+        if (road is not { } itinerary || remaining > itinerary.Length) return (remaining - 1, 0);
         var region = itinerary[^remaining];
-        if (day.Blocked(region) || day.Contested.Contains(region)) return remaining;
-        if (day.Marches is { } board)
+        if (day.Blocked(region) || day.Contested.Contains(region)) return (remaining, progress);
+        if (load > 0 && day.Marches is { } board)
         {
-            if (board.Capacity(region) - board.Occupied(region) < load) return remaining;
-            board.Passage(region, load);
+            // Keep a column together in a short queue. After the same three
+            // days used for a march detour, or when even an empty road cannot
+            // take it, move in batches. It arrives only with its last batch.
+            var capacity = board.Capacity(region);
+            var pending = load * (1 - progress);
+            if (progress == 0 && load <= capacity && board.Available(region, last) < pending &&
+                (last == null || day.Date.DayNumber - last.Value.DayNumber < MarchBoard.QueueDays)) return (remaining, 0);
+            var carried = board.Passage(region, pending, last);
+            if (pending - carried > 1e-8) return (remaining, progress + carried / load);
         }
-        return remaining - 1;
+        return (remaining - 1, 0);
+    }
+
+    // Diversion changes the length of the trip, not the time already
+    // travelled. A change of road at the same hub needs no extra flight.
+    internal OverseasLift Divert(OverseasLift lift, Gateway target, CivilTerminal? dock, DateOnly date)
+    {
+        var oldRoad = lift.Onward?.Length ?? 0;
+        if (lift.Returning || lift.Loaded == 0 || lift.Remaining <= oldRoad ||
+            lift.ReceivingTerminal is not { } prior || !_terminals.TryGetValue(prior, out var previous) ||
+            lift.Mode != target.Terminal.Mode) return lift;
+        var roadChange = target.Road.Length - oldRoad;
+        int Detour(CivilTerminal from, CivilTerminal to) =>
+            from.RegionId == to.RegionId ? 0 : TravelDays(from, to, null);
+        var freight = lift.Freight;
+        if (freight != null)
+        {
+            if (dock == null || dock.RegionId != target.Terminal.RegionId || freight.Remaining <= oldRoad ||
+                !_terminals.TryGetValue(freight.Terminal, out var origin) || origin.Mode != dock.Mode ||
+                freight.ReceivingTerminal is not { } receiving || !_terminals.TryGetValue(receiving, out var end))
+                return lift;
+            // Equipment still at the origin takes the direct route, with the
+            // same extra handling day as a new booking. Loaded cargo detours.
+            freight = freight with
+            {
+                ReceivingTerminal = dock.Id,
+                Remaining = freight.Loaded == 0 ? TravelDays(origin, dock, null) + target.Road.Length + 1 :
+                    freight.Remaining + Detour(end, dock) + roadChange
+            };
+        }
+        var delay = Detour(previous, target.Terminal) + roadChange;
+        return lift with
+        {
+            ReceivingTerminal = target.Terminal.Id,
+            Onward = target.Road,
+            Remaining = lift.Remaining + delay,
+            VoyageDays = Math.Max(lift.VoyageDays, lift.Remaining) + delay,
+            Freight = freight,
+            AdvancedOn = date
+        };
     }
 
     // Keep an existing viable itinerary first and a stalled one last.
@@ -144,6 +218,36 @@ internal sealed partial class OverseasCalendar
         }
     }
 
+    private static Dictionary<string, string> ForwardBases(string id, MovementDay day) =>
+        day.Security.Disputes.Where(w => w.Initiator == id)
+            .SelectMany(w => CampaignViability.Partners(w, id)).Distinct()
+            .Where(host => day.Permission(id, host, false, null) != null && day.Access(id, host)?.Hub != null)
+            .ToDictionary(host => day.Access(id, host)!.Hub!, host => host);
+
+    // Both ends must admit the same mode. This is a feasibility check before
+    // shared transport is assigned. Only dispatch actually books the capacity.
+    internal Func<FormationFront, bool> SupportBridge(DefenseState force, MovementDay day)
+    {
+        var id = force.CountryId;
+        var forward = ForwardBases(id, day);
+        var air = false;
+        var sea = false;
+        foreach (var t in _ports[id].Concat(forward.Keys.SelectMany(region => _byRegion[region])))
+        {
+            if (!Controlled(t, id, day) && !(forward.TryGetValue(t.RegionId, out var host) && Controlled(t, host, day)) ||
+                day.Available(t) <= 0) continue;
+            if (t.Mode == "airport") air = true;
+            if (t.Mode == "port" && !t.Caspian && !t.SmallLanding &&
+                scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true) sea = true;
+        }
+        sea &= Fleet(force) > 0;
+        if (!air && !sea) return static _ => false;
+        return front => front.Commitment * (force.ActivePersonnel ?? 0) >= MinimumLandingParty &&
+            Gateways(id, front, day).Any(entry => day.Available(entry.Terminal) > 0 &&
+            (entry.Terminal.Mode == "airport" ? air : sea && _links.Contains(front.RegionId) &&
+                (entry.Host != id || !_links.Contains(entry.Terminal.RegionId) || entry.Road.Length > 0)));
+    }
+
     private IEnumerable<OverseasCampaign> Bridges(DefenseState force, FormationFront[] fronts,
         MovementDay day, Dictionary<string, Gateway> gateways, bool airOnly = false)
     {
@@ -157,8 +261,10 @@ internal sealed partial class OverseasCalendar
             if (group.Mission is not { } mission) continue;
             var status = missions.GetValueOrDefault(mission.BattleId);
             if (mission.Lift is { Returning: false } lift) status.Prior ??= lift;
-            if (group.Branch == MilitaryBranch.Land && (group.Movement == null ||
-                group.Movement.WaitingDays < 7 && group.Movement.ArrivesOn.DayNumber <= day.Date.DayNumber + 7))
+            if (group.Branch == MilitaryBranch.Land && (group.Movement is { } movement
+                ? DeploymentLogistics.Approaching(movement, mission.RegionId) &&
+                    movement.ArrivesOn.DayNumber <= day.Date.DayNumber + DeploymentLogistics.ReinforcementHorizon
+                : DeploymentLogistics.PresentAt(group, mission.BattleId, mission.RegionId)))
                 status.OnTime = checked(status.OnTime + group.Personnel);
             missions[mission.BattleId] = status;
         }
@@ -171,7 +277,10 @@ internal sealed partial class OverseasCalendar
             var onTime = missions.GetValueOrDefault(front.BattleId).OnTime;
             var flight = missions.GetValueOrDefault(airKey).Prior;
             var voyage = missions.GetValueOrDefault(seaKey).Prior;
-            if (flight == null && voyage == null && onTime >= front.Commitment * (force.ActivePersonnel ?? 0)) continue;
+            // Existing columns keep their route even when demand falls below
+            // the minimum for a new departure.
+            if (flight == null && voyage == null &&
+                front.Commitment * (force.ActivePersonnel ?? 0) - onTime < MinimumLandingParty) continue;
             // Rank both modes in a single pass without materializing every
             // possible receiving terminal for every coalition member.
             var airports = new Arrival(flight, day.Date);

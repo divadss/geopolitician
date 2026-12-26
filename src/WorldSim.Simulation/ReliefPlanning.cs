@@ -63,8 +63,11 @@ internal static class ReliefPlanning
                 foreach (var (row, slot) in group) Allocate(requests[row][slot]);
                 continue;
             }
-            var need = Math.Max(0, first.Contact * 1.15 - own.Engaged - (own.Committed - own.Engaged) * .55 -
-                (own.Report?.Units.Sum(u => u.Incoming) ?? 0));
+            // Count the same near-term arrivals as the national plan. A
+            // blocked march or a distant convoy cannot close today's gap.
+            var incoming = own.Report?.Units.Sum(u =>
+                u.Days is > 0 and <= DeploymentLogistics.ReinforcementHorizon ? u.Incoming : 0) ?? 0;
+            var need = Math.Max(0, first.Contact * 1.15 - own.Engaged - (own.Committed - own.Engaged) * .55 - incoming);
             var principal = false;
             var pool = 0d;
             foreach (var (row, slot) in group)

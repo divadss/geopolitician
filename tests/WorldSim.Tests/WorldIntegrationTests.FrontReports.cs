@@ -63,7 +63,16 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(22, FieldOperations.ContactDays(restored, day.AddDays(1), line.Sectors));
         double Risk(int days, bool limited = false) => ConflictRecoveryCalendar.Exposure(line with
         { ConsecutiveContactDays = days, LimitedTheatre = limited }, member);
-        Assert.InRange(Risk(22) / Risk(1), 1.4, 1.63);
+        // The three-week ramp acts on direct exposure. The subsequent
+        // concentration adjustment depends on intensity and personnel,
+        // while indirect fire is accounted for separately.
+        var first = ConflictRecoveryCalendar.Exposure(line with { ConsecutiveContactDays = 1 }, member, out var firstShelling);
+        var prolonged = ConflictRecoveryCalendar.Exposure(line with { ConsecutiveContactDays = 22 }, member, out var shelling);
+        var concentration = 1 + .18 * (10000d / 15000) * line.Intensity;
+        var direct = (prolonged - shelling) / concentration;
+        Assert.Equal(1.625, direct / (first - firstShelling), 10);
+        Assert.InRange((direct + shelling) / first, 1.4, 1.63);
+        Assert.True(Risk(22) > Risk(11) && Risk(11) > Risk(1));
         Assert.Equal(Risk(22), Risk(365));
         Assert.Equal(Risk(1, true), Risk(365, true));
     }

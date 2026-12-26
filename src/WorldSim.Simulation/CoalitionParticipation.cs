@@ -151,7 +151,7 @@ internal static class ParticipationCalendar
                         double deployed = 0;
                         if (assigned.TryGetValue(item.BattleId, out var units))
                             foreach (var group in units)
-                                if (!landOnly || group.Mission!.Lift != null || group.RegionId == region)
+                                if (!landOnly || DeploymentLogistics.PresentAt(group, item.BattleId, region))
                                     deployed += Personnel(group);
                         var people = Math.Min(item.Commitment * count, deployed + available * item.Commitment / requested);
                         requests[i] = item = item with { Commitment = people / count };

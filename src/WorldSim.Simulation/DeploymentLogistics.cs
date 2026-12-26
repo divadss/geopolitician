@@ -5,6 +5,27 @@ namespace WorldSim.Simulation;
 
 internal static class DeploymentLogistics
 {
+    internal const int ReinforcementHorizon = 7;
+
+    // A short rest or a busy corridor can delay a march without cancelling
+    // it. A denied route no longer keeps another operation on hold.
+    internal static bool Approaching(FormationMovement? march, string region) =>
+        march is { WaitingDays: < ReinforcementHorizon } && march.DestinationRegionId == region &&
+        FormationTravel.HasPassage(march);
+
+    // Zero means no confirmed arrival. A unit at a departure hub is still
+    // waiting if its equipment must travel on the same ship or aircraft.
+    internal static int IncomingDays(ArmyFormation unit, DateOnly date)
+    {
+        if (unit.Movement is { } march)
+            return march is { Waiting: null, WaitingDays: 0 } &&
+                (unit.Mission == null || unit.Mission.RegionId == march.DestinationRegionId)
+                ? Math.Max(1, march.ArrivesOn.DayNumber - date.DayNumber) : 0;
+        if (unit.Mission?.Lift is not { Returning: false, Remaining: > 0, Approach: null } lift) return 0;
+        var load = unit.Personnel + (lift.Freight == null ? lift.Cargo : 0);
+        return lift.Loaded >= load ? lift.Remaining : 0;
+    }
+
     internal static double Load(ArmyFormation group) => group.Branch != MilitaryBranch.Land ? 1 :
         group.Mobility == GroundMobility.Mechanized ? 1.5 : 1.15;
 
@@ -32,6 +53,13 @@ internal static class DeploymentLogistics
             move.StartedOn == date).Sum(g => g.Personnel * Load(g)) - 1e-7);
 
     public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && (mission.Lift != null || formation.Home != mission.RegionId);
+
+    // A ground order is not proof of arrival. A disembarked formation keeps
+    // its administrative home on the map and its actual station in the mission.
+    internal static bool PresentAt(ArmyFormation group, string battle, string region) =>
+        group.Movement == null && (group.Mission?.Lift is { } lift
+            ? lift.Arrived && lift.LandingBattle == battle && group.Mission.RegionId == region
+            : group.RegionId == region && (group.Mission == null || group.Mission.BattleId == battle));
 
     public static bool CanDeploy(DefenseState force, string region, DateOnly date)
     {

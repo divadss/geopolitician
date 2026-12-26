@@ -61,11 +61,67 @@ internal sealed partial class AirCampaignCalendar
         }
     }
 
+    // A coalition vote alone does not make every theatre local to every
+    // air force. Count the local parties and actual contingents separately.
+    private static void FrontReports(DisputeState war, DateOnly date, string[] actors,
+        Reconnaissance observed, Dictionary<string, Wing> wings, Dictionary<string, double[]> trust)
+    {
+        var watchers = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var b in war.Battles)
+        {
+            if (b.ClosedOn != null || b.CeasefireUntil != null) continue;
+            if (!watchers.TryGetValue(b.RegionId, out var here)) watchers[b.RegionId] = here = [];
+            here.Add(b.LocalParties?.SideA ?? war.SideA);
+            here.Add(b.LocalParties?.SideB ?? war.SideB);
+            if (WarEffort.PlanningReport(b, date) is not { } line) continue;
+            foreach (var unit in line.Left.Report?.Units ?? [])
+                if (unit.Present > 0) here.Add(unit.Country);
+            foreach (var unit in line.Right.Report?.Units ?? [])
+                if (unit.Present > 0) here.Add(unit.Country);
+        }
+        if (watchers.Count == 0) return;
+        // Index listeners, not reports. Copying every sighting to each ally
+        // creates millions of temporary records on a crowded front.
+        var audiences = new Dictionary<string, List<(ContactSelection Selection, double[] Trust)>>(StringComparer.Ordinal);
+        foreach (var (region, here) in watchers)
+        {
+            foreach (var id in here)
+            {
+                if (!trust.TryGetValue(id, out var factors) || wings[id].Selection is not { Full: true } selection) continue;
+                if (!audiences.TryGetValue(region, out var list)) audiences[region] = list = [];
+                list.Add((selection, factors));
+            }
+        }
+        if (audiences.Count == 0) return;
+        // Own reports win ties, then allies in their original order. A ship's
+        // display region is the destination even while it is far out at sea.
+        foreach (var id in actors)
+        {
+            if (wings[id].Selection is not { Full: true } selection) continue;
+            foreach (ref readonly var item in observed[id].Items)
+                if (item.Target.Position is not { Progress: < 1 } &&
+                    watchers.TryGetValue(item.Target.Region, out var here) && here.Contains(id))
+                    selection.Prioritize(item, id, 1);
+        }
+        for (var i = 0; i < actors.Length; i++)
+        {
+            var source = actors[i];
+            foreach (ref readonly var item in observed[source].Items)
+            {
+                if (item.Target.Position is { Progress: < 1 } ||
+                    !audiences.TryGetValue(item.Target.Region, out var here)) continue;
+                foreach (var (selection, factors) in here)
+                    if (factors[i] > 0) selection.Prioritize(item, source, factors[i]);
+            }
+        }
+    }
+
     // Keep at most 100 unique winners. The input order resolves equal scores,
     // including multiple allies reporting precisely the same moving target.
     internal sealed class ContactSelection
     {
-        private const int Limit = 100;
+        internal const int Limit = 100;
+        internal bool Full => ranking.Count == Limit;
         private readonly record struct Report(AirContact Contact, string War, double Quality, string Source, bool FalseReport);
         private sealed class Slot
         {
@@ -90,13 +146,28 @@ internal sealed partial class AirCampaignCalendar
         {
             // Equal scores retain the earlier report. Compare the discounted
             // values directly so rounding near the cutoff cannot change a tie.
-            if (batch.Best * multiplier <= threshold) return;
+            var best = batch.Best * multiplier;
+            if (best <= threshold) return;
             foreach (ref readonly var item in batch.Items)
             {
                 var quality = item.Quality * multiplier;
                 if (quality > threshold)
+                {
                     Include(item.Target, null, quality, quality, batch.Source, item.FalseReport);
+                    if (best <= threshold) break;
+                }
             }
+        }
+
+        // A known distant installation is easier to locate than a mobile
+        // force on our own line. Counterbalance this advantage in the
+        // attention budget only. Accuracy, attribution and age stay intact.
+        internal void Prioritize(Observations.Sighting item, string source, double multiplier)
+        {
+            var quality = item.Quality * multiplier;
+            var score = quality + FixedSiteAdvantage;
+            if (quality >= .16 && score > threshold)
+                Include(item.Target, null, quality, score, source, item.FalseReport);
         }
 
         private void Include(AirContact contact, string? war, double quality, double score, string source, bool falseReport)

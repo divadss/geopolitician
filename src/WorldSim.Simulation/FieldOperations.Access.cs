@@ -7,31 +7,89 @@ internal sealed partial class FieldOperations
 {
     internal static bool EnRoute(DisputeState war, DefenseState? force, bool includePresent = false) =>
         force?.Composition?.Formations?.Any(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
-            g.Mission is { } m && (m.Lift is { Returning: false } lift
-                ? (war.Campaign?.Owns(m.BattleId) == true || war.Battles.Any(b => b.ClosedOn == null && b.Id == lift.LandingBattle)) &&
-                    (!lift.Arrived || includePresent && lift.LandingBattle != null)
-                : war.Battles.Any(b => b.ClosedOn == null && b.Id == m.BattleId &&
-                    (g.Movement is { WaitingDays: < 7 } || includePresent && g.Movement == null && g.RegionId == b.RegionId)))) == true;
+            g.Mission is { } m && (m.Lift is { } lift
+                ? !lift.Returning && (!lift.Arrived && war.Campaign?.Owns(m.BattleId) == true ||
+                    war.Battles.Any(b => b.ClosedOn == null && b.Id == lift.LandingBattle && b.RegionId == m.RegionId &&
+                        (!lift.Arrived || includePresent)))
+                : war.Battles.Any(b => b.ClosedOn == null && b.Id == m.BattleId && b.RegionId == m.RegionId &&
+                    (DeploymentLogistics.Approaching(g.Movement, b.RegionId) ||
+                        includePresent && DeploymentLogistics.PresentAt(g, b.Id, b.RegionId))))) == true;
 
-    // A depot path alone is insufficient. Verify that an actual available
-    // formation can also reach the crossing without entering neutral territory.
-    internal bool Reachable(DefenseState force, string goal, MovementDay day)
+    internal static bool AvailableReserve(ArmyFormation group, DateOnly date) => group is
     {
-        if (day.Blocked(goal) || !DeploymentLogistics.CanDeploy(force, goal, day.Date)) return false;
-        var id = force.CountryId;
-        var stations = day.Stations(owners, id);
-        stations.ExceptWith(day.Contested);
-        var transit = new TransitAccess(day, id, stations, owners, day.Controllers, day.Contested, false);
-        var router = new MarchRouter(routes, owners, day, goal, transit.Allowed, true);
-        return (force.Composition?.Formations ?? []).Any(g => g is
+        Branch: MilitaryBranch.Land, Movement: null, Mission: null, DetachmentOf: null,
+        EquipmentPurchaseId: null, Personnel: > 1
+    } && group.Home == group.RegionId && !(group.RestUntil > date) &&
+        !group.Id.StartsWith("exchange-", StringComparison.Ordinal);
+
+    // One review can propose several crossings. The same reachable battalion
+    // cannot cover all of them while the rest of the army is cut off.
+    internal sealed class BorderReserve
+    {
+        private readonly FieldOperations field;
+        private readonly DefenseState force;
+        private readonly MovementDay day;
+        private readonly TransitAccess transit;
+        private readonly IReadOnlySet<string>? threatened;
+        private readonly List<(ArmyFormation Unit, int Free)> units = [];
+
+        internal BorderReserve(FieldOperations field, DefenseState force, MovementDay day, IReadOnlySet<string>? threatened)
         {
-            Branch: MilitaryBranch.Land, Movement: null, Mission: null, DetachmentOf: null,
-            EquipmentPurchaseId: null, Personnel: > 1
-        } && g.Home == g.RegionId && !(g.RestUntil > day.Date) &&
-            !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && stations.Contains(g.Home) &&
-            !day.Severed(id).Contains(g.Home) && !day.Blocked(g.Home) &&
-            day.Controllers.GetValueOrDefault(g.Home, owners[g.Home]) == id && router.Route(g) != null);
+            this.field = field;
+            this.force = force;
+            this.day = day;
+            this.threatened = threatened;
+            var id = force.CountryId;
+            var stations = day.Stations(field.owners, id);
+            stations.ExceptWith(day.Contested);
+            transit = new(day, id, stations, field.owners, day.Controllers, day.Contested, false);
+            var groups = force.Composition?.Formations ?? [];
+            var detached = groups.Where(g => g.DetachmentOf != null).ToLookup(g => g.DetachmentOf!);
+            foreach (var group in groups)
+            {
+                if (!AvailableReserve(group, day.Date) || !stations.Contains(group.Home) ||
+                    day.Severed(id).Contains(group.Home) || day.Blocked(group.Home) ||
+                    day.Controllers.GetValueOrDefault(group.Home, field.owners[group.Home]) != id) continue;
+                var attached = detached[group.Id].Sum(g => (long)g.Personnel);
+                var ready = FormationDeployments.Dispatchable(group, attached, force.Operations?.Reserve ?? .25,
+                    MilitaryAccounting.Reservist(group));
+                if (ready > 0) units.Add((group, ready));
+            }
+        }
+
+        private bool Available(string home, IReadOnlySet<string>? origins) =>
+            threatened?.Contains(home) != true && (origins == null || origins.Contains(home));
+
+        internal int Ready(IReadOnlySet<string>? origins = null) =>
+            units.Where(item => Available(item.Unit.Home, origins)).Sum(item => item.Free);
+
+        // A depot path alone is insufficient. Check actual columns, with the
+        // current transit rights. A failed proposal consumes no reserve.
+        internal bool TryAssign(string goal, int minimum, IReadOnlySet<string>? origins = null)
+        {
+            if (day.Blocked(goal) || !DeploymentLogistics.CanDeploy(force, goal, day.Date)) return false;
+            var router = new MarchRouter(field.routes, field.owners, day, goal, transit.Allowed, true);
+            var selected = new List<int>();
+            for (var i = 0; i < units.Count; i++)
+            {
+                var (unit, free) = units[i];
+                if (free == 0 || !Available(unit.Home, origins) || router.Route(unit) is not { } path ||
+                    path.Days > DateOnly.MaxValue.DayNumber - day.Date.DayNumber) continue;
+                if (free >= minimum)
+                {
+                    units[i] = (unit, free - minimum);
+                    foreach (var prior in selected) units[prior] = (units[prior].Unit, 0);
+                    return true;
+                }
+                selected.Add(i);
+                minimum -= free;
+            }
+            return false;
+        }
     }
+
+    internal bool Reachable(DefenseState force, string goal, MovementDay day) =>
+        new BorderReserve(this, force, day, null).TryAssign(goal, 1);
 
     internal DisputeState Redirect(DisputeState war, SecurityState state, MovementDay day,
         ImmutableArray<WorldEvent>.Builder events)
@@ -53,7 +111,8 @@ internal sealed partial class FieldOperations
             date.DayNumber - line.On.DayNumber >= 21 && DeploymentLogistics.CanDeploy(force, b.RegionId, date) &&
             !(force.Composition.Formations ?? []).Any(g => g.Branch == MilitaryBranch.Land &&
                 (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == b.Id &&
-                (g.Movement == null || g.Movement.WaitingDays < 7)) &&
+                (DeploymentLogistics.PresentAt(g, b.Id, b.RegionId) || DeploymentLogistics.Approaching(g.Movement, b.RegionId) ||
+                    g.Mission?.Lift is { Returning: false, Arrived: false })) &&
             !Reachable(force, b.RegionId, day));
         if (stalled == null) return war;
 

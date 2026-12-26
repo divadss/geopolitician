@@ -7,6 +7,14 @@ internal sealed partial class FormationDeployments
 {
     internal sealed record DispatchOrder(int Index, FormationFront Front, int People, FormationRoute Route);
 
+    // The strategic reserve applies to the whole parent formation, including
+    // its detachments already away. Use the same rule when opening a front.
+    internal static int Dispatchable(ArmyFormation group, long attached, double reserveShare, bool reservist)
+    {
+        var reserve = (long)Math.Ceiling((group.Personnel + attached) * reserveShare * (reservist ? .5 : 1));
+        return (int)Math.Max(0, group.Personnel - reserve);
+    }
+
     // Only combine stationary detachments of the same formation on the same
     // assignment. In-transit units still have their own route and cost ledger.
     internal static bool Consolidate(ImmutableArray<ArmyFormation>.Builder groups)
@@ -213,8 +221,7 @@ internal sealed partial class FormationDeployments
                 if (mission.Lift != null || column.Movement?.StartedOn == date) previous[mission.BattleId] = true;
                 else previous.TryAdd(mission.BattleId, false);
             }
-            var reserve = (long)Math.Ceiling((g.Personnel + attached) * plan.Reserve * (traits[i].Reservist ? .5 : 1));
-            supply[i] = Math.Max(0, g.Personnel - reserve);
+            supply[i] = Dispatchable(g, attached, plan.Reserve, traits[i].Reservist);
         }
         foreach (var (j, f) in fronts.Index())
         {

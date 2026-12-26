@@ -36,7 +36,11 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 
 // An off-map assignment retains its administrative home. Load measures shared
 // passenger and cargo space, not additional personnel or newly acquired equipment.
-public sealed record EquipmentConvoy(string Terminal, string? ReceivingTerminal, int Loaded, int Remaining);
+public sealed record EquipmentConvoy(string Terminal, string? ReceivingTerminal, int Loaded, int Remaining)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RoadProgress { get; init; }
+}
 
 public sealed record ShoreTransfer(DateOnly On, int CargoPending, double Delivery, double Exposure);
 
@@ -56,6 +60,10 @@ public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int L
     // One entry per surface travel day, starting at the receiving hub.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<string>? Onward { get; init; }
+    // Fraction of the current road stage already moved. Troops and their
+    // separate equipment convoy can be on different stages on the same day.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RoadProgress { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ReceivingTerminal { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

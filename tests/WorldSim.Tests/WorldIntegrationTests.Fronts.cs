@@ -149,6 +149,8 @@ public sealed partial class WorldIntegrationTests
         };
         var force = new DefenseState("ally", 1000, null, null, 65, Composition: new([], [], null, "test", default,
             Formations: [ready, posted, landed,
+                posted with { Id = "not-here", RegionId = "base" },
+                landed with { Id = "other-coast", Mission = landed.Mission! with { RegionId = "elsewhere" } },
                 posted with { Id = "en-route", Movement = new("front", date.AddDays(1), "deploy") },
                 landed with { Id = "at-sea", Mission = landed.Mission! with { Lift = landing with { Remaining = 1 } } },
                 landed with { Id = "return", Mission = landed.Mission! with { Lift = landing with { Returning = true } } }]));
