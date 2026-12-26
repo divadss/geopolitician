@@ -332,17 +332,53 @@ def error_limit(key, previous):
     return float(previous) * 1.10 + SCALES[key] * .05
 
 
+def _event_regressions(points, alerts, failures):
+    """Assess both outcomes of one rare event on a panel, not two copies of a singleton.
+
+    There is one world count per outcome and year. Preserve every annual
+    absolute deviation (including zeros), so opposite signs never cancel.
+    A one-event change in timing or outcome can pass only if compensated
+    by an improvement elsewhere. Coverage, total error and the worst year
+    remain hard gates, even when the annual median is unchanged.
+    """
+    if not points:
+        return
+    old = [p[2] for p in points]
+    now = [p[3] for p in points]
+    for year, key, before, current in points:
+        limit = error_limit(key, before)
+        if current > limit:
+            alerts.append([year, key, "absoluteEventError", before, current])
+        if current > max(1, limit):
+            failures.append(f"{year} {key} absolute event error {current:g} > {max(1, limit):g}")
+    if sum(now) > sum(old):
+        failures.append(f"coup attempts, total absolute error {sum(now):g} > {sum(old):g}")
+    if max(now) > max(old):
+        failures.append(f"coup attempts, worst annual error {max(now):g} > {max(old):g}")
+    if len(points) > 1:
+        for label, statistic in (("median", median), ("p90", lambda x: quantiles(x, n=10, method="inclusive")[8])):
+            previous = statistic(old)
+            current = statistic(now)
+            if current > error_limit("coups", previous):
+                failures.append(f"coup attempts, {label} absolute event error {current:g} > {error_limit('coups', previous):g}")
+
+
 def regressions(folder, baseline=PANEL.with_name("world-domains-baseline.csv")):
     """Coverage and historical errors are gates. Unusual diagnostic shifts prompt review."""
     current = {(r["year"], r["metric"]): r for r in read(folder / "coverage.csv")}
-    alerts, failures = [], []
+    alerts, failures, event_errors = [], [], []
     for old in read(baseline):
         year, key = pair = old["year"], old["metric"]
         row = current.get(pair)
         if row is None or any(int(row[k]) < int(old[k]) for k in ("reference", "compared")):
             failures.append(f"{year} {key} coverage")
             continue
-        if key in SCALES and old["medianAbsolute"]:
+        if key in WORLD and old["medianAbsolute"] and int(old["compared"]) == 1:
+            if int(row["compared"]) != 1 or not row["medianAbsolute"] or row["medianAbsolute"] != row["p90Absolute"]:
+                failures.append(f"{year} {key} invalid world observation")
+            else:
+                event_errors.append((year, key, float(old["medianAbsolute"]), float(row["medianAbsolute"])))
+        elif key in SCALES and old["medianAbsolute"]:
             for field in ("medianAbsolute", "p90Absolute"):
                 limit = error_limit(key, old[field])
                 if float(row[field]) > limit:
@@ -354,6 +390,7 @@ def regressions(folder, baseline=PANEL.with_name("world-domains-baseline.csv")):
                 previous, now = float(old[field]), float(row[field])
                 if abs(now - previous) > .15 * max(abs(previous), .01):
                     alerts.append([*pair, field, previous, now])
+    _event_regressions(event_errors, alerts, failures)
     write(folder, "domain-drift", "year metric field previous current", alerts)
     if failures:
         raise ValueError("Domain regressions: " + ", ".join(failures))
