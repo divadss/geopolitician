@@ -4316,3 +4316,111 @@ test('shows adopted strategy and reconciles monthly changes on mobile', async ({
   await expectNoDataSources(panel)
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test('compares constitutional powers on a single archived date and keeps the politics panel compact', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  const base = '/api/v1/worlds/world-2000'
+  const snapshot = '2000-01-01'
+  const compare = base + '/institutions?first=CZE&second='
+  expect((await request.get(compare + 'CZE')).status()).toBe(400)
+  expect((await request.get(compare + 'invalid')).status()).toBe(404)
+  const response = await request.get(compare + 'GBR&date=' + snapshot)
+  expect(response.ok()).toBeTruthy()
+  expect(response.headers()['cache-control']).toContain('no-store')
+  const result = await response.json()
+  expect(result).toMatchObject({
+    date: snapshot, left: { id: 'CZE', form: 'Republic' }, right: { id: 'GBR', form: 'Constitutional monarchy' },
+  })
+  for (const country of [result.left, result.right]) {
+    expect(Object.keys(country.legal)).toHaveLength(10)
+    expect(Math.abs(Object.values(country.legal).reduce((a, b) => a + b, 0) - 100)).toBeLessThan(.51)
+  }
+  expect(JSON.stringify(result)).not.toMatch(/Havel|Zeman|Elizabeth|Blair|https?:|source|estimate/i)
+  const path = base + '?date=' + snapshot + '&layers=0&territory=CZE&panel='
+  const getPanel = async mode => (await (await request.get(path + mode)).json()).countries.find(c => c.id === 'CZE')
+  const basic = await getPanel('basic')
+  expect(basic.form).toBe(result.left.form)
+  expect(basic.institutions?.constitution).toBeUndefined()
+  const profile = await getPanel('politics')
+  expect(profile.institutions.constitution.summary).toEqual(result.left)
+  expect(JSON.stringify(profile.institutions.constitution)).not.toMatch(/Havel|Zeman|https?:/i)
+
+  const reads = []
+  page.on('request', r => {
+    const url = new URL(r.url())
+    if (url.pathname === base + '/institutions') reads.push(url.searchParams)
+  })
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption(snapshot)
+  await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('form')
+  await expect(page.getByText('Elective or joint monarchy', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Political profile' })
+  await panel.getByText('Distribution of power', { exact: true }).press('Enter')
+  const distribution = panel.getByRole('table', { name: 'Distribution of power' })
+  await expect(distribution.getByRole('rowheader')).toHaveCount(10)
+  await panel.getByText('Succession and constitutional rules').press('Enter')
+  await expect(panel.getByText('Election by parliament').first()).toBeVisible()
+  await panel.getByText('Military mandates').press('Enter')
+  await expect(panel.getByText('Required consent').first()).toBeVisible()
+  await panel.getByText('Compare institutions').press('Enter')
+  const select = panel.locator('.comparison select').first()
+  await expect(select).toBeVisible()
+  expect(reads).toHaveLength(0)
+  await select.selectOption('GBR')
+  const table = panel.getByRole('table', { name: 'Comparison of institutions' })
+  await expect(table.getByText('Constitutional monarchy', { exact: true })).toBeVisible()
+  expect(reads).toHaveLength(1)
+  expect(Object.fromEntries(reads[0])).toEqual({ first: 'CZE', second: 'GBR', date: snapshot })
+  await expect(panel.getByLabel('Institutional comparison')).toHaveValue('legal')
+  const power = panel.getByRole('table', { name: 'Power by institution' })
+  await expect(power.getByRole('rowheader')).toHaveCount(10)
+  await expect(power).not.toContainText('NaN')
+  expect(reads).toHaveLength(1)
+  await select.selectOption('FRA')
+  await expect(table.getByText('Semi-presidential system', { exact: true })).toBeVisible()
+  await expect(table.getByText('Constitutional monarchy', { exact: true })).toHaveCount(0)
+  await expectNoDataSources(panel)
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(table).toBeVisible()
+  for (const block of [panel.locator('.constitution'), table, distribution, power]) {
+    await expect.poll(() => block.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})
+
+test('shows actual influence and succession in Czech on a phone without personal names', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  const base = '/api/v1/worlds/world-2000'
+  const before = (await (await request.get(base + '/institutions?first=GBR&second=FRA')).json()).date
+  if (before < '2000-02-01') expect((await postCommand(request, base, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  const report = await (await request.get(base + '/institutions?first=GBR&second=FRA')).json()
+  for (const country of [report.left, report.right]) {
+    expect(Object.keys(country.actual)).toHaveLength(10)
+    expect(Math.abs(Object.values(country.actual).reduce((a, b) => a + b, 0) - 100)).toBeLessThan(.51)
+    for (const n of Object.values(country.trust)) expect(n >= 0 && n <= 100).toBeTruthy()
+  }
+  await page.setViewportSize({ width: 360, height: 740 })
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('GBR')
+  await page.locator('.territory-navigation').getByRole('button', { name: 'Politika', exact: true }).click()
+  const profile = page.locator('.politics-profile')
+  await profile.getByText('Rozložení moci', { exact: true }).click()
+  const diagram = profile.getByRole('table', { name: 'Rozložení moci' })
+  await expect(diagram.getByRole('rowheader')).toHaveCount(10)
+  await expect(diagram).not.toContainText('—')
+  await profile.getByText('Nástupnictví a ústavní pravidla').click()
+  await expect(profile.getByText('Sdílená koruna', { exact: true })).toBeVisible()
+  await expect(profile.getByText('Nástup na trůn', { exact: true })).toBeVisible()
+  await profile.getByText('Porovnat instituce').click()
+  await profile.getByRole('combobox', { name: 'Stát pro porovnání' }).selectOption('FRA')
+  await expect(profile.getByText('Poloprezidentský systém', { exact: true })).toBeVisible()
+  await expect(profile.locator('.constitution')).not.toContainText(/Elizabeth|Blair|Churchill|Havel|Zeman/i)
+  await expectNoDataSources(profile)
+  for (const block of [profile.locator('.constitution'), profile.locator('.comparison')]) {
+    await expect.poll(() => block.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})

@@ -12,6 +12,28 @@ public readonly record struct InstitutionalWeights(
     public double Total => Head + Cabinet + Parliament + Courts + Regions + Military + Party +
         Clergy + Business + Communities;
 
+    public static InstitutionalWeights Constitutional(ConstitutionalRules rules, PoliticalAxes law)
+    {
+        var executive = rules.Executive;
+        var authority = executive is ExecutiveModel.Party or ExecutiveModel.Council ? 43 :
+            executive == ExecutiveModel.Royal ? 65 : rules.Confidence ? 41 : 49;
+        var fraction = rules.HeadPower / 100d;
+        var upper = rules.Structure switch
+        {
+            StateStructure.Confederation => 31,
+            StateStructure.Federal => 18,
+            StateStructure.Devolved => 11,
+            _ => 2 + law.Decentralization * .045
+        };
+        return new InstitutionalWeights(authority * fraction, authority * (1 - fraction),
+            rules.Confidence ? 35 : executive == ExecutiveModel.Royal ? 12 : 25,
+            4 + .16 * law.ExecutiveChecks, upper,
+            rules.Head == HeadSelection.Officers ? 36 : 0, executive == ExecutiveModel.Party ? 40 : 0,
+            rules.Head == HeadSelection.ReligiousCouncil ? 29 : 0, 0,
+            10 * Math.Clamp((law.DirectParticipation - 35) / 65, 0, 1) +
+                (rules.Sharing is { VitalInterest: true } ? 12 : rules.Sharing is { Chiefs: not ChiefsRole.None } ? 5 : 0)).Normalized();
+    }
+
     public InstitutionalWeights Normalized()
     {
         if (Total <= 0) return default;

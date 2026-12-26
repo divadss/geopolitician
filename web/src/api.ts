@@ -850,6 +850,7 @@ interface ServiceReform {
 }
 
 export interface InstitutionProfile {
+  constitution?: import('./institutions').ConstitutionalReport
   serviceReform?: ServiceReform | null
   regionalContracts?: Record<string, ServiceReform> | null
   access?: {
@@ -1107,6 +1108,7 @@ export interface Country extends Territory {
   referenceUnitsPerDollar: number
   policyRate: number
   regime: string
+  form?: string
   politicalAxes: number[]
   institutions: InstitutionProfile | null
   isState: boolean

@@ -3,12 +3,17 @@ import { t } from './observer/locale'
 import { localRegion } from './observer/place-names'
 import { displayCountry } from './observer/preferences'
 import { numberFormat, dateFormat } from './format'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
+import ConstitutionPanel from './ConstitutionPanel.vue'
 import PoliticalLife from './PoliticalLife.vue'
-import type { Country, InstitutionProfile, Region } from './api'
+import type { Country, InstitutionProfile, Region, World } from './api'
 import { politicalAxes } from './political-axes'
 
-const props = defineProps<{ profile: InstitutionProfile; country: Country; region?: Region }>()
+const props = defineProps<{
+  profile: InstitutionProfile; country: Country; region?: Region; world: World; worldId?: string; archive: string
+}>()
+const InstitutionComparison = defineAsyncComponent(() => import('./InstitutionComparison.vue'))
+const showComparison = ref(false)
 defineEmits<{ cause: [id: string] }>()
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
@@ -101,12 +106,20 @@ const preferenceGroups = computed(() => {
       </table>
     </details>
     <h3 v-if="region">{{ displayCountry(country) }} · National institutions</h3>
+    <ConstitutionPanel v-if="profile.constitution" :report="profile.constitution" :countries="world.countries" />
+    <details v-if="worldId" class="assembly" @toggle="showComparison = ($event.target as HTMLDetailsElement).open">
+      <summary>{{ t('Compare institutions') }}</summary>
+      <InstitutionComparison
+        v-if="showComparison" :world-id="worldId" :branch="world.branchId" :countries="world.countries"
+        :country="country" :date="world.date" :archive="archive"
+      />
+    </details>
     <PoliticalLife
       v-if="country.politics" :key="country.id" :life="country.politics"
       :assembly="country.assembly" :region-id="region?.id"
     />
     <dl>
-      <div><dt>Constitutional form</dt><dd>{{ profile.form }}</dd></div>
+      <div v-if="!profile.constitution"><dt>Constitutional form</dt><dd>{{ t(profile.form) }}</dd></div>
       <div><dt>Authority in practice</dt><dd>{{ authority[profile.practice.authority] }}</dd></div>
       <div v-if="profile.arrangement"><dt>Economic arrangement</dt><dd>{{ profile.arrangement }}</dd></div>
       <div><dt>Rules since</dt><dd>{{ date(profile.since) }}</dd></div>
@@ -146,9 +159,9 @@ const preferenceGroups = computed(() => {
       <summary>Laws and practice</summary>
       <dl>
         <div><dt>Legal authority</dt><dd>{{ authority[profile.laws.authority] }}</dd></div>
-        <div><dt>Succession</dt><dd>{{ profile.succession }}</dd></div>
+        <div><dt>Succession</dt><dd>{{ t(profile.succession) }}</dd></div>
         <div><dt>Legislature</dt><dd>{{ country.assembly?.chamber ?? profile.legislature }}</dd></div>
-        <div><dt>Executive</dt><dd>{{ profile.executive }}</dd></div>
+        <div><dt>Executive</dt><dd>{{ t(profile.executive) }}</dd></div>
         <div><dt>Administrative capacity</dt><dd>{{ percentages.format(profile.capacity) }}</dd></div>
       </dl>
       <table aria-label="Political axes">

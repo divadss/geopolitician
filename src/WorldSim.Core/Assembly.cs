@@ -57,6 +57,8 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Constituent { get; init; }
+
+    public static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
 }
 
 public sealed record CabinetAppointment(DateOnly Date, IReadOnlyList<string> Parties, ElectionCandidate Nominee,

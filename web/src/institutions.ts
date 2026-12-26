@@ -1,0 +1,109 @@
+import { numberFormat } from './format'
+import { t } from './observer/locale'
+
+export const institutions = [
+  ['head', 'Head of state'], ['cabinet', 'Cabinet'], ['parliament', 'Parliament'], ['courts', 'Courts'],
+  ['regions', 'Regional authorities'], ['military', 'Military leadership'], ['party', 'Party leadership'],
+  ['clergy', 'Religious bodies'], ['business', 'Business interests'], ['communities', 'Civic organizations'],
+] as const
+export type Institution = typeof institutions[number][0]
+export type Weights = Record<Institution, number>
+export interface ChamberBalance {
+  cabinet: number; allies: number; opposition: number; unassigned: number; vacant: number; total: number
+}
+
+export interface ConstitutionalSummary {
+  id: string
+  level: string
+  form: string
+  system: string | null
+  authority: string | null
+  succession: string | null
+  structure: string | null
+  suspended: boolean
+  emergency: boolean
+  legal: Weights | null
+  actual: Weights | null
+  trust: Weights | null
+  relationship: string | null
+  chamber: ChamberBalance | null
+  legitimacy: number | null
+  stability: number | null
+  capacity: number | null
+  distortion: number | null
+}
+
+export interface ConstitutionalComparison {
+  date: string; branchId: string; revision: number
+  left: ConstitutionalSummary; right: ConstitutionalSummary
+}
+
+export interface ConstitutionalReport {
+  summary: ConstitutionalSummary
+  procedure: {
+    assent: string; dissolution: string; dissolutionInterval: number; constructive: boolean
+    impeachment: boolean; appropriationMonths: number | null; indirectYears: number
+    emergencyTerm: number; renewals: number; deployment: string; reviewMonths: number
+    guardianReview: boolean; negativeConfidence: boolean
+  }
+  confidence: boolean; warChamber: string; ratificationDays: number | null; territorialDefence: boolean
+  head: string | null; cabinet: string | null; relationshipMonths: number | null
+  friction: number | null; securityShare: number | null; communityVeto: boolean; chiefs: string
+  mandatoryBallot: boolean; excluded: number; oligarchic: boolean; districts: number; constituent: boolean
+  mandate?: { years: number; limit: number | null; next: string | null; acting: boolean; round: number; votes: number } | null
+  legislature?: {
+    stalledMonths: number; budgetMonths: number; appropriations: string; dissolved?: string | null
+    lastRejection?: string | null; dispute?: string | null; caretakerUntil?: string | null
+    case?: { filed: string; party: string | null; votes: number; required: number; status: string; decided?: string | null } | null
+  } | null
+  emergency?: {
+    cause: string; declared: string; expires: string; renewals: number; outcome: string
+    ended: string | null; votes: number; seats: number
+  } | null
+  ratification?: {
+    date: string; previous: string; proposed: string; amendment: boolean; passed: boolean
+    yes: number; delegates: number; support: number | null; turnout: number | null; objection?: string | null
+  } | null
+  crown?: {
+    rule: string; acceded: string | null; regency: string; hasHeir: boolean; rivalClaim: boolean
+    shared: boolean; termYears: number | null; rotating: boolean; support: number | null
+  } | null
+  committee?: {
+    basis: string; seats: number; reformSeats: number; jointOffice: boolean; generations: number
+    vacancy: number; purges: number
+    decision: { date: string; motion: string; votes: number; seats: number } | null
+  } | null
+  college?: {
+    members: number; consensus: number; chairSince: string; rotationMonths: number | null; affiliations: string[]
+  } | null
+  deployments?: {
+    conflict: string; opponent: string
+    consent: {
+      mission: string; status: string; basis: string; on: string; reviewOn: string | null
+      votes: number; seats: number; upperVotes: number; upperSeats: number
+    }
+  }[] | null
+}
+
+export const relationship: Record<string, string> = {
+  Unified: 'Unified executive', Coalition: 'Coalition', Cohabitation: 'Cohabitation',
+  DividedLegislature: 'President without a majority', Independent: 'Independent executive',
+  Collective: 'Collective executive', Interim: 'Interim cabinet', Suspended: 'Suspended',
+}
+export const structure: Record<string, string> = {
+  Unitary: 'Unitary state', Devolved: 'Regional autonomy', Federal: 'Federal state', Confederation: 'Confederation',
+}
+
+const format = numberFormat({ maximumFractionDigits: 1 })
+export function points(score: number | null | undefined) {
+  return score == null ? '—' : format.format(score)
+}
+
+export function translated(key: string | null | undefined, names?: Record<string, string>) {
+  return key ? t(names?.[key] ?? key) : '—'
+}
+
+export function shareOfSeats(summary: ConstitutionalSummary) {
+  const b = summary.chamber
+  return b && b.total > b.unassigned + b.vacant ? (b.cabinet + b.allies) + ' / ' + (b.total - b.vacant) : '—'
+}

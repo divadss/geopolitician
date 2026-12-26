@@ -128,6 +128,10 @@ const profile = computed(()=>{
     return { c, r, value: display, label: metric.label }
   }
   const value = metrics[props.metric].value(c)
+  if (props.metric === 'regime' || props.metric === 'form') {
+    const title = props.metric === 'form' ? c.form : c.regime
+    return { c, r, value: t(title ?? '—'), label: metrics[props.metric].label }
+  }
   return { c, r, value:props.theme?.display.get(id) ?? (value==null?'—':Number(value.toFixed(3))),
     label:props.theme?.label ?? metrics[props.metric].label }
 })

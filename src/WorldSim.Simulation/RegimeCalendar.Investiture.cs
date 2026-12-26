@@ -19,8 +19,7 @@ internal static partial class RegimeCalendar
                 g.Presidency == null && !g.NewConstitution;
             if (!parliamentary && !direct || parliamentary && votes == null) return;
             var executive = rules.Executive is ExecutiveModel.AssemblyPresident or ExecutiveModel.Presidential;
-            var term = rules.Articles?.IndirectYears ?? (g.NewConstitution ? g.Elections?.HeadYears :
-                def.ParliamentaryProfile?.HeadOfStateTermYears) ?? rules.Procedure.IndirectYears;
+            var term = rules.HeadTermYears(g, def.ParliamentaryProfile);
             var office = g.Indirect;
             var from = result.ParliamentaryOffices?.HeadOfState.InOfficeSince ??
                 (executive ? result.NationalOffice?.InOfficeSince : null);

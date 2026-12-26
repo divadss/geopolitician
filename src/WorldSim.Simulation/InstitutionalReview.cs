@@ -48,28 +48,6 @@ internal static class InstitutionalReview
         return premier == null ? ExecutiveRelationship.Independent : ExecutiveRelationship.Unified;
     }
 
-    private static InstitutionalWeights Legal(ConstitutionalRules rules, PoliticalAxes law)
-    {
-        var executive = rules.Executive;
-        var authority = executive is ExecutiveModel.Party or ExecutiveModel.Council ? 43 :
-            executive == ExecutiveModel.Royal ? 65 : rules.Confidence ? 41 : 49;
-        var fraction = rules.HeadPower / 100d;
-        var upper = rules.Structure switch
-        {
-            StateStructure.Confederation => 31,
-            StateStructure.Federal => 18,
-            StateStructure.Devolved => 11,
-            _ => 2 + law.Decentralization * .045
-        };
-        return new InstitutionalWeights(authority * fraction, authority * (1 - fraction),
-            rules.Confidence ? 35 : executive == ExecutiveModel.Royal ? 12 : 25,
-            4 + .16 * law.ExecutiveChecks, upper,
-            rules.Head == HeadSelection.Officers ? 36 : 0, executive == ExecutiveModel.Party ? 40 : 0,
-            rules.Head == HeadSelection.ReligiousCouncil ? 29 : 0, 0,
-            10 * Unit((law.DirectParticipation - 35) / 65) +
-                (rules.Sharing is { VitalInterest: true } ? 12 : rules.Sharing is { Chiefs: not ChiefsRole.None } ? 5 : 0)).Normalized();
-    }
-
     internal static InstitutionalAuthority Evaluate(CountryState c, InstitutionState institutions,
         RegimeState g, PoliticalSignals signals)
     {
@@ -86,7 +64,7 @@ internal static class InstitutionalReview
         var relation = Relationship(c, g, charter, head, premier);
         var months = old?.Relationship == relation && old.HeadParty == head && old.CabinetParty == premier
             ? old.Months + 1 : 1;
-        var law = Legal(charter, institutions.Laws.Axes);
+        var law = InstitutionalWeights.Constitutional(charter, institutions.Laws.Axes);
         var checks = a.ExecutiveChecks / 100;
         var openness = a.Competition / 100;
         var capture = life.Direction?.Capture ?? 0;

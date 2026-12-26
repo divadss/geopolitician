@@ -62,6 +62,10 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     [JsonIgnore]
     public ConstitutionalProcedure Procedure => ConstitutionalProcedure.For(this);
 
+    public int HeadTermYears(RegimeState? government, ParliamentaryProfile? opening) =>
+        Articles?.IndirectYears ?? (government?.NewConstitution == true ? government.Elections?.HeadYears :
+            opening?.HeadOfStateTermYears) ?? Procedure.IndirectYears;
+
     [JsonIgnore]
     public bool Confidence => Executive is ExecutiveModel.Parliamentary or ExecutiveModel.Dual or ExecutiveModel.AssemblyPresident;
 

@@ -23,7 +23,8 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       </button>
     </div>
     <dl class="overview-facts">
-      <div><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
+      <div><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : t(country.regime) }}</dd></div>
+      <div v-if="country.form && country.form !== country.regime"><dt>{{ t('State form') }}</dt><dd>{{ t(country.form) }}</dd></div>
       <div><dt>Government support</dt><dd>{{ percentage.format(country.governmentSupport / 100) }}<CreditButton metric="support" /></dd></div>
       <div v-if="country.leader">
         <dt><span>{{ country.leader.title }}</span> <small>· Affiliation</small></dt><dd>{{ country.leader.affiliation }}</dd>
