@@ -164,7 +164,8 @@ internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, 
     IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties,
     ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? OutgoingSince = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? OutgoingSince = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int CorrectiveSeats = 0);
 internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ToleratesGovernment = false);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
@@ -399,7 +400,7 @@ internal static class WorldViews
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
                 state.Pending?.Parties.Select(Party).ToArray(),
-            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince);
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince, state.CorrectiveSeats);
     }
 
     private static string[] GoverningParties(CountryDefinition definition, CountryState state,

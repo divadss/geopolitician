@@ -93,9 +93,19 @@ public sealed partial class WorldIntegrationTests
         var definition = ballot.WithParties(Scenario.Countries.Single(c => c.Id == "MLT"));
         var (seats, ballots) = PoliticalBallots.Count(definition, chamber, ballot, new(2100, 1, 1), false);
         Assert.Equal(100, ballots.Single().Votes.Values.Sum());
-        // After the first two quotas, A has 17, B has 21. C transfers 12 to A.
+        // A and B have 16 and 20 after the two whole Droop quotas.
+        // Enough second preferences transfer from C to A to reverse the lead.
+        var district = ballots.Single().Seats!;
+        Assert.Equal(2, district["A"]);
+        Assert.Equal(1, district["B"]);
+        // Three parties contested the election and only A and B won seats.
+        // Malta awards the national first-preference winner a one-seat majority.
         Assert.Equal(2, seats["A"]);
-        Assert.Equal(1, seats["B"]);
+        Assert.Equal(3, seats["B"]);
+        var amended = ballot with { System = ballot.System with { Act = new(Method: "Transferable vote") } };
+        var (ordinary, _) = PoliticalBallots.Count(definition, chamber, amended, new(2100, 1, 1), false);
+        Assert.Equal(2, ordinary["A"]);
+        Assert.Equal(1, ordinary["B"]);
     }
 
     private static CountryState ClosePoliticalMonth(CountryState country, CountryDefinition definition, DateOnly date)

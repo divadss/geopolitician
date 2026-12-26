@@ -115,7 +115,12 @@ internal static class AssemblyCalendar
         var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber)
-        { OutgoingSince = state.Assembly?.OutgoingSince };
+        {
+            OutgoingSince = state.Assembly?.OutgoingSince,
+            CorrectiveSeats = definition.Charter?.Representation?.MajorityCorrection == true &&
+                state.Assembly is { } old && state.Politics?.System is { Method: "Transferable vote" } system
+                ? Math.Max(0, seats.Values.Sum() - PoliticalBallots.OrdinarySize(old, system.Act)) : 0
+        };
         if (law.FormsGovernment && !provisional && state.Politics != null && PremierCalendar.Law(state, definition) != null)
             assembly = PremierCalendar.Concurrent(state, assembly, poll, "general_election");
         else if (law.FormsGovernment && !provisional && (winner != null || state.Politics != null))

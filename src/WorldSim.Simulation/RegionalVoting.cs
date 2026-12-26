@@ -71,10 +71,12 @@ internal static class RegionalVoting
 
     internal static Dictionary<string, long> Apportion(Dictionary<string, double> weights, long total)
     {
-        var result = new Dictionary<string, long>(StringComparer.Ordinal);
+        if (total <= 0 || weights.Count == 0) return new(StringComparer.Ordinal);
         var sum = weights.Values.Sum();
-        if (sum <= 0 || total <= 0) return result;
-        var fractions = new List<(string Id, double Fraction)>(weights.Count);
+        if (sum <= 0) return new(StringComparer.Ordinal);
+        var result = new Dictionary<string, long>((int)Math.Min(total, weights.Count), StringComparer.Ordinal);
+        var fractions = new (string Id, double Fraction)[weights.Count];
+        var index = 0;
         var left = total;
         foreach (var (id, weight) in weights)
         {
@@ -82,10 +84,21 @@ internal static class RegionalVoting
             var whole = (long)Math.Floor(quota);
             if (whole > 0) result[id] = whole;
             left -= whole;
-            fractions.Add((id, quota - whole));
+            fractions[index++] = (id, quota - whole);
         }
-        foreach (var (id, _) in fractions.OrderByDescending(item => item.Fraction).ThenBy(item => item.Id, StringComparer.Ordinal).Take((int)left))
+        if (left <= 0) return result;
+        // A single scratch array keeps the largest-remainder tie break
+        // independent of dictionary order, including for equal fractions.
+        Array.Sort(fractions, static (a, b) =>
+        {
+            var order = b.Fraction.CompareTo(a.Fraction);
+            return order != 0 ? order : string.CompareOrdinal(a.Id, b.Id);
+        });
+        for (var i = 0; i < left && i < fractions.Length; i++)
+        {
+            var id = fractions[i].Id;
             result[id] = result.GetValueOrDefault(id) + 1;
+        }
         return result;
     }
 }

@@ -46,26 +46,46 @@ internal static class ElectoralAlliances
         };
     }
 
-    internal static Dictionary<string, double> Candidates(PoliticalParty[] parties,
-        Dictionary<string, double> weights, string region, DateOnly date, int district = 0)
+    // Count nominations from a fixed party roster. The caller consumes
+    // the returned candidate weights before counting the next district.
+    internal sealed class Nominations(PoliticalParty[] parties)
     {
-        var nominations = new Dictionary<string, double>(weights);
-        foreach (var bloc in parties.Where(p => p.Organization?.Bloc != null).GroupBy(p => p.Organization!.Bloc))
+        private readonly (string Name, string[] Members)[] blocs = parties.Where(p => p.Organization?.Bloc != null)
+            .GroupBy(p => p.Organization!.Bloc!, StringComparer.Ordinal).Where(g => g.Count() > 1)
+            .Select(g => (g.Key, g.Select(p => p.Id).ToArray())).ToArray();
+        private readonly Dictionary<string, double> candidates = new(parties.Length, StringComparer.Ordinal);
+        private readonly string[] keys = new string[parties.Length];
+        private string? lastRegion;
+
+        internal Dictionary<string, double> Candidates(Dictionary<string, double> weights, string region, DateOnly date, int district = 0)
         {
-            var votes = bloc.Sum(p => weights.GetValueOrDefault(p.Id));
-            var draw = RandomEventCalendar.Sample(district, date, "nomination", region + bloc.Key) * votes;
-            var nominee = bloc.First().Id;
-            foreach (var p in bloc)
+            if (blocs.Length == 0) return weights;
+            if (lastRegion != region)
             {
-                draw -= weights.GetValueOrDefault(p.Id);
-                if (draw >= 0) continue;
-                nominee = p.Id;
-                break;
+                for (var i = 0; i < blocs.Length; i++) keys[i] = region + blocs[i].Name;
+                lastRegion = region;
             }
-            foreach (var p in bloc) nominations.Remove(p.Id);
-            nominations[nominee] = votes;
+            candidates.Clear();
+            foreach (var (id, value) in weights) candidates.Add(id, value);
+            for (var i = 0; i < blocs.Length; i++)
+            {
+                var members = blocs[i].Members;
+                double votes = 0;
+                foreach (var id in members)
+                    if (candidates.Remove(id, out var share)) votes += share;
+                var draw = RandomEventCalendar.Sample(district, date, "nomination", keys[i]) * votes;
+                var nominee = members[0];
+                foreach (var id in members)
+                {
+                    draw -= weights.GetValueOrDefault(id);
+                    if (draw >= 0) continue;
+                    nominee = id;
+                    break;
+                }
+                candidates[nominee] = votes;
+            }
+            return candidates;
         }
-        return nominations;
     }
 
     internal static Dictionary<string, int> ItalianLists(Dictionary<string, double> votes, PoliticalParty[] parties,
