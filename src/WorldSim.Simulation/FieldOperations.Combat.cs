@@ -136,7 +136,7 @@ internal sealed partial class FieldOperations
             {
                 landed |= formation.Mission?.Lift is { Arrived: true, Mode: "port" };
                 flown |= formation.Mission?.Lift is { Arrived: true, Mode: "airport" };
-                air |= formation.Branch == MilitaryBranch.Air && formation.Personnel > 0;
+                air |= StrikeOperations.ReadyAircrew(formation, date);
                 sea |= coastal && formation.Branch == MilitaryBranch.Navy;
             }
             var command = force.Command;
@@ -161,10 +161,10 @@ internal sealed partial class FieldOperations
             }
             var items = day.Inventory?.GetValueOrDefault(id) ?? EquipmentRoster.DetailedAt(scenario.Security!, id, date, force)
                 .Concat(EquipmentRoster.PurchasesAt(force, date)).ToArray();
-            var airService = air ? 1d : 0;
-            if (air && force.Bases is { Length: > 0 })
-                airService *= here.Where(g => g.Branch == MilitaryBranch.Air)
-                    .Select(g => StrikeOperations.Availability(force, g.RegionId, date)).DefaultIfEmpty(1).Average();
+            // PresentAt can include a crew still listed at a lost base.
+            // Check the actual runway once for the local air contingent.
+            var airService = air && routes.CanUseAirfield(id, battle.RegionId, date, day.Controllers, null, day.Security)
+                ? StrikeOperations.Availability(force, battle.RegionId, date) : 0;
             if (force.Sustainment is { } flyers)
                 airService *= flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage;
             // Landing vessels add lift, but only surface combatants can provide the escort screen.

@@ -64,6 +64,45 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void LocalAircraftShareOnlyAvailableCrewsAndPurchasesKeepTheirOwnWing()
+    {
+        var battle = new BattleState("front", "R", "X", FieldDate, 0, 0, 0, 0, [0]);
+        var member = new BattleParticipation("A", ConflictSide.A, 1, 80, 80, DeployedPersonnel: 1000);
+        var purchase = new EquipmentPurchase(Guid.Parse("6d026f8e-bf64-4939-94d7-711ab9d38263"),
+            EquipmentType.Fighters, 30, 75, "R", CrewSource.Unallocated, 6, 20, FieldDate.AddMonths(-1),
+            ProcurementStatus.Delivered, FieldDate.AddDays(-1));
+        var active = new ArmyFormation("active", "R", MilitaryBranch.Air, 18);
+        var idle = active with { Id = "resting", Personnel = 5000, RestUntil = FieldDate.AddDays(1) };
+        var hired = active with { Id = "purchase", Personnel = 60, EquipmentPurchaseId = purchase.Id };
+        EquipmentInventoryEntry[] equipment =
+        [
+            new(EquipmentCategory.Aircraft, 100, 80, Groups: [new(EquipmentType.Fighters, 100, 80)]),
+            new(EquipmentCategory.Aircraft, 30, 60, Groups: [new(EquipmentType.Bombers, 30, 60)])
+        ];
+        List<FieldLot> Issue(double access, params ArmyFormation[] crews)
+        {
+            var force = new DefenseState("A", 12000, 0, 10, 85,
+                Composition: new([], [], 0, "", EvidenceStatus.Unknown, Formations: [.. crews]),
+                EquipmentPurchases: [purchase]);
+            List<FieldLot> lots = [];
+            FieldOperations.Issue(force, battle, member, equipment, crews, default, FieldDate, null, lots, [], 1, access);
+            return lots.FindAll(l => l.Category == EquipmentCategory.Aircraft);
+        }
+
+        var lots = Issue(1, idle, active, hired);
+        var ordinary = lots.Where(l => l.Order == null).ToArray();
+        Assert.All(ordinary, lot => Assert.Equal("active", lot.Formation));
+        Assert.Equal(18, ordinary.Sum(lot => lot.Ready * lot.Crew));
+        Assert.Equal(130, ordinary.Sum(lot => lot.Assigned));
+        var bought = Assert.Single(lots, l => l.Order == purchase.Id);
+        Assert.Equal("purchase", bought.Formation);
+        Assert.InRange(bought.Ready, 1, 10);
+        Assert.Empty(Issue(0, active, hired));
+        Assert.Empty(Issue(1, idle, hired with { SuppressedUntil = FieldDate }));
+        Assert.All(Issue(1, active, hired with { DispersedUntil = FieldDate }), lot => Assert.Null(lot.Order));
+    }
+
+    [Fact]
     public void CohortsCombineReadyStockAndKeepTheFirstClaimAmongEqualGrades()
     {
         EquipmentInventoryEntry[] inventory =

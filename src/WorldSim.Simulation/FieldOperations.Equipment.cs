@@ -128,11 +128,16 @@ internal sealed partial class FieldOperations
         var local = new LocalUnit[here.Length];
         var candidates = 0;
         ArmyFormation? air = null;
+        var aircrew = 0;
         for (int i = 0; i < here.Length; i++)
         {
             var unit = here[i];
             if (unit.Branch == MilitaryBranch.Land && unit.Personnel > 0) local[candidates++] = new(unit, i);
-            if (unit.Branch == MilitaryBranch.Air && (air == null || unit.Personnel > air.Personnel)) air = unit;
+            if (unit.EquipmentPurchaseId == null && StrikeOperations.ReadyAircrew(unit, date))
+            {
+                aircrew = checked(aircrew + unit.Personnel);
+                if (air == null || unit.Personnel > air.Personnel) air = unit;
+            }
         }
         // Issue kit to assigned soldiers first. Equal IDs keep their original order.
         if (candidates > 1)
@@ -198,14 +203,23 @@ internal sealed partial class FieldOperations
         var opened = Math.Max(0, date.DayNumber - battle.OpenedOn.DayNumber);
         var veteran = experience / Math.Max(1, count);
 
-        void Distribute(string role, int grade, int pool, int crew, ServiceTechnology tech, Guid? order, bool aircraft)
+        void Distribute(string role, int grade, int pool, int crew, ServiceTechnology tech, Guid? order, bool aircraft,
+            ArmyFormation? purchasedWing = null)
         {
             if (pool <= 0) return;
             if (aircraft)
             {
-                if (air == null) return;
+                var wing = order == null ? air : purchasedWing;
+                if (wing == null || airService <= 0) return;
                 var available = (int)(pool * Unit(airService * tech.Availability));
-                lots.Add(new(id, air.Id, role, grade, available, 0, pool - available, crew, tech.Power, tech.Age, tech.Imported, order));
+                // A ground crew cannot service several models at once. A
+                // purchase brings its own crews, already capped below.
+                if (order == null)
+                {
+                    available = Math.Min(available, aircrew / crew);
+                    aircrew -= available * crew;
+                }
+                lots.Add(new(id, wing.Id, role, grade, available, 0, pool - available, crew, tech.Power, tech.Age, tech.Imported, order));
                 return;
             }
             var heavy = role is "MainBattleTanks" or "SelfPropelledArtillery" or "RocketArtillery";
@@ -280,9 +294,15 @@ internal sealed partial class FieldOperations
                 EquipmentRoster.CategoryOf(p.Type) is not { } category || EquipmentRoster.UsesFleetRegister(category)) continue;
             var people = 0;
             var unassigned = false;
+            ArmyFormation? wing = null;
             foreach (var unit in here)
             {
                 if (unit.EquipmentPurchaseId != p.Id) continue;
+                if (category == EquipmentCategory.Aircraft)
+                {
+                    if (!StrikeOperations.ReadyAircrew(unit, date)) continue;
+                    if (wing == null || unit.Personnel > wing.Personnel) wing = unit;
+                }
                 people = checked(people + unit.Personnel);
                 unassigned |= unit.Mission == null;
             }
@@ -293,7 +313,7 @@ internal sealed partial class FieldOperations
                 assigned = Math.Min(assigned, (int)Math.Floor(share * remainingOrder));
             if (category == EquipmentCategory.Aircraft) assigned = Math.Min(assigned, (int)(share * remainingOrder));
             Distribute(p.Type.ToString(), p.TechPower, assigned, p.CrewPerUnit,
-                ServiceTechnology.For(force, category, p.TechPower, date, true), p.Id, category == EquipmentCategory.Aircraft);
+                ServiceTechnology.For(force, category, p.TechPower, date, true), p.Id, category == EquipmentCategory.Aircraft, wing);
         }
         var level = (int)Math.Clamp(member.Readiness, 1, 100);
         var service = ServiceTechnology.For(force, EquipmentCategory.ArmoredVehicles, level, date);
