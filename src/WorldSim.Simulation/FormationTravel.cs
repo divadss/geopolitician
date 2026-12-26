@@ -147,15 +147,20 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         // A column under fire can receive a new itinerary without moving.
         // Keep the new legs and permissions so tomorrow starts on the route
         // announced today, without repeating the same diversion.
+        var baseCost = group.Personnel * unitCost;
         var regrouping = group.SuppressedUntil >= date;
         if (regrouping || group.RestUntil > date || fatigue >= 80)
         {
-            var rest = !regrouping && fatigue >= 80 ? Later(2) : group.RestUntil;
+            var rest = group.RestUntil;
+            if (!regrouping && fatigue >= 80 && !(rest >= Later(2))) rest = Later(2);
             var hold = Math.Max(group.SuppressedUntil?.DayNumber ?? 0, (rest?.DayNumber ?? 0) - 1);
-            var paused = Estimate(0, Math.Max(0, hold - date.DayNumber));
+            var recovered = regrouping ? fatigue : Math.Max(0, fatigue - 20);
+            var daysOff = Math.Max(0, hold - date.DayNumber);
+            var recoveryDays = Math.Max(0, hold - Math.Max(date.DayNumber, group.SuppressedUntil?.DayNumber ?? 0));
+            var paused = Estimate(0, daysOff, Math.Max(0, recovered - 20 * recoveryDays));
             return group with
             {
-                Fatigue = regrouping ? fatigue : Math.Max(0, fatigue - 20),
+                Fatigue = recovered,
                 RestUntil = rest,
                 Movement = log with
                 {
@@ -179,19 +184,14 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         while (remaining > 1e-9 && index < path.Length - 1)
         {
             var next = path[index + 1];
-            var leg = routes.Leg(group, location, next, date)!.Value;
-            if (day.Marches != null && transit.Allowed(location) && transit.Allowed(next))
-                leg = day.Marches.PreferRiver(group, location, next, leg);
+            var leg = CurrentLeg(next);
             var fromSite = Terminal(location, leg.Mode, day, true);
             var toSite = Terminal(next, leg.Mode, day, true);
-            var rate = leg.Mode switch { "Air" => 3, "Sea" => 1.4, "River" => .45, "Rail" => .7, "Road" => 1, _ => .25 };
-            var baseCost = group.Personnel * unitCost;
-            var funding = baseCost == 0 ? 1 : Math.Min(1, allowance / (baseCost * (rate + .5)));
-            var pace = day.Pace(group, next, routes.Latitude(next), fromSite ?? toSite, funding, location, fatigue);
+            var rate = Rate(leg.Mode);
             if (scenario.GlobalCalibration && mode is not null && mode != leg.Mode && progress == 0)
                 remaining = Math.Max(0, remaining - .25);
             mode = leg.Mode;
-            var days = leg.Days / pace;
+            var days = Duration(leg, next, fromSite ?? toSite, fatigue, rate);
             currentDays = days;
             var step = Math.Min(1 - progress, remaining / days);
             if (group.Personnel > 0)
@@ -252,6 +252,29 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             }
         };
 
+        static double Rate(string mode) => mode switch
+        {
+            "Air" => 3,
+            "Sea" => 1.4,
+            "River" => .45,
+            "Rail" => .7,
+            "Road" => 1,
+            _ => .25
+        };
+
+        JourneyLeg CurrentLeg(string next)
+        {
+            var leg = routes.Leg(group, location, next, date)!.Value;
+            return day.Marches != null && transit.Allowed(location) && transit.Allowed(next)
+                ? day.Marches.PreferRiver(group, location, next, leg) : leg;
+        }
+
+        double Duration(JourneyLeg leg, string next, CivilTerminal? site, double tiredness, double rate)
+        {
+            var funding = baseCost == 0 ? 1 : Math.Min(1, allowance / (baseCost * (rate + .5)));
+            return leg.Days / day.Pace(group, next, routes.Latitude(next), site, funding, location, tiredness);
+        }
+
         void Divert(FormationRoute route)
         {
             if (path.Length <= index + 1 || path[index + 1] != route.Regions[1]) progress = 0;
@@ -263,7 +286,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         // legs use today's network, with no knowledge of future closures.
         // The traffic forecast needs the same offsets as the dispatch plan.
         // Reuse the schedule until an arrival actually changes day.
-        (DateOnly Arrival, ImmutableArray<int> Schedule) Estimate(double current, int hold)
+        (DateOnly Arrival, ImmutableArray<int> Schedule) Estimate(double current, int hold, double? resumeFatigue = null)
         {
             var plan = movement.LegArrivalDays.GetValueOrDefault();
             var offset = !plan.IsDefault && index < plan.Length ? plan[index] : index;
@@ -277,9 +300,14 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 if (i == index + 1 && current > 0) days += current * (1 - done);
                 else
                 {
-                    var leg = routes.Leg(group, path[i - 1], path[i], date)!.Value;
+                    var resuming = resumeFatigue.HasValue && scenario.GlobalCalibration && i == index + 1;
+                    var leg = resuming ? CurrentLeg(path[i]) : routes.Leg(group, path[i - 1], path[i], date)!.Value;
                     if (scenario.GlobalCalibration && previous != null && previous != leg.Mode && done == 0) days += .25;
-                    days += leg.Days * (1 - done);
+                    // A rest stop cannot turn a congested road into an empty one.
+                    // Use today's conditions and the fatigue after the ordered pause.
+                    var duration = resuming ? Duration(leg, path[i], Terminal(location, leg.Mode, day, true) ??
+                        Terminal(path[i], leg.Mode, day, true), resumeFatigue!.Value, Rate(leg.Mode)) : leg.Days;
+                    days += duration * (1 - done);
                     previous = leg.Mode;
                 }
                 delay = (int)Math.Clamp(Math.Ceiling(days - 1e-9), 1, DateOnly.MaxValue.DayNumber);

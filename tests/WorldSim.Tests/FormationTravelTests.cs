@@ -656,6 +656,48 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void PausedColumnKeepsItsLongerRestOrderAndStillAccountsForTrafficOnItsCurrentLeg()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var scenario = _scenario with { GlobalCalibration = true };
+        var network = new FormationNetwork([new("ARV-02", "ARV-01")], DistanceScale: 3);
+        var travel = new FormationTravel(scenario, new(scenario, network));
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var allowed = owners.Keys.ToHashSet();
+        var date = world.Date.AddDays(1);
+        var column = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000,
+            new("ARV-01", date.AddDays(4), "test", Route: ["ARV-02", "ARV-01"], LegProgress: .4),
+            Fatigue: 85, RestUntil: date.AddDays(9));
+        var other = column with { Id = "passing", Personnel = 180000, Fatigue = 0, RestUntil = null };
+        var quiet = Step(column);
+        var busy = Step(column, other);
+        Assert.Equal(column.RestUntil, busy.RestUntil);
+        Assert.Equal(65, busy.Fatigue);
+        Assert.True(busy.Movement!.ArrivesOn > quiet.Movement!.ArrivesOn);
+        Assert.True(quiet.Movement.ArrivesOn >= column.RestUntil);
+        Assert.Equal(busy.Movement.ArrivesOn, date.AddDays(busy.Movement.LegArrivalDays!.Value[^1]));
+        var suppressed = column with { Fatigue = 30, RestUntil = null, SuppressedUntil = date.AddDays(2) };
+        var regrouping = Step(suppressed, other);
+        Assert.Equal(suppressed.Fatigue, regrouping.Fatigue);
+        Assert.True(regrouping.Movement!.ArrivesOn > Step(suppressed).Movement!.ArrivesOn);
+
+        ArmyFormation Step(ArmyFormation group, params ArmyFormation[] traffic)
+        {
+            var force = world.Security!.Defense[0];
+            force = force with { Composition = force.Composition! with { Formations = [group, .. traffic] } };
+            var day = new MovementDay(scenario, world.Security with { Defense = [force] },
+                governments, date, null, null);
+            var transit = new TransitAccess(day, "ARV", allowed, owners, new Dictionary<string, string>(), [], false);
+            var after = travel.Advance("ARV", group, group.Movement!, false, allowed, transit, day, date, 1, .000001,
+                ImmutableArray.CreateBuilder<WorldEvent>(), out var cost);
+            Assert.Equal(0, cost.Total);
+            Assert.Equal(.4, after.Movement!.LegProgress);
+            return after;
+        }
+    }
+
+    [Fact]
     public void MarchTrafficFollowsTheCurrentLegIncludingCounterflowAndIgnoresOtherRoutes()
     {
         var world = new WorldEngine(_scenario).Create();
