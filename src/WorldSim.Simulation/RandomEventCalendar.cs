@@ -398,10 +398,19 @@ internal sealed class RandomEventCalendar
 
     internal static uint Hash(string value) => Append(2166136261u, value);
 
-    internal static uint Append(uint hash, string value)
+    internal static uint Append(uint hash, ReadOnlySpan<char> value)
     {
         foreach (var character in value) hash = unchecked((hash ^ character) * 16777619u);
         return hash;
+    }
+
+    // The target key for an individual draw is still "{id}/{index}".
+    // Reuse the prefix within a cohort without sharing any mutable RNG state.
+    internal static uint AppendIndex(uint prefix, int index)
+    {
+        Span<char> digits = stackalloc char[11];
+        index.TryFormat(digits, out var length, provider: System.Globalization.CultureInfo.InvariantCulture);
+        return Append(prefix, digits[..length]);
     }
 
     internal static double Sample(int seed, DateOnly month, string channel, string target) =>

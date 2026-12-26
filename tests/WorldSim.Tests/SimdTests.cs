@@ -101,6 +101,20 @@ public sealed class SimdTests
     }
 
     [Fact]
+    public void IndividualRecoveryDrawsMatchTheOriginalNumberedKeys()
+    {
+        var date = new DateOnly(2000, 12, 31);
+        foreach (var id in new[] { "local", "2000-12-31-military_casualties_recorded-ALT-A-01-Land", "crew/ž/7" })
+        {
+            var prefix = RandomEventCalendar.Append(RandomEventCalendar.Hash(id), "/");
+            foreach (var channel in new[] { "service-status", "service-disability" })
+                foreach (var n in new[] { 0, 1, 9, 10, 99, 100, 999, 1000, 150001, int.MaxValue })
+                    Assert.Equal(RandomEventCalendar.Sample(42, date, channel, $"{id}/{n}"),
+                        RandomEventCalendar.Roll(42, date, RandomEventCalendar.Hash(channel), RandomEventCalendar.AppendIndex(prefix, n)));
+        }
+    }
+
+    [Fact]
     public void ContactKeysHashTheOriginalStreamIncludingSeparators()
     {
         const string channel = "campaign/wing/enemy/Transport/";
