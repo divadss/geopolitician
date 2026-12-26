@@ -102,7 +102,7 @@ internal static class CharterBallot
         }
         if (legislature)
         {
-            var size = state.Assembly is { } previous ? Math.Max(1, PoliticalBallots.OrdinarySize(previous, rules.Act))
+            var size = state.Assembly is { } previous ? Math.Max(1, previous.OrdinarySize(rules.Act))
                 : rules.Act?.Seats ?? 100;
             // Keep the original indexes into regional support vectors.
             var electorate = life with { System = rules };

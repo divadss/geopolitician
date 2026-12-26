@@ -14,6 +14,17 @@ internal sealed partial class PoliticalMonth
             _ => (country.Regime, "Elected government")
         };
 
+    private bool CanChallenge(string challenger, RegimeState? government)
+    {
+        if (government is { Cooldown: > 0 } or { Authority: RegimeState.Occupation or RegimeState.Collapse }) return false;
+        return challenger switch
+        {
+            "Senior officers" => ActiveArmy,
+            "Security services" => government?.Suspended != true && state.Safety is { PoliceFte: >= 1 },
+            _ => government?.Suspended != true
+        };
+    }
+
     private PowerBalance Balance(double memory, out bool succession)
     {
         var old = prior?.Power;
@@ -182,7 +193,19 @@ internal sealed partial class PoliticalMonth
             Age = government?.Crown?.Age ?? constitution!.Crown!.Age,
             Health = government?.Crown?.Health ?? leader.Health
         };
-        var rival = blocs.Skip(1).MaxBy(b => b.Influence * b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
+        // A dormant or disqualified bloc cannot crowd out another eligible
+        // challenger. Only screen the field when a challenge could open.
+        static double Strength(PowerBloc b) => b.Influence * b.Ambition * b.Cohesion * (100 - b.Loyalty);
+        var rival = blocs[1];
+        var screening = crisis >= 6 && crisis % 6 == 0;
+        var strongest = !screening || CanChallenge(rival.Name, government) ? Strength(rival) : -1;
+        for (var i = 2; i < blocs.Length; i++)
+        {
+            var strength = Strength(blocs[i]);
+            if (strength <= strongest || screening && !CanChallenge(blocs[i].Name, government)) continue;
+            strongest = strength;
+            rival = blocs[i];
+        }
         var internalOffice = country.Leadership?.SeparateOffice == true ||
             state.ExecutiveCycle is null && state.ParliamentaryOffices is null && country.ElectionLaw?.FormsGovernment != true;
         var retirement = regime == "Single-party state" ? 76 : 84;
@@ -191,7 +214,7 @@ internal sealed partial class PoliticalMonth
         var incumbent = blocs[0];
         var rest = state.NationalOffice is { } office && date.DayNumber - office.InOfficeSince.DayNumber < 730;
         var challenge = rival.Influence * (rival.Ambition + rival.Cohesion - rival.Loyalty) >
-            incumbent.Influence * incumbent.Loyalty * .75;
+            incumbent.Influence * incumbent.Loyalty * .75 && strongest >= 0;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
         if (Charter.Council) succession = false;
@@ -217,12 +240,25 @@ internal sealed partial class PoliticalMonth
                 };
                 Record("Succession contest", $"Leadership contest between {rival.Name} and {pillar}.", true);
             }
-            var backing = blocs.FirstOrDefault(b => b.Name == contest.Challenger) ?? rival;
-            var backingScore = Score(contest.ChallengerSupport + .10 * (backing.Ambition - support) +
+            // Retirement or incapacity during a challenge changes the
+            // nature of the handover. Never record a routine vacancy as a coup.
+            if (contest.Forced && (leader.Health < 23 || leader.Age >= retirement))
+                contest = contest with { Forced = false };
+            var backing = blocs.FirstOrDefault(b => b.Name == contest.Challenger);
+            var lostBacking = backing == null || crisis == 0 || !CanChallenge(contest.Challenger, government);
+            var backingScore = backing == null ? 0 : Score(contest.ChallengerSupport + .10 * (backing.Ambition - support) +
                 .07 * (backing.Cohesion - backing.Loyalty) + 10 * (Draw("succession vote") - .5));
             contest = contest with { ChallengerSupport = backingScore };
             stability = Score(stability - 7);
-            succession = leader.Health < 8 || date >= contest.Opened.AddMonths(3);
+            succession = leader.Health < 8 || date.AddMonths(-3) >= contest.Opened;
+            // A failed challenge leaves the incumbent in office. Choosing
+            // a new leader from the incumbent bloc would also reset tenure.
+            if (contest.Forced && (lostBacking || succession && (backingScore < 50 || contest.Challenger == pillar)))
+            {
+                contest = contest with { Winner = pillar };
+                succession = false;
+                Record("Leadership challenge defeated", pillar, true);
+            }
         }
         else if (contest is { Winner: null }) contest = null;
         if (succession)

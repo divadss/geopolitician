@@ -74,6 +74,8 @@ public sealed partial class WorldEngine
         _useSimd = useSimd;
         scenario = AutonomousWorld.Open(scenario);
         _scenario = scenario;
+        _protectiveGuards = scenario.Security?.Defense.Where(d => d.ProtectiveGuard)
+            .Select(d => d.CountryId).ToHashSet(StringComparer.Ordinal) ?? [];
         _capitalRegions = scenario.CapitalRegions?.ToHashSet(StringComparer.Ordinal);
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0)
             _power = sameMap?._power is { } power ? new(scenario, power) : new(scenario);

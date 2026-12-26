@@ -13,6 +13,8 @@ internal sealed partial class PoliticalMonth
     {
         if (p.Program.StateScope <= 20 && p.Program.Market >= 70)
             return p.Program.StateScope <= 5 ? "Anarcho-capitalist" : "Libertarian";
+        if (p.Family == 80) return "Agrarian";
+        if (p.Family == 90) return "Regional";
         var name = p.Name.ToLowerInvariant();
         if (p.Id.StartsWith("civic-", StringComparison.Ordinal)) return "Civic";
         if (name.Contains("agrar") || name.Contains("peasant") || name.Contains("farmer")) return "Agrarian";
@@ -57,9 +59,22 @@ internal sealed partial class PoliticalMonth
             _ when p.Program.Progress is < 34 or > 68 || f is "Socialist" or "Religious" => "Ideological",
             _ => Draw("style" + p.Id) < .16 ? "Populist" : "Pragmatic"
         };
-        var local = home ?? (character == "Regional" ? country.Regions.MaxBy(r => r.Preferences?.Disagreement ?? 0)?.Id : null);
+        var landscape = country.PoliticalBaseline?.Landscape;
+        var local = home;
+        if (local == null && character == "Regional")
+        {
+            // A documented region takes priority over national discontent.
+            // A multi-province electorate has no privileged single home.
+            if (landscape?.Bases?.GetValueOrDefault(p.Id) is { } area)
+            {
+                if (area.Regions.Count == 1 && area.Regions.Values.First() > area.Elsewhere)
+                    local = area.Regions.Keys.First();
+            }
+            else local = country.Regions.MaxBy(r => r.Preferences?.Disagreement ?? 0)?.Id;
+        }
         var baseEstimate = country.PoliticalBaseline?.Parties.GetValueOrDefault(p.Id);
-        var evidence = origin != "Opening" ? "Simulation" : baseEstimate?.Votes is not null ? "Vote share" : "Seat proxy";
+        var recorded = baseEstimate?.Votes != null || landscape?.Campaign?.Support.ContainsKey(p.Id) == true;
+        var evidence = origin != "Opening" ? "Simulation" : recorded ? "Vote share" : "Seat proxy";
         if (baseEstimate?.Inferred == true) evidence += " · modelled positions";
         var members = (long)Math.Round(society.Observation.Population * p.Base / 100 *
             (.006 + Draw("network" + p.Id) * .023));

@@ -9,7 +9,8 @@ public sealed partial class WorldEngine
     {
         if (_scenario.Id != "world-2000") return world;
         var countries = world.Countries.ToArray();
-        var armed = world.Security?.Defense.Where(f => f.ActivePersonnel > 0).Select(f => f.CountryId).ToHashSet();
+        var armed = world.Security?.Defense.Where(f => f.ActivePersonnel > 0 && !_protectiveGuards.Contains(f.CountryId))
+            .Select(f => f.CountryId).ToHashSet(StringComparer.Ordinal);
         var reports = new ImmutableArray<WorldEvent>.Builder?[countries.Length];
         var changes = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         ForCountries(index =>
@@ -24,6 +25,7 @@ public sealed partial class WorldEngine
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
             {
                 UseSimd = _useSimd,
+                ActiveArmy = armed?.Contains(country.Id) == true,
                 Attacked = (country.Institutions?.Government?.Charter ?? _scenario.Countries[index].Charter)
                     is { Neutrality: not NeutralityRule.None } && world.Security?.Disputes.Any(d =>
                     d.WarSince != null && d.Initiator != country.Id && d.Initiator != null &&
@@ -36,7 +38,7 @@ public sealed partial class WorldEngine
                 / Math.Max(1e-8, regions.Sum(i => world.Regions[i].RealOutput));
             var settled = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
                 Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(_regions[i].Id)))));
-            settled = PoliticalDirection.Close(settled, world.Date, _scenario.EventSeed, events, armed?.Contains(settled.Id) == true);
+            settled = PoliticalDirection.Close(settled, world.Date, _scenario.EventSeed, events, month.ActiveArmy);
             countries[index] = settled with { Access = AccessModel.Close(definition, settled, world, zoneShare) };
         });
         var published = world.Events.ToBuilder();
@@ -49,6 +51,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     ImmutableArray<WorldEvent>.Builder events)
 {
     internal bool Attacked { get; init; }
+    internal bool ActiveArmy { get; init; }
     private readonly PoliticalLife? prior = state.Politics;
     private readonly PoliticalAxes axes = state.Institutions!.Practice.Axes;
     private readonly EconomicReport economy = state.EconomyReport!;

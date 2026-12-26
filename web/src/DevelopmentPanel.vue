@@ -199,12 +199,6 @@ const recovery = computed(()=>props.report.reconstruction)
           <p>Bloc cohesion <b>{{ num(bloc.cohesion) }} / 100</b></p>
         </template>
       </article>
-      <article v-if="country.succession">
-        <strong>Succession contest</strong>
-        <p>{{ country.succession.establishment }} · {{ country.succession.challenger }}</p>
-        <p>Challenger support <b>{{ num(country.succession.challengerSupport) }}%</b></p>
-        <p v-if="country.succession.winner">Winning group <b>{{ country.succession.winner }}</b></p>
-      </article>
     </details>
   </section>
 </template>

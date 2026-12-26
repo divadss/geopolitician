@@ -1,14 +1,16 @@
+using System.Collections.Immutable;
+
 namespace WorldSim.Core;
 
 // The map is a starting fact. It only applies while the franchise,
 // apportionment law and the participating territories remain compatible.
 public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = null,
     ParallelDistricts? Parallel = null, CompensationDistricts? Compensation = null,
-    bool JointNominations = false, FederalApportionment? Federal = null)
+    bool JointNominations = false, FederalApportionment? Federal = null, ProvincialDistricts? ClosedLists = null)
 {
     public void Validate(CountryDefinition country)
     {
-        if ((OpenLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
+        if ((OpenLists != null ? 1 : 0) + (ClosedLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
             (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) != 1)
             throw Invalid();
         Federal?.Validate(country);
@@ -19,6 +21,14 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
         InvalidDataException Invalid() => new($"Invalid constituency map for {country.Id}.");
         if (OpenLists is { } lists && (!ids.SetEquals(lists.Keys) ||
             lists.Values.Any(n => n is < 1 or > 10000) || lists.Values.Sum(n => (long)n) != country.Assembly.Opening.Size))
+            throw Invalid();
+        if (ClosedLists is { } province && (province.Opening is not { Count: > 0 } initial ||
+            province.Minimum is < 0 or > 10000 || !ids.SetEquals(initial.Keys) ||
+            initial.Values.Any(n => n is < 1 or > 10000) || initial.Values.Sum(n => (long)n) != country.Assembly.Opening.Size ||
+            province.Fixed == null || province.Fixed.Length >= initial.Count ||
+            province.Fixed.Any(id => !ids.Contains(id)) ||
+            province.Fixed.Distinct(StringComparer.Ordinal).Count() != province.Fixed.Length ||
+            initial.Any(item => item.Value < province.Minimum && !province.Fixed.Contains(item.Key))))
             throw Invalid();
         if (Parallel is { } two)
         {
@@ -50,6 +60,16 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
         }
     }
 }
+
+public sealed record ProvincialDistricts(IReadOnlyDictionary<string, int> Opening, int Minimum, string[] Fixed)
+{
+    public bool Applies(PoliticalSystem system, ImmutableArray<Constituency> regions, int size) =>
+        system is { Method: "D’Hondt", Preferential: false } &&
+        system.Act is not ({ Allocation: not null } or { Method: not null } or { Districts: not null } or { ReservedParty: not null }) &&
+        Opening.Values.Sum() == size && (regions.IsDefault ||
+            Opening.Count == regions.Length && regions.All(r => Opening.ContainsKey(r.Id)));
+}
+
 
 public sealed record DistrictPact(string Main, string Partner, string[] PartnerAreas, double ToMain, double ToPartner);
 public sealed record ParallelDistricts(int Districts, int[] Magnitudes, IReadOnlyDictionary<string, int> Blocks,

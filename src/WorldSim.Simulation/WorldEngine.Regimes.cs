@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    private readonly HashSet<string> _protectiveGuards;
     // Faction.Defection is a fraction of the local garrison. Summing those
     // fractions over districts made a small outpost count as a whole army.
     internal static double DefectionShare(DefenseState? force, IEnumerable<Faction> factions)
@@ -59,7 +60,6 @@ public sealed partial class WorldEngine
         var changed = world.Countries.ToBuilder();
         var events = world.Events.ToBuilder();
         var defense = security.Defense.ToDictionary(f => f.CountryId);
-        var guards = _scenario.Security!.Defense.Where(d => d.ProtectiveGuard).Select(d => d.CountryId).ToHashSet();
         var occupations = (security.Occupations ?? []).Where(o => !o.Disrupted).ToLookup(o => o.Sovereign);
         var civil = (security.CivilConflicts ?? []).ToDictionary(c => c.CountryId);
         var unrest = security.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null &&
@@ -196,7 +196,7 @@ public sealed partial class WorldEngine
                 affected += food.Demand;
                 known |= nutrition.ReportedStage >= 4 || nutrition.Months >= 5;
             }
-            var backing = new PoliticalSignals(!guards.Contains(c.Id) && nationalForce?.ActivePersonnel > 0,
+            var backing = new PoliticalSignals(!_protectiveGuards.Contains(c.Id) && nationalForce?.ActivePersonnel > 0,
                 Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
                 Math.Min(1, control.Share), invasion.Days >= 15,
