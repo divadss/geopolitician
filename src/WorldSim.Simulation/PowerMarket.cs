@@ -191,7 +191,7 @@ internal sealed partial class PowerMarket
             books.Add(b.Id, b);
         }
         var network = OpenNetwork(books, month);
-        var wars = WarCoalition.Hostilities(world.Security);
+        var wars = WarCoalition.HostilePairs(world.Security);
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
         var prices = new double[5];
         for (var k = 0; k < 5; k++)

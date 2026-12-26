@@ -31,6 +31,47 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void AlliedDetectionMatchesANewCalendarAfterAnObserverLeaves()
+    {
+        var world = February.Value;
+        var today = world.Date;
+        var forces = world.Security!.Defense.Where(f => f.Composition != null)
+            .OrderByDescending(f => f.ActivePersonnel).Take(24).ToArray();
+        var a = forces[0].CountryId;
+        var b = forces[1].CountryId;
+        var region = Scenario.Countries.Single(c => c.Id == b).Regions.MaxBy(r => r.Population)!.Id;
+        var partners = forces.Skip(2).Select((f, i) =>
+        {
+            var ally = i % 2 == 0 ? a : b;
+            return new WarPartner(f.CountryId, ally, ally, today, "Joint declaration", true);
+        }).ToImmutableArray();
+        var war = new DisputeState("air", "", a, b, "", "", 0, 0, today, null, null, "",
+            [new("front", region, b, today, 0, 0, 0, 0, [0])], Partners: partners);
+        var state = world.Security! with
+        {
+            Defense = [.. forces.Select(f => f with { AirCampaign = null })],
+            Disputes = [war],
+            StrategicHistory = []
+        };
+        var calendar = new AirCampaignCalendar(Scenario, Scenario.Security!);
+        var first = calendar.Advance(state, today.AddDays(1), ImmutableArray.CreateBuilder<WorldEvent>());
+        Assert.Contains(first.Defense, f => f.AirCampaign?.Contacts.Any(c => c.War == war.Id) == true);
+        var next = first with
+        {
+            Defense = [.. first.Defense.Reverse()],
+            Disputes = [war with { Partners = partners.RemoveAt(0) }]
+        };
+        var actualEvents = ImmutableArray.CreateBuilder<WorldEvent>();
+        var expectedEvents = ImmutableArray.CreateBuilder<WorldEvent>();
+        var actual = calendar.Advance(next, today.AddDays(2), actualEvents);
+        var expected = new AirCampaignCalendar(Scenario, Scenario.Security!).Advance(next, today.AddDays(2), expectedEvents);
+        Assert.Equal(JsonSerializer.Serialize(expected.Defense.Select(f => f.AirCampaign)),
+            JsonSerializer.Serialize(actual.Defense.Select(f => f.AirCampaign)));
+        Assert.Equal(JsonSerializer.Serialize(expected.StrategicHistory), JsonSerializer.Serialize(actual.StrategicHistory));
+        Assert.Equal(JsonSerializer.Serialize(expectedEvents), JsonSerializer.Serialize(actualEvents));
+    }
+
+    [Fact]
     public void AirCampaignLaterTechnologyEnablesUncrewedMissionsWithoutChargingPilots()
     {
         // Upgrade both air forces while keeping the opening geography and force sizes.

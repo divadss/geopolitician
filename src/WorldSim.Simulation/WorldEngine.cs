@@ -478,7 +478,7 @@ public sealed partial class WorldEngine
         var imports = importBuffer.Values;
         var exports = exportBuffer.Values;
         var energyFlows = new double[_energyRoutes.Length];
-        var embargoes = _scenario.Id == "world-2000" ? WarCoalition.Hostilities(state.Security) : null;
+        var embargoes = _scenario.Id == "world-2000" ? WarCoalition.HostilePairs(state.Security) : null;
         bool Blocked(int i)
         {
             if (embargoes is not { Count: > 0 }) return false;

@@ -10,7 +10,11 @@ public sealed partial class FormationRoutes
     {
         internal readonly string[] Names;
         internal readonly Dictionary<string, int> Ids;
-        private readonly int[] offsets, starts, neighbours;
+        private readonly int[] offsets;
+        private readonly int[][] neighbours;
+        internal readonly int[][] OwnedNeighbours;
+        internal readonly IReadOnlyDictionary<string, string> Owners;
+        internal readonly ILookup<string, string> Clusters;
         private readonly FormationLink[] links;
         internal readonly int[] Targets;
         // The graph is scoped to the exact scenario and network. Parallel
@@ -18,6 +22,7 @@ public sealed partial class FormationRoutes
         internal sealed record Cost(JourneyLeg? Leg);
         internal readonly Cost?[] BaseCosts;
         internal readonly bool[] Dated;
+        internal readonly SailingMap Sailing = new();
 
         private static readonly ConditionalWeakTable<Scenario, ConditionalWeakTable<FormationNetwork, Graph>> Maps = new();
 
@@ -32,7 +37,8 @@ public sealed partial class FormationRoutes
                 .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
             Ids = Names.Index().ToDictionary(x => x.Item, x => x.Index, StringComparer.Ordinal);
             offsets = new int[Names.Length + 1];
-            starts = new int[Names.Length + 1];
+            Owners = ScenarioIndex.For(scenario).Owners;
+            Clusters = Owners.ToLookup(p => p.Value, p => p.Key, StringComparer.Ordinal);
             foreach (var link in network.Links)
             {
                 offsets[Ids[link.From] + 1]++;
@@ -51,17 +57,23 @@ public sealed partial class FormationRoutes
                 Add(link);
                 Add(link with { From = link.To, To = link.From });
             }
-            var ground = new List<int>(links.Length);
+            neighbours = new int[Names.Length][];
+            OwnedNeighbours = new int[Names.Length][];
+            var ground = new List<int>();
             for (var i = 0; i < Names.Length; i++)
             {
+                ground.Clear();
                 for (int j = offsets[i]; j < offsets[i + 1]; j++)
                     if (!links[j].FleetOnly) ground.Add(Targets[j]);
-                ground.Sort(starts[i], ground.Count - starts[i], null);
-                for (int j = ground.Count - 1; j > starts[i]; j--)
+                ground.Sort();
+                for (int j = ground.Count - 1; j > 0; j--)
                     if (ground[j] == ground[j - 1]) ground.RemoveAt(j);
-                starts[i + 1] = ground.Count;
+                neighbours[i] = ground.ToArray();
+                // Most rows are entirely on land. Share them between the
+                // general graph and marches using the scenario's own borders.
+                OwnedNeighbours[i] = ground.RemoveAll(n => !Owners.ContainsKey(Names[n])) == 0
+                    ? neighbours[i] : ground.ToArray();
             }
-            neighbours = [.. ground];
 
             void Add(FormationLink link)
             {
@@ -72,7 +84,7 @@ public sealed partial class FormationRoutes
             }
         }
 
-        internal ReadOnlySpan<int> Adjacent(int id) => neighbours.AsSpan(starts[id], starts[id + 1] - starts[id]);
+        internal ReadOnlySpan<int> Adjacent(int id) => neighbours[id];
         internal int Start(int id) => offsets[id];
         internal int End(int id) => offsets[id + 1];
         internal FormationLink Link(int index) => links[index];

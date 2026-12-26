@@ -40,16 +40,35 @@ internal readonly record struct ServiceTechnology(double Sensors, double Weapons
         if (purchased)
         {
             // Delivered cohorts age from the actual order, not the scenario start.
-            var orders = (force.EquipmentPurchases ?? []).Where(p => p.Status == ProcurementStatus.Delivered &&
-                p.SettledOn <= date && p.TechPower == grade && EquipmentRoster.CategoryOf(p.Type) == category);
-            age = orders.Select(p => (date.DayNumber - p.SettledOn!.Value.DayNumber) / 365.25).DefaultIfEmpty().Average();
+            double elapsed = 0;
+            var deliveries = 0;
+            foreach (var order in force.EquipmentPurchases ?? [])
+                if (order.Status == ProcurementStatus.Delivered && order.SettledOn is { } settled && settled <= date &&
+                    order.TechPower == grade && EquipmentRoster.CategoryOf(order.Type) == category)
+                {
+                    elapsed += (date.DayNumber - settled.DayNumber) / 365.25;
+                    deliveries++;
+                }
+            age = deliveries == 0 ? 0 : elapsed / deliveries;
             renewal = 0;
             if (grade > industry.Grade(category) + 10) imports = Math.Max(imports, .85);
         }
-        var restricted = force.Industry?.Restrictions.Any(r => r.Buyer == force.CountryId) == true;
+        var restricted = false;
+        foreach (var restriction in force.Industry?.Restrictions ?? [])
+            if (restriction.Buyer == force.CountryId)
+            {
+                restricted = true;
+                break;
+            }
         var parts = Math.Clamp(force.Stores?.Availability ?? 1, 0, 1) * (1 - (restricted ? .48 * imports : 0));
         var branch = naval ? MilitaryBranch.Navy : air ? MilitaryBranch.Air : MilitaryBranch.Land;
-        var service = force.Composition?.Services.FirstOrDefault(s => s.Plan.Branch == branch);
+        ServiceAccounts? service = null;
+        foreach (var account in force.Composition?.Services ?? [])
+            if (account.Plan.Branch == branch)
+            {
+                service = account;
+                break;
+            }
         var practice = service?.Spent > 0 ? Math.Clamp((service.Operations ?? 0) * 3 / service.Spent.Value, 0, 1) : .5;
         var training = Math.Clamp(.006 * force.Readiness + .25 * practice + .15 * domestic, 0, 1);
         var complexity = category switch

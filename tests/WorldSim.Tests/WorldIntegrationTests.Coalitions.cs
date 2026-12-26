@@ -54,6 +54,72 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void LargeCoalitionHonoursWithdrawalsAndCouncilVotesInEachSnapshot()
+    {
+        var date = new DateOnly(2000, 1, 1);
+        var members = Enumerable.Range(0, 196).Select(i => new WarPartner($"p{i}", i % 2 == 0 ? "A" : "B",
+            "A", date, "Agreement", true)).ToImmutableArray();
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date, null, null, "", [],
+            Partners: members, Councils: [new("Pact", date, "B", true,
+                [new("p0", "B", WarCoalition.Military, "Pact", date, 0),
+                 new("guest", "B", WarCoalition.Military, "Pact", date, 0)])]);
+        Assert.True(war.Opposes("p0", "guest"));
+        Assert.True(war.Opposes("p0", "p195"));
+        Assert.False(war.Opposes("p0", "p194"));
+        var armistice = war with { Partners = members.SetItem(0, members[0] with { LeftOn = date.AddDays(1) }) };
+        Assert.False(armistice.Involves("p0"));
+        Assert.False(armistice.Opposes("p0", "A"));
+        Assert.True(armistice.Involves("guest"));
+        Assert.False((armistice with { Councils = null }).Involves("guest"));
+        Assert.True(war.Involves("p0"));
+        Assert.False((war with { PeaceOn = date }).Involves("guest"));
+        Assert.Equal(199, WarProduction.Participants(war).Count());
+        var state = new SecurityState([], [war]);
+        var embargoes = WarCoalition.HostilePairs(state);
+        Assert.Equal(99 * 100, embargoes.Count);
+        Assert.Same(embargoes, WarCoalition.HostilePairs(state with { Defense = [] }));
+        Assert.True(embargoes.SetEquals(WarCoalition.Hostilities(state)));
+        WarCoalition.Hostilities(state).Clear();
+        var key = BilateralDiplomacy.Key("p0", "guest");
+        Assert.DoesNotContain(key, WarCoalition.HostilePairs(state with { Disputes = [armistice] }));
+        Assert.Empty(WarCoalition.HostilePairs(state with { Disputes = [war with { PeaceOn = date }] }));
+        Assert.Contains(key, embargoes);
+        var mandate = new CoalitionMandate("p1", ConflictSide.A, date, null, .4, "Regional");
+        var front = CollectiveDefense.IncludeAllies(armistice, new("region", .1, .1, Coalition: [mandate]));
+        var coalition = front.Coalition!.Value;
+        Assert.Equal(196, coalition.Length);
+        Assert.Equal(mandate, coalition[0]);
+        Assert.Equal("guest", coalition[^1].CountryId);
+        Assert.DoesNotContain(coalition, x => x.CountryId == "p0");
+        var battle = new BattleState("front", "region", "B", date, 0, 0, 0, 0, [0],
+            Coalition: [new("guest", ConflictSide.B, date, null, "Pact", date),
+                new("p1", ConflictSide.A, date, date, "Old", date),
+                new("p1", ConflictSide.A, date, null, "Regional", date),
+                new("p2", ConflictSide.A, date.AddDays(1), null, "Future", date)]);
+        Assert.Equal(["A", "B", "p1", "guest"], ParticipationCalendar.Requests(armistice, battle, front, date)
+            .Select(r => r.CountryId).ToArray());
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(196)]
+    public void CoalitionTargetsUseTheFirstLiveMandateAfterReentry(int size)
+    {
+        var date = new DateOnly(2000, 5, 1);
+        var departed = DelegateFor("guest", "A") with { Left = date, Primary = new("Territorial control", "old", 90, 0) };
+        var returned = departed with { Left = null, Primary = new("Territorial control", "new", 40, 0) };
+        var other = Enumerable.Range(0, size).Select(i => DelegateFor($"p{i}", "A"));
+        var strategy = new WarStrategy(date, [departed, .. other, returned], []);
+        var prior = CampaignAfterBattle(date, false, 60);
+        var war = prior with { Initiator = "A", Chronicle = prior.Chronicle! with { Strategy = strategy } };
+        Assert.Same(departed, WarStrategyCalendar.Mandate(strategy, "guest"));
+        Assert.Equal("new", WarStrategyCalendar.OperationalTarget(war, "guest"));
+        var withdrawn = strategy with { Members = strategy.Members.RemoveAt(strategy.Members.Length - 1) };
+        Assert.Null(WarStrategyCalendar.Mandate(withdrawn, "guest", active: true));
+        Assert.Same(returned, WarStrategyCalendar.Mandate(strategy, "guest", active: true));
+    }
+
+    [Fact]
     public void SeparateArmisticeEndsOppositionAndPreservesTheOriginalCouncilVote()
     {
         var world = February.Value;

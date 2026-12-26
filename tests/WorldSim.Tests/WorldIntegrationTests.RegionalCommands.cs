@@ -46,6 +46,89 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RegionalPlansShareGeometryButKeepNationalPrioritiesAndDifferentFronts()
+    {
+        var map = new RegionalOperations(Scenario with
+        {
+            Security = Scenario.Security! with
+            { FormationNetwork = new([new("east", "west"), new("west", "island", true)]) }
+        });
+        var today = Scenario.Start.AddDays(1);
+        var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, Scenario.Start, null, null, "",
+            [RegionalBattle("east", 50, 0), RegionalBattle("west", 70, 5), RegionalBattle("island", 24, 0)]);
+        var layouts = new RegionalOperations.Layouts();
+        TheatreBudget Plan(string country, string primary, string other, int strength)
+        {
+            FormationFront Sector(string id) => new("battle-" + id, id, country, .25, false, true, Objective: id == primary);
+            FormationFront[] areas = [Sector("east"), Sector(other)];
+            var budget = new TheatreBudget("war", "Major", strength, strength, 0,
+                [new("battle-" + other, strength - 10), new("battle-east", 10)], 0, null);
+            return map.Organize(budget, areas, [war], country, today, 0, layouts);
+        }
+        var first = Assert.Single(Plan("A", "west", "west", 300).Commands!.Value);
+        var second = Assert.Single(Plan("B", "east", "west", 600).Commands!.Value);
+        Assert.Equal("battle-west", first.MainBattle);
+        Assert.Equal("battle-east", second.MainBattle);
+        Assert.Equal(300, first.Personnel);
+        Assert.Equal(600, second.Personnel);
+        Assert.Equal(120, second.WidthKm, 8);
+        var split = Plan("C", "east", "island", 100).Commands!.Value;
+        Assert.Equal([10, 90], split.Select(c => c.Personnel).ToArray());
+        Assert.Equal([50d, 24d], split.Select(c => c.WidthKm).ToArray());
+    }
+
+    [Fact]
+    public void MovementUsesFirstSectorAndRechecksRevisedTheatres()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        var sectors = Enumerable.Range(1, 150).Select(i => new SectorBudget("front-" + i, i)).ToImmutableArray();
+        var theatre = new TheatreBudget("war", "Major", 12000, 12000, 0,
+            sectors.Add(new("front-150", 25)), 0, null);
+        var plan = new ForceBudget(100, 20, 0, 500, [theatre, theatre with { War = "other" }]);
+        var force = state.Defense[0] with { Deployment = plan, ActivePersonnel = 15000 };
+        day.IndexSectors([plan]);
+        Assert.Same(theatre, day.Theatre(plan, "front-150"));
+        Assert.Equal(.01, ForcePlanning.Share(force, "front-150", .7, day));
+        Assert.Equal(.7, ForcePlanning.Share(force, "new", .7, day));
+        var changed = theatre with { Sectors = sectors.SetItem(149, new("front-150", 300)) };
+        var revised = force with { Deployment = plan with { Theatres = [changed] } };
+        Assert.Equal(.02, ForcePlanning.Share(revised, "front-150", .7, day));
+        Assert.Equal(.01, ForcePlanning.Share(force, "front-150", .7, day));
+    }
+
+    [Fact]
+    public void IncomingColumnsRetainArrivalOrderAndTheirActualLandingBattle()
+    {
+        var world = February.Value;
+        var country = world.Security!.Defense.First(f => f.Composition != null);
+        var road = new ArmyFormation("column", "home", MilitaryBranch.Land, 50,
+            new("east", world.Date.AddDays(3), "move"), Mission: new("east", "east", false));
+        var lift = new OverseasLift("port", "port", 0, 80, 5) { LandingBattle = "east" };
+        var ship = new ArmyFormation("ship", "home", MilitaryBranch.Land, 80,
+            Mission: new("campaign", "east", false, lift));
+        var force = country with
+        {
+            Composition = country.Composition! with
+            {
+                Formations = [road, ship, road with { Id = "halted", Movement = road.Movement! with { Waiting = "traffic" } },
+                    ship with { Id = "return", Mission = ship.Mission! with { Lift = lift with { Returning = true } } },
+                    road with { Id = "west", Mission = new("west", "west", false) }]
+            },
+            FieldInventory = [],
+            EquipmentPurchases = [],
+            SupportWork = [new("tank", 1, Light: 2), new("gun", 1, Heavy: 1), new("tank", 2, Medium: 5)]
+        };
+        var result = new FieldOperations.Reinforcements(force.CountryId, force, world.Date);
+        Assert.Equal(["column", "ship", "halted"], result.Incoming["east"].Select(u => u.Formation).ToArray());
+        Assert.Equal([3, 5, 0], result.Incoming["east"].Select(u => u.Days).ToArray());
+        Assert.Single(result.Incoming["west"]);
+        Assert.False(result.Incoming.ContainsKey("campaign"));
+        Assert.Equal([7, 1], result.Workshops.Select(s => s.Repairs).ToArray());
+    }
+
+    [Fact]
     public void RegionalCommandRationsTonnageAndReturnsUnusedShares()
     {
         RegionalCommand Order(string region, double tons) => new(region, "guard", "Protect territory",

@@ -197,4 +197,41 @@ public sealed partial class WorldIntegrationTests
         reports.Offer(first[0], day);
         Assert.Equal(100, reports.Snapshot().Length);
     }
+
+    [Fact]
+    public void SharingTodaysSightingsKeepsTheSameWinnersAndSourcesAsIndividualReports()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var reports = new AirCampaignCalendar.ContactSelection();
+        var batches = new AirCampaignCalendar.ContactSelection();
+        var targets = Enumerable.Range(0, 250).Select(i => new AirContact("war", "enemy", StrikeTarget.Column,
+            "road", $"unit-{i}", date, 1, "")).ToArray();
+        foreach (var target in targets.Take(60))
+        {
+            var old = target with { Seen = date.AddDays(-1), Source = "previous" };
+            reports.Offer(old, date);
+            batches.Offer(old, date);
+        }
+        for (int i = 0; i < 40; i++)
+        {
+            var source = $"wing-{i}";
+            var sightings = new AirCampaignCalendar.Observations(source, targets.Length);
+            double discount = i % 3 == 0 ? 1 : .68;
+            foreach (var (j, target) in targets.Index())
+            {
+                var quality = (j + i) % 4 == 0 ? Math.BitIncrement(.9) : .9;
+                var mistaken = (i + j) % 7 == 0;
+                sightings.Add(target, quality, mistaken);
+                reports.Offer(target with { Quality = quality, Source = source, FalseReport = mistaken }, date, discount);
+            }
+            batches.Offer(sightings, discount);
+            Assert.Equal(reports.Snapshot().ToArray(), batches.Snapshot().ToArray());
+            if (i == 20)
+            {
+                var retired = reports.Snapshot()[5];
+                reports.Remove(retired);
+                batches.Remove(retired);
+            }
+        }
+    }
 }

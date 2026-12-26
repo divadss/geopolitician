@@ -24,7 +24,7 @@ internal sealed partial class PowerMarket
         Math.Max(0, Math.Min(demand, .85 * power / Conversion[2]) * deficit - available);
 
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
-        WorldState world, Dictionary<string, DisputeState> disputes, HashSet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
+        WorldState world, Dictionary<string, DisputeState> disputes, IReadOnlySet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
         var end = month.AddMonths(1);
         var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn < end && !(a.EndedOn <= month))

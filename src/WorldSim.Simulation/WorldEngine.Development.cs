@@ -288,8 +288,7 @@ public sealed partial class WorldEngine
                     if (date.Month == 1 && security is not null)
                     {
                         var partner = interest.Partner;
-                        var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(country.Id, out var rows) == true
-                            ? rows.FirstOrDefault(r => r.PartnerId == partner) : null;
+                        var opening = BilateralDiplomacy.Opening(_scenario.Security, country.Id, partner);
                         var score = disputed.Score(country.Id, partner, opening).Shift(0.5);
                         disputed.Update(country.Id, partner, score);
                     }

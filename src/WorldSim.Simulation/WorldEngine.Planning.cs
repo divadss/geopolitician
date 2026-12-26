@@ -12,7 +12,7 @@ public sealed partial class WorldEngine
         var previous = opening.Countries.ToDictionary(c => c.Id);
         var current = world.Countries.ToDictionary(c => c.Id);
         var investments = IndustrialCapital.Allocate(world, current);
-        var enemies = WarCoalition.Hostilities(world.Security);
+        var enemies = WarCoalition.HostilePairs(world.Security);
         var treaties = DefensePact.Current(_scenario.History, world.Security)
             .Where(t => DefensePact.Covers(t) && t.Since <= world.Date).ToArray();
         var support = world.Countries.SelectMany(c => (c.Progress?.Finance.Programs ?? [])

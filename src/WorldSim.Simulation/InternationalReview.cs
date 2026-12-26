@@ -27,7 +27,7 @@ internal sealed partial class InternationalReview
     private readonly Dictionary<string, string> owners;
     private readonly Dictionary<string, string> hubs;
     private readonly ILookup<string, (string Country, string Region)> borders;
-    private readonly HashSet<string> wars;
+    private readonly IReadOnlySet<string> wars;
 
     private InternationalReview(Scenario input, WorldState snapshot, CalibrationParameters parameters)
     {
@@ -53,7 +53,7 @@ internal sealed partial class InternationalReview
             .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) })
             .Where(x => owners[x.Item1] != owners[x.Item2])
             .ToLookup(x => owners[x.Item1], x => (owners[x.Item2], x.Item2));
-        wars = WarCoalition.Hostilities(security);
+        wars = WarCoalition.HostilePairs(security);
     }
 
     internal static WorldState Close(Scenario scenario, WorldState world, CalibrationParameters? parameters = null)
@@ -100,8 +100,7 @@ internal sealed partial class InternationalReview
             var (a, b) = string.CompareOrdinal(channel.A, channel.B) <= 0 ? (channel.A, channel.B) : (channel.B, channel.A);
             var key = Key(a, b);
             if (!shifts.TryGetValue(key, out var shift)) continue;
-            var baseline = scenario.Security?.OpeningRelationships?.TryGetValue(a, out var rows) == true
-                ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+            var baseline = BilateralDiplomacy.Opening(scenario.Security, a, b);
             relations[key] = BilateralDiplomacy.Score(a, b, baseline, null, relations).Shift(shift);
         }
         // Review every counterpart once at accession, including countries without a diplomatic channel.
@@ -117,8 +116,7 @@ internal sealed partial class InternationalReview
                 if (Math.Abs(shift) < .5) continue;
                 var (a, b) = string.CompareOrdinal(c.Id, other.Id) < 0 ? (c.Id, other.Id) : (other.Id, c.Id);
                 var key = Key(a, b);
-                var baseline = scenario.Security?.OpeningRelationships?.TryGetValue(a, out var rows) == true
-                    ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+                var baseline = BilateralDiplomacy.Opening(scenario.Security, a, b);
                 relations[key] = BilateralDiplomacy.Score(a, b, baseline, null, relations).Shift(shift);
                 shifts[key] = shifts.GetValueOrDefault(key) + shift;
             }

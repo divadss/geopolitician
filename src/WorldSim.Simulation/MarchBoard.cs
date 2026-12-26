@@ -9,7 +9,8 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
     internal const int Horizon = 14;
     private readonly Dictionary<string, double[]> bookings = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> used = new(), capacity = new();
-    private ILookup<string, RegionState>? byRegion;
+    private readonly ScenarioIndex geography = ScenarioIndex.For(scenario);
+    internal RegionalTransport? Transport(string region) => geography.Observation(observations, region)?.Transport;
 
     // Separate emergency share of the same channels. Barges carry troops
     // and their equipment as a unit, or resupply depots in the rear.
@@ -26,9 +27,8 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
     internal double Barge(string from, string to, double requestedTonnes, bool reserve)
     {
         if (from == to || !Waterways.Crossings.TryGetValue((from, to), out var reaches)) return 0;
-        byRegion ??= (observations ?? []).ToLookup(r => r.Id);
-        var a = byRegion[from].FirstOrDefault()?.Transport;
-        var b = byRegion[to].FirstOrDefault()?.Transport;
+        var a = Transport(from);
+        var b = Transport(to);
         if (a == null || b == null) return 0;
         var days = DateTime.DaysInMonth(day.Date.Year, day.Date.Month);
         // Before the first settlement use the local landing, without
@@ -88,9 +88,8 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
     {
         if (day.Blocked(region)) return 0;
         if (capacity.TryGetValue(region, out var value)) return value;
-        byRegion ??= (observations ?? []).ToLookup(r => r.Id);
         var surface = scenario.History?.Terrain.GetValueOrDefault(region)?.SurfaceCapacity ?? 1;
-        return capacity[region] = FieldOperations.Throughput(byRegion[region].FirstOrDefault()?.Transport,
+        return capacity[region] = FieldOperations.Throughput(Transport(region),
             surface, day.SupplyCapacity(region)) * .4;
     }
 
@@ -106,6 +105,21 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
         offset is >= 1 and <= Horizon && bookings.TryGetValue(region, out var slots)
             ? slots[offset] / Math.Max(1, Capacity(region)) : 0;
 
+    // Road validation reads these slots repeatedly. They are the live
+    // reservations for this board, including bookings made after the lookup.
+    internal readonly struct Schedule(double[] slots, double capacity)
+    {
+        internal double Congestion(int offset) => slots[offset] / capacity;
+    }
+
+    internal Schedule Traffic(string region) => new(Slots(region), Math.Max(1, Capacity(region)));
+
+    private double[] Slots(string region)
+    {
+        if (!bookings.TryGetValue(region, out var slots)) bookings[region] = slots = new double[Horizon + 1];
+        return slots;
+    }
+
     internal void Book(ArmyFormation group, FormationMovement movement, Action<string>? tomorrow = null)
     {
         if (group.Branch != MilitaryBranch.Land || movement.Route is not { Length: > 1 } route) return;
@@ -115,7 +129,7 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
         {
             var dayIndex = Offset(route, times, index, i);
             if (dayIndex > Horizon) break;
-            if (!bookings.TryGetValue(route[i], out var slots)) bookings[route[i]] = slots = new double[Horizon + 1];
+            var slots = Slots(route[i]);
             BookingRevision++;
             slots[Math.Max(1, dayIndex)] += group.Personnel;
             if (dayIndex <= 1 && group.Personnel != 0) tomorrow?.Invoke(route[i]);

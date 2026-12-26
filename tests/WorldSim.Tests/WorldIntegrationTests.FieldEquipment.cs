@@ -12,6 +12,47 @@ public sealed partial class WorldIntegrationTests
             prior, 2000, 1, .1, 1, .5, 1, .5, .6, .7, .8, 0, 0, 0);
 
     [Fact]
+    public void EquipmentCohortsShareOnlyTheOpeningInventoryAcrossFronts()
+    {
+        ArmyFormation[] roster =
+        [
+            new("U", "H", MilitaryBranch.Land, 350, new("R", FieldDate, "orders", MarchPurpose.Deployment)),
+            new("V", "H", MilitaryBranch.Land, 150, Mobility: GroundMobility.Mechanized)
+        ];
+        var force = new DefenseState("A", 10000, 0, 10, 85,
+            Composition: new([], [], 0, "", EvidenceStatus.Unknown, Formations: [.. roster]));
+        var day = new MovementDay(Scenario, new([force], []), new Dictionary<string, CountryState>(), FieldDate, null, null);
+        EquipmentInventoryEntry[] equipment =
+        [
+            new(EquipmentCategory.Tanks, 100, 60, Groups: [new(EquipmentType.MainBattleTanks, 100, 60, 90)]),
+            new(EquipmentCategory.Artillery, 80, 60, Groups: [new(EquipmentType.RocketArtillery, 80, 60)]),
+            new(EquipmentCategory.Tanks, 20, 60, Groups: [new(EquipmentType.MainBattleTanks, 20, 60)])
+        ];
+        var prior = Kit([]);
+        void Check(string battleId, int slot, double share, DateOnly on)
+        {
+            var battle = new BattleState(battleId, "R", "X", FieldDate, 0, 0, 0, 0, [0]);
+            var member = new BattleParticipation("A", ConflictSide.A, share, 80, 80, DeployedPersonnel: 400);
+            ArmyFormation[] here = [roster[slot] with { Movement = null, Mission = new(battleId, "R", false) }];
+            List<FieldLot> separate = [], shared = [];
+            List<UnitArrival> expected = [], actual = [];
+            FieldOperations.Issue(force, battle, member, equipment, here, default, on, prior, separate, expected, 1, 1, roster);
+            FieldOperations.Issue(force, battle, member, equipment, here, default, on, prior, shared, actual, 1, 1, day: day);
+            Assert.Equal(separate, shared);
+            Assert.Equal(expected, actual);
+            Assert.Equal(slot == 0 ? 350 : 0, Assert.Single(actual).Arrived);
+        }
+
+        Check("west", 0, .35, FieldDate);
+        Check("east", 1, .5, FieldDate);
+        equipment = [equipment[1]];
+        Check("south", 0, .15, FieldDate);
+        force = force with { Readiness = 25 };
+        Check("south", 0, .15, FieldDate);
+        Check("south", 0, .15, FieldDate.AddYears(2));
+    }
+
+    [Fact]
     public void FieldIssueKeepsUndeliveredArmourOutOfCombatAndCrewLosses()
     {
         var force = new DefenseState("A", 10000, 0, 10, 85);
@@ -99,10 +140,35 @@ public sealed partial class WorldIntegrationTests
         Assert.False(ReliefPlanning.Dispatch(request with { Condition = own with { Routes = 0 } }, 60, 10000));
         var ally = request with { CountryId = "B", Principal = false };
         var forces = new Dictionary<string, DefenseState> { ["B"] = new("B", 30000, 0, 15, 60) };
-        var response = ReliefPlanning.Request([request, ally], forces, new([], []), FieldDate).ToArray();
-        Assert.Equal(0, response[0].AidRequested);
-        Assert.InRange(response[1].AidRequested, 1, 1050);
-        Assert.All(ReliefPlanning.Request([request with { Reinforce = false }, ally with { Reinforce = false }],
-            forces, new([], []), FieldDate), r => Assert.Equal(0, r.AidRequested));
+        var response = ReliefPlanning.Request([[request, ally]], forces, new([], []), FieldDate);
+        Assert.Equal(0, Assert.Single(response["A"]).AidRequested);
+        Assert.InRange(Assert.Single(response["B"]).AidRequested, 1, 1050);
+        var paused = ReliefPlanning.Request([[request with { Reinforce = false }, ally with { Reinforce = false }]],
+            forces, new([], []), FieldDate);
+        Assert.All(paused.Values, rows => Assert.Equal(0, Assert.Single(rows).AidRequested));
+    }
+
+    [Fact]
+    public void ReliefPreservesFirstFlankOrderAndSharesOnlyWithinTheSameBattleAndSide()
+    {
+        var lead = new FormationFront("first", "region", "A", .1, false, true, SuppliedLine(), true,
+            Contact: 20000, Retreat: .2);
+        var enemy = lead with { CountryId = "C", Flank = ConflictSide.B, Principal = false };
+        var ally = lead with { CountryId = "B", Principal = false };
+        var later = ally with { BattleId = "second" };
+        var forces = new Dictionary<string, DefenseState>
+        {
+            ["B"] = new("B", 30000, 0, 15, 60),
+            ["C"] = new("C", 30000, 0, 15, 60)
+        };
+
+        var plans = ReliefPlanning.Request([[lead, enemy], [], [later, ally]],
+            forces, new([], []), FieldDate);
+
+        Assert.Equal(["A", "B", "C"], plans.Keys.ToArray());
+        Assert.Equal(["first", "second"], plans["B"].Select(f => f.BattleId).ToArray());
+        Assert.True(plans["B"][0].AidRequested > 0);
+        Assert.Equal(0, plans["B"][1].AidRequested);
+        Assert.Equal(0, Assert.Single(plans["C"]).AidRequested);
     }
 }

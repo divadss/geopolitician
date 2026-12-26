@@ -35,8 +35,7 @@ public sealed partial class WorldEngine
                 if (score.FromFirst > -100 && score.FromSecond > -100) continue;
                 var pair = key.Split('+');
                 if (pair.Length != 2 || Pair(_scenario, now, pair[0], pair[1]) != null) continue;
-                var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(pair[0], out var rows) == true
-                    ? rows.FirstOrDefault(r => r.PartnerId == pair[1]) : null;
+                var opening = BilateralDiplomacy.Opening(_scenario.Security, pair[0], pair[1]);
                 var prior = BilateralDiplomacy.Score(pair[0], pair[1], opening, null, old.DiplomaticRelations);
                 if (prior.FromFirst > -100 && score.FromFirst <= -100) after = BeginCrisis(after, pair[0], pair[1], null);
                 if (prior.FromSecond > -100 && score.FromSecond <= -100) after = BeginCrisis(after, pair[1], pair[0], null);

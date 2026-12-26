@@ -1,3 +1,4 @@
+using System.Globalization;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -23,18 +24,33 @@ internal sealed partial class AirCampaignCalendar
     }
 
     internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date)
-        => Observe(war, enemy, date, null);
+        => Observe(war, enemy, date, null, new BattleAreas(war));
 
-    private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing)
+    private sealed class BattleAreas
+    {
+        internal readonly HashSet<string> Fronts = [];
+        internal readonly HashSet<string> Regions = [];
+
+        internal BattleAreas(DisputeState war)
+        {
+            foreach (var b in war.Battles)
+                if (b.ClosedOn == null && b.CeasefireUntil == null)
+                {
+                    Fronts.Add(b.Id);
+                    Regions.Add(b.RegionId);
+                }
+        }
+    }
+
+    private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
+        BattleAreas areas)
     {
         var campaign = war.Campaign?.ForMember(enemy.CountryId);
         var coast = campaign?.Site?.Region ?? campaign?.Theatre?.Coast ?? campaign?.Destination;
         string? Shore(string key) => key == campaign?.Id ? coast :
             war.Campaign?.Commands?.FirstOrDefault(o => o.Dispatch == key && o.Country == enemy.CountryId)?.Theatre.Coast;
-        var fronts = war.Battles.Where(b => b.ClosedOn == null && b.CeasefireUntil == null).ToArray();
-        var active = fronts.Select(b => b.Id).ToHashSet();
-        var regions = fronts.Select(b => b.RegionId).ToHashSet();
-        if (coast != null) regions.Add(coast);
+        var active = areas.Fronts;
+        bool InArea(string region) => region == coast || areas.Regions.Contains(region);
         var id = enemy.CountryId;
         AirContact At(StrikeTarget target, string region, string? formation = null) =>
             new(war.Id, id, target, region, formation, date, 1, "");
@@ -67,10 +83,10 @@ internal sealed partial class AirCampaignCalendar
                     yield return At(StrikeTarget.Assembly, g.RegionId, g.Id);
                 continue;
             }
-            if (!assigned && !regions.Contains(g.RegionId) &&
+            if (!assigned && !InArea(g.RegionId) &&
                 !(FormationDeployments.Staged(g) && mission?.BattleId == "staging/" + (id == war.SideA ? war.SideB : war.SideA))) continue;
             yield return At(g.Movement != null ? StrikeTarget.Column :
-                regions.Contains(g.RegionId) ? StrikeTarget.FieldArmy : StrikeTarget.Assembly, g.RegionId, g.Id);
+                InArea(g.RegionId) ? StrikeTarget.FieldArmy : StrikeTarget.Assembly, g.RegionId, g.Id);
             if (g.Movement?.Mode is "Rail" or "Road" or "River") yield return At(StrikeTarget.TransportLink, g.RegionId);
         }
 
@@ -85,13 +101,13 @@ internal sealed partial class AirCampaignCalendar
         foreach (var area in enemy.DeploymentSupply?.Regions ?? [])
         {
             if (area.Warehouse is not { } depot) continue;
-            var relevant = regions.Contains(area.RegionId);
+            var relevant = InArea(area.RegionId);
             if (relevant && depot.Stock.Tons > 0) yield return At(StrikeTarget.Depot, area.RegionId);
             // Offshore reserves keep their administrative warehouse at home.
             // Limit contacts to the largest shipment per route and third of a
             // voyage so long crossings do not crowd all other intelligence out.
             var loads = depot.OnRoute.Where(p => p.Afloat(date) && (p.Leg?.OffshoreCampaign is { } operation ?
-                Shore(operation) != null : relevant || p.Shore != null && regions.Contains(p.Shore)));
+                Shore(operation) != null : relevant || p.Shore != null && InArea(p.Shore)));
             foreach (var load in loads.GroupBy(p => (p.Leg?.Terminal, p.Leg?.ReceivingTerminal, p.Leg?.OffshoreCampaign,
                 Stage: p.Leg is { } l ? 3 * (date.DayNumber - l.Departure.DayNumber) / l.SailingDays : 0))
                 .Select(g => g.MaxBy(p => p.Cargo.Tons)!))
@@ -114,7 +130,7 @@ internal sealed partial class AirCampaignCalendar
     }
 
     private static string ContactKey(AirContact item) => item.Shipment is { } leg ?
-        FormattableString.Invariant($"{item.Warehouse}/{leg.Terminal}/{leg.ReceivingTerminal}/{leg.Departure.DayNumber}/{leg.SailingDays}{leg.OffshoreCampaign}") :
+        string.Create(CultureInfo.InvariantCulture, $"{item.Warehouse}/{leg.Terminal}/{leg.ReceivingTerminal}/{leg.Departure.DayNumber}/{leg.SailingDays}{leg.OffshoreCampaign}") :
         item.Formation ?? item.Region;
 
     private static (string War, string Enemy, StrikeTarget Target, string Key) Identity(AirContact item) =>
@@ -127,20 +143,29 @@ internal sealed partial class AirCampaignCalendar
     private static readonly uint FalseRoll = RandomEventCalendar.Hash("misidentification");
     private static readonly string[] TargetNames = Enum.GetNames<StrikeTarget>();
 
-    private readonly record struct Signal(AirContact Contact, string Key, double Known, double Concealed, double Electronic);
+    // Only the name of a random channel is constant. Keep last round's
+    // channel numbers by exact target and scenario observer, never an
+    // observation, its quality or the result of a dated roll.
+    private readonly Dictionary<string, int> _observers = scenario.Countries
+        .Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
+    private volatile Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? _channels;
 
-    private static Signal SignalFor(AirContact item, string key, Wing enemy, DateOnly date) =>
-        new(item, key, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? .34 : 0,
+    private readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
+        double Concealed, double Electronic);
+
+    private static Signal SignalFor(AirContact item, string key, uint[]? channels, Wing enemy, DateOnly date) =>
+        new(item, key, channels, item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Pier ? .34 : 0,
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic);
 
-    private List<AirContact> Detect(DisputeState war, Wing wing, IEnumerable<Signal> available, DateOnly date, AirContact[] items)
+    private void Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date, Observations contacts)
     {
-        var contacts = new List<AirContact>();
+        var observer = _observers.GetValueOrDefault(wing.Id, -1);
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
         prefix = RandomEventCalendar.Append(prefix, "/");
         string? last = null;
         double confidence = 0;
+        var patrol = .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6);
         uint enemy = 0;
         const int block = 64;
         Span<double> quality = stackalloc double[block];
@@ -148,31 +173,34 @@ internal sealed partial class AirCampaignCalendar
         Span<double> concealed = stackalloc double[block];
         Span<double> electronic = stackalloc double[block];
         Span<uint> keys = stackalloc uint[block];
-        using var iterator = available.GetEnumerator();
-        while (true)
+        for (int start = 0; start < available.Length; start += block)
         {
-            int n = 0;
-            while (n < block && iterator.MoveNext())
+            var n = Math.Min(block, available.Length - start);
+            for (int i = 0; i < n; i++)
             {
-                var signal = iterator.Current;
+                ref readonly var signal = ref available[start + i];
                 var item = signal.Contact;
                 if (last != item.Enemy)
                 {
                     last = item.Enemy;
-                    confidence = FieldOperations.Confidence(wing.Intelligence, last, date) / 100d;
+                    confidence = .22 + .58 * (FieldOperations.Confidence(wing.Intelligence, last, date) / 100d) +
+                        .28 * wing.Tech.Recon + .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0);
                     enemy = RandomEventCalendar.Append(RandomEventCalendar.Append(prefix, last), "/");
                 }
-                quality[n] = .22 + .58 * confidence + .28 * wing.Tech.Recon +
-                    .11 * wing.Support.Satellites + (wing.Warning > 0 ? .06 : 0) +
-                    (Maritime(item.Target) ? .1 * Math.Min(1, wing.Fleet.PatrolAircraft / 6) : 0);
-                known[n] = signal.Known;
-                concealed[n] = signal.Concealed;
-                electronic[n] = signal.Electronic;
-                items[n] = item;
-                var type = RandomEventCalendar.Append(enemy, TargetNames[(int)item.Target]);
-                keys[n++] = RandomEventCalendar.Append(RandomEventCalendar.Append(type, "/"), signal.Key);
+                quality[i] = confidence + (Maritime(item.Target) ? patrol : 0);
+                known[i] = signal.Known;
+                concealed[i] = signal.Concealed;
+                electronic[i] = signal.Electronic;
+                var channels = signal.Channels;
+                var channel = channels != null && observer >= 0 ? Volatile.Read(ref channels[observer]) : 0;
+                if (channel == 0)
+                {
+                    var type = RandomEventCalendar.Append(enemy, TargetNames[(int)item.Target]);
+                    channel = RandomEventCalendar.Append(RandomEventCalendar.Append(type, "/"), signal.Key);
+                    if (channels != null && observer >= 0) Volatile.Write(ref channels[observer], channel);
+                }
+                keys[i] = channel;
             }
-            if (n == 0) break;
             NumericBatch.Add(quality[..n], known[..n]);
             NumericBatch.Subtract(quality[..n], concealed[..n]);
             NumericBatch.Subtract(quality[..n], electronic[..n]);
@@ -180,20 +208,14 @@ internal sealed partial class AirCampaignCalendar
             {
                 var reliability = Math.Clamp(quality[i], .06, .96);
                 if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
-                contacts.Add(items[i] with
-                {
-                    Source = wing.Id,
-                    Quality = reliability,
-                    FalseReport = RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability)
-                });
+                contacts.Add(available[start + i].Contact, reliability,
+                    RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability));
             }
         }
-        return contacts;
     }
 
-    private static double Priority(AirContact item, DisputeState war, string country)
+    private static double Priority(AirContact item, DisputeState war, WarObjective? goal)
     {
-        var goal = war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == country)?.Primary;
         var close = item.Region == goal?.Region || item.Region == war.Campaign?.Site?.Region;
         var strategic = goal?.Goal switch
         {

@@ -35,7 +35,7 @@ internal sealed partial class OverseasCalendar
         }
     }
 
-    private sealed class Convoys
+    private sealed class Convoys(MovementDay day)
     {
         private readonly Dictionary<(string Battle, string Mode), (int Count, int People, int Ashore, int Moving)> active = [];
         private readonly Dictionary<(string Battle, string Mode, string Site), Berth> berths = [];
@@ -54,20 +54,29 @@ internal sealed partial class OverseasCalendar
         internal int Committed(string battle) => committed.GetValueOrDefault(battle);
         internal int Elsewhere(string battle, string? landing) => landing == null ? 0 :
             landed.GetValueOrDefault(landing) - incoming.GetValueOrDefault((battle, landing));
-        private sealed class Total(Func<string, string, bool> accepts)
+        internal TheatreBudget? Theatre(ForceBudget? budget, string campaign, string? target)
+        {
+            foreach (var t in budget?.Theatres ?? [])
+                if (day.InCampaign(t.War, campaign) || target != null && day.Sector(t, target) != null) return t;
+            return null;
+        }
+
+        private sealed class Total(MovementDay day, string campaign, string? target, TheatreBudget? theatre)
         {
             internal int People;
             internal void Change(string battle, string landing, int people)
             {
-                if (accepts(battle, landing)) People = checked(People + people);
+                if (battle == campaign || (theatre == null ? landing == target :
+                    day.InCampaign(theatre.War, battle) || day.Sector(theatre, landing) != null))
+                    People = checked(People + people);
             }
         }
         private readonly Dictionary<(string, string?, TheatreBudget?), Total> commitments = [];
-        internal int Sent(string campaign, string? target, TheatreBudget? theatre, Func<string, string, bool> matches)
+        internal int Sent(string campaign, string? target, TheatreBudget? theatre)
         {
             var key = (campaign, target, theatre);
             if (commitments.TryGetValue(key, out var known)) return known.People;
-            var total = new Total(matches);
+            var total = new Total(day, campaign, target, theatre);
             foreach (var (pair, people) in assigned) total.Change(pair.Battle, pair.Landing, people);
             commitments.Add(key, total);
             return total.People;
