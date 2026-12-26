@@ -5,6 +5,32 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // The party that declared a coalition war can itself be invaded. Use the
+    // local opponents and the sovereign of the battlefield, not the original
+    // declaration or a contact report from another continent.
+    internal static IEnumerable<(string Country, string Attacker, int Days)> LocalInvasions(
+        DisputeState war, DateOnly date, Func<string, string> owner)
+    {
+        if (war.DomesticOpposition != null || war.WarSince == null || war.PeaceOn != null) yield break;
+        foreach (var front in war.Battles)
+        {
+            if (!CoalitionSettlement.RecentEngagement(front, date))
+            {
+                // Older single-front battles can lack a field report. Only in
+                // that case can the war's last contact be attributed locally.
+                if (front.Line != null || war.Battles.Length != 1 || front.ClosedOn != null ||
+                    front.CeasefireUntil != null || front.Suspended || front.ActiveDays == 0 ||
+                    war.Chronicle?.LastContact is not { } last || date.DayNumber - last.DayNumber is < 0 or > 7)
+                    continue;
+            }
+            var home = owner(front.RegionId);
+            var a = front.LocalParties?.SideA ?? war.SideA;
+            var b = front.LocalParties?.SideB ?? war.SideB;
+            if ((home == a || home == b) && war.Opposes(a, b))
+                yield return (home, home == a ? b : a, front.ActiveDays);
+        }
+    }
+
     // Use the same settled snapshot for all governments. Political contagion takes
     // at least one month and cannot depend on the ordering of countries.
     private WorldState CloseGovernments(WorldState world)
@@ -19,9 +45,8 @@ public sealed partial class WorldEngine
         var civil = (security.CivilConflicts ?? []).ToDictionary(c => c.CountryId);
         var unrest = security.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null &&
             (d.PeaceOn == null || d.PeaceOn >= date.AddMonths(-1))).ToLookup(d => d.SideA);
-        var foreign = security.Disputes.Where(d => d.Initiator != null && d.DomesticOpposition == null &&
-            d.WarSince != null && d.PeaceOn == null && d.Chronicle?.FirstContact != null)
-            .ToLookup(d => d.Initiator == d.SideA ? d.SideB : d.SideA);
+        var foreign = security.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null && d.DomesticOpposition == null)
+            .SelectMany(d => LocalInvasions(d, date, Owner)).ToLookup(x => x.Country);
         var relations = BilateralDiplomacy.IndexDisputes(security.Disputes,
             _scenario.Security!.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet());
         var policies = security.Geopolitics?.Policies.ToDictionary(p => p.Country);
@@ -45,7 +70,7 @@ public sealed partial class WorldEngine
             var def = _scenario.Countries[index];
             var prior = c.Institutions.Government;
             var localWar = unrest[c.Id].MaxBy(d => d.Chronicle?.Days ?? 0);
-            var invasion = foreign[c.Id].MaxBy(d => d.Chronicle?.Days ?? 0);
+            var invasion = foreign[c.Id].DefaultIfEmpty().MaxBy(x => x.Days);
             var control = occupations[c.Id].GroupBy(o => o.Controller)
                 .Select(g => (Id: g.Key, Share: g.Sum(o => (double)_regions[_regionIndex[o.RegionId]].Population) /
                     Math.Max(1, def.Regions.Sum(r => (double)r.Population))))
@@ -117,14 +142,15 @@ public sealed partial class WorldEngine
                         defeated |= episode == localWar && movement == null && strongest == null &&
                             front.Score <= -99 && front.ClosedOn >= lastMonth;
                         local.Add(new(front.RegionId, episode.DomesticOpposition!.Id,
-                            Math.Clamp(-front.Score / 100, 0, 1), LocalRule.Rival));
+                            Math.Clamp(-front.Score / 100, 0, 1), LocalRule.Rival,
+                            Fighting: front.ClosedOn >= lastMonth || front.CeasefireUntil == null && !front.Suspended));
                     }
                 foreach (var group in factions)
                     local.Add(new(group.Region, group.Network, group.Control, LocalRule.Rival,
                         group.RecognizedBy == null ? 0 : 25));
                 foreach (var regional in movements[c.Id])
                     local.Add(new(regional.Region, regional.Id, regional.Control / 100, LocalRule.Rival,
-                        regional.Sponsor == null ? 0 : 15));
+                        regional.Sponsor == null ? 0 : 15, Fighting: regional.Phase == "Insurgency"));
                 claims = local.DrainToImmutable();
             }
             var crown = (prior?.Charter ?? (prior?.NewConstitution == true ? null : def.Charter))?.Crown;
@@ -140,9 +166,9 @@ public sealed partial class WorldEngine
                         foreignHead.ParliamentaryOffices?.HeadOfState.InOfficeSince ?? foreignHead.NationalOffice?.InOfficeSince;
             }
             var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
-                Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
-                Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
-                Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
+                Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
+                Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
+                Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
                 intelligence.GetValueOrDefault(c.Id), claims);
