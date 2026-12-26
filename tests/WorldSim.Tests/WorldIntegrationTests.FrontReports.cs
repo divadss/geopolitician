@@ -128,7 +128,7 @@ public sealed partial class WorldIntegrationTests
         var next = FrontReports.Update(first, month.AddMonths(1), [Report("b")], []);
         var cohort = new ServiceRecoveryCohort("id", "X", "origin", MilitaryBranch.Land,
             month.AddMonths(1), 2, 0, 0, 0, "critical", Battle: "b", InjuryMonth: month);
-        var rows = FrontReports.Reclassify(next, cohort)!.Value;
+        var rows = FrontReports.Reclassify(next, [cohort])!.Value;
         Assert.Equal(3, rows.Length);
         Assert.Equal(0, rows[0].Killed);
         Assert.Equal(4, rows[1].Killed);

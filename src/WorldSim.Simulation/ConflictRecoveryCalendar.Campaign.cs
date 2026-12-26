@@ -46,52 +46,68 @@ internal sealed partial class ConflictRecoveryCalendar
         return Math.Clamp((patients - beds) / beds, 0, 1);
     }
 
-    private static SecurityState RecordLateDeaths(SecurityState state, ServiceRecoveryCohort cohort)
+    private static SecurityState RecordLateDeaths(SecurityState state, List<ServiceRecoveryCohort> fatalities)
     {
-        var n = cohort.Personnel;
+        // Keep residence counts and events in ledger order. A busy coalition can
+        // have hundreds of hospital reports against the same episode in one day.
         var residents = state.ServiceDeathsByResidence ?? ImmutableDictionary<string, long>.Empty;
-        ConflictHistory? Reclassify(ConflictHistory? history)
+        foreach (var cohort in fatalities)
+            residents = residents.SetItem(cohort.ResidentRegionId,
+                residents.GetValueOrDefault(cohort.ResidentRegionId) + cohort.Personnel);
+
+        var deaths = fatalities.ToLookup(c => c.WarId, StringComparer.Ordinal);
+        ConflictHistory? Reclassify(ConflictHistory? history, string episode)
         {
             if (history?.Strategy is not { } council) return history;
+            var members = council.Members.ToBuilder();
+            var total = 0L;
+            foreach (var cohort in deaths[episode])
+            {
+                var n = cohort.Personnel;
+                total += n;
+                for (var i = 0; i < members.Count; i++)
+                {
+                    var m = members[i];
+                    if (m.Country != cohort.CountryId) continue;
+                    members[i] = m with
+                    {
+                        Killed = m.Killed + n, Wounded = m.Wounded - n, DiedOfWounds = m.DiedOfWounds + n,
+                        TransportDeaths = m.TransportDeaths + (cohort.Origin == "transport" ? n : 0),
+                        BaseDeaths = m.BaseDeaths + (cohort.Origin == "base" ? n : 0),
+                        OccupationDeaths = m.OccupationDeaths + (cohort.Origin == "occupation" ? n : 0),
+                        MarchDeaths = m.MarchDeaths + (cohort.Origin == "march" ? n : 0),
+                        NonCombatDeaths = m.NonCombatDeaths + (cohort.Origin == "attrition" ? n : 0),
+                        NavyDeaths = m.NavyDeaths + (cohort.Branch == MilitaryBranch.Navy ? n : 0),
+                        AirDeaths = m.AirDeaths + (cohort.Branch == MilitaryBranch.Air ? n : 0)
+                    };
+                }
+            }
             return history with
             {
-                ServiceDeaths = history.ServiceDeaths + n,
-                Injured = history.Injured - n,
-                FrontMonths = FrontReports.Reclassify(history.FrontMonths, cohort),
-                Strategy = council with
-                {
-                    Members = [.. council.Members.Select(m => m.Country != cohort.CountryId ? m : m with
-                {
-                    Killed = m.Killed + n, Wounded = m.Wounded - n, DiedOfWounds = m.DiedOfWounds + n,
-                    TransportDeaths = m.TransportDeaths + (cohort.Origin == "transport" ? n : 0),
-                    BaseDeaths = m.BaseDeaths + (cohort.Origin == "base" ? n : 0),
-                    OccupationDeaths = m.OccupationDeaths + (cohort.Origin == "occupation" ? n : 0),
-                    MarchDeaths = m.MarchDeaths + (cohort.Origin == "march" ? n : 0),
-                    NonCombatDeaths = m.NonCombatDeaths + (cohort.Origin == "attrition" ? n : 0),
-                    NavyDeaths = m.NavyDeaths + (cohort.Branch == MilitaryBranch.Navy ? n : 0),
-                    AirDeaths = m.AirDeaths + (cohort.Branch == MilitaryBranch.Air ? n : 0)
-                })]
-                }
+                ServiceDeaths = history.ServiceDeaths + total,
+                Injured = history.Injured - total,
+                FrontMonths = FrontReports.Reclassify(history.FrontMonths, deaths[episode]),
+                Strategy = council with { Members = members.MoveToImmutable() }
             };
         }
+
         var wars = state.Disputes.ToBuilder();
         foreach (var (index, war) in state.Disputes.Index())
         {
-            if ((war.ActiveWarId ?? war.Id) == cohort.WarId)
-                wars[index] = war with { Chronicle = Reclassify(war.Chronicle) };
-            else if (war.EarlierWars?.Any(e => e.Id == cohort.WarId) == true)
-                wars[index] = war with
-                {
-                    EarlierWars = [.. war.EarlierWars.Value.Select(e => e.Id != cohort.WarId ?
-                    e : e with { Chronicle = Reclassify(e.Chronicle) })]
-                };
+            var active = war.ActiveWarId ?? war.Id;
+            if (deaths.Contains(active))
+                wars[index] = war with { Chronicle = Reclassify(war.Chronicle, active) };
+            if (war.EarlierWars is not { } prior) continue;
+            ImmutableArray<PreviousConflictEpisode>.Builder? updated = null;
+            foreach (var (i, earlier) in prior.Index())
+            {
+                if (earlier.Id == active || !deaths.Contains(earlier.Id)) continue;
+                updated ??= prior.ToBuilder();
+                updated[i] = earlier with { Chronicle = Reclassify(earlier.Chronicle, earlier.Id) };
+            }
+            if (updated != null) wars[index] = wars[index] with { EarlierWars = updated.MoveToImmutable() };
         }
-        return state with
-        {
-            Disputes = wars.ToImmutable(),
-            ServiceDeathsByResidence = residents.SetItem(cohort.ResidentRegionId,
-            residents.GetValueOrDefault(cohort.ResidentRegionId) + n)
-        };
+        return state with { Disputes = wars.MoveToImmutable(), ServiceDeathsByResidence = residents };
     }
 
     private SecurityState BaseAndFieldLosses(SecurityState state, DateOnly date, List<CrewClaim> claims)

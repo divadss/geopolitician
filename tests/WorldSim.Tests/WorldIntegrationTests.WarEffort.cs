@@ -102,4 +102,50 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, next.ServiceLosses!.Value[0].Recovering);
         Assert.Same(next, ConflictRecoveryCalendar.AdvanceServiceRecovery(next, governments, date, events));
     }
+
+    [Fact]
+    public void HospitalReportsOnTheSameDayStayWithTheirOriginalEpisodeAndMonth()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var month = new DateOnly(date.Year, date.Month, 1);
+        var prior = month.AddMonths(-1);
+        var member = DelegateFor("USA", "USA");
+        ConflictHistory History(int wounded, DateOnly on) => new(on, on, "Combat", 10, 10, 1, 1, 50, 50, 20, [], [], Injured: wounded)
+        {
+            Strategy = new(on, [member with { Wounded = wounded }], []),
+            FrontMonths = [new(on, "line", "A", Wounded: wounded, Critical: wounded), new(on, "other", "B")]
+        };
+        var previous = new PreviousConflictEpisode("previous", prior, true, month.AddDays(-1), "Peace", [], History(4, prior));
+        var war = new DisputeState("war", "war", "USA", "RUS", "", "", 0, 0, month, null, null, "", [],
+            Chronicle: History(5, month), ActiveWarId: "current", EarlierWars: [previous]);
+        var injury = new ServiceRecoveryCohort("one", "USA", "home", MilitaryBranch.Land, date, 1, 0, 0, 0, "critical",
+            WarId: "current", Origin: "transport", Battle: "line", InjuryMonth: month);
+        var later = injury with { CauseId = "later", DueOn = date.AddDays(1), Personnel = 2 };
+        var state = world.Security! with
+        {
+            Disputes = [war],
+            ServiceDeathsByResidence = null,
+            ServiceLosses = [new("USA", MilitaryBranch.Land, 9, date, 0, 9, 9)],
+            ServiceRecovery = [injury, later,
+                injury with { CauseId = "old", WarId = "previous", InjuryMonth = prior, Personnel = 4, DueOn = date.AddDays(-1) },
+                injury with { CauseId = "two", Origin = "march", Personnel = 2 }]
+        };
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = ConflictRecoveryCalendar.AdvanceServiceRecovery(state, world.Countries.ToDictionary(c => c.Id), date, events);
+        var current = next.Disputes[0].Chronicle!;
+        var archived = next.Disputes[0].EarlierWars!.Value[0].Chronicle!;
+        Assert.Equal(3, current.ServiceDeaths);
+        Assert.Equal(2, current.Injured);
+        Assert.Equal(1, current.Strategy!.Members[0].TransportDeaths);
+        Assert.Equal(2, current.Strategy.Members[0].MarchDeaths);
+        Assert.Equal(3, current.FrontMonths!.Value[0].DiedOfWounds);
+        Assert.Equal(0, current.FrontMonths.Value[1].DiedOfWounds);
+        Assert.Equal(4, archived.ServiceDeaths);
+        Assert.Equal(0, archived.FrontMonths!.Value[0].Critical);
+        Assert.Equal(7, next.ServiceDeathsByResidence!["home"]);
+        Assert.Equal(later, Assert.Single(next.ServiceRecovery!.Value));
+        Assert.Equal(["one-died", "old-died", "two-died"], events.Select(e => e.Id));
+        Assert.Equal(5, war.Chronicle!.FrontMonths!.Value[0].Critical);
+    }
 }

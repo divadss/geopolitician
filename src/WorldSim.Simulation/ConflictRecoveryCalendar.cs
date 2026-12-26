@@ -501,6 +501,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var remaining = ImmutableArray.CreateBuilder<ServiceRecoveryCohort>(cohorts.Length - 1);
         remaining.AddRange(cohorts.AsSpan(0, firstDue));
         ImmutableArray<VeteranBenefitCohort>.Builder? benefits = null;
+        List<ServiceRecoveryCohort>? fatalities = null;
         foreach (var cohort in cohorts.AsSpan()[firstDue..])
         {
             if (cohort.DueOn > date)
@@ -518,7 +519,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     Recovering = old.Recovering - cohort.Personnel,
                     LastRecordedOn = date
                 };
-                state = RecordLateDeaths(state, cohort);
+                (fatalities ??= []).Add(cohort);
                 events.Add(new(cohort.CauseId + "-died", "military_hospital_deaths", date, cohort.CountryId,
                     cohort.ResidentRegionId, "Died of wounds", cohort.Personnel.ToString(System.Globalization.CultureInfo.InvariantCulture), cohort.CauseId));
                 continue;
@@ -573,6 +574,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 FormattableString.Invariant($"{returning:N0} returned to military service and {discharged:N0} returned to civilian life."),
                 cohort.CauseId));
         }
+        if (fatalities != null) state = RecordLateDeaths(state, fatalities);
         return state with
         {
             Defense = [.. state.Defense.Select(item => forces[item.CountryId])],
