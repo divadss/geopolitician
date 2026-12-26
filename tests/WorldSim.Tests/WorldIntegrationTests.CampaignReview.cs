@@ -55,23 +55,28 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void NavalSupportRechecksTheRegisterAndTheHostForLongVoyages()
+    public void NavalSupportRequiresTheCurrentHostForPatrolsLandingsAndLongVoyages()
     {
         var date = Scenario.Start;
         var site = new Station("port", "A", "coast", "B", MilitaryBranch.Navy, 100, 40, 0,
             .9, "Active", false, 0, 0, 0, 50, []);
         var agreement = new StationAgreement("A", "B", "coast", date, date.AddDays(1), "Test", null, 50, 0);
-        var register = new StationRegister([site, site with { Country = "other" },
+        var register = new StationRegister([site, site with { Country = "other" }, site with { Condition = 0 },
             site with { Permanent = 0 }, site with { Branch = MilitaryBranch.Air }], [agreement], []);
         var day = new MovementDay(Scenario, new([], []), new Dictionary<string, CountryState>(), date, null, null);
-        Assert.Equal(site, Assert.Single(day.NavalSites(register, "A")));
-        Assert.True(MovementDay.NavalAccess(register, site, date, matchHost: true));
-        Assert.False(MovementDay.NavalAccess(register, site, agreement.Until, matchHost: true));
+        Assert.Equal(site, Assert.Single(day.NavalSites(register, "A", date)));
+        Assert.Empty(day.NavalSites(register, "A", agreement.Until));
+        Assert.Empty(day.NavalSites(register, "other", date));
+        var controllers = new Dictionary<string, string> { ["coast"] = "C" };
+        Assert.Empty(MovementDay.NavalAccess(register, controllers, date));
         var revised = register with { Sites = [site with { Host = "C" }] };
-        var other = Assert.Single(day.NavalSites(revised, "A"));
-        Assert.True(MovementDay.NavalAccess(revised, other, date, matchHost: false));
-        Assert.False(MovementDay.NavalAccess(revised, other, date, matchHost: true));
-        Assert.Empty(day.NavalSites(revised, "other"));
+        Assert.Empty(day.NavalSites(revised, "A", date));
+        var renewed = revised with { Agreements = [agreement with { Host = "C" }] };
+        Assert.Equal("C", Assert.Single(day.NavalSites(renewed, "A", date)).Host);
+        Assert.Equal("C", Assert.Single(MovementDay.NavalAccess(renewed, controllers, date)["A"]).Host);
+        var home = revised with { Sites = [site with { Country = "C", Host = "C" }], Agreements = [] };
+        Assert.Single(day.NavalSites(home, "C", date));
+        Assert.Empty(MovementDay.NavalAccess(home, new Dictionary<string, string> { ["coast"] = "B" }, date));
     }
 
     [Fact]

@@ -36,11 +36,9 @@ internal sealed partial class OverseasCalendar
     {
         var leg = _routes!.SailingDistance(origin, coast);
         if (leg < 1200 || day.Security.Stations is not { } register) return leg;
-        foreach (var station in day.NavalSites(register, id))
+        foreach (var station in day.NavalSites(register, id, date))
         {
-            if (station.Condition < .5 || station.Region == origin || station.Region == coast ||
-                day.Controllers.GetValueOrDefault(station.Region, station.Host) != station.Host ||
-                !MovementDay.NavalAccess(register, station, date, matchHost: true)) continue;
+            if (station.Condition < .5 || station.Region == origin || station.Region == coast) continue;
             leg = Math.Min(leg, Math.Max(_routes.SailingDistance(origin, station.Region),
                 _routes.SailingDistance(station.Region, coast)));
         }

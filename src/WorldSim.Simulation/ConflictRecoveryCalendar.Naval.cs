@@ -66,6 +66,8 @@ internal sealed partial class ConflictRecoveryCalendar
         var sides = wars.Select(w => (War: w, Fleets: WarProduction.Participants(w)
             .Where(id => index.ContainsKey(id) && _portsByCountry.ContainsKey(id)).ToArray())).ToArray();
         var assignments = sides.SelectMany(w => w.Fleets).ToLookup(id => id);
+        var access = state.Stations is { } register
+            ? MovementDay.NavalAccess(register, ArmyFormations.Controllers(state), date) : null;
         var pressure = new Dictionary<string, PatrolPressure>();
         foreach (var (war, members) in sides)
         {
@@ -92,14 +94,12 @@ internal sealed partial class ConflictRecoveryCalendar
                 var own = Fleet(actor);
                 var enemy = Fleet(target);
                 var enemyForce = forces[index[target]];
-                var bases = (state.Stations?.Sites ?? []).Where(s => s.Country == actor && s.Host != actor &&
-                        s.Branch == MilitaryBranch.Navy && s.Condition > 0 && s.Permanent + s.Temporary > 0 &&
-                        (state.Stations?.Agreements ?? []).Any(a => a.Guest == actor && a.Region == s.Region &&
-                            a.Allows(MilitaryBranch.Navy, date))).Select(s => s.Region).Distinct().ToArray();
+                var bases = access?.GetValueOrDefault(actor);
                 double Distance(CivilTerminal t)
                 {
                     var km = HomeDistance(actor, t.RegionId);
-                    foreach (var origin in bases) km = Math.Min(km, _patrolRoutes.SailingDistance(origin, t.RegionId));
+                    foreach (var site in bases ?? [])
+                        if (site.Host != actor) km = Math.Min(km, _patrolRoutes.SailingDistance(site.Region, t.RegionId));
                     return km;
                 }
                 var port = _portsByCountry[target].MinBy(t => Distance(t) + (t.SmallLanding ? 2500 : 0) -

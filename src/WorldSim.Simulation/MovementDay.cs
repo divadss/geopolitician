@@ -43,27 +43,33 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return result;
     }
 
-    private StationRegister? navalRegister;
-    private Dictionary<string, Station[]>? navalSites;
-    internal Station[] NavalSites(StationRegister? register, string country)
+    private sealed record NavalIndex(StationRegister Register, DateOnly On, Dictionary<string, Station[]> Sites);
+    private NavalIndex? navalIndex;
+    internal Station[] NavalSites(StationRegister? register, string country, DateOnly on)
     {
         if (register == null) return [];
-        if (!ReferenceEquals(register, navalRegister))
+        var index = Volatile.Read(ref navalIndex);
+        if (index == null || !ReferenceEquals(register, index.Register) || index.On != on)
         {
-            navalSites = register.Sites.Where(s => s.Branch == MilitaryBranch.Navy && s.Permanent + s.Temporary > 0)
-                .GroupBy(s => s.Country).ToDictionary(g => g.Key, g => g.ToArray());
-            navalRegister = register;
+            index = new(register, on, NavalAccess(register, Controllers, on));
+            Volatile.Write(ref navalIndex, index);
         }
-        return navalSites!.GetValueOrDefault(country) ?? [];
+        return index.Sites.GetValueOrDefault(country) ?? [];
     }
 
-    internal static bool NavalAccess(StationRegister register, Station site, DateOnly on, bool matchHost)
+    // A treaty with a former host gives no access under the new administration.
+    // Check eligibility once for the register, then use it for all fronts and raids.
+    internal static Dictionary<string, Station[]> NavalAccess(StationRegister register,
+        IReadOnlyDictionary<string, string> controllers, DateOnly on)
     {
-        if (site.Host == site.Country) return true;
+        var permits = new HashSet<(string Guest, string Host, string Region)>();
         foreach (var agreement in register.Agreements)
-            if (agreement.Guest == site.Country && (!matchHost || agreement.Host == site.Host) &&
-                agreement.Region == site.Region && agreement.Allows(MilitaryBranch.Navy, on)) return true;
-        return false;
+            if (agreement.Allows(MilitaryBranch.Navy, on))
+                permits.Add((agreement.Guest, agreement.Host, agreement.Region));
+        return register.Sites.Where(s => s.Branch == MilitaryBranch.Navy && s.Condition > 0 &&
+                s.Permanent + s.Temporary > 0 && controllers.GetValueOrDefault(s.Region, s.Host) == s.Host &&
+                (s.Host == s.Country || permits.Contains((s.Country, s.Host, s.Region))))
+            .GroupBy(s => s.Country).ToDictionary(g => g.Key, g => g.ToArray());
     }
 
     internal JointLogistics Joint { get; } = new();

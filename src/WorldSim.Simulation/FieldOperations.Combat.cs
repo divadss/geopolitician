@@ -227,9 +227,8 @@ internal sealed partial class FieldOperations
                 {
                     var km = routes.Distance(hubs[id], battle.RegionId);
                     var station = false;
-                    foreach (var site in day.NavalSites(security.Stations, id))
-                        if (site.Condition > 0 && routes.Distance(site.Region, battle.RegionId) < 1600 &&
-                            MovementDay.NavalAccess(security.Stations!, site, date, matchHost: false))
+                    foreach (var site in day.NavalSites(security.Stations, id, date))
+                        if (routes.Distance(site.Region, battle.RegionId) < 1600)
                         {
                             station = true;
                             break;
