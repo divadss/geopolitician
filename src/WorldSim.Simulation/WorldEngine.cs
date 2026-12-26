@@ -1217,8 +1217,7 @@ public sealed partial class WorldEngine
                 plan = plan with
                 {
                     CivilFunding = plan.CivilFunding * (1 + politics.Services) *
-                        (politics.Congress != null ? FederalPolitics.Funding(politics.Congress) :
-                            politics.PartiesDetail?.Pact.Budget == "Provisional" ? .97 : 1),
+                        LegislativeConsent.Spending(politics, state.Countries[index].Institutions?.Government),
                     FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers) *
                         NationalPlanning.TransferFactor(state.Countries[index]),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)

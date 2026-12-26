@@ -183,6 +183,13 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var history = war.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
         var prior = history.Strategy;
         var surrender = war.Surrender?.SignedOn == date;
+        // A recorded unanimous vote can arrive between two strategy reviews.
+        // Lock it in before the next monthly negotiation overwrites the vote.
+        if (!surrender && prior is { Accepted: false } && Unanimous(war, history, prior))
+        {
+            var signed = Sign(prior, date);
+            return war with { Chronicle = history with { Strategy = signed } };
+        }
         // Territorial campaigns convene their own councils. Keep a reproducible
         // cadence across saves and catch up if a review was missed during a pause.
         var routine = date.Day == 1;
@@ -593,12 +600,20 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         .08 * civilians + .08 * finances + .05 * supply + .05 * instability + .05 * stalled;
 
 
+    private static bool Unanimous(DisputeState war, ConflictHistory history, WarStrategy council) =>
+        history is { ConsentA: 100, ConsentB: 100, Rounds: >= 2 } &&
+        council.Members.Any(m => m.Country == war.SideA && m.Left == null && m.OpenToPeace) &&
+        council.Members.Any(m => m.Country == war.SideB && m.Left == null && m.OpenToPeace) &&
+        history.Factions.All(f => f.Support < 15 || f.Consent >= 40) && CoalitionSettlement.Approved(war);
+
+    private static WarStrategy Sign(WarStrategy council, DateOnly date) =>
+        council with { Accepted = true, AcceptedOn = date, FrozenSince = null };
+
     internal static WarStrategy Bargain(DisputeState war, ConflictHistory history, WarStrategy council,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, double incident = 1)
     {
         if (council.Accepted) return council;
-        if (history is { ConsentA: 100, ConsentB: 100, Rounds: >= 2 } && CoalitionSettlement.Approved(war))
-            return council with { Accepted = true, AcceptedOn = history.LastContact ?? date, FrozenSince = null };
+        if (Unanimous(war, history, council)) return Sign(council, date);
         var active = council.Members.Where(m => m.Left == null).ToArray();
         var a = active.Single(p => p.Country == war.SideA);
         var b = active.Single(p => p.Country == war.SideB);

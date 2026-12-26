@@ -259,7 +259,8 @@ internal sealed class CivilTransportNetwork
                     foregoneReceipts = (usual.Value - amount) * binding.ReferencePriceMillionsUsd;
                     cause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/terminal_route_shortfall/{connection.Traffic}/{connection.FromTerminalId}/{connection.ToTerminalId}");
                     if (binding.InlandBuyer != null) cause += "/" + binding.Route;
-                    if (priorFood != null) cause += FormattableString.Invariant($"/reserve/{_reserveRound}");
+                    if (priorFood != null)
+                        cause += _reserveRound == 1 ? "/reserve" : FormattableString.Invariant($"/reserve/{_reserveRound}");
                     _events.Add(new(cause, "terminal_route_shortfall", _date, _network._countryIds[binding.To],
                         terminal.RegionId, "Terminal restriction cuts route throughput",
                         FormattableString.Invariant($"The connection handled {amount:N2} instead of {normal[binding.Route]:N2} {Unit(traffic)} under its usual terminal limits."),

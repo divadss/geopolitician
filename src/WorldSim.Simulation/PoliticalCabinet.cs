@@ -76,7 +76,10 @@ internal sealed partial class PoliticalMonth
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
         // a legislature. Already enacted measures can continue to take effect.
-        var mandate = state.Institutions?.Government?.Suspended != true && (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
+        var order = institutions.Government;
+        var charter = order?.Charter ?? country.Charter;
+        var mandate = order?.Suspended != true && order is not { NewConstitution: true, PartyTerms: 0 } &&
+            (assembly?.Caretaker != true || assembly.Confidence != null) && (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
             state.ElectionCycle is not ({ SuspendedOn: not null } or { ReviewOn: not null } or { RerunOrderedOn: not null });
         var council = assembly is null || !assembly.Seats.Keys.Any(id => parties.Any(p => p.Id == id));
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
@@ -140,7 +143,37 @@ internal sealed partial class PoliticalMonth
                     vote.Assent = !opposed;
                     bill = bill with { Review = assent };
                 }
-                if (vote.Passed && country.Id == "IRN" && power.Regime == "Clerical republic")
+                else if (vote.Passed && !council && charter != null && charter.Procedure.Assent != AssentRule.Formal)
+                {
+                    var reconsidered = bill.Review == "Returned for reconsideration";
+                    var head = InstitutionalReview.President(state, order);
+                    var review = charter.Procedure.Assent;
+                    var agenda = parties.FirstOrDefault(p => p.Id == head)?.Program;
+                    var weakensChecks = bill.Title == "Executive powers" && bill.Direction > 0;
+                    var legalChallenge = weakensChecks && axes.ExecutiveChecks > 55 &&
+                        Draw("constitutional court/" + bill.Title) < axes.ExecutiveChecks / 125;
+                    var against = reconsidered || (review == AssentRule.Judicial ? legalChallenge :
+                        agenda != null ? bill.Sponsor != head &&
+                            (bill.Direction < 0 ? 100 - Position(agenda, bill.Title) : Position(agenda, bill.Title)) < 36 :
+                        review == AssentRule.Absolute && bill.Title == "Electoral safeguards" && bill.Direction > 0 &&
+                            power.ReformPressure < 50);
+                    var decision = LegislativeConsent.Assent(review, against, vote.Yes, vote.Total, upper,
+                        system.UpperSeats, reconsidered);
+                    if (decision == "Returned for reconsideration")
+                    {
+                        bills[i] = bill with { Review = decision, Assent = false, Yes = vote.Yes, Total = vote.Total, UpperYes = upper };
+                        Record(bill.Title, decision, true);
+                        continue;
+                    }
+                    vote.Assent = !against;
+                    vote.Passed = decision is "Assented" or "Veto overridden";
+                    if (against)
+                    {
+                        bill = bill with { Review = decision };
+                        Record(bill.Title, decision, true);
+                    }
+                }
+                if (vote.Passed && charter?.Procedure.GuardianReview == true)
                 {
                     var review = ConstitutionalReview(bill, power, yes, total, Draw("review/" + bill.Title),
                         Draw("mediation/" + bill.Title));
@@ -188,7 +221,9 @@ internal sealed partial class PoliticalMonth
                 var reform = bill.Title is "Electoral safeguards" or "Executive powers";
                 if (reform && institutions.Transition != null) continue;
                 var minister = cabinet[bill.Title switch { "Social insurance" or "Healthcare" or "Housing" => 1, "Public investment" or "Education" => 3, "Tax reform" or "Payroll relief" => 0, "Cooperation" or "Trade" => 4, _ => 2 }];
-                var step = Math.Min(1 - bill.Implementation, (prior?.Direction is { } honeymoon && honeymoon.Term == state.GovernmentTerm &&
+                var pace = order?.Influence is { } balance ? .72 + .46 * balance.Capacity : 1;
+                if (order?.Legislature?.Appropriations == "Shutdown") pace *= .5;
+                var step = Math.Min(1 - bill.Implementation, pace * (prior?.Direction is { } honeymoon && honeymoon.Term == state.GovernmentTerm &&
                     honeymoon.Party == Incumbent && honeymoon.Distance > 0 && honeymoon.FirstHundred(date) ? 1 + .45 * honeymoon.Power : 1) * (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
                     * (.6 + minister.Integrity / 250) * (1 - .5 * (economy.Funding?.Stress ?? 0)));
                 Implement(bill, step);

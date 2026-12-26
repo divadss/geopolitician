@@ -84,8 +84,24 @@ internal static class CharterDraft
             ExecutiveModel.AssemblyPresident => 55,
             _ => Math.Clamp(executive + 12, 60, 90)
         };
-        return new(model, head, (int)Math.Round(strength), structure,
-            preserveCrown ? previous?.Crown ?? new(SuccessionLaw.FamilyCouncil, 50) : null);
+        var parliamentary = model is ExecutiveModel.Parliamentary or ExecutiveModel.Dual;
+        var replace = parliamentary && effectiveChecks > 55 && draw("constructive confidence") < .30;
+        var consent = religious ? AssentRule.Formal :
+            model == ExecutiveModel.Presidential ? effectiveChecks > 65 ? AssentRule.ThreeFifths : AssentRule.TwoThirds :
+            model == ExecutiveModel.Dual ? AssentRule.Majority :
+            effectiveChecks > 65 && head == HeadSelection.Parliament ? AssentRule.Judicial : AssentRule.Formal;
+        var dissolution = !parliamentary ? DissolutionRule.Fixed : replace || effectiveChecks > 58 ?
+            DissolutionRule.FailedConfidence : DissolutionRule.Discretionary;
+        return new ConstitutionalRules(model, head, (int)Math.Round(strength), structure,
+            preserveCrown ? previous?.Crown ?? new(SuccessionLaw.FamilyCouncil, 50) : null)
+        {
+            Articles = new(Assent: consent, Dissolution: dissolution, Constructive: replace,
+                AppropriationMonths: model == ExecutiveModel.Presidential && effectiveChecks >= 55 &&
+                    draw("appropriation limits") < .25 ? 2 : null,
+                GuardianReview: religious,
+                Deployment: model == ExecutiveModel.Directory || religious ? WarApproval.Council :
+                    effectiveChecks > 62 ? WarApproval.Prior : effectiveChecks < 25 ? WarApproval.Executive : WarApproval.Review)
+        };
     }
 
     internal static ElectionSettlement Elections(CountryState country, ConstitutionalRules charter,

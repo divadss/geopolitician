@@ -9,7 +9,7 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false);
 
-internal static class RegimeCalendar
+internal static partial class RegimeCalendar
 {
     internal static double WorkCapacity(CountryState c) => c.Institutions?.Government switch
     {
@@ -76,7 +76,7 @@ internal static class RegimeCalendar
         return new ReviewMonth(def, c, signals, date, seed, events).Run();
     }
 
-    private sealed class ReviewMonth(CountryDefinition def, CountryState country, PoliticalSignals input,
+    private sealed partial class ReviewMonth(CountryDefinition def, CountryState country, PoliticalSignals input,
         DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
     {
         private RegimeState g = country.Institutions!.Government ?? Opening(def, date);
@@ -225,6 +225,8 @@ internal static class RegimeCalendar
                     Record("Change in political rights", "regime_transition");
                 }
             }
+            if (!replaced && !drafting) Investiture();
+            if (!replaced && !drafting) Legislature();
             var life = result.Politics!;
             var balance = life.Power;
             var authority = g.Authority;
@@ -446,6 +448,8 @@ internal static class RegimeCalendar
                 Presidency = null,
                 Elections = null,
                 Influence = null,
+                Indirect = null,
+                Legislature = null,
                 SecurityLoyalty = junta ? 69 : 48,
                 ArmyLoyalty = junta ? 68 : 46,
                 SuppressedParty = null,
@@ -511,6 +515,8 @@ internal static class RegimeCalendar
                 Charter = rules,
                 Elections = settlement,
                 Presidency = null,
+                Indirect = null,
+                Legislature = null,
                 PartyTerms = 0,
                 GoverningParty = null
             };
@@ -671,10 +677,10 @@ internal static class RegimeCalendar
             }
             if (g.Democracy && g.Resilience > 58 && !defection && result.ElectionCycle != null)
             {
-                if (result.NextElection > date.AddMonths(3) && g.StrikeMonths >= 2)
+                if (result.NextElection > date.AddMonths(3) && g.StrikeMonths >= 2 &&
+                    LegislativeConsent.MayDissolve(result, date, result.Assembly?.ConfidenceLostOn != null))
                 {
-                    result = result with { NextElection = date.AddMonths(3) };
-                    g = g with { Cooldown = 9 };
+                    CallElection(3);
                     Record("Early elections after protests");
                 }
                 return;

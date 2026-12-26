@@ -111,7 +111,9 @@ internal sealed class PublicInvestmentModel
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
-            if (government.Politics?.PartiesDetail?.Pact.Budget == "Provisional") remainingUsd *= .8;
+            if (government.Institutions?.Government?.Legislature?.Appropriations == "Shutdown") remainingUsd *= .55;
+            else if (government.Politics?.PartiesDetail?.Pact.Budget == "Provisional" ||
+                government.Institutions?.Government?.Legislature?.Appropriations == "Continuing resolution") remainingUsd *= .8;
             remainingUsd *= 1 - (reviews?.GetValueOrDefault(government.Id)?.ProjectCut ?? 0);
             if (budget is { BorrowingLimit: not null, PaymentArrears: > 0 })
                 remainingUsd = Math.Min(remainingUsd, Math.Max(0, budget.Balance + budget.Cash) / rate);

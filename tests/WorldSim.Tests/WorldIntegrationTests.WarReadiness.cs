@@ -119,6 +119,17 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void WarReadinessReplacesActualConsumptionDuringLimitedOperations()
+    {
+        Assert.Equal(0, WarProduction.ReplacementPressure(10000, 0, 0));
+        Assert.Equal(0, WarProduction.ReplacementPressure(0, 0, 1));
+        Assert.True(WarProduction.ReplacementPressure(10000, 0, 2) > 0);
+        Assert.True(WarProduction.ReplacementPressure(10000, 100, 0) >
+            WarProduction.ReplacementPressure(50000, 100, 0));
+        Assert.Equal(.12, WarProduction.ReplacementPressure(10000, 9500, 20));
+    }
+
+    [Fact]
     public void WarReadinessCampaignUsesDailyWorldAndSurvivesReload()
     {
         var engine = new WorldEngine(Scenario with { EventSeed = 17 });

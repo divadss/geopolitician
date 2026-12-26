@@ -132,7 +132,11 @@ internal static class WarProduction
             var rivals = roles[id].SelectMany(WarProduction.Participants).Distinct()
                 .Count(other => roles[id].Any(w => w.Opposes(id, other)));
             var risk = pressure * Unit(rivals / 5d + (f.Approaches?.Interdiction ?? 0));
-            var book = Produce(f, scenario.Security!, date, old, demand, pressure, losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
+            // Replacements are ordered as soon as equipment is used. Even a
+            // limited engagement can consume stocks before the next council.
+            var replacement = ReplacementPressure(f.ActivePersonnel ?? 0, engaged, sorties);
+            var book = Produce(f, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
+                losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
             var dissent = roles[id].Select(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id))
                 .OfType<WarMandate>().Select(m => Unit((m.Primary.Priority - m.Support) / 100) *
                     Unit(m.MilitaryStrain / 100 + .35)).DefaultIfEmpty().Max();
@@ -141,6 +145,9 @@ internal static class WarProduction
         }
         return state with { Defense = forces.MoveToImmutable() };
     }
+
+    internal static double ReplacementPressure(int active, double engaged, double sorties) =>
+        active > 0 ? Math.Clamp((engaged + 12 * sorties) / active, 0, .12) : 0;
 
     internal static WarReadiness Produce(DefenseState f, SecurityDefinition rules, DateOnly date, WarReadiness old,
         WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0, HeavyRounds? requested = null, EconomicLinks? economy = null)
