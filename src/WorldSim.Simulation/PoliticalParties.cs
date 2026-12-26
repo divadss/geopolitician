@@ -8,10 +8,7 @@ internal sealed partial class PoliticalMonth
 {
     private string? Incumbent => IncumbentId(state);
     internal static string? IncumbentId(CountryState government) =>
-        government.Institutions?.Government?.GoverningParty is { } elected ? elected :
-        government.Id == "VEN" && government.ExecutiveCycle?.Officeholder.Name == "Hugo Chávez" ? "VE8" :
-        government.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
-            government.ExecutiveCycle?.Officeholder.PartyId ?? government.LegislativeWinner?.PartyId;
+        InstitutionalReview.Cabinet(government, government.Institutions?.Government);
 
     private PoliticalParty CreateParty(string id, AssemblyParty party, double share)
     {

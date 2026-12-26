@@ -49,7 +49,8 @@ public sealed partial class WorldEngine
                 .DefaultIfEmpty().Max() ?? 0;
             var defeated = localWar?.Battles.Any(b => b.ActiveDays > 0 && b.Score <= -99 &&
                 b.ClosedOn >= date.AddMonths(-1)) == true;
-            var challenger = c.Politics.Parties.Where(p => p.Id != PoliticalMonth.IncumbentId(c))
+            var incumbent = PoliticalMonth.IncumbentId(c);
+            var challenger = c.Politics.Parties.Where(p => p.Id != incumbent)
                 .MaxBy(p => p.Support)?.Id;
             var sponsor = movement?.Sponsor ?? armed?.Patron;
             var funds = (movement?.FundingUsd ?? 0) + (armed?.FundingUsd ?? 0);
@@ -70,7 +71,7 @@ public sealed partial class WorldEngine
                 if (opinion >= 15) refuge ??= id;
                 var aligned = neighbour.Politics?.Direction is { Power: > .45 } patron &&
                     c.Politics.Parties.FirstOrDefault(p => p.Id == challenger) is { } opposition &&
-                    patron.Platform.Distance(opposition.Program) < 14 && c.Politics.Direction is { } domestic &&
+                    patron.ForeignPolicy.Distance(opposition.Program) < 14 && c.Politics.Direction is { } domestic &&
                     patron.Platform.Distance(domestic.Platform) > 25;
                 if (sponsor != null || prior is not { Protest: >= 38 } || challenger == null || opinion > (aligned ? -12 : -35) ||
                     neighbour.Budget is not { Cash: > 0 } budget || policies?.GetValueOrDefault(id)?.Revisionism < 45 ||

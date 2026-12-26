@@ -24,6 +24,7 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
 
     public const string Dual = "Semi-presidential system";
 
+    public InstitutionalAuthority? Influence { get; init; }
     public ConstitutionalRules? Charter { get; init; }
     public ElectionSettlement? Elections { get; init; }
     public PresidentialMandate? Presidency { get; init; }

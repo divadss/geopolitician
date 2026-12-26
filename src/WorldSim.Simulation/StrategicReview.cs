@@ -50,7 +50,8 @@ internal static class StrategicReview
         var e = c.EconomyReport!;
         var d = c.Development!;
         var production = ProductionRisks.Close(c, opening, date, claims);
-        var program = c.Politics?.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(c))?.Program;
+        var program = c.Politics?.Direction?.ForeignPolicy ??
+            c.Politics?.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(c))?.Program;
         var alarm = 0d;
         var kept = commitments.Count(x => x.Decision == WarCoalition.Military);
         var broken = commitments.Count(x => x.Decision == CollectiveDefense.Declined);
@@ -81,7 +82,8 @@ internal static class StrategicReview
             Unit(.5 * production.Ownership + (program?.Market ?? 50) / 150),
             Unit(2 * (1 - d.Observation.Employment) + (program?.Welfare ?? 50) / 180),
             Unit(1 - (program?.Secularism ?? 50) / 100), Unit(c.Progress!.RegionalGap + (program?.Devolution ?? 50) / 200));
-        var pivot = c.Politics?.Direction is { Distance: > .16, Power: > .3 } direction && direction.Review(date);
+        var pivot = c.Politics?.Direction is { ForeignDistance: > .16, ForeignPower: > .3 } direction &&
+            direction.ForeignSince.AddMonths(1) == date;
         var proposed = c.Politics?.Direction?.Defence > .48 ? "Assertive" : groups.Defence > .46 && (program?.Defence ?? 50) > 62 ? "Assertive" :
             (program?.Openness ?? 50) < 34 ? "Isolation" : groups.Business > .4 ? "Commercial" : "Pragmatic";
         // Cabinets can change course, but a change in polling alone is not a new mandate.

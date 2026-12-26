@@ -59,7 +59,7 @@ internal static class StrategicDiplomacy
                     StrategicReview.Last(sponsor) is not { } policy || policy.Doctrine == "Isolation") continue;
                 var share = partner.Weight * (1 - NationalPlanning.Stress(sponsor.EconomyReport));
                 if (sponsor.Politics?.Direction is { } patron && client.Politics?.Direction is { } recipient)
-                    share *= Math.Clamp(1 + patron.Power * (.52 - patron.Platform.Distance(recipient.Platform) / 35), .45, 1.5);
+                    share *= Math.Clamp(1 + patron.ForeignPower * (.52 - patron.ForeignPolicy.Distance(recipient.ForeignPolicy) / 35), .45, 1.5);
                 if (share < .06) continue;
                 var effort = Math.Min(.025, share * .06);
                 if (best != null && best.Effort >= effort) continue;

@@ -193,7 +193,9 @@ internal static class RegimeCalendar
                         if (g.Form == "Monarchy" && g.Authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase))
                             g = g with
                             {
-                                Form = "Constitutional monarchy", Authority = "Constitutional monarchy", System = Parliamentary,
+                                Form = "Constitutional monarchy",
+                                Authority = "Constitutional monarchy",
+                                System = Parliamentary,
                                 Charter = g.Charter is { } monarchy
                                     ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(22, monarchy.HeadPower) } : null
                             };
@@ -215,7 +217,8 @@ internal static class RegimeCalendar
                         g = g with { Presidency = null };
                         result = result with
                         {
-                            NextElection = DateOnly.MaxValue, ElectionCycle = null,
+                            NextElection = DateOnly.MaxValue,
+                            ElectionCycle = null,
                             Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Confidence = null } : null
                         };
                     }
@@ -245,6 +248,15 @@ internal static class RegimeCalendar
                 MediaControl = Math.Max(balance.MediaControl, g.ElectoralBias * 2),
                 Contest = changed ? null : balance.Contest
             };
+            var influence = InstitutionalReview.Evaluate(result, institutions, g, input);
+            if (!first && !replaced && g.Influence?.Relationship != influence.Relationship)
+            {
+                if (influence.Relationship == ExecutiveRelationship.Cohabitation)
+                    Record("Cohabitation began", "constitutional_change");
+                else if (g.Influence?.Relationship == ExecutiveRelationship.Cohabitation)
+                    Record("Cohabitation ended", "constitutional_change");
+            }
+            g = g with { Influence = influence };
             if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
             return result with
             {
@@ -254,10 +266,13 @@ internal static class RegimeCalendar
                     Statutes = g.NewConstitution && !g.Suspended && (replaced || !original.NewConstitution)
                         ? (institutions.Statutes ?? new Statutes()) with
                         {
-                            Ballot = g.Elections?.Ballot, PendingBallot = null, RoyalInitiative = false,
+                            Ballot = g.Elections?.Ballot,
+                            PendingBallot = null,
+                            RoyalInitiative = false,
                             Council = g.Charter?.Executive == ExecutiveModel.Directory,
                             Rotation = g.Charter?.Executive == ExecutiveModel.Directory,
-                            Proposal = null, Introduced = null
+                            Proposal = null,
+                            Introduced = null
                         } : institutions.Statutes
                 },
                 Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement }
@@ -430,6 +445,7 @@ internal static class RegimeCalendar
                 GoverningParty = null,
                 Presidency = null,
                 Elections = null,
+                Influence = null,
                 SecurityLoyalty = junta ? 69 : 48,
                 ArmyLoyalty = junta ? 68 : 46,
                 SuppressedParty = null,
@@ -507,7 +523,12 @@ internal static class RegimeCalendar
                 ParliamentaryOffices = null,
                 Assembly = result.Assembly is { } chamber ? chamber with
                 {
-                    Cabinet = [], Caretaker = true, Confidence = null, Pending = null, Provisional = false, Ballots = null
+                    Cabinet = [],
+                    Caretaker = true,
+                    Confidence = null,
+                    Pending = null,
+                    Provisional = false,
+                    Ballots = null
                 } : null
             };
         }

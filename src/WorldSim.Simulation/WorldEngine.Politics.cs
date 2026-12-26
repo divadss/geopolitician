@@ -161,7 +161,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             succession = true;
             Record("Cabinet", governing.Name, true);
         }
-        presidential = originalCharter ? Negotiate(polls, power) : null;
+        presidential = suspended || snapshot != null ? null : Negotiate(polls, power);
         if (presidential != null)
         {
             var drag = presidential.Crisis ? 3 : presidential.MinorityMonths > 0 ? .55 : -.22;
