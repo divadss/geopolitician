@@ -103,8 +103,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(next, ConflictRecoveryCalendar.AdvanceServiceRecovery(next, governments, date, events));
     }
 
-    [Fact]
-    public void HospitalReportsOnTheSameDayStayWithTheirOriginalEpisodeAndMonth()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HospitalReportsOnTheSameDayStayWithTheirOriginalEpisodeAndMonth(bool previousStrategy)
     {
         var world = February.Value;
         var date = world.Date;
@@ -116,7 +118,9 @@ public sealed partial class WorldIntegrationTests
             Strategy = new(on, [member with { Wounded = wounded }], []),
             FrontMonths = [new(on, "line", "A", Wounded: wounded, Critical: wounded), new(on, "other", "B")]
         };
-        var previous = new PreviousConflictEpisode("previous", prior, true, month.AddDays(-1), "Peace", [], History(4, prior));
+        var old = History(4, prior);
+        var previous = new PreviousConflictEpisode("previous", prior, true, month.AddDays(-1), "Peace", [],
+            previousStrategy ? old : old with { Strategy = null });
         var war = new DisputeState("war", "war", "USA", "RUS", "", "", 0, 0, month, null, null, "", [],
             Chronicle: History(5, month), ActiveWarId: "current", EarlierWars: [previous]);
         var injury = new ServiceRecoveryCohort("one", "USA", "home", MilitaryBranch.Land, date, 1, 0, 0, 0, "critical",
@@ -142,6 +146,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(3, current.FrontMonths!.Value[0].DiedOfWounds);
         Assert.Equal(0, current.FrontMonths.Value[1].DiedOfWounds);
         Assert.Equal(4, archived.ServiceDeaths);
+        Assert.Equal(0, archived.Injured);
+        Assert.Equal(previousStrategy, archived.Strategy != null);
         Assert.Equal(0, archived.FrontMonths!.Value[0].Critical);
         Assert.Equal(7, next.ServiceDeathsByResidence!["home"]);
         Assert.Equal(later, Assert.Single(next.ServiceRecovery!.Value));

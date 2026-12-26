@@ -58,13 +58,16 @@ internal sealed partial class ConflictRecoveryCalendar
         var deaths = fatalities.ToLookup(c => c.WarId, StringComparer.Ordinal);
         ConflictHistory? Reclassify(ConflictHistory? history, string episode)
         {
-            if (history?.Strategy is not { } council) return history;
-            var members = council.Members.ToBuilder();
+            if (history is null) return null;
+            // ConflictEvolution records injuries and front months even when
+            // an episode has no joint strategy or national mandates.
+            var members = history.Strategy?.Members.ToBuilder();
             var total = 0L;
             foreach (var cohort in deaths[episode])
             {
                 var n = cohort.Personnel;
                 total += n;
+                if (members == null) continue;
                 for (var i = 0; i < members.Count; i++)
                 {
                     var m = members[i];
@@ -87,7 +90,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 ServiceDeaths = history.ServiceDeaths + total,
                 Injured = history.Injured - total,
                 FrontMonths = FrontReports.Reclassify(history.FrontMonths, deaths[episode]),
-                Strategy = council with { Members = members.MoveToImmutable() }
+                Strategy = history.Strategy is { } council ? council with { Members = members!.MoveToImmutable() } : null
             };
         }
 
