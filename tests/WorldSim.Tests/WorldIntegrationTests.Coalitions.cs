@@ -18,7 +18,8 @@ public sealed partial class WorldIntegrationTests
         var line = new FieldFront(date, "Advance", 20, 100, .4, .8, .1, .6, side, side,
             [new(.4, .5, 0, 0) { Hours = 4 }], .4, .1, .2);
         var contact = new BattleState("front", "area", host, start, 0, 22, 0, 0, [0],
-            LocalParties: new("C", "D")) { Line = line };
+            LocalParties: new("C", "D"))
+        { Line = line };
         var first = new WarPartner("C", "A", "A", start, "Agreement", false);
         var second = new WarPartner("D", "B", "B", start, "Agreement", false);
         var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, start, null, null, "", [contact],
