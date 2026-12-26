@@ -7,7 +7,8 @@ namespace WorldSim.Simulation;
 internal sealed partial class PowerMarket
 {
     private readonly Scenario _scenario;
-    private static readonly EnergyAtlas Atlas = EnergyAtlas.Load();
+    private static readonly EnergyAtlas OpeningAtlas = EnergyAtlas.Load();
+    private readonly EnergyAtlas Atlas = OpeningAtlas;
     private readonly Dictionary<(int Carrier, string Buyer), Route[]> _paths = [];
     private readonly Dictionary<string, int> _regions;
     private readonly Dictionary<string, int> _currency;
@@ -25,6 +26,7 @@ internal sealed partial class PowerMarket
     internal PowerMarket(Scenario scenario, PowerMarket network)
     {
         _scenario = scenario;
+        Atlas = network.Atlas;
         _regions = network._regions;
         _currency = network._currency;
         _borders = network._borders;
@@ -63,6 +65,7 @@ internal sealed partial class PowerMarket
             var b = owner[link.ToRegionId];
             if (a != b) _links.TryAdd((a, b), i);
         }
+        if (scenario.Successions.Length != 0) Atlas = InheritedAtlas(scenario, owner);
         BuildPaths();
         var sites = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
         // The shipping fee needs the position in this ordering for every quote.
@@ -117,6 +120,10 @@ internal sealed partial class PowerMarket
             Lines = child ? [] : b.Lines,
             LngImportCapacity = b.LngImportCapacity * share,
             LngExportCapacity = b.LngExportCapacity * share,
+            ReservoirTwh = b.ReservoirTwh * share,
+            Basins = b.Basins?.Select(x => new HydroBasin(x.Name, x.Opening * share, x.Inflow * share, x.Release * share,
+                x.Spill * share, x.Stored * share, x.Drought)).ToArray(),
+            GasSupportUsd = b.GasSupportUsd * share,
             Sectors = b.Sectors.Select(x => x * share).ToArray(),
             Generation = b.Generation * share,
             Demand = b.Demand * share,

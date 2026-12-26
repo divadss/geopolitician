@@ -95,7 +95,8 @@ internal static class AssemblyCalendar
         var law = definition.ElectionLaw!;
         var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true,
             legislativeSupport: legislativeSupport);
-        var available = seats.Where(pair => !profile.Parties[pair.Key].Unaffiliated)
+        var available = seats.Where(pair => pair.Value > 0 && !PoliticalBallots.Vacant(pair.Key) &&
+                profile.Parties.GetValueOrDefault(pair.Key)?.Unaffiliated == false)
             .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToArray();
         ElectionCandidate Candidate(string id)
         {
@@ -110,27 +111,43 @@ internal static class AssemblyCalendar
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber);
         if (winner is not null && law.FormsGovernment && !provisional)
         {
-            var majority = seats.Values.Sum() / 2 + 1;
-            var historical = state.Politics is null ? profile.Results.GetValueOrDefault(poll.Year) : null;
-            var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
-            var modeled = historical?.Cabinet is null && confidence is null && definition.ModeledPolitics
-                ? ModeledConfidence(profile, assembly, available, majority) : null;
-            confidence ??= modeled;
-            var cabinet = modeled is not null ? [available[0]] : confidence is not null ? historical!.Cabinet!.ToArray() :
-                FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
-            var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
-            if (state.Politics is { } politics && politics.Parties.Any(p => p.Id == available[0]))
-                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id,
-                    (state.Institutions?.Government?.Charter ?? definition.Charter)?.Procedure.NegativeConfidence);
-            var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
-                appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
-                ? appointed
-                : poll.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
-            if (confidence is not null && (confidence.EffectiveOn is not { } effective || effective < takesOffice))
+            var majority = PoliticalBallots.Occupied(assembly) / 2 + 1;
+            if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted && seats.ContainsKey(p.Id)))
             {
-                confidence = confidence with { EffectiveOn = takesOffice };
+                var rules = state.Institutions?.Government?.Charter ?? definition.Charter;
+                var proposal = PoliticalBallots.Negotiate(politics, assembly, available, majority,
+                    rules?.Procedure.NegativeConfidence == true, PoliticalBallots.IndependentSeats(profile, assembly));
+                var takesOffice = poll.AddDays(Math.Min(proposal.Delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
+                var supported = proposal.Supported(majority, rules);
+                var confidence = proposal.Confidence is { } deal ? deal with { EffectiveOn = takesOffice } : null;
+                assembly = supported
+                    ? assembly with { Pending = new(takesOffice, proposal.Cabinet, Candidate(proposal.Cabinet[0]), confidence) }
+                    : assembly with
+                    {
+                        Pending = CaretakerMandate.Appointment(takesOffice),
+                        ConfidenceLostOn = poll
+                    };
             }
-            assembly = assembly with { Pending = new(takesOffice, cabinet, Candidate(cabinet[0]), confidence) };
+            else
+            {
+                var historical = state.Politics is null ? profile.Results.GetValueOrDefault(poll.Year) : null;
+                var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
+                var modeled = historical?.Cabinet is null && confidence is null && definition.ModeledPolitics
+                    ? ModeledConfidence(profile, assembly, available, majority) : null;
+                confidence ??= modeled;
+                var cabinet = modeled is not null ? [available[0]] : confidence is not null ? historical!.Cabinet!.ToArray() :
+                    FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
+                var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
+                var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
+                    appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
+                    ? appointed
+                    : poll.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
+                if (confidence is not null && (confidence.EffectiveOn is not { } effective || effective < takesOffice))
+                {
+                    confidence = confidence with { EffectiveOn = takesOffice };
+                }
+                assembly = assembly with { Pending = new(takesOffice, cabinet, Candidate(cabinet[0]), confidence) };
+            }
         }
 
         const string type = "general_election";
@@ -156,7 +173,8 @@ internal static class AssemblyCalendar
             nominee.Name == (state.ParliamentaryOffices?.HeadOfGovernment ?? state.NationalOffice)?.Name);
         state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, retain);
 
-        var explanation = appointment.Caretaker ? "An independent technocratic cabinet took office." : appointment.Parties.Count == 1
+        var explanation = appointment.Caretaker && appointment.Confidence == null ? "An interim cabinet took office pending a majority." :
+            appointment.Caretaker ? "An independent technocratic cabinet took office." : appointment.Parties.Count == 1
             ? $"{nominee.Party} formed a government."
             : $"{nominee.Party} formed a coalition government.";
         const string type = "cabinet_formed";

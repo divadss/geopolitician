@@ -204,11 +204,21 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 confirmed ? $"{power.Pillar} retained the existing seat allocation." : "A split in the leadership delayed confirmation.", true);
             power = power with { Stability = Score(power.Stability + (confirmed ? 2 : -7)) };
         }
+        var lost = assembly?.ConfidenceLostOn == date && state.Assembly?.ConfidenceLostOn != date;
+        string? failure = null;
+        if (lost)
+        {
+            failure = ElectionCalendar.EventId(date, "government_lost_confidence", country.Id);
+            events.Add(new(failure, "government_lost_confidence", date, country.Id, null, "Government loses confidence",
+                "The cabinet lost a confidence vote.", assembly?.Pending?.CauseId));
+            if (assembly?.Pending is { } appointment)
+                assembly = assembly with { Pending = appointment with { CauseId = failure } };
+        }
         if (callEarly)
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id), "early_election_called", date,
                 country.Id, null, "Early legislative election called",
-                assembly?.ConfidenceLostOn == date ? "The cabinet lost a confidence vote." : "The cabinet sought a new mandate.",
-                assembly?.ConfidenceLostOn == date ? events[^1].Id : null));
+                assembly?.ConfidenceLostOn != null ? "The cabinet lost a confidence vote." : "The cabinet sought a new mandate.",
+                failure));
         if (assembly?.Cabinet != state.Assembly?.Cabinet)
             cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];

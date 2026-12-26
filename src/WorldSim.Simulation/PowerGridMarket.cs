@@ -362,7 +362,7 @@ internal sealed partial class PowerMarket
                 else generation[i] = load[i];
             }
             else generation[i] = load[i];
-            if (!Atlas.Islands.Contains(region.Id)) continue;
+            if (!OpeningAtlas.Islands.Contains(region.Id)) continue;
             b.IslandShare += load[i];
             b.IslandGenerationShare += generation[i];
         }
@@ -374,7 +374,7 @@ internal sealed partial class PowerMarket
             var supply = generation.Sum() - b.IslandGenerationShare;
             for (var i = 0; i < regions.Length; i++)
             {
-                if (Atlas.Islands.Contains(regions[i].Id)) continue;
+                if (OpeningAtlas.Islands.Contains(regions[i].Id)) continue;
                 if (demand > 0) load[i] *= (1 - b.IslandShare) / demand;
                 if (supply > 0) generation[i] *= (1 - b.IslandGenerationShare) / supply;
             }
@@ -425,8 +425,8 @@ internal sealed partial class PowerMarket
         }
         var spill = Math.Max(0, pool - mainDemand);
         pool = Math.Min(pool, mainDemand);
-        var mainlandProduction = b.Country.Regions.Where(r => !Atlas.Islands.Contains(r.Id)).Sum(r => r.EnergyProduction);
-        var mainlandPlants = b.Plants.Where(p => !Atlas.Islands.Contains(p.Region)).Sum(p => p.Output);
+        var mainlandProduction = b.Country.Regions.Where(r => !OpeningAtlas.Islands.Contains(r.Id)).Sum(r => r.EnergyProduction);
+        var mainlandPlants = b.Plants.Where(p => !OpeningAtlas.Islands.Contains(p.Region)).Sum(p => p.Output);
         var regions = b.Country.Regions;
         var useWeight = regions.Sum(r => r.MonthlyOutputMillions);
         var population = regions.Sum(r => (double)r.Population);
@@ -456,7 +456,7 @@ internal sealed partial class PowerMarket
                 if (north >= 0) weights[north] += local;
                 adjustment = Math.Min(adjustment, west - local);
                 for (var j = 0; j < weights.Length; j++)
-                    if (j != north && !Atlas.Islands.Contains(regions[j].Id))
+                    if (j != north && !OpeningAtlas.Islands.Contains(regions[j].Id))
                         weights[j] *= Zone(regions[j].Id) == 1 ? 1 + adjustment / baseShare : 1 - (adjustment + local) / west;
             }
         }
@@ -470,7 +470,7 @@ internal sealed partial class PowerMarket
         {
             var r = regions[i];
             var weight = b.LoadWeights?[i] ?? (.48 * r.Population / population + .52 * r.MonthlyOutputMillions / useWeight);
-            var isolated = Atlas.Islands.Contains(r.Id);
+            var isolated = OpeningAtlas.Islands.Contains(r.Id);
             var share = b.GenerationWeights?[i] ?? weight;
             if (b.GenerationWeights == null && !isolated && mainlandProduction > 0)
                 share = .75 * weight + .25 * connected * r.EnergyProduction / mainlandProduction;
@@ -538,7 +538,7 @@ internal sealed partial class PowerMarket
         for (var i = 0; i < grid.Length; i++)
         {
             var g = grid[i];
-            if (Atlas.Islands.Contains(g.Region))
+            if (OpeningAtlas.Islands.Contains(g.Region))
             {
                 lost += g.Lost;
                 unserved += g.Unserved;

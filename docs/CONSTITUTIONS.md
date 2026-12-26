@@ -19,9 +19,19 @@ Srovnání zahrnuje 45 samostatných monarchií roku 2000 včetně Nepálu, Barb
 
 Po odluce zahájí nástupnický stát vlastní prozatímní správu. Přebírá správní kapacitu a použitelné zákony. Volební období, vládní strany, obsazení úřadů ani rozjednané návrhy původního státu nepřebírá. Při úplné změně ústavy se vyjednává rozložení moci podle velikosti stran, síly kontrol, regionů a podpory různých variant. Při zachování koruny se zachová i její nástupnické právo. Při zamítnutí návrhu je třeba znovu získat podporu.
 
+Odtržením regionu nezaniká jeho fyzické připojení. Dohoda zachycuje měsíční kapacitu společné hranice podle rozvoden na obou stranách. Izolovaným ostrovům takové vedení nevznikne. Přeshraniční vedení a potrubí přecházejí na stranu, která sousedí s odběratelem či dodavatelem. Pokud sousedí obě, používá se při chybějící přesné poloze přípojky podíl výchozího obyvatelstva. Stejnou měrou se rozdělí i rozestavěná kapacita a související smlouvy. Kapacita terminálů na zkapalněný plyn se dělí podle přístavů. Při obnovení hry se mapa regeneruje z historie hranic. Skutečné dodávky dál vyžadují nabídku, poptávku a přístup na trh.
+
 Zastupitelské období trvá v nově vyjednaných systémech tři až pět let. Velikost první volené komory po jmenované radě vychází z třetí odmocniny počtu oprávněných voličů. Varianta zákona zahrnuje volební metodu, uzavírací klauzuli a případné zastoupení regionů v horní komoře. Prezident může mít odlišnou délku mandátu a omezení počtu po sobě jdoucích období pro jednoho držitele. Strana může zůstat u moci s jiným držitelem. Hlasování do sněmovny a volba hlavy státu mají oddělené kalendáře. Mimořádná volba sněmovny nezkracuje prezidentské období.
 
 Výsledek hlasování se odvozuje z účasti a podpory v regionech. Po prvním ustavení parlamentu je pro nový kabinet potřeba dokončit koaliční jednání. Do té doby vláda vykonává pouze prozatímní správu. Zákazy kandidatur a změny volebního práva se ověřují k termínu hlasování.
+
+### Sestavení vlády
+
+Každá zastoupená připuštěná strana může zkusit sestavit kabinet. Mezi možnými partnery rozhoduje programová vzdálenost, důvěra, rivalita, společná kandidatura a spory minulé koalice. Před hlasováním se zkontroluje i vzájemná slučitelnost partnerů. Systém vybírá z návrhů s jedním nebo více členy. Pro každého pověřeného předsedu zkouší různé první partnery a další přibírá v pořadí podle blízkosti. Pro velké sněmovny tak nemusí procházet všechny podmnožiny stran.
+
+Hlasy nezávislých při jmenování nezaručují pozdější podporu rozpočtu. U dohody o vnější podpoře zůstává klub mimo vládu. Při negativním parlamentarismu se zvlášť posuzuje, jestli by se našla nadpoloviční většina **proti** návrhu. Zdržení hlasování nepřidává vládě mandáty. Na konstruktivní vyslovení nedůvěry je vždy třeba většina pro nástupce. Při neúspěšném jednání trvá prozatímní správa. Další pokus může uspět při změně důvěry nebo složení klubů. Předčasné volby vyžadují splnění ústavních podmínek.
+
+Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
 
 ## Skutečné rozdělení vlivu
 

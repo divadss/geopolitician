@@ -4,7 +4,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal static class PoliticalBallots
+internal static partial class PoliticalBallots
 {
     internal static bool Vacant(string id) => AssemblyState.Vacant(id);
 
@@ -42,10 +42,22 @@ internal static class PoliticalBallots
         var eligible = votes.Where(item => item.Value > 0 && item.Value >= cutoff).OrderBy(item => item.Key, StringComparer.Ordinal).ToArray();
         if (eligible.Length == 0 && votes.Count > 0) eligible = [votes.MaxBy(item => item.Value)];
         var result = initial ?? new(StringComparer.Ordinal);
-        for (var i = 0; i < seats && eligible.Length > 0; i++)
+        if (eligible.Length == 0 || seats <= 0) return result;
+        // Only the winner's quotient changes. Retain the original ordinal
+        // tie-break and first-award dictionary order used by later tallies.
+        var factor = sainte ? 2 : 1;
+        Span<double> quotients = eligible.Length <= 128 ? stackalloc double[eligible.Length] : new double[eligible.Length];
+        for (var i = 0; i < eligible.Length; i++)
+            quotients[i] = eligible[i].Value / (1 + factor * result.GetValueOrDefault(eligible[i].Key));
+        for (var seat = 0; seat < seats; seat++)
         {
-            var winner = eligible.MaxBy(item => item.Value / (1 + (sainte ? 2 : 1) * result.GetValueOrDefault(item.Key)));
-            result[winner.Key] = result.GetValueOrDefault(winner.Key) + 1;
+            var winner = 0;
+            for (var i = 1; i < quotients.Length; i++)
+                if (quotients[i] > quotients[winner]) winner = i;
+            var (key, votesForList) = eligible[winner];
+            var held = result.GetValueOrDefault(key) + 1;
+            result[key] = held;
+            quotients[winner] = votesForList / (1 + factor * held);
         }
         return result;
     }
@@ -229,93 +241,5 @@ internal static class PoliticalBallots
         var platform = parties.First(p => p.Id == from).Program;
         var target = parties.Where(p => weights.ContainsKey(p.Id)).MinBy(p => p.Program.Distance(platform))!;
         weights[target.Id] += votes;
-    }
-
-    internal static (string[] Cabinet, ConfidenceAgreement? Confidence, int Delay, bool Tolerated) Negotiate(
-        PoliticalLife life, AssemblyState chamber, string[] ranked, int majority, string? country = null, bool? negative = null)
-    {
-        var parties = life.Parties.ToDictionary(p => p.Id);
-        var eligible = ranked.Where(id => parties.TryGetValue(id, out var p) && p.Admitted &&
-            chamber.Seats.GetValueOrDefault(id) > 0).ToArray();
-        if (eligible.Length == 0) return ([ranked[0]], null, 42, false);
-        if (chamber.Seats[eligible[0]] >= majority) return ([eligible[0]], null, 1, false);
-
-        double Distance(string a, string b)
-        {
-            var first = parties[a].Program;
-            var other = parties[b].Program;
-            if (PoliticalDirection.Incompatible(parties[a], parties[b]) || Math.Abs(first.Liberties - other.Liberties) > 42) return 100;
-            var trust = life.PartiesDetail?.Trust(a, b) ?? life.Trust;
-            var rivalry = life.PartiesDetail?.Relations.FirstOrDefault(t =>
-                t.A == a && t.B == b || t.B == a && t.A == b)?.Rivalry ?? 0;
-            if (country == "JPN" && (a, b) is ("JP13", "JP33") or ("JP33", "JP13") && trust >= 25)
-                return Math.Max(0, first.Distance(other) - 12);
-            return first.Distance(other) + (50 - trust) / 4 + rivalry * .24 -
-                (ElectoralAlliances.Allied(parties[a], parties[b]) ? 7 : 0) -
-                (chamber.Cabinet?.Contains(a) == true && chamber.Cabinet.Contains(b) ? 3 : 0);
-        }
-
-        if (negative ?? Folketing.Negative(country))
-        {
-            // A party may tolerate a cabinet without voting for its budget.
-            foreach (var lead in eligible)
-            {
-                var allies = eligible.Where(id => id != lead && Distance(lead, id) <= 23)
-                    .OrderBy(id => Distance(lead, id)).ToArray();
-                var support = chamber.Seats[lead];
-                var pact = new List<string>();
-                foreach (var id in allies)
-                {
-                    if (support >= majority) break;
-                    pact.Add(id);
-                    support += chamber.Seats[id];
-                }
-                var against = eligible.Where(id => id != lead && Distance(lead, id) > 31).Sum(id => chamber.Seats[id]);
-                if (against >= majority || support < majority * .82) continue;
-                var cabinet = new List<string> { lead };
-                if (pact.Count > 1 && Distance(lead, pact[0]) < 12)
-                {
-                    cabinet.Add(pact[0]);
-                    pact.RemoveAt(0);
-                }
-                return ([.. cabinet], pact.Count == 0 ? null : new([.. pact], "Confidence and supply"), 12 + 3 * pact.Count, true);
-            }
-        }
-
-        // Try each formateur and first partner. Score the whole coalition, including
-        // mutual vetoes and bargaining costs. Avoid enumerating 2^N possibilities.
-        double best = double.MaxValue;
-        (string[], ConfidenceAgreement?, int, bool) outcome = ([eligible[0]], null, 42, false);
-        foreach (var leader in eligible)
-        {
-            var options = eligible.Where(id => id != leader && chamber.Seats[id] <= chamber.Seats[leader])
-                .OrderBy(id => Distance(leader, id) - .025 * chamber.Seats[id]).ToArray();
-            foreach (var first in options)
-            {
-                List<string> members = [leader];
-                var seats = chamber.Seats[leader];
-                double cost = 0;
-                foreach (var next in options.Prepend(first))
-                {
-                    if (members.Contains(next)) continue;
-                    var gap = members.Max(id => Distance(id, next));
-                    if (gap > 29) continue;
-                    cost += gap + 3;
-                    seats += chamber.Seats[next];
-                    if (seats < majority) { members.Add(next); continue; }
-                    var score = cost + 10d * (seats - majority) / majority - 12d * chamber.Seats[leader] / majority;
-                    if (score < best)
-                    {
-                        best = score;
-                        var outside = gap > 16;
-                        if (!outside) members.Add(next);
-                        outcome = ([.. members], outside ? new([next], "Negotiated parliamentary support") : null,
-                            Math.Clamp(6 + (int)(cost * 1.15) + members.Count * 4, 8, 85), false);
-                    }
-                    break;
-                }
-            }
-        }
-        return outcome;
     }
 }

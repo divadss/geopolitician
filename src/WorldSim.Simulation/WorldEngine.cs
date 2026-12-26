@@ -235,7 +235,7 @@ public sealed partial class WorldEngine
         bool IncludesChanges(Scenario s) => s.Countries.Length == state.Countries.Length &&
             (s.Security?.Sanctions?.Count(r => r.Id.StartsWith("measure-", StringComparison.Ordinal)) ?? 0) == measures.Length &&
             measures.All(x => s.Security!.Sanctions!.Value.Contains(x.Restriction)) &&
-            (states.Length == 0 || s.Countries.TakeLast(states.Length).Select(c => c.Id).SequenceEqual(states.Select(x => x.Id))) &&
+            SameTerritory(s.Successions, states) &&
             (state.Security?.AdditionalDisputes is not { } extra || extra.All(x => s.Security!.Disputes.Any(d => d.Id == x.Id)));
         if (IncludesChanges(_scenario)) return this;
         var cached = _successor;
@@ -245,6 +245,23 @@ public sealed partial class WorldEngine
         var scenario = _scenario.At(state);
         return _successor = new WorldEngine(scenario, _useSimd, _parameters, _fromYear,
             scenario.Countries == _scenario.Countries ? this : null);
+    }
+
+    // Restoring another branch can keep state IDs while changing the regions
+    // assigned to them, or the grid inherited on the day of independence.
+    private static bool SameTerritory(ImmutableArray<Independence> catalog, ImmutableArray<Independence> states)
+    {
+        if (catalog == states) return true;
+        if (catalog.Length != states.Length) return false;
+        for (var i = 0; i < states.Length; i++)
+        {
+            var a = catalog[i];
+            var b = states[i];
+            if (ReferenceEquals(a, b)) continue;
+            if (a.Id != b.Id || a.Parent != b.Parent || a.Name != b.Name || a.Flag != b.Flag ||
+                a.Since != b.Since || a.Terms != b.Terms || !a.Regions.SequenceEqual(b.Regions)) return false;
+        }
+        return true;
     }
 
     public bool CanRestore(WorldState state) => For(state).Matches(state);

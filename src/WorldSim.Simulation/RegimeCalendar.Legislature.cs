@@ -39,15 +39,21 @@ internal static partial class RegimeCalendar
                 result.Assembly.Pending != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
                 !LegislativeConsent.MayDissolve(result, date, result.Assembly.ConfidenceLostOn != null) ||
                 Draw("dissolution") >= Math.Min(.45, .05 * (current.StalledMonths - 5))) return;
+            if (result.NextElection <= date.AddMonths(2)) return;
             CallElection(2);
             Record("Chamber dissolved after deadlock", "constitutional_change");
         }
 
         private void CallElection(int months)
         {
+            var poll = date.AddMonths(months);
+            if (poll >= result.NextElection) return;
+            events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id),
+                "early_election_called", date, country.Id, null, "Early legislative election called",
+                FormattableString.Invariant($"The chamber set a poll for {poll:yyyy-MM-dd}."), null));
             result = result with
             {
-                NextElection = date.AddMonths(months),
+                NextElection = poll,
                 ElectionCycle = result.ElectionCycle! with { EarlyElectionCalledOn = date }
             };
             g = g with

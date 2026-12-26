@@ -1,0 +1,206 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal readonly record struct CabinetOffer(string[] Cabinet, ConfidenceAgreement? Confidence,
+    int Delay, int Votes, int Abstentions, bool Tolerated)
+{
+    internal bool Supported(int majority, ConstitutionalRules? rules) =>
+        Cabinet.Length != 0 && LegislativeConsent.CanReplace(rules, Votes >= majority, Tolerated);
+
+    internal static CabinetOffer Failed => new([], null, 42, 0, 0, false);
+}
+
+internal static partial class PoliticalBallots
+{
+    // An unaffiliated seat can vote on investiture without becoming a member
+    // of the coalition or promising to back the entire programme.
+    internal static int IndependentSeats(AssemblyDefinition? profile, AssemblyState house) =>
+        profile == null ? 0 : house.Seats.Where(x => !Vacant(x.Key) &&
+            profile.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true).Sum(x => x.Value);
+
+    internal static CabinetOffer Negotiate(PoliticalLife life, AssemblyState chamber, string[] ranked, int majority,
+        bool negative = false, int independents = 0, string? requiredLeader = null)
+    {
+        if (ranked.Length == 0) return CabinetOffer.Failed;
+        var parties = life.Parties.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        var eligible = ranked.Where(id => parties.TryGetValue(id, out var p) && p.Admitted &&
+            chamber.Seats.GetValueOrDefault(id) > 0).Distinct(StringComparer.Ordinal).ToArray();
+        var count = eligible.Length;
+        if (count == 0 || requiredLeader != null && !eligible.Contains(requiredLeader)) return CabinetOffer.Failed;
+        var total = Occupied(chamber);
+        var prior = chamber.Cabinet;
+        var details = life.PartiesDetail;
+        var election = chamber.Election.DayNumber >= life.AsOf.DayNumber - 1;
+        var caretaker = chamber.Caretaker || chamber.ConfidenceLostOn != null;
+        var disputes = caretaker ? 0 : details?.Pact.Disputes ?? 0;
+        var majorityParty = eligible.FirstOrDefault(id => chamber.Seats[id] >= majority);
+        if (majorityParty != null)
+        {
+            if (requiredLeader != null && requiredLeader != majorityParty) return CabinetOffer.Failed;
+            var continuity = !caretaker && prior is { Count: 1 } && prior[0] == majorityParty;
+            var swiftTransfer = life.System.Method is "Plurality" or "Alternative vote";
+            var delay = swiftTransfer ? continuity ? 1 : 3 :
+                (continuity ? 5 : 10) + Math.Min(12, count) + (int)Math.Round((100 - life.Trust) / 10);
+            return new([majorityParty], null, delay, chamber.Seats[majorityParty], 0, false);
+        }
+
+        // Resolve each pair once. The repeated formateur trials below only
+        // access compact local arrays, including after a long party history.
+        var index = new Dictionary<string, int>(count, StringComparer.Ordinal);
+        var caucus = new PoliticalParty[count];
+        var seats = new int[count];
+        var incumbent = new bool[count];
+        var support = new int[count];
+        int assigned = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var id = eligible[i];
+            index.Add(id, i);
+            caucus[i] = parties[id];
+            seats[i] = chamber.Seats[id];
+            assigned += seats[i];
+            incumbent[i] = !caretaker && prior?.Contains(id) == true;
+        }
+        independents = Math.Clamp(independents, 0, Math.Max(0, total - assigned));
+        var ties = new PartyTie?[count * count];
+        foreach (var tie in details?.Relations ?? [])
+            if (index.TryGetValue(tie.A, out var a) && index.TryGetValue(tie.B, out var b))
+                ties[a * count + b] = ties[b * count + a] = tie;
+        var gaps = new double[count * count];
+        var obstruction = Math.Clamp(1 - life.Trust / 100, 0, 1);
+        for (var i = 0; i < count; i++)
+        {
+            var p = caucus[i];
+            support[i] = (int)Math.Round(independents * Math.Clamp(.24 + .003 * p.Credibility +
+                .002 * life.Trust + .002 * p.Cohesion - .06 * obstruction, .25, .8));
+            for (var j = i + 1; j < count; j++)
+            {
+                var other = caucus[j];
+                var tie = ties[i * count + j];
+                var trust = tie?.Trust ?? (details == null ? life.Trust : 50);
+                var cooperation = incumbent[i] && incumbent[j] && trust >= 25;
+                var allied = ElectoralAlliances.Allied(p, other);
+                double distance;
+                if (PoliticalDirection.Incompatible(p, other) ||
+                    Math.Abs(p.Program.Liberties - other.Program.Liberties) > 42) distance = 100;
+                else distance = Math.Max(0, p.Program.Distance(other.Program) + (50 - trust) / 4 +
+                    (tie?.Rivalry ?? 0) * .24 - (allied ? 7 : 0) -
+                    (cooperation ? Math.Clamp(7 - 2 * disputes, -6, 7) : 0));
+                gaps[i * count + j] = gaps[j * count + i] = distance;
+            }
+        }
+
+        // Search all lead/first partner pairs. Incompatible members can veto
+        // one another. A failed trial must never install the plurality by default.
+        var best = double.MaxValue;
+        var answer = CabinetOffer.Failed;
+        var active = new int[count];
+        var nearest = new double[count];
+        var options = new int[count - 1];
+        var burden = Math.Min(14, (count - 2) * 2);
+        for (int lead = 0; lead < count; lead++)
+        {
+            if (requiredLeader != null && eligible[lead] != requiredLeader) continue;
+            var n = 0;
+            for (var i = 0; i < count; i++)
+            {
+                if (i == lead || requiredLeader == null && seats[i] > seats[lead]) continue;
+                var gap = gaps[lead * count + i];
+                if (gap > 33) continue;
+                nearest[i] = gap - .025 * seats[i];
+                var pos = n++;
+                while (pos > 0 && nearest[options[pos - 1]] > nearest[i])
+                {
+                    options[pos] = options[pos - 1];
+                    pos--;
+                }
+                options[pos] = i;
+            }
+            var electorate = seats[lead] + support[lead];
+            if (electorate >= majority)
+            {
+                var score = 11 + 12d * (majority - seats[lead]) / majority;
+                if (score < best)
+                {
+                    best = score;
+                    answer = new([eligible[lead]], null, 18 + burden, electorate, 0, false);
+                }
+                continue;
+            }
+            for (var first = 0; first < Math.Max(1, n); first++)
+            {
+                var members = 1;
+                active[0] = lead;
+                var votes = electorate;
+                double cost = 0;
+                for (var step = -1; step < n; step++)
+                {
+                    if (step == first) continue;
+                    if (negative && votes * 5 >= majority * 3 && votes < majority)
+                    {
+                        var abstentions = 0;
+                        for (var i = 0; i < count; i++)
+                        {
+                            if (active.AsSpan(0, members).Contains(i)) continue;
+                            if (gaps[lead * count + i] <= 30) abstentions += seats[i];
+                        }
+                        if (total - votes - abstentions < majority)
+                        {
+                            var score = cost + 9 + 12d * (majority - votes) / majority -
+                                10d * seats[lead] / majority;
+                            if (score < best)
+                            {
+                                best = score;
+                                answer = new(Names(members), null, Days(members, cost, true), votes, abstentions, true);
+                            }
+                        }
+                    }
+                    if (n == 0) break;
+                    var next = options[step < 0 ? first : step];
+                    var gap = 0d;
+                    for (int j = 0; j < members; j++) gap = Math.Max(gap, gaps[active[j] * count + next]);
+                    if (gap > 33) continue;
+                    if (gap > 29 && votes + seats[next] < majority) continue;
+                    cost += gap + 3;
+                    votes += seats[next];
+                    if (votes < majority)
+                    {
+                        active[members++] = next;
+                        continue;
+                    }
+                    var outside = gap > (negative ? 14 : 19);
+                    var price = cost + 10d * (votes - majority) / majority - 12d * seats[lead] / majority;
+                    if (price < best)
+                    {
+                        best = price;
+                        active[members] = next;
+                        answer = new(Names(outside ? members : members + 1),
+                            outside ? new([eligible[next]], "Negotiated parliamentary support") : null,
+                            Days(members + 1, cost, outside), votes, 0, false);
+                    }
+                    break;
+                }
+            }
+        }
+        return answer;
+
+        string[] Names(int length)
+        {
+            var names = new string[length];
+            for (var i = 0; i < length; i++) names[i] = eligible[active[i]];
+            return names;
+        }
+
+        int Days(int members, double cost, bool outside)
+        {
+            var continuing = !caretaker && prior?.Count == members;
+            for (int i = 0; continuing && i < members; i++) continuing &= incumbent[active[i]];
+            var delay = 4 + 5 * members + burden + 1.15 * cost + (outside ? 7 : 0) +
+                Math.Min(24, disputes * 4) + 10 * obstruction;
+            if (continuing) delay *= .75;
+            if (!election) delay *= .74;
+            return Math.Clamp((int)Math.Round(delay), 5, 180);
+        }
+    }
+}
