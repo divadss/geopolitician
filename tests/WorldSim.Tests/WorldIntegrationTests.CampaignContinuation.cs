@@ -154,17 +154,28 @@ public sealed partial class WorldIntegrationTests
         // grant no rights and consume none of the lead country's staff.
         var foreign = prior with
         {
-            Id = "foreign", RegionId = "PK-PB", Administrator = "PAK", LocalParties = new("IND", "PAK"),
+            Id = "foreign",
+            RegionId = "PK-PB",
+            Administrator = "PAK",
+            LocalParties = new("IND", "PAK"),
             ClosedOn = date.AddDays(-2)
         };
         var paused = foreign with
         {
-            Id = "paused", RegionId = "IN-PB", Administrator = "IND", ClosedOn = null,
-            CeasefireUntil = date.AddDays(10), Score = 0
+            Id = "paused",
+            RegionId = "IN-PB",
+            Administrator = "IND",
+            ClosedOn = null,
+            CeasefireUntil = date.AddDays(10),
+            Score = 0
         };
         var other = paused with
         {
-            Id = "active", RegionId = "PK-SD", Administrator = "PAK", OpenedOn = date, ActiveDays = 0,
+            Id = "active",
+            RegionId = "PK-SD",
+            Administrator = "PAK",
+            OpenedOn = date,
+            ActiveDays = 0,
             CeasefireUntil = null
         };
         var joint = war with
@@ -177,8 +188,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(5, advance.Battles.Length);
         Assert.Equal(next.Battles[1].RegionId, advance.Battles[^1].RegionId);
         Assert.Equal(next.Battles[1].Id, advance.Battles[^1].Id);
-        var bound = joint with { Battles = joint.Battles.Add(paused with
-            { Id = "own", RegionId = "IQ-BA", Administrator = "IRQ", LocalParties = null }) };
+        var bound = joint with
+        {
+            Battles = joint.Battles.Add(paused with
+            { Id = "own", RegionId = "IQ-BA", Administrator = "IRQ", LocalParties = null })
+        };
         Assert.Same(bound, Review(bound, state with { Disputes = [bound] }));
         Assert.False(FieldOperations.ReviewAfterBattle(joint with
         {
