@@ -55,6 +55,27 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void OccupiedPortsAreUnavailableToPatrolsUntilControlReturns()
+    {
+        var pier = new CivilTerminal("pier", "Pier", "port", "coast", 0, 0, new(1, 1, 1));
+        var second = pier with { Id = "south", RegionId = "south" };
+        var third = pier with { Id = "island", RegionId = "island" };
+        var ports = new Dictionary<string, CivilTerminal[]> { ["A"] = [pier, second], ["B"] = [third] };
+        var controls = new Dictionary<string, string> { ["coast"] = "B" };
+        var held = ConflictRecoveryCalendar.ControlledPorts(ports, controls);
+        Assert.Equal(second, Assert.Single(held["A"]));
+        Assert.Same(ports["B"], held["B"]);
+        controls["island"] = "A";
+        controls["south"] = "B";
+        held = ConflictRecoveryCalendar.ControlledPorts(ports, controls);
+        Assert.Empty(held["A"]);
+        Assert.Empty(held["B"]);
+        controls.Clear();
+        Assert.Same(ports, ConflictRecoveryCalendar.ControlledPorts(ports, controls));
+        Assert.Equal([pier, second], ports["A"]);
+    }
+
+    [Fact]
     public void NavalSupportRequiresTheCurrentHostForPatrolsLandingsAndLongVoyages()
     {
         var date = Scenario.Start;

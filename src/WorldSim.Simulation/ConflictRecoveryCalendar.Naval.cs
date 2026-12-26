@@ -11,14 +11,40 @@ internal sealed partial class ConflictRecoveryCalendar
     // Only fixed home ports contribute to these minima. Foreign access is checked weekly.
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Actor, string Region), double> homeDistances = new();
 
-    private double HomeDistance(string actor, string region) =>
-        homeDistances.GetOrAdd((actor, region), static (key, self) =>
+    private double HomeDistance(string actor, string region, CivilTerminal[] ports)
+    {
+        // The permanent cache assumes every national port is still available.
+        if (!ReferenceEquals(ports, _portsByCountry[actor]))
+        {
+            var nearest = double.PositiveInfinity;
+            foreach (var port in ports)
+                nearest = Math.Min(nearest, _patrolRoutes!.SailingDistance(port.RegionId, region));
+            return nearest;
+        }
+        return homeDistances.GetOrAdd((actor, region), static (key, self) =>
         {
             var km = double.PositiveInfinity;
             foreach (var port in self._portsByCountry[key.Actor])
                 km = Math.Min(km, self._patrolRoutes!.SailingDistance(port.RegionId, key.Region));
             return km;
         }, this);
+    }
+
+    internal static IReadOnlyDictionary<string, CivilTerminal[]> ControlledPorts(
+        IReadOnlyDictionary<string, CivilTerminal[]> ports, IReadOnlyDictionary<string, string> controllers)
+    {
+        if (controllers.Count == 0) return ports;
+        Dictionary<string, CivilTerminal[]>? changed = null;
+        foreach (var (country, terminals) in ports)
+            foreach (var terminal in terminals)
+            {
+                if (controllers.GetValueOrDefault(terminal.RegionId, country) == country) continue;
+                changed ??= new(ports, StringComparer.Ordinal);
+                changed[country] = terminals.Where(t => controllers.GetValueOrDefault(t.RegionId, country) == country).ToArray();
+                break;
+            }
+        return changed ?? ports;
+    }
 
     private static Dictionary<string, CivilTerminal[]> Ports(Scenario scenario)
     {
@@ -63,26 +89,29 @@ internal sealed partial class ConflictRecoveryCalendar
             !(w.Battles.Any(b => b.ClosedOn == null) && w.Battles.Where(b => b.ClosedOn == null)
                 .All(b => b.CeasefireUntil >= date))).ToArray();
         if (_patrolRoutes == null) return state;
-        var sides = wars.Select(w => (War: w, Fleets: WarProduction.Participants(w)
-            .Where(id => index.ContainsKey(id) && _portsByCountry.ContainsKey(id)).ToArray())).ToArray();
-        var assignments = sides.SelectMany(w => w.Fleets).ToLookup(id => id);
+        var controllers = ArmyFormations.Controllers(state);
+        var home = ControlledPorts(_portsByCountry, controllers);
         var access = state.Stations is { } register
-            ? MovementDay.NavalAccess(register, ArmyFormations.Controllers(state), date) : null;
+            ? MovementDay.NavalAccess(register, controllers, date) : null;
+        var sides = wars.Select(w => (War: w, Fleets: WarProduction.Participants(w)
+            .Where(id => index.ContainsKey(id) && home.TryGetValue(id, out var ports) &&
+                (ports.Length > 0 || access?.ContainsKey(id) == true)).ToArray())).ToArray();
+        var assignments = sides.SelectMany(w => w.Fleets).ToLookup(id => id);
         var pressure = new Dictionary<string, PatrolPressure>();
         foreach (var (war, members) in sides)
         {
             foreach (var actor in members)
             {
                 if (actor == war.Initiator && war.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support") continue;
-                var enemies = members.Where(id => war.Opposes(actor, id)).ToArray();
+                var enemies = members.Where(id => home[id].Length > 0 && war.Opposes(actor, id)).ToArray();
                 if (enemies.Length == 0) continue;
                 // One patrol assignment per belligerent and war per week.
                 var pick = RandomEventCalendar.Sample(scenario.EventSeed, date, war.Id, "patrol/" + actor);
                 var principal = enemies.FirstOrDefault(e => e == war.SideA || e == war.SideB);
                 // Coastal forces cannot spend their screen on a remote treaty member
                 // while fighting the adjacent principal in their home waters.
-                var local = principal != null && _portsByCountry[principal].Any(b =>
-                    HomeDistance(actor, b.RegionId) < 1600);
+                var local = principal != null && home[principal].Any(b =>
+                    HomeDistance(actor, b.RegionId, home[actor]) < 1600);
                 Raid(actor, local ? principal! : enemies[(int)(pick * enemies.Length)]);
             }
             void Raid(string actor, string target)
@@ -97,14 +126,15 @@ internal sealed partial class ConflictRecoveryCalendar
                 var bases = access?.GetValueOrDefault(actor);
                 double Distance(CivilTerminal t)
                 {
-                    var km = HomeDistance(actor, t.RegionId);
+                    var km = HomeDistance(actor, t.RegionId, home[actor]);
                     foreach (var site in bases ?? [])
                         if (site.Host != actor) km = Math.Min(km, _patrolRoutes.SailingDistance(site.Region, t.RegionId));
                     return km;
                 }
-                var port = _portsByCountry[target].MinBy(t => Distance(t) + (t.SmallLanding ? 2500 : 0) -
+                var port = home[target].MinBy(t => Distance(t) + (t.SmallLanding ? 2500 : 0) -
                     75 * Math.Log(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy))!;
                 var km = Distance(port);
+                if (!double.IsFinite(km)) return;
                 var nearby = km < 1600;
                 var limited = nearby && war.Chronicle?.Strategy?.Scale == "Limited war" &&
                     war.Battles.Any(b => b.ClosedOn == null && !b.Suspended) ? .12 : 0;
@@ -153,7 +183,7 @@ internal sealed partial class ConflictRecoveryCalendar
             if (!_portsByCountry.TryGetValue(force.CountryId, out var ports) ||
                 force.Approaches == null && !ports.Any(t => pressure.ContainsKey(t.Id))) continue;
             var risks = ImmutableArray.CreateBuilder<PortHazard>();
-            var sweep = Fleet(force.CountryId).Sweep / Math.Max(1, ports.Count(p => pressure.ContainsKey(p.Id) ||
+            var sweep = Fleet(force.CountryId).Sweep / Math.Max(1, home[force.CountryId].Count(p => pressure.ContainsKey(p.Id) ||
                 force.Approaches?.Ports?.Any(t => t.Terminal == p.Id && t.Mines > 0) == true));
             long lost = 0;
             foreach (var t in ports)
@@ -161,7 +191,10 @@ internal sealed partial class ConflictRecoveryCalendar
                 var prior = force.Approaches?.Ports?.FirstOrDefault(p => p.Terminal == t.Id);
                 var p = pressure.GetValueOrDefault(t.Id);
                 if (prior == null && p == default) continue;
-                var next = Approaches(date, prior == null ? null : new(date, prior.Mines, prior.Interdiction), p.Mines, sweep, p.Threat);
+                // Old minefields persist after occupation. The former owner
+                // cannot send sweepers into a port it no longer controls.
+                var held = controllers.GetValueOrDefault(t.RegionId, force.CountryId) == force.CountryId;
+                var next = Approaches(date, prior == null ? null : new(date, prior.Mines, prior.Interdiction), p.Mines, held ? sweep : 0, p.Threat);
                 var traffic = shipping?.Ports.FirstOrDefault(q => q.TerminalId == t.Id)?.Handled ?? 0;
                 // Carrying capacity in tonnes inferred from observed traffic. No traffic, no convoy losses.
                 var capacity = Math.Max(prior?.MerchantTons ?? 0, traffic * 10000);
