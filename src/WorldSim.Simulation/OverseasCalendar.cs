@@ -80,6 +80,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
             disputes = [.. disputes.Select(d =>
             {
+                if (CeasefireNegotiations.General(d, security.CeasefireOffers, date)) return d;
                 var advance = PortAdvance(d, security, date, events, busy);
                 return advance.Campaign?.PortBattle != null ? advance : Expedition(advance, security, controllers, date, events);
             })];
@@ -1250,7 +1251,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
 
     public ImmutableArray<DisputeState> Contact(ImmutableArray<DisputeState> disputes,
         Dictionary<string, DefenseState> forces, DateOnly date, HashSet<string> active,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<CeasefireOffer>? ceasefires = null)
     {
         if (!disputes.Any(d => d.Campaign != null && (d.PeaceOn == null || d.PeaceOn == date))) return disputes;
         var result = disputes.ToBuilder();
@@ -1286,7 +1287,11 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             {
                 foreach (var (index, d) in group)
                 {
-                    if (d.PeaceOn != null || WarStrategyCalendar.Paused(d)) { result[index] = d with { Campaign = d.Campaign! with { Engaged = [] } }; continue; }
+                    if (d.PeaceOn != null || WarStrategyCalendar.Paused(d) || CeasefireNegotiations.General(d, ceasefires, date))
+                    {
+                        result[index] = d with { Campaign = d.Campaign! with { Engaged = [] } };
+                        continue;
+                    }
                     var landed = d.Battles.Any(b => b.Id == c.LandingBattle && !b.Suspended && b.ActiveDays > 0 &&
                         b.ClosedOn == null && b.CeasefireUntil == null) &&
                         c.Initiators.Any(id => forces[id].Composition is { } roster && ArmyFormations.For(roster)
@@ -1356,6 +1361,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             }
             var defending = c.Allies.Append(c.Defender).Where(available.ContainsKey).Where(id => !busy.Contains(id)).ToArray();
             var candidates = group.Where(x => x.Item.PeaceOn == null && !WarStrategyCalendar.Paused(x.Item) &&
+                !CeasefireNegotiations.General(x.Item, ceasefires, date) &&
                 !((x.Item.Campaign?.Theatre != null || x.Item.Chronicle?.Strategy?.Accepted == true) && x.Item.Chronicle is { } process &&
                   ConflictEvolution.Approved(process) && CoalitionSettlement.Approved(x.Item))).Select(x => (x.Index,
                 Present: x.Item.Members().Where(p => p.Ally == x.Item.Initiator).Select(p => p.CountryId)

@@ -23,6 +23,10 @@ public sealed partial class WorldIntegrationTests
         Assert.NotEqual(0, areas.FrontRegion(target with { Region = "forests" }));
         Assert.Equal(0, areas.FrontRegion(target with { Region = "south" }));
         Assert.Equal(0, areas.FrontRegion(target with { Region = "west" }));
+        Assert.False(areas.UnderCeasefire(target));
+        Assert.True(areas.UnderCeasefire(target with { Region = "west" }));
+        Assert.False(areas.UnderCeasefire(target with { Region = "west", Position = new("origin", "west", .99) }));
+        Assert.True(areas.UnderCeasefire(target with { Region = "west", Position = new("origin", "west", 1) }));
         Assert.Equal(0, areas.FrontRegion(target with { Position = new("origin", "port", .99) }));
         Assert.Equal(areas.FrontRegion(target), areas.FrontRegion(target with { Position = new("origin", "port", 1) }));
     }

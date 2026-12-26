@@ -163,29 +163,47 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         if (_paused == null)
         {
             _paused = [];
+            ILookup<string, DisputeState>? operating = null;
+            bool Halted(DisputeState war) => WarStrategyCalendar.Paused(war) || war.Surrender != null ||
+                CeasefireNegotiations.General(war, state.CeasefireOffers, date);
+            void Hold(OverseasCampaign expedition, string id)
+            {
+                _withdrawn ??= [];
+                _withdrawn.Add((id, expedition.Id));
+                foreach (var order in expedition.Commands ?? [])
+                    if (order.Dispatch != null) _withdrawn.Add((id, order.Dispatch));
+            }
             foreach (var war in state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null))
             {
-                var paused = WarStrategyCalendar.Paused(war) || war.Surrender != null;
+                var paused = Halted(war);
                 if (!paused && war.Chronicle?.Strategy is { } strategy)
                     foreach (var member in strategy.Members)
                     {
                         if (member.Left != null || member.Consent is not { Permitted: false }) continue;
                         _withdrawn ??= [];
-                        if (war.Campaign is { } expedition)
-                        {
-                            _withdrawn.Add((member.Country, expedition.Id));
-                            foreach (var order in expedition.Commands ?? [])
-                                if (order.Dispatch != null) _withdrawn.Add((member.Country, order.Dispatch));
-                        }
+                        if (war.Campaign is { } expedition) Hold(expedition, member.Country);
                         foreach (var front in war.Battles)
                             if (front.ClosedOn == null && front.Administrator != member.Country)
                                 _withdrawn.Add((member.Country, front.Id));
                     }
-                if (paused && war.Campaign != null)
+                if (paused && war.Campaign is { } campaignAtRest)
                 {
-                    _paused.Add(war.Campaign.Id);
-                    foreach (var o in war.Campaign.Commands ?? [])
-                        if (o.Dispatch != null) _paused.Add(o.Dispatch);
+                    // A shared fleet can serve several independent wars. An
+                    // agreement in one cannot ground every other signatory.
+                    operating ??= state.Disputes.Where(w => w.Campaign != null && w.WarSince != null &&
+                        w.PeaceOn == null && !Halted(w)).ToLookup(w => w.Campaign!.Id);
+                    var ongoing = operating[campaignAtRest.Id];
+                    if (!ongoing.Any())
+                    {
+                        _paused.Add(campaignAtRest.Id);
+                        foreach (var o in campaignAtRest.Commands ?? [])
+                            if (o.Dispatch != null) _paused.Add(o.Dispatch);
+                    }
+                    else
+                    {
+                        foreach (var country in campaignAtRest.Initiators.Concat(campaignAtRest.Allies).Append(campaignAtRest.Defender))
+                            if (war.Involves(country) && !ongoing.Any(w => w.Involves(country))) Hold(campaignAtRest, country);
+                    }
                 }
                 foreach (var battle in war.Battles)
                     if (battle.ClosedOn == null && (paused || battle.CeasefireUntil != null)) _paused.Add(battle.Id);

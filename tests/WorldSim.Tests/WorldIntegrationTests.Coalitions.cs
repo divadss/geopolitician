@@ -335,6 +335,45 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void FullCeasefireCoversNewDispatchesAndSeaContactOnlyWithinTheAgreedEpisode()
+    {
+        var date = Scenario.Start.AddDays(40);
+        var start = date.AddDays(-30);
+        var campaign = new OverseasCampaign("fleet", "B", ["A", "C"], [], ["A", "B"]) { Destination = "coast" };
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, start, null, null, "", [],
+            Initiator: "A", Campaign: campaign);
+        var offer = new CeasefireOffer(Guid.Empty, war.Id, start, "A", "B", 7, date.AddDays(-2), date.AddDays(1),
+            date.AddDays(-1), true, date, date.AddDays(7), date);
+        Assert.False(CeasefireNegotiations.General(war, [offer], date.AddDays(-1)));
+        Assert.True(CeasefireNegotiations.General(war, [offer], date));
+        Assert.True(CeasefireNegotiations.General(war, [offer], date.AddDays(6)));
+        Assert.False(CeasefireNegotiations.General(war, [offer], date.AddDays(7)));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { RegionId = "coast" }], date));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { VoidedOn = date }], date));
+        Assert.False(CeasefireNegotiations.General(war, [offer with { ImplementedOn = null }], date));
+        Assert.False(CeasefireNegotiations.General(war with { WarSince = date }, [offer], date));
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var calendar = new OverseasCalendar(Scenario);
+        var next = calendar.Contact([war], [], date, [], events, [offer]);
+        Assert.Empty(next[0].Campaign!.Engaged);
+        Assert.Empty(events);
+
+        MovementDay Traffic(params DisputeState[] wars) => new(Scenario, new([], [.. wars], CeasefireOffers: [offer]),
+            new Dictionary<string, CountryState>(), date, null, null);
+        var paused = Traffic(war);
+        Assert.False(paused.CanDispatch(campaign, "A"));
+        Assert.False(paused.CanDispatch(campaign, "B"));
+        // The same shipping pool also serves a different, continuing war.
+        var other = war with { Id = "other", SideA = "C", Initiator = "C" };
+        foreach (var day in new[] { Traffic(war, other), Traffic(other, war) })
+        {
+            Assert.False(day.CanDispatch(campaign, "A"));
+            Assert.True(day.CanDispatch(campaign, "C"));
+            Assert.True(day.CanDispatch(campaign, "B"));
+        }
+    }
+
+    [Fact]
     public void SeparateArmisticeEndsOppositionAndPreservesTheOriginalCouncilVote()
     {
         var world = February.Value;

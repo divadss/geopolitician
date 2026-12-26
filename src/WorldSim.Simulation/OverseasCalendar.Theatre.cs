@@ -455,8 +455,8 @@ internal sealed partial class OverseasCalendar
         }
         return result.ToImmutable();
 
-        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
+        bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
             !WarStrategyCalendar.Paused(d) && d.Initiator != null &&
-            d.Campaign is { Destination: null, Operation: null };
+            d.Campaign is { Destination: null, Operation: null } && !CeasefireNegotiations.General(d, state.CeasefireOffers, date);
     }
 }

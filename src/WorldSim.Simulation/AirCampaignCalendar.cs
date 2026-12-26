@@ -278,7 +278,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
     internal SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var wars = state.Disputes.Where(w => w.WarSince < date && w.PeaceOn == null && w.DomesticOpposition == null &&
-            !WarStrategyCalendar.Paused(w) && (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
+            !WarStrategyCalendar.Paused(w) && !CeasefireNegotiations.General(w, state.CeasefireOffers, date) &&
+            (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
             w.Campaign is { Engaged.Length: > 0 } ||
             // An air-only opening does not require a fictitious ground battle.
             w.Battles.Length == 0 && w.Surrender == null && w.WarSince <= date.AddDays(-7) &&
@@ -448,7 +449,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var goal = mandate?.Primary;
                 foreach (var c in known)
                 {
-                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) ||
+                    if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
                         mandate?.Consent is { Permitted: false } && _owners.GetValueOrDefault(c.Region) != id) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;

@@ -732,7 +732,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
             disputes = [.. disputes.Select(d =>
             {
-                if (!_disputes[d.Id].Modeled) return d;
+                if (!_disputes[d.Id].Modeled || CeasefireNegotiations.General(d, ceasefireOffers, date)) return d;
                 if (FieldOperations.NeedsApproach(d, date)) return _field.Approach(d, state, date, events, rear);
                 if (islandReview || date.Day == 1)
                 {
@@ -1086,7 +1086,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
-        if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events);
+        if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events, ceasefireOffers);
         var results = state with
         {
             Disputes = updatedDisputes,

@@ -30,16 +30,24 @@ internal sealed partial class AirCampaignCalendar
     {
         internal readonly HashSet<string> Fronts = [];
         internal readonly Dictionary<string, int> Regions = [];
+        private readonly HashSet<string>? ceasefires;
 
         internal BattleAreas(DisputeState war)
         {
             foreach (var b in war.Battles)
-                if (b.ClosedOn == null && b.CeasefireUntil == null)
+            {
+                if (b.ClosedOn != null) continue;
+                if (b.CeasefireUntil != null) (ceasefires ??= []).Add(b.RegionId);
+                else
                 {
                     Fronts.Add(b.Id);
                     Regions.TryAdd(b.RegionId, Regions.Count + 1);
                 }
+            }
         }
+
+        internal bool UnderCeasefire(AirContact contact) => ceasefires != null &&
+            contact.Position is not { Progress: < 1 } && ceasefires.Contains(contact.Region);
 
         // Zero means outside every active front. A ship's display region is
         // its destination even when the ship is still far out at sea.

@@ -8,6 +8,16 @@ internal static class CeasefireNegotiations
     private const string InEffect = "Negotiated ceasefire in effect";
     private const string Regional = "Negotiated regional ceasefire in effect";
 
+    // Applying a general agreement to today's battles is insufficient. New
+    // fronts and offshore campaigns may not have had a battle when it began.
+    internal static bool General(DisputeState war, ImmutableArray<CeasefireOffer>? offers, DateOnly date)
+    {
+        foreach (var offer in offers ?? [])
+            if (offer is { RegionId: null, Accepted: true, VoidedOn: null } &&
+                offer.ImplementedOn <= date && date < offer.EndsOn && offer.IsFor(war)) return true;
+        return false;
+    }
+
     public static WorldState Order(WorldState world, WorldCommand command)
     {
         if (world.Security is not { } security || command.Ceasefire is not { } order)

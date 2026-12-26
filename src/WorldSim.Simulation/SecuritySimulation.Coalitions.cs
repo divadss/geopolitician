@@ -134,7 +134,7 @@ internal sealed partial class SecuritySimulation
             members[war.SideB] = war.SideB;
             var regional = effort >= .6 && members.Count > 2;
             var restrictions = RestrictedBorders(war, regional, OverseasCalendar.IsMaritime(war));
-            if (restrictions == null) continue;
+            if (restrictions == null || CeasefireNegotiations.General(war, state.CeasefireOffers, date)) continue;
             var planned = _disputes[war.Id].Fronts.Select(f => f.RegionId).ToHashSet(StringComparer.Ordinal);
             var prior = war.Battles.Where(b => b.LocalParties != null)
                 .Select(b => BilateralDiplomacy.Key(b.LocalParties!.SideA, b.LocalParties.SideB)).ToHashSet();

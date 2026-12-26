@@ -16,7 +16,8 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var active = state.Disputes.Where(item => item.WarSince is not null && item.PeaceOn is null &&
-            item.DomesticOpposition is null && !WarStrategyCalendar.Paused(item) && (item.Battles.Any(CanBomb) ||
+            item.DomesticOpposition is null && !WarStrategyCalendar.Paused(item) &&
+            !CeasefireNegotiations.General(item, state.CeasefireOffers, date) && (item.Battles.Any(CanBomb) ||
                 item.Campaign is { Theatre: not null, Engaged.Length: > 0 } && item.Chronicle is { Days: >= 5 })).ToArray();
         if (active.Length == 0) return state;
         var controllers = ArmyFormations.Controllers(state);
