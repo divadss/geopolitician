@@ -1093,12 +1093,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             BattleUpdates = updates.DrainToImmutable(),
             FieldLogistics = traffic == null ? state.FieldLogistics : traffic.Logistics
         };
-        if (forces.Any(f => f.Deployment != null))
-        {
-            var accounts = new ForcePlanning.Accounts(results, date, traffic);
-            forces = [.. forces.Select(f => accounts.Close(f, _defense[f.CountryId].Logistics))];
-        }
-        detail.Next("combat.account");
         clock.Next("combat");
         detail.Next("other");
         return FinishDay(results with { Defense = forces });
@@ -1138,6 +1132,18 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var changes = new List<ServiceChange>();
             if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events, migration, changes, state, regions, civil?.Maritime);
             detail.Next("losses");
+            // Count survivors in tomorrow's deployment balance. The battle
+            // reports and transport already consumed still belong to today.
+            if (current.Defense.Any(f => f.Deployment != null))
+            {
+                var accounts = new ForcePlanning.Accounts(results, date, traffic);
+                current = current with
+                {
+                    Defense = [.. current.Defense.Select(f => accounts.Close(f, _defense[f.CountryId].Logistics,
+                        defense[f.CountryId].Composition))]
+                };
+            }
+            detail.Next("combat.account");
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             detail.Next("evolution");
             if (scenario.Id == "world-2000") current = WarProduction.Close(scenario, current, date, events, governments);

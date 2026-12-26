@@ -338,13 +338,16 @@ internal static class ForcePlanning
             return report;
         }
 
-        internal DefenseState Close(DefenseState force, DeploymentLogisticsPolicy? policy)
+        internal DefenseState Close(DefenseState force, DeploymentLogisticsPolicy? policy,
+            MilitaryCompositionState? departures = null)
         {
             if (force.Deployment is not { } plan || force.Composition == null) return force;
             var roster = ArmyFormations.For(force.Composition);
             // Depot growth and shortfalls affect the next day only.
             var capacity = plan.MovementCapacity;
-            var used = Math.Max(plan.MovementUsed, DeploymentLogistics.Dispatched(roster, date));
+            var dispatched = departures == null || ReferenceEquals(departures, force.Composition)
+                ? roster : ArmyFormations.For(departures);
+            var used = Math.Max(plan.MovementUsed, DeploymentLogistics.Dispatched(dispatched, date));
             var theatres = plan.Theatres.Select(t =>
             {
                 var report = For(t.War);
