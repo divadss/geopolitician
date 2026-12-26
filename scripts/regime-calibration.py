@@ -135,8 +135,9 @@ def summaries(paths, reference):
         durations = row["durations"]
         measures = {key: row[key] for key in ("changes", "countries", "openings", "closures",
                                                "democratizations", "autocratizations", "crossingCountries")}
-        measures.update(coups=events["Military coup"] + events["Rival officers seized power"],
-                        failed=events["Coup attempt defeated"], palace=events["Palace coup"],
+        measures.update(coups=events["Military coup"] + events["Rival officers seized power"] + events["Security forces seized power"],
+                        failed=events["Coup attempt defeated"] + events["Security coup attempt defeated"],
+                        palace=events["Palace coup"],
                         junta=durations.get("Military junta", {}).get("medianMonths"),
                         interim=durations.get("Provisional government", {}).get("medianMonths"))
         if "institutions" in last:

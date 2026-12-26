@@ -37,6 +37,11 @@ internal sealed partial class PoliticalMonth
         var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Base)!;
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
         var old = prior?.Regions.ToDictionary(r => r.Id);
+        var federal = state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }
+            ? null : country.Assembly?.Map?.Federal;
+        var firstParty = federal == null ? -1 : parties.FindIndex(p => p.Id == federal.First && p.Admitted);
+        var secondParty = federal == null ? -1 : parties.FindIndex(p => p.Id == federal.Second && p.Admitted);
+        var legacy = federal == null ? 0 : Math.Pow(.5, Math.Max(0, date.Year - federal.ReferenceYear - 4) / 22d);
         var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var issue = LeadingIssue();
         var intensity = parties.Max(p => p.Campaign);
@@ -259,27 +264,22 @@ internal sealed partial class PoliticalMonth
                 ideology[i] += programmeEffects[i];
             }
             Normalize(support);
-            if (country.Id == "USA" && AmericanState.For(region.Id) is { } stateProfile)
+            // The opening two-party lean fades as new cohorts enter.
+            if (firstParty >= 0 && secondParty >= 0 && federal!.States.TryGetValue(region.Id, out var federalDistrict))
             {
-                // Approximate a state's two-party lean using 1996, allowing local opinions to drift.
-                var dem = parties.FindIndex(p => p.Id == "US1" && p.Admitted);
-                var rep = parties.FindIndex(p => p.Id == "US8" && p.Admitted);
-                if (dem >= 0 && rep >= 0)
-                {
-                    var pair = support[dem] + support[rep];
-                    var lean = (stateProfile.Democratic - .547) * .91 + .052 * (urban - .7);
-                    var target = Math.Clamp(parties[dem].Support / Math.Max(.001, parties[dem].Support +
-                        parties[rep].Support) + lean, .02, .98);
-                    support[dem] = Adjust(support[dem], pair * target, last == null ? .95 : .49);
-                    support[rep] = pair - support[dem];
-                }
+                var pair = support[firstParty] + support[secondParty];
+                var lean = (federalDistrict.FirstShare - federal.FirstShare) * .91 * legacy + .052 * (urban - .7);
+                var target = Math.Clamp(parties[firstParty].Support / Math.Max(.001, parties[firstParty].Support +
+                    parties[secondParty].Support) + lean, .02, .98);
+                support[firstParty] = Adjust(support[firstParty], pair * target, last == null ? .95 : .49 * legacy);
+                support[secondParty] = pair - support[firstParty];
             }
             var council = last?.Council;
             var mayor = last?.Mayor;
             if (power.Competition >= 38 && date.Month == 10 && parties.Any(p => p.Admitted))
             {
                 var ranked = Enumerable.Range(0, support.Length).Where(i => parties[i].Admitted);
-                var race = country.Id == "USA" ? 9 : 0;
+                var race = federal != null ? 9 : 0;
                 if (date.Year % 4 == 0) council = parties[ranked.MaxBy(i => support[i] +
                     race * (Draw("council" + region.Id + parties[i].Id) - .5))].Name;
                 if (date.Year % 4 == 2) mayor = parties[ranked.MaxBy(i => support[i] * (.6 + parties[i].Leader.Appeal / 100))].Name;

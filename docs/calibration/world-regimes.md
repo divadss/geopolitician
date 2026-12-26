@@ -74,3 +74,24 @@ V první dvojici běhů vyšlo 220 a 211 změn mezi čtyřmi kategoriemi, ale po
 | Mimořádné správy trvající k poslednímu pozorování | — | 8 | 10 |
 
 Průměr 241,5 změny je o 4,5 % nad historickou četností. Události se také rozprostírají mezi více zemí. Přechodů mezi demokracií a autokracií bylo v průměru 115,5 proti 106. Úspěšných převratů bylo o 14 % méně a potlačených pokusů o 28 % méně. Část rozdílu může souviset se zahrnutím nevojenských elit v historické řadě. Dvě semena stačí ke kontrole průchodnosti a řádu četností, ale nestačí k určení pravděpodobnosti převratu v jedné konkrétní zemi.
+
+## Civilní bezpečnost a stálá armáda v lednu 2000
+
+Výchozí vojenský stav musí respektovat institucionální působnost. Přítomnost policie, záchranného sboru nebo zahraniční mise neopravňuje k vytvoření domácí pozemní armády, mobilizačních záloh či k zásahu generálního štábu do politiky. Údaj o složkách veřejné bezpečnosti se nesčítá s vojenským personálem. Nesouhlas veřejnosti, policejní represe, místní frakce, ozbrojené skupiny a civilní střety mají vlastní pravidla.
+
+- Podle čl. XIV [prozatímní dohody z roku 1995](https://www.un.org/unispal/en/document/auto-insert-204914) měla palestinská samospráva policii. Dohoda výslovně odlišuje tuto složku od izraelských vojenských sil. Není tu automaticky dopočtená samostatná národní armáda.
+- [Nařízení UNMIK 1999/8](https://unmik.unmissions.org/sites/default/files/regulations/02english/E1999regs/RE1999_08.htm) zakládá v Kosovu civilní pohotovostní sbor. Zahraniční bezpečnostní síly nepatří místnímu velení.
+- [Haitskou armádu nahradila v roce 1995 civilní policie](https://2009-2017.state.gov/documents/organization/28980.pdf#page=29). Do vojenských sil na začátku scénáře proto nevstupuje souhrn, který zahrnoval i bezpečnostní personál.
+- [Special Mobile Force na Mauriciu spadala pod policejní velení](https://2009-2017.state.gov/j/drl/rls/hrrpt/2000/af/857.htm). Jako v ostatních zemích s tímto uspořádáním se civilní složka neúčastní pravidelné vojenské mobilizace. [Dobový přehled](https://edu.ametsoc.org/DS-Ocean/factbook-2000/geos/mp.html) do policie zahrnuje i pobřežní stráž.
+
+Tato vymezení jsou vstupní data v `opening-calibration-2000.json`. Pozdější historické založení nebo rozpuštění armády se nevynucuje.
+
+### Bezpečnostní složky a nestandardní převzetí moci
+
+Definice [Powella a Thyna](https://www.uky.edu/~clthyn2/powell-thyne-JPR-2010.pdf) zahrnuje i pokus jiných složek státního aparátu o odstranění nejvyššího představitele. Důležitý je cíl převzít výkonnou moc. Stávka policie, běžné nástupnictví, potlačení protestu ani vzpoura proti vlastnímu veliteli samy nestačí.
+
+Při existenci pravidelné armády se obvyklé riziko posuzuje ve vojenském velení. Vynucený úspěch bezpečnostních složek v mocenském střetu má vlastní výsledek. Tam, kde chybí vojsko, mohou využít převahy domácí bezpečnostní složky. Potřebují skutečně obsazenou policii a další podmínky pro vznik spiknutí. Uplatní se slábnoucí vliv předchozích pokusů, pronikání ozbrojených skupin do domácí politiky nebo vážná krize. Loajalita, odolnost institucí a schopnost spiknutí odhalit snižují šanci na úspěch. Zásah nesmí vytvořit fiktivní jednotky. Při úspěchu nastupuje přechodná správa, po neúspěchu je dočasně omezeno riziko dalšího pokusu.
+
+Příkladem překryvu starých sítí a nových služeb je [začleňování propuštěných vojáků do haitské policie v roce 1995](https://www.hrw.org/legacy/reports/1995/Haiti.htm). Pro nezávislé srovnání slouží [společný zásah části policie a ozbrojené skupiny na Šalomounových ostrovech v červnu 2000](https://www.scoop.co.nz/stories/WO0006/S00043.htm). Žádný termín, účastník ani výsledek těchto událostí se ve scénáři nepředepisuje.
+
+Měření rozlišuje samostatné události pro zásah vojska a bezpečnostního aparátu. Pro porovnání s historickým panelem se sčítají úspěšné zásahy obou druhů do `coups` a odvrácené pokusy do `failedCoups`. Starší klíč `militaryTakeovers` v kontrolním bodu dál označuje součet úspěšných zásahů. Palácové výměny se vykazují odděleně.

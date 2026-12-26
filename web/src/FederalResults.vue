@@ -12,8 +12,9 @@ const count = numberFormat({ maximumFractionDigits: 0 })
 const candidates = computed(() => [...props.congress.primaries ?? []].sort((a, b) =>
   a.party.localeCompare(b.party) || b.delegates - a.delegates || b.states - a.states))
 const election = computed(() => props.life.presidentialElection)
+const division = computed(() => election.value?.division)
 const states = computed(() => props.life.regions
-  .filter(r => r.id in props.congress.districts || r.id === 'US-DC')
+  .filter(r => r.id in props.congress.districts || (props.congress.separateElectors?.[r.id] ?? 0) > 0)
   .sort((a, b) => a.name.localeCompare(b.name)))
 const state = ref('')
 watch(() => props.regionId, id => { state.value = states.value.find(s => s.id === id)?.id ?? '' }, { immediate: true })
@@ -35,7 +36,8 @@ const total = computed(() => results.value.reduce((sum, r) => ({
   electors: sum.electors + r.electors,
   votes: sum.votes + r.votes,
 }), { electors: 0, votes: 0 }))
-const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes - a.votes)[0])
+const popularWinner = computed(() => results.value.reduce<typeof results.value[number] | undefined>(
+  (best, row) => !best || row.votes > best.votes ? row : best, undefined))
 </script>
 
 <template>
@@ -57,7 +59,7 @@ const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes -
       </p>
     </details>
     <select v-model="state" aria-label="State or district">
-      <option value="">United States</option>
+      <option value="">All delegations</option>
       <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
     </select>
     <dl>
@@ -68,13 +70,30 @@ const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes -
     <template v-if="state">
       <p v-for="s in senators" :key="s.class">
         <b>{{ party(s.party) }}</b> · <span>Senate class</span> {{ s.class }}<br>
-        <span>Next regular election</span> {{ s.pollYear + 6 }}
+        <span>Next regular election</span> {{ s.pollYear + congress.senateTerm }}
       </p>
     </template>
     <template v-if="election">
       <p><b>Presidential election</b> · {{ election.poll }}</p>
-      <p><span>{{ election.houseDecision ? 'Elected by the House' : 'Winner' }}</span> · {{ election.candidates[election.winner] }}</p>
-      <p v-if="!state && popularWinner && popularWinner.id !== election.winner">
+      <p v-if="election.winner">
+        <span>{{ election.houseDecision ? 'Elected by the House' : 'Winner' }}</span> · {{ election.candidates[election.winner] }}
+      </p>
+      <p v-else>{{ election.houseDecision ? 'Waiting for a majority of state delegations' : 'No electors appointed' }}</p>
+      <template v-if="division">
+        <dl>
+          <div><dt>Delegation ballot</dt><dd>{{ division.round }}</dd></div>
+          <div><dt>States represented</dt><dd>{{ division.present }} / {{ division.states }}</dd></div>
+          <div><dt>Votes needed</dt><dd>{{ division.required }}</dd></div>
+        </dl>
+        <p v-if="!division.quorum">Quorum not met</p>
+        <p v-if="state && state in congress.districts">
+          <span>Delegation vote</span> · {{ election.candidates[division.delegations[state] ?? ''] ?? 'No majority' }}
+        </p>
+        <template v-else-if="!state">
+          <p v-for="(n, id) in division.votes" :key="id">{{ election.candidates[id] }} · {{ n }} / {{ division.states }}</p>
+        </template>
+      </template>
+      <p v-if="!state && election.winner && popularWinner && popularWinner.id !== election.winner">
         <span>Most popular votes</span> · {{ popularWinner.name }}
       </p>
       <table>

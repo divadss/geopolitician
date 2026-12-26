@@ -5109,6 +5109,10 @@
       ]
     },
     "HTI": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://2009-2017.state.gov/documents/organization/28980.pdf#page=29"
+      },
       "consumptionShare": 0.971339332,
       "investmentShare": 0.0832239601,
       "grossSavingShare": 0.0690343645,
@@ -6473,6 +6477,10 @@
       }
     },
     "KOS": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://unmik.unmissions.org/sites/default/files/regulations/02english/E1999regs/RE1999_08.htm"
+      },
       "historical": [
         {
           "year": 2000,
@@ -8252,6 +8260,10 @@
       }
     },
     "MUS": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://2009-2017.state.gov/j/drl/rls/hrrpt/2000/af/857.htm"
+      },
       "productivity": 1.21152508,
       "consumptionShare": 0.590941258,
       "investmentShare": 0.222437575,
@@ -9846,6 +9858,10 @@
       }
     },
     "PSX": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.un.org/unispal/en/document/auto-insert-204914"
+      },
       "historical": [
         {
           "year": 2000,

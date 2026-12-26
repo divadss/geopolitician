@@ -186,23 +186,14 @@ internal static partial class RegimeCalendar
             var drafting = country.Institutions!.Statutes?.RoyalInitiative == true && charter == null && !g.NewConstitution;
             if (charter == date)
             {
-                g = g with
-                {
-                    Authority = "Constitutional monarchy",
-                    Form = "Constitutional monarchy",
-                    System = Parliamentary,
-                    Charter = g.Charter is { } monarchy
-                        ? monarchy with { Executive = ExecutiveModel.Parliamentary, HeadPower = Math.Min(18, monarchy.HeadPower) } : null,
-                    Level = Electoral,
-                    Since = date,
-                    Offset = 64 - Index(Axes)
-                };
+                if (g.Charter?.Executive != ExecutiveModel.Parliamentary)
+                    g = RoyalReform.Enact(g, Axes, date);
                 Record("Royal charter enacted", "constitutional_change");
             }
             else if (!first)
             {
                 CivilAuthority();
-                if (!decision) Military();
+                if (!decision) Intervention();
                 if (!decision) Streets();
                 if (!decision && g.Suspended) Transition();
                 if (!decision && !g.Suspended && !drafting) Institutions();
@@ -274,7 +265,7 @@ internal static partial class RegimeCalendar
             if (authority is Liberal or Electoral or Restricted && g.Level is Liberal or Electoral or Restricted)
                 authority = g.Level;
             g = g with { Authority = authority };
-            var changed = original.Authority != authority || replaced;
+            var changed = original.Authority != authority || replaced || charter == date;
             var pillar = changed ? authority switch
             {
                 Junta => "Officer council",
@@ -730,13 +721,33 @@ internal static partial class RegimeCalendar
             };
         }
 
-        private void Military()
+        private void Intervention()
         {
-            if (!input.Army || g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
+            if (g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
             var internalVictory = MilitaryIntervention.CoerciveSuccession(power.Contest) &&
                 country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
             var past = CoupHistory.PriorCoups(country.Id);
             var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
+            var internalSecurity = internalVictory && power.Contest?.Winner == "Security services";
+            if (!input.Army || internalSecurity)
+            {
+                if (g.Suspended || country.Safety is not { PoliceFte: >= 1 } police) return;
+                var risk = SecurityIntervention.Attempt(g, input, police.PoliceFte, strain, priorRisk, parameters.CoupRisk);
+                if (!internalSecurity && (risk <= 0 || Draw("putsch") >= risk)) return;
+                if (!internalSecurity && Draw("security headquarters") >=
+                    SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess))
+                {
+                    g = g with { Cooldown = 6, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
+                    Shift(-2, -3, -2);
+                    Record(SecurityIntervention.Defeat, "failed_coup");
+                    return;
+                }
+                // A caretaker takes office. No units are created and no
+                // officers' council is manufactured in an unarmed state.
+                Replace(Interim, Restricted, SecurityIntervention.Takeover, true);
+                g = g with { LastCoup = date };
+                return;
+            }
             var capture = country.Politics?.Direction is { } direction ? direction.Pressure * direction.Capture : 0;
             var chance = MilitaryIntervention.Attempt(g, input, date, strain, priorRisk, capture, parameters.CoupRisk);
             if (!internalVictory && Draw("putsch") >= chance) return;

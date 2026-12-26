@@ -953,6 +953,8 @@ export interface PoliticalReport {
     primaries?: { year: number; party: string; name: string; office: string; home?: string | null; delegates: number; states: number; campaigns: number }[] | null
     censusYear: number
     districts: Record<string, number>
+    separateElectors?: Record<string, number> | null
+    senateTerm: number
     senators: { state: string; class: number; party: string; pollYear: number }[]
   } | null
   presidentialElection?: {
@@ -961,6 +963,15 @@ export interface PoliticalReport {
     candidates: Record<string, string>
     winner: string
     houseDecision: boolean
+    division?: {
+      round: number
+      states: number
+      present: number
+      required: number
+      quorum: boolean
+      delegations: Record<string, string>
+      votes: Record<string, number>
+    } | null
   } | null
   mandate?: {
     polarization: number; resistance: number; militias: number; veto: boolean; draft: boolean | null; crisisMonths: number

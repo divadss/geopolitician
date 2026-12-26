@@ -4,13 +4,14 @@ namespace WorldSim.Core;
 // apportionment law and the participating territories remain compatible.
 public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = null,
     ParallelDistricts? Parallel = null, CompensationDistricts? Compensation = null,
-    bool JointNominations = false)
+    bool JointNominations = false, FederalApportionment? Federal = null)
 {
     public void Validate(CountryDefinition country)
     {
         if ((OpenLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
-            (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) != 1)
+            (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) != 1)
             throw Invalid();
+        Federal?.Validate(country);
         var known = country.Assembly!.Parties;
         var ids = country.Regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
         bool Party(string id) => !string.IsNullOrWhiteSpace(id) && known.GetValueOrDefault(id)?.Unaffiliated == false;
