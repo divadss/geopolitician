@@ -74,6 +74,16 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
         country.Institutions?.Government?.LastCoup == on;
 
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
+
+    // Suspending elections does not cancel a standing agreement to seat
+    // nonpartisan delegates. A change of authority ends that agreement.
+    public bool PermitsDelegateAssembly(CountryDefinition country) =>
+        Authority == Collapse && Charter is { Fragmented: true, Executive: ExecutiveModel.Transitional, Head: HeadSelection.Appointment } &&
+        country.ElectionLaw is null && country.Assembly is { ConvenesOn: { } opens, Opening.Cabinet: null } assembly &&
+        opens >= Since && LastCoup == null && History.All(change => change.Authority == Collapse) &&
+        assembly.Opening.Seats.Count > 0 && assembly.Opening.Seats.Keys.All(id =>
+            assembly.Parties.TryGetValue(id, out var party) && party.Unaffiliated);
+
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;
     public bool Monarchy => Form is "Monarchy" or "Constitutional monarchy" or "Principality" or "Co-principality" or "Elective monarchy";

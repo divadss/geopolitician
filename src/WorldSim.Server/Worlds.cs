@@ -796,6 +796,7 @@ internal static class WorldViews
             var institutions = InstitutionProfiles.Opening(definition);
             var government = state.Institutions;
             var isState = government?.HasState != false;
+            var delegates = selected && isState && government?.Government?.PermitsDelegateAssembly(scenario.Countries[index]) == true;
             var usesMoney = government?.UsesMoney != false;
             var chamberReopening = definition.Assembly?.ChamberTransitions?.FirstOrDefault(change => change.SuspendedOn <= world.Date && world.Date < change.ConvenesOn);
             var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
@@ -1008,9 +1009,9 @@ internal static class WorldViews
                 isState && definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
                     : null, isState ? DescribeLeader(definition, state) : null, selected && isState &&
-                    government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 })
+                    (delegates || government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 }))
                     ? DescribeAssembly(definition, state, world.Date) : null,
-                government?.Government?.NewConstitution == true ? null : selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
+                !delegates && government?.Government?.NewConstitution == true ? null : selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
                 selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
                 safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety,
