@@ -33,29 +33,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
     private readonly ILookup<string, CivilTerminal> _ports = Terminals(scenario);
 
-    private static IEnumerable<CivilTerminal> BestThree(IEnumerable<CivilTerminal> candidates,
-        Func<CivilTerminal, (double Cost, int Secondary)> rank)
-    {
-        var best = new (CivilTerminal Site, (double Cost, int Secondary) Rank)[3];
-        int n = 0;
-        foreach (var site in candidates)
-        {
-            var key = rank(site);
-            int i = n;
-            while (i > 0)
-            {
-                var other = best[i - 1];
-                var order = key.CompareTo(other.Rank);
-                if (order > 0 || order == 0 && string.CompareOrdinal(site.Id, other.Site.Id) >= 0) break;
-                if (i < 3) best[i] = other;
-                i--;
-            }
-            if (i >= 3) continue;
-            best[i] = (site, key);
-            if (n < 3) n++;
-        }
-        for (int i = 0; i < n; i++) yield return best[i].Site;
-    }
+    private static IEnumerable<CivilTerminal> RankedDepartures(IEnumerable<CivilTerminal> candidates,
+        Func<CivilTerminal, (double Cost, int Secondary)> rank) =>
+        candidates.OrderBy(rank).ThenBy(t => t.Id, StringComparer.Ordinal);
 
     // Only use a proven domestic route, not a foreign staging or receiving hub.
     internal string? ReplacementHub(DefenseState force, IReadOnlySet<string> safe)
@@ -875,7 +855,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var key = (gateway.Terminal.Id, c.Destination != null && origins?.Contains(c.Destination) == false
                         ? null : c.Destination);
                     if (ranked.TryGetValue(key, out var choices)) return choices;
-                    return ranked[key] = [.. BestThree(usable.Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
+                    return ranked[key] = [.. RankedDepartures(usable.Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
                             t.RegionId != c.Destination && CapacityAt(t) > 0 &&
                             (t.Mode != "airport" || Seats(Cost(t, gateway.Terminal, null, false)) > 0) &&
                             (t.Mode != "port" || fleet > 0 && !t.Caspian)),
@@ -891,7 +871,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 if (c.Operation is not ("Amphibious" or "Relief"))
                     return busiest.SelectMany(g => g.Take(c.MaritimeDays >= 30 || c.AirDays >= 30 || c.Operation == "Transit" ? 3 : 1));
                 // Minimise time to deliver the first echelon, including queues at origin.
-                return BestThree(usable.Where(t => t.Mode == "port" && t.RegionId != c.Destination &&
+                return RankedDepartures(usable.Where(t => t.Mode == "port" && t.RegionId != c.Destination &&
                         !PopulationScope.Separate(id, t.RegionId) && CapacityAt(t) > 0),
                     t => (TravelDays(t, null, c.Destination) +
                         Math.Ceiling(Math.Min(4000, limit * .45) / CapacityAt(t)), -CapacityAt(t)));
@@ -933,8 +913,15 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var sites = failedSites.Count == 0 ? candidates as CivilTerminal[] ?? candidates.ToArray() :
                     candidates.OrderBy(site => failedSites.Contains((c.Id, site.Id))).ToArray();
                 if (sites.Length == 0) day.BlockDispatch(id, c.LandingBattle ?? c.Id, "No open departure terminal");
-                foreach (var site in sites)
+                // Keep the normal three choices. If none can load a column,
+                // look beyond disconnected ports and airfields for one viable
+                // route. Every fallback faces the same capacity and access checks.
+                var fallback = c.Theatre == null && (gateways.ContainsKey(c.Id) || c.Operation is "Amphibious" or "Relief");
+                var departed = false;
+                for (var siteIndex = 0; siteIndex < sites.Length; siteIndex++)
                 {
+                    if (siteIndex >= 3 && fallback && departed) break;
+                    var site = sites[siteIndex];
                     void Block(string cause) => day.BlockDispatch(id, c.LandingBattle ?? c.Id, cause);
                     if (c.StagingCountry != null && day.Permission(id, c.StagingCountry, false, null, c.LandingBattle) == null)
                     {
@@ -1211,6 +1198,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     Track(groups[^1]);
                     if (staged == null) free -= count;
                     changed = true;
+                    departed = true;
                     if (c.Theatre != null || c.Operation == "Relief" && !established.Contains(c.Id)) break;
                 }
             }
