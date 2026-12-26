@@ -50,6 +50,31 @@ public sealed class EquipmentRosterOptimizationTests
     }
 
     [Fact]
+    public void WorkshopsShareOutstandingLossesAcrossEntriesWithoutBorrowingPurchasedVehicles()
+    {
+        var ledger = new FieldInventory(EquipmentCategory.Tanks, new(2000, 3, 5), 4, 3, 0, 0, 0, 0, 0, 0)
+        {
+            Workshops = [new("LightTanks", 45, Missing: 4, Light: 2, Medium: 1)]
+        };
+        var first = new EquipmentInventoryEntry(EquipmentCategory.Tanks, 3, 45,
+            Groups: [new(EquipmentType.LightTanks, 3, 45)]);
+        var premium = new EquipmentTechGroup(EquipmentType.LightTanks, 2, 60);
+        var rest = new EquipmentInventoryEntry(EquipmentCategory.Tanks, 10, 45,
+            Groups: [premium, new(EquipmentType.LightTanks, 8, 45, 7)]);
+        var purchased = first with { Purchased = true };
+        for (int round = 0; round < 2; round++)
+        {
+            EquipmentInventoryEntry[] stock = [first, purchased, rest];
+            ledger.ApplyLots(stock);
+            Assert.Empty(stock[0].Groups!);
+            Assert.Equal(0, stock[0].Count);
+            Assert.Equal(purchased, stock[1]);
+            Assert.Equal(9, stock[2].Count);
+            Assert.Equal([premium, new(EquipmentType.LightTanks, 7, 45, 3)], stock[2].Groups!);
+        }
+    }
+
+    [Fact]
     public void EquipmentRosterCanCrossRegisterDatesInBothDirections()
     {
         var day = new DateOnly(2000, 1, 1);

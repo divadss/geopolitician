@@ -67,24 +67,63 @@ public sealed partial record FieldInventory
     internal void ApplyLots(EquipmentInventoryEntry[] entries)
     {
         if (Workshops is not { Length: > 0 } shops) return;
-        var pending = shops.ToDictionary(s => (s.Role, s.Grade));
+        // A category usually has only a handful of workshop lots. Keep the
+        // outstanding counts across entries without cloning the workshop log.
+        Span<(int Missing, int Repairs)> pending = shops.Length <= 64
+            ? stackalloc (int, int)[shops.Length] : new (int, int)[shops.Length];
+        Dictionary<(string, int), int>? index = shops.Length > 8 ? new(shops.Length) : null;
+        for (int j = 0; j < shops.Length; j++)
+        {
+            var shop = shops[j];
+            pending[j] = (shop.Missing, shop.Repairs);
+            index?.Add((shop.Role, shop.Grade), j);
+        }
+        int Find(EquipmentTechGroup group)
+        {
+            var type = group.Type.ToString();
+            if (index != null) return index.GetValueOrDefault((type, group.TechPower), -1);
+            for (int j = 0; j < shops.Length; j++)
+                if (shops[j].Grade == group.TechPower && shops[j].Role == type) return j;
+            return -1;
+        }
         for (int i = 0; i < entries.Length; i++)
         {
             var entry = entries[i];
             if (entry.Category != Category || entry.Purchased || entry.Groups == null) continue;
-            var groups = new List<EquipmentTechGroup>();
-            foreach (var group in entry.Groups)
+            List<EquipmentTechGroup>? changed = null;
+            var total = 0;
+            for (int j = 0; j < entry.Groups.Count; j++)
             {
-                var key = (group.Type.ToString(), group.TechPower);
-                if (!pending.TryGetValue(key, out var lot)) { groups.Add(group); continue; }
+                var group = entry.Groups[j];
+                var k = Find(group);
+                if (k < 0)
+                {
+                    total = checked(total + group.Count);
+                    changed?.Add(group);
+                    continue;
+                }
+                ref var lot = ref pending[k];
                 var removed = Math.Min(lot.Missing, group.Count);
                 var count = group.Count - removed;
                 var repair = Math.Min(count, lot.Repairs);
                 var ready = Math.Max(0, Math.Min(count, (group.ReadyCount ?? group.Count) - removed) - repair);
-                if (count > 0) groups.Add(group with { Count = count, ReadyCount = ready });
-                pending[key] = lot with { Missing = lot.Missing - removed, Light = lot.Repairs - repair, Medium = 0, Heavy = 0 };
+                lot.Missing -= removed;
+                lot.Repairs -= repair;
+                total = checked(total + count);
+                if (count > 0 && count == group.Count && ready == group.ReadyCount)
+                {
+                    changed?.Add(group);
+                    continue;
+                }
+                if (changed == null)
+                {
+                    changed = new(entry.Groups.Count);
+                    for (int n = 0; n < j; n++) changed.Add(entry.Groups[n]);
+                }
+                if (count > 0) changed.Add(group with { Count = count, ReadyCount = ready });
             }
-            entries[i] = entry with { Count = groups.Sum(g => g.Count), Groups = groups };
+            if (changed != null || entry.Count != total)
+                entries[i] = entry with { Count = total, Groups = changed ?? entry.Groups };
         }
     }
 }
