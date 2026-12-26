@@ -57,7 +57,7 @@ internal static partial class RegimeCalendar
             {
                 var shortlist = eligible.OrderByDescending(p => votes!.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal)
                     .Take(3).ToArray();
-                var front = votes!.Cabinet?.FirstOrDefault();
+                var front = votes!.Cabinet is { Count: > 0 } coalition ? coalition[0] : null;
                 var ballot = new int[shortlist.Length];
                 foreach (var group in eligible)
                 {
