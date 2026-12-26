@@ -30,3 +30,11 @@ python3 scripts/world-validation.py --years 5 --seed 2000 --mode historical --ou
 ```
 
 Staré výsledky lze přesně porovnat exportem tří předchozích souborů z revize `b711d17` a použitím stejných mezí. Záznam změn po jednotlivých zemích uchovává také [první úplný výpis kontrol](https://github.com/divadss/geopolitician/actions/runs/51950224257).
+
+## Tranzit zemního plynu
+
+Při vysoké koncentraci odbytu je odchylka vývozu citlivá na pořadí dodavatelů a na dvouleté smlouvy. Z původních 3,03 miliardy USD vývozu Turkmenistánu v roce 2003 připadlo v simulaci 1,28 miliardy na Ukrajinu. V následujícím roce tato položka klesla na 395 milionů. Předchozí model ponechal těžaři téměř celou kupní cenu i tehdy, když kromě dálkového tranzitu neměl dostatečné odbytiště.
+
+[MMF, Ukraine, 2003, str. 60](https://www.imf.org/external/pubs/ft/scr/2003/cr03173.pdf#page=60) popisuje odměnu prostředníka při přepravě turkmenského plynu na Ukrajinu ve výši 41 % přepraveného plynu. [Dobové nabídky](https://www.rferl.org/a/1347141.html) i [rozbor smluv](https://www.mdpi.com/1996-1073/14/16/4984) dokládají rozdíl mezi cenami producenta a odběratele a využití naturálních plateb. Jde o kontrolu řádu velikosti. Simulace nezná ceny budoucích kontraktů.
+
+Pořadí odběratelů, nabídka a fyzické limity zůstávají samostatné. Z objemu těžby se odečte domácí využití a dostupná kapacita jiných výstupů včetně zkapalnění. Podíl vázané těžby vynásobený 0,55 a podílem počtu tranzitních zemí na třech, nejvýše jednou, je modelový odhad dodatečné části ceny zboží připadající prostředníkům. Se třemi mezičlánky a dvěma třetinami vázané výroby jde přibližně o 37 %. Přímá dodávka ani prodejce s dostatečnou alternativní kapacitou tuto dodatečnou marži neplatí. Celková úhrada se rozloží na tržbu producenta a příjmy zemí na trase. O tutéž částku se sníží celní hodnota samotného zboží. Při dalším měsíčním zúčtování se znovu vychází z hrubé smluvní ceny.

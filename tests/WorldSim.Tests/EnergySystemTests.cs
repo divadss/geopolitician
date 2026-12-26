@@ -11,6 +11,20 @@ public sealed class EnergySystemTests
     private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
 
     [Fact]
+    public void PipelineIntermediariesLoseTheirMarginWhenTheProducerCanDivertItsSurplus()
+    {
+        Assert.Equal(0, PowerMarket.PipelineRent(42, 8, 0, 0));
+        Assert.Equal(0, PowerMarket.PipelineRent(42, 8, 34, 3));
+        Assert.Equal(0, PowerMarket.PipelineRent(5, 6, 0, 3));
+        var limited = PowerMarket.PipelineRent(42, 8, 6, 3);
+        Assert.InRange(limited, .30, .40);
+        Assert.True(PowerMarket.PipelineRent(42, 8, 6, 1) < limited);
+        Assert.True(PowerMarket.PipelineRent(42, 8, 18, 3) < limited);
+        Assert.Equal(limited, PowerMarket.PipelineRent(84, 16, 12, 3), 9);
+        Assert.InRange(PowerMarket.PipelineRent(42, 0, 0, 9), 0, .55);
+    }
+
+    [Fact]
     public void OpeningBalancesPreserveObservedZeroesAndConvertReportedUnitsToTWh()
     {
         var energy = Load().EnergyOrigins;
