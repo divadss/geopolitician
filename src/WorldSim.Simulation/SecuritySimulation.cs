@@ -818,6 +818,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var control = controllers.GetValueOrDefault(item.Battle.RegionId, _administrators[item.Battle.RegionId]);
                 var participants = Requests(plan.State, item.Battle, item.Front).ToArray();
                 var report = WarEffort.PlanningReport(item.Battle, date);
+                // A regional operation awaiting political approval cannot send
+                // a new invasion force across the border. The existing guard
+                // stays at home. An approved front waiting only for contact
+                // still has an active plan, even if yesterday was quiet.
+                var pendingMandate = !item.Active && item.Battle is { LocalParties: not null, ActiveDays: 0 };
                 // Keep the sovereign's own guard. A dormant front label alone is
                 // insufficient to draw every treaty partner across the ocean.
                 var waiting = item.Battle.ActiveDays == 0 && plan.State.Initiator != null &&
@@ -855,7 +860,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 foreach (var p in participants)
                 {
                     if (defense.GetValueOrDefault(p.CountryId)?.Governance?.CanContinue == false ||
-                        waiting && p.CountryId != control && !plan.State.Opposes(p.CountryId, control)) continue;
+                        p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control))) continue;
                     if (count == 0) momentum = report?.Sectors.Average(s => s.Momentum) ?? 0;
                     var left = p.Side == ConflictSide.A;
                     entries[count++] = new(item.Battle.Id, item.Battle.RegionId, p.CountryId, p.Commitment, naval,

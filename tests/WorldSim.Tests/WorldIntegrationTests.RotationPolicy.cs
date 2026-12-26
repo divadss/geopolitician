@@ -70,6 +70,64 @@ public sealed partial class WorldIntegrationTests
         Assert.False(CanRenew(truce));
     }
 
+    [Theory]
+    [InlineData("IND", "IN-PB", "PAK", "PK-PB")]
+    [InlineData("PAK", "PK-PB", "IND", "IN-PB")]
+    public void ARegionalFrontAwaitingItsFirstMandateDoesNotMoveTroopsAcrossTheBorder(
+        string actor, string origin, string host, string region)
+    {
+        var world = February.Value;
+        var date = Scenario.Start.AddDays(35);
+        var security = world.Security!;
+        var dispute = WorldEngine.Pair(Scenario, security, actor, host)!;
+        var front = new BattleState("regional", region, host, date.AddDays(-3), 0, 0, 0, 0, [],
+            Suspended: true, Dynamic: true, LocalParties: new(dispute.SideA, dispute.SideB));
+        var war = dispute with { Initiator = actor, WarSince = front.OpenedOn, Battles = [front] };
+        var rules = Scenario.Security!;
+        var army = rules.Defense.Single(d => d.CountryId == actor);
+        var civilian = army with { Governance = new(DefenseApprover.Executive, "Defense staff") };
+        rules = rules with { Defense = rules.Defense.Replace(army, civilian) };
+        var scenario = Scenario with { Security = rules };
+        var force = security.Defense.Single(d => d.CountryId == actor);
+        var roster = force.Composition!;
+        var units = ArmyFormations.For(roster);
+        var original = units.First(g => g.Branch == MilitaryBranch.Land && g.Personnel >= 500);
+        var column = new ArmyFormation("column", origin, MilitaryBranch.Land, 500,
+            new(region, date.AddDays(2), "advance", MarchPurpose.Deployment, [origin, region], date.AddDays(-1)),
+            Mission: new(front.Id, region, false));
+        var deployed = force with
+        {
+            Composition = roster with
+            {
+                Formations = units.Replace(original, original with { Personnel = original.Personnel - 500 }).Add(column)
+            }
+        };
+        var state = security with
+        {
+            Disputes = security.Disputes.Replace(dispute, war),
+            Defense = security.Defense.Replace(force, deployed)
+        };
+        foreach (var approved in new[] { false, true })
+        {
+            var government = world.Countries.Single(c => c.Id == actor);
+            var countries = world.Countries.Replace(government, government with
+            {
+                GovernmentSupport = approved ? 90 : 10,
+                Assembly = null
+            });
+            var next = new SecuritySimulation(scenario, rules).Advance(state, countries, date, ImmutableArray.CreateBuilder<WorldEvent>());
+            var after = next.Defense.Single(d => d.CountryId == actor);
+            Assert.Equal(approved, after.Governance!.CanAuthorize);
+            var moving = ArmyFormations.For(after.Composition!).Single(g => g.Id == column.Id);
+            Assert.Equal(approved, moving.Mission?.BattleId == front.Id);
+            if (!approved)
+            {
+                Assert.Equal(origin, moving.RegionId);
+                Assert.Null(moving.Movement);
+            }
+        }
+    }
+
     [Fact]
     public void ExpeditionReviewAirClassesRespectRangePayloadAndReadyCounts()
     {
