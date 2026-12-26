@@ -124,6 +124,29 @@ public sealed class EquipmentRosterOptimizationTests
     }
 
     [Fact]
+    public void OlderUnclassifiedLossesCannotReuseAWorkshopSlotOrAddToInventory()
+    {
+        var old = new FieldInventory(EquipmentCategory.Tanks, new(2000, 3, 5), 2, 5, 0, 0, 0, 0, 0, 0);
+        var ledger = old with { Workshops = [new("LightTanks", 45, Missing: 1, Light: 3)] };
+        var stock = new EquipmentInventoryEntry(EquipmentCategory.Tanks, 10, 45, Groups: [
+            new(EquipmentType.LightTanks, 4, 45), new(EquipmentType.MainBattleTanks, 6, 60)
+        ]);
+        EquipmentInventoryEntry[] entries = [stock];
+        ledger.Apply(entries);
+        Assert.Equal(8, entries[0].Count);
+        Assert.Equal([new EquipmentTechGroup(EquipmentType.LightTanks, 3, 45, 0),
+            new(EquipmentType.MainBattleTanks, 5, 60, 3)], entries[0].Groups!);
+        entries = [stock];
+        (ledger with { Destroyed = 0 }).Apply(entries);
+        Assert.Equal(9, entries[0].Count);
+        Assert.Equal(4, entries[0].Groups!.Sum(EquipmentRoster.Serviceable));
+        entries = [stock];
+        old.Apply(entries);
+        Assert.Equal(8, entries[0].Count);
+        Assert.Equal(3, entries[0].Groups!.Sum(EquipmentRoster.Serviceable));
+    }
+
+    [Fact]
     public void EquipmentRosterCanCrossRegisterDatesInBothDirections()
     {
         var day = new DateOnly(2000, 1, 1);

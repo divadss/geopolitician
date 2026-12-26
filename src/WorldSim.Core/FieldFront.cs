@@ -146,23 +146,35 @@ public sealed partial record FieldInventory(EquipmentCategory Category, DateOnly
     internal void Apply(EquipmentInventoryEntry[] entries)
     {
         ApplyLots(entries);
-        var gone = Destroyed + Abandoned - Replaced - (Workshops ?? []).Sum(x => x.Missing);
-        var unavailable = InRepair - (Workshops ?? []).Sum(x => x.Repairs);
-        for (int i = 0; i < entries.Length && (gone > 0 || unavailable > 0); i++)
+        var gone = Math.Max(0, Destroyed + Abandoned - Replaced - (Workshops ?? []).Sum(x => x.Missing));
+        var unavailable = Math.Max(0, InRepair - (Workshops ?? []).Sum(x => x.Repairs));
+        // Older saves can have unclassified losses alongside new workshop lots.
+        // Charge those against remaining serviceable vehicles, keeping the
+        // equipment already in the shop out of the pool for a second repair.
+        if (gone == 0 && unavailable == 0) return;
+        Deduct(serviceableOnly: true);
+        if (gone > 0) Deduct(serviceableOnly: false);
+
+        void Deduct(bool serviceableOnly)
         {
-            var entry = entries[i];
-            if (entry.Category != Category || entry.Purchased || entry.Groups == null) continue;
-            var groups = new List<EquipmentTechGroup>();
-            foreach (var group in entry.Groups)
+            for (int i = 0; i < entries.Length && (gone > 0 || unavailable > 0); i++)
             {
-                var removed = Math.Min(gone, group.Count);
-                gone -= removed;
-                var count = group.Count - removed;
-                var repair = Math.Min(unavailable, count);
-                unavailable -= repair;
-                if (count > 0) groups.Add(group with { Count = count, ReadyCount = Math.Min(group.ReadyCount ?? count, count - repair) });
+                var entry = entries[i];
+                if (entry.Category != Category || entry.Purchased || entry.Groups == null) continue;
+                var groups = new List<EquipmentTechGroup>(entry.Groups.Count);
+                foreach (var group in entry.Groups)
+                {
+                    var ready = EquipmentRoster.Serviceable(group);
+                    var removed = Math.Min(gone, serviceableOnly ? ready : group.Count);
+                    gone -= removed;
+                    var count = group.Count - removed;
+                    ready = Math.Max(0, ready - removed);
+                    var repair = Math.Min(unavailable, ready);
+                    unavailable -= repair;
+                    if (count > 0) groups.Add(group with { Count = count, ReadyCount = ready - repair });
+                }
+                entries[i] = entry with { Count = groups.Sum(g => g.Count), Groups = groups };
             }
-            entries[i] = entry with { Count = groups.Sum(g => g.Count), Groups = groups };
         }
     }
 }
