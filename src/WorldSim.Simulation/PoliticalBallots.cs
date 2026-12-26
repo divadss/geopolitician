@@ -139,6 +139,18 @@ internal static class PoliticalBallots
             foreach (var (id, count) in RegionalVoting.Apportion(held, (size - result.Values.Sum()) / 2))
                 result[id] = (int)count;
         }
+        return Allocate(life, parties, size, poll, result, definition.Id == "IND");
+    }
+
+    internal static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Contest(
+        PoliticalLife life, PoliticalParty[] parties, int size, DateOnly poll) =>
+        Allocate(life, parties, size, poll, new(StringComparer.Ordinal), false);
+
+    private static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Allocate(
+        PoliticalLife life, PoliticalParty[] parties, int size, DateOnly poll, Dictionary<string, int> result, bool joint)
+    {
+        var system = life.System;
+        var act = system.Act;
         var vacant = Math.Max(0, size - result.Values.Sum());
         var districts = ElectoralAlliances.DistrictCount(system, vacant);
         var allocations = RegionalVoting.Apportion(life.Regions.ToDictionary(r => r.Id, r => (double)r.Eligible), districts);
@@ -153,11 +165,12 @@ internal static class PoliticalBallots
             foreach (var (id, count) in votes) national[id] = national.GetValueOrDefault(id) + count;
             var countHere = (int)allocations.GetValueOrDefault(region.Id);
             var candidates = act?.Allocation is "Offset" or "Coalition lists" ? ElectoralAlliances.Candidates(parties, weights, region.Id, poll) : weights;
-            var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll, definition.Id == "IND");
+            var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll, joint);
             foreach (var (id, count) in winners) local[id] = local.GetValueOrDefault(id) + count;
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, countHere > 0 ? winners : null));
         }
-        if (national.Count == 0) national = parties.ToDictionary(p => p.Id, p => p.Official);
+        if (national.Count == 0 || !national.Values.Any(v => v > 0))
+            national = parties.ToDictionary(p => p.Id, p => Math.Max(.001, p.Official));
         var alliances = parties.Where(p => act?.Allocation == null && p.Organization?.ListPartner is { } q &&
                 string.CompareOrdinal(p.Id, q) < 0 && parties.Any(t => t.Id == q && t.Organization?.ListPartner == p.Id))
             .ToDictionary(p => p.Id, p => p.Organization!.ListPartner!);
@@ -166,7 +179,7 @@ internal static class PoliticalBallots
             if (combined.Remove(b, out var partner)) combined[a] = combined.GetValueOrDefault(a) + partner;
         // In the Thai parallel system the national list is independent of
         // district mandates. Apply the 5% threshold before largest remainders.
-        var list = act?.Allocation == "Separate lists" ? ThaiLists(national, vacant - local.Values.Sum(), system.Threshold) :
+        var list = system.Method == "Largest remainder" || act?.Allocation == "Separate lists" ? ThaiLists(national, vacant - local.Values.Sum(), system.Threshold) :
             act?.Allocation is "Offset" or "Coalition lists" or "Majority bonus" ?
             ElectoralAlliances.ItalianLists(national, parties, local, vacant - local.Values.Sum(), act.Allocation, system.Threshold) :
             Divide(combined, vacant - local.Values.Sum(), system.Threshold,
@@ -178,7 +191,7 @@ internal static class PoliticalBallots
                 system.Method == "Sainte-Laguë");
             foreach (var (key, value) in inside) list[key] = value;
         }
-        if (list != local)
+        if (!ReferenceEquals(list, local))
             foreach (var (id, seats) in local) list[id] = list.GetValueOrDefault(id) + seats;
         foreach (var (id, seats) in list) result[id] = result.GetValueOrDefault(id) + seats;
         return (System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(result, StringComparer.Ordinal), ballots);
@@ -191,7 +204,8 @@ internal static class PoliticalBallots
         {
             var party = life.Parties[i];
             if (party.Admitted)
-                weights[party.Id] = region.Support[i] * party.Official / Math.Max(.000001, party.Support) *
+                weights[party.Id] = (i < region.Support.Length ? region.Support[i] : party.Support)
+                    * party.Official / Math.Max(.000001, party.Support) *
                     (1 + (life.System.Preferential ? party.PreferenceVotes / Math.Max(.001, party.Support) * .08 : 0));
         }
         return weights;

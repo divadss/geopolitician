@@ -990,9 +990,9 @@ internal static class WorldViews
                 nationalServices,
                 isState && government?.Government is { NewConstitution: true } replacement
                     ? replacement.Suspended || state.NextElection == DateOnly.MaxValue ? null :
-                        new ElectionView(replacement.System == RegimeState.Presidential ? "Presidential election" : "National Assembly",
-                            4, state.NextElection, false, false, false, false,
-                            false, replacement.System == RegimeState.Parliamentary, null, null, false)
+                        new ElectionView("National Assembly", state.ElectionCycle?.TermYears ?? 4, state.NextElection, false,
+                            state.ElectionCycle?.EarlyElectionCalledOn != null, false, false,
+                            false, replacement.Charter?.Confidence ?? replacement.System == RegimeState.Parliamentary, null, null, false)
                     : isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
                     ? new ElectionView(definition.Assembly?.Chamber ?? law.Chamber, cycle.TermYears,
                         state.NextElection == DateOnly.MaxValue ? null : state.NextElection,

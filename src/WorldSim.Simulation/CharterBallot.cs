@@ -1,0 +1,170 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class CharterBallot
+{
+    internal static PoliticalSystem Rules(RegimeState government, InstitutionState institutions, DateOnly date)
+    {
+        if (government.Suspended || government.Level == RegimeState.Closed)
+            return new("Internal appointment", 0, 0, false);
+        var original = PoliticalBallots.Apply(new("Largest remainder", 0, 0, false), government.Elections?.Ballot, date);
+        var statute = institutions.Statutes?.Ballot;
+        if (statute == null || statute.EffectiveFrom > date) return original;
+        return PoliticalBallots.Apply(original, statute, date);
+    }
+
+    private static PoliticalParty ElectPresident(PoliticalParty[] parties)
+    {
+        // Candidate appeal can tip a close race. A runoff transfers the other
+        // lists by platform proximity, independently of the legislative vote.
+        double Score(PoliticalParty party) => Math.Max(.001, party.Official) *
+            (.8 + party.Leader.Appeal * .0025 + party.Credibility * .0015);
+        var ranked = parties.OrderByDescending(Score).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
+        if (ranked.Length == 1) return ranked[0];
+        var first = Score(ranked[0]);
+        var second = Score(ranked[1]);
+        if (first * 2 > ranked.Sum(Score)) return ranked[0];
+        foreach (var other in ranked.AsSpan(2))
+        {
+            var gap = other.Program.Distance(ranked[1].Program) - other.Program.Distance(ranked[0].Program);
+            var share = Math.Clamp(.5 + gap / 50, .1, .9);
+            first += Score(other) * share;
+            second += Score(other) * (1 - share);
+        }
+        return first >= second ? ranked[0] : ranked[1];
+    }
+
+    internal static CountryState Hold(CountryState state, RegimeState order, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (order.Suspended || !order.NewConstitution || order.Level == RegimeState.Closed ||
+            date == DateOnly.MaxValue || state.Politics is not { } life) return state;
+        var legislature = date == state.NextElection;
+        var direct = order.System is RegimeState.Presidential or RegimeState.Dual;
+        var head = direct && (order.Presidency == null ? legislature : order.Presidency.Next == date);
+        if (!legislature && !head) return state;
+        var parties = life.Parties.Where(p => p.Admitted && p.Id != order.SuppressedParty).ToArray();
+        if (parties.Length == 0)
+        {
+            var later = date.AddMonths(1);
+            return state with
+            {
+                NextElection = legislature ? later : state.NextElection,
+                Institutions = state.Institutions! with
+                {
+                    Government = head && order.Presidency is { } expiring
+                        ? order with { Presidency = expiring with { Next = later } } : order
+                }
+            };
+        }
+
+        var settlement = order.Elections;
+        var executive = order.System == RegimeState.Presidential;
+        var years = settlement?.TermYears ?? 4;
+        var result = state;
+        void Record(string key, string title) => events?.Add(new(ElectionCalendar.EventId(date, key, state.Id),
+            key, date, state.Id, null, title, "Election under the current constitution", null));
+
+        if (head)
+        {
+            var victor = ElectPresident(parties);
+            var returning = order.Presidency;
+            var renew = returning != null && returning.Party == victor.Id &&
+                (order.UnlimitedTerms || returning.Terms < (settlement?.TermLimit ?? 2));
+            order = order with
+            {
+                Presidency = new(victor.Id, renew ? returning!.Since : date,
+                    ElectionCalendar.AddYears(date, settlement?.HeadYears ?? years), renew ? returning!.Terms + 1 : 1)
+            };
+            if (executive)
+            {
+                order = order with { GoverningParty = victor.Id, PartyTerms = order.Presidency.Terms };
+                result = result with
+                {
+                    NationalOffice = new(null, order.Presidency.Since, victor.Name),
+                    GovernmentTerm = state.GovernmentTerm + 1
+                };
+            }
+            Record("constitutional_presidency", "Presidential election");
+        }
+        if (legislature)
+        {
+            var rules = Rules(order, state.Institutions!, date);
+            var size = rules.Act?.Seats ?? Math.Max(1, state.Assembly?.Seats.Values.Sum() ?? 100);
+            // Keep the original indexes into regional support vectors.
+            var electorate = life with
+            {
+                System = rules,
+                Parties = order.SuppressedParty == null ? life.Parties :
+                [.. life.Parties.Select(p => p.Id == order.SuppressedParty ? p with { Admitted = false } : p)]
+            };
+            var (seats, ballots) = PoliticalBallots.Contest(electorate, parties, size, date);
+            var ranked = parties.Where(p => seats.GetValueOrDefault(p.Id) > 0)
+                .OrderByDescending(p => seats[p.Id]).ThenByDescending(p => p.Official)
+                .ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
+            var winner = ranked[0];
+            var chamber = new AssemblyState(date, seats, Ballots: ballots, Chamber: "National Assembly");
+            if (!executive)
+            {
+                var majority = size / 2 + 1;
+                var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority);
+                var cabinet = negotiation.Cabinet;
+                var premier = parties.First(p => p.Id == cabinet[0]);
+                var first = order.PartyTerms == 0;
+                var support = negotiation.Confidence;
+                // The first convention invests its own cabinet. Subsequent
+                // elections leave a caretaker until negotiations are complete.
+                if (first || settlement == null)
+                {
+                    chamber = chamber with { Cabinet = cabinet, Confidence = support };
+                    var retain = premier.Id == order.GoverningParty;
+                    order = order with { GoverningParty = premier.Id, PartyTerms = retain ? order.PartyTerms + 1 : 1 };
+                    result = result with
+                    {
+                        NationalOffice = new(null, retain ? state.NationalOffice?.InOfficeSince ?? date : date, premier.Name),
+                        GovernmentTerm = state.GovernmentTerm + 1
+                    };
+                }
+                else
+                {
+                    var appointed = date.AddDays(negotiation.Delay);
+                    chamber = chamber with
+                    {
+                        Caretaker = true,
+                        Cabinet = [],
+                        Pending = new(appointed, cabinet,
+                        new(null, premier.Id, premier.Name), support, ElectionCalendar.EventId(date, "constitutional_poll", state.Id))
+                    };
+                }
+            }
+            result = result with
+            {
+                LegislativeWinner = new(null, winner.Id, winner.Name),
+                Assembly = chamber,
+                ElectionCycle = new(date, years),
+                NextElection = ElectionCalendar.AddYears(date, years)
+            };
+            Record("constitutional_poll", "Parliamentary election");
+        }
+        return result with { Institutions = state.Institutions! with { Government = order } };
+    }
+
+    internal static CountryState Advance(CountryState state, CountryDefinition definition, RegimeState order,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
+        {
+            state = AssemblyCalendar.Appoint(state, definition, date, events);
+            var id = pending.Caretaker ? null : pending.Nominee.PartyId;
+            order = order with { GoverningParty = id, PartyTerms = order.GoverningParty == id ? order.PartyTerms + 1 : 1 };
+            state = state with
+            {
+                NationalOffice = new(null, date, pending.Nominee.Party),
+                Institutions = state.Institutions! with { Government = order }
+            };
+        }
+        return Hold(state, order, date, events);
+    }
+}

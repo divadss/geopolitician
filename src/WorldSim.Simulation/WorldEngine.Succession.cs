@@ -147,9 +147,25 @@ public sealed partial class WorldEngine
             } : null
         };
         var child = new CountryState(state.Id, parent.GovernmentSupport, parent.IncomeTaxRate, parent.IncomeBaseRatio,
-            0, 0, 0, debt, parent.Institutions!.Practice.Axes.Competition >= 40 ? state.Since.AddYears(1) : DateOnly.MaxValue,
+            0, 0, 0, debt, DateOnly.MaxValue,
             1, Budget(true), Safety: Safety(true), Banking: Bank(share), Development: Partition(true),
-            Institutions: parent.Institutions with { Government = null, Since = state.Since, Transition = null, LastChangeId = null },
+            Institutions: parent.Institutions! with
+            {
+                Government = CharterDraft.Founding(parent, state.Since, regions.Length),
+                Statutes = parent.Institutions.Statutes is { } laws ? laws with
+                {
+                    RoyalInitiative = false,
+                    Council = false,
+                    Rotation = false,
+                    Ballot = null,
+                    Proposal = null,
+                    Introduced = null,
+                    PendingBallot = null
+                } : null,
+                Since = state.Since,
+                Transition = null,
+                LastChangeId = null
+            },
             InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share));
         var technology = world.Technology;
         if (technology != null)

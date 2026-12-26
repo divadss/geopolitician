@@ -51,42 +51,7 @@ internal static class ElectionCalendar
     internal static CountryState ConstitutionalPoll(CountryState state, RegimeState order, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
-        if (order.Suspended || state.NextElection != date || date == DateOnly.MaxValue || state.Politics is not { } life)
-            return state;
-        var parties = life.Parties.Where(p => p.Admitted && p.Id != order.SuppressedParty).ToArray();
-        if (parties.Length == 0) return state with { NextElection = date.AddMonths(1) };
-        var votes = parties.ToDictionary(p => p.Id, p => Math.Max(.001, p.Official));
-        var size = Math.Max(1, state.Assembly?.Seats.Values.Sum() ?? 100);
-        var seats = RegionalVoting.Apportion(votes, size).ToDictionary(x => x.Key, x => (int)x.Value);
-        foreach (var party in parties) seats.TryAdd(party.Id, 0);
-        var ranked = parties.OrderByDescending(p => seats[p.Id]).ThenByDescending(p => votes[p.Id])
-            .ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
-        var presidential = order.System == RegimeState.Presidential;
-        var winner = presidential ? parties.OrderByDescending(p => votes[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).First() : ranked[0];
-        var cabinet = new List<string> { winner.Id };
-        if (!presidential)
-            foreach (var other in ranked.Skip(1).OrderBy(p => p.Program.Distance(winner.Program)))
-            {
-                if (cabinet.Sum(p => seats[p]) > size / 2) break;
-                if (seats[other.Id] > 0) cabinet.Add(other.Id);
-            }
-        var same = winner.Id == order.GoverningParty;
-        // A limit forces a new mandate holder, never a ban on the incumbent party.
-        var renew = same && (!presidential || order.UnlimitedTerms || order.PartyTerms < 2);
-        var next = AddYears(date, 4);
-        var changed = order with { GoverningParty = winner.Id, PartyTerms = renew ? order.PartyTerms + 1 : 1 };
-        events?.Add(new(EventId(date, "constitutional_poll", state.Id), "constitutional_poll", date, state.Id, null,
-            presidential ? "Presidential election" : "Parliamentary election", "Government formed under the new constitution", null));
-        return state with
-        {
-            GovernmentTerm = state.GovernmentTerm + 1,
-            LegislativeWinner = new(null, winner.Id, winner.Name),
-            NationalOffice = new(null, renew ? state.NationalOffice?.InOfficeSince ?? date : date, winner.Name),
-            Assembly = new(date, seats, cabinet, Chamber: "National Assembly"),
-            Institutions = state.Institutions! with { Government = changed },
-            ElectionCycle = new(date, 4),
-            NextElection = next
-        };
+        return CharterBallot.Hold(state, order, date, events);
     }
 
     private static ParliamentaryOfficeholder? OpeningCabinet(CountryDefinition definition) =>
@@ -192,7 +157,8 @@ internal static class ElectionCalendar
         if (country.Institutions?.Government is { } order)
         {
             if (order.Suspended) return false;
-            if (order.NewConstitution) return date == country.NextElection && date != DateOnly.MaxValue;
+            if (order.NewConstitution) return date != DateOnly.MaxValue &&
+                (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date);
         }
         if (date == PremierPoll(country.Id) || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
@@ -215,7 +181,7 @@ internal static class ElectionCalendar
         if (state.Institutions?.Government is { } order)
         {
             if (order.Suspended) return state;
-            if (order.NewConstitution) return ConstitutionalPoll(state, order, date, events);
+            if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events);
         }
         if (state.Politics is { } politics) definition = politics.WithParties(definition);
         state = CivicContinuity.Review(state, definition, date, events);

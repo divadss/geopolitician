@@ -98,7 +98,8 @@ internal sealed partial class PoliticalMonth
         if (list.Count == 1) list.Add(CreateParty("civic-forum", new(opposition, 40), 12));
         for (var i = 0; i < list.Count; i++)
             if (list[i].Id == "civic-forum" && !list[i].Admitted) list[i] = list[i] with { Name = opposition };
-        if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc"))
+        if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc") &&
+            chamber?.Seats.ContainsKey("civic-bloc") != true && chamber?.Seats.ContainsKey("civic-forum") != true)
             list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
         // Once registration opens, existing opinion groups can contest the first election.
         // Preserve their support, platforms and leadership instead of seeding future winners.

@@ -4,6 +4,8 @@ namespace WorldSim.Core;
 
 // The franchise, the constitution and the current holder of power are separate facts.
 // Never persist individual names in the constitutional record.
+public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot);
+public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms);
 public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority);
 public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level, string Form, string System,
     string Authority, double Offset, double ArmyLoyalty, double OfficerAmbition, double Resilience)
@@ -23,6 +25,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public const string Dual = "Semi-presidential system";
 
     public ConstitutionalRules? Charter { get; init; }
+    public ElectionSettlement? Elections { get; init; }
+    public PresidentialMandate? Presidency { get; init; }
     public int PriorYears { get; init; }
     public int PriorChanges { get; init; }
     public double SecurityLoyalty { get; init; } = 60;
