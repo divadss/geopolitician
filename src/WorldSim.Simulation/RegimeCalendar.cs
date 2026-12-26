@@ -46,7 +46,10 @@ internal static partial class RegimeCalendar
         return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
             35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100))
         {
-            PriorYears = years, PriorChanges = changes, Charter = country.Charter, NewConstitution = authority == Collapse,
+            PriorYears = years,
+            PriorChanges = changes,
+            Charter = country.Charter,
+            NewConstitution = authority == Collapse,
             Restoration = country.Charter?.Restoration
         };
     }
