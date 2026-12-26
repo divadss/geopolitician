@@ -10,11 +10,14 @@ internal static class InstitutionalReview
     private static double Score(double x) => Math.Clamp(x, 0, 100);
 
     internal static string? President(CountryState c, RegimeState? g) =>
-        g?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId;
+        g?.Presidency is { Acting: true } || c.ExecutiveCycle?.Officeholder.Acting == true ? null :
+        g?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId ?? g?.Indirect?.Party;
 
     internal static string? Cabinet(CountryState c, RegimeState? g)
     {
         if (g?.Suspended == true) return null;
+        if (g?.Charter?.Executive == ExecutiveModel.AssemblyPresident && g.Indirect is { } office)
+            return office.Party;
         if (g?.Charter?.Executive == ExecutiveModel.Presidential)
             return President(c, g) ?? g.GoverningParty;
         if (c.Assembly?.Cabinet is { Count: > 0 } cabinet) return cabinet[0];

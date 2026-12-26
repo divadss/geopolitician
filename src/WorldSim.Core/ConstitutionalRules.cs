@@ -32,6 +32,12 @@ public sealed record OpeningRights(double Competition, double Checks, double Lib
 public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection Head, int HeadPower,
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProcedureArticles? Articles { get; init; }
+
+    [JsonIgnore]
+    public ConstitutionalProcedure Procedure => ConstitutionalProcedure.For(this);
+
     [JsonIgnore]
     public bool Confidence => Executive is ExecutiveModel.Parliamentary or ExecutiveModel.Dual or ExecutiveModel.AssemblyPresident;
 
@@ -80,6 +86,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
 
     public void Validate(string id)
     {
+        Articles?.Validate(id);
         if (!Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||

@@ -88,7 +88,7 @@ internal sealed partial class PoliticalMonth
         if (a is { Caretaker: true, Pending: null, ConfidenceLostOn: { } lost, Confidence: not null } &&
             date.DayNumber - lost.DayNumber >= 180 && state.NextElection > date.AddDays(60) && state.ElectionCycle != null)
         {
-            callEarly = true;
+            callEarly = LegislativeConsent.MayDissolve(state, date, true);
             Record("Confidence vote", "The temporary reform mandate expired.", true);
             return a with { Confidence = null };
         }
@@ -158,7 +158,8 @@ internal sealed partial class PoliticalMonth
         }
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
-        if ((replacement || country.ElectionLaw?.TermIsMaximum == true || country.Id == "JPN") && (date.Month == 6 || country.Id == "JPN" && date.Month == 9) && pact.Months >= 18 &&
+        if (LegislativeConsent.MayDissolve(state, date, false) &&
+            (replacement || country.ElectionLaw?.TermIsMaximum == true || country.Id == "JPN") && (date.Month == 6 || country.Id == "JPN" && date.Month == 9) && pact.Months >= 18 &&
             state.NextElection > date.AddMonths(6) && a.Election.AddMonths(18) < date && a.Confidence == null)
         {
             var held = members.Sum(id => a.Seats.GetValueOrDefault(id));
@@ -195,6 +196,8 @@ internal sealed partial class PoliticalMonth
         var exitPressure = friction + (unrest == null ? 0 : Leverage(unrest)) + (veto ? 13 : 0) + 60 - (unrest == null ? 60 : Previous?.Trust(sponsor, unrest) ?? 50);
         var exit = unrest != null && exitPressure > 10 && Draw("coalition exit") < Math.Min(.5, exitPressure / 400);
         var budget = date.Month == 12 || pact.Budget == "Provisional";
+        var charter = state.Institutions!.Government?.Charter ?? country.Charter;
+        var negative = charter?.Procedure.NegativeConfidence ?? Folketing.Negative(country.Id);
         if (!budget && !exit && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = members.Where(id => !exit || id != unrest).ToArray();
         var allies = partners.Concat(a.Confidence?.Parties ?? []).ToHashSet();
@@ -206,7 +209,7 @@ internal sealed partial class PoliticalMonth
             var loyal = allies.Contains(p.Id);
             var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
             var defect = dissent / 160;
-            if (!loyal && !budget && Folketing.Negative(country.Id) && p.Id != unrest &&
+            if (!loyal && !budget && negative && p.Id != unrest &&
                 (Previous?.Trust(sponsor, p.Id) ?? 50) >= 44 && friction < 55)
                 abstentions += seats;
             if (loyal) votes += (int)Math.Round(seats * Math.Clamp(1 - defect, .4, 1));
@@ -219,7 +222,7 @@ internal sealed partial class PoliticalMonth
             .Sum(x => x.Value);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
-        var approved = !budget && Folketing.Negative(country.Id)
+        var approved = !budget && negative
             ? PoliticalBallots.Occupied(a) - votes - abstentions < majority
             : votes >= majority;
         var confidence = exit || !budget || !approved && pact.Budget == "Provisional";
@@ -244,8 +247,9 @@ internal sealed partial class PoliticalMonth
         if (eligible.Length > 0 && prior != null)
         {
             var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority, country.Id);
-            if (offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Sum(id => a.Seats[id]) >= majority ||
-                offer.Tolerated)
+            var alternative = offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Distinct()
+                .Sum(id => a.Seats.GetValueOrDefault(id));
+            if (LegislativeConsent.CanReplace(charter, alternative >= majority, offer.Tolerated))
             {
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);
@@ -259,11 +263,16 @@ internal sealed partial class PoliticalMonth
                 };
             }
         }
+        if (charter?.Procedure.Constructive == true)
+        {
+            Record("Confidence vote", "No majority elected a successor. The cabinet remains in office.", true);
+            return a;
+        }
         var backing = parties.Where(p => p.Admitted && a.Seats.ContainsKey(p.Id) && p.Program.Liberties >= 42 &&
             p.Cohesion >= 40).Select(p => p.Id).ToArray();
         var mandate = (economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4 || economy.AnnualGrowth < -.025) &&
             backing.Sum(id => a.Seats[id]) >= PoliticalBallots.Occupied(a) / 2 + 1 && state.NextElection > date.AddMonths(6);
-        callEarly = !mandate;
+        callEarly = !mandate && LegislativeConsent.MayDissolve(state, date, true);
         var supportPact = mandate ? new ConfidenceAgreement(backing, "Temporary reform mandate", date.AddDays(7)) : null;
         if (mandate) Record("Confidence vote", "A parliamentary majority supports a temporary government of experts.", true);
         return a with

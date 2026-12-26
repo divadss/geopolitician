@@ -15,7 +15,7 @@ internal static class CharterBallot
         return PoliticalBallots.Apply(original, statute, date);
     }
 
-    private static PoliticalParty ElectPresident(PoliticalParty[] parties)
+    internal static PoliticalParty ElectPresident(PoliticalParty[] parties)
     {
         // Candidate appeal can tip a close race. A runoff transfers the other
         // lists by platform proximity, independently of the legislative vote.
@@ -71,7 +71,7 @@ internal static class CharterBallot
         {
             var victor = ElectPresident(parties);
             var returning = order.Presidency;
-            var renew = returning != null && returning.Party == victor.Id &&
+            var renew = returning is { Acting: false } && returning.Party == victor.Id &&
                 (order.UnlimitedTerms || returning.Terms < (settlement?.TermLimit ?? 2));
             order = order with
             {
