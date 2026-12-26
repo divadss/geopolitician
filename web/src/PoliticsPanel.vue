@@ -107,6 +107,24 @@ const preferenceGroups = computed(() => {
     </details>
     <h3 v-if="region">{{ displayCountry(country) }} · National institutions</h3>
     <ConstitutionPanel v-if="profile.constitution" :report="profile.constitution" :countries="world.countries" />
+    <section v-if="country.succession" class="succession-contest">
+      <h4>{{ t(country.succession.forced ? 'Leadership challenge' : 'Succession contest') }}</h4>
+      <dl>
+        <div><dt>{{ t('Since') }}</dt><dd>{{ date(country.succession.opened) }}</dd></div>
+        <div><dt>{{ t('Incumbent bloc') }}</dt><dd>{{ t(country.succession.establishment) }}</dd></div>
+        <div><dt>{{ t('Challenging bloc') }}</dt><dd>{{ t(country.succession.challenger) }}</dd></div>
+        <div>
+          <dt>{{ t('Challenger support') }}</dt>
+          <dd>{{ percentages.format(country.succession.challengerSupport / 100) }}</dd>
+        </div>
+        <div v-if="country.succession.winner">
+          <dt>{{ t('Winning group') }}</dt><dd>{{ t(country.succession.winner) }}</dd>
+        </div>
+      </dl>
+      <p v-if="country.succession.forced && country.succession.winner === country.succession.establishment">
+        {{ t('Leadership challenge defeated') }}
+      </p>
+    </section>
     <details v-if="worldId" class="assembly" @toggle="showComparison = ($event.target as HTMLDetailsElement).open">
       <summary>{{ t('Compare institutions') }}</summary>
       <InstitutionComparison

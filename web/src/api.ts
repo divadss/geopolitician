@@ -979,6 +979,7 @@ export interface PoliticalReport {
   partiesDetail?: PartySystem | null
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
+  districtThreshold?: boolean
   presidentialPact?: {
     president: string; partners: string[]; seats: number; majority: number; minorityMonths: number; pressure: number; crisis: boolean
   }
@@ -1106,7 +1107,7 @@ export interface Country extends Territory {
   progress?: CountryProgress
   blocs?: { id:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
   ageBands?: number[]
-  succession?: { establishment: string; challenger: string; challengerSupport: number; opened: string; winner?: string }
+  succession?: { establishment: string; challenger: string; challengerSupport: number; opened: string; winner?: string; forced?: boolean }
   economyReport?: EconomicReport
   politics?: PoliticalReport
   commodities?: CommodityExchange
