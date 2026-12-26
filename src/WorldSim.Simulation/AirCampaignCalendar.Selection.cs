@@ -10,17 +10,17 @@ internal sealed partial class AirCampaignCalendar
     // until a report actually makes it into a wing's contact list.
     internal sealed class Observations(string source, Memory<Observations.Sighting> buffer)
     {
-        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport);
+        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport, int FrontRegion = 0);
         internal Observations(string source, int capacity) : this(source, new Sighting[capacity]) { }
         private int count;
         internal ReadOnlySpan<Sighting> Items => buffer.Span[..count];
         internal string Source => source;
         internal double Best { get; private set; }
 
-        internal void Add(AirContact target, double quality, bool falseReport)
+        internal void Add(AirContact target, double quality, bool falseReport, int frontRegion = 0)
         {
             Best = Math.Max(Best, quality);
-            buffer.Span[count++] = new(target, quality, falseReport);
+            buffer.Span[count++] = new(target, quality, falseReport, frontRegion);
         }
     }
 
@@ -63,14 +63,16 @@ internal sealed partial class AirCampaignCalendar
 
     // A coalition vote alone does not make every theatre local to every
     // air force. Count the local parties and actual contingents separately.
-    private static void FrontReports(DisputeState war, DateOnly date, string[] actors,
+    private static void FrontReports(DisputeState war, BattleAreas areas, DateOnly date, string[] actors,
         Reconnaissance observed, Dictionary<string, Wing> wings, Dictionary<string, double[]> trust)
     {
-        var watchers = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        // Index a target once per war, before all the individual detection rolls.
+        // Several battles in the same region share their audience.
+        var watchers = new HashSet<string>[areas.Regions.Count + 1];
         foreach (var b in war.Battles)
         {
             if (b.ClosedOn != null || b.CeasefireUntil != null) continue;
-            if (!watchers.TryGetValue(b.RegionId, out var here)) watchers[b.RegionId] = here = [];
+            var here = watchers[areas.Regions[b.RegionId]] ??= [];
             here.Add(b.LocalParties?.SideA ?? war.SideA);
             here.Add(b.LocalParties?.SideB ?? war.SideB);
             if (WarEffort.PlanningReport(b, date) is not { } line) continue;
@@ -79,28 +81,26 @@ internal sealed partial class AirCampaignCalendar
             foreach (var unit in line.Right.Report?.Units ?? [])
                 if (unit.Present > 0) here.Add(unit.Country);
         }
-        if (watchers.Count == 0) return;
         // Index listeners, not reports. Copying every sighting to each ally
         // creates millions of temporary records on a crowded front.
-        var audiences = new Dictionary<string, List<(ContactSelection Selection, double[] Trust)>>(StringComparer.Ordinal);
-        foreach (var (region, here) in watchers)
+        var audiences = new List<(ContactSelection Selection, double[] Trust)>?[watchers.Length];
+        var any = false;
+        for (var region = 1; region < watchers.Length; region++)
         {
-            foreach (var id in here)
+            foreach (var id in watchers[region])
             {
                 if (!trust.TryGetValue(id, out var factors) || wings[id].Selection is not { Full: true } selection) continue;
-                if (!audiences.TryGetValue(region, out var list)) audiences[region] = list = [];
-                list.Add((selection, factors));
+                (audiences[region] ??= []).Add((selection, factors));
+                any = true;
             }
         }
-        if (audiences.Count == 0) return;
-        // Own reports win ties, then allies in their original order. A ship's
-        // display region is the destination even while it is far out at sea.
+        if (!any) return;
+        // Own reports win ties, then allies in their original order.
         foreach (var id in actors)
         {
             if (wings[id].Selection is not { Full: true } selection) continue;
             foreach (ref readonly var item in observed[id].Items)
-                if (item.Target.Position is not { Progress: < 1 } &&
-                    watchers.TryGetValue(item.Target.Region, out var here) && here.Contains(id))
+                if (item.FrontRegion != 0 && watchers[item.FrontRegion].Contains(id))
                     selection.Prioritize(item, id, 1);
         }
         for (var i = 0; i < actors.Length; i++)
@@ -108,8 +108,7 @@ internal sealed partial class AirCampaignCalendar
             var source = actors[i];
             foreach (ref readonly var item in observed[source].Items)
             {
-                if (item.Target.Position is { Progress: < 1 } ||
-                    !audiences.TryGetValue(item.Target.Region, out var here)) continue;
+                if (audiences[item.FrontRegion] is not { } here) continue;
                 foreach (var (selection, factors) in here)
                     if (factors[i] > 0) selection.Prioritize(item, source, factors[i]);
             }
@@ -118,7 +117,7 @@ internal sealed partial class AirCampaignCalendar
 
     // Keep at most 100 unique winners. The input order resolves equal scores,
     // including multiple allies reporting precisely the same moving target.
-    internal sealed class ContactSelection
+    internal sealed class ContactSelection(int capacity = 0)
     {
         internal const int Limit = 100;
         internal bool Full => ranking.Count == Limit;
@@ -129,8 +128,8 @@ internal sealed partial class AirCampaignCalendar
             internal Report Report;
         }
 
-        private readonly List<Slot> ranking = [];
-        private readonly Dictionary<(string, string, StrikeTarget, string), Slot> keys = [];
+        private readonly List<Slot> ranking = new(capacity);
+        private readonly Dictionary<(string, string, StrikeTarget, string), Slot> keys = new(capacity);
         private double threshold = double.NegativeInfinity;
         private ImmutableArray<AirContact> snapshot;
 

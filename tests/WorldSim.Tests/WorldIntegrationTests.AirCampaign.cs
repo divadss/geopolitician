@@ -8,6 +8,26 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void AirReportsShareOneActiveRegionAndWaitForShipsToReachIt()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var coast = new BattleState("beach", "port", "A", date, 0, 0, 0, 0, [0]);
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date, null, null, "",
+            [coast, coast with { Id = "relief" }, coast with { Id = "east", RegionId = "forests" },
+                coast with { Id = "former", RegionId = "south", ClosedOn = date },
+                coast with { Id = "talks", RegionId = "west", CeasefireUntil = date.AddDays(1) }]);
+        var areas = new AirCampaignCalendar.BattleAreas(war);
+        var target = new AirContact(war.Id, "A", StrikeTarget.Convoy, "port", "ship", date, .9, "B");
+        Assert.Equal(2, areas.Regions.Count);
+        Assert.NotEqual(0, areas.FrontRegion(target));
+        Assert.NotEqual(0, areas.FrontRegion(target with { Region = "forests" }));
+        Assert.Equal(0, areas.FrontRegion(target with { Region = "south" }));
+        Assert.Equal(0, areas.FrontRegion(target with { Region = "west" }));
+        Assert.Equal(0, areas.FrontRegion(target with { Position = new("origin", "port", .99) }));
+        Assert.Equal(areas.FrontRegion(target), areas.FrontRegion(target with { Position = new("origin", "port", 1) }));
+    }
+
+    [Fact]
     public void AFullAirPictureKeepsActionableFrontReportsAtTheirActualConfidence()
     {
         var date = new DateOnly(2000, 3, 5);
