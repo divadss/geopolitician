@@ -100,6 +100,28 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReopeningADisputePreservesTheReleaseOfPrisonersFromItsPreviousEpisode()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var previous = new PreviousConflictEpisode("war", date.AddMonths(-2), true, date.AddDays(-4), "Peace", []);
+        var war = new DisputeState("war", "War", "A", "B", "", "", 0, 0, date.AddDays(-1), null, null, "", [],
+            ActiveWarId: "renewed", EarlierWars: [previous]);
+        var original = new ServiceRecoveryCohort("old", "A", "home", MilitaryBranch.Land,
+            date.AddDays(40), 5, 4, 0, 0, "captive", WarId: "war");
+        var current = original with { CauseId = "new", WarId = "renewed" };
+        var other = original with { CauseId = "other", WarId = "unrelated" };
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var released = ConflictRecoveryCalendar.Exchange(new([], [war]), [current, original, other], date, events);
+        Assert.Equal(current, released[0]);
+        Assert.Equal(original with { DueOn = date }, released[1]);
+        Assert.Equal(other, released[2]);
+        Assert.Equal("prisoner_exchange", Assert.Single(events).Type);
+        var again = ConflictRecoveryCalendar.Exchange(new([], [war]), released, date, events);
+        Assert.Equal(released, again);
+        Assert.Single(events);
+    }
+
+    [Fact]
     public void FieldShipmentsArriveOnceAndFailWhenTheDepotIsCutOff()
     {
         var world = new WorldEngine(Scenario).Create();
