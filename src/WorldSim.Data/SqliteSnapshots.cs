@@ -4,7 +4,6 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using MessagePack;
-using MessagePack.Resolvers;
 using Microsoft.Data.Sqlite;
 using WorldSim.Application;
 using WorldSim.Core;
@@ -57,7 +56,7 @@ public sealed partial class SqliteRunStore
     private const string PackedPage = "msgpack-gzip-v2";
     private const string ZstdPage = "msgpack-zstd-v1";
     private static readonly MessagePackSerializerOptions PageOptions =
-        ContractlessStandardResolver.Options.WithSecurity(MessagePackSecurity.UntrustedData);
+        new(MessagePackFormatterFactory.Default.WithContractless());
 
     private string? Codec(string kind) => _format switch
     {

@@ -127,7 +127,7 @@ Na konci běhu mělo 29 vlád nezaplacené závazky a 10 bankovních sektorů z�
 Spusťte z kořene repozitáře. Příkaz `audit` zakládá izolovaný svět a vrací JSON. Denně kontroluje identitu a datum událostí, měsíčně stav účtů a populace. Při chybě vrací kód 1 a vypíše nejvýše 20 příkladů. Číselná tolerance účetních rovností je 10⁻⁸ násobená větší absolutní hodnotou obou stran, nejméně však 10⁻⁸. Vzorky uvádějí kumulativní narození a úmrtí od začátku hry a přeshraniční pohyb za právě uzavřený měsíc.
 
 ```sh
-dotnet test tests/WorldSim.Tests -c Release
+dotnet test --project tests/WorldSim.Tests -c Release
 dotnet run -c Release --project src/WorldSim.Cli -- verify-scenarios --file data/fixtures/reference-scenarios.cs.json
 dotnet run -c Release --project src/WorldSim.Cli -- m3-coverage data/scenarios/00-world.json web/public
 dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/00-world.json 3653

@@ -4,9 +4,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
       - name: Review country-specific timing
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -14,13 +17,25 @@ jobs:
           python3 scripts/test-world-autonomy.py
           python3 scripts/test-world-conflicts.py
           python3 scripts/world-autonomy.py --base "$BASE"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '24'
-      - run: pwsh -File scripts/dev.ps1 -Mode Check
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install the project's npm version
+        run: |
+          manager=$(node -p "require('./web/package.json').packageManager")
+          npm install --global --ignore-scripts "$manager"
+      - name: Run checks with PowerShell 7.7.1 on the project runtime
+        run: |
+          archive="$RUNNER_TEMP/pwsh.tar.gz"
+          curl -fsSL --retry 3 https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-linux-x64-fxdependent.tar.gz -o "$archive"
+          echo "f64989d356c010f90b35591e2b6ac1adc52fb2d65d7fe2be314358d2128c2977  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/pwsh"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/pwsh"
+          dotnet "$RUNNER_TEMP/pwsh/pwsh.dll" -NoProfile -File scripts/dev.ps1 -Mode Check
       - run: node verify-tiles.mjs
         working-directory: web
       - run: npx playwright install --with-deps chromium

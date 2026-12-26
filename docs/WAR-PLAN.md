@@ -51,7 +51,7 @@ Model platí pro scénář World 2000. Mapa je schéma uvnitř regionu. Pruh mez
 ```sh
 dotnet run -c Release --project src/WorldSim.Cli -- front-audit data/scenarios/00-world.json 120 2000
 dotnet run -c Release --project src/WorldSim.Cli -- front-audit data/scenarios/00-world.json 1095 2000 --multi
-dotnet test tests/WorldSim.Tests -c Release --filter FullyQualifiedName~Field
+dotnet test --project tests/WorldSim.Tests -c Release --filter FullyQualifiedName~Field
 python3 scripts/world-validation.py --years 5 --out .local/front-validation --baseline docs/calibration/world-baseline-2004.csv
 ```
 
