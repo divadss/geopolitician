@@ -12,6 +12,7 @@ Po sestavení Release spusťte v kořeni repozitáře vybranou kontrolu. Každý
 dotnet build -c Release
 python3 scripts/check-performance.py .local/koalice-38 --cases coalition:38 --workers 1 2 4 --checkpoint-every 7 --min-contact-pairs 20
 python3 scripts/check-performance.py .local/koalice-ulozeni --cases coalition:76 --workers 2 --checkpoint-every 31 --verify-reload 62
+python3 scripts/check-performance.py .local/koalice-fronty --cases coalition:150 --workers 2 --min-contact-pairs 60 --min-contact-days 30
 python3 scripts/check-performance.py .local/koalice-365 --cases coalition:365 --workers 2 --checkpoints --checkpoint-every 31
 python3 scripts/check-performance.py .local/ostatni --cases control:125 global:31 world:365 --workers 2 --checkpoints
 ```
@@ -50,7 +51,7 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 | Sloupec | Význam |
 |---|---|
 | `participants` | Počet různých států v tomto konfliktu. |
-| `armed_neighbour_pairs` | Dvojice států s aktivními vojáky na opačných stranách, které spojuje alespoň jeden pozemní přechod ve výchozí síti regionů. |
+| `armed_neighbour_pairs` | Dvojice států s aktivními vojáky na opačných stranách, které spojuje alespoň jeden pozemní přechod. Po vzniku nového státu se hranice přepočítají. Samotná okupace je nemění. |
 | `pairs_with_front` | Kolik z těchto dvojic má alespoň jednu otevřenou frontu podle místních protivníků. |
 | `pairs_in_contact` | Kolik z nich se dnes na otevřené frontě opravdu střetlo. |
 | `open`, `fighting` | Všechny otevřené fronty této války a z nich ty s dnešním bojem. Zahrnují i zámořská vylodění a více os na jedné hranici. |
@@ -59,6 +60,8 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 V testu s výchozím semenem je na začátku 158 takových dvojic. Je to údaj o geografii a členství. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
 
 Volba `--min-contact-pairs 20` v krátkém příkladu vyžaduje alespoň jeden měřený den s 20 různými dvojicemi v boji při současné účasti alespoň 150 států. Ovlivňuje pouze vyhodnocení. Souhrn ukazuje také první otevření, první boj, maxima a počet dní s nejméně 150 účastníky. Při změně herních pravidel se změny průběhu hodnotí samostatně. Pro kontrolu čistých optimalizací patří na obě strany porovnání stejná pravidla.
+
+Delší příklad s `--min-contact-pairs 60 --min-contact-days 30` vyžaduje 30 po sobě jdoucích dní, kdy ve válce zůstává alespoň 150 států a každý den bojuje alespoň 60 různých dvojic sousedů. Jednotlivé dvojice se mohou měnit. Pokles pod kteroukoli mez přeruší řadu. Souhrn uvádí použitý práh `contact_pair_threshold` i nejdelší takovou řadu `longest_contact_streak`. Bez zadaného prahu se délka řady počítá od jedné bojující dvojice.
 
 ## Kam státy poslaly vojáky
 

@@ -178,7 +178,9 @@ internal static class SimulationProfile
     {
         private readonly string id;
         private readonly DateOnly? since;
-        private readonly (string, string)[] borders;
+        private readonly Scenario original;
+        private ImmutableArray<Independence> indexed;
+        private (string, string)[] borders = [];
 
         private static (string, string) Pair(string a, string b) =>
             string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
@@ -187,6 +189,17 @@ internal static class SimulationProfile
         {
             id = war;
             since = opening.Security!.Disputes.Single(d => d.Id == id).WarSince;
+            original = scenario;
+        }
+
+        private void UpdateBorders(WorldState state)
+        {
+            // A new state can turn a domestic road into a border crossing.
+            // Occupation alone does not change sovereign ownership.
+            var states = state.Constitution?.States ?? [];
+            if (states == indexed) return;
+            indexed = states;
+            var scenario = states.IsEmpty ? original : original.At(state);
             var owners = ArmyFormations.RegionOwners(scenario);
             var pairs = new HashSet<(string, string)>();
             foreach (var link in scenario.Security!.FormationNetwork!.Links)
@@ -202,6 +215,7 @@ internal static class SimulationProfile
             int countries = 0, neighbours = 0, covered = 0, opposed = 0, open = 0, fighting = 0, idle = 0;
             if (war != null)
             {
+                UpdateBorders(state);
                 var sides = war.Members().Where(p => p.On <= state.Date).DistinctBy(p => p.CountryId)
                     .ToDictionary(p => p.CountryId, p => p.Ally);
                 sides[war.SideA] = war.SideA;

@@ -18,11 +18,12 @@ OPERATION_COLUMNS = ["date", "budget_sectors", "land_contingents", "under_50", "
                      "past_due", "local_parties", "reports_on_opponent", "reports_in_region"]
 
 
-def coalition_summary(key, coverage, strength):
+def coalition_summary(key, coverage, strength, contact_pairs=1):
     """Track actual contact across different borders during the same large war."""
     if any(len(row) != 8 for row in coverage) or [r[0] for r in coverage] != [r[0] for r in strength]:
         raise ValueError(f"{key} incomplete daily front counts")
     large_days = []
+    streak = longest = 0
     for day, (row, world) in enumerate(zip(coverage, strength)):
         countries, borders, covered, contact, opened, fighting, idle = map(int, row[1:])
         if not (0 <= countries <= int(world[3]) and 0 <= contact <= covered <= borders and
@@ -31,12 +32,18 @@ def coalition_summary(key, coverage, strength):
             raise ValueError(f"{key} inconsistent front counts for {row[0]}")
         if day and countries >= LARGE_WAR:
             large_days.append((covered, contact, idle))
+        # A drop in membership interrupts the run even if the remaining
+        # combatants are still fighting along enough borders.
+        streak = streak + 1 if day and countries >= LARGE_WAR and contact >= contact_pairs else 0
+        longest = max(longest, streak)
     return dict(first_front=next((r[0] for r in coverage if int(r[5])), None),
                 first_contact=next((r[0] for r in coverage if int(r[6])), None),
                 peak_fighting=max(int(r[6]) for r in coverage),
                 days_at_least_150=len(large_days),
                 peak_pairs_with_front=max((v[0] for v in large_days), default=0),
                 peak_pairs_in_contact=max((v[1] for v in large_days), default=0),
+                contact_pair_threshold=contact_pairs,
+                longest_contact_streak=longest,
                 peak_idle_14_days=max((v[2] for v in large_days), default=0))
 
 
@@ -209,7 +216,7 @@ def profile(case, args, baseline, failures):
                                          days_at_least_150=sum(n >= LARGE_WAR for n in sizes))
         coverage = fronts(run)
         if coverage:
-            report["coalition"] = coalition_summary(key, coverage, strength)
+            report["coalition"] = coalition_summary(key, coverage, strength, args.min_contact_pairs or 1)
             with (directory / (key + ".fronts.csv")).open("w", newline="") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(["date", "participants", "armed_neighbour_pairs", "pairs_with_front",
@@ -225,8 +232,10 @@ def profile(case, args, baseline, failures):
         if name == "coalition" and directory == args.output:
             if not coverage or not report["coalition"]["days_at_least_150"]:
                 failures.append(key + " did not verify at least 150 countries in the declared war")
-            elif args.min_contact_pairs and report["coalition"]["peak_pairs_in_contact"] < args.min_contact_pairs:
-                failures.append(key + f" fewer than {args.min_contact_pairs} distinct border pairs in combat")
+            elif args.min_contact_pairs and report["coalition"]["longest_contact_streak"] < args.min_contact_days:
+                longest = report["coalition"]["longest_contact_streak"]
+                failures.append(key + f" sustained {args.min_contact_pairs} border pairs in combat for "
+                                f"{longest} consecutive days, expected at least {args.min_contact_days}")
         if route_rows:
             counts = {}
             for _, lookup, value in route_rows:
@@ -323,7 +332,9 @@ def main():
     parser.add_argument("--verify-reload", type=int, metavar="DAY",
                         help="Also replay the candidate across a save, store reopen and engine restart after DAY")
     parser.add_argument("--min-contact-pairs", type=int,
-                        help="Require this many different neighbouring pairs in combat on one day of a 150+ member coalition")
+                        help="Require this many different neighbouring pairs in combat during a 150+ member coalition")
+    parser.add_argument("--min-contact-days", type=int,
+                        help="Consecutive days meeting --min-contact-pairs with at least 150 members (default 1)")
     args = parser.parse_args()
     if any(not re.fullmatch(r"[a-z]+:[1-9][0-9]*", case) for case in args.cases):
         parser.error("cases must be specified as name:days with a positive day count")
@@ -338,6 +349,10 @@ def main():
     if args.min_contact_pairs is not None and (args.min_contact_pairs < 1 or
                                                not any(case.startswith("coalition:") for case in args.cases)):
         parser.error("--min-contact-pairs requires a positive count and a coalition case")
+    if args.min_contact_days is not None and (args.min_contact_days < 1 or args.min_contact_pairs is None):
+        parser.error("--min-contact-days requires a positive count and --min-contact-pairs")
+    if args.min_contact_days is None:
+        args.min_contact_days = 1
     args.output.mkdir(parents=True, exist_ok=False)
     baseline = args.baseline
     if args.reference_cli:
