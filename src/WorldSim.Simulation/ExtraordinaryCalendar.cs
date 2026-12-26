@@ -6,21 +6,27 @@ namespace WorldSim.Simulation;
 internal static class ExtraordinaryCalendar
 {
     public static bool NeedsModelReview(CountryState state, CountryDefinition definition, DateOnly date) =>
-        definition.ModeledPolitics && date.Day == 1 && definition.ElectionLaw is { FormsGovernment: true } &&
+        // A live party system holds the vote on the parliamentary floor.
+        // This legacy fallback has no model of coalition or abstention votes.
+        state.Politics == null && definition.ModeledPolitics && date.Day == 1 &&
+        definition.ElectionLaw is { FormsGovernment: true } &&
         state.GovernmentSupport < 25 && state.ElectionCycle is { EarlyElectionCalledOn: null, RerunOrderedOn: null } &&
         state.Assembly is { Cabinet.Count: > 0, Caretaker: false, Pending: null, Provisional: false } &&
-        state.NextElection.DayNumber - date.DayNumber > 95 && !IsDue(definition.Assembly, date);
+        state.NextElection.DayNumber - date.DayNumber > 95 && !IsDue(definition.Assembly, date) &&
+        state.Institutions?.Government?.Charter?.Procedure.Constructive != true &&
+        LegislativeConsent.MayDissolve(state, date, true);
 
     public static CountryState ModelReview(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
         var assembly = state.Assembly!;
-        var majority = assembly.Seats.Values.Sum() / 2 + 1;
+        var occupied = PoliticalBallots.Occupied(assembly);
+        var majority = occupied / 2 + 1;
         var backers = assembly.Cabinet!.Concat(assembly.Confidence?.Parties ?? []).Distinct(StringComparer.Ordinal);
         var support = backers.Sum(id => assembly.Seats.GetValueOrDefault(id));
         if (support >= majority) return state;
 
-        var hasMajorityAgainst = assembly.Seats.Values.Sum() - support >= majority;
+        var hasMajorityAgainst = occupied - support >= majority;
         if (!hasMajorityAgainst) return state;
         var cause = Add(events, date, "government_lost_confidence", definition.Id, "Government loses confidence",
             "The simulated parliamentary majority withdrew confidence during a review.", null);
@@ -35,8 +41,7 @@ internal static class ExtraordinaryCalendar
             {
                 Confidence = null,
                 ConfidenceLostOn = date,
-                Pending = new(date.AddDays(7), [], new(null, "independent-caretaker", "Independent (technocratic)"),
-                    CauseId: cause, Caretaker: true)
+                Pending = CaretakerMandate.Appointment(date.AddDays(7), cause)
             }
         };
     }

@@ -105,19 +105,30 @@ internal static class CharterBallot
                 .OrderByDescending(p => seats[p.Id]).ThenByDescending(p => p.Official)
                 .ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
             var winner = ranked[0];
-            var chamber = new AssemblyState(date, seats, Ballots: ballots, Chamber: "National Assembly");
+            var chamber = new AssemblyState(date, seats, executive ? null : state.Assembly?.Cabinet, Ballots: ballots, Chamber: "National Assembly");
             if (!executive)
             {
                 var majority = size / 2 + 1;
                 var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority,
-                    negative: order.Charter?.Procedure.NegativeConfidence);
+                    order.Charter?.Procedure.NegativeConfidence == true);
                 var cabinet = negotiation.Cabinet;
-                var premier = parties.First(p => p.Id == cabinet[0]);
+                var premier = negotiation.Supported(majority, order.Charter) ? parties.First(p => p.Id == cabinet[0]) : null;
                 var first = order.PartyTerms == 0;
                 var support = negotiation.Confidence;
                 // The first convention invests its own cabinet. Subsequent
                 // elections leave a caretaker until negotiations are complete.
-                if (first || settlement == null)
+                if (premier == null)
+                {
+                    chamber = chamber with
+                    {
+                        Caretaker = true,
+                        Cabinet = [],
+                        ConfidenceLostOn = date,
+                        Pending = CaretakerMandate.Appointment(date.AddDays(negotiation.Delay),
+                            ElectionCalendar.EventId(date, "constitutional_poll", state.Id))
+                    };
+                }
+                else if (first || settlement == null)
                 {
                     chamber = chamber with { Cabinet = cabinet, Confidence = support };
                     var retain = premier.Id == order.GoverningParty;
@@ -136,7 +147,8 @@ internal static class CharterBallot
                         Caretaker = true,
                         Cabinet = [],
                         Pending = new(appointed, cabinet,
-                        new(null, premier.Id, premier.Name), support, ElectionCalendar.EventId(date, "constitutional_poll", state.Id))
+                        new(null, premier.Id, premier.Name), support is { } agreement ? agreement with { EffectiveOn = appointed } : null,
+                            ElectionCalendar.EventId(date, "constitutional_poll", state.Id))
                     };
                 }
             }
@@ -147,7 +159,10 @@ internal static class CharterBallot
                 ElectionCycle = new(date, years),
                 NextElection = ElectionCalendar.AddYears(date, years)
             };
-            Record("constitutional_poll", "Parliamentary election");
+            events?.Add(new(ElectionCalendar.EventId(date, "constitutional_poll", state.Id),
+                "constitutional_poll", date, state.Id, null, "Parliamentary election", "Election under the current constitution",
+                state.ElectionCycle?.EarlyElectionCalledOn is { } called
+                    ? ElectionCalendar.EventId(called, "early_election_called", state.Id) : null));
         }
         return result with { Institutions = state.Institutions! with { Government = order } };
     }
@@ -158,6 +173,7 @@ internal static class CharterBallot
         if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
         {
             state = AssemblyCalendar.Appoint(state, definition, date, events);
+            AssemblyCalendar.AnnounceConfidence(state, definition, date, events);
             var id = pending.Caretaker ? null : pending.Nominee.PartyId;
             order = order with { GoverningParty = id, PartyTerms = order.GoverningParty == id ? order.PartyTerms + 1 : 1 };
             state = state with

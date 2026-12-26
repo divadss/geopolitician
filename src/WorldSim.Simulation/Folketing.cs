@@ -5,8 +5,6 @@ namespace WorldSim.Simulation;
 
 internal static class Folketing
 {
-    internal static bool Negative(string? country) => country is "DNK" or "NOR" or "SWE" or "ISL";
-
     internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(PoliticalLife life, DateOnly poll)
     {
         var mainland = life.Regions.Where(r => r.Id.StartsWith("DK-", StringComparison.Ordinal)).ToArray();

@@ -82,9 +82,22 @@ public sealed partial class WorldIntegrationTests
             var def = Scenario.Countries.Single(d => d.Id == c.Id);
             var result = ElectionCalendar.Advance(state, def, date);
             var assembly = Assert.IsType<AssemblyState>(result.Assembly);
-            Assert.NotEmpty(assembly.Cabinet!);
-            Assert.All(assembly.Cabinet!, p => Assert.True(assembly.Seats[p] > 0));
-            Assert.True(PoliticalBallots.Occupied(assembly) > 0);
+            var occupied = PoliticalBallots.Occupied(assembly);
+            Assert.True(occupied > 0);
+            if (assembly.Caretaker)
+            {
+                Assert.Empty(assembly.Cabinet!);
+                Assert.Equal(date, assembly.ConfidenceLostOn);
+                Assert.True(assembly.Pending!.Caretaker);
+                Assert.True(assembly.Pending.Date > date && assembly.Pending.Date < result.NextElection);
+            }
+            else
+            {
+                Assert.NotEmpty(assembly.Cabinet!);
+                Assert.All(assembly.Cabinet!, p => Assert.True(assembly.Seats[p] > 0));
+                var supporters = assembly.Cabinet!.Concat(assembly.Confidence?.Parties ?? []).Distinct(StringComparer.Ordinal);
+                Assert.True(supporters.Sum(p => assembly.Seats[p]) > occupied / 2);
+            }
             Assert.True(result.NextElection > date);
             Assert.Same(result, ElectionCalendar.Restore(result, def, date, null));
         }

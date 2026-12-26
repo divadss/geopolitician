@@ -84,7 +84,8 @@ internal sealed partial class PoliticalMonth
             }
             if (a.ConfidenceLostOn == null || state.ElectionCycle?.EarlyElectionCalledOn != null) return a;
             var rules = state.Institutions?.Government?.Charter ?? country.Charter;
-            var replacementPact = CaretakerMandate.SeekConfidence(state, a, prior, parties, date, rules);
+            var replacementPact = CaretakerMandate.SeekConfidence(state, a, prior, parties, date, rules,
+                PoliticalBallots.IndependentSeats(country.Assembly, a));
             if (replacementPact != null)
             {
                 Record("Confidence vote", "A parliamentary majority or confidence agreement permits a return to party government.", true);
@@ -95,7 +96,7 @@ internal sealed partial class PoliticalMonth
                 callEarly = LegislativeConsent.MayDissolve(state, date, true);
             return a;
         }
-        if (a is not { Provisional: false, Pending: null, Caretaker: false } ||
+        if (a is not { Provisional: false, Constituent: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
         if (Charter.FreeMandate && (date.Month == 3 || mergers.Count > 0))
         {
@@ -161,10 +162,10 @@ internal sealed partial class PoliticalMonth
         }
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
-        if (LegislativeConsent.MayDissolve(state, date, false) &&
-            (replacement || country.ElectionLaw?.TermIsMaximum == true || Representation?.SecondWindow != null) &&
-            (date.Month == 6 || date.Month == Representation?.SecondWindow) && pact.Months >= 18 &&
-            state.NextElection > date.AddMonths(6) && a.Election.AddMonths(18) < date && a.Confidence == null)
+        if (LegislativeConsent.MayDissolve(state, date, false) && pact.Months >= 14 &&
+            state.NextElection > date.AddMonths(5) && a.Election.AddMonths(14) < date &&
+            (a.Election.Month == date.Month || date.Month == (Representation?.SecondWindow ?? (a.Election.Month + 5) % 12 + 1) ||
+                pact.Disputes >= 2 && date.Month is 3 or 9))
         {
             var held = members.Sum(id => a.Seats.GetValueOrDefault(id));
             var polling = parties.Where(p => members.Contains(p.Id)).Sum(p => p.Poll);
@@ -173,8 +174,13 @@ internal sealed partial class PoliticalMonth
             var contested = a.Seats.Where(x => country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated != true)
                 .Sum(x => x.Value);
             var advantage = polling - 100d * held / Math.Max(1, contested);
-            if (contested >= majority && (held < majority || pact.Disputes > 0 || Representation?.SecondWindow != null) && advantage > 3 &&
-                Draw("seek mandate") < Math.Min(.5, advantage * .035))
+            // The cabinet needs a plausible seat benefit. Party support
+            // outside government is a reason to wait, not a binding veto.
+            var fragile = held < majority || held - majority < .08 * majority || pact.Disputes > 0;
+            var risk = (fragile ? .10 : .015) + .043 * Math.Max(0, advantage - 1) +
+                Math.Min(.15, .035 * pact.Disputes);
+            if (contested >= majority && advantage > (fragile ? 1 : 4) &&
+                Draw("seek mandate") < Math.Min(.65, risk * (a.Confidence == null ? 1 : .65)))
             {
                 callEarly = true;
                 return a;
@@ -201,8 +207,9 @@ internal sealed partial class PoliticalMonth
         var exit = unrest != null && exitPressure > 10 && Draw("coalition exit") < Math.Min(.5, exitPressure / 400);
         var budget = date.Month == 12 || pact.Budget == "Provisional";
         var charter = state.Institutions!.Government?.Charter ?? country.Charter;
-        var negative = charter?.Procedure.NegativeConfidence ?? Folketing.Negative(country.Id);
-        if (!budget && !exit && !(date.Month is 3 or 9 && friction > 32)) return a;
+        var negative = charter?.Procedure.NegativeConfidence == true;
+        var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && a.Confidence == null;
+        if (!budget && !exit && !collapse && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = members.Where(id => !exit || id != unrest).ToArray();
         var allies = partners.Concat(a.Confidence?.Parties ?? []).ToHashSet();
         var votes = 0;
@@ -222,8 +229,7 @@ internal sealed partial class PoliticalMonth
         }
         // Independents hold real seats, especially in island parliaments.
         // Do not turn every unaffiliated legislator into a permanent no vote.
-        var independents = a.Seats.Where(x => !PoliticalBallots.Vacant(x.Key) && country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true)
-            .Sum(x => x.Value);
+        var independents = PoliticalBallots.IndependentSeats(country.Assembly, a);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
         var approved = !budget && negative
@@ -240,20 +246,22 @@ internal sealed partial class PoliticalMonth
         if (budget) Record("Budget", $"{pact.Budget} · {votes}/{PoliticalBallots.Occupied(a)}");
         if (exit)
         {
-            Record("Coalition exit", $"{unrest} left the cabinet.", true);
+            var departing = unrest;
+            var label = parties.FirstOrDefault(p => p.Id == departing)?.Name ?? "Coalition partner";
+            Record("Coalition exit", $"{label} left the cabinet.", true);
             a = a with { Cabinet = partners };
         }
         if (!confidence) return a;
         Record("Confidence vote", $"{votes}/{PoliticalBallots.Occupied(a)}", true);
         if (approved) return a;
-        var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor)
+        var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor &&
+                p.Id != state.Institutions?.Government?.SuppressedParty)
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
         if (eligible.Length > 0 && prior != null)
         {
-            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority, country.Id, negative);
-            var alternative = offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Distinct()
-                .Sum(id => a.Seats.GetValueOrDefault(id));
-            if (LegislativeConsent.CanReplace(charter, alternative >= majority, offer.Tolerated))
+            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority,
+                negative, independents);
+            if (offer.Supported(majority, charter) && date.AddDays(offer.Delay) < state.NextElection)
             {
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);
@@ -283,8 +291,7 @@ internal sealed partial class PoliticalMonth
         {
             ConfidenceLostOn = date,
             Confidence = null,
-            Pending = new(date.AddDays(7), [],
-            new(null, "independent-caretaker", "Independent (technocratic)"), supportPact, CauseId: events[^1].Id, Caretaker: true)
+            Pending = CaretakerMandate.Appointment(date.AddDays(7), events[^1].Id, supportPact)
         };
     }
 

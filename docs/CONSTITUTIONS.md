@@ -23,6 +23,14 @@ Zastupitelské období trvá v nově vyjednaných systémech tři až pět let. 
 
 Výsledek hlasování se odvozuje z účasti a podpory v regionech. Po prvním ustavení parlamentu je pro nový kabinet potřeba dokončit koaliční jednání. Do té doby vláda vykonává pouze prozatímní správu. Zákazy kandidatur a změny volebního práva se ověřují k termínu hlasování.
 
+### Sestavení vlády
+
+Každá zastoupená připuštěná strana může zkusit sestavit kabinet. Mezi možnými partnery rozhoduje programová vzdálenost, důvěra, rivalita, společná kandidatura a spory minulé koalice. Před hlasováním se zkontroluje i vzájemná slučitelnost partnerů. Systém vybírá z návrhů s jedním nebo více členy. Pro každého pověřeného předsedu zkouší různé první partnery a další přibírá v pořadí podle blízkosti. Pro velké sněmovny tak nemusí procházet všechny podmnožiny stran.
+
+Hlasy nezávislých při jmenování nezaručují pozdější podporu rozpočtu. U dohody o vnější podpoře zůstává klub mimo vládu. Při negativním parlamentarismu se zvlášť posuzuje, jestli by se našla nadpoloviční většina **proti** návrhu. Zdržení hlasování nepřidává vládě mandáty. Na konstruktivní vyslovení nedůvěry je vždy třeba většina pro nástupce. Při neúspěšném jednání trvá prozatímní správa. Další pokus může uspět při změně důvěry nebo složení klubů. Předčasné volby vyžadují splnění ústavních podmínek.
+
+Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
+
 ## Skutečné rozdělení vlivu
 
 Při měsíční uzávěrce vlády vzniknou dva rozklady po 100 bodech. První popisuje ústavní rozdělení kompetencí, druhý zahrnuje i reálnou možnost rozhodnutí prosadit. Politické strany, armáda, duchovenstvo, podnikatelé a obce mají vedle ústavních orgánů vlastní podíl. Vliv podnikatelů závisí na skutečné koncentraci odvětví, soukromém vlastnictví, korupci a kontrolách. Když není žádná armáda, její faktický podíl je nulový. Při vojenském převratu parlament přestává rozhodovat. U každé instituce se odděleně sleduje důvěra na škále 0 až 100. Tyto hodnoty se nesčítají.

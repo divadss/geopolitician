@@ -24,8 +24,10 @@ internal static class LegislativeConsent
     internal static bool MayDissolve(CountryState c, DateOnly on, bool failed, bool emergency = false)
     {
         var g = c.Institutions?.Government;
-        if (g is { Suspended: true } || c.ElectionCycle == null || c.NextElection <= on.AddDays(60) ||
-            c.Assembly is not { } chamber || emergency) return false;
+        if (g is { Suspended: true } || emergency || g?.Emergency?.Applies(on) == true ||
+            c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||
+            c.NextElection.DayNumber - on.DayNumber <= 60 ||
+            c.Assembly is not { Constituent: false, Provisional: false, Pending: null } chamber) return false;
         if (g?.Charter == null) return true;
         var procedure = g.Charter.Procedure;
         if (procedure.Dissolution == DissolutionRule.Fixed ||
