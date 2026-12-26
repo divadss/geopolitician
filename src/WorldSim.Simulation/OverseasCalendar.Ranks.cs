@@ -4,6 +4,30 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
+    // Shipping time alone can favour a remote port that takes months to
+    // reach on foot. Try the earlier departure first, retaining the original
+    // option in case loading, permission or transport capacity rules it out.
+    internal static bool EarlierRelief(CivilTerminal[] sites, int index, int marchDays,
+        IReadOnlyDictionary<string, ArmyFormation> ready, Func<CivilTerminal, int> deliveryDays)
+    {
+        if (marchDays == 0 || ready.Count == 0 || index + 1 == sites.Length) return false;
+        var best = index;
+        var days = (long)deliveryDays(sites[index]) + marchDays;
+        for (var i = index + 1; i < sites.Length; i++)
+        {
+            if (!ready.ContainsKey(sites[i].RegionId)) continue;
+            var direct = deliveryDays(sites[i]);
+            if (direct >= days) continue;
+            days = direct;
+            best = i;
+        }
+        if (best == index) return false;
+        var port = sites[best];
+        Array.Copy(sites, index, sites, index + 1, best - index);
+        sites[index] = port;
+        return true;
+    }
+
     // One planning pass. A unit can only shrink or leave the reserve.
     // The opening roster index is the stable tie breaker for every port.
     internal sealed class EmbarkationRanks(FormationRoutes? routes)
@@ -18,6 +42,20 @@ internal sealed partial class OverseasCalendar
         {
             slots.Add(unit.Id, units.Count);
             units.Add(unit);
+        }
+
+        internal Dictionary<string, ArmyFormation> AtPort(Func<ArmyFormation, int> available)
+        {
+            var ready = new Dictionary<string, ArmyFormation>(StringComparer.Ordinal);
+            foreach (var unit in units)
+            {
+                if (unit == null) continue;
+                var people = available(unit);
+                if (people < MinimumLandingParty) continue;
+                if (!ready.TryGetValue(unit.RegionId, out var current) || available(current) < people)
+                    ready[unit.RegionId] = unit;
+            }
+            return ready;
         }
 
         internal void Update(ArmyFormation unit, ArmyFormation? remainder)
