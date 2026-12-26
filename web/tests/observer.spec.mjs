@@ -2606,11 +2606,12 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   await country.selectOption('DEU')
   await expect(field('Federal Chancellor')).toContainText('Social Democratic Party of Germany')
   await expect(field('Federal President')).toContainText('Social Democratic Party of Germany')
-  await expect(field('Governing parties')).toHaveText('Social Democratic Party, Alliance 90/The Greens')
+  await expect(field('Governing parties')).toHaveText('Social Democratic Party of Germany, Alliance 90/Greens')
   const bundestag = page.locator('details').filter({ has: page.locator('summary').getByText('Bundestag seats', { exact: true }) })
   await expect(bundestag).toBeVisible()
   if (await bundestag.getAttribute('open') === null) await bundestag.locator('summary').click()
   await expect(seats.getByRole('row', { name: /Social Democratic Party of Germany Government 298/ })).toBeVisible()
+  await expect(seats.getByRole('row', { name: /Alliance 90\/Greens Government 47/ })).toBeVisible()
 
   await country.selectOption('GBR')
   await page.getByText('Elections and mandates', { exact: true }).click()
