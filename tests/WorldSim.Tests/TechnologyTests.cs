@@ -20,6 +20,42 @@ public sealed class TechnologyTests
     }
 
     [Fact]
+    public void ResearchPlansAreFundedGraduallyAndExpireWithTheMandate()
+    {
+        var scenario = Fixture();
+        var engine = new WorldEngine(scenario);
+        var world = Advance(engine, engine.Create(), new(2000, 2, 1));
+        var country = world.Countries[0];
+        var plan = new CabinetPolicy("Innovation", "Research", world.Date, country.GovernmentTerm, 1, 1, 1.18);
+        var data = new CountryObservation(world.Date, country.Id, 10, 1, 1, 1, 50, 0, 0, 1, 0, 0, 0, 1);
+        var ages = new AgeStructure(2, 6, 2, .6, .2, .2, 0, 0);
+        country = country with
+        {
+            Development = new(data, ages, plan, null, null, 1, 0, 0, [], 1, .2, .9, .9, 1, 1)
+        };
+        world = world with { Countries = world.Countries.SetItem(0, country) };
+        var first = TechnologyModel.Commitments(country, 0);
+        Assert.InRange(first, .014, .015);
+        var retained = TechnologyModel.Commitments(country with { GovernmentTerm = country.GovernmentTerm + 1 }, first);
+        Assert.InRange(retained, .90 * first, .95 * first);
+        Assert.Equal(retained, TechnologyModel.Commitments(country with
+        {
+            Assembly = new(world.Date, new Dictionary<string, int>(), Caretaker: true)
+        }, first));
+        var rolling = 0d;
+        for (var month = 0; month < 12; month++)
+            rolling = TechnologyModel.Commitments(country, rolling);
+        Assert.InRange(rolling, .113, .115);
+        var model = new TechnologyModel(scenario);
+        var monthEnd = model.Close(world, [.. world.Regions], world.Date, [], null, null, []);
+        Assert.Equal(first, monthEnd.Countries[0].ResearchAdjustment, 10);
+        Assert.True(monthEnd.Countries[0].FundedResearch > world.Technology!.Countries[0].FundedResearch);
+        var december = model.Close(world with { Technology = monthEnd }, [.. world.Regions], new(2000, 12, 1), [], null, null, []);
+        Assert.Equal(0, december.Countries[0].FundedResearch);
+        Assert.Equal(TechnologyModel.Commitments(country, first), december.Countries[0].ResearchAdjustment, 10);
+    }
+
+    [Fact]
     public void TradeKnowledgeCrossesOnlyOneLinkInEachAnnualReview()
     {
         var engine = new WorldEngine(Fixture() with { Technology = new(0, 0.12, 1) });

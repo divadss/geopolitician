@@ -32,12 +32,34 @@ internal sealed class TechnologyModel
         return new(new(first.Max(), first.Max()), states);
     }
 
+    // Awards, hiring and facilities turn over during a budget year. Existing
+    // commitments run down on the same schedule after a mandate expires.
+    private static readonly double ResearchStep = 1 - Math.Exp(-1d / 12);
+
+    internal static double Commitments(CountryState country, double previous)
+    {
+        var policy = country.Development?.Policy;
+        var active = policy?.Term == country.GovernmentTerm && country.Assembly?.Caretaker != true &&
+            country.Institutions is not ({ HasState: false } or { UsesMoney: false } or { Government.Suspended: true }) &&
+            (country.Politics == null || LegislativeConsent.Spending(country.Politics, country.Institutions?.Government) >= 1);
+        var target = active ? policy!.Research - 1 : 0;
+        var next = previous + ResearchStep * (target - previous);
+        return Math.Abs(next) < 1e-10 ? 0 : next;
+    }
+
     public TechnologyState Close(WorldState world, RegionState[] settled, DateOnly month, double[] energyFlows, int[][]? administrations,
         FoodMarketState? food, HashSet<TradeContact> contacts)
     {
         var realInvestment = new double[settled.Length];
         var prior = world.Technology ?? Open(world.Regions);
         var funding = new ResearchAccounts[prior.Countries.Length];
+        for (var country = 0; country < funding.Length; country++)
+        {
+            var government = world.Countries[country];
+            ref var plan = ref funding[country];
+            plan.Adjustment = Commitments(government, prior.Countries[country].ResearchAdjustment);
+            plan.Multiplier = (1 + plan.Adjustment) * (1 + .08 * government.Effect("Education"));
+        }
         var researchOwners = _home;
         if (administrations is not null)
         {
@@ -61,8 +83,7 @@ internal sealed class TechnologyModel
             var output = accounts.RealGdp / quote;
             var research = _scenario.Countries[treasury].ResearchOutputShare is { } target
                 ? Math.Min(investment, Math.Max(0, output) * target) : investment * _policy.ResearchInvestmentShare;
-            record.Funding += Math.Min(investment, research * (world.Countries[treasury].Development?.Policy.Research ?? 1)
-                * (1 + .08 * world.Countries[treasury].Effect("Education")));
+            record.Funding += Math.Clamp(research * record.Multiplier, 0, Math.Max(0, investment));
             record.Output += output;
             record.Education += region.EducationCoverage * accounts.RealGdp / quote;
             var business = _scenario.Id == "world-2000" ? IndustrialAccounts.BusinessShare(world.Countries[treasury].Id) : null;
@@ -91,7 +112,12 @@ internal sealed class TechnologyModel
             ref var accounts = ref funding[index];
             var totalFunding = old.FundedResearch + accounts.Funding;
             var output = old.ResearchOutput + accounts.Output;
-            if (!annual) return old with { FundedResearch = totalFunding, ResearchOutput = output };
+            if (!annual) return old with
+            {
+                FundedResearch = totalFunding,
+                ResearchOutput = output,
+                ResearchAdjustment = accounts.Adjustment
+            };
             var share = output > 0 ? totalFunding / output : 0;
             var education = accounts.Output > 0 ? Math.Clamp(accounts.Education / accounts.Output, 0, 1) : 0;
             var intensity = Math.Min(0.06, 0.12 * Math.Sqrt(Math.Max(0, share)) * education);
@@ -105,7 +131,7 @@ internal sealed class TechnologyModel
                     nearby.Select(partner => prior.Countries[partner].Knowledge.Services), openness));
             var research = new SectorTechnology(knowledge.Industry * (1 + intensity * (0.65 + specialization)),
                 knowledge.Services * (1 + intensity * (1.35 - specialization)));
-            return new(old.CountryId, knowledge, research, 0, 0, share);
+            return new(old.CountryId, knowledge, research, 0, 0, share) { ResearchAdjustment = accounts.Adjustment };
         }).ToImmutableArray();
         var frontier = new SectorTechnology(Math.Max(prior.Frontier.Industry, countries.Max(item => item.Knowledge.Industry)),
             Math.Max(prior.Frontier.Services, countries.Max(item => item.Knowledge.Services)));
@@ -154,6 +180,6 @@ internal sealed class TechnologyModel
 
     private struct ResearchAccounts
     {
-        public double Funding, Output, Education, IndustrialShare;
+        public double Funding, Output, Education, IndustrialShare, Adjustment, Multiplier;
     }
 }
