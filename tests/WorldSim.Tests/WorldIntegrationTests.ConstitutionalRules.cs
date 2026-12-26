@@ -82,7 +82,12 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(charter.System, order.System);
             Assert.Equal(charter.Crown != null, order.Monarchy);
             Assert.NotEqual("Constitutional monarchy", order.Level);
-            Assert.Equal(charter, JsonSerializer.Deserialize<ConstitutionalRules>(JsonSerializer.Serialize(charter)));
+            // ImmutableArray equality compares backing arrays. Check every
+            // persisted value, including the order of regions and lists.
+            var json = JsonSerializer.Serialize(charter);
+            var restored = Assert.IsType<ConstitutionalRules>(JsonSerializer.Deserialize<ConstitutionalRules>(json));
+            Assert.Equal(json, JsonSerializer.Serialize(restored));
+            Assert.Equal(charter.Procedure, restored.Procedure);
         }
         Assert.Equal(RegimeState.Collapse, RegimeCountry("SOM").Institutions!.Government!.Authority);
         var france = RegimeCountry("FRA");
