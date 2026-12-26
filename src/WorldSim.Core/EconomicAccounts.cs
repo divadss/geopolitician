@@ -107,6 +107,14 @@ public sealed record BudgetAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PaymentArrears = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InterestPaid = null)
 {
+    // Ring-fenced items already included in Revenue and PublicConsumption.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TerritorialAccounts? Local { get; init; }
+    [JsonIgnore]
+    public double CentralRevenue => Revenue - (Local?.Revenue ?? 0);
+    [JsonIgnore]
+    public double CentralConsumption => PublicConsumption - (Local?.Services ?? 0);
+
     // Non-cash write-down, excluded from receipts and principal payments.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DebtRelief { get; init; }

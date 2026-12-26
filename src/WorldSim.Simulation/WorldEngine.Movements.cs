@@ -57,6 +57,8 @@ public sealed partial class WorldEngine
             var autonomy = c.Institutions.Practice.Axes.Decentralization / 100;
             var localParties = politics.Parties.Where(p => p.Organization?.Origin == "Separatist")
                 .ToLookup(p => p.Organization!.Home);
+            var retained = c.Budget?.Local?.Regions.Where(x => x.Rule == LocalRule.Rival)
+                .ToDictionary(x => x.Region, StringComparer.Ordinal);
             var remaining = country.Regions.Length;
             var departures = new HashSet<string>();
             foreach (var r in country.Regions.OrderBy(r => r.Id, StringComparer.Ordinal))
@@ -122,7 +124,9 @@ public sealed partial class WorldEngine
                 if (ballot == 0 && !freeze && m.Control > 35 && !uprising && support > 50)
                     ballot = date.Year + 2;
                 if (ballot > date.Year) phase = "Peace agreement";
-                var income = row.NominalOutput / world.Currencies[_countryCurrencies[_countryIndex[id]]].UnitsPerDollar;
+                var quote = world.Currencies[_countryCurrencies[_countryIndex[id]]].UnitsPerDollar;
+                var income = row.NominalOutput / quote;
+                var receipt = retained?.GetValueOrDefault(r.Id);
                 var resources = Math.Clamp(.2 + .4 * (account?.Resources ?? 0) + .2 * local, 0, .85);
                 var partner = links[r.Id].Where(_regionIndex.ContainsKey)
                     .Select(k => _scenario.Countries[_regionCountries[_regionIndex[k]]].Id).Distinct()
@@ -145,7 +149,8 @@ public sealed partial class WorldEngine
                     PeaceYear = ballot,
                     ResourceShare = resources,
                     Transit = transit,
-                    LocalRevenueUsd = income * control / 100 * resources * .12
+                    LocalRevenueUsd = receipt?.Authority == m.Id ? receipt.Retained / quote :
+                        income * control / 100 * resources * .12
                 };
                 bool civilVote = ballot > 0 && date.Year >= ballot && !uprising && support >= 55;
                 bool unilateral = control >= 78 && support >= 65 && (phase == "Frozen" ? Draw(r.Id, "declaration") < .002 :

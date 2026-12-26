@@ -5,39 +5,14 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    internal static (string Regime, string Pillar) Profile(CountryDefinition country) => country.Id switch
-    {
-        "CHN" => ("Single-party state", "Central committee"),
-        "VNM" => ("Single-party state", "Party congress"),
-        "CUB" => ("Single-party state", "Council of State"),
-        "LAO" => ("Single-party state", "Politburo"),
-        "PRK" => ("Dynastic personalism", "Ruling family"),
-        "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" => ("Absolute monarchy", "Royal court"),
-        "ARE" => ("Federal monarchy", "Supreme Council of Rulers"),
-        "BTN" => ("Hereditary monarchy", "Royal court"),
-        "LSO" or "NPL" => ("Constitutional monarchy", "Council of Ministers"),
-        "BHR" => ("Hereditary monarchy", "Royal court"),
-        "KWT" => ("Constitutional monarchy", "Ruling family"),
-        "IRN" => ("Clerical republic", "Clerical council"),
-        "AFG" or "VAT" => ("Theocracy", "Religious leadership"),
-        "MMR" or "PAK" or "SDN" => ("Military government", "Officer council"),
-        "LBY" => ("Personalist rule", "Revolutionary committees"),
-        "BLR" => ("Electoral autocracy", "Presidential administration"),
-        "RUS" => ("Electoral autocracy", "Federal executive"),
-        "TLS" or "BIH" => ("Transitional government", "Interim administration"),
-        "KOS" => ("International administration", "Interim administration"),
-        "MCO" => ("Constitutional monarchy", "Prince"),
-        "TON" => ("Constitutional monarchy", "Royal cabinet"),
-        "FSM" => ("Electoral democracy", "Federal Congress"),
-        "PSX" => ("Interim self-government", "Palestinian Authority"),
-        _ => country.Regime switch
+    internal static (string Regime, string Pillar) Profile(CountryDefinition country) =>
+        country.Authority is { } observed ? (observed.Regime, observed.Pillar) : country.Regime switch
         {
             "Closed autocracy" => ("Personalist rule", "Executive circle"),
             "Electoral autocracy" => ("Electoral autocracy", "Governing alliance"),
             "Unspecified" => ("Hybrid government", "Public institutions"),
             _ => (country.Regime, "Elected government")
-        }
-    };
+        };
 
     private PowerBalance Balance(double memory, out bool succession)
     {

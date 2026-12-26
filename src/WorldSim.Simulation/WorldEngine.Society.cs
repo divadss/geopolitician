@@ -325,6 +325,12 @@ public sealed partial class WorldEngine
         var shift = advanced == null ? 0 : RegionalBalance.JobTransition(def, r, report, old?.EmploymentShift ?? 0);
         var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
             .2 * connected - .3 * (r.District?.Movement?.ControlLoss ?? 0) - .22 * informal + .12 * transfer / Math.Max(.001, a.Production.PublicServices)), .09);
+        if (RegionalAuthority.Find(country.Institutions?.Government, r.Id) is { } authority)
+        {
+            // The local budget is a view into the same government purchases.
+            // Contested areas still have a share of services provided by the centre.
+            delivery = Unit(delivery + authority.Control * (authority.Capacity - delivery));
+        }
         if (ledger != null)
             delivery = Unit(delivery + .04 * ledger.Coverage - .06 * ledger.InformalWork -
                 .12 * ledger.Interest / Math.Max(.001, budget));

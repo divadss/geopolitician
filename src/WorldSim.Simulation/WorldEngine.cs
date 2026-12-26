@@ -630,7 +630,7 @@ public sealed partial class WorldEngine
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, foodAid?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], RegimeCalendar.WorkCapacity(previousCountry) * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], RegimeCalendar.WorkCapacity(previousCountry, previous.Id) * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
                         previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
@@ -711,6 +711,8 @@ public sealed partial class WorldEngine
                 policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock) *
                 (1 - .32 * (previous.EconomyReport?.Funding?.Stress ?? 0)));
             bankClosures[index] = bank;
+            var delegated = previous.Institutions?.Government is { Districts.Length: > 0 };
+            ImmutableArray<LocalAppropriation>.Builder? localAppropriations = null;
             double companyReceipts = 0, realServices = 0;
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0, publicInvestment = 0;
             double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, alternativeServices = 0;
@@ -759,7 +761,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
+                    RegimeCalendar.WorkCapacity(previous, region.Id) * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
@@ -899,6 +901,14 @@ public sealed partial class WorldEngine
                 regions[regionIndex] = next;
                 people += present;
                 nominal += next.NominalOutput * fiscalRate;
+                if (delegated && RegionalAuthority.Find(previous.Institutions!.Government, region.Id) is { } localRule)
+                {
+                    var taxes = accounts.IncomeTax + (accounts.BusinessTaxes?.Total ?? 0) +
+                        accounts.Production.ProductTaxes;
+                    (localAppropriations ??= ImmutableArray.CreateBuilder<LocalAppropriation>()).Add(
+                        RegionalAuthority.Settle(localRule, taxes * fiscalRate,
+                            accounts.Production.PublicServices * fiscalRate));
+                }
                 incomeTax += accounts.IncomeTax * fiscalRate;
                 companyReceipts += (accounts.BusinessTaxes?.Total ?? 0) * fiscalRate;
                 if (accounts.BusinessTaxes is { } receipt)
@@ -979,6 +989,7 @@ public sealed partial class WorldEngine
             budget = budget with
             {
                 Revenue = cleanRevenue,
+                Local = localAppropriations == null ? null : new(month, localAppropriations.DrainToImmutable()),
                 Transfers = transfers,
                 CustomsSettlement = settlement,
                 SupplementaryShare = policy.SupplementaryShare,
