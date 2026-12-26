@@ -58,6 +58,7 @@ internal sealed partial class PoliticalMonth
         for (var i = 0; i < parties.Count; i++)
             baseShare[i] = Math.Max(regionalBases?[i] == null ? .15 : .01, parties[i].Base);
         Normalize(baseShare);
+        var reach = FloatingVoters.Reach(parties, baseShare, power.Competition, youth, system.Method);
         double[][]? opening = null;
         if (prior == null && regionalBases != null)
         {
@@ -206,10 +207,13 @@ internal sealed partial class PoliticalMonth
                                 - .003 * Math.Max(0, 60 - p.Cohesion), .52, 1);
                     }
                 }
+                // Ground is scratch until the first cohort is evaluated.
+                if (reach > 0) ground[i] = p.Admitted ? scale * Math.Sqrt(baseShare[i]) : 0;
                 pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
                     home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : home != null ? -24 : 0,
                     scale * baseShare[i]);
             }
+            FloatingVoters.Distribute(pressure, ground, reach, last?.Undecided ?? Previous?.Undecided ?? 12, power.Competition);
             double voting = 0, uncommitted = 0;
             for (int group = 0; group < shares.Length; group++)
             {

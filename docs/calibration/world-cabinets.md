@@ -54,6 +54,12 @@ Před prvním průzkumem se matice regionů a stran jednorázově vyrovná postu
 
 Ve Španělsku vychází složení obvodů z [dekretu pro volby 1996](https://www.boe.es/buscar/doc.php?id=BOE-A-1996-508&lang=es). Při nových volbách platí [články 161 až 163 volebního zákona](https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672&p=19940331&tn=1#a162). Padesát provincií má po dvou zaručených mandátech. Ceuta a Melilla mají každá jeden. Zbývajících 248 křesel se přiděluje podle velikosti provincií metodou největších zbytků. Podíl oprávněných voličů slouží jako zástupná hodnota podílu obyvatel, protože model používá v jedné zemi stejnou věkovou hranici a věkovou strukturu. Tříprocentní hranice, taktické hlasování i případný přínos společné kandidátky se posuzují po obvodech. Prázdné lístky se nesledují odděleně. Změna volební soustavy, velikosti sněmovny nebo složení území může původní mapu vyřadit.
 
+## Voliči bez pevné stranické vazby
+
+Místní průzkum odděluje dlouhodobé příznivce od voličů, kteří zvažují širší okruh stran. Váha druhé skupiny roste s podílem mladých dospělých, nerozhodnutých voličů a nižší loajalitou. Závisí i na možnosti skutečně vybírat. Při soutěži méně než tří připuštěných stran se rozšíření výběru neuplatní. U většinového systému s jedním kolem je slabší kvůli strategickému hlasování.
+
+Pro tuto část voličů se dosah strany mění s odmocninou velikosti základny a s místní přítomností. Úhrnná váha zúčastněných stran v regionu zůstává stejná. Vliv programu, organizační sítě, výsledků vlády a probíhající kampaně se posuzuje až nad těmito váhami. Krátký vzestup během kampaně v otevřené soutěži se do trvalého jádra strany přímo nepřenáší. Rychlost změn a váhy jsou parametry modelu.
+
 ## Reprodukce
 
 Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údajů a vyhodnotit [běhy režimů](world-regimes.md) se zapnutými událostmi.

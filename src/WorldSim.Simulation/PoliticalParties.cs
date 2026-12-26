@@ -214,7 +214,10 @@ internal sealed partial class PoliticalMonth
                 Credibility = credibility,
                 Campaign = campaign && admitted ?
                     Score(.35 * leader.Appeal + .3 * unity + 26 * Draw("campaign" + p.Id) + (government ? power.MediaControl * .22 : 0)) : 0,
-                Base = Adjust(p.Base, p.Support, .006)
+                // A short campaign peak does not turn undecided voters into
+                // lifelong supporters. Outside a campaign identification
+                // adjusts over a generation in competitive elections.
+                Base = Adjust(p.Base, p.Support, power.Competition < 55 ? .006 : p.Campaign > 0 ? 0 : .003)
             };
         }
         if (date.Month == 1 && chamber != null && power.Competition >= 32 && list.Any(p => p.Admitted))
