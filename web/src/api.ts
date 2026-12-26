@@ -1152,6 +1152,7 @@ export interface Country extends Territory {
     proposedParties: string[] | null
     confidence: { parties: string[]; active: boolean; effectiveOn: string | null; seatsWithSupport: number } | null
     caretaker: boolean
+    outgoingSince?: string
     confidenceLostOn: string | null
     provisional: boolean
     constituent?: boolean

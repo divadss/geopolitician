@@ -564,6 +564,7 @@ internal static partial class RegimeCalendar
                     Confidence = null,
                     ConfidenceLostOn = null,
                     Caretaker = true,
+                    OutgoingSince = null,
                     Ballots = null
                 } : null,
                 Politics = life with
@@ -617,6 +618,7 @@ internal static partial class RegimeCalendar
                 {
                     Cabinet = [],
                     Caretaker = true,
+                    OutgoingSince = null,
                     Confidence = null,
                     Pending = null,
                     Premier = null,

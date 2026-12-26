@@ -10,6 +10,13 @@ internal sealed partial class PoliticalMonth
     private double[] response = [], organization = [], ideology = [];
     private double deciding;
 
+    internal static double CampaignReach(PoliticalParty party, PowerBalance power, double undecided)
+    {
+        var volatility = Math.Clamp(undecided, 0, 60) + Math.Max(0, 48 - power.Stability) / 2;
+        return (8 + 1.4 * volatility + .31 * party.Campaign) *
+            Math.Clamp(1.45 - .008 * party.Loyalty, .65, 1.45) * Math.Clamp(power.Competition / 70, .2, 1);
+    }
+
     private (ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups, double Turnout) Survey(
         IEnumerable<(RegionDefinition, RegionState, long)> regions, List<PoliticalParty> parties, PowerBalance power, double memory)
     {
@@ -34,7 +41,7 @@ internal sealed partial class PoliticalMonth
         var participationLaw = state.Institutions?.Government?.Suspended == true ? null : Representation;
         var presidentialYear = Representation?.ConcurrentTurnout == true && state.ExecutiveCycle is { } polls &&
             (date.Year == polls.NextElection.Year || date.Year == polls.LastElection.Year);
-        var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Base)!;
+        var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties);
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
         var old = prior?.Regions.ToDictionary(r => r.Id);
         var federal = state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }
@@ -73,10 +80,19 @@ internal sealed partial class PoliticalMonth
         // Keep its draw stable throughout a contest, including across New Year.
         var contest = state.NextElection;
         var campaigning = contest.DayNumber - date.DayNumber is >= 0 and <= 120 && intensity > 0;
-        var mobility = system.Method == "Plurality" && parties.Count <= 3 ? .46 : 1;
-        var momentum = parties.Select(p => !campaigning || !p.Admitted ? 0 :
-            (RandomEventCalendar.Sample(seed, contest, "campaign reception", country.Id + "/" + p.Id) - .5) *
-            (75 + .65 * p.Campaign) * mobility * Math.Clamp(power.Competition / 70, .2, 1)).ToArray();
+        if (campaigning)
+        {
+            // Persuasion depends on the floating electorate, local organization
+            // and confidence in the system. Reuse the monthly appeal vector.
+            var uncommitted = Previous?.Undecided ?? 12;
+            for (var i = 0; i < parties.Count; i++)
+            {
+                var p = parties[i];
+                if (!p.Admitted) continue;
+                personal[i] += (RandomEventCalendar.Sample(seed, contest, "campaign reception", country.Id + "/" + p.Id) - .5)
+                    * CampaignReach(p, power, uncommitted);
+            }
+        }
         var speed = campaigning ? .38 : .19;
         var tactics = new List<(int From, int To, double Loyalty)>();
         for (int i = 0; i < parties.Count; i++)
@@ -216,7 +232,7 @@ internal sealed partial class PoliticalMonth
                         + .16 * Math.Abs(preference.Secularism - p.Program.Secularism);
                     double Appeal(double value) => share * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
                     swing[i] = Appeal(performance);
-                    var appeal = performance + credibility[i] + influence + personal[i] + momentum[i] +
+                    var appeal = performance + credibility[i] + influence + personal[i] +
                         concern * (.22 * (p.Program.Defence - 50) + .1 * (p.Credibility - 50));
                     ground[i] = Appeal(appeal);
                     alignment[i] = Appeal(appeal - distance);

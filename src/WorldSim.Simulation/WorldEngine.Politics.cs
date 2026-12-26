@@ -216,6 +216,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             if (assembly?.Pending is { } appointment)
                 assembly = assembly with { Pending = appointment with { CauseId = failure } };
         }
+        if (callEarly && assembly != null && charter?.Confidence == true)
+            assembly = CaretakerMandate.Continue(assembly, date);
         if (callEarly)
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id), "early_election_called", date,
                 country.Id, null, "Early legislative election called",
@@ -225,7 +227,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];
         var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
-        var agreement = assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
+        var agreement = assembly?.OutgoingSince != null ? "Outgoing cabinet" :
+            assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is { LeadershipChange: false } ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";

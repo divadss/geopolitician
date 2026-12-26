@@ -104,6 +104,11 @@ public sealed partial class WorldIntegrationTests
         var result = Poll(80).PendingTransition!;
         Assert.Equal("Vladimir Putin", result.Winner!.Name);
         Assert.False(result.IncumbentReelected);
+        var elected = ExecutiveCalendar.Advance(current with { ExecutiveCycle = Poll(80) }, definition,
+            result.Inauguration).ExecutiveCycle!.Officeholder;
+        Assert.False(elected.Acting);
+        Assert.Equal(1, elected.ConsecutiveTerms);
+        Assert.Equal(result.Winner.Name, elected.Name);
         var contested = Poll(10).Runoff!;
         Assert.Equal(new DateOnly(2000, 4, 16), contested.Poll);
         Assert.Contains("Gennady Zyuganov", new[] { contested.First.Name, contested.Second.Name });

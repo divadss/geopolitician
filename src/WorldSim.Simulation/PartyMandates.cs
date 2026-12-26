@@ -68,7 +68,7 @@ internal sealed partial class PoliticalMonth
         var term = state.GovernmentTerm;
         var old = Previous?.Pact;
         var changed = old?.Term != term;
-        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
+        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true);
         var members = presidential?.Partners.ToArray() ??
             (state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet.ToArray() : [lead.Id]);
         if (Charter.Council)

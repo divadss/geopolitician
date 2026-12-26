@@ -5,6 +5,33 @@ namespace WorldSim.Simulation;
 
 internal static class CaretakerMandate
 {
+    internal static AssemblyState Continue(AssemblyState chamber, DateOnly since)
+    {
+        if (chamber.Provisional || chamber.Constituent || chamber.IndependentCaretaker ||
+            chamber.Cabinet is not { Count: > 0 }) return chamber;
+        return chamber with { Caretaker = true, Confidence = null, OutgoingSince = chamber.OutgoingSince ?? since };
+    }
+
+    internal static AssemblyState AfterElection(AssemblyState chamber, AssemblyState? former, DateOnly poll,
+        ConstitutionalRules? rules)
+    {
+        if (former == null || chamber.Provisional || rules is { Confidence: false } ||
+            chamber.Pending is not { } incoming) return chamber;
+        // A re-elected government under a convention can stay in office
+        // without resigning and without a separate confirmation vote.
+        if (!former.Caretaker && !incoming.Caretaker && rules?.Procedure.Investiture.RequiresVote() == false &&
+            former.Cabinet is { } cabinet && cabinet.Count == incoming.Parties.Count && cabinet.Count > 0 &&
+            cabinet[0] == incoming.Parties[0] && cabinet.All(member => incoming.Parties.Contains(member)))
+            return chamber;
+        if (former.IndependentCaretaker) return chamber with { Caretaker = true, Cabinet = [] };
+        return Continue(chamber with
+        {
+            Cabinet = former.Cabinet,
+            Caretaker = former.Caretaker,
+            OutgoingSince = former.OutgoingSince
+        }, poll);
+    }
+
     internal static CabinetAppointment Appointment(DateOnly date, string? cause = null, ConfidenceAgreement? mandate = null) =>
         new(date, [], new(null, "independent-caretaker", "Independent (technocratic)"), mandate, cause, true);
 

@@ -43,6 +43,7 @@ internal static partial class PoliticalBallots
         if (count == 0 || requiredLeader != null && !eligible.Contains(requiredLeader)) return CabinetOffer.Failed;
         var total = Occupied(chamber);
         var negative = rule is InvestitureRule.NoInitialVote or InvestitureRule.NoMajorityAgainst;
+        var conventional = rule == InvestitureRule.Convention;
         CabinetOffer Offer(string[] cabinet, ConfidenceAgreement? pact, int delay, int yes, int abstain = 0, int absent = 0)
         {
             var extra = rule == InvestitureRule.SecondBallot && yes < majority ? 2 : 0;
@@ -76,6 +77,7 @@ internal static partial class PoliticalBallots
         var incumbent = new bool[count];
         var support = new int[count];
         int assigned = 0;
+        double concentration = 0;
         for (var i = 0; i < count; i++)
         {
             var id = eligible[i];
@@ -83,6 +85,7 @@ internal static partial class PoliticalBallots
             caucus[i] = parties[id];
             seats[i] = chamber.Seats[id];
             assigned += seats[i];
+            concentration += (double)seats[i] * seats[i];
             incumbent[i] = !caretaker && prior?.Contains(id) == true;
         }
         independents = Math.Clamp(independents, 0, Math.Max(0, total - assigned));
@@ -122,6 +125,12 @@ internal static partial class PoliticalBallots
         var nearest = new double[count];
         var options = new int[count - 1];
         var burden = Math.Min(14, (count - 2) * 2);
+        // The inverse Herfindahl index avoids treating the appearance
+        // of a single deputy as a whole additional negotiating bloc.
+        var fragmentation = Math.Max(0, (double)assigned * assigned / concentration - 3);
+        var consultations = Math.Min(260, 3.5 * fragmentation * fragmentation);
+        var tolerance = negative ? 5 : conventional ? 9 : 15;
+        var outsideCost = negative ? 10 : conventional ? 13 : 18;
         for (int lead = 0; lead < count; lead++)
         {
             if (requiredLeader != null && eligible[lead] != requiredLeader) continue;
@@ -160,7 +169,8 @@ internal static partial class PoliticalBallots
                 for (var step = -1; step <= n; step++)
                 {
                     if (step == first) continue;
-                    if (rule != InvestitureRule.Absolute && votes * 5 >= majority * 3 && votes < majority)
+                    if (rule != InvestitureRule.Absolute && (members > 1 || first == 0) &&
+                        votes * 5 >= majority * 3 && votes < majority)
                     {
                         var abstentions = 0;
                         var absent = 0;
@@ -181,7 +191,7 @@ internal static partial class PoliticalBallots
                         var vote = new ConfidenceDivision(total, votes, abstentions, absent);
                         if (vote.Approves(rule, second: true))
                         {
-                            var score = cost + (negative ? 9 : 15) + 12d * (majority - votes) / majority -
+                            var score = cost + tolerance + 12d * (majority - votes) / majority -
                                 10d * seats[lead] / majority;
                             if (score < best)
                             {
@@ -203,7 +213,7 @@ internal static partial class PoliticalBallots
                         active[members++] = next;
                         continue;
                     }
-                    var outside = gap > (negative ? 14 : 19);
+                    var outside = gap > outsideCost && !ElectoralAlliances.Allied(caucus[lead], caucus[next]);
                     var price = cost + 10d * (votes - majority) / majority - 12d * seats[lead] / majority;
                     if (price < best)
                     {
@@ -232,9 +242,18 @@ internal static partial class PoliticalBallots
             for (int i = 0; continuing && i < members; i++) continuing &= incumbent[active[i]];
             var delay = 4 + 5 * members + burden + 1.15 * cost + (outside ? 7 : 0) +
                 Math.Min(24, disputes * 4) + 10 * obstruction;
+            // Contested leadership, previous failed pacts and fragmentation
+            // can require several rounds of consultations after an election.
+            // A continuing coalition usually needs only a programme update.
+            if (election)
+            {
+                var disputedLead = count > 1 && Math.Abs(seats[0] - seats[1]) * 20 < assigned;
+                delay += consultations * (continuing ? .33 : 1 + obstruction) +
+                    (disputedLead && !continuing ? 6 : 0);
+            }
+            else delay *= .74;
             if (continuing) delay *= .75;
-            if (!election) delay *= .74;
-            return Math.Clamp((int)Math.Round(delay), 5, 180);
+            return Math.Clamp((int)Math.Round(delay), 5, 540);
         }
     }
 }

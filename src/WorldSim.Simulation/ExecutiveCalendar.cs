@@ -118,8 +118,10 @@ internal static class ExecutiveCalendar
         var rules = law.RulesFor(date, date);
         if (state.Institutions?.Government?.UnlimitedTerms == true)
             rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
+        // Acting service confers neither a mandate nor an automatic nomination.
+        // An explicitly nominated acting holder can win a first elected term.
         bool Eligible(string? name) => rules.CanStand(cycle, name) && IsLivingCandidate(cycle, name) &&
-            (name == null || name != cycle.RejectedNominee) && (!cycle.Officeholder.Acting || name != cycle.Officeholder.Name);
+            (name == null || name != cycle.RejectedNominee);
         var canRun = !cycle.Officeholder.Acting && Eligible(cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
@@ -330,13 +332,14 @@ internal static class ExecutiveCalendar
             var review = (government?.Charter ?? definition.Charter)?.Procedure.GuardianReview == true ? government?.Vetting : null;
             return politics.Parties.Where(p => p.Admitted && review?.Bars(p.Id, date) != true).Select(p =>
             {
-                var name = cycle.Officeholder.PartyId == p.Id ? cycle.Officeholder.Name : p.Leader.Name;
+                var name = !cycle.Officeholder.Acting && cycle.Officeholder.PartyId == p.Id ?
+                    cycle.Officeholder.Name : p.Leader.Name;
                 var nominee = politics.Congress?.Primaries?.Where(n => n.Year == date.Year && n.Party == p.Id)
                     .OrderByDescending(n => n.Delegates).ThenByDescending(n => n.States)
                     .FirstOrDefault(n => rules.CanStand(cycle, n.Name) && IsLivingCandidate(cycle, n.Name));
                 if (nominee != null) name = nominee.Name;
                 bool Available(string? id) => id != null && rules.CanStand(cycle, id) && IsLivingCandidate(cycle, id) &&
-                    (!cycle.Officeholder.Acting || cycle.Officeholder.Name != id);
+                    cycle.RejectedNominee != id;
                 if (!Available(name)) name = definition.Leadership?.NameFor(date, p.Id, name);
                 if (!Available(name)) name = FormattableString.Invariant($"nominee/{p.Id}/{date.DayNumber}");
                 return new ElectionCandidate(name, p.Id, p.Name, Math.Max(1, (int)Math.Round(p.Official * 1000)));

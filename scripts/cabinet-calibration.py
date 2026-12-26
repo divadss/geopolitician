@@ -6,6 +6,7 @@ No individual officer, party or cabinet names are retained.
 import argparse
 import csv
 import json
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -72,8 +73,37 @@ def observed(path):
     return panel
 
 
+def three_months(start):
+    """ParlGov counts calendar months, including the last day of a short month."""
+    month = (start.month + 2) % 12 + 1
+    year = start.year + (start.month > 9)
+    return date(year, month, min(start.day, monthrange(year, month)[1]))
+
+
+def continuations(panel, provisional, until):
+    # A cabinet awaiting a successor can cross a year boundary or an
+    # intervening election. Count a prolonged holdover once, from its start.
+    starts = defaultdict(list)
+    for (country, _), terms in panel.items():
+        starts[country].extend(term[0] for term in terms)
+    last = date(until, 12, 31)
+    for poll, term in provisional:
+        country, day = poll
+        start = term[0]
+        if start < day or not term[-1] or term[1] < 1:
+            raise ValueError(f'Invalid continuation at {poll} on {start}')
+        # Count only a known interval. A later year may still reveal
+        # that a short ongoing holdover passed the three-month mark.
+        stop = min((s for s in starts[country] if s >= start), default=last)
+        if stop > three_months(start):
+            panel[poll].append(term)
+    for terms in panel.values():
+        terms.sort()
+
+
 def simulated(paths, countries, until):
     by_seed = {}
+    pending = defaultdict(list)
     for path in paths:
         covered = defaultdict(set)
         for line in path.read_text(encoding='utf-8').splitlines():
@@ -104,12 +134,18 @@ def simulated(paths, countries, until):
                 start = date.fromisoformat(row['Start'])
                 if start.year != year or poll not in panel:
                     raise ValueError(f'Unmatched appointment at {poll} on {start}')
-                panel[poll].append((start, row['Parties'], row['Seats'], row['Total'], int(row['Caretaker'])))
+                term = start, row['Parties'], row['Seats'], row['Total'], int(row['Caretaker'])
+                if row.get('Continuation'):
+                    pending[seed].append((poll, term))
+                else:
+                    panel[poll].append(term)
         if not covered:
             raise ValueError(f'No observations in {path}')
         for seed, years in covered.items():
             if years != set(range(FIRST, until + 1)):
                 raise ValueError(f'Incomplete annual series for seed {seed} in {path}')
+    for seed, temporary in pending.items():
+        continuations(by_seed[seed], temporary, until)
     return by_seed
 
 

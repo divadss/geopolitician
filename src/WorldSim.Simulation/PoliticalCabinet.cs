@@ -30,6 +30,10 @@ internal sealed partial class PoliticalMonth
     private ImmutableArray<Minister> Appoint(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update)
     {
         if (Charter.Council) return SwissInstitutions.Council(update ?? state.Assembly, parties);
+        var chamber = update ?? state.Assembly;
+        if (update == null && prior != null && chamber?.OutgoingSince != null &&
+            prior.Term == state.GovernmentTerm && prior.Ministers.Length > 0)
+            return prior.Ministers;
         if (update == null && prior is not null &&
             (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement is "Caretaker" or "Technocratic cabinet") && power.CrisisMonths != 3)
@@ -37,7 +41,7 @@ internal sealed partial class PoliticalMonth
         var members = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
             (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
             p => state.Assembly!.Seats.GetValueOrDefault(p.Id)).ToArray();
-        if (members.Length == 0) members = [parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!];
+        if (members.Length == 0) members = [parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true)];
         string[] offices = ["Finance", "Social affairs", "Administration", "Education", "Foreign affairs"];
         var assigned = new Dictionary<string, int>();
         return [.. offices.Select(office =>
@@ -55,7 +59,7 @@ internal sealed partial class PoliticalMonth
             })!;
             assigned[party.Id] = assigned.GetValueOrDefault(party.Id) + 1;
             var person = Person(office + party.Id);
-            return new Minister(office, state.Assembly?.Caretaker == true ? "Independent" : party.Name, person.Name,
+            return new Minister(office, chamber?.IndependentCaretaker == true ? "Independent" : party.Name, person.Name,
                 Score(person.Experience * .7 + party.Cohesion * .3), Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
         })];
     }
@@ -71,7 +75,7 @@ internal sealed partial class PoliticalMonth
         var services = prior?.Services ?? 0;
         var transfers = prior?.Transfers ?? 0;
         var payroll = prior?.Payroll ?? 0;
-        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
+        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true);
         var order = institutions.Government;
         var charter = order?.Charter ?? country.Charter;
         var civic = CivicCalendar.Rules(charter, Charter.Referenda,

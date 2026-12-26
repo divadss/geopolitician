@@ -163,7 +163,8 @@ internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? Nex
 internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, int Majority, int? GovernmentSeats,
     IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties,
     ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? OutgoingSince = null);
 internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
     int SeatsWithSupport);
@@ -389,7 +390,7 @@ internal static class WorldViews
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
                 state.Pending?.Parties.Select(Party).ToArray(),
-            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent);
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince);
     }
 
     private static string[] GoverningParties(CountryDefinition definition, CountryState state,
@@ -397,7 +398,7 @@ internal static class WorldViews
     {
         if (state.Assembly is { } chamber)
         {
-            if (chamber.Caretaker) return [];
+            if (chamber.IndependentCaretaker) return [];
             if (chamber.Cabinet is { } parties)
                 return parties.Select(id => PoliticalViews.Party(state, definition, id)).ToArray();
         }
@@ -446,7 +447,7 @@ internal static class WorldViews
 
     private static string GovernmentAffiliation(CountryDefinition definition, CountryState state)
     {
-        if (state.Assembly?.Caretaker == true) return "Independent (technocratic)";
+        if (state.Assembly?.IndependentCaretaker == true) return "Independent (technocratic)";
         if (state.Assembly?.Cabinet is { Count: > 0 } cabinet)
             return PoliticalViews.Party(state, definition, cabinet[0]);
         return PoliticalViews.Affiliation(definition, state.LegislativeWinner?.Party, state.LegislativeWinner?.PartyId);
@@ -465,7 +466,7 @@ internal static class WorldViews
                 ? PoliticalViews.PartyLabel(definition.Affiliations?.HeadOfState ?? PoliticalViews.Nonpartisan)
                 : PoliticalViews.Nonpartisan;
         return new(new(profile.HeadOfGovernment.Title,
-                government.InOfficeSince == profile.HeadOfGovernment.InOfficeSince && state.Assembly?.Caretaker != true
+                government.InOfficeSince == profile.HeadOfGovernment.InOfficeSince && state.Assembly?.IndependentCaretaker != true
                     ? PoliticalViews.PartyLabel(definition.Affiliations?.Leader ?? (profile.OpeningGoverningParties.Count > 0 ? profile.OpeningGoverningParties[0] : PoliticalViews.Nonpartisan))
                     : GovernmentAffiliation(definition, state), government.InOfficeSince),
             new(profile.HeadOfState.Title, head, g?.Indirect?.Since ?? headOfState.InOfficeSince,

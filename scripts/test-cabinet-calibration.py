@@ -26,6 +26,29 @@ class CabinetCalibration(unittest.TestCase):
         self.file.write_text("\n".join(map(json.dumps, self.series)), encoding="utf-8")
         return audit.summarize(audit.simulated([self.file] * copies, {"XYZ"}, 2001)[21], 2001)
 
+    def test_prolonged_outgoing_cabinet_counted_only_after_three_calendar_months(self):
+        outgoing = dict(self.cabinet, Start=self.poll["Date"], Caretaker=True, Continuation=True)
+        self.series[0]["institutions"]["cabinetYear"]["appointments"] = [outgoing]
+        self.cabinet["Start"] = "2001-03-10"
+        self.assertEqual(self.summarize()["caretaker"], 0)
+        self.cabinet["Start"] = "2001-03-11"
+        result = self.summarize()
+        self.assertEqual((result["caretaker"], result["medianWait"]), (1, 91))
+        self.assertEqual(audit.three_months(date(1999, 11, 30)), date(2000, 2, 29))
+        self.assertEqual(audit.three_months(date(2000, 11, 30)), date(2001, 2, 28))
+
+    def test_continuation_can_span_a_second_election_and_an_incomplete_window(self):
+        earlier = dict(self.cabinet, Start="2001-03-01", Caretaker=True, Continuation=True)
+        self.series[1]["institutions"]["cabinetYear"]["polls"].append(dict(self.poll, Date="2001-04-04"))
+        self.terms.extend([earlier, dict(self.cabinet, Poll="2001-04-04", Start="2001-07-04")])
+        self.assertEqual(self.summarize()["caretaker"], 1)
+        self.terms.append(dict(earlier, Poll="2001-04-04", Start="2001-10-01"))
+        self.assertEqual(self.summarize()["caretaker"], 1)
+
+    def test_short_independent_cabinet_is_an_appointment(self):
+        self.terms.insert(0, dict(self.cabinet, Start="2001-01-01", Caretaker=True, Parties=0, Seats=0))
+        self.assertEqual(self.summarize()["caretaker"], 1)
+
     def test_reference_is_reproducible_without_party_names(self):
         data = audit.observed(audit.REFERENCE)
         self.assertEqual(audit.summarize(data),

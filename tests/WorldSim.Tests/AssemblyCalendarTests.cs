@@ -30,10 +30,13 @@ public sealed class AssemblyCalendarTests
         var scenario = LoadScenario();
         var engine = new WorldEngine(scenario);
         var world = engine.Create();
-        Assert.Equal(["AFG", "BRN", "COD", "COM", "KOS", "MMR", "PAK", "SOM"],
+        Assert.Equal(["AFG", "BRN", "CIV", "COD", "COM", "KOS", "MMR", "PAK", "SOM"],
             world.Countries.Where(country => country.Assembly is null).Select(country => country.Id).Order(StringComparer.Ordinal));
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Assembly));
 
+        var dissolved = GetCountry(world, "CIV");
+        Assert.Equal(RegimeState.Junta, scenario.Countries.Single(c => c.Id == dissolved.Id).Authority!.Regime);
+        Assert.Null(GetCountry(engine.RestoreElections(world), dissolved.Id).Assembly);
         var appointed = GetCountry(world, "SAU");
         Assert.Equal(DateOnly.MaxValue, appointed.NextElection);
         Assert.Equal(90, appointed.Assembly!.Seats.Values.Sum());

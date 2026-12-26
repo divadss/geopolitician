@@ -153,8 +153,11 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       </p>
       <p v-if="country.assembly.constituent" class="assembly-summary">{{ t('Constituent assembly without a governing mandate') }}</p>
       <p v-else-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
+      <p v-else-if="country.assembly.outgoingSince" class="assembly-summary">
+        {{ t('Outgoing cabinet since') }} {{ displayDate(country.assembly.outgoingSince) }}
+      </p>
       <p v-else-if="country.assembly.caretaker" class="assembly-summary">Independent caretaker government</p>
-      <p v-else-if="country.assembly.confidenceLostOn" class="assembly-summary">Government lost confidence on {{ displayDate(country.assembly.confidenceLostOn) }}</p>
+      <p v-if="country.assembly.confidenceLostOn && !country.assembly.provisional && !country.assembly.constituent" class="assembly-summary">Government lost confidence on {{ displayDate(country.assembly.confidenceLostOn) }}</p>
       <p v-if="country.assembly.governmentSeats != null" class="assembly-summary">
         Government seats {{ country.assembly.governmentSeats }}
       </p>

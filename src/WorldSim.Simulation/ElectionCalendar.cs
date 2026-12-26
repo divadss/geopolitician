@@ -173,7 +173,12 @@ internal static class ElectionCalendar
                 ? AssemblyCalendar.Convene(state, definition, date, events) : state;
             if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events);
         }
-        if (state.Politics is { } politics) definition = politics.WithParties(definition);
+        // Accounting can invoke the calendar even in a month with no
+        // scheduled election. Expand the live party catalog only when a
+        // procedure may need it. Keep the crisis review active every month.
+        if (state.Politics is { } politics &&
+            (politics.Power.CharterAdopted != null || IsDue(state, definition, date)))
+            definition = politics.WithParties(definition);
         state = CivicContinuity.Review(state, definition, date, events);
         var convened = state.ElectionCycle?.SuspendedOn != null ? state : AssemblyCalendar.Convene(state, definition, date, events);
         var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
