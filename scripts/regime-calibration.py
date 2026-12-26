@@ -8,6 +8,7 @@ import argparse
 import csv
 import io
 import json
+from datetime import date
 from statistics import median
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -71,23 +72,42 @@ def coups(path):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
             year = int(record["year"])
-            if 1990 <= year < 2000:
-                prior[ids[record["country"]]].append(year)
-            elif 2000 <= year <= 2025:
-                observed[record["outcome"]] += 1
+            if not 1990 <= year <= 2025:
+                continue
+            outcome = record["outcome"]
+            if outcome not in ("failed", "successful"):
+                raise ValueError(f"Unknown coup outcome {outcome}")
+            on = date.fromisoformat(record["date"])
+            if on.year != year:
+                raise ValueError(f"Inconsistent date and year for {record['country']}: {on}, {year}")
+            if year < 2000:
+                prior[ids[record["country"]]].append((on, outcome))
+            else:
+                observed[outcome] += 1
     print("Coup attempts in 2000–2025:", dict(observed))
-    lines = [f'        "{code}" => ({max(years)}, {len(years)}),'
-             for code, years in sorted(prior.items())]
-    return """namespace WorldSim.Simulation;
+
+    def literal(day):
+        return f"new({day.year}, {day.month}, {day.day})" if day else "null"
+
+    lines = []
+    for code, events in sorted(prior.items()):
+        if len(set(on for on, _ in events)) != len(events):
+            raise ValueError(f"Duplicate coup date for {code}")
+        takeover = max((on for on, outcome in events if outcome == "successful"), default=None)
+        latest = ", ".join(literal(on) for on, _ in sorted(events, reverse=True)[:3])
+        lines.append(f'        "{code}" => ({literal(takeover)}, new({latest})),')
+    return """using WorldSim.Core;
+
+namespace WorldSim.Simulation;
 
 internal static class CoupHistory
 {
-    // Powell & Thyne (2026), including defeated attempts. Years and counts
-    // are censored at the scenario start, independently of regime classification.
-    internal static (int Year, int Attempts) PriorCoups(string country) => country switch
+    // Powell & Thyne (2026), 1990–99 only. Keep the last actual transfer
+    // of power separately from up to three recent attempts of either outcome.
+    internal static (DateOnly? Takeover, InterventionHistory? Attempts) Opening(string country) => country switch
     {
 """ + "\n".join(lines) + """
-        _ => (0, 0)
+        _ => default
     };
 }
 """, observed

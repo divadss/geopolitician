@@ -55,6 +55,7 @@ internal static partial class RegimeCalendar
             _ => index
         };
         var (years, changes) = RegimeLegacy.Before2000(country.Id);
+        var history = CoupHistory.Opening(country.Id);
         var strength = .38 * a.ExecutiveChecks + .28 * a.CivilianControl + .19 * a.CivilLiberties +
             15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
         return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
@@ -62,6 +63,8 @@ internal static partial class RegimeCalendar
         {
             PriorYears = years,
             PriorChanges = changes,
+            LastCoup = history.Takeover,
+            InterventionAttempts = history.Attempts,
             Charter = country.Charter,
             NewConstitution = authority is Collapse or Interim or Junta,
             Restoration = country.Charter?.Restoration
@@ -734,14 +737,14 @@ internal static partial class RegimeCalendar
             if (g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
             var internalVictory = MilitaryIntervention.CoerciveSuccession(power.Contest) &&
                 country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
-            var past = CoupHistory.PriorCoups(country.Id);
-            var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
+            var priorRisk = MilitaryIntervention.Networks(g.InterventionAttempts, date);
             var internalSecurity = internalVictory && power.Contest?.Winner == "Security services";
             if (!input.Army || internalSecurity)
             {
                 if (g.Suspended || country.Safety is not { PoliceFte: >= 1 } police) return;
                 var risk = SecurityIntervention.Attempt(g, input, police.PoliceFte, strain, priorRisk, parameters.CoupRisk);
                 if (!internalSecurity && (risk <= 0 || Draw("putsch") >= risk)) return;
+                g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
                 if (!internalSecurity && Draw("security headquarters") >=
                     SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess))
                 {
@@ -763,7 +766,7 @@ internal static partial class RegimeCalendar
             var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
             var access = MilitaryIntervention.Access(def, input, date);
             var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access);
-            g = g with { Cooldown = 6 };
+            g = g with { Cooldown = 6, InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
             if (!internalVictory && Draw("garrison") >= success)
             {
                 g = g with { ArmyLoyalty = Clamp(g.ArmyLoyalty + 12), OfficerAmbition = Clamp(g.OfficerAmbition - 10) };
