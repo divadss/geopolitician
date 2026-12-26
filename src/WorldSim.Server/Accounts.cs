@@ -29,6 +29,7 @@ internal sealed class Accounts
     private readonly string? _adminProvider;
     private readonly string? _adminSubject;
     private readonly bool _development;
+    private readonly DateTimeOffset? _testCreditUtc;
 
     private Accounts(WebApplicationBuilder builder, string databasePath)
     {
@@ -107,6 +108,9 @@ internal sealed class Accounts
                 new Uri(address, "/authorize").AbsoluteUri, new Uri(address, "/token").AbsoluteUri,
                 new Uri(address, "/profile").AbsoluteUri, "sub", "name");
             _providers.Add("LocalTest", "Test provider");
+            // Browser runs can span Prague midnight. Only freeze the credit day,
+            // leaving sign-in timestamps, cookie lifetimes and world time intact.
+            _testCreditUtc = config.GetValue<DateTimeOffset?>("TestCreditUtc")?.ToUniversalTime();
         }
 
         void Register(string name, Action<string, string> register)
@@ -182,8 +186,8 @@ internal sealed class Accounts
     private IResult Session(HttpContext http, SqliteAccountStore store, TimeProvider clock, IAntiforgery antiforgery)
     {
         http.Response.Headers.CacheControl = "no-store";
-        var now = clock.GetUtcNow();
-        var day = DayAt(now);
+        var now = _testCreditUtc ?? clock.GetUtcNow();
+        var day = CreditDay(now);
         var account = Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
             ? store.Visit(id, day) : null;
         var csrf = account is null ? null : antiforgery.GetAndStoreTokens(http).RequestToken;
@@ -277,9 +281,10 @@ internal sealed class Accounts
         string.Equals(user.FindFirstValue(ProviderClaim), _adminProvider, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(user.FindFirstValue(SubjectClaim), _adminSubject, StringComparison.Ordinal);
 
-    internal static DateOnly DayAt(DateTimeOffset utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, CreditZone).DateTime);
+    internal DateOnly CreditDay(DateTimeOffset utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_testCreditUtc ?? utc, CreditZone).DateTime);
 
-    private static Task AcceptIdentity(TicketReceivedContext context)
+    private Task AcceptIdentity(TicketReceivedContext context)
     {
         var subject = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(subject) || subject.Length > 256)
@@ -293,7 +298,7 @@ internal sealed class Accounts
         name = string.IsNullOrWhiteSpace(name) ? provider + " account" : name[..Math.Min(name.Length, 120)];
         var services = context.HttpContext.RequestServices;
         var utc = services.GetRequiredService<TimeProvider>().GetUtcNow();
-        var id = services.GetRequiredService<SqliteAccountStore>().SignIn(provider, subject, name, utc, DayAt(utc));
+        var id = services.GetRequiredService<SqliteAccountStore>().SignIn(provider, subject, name, utc, CreditDay(utc));
         context.Principal = new ClaimsPrincipal(new ClaimsIdentity(
             [new(ClaimTypes.NameIdentifier, id.ToString("D", CultureInfo.InvariantCulture)), new(ProviderClaim, provider), new(SubjectClaim, subject)],
             SessionScheme));

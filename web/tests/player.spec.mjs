@@ -8,6 +8,8 @@ test('player spends credits with preview, private receipt and public history', a
   const base = '/api/v1/worlds/world-2000'
   const api = base + '/interventions'
   const admin = await (await request.get('/api/v1/session')).json()
+  expect(new Date(admin.observedAt).toISOString()).toBe('2026-12-26T11:00:00.000Z')
+  expect(new Date(admin.nextCreditAt).toISOString()).toBe('2026-12-26T23:00:00.000Z')
   const run = kind => request.post(base + '/commands', {
     headers: { 'X-WorldSim-CSRF': admin.csrfToken }, data: { id: randomUUID(), kind },
   })
