@@ -17,9 +17,11 @@ internal sealed partial class PoliticalMonth
             Math.Clamp(1.45 - .008 * party.Loyalty, .65, 1.45) * Math.Clamp(power.Competition / 70, .2, 1);
     }
 
-    private (ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups, double Turnout) Survey(
+    private (ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups, double Turnout, int Regional, int Municipal) Survey(
         IEnumerable<(RegionDefinition, RegionState, long)> regions, List<PoliticalParty> parties, PowerBalance power, double memory)
     {
+        var calendar = new LocalElectionCalendar(country, state, power.Competition, seed);
+        int regional = 0, municipal = 0;
         var national = InstitutionProfiles.Opening(country).Preferences;
         var ages = society.Ages;
         var adults = Math.Max(1, ages.WorkingAge + ages.Seniors);
@@ -58,6 +60,7 @@ internal sealed partial class PoliticalMonth
         for (var i = 0; i < parties.Count; i++)
             baseShare[i] = Math.Max(regionalBases?[i] == null ? .15 : .01, parties[i].Base);
         Normalize(baseShare);
+        var reach = FloatingVoters.Reach(parties, baseShare, power.Competition, youth, system.Method);
         double[][]? opening = null;
         if (prior == null && regionalBases != null)
         {
@@ -162,7 +165,8 @@ internal sealed partial class PoliticalMonth
             var satisfaction = Score(.42 * memory + .36 * region.Satisfaction + .12 * (state.Society?.LivingStandard ?? region.Satisfaction) + .1 * power.Approval - 20 * (1 - region.Employment));
             var authority = Adjust(last?.Authority ?? 75, 35 + satisfaction * .45 + power.Loyalty * .24
                 - (society.Pressure?.Severity ?? 0) * 28 - local.Disagreement * .2 + (last?.Council == incumbent.Name ? 5 : last?.Mayor == incumbent.Name ? 2 : 0), .13);
-            if (RegionalAuthority.Find(state.Institutions?.Government, region.Id) is { } district)
+            var administration = RegionalAuthority.Find(state.Institutions?.Government, region.Id);
+            if (administration is { } district)
             {
                 var influence = district.Rule == LocalRule.Council ? district.Capacity : .22 * district.Capacity;
                 authority = Adjust(authority, 100 * influence, .23 * district.Control);
@@ -192,7 +196,7 @@ internal sealed partial class PoliticalMonth
                 var home = regionalBases?[i] == null ? a.Home : null;
                 var level = 12 + Math.Min(34, 25000d * a.Activists / Math.Max(1, society.Observation.Population))
                     + (home == region.Id ? 59 : home != null ? -19 : 0) +
-                    (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
+                    LocalElectionCalendar.Presence(last, p.Name) +
                     (j >= 0 && last != null ? .36 * last.Support[j] : (initial?[i] ?? p.Support) * .35);
                 branches[i] = Adjust(before, level, last == null ? 1 : .12);
                 var scale = 1d;
@@ -206,10 +210,13 @@ internal sealed partial class PoliticalMonth
                                 - .003 * Math.Max(0, 60 - p.Cohesion), .52, 1);
                     }
                 }
+                // Ground is scratch until the first cohort is evaluated.
+                if (reach > 0) ground[i] = p.Admitted ? scale * Math.Sqrt(baseShare[i]) : 0;
                 pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
                     home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : home != null ? -24 : 0,
                     scale * baseShare[i]);
             }
+            FloatingVoters.Distribute(pressure, ground, reach, last?.Undecided ?? Previous?.Undecided ?? 12, power.Competition);
             double voting = 0, uncommitted = 0;
             for (int group = 0; group < shares.Length; group++)
             {
@@ -321,24 +328,29 @@ internal sealed partial class PoliticalMonth
                 support[firstParty] = Adjust(support[firstParty], pair * target, last == null ? .95 : .49 * legacy);
                 support[secondParty] = pair - support[firstParty];
             }
-            var council = last?.Council;
-            var mayor = last?.Mayor;
-            if (power.Competition >= 38 && date.Month == 10 && parties.Any(p => p.Admitted))
+            var autonomous = region.Community?.Autonomy;
+            var shared = autonomous == null && calendar.Shared(region.Id);
+            var blocked = LocalElectionCalendar.Obstructed(OccupiedRegions, region.Id, administration);
+            // Home rule has its own electorate, party register and term. Its
+            // assembly is the regional ballot, not a second, postponed poll.
+            var town = autonomous == null ? calendar.Vote(region.Id, date, false, eligible, blocked, last?.Mayor,
+                last?.MunicipalVote, parties, support, branches, satisfaction) : default;
+            var council = autonomous != null
+                ? new LocalResult(autonomous.Government, new(autonomous.Elected, autonomous.Postponed),
+                    autonomous.Elected == date && last?.RegionalVote?.Elected != date)
+                : shared ? town : calendar.Vote(region.Id, date, true, eligible, blocked,
+                    last?.LocalSupport == null ? last?.Council : null, last?.LocalSupport == null ? last?.RegionalVote : null,
+                    parties, support, branches, satisfaction);
+            if (!shared && council.Counted) regional++;
+            if (town.Counted) municipal++;
+            constituencies.Add(new Constituency(region.Id, definition.Name, eligible, turnout, authority, [.. support],
+                council.Party, town.Party, uncommitted, branches)
             {
-                var ranked = Enumerable.Range(0, support.Length).Where(i => parties[i].Admitted);
-                var race = federal != null ? 9 : 0;
-                if (date.Year % 4 == 0) council = parties[ranked.MaxBy(i => support[i] +
-                    race * (Draw("council" + region.Id + parties[i].Id) - .5))].Name;
-                if (date.Year % 4 == 2) mayor = parties[ranked.MaxBy(i => support[i] * (.6 + parties[i].Leader.Appeal / 100))].Name;
-            }
-            var localGovernment = region.Community?.Autonomy;
-            if (localGovernment != null)
-            {
-                council = localGovernment.Government;
-                mayor = null;
-            }
-            constituencies.Add(new Constituency(region.Id, definition.Name, eligible, turnout, authority, [.. support], council, mayor, uncommitted, branches)
-            { LocalSupport = localGovernment?.Support });
+                LocalSupport = autonomous?.Support,
+                RegionalVote = shared ? null : council.Term,
+                MunicipalVote = town.Term,
+                SharedCouncil = shared
+            });
             cast += turnout * eligible;
             electorate += eligible;
         }
@@ -352,6 +364,6 @@ internal sealed partial class PoliticalMonth
         var populationTotal = Math.Max(1, population.Sum());
         var groups = labels.Select((label, g) => new Electorate(label, population[g] * 100 / populationTotal,
             approval[g] / Math.Max(1, population[g]), parties[Enumerable.Range(0, parties.Count).MaxBy(i => affinities[g, i])].Name, participation[g] / Math.Max(1, population[g]), undecided[g] / Math.Max(1, population[g])));
-        return (constituencies.ToImmutable(), [.. groups], cast / Math.Max(1, electorate));
+        return (constituencies.ToImmutable(), [.. groups], cast / Math.Max(1, electorate), regional, municipal);
     }
 }

@@ -1188,10 +1188,12 @@ public sealed partial class WorldEngine
         var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state, profiles!) : null;
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);
         timer.Next("markets");
-        var society = CloseSociety(state, markets, movedRegions);
+        var occupied = markets.Security?.Occupations is { Length: > 0 } occupations
+            ? occupations.Where(o => !o.Disrupted).Select(o => o.RegionId).ToHashSet(StringComparer.Ordinal) : null;
+        var society = CloseSociety(state, markets, movedRegions, occupied);
         if (links != null) society = CloseProgress(state, society, movedRegions, links, communities!);
         timer.Next("society");
-        var published = FederalPolicy(ClosePolitics(society, movedRegions));
+        var published = FederalPolicy(ClosePolitics(society, movedRegions, occupied));
         var impacts = (state.Security?.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
         var settledRegions = published.Regions.ToBuilder();
         for (var j = 0; j < settledRegions.Count; j++)

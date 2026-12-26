@@ -45,7 +45,7 @@ internal static class HomeRule
     // Regional receipts and grants are earmarked parts of the consolidated
     // accounts. Never issue cash or add a second item to national spending.
     internal static HomeAdministration Close(HomeCharter charter, RegionState region, CountryState country, DateOnly date,
-        HomeAdministration? old, double receipts, double grant, double spending)
+        HomeAdministration? old, double receipts, double grant, double spending, bool blocked)
     {
         var dependence = Math.Clamp(grant / Math.Max(.001, spending), 0, 1);
         var food = region.Accounts?.Food;
@@ -56,15 +56,22 @@ internal static class HomeRule
         var support = Math.Clamp(.89 * (old?.Support ?? target) + .11 * target, .08, .74);
         var election = old?.Elected ?? charter.Previous;
         var cabinet = old?.Government ?? charter.Opening.Name;
-        if (date.Year - election.Year >= charter.Term && date >= election.AddYears(charter.Term))
+        DateOnly? deferred = null;
+        if (election.Year + charter.Term <= date.Year &&
+            (date.Year > election.Year + charter.Term || date.Month >= election.Month))
         {
-            election = date;
-            var winner = charter.Poll(support).MaxBy(p => p.Value).Key;
-            cabinet = charter.Party(winner).Name;
+            if (blocked || country.Institutions?.Government?.Suspended == true)
+                deferred = new(election.Year + charter.Term, election.Month, 1);
+            else
+            {
+                election = date;
+                var winner = charter.Poll(support).MaxBy(p => p.Value).Key;
+                cabinet = charter.Party(winner).Name;
+            }
         }
         var taxChange = cabinet == charter.First.Name ? charter.First.IncomeTaxChange :
             cabinet == charter.Second.Name ? charter.Second.IncomeTaxChange : charter.Autonomy.IncomeTaxChange;
         var tax = Math.Clamp(country.IncomeTaxRate + charter.Tax + taxChange + .03 * (dependence - .3), 0, .6);
-        return new(cabinet, election, support, tax, receipts, grant, spending, costs, cover, false);
+        return new(cabinet, election, support, tax, receipts, grant, spending, costs, cover, false) { Postponed = deferred };
     }
 }

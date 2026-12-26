@@ -30,6 +30,9 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     ImmutableArray<string>? CompulsoryRegions = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LocalBallots? Local { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DirectPremierLaw? Premier { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -46,6 +49,7 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
 
     internal void Validate(string id, ConstitutionalRules charter)
     {
+        Local?.Validate(id);
         if (Method != null && string.IsNullOrWhiteSpace(Method) ||
             Threshold is < 0 or > 100 || Upper is < 0 or > 5000 ||
             MajorityCorrection && Method != "Transferable vote" ||

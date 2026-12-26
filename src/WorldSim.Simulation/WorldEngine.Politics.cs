@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private WorldState ClosePolitics(WorldState world, int[][]? moved)
+    private WorldState ClosePolitics(WorldState world, int[][]? moved, IReadOnlySet<string>? occupied)
     {
         if (_scenario.Id != "world-2000") return world;
         var countries = world.Countries.ToArray();
@@ -26,6 +26,7 @@ public sealed partial class WorldEngine
             {
                 UseSimd = _useSimd,
                 ActiveArmy = armed?.Contains(country.Id) == true,
+                OccupiedRegions = occupied,
                 Attacked = (country.Institutions?.Government?.Charter ?? _scenario.Countries[index].Charter)
                     is { Neutrality: not NeutralityRule.None } && world.Security?.Disputes.Any(d =>
                     d.WarSince != null && d.Initiator != country.Id && d.Initiator != null &&
@@ -52,6 +53,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
 {
     internal bool Attacked { get; init; }
     internal bool ActiveArmy { get; init; }
+    internal IReadOnlySet<string>? OccupiedRegions { get; init; }
     private readonly PoliticalLife? prior = state.Politics;
     private readonly PoliticalAxes axes = state.Institutions!.Practice.Axes;
     private readonly EconomicReport economy = state.EconomyReport!;
@@ -170,9 +172,10 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 Record("Cabinet", "Presidential coalition crisis", true);
         }
         var cabinet = Ministers(polls, power);
-        if (!suspended && date.Month == 10 && power.Competition >= 38 && polls.Any(p => p.Admitted) && date.Year % 2 == 0)
-            Record(date.Year % 4 == 0 ? "Regional election" : "Municipal election",
-                $"Results recorded for {electorate.Regions.Length} regions.");
+        static string LocalResults(int count) => count == 1
+            ? "Results recorded for 1 region." : $"Results recorded for {count} regions.";
+        if (electorate.Regional > 0) Record("Regional election", LocalResults(electorate.Regional));
+        if (electorate.Municipal > 0) Record("Municipal election", LocalResults(electorate.Municipal));
         var trust = Adjust(prior?.Trust ?? 60, .4 * memory + .35 * cabinet.Average(m => m.Integrity)
             + .25 * (100 - power.Corruption), .12);
         var congress = snapshot == null ? null : FederalElections.Close(prior, date, polls, electorate.Regions,

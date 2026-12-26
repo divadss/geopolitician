@@ -39,6 +39,29 @@ class RegimeAudit(unittest.TestCase):
         [(seed, counts)] = audit.summaries([self.file], "country\n" + "test\n" * 170)
         self.assertEqual((seed, counts["coups"], counts["failed"], counts["palace"]), (71, 6, 5, 3))
 
+    def test_past_successes_keep_their_own_date_and_future_outcomes_are_held_out(self):
+        heading = "date,year,country,outcome\n"
+        self.file.write_text(heading +
+                             "1999-05-10,1999,Qatar,failed\n"
+                             "1995-06-27,1995,Qatar,successful\n"
+                             "1997-03-01,1997,Qatar,failed\n"
+                             "1996-02-20,1996,Qatar,failed\n"
+                             "2000-01-01,2000,Qatar,successful\n"
+                             "2026-02-01,2026,Qatar,failed\n", encoding="utf-8")
+        generated, measured = audit.coups(self.file)
+        self.assertIn('"QAT" => (new(1995, 6, 27), new(new(1999, 5, 10), new(1997, 3, 1), new(1996, 2, 20)))', generated)
+        self.assertNotIn("2000", generated)
+        self.assertEqual({"successful": 1}, measured)
+
+    def test_coup_dates_must_be_unique_and_not_cross_the_cutoff(self):
+        heading = "date,year,country,outcome\n"
+        self.file.write_text(heading + "2000-01-01,1999,Qatar,successful\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Inconsistent date"):
+            audit.coups(self.file)
+        self.file.write_text(heading + "1999-12-01,1999,Qatar,failed\n" * 2, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate coup date"):
+            audit.coups(self.file)
+
     def test_duplicate_seed(self):
         with self.assertRaisesRegex(ValueError, "Duplicate seed"):
             self.read(2)

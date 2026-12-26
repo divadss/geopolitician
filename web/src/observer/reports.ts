@@ -28,7 +28,7 @@ export function reportText(text: string) {
   if (match) return 'Počet obnovených mandátů · ' + match[1] + ' · ' + t(match[2]!)
   match = /^(.+) · (\d+\/\d+) (seats|council support)$/.exec(text)
   if (match) return t(match[1]!) + ' · ' + (match[3] === 'seats' ? 'mandáty' : 'podpora rady') + ' ' + match[2]
-  match = /^Results recorded for (\d+) regions\.$/.exec(text)
+  match = /^Results recorded for (\d+) regions?\.$/.exec(text)
   if (match) return 'Počet regionů se zaznamenanými výsledky · ' + match[1]
   match = /^Contracted deliveries were reduced by ([\d.]+)\s*% through (\d{2} [A-Z][a-z]{2} \d{4})\.$/.exec(text)
   if (match) {

@@ -67,6 +67,25 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void MilitaryInterventionHistoryAgesEachAttemptIndependentlyAndSurvivesAChangeOfPower()
+    {
+        var date = new DateOnly(2134, 5, 1);
+        Assert.Equal(0, MilitaryIntervention.Networks(null, date));
+        var old = MilitaryIntervention.Include(null, date.AddYears(-18));
+        Assert.Equal(0, MilitaryIntervention.Networks(old, date));
+        var first = MilitaryIntervention.Include(old, date.AddYears(-15));
+        var second = MilitaryIntervention.Include(first, date.AddYears(-10));
+        var third = MilitaryIntervention.Include(second, date);
+        Assert.Equal(first.Latest, third.Earlier);
+        Assert.Equal(second.Latest, third.Previous);
+        Assert.Equal(third, MilitaryIntervention.Include(third, date));
+        Assert.Equal(0, MilitaryIntervention.Networks(third, date.AddYears(18)));
+        Assert.True(MilitaryIntervention.Networks(second, date) > MilitaryIntervention.Networks(first, date));
+        Assert.InRange(MilitaryIntervention.Networks(third, date), .00088, .00089);
+        Assert.Equal(MilitaryIntervention.Networks(second, date) + .00055, MilitaryIntervention.Networks(third, date), 12);
+    }
+
+    [Fact]
     public void MilitaryInterventionNetworksWeakenAfterAnAcceptedCivilianHandover()
     {
         var day = new DateOnly(2114, 8, 1);

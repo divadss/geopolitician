@@ -59,10 +59,12 @@ public sealed partial class WorldIntegrationTests
         var failed = ReviewOrder(vulnerable, new(), defeat);
         Assert.Contains(failed.Institutions!.Government!.History, h => h.Reason == "Coup attempt defeated");
         Assert.False(RegimeState.TookPower(failed, date));
+        Assert.Equal(date, failed.Institutions!.Government!.InterventionAttempts?.Latest);
         Assert.NotNull(failed.ExecutiveCycle);
         var result = ReviewOrder(vulnerable, new(), victory);
         var g = result.Institutions!.Government!;
         Assert.True(RegimeState.TookPower(result, date));
+        Assert.Equal(date, g.InterventionAttempts?.Latest);
         Assert.False(RegimeState.TookPower(result, date.AddDays(1)));
         Assert.Equal(Junta, g.Authority);
         Assert.Equal(Closed, g.Level);
@@ -70,6 +72,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(DateOnly.MaxValue, result.NextElection);
         Assert.False(ElectionCalendar.IsDue(result, def, host.NextElection));
         var loaded = WithOrder(result, JsonSerializer.Deserialize<RegimeState>(JsonSerializer.Serialize(g))!);
+        Assert.Equal(g.InterventionAttempts, loaded.Institutions!.Government!.InterventionAttempts);
         var calendar = new InstitutionCalendar(InstitutionProfiles.Opening(def), [], def.InstitutionEvidence);
         Assert.Same(loaded.Institutions, calendar.Restore(loaded.Institutions, date));
         Assert.Same(loaded, ElectionCalendar.Restore(loaded, def, date, null));
@@ -233,12 +236,24 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void RegimeLegacyContainsOnlyInformationAvailableAtTheStart()
     {
-        Assert.Equal((1999, 2), CoupHistory.PriorCoups("NER"));
-        Assert.Equal((0, 0), CoupHistory.PriorCoups("USA"));
+        Assert.Equal(new DateOnly(1999, 4, 9), CoupHistory.Opening("NER").Takeover);
+        Assert.Equal(new DateOnly(1996, 1, 27), CoupHistory.Opening("NER").Attempts?.Previous);
+        Assert.Null(CoupHistory.Opening("USA").Attempts);
+        Assert.Null(CoupHistory.Opening("BGD").Takeover);
+        var prior = RegimeCountry("QAT").Institutions!.Government!;
+        Assert.Equal(new DateOnly(1995, 6, 27), prior.LastCoup);
+        Assert.Equal(new DateOnly(1996, 2, 20), prior.InterventionAttempts?.Latest);
+        Assert.False(RegimeState.TookPower(RegimeCountry("QAT"), Scenario.Start));
         foreach (var country in Scenario.Countries)
         {
-            var (year, attempts) = CoupHistory.PriorCoups(country.Id);
-            if (attempts > 0) Assert.InRange(year, 1990, 1999);
+            var (takeover, attempts) = CoupHistory.Opening(country.Id);
+            if (takeover.HasValue) Assert.True(takeover <= attempts?.Latest);
+            if (attempts is { } history)
+            {
+                Assert.InRange(history.Latest.Year, 1990, 1999);
+                if (history.Previous is { } previous) Assert.True(previous < history.Latest);
+                if (history.Earlier is { } earlier) Assert.True(earlier < history.Previous);
+            }
             var (years, changes) = RegimeLegacy.Before2000(country.Id);
             Assert.InRange(years + changes, 0, 20);
         }

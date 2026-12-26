@@ -10,6 +10,21 @@ internal static class MilitaryIntervention
         contest is { Forced: true, Winner: "Senior officers" or "Security services" } &&
         contest.Winner == contest.Challenger && contest.Establishment != contest.Challenger;
 
+    // Use the same rolling window before and after the scenario opens. A
+    // new attempt cannot refresh every earlier one, or create a takeover.
+    internal static InterventionHistory Include(InterventionHistory? prior, DateOnly date) =>
+        prior is { } past && past.Latest >= date ? past : new(date, prior?.Latest, prior?.Previous);
+
+    internal static double Networks(InterventionHistory? history, DateOnly date)
+    {
+        if (history is not { } past || past.Latest > date) return 0;
+        var cutoff = date.Year > 18 ? date.AddYears(-18) : DateOnly.MinValue;
+        if (past.Latest <= cutoff) return 0;
+        var span = (double)(date.DayNumber - cutoff.DayNumber);
+        double Remaining(DateOnly? on) => on > cutoff && on <= date ? (on.Value.DayNumber - cutoff.DayNumber) / span : 0;
+        return .00055 * (Remaining(past.Latest) + Remaining(past.Previous) + Remaining(past.Earlier));
+    }
+
     // The personnel and political contacts from an earlier seizure
     // outlast a formal handover. They lose influence as both commands
     // accept a civilian authority and the new administration endures.

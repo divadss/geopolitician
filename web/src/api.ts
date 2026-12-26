@@ -921,6 +921,8 @@ export interface PartySystem {
   policies: Record<string, number>
 }
 
+interface LocalMandate { elected?: string; postponed?: string }
+
 export interface PoliticalReport {
   order?: {
     level: string
@@ -1008,6 +1010,7 @@ export interface PoliticalReport {
   groups: { name: string; share: number; approval: number; preference: string; undecided: number }[]
   regions: {
     id: string; name: string; eligible: number; support: number[]; authority: number
+    regionalVote?: LocalMandate; municipalVote?: LocalMandate; sharedCouncil?: boolean
     council: string | null; mayor: string | null; branches?: number[]; votes?: Record<string, number> | null; seats?: Record<string, number> | null; undecided: number
   }[]
   ministers: { office: string; party: string; name: string; skill: number; integrity: number }[]
