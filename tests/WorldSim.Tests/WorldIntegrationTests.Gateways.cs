@@ -254,6 +254,26 @@ public sealed partial class WorldIntegrationTests
         stalled.Offer(Choice("A", "second", 3));
         stalled.Offer(continuing with { Cost = 1 });
         Assert.Equal(alternative, stalled.Best);
+
+        var full = continuing with { Cost = 60, HasCapacity = false };
+        var distant = alternative with { Cost = 120 };
+        var fresh = new OverseasCalendar.Arrival(null, today);
+        fresh.Offer(full);
+        fresh.Offer(distant);
+        fresh.Offer(full);
+        Assert.Equal(distant, fresh.Best);
+        var moving = new OverseasCalendar.Arrival(lift, today);
+        moving.Offer(distant);
+        moving.Offer(full);
+        Assert.Equal(full, moving.Best);
+        var delayed = new OverseasCalendar.Arrival(lift, today.AddDays(1));
+        delayed.Offer(full);
+        delayed.Offer(distant);
+        Assert.Equal(distant, delayed.Best);
+        var reopened = new OverseasCalendar.Arrival(lift, today.AddDays(1));
+        reopened.Offer(continuing);
+        reopened.Offer(alternative with { HasCapacity = false });
+        Assert.Equal(continuing, reopened.Best);
     }
 
     [Fact]
@@ -312,6 +332,9 @@ public sealed partial class WorldIntegrationTests
         var port = arrivals.Single(e => e.Terminal.Mode == "port");
         Assert.True(departures.Load(airport.Terminal, int.MaxValue, "flight") > 0);
         var revised = calendar.Gateways("USA", request, departures).ToArray();
+        Assert.True(airport.HasCapacity);
+        Assert.False(revised.Single(e => e.Terminal.Mode == "airport").HasCapacity);
+        Assert.True(revised.Single(e => e.Terminal.Mode == "port").HasCapacity);
         Assert.True(revised.Single(e => e.Terminal.Mode == "airport").Cost > airport.Cost);
         Assert.Equal(port.Cost, revised.Single(e => e.Terminal.Mode == "port").Cost);
         Assert.Empty(calendar.Gateways("USA", request with { BattleId = "unrelated" }, departures));

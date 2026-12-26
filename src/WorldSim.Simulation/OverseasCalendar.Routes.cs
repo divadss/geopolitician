@@ -5,7 +5,8 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
-    internal readonly record struct Gateway(CivilTerminal Terminal, string Host, ImmutableArray<string> Road, double Cost);
+    internal readonly record struct Gateway(CivilTerminal Terminal, string Host, ImmutableArray<string> Road,
+        double Cost, bool HasCapacity = true);
 
     private bool OpenRear(string region, string host, MovementDay day)
     {
@@ -100,7 +101,7 @@ internal sealed partial class OverseasCalendar
             {
                 var capacity = day.Available(t);
                 var handling = capacity > 0 ? Math.Min(30, 1200d / capacity) : 60;
-                yield return new(t, host, road, cost + handling - (baseAccess ? 2 : 0));
+                yield return new(t, host, road, cost + handling - (baseAccess ? 2 : 0), capacity > 0);
             }
         }
     }
@@ -223,8 +224,8 @@ internal sealed partial class OverseasCalendar
         };
     }
 
-    // Keep an existing viable itinerary first and a stalled one last.
-    // Resolve equal costs by terminal id and then by original visit order.
+    // Keep a moving convoy on course through temporary congestion. New
+    // departures and diversions need free capacity before distance matters.
     internal struct Arrival(OverseasLift? previous, DateOnly date)
     {
         private readonly bool stalled = previous != null && CampaignViability.Stuck(previous, date);
@@ -233,8 +234,10 @@ internal sealed partial class OverseasCalendar
 
         internal void Offer(Gateway candidate)
         {
-            var preference = candidate.Terminal.Id == previous?.ReceivingTerminal &&
-                candidate.Road.SequenceEqual(previous.Onward ?? []) ? stalled ? 2 : 0 : 1;
+            var continuing = candidate.Terminal.Id == previous?.ReceivingTerminal &&
+                candidate.Road.SequenceEqual(previous.Onward ?? []);
+            var preference = continuing && !stalled ? 0
+                : (candidate.HasCapacity ? 1 : 3) + (continuing ? 1 : 0);
             if (Best is { } current)
             {
                 if (preference > rank) return;
@@ -274,7 +277,7 @@ internal sealed partial class OverseasCalendar
         sea &= Fleet(force) > 0;
         if (!air && !sea) return static _ => false;
         return front => front.Commitment * (force.ActivePersonnel ?? 0) >= MinimumLandingParty &&
-            Gateways(id, front, day).Any(entry => day.Available(entry.Terminal) > 0 &&
+            Gateways(id, front, day).Any(entry => entry.HasCapacity &&
             (entry.Terminal.Mode == "airport" ? air : sea && _links.Contains(front.RegionId) &&
                 (entry.Host != id || !_links.Contains(entry.Terminal.RegionId) || entry.Road.Length > 0)));
     }
