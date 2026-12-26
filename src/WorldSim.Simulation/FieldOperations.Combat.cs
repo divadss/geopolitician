@@ -92,8 +92,9 @@ internal sealed partial class FieldOperations
         double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground)
     {
         var contributions = ImmutableArray.CreateBuilder<(string, int, int, int)>();
-        var lots = new List<FieldLot>();
-        var units = new List<UnitArrival>();
+        var lots = new List<FieldLot>(old?.Report?.Lots.Length ?? 0);
+        var units = new List<UnitArrival>(old?.Report?.Units.Length ?? 0);
+        var priorLots = old?.Report is { Lots.Length: >= 64 } reportBefore ? new PriorLots(reportBefore) : null;
         double armed = 0, fpv = 0, electronics = 0;
         var years = fieldTuning?.Invoke(date).AirTechnologyYearOffset ?? 0;
         var era = date.AddYears(years);
@@ -186,16 +187,17 @@ internal sealed partial class FieldOperations
             var fleet = sea || landed ? day.Fleet(force) : default;
             var vessels = sea ? (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
                 fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power)) : 0;
+            var start = lots.Count;
             Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
-                stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day);
+                stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day, priorLots: priorLots);
             // Lots here belong to this region and battle. Do not mix in freight
             // that will only become available after today's engagements.
             int planes = 0, armour = 0, artillery = 0, systems = 0, transports = 0;
             checked
             {
-                foreach (var lot in lots)
+                for (var i = start; i < lots.Count; i++)
                 {
-                    if (lot.Country != id) continue;
+                    var lot = lots[i];
                     if (lot.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters) planes += lot.Ready;
                     if (lot.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles) armour += lot.Ready;
                     if (lot.Category == EquipmentCategory.Artillery) artillery += lot.Ready;

@@ -12,6 +12,20 @@ public sealed partial class WorldIntegrationTests
             prior, 2000, 1, .1, 1, .5, 1, .5, .6, .7, .8, 0, 0, 0);
 
     [Fact]
+    public void FieldLotHistoryKeepsTheFirstMatchingCountryUnitGradeAndPurchase()
+    {
+        var order = Guid.Parse("33099416-5ab9-4ebe-9ccf-f8cb2820c4da");
+        var tank = new FieldLot("A", "local", "MainBattleTanks", 60, 10, 4, 1, 3, 1, 0, 0, order);
+        var report = Kit([tank with { Country = "B" }, tank with { Formation = "other" },
+            tank with { Order = null }, tank with { Grade = 62 }, tank, tank with { Ready = 1 }]);
+        var index = new FieldOperations.PriorLots(report);
+        var start = index.First("A", "local");
+        Assert.Same(tank, index.Find(start, tank.Role, 60, order));
+        Assert.Null(index.Find(start, "Trucks", 60, order));
+        Assert.Null(index.Find(index.First("C", "local"), tank.Role, 60, order));
+    }
+
+    [Fact]
     public void EquipmentCohortsShareOnlyTheOpeningInventoryAcrossFronts()
     {
         ArmyFormation[] roster =
@@ -37,10 +51,12 @@ public sealed partial class WorldIntegrationTests
             List<FieldLot> separate = [], shared = [];
             List<UnitArrival> expected = [], actual = [];
             FieldOperations.Issue(force, battle, member, equipment, here, default, on, prior, separate, expected, 1, 1, roster);
-            FieldOperations.Issue(force, battle, member, equipment, here, default, on, prior, shared, actual, 1, 1, day: day);
+            FieldOperations.Issue(force, battle, member, equipment, here, default, on, prior, shared, actual, 1, 1,
+                day: day, priorLots: new(prior));
             Assert.Equal(separate, shared);
             Assert.Equal(expected, actual);
             Assert.Equal(slot == 0 ? 350 : 0, Assert.Single(actual).Arrived);
+            prior = Kit(shared);
         }
 
         Check("west", 0, .35, FieldDate);

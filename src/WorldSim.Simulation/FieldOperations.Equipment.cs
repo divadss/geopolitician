@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -50,26 +51,67 @@ internal sealed partial class FieldOperations
             ReferenceEquals(force, current) && ReferenceEquals(inventory, items) && date == on;
     }
 
+    // Large reports can contain hundreds of lots from several contingents.
+    // Walk only the previous lots of this unit. Store one-based links so zero
+    // means no match, and build backwards to retain the first matching lot.
+    internal sealed class PriorLots
+    {
+        private readonly Dictionary<(string Country, string Unit), int> heads;
+        private readonly int[] next;
+        private readonly ImmutableArray<FieldLot> lots;
+
+        internal PriorLots(FieldReport report)
+        {
+            lots = report.Lots;
+            heads = new(report.Units.Length);
+            next = new int[lots.Length];
+            for (var i = lots.Length - 1; i >= 0; i--)
+            {
+                var lot = lots[i];
+                ref var head = ref CollectionsMarshal.GetValueRefOrAddDefault(heads, (lot.Country, lot.Formation), out _);
+                next[i] = head;
+                head = i + 1;
+            }
+        }
+
+        internal int First(string country, string formation) => heads.GetValueOrDefault((country, formation));
+
+        internal FieldLot? Find(int head, string role, int grade, Guid? order)
+        {
+            for (var i = head - 1; i >= 0; i = next[i] - 1)
+            {
+                var lot = lots[i];
+                if (lot.Grade == grade && lot.Role == role && lot.Order == order) return lot;
+            }
+            return null;
+        }
+    }
+
+    private record struct LocalUnit(ArmyFormation Unit, int People, int Previous, bool Arrived, int Trained);
+
     // National shares were normalised together by ParticipationCalendar. Round only down,
     // before distributing each cohort to local units. A purchased unit needs its own crew.
     internal static void Issue(DefenseState force, BattleState battle, BattleParticipation member,
         IReadOnlyList<EquipmentInventoryEntry> inventory, ArmyFormation[] here, Ground ground, DateOnly date,
         FieldReport? prior, List<FieldLot> lots, List<UnitArrival> units, double supply, double airService, IEnumerable<ArmyFormation>? opening = null,
-        EquipmentEstimate? stock = null, MovementDay? day = null)
+        EquipmentEstimate? stock = null, MovementDay? day = null, PriorLots? priorLots = null)
     {
         var id = member.CountryId;
         var count = member.DeployedPersonnel ?? Math.Max(1, (int)(25000 * member.AllocatedShare));
         var equipment = day?.Equipment(id, force, inventory, date) ?? new(force, inventory, date, opening);
         var before = equipment.Opening;
         var remaining = count;
-        var local = new List<(ArmyFormation Unit, int People)>();
+        var trained = Unit(.48 + member.Readiness / 250 + .1 * (force.Sustainment?.Training ?? .5) +
+            .09 * (prior?.Coordination ?? 0));
+        var local = new LocalUnit[here.Length];
+        var used = 0;
+        var experience = 0d;
         foreach (var g in here.Where(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0)
             .OrderByDescending(g => g.Mission != null).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
             var people = Math.Min(remaining, g.Personnel);
             if (people <= 0) break;
             remaining -= people;
-            local.Add((g, people));
             UnitArrival? last = null;
             foreach (var unit in prior?.Units ?? [])
                 if (unit.Country == id && unit.Formation == g.Id)
@@ -82,17 +124,16 @@ internal sealed partial class FieldOperations
                 g.Mission?.Lift is { Arrived: true } && (earlier.Mission?.Lift is not { Arrived: true } landed ||
                     landed.LandingBattle != battle.Id)) ? people : 0;
             var induction = Math.Min(people, arrival + (int)((last?.Integrating ?? 0) * (.55 - .3 * g.Experience)));
+            local[used++] = new(g, people, priorLots?.First(id, g.Id) ?? 0, arrival != 0, (int)(people * trained));
+            experience += people * g.Experience;
             units.Add(new(id, g.Id, people, 0, arrival, g.Mission?.Lift?.Mode ?? "land", 0, induction));
         }
         var share = Unit(member.AllocatedShare);
-        var trained = Unit(.48 + member.Readiness / 250 + .1 * (force.Sustainment?.Training ?? .5) +
-            .09 * (prior?.Coordination ?? 0));
-        var staffing = local.ToDictionary(x => x.Unit.Id, x => (int)(x.People * trained));
         var air = here.Where(g => g.Branch == MilitaryBranch.Air).MaxBy(g => g.Personnel);
         var main = force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Main == true;
         var home = battle.Administrator == id;
         var opened = Math.Max(0, date.DayNumber - battle.OpenedOn.DayNumber);
-        var veteran = local.Sum(g => g.People * g.Unit.Experience) / Math.Max(1, count);
+        var veteran = experience / Math.Max(1, count);
 
         void Distribute(string role, int grade, int pool, int crew, ServiceTechnology tech, Guid? order, bool aircraft)
         {
@@ -113,14 +154,14 @@ internal sealed partial class FieldOperations
             var active = Unit((1 - hold) * terrain * (.82 + .18 * trained));
             // Stored stocks have a longer return to service than regular reserves.
             var release = Math.Min(1 - hold, active + (1 - hold - active) * Unit(opened / 35d) * supply * trained);
-            double Weight((ArmyFormation Unit, int People) g) => g.People *
+            double Weight(LocalUnit g) => g.People *
                 (heavy && g.Unit.Mobility == GroundMobility.Mechanized ? 2 : 1);
             double weight = 0;
-            foreach (var g in local)
+            foreach (var g in local.AsSpan(0, used))
                 if (g.Unit.EquipmentPurchaseId == order) weight += Weight(g);
             var end = 0d;
             var assigned = 0;
-            foreach (var g in local)
+            foreach (ref var g in local.AsSpan(0, used))
             {
                 if (g.Unit.EquipmentPurchaseId != order) continue;
                 end += Weight(g);
@@ -134,37 +175,31 @@ internal sealed partial class FieldOperations
                 // Cargo lost on the crossing is already settled by the transport model.
                 if (lift is { Equipped: true }) amount = delivered;
                 if (amount == 0) continue;
-                FieldLot? previous = null;
-                foreach (var lot in prior?.Lots ?? [])
-                    if (lot.Country == id && lot.Formation == u.Id && lot.Role == role && lot.Grade == grade && lot.Order == order)
-                    {
-                        previous = lot;
-                        break;
-                    }
+                var previous = priorLots?.Find(g.Previous, role, grade, order);
+                if (priorLots == null)
+                    foreach (var lot in prior?.Lots ?? [])
+                        if (lot.Grade == grade && lot.Country == id && lot.Formation == u.Id && lot.Role == role && lot.Order == order)
+                        {
+                            previous = lot;
+                            break;
+                        }
                 if (previous != null && previous.Power > 0 && delivered > previous.Assigned - previous.Transit)
                 {
                     var daily = supply <= 0 ? 0 : (int)Math.Ceiling(amount * supply / (heavy ? 6 : 3));
                     delivered = Math.Min(delivered, previous.Assigned - previous.Transit + daily);
                 }
-                var inbound = prior == null || previous == null && !Arrived(units, id, u.Id) ? 0 :
+                var inbound = prior == null || previous == null && !g.Arrived ? 0 :
                     Math.Max(0, delivered - (previous?.Assigned - previous?.Transit ?? 0));
-                var capacity = staffing[u.Id] / crew;
+                var capacity = g.Trained / crew;
                 var stored = (int)(delivered * storage);
                 var down = (int)Math.Round((delivered - stored) * Unit(1 - tech.Availability * (.85 + .15 * maintain)));
                 var available = Math.Min(capacity, (int)Math.Round((delivered - stored - down) * release *
                     (.94 + .06 * veteran)));
-                staffing[u.Id] -= available * crew;
+                g.Trained -= available * crew;
                 lots.Add(new(id, u.Id, role, grade, available, amount - delivered, delivered - available,
                     crew, heavy ? tech.Power * (.86 + .14 * modern) : tech.Power, tech.Age, tech.Imported, order)
                 { Arrived = inbound, Stored = stored, Unserviceable = down });
             }
-        }
-
-        static bool Arrived(List<UnitArrival> roster, string country, string formation)
-        {
-            foreach (var unit in roster)
-                if (unit.Country == country && unit.Formation == formation) return unit.Arrived != 0;
-            return false;
         }
 
         foreach (var group in equipment.Cohorts)

@@ -339,7 +339,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                         channels ??= new(previous?.Count ?? 0);
                         channels[identity] = row = previous?.GetValueOrDefault(identity) ?? new uint[_observers.Count];
                     }
-                    signals.Add(SignalFor(c, identity.Key, row, wings[actor], date));
+                    signals.Add(SignalFor(c, identity.Key, row, wings[actor], date, areas.FrontRegion(c)));
                 }
             }
             // Members of one side see the same ordered set of possible targets.
@@ -379,7 +379,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var wing = wings[id];
                 if (wing.Selection == null)
                 {
-                    wing.Selection = new ContactSelection();
+                    wing.Selection = new ContactSelection(Math.Min(ContactSelection.Limit, wing.Account.Contacts.Length));
                     foreach (var c in wing.Account.Contacts)
                         if (Valid(c)) wing.Selection.Offer(c, date);
                 }
@@ -422,7 +422,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if (factors != null && ReferenceEquals(hostiles[id], hostiles[ally])) factors[i] = factor;
                 }
             }
-            if (local != null) FrontReports(war, date, actors, observed, wings, local);
+            if (local != null) FrontReports(war, areas, date, actors, observed, wings, local);
             foreach (var id in actors)
             {
                 var wing = wings[id];

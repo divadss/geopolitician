@@ -599,21 +599,56 @@ const visible = ref(!document.hidden)
 const sharedOverview = computed(() => typeof DecompressionStream !== 'undefined' && visible.value && !prefs.saver &&
   !date.value && !selected.value && !regionMetric.value && viewLayers.value === 16 && overview.value)
 let subscription = 0
+let joining = false
+let retryAt = 0
+let retryDelay = 2500
+
+function retryLater() {
+  retryAt = performance.now() + retryDelay
+  retryDelay = Math.min(30000, retryDelay * 2)
+}
+
+async function connectLive() {
+  try {
+    await hub.start()
+    if (stopped) await hub.stop()
+    else await subscribe()
+  } catch {
+    retryLater()
+  }
+}
+
+// SignalR retries a dropped connection, but not a failed initial start or
+// an exhausted retry sequence. Keep polling while the live feed recovers.
+function checkLive() {
+  if (stopped || !scenario.value || document.hidden || date.value) return
+  if (performance.now() >= retryAt) {
+    if (hub.state === HubConnectionState.Disconnected) void connectLive()
+    else if (hub.state === HubConnectionState.Connected && !subscribed && !joining) void subscribe()
+  }
+  void probe()
+}
 
 async function subscribe() {
   const attempt = ++subscription
   subscribed = false
+  joining = false
   if (stopped || hub.state !== HubConnectionState.Connected) return
+  joining = true
   const id = scenario.value?.id ?? null
   try {
     await hub.invoke(sharedOverview.value ? 'WatchOverview' : 'Watch', id)
     if (stopped || attempt !== subscription || id !== scenario.value?.id) return
     subscribed = true
+    retryDelay = 2500
+    retryAt = 0
     // Close the gap between the initial request and joining the live group.
     lastProbe = -Infinity
     if (frame?.token) void probe()
   } catch {
-    // The short polling interval remains active until the next successful join.
+    if (attempt === subscription) retryLater()
+  } finally {
+    if (attempt === subscription) joining = false
   }
 }
 
@@ -1226,7 +1261,7 @@ onMounted(async () => {
   compactViewport.addEventListener('change', updateInspectorLayout)
   document.addEventListener('keydown', keyboard)
   document.addEventListener('visibilitychange',resume)
-  fallback = setInterval(() => void probe(),2500)
+  fallback = setInterval(checkLive, 2500)
   hub.on('updated', (id: string, token?: string) => {
     if (id === scenario.value?.id && (!token || token !== frame?.token)) schedule()
   })
@@ -1243,9 +1278,7 @@ onMounted(async () => {
     if (stopped) return
     scenarios.value = available
     if (available[0]) switchScenario(available[0].id)
-    await hub.start().catch(() => undefined)
-    if (stopped) await hub.stop()
-    else await subscribe()
+    await connectLive()
   } catch (reason) {
     report(reason)
   }

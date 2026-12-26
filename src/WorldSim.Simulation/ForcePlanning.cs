@@ -56,7 +56,12 @@ internal static class ForcePlanning
         var incoming = new List<ArmyFormation>();
         foreach (var unit in roster)
         {
-            if (unit.Mission is not { } mission) continue;
+            if (unit.Mission == null) continue;
+            if (DeploymentLogistics.CommittedMission(unit) is not { } mission)
+            {
+                other = checked(other + unit.Personnel);
+                continue;
+            }
             if (DeploymentLogistics.IncomingDays(unit, date) is > 0 and <= DeploymentLogistics.ReinforcementHorizon)
                 incoming.Add(unit);
             if (FormationDeployments.Staged(unit) || battles.ContainsKey(mission.Lift?.LandingBattle ?? mission.BattleId)) continue;
@@ -345,7 +350,7 @@ internal static class ForcePlanning
                 var report = For(t.War);
                 var campaign = report.Campaign;
                 var battles = report.Battles;
-                var assigned = roster.Where(g => g.Mission is { } m && m.Lift?.Returning != true &&
+                var assigned = roster.Where(g => DeploymentLogistics.CommittedMission(g) is { } m &&
                     (m.BattleId == t.War || campaign?.Owns(m.BattleId) == true || battles.Contains(m.Lift?.LandingBattle ?? m.BattleId))).ToArray();
                 var total = assigned.Sum(g => g.Personnel);
                 var waiting = 0;

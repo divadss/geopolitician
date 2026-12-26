@@ -71,6 +71,33 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RecalledTroopsAreUnavailableButNoLongerReinforceTheFront()
+    {
+        var world = February.Value;
+        var date = world.Date.AddDays(180);
+        var defenses = world.Security!.Defense.ToDictionary(f => f.CountryId);
+        var force = defenses["IRQ"];
+        var war = CampaignAfterBattle(date, false, 60);
+        var front = new FormationFront("sector", "KW-JA", force.CountryId, .5, false, true);
+        var ship = new OverseasLift("port", "dock", 0, 100, 4) { LandingBattle = front.BattleId };
+        var column = new ArmyFormation("return", "home", MilitaryBranch.Land, 100,
+            Mission: new(war.Id, front.RegionId, false, ship));
+        ForceBudget Plan(ArmyFormation unit) => ForcePlanning.Review(force with
+        {
+            Composition = force.Composition! with { Formations = [unit] }
+        }, [war], [front], defenses, date)!;
+
+        var returning = column with { Mission = column.Mission! with { Lift = ship with { Returning = true } } };
+        Assert.Equal(0, Plan(column).OtherMissions);
+        Assert.Equal(100, Plan(returning).OtherMissions);
+        Assert.True(DeploymentLogistics.IsAway(returning));
+        Assert.Null(DeploymentLogistics.CommittedMission(returning));
+        Assert.Equal(0, DeploymentLogistics.IncomingDays(returning, date));
+        Assert.Equal(4, DeploymentLogistics.IncomingDays(column, date));
+        Assert.Equal(0, Plan(returning with { Mission = null }).OtherMissions);
+    }
+
+    [Fact]
     public void DeploymentTracksLoadingTransitAndArrivalWithoutDoubleCounting()
     {
         var world = February.Value;
