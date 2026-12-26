@@ -402,10 +402,11 @@ internal static partial class RegimeCalendar
                 }
             }
             var exposure = country.Exposure;
+            var rebellion = RegionalAuthority.RebellionExposure(country.Politics!.Regions, input);
             strain = Clamp(.52 * discontent + (exposure?.ConfidenceLoss ?? 0) +
                 8 * (exposure?.MigrationPressure ?? 0) + 22 * (exposure?.Withdrawal ?? 0) -
-                (input.Rebellion ? 12 * (exposure?.ForeignShield ?? 0) : 0) + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
-                (input.Rebellion ? 15 : 0) + (g.LastFraud >= date.AddMonths(-5) ? 27 : 0) +
+                rebellion * 12 * (exposure?.ForeignShield ?? 0) + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
+                15 * rebellion + (g.LastFraud >= date.AddMonths(-5) ? 27 : 0) +
                 Math.Min(18, 2 * power.CrisisMonths) + 22 * input.Occupied + Math.Min(8, input.Funding * 12));
             var officer = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers");
             var police = power.Blocs.FirstOrDefault(b => b.Name == "Security services");

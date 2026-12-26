@@ -4,7 +4,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct RegionalClaim(string Region, string Authority, double Control, LocalRule Rule,
-    double Recognition = 0);
+    double Recognition = 0, bool Fighting = true);
 
 // Winners of armed contests may administer particular regions without
 // annexing them. Each local tax base is assigned at most once.
@@ -33,6 +33,26 @@ internal static class RegionalAuthority
         var service = .65 + .35 * local.Capacity;
         var contest = local.Rule == LocalRule.Council ? 0 : .18 * (1 - Math.Abs(2 * local.Control - 1));
         return Math.Clamp((1 - local.Control) + local.Control * service - contest, .55, 1);
+    }
+
+    // Political pressure from an insurrection follows the population exposed
+    // to it. Several armed groups in one district affect the same residents.
+    // Unmapped national crises keep the original nationwide scope.
+    internal static double RebellionExposure(ImmutableArray<Constituency> regions, PoliticalSignals signals)
+    {
+        if (!signals.Rebellion) return 0;
+        if (regions.IsDefaultOrEmpty || signals.Claims.IsDefaultOrEmpty) return 1;
+        var affected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var claim in signals.Claims)
+            if (claim.Rule == LocalRule.Rival && claim.Fighting) affected.Add(claim.Region);
+        double total = 0, threatened = 0;
+        foreach (var region in regions)
+        {
+            var weight = Math.Max(1d, region.Eligible);
+            total += weight;
+            if (affected.Contains(region.Id)) threatened += weight;
+        }
+        return threatened / total;
     }
 
     internal static ImmutableArray<LocalGovernment> Allocate(CountryState country, RegimeState order,
