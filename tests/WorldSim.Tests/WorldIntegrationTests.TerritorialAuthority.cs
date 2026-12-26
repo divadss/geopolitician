@@ -28,8 +28,18 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("movement", disputed.Authority);
         Assert.True(RegimeCalendar.WorkCapacity(narrow, small.Id) < RegimeCalendar.WorkCapacity(narrow));
         Assert.Equal(RegimeCalendar.WorkCapacity(narrow), RegimeCalendar.WorkCapacity(narrow, "outside"));
+        var local = RegimeCalendar.ProductionConstraints(narrow, small.Id, 0);
+        Assert.Equal(1 - RegionalAuthority.Operations(disputed), local.Loss);
+        Assert.Equal(local, RegimeCalendar.ProductionConstraints(narrow, small.Id, local.Loss / 2));
+        Assert.Equal(.8, RegimeCalendar.ProductionConstraints(narrow, small.Id, .8).Loss);
+        var strike = WithOrder(narrow, order with { StrikeMonths = 1 });
+        var halted = RegimeCalendar.ProductionConstraints(strike, small.Id, .8);
+        Assert.Equal(RegimeCalendar.WorkCapacity(strike), halted.Labour);
+        Assert.True(halted.Labour < 1);
+        Assert.Equal(.8, halted.Loss);
         var resolved = ReviewOrder(narrow, new());
         Assert.Empty(resolved.Institutions!.Government!.Districts);
+        Assert.Equal(0, RegimeCalendar.ProductionConstraints(resolved, small.Id, 0).Loss);
 
         var broad = ReviewOrder(c, signals with
         {
