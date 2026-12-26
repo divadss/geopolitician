@@ -21,8 +21,10 @@ internal static class CampaignCommand
         if (mandate?.Exhaustion >= 70 || op.IdleDays >= 42) return "Reorganize";
         return op.Phase switch
         {
-            "Transit" => "Transfer", "Combat" or "Deployed" => "Engagement",
-            "Stalemate" => "Containment", _ => "Preparation"
+            "Transit" => "Transfer",
+            "Combat" or "Deployed" => "Engagement",
+            "Stalemate" => "Containment",
+            _ => "Preparation"
         };
     }
 

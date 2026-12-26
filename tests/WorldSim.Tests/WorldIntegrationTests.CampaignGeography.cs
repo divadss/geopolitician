@@ -54,7 +54,7 @@ public sealed partial class WorldIntegrationTests
         var side = SuppliedLine();
         var line = new FieldFront(date, "Advance", 0, 20, 0, 1, .2, .5, side, side,
             [new ContactSector(.4, .4, .1, .1) { Hours = 8, EngagedA = 100, EngagedB = 100 }], 0, 0, 0)
-            { IslandFront = true };
+        { IslandFront = true };
         var battle = new BattleState("beach", "FLK", "GBR", date, 0, 1, 0, 0, []) { Line = line };
         var war = new DisputeState("islands", "", "ARG", "GBR", "", "", 0, 0, date, null, null, "",
             [battle], Initiator: "ARG");
@@ -75,7 +75,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(ConflictRecoveryCalendar.IslandScreen(war with { Campaign = screen }, date, Force));
         Assert.Null(ConflictRecoveryCalendar.IslandScreen(war, date.AddDays(1), Force));
         Assert.Null(ConflictRecoveryCalendar.IslandScreen(war with
-            { Battles = [battle with { Line = line with { Left = side with { Ships = 2 } } }] }, date, Force));
+        { Battles = [battle with { Line = line with { Left = side with { Ships = 2 } } }] }, date, Force));
         defender = WithLift("GBR", "airport", 0);
         Assert.Null(ConflictRecoveryCalendar.IslandScreen(war, date, Force));
         defender = WithLift("GBR", "port", 3);

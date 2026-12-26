@@ -89,12 +89,21 @@ internal sealed class CampaignLedger(Scenario scenario)
         if (events.Length > 64) events = events.RemoveRange(1, events.Length - 64);
         var aid = (state.WarRelations?.Missions ?? []).Where(m => m.Delivered && m.Arrival == date &&
             m.War == (war.ActiveWarId ?? war.Id)).ToArray();
-        return history with { Operation = op with
+        return history with
         {
-            SettlementBarrier = war.PeaceOn != null || history.LastContact == date ? null : op.SettlementBarrier,
-            Deployed = deployed, EnRoute = records.Sum(r => r.Travelling), Waiting = records.Sum(r => r.Waiting),
-            Deployments = records.ToImmutable(), Activity = activity, Milestones = events, Paths = paths.ToImmutable(),
-            Volunteers = op.Volunteers + aid.Sum(m => m.Volunteers), DeliveredKits = op.DeliveredKits + aid.Sum(m => m.Kits)
-        } };
+            Operation = op with
+            {
+                SettlementBarrier = war.PeaceOn != null || history.LastContact == date ? null : op.SettlementBarrier,
+                Deployed = deployed,
+                EnRoute = records.Sum(r => r.Travelling),
+                Waiting = records.Sum(r => r.Waiting),
+                Deployments = records.ToImmutable(),
+                Activity = activity,
+                Milestones = events,
+                Paths = paths.ToImmutable(),
+                Volunteers = op.Volunteers + aid.Sum(m => m.Volunteers),
+                DeliveredKits = op.DeliveredKits + aid.Sum(m => m.Kits)
+            }
+        };
     }
 }

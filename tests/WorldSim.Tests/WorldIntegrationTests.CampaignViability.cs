@@ -56,13 +56,19 @@ public sealed partial class WorldIntegrationTests
         Assert.False(CampaignViability.GroundClosed(withdrawal, "USA"));
         Assert.False(CampaignViability.Expired(op, op.On.AddDays(6)));
         Assert.True(CampaignViability.Expired(op, op.On.AddDays(7)));
-        var active = Step(withdrawal with { Chronicle = withdrawal.Chronicle with
-        { FirstContact = op.On, LastContact = op.On } }, op.On.AddDays(1));
+        var active = Step(withdrawal with
+        {
+            Chronicle = withdrawal.Chronicle with
+            { FirstContact = op.On, LastContact = op.On }
+        }, op.On.AddDays(1));
         Assert.Null(active.Chronicle!.Operation!.StandDown);
         Assert.Equal(0, active.Chronicle.Operation.IdleDays);
         Assert.False(CampaignViability.GroundClosed(active, id));
-        var survival = Step(withdrawal with { Chronicle = withdrawal.Chronicle with
-        { Strategy = withdrawal.Chronicle.Strategy! with { Character = WarCharacter.Existential } } }, op.On.AddDays(7));
+        var survival = Step(withdrawal with
+        {
+            Chronicle = withdrawal.Chronicle with
+            { Strategy = withdrawal.Chronicle.Strategy! with { Character = WarCharacter.Existential } }
+        }, op.On.AddDays(7));
         Assert.Null(survival.Chronicle!.Operation!.StandDown);
     }
 
