@@ -114,6 +114,9 @@ internal static class RegimeAudit
                     autocratizations = losses,
                     crossingCountries = metrics.Crossed,
                     sampled,
+                    // Keep the 1 December panel even if an office changes
+                    // between observation and the year-end ledger close.
+                    levels = last,
                     events,
                     durations = completed.ToDictionary(x => x.Key, x => new
                     {

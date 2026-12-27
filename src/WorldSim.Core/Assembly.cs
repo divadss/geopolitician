@@ -71,11 +71,20 @@ public sealed record ChamberTransition(DateOnly SuspendedOn, DateOnly ConvenesOn
 
 public sealed record ConstituencyRule(string Allocation, double Threshold = 0, int MinimumSeats = 1);
 
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeatTier>))]
+public enum SeatTier { Standard, NationalList, RegionalList, Adjustment }
+
 public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout, IReadOnlyDictionary<string, long> Votes,
     IReadOnlyDictionary<string, int>? Seats = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? ListVotes { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public SeatTier Tier { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? ListSeats { get; init; }
 }
 
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PremierStage>))]
@@ -93,7 +102,7 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Constituent { get; init; }
 
-    // Temporary national seats are not part of the district map next term.
+    // Majority corrections and overhang seats expire at the next election.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int CorrectiveSeats { get; init; }
 

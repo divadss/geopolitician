@@ -6,6 +6,26 @@ namespace WorldSim.Simulation;
 // distinct. Both probabilities are conditional on having armed forces.
 internal static class MilitaryIntervention
 {
+    internal const int AfterDefeat = 6;
+    internal const int AfterTransfer = 10;
+    internal const double NetworkRate = .0065;
+    internal const double AcuteRate = .023;
+    internal static double Background(double strain) => .78 * (.0021 + .00015 * strain);
+
+    // Rivals may move during consolidation. Keep the moratorium on
+    // conventions and other changes intact. Only open a review if the
+    // remaining lock is exactly the one imposed by the last attempt.
+    internal static bool Blocked(RegimeState g, DateOnly on)
+    {
+        if (g.InterventionAttempts is not { } past) return g.Cooldown > 0;
+        var months = (on.Year - past.Latest.Year) * 12 + on.Month - past.Latest.Month;
+        if (months <= 0) return true;
+        if (g.Cooldown <= 0) return false;
+        if (past.Latest < g.Since) return true;
+        var takeover = g.LastCoup == past.Latest;
+        return takeover && !g.Military || months + g.Cooldown != (takeover ? AfterTransfer : AfterDefeat);
+    }
+
     internal static bool CoerciveSuccession(SuccessionContest? contest) =>
         contest is { Forced: true, Winner: "Senior officers" or "Security services" } &&
         contest.Winner == contest.Challenger && contest.Establishment != contest.Challenger;
@@ -22,7 +42,9 @@ internal static class MilitaryIntervention
         if (past.Latest <= cutoff) return 0;
         var span = (double)(date.DayNumber - cutoff.DayNumber);
         double Remaining(DateOnly? on) => on > cutoff && on <= date ? (on.Value.DayNumber - cutoff.DayNumber) / span : 0;
-        return .00055 * (Remaining(past.Latest) + Remaining(past.Previous) + Remaining(past.Earlier));
+        // Recruitment pools overlap. The second and third networks have
+        // diminishing weight, and each ages from its own intervention.
+        return NetworkRate * Math.Sqrt(Remaining(past.Latest) + Remaining(past.Previous) + Remaining(past.Earlier));
     }
 
     // A divided command may still organize a second attempt. A failed
@@ -58,7 +80,7 @@ internal static class MilitaryIntervention
     internal static double Attempt(RegimeState g, PoliticalSignals input, DateOnly date, double strain,
         double priorRisk, double capture, double propensity)
     {
-        if (!input.Army || g.Cooldown > 0 || g.Authority is RegimeState.Collapse or RegimeState.Occupation) return 0;
+        if (!input.Army || Blocked(g, date) || g.Authority is RegimeState.Collapse or RegimeState.Occupation) return 0;
         var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
         // A recent seizure and an incumbent junta are overlapping sources of
         // access. Count decay from the actual turnover, including after a handover.
@@ -67,14 +89,14 @@ internal static class MilitaryIntervention
         // The initial contest and the long-term networks overlap. A
         // functioning transfer reduces the influence of former commanders.
         var divisions = Divisions(g.InterventionAttempts, date);
-        var contested = .016 * divisions;
+        var contested = AcuteRate * divisions;
         if (divisions > 0 && g.LastCoup == g.InterventionAttempts?.Latest && !g.Military)
         {
             var since = date.DayNumber - g.LastCoup!.Value.DayNumber;
             var raw = Math.Max(0, 1 - since / (6 * 365.2425));
             if (raw > 0) contested *= recent / raw;
         }
-        var rate = propensity * (.0021 + strain * .00015 + Math.Max(priorRisk + access, contested));
+        var rate = propensity * (Background(strain) + Math.Max(priorRisk + access, contested));
         rate *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
         // A faction that already transferred troops cannot mobilize those
         // same formations behind a rival claim in the capital.

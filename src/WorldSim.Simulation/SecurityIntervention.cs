@@ -15,16 +15,17 @@ internal static class SecurityIntervention
         double priorRisk, double propensity)
     {
         if (input.Army || input.Force is not { ActivePersonnel: 0 } || personnel < 1 ||
-            g.Cooldown > 0 || g.Suspended) return 0;
+            MilitaryIntervention.Blocked(g, g.Reviewed) || g.Suspended) return 0;
         var vulnerability = Math.Clamp((110 - g.SecurityLoyalty - .75 * g.Resilience) / 85, 0, 1);
         // Exposure requires evidence of former networks, infiltration by an
         // armed faction, or an active domestic political crisis. Neither a
         // small population nor a disbanded army alone implies any such risk.
         var infiltration = ArmedControl(input) / 100;
         var crisis = Math.Clamp((strain - 35) / 65, 0, 1);
-        var networks = Math.Clamp(priorRisk / .00165 + infiltration + crisis, 0, 1);
-        var contested = .016 * MilitaryIntervention.Divisions(g.InterventionAttempts, g.Reviewed);
-        var motive = propensity * (.0021 + .00015 * strain + Math.Max(priorRisk, contested));
+        var retained = priorRisk / MilitaryIntervention.NetworkRate;
+        var networks = Math.Clamp(retained * retained / 3 + infiltration + crisis, 0, 1);
+        var contested = MilitaryIntervention.AcuteRate * MilitaryIntervention.Divisions(g.InterventionAttempts, g.Reviewed);
+        var motive = propensity * (MilitaryIntervention.Background(strain) + Math.Max(priorRisk, contested));
         return Math.Clamp(motive * vulnerability * networks * (1 + .3 * input.CoupWave), 0, 1);
     }
 

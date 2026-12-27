@@ -77,8 +77,14 @@ def coups(path):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
             year = int(record["year"])
-            if not 1990 <= year <= 2025:
+            if not 1982 <= year <= 2025:
                 continue
+            # The 1986 intervention in South Yemen predates the union.
+            # Do not silently attribute it to a successor on the 2000 map.
+            if record["country"] == "Yemen People's Republic; S. Yemen" and year < 1990:
+                continue
+            if record["country"] not in ids:
+                raise ValueError(f"Unknown country in intervention record: {record['country']}")
             outcome = record["outcome"]
             if outcome not in ("failed", "successful"):
                 raise ValueError(f"Unknown coup outcome {outcome}")
@@ -107,7 +113,7 @@ namespace WorldSim.Simulation;
 
 internal static class CoupHistory
 {
-    // Powell & Thyne (2026), 1990–99 only. Keep the last actual transfer
+    // Powell & Thyne (2026), 1982–99 only. Keep the last actual transfer
     // of power separately from up to three recent attempts of either outcome.
     internal static (DateOnly? Takeover, InterventionHistory? Attempts) Opening(string country) => country switch
     {
@@ -121,31 +127,40 @@ internal static class CoupHistory
 INTERVALS = ("recent", "recovery", "medium", "distant", "none")
 
 
-def recurrence(records, coverage, start, end):
+PRIOR_ATTEMPTS = ("zero", "one", "multiple")
+
+
+def recurrence(records, coverage, start, end, by_count=False):
     """Count events and country-months by time since the preceding attempt."""
     months, attempts, transfers = Counter(), Counter(), Counter()
     for code, observed in coverage.items():
         events = records.get(code, {})
-        previous = None
-        for year in range(start - 10, end + 1):
+        previous = earlier = None
+        for year in range(start - (18 if by_count else 10), end + 1):
             for m in range(12):
                 on = year * 12 + m
                 if year >= start and year - 1 in observed:
                     age = on - previous if previous is not None else 121
-                    group = INTERVALS[sum(age > n for n in (18, 36, 72, 120))]
+                    if by_count:
+                        number = int(previous is not None and on - previous <= 216)
+                        number += int(earlier is not None and on - earlier <= 216)
+                        group = PRIOR_ATTEMPTS[number]
+                    else:
+                        group = INTERVALS[sum(age > n for n in (18, 36, 72, 120))]
                     months[group] += 1
                     if on in events:
                         attempts[group] += len(events[on])
                         transfers[group] += sum(events[on])
                 # Within-month events share the same starting information.
                 if on in events:
+                    earlier = on if len(events[on]) > 1 else previous
                     previous = on
     return {"months": months, "attempts": attempts, "transfers": transfers}
 
 
-def check_recurrence(counts, expected=None):
+def check_recurrence(counts, expected=None, groups=INTERVALS):
     rows = []
-    for group in INTERVALS:
+    for group in groups:
         months, attempts, transfers = (counts[key].get(group, 0) for key in ("months", "attempts", "transfers"))
         if months < 0 or not 0 <= transfers <= attempts or attempts and not months:
             raise ValueError(f"Inconsistent intervention history in {group}")
@@ -162,7 +177,7 @@ def show_recurrence(path, prior, observed, audits, panel_size):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
             year = int(record["year"])
-            if not 1980 <= year <= 2025:
+            if not 1972 <= year <= 2025:
                 continue
             # A predecessor outside today's geography cannot be assigned
             # to a successor by name. This affects the warm-up only.
@@ -175,6 +190,9 @@ def show_recurrence(path, prior, observed, audits, panel_size):
     for start, end in [(1990, 1999), (2000, 2025)]:
         for data in check_recurrence(recurrence(records, coverage, start, end)):
             print(f"{start}-{end}", *data)
+        events = recurrence(records, coverage, start, end, by_count=True)
+        for data in check_recurrence(events, groups=PRIOR_ATTEMPTS):
+            print(f"{start}-{end}", *data)
     for seed, row, _ in read_series(audits, panel_size):
         report = row.get("institutions", {})
         if "interventions" not in report:
@@ -182,8 +200,12 @@ def show_recurrence(path, prior, observed, audits, panel_size):
         events = Counter(row["events"])
         success = events["Military coup"] + events["Rival officers seized power"] + events["Security forces seized power"]
         failed = events["Coup attempt defeated"] + events["Security coup attempt defeated"]
-        for data in check_recurrence(report["interventions"], (report["exposures"]["total"], success + failed, success)):
+        totals = (report["exposures"]["total"], success + failed, success)
+        for data in check_recurrence(report["interventions"], totals):
             print(seed, *data)
+        if "priorAttempts" in report:
+            for data in check_recurrence(report["priorAttempts"], totals, PRIOR_ATTEMPTS):
+                print(seed, *data)
 
 
 def read_series(paths, panel_size):

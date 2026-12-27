@@ -81,8 +81,12 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(third, MilitaryIntervention.Include(third, date));
         Assert.Equal(0, MilitaryIntervention.Networks(third, date.AddYears(18)));
         Assert.True(MilitaryIntervention.Networks(second, date) > MilitaryIntervention.Networks(first, date));
-        Assert.InRange(MilitaryIntervention.Networks(third, date), .00088, .00089);
-        Assert.Equal(MilitaryIntervention.Networks(second, date) + .00055, MilitaryIntervention.Networks(third, date), 12);
+        var prior = MilitaryIntervention.Networks(second, date);
+        var current = MilitaryIntervention.Networks(third, date);
+        var extra = MilitaryIntervention.Networks(new(date), date);
+        Assert.InRange(current, .0082, .0083);
+        Assert.True(current < prior + extra);
+        Assert.Equal(prior * prior + extra * extra, current * current, 12);
     }
 
     [Theory]
@@ -122,6 +126,39 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(.4, MilitaryIntervention.Divisions(recovering.InterventionAttempts, date), 9);
         Assert.Equal(0, MilitaryIntervention.Divisions(former.InterventionAttempts, date));
         Assert.True(Success(basic) > Success(basic with { ArmyLoyalty = 80 }));
+    }
+
+    [Theory]
+    [InlineData("BRA")]
+    [InlineData("GHA")]
+    public void MilitaryInterventionRivalsCanMoveDuringConsolidationButNotTwiceInTheSameMonth(string id)
+    {
+        var date = new DateOnly(2115, 1, 1);
+        var lately = date.AddMonths(-1);
+        var failed = RegimeCountry(id).Institutions!.Government! with
+        {
+            Reviewed = date,
+            Since = date.AddYears(-8),
+            InterventionAttempts = new(lately),
+            LastCoup = null,
+            Authority = Civil,
+            Cooldown = 5,
+            Resilience = 31,
+            OfficerAmbition = 70,
+            ArmyLoyalty = 40
+        };
+        var junta = failed with { Since = lately, Authority = Junta, LastCoup = lately, Cooldown = 9 };
+        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1);
+        Assert.True(Chance(failed) > 0);
+        Assert.True(Chance(junta) > 0);
+        Assert.True(Chance(failed with { InterventionAttempts = new(date.AddMonths(-3)), Cooldown = 3 }) > 0);
+        Assert.Equal(0, Chance(junta with { Authority = Interim }));
+        Assert.Equal(0, Chance(junta with { Authority = Occupation }));
+        Assert.Equal(0, Chance(failed with { Since = date }));
+        Assert.Equal(0, Chance(failed with { Cooldown = 12 }));
+        Assert.Equal(0, Chance(failed with { Cooldown = 0, InterventionAttempts = new(date) }));
+        Assert.True(MilitaryIntervention.Blocked(failed, lately.AddDays(12)));
+        Assert.True(MilitaryIntervention.Blocked(failed, lately.AddDays(-1)));
     }
 
     [Fact]

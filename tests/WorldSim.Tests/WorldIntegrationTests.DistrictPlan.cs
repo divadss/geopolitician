@@ -156,6 +156,10 @@ public sealed partial class WorldIntegrationTests
     [InlineData("DNK", 179)]
     [InlineData("JPN", 480)]
     [InlineData("CZE", 200)]
+    [InlineData("DEU", 598)]
+    [InlineData("NZL", 120)]
+    [InlineData("BOL", 130)]
+    [InlineData("SWE", 349)]
     public void DistrictPlanRequiresVotesBeforeAwardingSeats(string id, int expected)
     {
         var country = Scenario.Countries.Single(d => d.Id == id);

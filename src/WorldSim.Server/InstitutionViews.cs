@@ -25,7 +25,9 @@ internal sealed record RegionalBallotView(long Eligible, long Turnout, string Al
 
 internal sealed record RegionalVoteView(string Affiliation, long Votes, int? Seats,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    long? ListVotes = null);
+    long? ListVotes = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    int? ListSeats = null);
 
 internal static class InstitutionViews
 {
@@ -98,19 +100,30 @@ internal static class InstitutionViews
         };
     }
 
-    public static RegionalBallotView? Ballot(CountryDefinition country, RegionalBallot? ballot)
+    public static RegionalBallotView? Ballot(CountryState state, CountryDefinition country, RegionalBallot? ballot)
     {
-        if (ballot is null || country.Assembly is not { } chamber) return null;
-        var allocation = ballot.ListVotes != null ? "District seats are shown here. List seats are allocated by block." :
-            chamber.Constituencies?.Allocation switch
-            {
-                "plurality" => "Regional plurality approximation",
-                "regionalProportional" => "Regional proportional approximation",
-                _ => "National allocation from regional votes",
-            };
-        var groups = ballot.Votes.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => new RegionalVoteView(PoliticalViews.PartyLabel(chamber.Parties[pair.Key].Name), pair.Value,
-                ballot.Seats?.GetValueOrDefault(pair.Key), ballot.ListVotes?.GetValueOrDefault(pair.Key))).ToArray();
+        if (ballot is null) return null;
+        var allocation = ballot.Tier switch
+        {
+            SeatTier.NationalList => "District winners keep their seats. List votes determine national representation.",
+            SeatTier.RegionalList => "The regional list fills the gap between each party’s entitlement and its district seats.",
+            SeatTier.Adjustment => "Fixed seats are shown here. Adjustment seats are allocated nationally.",
+            _ when ballot.ListVotes != null => "District seats are shown here. List seats are allocated by block.",
+            _ when country.Assembly?.Constituencies?.Allocation == "plurality" => "Regional plurality vote",
+            _ when country.Assembly?.Constituencies?.Allocation == "regionalProportional" => "Regional proportional vote",
+            _ => "National allocation from regional votes"
+        };
+        // A party may have a list but no local candidate, or disappear
+        // after the election. Keep its votes and use the archived label.
+        var ids = ballot.Votes.Keys;
+        if (ballot.ListVotes != null) ids = ids.Union(ballot.ListVotes.Keys, StringComparer.Ordinal);
+        if (ballot.Seats != null) ids = ids.Union(ballot.Seats.Keys, StringComparer.Ordinal);
+        if (ballot.ListSeats != null) ids = ids.Union(ballot.ListSeats.Keys, StringComparer.Ordinal);
+        var groups = ids.OrderByDescending(id => ballot.ListVotes?.GetValueOrDefault(id) ?? ballot.Votes.GetValueOrDefault(id))
+            .ThenBy(id => id, StringComparer.Ordinal)
+            .Select(id => new RegionalVoteView(PoliticalViews.Party(state, country, id), ballot.Votes.GetValueOrDefault(id),
+                ballot.Seats?.GetValueOrDefault(id), ballot.ListVotes?.GetValueOrDefault(id),
+                ballot.ListSeats?.GetValueOrDefault(id))).ToArray();
         return new(ballot.Eligible, ballot.Turnout, allocation, groups);
     }
 }

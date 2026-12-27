@@ -33,6 +33,16 @@ public sealed partial class WorldIntegrationTests
         Assert.True(Risk(signal, strain: 85) > Risk(signal, strain: 55));
         Assert.Equal(0, SecurityIntervention.Attempt(order with { Authority = Occupation }, signal, 200, 80, 0, 1));
         Assert.Equal(0, SecurityIntervention.Attempt(order with { Cooldown = 1 }, signal, 200, 80, 0, 1));
+        var recent = order with
+        {
+            Since = Scenario.Start,
+            Reviewed = Scenario.Start.AddYears(12),
+            InterventionAttempts = new(Scenario.Start.AddMonths(143)),
+            Cooldown = 5
+        };
+        var exposure = MilitaryIntervention.Networks(recent.InterventionAttempts, recent.Reviewed);
+        Assert.True(SecurityIntervention.Attempt(recent, signal, 200, 80, exposure, 1) > 0);
+        Assert.Equal(0, SecurityIntervention.Attempt(recent with { Authority = Interim }, signal, 200, 80, exposure, 1));
         Assert.True(SecurityIntervention.Success(order, signal, 68, .4) >
             SecurityIntervention.Success(order with { SecurityLoyalty = 95 }, signal, 68, .4));
     }
