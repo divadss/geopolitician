@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegion, groupArmies, intensity,
-  lakeIndex, onLand, sectorLines } from '../src/map-overlays.ts'
+  lakeIndex, onLand, regionInView, sectorLines } from '../src/map-overlays.ts'
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
+import { controlReading, frontSurface } from '../src/front-surface.ts'
 
 test('fronts follow only shared land edges between opposing administrations', () => {
   function box(id, x) {
@@ -109,6 +110,145 @@ test('sector lines clip to their own region and skip holes and fully held areas'
     expect(y1).toBeGreaterThanOrEqual(-1)
     expect(y2).toBeLessThanOrEqual(1)
     expect(y1 * y2).toBeGreaterThan(0)
+  }
+})
+
+function heldGround(side = 'B', lanes = [.65, .65], gaps = [.1, .1]) {
+  const territory = { id: 'plain', longitude: 0, latitude: 0 }
+  const line = { bearing: 0, widthKm: 222, lanes, gaps, intensity: 80, control: { nonSovereign: side }, exposure: 25,
+    weekLine: { widthKm: 222, lanes: [.4, .45] } }
+  const marker = { territory, battles: [{ line }] }
+  const box = (west, south, east, north) => [[west,south],[east,south],[east,north],[west,north],[west,south]]
+  const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon', coordinates: [box(-1,-1,1,1)] }, water: [] }
+  const features = (mode = 'current') => sectorLines([area], [marker], mode).features
+  const ground = () => frontSurface(area, frontAxis(territory, line), line)
+  return { area, line, features, ground, box, marker }
+}
+
+function extent(features, kind) {
+  const polygons = features.filter(f => f.properties.control === kind).flatMap(f => f.geometry.coordinates)
+  let total = 0
+  for (const [ring] of polygons) {
+    expect(ring[0]).toEqual(ring.at(-1))
+    for (let i = 1; i < ring.length; i++) {
+      const [x,y] = ring[i-1], [xx,yy] = ring[i]
+      total += x * yy - y * xx
+    }
+  }
+  return total / 2
+}
+
+test('one projection separates the two held edges, the unheld strip and the middle of the front', () => {
+  for (const side of ['A','B']) {
+    const { features, ground } = heldGround(side)
+    const f = features(), field = ground()
+    expect(field).toBe(ground())
+    expect(extent(f, side)).toBeCloseTo(4 * (side === 'A' ? .6 : .3), 9)
+    expect(extent(f, 'gap')).toBeCloseTo(.4, 9)
+    const p = field.at({ depth: .65, along: .25 })
+    expect(p[0]).toBeCloseTo(.3)
+    expect(p[1]).toBeCloseTo(-.5)
+    expect(field.lines[0].flat().some(([lon,lat]) => Math.hypot(lon - p[0],lat - p[1]) < 1e-8)).toBe(true)
+    expect(f.filter(x => x.properties.control === side).flatMap(x => x.geometry.coordinates.flat(2))
+      .every(([x]) => side === 'A' ? x <= .200001 : x >= .399999)).toBe(true)
+    expect(features('week').every(x => x.properties.past && !x.properties.control)).toBe(true)
+    expect(features('civil').map(x => x.properties.exposure)).toEqual([25, undefined])
+  }
+})
+
+test('a change of control never colours a lake, enclave, hole or missing report as occupied', () => {
+  const { area, box, features, ground, marker } = heldGround()
+  area.geometry.coordinates.push(box(-.75,-.8,-.25,.8))
+  area.water = [[box(.5,-2,1.5,2),box(.625,-.25,.875,.25)], [box(.8,.5,1.5,1.5)]]
+  const dry = (x,y) => Math.abs(x) <= 1 && Math.abs(y) <= 1 && !(x > -.75 && x < -.25 && Math.abs(y) < .8)
+    && (x <= .5 || (x >= .625 && x <= .875 && Math.abs(y) <= .25))
+  const land = 4 - .8 - 1 + .125
+  const f = features()
+  expect(extent(f, 'B')).toBeCloseTo(.3 * land, 8)
+  expect(extent(f, 'gap')).toBeCloseTo(.1 * land, 8)
+  for (const feature of f.filter(x => x.properties.control)) for (const [ring] of feature.geometry.coordinates) {
+    const [x,y] = ring.slice(0,4).reduce(([a,b], [xx,yy]) => [a+xx/4,b+yy/4],[0,0])
+    expect(dry(x,y)).toBe(true)
+  }
+  for (const along of [.03, .14, .49, .96]) for (const depth of [.01, .47, .83, .999]) {
+    expect(dry(...ground().at({ depth, along }))).toBe(true)
+  }
+  marker.battles.push(marker.battles[0])
+  expect(features().some(f => f.properties.control)).toBe(false)
+  expect(heldGround(null).features().map(x => x.properties.control)).toEqual(['gap', undefined])
+  expect(heldGround('B', [.8,.4], []).features().some(f => f.properties.control)).toBe(false)
+})
+
+test('front sectors span the dry parts of an archipelago without joining islands through water', () => {
+  const { area, box, features, ground } = heldGround('A', [.4,.3,.5,.7], [.1,.1,.1,.1])
+  area.geometry = { type: 'MultiPolygon', coordinates: [[box(-1,-1,1,-.8)], [box(-1,.8,1,1)]] }
+  const field = ground()
+  expect(field.lines).toHaveLength(4)
+  for (const [i, segments] of field.lines.entries()) {
+    expect(segments.length).toBeGreaterThan(0)
+    for (const segment of segments) expect(segment.every(p => i < 2 ? p[1] <= -.8 : p[1] >= .8)).toBe(true)
+    const [x,y] = field.at({ depth: .5, along: (i + .5) / 4 })
+    expect(x).toBeCloseTo(0)
+    expect(y).toBeCloseTo([-.95,-.85,.85,.95][i])
+  }
+  expect(Math.abs(field.at({ depth: .5, along: .5 })[1])).toBeGreaterThan(.8)
+  expect(extent(features(), 'gap')).toBeCloseTo(.08, 9)
+})
+
+test('the far tip of a region remains in view across the date line, excluding the sea between islands', () => {
+  const { box } = heldGround()
+  const geometry = { type: 'MultiPolygon', coordinates: [[box(174,1,179,2)], [box(-179,3,-178,4)]] }
+  const area = frontRegion({ properties: { id: 'shore' }, geometry }, 176, [])
+  const view = (west, south) => regionInView(area, { west, south, east: west + .25, north: south + .25 })
+  expect(view(178.9,1.2)).toBe(true)
+  expect(view(-181.1,1.2)).toBe(true)
+  expect(view(-178.8,3.8)).toBe(true)
+  expect(view(181.2,3.8)).toBe(true)
+  expect(view(179.5,2)).toBe(false)
+  expect(view(181,1.5)).toBe(false)
+  expect(view(0,1.5)).toBe(false)
+})
+
+test('full control leaves no internal line and a tiny foothold is never inflated', () => {
+  expect(heldGround('B', [1,1], [0,0]).features()).toEqual([])
+  const full = heldGround('A', [1,1], [0,0])
+  full.area.geometry.coordinates[0] = full.box(-1,-2,1,2)
+  expect(extent(full.features(), 'A')).toBeCloseTo(8)
+  expect(full.features()).toHaveLength(1)
+  const limited = heldGround('B', [0,0], [0,0])
+  limited.area.geometry.coordinates[0] = limited.box(-1,-2,1,2)
+  limited.line.control.limited = true
+  expect(extent(limited.features(), 'B')).toBeCloseTo(4)
+  expect(extent(heldGround('B', [.99995,.99995], [0,0]).features(), 'B')).toBeCloseTo(.0002, 9)
+  expect(extent(heldGround('B', [.99995,.99995], [.0001,.0001]).features(), 'B')).toBe(0)
+})
+
+test('zoom to a foothold follows the holding force, excluding disputed land on either side', () => {
+  for (const side of ['A','B']) {
+    const position = [.6, .7, .8].map(v => side === 'A' ? v : 1 - v)
+    const { line } = heldGround(side, position, [0,.02,.4])
+    const reading = controlReading(line)
+    expect(reading.sector).toBe(1)
+    expect(reading.gap).toBeCloseTo(.14)
+    expect(reading.occupied).toBeCloseTo(.63)
+    expect(controlReading({ ...line, gaps: undefined })).toBeUndefined()
+    expect(controlReading({ ...line, gaps: [0] })).toBeUndefined()
+  }
+})
+
+test('a formation at the edge of a deep advance stays behind its own interpolated line', () => {
+  for (const side of ['A','B']) {
+    const lane = v => side === 'A' ? v : 1 - v
+    const { ground } = heldGround(side, [lane(.5),lane(.1)], [.2,.2])
+    const field = ground()
+    // At the sector centre the attack holds 40% of the land. Near the
+    // neighbouring sector the held strip narrows to just over 20%.
+    const p = field.at({ along: .49, depth: lane(.37) }, side)
+    const [x,y] = p
+    const fromEdge = (side === 'A' ? x + 1 : 1 - x) / 2
+    expect(fromEdge).toBeCloseTo(.37 * .208 / .4)
+    expect(y).toBeCloseTo(-.02)
+    expect(field.at({ along: .25, depth: lane(.37) }, side)[0]).toBeCloseTo(2 * lane(.37) - 1)
   }
 })
 

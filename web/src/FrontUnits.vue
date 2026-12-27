@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { AtlasCountry, AtlasRegion, BattleMarker, DeploymentSource, FrontDeployment, Scenario } from './api'
+import type { AtlasCountry, AtlasRegion, BattleMarker, DeploymentSource, FrontDeployment } from './api'
 import { atRegionEdge, clipFront, frontAxis, onLand, unitZoom, type LngLat, type Shape } from './map-overlays'
-import { frontLand } from './front-land'
+import { frontSurface } from './front-surface'
 import { counterReading, counterSize, describeUnit, indicators, overlaps, placeCounters, sideTotals, symbolNames,
   type Box, type Flank, type Indicator, type SideTotals, type Spot, type UnitDescription } from './front-layout'
 import { numberFormat } from './format'
@@ -13,8 +13,8 @@ import FrontUnitDetail from './FrontUnitDetail.vue'
 
 const props = defineProps<{
   map: MapLibreMap
-  scenario: Scenario
-  tiled: boolean
+  land: Shape[]
+  terrainFailed: boolean
   day: string
   source: DeploymentSource
   motion: boolean
@@ -24,7 +24,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   battle: [id: string, region: string, name: string]
-  land: [shapes: Shape[]]
+  retryLand: []
   review: [id: string, openedOn: string, date: string]
 }>()
 const layer = ref<HTMLElement>()
@@ -36,8 +36,6 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).for
 const indicator = defineModel<Indicator>('indicator', { required: true })
 const shortLabels = { fighting: 'In combat', readiness: 'Readiness', fatigue: 'Fatigue', supply: 'Side supply' }
 const reports = shallowRef<FrontDeployment[]>([])
-const land = shallowRef<Shape[]>([])
-const terrainFailed = ref(false)
 const reportFailed = ref(false)
 const animate = ref(false)
 const retry = ref(0)
@@ -54,7 +52,6 @@ function viewport(size?: { width: number; height: number }) {
     pitch: view.getPitch(), roll: view.getRoll(), x: (width + left - right) / 2, y: (height + top - bottom) / 2 }
 }
 const camera = shallowRef(viewport())
-const settled = shallowRef(camera.value)
 function project([x, y]: LngLat, view = camera.value): Spot {
   const p = props.map.project([x + 360 * Math.round((view.longitude - x) / 360), y])
   return { x: p.x, y: p.y }
@@ -64,35 +61,8 @@ function inside(p: Spot, margin = 0, view = camera.value) {
   return p.x >= -margin && p.y >= -margin && p.x <= width + margin && p.y <= height + margin
 }
 
-const visible = computed(() => {
-  const view = settled.value
-  if (view.zoom < unitZoom) return []
-  return props.battles.filter(({ territory: at, battles }) => {
-    const centre = project([at.longitude, at.latitude], view)
-    return battles.some(({ line }) => {
-      if (!line?.hasPositions || line.on !== props.day) return false
-      const extent = project(frontAxis(at, line)(1, 1), view)
-      return inside(centre, 80 + Math.hypot(extent.x - centre.x, extent.y - centre.y) * 1.5, view)
-    })
-  })
-})
-const regions = computed(() => visible.value.map(m => m.territory.id).sort().join(','))
-watch([regions, retry], async ([ids], _, cleanup) => {
-  let valid = true
-  terrainFailed.value = false
-  cleanup(() => { valid = false })
-  if (!ids) {
-    land.value = []
-    emit('land', [])
-    return
-  }
-  const shapes = await Promise.allSettled(visible.value.map(m => frontLand(m.territory, props.tiled, props.scenario.map === 'fiction')))
-  if (!valid) return
-  land.value = shapes.flatMap(r => r.status === 'fulfilled' && r.value ? [r.value] : [])
-  emit('land', land.value)
-  terrainFailed.value = land.value.length < shapes.length
-}, { immediate: true })
-
+const regions = computed(() => props.battles.filter(m => m.battles.some(({ line }) =>
+  line?.hasPositions && line.on === props.day)).map(m => m.territory.id).sort().join(','))
 watch([regions, () => props.day, () => props.source.branch, () => props.replay, retry, () => !props.replay && props.source],
   async ([ids, date, branch, replay], [prior, before, previous, oldReplay], cleanup) => {
     reportFailed.value = false
@@ -118,16 +88,19 @@ watch([regions, () => props.day, () => props.source.branch, () => props.replay, 
 const locations = computed(() => reports.value.flatMap(report => {
   const marker = props.battles.find(m => m.battles.some(b => b.id === report.id))
   const line = marker?.battles.find(b => b.id === report.id)?.line
-  const area = land.value.find(s => s.properties.id === marker?.territory.id)
+  const area = props.land.find(s => s.properties.id === marker?.territory.id)
   if (!marker || !line || !area || line.on !== report.on || line.lanes.length !== report.sectors.length) return []
   const point = frontAxis(marker.territory, line)
+  const surface = frontSurface(area, point, line)
+  const locate = (p: { depth: number; along: number }, side?: Flank) =>
+    surface?.at(p, side === 'left' ? 'A' : side === 'right' ? 'B' : undefined) ?? onLand(area, point, p)
   const units = (['left', 'right'] as const).flatMap(side => report[side].units.map(unit => {
     const { point: location, previous } = unit.position
-    const at = onLand(area, point, location)
+    const at = locate(location, side)
     // A stationary unit needs no second polygon search. Two different
     // model positions can also project to the same point on the coast.
     const moved = previous && (previous.along !== location.along || previous.depth !== location.depth)
-    const before = moved && onLand(area, point, previous)
+    const before = moved && locate(previous)
     const trail = before && at && (before[0] !== at[0] || before[1] !== at[1]) ? clipFront(area, before, at) : []
     const description = describeUnit(unit, side, report)
     const { code, symbol, echelon, fighting, trapped } = description
@@ -141,7 +114,7 @@ const locations = computed(() => reports.value.flatMap(report => {
   const sides = { left: totals('left'), right: totals('right') }
   const edge = atRegionEdge(line.lanes)
   const sectors = line.lanes.flatMap((depth, index) => {
-    const at = onLand(area, point, { along: (index + .5) / line.lanes.length, depth })
+    const at = locate({ along: (index + .5) / line.lanes.length, depth })
     if (!at) return []
     const lane = report.sectors[index]!
     const hours = lane.hours ?? 0
@@ -382,7 +355,7 @@ function start() {
   if (exclusions.value.length) exclusions.value = []
   animate.value = false
 }
-function end() { updateCamera(true); settled.value = camera.value; scheduleMeasure() }
+function end() { updateCamera(true); scheduleMeasure() }
 watch([locations, controls, exclusions, indicator, panel], () => {
   if (plane.value?.style.transform) updateCamera(true)
 })
@@ -420,7 +393,6 @@ onBeforeUnmount(() => {
   props.map.off('idle', scheduleMeasure)
   props.map.off('resize', end)
   document.removeEventListener('pointerdown', outside)
-  emit('land', [])
 })
 
 const translate = (p: Spot) => 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)'
@@ -557,7 +529,7 @@ function travel(m: Projected) {
         @unit="pick" @sector="pick"
       />
     </aside>
-    <button v-if="(terrainFailed || reportFailed) && regions" type="button" class="retry-front" @click="retry++">{{ t('Reload unit positions') }}</button>
+    <button v-if="(terrainFailed || reportFailed) && regions" type="button" class="retry-front" @click="retry++; emit('retryLand')">{{ t('Reload unit positions') }}</button>
   </div>
 </template>
 
@@ -652,7 +624,7 @@ html[data-theme] .front-key button.unit-list:hover { text-decoration: underline;
 @media (min-width: 521px) and (max-width: 720px) and (max-height: 520px) {
   .front-popover { width: min(300px, 48%); }
 }
-@media (max-width: 720px) and (max-height: 760px) {
+@media (max-width: 720px) {
   /* Keep the front selector, but free the rows of explanatory text while
      inspecting a unit. Short phones still need space for both counters. */
   :global(.shell:has(.front-popover.top) .map-footer > :not(.front-key)),

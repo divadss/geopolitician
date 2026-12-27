@@ -12,6 +12,7 @@ import { overviewGeometry } from './overview-geometry.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 import { encodeTile } from './src/atlas-tile.ts'
 import { frontAxis, frontRegion, lakeIndex, onLand, polygons } from './src/map-overlays.ts'
+import { frontSurface } from './src/front-surface.ts'
 
 // Check the published atlas against the scenario before launching the browser suite.
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -47,7 +48,7 @@ function checkFrontPositions(regions) {
   const anchors = territoryAnchors()
   const contains = ([outer, ...holes], point) =>
     ringContains(outer, ...point) && !holes.some(ring => ringContains(ring, ...point))
-  let count = 0
+  let count = 0, patches = 0, sectors = 0
   for (const country of atlas.countries) for (const region of country.regions) {
     const anchor = anchors[region.id]
     const at = anchor ? { longitude: anchor[2], latitude: anchor[3] } : region
@@ -55,15 +56,31 @@ function checkFrontPositions(regions) {
     const ground = polygons(area.geometry)
     for (const [bearing, widthKm] of [[0, 5], [36.42, 52], [90, 130], [-122.7, 240]]) {
       const axis = frontAxis(at, { bearing, widthKm })
+      const lanes = [.2,.7,.5,.98]
+      const field = frontSurface(area, axis, { bearing, widthKm, lanes, gaps: [.12,.04,.3,.01],
+        control: { nonSovereign: bearing < 0 ? 'A' : 'B' } })
+      assert.ok(field, `Missing terrain in ${region.id} at ${bearing}°`)
+      for (const [i, depth] of lanes.entries()) {
+        const centre = field.at({ along: (i+.5) / lanes.length, depth })
+        assert.ok(field.lines[i].length && centre && ground.some(poly => contains(poly, centre)) &&
+          !area.water.some(poly => contains(poly, centre)), `Missing sector ${i} in ${region.id} at ${bearing}°`)
+        sectors++
+      }
+      for (const zone of field.zones) for (const [ring] of zone.geometry.coordinates) {
+        const [x,y] = ring.slice(0,4).reduce(([a,b],[x,y]) => [a + x/4, b + y/4], [0,0])
+        assert.ok(ground.some(poly => contains(poly, [x,y])) && !area.water.some(poly => contains(poly, [x,y])),
+          `Control extended beyond land in ${region.id} at ${bearing}° near ${x},${y}`)
+        patches++
+      }
       for (const [along, depth] of [[.02, .04], [.18, .88], [.5, .5], [.66, .25], [.97, .94]]) {
-        const point = onLand(area, axis, { along, depth })
+        const point = field.at({ along, depth }) ?? onLand(area, axis, { along, depth })
         assert.ok(point && ground.some(poly => contains(poly, point)) && !area.water.some(poly => contains(poly, point)),
           `No land position in ${region.id} at ${bearing}° for ${along},${depth}`)
         count++
       }
     }
   }
-  console.log(`Checked ${count} deployment positions on land in the atlas.`)
+  console.log(`Checked ${count} deployment positions, ${sectors} sectors and ${patches} control polygons on land in the atlas.`)
 }
 checkFrontPositions(land[1].features)
 

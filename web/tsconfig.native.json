@@ -2,8 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["node", "vite/client"],
-    "allowJs": true,
-    "allowImportingTsExtensions": true
+    "allowJs": true
   },
   "include": ["vite.config.ts", "src/**/*.ts"],
   // These entry points import Vue components directly. vue-tsc checks them with the templates.

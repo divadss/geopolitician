@@ -49,3 +49,10 @@ export function durationLabel(value: number, unit: keyof typeof durations) {
 }
 
 export const percentLabel = numberFormat({style:'percent', maximumFractionDigits:2}).format
+
+// Keep even a very small reported foothold distinct from full control.
+export function controlPercent(share: number) {
+  if (share > 1e-9 && share < .0001) return '< ' + percentLabel(.0001)
+  if (share > .9999 && share < 1 - 1e-9) return '> ' + percentLabel(.9999)
+  return percentLabel(share)
+}

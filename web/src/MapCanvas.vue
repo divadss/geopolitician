@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { contactLines, fieldPaths, frontAxis, groupArmies, intensity, sectorLines, unitZoom, type FrontLayer, type Shape } from './map-overlays'
+import { contactLines, fieldPaths, frontAxis, groupArmies, intensity, regionInView, sectorLines, unitZoom,
+  type FrontLayer, type MapExtent, type Shape } from './map-overlays'
 import type { Indicator } from './front-layout'
+import { frontLand } from './front-land'
+import { frontSurface } from './front-surface'
+import { addChevron, addControlPatterns } from './front-symbols'
+import FrontMapKey from './FrontMapKey.vue'
 import type { World } from './api'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
@@ -68,6 +73,7 @@ const props = defineProps<{
   battleMarkers: BattleMarker[]
   impacts: World['impacts']
   showBattles: boolean
+  showFrontControl: boolean
   showFrontUnits: boolean
   frontFrame?: import('./api').FrontFrame
   frontSource?: import('./api').DeploymentSource
@@ -144,6 +150,7 @@ let map: MapLibreMap | undefined
 const FrontUnits = defineAsyncComponent(() => import('./FrontUnits.vue'))
 const unitIndicator = ref<Indicator>('fighting')
 const frontMap = shallowRef<MapLibreMap>()
+const mapFooter = computed(() => frontMap.value?.getContainer().parentElement?.querySelector<HTMLElement>('.map-footer'))
 const frontShapes = shallowRef<Shape[]>([])
 let fictionalBounds: LngLatBounds | undefined
 let ready = false
@@ -319,8 +326,9 @@ function applyShades(view: MapLibreMap, source: keyof typeof applied, next: Map<
 }
 
 const controlPatterns = computed(() => !props.showAdministration ? [] : [
-  ...props.occupations.map(o => ({ ...o, width: 4 })),
-  ...(props.constitution?.order?.zones ?? []).filter(z => z.share > 0 && !props.occupations.some(o => o.regionId === z.region))
+  ...props.occupations.filter(o => !detailedControl.value.has(o.regionId)).map(o => ({ ...o, width: 4 })),
+  ...(props.constitution?.order?.zones ?? []).filter(z => z.share > 0 && !detailedControl.value.has(z.region) &&
+      !props.occupations.some(o => o.regionId === z.region))
     .map(z => ({ regionId: z.region, sovereign: z.sovereign, controller: z.controller, width: Math.min(7, Math.max(1, Math.round(8 * z.share))) })),
 ])
 const countryPalette = new Map<string, string>([
@@ -480,7 +488,7 @@ function styleMap() {
   if (props.graticule && !map.getSource('graticule')) {
     map.addSource('graticule', { type: 'geojson', data: coordinates() })
     map.addLayer({ id: 'graticule', source: 'graticule', type: 'line',
-      paint: { 'line-width': 1, 'line-opacity': .24, 'line-color': '#64797d' } }, 'countries-border')
+      paint: { 'line-width': 1, 'line-opacity': .24, 'line-color': '#64797d' } }, 'countries-halo')
   }
   if (map.getSource('graticule')) layout('graticule', 'visibility', props.graticule ? 'visible' : 'none')
   for (const layer of [...labelLayers, 'places']) {
@@ -546,7 +554,7 @@ function styleMap() {
   paint('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
   // Keep the regions available for hit testing without drawing transparent polygons.
   paint('regions-fill', 'fill-opacity', regionShades.value.size ? alpha : 0)
-  paint('countries-border', 'line-opacity', props.basemap === 'physical' ? 0.52 : 0.95)
+  paint('countries-border', 'line-opacity', props.basemap === 'physical' ? .85 : .96)
   if (physical && !map.getSource('relief')) {
     map.addSource('relief', { type: 'image', url: mapAsset('relief.jpg'),
       coordinates: [[-179.99, 85.051], [179.99, 85.051], [179.99, -85.051], [-179.99, -85.051]] })
@@ -563,6 +571,7 @@ function styleMap() {
   layout('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
   const bordersVisible = !physical || props.basemap === 'combined' || props.politicalBorders
   layout('countries-border', 'visibility', bordersVisible ? 'visible' : 'none')
+  layout('countries-halo', 'visibility', bordersVisible ? 'visible' : 'none')
   layout('regions-border', 'visibility', regionVisible && bordersVisible ? 'visible' : 'none')
   const administrationFilter: FilterSpecification = ['in', ['get', 'id'], ['literal', props.administrationRegions]]
   filterLayer('administration-fill', administrationFilter)
@@ -733,7 +742,7 @@ type JourneyMarker = {
   marker: Marker; item: Journey; language: string; selected: boolean; column: number; atBattle: boolean
 }
 const journeyMarkers = new Map<string, JourneyMarker>()
-const journeyColors = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }
+const journeyColors = { Deployment: '#593695', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }
 const journeyLines = new RouteSource()
 const foodLines = new RouteSource()
 const shipping = new RouteSource()
@@ -866,20 +875,27 @@ function drawJourneys() {
   const source = map.getSource<GeoJSONSource>('journeys')
   if (source) {
     const visibility = journeyLines.size ? 'visible' : 'none'
-    layout('journey-done', 'visibility', visibility)
-    layout('journey-planned', 'visibility', visibility)
+    for (const id of ['journey-done', 'journey-planned', 'journey-done-halo', 'journey-planned-halo', 'journey-direction'])
+      layout(id, 'visibility', visibility)
     journeyLines.publish(source)
   } else if (journeyLines.size) {
     map.addSource('journeys', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     journeyLines.publish(map.getSource<GeoJSONSource>('journeys')!)
-    for (const completed of [true, false]) {
-      map.addLayer({ id: completed ? 'journey-done' : 'journey-planned', type: 'line', source: 'journeys',
+    for (const halo of [true, false]) for (const completed of [true, false]) {
+      const ratio = halo ? 1.8 : 1
+      map.addLayer({ id: (completed ? 'journey-done' : 'journey-planned') + (halo ? '-halo' : ''), type: 'line', source: 'journeys',
         filter: ['==', ['get', 'completed'], completed], paint: {
-          'line-color': ['get', 'color'], 'line-opacity': ['get', 'opacity'],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 1, ['*', .5, ['get', 'width']], 6.4, ['get', 'width']],
-          ...(!completed ? { 'line-dasharray': [2, 2] } : {}),
-        } })
+          'line-color': halo ? '#fffdf1' : ['get', 'color'],
+          'line-opacity': halo ? ['*', .8, ['get', 'opacity']] : ['get', 'opacity'],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1, ['*', .5, ['get', 'width']], 6.4, ['*', ratio, ['get', 'width']]],
+          ...(!completed ? { 'line-dasharray': [3.6 / ratio, 1.8 / ratio] } : {}),
+        } }, 'front-past')
     }
+    for (const color of Object.values(journeyColors)) addChevron(map, color)
+    map.addLayer({ id: 'journey-direction', type: 'symbol', source: 'journeys', minzoom: 6,
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': 150, 'icon-ignore-placement': true,
+        'icon-image': ['concat', 'travel-', ['get', 'color']], 'icon-rotation-alignment': 'map',
+        'icon-keep-upright': false }, paint: { 'icon-opacity': ['get', 'opacity'] } }, 'front-past')
   }
   if (transitions.length) {
     const start = performance.now()
@@ -1088,6 +1104,92 @@ function drawImpacts() {
 
 const activeLines = computed(() => props.frontFrame ? [props.frontFrame.marker] :
   visibleBattles.value.filter(b => b.battles.some(entry => entry.line)))
+// Load complete outlines at regional scale, independently of the unit
+// roster. Tile fragments do not contain the opposite edge of a region.
+const terrainView = shallowRef<MapExtent & { regions: Set<string> }>()
+function locateTerrain() {
+  const view = map
+  if (!view || view.getZoom() < detailZoom || !activeLines.value.length) {
+    terrainView.value = undefined
+    return
+  }
+  const bounds = view.getBounds()
+  const box = { west: bounds.getWest(), east: bounds.getEast(), south: bounds.getSouth(), north: bounds.getNorth() }
+  const regions = new Set<string>()
+  for (const shape of frontShapes.value)
+    if (shape.properties.id && regionInView(shape, box)) regions.add(shape.properties.id)
+  terrainView.value = { ...box, regions }
+}
+watch(activeLines, locateTerrain)
+const nearbyFronts = computed<BattleMarker[]>(previous => {
+  const view = terrainView.value
+  if (!view) return []
+  const centre = (view.west + view.east) / 2
+  const rows = activeLines.value.filter(({ territory, battles }) => {
+    if (view.regions.has(territory.id)) return true
+    const lat = territory.latitude, lon = territory.longitude + 360 * Math.round((centre - territory.longitude) / 360)
+    const dy = Math.max(...battles.map(b => b.line?.widthKm ?? 0)) * 1.5 / 111
+    const dx = dy / Math.max(.05, Math.cos(lat * Math.PI / 180))
+    return lon >= view.west - dx && lon <= view.east + dx && lat >= view.south - dy && lat <= view.north + dy
+  })
+  return previous && previous.length === rows.length && rows.every((m, i) => previous[i] === m) ? previous : rows
+})
+const detailedControl = computed(() => {
+  const ids = new Set<string>()
+  if (!props.showFrontControl || props.frontLayer === 'civil' && !props.frontFrame) return ids
+  for (const m of nearbyFronts.value) {
+    const line = m.battles[0]?.line
+    if (m.battles.length === 1 && line?.control?.nonSovereign && line.gaps?.length === line.lanes.length &&
+        frontShapes.value.some(area => area.properties.id === m.territory.id)) ids.add(m.territory.id)
+  }
+  return ids
+})
+const terrainFailed = ref(false)
+const mappedFronts = computed(() => nearbyFronts.value.filter(m =>
+  frontShapes.value.some(area => area.properties.id === m.territory.id)))
+const closeUp = shallowRef<{ id: string; center: [number, number]; zoom: number }>()
+watch([() => mappedFronts.value[0]?.id, () => props.showFrontControl], () => { closeUp.value = undefined })
+function focusGround(index: number) {
+  const marker = mappedFronts.value[0]
+  if (!map || !marker || mappedFronts.value.length !== 1) return
+  const duration = reducedMotion() ? 0 : 360
+  if (closeUp.value?.id === marker.id) {
+    const { center, zoom } = closeUp.value
+    closeUp.value = undefined
+    map.easeTo({ center, zoom, duration })
+    return
+  }
+  const area = frontShapes.value.find(a => a.properties.id === marker.territory.id)
+  const line = marker.battles[0]?.line
+  const depth = line?.lanes[index], gap = line?.gaps?.[index]
+  if (!area || !line?.control?.nonSovereign || depth == null || gap == null) return
+  const point = frontAxis(marker.territory, line)
+  const edge = depth + (line.control.nonSovereign === 'A' ? -gap : gap) / 2
+  const along = (index + .5) / line.lanes.length
+  const center = frontSurface(area, point, line)?.at({ depth: edge, along })
+  if (!center) return
+  const canvas = map.getCanvas()
+  const available = Math.max(220, Math.min(canvas.clientWidth - 80, canvas.clientHeight - 190))
+  const scale = 40075 * Math.cos(center[1] * Math.PI / 180) * available * line.lanes.length / (512 * Math.max(.25, line.widthKm))
+  closeUp.value = { id: marker.id, center: map.getCenter().toArray(), zoom: map.getZoom() }
+  map.easeTo({ center, zoom: Math.min(map.getMaxZoom(), Math.max(map.getZoom(), Math.log2(scale))), duration })
+}
+const terrainRetry = ref(0)
+watch([() => nearbyFronts.value.map(m => m.territory.id).sort().join(','), terrainRetry], async ([ids], _, cleanup) => {
+  let valid = true
+  cleanup(() => { valid = false })
+  terrainFailed.value = false
+  if (!ids) {
+    if (frontShapes.value.length) frontShapes.value = []
+    return
+  }
+  const known = new Map(frontShapes.value.map(s => [s.properties.id, s]))
+  const rows = await Promise.allSettled(nearbyFronts.value.map(m =>
+    known.get(m.territory.id) ?? frontLand(m.territory, useTiles, props.scenario.map === 'fiction')))
+  if (!valid) return
+  frontShapes.value = rows.flatMap(r => r.status === 'fulfilled' && r.value ? [r.value] : [])
+  terrainFailed.value = frontShapes.value.length < rows.length
+})
 const fronts = computed(() => {
   if (!props.showAdministration) return []
   const active = new Set(props.battleMarkers.filter(b => b.battles.some(entry => entry.line)).map(b => b.territory.id))
@@ -1098,7 +1200,7 @@ const fronts = computed(() => {
     regionId: z.region, sovereign: z.sovereign, controller: z.controller
   }))]
 })
-const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-exposure', 'front-supply', 'front-movement']
+const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-exposure', 'front-control', 'front-supply', 'front-movement']
 // Only the missing regions depend on which vector tiles are in view.
 const tiledFronts = computed(() => {
   const ids = new Set(activeLines.value.map(m => m.territory.id))
@@ -1126,6 +1228,15 @@ function drawFronts(view: MapLibreMap) {
   if (needsTiles && !view.isSourceLoaded(layer)) return
   const shapes = needsTiles ? view.querySourceFeatures(layer, useTiles ? { sourceLayer: detail ? 'regions' : 'atlas' } : {}) : []
   const partial = tiledFronts.value.size ? shapes.filter(s => tiledFronts.value.has(s.properties.id)) : []
+  // A pan can enter the tip of a long region before its centre approaches
+  // the screen. Reuse the tiles already needed for the initial line.
+  const box = terrainView.value
+  if (box && partial.length && view.getZoom() >= detailZoom) {
+    const regions = new Set(box.regions)
+    for (const area of partial)
+      if (!regions.has(area.properties.id) && regionInView(area, box)) regions.add(area.properties.id)
+    if (regions.size > box.regions.size) terrainView.value = { ...box, regions }
+  }
   // A pan inside a complete region changes screen coordinates only. No
   // fresh clipping, worker data transfer or source invalidation is needed.
   const fullOnly = !fronts.value.length && !partial.length
@@ -1138,7 +1249,10 @@ function drawFronts(view: MapLibreMap) {
   if (activeLines.value.length) {
     const local = partial.length ? [...frontShapes.value, ...partial] : frontShapes.value
     if (historical) lines.features.push(...sectorLines(local, activeLines.value, layerMode).features)
-    lines.features.push(...sectorLines(local, activeLines.value, historical ? 'current' : layerMode).features)
+    const today = sectorLines(local, activeLines.value, historical ? 'current' : layerMode)
+    for (const feature of today.features) {
+      if (!feature.properties?.control || props.showFrontControl) lines.features.push(feature)
+    }
     lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region, local))
   }
   if (hasFronts || lines.features.length) source.setData(lines)
@@ -2031,19 +2145,45 @@ function focusJourney(item: Journey, width: number) {
     duration: motionPreference?.matches ? 0 : 350 })
 }
 
-function focusFront(id: string) {
-  if (!map) return
+let focusRequest = 0
+async function focusFront(id: string) {
+  const view = map
+  if (!view) return
+  const request = ++focusRequest
+  closeUp.value = undefined
   for (const marker of activeLines.value) {
     const line = marker.battles.find(entry => entry.id === id)?.line
     if (!line?.lanes.length) continue
+    const area = frontShapes.value.find(s => s.properties.id === marker.territory.id) ??
+      await frontLand(marker.territory, useTiles, props.scenario.map === 'fiction').catch(() => undefined)
+    if (map !== view || focusRequest !== request || !activeLines.value.includes(marker)) return
     const point = frontAxis(marker.territory, line)
     const depth = line.lanes.reduce((sum, d) => sum + d, 0) / line.lanes.length
-    const centre = point(depth, .5)
-    const canvas = map.getCanvas()
+    const center = point(depth, .5)
+    const canvas = view.getCanvas()
     const available = Math.max(220, Math.min(canvas.clientWidth - 180, canvas.clientHeight - 190))
-    const scale = 40075 * Math.cos(centre[1] * Math.PI / 180) * available / (512 * Math.max(.25, line.widthKm))
-    map.easeTo({ center: centre, zoom: Math.min(12.5, Math.max(unitZoom + .1, Math.log2(scale))),
+    const scale = 40075 * Math.cos(center[1] * Math.PI / 180) * available / (512 * Math.max(.25, line.widthKm))
+    const level = Math.min(12.5, Math.max(unitZoom + .1, Math.log2(scale)))
+    // The true contact points along a winding border can be much further
+    // apart than the width measured across the model's axis.
+    const terrain = area && frontSurface(area, point, line)
+    const pins = terrain && line.lanes.flatMap((depth, i) => {
+      const p = terrain.at({ depth, along: (i + .5) / line.lanes.length })
+      return p ? [p] : []
+    })
+    let fit
+    if (pins?.length) {
+      const xs = pins.map(p => p[0]), ys = pins.map(p => p[1])
+      const horizontal = Math.min(110, canvas.clientWidth * .17)
+      const vertical = Math.min(155, canvas.clientHeight * .21)
+      fit = view.cameraForBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
+        padding: { left: horizontal, right: horizontal, top: vertical, bottom: vertical },
+        bearing: view.getBearing(), maxZoom: level,
+      })
+    }
+    view.easeTo({ center: fit?.center ?? center, zoom: Math.max(unitZoom + .1, fit?.zoom ?? level),
       duration: reducedMotion() ? 0 : 500 })
+    return
   }
 }
 
@@ -2122,7 +2262,7 @@ onMounted(() => {
           'port-rivers': props.scenario.map === 'earth' ? source('port-rivers', 0) :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           lakes: source('lakes'),
-          'front-lines': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'front-lines': { type: 'geojson', tolerance: 0, data: { type: 'FeatureCollection', features: [] } },
           'cargo-routes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'food-routes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'power-routes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -2156,6 +2296,9 @@ onMounted(() => {
             paint: { 'fill-color': '#f2d189', 'fill-opacity': 0.2 } },
           { id: 'cession-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
           { id: 'occupation-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
+          { id: 'front-control', type: 'fill', source: 'front-lines', minzoom: detailZoom, filter: ['has', 'control'],
+            layout: { visibility: 'none' }, paint: { 'fill-antialias': false,
+              'fill-pattern': ['image', ['match', ['get', 'control'], 'A', 'control-A', 'B', 'control-B', 'control-gap']] } },
           { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
           { id: 'regional-lakes', type: 'fill', source: 'regional-lakes', layout: { visibility: 'none' },
             paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
@@ -2166,8 +2309,9 @@ onMounted(() => {
           { id: 'port-rivers', type: 'line', source: 'port-rivers', minzoom: 5, paint: riverLayers[0]!.paint },
           { id: 'regions-border', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.85, 'line-dasharray': [3, 2], 'line-opacity': 0.63 } },
-          { id: 'countries-border', type: 'line', source: 'countries', ...vectorLayer,
-            paint: { 'line-color': '#3c453f', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.8, 7, 1.9] } },
+          { id: 'countries-halo', type: 'line', source: 'countries', ...vectorLayer, minzoom: 4, layout: { 'line-join': 'round' },
+            paint: { 'line-color': '#fff9e9', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 6, .82],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 7, 4.5, 11, 5.6] } },
           { id: 'opposition-outline', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#bf87ff', 'line-width': 3 } },
           { id: 'contested-outline', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
@@ -2186,15 +2330,20 @@ onMounted(() => {
             layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#155786', '#9c401e'],
               'line-width': 3, 'line-dasharray': [3, 1.5] } },
           { id: 'front-past', type: 'line', source: 'front-lines', filter: ['==', ['get', 'past'], true],
-            layout: { visibility: 'none' }, paint: { 'line-color': '#3d364a', 'line-width': 2.5, 'line-dasharray': [3, 1.8] } },
+            layout: { visibility: 'none' }, paint: { 'line-color': '#32322d', 'line-width': 2.5, 'line-dasharray': [3, 1.8] } },
           { id: 'front-halo', type: 'line', source: 'front-lines',
-            filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']], ['!=', ['get', 'past'], true]],
-            layout: { 'line-cap': 'round', visibility: 'none' }, paint: { 'line-color': '#fff5db', 'line-width': 5.2 } },
+            filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'path']], ['!=', ['get', 'past'], true]],
+            layout: { 'line-cap': 'round', visibility: 'none' }, paint: { 'line-color': '#fff5db',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4, 4.4, 7, 7, 11, 8.2] } },
           { id: 'front-lines', type: 'line', source: 'front-lines',
-            filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']], ['!=', ['get', 'past'], true]],
+            filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'path']], ['!=', ['get', 'past'], true]],
             layout: { 'line-cap': 'round', visibility: 'none' },
             paint: { 'line-color': ['interpolate', ['linear'], ['coalesce', ['get', 'intensity'], 65],
-              0, '#635d50', 24, '#bc7929', 65, '#b8441e', 100, '#991c14'], 'line-width': 3 } },
+              0, '#9c5034', 24, '#cc5918', 65, '#ca321d', 100, '#a21116'],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.6, 7, 4.8, 11, 5.3] } },
+          // Retain a thin sovereign line even when contact follows the border.
+          { id: 'countries-border', type: 'line', source: 'countries', ...vectorLayer, layout: { 'line-join': 'round' },
+            paint: { 'line-color': '#253b42', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, .8, 4, 1.3, 7, 1.9, 11, 2.5] } },
           { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
             layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c'], 'line-width': 2 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
@@ -2261,6 +2410,8 @@ onMounted(() => {
     map.on('load', () => {
       ready = true
       frontMap.value = map
+      if (map) addControlPatterns(map)
+      locateTerrain()
       drawJourneys()
       zoom.value = map?.getZoom() ?? 2
       resizeSymbols(zoom.value)
@@ -2300,7 +2451,9 @@ onMounted(() => {
       drawInfrastructure()
       focusInfrastructure()
     })
+    map.on('movestart', () => { focusRequest++ })
     map.on('moveend', () => {
+      locateTerrain()
       if (hasFronts || activeLines.value.length || fronts.value.length) {
         frontDirty = true
         map?.triggerRepaint()
@@ -2475,7 +2628,8 @@ watch(() => props.infrastructureSites, deferred(drawInfrastructure))
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], deferred(drawCivic))
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
 watch([() => props.impacts, () => props.showBattles, visibleBattles, () => prefs.language], deferred(drawImpacts))
-watch([activeLines, frontShapes, () => props.frontLayer, () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
+watch([activeLines, frontShapes, () => props.frontLayer, () => props.showFrontControl,
+  () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
   publishedFullShapes = false
   frontDirty = true
   map?.triggerRepaint()
@@ -2512,12 +2666,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  <Teleport v-if="mapFooter && mappedFronts.length" :to="mapFooter">
+    <FrontMapKey
+      :fronts="mappedFronts" :borders="basemap !== 'physical' || politicalBorders"
+      :deployment="visibleJourneys.some(j => j.purpose === 'Deployment')"
+      :control="showFrontControl && (!!frontFrame || frontLayer !== 'civil')"
+      :close-up="!!closeUp" @focus="focusGround"
+    />
+  </Teleport>
   <FrontUnits
     v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && frontSource"
     v-model:indicator="unitIndicator"
-    :map="frontMap" :atlas="atlasIndex" :battles="activeLines" :tiled="useTiles" :scenario="scenario"
+    :map="frontMap" :atlas="atlasIndex" :battles="nearbyFronts" :land="frontShapes" :terrain-failed="terrainFailed"
     :source="frontSource" :day="frontFrame?.deployment.on ?? frontSource.today"
-    :motion="!reducedMotion()" :replay="frontFrame?.deployment" @land="frontShapes = $event"
+    :motion="!reducedMotion()" :replay="frontFrame?.deployment" @retry-land="terrainRetry++"
     @review="(id, opened, on) => emit('reviewFront', id, opened, on)"
     @battle="(id, region, name) => emit('battle', id, region, name)"
   />

@@ -5,6 +5,7 @@ import { frontRegion, lakeIndex, type Shape } from './map-overlays'
 // Reuse the same cached regional files as the tile worker. A feature queried
 // from MapLibre itself may end at a tile edge and change when the player pans.
 const cells = new Map<string, Promise<Map<string, Shape>>>()
+const projected = new WeakMap<Shape, { longitude: number; area: Shape }>()
 let water: Promise<ReturnType<typeof lakeIndex>> | undefined
 
 async function features(path: string): Promise<Shape[]> {
@@ -42,5 +43,11 @@ export async function frontLand(at: RouteEndpoint, tiled: boolean, fiction: bool
   const [cell, lakes] = await Promise.all([detail, fiction ? [] : water!])
   const region = cell?.get(at.id) ?? (await regions(fallback)).get(at.id)
   if (!region) return
-  return frontRegion(region, at.longitude, lakes)
+  // The jump-to-front preview and the settled view need exactly the
+  // same coast. Its lifetime follows the bounded source cell cache.
+  const cached = projected.get(region)
+  if (cached?.longitude === at.longitude) return cached.area
+  const area = frontRegion(region, at.longitude, lakes)
+  projected.set(region, { longitude: at.longitude, area })
+  return area
 }

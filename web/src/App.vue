@@ -122,6 +122,7 @@ const passengers = ref(false)
 const tab = ref<TerritoryTab>('overview')
 const showBattles = ref(true)
 const showFrontUnits = ref(true)
+const showFrontControl = ref(true)
 const frontReview = shallowRef<FrontReview>()
 const frontFrame = shallowRef<FrontFrame>()
 const mappedFronts = computed(() => battlesOnMap.value.flatMap(marker => marker.battles
@@ -226,7 +227,7 @@ const selectedInfrastructureId = ref('')
 const siteReturn = ref<{ site: string; label: string; territory: string; name: string; tab: TerritoryTab; terminal: string }>()
 const resetMapSettings = mapSettings(scenario, {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
-  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showInfrastructure,
+  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showInfrastructure,
   showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration,
 })
 const visibleCivic = ref(0)
@@ -1465,7 +1466,7 @@ onUnmounted(() => {
             :political-borders="politicalBorders" :political-names="politicalNames" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="civicOnMap" :show-civic="showCivic"
             :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles && !frontReview" :impacts="world?.impacts ?? emptyLayer"
-            :show-front-units="showFrontUnits" :front-source="frontSource"
+            :show-front-units="showFrontUnits" :show-front-control="showFrontControl" :front-source="frontSource"
             :front-frame="frontFrame"
             :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
             :show-stations="showStations && !frontReview" :show-military="showMilitary && !frontReview" :show-military-ports="showMilitaryPorts && !frontReview"
@@ -1587,6 +1588,12 @@ onUnmounted(() => {
                         frontLayer === 'supply' ? 'Dashes show supply corridors between regions.' :
                         frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
                         'Dashed lines show the earlier positions where a report is available. Solid lines show the selected day.') }}
+                    </p>
+                    <label v-if="frontLayer !== 'civil'">
+                      <input v-model="showFrontControl" type="checkbox"> {{ t('Occupied territory along the front') }}
+                    </label>
+                    <p v-if="showFrontControl && frontLayer !== 'civil'" class="map-layer-hint">
+                      {{ t('Zoom in to see ground held by the opposing force in its colour. Dots mark ground held by neither side.') }}
                     </p>
                   </template>
                   <template v-if="showBattles && battlesOnMap.length">

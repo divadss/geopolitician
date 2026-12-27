@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { AtlasCountry, AtlasRegion, FrontDeployment } from './api'
 import { fieldEquipmentName } from './equipment'
-import { numberFormat } from './format'
+import { controlPercent, numberFormat } from './format'
 import { symbolNames, type Flank, type SideTotals, type UnitDescription } from './front-layout'
 import { localCountry, localRegion } from './observer/place-names'
 import { t } from './observer/locale'
@@ -19,13 +19,6 @@ const props = defineProps<{
 defineEmits<{ unit: [id: string]; sector: [index: number] }>()
 const n = numberFormat({ maximumFractionDigits: 0 }).format
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format
-function control(share: number) {
-  // Keep the last foothold distinct from full control, including very
-  // narrow strips that round to zero in the percentage display.
-  if (share > 1e-9 && share < .01) return '< ' + percent(.01)
-  if (share > .99 && share < 1 - 1e-9) return '> ' + percent(.99)
-  return percent(share)
-}
 const side = computed(() => props.selected && props.report[props.selected.side])
 const home = computed(() => props.selected?.unit.home && props.atlas.get(props.selected.unit.home)?.region)
 const country = computed(() => {
@@ -33,6 +26,12 @@ const country = computed(() => {
   return localCountry(id ? props.atlas.get(id)?.country.name ?? id : t(side.value?.name ?? ''))
 })
 const lane = computed(() => props.sector === undefined ? undefined : props.report.sectors[props.sector])
+const control = computed(() => {
+  const rows = lane.value ? [lane.value] : props.report.sectors
+  const left = rows.reduce((sum, s) => sum + s.a, 0) / rows.length
+  const right = rows.reduce((sum, s) => sum + s.b, 0) / rows.length
+  return { left, right, gap: Math.max(0, 1 - left - right) }
+})
 const roles = computed(() => Object.entries(props.selected?.unit.equipment ?? {}).sort((a, b) => b[1] - a[1]))
 const sectors = computed(() => {
   const p = props.selected?.unit.position
@@ -116,7 +115,6 @@ const flanks = ['left', 'right'] as const
       <h4 class="flank">{{ sides[flank].label }}</h4>
       <dl>
         <div><dt>{{ t('Holding the line') }}</dt><dd>{{ n((flank === 'left' ? lane.engagedA : lane.engagedB) ?? 0) }}</dd></div>
-        <div><dt>{{ t('Territorial control') }}</dt><dd>{{ control(flank === 'left' ? lane.a : lane.b) }}</dd></div>
         <div><dt>{{ t('Fortifications') }}</dt><dd>{{ percent(flank === 'left' ? lane.worksA : lane.worksB) }}</dd></div>
       </dl>
       <div class="choices">
@@ -126,7 +124,6 @@ const flanks = ['left', 'right'] as const
         >{{ u.code }} · {{ n(inSector(u)) }}</button>
       </div>
     </div>
-    <p>{{ t('Disputed') }} · {{ control(Math.max(0, 1 - lane.a - lane.b)) }}</p>
   </div>
   <div v-else class="posting">
     <h3>{{ t('Front deployment') }}</h3>
@@ -153,6 +150,18 @@ const flanks = ['left', 'right'] as const
     </div>
   </div>
   <template v-if="!selected && !stack?.length">
+    <h4>{{ t(lane ? 'Territorial control' : 'Battlefield control') }}</h4>
+    <div class="control-strip" aria-hidden="true">
+      <span v-for="flank in flanks" :key="flank" :data-side="flank" :style="{ width: 100 * control[flank] + '%' }" />
+    </div>
+    <dl class="field-control">
+      <div v-for="flank in flanks" :key="flank" :data-side="flank">
+        <dt class="flank">{{ sides[flank].label }}</dt><dd>{{ controlPercent(control[flank]) }}</dd>
+      </div>
+      <div v-if="control.gap > 1e-9">
+        <dt class="flank">{{ t('Unheld ground') }}</dt><dd>{{ controlPercent(control.gap) }}</dd>
+      </div>
+    </dl>
     <h4>{{ t('Front sectors') }}</h4>
     <div class="choices">
       <button
@@ -180,6 +189,9 @@ h3 { display: flex; align-items: center; gap: .6rem; font: bold 21px/1.12 var(--
 h3 span { background: var(--flank); color: white; font: 700 12px/1.5 'Segoe UI', sans-serif; padding: 2px 6px; white-space: nowrap; }
 h4 { font-size: 12px; margin: 10px 0 6px; padding-top: 7px; border-top: 1px solid var(--line); }
 .flank::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 6px; width: 15px; height: 10px; background: var(--flank); }
+.field-control { --flank: #d3a454; font-variant-numeric: tabular-nums; }
+.control-strip { display: flex; justify-content: space-between; height: 6px; margin-bottom: 5px; background: #d3a454; }
+.control-strip span { background: var(--flank); }
 .minor { color: var(--muted); font-size: 12px; }
 p { margin: 8px 0 0; }
 .warning { color: var(--bad); font-weight: bold; }

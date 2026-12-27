@@ -1,5 +1,6 @@
 import type { FeatureCollection, Geometry, Position } from 'geojson'
 import type { BattleMarker, ContactView, FieldPoint, MilitaryMarker, RouteEndpoint } from './api'
+import { frontSurface } from './front-surface.ts'
 
 type Coordinate = { x: number; y: number }
 type Group = Coordinate & { members: MilitaryMarker[] }
@@ -26,6 +27,7 @@ export function intensity(volume: number, highest: number) {
 // tile cut or boundary between two holdings of one side is not a front.
 type Zone = { regionId: string; sovereign: string; controller: string }
 export type Shape = { properties: { id?: string }; geometry: Geometry; water?: Position[][][] }
+export type MapExtent = { west: number; east: number; south: number; north: number }
 export function contactLines(areas: Shape[], zones: Zone[], owner: (id: string) => string | undefined): FeatureCollection {
   const held = new Map(zones.map(z => [z.regionId, z]))
   const borders = new Map<string, { zone: Zone; line: Position[] }>()
@@ -87,7 +89,7 @@ export function polygons(geometry: Geometry): Position[][][] {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.type === 'MultiPolygon' ? geometry.coordinates : []
 }
 
-function lakeBounds(rings: Position[][]) {
+function polygonBounds(rings: Position[][]) {
   let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity
   for (const point of rings[0] ?? []) {
     west = Math.min(west, point[0]!)
@@ -98,24 +100,40 @@ function lakeBounds(rings: Position[][]) {
   return { rings, west, south, east, north }
 }
 
+// A narrow front can meet the far edge of a long region. Use the actual
+// region extents when available, keeping islands and world copies separate.
+const extents = new WeakMap<Shape, MapExtent[]>()
+export function regionInView(area: Shape, view: MapExtent) {
+  let boxes = extents.get(area)
+  if (!boxes) {
+    boxes = polygons(area.geometry).map(polygonBounds)
+    if (area.water) extents.set(area, boxes)
+  }
+  return boxes.some(box => {
+    if (view.south > box.north || view.north < box.south) return false
+    const shift = 360 * Math.round((view.west + view.east - box.west - box.east) / 720)
+    return box.west + shift <= view.east && box.east + shift >= view.west
+  })
+}
+
 function wrap(rings: Position[][], centre: number) {
   return rings.map(ring => ring.map(([x, y]) => [x! + 360 * Math.round((centre - x!) / 360), y!]))
 }
 
 export function lakeIndex(lakes: Shape[]) {
   return lakes.flatMap(row => polygons(row.geometry).map(rings => {
-    const box = lakeBounds(rings)
+    const box = polygonBounds(rings)
     if (box.east - box.west <= 180) return box
     // A lake straddling 180° must have a narrow box before the spatial
     // filter, including when its island and its shore use different wraps.
-    return lakeBounds(wrap(rings, 180))
+    return polygonBounds(wrap(rings, 180))
   }))
 }
 
 // Work on one copy of the world, including islands inside lake polygons.
 // Keep the full outline and its holes together when shifting across 180°.
 export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<typeof lakeIndex>): Shape {
-  const land = polygons(region.geometry).map(poly => lakeBounds(wrap(poly, longitude)))
+  const land = polygons(region.geometry).map(poly => polygonBounds(wrap(poly, longitude)))
   const geometry: Geometry = { type: 'MultiPolygon', coordinates: land.map(p => p.rings) }
   const nearby: Position[][][] = []
   for (const lake of lakes) {
@@ -124,7 +142,9 @@ export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<
         p.south <= lake.north && lake.south <= p.north))
       nearby.push(shift ? wrap(lake.rings, longitude) : lake.rings)
   }
-  return { properties: region.properties, geometry, water: nearby }
+  const area = { properties: region.properties, geometry, water: nearby }
+  extents.set(area, land)
+  return area
 }
 
 type Interval = [number, number]
@@ -243,9 +263,14 @@ export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: Fron
     for (const { line: report } of battle.battles) {
       if (!report) continue
       const line = layer === 'week' ? report.weekLine : layer === 'month' ? report.monthLine : report
-      if (!line?.lanes.length || atRegionEdge(line.lanes)) continue
+      if (!line?.lanes.length) continue
       const point = frontAxis(battle.territory, { bearing: report.bearing, widthKm: line.widthKm })
       const past = line !== report
+      const terrain = frontSurface(shape, point, report, line)
+      // Separate control reports for concurrent battles cannot establish
+      // a single occupier. The history view selects one battle explicitly.
+      if (terrain && !past && layer !== 'civil' && battle.battles.length === 1) features.push(...terrain.zones)
+      if (atRegionEdge(line.lanes)) continue
       const groups = new Map<number, Position[][]>()
       const { lanes } = line
       for (const [i, depth] of lanes.entries()) {
@@ -253,6 +278,10 @@ export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: Fron
         const intensity = past ? 0 : hours === false || hours == null ? report.intensity : Math.min(100, hours * 6)
         const segments = groups.get(intensity) ?? []
         groups.set(intensity, segments)
+        if (terrain) {
+          segments.push(...terrain.lines[i]!)
+          continue
+        }
         const centre = point(depth, (i + .5) / lanes.length)
         const from = point(((lanes[i - 1] ?? depth) + depth) / 2, i / lanes.length)
         const to = point(((lanes[i + 1] ?? depth) + depth) / 2, (i + 1) / lanes.length)
@@ -291,7 +320,10 @@ export function fieldPaths(battles: BattleMarker[], layer: FrontLayer,
             geometry: { type: 'LineString', coordinates: points } })
         }
       } else if (line.weekLine?.lanes.length && line.lanes.length % line.weekLine.lanes.length === 0) {
-        const point = frontAxis(territory, line)
+        const axis = frontAxis(territory, line)
+        const area = local?.find(s => s.water)
+        const terrain = area && frontSurface(area, axis, line)
+        const point = (depth: number, along: number) => terrain?.at({ depth, along }) ?? axis(depth, along)
         const ratio = line.lanes.length / line.weekLine.lanes.length
         for (const [i, value] of line.lanes.entries()) {
           const prior = line.weekLine.lanes[Math.floor(i / ratio)]!
