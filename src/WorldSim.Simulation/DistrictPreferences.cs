@@ -8,6 +8,7 @@ internal sealed class DistrictPreferences
 {
     private readonly PoliticalParty[] parties;
     private readonly DistrictRunoff? runoff;
+    private readonly string? independent;
     private readonly ElectoralAlliances.Nominations? nominations;
     private readonly double[] affinity;
     private readonly double[] first;
@@ -16,11 +17,13 @@ internal sealed class DistrictPreferences
     private readonly bool[] qualified;
     private readonly int[] seats;
 
-    internal DistrictPreferences(PoliticalParty[] parties, bool joint, DistrictRunoff? runoff)
+    internal DistrictPreferences(PoliticalParty[] parties, bool joint, DistrictRunoff? runoff,
+        string? independent = null)
     {
         this.parties = parties;
         this.runoff = runoff;
-        var count = parties.Length;
+        this.independent = independent;
+        var count = parties.Length + (independent == null ? 0 : 1);
         first = new double[count];
         shares = new double[count];
         destination = new double[count];
@@ -33,6 +36,12 @@ internal sealed class DistrictPreferences
         for (var i = 0; i < count; i++)
             for (var j = 0; j < i; j++)
             {
+                if (i == parties.Length)
+                {
+                    // Local candidates do not inherit any party endorsement.
+                    affinity[i * count + j] = affinity[j * count + i] = .15;
+                    continue;
+                }
                 var a = parties[i];
                 var b = parties[j];
                 var allies = ElectoralAlliances.Allied(a, b) ||
@@ -43,12 +52,17 @@ internal sealed class DistrictPreferences
             }
     }
 
+    private string Nominee(int i) => i == parties.Length ? independent! : parties[i].Id;
+
     internal Dictionary<string, int> Count(Dictionary<string, double> weights, int magnitude, string region,
-        DateOnly date, double turnout, long ballots, int? districtSize)
+        DateOnly date, double turnout, long ballots, int? districtSize,
+        CandidateRemainders? unused = null)
     {
         if (magnitude <= 0) return [];
-        if (ballots <= 0 || !weights.Values.Any(v => v > 0)) return new() { ["vacant"] = magnitude };
+        if (ballots <= 0 || runoff is { MinimumFinalTurnout: > 0 } law && turnout <= law.MinimumFinalTurnout ||
+            !weights.Values.Any(v => v > 0)) return new() { ["vacant"] = magnitude };
 
+        var vacancies = 0;
         Array.Clear(seats);
         // Where exact boundaries are not known, group the regional mandate
         // into multimember districts of similar size. No seats cross regions.
@@ -61,10 +75,10 @@ internal sealed class DistrictPreferences
             // minor list into an outright first-round majority.
             for (var i = 0; i < first.Length; i++)
             {
-                var value = Math.Max(0, candidates.GetValueOrDefault(parties[i].Id));
+                var id = Nominee(i);
+                var value = Math.Max(0, candidates.GetValueOrDefault(id));
                 if (value > 0 && (districtSize == null || districts > 1))
                 {
-                    var id = parties[i].Id;
                     var local = RandomEventCalendar.Sample(number, new(2000, 1, 1), region, id);
                     var variation = RandomEventCalendar.Sample(number, date, region, id);
                     var lean = Math.Clamp(local, .012, .988);
@@ -75,11 +89,21 @@ internal sealed class DistrictPreferences
             if (districtSize != null)
                 Transferable(first, magnitude / districts + (number < magnitude % districts ? 1 : 0),
                     Math.Max(1L, ballots / districts + (number < ballots % districts ? 1 : 0)));
-            else seats[Winner(first, turnout)]++;
+            else
+            {
+                var winner = Winner(first, turnout);
+                if (winner < 0) vacancies++;
+                else
+                {
+                    seats[winner]++;
+                    unused?.Record(first, winner);
+                }
+            }
         }
         var result = new Dictionary<string, int>(parties.Length, StringComparer.Ordinal);
+        if (vacancies > 0) result["vacant"] = vacancies;
         for (var i = 0; i < seats.Length; i++)
-            if (seats[i] > 0) result.Add(parties[i].Id, seats[i]);
+            if (seats[i] > 0) result.Add(Nominee(i), seats[i]);
         return result;
     }
 
@@ -110,23 +134,31 @@ internal sealed class DistrictPreferences
     internal int Winner(double[] votes, double turnout)
     {
         var total = Prepare(votes);
-        if (total <= 0) return -1;
+        if (total <= 0 || runoff is { MinimumFinalTurnout: > 0 } final && turnout <= final.MinimumFinalTurnout)
+            return -1;
         var leader = Extremes(out var last, out _);
         if (leader == last) return leader;
         if (runoff is { } law)
         {
-            if (law.Decisive(votes[leader], total, turnout)) return leader;
+            if (law.Decisive(votes[leader], total, turnout) || law.Repeat(turnout)) return leader;
 
-            // All first-round qualifiers compete together. At least the
-            // top two are entitled to advance, regardless of turnout.
             var second = -1;
+            var third = -1;
             for (var i = 0; i < votes.Length; i++)
             {
-                if (i != leader && (second < 0 || votes[i] > votes[second])) second = i;
-                qualified[i] = i == leader || law.AdvanceRegistered > 0 && votes[i] > 0 &&
-                    votes[i] * turnout >= law.AdvanceRegistered * total;
+                qualified[i] = i == leader || votes[i] > 0 &&
+                    (law.AdvanceRegistered > 0 && votes[i] * turnout >= law.AdvanceRegistered * total ||
+                    law.AdvanceShare > 0 && votes[i] * 100 >= law.AdvanceShare * total);
+                if (i == leader || votes[i] <= 0) continue;
+                if (second < 0 || votes[i] > votes[second])
+                {
+                    third = second;
+                    second = i;
+                }
+                else if (law.ThirdPlace && (third < 0 || votes[i] > votes[third])) third = i;
             }
             qualified[second] = true;
+            if (law.ThirdPlace && third >= 0) qualified[third] = true;
             for (var i = 0; i < votes.Length; i++)
                 if (!qualified[i]) shares[i] = 0;
             for (var i = 0; i < votes.Length; i++)

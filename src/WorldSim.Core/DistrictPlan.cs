@@ -10,12 +10,15 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
     MixedDistricts? Mixed = null, AdjustmentDistricts? Adjustment = null)
 {
     public NonresidentDistricts? Nonresident { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public NationalTier? National { get; init; }
 
     public void Validate(CountryDefinition country)
     {
         if ((OpenLists != null ? 1 : 0) + (ClosedLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
             (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) +
-            (Mixed != null ? 1 : 0) + (Adjustment != null ? 1 : 0) + (Nonresident != null ? 1 : 0) != 1)
+            (Mixed != null ? 1 : 0) + (Adjustment != null ? 1 : 0) + (Nonresident != null ? 1 : 0) +
+            (National != null ? 1 : 0) != 1)
             throw Invalid();
         Federal?.Validate(country);
         var known = country.Assembly!.Parties;
@@ -23,7 +26,8 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
         bool Party(string id) => !string.IsNullOrWhiteSpace(id) && known.GetValueOrDefault(id)?.Unaffiliated == false;
         static bool Unit(double x) => x is >= 0 and <= 1;
         InvalidDataException Invalid() => new($"Invalid constituency map for {country.Id}.");
-        if (Nonresident?.Valid(ids, country.Assembly) == false ||
+        if (Nonresident?.Valid(ids, country.Assembly) == false || National?.Valid(country.Assembly) == false ||
+            National?.Covers(ids) == false ||
             Mixed?.Valid(ids, country.Assembly.Opening.Size) == false ||
             Adjustment?.Valid(ids, country.Assembly.Opening.Size) == false)
             throw Invalid();

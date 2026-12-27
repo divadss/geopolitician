@@ -21,7 +21,11 @@ internal sealed record InstitutionView(string Form, string Succession, string Le
 
 internal sealed record PoliticalProgramView(string Affiliation, double EconomicFreedom, double SocialProgress);
 
-internal sealed record RegionalBallotView(long Eligible, long Turnout, string Allocation, IReadOnlyList<RegionalVoteView> Groups);
+internal sealed record RegionalBallotView(long Eligible, long Turnout, string Allocation, IReadOnlyList<RegionalVoteView> Groups)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DistrictRegion { get; init; }
+}
 
 internal sealed record RegionalVoteView(string Affiliation, long Votes, int? Seats,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -107,6 +111,9 @@ internal static class InstitutionViews
         {
             SeatTier.NationalList => "District winners keep their seats. List votes determine national representation.",
             SeatTier.RegionalList => "The regional list fills the gap between each party’s entitlement and its district seats.",
+            SeatTier.ParallelNational => "Local candidates compete for district seats. Separate list votes determine national list seats.",
+            SeatTier.TerritorialCompensation => "Regional lists earn seats locally. Unused votes for candidates and lists determine national compensation.",
+            SeatTier.SingleVote => "One vote elects local candidates and counts towards party seats nationally.",
             SeatTier.Adjustment => "Fixed seats are shown here. Adjustment seats are allocated nationally.",
             _ when ballot.ListVotes != null => "District seats are shown here. List seats are allocated by block.",
             _ when country.Assembly?.Constituencies?.Allocation == "plurality" => "Regional plurality vote",
@@ -124,6 +131,6 @@ internal static class InstitutionViews
             .Select(id => new RegionalVoteView(PoliticalViews.Party(state, country, id), ballot.Votes.GetValueOrDefault(id),
                 ballot.Seats?.GetValueOrDefault(id), ballot.ListVotes?.GetValueOrDefault(id),
                 ballot.ListSeats?.GetValueOrDefault(id))).ToArray();
-        return new(ballot.Eligible, ballot.Turnout, allocation, groups);
+        return new(ballot.Eligible, ballot.Turnout, allocation, groups) { DistrictRegion = ballot.DistrictRegion };
     }
 }

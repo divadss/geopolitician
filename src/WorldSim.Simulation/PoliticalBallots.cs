@@ -104,6 +104,8 @@ internal static partial class PoliticalBallots
                 chamber.Election == definition.Assembly?.Opening.Date))
                 return NonresidentVoting.Count(definition, nonresident, poll, NonresidentVoting.Ballots(life),
                     system.Threshold, RegionalLists.Partners(life), residentsAbroad, out external);
+            if (map.National is { } national && national.Applies(system, size))
+                return NationalTickets.Count(definition.Assembly!, chamber, life, parties, national, poll);
             if (map.Mixed is { } mixed && mixed.Applies(system, regions, size))
                 return MixedMemberVoting.Count(life, poll, mixed);
             if (map.Adjustment is { } proportional && proportional.Applies(system, regions, size))

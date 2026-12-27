@@ -15,8 +15,29 @@ public sealed record UpperRenewal(int Years, int Portion, int Month, int FirstYe
 public sealed record DistrictRunoff(double First = 50, double FirstRegistered = 0,
     double AdvanceRegistered = 0, bool Inclusive = false)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double MinimumTurnout { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double MinimumFinalTurnout { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double AdvanceShare { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ThirdPlace { get; init; }
+
+    internal bool Valid => First is > 0 and <= 100 && FirstRegistered is >= 0 and <= 100 &&
+        AdvanceRegistered is >= 0 and <= 100 && MinimumTurnout is >= 0 and <= 100 &&
+        AdvanceShare is >= 0 and <= 100 && MinimumFinalTurnout >= 0 && MinimumFinalTurnout <= MinimumTurnout;
+
+    // A repeat of an invalid poll is open to all nominees. The same
+    // turnout is used for both rounds in the regional return.
+    internal bool Repeat(double turnout) => MinimumFinalTurnout > 0 && turnout <= MinimumTurnout;
+
     internal bool Decisive(double votes, double total, double turnout) =>
-        total > 0 && turnout > 0 && (Inclusive ? 100 * votes >= First * total : 100 * votes > First * total) &&
+        total > 0 && turnout > 0 && turnout >= MinimumTurnout && !Repeat(turnout) &&
+        (Inclusive ? 100 * votes >= First * total : 100 * votes > First * total) &&
         votes * turnout >= FirstRegistered * total;
 }
 
@@ -73,9 +94,7 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
                 charter.Head != HeadSelection.Popular || Method != "Plurality" || Presidency != null || Premier != null) ||
             MajorityCorrection && Method != "Transferable vote" ||
             DistrictSize != null && (Method != "Transferable vote" || DistrictSize is < 2 or > 99) ||
-            Runoff is { } runoff && (Method != "Two rounds" ||
-                runoff.First is not (> 0 and <= 100) || runoff.FirstRegistered is not (>= 0 and <= 100) ||
-                runoff.AdvanceRegistered is not (>= 0 and <= 100)) ||
+            Runoff is { } runoff && (Method != "Two rounds" || !runoff.Valid) ||
             Renewal is { } renewal && (Upper == 0 || renewal.Years is < 1 or > 12 ||
                 renewal.Month is < 1 or > 12 || renewal.Portion < 1 || renewal.Portion > Upper ||
                 renewal.FirstYear is < 1 or > 9999) ||
