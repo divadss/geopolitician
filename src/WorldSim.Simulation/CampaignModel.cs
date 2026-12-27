@@ -11,6 +11,8 @@ internal sealed record CampaignTuning(double Freight, double Frontage, double Pe
 
 internal static class CampaignModel
 {
+    internal const int SquadSize = 10;
+
     // Extra exposure to concentrated opening fires. Guns dispersed across a
     // large army give ordinary fire support, already in the field calculation.
     // The opening reserve runs down even if combat stops and restarts.

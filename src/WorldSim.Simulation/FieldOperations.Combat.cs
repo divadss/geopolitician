@@ -523,10 +523,30 @@ internal sealed partial class FieldOperations
                 g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
                 DeploymentLogistics.PresentAt(g, battle.Id, battle.RegionId)) == true);
 
-    internal static bool HasAction(DisputeState war, BattleState battle, FieldFront line) =>
-        line.Left.Engaged > 0 && line.Right.Engaged > 0 ||
-        line.Left.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.A) ||
-        line.Right.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.B);
+    internal static bool HasAction(DisputeState war, BattleState battle, FieldFront line)
+    {
+        // A patrol ahead of a larger column waits for a squad before
+        // attacking. Never suspend a defence or abandon an existing foothold.
+        if (!line.LimitedTheatre && war is { Initiator: not null, DomesticOpposition: null } &&
+            battle.LocalParties is { } local)
+        {
+            var homeA = battle.Administrator == local.SideA;
+            var column = homeA ? line.Right : line.Left;
+            if (column is { Committed: > 0 and < CampaignModel.SquadSize, Report: { } report } &&
+                (battle.Line == null || (homeA ? battle.Line.ControlA : battle.Line.ControlB) >= .999))
+            {
+                var missing = CampaignModel.SquadSize - column.Committed;
+                foreach (var unit in report.Units)
+                {
+                    missing -= unit.Incoming;
+                    if (missing <= 0) return false;
+                }
+            }
+        }
+        return line.Left.Engaged > 0 && line.Right.Engaged > 0 ||
+            line.Left.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.A) ||
+            line.Right.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.B);
+    }
 
     internal (FieldFront Line, BattleCalculation Calculation) Advance(DisputeState war, BattleState battle,
         ImmutableArray<BattleParticipation> participants, IReadOnlyDictionary<string, DefenseState> forces,

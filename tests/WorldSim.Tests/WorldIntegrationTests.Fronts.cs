@@ -347,6 +347,37 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ScoutsWaitForTheMainBodyBeforeOpeningARegionalBattle()
+    {
+        var date = Scenario.Start;
+        var battle = new BattleState("sector", "PK-PB", "PAK", date, 0, 0, 0, 0, [0],
+            LocalParties: new("IND", "PAK"));
+        var war = new DisputeState("war", "", "IND", "PAK", "", "", 0, 0, date, null, null, "",
+            [battle], Initiator: "IND");
+        var scout = SuppliedLine() with
+        {
+            Committed = 2,
+            Engaged = 1,
+            Report = Kit([]) with
+            {
+                Units = [new("IND", "first", 0, 3, 0, "land", 2, 0), new("IND", "second", 0, 5, 0, "land", 7, 0)]
+            }
+        };
+        var guard = SuppliedLine();
+        var line = new FieldFront(date, "Holding", 0, 100, .1, 1, .2, .8, scout, guard, [new(0, 1, 0, 0)], 0, 0, 0);
+        Assert.False(FieldOperations.HasAction(war, battle, line));
+        Assert.False(FieldOperations.HasAction(war, battle with { Line = line, ActiveDays = 1 }, line));
+        Assert.False(FieldOperations.HasAction(war, battle with { Administrator = "IND", RegionId = "IN-PB" },
+            line with { Left = guard, Right = scout }));
+        Assert.True(FieldOperations.HasAction(war, battle, line with { Left = scout with { Committed = 10, Engaged = 7 } }));
+        Assert.True(FieldOperations.HasAction(war, battle, line with { Left = guard, Right = scout }));
+        Assert.True(FieldOperations.HasAction(war, battle, line with { LimitedTheatre = true }));
+        Assert.True(FieldOperations.HasAction(war, battle, line with { Left = scout with { Report = Kit([]) } }));
+        var foothold = line with { Sectors = [new(.1, .88, 0, 0)] };
+        Assert.True(FieldOperations.HasAction(war, battle with { Line = foothold, ActiveDays = 1 }, line));
+    }
+
+    [Fact]
     public void ZeroTransportStillAllowsTheGarrisonToDefendAndWithdrawnTroopsToReturn()
     {
         var world = February.Value;

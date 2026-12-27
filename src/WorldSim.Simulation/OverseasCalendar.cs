@@ -9,7 +9,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
 {
     // A first combat lift must be able to field the same squad as a
     // follow-up lift. Loading a booked squad may still take several days.
-    private const int MinimumLandingParty = 10;
+    private const int MinimumLandingParty = CampaignModel.SquadSize;
 
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     // Rank only units that can actually release a viable contingent. Existing
