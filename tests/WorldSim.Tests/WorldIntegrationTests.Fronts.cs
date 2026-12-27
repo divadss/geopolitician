@@ -354,12 +354,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, Dispatch(front with { Limited = true }, order));
     }
 
-    [Fact]
-    public void ScoutsWaitForTheMainBodyBeforeOpeningARegionalBattle()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ScoutsWaitForTheMainBodyBeforeOpeningARegionalBattle(bool local)
     {
         var date = Scenario.Start;
         var battle = new BattleState("sector", "PK-PB", "PAK", date, 0, 0, 0, 0, [0],
-            LocalParties: new("IND", "PAK"));
+            LocalParties: local ? new("IND", "PAK") : null);
         var war = new DisputeState("war", "", "IND", "PAK", "", "", 0, 0, date, null, null, "",
             [battle], Initiator: "IND");
         var scout = SuppliedLine() with

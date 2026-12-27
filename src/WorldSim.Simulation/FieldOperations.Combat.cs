@@ -532,10 +532,11 @@ internal sealed partial class FieldOperations
     {
         // A patrol ahead of a larger column waits for a squad before
         // attacking. Never suspend a defence or abandon an existing foothold.
+        // A crossing between the two principals omits the redundant local pair.
+        var homeA = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA);
         if (!line.LimitedTheatre && war is { Initiator: not null, DomesticOpposition: null } &&
-            battle.LocalParties is { } local)
+            (homeA || battle.Administrator == (battle.LocalParties?.SideB ?? war.SideB)))
         {
-            var homeA = battle.Administrator == local.SideA;
             var column = homeA ? line.Right : line.Left;
             if (column is { Committed: > 0 and < CampaignModel.SquadSize, Report: { } report } &&
                 (battle.Line == null || (homeA ? battle.Line.ControlA : battle.Line.ControlB) >= .999))
