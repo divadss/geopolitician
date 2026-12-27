@@ -382,6 +382,46 @@ public sealed class FormationTravelTests
         Assert.DoesNotContain(main.Id, day.Reservations.Keys);
     }
 
+    [Theory]
+    [InlineData(0, 0, 0, .5)]
+    [InlineData(2, 0, 0, .5)]
+    [InlineData(8, 0, 0, .5)]
+    [InlineData(8, 1, 0, .25)]
+    [InlineData(8, 0, .5, .25)]
+    [InlineData(8, 2, 0, 0)]
+    public void WarshipsShareBerthTimeWithoutEmbarkingTheirOwnCrewAsPassengers(
+        int passengers, int alreadyLoaded, double damage, double expected)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var date = world.Date;
+        var days = DateTime.DaysInMonth(date.Year, date.Month);
+        var origin = new CivilTerminal("dock", "Dock", "port", "ARV-02", 0, 0, new(passengers * days, 0, 0));
+        var destination = origin with { Id = "berth", RegionId = "ARV-01", MonthlyCapacity = new(0, 0, 0) };
+        var scenario = _scenario with
+        {
+            GlobalCalibration = true,
+            CivilTransport = _scenario.CivilTransport! with { Terminals = [origin, destination] }
+        };
+        var defender = world.Security!.Defense[0] with { Disruptions = [new(origin.RegionId, date, damage, 0)] };
+        var day = new MovementDay(scenario, world.Security with { Defense = [defender] },
+            world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var travel = new FormationTravel(scenario, new(scenario, new FormationNetwork(
+            [new(origin.RegionId, destination.RegionId, SeaCrossing: true, SeaDistanceKm: 5)])));
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var stations = owners.Keys.ToHashSet();
+        var transit = new TransitAccess(day, "ARV", stations, owners, day.Controllers, [], false);
+        var order = new FormationMovement(destination.RegionId, date, "fleet", Route: [origin.RegionId, destination.RegionId]);
+        var fleet = new ArmyFormation("ships", origin.RegionId, MilitaryBranch.Navy, 20_000, order);
+        Assert.Equal(alreadyLoaded, day.Load(origin, alreadyLoaded, "transport"));
+        var sailing = travel.Advance("ARV", fleet, order, false, stations, transit, day, date, 1, .000001,
+            ImmutableArray.CreateBuilder<WorldEvent>(), out _);
+        Assert.Equal(expected, sailing.Movement!.LegProgress, 10);
+        Assert.Equal(.25, day.Reservations[origin.Id].Share, 10);
+        Assert.Equal(expected / 2, day.Reservations.GetValueOrDefault(destination.Id).Share, 10);
+        Assert.Equal(0, day.Load(origin, 1, "other"));
+        Assert.Equal(0, day.MarchSeats(origin, fleet: true), 10);
+    }
+
     [Fact]
     public void SmallAirfieldAccumulatesLoadingTimeWithoutSellingTheSameSeatTwice()
     {

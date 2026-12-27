@@ -533,13 +533,24 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 
     // Passenger-less freight ports still have berth time. A small landing
     // has neither the ramps nor the marshalling yards of a commercial port.
+    private const double FreightPortHandling = 40_000;
+
     private double TerminalCapacity(CivilTerminal site)
     {
         var daily = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
         if (site.Mode != "port") return daily;
         if (site.SmallLanding) return daily > 0 ? Math.Min(daily, 1000) : 1000;
-        return daily > 0 ? daily : 40_000;
+        return daily > 0 ? daily : FreightPortHandling;
     }
+
+    // Ships carry their crews. Express their berth time in the same units as
+    // passenger reservations, using the existing freight-port estimate even
+    // when the port also has a small passenger service. Damage and competing
+    // bookings reduce the same shared capacity for ships and embarked troops.
+    internal double BerthDemand(CivilTerminal? site, int crew) =>
+        scenario.GlobalCalibration && site is { Mode: "port", SmallLanding: false }
+            ? crew * Math.Min(1, TerminalCapacity(site) / FreightPortHandling)
+            : crew;
 
     // Carry bookings for unfinished embarkations across midnights. Release
     // them on diversion/recall. Keep capacity for other urgent operations.
@@ -574,9 +585,16 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     // A formation's leg records fractional progress. At a small terminal its
     // entire daily military allowance can be less than one passenger. Let
     // loading span several days, while manifests still require whole seats.
-    internal double MarchSeats(CivilTerminal site)
+    internal double MarchSeats(CivilTerminal site, bool fleet = false)
     {
         var seats = Available(site);
+        if (fleet && site is { Mode: "port", SmallLanding: false })
+        {
+            // Berth time is divisible even when the remaining passenger
+            // allowance is below one whole seat.
+            var free = Share(site) * Handling(site);
+            return seats + (free - Math.Floor(free));
+        }
         if (seats > 0) return seats;
         var daily = Handling(site);
         return .25 * SupplyCapacity(site.RegionId) * daily < 1 ? Share(site) * daily : 0;

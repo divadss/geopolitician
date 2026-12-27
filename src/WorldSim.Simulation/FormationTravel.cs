@@ -59,9 +59,9 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
     // Missing passenger data represents an unmodelled facility. Explicitly
     // closed sites still block access. A small working port can take over
     // when the main one is closed or has exhausted today's capacity.
-    private double Seats(CivilTerminal? site, MovementDay day) =>
+    private double Seats(CivilTerminal? site, MovementDay day, bool fleet = false) =>
         site == null || !scenario.GlobalCalibration || site.Mode != "port" && site.MonthlyCapacity.Passengers <= 0
-            ? int.MaxValue : day.MarchSeats(site);
+            ? int.MaxValue : day.MarchSeats(site, fleet);
 
     private CivilTerminal? Terminal(string region, string mode, MovementDay day, bool boarding = false)
     {
@@ -236,11 +236,14 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             var days = leg.Days / pace.Today;
             observed = (leg.Days, pace.Seasonal, 0);
             var step = Math.Min(1 - progress, remaining / days);
+            var fleet = group.Branch == MilitaryBranch.Navy;
+            var originLoad = fleet ? day.BerthDemand(fromSite, group.Personnel) : group.Personnel;
+            var destinationLoad = fleet ? day.BerthDemand(toSite, group.Personnel) : group.Personnel;
             if (group.Personnel > 0)
             {
                 var requested = step;
-                if (fromSite != null || toSite != null)
-                    step = Math.Min(step, Math.Min(Seats(fromSite, day), Seats(toSite, day)) / (double)group.Personnel);
+                if (fromSite != null) step = Math.Min(step, Seats(fromSite, day, fleet) / originLoad);
+                if (toSite != null) step = Math.Min(step, Seats(toSite, day, fleet) / destinationLoad);
                 if (day.Marches != null && group.Branch == MilitaryBranch.Land)
                     step = (mode == "River" ? day.Marches.Embark(group, location, next, step * group.Personnel)
                         : day.Marches.Passage(next, step * group.Personnel)) / group.Personnel;
@@ -259,8 +262,8 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             lodging += elapsed * .15 * baseCost;
             if (fromSite != null || toSite != null) civil += .1 * step * baseCost;
             if (transit.Paid(next)) fees += .15 * step * baseCost;
-            day.Reserve(fromSite, group.Personnel * step, log.OrderId);
-            day.Reserve(toSite, group.Personnel * step, log.OrderId);
+            day.Reserve(fromSite, originLoad * step, log.OrderId);
+            day.Reserve(toSite, destinationLoad * step, log.OrderId);
             if (scenario.GlobalCalibration)
                 fatigue = Math.Min(100, fatigue + elapsed * Effort(mode));
             remaining -= elapsed;
