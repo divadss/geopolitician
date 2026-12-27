@@ -290,6 +290,23 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         var byBattle = fronts.ToDictionary(f => f.BattleId, StringComparer.Ordinal);
         var suspended = force.DeploymentSupply?.Regions.Where(r => r.WithdrawUntil > date)
             .Select(r => r.RegionId).ToHashSet(StringComparer.Ordinal);
+        // Account for every post once, even when an existing garrison is
+        // listed after the arriving units. Troops on the way home do not count.
+        Dictionary<string, int>? vacancies = null;
+        int Vacancies(string region)
+        {
+            vacancies ??= new(StringComparer.Ordinal);
+            if (vacancies.TryGetValue(region, out var remaining)) return remaining;
+            var area = ScenarioIndex.For(scenario).Regions[region];
+            remaining = OccupationSecurity.Required(area, security.Occupations?.FirstOrDefault(o =>
+                o.RegionId == region)?.Resistance ?? 0);
+            foreach (var unit in groups)
+                if (unit.RegionId == region && unit.Mission is { Lift: null } mission &&
+                    !byBattle.ContainsKey(mission.BattleId) && !withdrawing.Contains(unit.Id) &&
+                    Garrison(unit, mission, out var arriving) && !arriving)
+                    remaining -= unit.Personnel;
+            return vacancies[region] = remaining;
+        }
         timer.Next("deploy.rotate");
         FormationTravel.CorridorIndex? corridors = null;
         MovementCosts? accrued = null;
@@ -330,7 +347,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     continue;
                 }
             }
-            if (!holding && group.Mission is { } prior && !byBattle.ContainsKey(prior.BattleId) &&
+            if (!holding && group.Mission is { } prior && !byBattle.ContainsKey(prior.BattleId) && !withdrawing.Contains(group.Id) &&
                 Garrison(group, prior, out var firstDay))
             {
                 holding = true;
@@ -341,24 +358,37 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     group = group with { Mission = new(relief.BattleId, group.RegionId, true) };
                     changed = true;
                 }
-                else if (firstDay && !_microRegions.Contains(group.RegionId) && group.Personnel >= 10)
+                else if (!_microRegions.Contains(group.RegionId) && firstDay)
                 {
-                    var area = ScenarioIndex.For(scenario).Regions[group.RegionId];
-                    var required = OccupationSecurity.Required(area, security.Occupations?.FirstOrDefault(o =>
-                        o.RegionId == area.Id)?.Resistance ?? 0);
-                    var remaining = required - groups.Where(g => g.RegionId == group.RegionId &&
-                        g.Id.EndsWith("/garrison", StringComparison.Ordinal)).Sum(g => g.Personnel);
-                    var keep = Math.Min(group.Personnel - 1, Math.Max(1, remaining));
-                    var establishment = CampaignModel.Establishment(group, keep);
-                    groups.Add(group with
+                    var remaining = Vacancies(group.RegionId);
+                    var keep = OccupationDetail(group.Personnel, remaining);
+                    vacancies![group.RegionId] = remaining - keep;
+                    if (keep == 0) holding = false;
+                    else if (keep == group.Personnel)
                     {
-                        Id = group.Id + "/garrison",
-                        Personnel = keep,
-                        Establishment = establishment,
-                        DetachmentOf = group.DetachmentOf ?? group.Id
-                    });
-                    group = group with { Personnel = group.Personnel - keep, Establishment = group.Establishment - establishment, Mission = null };
-                    changed = true;
+                        group = group with { Mission = prior with { Defending = true } };
+                        changed = true;
+                    }
+                    else
+                    {
+                        var establishment = CampaignModel.Establishment(group, keep);
+                        groups.Add(group with
+                        {
+                            Id = group.Id + "/garrison",
+                            Personnel = keep,
+                            Establishment = establishment,
+                            DetachmentOf = group.DetachmentOf ?? group.Id
+                        });
+                        group = group with { Personnel = group.Personnel - keep, Establishment = group.Establishment - establishment, Mission = null };
+                        changed = true;
+                    }
+                }
+                else if (!firstDay && !_microRegions.Contains(group.RegionId) && group.Personnel < CampaignModel.SquadSize &&
+                    group.Id.EndsWith("/garrison", StringComparison.Ordinal) && Vacancies(group.RegionId) <= -group.Personnel)
+                {
+                    // Retire surplus fragments in older campaigns without opening a gap.
+                    vacancies![group.RegionId] += group.Personnel;
+                    holding = false;
                 }
                 else if (firstDay && group.DetachmentOf != null && group.Personnel >= 5)
                 {

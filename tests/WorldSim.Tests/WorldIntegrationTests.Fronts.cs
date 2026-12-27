@@ -378,6 +378,66 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void VictoriousColumnsShareOneOccupationAndExcessTroopsMarchHome()
+    {
+        var world = February.Value;
+        var initial = world.Security!.Defense.Single(d => d.CountryId == "IND");
+        var deployments = new FormationDeployments(Scenario, new FormationNetwork([new("IN-PB", "PK-PB")]));
+        var zone = new RegionalOccupation("PK-PB", "PAK", "IND", "war", "war", "front", world.Date.AddDays(-1));
+        var required = OccupationSecurity.Required(ScenarioIndex.For(Scenario).Regions[zone.RegionId], zone.Resistance);
+        ArmyFormation Unit(string id, int count) =>
+            new(id, zone.RegionId, MilitaryBranch.Land, count, HomeRegionId: "IN-PB",
+                Mission: new(zone.BattleId, zone.RegionId, false))
+            { Establishment = count + 20 };
+        DefenseState Advance(DateOnly date, params ArmyFormation[] groups)
+        {
+            var force = initial with
+            {
+                ActivePersonnel = groups.Sum(g => g.Personnel),
+                ApprovedMonthlyBudget = 10,
+                Composition = ArmyFormations.Apply(initial.Composition!, groups, date),
+                Deployment = new(0, 0, 0, 0, [], MovementCapacity: 0),
+                Operations = null
+            };
+            var state = world.Security with { Occupations = [zone], Defense = [force], Disputes = [] };
+            var traffic = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
+            return deployments.Advance(force, state, [], true, date, ImmutableArray.CreateBuilder<WorldEvent>(), traffic, null);
+        }
+
+        var after = Advance(world.Date, Unit("first", required - 100), Unit("second", 270), Unit("last", 500));
+        var units = ArmyFormations.For(after.Composition!);
+        Assert.Equal(required, OccupationSecurity.Present(after, zone.RegionId));
+        Assert.Equal(required + 670, units.Sum(g => g.Personnel));
+        Assert.Equal(required + 730, units.Sum(g => g.Establishment));
+        Assert.Equal(required - 100, units.Single(g => g.Id == "first").Personnel);
+        Assert.Equal(100, units.Single(g => g.Id == "second/garrison").Personnel);
+        Assert.Equal(670, units.Where(g => g.Movement?.Purpose == MarchPurpose.Return).Sum(g => g.Personnel));
+        Assert.All(units, g => Assert.True(g.Personnel >= CampaignModel.SquadSize));
+
+        var posts = units.Where(g => g.Mission != null).ToArray();
+        var legacy = Unit("extra/garrison", 1);
+        var tomorrow = Advance(world.Date.AddDays(1), [Unit("later", 200), legacy, .. posts]);
+        var roster = ArmyFormations.For(tomorrow.Composition!);
+        Assert.Equal(required, OccupationSecurity.Present(tomorrow, zone.RegionId));
+        Assert.Equal(201, roster.Where(g => g.Movement?.Purpose == MarchPurpose.Return).Sum(g => g.Personnel));
+        Assert.Equal(2, roster.Count(g => g.Mission != null));
+        var shortfall = Advance(world.Date.AddDays(1), legacy, Unit("understrength", required - 10));
+        Assert.Equal(required - 9, OccupationSecurity.Present(shortfall, zone.RegionId));
+    }
+
+    [Theory]
+    [InlineData(500, 0, 0)]
+    [InlineData(500, 1, 10)]
+    [InlineData(500, 490, 490)]
+    [InlineData(500, 491, 500)]
+    [InlineData(500, 800, 500)]
+    [InlineData(7, 10, 7)]
+    public void OccupationDoesNotSplitOffIsolatedSoldiers(int personnel, int vacancies, int expected)
+    {
+        Assert.Equal(expected, FormationDeployments.OccupationDetail(personnel, vacancies));
+    }
+
+    [Fact]
     public void ZeroTransportStillAllowsTheGarrisonToDefendAndWithdrawnTroopsToReturn()
     {
         var world = February.Value;

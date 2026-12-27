@@ -4,6 +4,15 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FormationDeployments
 {
+    // Keep an intact column when a split would create a patrol or a return
+    // party smaller than a squad. An already small unit can still hold ground.
+    internal static int OccupationDetail(int personnel, int vacancies)
+    {
+        if (vacancies <= 0) return 0;
+        var keep = Math.Max(CampaignModel.SquadSize, vacancies);
+        return personnel - keep < CampaignModel.SquadSize ? personnel : keep;
+    }
+
     // Two wars can have fronts in the same province. Assign each local
     // defender once, in proportion to unmet needs, before routing relief.
     private sealed class SharedSector(int node, int first)
