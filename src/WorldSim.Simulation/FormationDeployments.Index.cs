@@ -17,7 +17,6 @@ internal sealed partial class FormationDeployments
         private readonly Dictionary<string, int> land = [], away = [];
         private readonly DateOnly date;
         private double dispatched;
-        internal int Revision { get; private set; }
         internal int Dispatched => (int)Math.Ceiling(dispatched - 1e-7);
         internal int Position(ArmyFormation group) => position[group.Id];
         internal bool HasMission(MilitaryBranch branch, string battle) => missions.Contains((branch, battle));
@@ -48,7 +47,6 @@ internal sealed partial class FormationDeployments
         // recheck current orders before selecting any remaining reserve.
         internal void Add(ArmyFormation unit, int index)
         {
-            Revision++;
             var appended = position.TryAdd(unit.Id, index);
             if (unit.Movement is { Purpose: MarchPurpose.Deployment } move && move.StartedOn == date)
                 dispatched += unit.Personnel * DeploymentLogistics.Load(unit);

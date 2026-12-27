@@ -320,22 +320,29 @@ public sealed partial class WorldIntegrationTests
                 new(a.BattleId, first, true, 90, 50, 50, "Deploy", false, false, .5, null),
                 new(b.BattleId, second, false, 70, 50, 50, "Deploy", false, false, .5, null)])
         };
-        (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000)
+        (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000,
+            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1)
         {
             var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
             var units = ImmutableArray.CreateBuilder<ArmyFormation>();
             units.Add(new("heavy", west, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Mechanized));
             units.Add(new("light", east, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Infantry));
             var orders = deployments.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
-                slots, day.Date, f => f == b ? secondNeed : 1000, support: support);
+                slots, day.Date, f => f == b ? secondNeed : 1000,
+                support: new(support, freight, new Dictionary<string, double> { [first] = westRate, [second] = eastRate }));
             Assert.True(orders.Sum(o => o.People * DeploymentLogistics.Load(units[o.Index])) <= slots + 1e-7);
             Assert.True(orders.Sum(o => o.People) <= support);
+            Assert.True(orders.Sum(o => o.People / (o.Front == a ? westRate : eastRate)) <= freight + 1e-7);
             return (orders.Where(o => o.Front == a).Sum(o => o.People), orders.Where(o => o.Front == b).Sum(o => o.People));
         }
         Assert.Equal((230, 300), March(690, 2000));
         Assert.Equal((160, 160), March(690, 320));
         Assert.Equal((750, 750), March(2250, 2000));
         Assert.Equal((437, 30), March(690, 2000, 30));
+        Assert.Equal((400, 200), March(3000, 2000, freight: 400, westRate: 2));
+        Assert.Equal((200, 400), March(3000, 2000, freight: 400, eastRate: 2));
+        Assert.Equal((740, 30), March(3000, 2000, 30, 400, 2));
+        Assert.Equal((306, 200), March(690, 2000, freight: 400, westRate: 2));
     }
 
     [Theory]

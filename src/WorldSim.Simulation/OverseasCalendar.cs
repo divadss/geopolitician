@@ -810,9 +810,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             foreach (var staging in forward.Keys)
                 if (departures.Any(t => t.RegionId == staging && Origin(t))) stations.Add(staging);
             var approachTo = Approaches(id, day, stations);
-            var sustained = requested.Select(Sustainment).DefaultIfEmpty(1).Max();
-            var free = Math.Max(0, DeploymentLogistics.FundedCapacity(force, policy!, date, sustained) -
-                groups.Where(DeploymentLogistics.IsAway).Sum(g => (double)g.Personnel));
+            var support = DeploymentLogistics.Remaining(force, policy!, date, groups, allFronts, 1);
             var ranks = new Dictionary<string, int>();
             day.RankTerminals(departures, ranks);
             var usable = departures.Where(Origin).ToArray();
@@ -1031,6 +1029,10 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Block("National allocation");
                         continue;
                     }
+                    // Staged detachments already draw daily supplies away
+                    // from home. A fresh departure needs room on this route.
+                    var rate = Sustainment(c);
+                    var free = support.People(rate);
                     if (staged == null && free < minimum)
                     {
                         Block("Sustainment limit");
@@ -1167,7 +1169,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Freight = freight,
                         ReceivingTerminal = receiving?.Id,
                         LandingBattle = c.Theatre == null ? c.LandingBattle : null,
-                        Sustainment = Sustainment(c)
+                        Sustainment = rate
                     };
                     if (staged != null) convoys.Track(staged, -count);
                     if (home.Personnel == count)
@@ -1204,7 +1206,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     Track(groups[^1]);
                     // A second berth must see the remaining units and detachments.
                     ready = null;
-                    if (staged == null) free -= count;
+                    if (staged == null) support = support.Spend(count, rate);
                     changed = true;
                     departed = true;
                     if (c.Theatre != null || c.Operation == "Relief" && manifest.GetValueOrDefault(c.Id)?.Equipped != true) break;

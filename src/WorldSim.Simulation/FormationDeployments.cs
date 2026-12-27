@@ -498,20 +498,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             }
             timer.Next("deploy.merge");
             // Reserve capacity for current assignments before considering any additional travel.
-            var groundFactor = fronts.Select(DeploymentLogistics.GroundFactor).DefaultIfEmpty(1).Max();
             var pool = fronts.Length == 0 ? null : new DispatchRoster(groups, date);
-            var roomRevision = -1;
-            double remainingRoom = 0;
-            double Room()
-            {
-                if (!scenario.GlobalCalibration || policy == null) return double.PositiveInfinity;
-                if (roomRevision != pool!.Revision)
-                {
-                    remainingRoom = DeploymentLogistics.GroundRoom(force, policy, date, groundFactor, groups);
-                    roomRevision = pool.Revision;
-                }
-                return remainingRoom;
-            }
+            DeploymentLogistics.SupportRoom? remainingRoom = null;
+            DeploymentLogistics.SupportRoom Room() => !scenario.GlobalCalibration || policy == null
+                ? DeploymentLogistics.SupportRoom.Unlimited
+                : remainingRoom ??= DeploymentLogistics.Remaining(force, policy, date, groups, fronts, policy.MinimumCoverage);
             // Share the remaining daily envelope across outstanding requests. A single large
             // roster must not prevent another service from continuing an existing commitment.
             int Remaining(FormationFront front)
@@ -566,8 +557,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 if (joint.Length > 0)
                 {
                     var ground = joint.Sum(f => pending[(f.BattleId, MilitaryBranch.Land)]);
-                    var free = Room();
-                    var room = Math.Floor(Math.Max(0, free) * ground / pendingWeight);
+                    var room = Room().Share(ground, pendingWeight);
                     var transport = Math.Max(0, GroundLimit(policy) - pool!.Dispatched);
                     int RegionalRoom(FormationFront front) => DeploymentLogistics.RegionalRoom(front, policy,
                         traffic.SupplyCapacity(front.RegionId), pool.Away(front.RegionId), force);
@@ -639,8 +629,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             void Assign(FormationFront front, MilitaryBranch branch)
             {
                 if (!pending.Remove((front.BattleId, branch), out var weight)) return;
-                var free = Room();
-                var support = Math.Floor(free * weight / pendingWeight);
+                var free = Room().Share(weight, pendingWeight);
+                var support = free.People(free.Rate(front.RegionId));
                 var transport = double.PositiveInfinity;
                 pendingWeight -= weight;
                 if (scenario.GlobalCalibration && (force.Deployment != null || policy != null && front.ActiveDays >= 14 && !front.Limited))
@@ -702,6 +692,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     Mission = new(front.BattleId, front.RegionId, Controller(front.RegionId) == force.CountryId)
                 };
                 var index = pool!.Position(source);
+                if (remainingRoom is { } room && DeploymentLogistics.IsAway(group))
+                    remainingRoom = room.Spend(people, room.Rate(front.RegionId));
                 if (people < group.Personnel)
                 {
                     var establishment = CampaignModel.Establishment(source, people);

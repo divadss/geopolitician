@@ -168,17 +168,37 @@ internal sealed partial class FormationDeployments
         return released;
     }
 
+    // One column needs transport for today's march and a continuing
+    // supply line. Either resource can run out before the other.
+    private readonly record struct DispatchSpace(double Movement, double Freight)
+    {
+        internal int Allow(double requested, double load, double rate) => (int)Math.Max(0, Math.Min(requested,
+            Math.Min(Math.Floor((Movement + 1e-7) / load), Math.Floor((Freight + 1e-7) * rate))));
+
+        internal DispatchSpace Spend(int count, double load, double rate) =>
+            new(Movement - count * load, Freight - count / rate);
+    }
+
     // Allocate personnel, not whole formations. A residual edge may reassign
     // soldiers before any real detachment or transport charge is created.
     internal List<DispatchOrder> AllocateGround(DefenseState force, ImmutableArray<ArmyFormation>.Builder groups,
         FormationFront[] fronts, HashSet<string> threatened, MovementDay day, Func<string, bool> transit,
         double transport, DateOnly date, Func<FormationFront, int> remaining,
-        Dictionary<string, FrontOrder>? byBattle = null, double support = double.PositiveInfinity,
+        Dictionary<string, FrontOrder>? byBattle = null, DeploymentLogistics.SupportRoom? support = null,
         DispatchRoster? roster = null, Func<FormationFront, int>? regionalRoom = null)
     {
         // The flow is measured in soldiers. A shortage of people or supplies
         // must not reduce the number of available trucks a second time.
-        var limit = Math.Min(transport, support);
+        var room = support ?? DeploymentLogistics.SupportRoom.Unlimited;
+        var limit = Math.Min(transport, room.Funding);
+        if (room.Freight < limit)
+        {
+            // The flow needs only an upper bound. Each actual departure
+            // spends freight at the rate of its own destination below.
+            var best = 1d;
+            foreach (var front in fronts) best = Math.Max(best, room.Rate(front.RegionId));
+            limit = Math.Min(limit, room.People(best));
+        }
         var plan = force.Operations!;
         var orders = byBattle ?? plan.Orders.ToDictionary(o => o.Battle);
         roster ??= new DispatchRoster(groups, date);
@@ -357,39 +377,51 @@ internal sealed partial class FormationDeployments
             return a.Index == b.Index ? a.Front.CompareTo(b.Front) : a.Index.CompareTo(b.Index);
         });
         int[]? reserved = null;
-        if (force.Deployment != null && choices.Count > 1 && fronts.Length > 1 && transport < 1.5 * limit)
+        var space = new DispatchSpace(transport, room.Freight);
+        var movementTight = force.Deployment != null && transport < 1.5 * limit;
+        var freightTight = room.Freight < limit;
+        if (choices.Count > 1 && fronts.Length > 1 && (movementTight || freightTight))
         {
-            // Protect each front's first tranche in transport slots as well.
-            // Charging complete columns in priority order can otherwise leave
-            // a second front with no transport after a mechanized departure.
+            // Reserve a first tranche for each front in the scarce resource,
+            // then use the balance in priority order.
             reserved = new int[choices.Count];
-            var slots = new double[fronts.Length];
+            var slots = new DispatchSpace[fronts.Length];
             for (var j = 0; j < fronts.Length; j++)
-                slots[j] = transport * orders[fronts[j].BattleId].Share / Math.Max(.001, requested);
+            {
+                var weight = orders[fronts[j].BattleId].Share;
+                slots[j] = new(movementTight ? transport * weight / Math.Max(.001, requested) : double.PositiveInfinity,
+                    freightTight ? room.Freight * weight / Math.Max(.001, requested) : double.PositiveInfinity);
+            }
             for (var i = 0; i < choices.Count; i++)
             {
                 var choice = choices[i];
-                var load = DeploymentLogistics.Load(groups[choice.Index]);
-                var count = (int)Math.Min(choice.Arc.Sent, Math.Floor((slots[choice.Front] + 1e-7) / load));
+                var load = force.Deployment == null ? 1 : DeploymentLogistics.Load(groups[choice.Index]);
+                var rate = room.Rate(fronts[choice.Front].RegionId);
+                var count = slots[choice.Front].Allow(choice.Arc.Sent, load, rate);
                 reserved[i] = count;
-                slots[choice.Front] -= count * load;
-                transport -= count * load;
+                slots[choice.Front] = slots[choice.Front].Spend(count, load, rate);
+                space = space.Spend(count, load, rate);
             }
         }
         for (var i = 0; i < choices.Count; i++)
         {
             var choice = choices[i];
             var g = groups[choice.Index];
+            var front = fronts[choice.Front];
             var load = force.Deployment != null ? DeploymentLogistics.Load(g) : 1;
+            var rate = room.Rate(front.RegionId);
             var first = reserved?[i] ?? 0;
-            var extra = (int)Math.Min(choice.Arc.Sent - first, Math.Floor((transport + 1e-7) / load));
+            var extra = space.Allow(choice.Arc.Sent - first, load, rate);
             var count = first + extra;
             if (count < 1) continue;
-            transport -= extra * load;
             var column = count == g.Personnel ? g : g with { Personnel = count };
             var route = choice.Router.Coordinate(column, choice.Router.Route(column) ?? choice.Route) ?? choice.Route;
-            if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
-            var front = fronts[choice.Front];
+            if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber)
+            {
+                space = space.Spend(-first, load, rate);
+                continue;
+            }
+            space = space.Spend(extra, load, rate);
             moves.Add(new(choice.Index, front, count, route));
             if (day.Marches != null)
             {
