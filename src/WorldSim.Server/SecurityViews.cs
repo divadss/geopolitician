@@ -336,7 +336,7 @@ internal static class SecurityViews
         return entries.Sum(item => item.Count!.Value);
     }
 
-    public static IResult Profile(string id, string territory, DateOnly? date, Worlds worlds)
+    public static IResult Profile(string id, string territory, DateOnly? date, Worlds worlds, string? view = null)
     {
         var runner = worlds.Find(id);
         var run = View(runner, date);
@@ -349,12 +349,9 @@ internal static class SecurityViews
         bool InScope(string regionId) => national ? regionIds.Contains(regionId) : regionId == territory;
 
         var names = scenario.Countries.ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
-        var regionNames = runner.Scenario.Countries.SelectMany(item => item.Regions)
-            .ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
         var rules = scenario.Security;
-        var disputeDefinitions = (rules?.Disputes ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var countryDisputes = security.Disputes.Where(dispute => dispute.SideA == country.Id || dispute.SideB == country.Id).ToArray();
-        var modeled = disputeDefinitions.Values.Where(dispute => dispute.Modeled).Select(dispute => dispute.Id).ToHashSet(StringComparer.Ordinal);
+        var modeled = (rules?.Disputes ?? []).Where(dispute => dispute.Modeled).Select(dispute => dispute.Id).ToHashSet(StringComparer.Ordinal);
         var liveRelationships = BilateralDiplomacy.IndexDisputes(countryDisputes, modeled);
         var openingRelationships = rules?.OpeningRelationships?.TryGetValue(country.Id, out var opening) == true
             ? opening.ToDictionary(item => item.PartnerId, StringComparer.Ordinal) : null;
@@ -371,6 +368,12 @@ internal static class SecurityViews
                 FromPartner = current.FromSecond
             };
         });
+        if (view == "relationships")
+            return Results.Ok(new { run.World.Date, run.World.Revision, CountryId = country.Id, Relationships = relationships });
+
+        var regionNames = runner.Scenario.Countries.SelectMany(item => item.Regions)
+            .ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
+        var disputeDefinitions = (rules?.Disputes ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var relations = countryDisputes.Select(dispute =>
         {
             var first = dispute.SideA == country.Id;

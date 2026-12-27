@@ -46,10 +46,12 @@ async function chooseAdditionalSection(scope, name) {
 
 test('finds both directions of opening diplomacy for every country', async ({ page, request }) => {
   const world = '/api/v1/worlds/world-2000'
-  const [snapshot, diplomacy] = await Promise.all([
+  const [snapshot, diplomacy, atlas] = await Promise.all([
     request.get(world + '?date=2000-01-01').then(response => response.json()),
     request.get(world + '/security?territory=CZE&date=2000-01-01').then(response => response.json()),
+    request.get(world + '/security?territory=CZE&date=2000-01-01&view=relationships').then(response => response.json()),
   ])
+  expect(atlas).toEqual({ date: diplomacy.date, revision: diplomacy.revision, countryId: 'CZE', relationships: diplomacy.relationships })
   expect(diplomacy.relationships).toHaveLength(snapshot.countries.length - 1)
   expect(diplomacy.relationships).toContainEqual({ countryId: 'SVK', country: 'Slovakia', towardPartner: 74, fromPartner: 77 })
   expect(diplomacy.relationships).toContainEqual(expect.objectContaining({ countryId: 'NZL' }))

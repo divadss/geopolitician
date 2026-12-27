@@ -95,10 +95,10 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     if (lens.value !== 'relations' || !selected.value || scenario.value !== 'world-2000') return
     const controller = new AbortController()
     clean(() => controller.abort())
-    const query = new URLSearchParams({ territory:selected.value })
+    const query = new URLSearchParams({ territory: selected.value, view: 'relationships' })
     if (date.value) query.set('date', date.value)
     try {
-      const data = await request<SecurityProfile>('/world-2000/security?' + query, { signal: controller.signal })
+      const data = await request<Pick<SecurityProfile, 'relationships'>>('/world-2000/security?' + query, { signal: controller.signal })
       if (!controller.signal.aborted) ties.value = data.relationships
     } catch { if (!controller.signal.aborted) ties.value = [] }
   })
