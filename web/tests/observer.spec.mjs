@@ -2691,6 +2691,35 @@ test('names the shared district without assigning its seats twice', async ({ pag
   await expectNoDataSources(details)
 })
 
+test('shows the Dublin district sizes with regional first preferences', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=IRL-5574/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const state = snapshot.countries.find(c => c.id === 'IRL')
+    const region = state.regions.find(r => r.id === 'IRL-5574')
+    region.ballot = {
+      eligible: 760000, turnout: 515000, districtSizes: [4, 3, 4, 4, 3, 3, 5, 5, 4, 4, 3, 5],
+      allocation: 'First preferences are shown here. Each district transfers surplus votes and preferences from eliminated candidates.',
+      groups: [{ affiliation: 'Independent', votes: 48000, seats: 4 }],
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByLabel('Explore country').selectOption('IRL')
+  const region = page.getByLabel('Explore region')
+  await region.selectOption('IRL-5574')
+  await expect(region.locator('option:checked')).toContainText('Dublin')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const details = page.locator('details.assembly').filter({ hasText: 'Regional ballots' })
+  await expect(details.getByText('Seats in each district')).toBeVisible()
+  await expect(details).toContainText('4 · 3 · 4 · 4 · 3 · 3 · 5 · 5 · 4 · 4 · 3 · 5')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await expect.poll(() => details.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
+  await expectNoDataSources(details)
+})
+
 test('keeps the legal majority while district seats await a supplementary election', async ({ page }) => {
   await useBasemapOnly(page)
   await page.goto('/')

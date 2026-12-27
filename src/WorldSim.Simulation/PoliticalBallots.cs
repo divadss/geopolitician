@@ -67,11 +67,11 @@ internal static partial class PoliticalBallots
         return result;
     }
 
-    internal static (System.Collections.Frozen.FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
+    internal static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Count(
         CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial) =>
         Count(definition, chamber, life, poll, partial, 0, out _);
 
-    internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
+    internal static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Count(
         CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial,
         long residentsAbroad, out NonresidentTally? external)
     {
@@ -98,6 +98,10 @@ internal static partial class PoliticalBallots
                 chamber.Election == definition.Assembly?.Opening.Date))
                 return NonresidentVoting.Count(definition, nonresident, poll, NonresidentVoting.Ballots(life),
                     system.Threshold, RegionalLists.Partners(life), residentsAbroad, out external);
+            if (map.Transferable is { } preference &&
+                PreferenceBoundaries.For(definition, life, preference, size) is { } districts)
+                return TransferableVoting.Count(life, parties, chamber, districts,
+                    definition.Charter?.Representation?.MajorityCorrection == true, poll);
             if (map.National is { } national && national.Applies(system, size))
                 return NationalTickets.Count(definition.Assembly!, chamber, life, parties, national, poll);
             if (map.Mixed is { } mixed && mixed.Applies(system, regions, size))

@@ -4346,6 +4346,8 @@
   "Separate executive": "Samostatná výkonná moc",
   "National allocation from regional votes": "Celostátní rozdělení podle hlasů v regionech",
   "Regional plurality vote": "Většinová volba v regionu",
+  "First preferences are shown here. Each district transfers surplus votes and preferences from eliminated candidates.": "Tabulka ukazuje první preference. V každém obvodu se podle dalších preferencí přenášejí přebytečné hlasy i hlasy vyřazených kandidátů.",
+  "Seats in each district": "Mandáty v jednotlivých obvodech",
   "Regional proportional vote": "Poměrná volba v regionu",
   "International": "Zahraničí",
   "Other": "Ostatní",
