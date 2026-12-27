@@ -43,10 +43,10 @@ public sealed partial class WorldIntegrationTests
         var force = security.Defense.First(f => f.Composition != null);
         var forecast = cached ? new MarchBoard.Forecast() : null;
         var lift = new OverseasLift("port", "dock", 20, 100, 1) { Onward = [region], AdvancedOn = last };
-        MovementDay Road(OverseasLift journey)
+        MovementDay Road(OverseasLift journey, DateOnly? suppressed = null, DateOnly? rest = null)
         {
             var group = new ArmyFormation("column", region, MilitaryBranch.Land, 80,
-                Mission: new("front", region, true, journey));
+                Mission: new("front", region, true, journey)) { SuppressedUntil = suppressed, RestUntil = rest };
             var army = force with { Composition = force.Composition! with { Formations = [group] } };
             var day = new MovementDay(Scenario, security with { Defense = [army] }, governments, date, null, null);
             day.BeginMarches(world.Regions, forecast);
@@ -64,6 +64,11 @@ public sealed partial class WorldIntegrationTests
 
         var delayedCargo = lift with { Remaining = 0, Freight = new("dock", null, 20, 1) { RoadProgress = .25 } };
         Assert.Equal(capacity - 15, Road(delayedCargo).Marches!.Available(region), 6);
+        Assert.Equal(capacity - 15, Road(delayedCargo with { Remaining = 1 }, date).Marches!.Available(region), 6);
+        Assert.Equal(capacity, Road(lift, date).Marches!.Available(region));
+        Assert.Equal(capacity, Road(lift with { Approach = [region] }, date).Marches!.Available(region));
+        Assert.Equal(capacity, Road(lift, rest: date.AddDays(1)).Marches!.Available(region));
+        Assert.Equal(capacity - 100, Road(lift, date.AddDays(-1), date).Marches!.Available(region), 6);
         Assert.Equal(capacity, Road(lift with { AdvancedOn = last.AddDays(1) }).Marches!.Available(region));
         Assert.Equal(capacity, Road(lift with { Remaining = 2 }).Marches!.Available(region));
         Assert.Equal(capacity, Road(lift with { Loaded = 99 }).Marches!.Available(region));
@@ -467,6 +472,7 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(rosterAfter, g => g.Mission?.Lift?.Terminal.StartsWith("00-away-", StringComparison.Ordinal) == true);
 
         var usedRoad = false;
+        var checkedSuppression = false;
         var aheadOfEquipment = false;
         var hiredShipping = false;
         for (var i = 0; i < 60; i++)
@@ -489,6 +495,20 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal("port", flight.Freight.ReceivingTerminal);
             Assert.Equal(hub, flight.Onward!.Value[0]);
             usedRoad |= day.Marches!.Occupied(road) > 0;
+            if (!checkedSuppression && flight.Approach == null && flight.RoadRegion != null)
+            {
+                var tomorrow = new MovementDay(scenario, active, governments, day.Date.AddDays(1), null, null);
+                tomorrow.BeginMarches(world.Regions);
+                var stopped = column with { SuppressedUntil = tomorrow.Date };
+                var before = force with { Composition = force.Composition! with { Formations = roster.Replace(column, stopped) } };
+                var after = calendar.Move(before, [], tomorrow, policy, true, tomorrow.Date,
+                    ImmutableArray.CreateBuilder<WorldEvent>(), [request]);
+                var held = ArmyFormations.For(after.Composition!).Single(g => g.Id == column.Id).Mission!.Lift!;
+                Assert.False(held.Returning);
+                Assert.Equal(flight.Remaining, held.Remaining);
+                Assert.Equal(flight.RoadProgress, held.RoadProgress);
+                checkedSuppression = true;
+            }
             if (!aheadOfEquipment && flight.Arrived && !flight.Equipped)
             {
                 aheadOfEquipment = true;
@@ -516,6 +536,7 @@ public sealed partial class WorldIntegrationTests
             }
             if (!flight.Equipped) continue;
             Assert.True(usedRoad);
+            Assert.True(checkedSuppression);
             Assert.True(aheadOfEquipment);
             Assert.True(hiredShipping);
             var recall = new MovementDay(scenario, revoked, governments, day.Date.AddDays(1), null, null);

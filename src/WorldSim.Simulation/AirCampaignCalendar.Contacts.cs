@@ -104,8 +104,11 @@ internal sealed partial class AirCampaignCalendar
                 if (!assigned || lift.Returning) continue;
                 if (lift.Arrived && lift.LandingBattle != null)
                     yield return At(lift.Landing != null ? StrikeTarget.Landing : StrikeTarget.FieldArmy, mission.RegionId, g.Id);
-                else if (lift.Mode == "port" && lift.Approach == null &&
-                    lift.Loaded >= g.Personnel + (lift.Freight == null ? lift.Cargo : 0) &&
+                else if (lift.RoadRegion is { } surface)
+                    yield return At(StrikeTarget.Column, surface, g.Id);
+                else if (!lift.Arrived && lift.Loaded < lift.RequiredLoad(g.Personnel))
+                    yield return At(StrikeTarget.Assembly, _terminals.GetValueOrDefault(lift.Terminal)?.RegionId ?? g.RegionId, g.Id);
+                else if (lift.Mode == "port" && lift.Loaded >= lift.RequiredLoad(g.Personnel) &&
                     (lift.Onward == null || lift.Remaining > lift.Onward.Value.Length))
                 {
                     var road = lift.Onward?.Length ?? 0;
@@ -116,8 +119,6 @@ internal sealed partial class AirCampaignCalendar
                     offshore |= position.To == coast && position.Progress == 1;
                     yield return At(StrikeTarget.Transport, position.To, g.Id) with { Position = position };
                 }
-                else if (lift.Loaded == 0 && lift.Approach == null)
-                    yield return At(StrikeTarget.Assembly, g.RegionId, g.Id);
                 continue;
             }
             if (!assigned && !InArea(g.RegionId) &&

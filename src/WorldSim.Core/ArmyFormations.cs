@@ -69,6 +69,14 @@ public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int L
     // One entry per surface travel day, starting at the receiving hub.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<string>? Onward { get; init; }
+    // The approach shrinks as it is marched. The receiving road keeps its
+    // full itinerary and shares the voyage's countdown.
+    [JsonIgnore]
+    public string? RoadRegion => Returning ? null : Approach is { Length: > 0 } road ? road[0] :
+        Remaining > 0 && Onward is { } onward && Remaining <= onward.Length ? onward[^Remaining] : null;
+
+    public int RequiredLoad(int personnel) => personnel + (Freight == null ? Cargo : 0);
+
     // Fraction of the current road stage already moved. Troops and their
     // separate equipment convoy can be on different stages on the same day.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

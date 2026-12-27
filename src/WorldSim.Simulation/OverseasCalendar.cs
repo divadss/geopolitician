@@ -614,7 +614,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 (request.PortBattle == null || request.Site is { } siteOfLanding &&
                     (!request.Initiators.Contains(id) || day.Controllers.GetValueOrDefault(siteOfLanding.Region) == id &&
                         !day.Severed(id).Contains(siteOfLanding.Region) && !day.Blocked(siteOfLanding.Region))) &&
-                (lift.Loaded >= group.Personnel + (lift.Freight == null ? lift.Cargo : 0) ||
+                (lift.Loaded >= lift.RequiredLoad(group.Personnel) ||
                     _terminals.TryGetValue(lift.Terminal, out var embark) && Origin(embark)) &&
                 (lift.Approach == null || OpenRoad(lift.Approach.Value, 0, id, day, lift.LandingBattle)) &&
                 Reception(id, request, lift, day) &&
@@ -638,8 +638,12 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             }
             var campaign = request!;
             var assaultSite = surf.TryGetValue(campaign.Id, out var shore);
+            // The column regroups on land. Ships already at sea and separately
+            // booked equipment can still make progress while its troops recover.
+            var regrouping = StrikeOperations.RestingOrSuppressed(group, date);
             if (lift.Approach is { Length: > 0 } approach)
             {
+                if (regrouping) continue;
                 var (remaining, progress) = AdvanceTransfer(approach.Length, approach, group.Personnel + lift.Cargo, day,
                     lift.RoadProgress, lift.AdvancedOn ?? lift.OrderedOn);
                 if (remaining < approach.Length || progress > lift.RoadProgress)
@@ -760,9 +764,10 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             }
             if (lift.Equipped) continue;
             var wasPresent = lift.Arrived;
-            var load = group.Personnel + (lift.Freight == null ? lift.Cargo : 0);
+            var load = lift.RequiredLoad(group.Personnel);
             if (!wasPresent && lift.Loaded < load)
             {
+                if (regrouping) continue;
                 var site = _terminals[lift.Terminal];
                 // Marches can converge after dispatch. Only the column starting
                 // to load claims a hull, and it must wait for partial loads.
@@ -796,7 +801,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 lift = lift with { Unloaded = unloaded, Remaining = unloaded >= group.Personnel ? 0 : 1 };
                 if (lift.Arrived) lift = UnloadCargo(lift, campaign.Site, shore, day);
             }
-            else if (!wasPresent)
+            else if (!wasPresent && (!regrouping || lift.RoadRegion == null))
             {
                 var leg = AdvanceTransfer(lift.Remaining, lift.Onward, load, day,
                     lift.RoadProgress, lift.AdvancedOn ?? lift.OrderedOn);

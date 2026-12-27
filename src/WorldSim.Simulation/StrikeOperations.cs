@@ -6,9 +6,11 @@ internal static class StrikeOperations
 {
     internal static readonly int CombatantCrew = EquipmentMarket.Offers.First(o => o.Type == EquipmentType.SurfaceCombatants).CrewPerUnit;
 
+    internal static bool RestingOrSuppressed(ArmyFormation group, DateOnly date) =>
+        group.RestUntil > date || group.SuppressedUntil >= date;
+
     internal static bool OnDuty(ArmyFormation group, DateOnly date) =>
-        group.Personnel > 0 && group.Mission?.Lift == null && !(group.RestUntil > date) &&
-        !(group.SuppressedUntil >= date) && !(group.DispersedUntil >= date);
+        group.Personnel > 0 && group.Mission?.Lift == null && !RestingOrSuppressed(group, date) && !(group.DispersedUntil >= date);
 
     // RestUntil is the first day back on duty. Air-raid effects include the
     // last indicated day. A second, lighter raid cannot hasten recovery.

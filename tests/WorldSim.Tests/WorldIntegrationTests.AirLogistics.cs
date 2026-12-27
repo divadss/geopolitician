@@ -127,25 +127,52 @@ public sealed partial class WorldIntegrationTests
         { Campaign = new("fleet", "USA", ["RUS"], [], []) { Destination = "US-SC" } };
         var force = world.Security!.Defense.First(f => f.CountryId == "RUS");
         var owners = ArmyFormations.RegionOwners(scenario);
-        CivilTerminal Port(string country) => scenario.CivilTransport!.Terminals.First(t => t.Mode == "port" && owners[t.RegionId] == country);
-        var from = Port("RUS");
-        var to = Port("USA");
-        AirContact? At(int left)
+        CivilTerminal Terminal(string country, string mode) =>
+            scenario.CivilTransport!.Terminals.First(t => t.Mode == mode && owners[t.RegionId] == country);
+        var from = Terminal("RUS", "port");
+        var to = Terminal("USA", "port");
+        var home = owners.First(r => r.Value == "RUS" && r.Key != from.RegionId).Key;
+        var ship = new OverseasLift("port", from.Id, 0, 100, 22)
+        { VoyageDays = 22, ReceivingTerminal = to.Id, Onward = [to.RegionId, "US-SC"] };
+        AirContact? At(OverseasLift journey)
         {
-            var ship = new OverseasLift("port", from.Id, 0, 100, left)
-            { VoyageDays = 22, ReceivingTerminal = to.Id, Onward = [to.RegionId, to.RegionId] };
-            var unit = new ArmyFormation("sailing", from.RegionId, MilitaryBranch.Land, 100,
-                Mission: new(war.Campaign!.Id, "US-SC", false, ship));
+            var unit = new ArmyFormation("sailing", home, MilitaryBranch.Land, 100,
+                Mission: new(war.Campaign!.Id, "US-SC", false, journey));
             var actor = force with { Composition = force.Composition! with { Formations = [unit] } };
-            return planner.Observe(war, actor, world.Date).SingleOrDefault(c => c.Target == StrikeTarget.Transport);
+            return planner.Observe(war, actor, world.Date).SingleOrDefault(c => c.Formation == unit.Id);
         }
-        var departure = At(22)!;
-        var approach = At(3)!;
+        var march = At(ship with { Loaded = 0, Approach = [home, from.RegionId] })!;
+        Assert.Equal((StrikeTarget.Column, home), (march.Target, march.Region));
+        foreach (var people in new[] { 0, 50 })
+        {
+            var loading = At(ship with { Loaded = people })!;
+            Assert.Equal((StrikeTarget.Assembly, from.RegionId), (loading.Target, loading.Region));
+        }
+        var departure = At(ship)!;
+        var approach = At(ship with { Remaining = 3 })!;
+        Assert.Equal(StrikeTarget.Transport, departure.Target);
+        Assert.Equal(StrikeTarget.Transport, approach.Target);
         Assert.Equal(to.RegionId, approach.Region);
         Assert.True(planner.DistanceTo(to.RegionId, departure) > 5 * planner.DistanceTo(to.RegionId, approach));
         Assert.True(planner.DistanceTo(from.RegionId, departure) < planner.DistanceTo(from.RegionId, approach));
         Assert.Equal(departure, JsonSerializer.Deserialize<AirContact>(JsonSerializer.Serialize(departure)));
-        Assert.Null(At(2));
+        var landed = At(ship with { Remaining = 2 })!;
+        Assert.Equal((StrikeTarget.Column, to.RegionId), (landed.Target, landed.Region));
+        Assert.Null(landed.Position);
+        var airport = Terminal("USA", "airport");
+        var origin = Terminal("RUS", "airport");
+        var road = At(ship with
+        {
+            Mode = "airport",
+            Terminal = origin.Id,
+            ReceivingTerminal = airport.Id,
+            Onward = [airport.RegionId, "US-SC"],
+            Remaining = 1,
+            RoadProgress = .5
+        })!;
+        Assert.Equal((StrikeTarget.Column, "US-SC"), (road.Target, road.Region));
+        Assert.Equal(StrikeTarget.FieldArmy, At(ship with { Remaining = 0, LandingBattle = "front" })!.Target);
+        Assert.Null(At(ship with { Remaining = 1, Returning = true }));
     }
 
     [Fact]
