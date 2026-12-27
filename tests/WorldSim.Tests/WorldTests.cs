@@ -644,7 +644,15 @@ public sealed class WorldTests : IDisposable
         var kosovo = Assert.Single(opening.Countries, country => country.Id == "KOS");
         Assert.Equal("UNMIK", definitions["KOS"].Leadership?.Opening.Holder);
         Assert.Null(kosovo.Assembly);
-        var convening = engine.Advance(opening with { Date = new DateOnly(2001, 12, 9) }, false);
+        var eve = new DateOnly(2001, 12, 9);
+        var independent = engine.Advance(opening with { Date = eve }, false);
+        Assert.Null(Assert.Single(independent.Countries, country => country.Id == "KOS").Assembly);
+        Assert.Null(engine.PlayableScenario.Countries.Single(d => d.Id == "KOS").ElectionLaw);
+        Assert.Empty(engine.PlayableScenario.Countries.Single(d => d.Id == "TWN").CompetitiveElections!.Presidency!.Ballots);
+
+        // Only a reference experiment reconstructs the later Kosovo assembly.
+        var reference = new WorldEngine(scenario with { ReferenceExperiment = true });
+        var convening = reference.Advance(reference.Create() with { Date = eve }, false);
         var assembly = Assert.Single(convening.Countries, country => country.Id == "KOS").Assembly;
         Assert.NotNull(assembly);
         Assert.Equal(120, assembly.Seats.Values.Sum());
