@@ -129,9 +129,20 @@ internal sealed partial class AirCampaignCalendar
             internal Report Report;
         }
 
+        private readonly record struct ReportKey(string War, string Enemy, StrikeTarget Target, string Key)
+        {
+            internal ReportKey(AirContact contact, string? war = null) :
+                this(war ?? contact.War, contact.Enemy, contact.Target, ContactKey(contact))
+            { }
+
+            // Most sightings in a batch concern the same war. Only hash the
+            // target and site or unit, but compare all four fields for equality.
+            public override int GetHashCode() => Key.GetHashCode(StringComparison.Ordinal) ^ (int)Target;
+        }
+
         private readonly List<Slot> ranking = new(capacity);
         private readonly Stack<Slot> spare = new(capacity);
-        private readonly Dictionary<(string, string, StrikeTarget, string), Slot> keys = new(capacity);
+        private readonly Dictionary<ReportKey, Slot> keys = new(capacity);
         private double threshold = double.NegativeInfinity;
         private ImmutableArray<AirContact> snapshot;
 
@@ -186,8 +197,7 @@ internal sealed partial class AirCampaignCalendar
 
         private void Include(AirContact contact, string? war, double quality, double score, string source, bool falseReport)
         {
-            var identity = Identity(contact);
-            if (war != null) identity.War = war;
+            var identity = new ReportKey(contact, war);
             ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(keys, identity, out var existing);
             Slot slot;
             if (existing)
@@ -199,8 +209,7 @@ internal sealed partial class AirCampaignCalendar
             else if (ranking.Count == Limit)
             {
                 slot = ranking[^1];
-                var key = Identity(slot.Report.Contact);
-                key.War = slot.Report.War;
+                var key = new ReportKey(slot.Report.Contact, slot.Report.War);
                 // Assign the new key before mutating the dictionary again.
                 known = slot;
                 keys.Remove(key);
@@ -212,10 +221,11 @@ internal sealed partial class AirCampaignCalendar
             // Insert after equal scores, including when a stronger report
             // replaces an earlier one for the same target.
             int low = 0, high = ranking.Count;
+            var items = CollectionsMarshal.AsSpan(ranking);
             while (low < high)
             {
                 var middle = (low + high) / 2;
-                if (ranking[middle].Score.CompareTo(score) >= 0) low = middle + 1;
+                if (items[middle].Score.CompareTo(score) >= 0) low = middle + 1;
                 else high = middle;
             }
             ranking.Insert(low, slot);
@@ -225,7 +235,7 @@ internal sealed partial class AirCampaignCalendar
 
         internal void Remove(AirContact contact)
         {
-            if (!keys.Remove(Identity(contact), out var slot)) return;
+            if (!keys.Remove(new ReportKey(contact), out var slot)) return;
             ranking.Remove(slot);
             slot.Report = default;
             spare.Push(slot);

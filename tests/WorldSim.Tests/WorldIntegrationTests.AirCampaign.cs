@@ -107,6 +107,27 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void SharedSiteNamesStayDistinctAcrossEnemiesAndWars()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var selection = new AirCampaignCalendar.ContactSelection();
+        var port = new AirContact("war", "first", StrikeTarget.Port, "site", null, date, .7, "watch");
+        var other = port with { Enemy = "second" };
+        selection.Offer(port, date);
+        selection.Offer(other, date);
+        selection.Offer(port, date, war: "elsewhere");
+        selection.Offer(port with { Quality = .8 }, date);
+        var reports = selection.Snapshot();
+        Assert.Equal(3, reports.Length);
+        Assert.Equal(port with { Quality = .8 }, reports[0]);
+        Assert.Equal(other, reports[1]);
+        Assert.Equal(port with { War = "elsewhere" }, reports[2]);
+        selection.Remove(reports[2]);
+        selection.Remove(reports[0]);
+        Assert.Equal(other, Assert.Single(selection.Snapshot()));
+    }
+
+    [Fact]
     public void ReusedAirPictureForgetsThePreviousWingWithoutChangingItsReports()
     {
         var date = new DateOnly(2000, 3, 5);
