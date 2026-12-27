@@ -7,6 +7,7 @@ namespace WorldSim.Cli;
 internal sealed class InstitutionAudit
 {
     private readonly CabinetLedger ledger = new();
+    private readonly CivilMandateAudit civil = new();
     internal AuthorityPeriods Periods { get; } = new();
     private readonly Dictionary<string, int> ballots = new();
     private readonly Dictionary<string, int> delays = new();
@@ -142,6 +143,7 @@ internal sealed class InstitutionAudit
             var government = current?.Government;
             Increment(postRevolution, current?.HasState != true || government == null ? "missing" :
                 government.Suspended ? "suspended" : government.Democracy ? "democracy" : "autocracy");
+            if (current?.HasState == true && government != null) civil.ThreeYears(government);
             revolutions.RemoveAt(i);
         }
     }
@@ -149,6 +151,7 @@ internal sealed class InstitutionAudit
     private void Observe(CountryState c, RegimeState g, DateOnly on)
     {
         Increment(exposures, "total");
+        civil.Observe(c, g);
         if (c.Assembly is { Constituent: true } delegates)
         {
             if (!g.Suspended || delegates.Cabinet is { Count: > 0 } || delegates.Pending != null ||
@@ -273,6 +276,7 @@ internal sealed class InstitutionAudit
                 invalidated
             },
             afterThreeYears = postRevolution,
+            participation = civil.Report(),
             pending = revolutions.Count,
             regimes = governments.CountBy(g => g.Level).ToDictionary(),
             forms = governments.CountBy(g => g.Form).ToDictionary(),
