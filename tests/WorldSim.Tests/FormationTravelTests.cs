@@ -676,6 +676,96 @@ public sealed class FormationTravelTests
     }
 
     [Theory]
+    [InlineData("ARV", "LYD-01", MilitaryBranch.Air)]
+    [InlineData("ARV", "LYD-01", MilitaryBranch.Navy)]
+    [InlineData("LYD", "ARV-02", MilitaryBranch.Air)]
+    [InlineData("LYD", "ARV-02", MilitaryBranch.Navy)]
+    public void SupportUsesAnOpenBaseInRangeBeforeMovingCrews(string country, string sector, MilitaryBranch branch)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var date = world.Date.AddDays(1);
+        var a = country + "-01";
+        var b = country + "-02";
+        var network = new FormationNetwork([new(a, b, SeaCrossing: true, FleetOnly: true)], [a, b], [a, b]);
+        var routes = new FormationRoutes(_scenario, network);
+        var (home, near) = routes.Distance(a, sector) > routes.Distance(b, sector) ? (a, b) : (b, a);
+        var range = branch == MilitaryBranch.Air ? 340 : 260;
+        var field = new CivilTerminal("gate", "Gate", branch == MilitaryBranch.Air ? "airport" : "port", near,
+            0, 0, new(10000, 0, 0));
+        var scenario = _scenario with
+        {
+            CivilTransport = _scenario.CivilTransport! with { Terminals = [field] },
+            Security = _scenario.Security! with { TransportRestrictions = [new("shut", "case", field.Id, date, date.AddDays(1), 1)] }
+        };
+        var crew = new ArmyFormation("crew", home, branch, 100);
+        var source = world.Security!.Defense.Single(f => f.CountryId == country);
+        ArmyFormation Assign(double scale, bool closed = false, bool damaged = false)
+        {
+            var force = source with
+            {
+                Composition = source.Composition! with { Formations = [crew] },
+                Bases = damaged ? [new(near, date, .7)] : null,
+                Disruptions = damaged ? [new(near, date, 1, 0)] : null
+            };
+            var state = world.Security with
+            {
+                Defense = [force],
+                Disputes = [],
+                Transport = new([new("shut", closed, date, null)], [])
+            };
+            var day = new MovementDay(scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
+            var result = new FormationDeployments(scenario, network with { DistanceScale = scale })
+                .Advance(force, state, [new("front", sector, country, 1, true, true)], true, date,
+                    ImmutableArray.CreateBuilder<WorldEvent>(), day, null);
+            return Assert.Single(ArmyFormations.For(result.Composition!));
+        }
+
+        var local = Assign(.99 * range / routes.Distance(home, sector));
+        Assert.Equal("front", local.Mission!.BattleId);
+        Assert.Null(local.Movement);
+        var shift = 2 * range / (routes.Distance(home, sector) + routes.Distance(near, sector));
+        Assert.Equal(near, Assign(shift).Movement!.DestinationRegionId);
+        Assert.Null(Assign(shift, closed: true).Mission);
+        Assert.Null(Assign(shift, damaged: true).Mission);
+        Assert.Null(Assign(1.01 * range / routes.Distance(near, sector)).Mission);
+    }
+
+    [Theory]
+    [InlineData(MilitaryBranch.Air)]
+    [InlineData(MilitaryBranch.Navy)]
+    public void BlockedSupportCannotTieUpAFrontIndefinitely(MilitaryBranch branch)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var state = world.Security! with { BufferRegions = ["LYD-01"] };
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var network = new FormationNetwork([new("ARV-01", "LYD-01", SeaCrossing: true, FleetOnly: true)],
+            Airfields: ["ARV-01", "LYD-01"], Ports: ["ARV-01", "LYD-01"]);
+        var travel = new FormationTravel(_scenario, new(_scenario, network));
+        var stations = owners.Keys.ToHashSet();
+        var group = new ArmyFormation("crew", "ARV-01", branch, 120,
+            new("LYD-01", world.Date.AddDays(3), "test", MarchPurpose.Deployment, ["ARV-01", "LYD-01"]),
+            Mission: new("fight", "LYD-02", false));
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        for (var n = 1; n <= DeploymentLogistics.ReinforcementHorizon; n++)
+        {
+            var date = world.Date.AddDays(n);
+            var day = new MovementDay(_scenario, state, countries, date, null, null);
+            var transit = new TransitAccess(day, "ARV", stations, owners, new Dictionary<string, string>(), [], false);
+            group = travel.Advance("ARV", group, group.Movement!, false, stations, transit, day, date, 1, .001,
+                events, out var cost);
+            Assert.Equal(0, cost.Total);
+            Assert.Equal("ARV-01", group.RegionId);
+            Assert.Equal(120, group.Personnel);
+            if (n < DeploymentLogistics.ReinforcementHorizon) Assert.Equal(n, group.Movement!.WaitingDays);
+        }
+        Assert.Null(group.Movement);
+        Assert.Null(group.Mission);
+        Assert.Equal(world.Date.AddDays(DeploymentLogistics.ReinforcementHorizon + 2), group.RestUntil);
+        Assert.Single(events, e => e.Type == "army_move_cancelled");
+    }
+
+    [Theory]
     [InlineData(MarchPurpose.Deployment)]
     [InlineData(MarchPurpose.Transfer)]
     [InlineData(MarchPurpose.Return)]

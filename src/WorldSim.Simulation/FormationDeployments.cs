@@ -176,6 +176,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
         var operations = composition.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
         var budget = Math.Max(0, force.ApprovedMonthlyBudget.GetValueOrDefault() * operations * .1 / DateTime.DaysInMonth(date.Year, date.Month));
         var unitCost = (policy?.DailyCostMillionsPerThousand ?? .0004) / 1000;
+        bool OpenLeg(string from, string to, string method) => _travel.OpenLeg(from, to, method, traffic);
         (string Region, FormationRoute? Route) Alternate(ArmyFormation group) => Bases(group.Branch)
             .Where(region => routes.CanStation(group.Branch, region))
             .OrderBy(region => routes.Distance(group.RegionId, region)).ThenBy(region => region, StringComparer.Ordinal)
@@ -498,7 +499,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     var backup = fields.Where(r => r != g.RegionId && !fronts.Any(f => f.RegionId == r) &&
                         routes.CanStation(MilitaryBranch.Air, r) && StrikeOperations.Availability(force, r, date) >= .85)
                         .OrderBy(r => routes.Distance(g.RegionId, r)).ThenBy(r => r, StringComparer.Ordinal)
-                        .Select(r => (Region: r, Path: routes.Find(g, r, fields, date: date, transit: Access(false).Allowed)))
+                        .Select(r => (Region: r, Path: routes.Find(g, r, fields, date: date, transit: Access(false).Allowed,
+                            open: OpenLeg)))
                         .FirstOrDefault(x => x.Path != null);
                     if (backup.Path == null) continue;
                     groups[i] = Schedule(g with { HomeRegionId = g.Home, Mission = null }, backup.Region, backup.Path, MarchPurpose.Transfer);
@@ -703,13 +705,21 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     else
                     {
                         var sites = Bases(branch);
-                        bases ??= SupportBases(front.RegionId, branch, sites, threatened);
+                        bases ??= SupportBases(front.RegionId, branch, sites, threatened, force, traffic, date);
+                        // A crew already within range can serve this front today.
                         foreach (var (region, distance) in bases)
                         {
-                            if (routes.Find(group, region, sites, date: date, transit: transit) is not { } path) continue;
-                            candidate = new(group, people, region, path, distance);
+                            if (region != group.RegionId) continue;
+                            candidate = new(group, people, region, new(0, [region]), distance);
                             break;
                         }
+                        if (candidate == null && best is not { Route.Days: 0 })
+                            foreach (var (region, distance) in bases)
+                            {
+                                if (routes.Find(group, region, sites, date: date, transit: transit, open: OpenLeg) is not { } path) continue;
+                                candidate = new(group, people, region, path, distance);
+                                break;
+                            }
                     }
                     if (candidate is { } option && option.Route.Days <= DateOnly.MaxValue.DayNumber - date.DayNumber &&
                         (best == null || option.Precedes(best.Value))) best = option;
@@ -812,6 +822,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
     {
         internal bool Precedes(Dispatch other)
         {
+            if ((Route.Days == 0) != (other.Route.Days == 0)) return Route.Days == 0;
             var order = Distance.CompareTo(other.Distance);
             if (order != 0) return order < 0;
             if (Route.Days != other.Route.Days) return Route.Days < other.Route.Days;
@@ -821,14 +832,18 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
     }
 
     private List<(string Region, double Distance)> SupportBases(string front, MilitaryBranch branch,
-        HashSet<string> accessible, HashSet<string> threatened)
+        HashSet<string> accessible, HashSet<string> threatened, DefenseState force, MovementDay traffic, DateOnly date)
     {
         var bases = new List<(string Region, double Distance)>();
+        var air = branch == MilitaryBranch.Air;
         foreach (var region in accessible)
         {
             if (!routes.CanStation(branch, region) || threatened.Contains(region)) continue;
             var distance = routes.Distance(region, front);
-            if (distance <= (branch == MilitaryBranch.Air ? 340 : 260)) bases.Add((region, distance));
+            if (distance > (air ? 340 : 260) || !_travel.OpenStation(region, air ? "Air" : "Sea", traffic)) continue;
+            if (air ? StrikeOperations.Availability(force, region, date) <= .62 :
+                force.Disruptions != null && StrikeOperations.Damage(force, region, date).Port >= 1) continue;
+            bases.Add((region, distance));
         }
         bases.Sort(static (a, b) =>
         {

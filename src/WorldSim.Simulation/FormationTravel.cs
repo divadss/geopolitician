@@ -77,6 +77,12 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         return best;
     }
 
+    internal bool OpenStation(string region, string method, MovementDay day) =>
+        !day.Blocked(region) && day.Open(Terminal(region, method, day));
+
+    internal bool OpenLeg(string from, string to, string method, MovementDay day) =>
+        OpenStation(to, method, day) && day.Open(Terminal(from, method, day));
+
     public ArmyFormation Advance(string country, ArmyFormation group, FormationMovement movement, bool forward,
         HashSet<string> stations, TransitAccess transit, MovementDay day, DateOnly date, double allowance, double unitCost,
         ImmutableArray<WorldEvent>.Builder events, out MovementCosts spent, CorridorIndex? corridors = null)
@@ -114,7 +120,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         bool Open(string from, string to, string method) =>
             (!staged || owners.GetValueOrDefault(to) == country &&
                 day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) &&
-                !day.Blocked(to) && day.Open(Terminal(from, method, day)) && day.Open(Terminal(to, method, day));
+                OpenLeg(from, to, method, day);
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;
         bool certified = accessible && !staged && group.Branch == MilitaryBranch.Land &&
             corridors?.Covers(routes, group, path, index, stations, day) == true;
@@ -157,7 +163,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 // a full reinforcement window. A return must still be routed
                 // from the last confirmed location. Player transfers wait.
                 if (denied >= DeploymentLogistics.ReinforcementHorizon && movement.Purpose == MarchPurpose.Deployment &&
-                    group is { Branch: MilitaryBranch.Land, Mission: { Lift: null } })
+                    group.Mission is { Lift: null })
                 {
                     var rest = Later(2);
                     return ArmyFormationOperations.Complete(country, group, movement, false, date, events,
