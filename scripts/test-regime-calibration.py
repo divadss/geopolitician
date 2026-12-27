@@ -56,6 +56,39 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "annual"):
             audit.check_levels(7, [first, second | {"crossingCountries": 0}], 2)
 
+    @staticmethod
+    def interventions():
+        return {"year": 2000, "levels": {"X": 1}, "institutions": {
+            "interventionYear": {"year": 2000, "months": {"X": 2050, "Y": 256}, "attempts": {"X": 1, "Y": 1},
+                                 "transfers": {"Y": 1}},
+            "interventions": {"months": {"none": 3}, "attempts": {"none": 2}, "transfers": {"none": 1}},
+            "exposures": {"total": 3}}}
+
+    def test_paired_events_exclude_partial_years_and_unmatched_countries_only_where_unobserved(self):
+        observed = {"X": {24000: [True], 24001: [False, True], 24005: [True], 24011: [False], 24313: [False]},
+                    "Y": {24008: [True]}}
+        first = self.interventions()
+        last = self.interventions()
+        last["year"] = last["institutions"]["interventionYear"]["year"] = 2026
+        last["institutions"]["interventions"] = {"months": {"none": 6}, "attempts": {"none": 4},
+                                                  "transfers": {"none": 2}}
+        last["institutions"]["exposures"]["total"] = 6
+        self.assertEqual(audit.paired_interventions([first, last], {"X"}, observed), (1, 2, 1, 0, 3, 1, 1, 1))
+
+    def test_paired_events_reject_incomplete_or_corrupt_observations(self):
+        for patch in ({"months": {"X": 2049, "Y": 256}}, {"months": {"X": 6, "Y": 256}},
+                      {"months": {"X": 2050}}, {"months": {"X": 6146, "Y": 256}}, {"year": 2001},
+                      {"attempts": {"Y": 2}}, {"attempts": {"X": True, "Y": 1}}, {"transfers": {"X": -1}},
+                      {"attempts": {"X": 0, "Y": 1}}, {"attempts": {"X": 1, "Z": 1}}):
+            row = self.interventions()
+            row["institutions"]["interventionYear"].update(patch)
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                audit.paired_interventions([row], {"X"}, {})
+        row = self.interventions()
+        row["institutions"]["exposures"]["total"] += 1
+        with self.assertRaisesRegex(ValueError, "exposure"):
+            audit.paired_interventions([row], {"X"}, {})
+
     def test_intervention_actors_are_disjoint_and_include_security_attempts(self):
         report = {"attempts": {"Command": 3, "Dissidents": 2, "Security": 1},
                   "transfers": {"Command": 2, "Security": 1}}
@@ -68,6 +101,16 @@ class RegimeAudit(unittest.TestCase):
     def test_historical_totals_are_frozen_in_2025(self):
         [(seed, historical, last)] = self.read()
         self.assertEqual((seed, historical["changes"], last["year"]), (71, 25, 2026))
+
+    def test_common_cutoff_selects_same_snapshot_without_copying_or_inventing_years(self):
+        self.read()
+        [(seed, historical, last)] = audit.read_series([self.file], 170, through=2025)
+        self.assertEqual((seed, historical["year"], last["year"]), (71, 2025, 2025))
+        [(_, series)] = audit.read_series([self.file], 170, yearly=True, through=2025)
+        self.assertEqual(series, self.series[:-1])
+        for year in (2024, 2027):
+            with self.assertRaisesRegex(ValueError, "Comparison year"):
+                list(audit.read_series([self.file], 170, through=year))
 
     def test_separates_forced_takeovers_from_normal_turnover(self):
         for row in self.series:
@@ -183,6 +226,24 @@ class RegimeAudit(unittest.TestCase):
             "competitive": {"months": 90, "changed": 2, "aboveFive": 3, "mean": 1.52, "max": 7.03},
             "restricted": {"months": 0, "changed": 0, "aboveFive": 0, "mean": None, "max": None}}
         return row
+
+    def test_before_election_weights_reconcile_with_actual_election_days(self):
+        row = self.mandate_row()
+        row["institutions"]["ballots"]["general_election"] = 6
+        record = row["institutions"]["participation"]
+        self.assertNotIn("beforeElection.outsideContest", audit.institution_metrics(row))
+        record["atElection"] = {
+            "outsideContest": 1,
+            "competitive": {"contests": 3, "changed": 0, "aboveFive": 0, "mean": 0.02, "max": 0.06},
+            "restricted": {"contests": 2, "changed": 1, "aboveFive": 1, "mean": 5.02, "max": 9.02}}
+        scores = audit.institution_metrics(row)
+        self.assertEqual(scores["beforeElection.restricted.changed"], 1)
+        self.assertEqual(scores["beforeElection.competitive.contests"], 3)
+        self.assertEqual(scores["certification.competitive.months"], 90)
+        for total in (0, 2, -1):
+            with self.subTest(outside=total), self.assertRaises(ValueError):
+                record["atElection"]["outsideContest"] = total
+                audit.institution_metrics(row)
 
     def test_mandate_audit_keeps_months_apart_from_three_year_outcomes(self):
         scores = audit.institution_metrics(self.mandate_row())

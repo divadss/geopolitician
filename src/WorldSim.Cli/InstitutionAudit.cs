@@ -8,6 +8,7 @@ internal sealed class InstitutionAudit
 {
     private readonly CabinetLedger ledger = new();
     private readonly CivilMandateAudit civil = new();
+    private readonly InterventionPanel panel = new();
     internal AuthorityPeriods Periods { get; } = new();
     private readonly Dictionary<string, int> ballots = new();
     private readonly Dictionary<string, int> delays = new();
@@ -48,7 +49,7 @@ internal sealed class InstitutionAudit
     private static void Increment(Dictionary<string, int> counts, string key, int delta = 1) =>
         counts[key] = counts.GetValueOrDefault(key) + delta;
 
-    public void Day(WorldState world)
+    public void Day(WorldState before, WorldState world)
     {
         ledger.Observe(world);
         foreach (var e in world.Events)
@@ -62,6 +63,9 @@ internal sealed class InstitutionAudit
                     Increment(ballots, "censureRejected");
                     break;
                 case "general_election":
+                    Increment(ballots, e.Type);
+                    civil.BeforeBallot(before.Countries.FirstOrDefault(c => c.Id == e.CountryId), e.Date);
+                    break;
                 case "constitutional_poll":
                 case "constitutional_presidency":
                 case "legislature_convened":
@@ -172,6 +176,7 @@ internal sealed class InstitutionAudit
         // On a ballot day the live ledger has already advanced one place.
         var memory = g.InterventionAttempts;
         var active = memory?.Latest == on;
+        panel.Observe(c.Id, on, active, g.LastCoup == on);
         var prior = active ? memory?.Previous : memory?.Latest;
         var age = prior is { } last ? (on.Year - last.Year) * 12 + on.Month - last.Month : int.MaxValue;
         var interval = age switch
@@ -195,7 +200,6 @@ internal sealed class InstitutionAudit
         }
         if (g.LastCoup == on)
         {
-            if (!active) throw new InvalidDataException($"Missing intervention ledger for {c.Id} on {on}");
             Increment(takeovers, interval);
             Increment(priorTakeovers, count);
             Increment(transfersByOrigin, memory!.Value.Origin.ToString());
@@ -265,6 +269,7 @@ internal sealed class InstitutionAudit
             exposures,
             interventions = new { months = interventionMonths, attempts, transfers = takeovers },
             priorAttempts = new { months = priorMonths, attempts = priorAttempts, transfers = priorTakeovers },
+            interventionYear = panel.Report(),
             byOrigin = new { attempts = origins, transfers = transfersByOrigin },
             transitions = regimeMoves,
             recurring = levelChanges.Where(kv => kv.Value >= 3).ToDictionary(),
@@ -297,4 +302,34 @@ internal sealed class InstitutionAudit
             }
         };
     }
+}
+
+// Preserve actual country-month coverage, including partial years and changes in statehood.
+internal sealed class InterventionPanel
+{
+    private int year;
+    private Dictionary<string, int> months = new(StringComparer.Ordinal);
+    private Dictionary<string, int> attempts = new(StringComparer.Ordinal);
+    private Dictionary<string, int> transfers = new(StringComparer.Ordinal);
+
+    public void Observe(string id, DateOnly on, bool attempted, bool seized)
+    {
+        if (seized && !attempted) throw new InvalidDataException($"Missing intervention ledger for {id} on {on}");
+        if (year != on.Year)
+        {
+            if (year > on.Year) throw new InvalidDataException("Intervention observations out of order");
+            year = on.Year;
+            months = new(StringComparer.Ordinal);
+            attempts = new(StringComparer.Ordinal);
+            transfers = new(StringComparer.Ordinal);
+        }
+        var bit = 1 << (on.Month - 1);
+        var previous = months.GetValueOrDefault(id);
+        if ((previous & bit) != 0) throw new InvalidDataException($"Duplicate observation for {id} on {on}");
+        months[id] = previous | bit;
+        if (attempted) attempts[id] = attempts.GetValueOrDefault(id) + 1;
+        if (seized) transfers[id] = transfers.GetValueOrDefault(id) + 1;
+    }
+
+    public object Report() => new { year, months, attempts, transfers };
 }

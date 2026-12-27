@@ -51,8 +51,9 @@ internal static class RegimeAudit
             var losses = 0;
             while (world.Date < through)
             {
+                var previous = world;
                 world = engine.Advance(world, true);
-                metrics.Day(world);
+                metrics.Day(previous, world);
                 if (world.Date.Day != 1)
                 {
                     if (world.Date is { Month: 12, Day: 31 }) Publish();
