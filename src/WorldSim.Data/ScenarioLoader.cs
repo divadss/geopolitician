@@ -256,8 +256,24 @@ public static class ScenarioLoader
         }
     }
 
+    private static void ValidatePollingCalendar(OpeningPoll? notice, PollingWindow? window, DateOnly start,
+        bool executive)
+    {
+        if (notice is { } call && (call.KnownBy == default || call.KnownBy > start ||
+            call.Vote <= start || call.Vote.Year >= 9999 || !IsHistoricalSource(call.Source) ||
+            call.Inauguration is { } ceremony && (!executive || ceremony <= call.Vote ||
+            ceremony.DayNumber - call.Vote.DayNumber > 365 || ceremony is { Month: 2, Day: 29 })))
+            throw new InvalidDataException("A call to the polls requires an opening record and a valid future poll.");
+        if (window is { } rule && (!Enum.IsDefined(rule.Weekday) || rule.OffsetDays is < -180 or > 180 ||
+            rule.Month.HasValue != rule.Day.HasValue || rule.Month is < 1 or > 12 ||
+            rule.Month is int month && (rule.Day < 1 || rule.Day > DateTime.DaysInMonth(2001, month)) ||
+            !IsHistoricalSource(rule.Source)))
+            throw new InvalidDataException("An expiry-based election window requires a weekday, term anchor and source.");
+    }
+
     private static void ValidateElectionLaw(ElectionLaw law, DateOnly start, DateOnly? convening)
     {
+        ValidatePollingCalendar(law.Notice, law.Window, start, false);
         var activeFrom = convening ?? start;
         var validPreviousPoll = convening.HasValue
             ? law.PreviousElection >= start && law.PreviousElection <= activeFrom
@@ -403,6 +419,9 @@ public static class ScenarioLoader
 
     private static void ValidateExecutiveElectionLaw(ExecutiveElectionLaw law, DateOnly start)
     {
+        ValidatePollingCalendar(law.Notice, law.Window, start, true);
+        if (law.PollingMonth is < 1 or > 12 || law.Notice != null && (law.OpeningRunoff != null || law.Transfer != null))
+            throw new InvalidDataException("Invalid presidential calendar or conflicting opening mandate.");
         law.Voting?.Validate(law.RunoffDelayDays);
         if (law.Transfer is { } transfer && (law.OpeningRunoff != null || transfer.Poll >= start ||
                 transfer.Poll <= law.OpeningOfficeholder?.TermStarted || transfer.Transition is not { Winner: { } incoming } ||

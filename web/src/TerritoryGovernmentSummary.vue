@@ -93,7 +93,8 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
             <dd>{{ country.election.termIsMaximum ? t('Up to') + ' ' : '' }}{{ durationLabel(country.election.termYears, 'year') }}</dd>
           </div>
           <div v-if="country.election.nextElection">
-            <dt>{{ country.election.rerun ? 'Legislative election rerun' : country.election.earlyElection ? 'Early legislative election' : 'Next legislative election' }}</dt>
+            <dt>{{ country.election.rerun ? 'Legislative election rerun' : country.election.earlyElection ? 'Early legislative election'
+              : country.election.termIsMaximum && !country.election.recordedPollingDate ? 'Regular legislative election' : 'Next legislative election' }}</dt>
             <dd>{{ displayDate(country.election.nextElection) }}</dd>
           </div>
           <div v-if="country.election.winner">

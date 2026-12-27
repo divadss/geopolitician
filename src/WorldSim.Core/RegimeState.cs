@@ -113,7 +113,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;
-    public bool Monarchy => Form is "Monarchy" or "Constitutional monarchy" or "Principality" or "Co-principality" or "Elective monarchy";
+    public bool Monarchy => Charter != null ? Charter.Crown != null :
+        Form is "Monarchy" or "Constitutional monarchy" or "Principality" or "Co-principality" or "Grand duchy" or "Elective monarchy";
     public static double Index(PoliticalAxes a) => .50 * a.Competition + .28 * a.CivilLiberties + .22 * a.ExecutiveChecks;
 
     public static string Classification(CountryDefinition country, InstitutionState? state)

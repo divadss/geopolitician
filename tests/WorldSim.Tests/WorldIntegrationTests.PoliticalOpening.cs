@@ -111,7 +111,7 @@ public sealed partial class WorldIntegrationTests
     [Theory]
     [InlineData("HRV")]
     [InlineData("DMA")]
-    public void AutonomousCalendarJanuaryElectionIgnoresRecordedSeatsAndCabinet(string id)
+    public void AutonomousCalendarFirstAssemblyPollIgnoresRecordedSeatsAndCabinet(string id)
     {
         var engine = new WorldEngine(Scenario);
         var world = engine.Create();

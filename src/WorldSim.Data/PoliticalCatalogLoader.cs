@@ -145,7 +145,11 @@ internal static class PoliticalCatalogLoader
             return new(baseline.Chamber, schedule.TermYears, baseline.PreviousPoll, baseline.FirstPoll,
                 schedule.PollingWeekday, schedule.PollingWeek, baseline.TermSource, baseline.ElectionSource,
                 Amendments: baseline.Amendments, FormsGovernment: schedule.FormsGovernment, PollingMonth: schedule.PollingMonth, TermIsMaximum: schedule.TermIsMaximum,
-                SharedSchedule: schedule, HasObservedFirstPoll: baseline.HasObservedFirstPoll);
+                SharedSchedule: schedule, HasObservedFirstPoll: baseline.HasObservedFirstPoll)
+            {
+                Notice = baseline.Notice,
+                Window = baseline.Window
+            };
         }
         if (catalog.NoOpeningLegislatures?.Contains(country.Id, StringComparer.Ordinal) == true) return null;
 
@@ -214,7 +218,8 @@ internal static class PoliticalCatalogLoader
         string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null,
         string? ConstitutionsFile = null, string? AuthorityFile = null, string? PresidentialTermsFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
-        string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
+        string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null,
+        OpeningPoll? Notice = null, PollingWindow? Window = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);
     private sealed record Roster(string? OpeningPartyId, Dictionary<int, Candidacy[]> Ballots);
     private sealed record Candidacy(string PartyId, string? Name = null, int Weight = 1);

@@ -364,14 +364,27 @@ internal static class ElectionCalendar
             (change.AppliesToSittingTerm || change.PollingMonth.HasValue || change.EffectiveDate <= cycle.LastElection)) != true
             ? law.NextObservedPoll(cycle.LastElection) : null;
 
-    private static DateOnly ProjectRegularPoll(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn)
+    internal static DateOnly ProjectRegularPoll(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn)
     {
         var reform = law.Amendments?.LastOrDefault(change => change.EffectiveDate <= knownOn && change.PollingMonth.HasValue);
         var month = reform?.PollingMonth ?? law.PollingMonth;
+        if (month == null && law.Window is { } window)
+            return FromExpiry(cycle.LastElection, cycle.TermYears, window);
         return law.SharedSchedule is not null && month is null
             ? AddYears(cycle.LastElection, cycle.TermYears)
             : ProjectPolling(cycle.LastElection.Year + cycle.TermYears, month ?? law.FirstElection.Month,
                 law.PollingWeekday, reform?.PollingWeek ?? law.PollingWeek, law.PollingStartDay);
+    }
+
+    internal static DateOnly FromExpiry(DateOnly previous, int years, PollingWindow window)
+    {
+        var expiry = AddYears(previous, years);
+        if (expiry == DateOnly.MaxValue) return expiry;
+        if (window.Month is { } month && window.Day is { } day)
+            expiry = new(expiry.Year, month, day);
+        var first = Math.Clamp(expiry.DayNumber + window.OffsetDays, 0, DateOnly.MaxValue.DayNumber);
+        var delta = ((int)window.Weekday - (int)DateOnly.FromDayNumber(first).DayOfWeek + 7) % 7;
+        return DateOnly.FromDayNumber(Math.Min(first + delta, DateOnly.MaxValue.DayNumber));
     }
 
     internal static DateOnly ProjectPolling(int year, int month, DayOfWeek weekday, int week, int startDay)
