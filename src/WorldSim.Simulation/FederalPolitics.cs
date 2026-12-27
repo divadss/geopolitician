@@ -64,7 +64,8 @@ internal static class FederalPolitics
             BudgetRounds = prior?.BudgetRounds ?? 0,
             HouseBudgetVotes = prior?.HouseBudgetVotes,
             SenateBudgetVotes = prior?.SenateBudgetVotes,
-            Primaries = prior?.Primaries
+            Primaries = prior?.Primaries,
+            PrimaryMonth = prior?.PrimaryMonth
         };
         var cycle = country.ExecutiveCycle;
         if (cycle == null || country.Institutions?.Government?.Suspended == true) return result;
@@ -99,22 +100,27 @@ internal static class FederalPolitics
             var temporary = RandomEventCalendar.Sample(seed, date, "interim-budget", country.Id) < .84 - stress + pressure / 3;
             result = Budget(result, house, occupied, senate, signed, temporary);
         }
-        // Keep the documented opening ballot. Subsequent contests accumulate
-        // district-weighted state delegations between February and June.
+        // The live first contest needs nominations too. Only an explicit
+        // opening ballot in the reference experiment can skip this round.
         if (definition.Assembly?.Map?.Federal is not { } plan || definition.ExecutiveElectionLaw is not { } law ||
             (country.Institutions?.Government?.Charter ?? definition.Charter)?.Head != HeadSelection.Electors ||
-            date.Year <= law.FirstElection.Year ||
-            cycle.NextElection.Year != date.Year || date.Month is < 2 or > 6) return result;
+            cycle.NextElection.Year != date.Year || date.Month is < 2 or > 6 ||
+            cycle.NextElection == law.FirstElection &&
+                definition.CompetitiveElections?.Presidency?.Ballots.ContainsKey(date.Year) == true ||
+            result.PrimaryMonth is { } counted && counted.Year == date.Year && counted.Month >= date.Month) return result;
         var rules = law.RulesFor(cycle.NextElection, cycle.NextElection);
         List<PrimaryCandidate> candidates = [];
-        foreach (var party in parties.Where(p => p.Admitted))
+        for (var j = 0; j < parties.Length; j++)
         {
+            var party = parties[j];
+            if (!party.Admitted || party.Id == country.Institutions?.Government?.SuppressedParty) continue;
             var previous = result.Primaries?.Where(p => p.Party == party.Id).ToArray() ?? [];
             var field = previous.Where(p => p.Year == date.Year).ToList();
             if (field.Count == 0)
             {
                 var incumbent = cycle.Officeholder;
-                if (incumbent.PartyId == party.Id && incumbent.Name is { } name && rules.CanStand(cycle, name))
+                if (!incumbent.Acting && incumbent.PartyId == party.Id && incumbent.Name is { } name &&
+                    rules.CanStand(cycle, name) && ExecutiveCalendar.IsLivingCandidate(cycle, name))
                     field.Add(new(date.Year, party.Id, name, "President", null, 0, 0, 1));
                 var returning = previous.Where(p => p.Name != incumbent.Name && p.Office != "President" &&
                     rules.CanStand(cycle, p.Name) && cycle.DeceasedOfficeholders?.Contains(p.Name) != true)
@@ -135,10 +141,9 @@ internal static class FederalPolitics
                 }
             }
             if (field.Count == 0) continue;
-            var j = parties.IndexOf(party);
-            foreach (var region in states.Where(r => current.Districts.ContainsKey(r.Id) ||
-                current.SeparateElectors?.ContainsKey(r.Id) == true))
+            foreach (var region in states)
             {
+                if (!current.Districts.ContainsKey(region.Id) && current.SeparateElectors?.ContainsKey(region.Id) != true) continue;
                 var slot = 2 + (int)(5 * RandomEventCalendar.Sample(seed, new(date.Year, 1, 1), "primary-month", region.Id));
                 if (slot != date.Month) continue;
                 var support = region.Support[j] - party.Support;
@@ -155,6 +160,6 @@ internal static class FederalPolitics
             }
             candidates.AddRange(field);
         }
-        return result with { Primaries = candidates };
+        return result with { Primaries = candidates, PrimaryMonth = new(date.Year, date.Month, 1) };
     }
 }

@@ -56,6 +56,8 @@ public sealed partial class WorldEngine
 
     private readonly bool _useSimd;
 
+    public Scenario PlayableScenario => _scenario;
+
     public WorldEngine(Scenario scenario) : this(scenario, NumericBatch.Automatic) { }
 
     private readonly CalibrationParameters _parameters;

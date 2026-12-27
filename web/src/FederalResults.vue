@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { numberFormat } from './format'
+import { t } from './observer/locale'
 import type { PoliticalReport } from './api'
 
 const props = defineProps<{
@@ -21,7 +22,7 @@ watch(() => props.regionId, id => { state.value = states.value.find(s => s.id ==
 const seats = computed(() => state.value ? props.congress.districts[state.value] ?? 0
   : Object.values(props.congress.districts).reduce((a, b) => a + b, 0))
 const senators = computed(() => props.congress.senators.filter(s => !state.value || s.state === state.value))
-const party = (id: string) => props.life.parties.find(p => p.id === id)?.name ?? id
+const party = (id: string) => props.life.parties.find(p => p.id === id)?.name ?? t('Independent (nonpartisan)')
 const results = computed(() => {
   const vote = election.value
   if (!vote) return []

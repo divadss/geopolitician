@@ -34,7 +34,7 @@ public sealed record ExecutiveElectionLaw(string Office, int TermYears, int Maxi
 
 public sealed record ExecutiveElectionAmendment(DateOnly EffectiveDate, string Source, string Description,
     int? TermYears = null, int? MaximumConsecutiveTerms = null, ExecutiveInauguration? Inauguration = null,
-    DateOnly? ElectionsFrom = null, bool AppliesToSittingTerm = false);
+    DateOnly? ElectionsFrom = null, bool AppliesToSittingTerm = false, DateOnly? AdoptedOn = null);
 
 public readonly record struct ExecutiveInauguration(int Month, int Day);
 

@@ -87,18 +87,30 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(1, FederalPolitics.Funding(restored));
     }
 
-    [Fact]
-    public void PresidentialPrimariesCountEachStateAndDistrictOncePerParty()
+    [Theory]
+    [InlineData(2000)]
+    [InlineData(2004)]
+    public void PresidentialPrimariesCountEachStateAndDistrictOncePerParty(int year)
     {
-        var definition = Scenario.Countries.Single(c => c.Id == "USA");
+        var recorded = Scenario.Countries.Single(c => c.Id == "USA");
+        var definition = PoliticalOpening.Prepare(recorded, Scenario.Start);
         var country = February.Value.Countries.Single(c => c.Id == "USA");
         var life = country.Politics!;
         var congress = life.Congress!;
-        Assert.Null(congress.Primaries);
-        var next = country with { ExecutiveCycle = country.ExecutiveCycle! with { NextElection = new(2004, 11, 2) } };
+        Assert.NotEmpty(congress.Primaries!);
+        var original = congress with { Primaries = null, PrimaryMonth = null };
+        var historical = FederalPolitics.Close(original, original, recorded, country, life.Parties, life.Regions,
+            new(2000, 2, 1), 2000);
+        Assert.Null(historical.Primaries);
+        var next = year == 2000 ? country :
+            country with { ExecutiveCycle = country.ExecutiveCycle! with { NextElection = new(2004, 11, 2) } };
         for (int month = 2; month <= 6; month++)
+        {
             congress = FederalPolitics.Close(congress, congress, definition, next, life.Parties, life.Regions,
-                new(2004, month, 1), 2000);
+                new(year, month, 1), 2000);
+            Assert.Same(congress, FederalPolitics.Close(congress, congress, definition, next, life.Parties, life.Regions,
+                new(year, month, 6), 2000));
+        }
         var fields = congress.Primaries!.GroupBy(c => c.Party).ToArray();
         Assert.Equal(life.Parties.Count(p => p.Admitted), fields.Length);
         Assert.All(fields, team =>

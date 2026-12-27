@@ -122,6 +122,9 @@ internal static class ExecutiveCalendar
         // An explicitly nominated acting holder can win a first elected term.
         bool Eligible(string? name) => rules.CanStand(cycle, name) && IsLivingCandidate(cycle, name) &&
             (name == null || name != cycle.RejectedNominee);
+        var government = state.Institutions?.Government;
+        bool Qualified(ElectionCandidate contender) => Eligible(contender.Name) &&
+            ElectionField.Admitted(definition, state, contender.PartyId, date);
         var canRun = !cycle.Officeholder.Acting && Eligible(cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
@@ -129,6 +132,11 @@ internal static class ExecutiveCalendar
         ElectionCandidate? winner;
         var voting = law.Voting ?? PresidentialBallots.Majority;
         var life = state.Politics;
+        var individual = roster?.Ballots.Count is not > 0 && ExecutiveCampaigns.Individual(definition, state);
+        var organized = life != null && (life.Parties.Any(p => p.Admitted) || definition.Assembly != null &&
+            state.Assembly != null && PoliticalBallots.Occupied(state.Assembly) > 0);
+        var openingCampaign = definition.Assembly != null && definition.PoliticalBaseline?.Landscape?.Presidency != null &&
+            date == law.FirstElection && government?.NewConstitution != true;
         var federalVote = definition.Assembly?.Map?.Federal != null &&
             (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors;
         if (!federalVote && !(cycle.Runoff != null && voting.Method == PresidentialVote.Congress) &&
@@ -136,7 +144,7 @@ internal static class ExecutiveCalendar
             return Repeat(state, cycle, date, events, "No votes were cast.");
         if (cycle.Runoff is { } runoff)
         {
-            if (!Eligible(runoff.First.Name) || !Eligible(runoff.Second.Name))
+            if (!Qualified(runoff.First) || !Qualified(runoff.Second))
                 return Repeat(state, cycle, date, events, "A finalist is no longer eligible.");
             var chamber = voting.Method == PresidentialVote.Congress;
             winner = chamber
@@ -170,7 +178,7 @@ internal static class ExecutiveCalendar
         else if (definition.Assembly?.Map?.Federal is { } plan &&
             (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors &&
             state.Institutions?.Government?.NewConstitution != true && state.Politics is { Congress: not null } federalLife &&
-            Candidates(definition, state, date, roster, law.Estimated).Where(c => Eligible(c.Name))
+            Candidates(definition, state, date, roster, law.Estimated).Where(Qualified)
                 .DistinctBy(c => c.PartyId).ToArray() is { Length: > 0 } slate)
         {
             result = FederalElections.President(federalLife, date, slate, plan);
@@ -204,16 +212,16 @@ internal static class ExecutiveCalendar
                 };
             winner = slate.Single(c => c.PartyId == result.Winner);
         }
-        else if (law.RunoffDelayDays != null || voting.Method == PresidentialVote.Preference ||
-            life?.Parties.Any(p => p.Admitted) == true)
+        else if (individual || openingCampaign || organized || law.RunoffDelayDays != null ||
+            voting.Method == PresidentialVote.Preference)
         {
-            var choices = Candidates(definition, state, date, roster, law.Estimated)
-                .Where(candidate => Eligible(candidate.Name));
+            var choices = (individual ? ExecutiveCampaigns.Independents(state, date, canRun) :
+                Candidates(definition, state, date, roster, law.Estimated)).Where(Qualified);
             var ranked = PresidentialBallots.Rank(choices, cycle, state.GovernmentSupport);
             var total = ranked.Sum(item => item.Votes);
             if (ranked.Length == 0 || total <= 0)
             {
-                if (life != null && definition.Assembly != null && life.Parties.Any(p => p.Admitted))
+                if (openingCampaign || organized)
                     return Repeat(state, cycle, date, events, "No eligible presidential nominee.");
                 winner = null;
             }
@@ -258,12 +266,15 @@ internal static class ExecutiveCalendar
         }
         else
             winner = CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
-                candidate => Eligible(candidate.Name));
-        if (law.Nonpartisan && winner != null) winner = winner with { PartyId = "independent", Party = "Independent" };
+                Qualified);
+        if (winner != null && (law.Nonpartisan || individual || winner.PartyId is
+            "independent-incumbent" or "independent-first" or "independent-second"))
+            winner = winner with { PartyId = "independent", Party = "Independent" };
         var reelected = !cycle.Officeholder.Acting && (winner is null
             ? canRun && incumbentFavored
             : winner.Name is not null && winner.Name == cycle.Officeholder.Name);
-        var explanation = winner is not null ? $"{winner.Party} won the presidency." :
+        var explanation = winner?.Party == "Independent" ? "An independent candidate won the presidency." :
+            winner is not null ? $"{winner.Party} won the presidency." :
             reelected ? "The incumbent won a new term." : canRun ? "A challenger won the presidency." :
             "A successor won the election after the incumbent reached the term limit.";
         events?.Add(new(ElectionCalendar.EventId(date, "executive_election", definition.Id), "executive_election", date,
@@ -299,29 +310,25 @@ internal static class ExecutiveCalendar
             return opening.Where(c => first.Parties.All(p => p.Id != c.PartyId || p.Admitted))
                 .Select(c => c with { Weight = c.Weight * 10 });
         }
-        // Preserve the actual first ballot, including independents. Parliamentary
-        // leaders can differ from presidential nominees. Later ballots evolve in game.
+        // Recorded returns are available only in the reference experiment or
+        // in a scenario that explicitly supplies its own ballot.
         if (date == definition.ExecutiveElectionLaw!.FirstElection &&
             roster?.Ballots.GetValueOrDefault(date.Year) is { Length: > 0 } ballot)
         {
             var incumbent = state.ExecutiveCycle!.Officeholder;
             var approval = Math.Clamp((state.GovernmentSupport - 45) / 60, -.65, .65);
-            var order = state.Institutions?.Government;
-            var charter = order?.Charter ?? definition.Charter;
-            bool Registered(string? ticket)
-            {
-                var id = PowerSharing.Alliance(charter, ticket);
-                if (charter?.Procedure.GuardianReview == true && order?.Vetting?.Bars(id, date) == true)
-                    return false;
-                return state.Politics?.Parties.All(p => p.Id != id || p.Admitted) ?? true;
-            }
-            var candidates = ballot.Where(c => Registered(c.PartyId)).ToArray();
+            var candidates = ballot.Where(c => ElectionField.Admitted(definition, state, c.PartyId, date)).ToArray();
             if (candidates.Length > 0)
                 return candidates.Select(c => c with
                 {
                     Weight = Math.Max(1, (int)Math.Round(c.Weight * (c.Name == incumbent.Name ? 1 + approval : 1)))
                 });
         }
+        if (definition.Assembly != null && date == definition.ExecutiveElectionLaw!.FirstElection &&
+            definition.PoliticalBaseline?.Landscape?.Presidency is { } campaign && campaign.AsOf < date &&
+            state.Institutions?.Government?.NewConstitution != true)
+            return ExecutiveCampaigns.Nominees(definition, state, date, campaign);
+
         if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
         {
             var cycle = state.ExecutiveCycle!;
@@ -330,21 +337,31 @@ internal static class ExecutiveCalendar
             if (government?.UnlimitedTerms == true)
                 rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
             var review = (government?.Charter ?? definition.Charter)?.Procedure.GuardianReview == true ? government?.Vetting : null;
-            return politics.Parties.Where(p => p.Admitted && review?.Bars(p.Id, date) != true).Select(p =>
+            var holder = cycle.Officeholder;
+            var governing = PowerSharing.Alliance(government?.Charter ?? definition.Charter, holder.PartyId);
+            var nominees = politics.Parties.Where(p => p.Admitted && p.Id != government?.SuppressedParty &&
+                review?.Bars(p.Id, date) != true).Select(p =>
             {
-                var name = !cycle.Officeholder.Acting && cycle.Officeholder.PartyId == p.Id ?
-                    cycle.Officeholder.Name : p.Leader.Name;
+                var returning = !holder.Acting && governing == p.Id;
+                var name = returning ? holder.Name : p.Leader.Name;
                 var nominee = politics.Congress?.Primaries?.Where(n => n.Year == date.Year && n.Party == p.Id)
                     .OrderByDescending(n => n.Delegates).ThenByDescending(n => n.States)
                     .FirstOrDefault(n => rules.CanStand(cycle, n.Name) && IsLivingCandidate(cycle, n.Name));
                 if (nominee != null) name = nominee.Name;
-                bool Available(string? id) => id != null && rules.CanStand(cycle, id) && IsLivingCandidate(cycle, id) &&
+                bool Available(string? id) => id != null && (returning || id != holder.Name) &&
+                    rules.CanStand(cycle, id) && IsLivingCandidate(cycle, id) &&
                     cycle.RejectedNominee != id;
                 if (!Available(name)) name = definition.Leadership?.NameFor(date, p.Id, name);
                 if (!Available(name)) name = FormattableString.Invariant($"nominee/{p.Id}/{date.DayNumber}");
-                return new ElectionCandidate(name, p.Id, p.Name, Math.Max(1, (int)Math.Round(p.Official * 1000)));
+                var retained = returning && name == holder.Name && holder.PartyId != null;
+                return new ElectionCandidate(name, retained ? holder.PartyId! : p.Id,
+                    retained ? holder.Party ?? p.Name : p.Name, Math.Max(1, (int)Math.Round(p.Official * 1000)));
             });
+            return !holder.Acting && ExecutiveCampaigns.Unaffiliated(holder) && rules.CanStand(cycle, holder.Name) &&
+                !politics.Parties.Any(p => p.Id == governing) && review?.Bars(holder.PartyId, date) != true
+                ? ExecutiveCampaigns.IncludeIndependent(nominees, holder, state) : nominees;
         }
+        if (state.Politics != null && definition.Assembly != null) return [];
         var recorded = roster?.Candidates(date.Year) ?? [];
         if (recorded.Length > 0 || !estimated || definition.Assembly is not { } assembly)
             return recorded;
@@ -412,7 +429,9 @@ internal static class ExecutiveCalendar
             earlierTerms = counts.ToFrozenDictionary(StringComparer.Ordinal);
         }
         events?.Add(new(ElectionCalendar.EventId(date, "executive_inauguration", definition.Id), "executive_inauguration",
-            date, definition.Id, null, "Presidential inauguration", transition.Winner is { } winner
+            date, definition.Id, null, "Presidential inauguration", transition.Winner?.Party == "Independent"
+                ? "An independent president took office."
+                : transition.Winner is { } winner
                 ? $"{winner.Party} took office."
                 : retained ? "The incumbent began a new term." : "A new president took office.",
             cycle.LastElection == law.Transfer?.Poll ? null :

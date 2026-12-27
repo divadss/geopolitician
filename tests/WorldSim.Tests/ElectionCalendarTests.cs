@@ -696,7 +696,8 @@ public sealed class ElectionCalendarTests
 
     private static Scenario Scenario(bool includeCandidates = false)
     {
-        var scenario = WorldTestData.Opening;
+        // Replay an isolated calendar with recorded ballots and amendments.
+        var scenario = WorldTestData.Reference;
         return scenario with
         {
             Countries = [.. scenario.Countries.Select(country => includeCandidates ? country with { Assembly = null } :

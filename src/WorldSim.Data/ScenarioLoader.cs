@@ -110,7 +110,7 @@ public static class ScenarioLoader
             {
                 ValidateAssembly(country, assembly, scenario.Start);
             }
-            country.PoliticalBaseline?.Landscape?.Validate(country);
+            country.PoliticalBaseline?.Landscape?.Validate(country, scenario.Start);
             if (country.Leadership?.Appointments is { } appointments)
             {
                 var previousAppointment = scenario.Start;
@@ -275,6 +275,7 @@ public static class ScenarioLoader
         foreach (var amendment in law.Amendments ?? [])
         {
             if (amendment.EffectiveDate <= previous || amendment.EffectiveDate == DateOnly.MaxValue ||
+                amendment.AdoptedOn > amendment.EffectiveDate || amendment.AdoptedOn == DateOnly.MinValue ||
                 amendment.TermYears is < 1 or > 12 || amendment.PollingMonth is < 1 or > 12 ||
                 (amendment.PollingWeek is { } week &&
                     (amendment.PollingMonth is null || !ValidPollingRule(law.PollingWeekday, week, law.PollingStartDay))))
@@ -444,6 +445,7 @@ public static class ScenarioLoader
         foreach (var amendment in law.Amendments ?? [])
         {
             if (amendment.EffectiveDate <= previousAmendment || amendment.EffectiveDate == DateOnly.MaxValue ||
+                amendment.AdoptedOn > amendment.EffectiveDate || amendment.AdoptedOn == DateOnly.MinValue ||
                 amendment.ElectionsFrom < amendment.EffectiveDate ||
                 amendment.TermYears is < 1 or > 12 || amendment.MaximumConsecutiveTerms is < 1 ||
                 (amendment.TermYears is null && amendment.MaximumConsecutiveTerms is null && amendment.Inauguration is null) ||

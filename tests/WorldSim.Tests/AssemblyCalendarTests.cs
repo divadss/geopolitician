@@ -53,7 +53,7 @@ public sealed class AssemblyCalendarTests
     [InlineData("SOM", 2000, 8, 13, 245)]
     public void TheChamberConvenesOnItsRecordedDate(string id, int year, int month, int day, int seats)
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var date = new DateOnly(year, month, day);
         var previous = engine.Create() with { Date = date.AddDays(-1) };
         var country = GetCountry(previous, id);
@@ -75,7 +75,7 @@ public sealed class AssemblyCalendarTests
     [Fact]
     public void ComorosUsesTheReformedSeatDistributionAtTheNextElection()
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var world = engine.Create() with { Date = new DateOnly(2004, 6, 3) };
         var convened = engine.Advance(world, true);
         var comoros = GetCountry(convened, "COM") with { GovernmentSupport = 50 };
@@ -94,7 +94,7 @@ public sealed class AssemblyCalendarTests
     [Fact]
     public void BangladeshUsesItsRecordedPostElectionChamberAndCabinet()
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var world = engine.Create();
         var bangladesh = GetCountry(world, "BGD") with { GovernmentSupport = 50 };
         var elected = engine.Advance(WithCountry(world, bangladesh, bangladesh.NextElection.AddDays(-1)), true);
@@ -112,7 +112,7 @@ public sealed class AssemblyCalendarTests
     [Fact]
     public void ElectionUpdatesSeatsThenAppointsTheSavedCoalition()
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var opening = engine.Create();
         var czechia = GetCountry(opening, "CZE");
         var poll = czechia.NextElection;
@@ -169,7 +169,7 @@ public sealed class AssemblyCalendarTests
     [InlineData(3)]
     public void ConfidenceSupportAccompaniesTheCabinetAndTakesEffectOnItsDate(int delay)
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var opening = engine.Create();
         var newZealand = GetCountry(opening, "NZL") with { GovernmentSupport = 50 };
         var elected = engine.Advance(WithCountry(opening, newZealand, newZealand.NextElection.AddDays(-1)), true);
@@ -212,7 +212,7 @@ public sealed class AssemblyCalendarTests
     [InlineData(100)]
     public void AChangedSeatBalanceCanRuleOutTheHistoricalAgreement(double support)
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var opening = engine.Create();
         var newZealand = GetCountry(opening, "NZL") with { GovernmentSupport = support };
         var elected = engine.Advance(WithCountry(opening, newZealand, newZealand.NextElection.AddDays(-1)), true);
@@ -223,7 +223,7 @@ public sealed class AssemblyCalendarTests
     [Fact]
     public void LossOfSupportCanChangeBothTheLargestGroupAndTheIncomingCabinet()
     {
-        var engine = new WorldEngine(LoadScenario());
+        var engine = new WorldEngine(WorldTestData.Reference);
         var opening = engine.Create();
         var czechia = GetCountry(opening, "CZE");
         var poll = czechia.NextElection;
@@ -305,7 +305,7 @@ public sealed class AssemblyCalendarTests
     [Fact]
     public void AnApprovedEarlyPollFormsTheNextCabinetAndStartsARegularTerm()
     {
-        var scenario = LoadScenario();
+        var scenario = WorldTestData.Reference;
         var definition = scenario.Countries.Single(country => country.Id == "GBR");
         var law = definition.ElectionLaw!;
         var motion = Assert.Single(definition.Assembly!.EarlyElectionMotions!);
@@ -356,7 +356,7 @@ public sealed class AssemblyCalendarTests
     [InlineData(134, false, false)]
     public void AnEarlyElectionNeedsItsSponsorAndTheRequiredChamberVotes(int oppositionSeats, bool sponsorGoverns, bool approved)
     {
-        var scenario = LoadScenario();
+        var scenario = WorldTestData.Reference;
         var definition = scenario.Countries.Single(country => country.Id == "GBR");
         var motion = Assert.Single(definition.Assembly!.EarlyElectionMotions!);
         var engine = new WorldEngine(scenario);
