@@ -176,6 +176,17 @@ def check_recurrence(counts, expected=None, groups=INTERVALS):
     return rows
 
 
+def check_origins(report, total, successful):
+    """Match disjoint actor counts to all interventions, including security forces."""
+    attempts, transfers = Counter(report["attempts"]), Counter(report["transfers"])
+    actors = ("Command", "Dissidents", "Security")
+    if (set(attempts) - set(actors) or set(transfers) - set(actors) or
+            any(not 0 <= transfers[k] <= attempts[k] for k in actors) or
+            sum(attempts.values()) != total or sum(transfers.values()) != successful):
+        raise ValueError("Inconsistent intervention actors")
+    return [(actor, attempts[actor], transfers[actor]) for actor in actors]
+
+
 def show_recurrence(path, prior, observed, audits, panel_size):
     ids = identifiers()
     coverage = {code: set(prior.get(code, {})) | set(observed.get(code, {})) for code in set(ids.values())}
@@ -212,6 +223,9 @@ def show_recurrence(path, prior, observed, audits, panel_size):
         if "priorAttempts" in report:
             for data in check_recurrence(report["priorAttempts"], totals, PRIOR_ATTEMPTS):
                 print(seed, *data)
+        if "byOrigin" in report:
+            for actor, attempts, transfers in check_origins(report["byOrigin"], success + failed, success):
+                print(seed, actor, "-", attempts, transfers, "-")
 
 
 def check_levels(seed, series, panel_size):

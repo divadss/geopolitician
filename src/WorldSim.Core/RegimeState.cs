@@ -6,7 +6,12 @@ namespace WorldSim.Core;
 // The franchise, the constitution and the current holder of power are separate facts.
 // Never persist individual names in the constitutional record.
 public readonly record struct RegimeWindow(uint Shifts, string ClosingLevel);
-public readonly record struct InterventionHistory(DateOnly Latest, DateOnly? Previous = null, DateOnly? Earlier = null);
+public enum InterventionOrigin { Unknown, Command, Dissidents, Security }
+public readonly record struct InterventionHistory(DateOnly Latest, DateOnly? Previous = null, DateOnly? Earlier = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public InterventionOrigin Origin { get; init; }
+}
 
 public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot);
 public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false);

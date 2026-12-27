@@ -84,7 +84,7 @@ public sealed partial class WorldIntegrationTests
             h => h.Reason == "Rival officers seized power");
         var next = date.AddMonths(1);
         var challenge = Enumerable.Range(1, 200000).First(seed =>
-            RandomEventCalendar.Sample(seed, next, "constitution/putsch", host.Id) < .002 &&
+            RandomEventCalendar.Sample(seed, next, "constitution/rival command", host.Id) < .002 &&
             RandomEventCalendar.Sample(seed, next, "constitution/garrison", host.Id) < .035);
         Assert.True(g.Cooldown > 1);
         var rival = WithOrder(loaded, loaded.Institutions!.Government! with { OfficerAmbition = 94, ArmyLoyalty = 12 });
@@ -92,6 +92,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Contains(second.History, h => h.Date == next && h.Reason == "Rival officers seized power");
         Assert.Equal(next, second.LastCoup);
         Assert.Equal(date, second.InterventionAttempts?.Previous);
+        Assert.Equal(InterventionOrigin.Command, g.InterventionAttempts?.Origin);
+        Assert.Equal(InterventionOrigin.Dissidents, second.InterventionAttempts?.Origin);
     }
 
     [Fact]

@@ -36,7 +36,7 @@ public sealed partial class WorldIntegrationTests
         };
         var day = Scenario.Start.AddYears(12);
         var signals = new PoliticalSignals();
-        double Risk(RegimeState g, PoliticalSignals input) => MilitaryIntervention.Attempt(g, input, day, 42, 0, 0, 1);
+        double Risk(RegimeState g, PoliticalSignals input) => MilitaryIntervention.Attempt(g, input, day, 42, 0, 0, 1).Total;
         var ordinary = Risk(order, signals);
         Assert.True(ordinary > 0);
         Assert.Equal(0, Risk(order, signals with { Army = false }));
@@ -111,7 +111,7 @@ public sealed partial class WorldIntegrationTests
         var recent = basic with { InterventionAttempts = new(date.AddMonths(-12)) };
         var recovering = basic with { InterventionAttempts = new(date.AddYears(-3)) };
         var former = basic with { InterventionAttempts = new(date.AddYears(-6)) };
-        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1);
+        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1).Total;
         double Success(RegimeState g) => MilitaryIntervention.Success(g, new(), 28, .4, 50, 0);
         Assert.True(Chance(recent) > Chance(recovering));
         Assert.True(Chance(recovering) > Chance(basic));
@@ -148,7 +148,7 @@ public sealed partial class WorldIntegrationTests
             ArmyLoyalty = 40
         };
         var junta = failed with { Since = lately, Authority = Junta, LastCoup = lately, Cooldown = 9 };
-        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1);
+        double Chance(RegimeState g) => MilitaryIntervention.Attempt(g, new(), date, 28, 0, 0, 1).Total;
         Assert.True(Chance(failed) > 0);
         Assert.True(Chance(junta) > 0);
         Assert.True(Chance(failed with { InterventionAttempts = new(date.AddMonths(-3)), Cooldown = 3 }) > 0);
@@ -159,6 +159,56 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, Chance(failed with { Cooldown = 0, InterventionAttempts = new(date) }));
         Assert.True(MilitaryIntervention.Blocked(failed, lately.AddDays(12)));
         Assert.True(MilitaryIntervention.Blocked(failed, lately.AddDays(-1)));
+    }
+
+    [Theory]
+    [InlineData("BRA")]
+    [InlineData("GHA")]
+    public void MilitaryInterventionSeparatesDissidentNetworksWithoutTwoAttemptsOrInflatingRisk(string id)
+    {
+        var date = new DateOnly(2115, 6, 1);
+        var order = RegimeCountry(id).Institutions!.Government! with
+        {
+            Reviewed = date,
+            Since = date.AddYears(-15),
+            LastCoup = null,
+            InterventionAttempts = null,
+            Authority = Civil,
+            Cooldown = 0,
+            Resilience = 31,
+            OfficerAmbition = 70,
+            SecurityLoyalty = 42,
+            ArmyLoyalty = 40
+        };
+        InterventionRisk Risk(RegimeState g, double risk = 1) => MilitaryIntervention.Attempt(g, new(), date, 28,
+            MilitaryIntervention.Networks(g.InterventionAttempts, date), 0, risk);
+        var ordinary = Risk(order);
+        Assert.True(ordinary.Total > 0);
+        Assert.Equal(ordinary.Command, ordinary.Total);
+        Assert.Equal(0, ordinary.RivalGivenNoCommand);
+        var recent = order with { InterventionAttempts = new(date.AddMonths(-1)) };
+        var divided = Risk(recent);
+        Assert.Equal(ordinary.Command, divided.Command, 12);
+        Assert.True(divided.RivalGivenNoCommand > 0);
+        Assert.Equal(divided.Total, divided.Command + (1 - divided.Command) * divided.RivalGivenNoCommand, 12);
+        Assert.Equal(divided.Total, ordinary.Total * (1 + MilitaryIntervention.AcuteRate /
+            MilitaryIntervention.Background(28)), 12);
+        var alert = Risk(recent with { Cooldown = 5 });
+        Assert.Equal(0, alert.Command);
+        Assert.Equal(divided.Total - ordinary.Total, alert.Total, 12);
+        Assert.Equal(0, Risk(recent, 0).Total);
+        Assert.Equal(1, Risk(recent, 100000).Command);
+        Assert.Equal(0, Risk(recent, 100000).RivalGivenNoCommand);
+        Assert.Equal(ordinary, Risk(order with { InterventionAttempts = new(date.AddYears(-18)) }));
+        double Chance(bool group, double cohesion) =>
+            MilitaryIntervention.Success(recent, new(), 28, .4, cohesion, 0, group);
+        Assert.True(Chance(true, 90) < Chance(false, 90));
+        Assert.True(Chance(true, 90) < Chance(true, 30));
+        Assert.True(Chance(false, 90) > Chance(false, 30));
+        var stored = MilitaryIntervention.Include(null, date, InterventionOrigin.Dissidents);
+        Assert.Equal(stored, MilitaryIntervention.Include(stored, date, InterventionOrigin.Command));
+        Assert.Equal(InterventionOrigin.Dissidents, JsonSerializer.Deserialize<InterventionHistory>(
+            JsonSerializer.Serialize(stored)).Origin);
     }
 
     [Fact]
@@ -191,7 +241,7 @@ public sealed partial class WorldIntegrationTests
         Assert.True(MilitaryIntervention.Legacy(c, day.AddYears(3), 10) > 0);
         Assert.Equal(0, MilitaryIntervention.Legacy(c, day.AddYears(7), 10));
         Assert.Equal(0, MilitaryIntervention.Legacy(c with { LastCoup = null }, day, 10));
-        double Risk(RegimeState g) => MilitaryIntervention.Attempt(g, new(), day, 15, 0, 0, 1);
+        double Risk(RegimeState g) => MilitaryIntervention.Attempt(g, new(), day, 15, 0, 0, 1).Total;
         Assert.True(Risk(handover) > Risk(c));
         Assert.True(Risk(c) > Risk(c with { LastCoup = null }));
     }

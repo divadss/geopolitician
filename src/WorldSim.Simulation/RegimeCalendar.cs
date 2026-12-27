@@ -759,7 +759,7 @@ internal static partial class RegimeCalendar
                 if (!internalSecurity && (risk <= 0 || Draw("putsch") >= risk)) return;
                 var defeated = !internalSecurity && Draw("security headquarters") >=
                     SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess);
-                g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
+                g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date, InterventionOrigin.Security) };
                 if (defeated)
                 {
                     g = g with { Cooldown = MilitaryIntervention.AfterDefeat, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
@@ -775,15 +775,27 @@ internal static partial class RegimeCalendar
             }
             var capture = country.Politics?.Direction is { } direction ? direction.Pressure * direction.Capture : 0;
             var chance = MilitaryIntervention.Attempt(g, input, date, strain, priorRisk, capture, parameters.CoupRisk);
-            if (!internalVictory && Draw("putsch") >= chance) return;
+            var dissidents = !internalVictory && (chance.Command <= 0 || Draw("putsch") >= chance.Command);
+            if (dissidents && (chance.Total <= chance.Command || Draw("rival command") >= chance.RivalGivenNoCommand)) return;
 
             var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
             var access = MilitaryIntervention.Access(def, input, date);
-            var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access);
-            g = g with { Cooldown = MilitaryIntervention.AfterDefeat, InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
+            var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access, dissidents);
+            var origin = dissidents ? InterventionOrigin.Dissidents : InterventionOrigin.Command;
+            g = g with
+            {
+                Cooldown = MilitaryIntervention.AfterDefeat,
+                InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date, origin)
+            };
             if (!internalVictory && Draw("garrison") >= success)
             {
-                g = g with { ArmyLoyalty = Clamp(g.ArmyLoyalty + 12), OfficerAmbition = Clamp(g.OfficerAmbition - 10) };
+                // Suppression strengthens the winning command. Defeating
+                // a smaller faction need not remove senior commanders.
+                g = g with
+                {
+                    ArmyLoyalty = Clamp(g.ArmyLoyalty + (dissidents ? 6 : 12)),
+                    OfficerAmbition = Clamp(g.OfficerAmbition - (dissidents ? 3 : 10))
+                };
                 Shift(-2, -3, -2, 4);
                 Record("Coup attempt defeated", "failed_coup");
                 return;

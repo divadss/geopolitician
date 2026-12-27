@@ -23,6 +23,8 @@ internal sealed class InstitutionAudit
     private readonly Dictionary<string, int> priorMonths = new();
     private readonly Dictionary<string, int> priorAttempts = new();
     private readonly Dictionary<string, int> priorTakeovers = new();
+    private readonly Dictionary<string, int> origins = new();
+    private readonly Dictionary<string, int> transfersByOrigin = new();
     private readonly Dictionary<string, int> postRevolution = new();
     private readonly Dictionary<string, int> regimeMoves = new();
     private readonly Dictionary<string, int> levelChanges = new();
@@ -136,12 +138,14 @@ internal sealed class InstitutionAudit
         {
             Increment(attempts, interval);
             Increment(priorAttempts, count);
+            Increment(origins, memory!.Value.Origin.ToString());
         }
         if (g.LastCoup == on)
         {
             if (!active) throw new InvalidDataException($"Missing intervention ledger for {c.Id} on {on}");
             Increment(takeovers, interval);
             Increment(priorTakeovers, count);
+            Increment(transfersByOrigin, memory!.Value.Origin.ToString());
         }
         if (g.Suspended) Increment(exposures, "suspended");
         if (g.Democracy && !g.Suspended) Increment(exposures, "democracy");
@@ -207,6 +211,7 @@ internal sealed class InstitutionAudit
             exposures,
             interventions = new { months = interventionMonths, attempts, transfers = takeovers },
             priorAttempts = new { months = priorMonths, attempts = priorAttempts, transfers = priorTakeovers },
+            byOrigin = new { attempts = origins, transfers = transfersByOrigin },
             transitions = regimeMoves,
             recurring = levelChanges.Where(kv => kv.Value >= 3).ToDictionary(),
             terms = new

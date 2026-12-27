@@ -2,6 +2,14 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
+// Exclusive monthly probabilities. Only sample a rival network if the
+// senior command did not move. This preserves the total incidence without
+// giving a fragmented command two chances to win the same takeover.
+internal readonly record struct InterventionRisk(double Command, double Total)
+{
+    internal double RivalGivenNoCommand => Total <= Command ? 0 : (Total - Command) / (1 - Command);
+}
+
 // A political incentive to intervene and the capacity to take power are
 // distinct. Both probabilities are conditional on having armed forces.
 internal static class MilitaryIntervention
@@ -32,8 +40,9 @@ internal static class MilitaryIntervention
 
     // Use the same rolling window before and after the scenario opens. A
     // new attempt cannot refresh every earlier one, or create a takeover.
-    internal static InterventionHistory Include(InterventionHistory? prior, DateOnly date) =>
-        prior is { } past && past.Latest >= date ? past : new(date, prior?.Latest, prior?.Previous);
+    internal static InterventionHistory Include(InterventionHistory? prior, DateOnly date,
+        InterventionOrigin origin = InterventionOrigin.Unknown) =>
+        prior is { } past && past.Latest >= date ? past : new(date, prior?.Latest, prior?.Previous) { Origin = origin };
 
     internal static double Networks(InterventionHistory? history, DateOnly date)
     {
@@ -77,10 +86,10 @@ internal static class MilitaryIntervention
         return remaining * (1 - .75 * tenure * acceptance);
     }
 
-    internal static double Attempt(RegimeState g, PoliticalSignals input, DateOnly date, double strain,
+    internal static InterventionRisk Attempt(RegimeState g, PoliticalSignals input, DateOnly date, double strain,
         double priorRisk, double capture, double propensity)
     {
-        if (!input.Army || Blocked(g, date) || g.Authority is RegimeState.Collapse or RegimeState.Occupation) return 0;
+        if (!input.Army || Blocked(g, date) || g.Authority is RegimeState.Collapse or RegimeState.Occupation) return default;
         var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
         // A recent seizure and an incumbent junta are overlapping sources of
         // access. Count decay from the actual turnover, including after a handover.
@@ -96,12 +105,17 @@ internal static class MilitaryIntervention
             var raw = Math.Max(0, 1 - since / (6 * 365.2425));
             if (raw > 0) contested *= recent / raw;
         }
-        var rate = propensity * (Background(strain) + Math.Max(priorRisk + access, contested));
-        rate *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
+        var wave = 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
         // A faction that already transferred troops cannot mobilize those
         // same formations behind a rival claim in the capital.
-        return Math.Clamp((rate + .012 * capture) * vulnerability *
-            (1 - .5 * Math.Clamp(input.Defection, 0, 1)), 0, 1);
+        var available = vulnerability * (1 - .5 * Math.Clamp(input.Defection, 0, 1));
+        var ordinary = Background(strain) + access;
+        var extra = Math.Max(priorRisk, contested - access);
+        // The group just defeated or installed cannot immediately repeat
+        // the operation. Only surviving rival networks remain available.
+        var command = g.Cooldown > 0 ? 0 : Math.Clamp((propensity * ordinary * wave + .012 * capture) * available, 0, 1);
+        var total = Math.Clamp(command + propensity * extra * wave * available, command, 1);
+        return new(command, total);
     }
 
     // Only consult the roster once an attempt occurs. Absent intelligence
@@ -141,10 +155,12 @@ internal static class MilitaryIntervention
     }
 
     internal static double Success(RegimeState g, PoliticalSignals input, double strain, double baseline,
-        double cohesion, double access)
+        double cohesion, double access, bool dissidents = false)
     {
         if (!input.Army || g.Authority is RegimeState.Collapse or RegimeState.Occupation) return 0;
-        var organization = .0015 * (cohesion - 50) + .001 * ((input.Force?.Readiness ?? 50) - 50) +
+        // An intact chain of command helps senior leadership mobilize units
+        // and makes it harder for dissidents to obtain the same backing.
+        var organization = (dissidents ? -.0015 : .0015) * (cohesion - 50) + .001 * ((input.Force?.Readiness ?? 50) - 50) +
             .09 * access - .20 * Math.Clamp(input.Defection, 0, 1);
         var backing = .004 * (g.OfficerAmbition - g.SecurityLoyalty) +
             .003 * (50 - g.Resilience) + .0015 * strain;
@@ -154,7 +170,7 @@ internal static class MilitaryIntervention
         // Rival organizations and loyal units can defeat a second
         // challenge even where an attempted intervention is likely.
         var division = .19 * Divisions(g.InterventionAttempts, g.Reviewed);
-        var loyal = .001 * Math.Max(0, g.ArmyLoyalty - 20);
+        var loyal = (dissidents ? .002 : .001) * Math.Max(0, g.ArmyLoyalty - 20);
         return Math.Clamp(baseline + backing + organization - security - division - loyal, .04, .94);
     }
 }

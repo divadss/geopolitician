@@ -56,6 +56,15 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "annual"):
             audit.check_levels(7, [first, second | {"crossingCountries": 0}], 2)
 
+    def test_intervention_actors_are_disjoint_and_include_security_attempts(self):
+        report = {"attempts": {"Command": 3, "Dissidents": 2, "Security": 1},
+                  "transfers": {"Command": 2, "Security": 1}}
+        self.assertEqual(audit.check_origins(report, 6, 3),
+                         [("Command", 3, 2), ("Dissidents", 2, 0), ("Security", 1, 1)])
+        for actors in ({"Command": 2}, {"Security": 3}, {"Unknown": 1, "Command": 2}):
+            with self.assertRaisesRegex(ValueError, "actors"):
+                audit.check_origins(report | {"transfers": actors}, 6, 3)
+
     def test_historical_totals_are_frozen_in_2025(self):
         [(seed, historical, last)] = self.read()
         self.assertEqual((seed, historical["changes"], last["year"]), (71, 25, 2026))
