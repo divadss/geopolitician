@@ -374,18 +374,13 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if (view.Enemies.Contains(actor)) view.Signals.AddRange(CollectionsMarshal.AsSpan(incoming));
             }
             var hostiles = new Dictionary<string, HashSet<string>>(actors.Length);
-            var signalsByActor = new Dictionary<string, List<Signal>>(actors.Length);
             using var observed = new Reconnaissance(actors.Length);
             foreach (var (side, enemies, signals) in views)
             {
-                observed.Prepare(side, signals.Count);
-                foreach (var id in side)
-                {
-                    hostiles[id] = enemies;
-                    signalsByActor[id] = signals;
-                }
+                observed.Prepare(side, signals);
+                foreach (var id in side) hostiles[id] = enemies;
             }
-            void Scan(string id) => Detect(war, wings[id], CollectionsMarshal.AsSpan(signalsByActor[id]), date, observed[id]);
+            void Scan(string id) => Detect(war, wings[id], date, observed[id]);
             var workers = SecuritySimulation.PlanningWorkers(actors.Length, reality.Count, Environment.ProcessorCount);
             if (workers == 1)
             {

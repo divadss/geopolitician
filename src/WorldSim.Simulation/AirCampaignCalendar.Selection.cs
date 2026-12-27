@@ -7,48 +7,58 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class AirCampaignCalendar
 {
-    // Every detection in this batch has today's timestamp. Share the target
-    // until a report actually makes it into a wing's contact list.
-    internal sealed class Observations(string source, Memory<Observations.Sighting> buffer)
+    // Signals are complete before the parallel scan. Keep references
+    // in the shared list and only store indices in the per-wing buffers.
+    internal sealed class Observations(string source, List<Signal> signals, Memory<Observations.Detection> buffer)
     {
-        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport, int FrontRegion = 0);
-        internal Observations(string source, int capacity) : this(source, new Sighting[capacity]) { }
+        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport);
+        internal readonly record struct Detection(double Quality, int FrontRegion, int Reference)
+        {
+            // The complement also represents a false report for signal zero.
+            internal bool FalseReport => Reference < 0;
+            internal int Index => FalseReport ? ~Reference : Reference;
+        }
         private int count;
-        internal ReadOnlySpan<Sighting> Items => buffer.Span[..count];
+        internal ReadOnlySpan<Signal> Available => CollectionsMarshal.AsSpan(signals);
+        internal ReadOnlySpan<Detection> Items => buffer.Span[..count];
         internal string Source => source;
         internal double Best { get; private set; }
 
-        internal void Add(AirContact target, double quality, bool falseReport, int frontRegion = 0)
+        internal AirContact Target(Detection item) => signals[item.Index].Contact;
+        internal Sighting Report(Detection item) => new(Target(item), item.Quality, item.FalseReport);
+
+        internal void Add(int index, double quality, bool falseReport, int frontRegion)
         {
             Best = Math.Max(Best, quality);
-            buffer.Span[count++] = new(target, quality, falseReport, frontRegion);
+            buffer.Span[count++] = new(quality, frontRegion, falseReport ? ~index : index);
         }
     }
 
     private sealed class Reconnaissance(int count) : IDisposable
     {
         private readonly Dictionary<string, Observations> reports = new(count);
-        private readonly List<Observations.Sighting[]> buffers = [];
+        private readonly List<Observations.Detection[]> buffers = [];
         internal Observations this[string id] => reports[id];
 
         // A signal produces at most one report per observer. Renting hundreds
         // of equal-sized arrays can exhaust the shared pool on every day.
         // Pack whole wings into blocks, with disjoint slices for parallel scans.
-        internal void Prepare(IGrouping<string?, string> side, int capacity)
+        internal void Prepare(IGrouping<string?, string> side, List<Signal> signals)
         {
+            var capacity = signals.Count;
             const int block = 131072;
             int remaining = side.Count();
-            Memory<Observations.Sighting> free = default;
+            Memory<Observations.Detection> free = default;
             foreach (var id in side)
             {
                 if (free.Length < capacity)
                 {
                     int wings = Math.Min(remaining, Math.Max(1, block / capacity));
-                    var buffer = ArrayPool<Observations.Sighting>.Shared.Rent(wings * capacity);
+                    var buffer = ArrayPool<Observations.Detection>.Shared.Rent(wings * capacity);
                     buffers.Add(buffer);
                     free = buffer;
                 }
-                reports.Add(id, new(id, free[..capacity]));
+                reports.Add(id, new(id, signals, free[..capacity]));
                 free = free[capacity..];
                 remaining--;
             }
@@ -57,7 +67,7 @@ internal sealed partial class AirCampaignCalendar
         public void Dispose()
         {
             foreach (var buffer in buffers)
-                ArrayPool<Observations.Sighting>.Shared.Return(buffer, clearArray: true);
+                ArrayPool<Observations.Detection>.Shared.Return(buffer);
             buffers.Clear();
         }
     }
@@ -100,18 +110,21 @@ internal sealed partial class AirCampaignCalendar
         foreach (var id in actors)
         {
             if (wings[id].Selection is not { Full: true } selection) continue;
-            foreach (ref readonly var item in observed[id].Items)
+            var batch = observed[id];
+            foreach (ref readonly var item in batch.Items)
                 if (item.FrontRegion != 0 && watchers[item.FrontRegion].Contains(id))
-                    selection.Prioritize(item, id, 1);
+                    selection.Prioritize(batch.Report(item), id, 1);
         }
         for (var i = 0; i < actors.Length; i++)
         {
             var source = actors[i];
-            foreach (ref readonly var item in observed[source].Items)
+            var batch = observed[source];
+            foreach (ref readonly var item in batch.Items)
             {
                 if (audiences[item.FrontRegion] is not { } here) continue;
+                var report = batch.Report(item);
                 foreach (var (selection, factors) in here)
-                    if (factors[i] > 0) selection.Prioritize(item, source, factors[i]);
+                    if (factors[i] > 0) selection.Prioritize(report, source, factors[i]);
             }
         }
     }
@@ -178,7 +191,7 @@ internal sealed partial class AirCampaignCalendar
                 var quality = item.Quality * multiplier;
                 if (quality > threshold)
                 {
-                    Include(item.Target, null, quality, quality, batch.Source, item.FalseReport);
+                    Include(batch.Target(item), null, quality, quality, batch.Source, item.FalseReport);
                     if (best <= threshold) break;
                 }
             }

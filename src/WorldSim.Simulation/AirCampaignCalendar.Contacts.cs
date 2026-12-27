@@ -199,7 +199,7 @@ internal sealed partial class AirCampaignCalendar
         .Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
     private volatile Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? _channels;
 
-    private readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
+    internal readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
         double Concealed, double Electronic, int FrontRegion);
 
     private const double FixedSiteAdvantage = .34;
@@ -209,8 +209,9 @@ internal sealed partial class AirCampaignCalendar
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic, frontRegion);
 
-    private void Detect(DisputeState war, Wing wing, ReadOnlySpan<Signal> available, DateOnly date, Observations contacts)
+    private void Detect(DisputeState war, Wing wing, DateOnly date, Observations contacts)
     {
+        var available = contacts.Available;
         var observer = _observers.GetValueOrDefault(wing.Id, -1);
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
         prefix = RandomEventCalendar.Append(prefix, "/");
@@ -260,7 +261,7 @@ internal sealed partial class AirCampaignCalendar
                 var reliability = Math.Clamp(quality[i], .06, .96);
                 if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
                 ref readonly var signal = ref available[start + i];
-                contacts.Add(signal.Contact, reliability,
+                contacts.Add(start + i, reliability,
                     RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability),
                     signal.FrontRegion);
             }
