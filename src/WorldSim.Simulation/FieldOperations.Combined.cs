@@ -4,6 +4,26 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
+    // Compatibility stops falling after the sixth participating army.
+    private static int CountPartners(List<UnitArrival> units)
+    {
+        Span<int> representatives = stackalloc int[6];
+        var partners = 0;
+        for (var i = 0; i < units.Count && partners < representatives.Length; i++)
+        {
+            if (units[i].Present <= 0) continue;
+            var found = false;
+            foreach (var index in representatives[..partners])
+                if (units[index].Country == units[i].Country)
+                {
+                    found = true;
+                    break;
+                }
+            if (!found) representatives[partners++] = i;
+        }
+        return partners;
+    }
+
     internal static FieldReport Combine(List<FieldLot> lots, List<UnitArrival> units, Ground ground, FieldForce? prior,
         int people, double ammunition, double deliveries, double consumption, double movement, double parts,
         double experience, double technology, double coordination, double recon, double armed, double fpv, int gap, HeavyRounds? coverage = null)
@@ -34,13 +54,24 @@ internal sealed partial class FieldOperations
         var trucks = Density("Trucks", 64);
         var engineers = Density("Engineers", 900);
         var recovery = Density("Recovery", 1350);
-        var crew = lots.Where(l => l.Category != EquipmentCategory.Aircraft).Sum(l => l.Ready * l.Crew);
+        int crew = 0, domestic = 0, imported = 0, procured = 0;
+        checked
+        {
+            foreach (var lot in lots)
+            {
+                if (lot.Ready == 0) continue;
+                if (lot.Category != EquipmentCategory.Aircraft) crew += lot.Ready * lot.Crew;
+                if (lot.Ready < 0) continue;
+                if (lot.Order != null) procured += lot.Ready;
+                else if (lot.ImportShare >= .65) imported += lot.Ready;
+                else domestic += lot.Ready;
+            }
+        }
         var infantry = Unit(1 - crew / (double)n);
         var incoming = units.Sum(g => g.Integrating) / (double)n;
-        var standards = lots.Where(l => l.Ready > 0).GroupBy(l => l.Order != null ? "procured" :
-            l.ImportShare >= .65 ? "imported" : "domestic").Select(g => g.Sum(l => l.Ready)).ToArray();
-        var variety = 1 - standards.DefaultIfEmpty().Max() / Math.Max(1d, standards.Sum());
-        var partners = units.Where(g => g.Present > 0).Select(g => g.Country).Distinct().Count();
+        var common = Math.Max(procured, Math.Max(domestic, imported));
+        var variety = 1 - common / Math.Max(1d, checked(domestic + imported + procured));
+        var partners = CountPartners(units);
         var compatibility = Unit(1 - .34 * variety - .035 * Math.Min(5, Math.Max(0, partners - 1)) * (1 - coordination));
         var teamwork = Unit((.46 + .25 * coordination + .18 * experience + .11 * technology) * compatibility * (1 - .4 * incoming));
         var distribution = (.72 + .28 * trucks) * (1 - .16 * ground.Damage) * (1 - .1 * ground.Wear);

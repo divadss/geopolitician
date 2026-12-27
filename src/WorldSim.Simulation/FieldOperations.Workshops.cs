@@ -1,26 +1,82 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
+    private static readonly int TypeCount = (int)Enum.GetValues<EquipmentType>().Max() + 1;
+
     internal static IReadOnlyList<EquipmentComparison> LocalComparison(FieldForce a, FieldForce b, BattleCalculation basic)
     {
-        var result = (basic.Equipment ?? []).Where(e => EquipmentRoster.UsesFleetRegister(e.Category) &&
-            (e.OpposingCategory == null || EquipmentRoster.UsesFleetRegister(e.OpposingCategory.Value))).ToList();
-        var left = (a.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => AircraftMix.Transport(l.Type) ? EquipmentType.TransportAircraft : l.Type!.Value);
-        var right = (b.Report?.Lots ?? []).Where(l => l.Ready > 0 && l.Type != null).ToLookup(l => AircraftMix.Transport(l.Type) ? EquipmentType.TransportAircraft : l.Type!.Value);
-        foreach (var type in left.Select(g => g.Key).Union(right.Select(g => g.Key)).Order())
+        var result = new List<EquipmentComparison>();
+        foreach (var e in basic.Equipment ?? [])
+            if (EquipmentRoster.UsesFleetRegister(e.Category) &&
+                (e.OpposingCategory == null || EquipmentRoster.UsesFleetRegister(e.OpposingCategory.Value)))
+                result.Add(e);
+        // Keep the enum order and accumulate each group's power in report order.
+        Span<(int Count, double Power)> left = stackalloc (int, double)[TypeCount];
+        Span<(int Count, double Power)> right = stackalloc (int, double)[TypeCount];
+        Tally(a, left);
+        Tally(b, right);
+        for (var i = 0; i < TypeCount; i++)
         {
+            if (left[i].Count == 0 && right[i].Count == 0) continue;
+            var type = (EquipmentType)i;
             var limit = type is EquipmentType.TransportAircraft or EquipmentType.ReconnaissanceAircraft ? 1 : 4;
-            double Power(IEnumerable<FieldLot> lots) => lots.Sum(l => l.Ready * l.Power);
-            var x = Power(left[type]);
-            var y = Power(right[type]);
+            var x = left[i].Power;
+            var y = right[i].Power;
             result.Add(new(EquipmentRoster.CategoryOf(type)!.Value, x, y, limit * (x - y) / Math.Max(1, x + y),
-                Type: type, UnitsA: left[type].Sum(l => l.Ready), UnitsB: right[type].Sum(l => l.Ready)));
+                Type: type, UnitsA: left[i].Count, UnitsB: right[i].Count));
         }
         return result;
+
+        static void Tally(FieldForce force, Span<(int Count, double Power)> groups)
+        {
+            groups.Clear();
+            foreach (var lot in force.Report?.Lots ?? [])
+            {
+                if (lot.Ready <= 0 || lot.Type is not { } role) continue;
+                var type = AircraftMix.Transport(role) ? EquipmentType.TransportAircraft : role;
+                if ((uint)type >= (uint)groups.Length) continue;
+                ref var group = ref groups[(int)type];
+                group.Count = checked(group.Count + lot.Ready);
+                group.Power += lot.Ready * lot.Power;
+            }
+        }
+    }
+
+    // Preserve the first occurrence and draw order for each owner's
+    // homogeneous lots. Most reports are small enough for a linear scan.
+    private static int GroupLots(ImmutableArray<FieldLot> lots, Span<(int First, int Active)> groups)
+    {
+        var count = 0;
+        Dictionary<(string, string, int, Guid?), int>? index = lots.Length > 32 ? new() : null;
+        for (var i = 0; i < lots.Length; i++)
+        {
+            var lot = lots[i];
+            if (lot.Ready <= 0 || lot.Category == EquipmentCategory.Aircraft) continue;
+            var at = 0;
+            if (index != null)
+            {
+                ref var slot = ref CollectionsMarshal.GetValueRefOrAddDefault(index,
+                    (lot.Country, lot.Role, lot.Grade, lot.Order), out var found);
+                if (!found) slot = count;
+                at = slot;
+            }
+            else
+                while (at < count)
+                {
+                    var first = lots[groups[at].First];
+                    if (first.Grade == lot.Grade && first.Role == lot.Role &&
+                        first.Country == lot.Country && first.Order == lot.Order) break;
+                    at++;
+                }
+            if (at == count) groups[count++] = (i, lot.Ready);
+            else groups[at].Active = checked(groups[at].Active + lot.Ready);
+        }
+        return count;
     }
 
     internal FieldForce CloseField(FieldFront line, ConflictSide side, string battle)
@@ -41,22 +97,34 @@ internal sealed partial class FieldOperations
             (.45 + .55 * s.Intensity)) / (12d * own.Engaged);
         var pressure = 1 + .35 * Unit(line.ConsecutiveContactDays / 28d) + .25 * line.Urban;
         var incidents = ImmutableArray.CreateBuilder<FieldIncident>();
-        var groups = report.Lots.Where(l => l.Ready > 0 && l.Category != EquipmentCategory.Aircraft)
-            .GroupBy(l => (l.Country, l.Role, l.Grade, l.Order)).ToArray();
+        var lots = report.Lots;
+        Span<(int First, int Active)> groups = lots.Length <= 256 ? stackalloc (int, int)[lots.Length] : new (int, int)[lots.Length];
+        groups = groups[..GroupLots(lots, groups)];
         Span<double> wear = groups.Length <= 256 ? stackalloc double[groups.Length] : new double[groups.Length];
         Span<double> exposure = groups.Length <= 256 ? stackalloc double[groups.Length] : new double[groups.Length];
         Span<int> survivors = groups.Length <= 256 ? stackalloc int[groups.Length] : new int[groups.Length];
         Span<int> damage = groups.Length <= 256 ? stackalloc int[groups.Length] : new int[groups.Length];
         var channel = RandomEventCalendar.Hash(battle);
-        uint Prefix(FieldLot lot) => RandomEventCalendar.Hash(FormattableString.Invariant($"{side}/{lot.Country}/{lot.Role}/{lot.Grade}/{lot.Order}"));
+        var sideKey = RandomEventCalendar.Hash(left ? "A/" : "B/");
+        uint Prefix(FieldLot lot)
+        {
+            // Preserve the established side/country/role/grade/order draw key.
+            var hash = RandomEventCalendar.Append(RandomEventCalendar.Append(sideKey, lot.Country), "/");
+            hash = RandomEventCalendar.Append(RandomEventCalendar.Append(hash, lot.Role), "/");
+            hash = RandomEventCalendar.Append(RandomEventCalendar.AppendIndex(hash, lot.Grade), "/");
+            if (lot.Order is not { } order) return hash;
+            Span<char> digits = stackalloc char[36];
+            order.TryFormat(digits, out var length);
+            return RandomEventCalendar.Append(hash, digits[..length]);
+        }
         int Roll(uint prefix, double x, string purpose) => (int)Math.Floor(x +
             RandomEventCalendar.Roll(scenario.EventSeed, line.On, channel, RandomEventCalendar.Append(prefix, purpose)));
         Span<uint> keys = groups.Length <= 256 ? stackalloc uint[groups.Length] : new uint[groups.Length];
         for (int i = 0; i < groups.Length; i++)
         {
             var g = groups[i];
-            var lot = g.First();
-            var active = g.Sum(l => l.Ready);
+            var lot = lots[g.First];
+            var active = g.Active;
             keys[i] = Prefix(lot);
             var vulnerability = lot.Category switch
             {
@@ -77,7 +145,7 @@ internal sealed partial class FieldOperations
         NumericBatch.Scale(wear, line.Intensity);
         for (int i = 0; i < groups.Length; i++)
         {
-            var lot = groups[i].First();
+            var lot = lots[groups[i].First];
             var hits = damage[i];
             var failures = Math.Min(survivors[i], Roll(keys[i], wear[i], "wear"));
             if (hits + failures == 0) continue;

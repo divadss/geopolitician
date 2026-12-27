@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 using WorldSim.Simulation;
 
@@ -23,6 +24,63 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(tank, index.Find(start, tank.Role, 60, order));
         Assert.Null(index.Find(start, "Trucks", 60, order));
         Assert.Null(index.Find(index.First("C", "local"), tank.Role, 60, order));
+    }
+
+    [Fact]
+    public void LocalEquipmentRetainsFleetComparisonsAndCombinesReadyTransportModels()
+    {
+        var truck = new FieldLot("A", "unit", "Trucks", 45, 50, 0, 0, 1, .5, 0, 0);
+        var tank = truck with { Role = "MainBattleTanks", Ready = 8 };
+        var light = truck with { Role = "LightTransport", Ready = 6 };
+        var heavy = light with { Role = "HeavyTransport", Ready = 2, Power = 1 };
+        var fleet = new EquipmentComparison(EquipmentCategory.SurfaceShips, 3, 5, -.2);
+        var basic = new BattleCalculation(0, 0, 0, 0, 0, 0, 1, 0,
+            Equipment: [fleet, new(EquipmentCategory.Tanks, 100, 55, .4)]);
+        var left = SuppliedLine() with { Report = Kit([heavy, truck, tank, light, tank with { Ready = 0, Transit = 80 }]) };
+        var right = SuppliedLine() with { Report = Kit([heavy with { Country = "B" }]) };
+        Assert.Collection(FieldOperations.LocalComparison(left, right, basic),
+            first => Assert.Same(fleet, first),
+            armour =>
+            {
+                Assert.Equal(EquipmentType.MainBattleTanks, armour.Type);
+                Assert.Equal(8d, armour.UnitsA);
+                Assert.Equal(0d, armour.UnitsB);
+                Assert.Equal(4, armour.SideA);
+            },
+            transport =>
+            {
+                Assert.Equal(EquipmentType.TransportAircraft, transport.Type);
+                Assert.Equal(8d, transport.UnitsA);
+                Assert.Equal(2d, transport.UnitsB);
+                Assert.Equal(5, transport.SideA);
+                Assert.Equal(2, transport.SideB);
+            });
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(33)]
+    [InlineData(301)]
+    public void SplittingEquipmentAcrossUnitsKeepsWorkshopLossesSeparateByOrder(int units)
+    {
+        var field = new FieldOperations(Scenario, Scenario.Security!.FormationNetwork!);
+        var order = Guid.Parse("33099416-5ab9-4ebe-9ccf-f8cb2820c4da");
+        var tank = new FieldLot("A", "base", "MainBattleTanks", 60, 30000, 0, 0, 3, 1, 0, 0);
+        var purchase = tank with { Order = order };
+        var report = Kit([purchase, tank]);
+        var side = SuppliedLine() with { Report = report };
+        var line = new FieldFront(FieldDate, "Advance", 0, 30, 0, 1, 1, 1, side, SuppliedLine(),
+            [new(.4, .4, 0, 0) { Hours = 18, EngagedA = side.Engaged, EngagedB = side.Engaged, Intensity = 1 }], 0, 0, 0);
+        var expected = field.CloseField(line, ConflictSide.A, "north").Report!.Incidents;
+        Assert.Collection(expected, first => Assert.Equal(order, first.Order), second => Assert.Null(second.Order));
+        var split = Enumerable.Range(0, units).SelectMany(i =>
+        {
+            var ready = tank.Ready / units + (i < tank.Ready % units ? 1 : 0);
+            var id = i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return new[] { purchase with { Formation = id, Ready = ready }, tank with { Formation = id, Ready = ready } };
+        }).ToImmutableArray();
+        var divided = line with { Left = side with { Report = report with { Lots = split } } };
+        Assert.Equal(expected.AsEnumerable(), field.CloseField(divided, ConflictSide.A, "north").Report!.Incidents);
     }
 
     [Fact]
