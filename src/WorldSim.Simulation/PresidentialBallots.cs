@@ -219,7 +219,8 @@ internal static class PresidentialBallots
             .OrderByDescending(p => chamber.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).FirstOrDefault();
         var support = life == null ? state.GovernmentSupport :
             .42 * life.Power.Loyalty + .28 * life.Power.Legitimacy + .30 * life.Power.Approval;
-        var seats = incumbent.PartyId == null ? 0 : chamber.Seats.GetValueOrDefault(incumbent.PartyId);
+        var group = chamber.OpeningExecutive == null ? incumbent.PartyId : PoliticalMonth.IncumbentId(state);
+        var seats = group == null ? 0 : chamber.Seats.GetValueOrDefault(group);
         if (canRun && cycle.RejectedNominee == null &&
             (seats * 2 > PoliticalBallots.Occupied(chamber) || support > 50))
             return new(incumbent.Name, incumbent.PartyId ?? "independent", incumbent.Party ?? "Independent");
@@ -238,9 +239,12 @@ internal static class PresidentialBallots
         // A new nomination faces a new vote. Capture influences the
         // certified count but is no guarantee that the referendum succeeds.
         var incumbent = PoliticalMonth.IncumbentId(state);
-        var distortion = nominee.PartyId == incumbent || nominee.Name == cycle.Officeholder.Name
+        var holder = cycle.Officeholder;
+        var renewal = !holder.Acting && nominee.Name == holder.Name &&
+            (nominee.Name != null || nominee.PartyId == holder.PartyId);
+        var distortion = !holder.Acting && (nominee.PartyId == incumbent || renewal)
             ? ElectionIntegrity.For(state, life.Power, incumbent ?? nominee.PartyId).Certification : 0;
-        var support = nominee.Name == cycle.Officeholder.Name ? popular :
+        var support = renewal ? popular :
             .40 * popular + .35 * life.Trust + .25 * (Find(life, nominee.PartyId)?.Leader.Appeal ?? life.Power.Legitimacy);
         return (1 - distortion) * support + distortion * life.Power.Declared > 50;
     }

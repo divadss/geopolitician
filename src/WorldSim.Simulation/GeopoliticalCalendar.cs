@@ -62,18 +62,13 @@ internal sealed class GeopoliticalCalendar
     internal static (double Orientation, double Revisionism) Doctrine(CountryState country, bool lostLand)
     {
         var axes = country.Institutions?.Practice.Axes;
-        var parties = country.Politics?.Parties ?? [];
-        var government = parties.Where(p => country.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
-        if (government.Length == 0 && parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(country)) is { } incumbent)
-            government = [incumbent];
-        double Policy(Func<Manifesto, double> score) => country.Politics?.Direction?.External is { } split
-            ? score(split.Platform) : government.Length == 0 ? 50 :
-            government.Sum(p => score(p.Program) * Math.Max(1, p.Support)) / government.Sum(p => Math.Max(1, p.Support));
+        var mandate = new CabinetMandate(country);
+        var policy = mandate.ForeignPolicy();
         var orientation = .35 * (axes?.InternationalOpenness ?? 50) +
-            .35 * Policy(p => p.Integration) + .30 * Policy(p => p.Openness);
-        var revision = .32 * Policy(p => p.Defence) + .23 * (100 - orientation) +
+            .35 * policy.Integration + .30 * policy.Openness;
+        var revision = .32 * policy.Defence + .23 * (100 - orientation) +
             .24 * (100 - (axes?.ExecutiveChecks ?? 50)) + .21 * (100 - (axes?.CivilianControl ?? 50));
-        if (country.Politics?.Direction is { } d)
+        if (mandate.Direction is { } d)
         {
             orientation = Math.Max(0, orientation - 16 * d.Isolation);
             revision += d.ForeignIntent.Revisionism * d.ForeignPower * (lostLand ? 31 : 14);

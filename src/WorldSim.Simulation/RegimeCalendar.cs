@@ -577,9 +577,10 @@ internal static partial class RegimeCalendar
             };
             decision = replaced = true;
             var life = country.Politics!;
+            var term = country.GovernmentTerm + (transferred ? 0 : 1);
             result = country with
             {
-                GovernmentTerm = country.GovernmentTerm + (transferred ? 0 : 1),
+                GovernmentTerm = term,
                 GovernmentSupport = Clamp(40 + .18 * power.Legitimacy - (vacant ? 20 : 0)),
                 NationalOffice = transferred ? country.NationalOffice : new(null, date, authority),
                 ExecutiveCycle = null,
@@ -610,6 +611,10 @@ internal static partial class RegimeCalendar
                 Politics = life with
                 {
                     Agreement = authority,
+                    Term = term,
+                    Ministers = [],
+                    Direction = null,
+                    PartiesDetail = PoliticalMonth.TerminateCabinet(life.PartiesDetail, date, term, authority),
                     PresidentialPact = null,
                     Power = power with
                     {

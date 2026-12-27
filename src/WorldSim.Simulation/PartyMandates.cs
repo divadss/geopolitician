@@ -68,14 +68,18 @@ internal sealed partial class PoliticalMonth
         var term = state.GovernmentTerm;
         var old = Previous?.Pact;
         var changed = old?.Term != term;
-        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true);
-        var members = presidential?.Partners.ToArray() ??
-            (state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet.ToArray() : [lead.Id]);
-        if (Charter.Council)
+        var lead = Incumbent == null ? null : parties.FirstOrDefault(p => p.Id == Incumbent);
+        IReadOnlyList<string> members;
+        if (state.Institutions?.Government?.Suspended == true || state.Assembly?.IndependentCaretaker == true)
+            members = [];
+        else if (Charter.Council)
         {
             var council = SwissInstitutions.Council(state.Assembly, parties);
             members = [.. parties.Where(p => council.Any(m => m.Party == p.Name)).Select(p => p.Id)];
         }
+        else if (presidential != null) members = presidential.Partners;
+        else if (state.Assembly?.Cabinet is { Count: > 0 } cabinet) members = cabinet;
+        else members = lead == null ? [] : [lead.Id];
         var priority = issue switch
         {
             "Public debt" or "Cost of living" => "Tax reform",
@@ -155,16 +159,20 @@ internal sealed partial class PoliticalMonth
         }
     }
 
-    private Bill Proposal(ImmutableArray<PoliticalParty> parties, PoliticalParty lead, string fallback, bool opposition)
+    private Bill Proposal(ImmutableArray<PoliticalParty> parties, PoliticalParty? lead, string fallback, bool opposition)
     {
         var sponsor = opposition ? parties.Where(p => p.Admitted && !pact.Partners.Contains(p.Id) &&
             state.Assembly?.Seats.GetValueOrDefault(p.Id) > 0).MaxBy(p => p.Support) : null;
         var options = pledges.Where(g => g.Term == pact.Term && g.Agreed && g.Status != "Delivered" &&
             prior?.Bills.Any(b => b.Title == g.Policy && b.Proposed > date.AddMonths(-12)) != true).ToArray();
         var goal = options.Length == 0 ? null : options[(int)(Draw("priority bill") * options.Length) % options.Length];
-        var policy = sponsor != null ? Policies.MaxBy(k => Math.Abs(Position(sponsor.Program, k) - Position(lead.Program, k)))! :
+        var policy = sponsor != null ? Policies.MaxBy(k => Math.Abs(Position(sponsor.Program, k) -
+            (lead == null ? 50 : Position(lead.Program, k))))! :
             fallback is "Executive powers" or "Electoral safeguards" || goal == null ? fallback : goal.Policy;
         sponsor ??= parties.FirstOrDefault(p => p.Id == goal?.Sponsor) ?? lead;
+        // A non-partisan executive can propose a measure in its own right.
+        // Leave the sponsor empty to avoid awarding a party extra votes.
+        if (sponsor == null) return new(policy, date, null, 0, 0, "Proposed", 0);
         if (EconomicHistory.Advanced(country.Id) != null && Policies.Contains(policy) && prior != null)
         {
             var recent = prior.Bills.Where(b => b.Proposed > date.AddMonths(-21)).Select(b => b.Title).ToHashSet();

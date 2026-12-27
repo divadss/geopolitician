@@ -169,12 +169,6 @@ internal sealed partial class DefenseIndustryMarket
         conflict ? "Conflict" : relation.FromSecond <= -45 ? "Export embargo" :
         relation.FromFirst <= -55 ? "Import ban" : Math.Min(sellerOpen, buyerOpen) < .12 ? "Trade controls" : null;
 
-    internal static double Preference(CountryState government)
-    {
-        var parties = government.Politics?.Parties ?? [];
-        var cabinet = parties.Where(p => government.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
-        if (cabinet.Length == 0) return parties.MaxBy(p => p.Support)?.Program.Defence ?? 50;
-        int Weight(PoliticalParty p) => Math.Max(1, government.Assembly!.Seats.GetValueOrDefault(p.Id));
-        return cabinet.Sum(p => Weight(p) * p.Program.Defence) / cabinet.Sum(Weight);
-    }
+    internal static double Preference(CountryState government) =>
+        new CabinetMandate(government).BySeats(static p => p.Defence, 50);
 }

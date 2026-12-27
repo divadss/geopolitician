@@ -46,20 +46,44 @@ internal sealed partial class PoliticalMonth
 
     private ImmutableArray<Minister> Appoint(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update)
     {
-        if (Charter.Council) return SwissInstitutions.Council(update ?? state.Assembly, parties);
         var chamber = update ?? state.Assembly;
-        if (update == null && prior != null && chamber?.OutgoingSince != null &&
-            prior.Term == state.GovernmentTerm && prior.Ministers.Length > 0)
+        var independent = state.Institutions?.Government?.Suspended == true || chamber?.IndependentCaretaker == true;
+        if (!independent && Charter.Council) return SwissInstitutions.Council(chamber, parties);
+        if (!independent && update == null && prior != null && chamber?.OutgoingSince != null &&
+            prior.Term == state.GovernmentTerm && prior.Ministers.Length >= 5)
             return prior.Ministers;
-        if (update == null && prior is not null &&
-            (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
+        bool SameMembership(PoliticalLife previous)
+        {
+            if (independent) return previous.Ministers.All(m => m.Party == "Independent");
+            if (presidential != null) return previous.PresidentialPact is { } old &&
+                old.President == presidential.President && old.Partners.SequenceEqual(presidential.Partners);
+            if (previous.PresidentialPact != null || previous.PartiesDetail?.Pact.Partners is not { } roster) return false;
+            if (chamber?.Cabinet is { Count: > 0 } coalition)
+                return ReferenceEquals(roster, coalition) || roster.SequenceEqual(coalition);
+            if (Incumbent != null && parties.Any(p => p.Id == Incumbent))
+                return roster is [var leader] && leader == Incumbent && previous.Ministers[0].Party != "Independent";
+            return roster.Count == 0 && previous.Ministers.All(m => m.Party == "Independent");
+        }
+        if (update == null && prior is { Ministers.Length: >= 5 } && SameMembership(prior) &&
+            prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement is "Caretaker" or "Technocratic cabinet") && power.CrisisMonths != 3)
             return prior.Ministers;
-        var members = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
-            (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
-            p => state.Assembly!.Seats.GetValueOrDefault(p.Id)).ToArray();
-        if (members.Length == 0) members = [parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true)];
+        PoliticalParty[] members = independent ? [] : parties.Where(p => presidential != null
+            ? presidential.Partners.Contains(p.Id) : chamber?.Cabinet?.Contains(p.Id) == true)
+            .OrderByDescending(p => chamber?.Seats.GetValueOrDefault(p.Id) ?? 0).ToArray();
+        if (members.Length == 0 && !independent && Incumbent != null &&
+            parties.FirstOrDefault(p => p.Id == Incumbent) is { } holder) members = [holder];
         string[] offices = ["Finance", "Social affairs", "Administration", "Education", "Foreign affairs"];
+        if (members.Length == 0)
+        {
+            var capacity = state.Society?.Administration ?? power.Legitimacy;
+            return [.. offices.Select(office =>
+            {
+                var expert = Person(office + " independent");
+                return new Minister(office, "Independent", expert.Name, Score(.7 * expert.Experience + .3 * capacity),
+                    Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
+            })];
+        }
         var assigned = new Dictionary<string, int>();
         return [.. offices.Select(office =>
         {
@@ -71,12 +95,12 @@ internal sealed partial class PoliticalMonth
                     "Administration" => p.Program.Devolution, "Education" => p.Program.Progress,
                     _ => p.Program.Integration
                 };
-                var seats = state.Assembly?.Seats.GetValueOrDefault(p.Id) ?? 0;
+                var seats = chamber?.Seats.GetValueOrDefault(p.Id) ?? 0;
                 return Math.Sqrt(1 + seats) * (.65 + interest / 100) / (1 + assigned.GetValueOrDefault(p.Id));
             })!;
             assigned[party.Id] = assigned.GetValueOrDefault(party.Id) + 1;
             var person = Person(office + party.Id);
-            return new Minister(office, chamber?.IndependentCaretaker == true ? "Independent" : party.Name, person.Name,
+            return new Minister(office, party.Name, person.Name,
                 Score(person.Experience * .7 + party.Cohesion * .3), Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
         })];
     }
@@ -92,19 +116,21 @@ internal sealed partial class PoliticalMonth
         var services = prior?.Services ?? 0;
         var transfers = prior?.Transfers ?? 0;
         var payroll = prior?.Payroll ?? 0;
-        var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties, current: true);
+        var lead = assembly?.IndependentCaretaker == true || Incumbent == null ? null : parties.FirstOrDefault(p => p.Id == Incumbent);
         var order = institutions.Government;
         var charter = order?.Charter ?? country.Charter;
         var civic = CivicCalendar.Rules(charter, Charter.Referenda,
             Charter.Referenda && charter?.Civic == null ? regions.Sum(r => r.Eligible) : 0);
-        if (state.ExecutiveCycle?.Officeholder.PartyId is { } ticket && charter?.Sharing?.Alliances != null)
+        if (assembly?.IndependentCaretaker != true && order?.Suspended != true &&
+            state.ExecutiveCycle?.Officeholder.PartyId is { } ticket && charter?.Sharing?.Alliances != null)
         {
             var ally = PowerSharing.Alliance(charter, ticket);
             lead = parties.FirstOrDefault(p => p.Id == ally) ?? lead;
         }
-        var partner = parties.Where(p => Charter.Council && cabinet.Any(m => m.Party == p.Name) || presidential?.Partners.Contains(p.Id) == true ||
-            assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
-        var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
+        PoliticalParty[] partner = assembly?.IndependentCaretaker == true || order?.Suspended == true ? [] :
+            parties.Where(p => Charter.Council && cabinet.Any(m => m.Party == p.Name) ||
+                (presidential == null ? assembly?.Cabinet?.Contains(p.Id) == true : presidential.Partners.Contains(p.Id))).ToArray();
+        var welfare = partner.Length == 0 ? lead?.Program.Welfare ?? 50 : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
         // a legislature. Already enacted measures can continue to take effect.
         var mandate = order?.Suspended != true && order is not { NewConstitution: true, PartyTerms: 0 } &&
@@ -205,7 +231,8 @@ internal sealed partial class PoliticalMonth
                     charter.Procedure.Assent != AssentRule.Formal)
                 {
                     var reconsidered = bill.Review == "Returned for reconsideration";
-                    var head = InstitutionalReview.President(state, order);
+                    var head = charter.Executive == ExecutiveModel.Presidential
+                        ? Incumbent : InstitutionalReview.President(state, order);
                     var review = charter.Procedure.Assent;
                     var agenda = parties.FirstOrDefault(p => p.Id == head)?.Program;
                     var weakensChecks = bill.Title == "Executive powers" && bill.Direction > 0;
@@ -381,13 +408,14 @@ internal sealed partial class PoliticalMonth
             var roll = Draw("agenda");
             var emergency = power.CrisisMonths > 1 || power.Leader.Ambition > 65 && axes.ExecutiveChecks < 55;
             var reformWindow = prior != null && institutions.Transition == null && (date.DayNumber - institutions.Since.DayNumber) >= 365;
-            var dominant = assembly != null && assembly.Seats.GetValueOrDefault(lead.Id) > .67 * PoliticalBallots.Occupied(assembly);
-            var pressure = lead.Organization?.Wings is { Count: > 0 } factions ? factions[0].Share : 33;
+            var dominant = lead != null && assembly != null &&
+                assembly.Seats.GetValueOrDefault(lead.Id) > .67 * PoliticalBallots.Occupied(assembly);
+            var pressure = lead?.Organization?.Wings is { Count: > 0 } factions ? factions[0].Share : 33;
             var proposal = reformWindow && pressure > 42 && power.ReformPressure > 40 && power.Competition < 46 && roll < .45 ? "Electoral safeguards" :
-                reformWindow && (dominant || prior?.Direction?.Pressure > .35) && lead.Program.Liberties < 42 && roll < .4 ? "Executive powers" :
+                reformWindow && (dominant || prior?.Direction?.Pressure > .35) && lead?.Program.Liberties < 42 && roll < .4 ? "Executive powers" :
                 reformWindow && emergency && roll < .33 ? "Executive powers" :
                 reformWindow && roll < .16 && axes.Competition < 90 &&
-                    (power.ReformPressure > 48 || lead.Program.Liberties > 59) ? "Electoral safeguards" :
+                    (power.ReformPressure > 48 || lead?.Program.Liberties > 59) ? "Electoral safeguards" :
                 issue == "Public debt" || power.Lobby == "Business groups" && roll > .61 ? "Payroll relief" :
                 welfare > 50 || power.Lobby == "Trade unions" ? "Social insurance" : "Public investment";
             var next = Proposal(parties, lead, proposal, date.Month == 5 && power.Competition > 35);

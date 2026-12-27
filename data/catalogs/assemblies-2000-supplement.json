@@ -75,7 +75,10 @@
         "democratic-party-for-progress-angolan-national-alliance": 1,
         "angolan-national-democratic-party": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2007_92.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2007_92.htm",
+      "executiveCaucus": {
+        "list": "popular-movement-for-the-liberation-of-angola-workers-party"
+      }
     },
     "results": {},
     "chamber": "National Assembly"
@@ -772,7 +775,11 @@
         "unidad-bonaerense": 1,
         "union-del-centro-democratico": 1
       },
-      "source": "https://www.nationalelectionsdatabase.com/data-downloads/"
+      "source": "https://www.nationalelectionsdatabase.com/data-downloads/",
+      "executiveCaucus": {
+        "list": "alliance-for-work-justice-and-education",
+        "ticket": "radical-civic-union"
+      }
     },
     "results": {
       "2001": {
@@ -1110,7 +1117,10 @@
         "representatives-of-other-parties": 12,
         "civil-society-representatives": 28
       },
-      "source": "https://digitallibrary.un.org/record/262831/files/A_53_490-EN.pdf#page=4"
+      "source": "https://digitallibrary.un.org/record/262831/files/A_53_490-EN.pdf#page=4",
+      "executiveCaucus": {
+        "list": "union-for-national-progress"
+      }
     },
     "results": {},
     "chamber": "Transitional National Assembly"
@@ -2899,7 +2909,10 @@
         "other-and-independent-members": 75
       },
       "estimated": true,
-      "source": "https://data.ipu.org/parliament/ER/ER-LC01/"
+      "source": "https://data.ipu.org/parliament/ER/ER-LC01/",
+      "executiveCaucus": {
+        "list": "peoples-front-for-democracy-and-justice"
+      }
     },
     "results": {},
     "chamber": "National Assembly"
@@ -3835,7 +3848,10 @@
         "other-parties": 18,
         "appointed-military-members": 38
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2147_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2147_99.htm",
+      "executiveCaucus": {
+        "list": "national-awakening-party"
+      }
     },
     "results": {},
     "chamber": "House of Representatives"
@@ -4013,7 +4029,10 @@
         "kurdistan-revolutionary-party": 2,
         "iraqi-communist-party": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2151_96.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2151_96.htm",
+      "executiveCaucus": {
+        "list": "arab-baath-socialist-party"
+      }
     },
     "results": {},
     "chamber": "National Assembly"
@@ -5060,7 +5079,10 @@
         "lesotho-congress-for-democracy": 79,
         "basotho-national-party": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2181_98.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2181_98.htm",
+      "cabinet": [
+        "lesotho-congress-for-democracy"
+      ]
     },
     "results": {},
     "chamber": "National Assembly"
@@ -5105,7 +5127,10 @@
         "action-party": 2,
         "democratic-party-for-independence": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2221_97.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2221_97.htm",
+      "executiveCaucus": {
+        "list": "koutla-bloc"
+      }
     },
     "results": {},
     "chamber": "House of Representatives"
@@ -6476,7 +6501,10 @@
         "fatah": 50,
         "independents-and-other-parties": 38
       },
-      "source": "https://www.nationalelectionsdatabase.com/data-downloads/"
+      "source": "https://www.nationalelectionsdatabase.com/data-downloads/",
+      "executiveCaucus": {
+        "list": "fatah"
+      }
     },
     "results": {},
     "chamber": "Palestinian Legislative Council"
@@ -7680,7 +7708,10 @@
       "seats": {
         "democratic-party-of-turkmenistan": 50
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2325_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2325_99.htm",
+      "executiveCaucus": {
+        "list": "democratic-party-of-turkmenistan"
+      }
     },
     "results": {},
     "chamber": "Assembly"
@@ -8327,6 +8358,15 @@
       "national-united-party": {
         "name": "National United Party"
       },
+      "melanesian-progressive-party": {
+        "name": "Melanesian Progressive Party"
+      },
+      "vanuatu-republican-party": {
+        "name": "Vanuatu Republican Party"
+      },
+      "john-frum-movement": {
+        "name": "John Frum Movement"
+      },
       "independents": {
         "name": "Independents",
         "unaffiliated": true
@@ -8339,9 +8379,19 @@
         "vanuaaku-pati": 18,
         "union-of-moderate-parties": 12,
         "national-united-party": 11,
-        "independents": 11
+        "melanesian-progressive-party": 6,
+        "vanuatu-republican-party": 1,
+        "john-frum-movement": 2,
+        "independents": 2
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2345_98.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2345_98.htm",
+      "cabinet": [
+        "melanesian-progressive-party",
+        "national-united-party",
+        "union-of-moderate-parties",
+        "vanuatu-republican-party",
+        "john-frum-movement"
+      ]
     },
     "results": {},
     "chamber": "Parliament"

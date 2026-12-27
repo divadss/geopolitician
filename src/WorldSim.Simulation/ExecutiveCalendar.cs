@@ -321,7 +321,8 @@ internal static class ExecutiveCalendar
             if (candidates.Length > 0)
                 return candidates.Select(c => c with
                 {
-                    Weight = Math.Max(1, (int)Math.Round(c.Weight * (c.Name == incumbent.Name ? 1 + approval : 1)))
+                    Weight = Math.Max(1, (int)Math.Round(c.Weight * (!incumbent.Acting && c.Name == incumbent.Name &&
+                        (c.Name != null || c.PartyId == incumbent.PartyId) ? 1 + approval : 1)))
                 });
         }
         if (definition.Assembly != null && date == definition.ExecutiveElectionLaw!.FirstElection &&
@@ -338,7 +339,9 @@ internal static class ExecutiveCalendar
                 rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
             var review = (government?.Charter ?? definition.Charter)?.Procedure.GuardianReview == true ? government?.Vetting : null;
             var holder = cycle.Officeholder;
-            var governing = PowerSharing.Alliance(government?.Charter ?? definition.Charter, holder.PartyId);
+            var governing = PowerSharing.Alliance(government?.Charter ?? definition.Charter,
+                holder.PartyId != null && state.Assembly?.OpeningExecutive?.Ticket == holder.PartyId
+                    ? ExecutiveCaucus.Current(state, government) ?? holder.PartyId : holder.PartyId);
             var nominees = politics.Parties.Where(p => p.Admitted && p.Id != government?.SuppressedParty &&
                 review?.Bars(p.Id, date) != true).Select(p =>
             {
@@ -481,7 +484,8 @@ internal static class ExecutiveCalendar
     }
 
     private static ExecutiveOfficeholder WithOpeningParty(ExecutiveOfficeholder holder, CountryDefinition definition) =>
-        holder.ConsecutiveTerms > 0 && holder.PartyId is null && holder.Name == definition.ExecutiveElectionLaw?.OpeningOfficeholder.Name &&
+        holder.ConsecutiveTerms > 0 && holder.PartyId is null && definition.ExecutiveElectionLaw?.OpeningOfficeholder is { } opening &&
+        holder.Name == opening.Name && (holder.Name != null || holder.TermStarted == opening.TermStarted) &&
         definition.CompetitiveElections?.Presidency is { OpeningPartyId: { } id } roster
             ? holder with { PartyId = id, Party = roster.OpeningParty }
             : holder;

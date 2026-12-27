@@ -40,7 +40,44 @@ public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffil
 
 public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, DateOnly? Appointed = null, bool Estimated = false, string? Source = null,
-    ConfidenceAgreement? Confidence = null);
+    ConfidenceAgreement? Confidence = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ExecutiveCaucus? ExecutiveCaucus { get; init; }
+}
+
+// The executive's group in the opening chamber. A presidential ticket
+// may have a different id from its joint legislative list. This does not
+// imply a coalition, a majority, or confidence from other members.
+public sealed record ExecutiveCaucus(string List, string? Ticket = null)
+{
+    internal static string? Current(CountryState c, RegimeState? g)
+    {
+        if (c.Assembly is not
+            {
+                OpeningExecutive: { } group, Caretaker: false, Constituent: false,
+                Provisional: false, Cabinet: null
+            } chamber || c.GovernmentTerm != 1 ||
+            g is { NewConstitution: true } or { Suspended: true } or { GoverningParty: not null } or
+            { Presidency: not null } or { Indirect: not null } ||
+            c.ExecutiveCycle?.Officeholder.Acting == true ||
+            c.ExecutiveCycle?.Officeholder.PartyId != group.Ticket ||
+            chamber.Seats.GetValueOrDefault(group.List) <= 0) return null;
+        return group.List;
+    }
+
+    public void Validate(CountryDefinition country, AssemblyDefinition assembly)
+    {
+        if (assembly.ConvenesOn != null || assembly.Opening.Cabinet != null || assembly.Caucuses?.Cabinet != null ||
+            string.IsNullOrWhiteSpace(List) || assembly.Opening.Seats.GetValueOrDefault(List) <= 0 ||
+            assembly.Parties.GetValueOrDefault(List) is not { Unaffiliated: false } ||
+            assembly.Caucuses is { } current && current.Seats.GetValueOrDefault(List) <= 0 ||
+            Ticket != (country.ExecutiveElectionLaw?.OpeningOfficeholder.PartyId ??
+                country.CompetitiveElections?.Presidency?.OpeningPartyId) ||
+            country.ExecutiveElectionLaw?.OpeningOfficeholder.Acting == true)
+            throw new InvalidDataException($"Invalid opening executive group for {country.Id}.");
+    }
+}
 
 public sealed record ConfidenceAgreement(IReadOnlyList<string> Parties, string Source, DateOnly? EffectiveOn = null)
 {
@@ -110,6 +147,9 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Constituent { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ExecutiveCaucus? OpeningExecutive { get; init; }
 
     // Majority corrections and overhang seats expire at the next election.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]

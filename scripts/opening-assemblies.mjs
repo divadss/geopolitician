@@ -43,9 +43,10 @@ export function prepareOpeningAssemblies(profiles, output = catalog, prior = rea
       profile.parties[partyId] = { ...profile.parties[partyId], ...party }
     Object.assign(profile.opening, study.opening)
     if (study.map) profile.map = study.map
-    const { seats, size, cabinet, confidence } = profile.opening
+    const { seats, size, cabinet, confidence, executiveCaucus } = profile.opening
     if (Object.values(seats).reduce((a, b) => a + b, 0) !== size ||
       cabinet?.some(party => !seats[party]) ||
+      (executiveCaucus && (cabinet || !seats[executiveCaucus.list] || profile.parties[executiveCaucus.list]?.unaffiliated)) ||
       confidence?.parties.some(party => !seats[party] || cabinet?.includes(party)))
       throw new Error('Invalid opening study for ' + id)
   }
