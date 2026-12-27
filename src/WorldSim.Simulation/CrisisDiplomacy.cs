@@ -61,22 +61,23 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
     public bool IsGuaranteeBoundary(DateOnly date) => (definition.Guarantees ?? [])
         .Any(guarantee => guarantee.Since == date || guarantee.Until == date);
 
-    public DisputeState ReactToNuclearIncident(DisputeState dispute, string actor, DateOnly date)
+    public DisputeState ReactToNuclearIncident(DisputeState dispute, string actor, DateOnly date,
+        NuclearAffairs? affairs = null, bool breach = false)
     {
-        const double relationshipLoss = 25;
+        var relationshipLoss = breach ? 40 : 25;
         var updated = dispute.SideA == actor
             ? dispute with { AttitudeB = Math.Max(-100, dispute.AttitudeB - relationshipLoss) }
             : dispute with { AttitudeA = Math.Max(-100, dispute.AttitudeA - relationshipLoss) };
-        return Review(updated, date, refreshToday: true);
+        return Review(updated, date, refreshToday: true, affairs: affairs);
     }
 
-    public DisputeState Review(DisputeState dispute, DateOnly date, bool refreshToday = false)
+    public DisputeState Review(DisputeState dispute, DateOnly date, bool refreshToday = false, NuclearAffairs? affairs = null)
     {
         var reviews = dispute.Escalation ?? [];
         var previous = reviews.IsEmpty ? null : reviews[^1];
         var domestic = dispute.DomesticOpposition is not null;
-        var first = Assess(dispute.SideA, dispute.SideB, dispute.AttitudeA, date, previous?.ViewedByA, domestic);
-        var second = Assess(dispute.SideB, dispute.SideA, dispute.AttitudeB, date, previous?.ViewedByB, domestic);
+        var first = Assess(dispute.SideA, dispute.SideB, dispute.AttitudeA, date, previous?.ViewedByA, domestic, affairs);
+        var second = Assess(dispute.SideB, dispute.SideA, dispute.AttitudeB, date, previous?.ViewedByB, domestic, affairs);
         if (previous?.On == date)
             return !refreshToday ? dispute : dispute with
             {
@@ -93,7 +94,7 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
     }
 
     private EscalationAssessment Assess(string observer, string counterpart, double attitude, DateOnly date,
-        EscalationAssessment? previous, bool domestic)
+        EscalationAssessment? previous, bool domestic, NuclearAffairs? affairs)
     {
         var status = domestic ? "Domestic political dispute" : history?.NuclearPolicies.GetValueOrDefault(counterpart)?.PublicStatus;
         var independent = status switch
@@ -102,15 +103,29 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
             "Public policy of ambiguity" or "Capability unconfirmed at the opening date" => 18,
             _ => 0
         };
-        var guarantee = domestic ? null : (definition.Guarantees ?? []).Where(item => item.Recipient == counterpart &&
-            item.Provider != observer && item.Since <= date && (item.Until is null || item.Until > date))
-            .MaxBy(item => item.Credibility);
-        var guaranteeCost = 50 * (guarantee?.Credibility ?? 0);
+        if (!domestic && affairs?.Countries.GetValueOrDefault(counterpart)?.Doctrine is { } policy)
+        {
+            independent = policy.Available > 0 ? 50 : 0;
+            if (independent == 0) status = policy.Posture == "Disarmed" ? "Disarmed" : "No available reserve";
+            else status ??= policy.Posture;
+        }
+        DeterrenceGuarantee? guarantee = null;
+        double confidence = 0;
+        if (!domestic)
+            foreach (var item in definition.Guarantees ?? [])
+            {
+                if (item.Recipient != counterpart || item.Provider == observer || item.Since > date || item.Until <= date) continue;
+                var weight = item.Credibility * NuclearDiplomacy.AssuranceWeight(affairs, item.Provider);
+                if (weight <= confidence) continue;
+                confidence = weight;
+                guarantee = item;
+            }
+        var guaranteeCost = 50 * confidence;
         var politicalCost = Math.Max(independent, guaranteeCost);
         var risk = Math.Round(Math.Clamp(-attitude * 0.4 + politicalCost, 0, 100), 2);
         var level = risk >= 82 ? "Critical" : risk >= 60 ? "Serious" : risk >= 30 ? "Elevated" : "Routine";
         var reason = guarantee is not null && guaranteeCost >= independent
-            ? $"{guarantee.Title} · explicit assurance · credibility {guarantee.Credibility.ToString("P0", System.Globalization.CultureInfo.InvariantCulture)}"
+            ? $"{guarantee.Title} · explicit assurance · credibility {confidence.ToString("P0", System.Globalization.CultureInfo.InvariantCulture)}"
             : status ?? "Public deterrence information unavailable";
         return new(risk, politicalCost, level, reason, previous is null ? null : Math.Round(risk - previous.Risk, 2));
     }

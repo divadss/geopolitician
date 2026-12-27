@@ -23,6 +23,7 @@ internal static class WartimeDiplomacy
         if (date.Day != 1 && !old.Missions.Any(m => m.Release <= date || !m.Delivered && m.Arrival <= date) &&
             !state.Disputes.Any(w => w.PeaceOn == date.AddDays(-1))) return state;
         var forces = state.Defense.ToDictionary(f => f.CountryId);
+        HeavyRounds Plan(string id) => CampaignCapacityModel.Requirements(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id));
         WarReadiness Book(string id) => forces[id].Sustainment ?? WarProduction.Start(forces[id], scenario.Security!, date);
         void Set(string id, WarReadiness b) => forces[id] = forces[id] with { Sustainment = b };
         var missions = ImmutableArray.CreateBuilder<SupportMission>();
@@ -35,11 +36,11 @@ internal static class WartimeDiplomacy
             if (m.Release <= date || !active)
             {
                 var donor = Book(m.Donor);
+                if (!m.Delivered) donor = AmmunitionLedger.Receive(donor, Plan(m.Donor), m.Cargo, m.Shells);
                 Set(m.Donor, donor with
                 {
                     PersonnelAbroad = Math.Max(0, donor.PersonnelAbroad - m.Volunteers),
-                    ReserveKits = donor.ReserveKits + (m.Delivered ? 0 : m.Kits),
-                    Stock = m.Delivered ? donor.Stock : donor.Stock.Add(m.Cargo).Limit(donor.Target)
+                    ReserveKits = donor.ReserveKits + (m.Delivered ? 0 : m.Kits)
                 });
                 Set(m.Recipient, book with
                 {
@@ -54,14 +55,14 @@ internal static class WartimeDiplomacy
             var usable = (int)(m.Kits * m.Compatibility);
             var parts = m.PartsCompatibility ?? m.Compatibility;
             var cargo = m.Cargo.Scale(m.Compatibility) with { Spares = m.Cargo.Spares * parts, Fuel = m.Cargo.Fuel };
-            var balance = book.Stock.Add(cargo).Limit(book.Target);
+            var credited = AmmunitionLedger.Receive(book, Plan(m.Recipient), cargo, m.Shells.Scale(m.Compatibility));
+            var balance = credited.Stock;
             var share = (balance.SmallArms + balance.Shells - book.Stock.SmallArms - book.Stock.Shells) /
                 Math.Max(1, balance.SmallArms + balance.Shells);
-            var capacity = book.Capacity ?? new();
-            Set(m.Recipient, book with
+            var capacity = credited.Capacity ?? new();
+            Set(m.Recipient, credited with
             {
                 Capacity = capacity with { AidShare = WarProduction.Unit(capacity.AidShare + share * (1 - capacity.AidShare)) },
-                Stock = balance,
                 ReserveKits = book.ReserveKits + (m.DefenceOnly ? 0 : usable),
                 RestrictedKits = book.RestrictedKits + (m.DefenceOnly ? usable : 0),
                 Volunteers = book.Volunteers + m.Volunteers
@@ -145,13 +146,14 @@ internal static class WartimeDiplomacy
                         var route = adjacent ? 5 : 20 + (int)(16 * (1 - donor.FuelCoverage));
                         var share = proxy ? .025 : .015;
                         var kits = Math.Min((int)(donor.ReserveKits * .08), (int)(forces[recipient].ActivePersonnel!.Value * .025));
-                        var cargo = donor.Stock.Scale(share).Limit(client.Target.Scale(.09));
+                        var (balance, cargo, shells) = AmmunitionLedger.Pledge(donor,
+                            AmmunitionLedger.Reserved(forces[id].DeploymentSupply), Plan(id),
+                            donor.Stock.Scale(share).Limit(client.Target.Scale(.09)));
                         var volunteers = proxy ? Math.Min(kits / 10, Math.Max(0, (c.Force.Reserves ?? 0) / 150 - donor.PersonnelAbroad)) : 0;
                         var trainees = Math.Min(kits / 5, Math.Max(0, (forces[recipient].ActivePersonnel ?? 0) / 60 - client.InTraining));
                         if (kits <= 0) continue;
-                        Set(id, donor with
+                        Set(id, balance with
                         {
-                            Stock = donor.Stock.Add(cargo.Scale(-1)),
                             ReserveKits = donor.ReserveKits - kits,
                             PersonnelAbroad = donor.PersonnelAbroad + volunteers
                         });
@@ -161,6 +163,7 @@ internal static class WartimeDiplomacy
                             cargo, kits, volunteers, trainees, Compatibility(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id),
                                 scenario.Security.EquipmentEstimates?.GetValueOrDefault(recipient), c.Ally), !proxy, proxy)
                         {
+                            Shells = shells,
                             PartsCompatibility = Compatibility(scenario.Security.EquipmentEstimates?.GetValueOrDefault(id),
                                 scenario.Security.EquipmentEstimates?.GetValueOrDefault(recipient), c.Ally, parts: true)
                         });

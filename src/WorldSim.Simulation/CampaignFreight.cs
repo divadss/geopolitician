@@ -218,6 +218,14 @@ internal static class CampaignFreight
     {
         var available = Math.Min(paid * StandardLoad, Capacity(force));
         var depots = new List<Depot>(demand.Count);
+        var pattern = default(AmmunitionLoad);
+        var unassigned = default(AmmunitionLoad);
+        if (force.Sustainment is { } book)
+        {
+            var plan = CampaignCapacityModel.Requirements(day.Equipment(force.CountryId));
+            pattern = AmmunitionLedger.Mix(book, plan);
+            unassigned = AmmunitionLedger.National(book, plan).Minus(AmmunitionLedger.Reserved(force.DeploymentSupply));
+        }
         var budget = new Dictionary<string, double>(demand.Count, StringComparer.Ordinal);
         var id = force.CountryId;
         var bridge = day.Bridges.GetValueOrDefault(id);
@@ -245,6 +253,7 @@ internal static class CampaignFreight
             var tempo = front.Contact == 0 ? .08 : posture is "Prepared offensive" or "Push forward" or "Break out" ?
                 1 : posture is "Entrench" or "Conserve" ? .32 : .45 + .3 * front.Effort;
             var consumption = CampaignModel.Consumption(people, heavy, tempo, moving);
+            if (force.Sustainment != null) consumption = consumption.WithRounds(pattern.Scale(consumption.Ammunition));
             var previous = prior.GetValueOrDefault(region);
             var depot = previous?.Warehouse;
             var stock = depot?.Stock ?? default;
@@ -292,14 +301,26 @@ internal static class CampaignFreight
         bridge?.Limit(budget, demand, loads);
         var total = budget.Values.Sum();
         var ratio = total > 0 ? Math.Clamp(available / total, 0, 1) : 0;
+        FieldCargo Request(Depot depot)
+        {
+            var missing = depot.Received.ShortOf(depot.Request);
+            return missing.Scale(Math.Clamp(budget[depot.Region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
+        }
+        var ration = default(AmmunitionLoad);
+        if (force.Sustainment != null)
+        {
+            var requested = default(AmmunitionLoad);
+            foreach (var depot in depots) requested = requested.Add(Request(depot).Rounds);
+            ration = AmmunitionLedger.Shares(unassigned, requested);
+        }
         var result = new Dictionary<string, RegionalWarehouse>(depots.Count, StringComparer.Ordinal);
         spent = 0;
         foreach (var depot in depots)
         {
             var region = depot.Region;
             var fromDepot = depot.Received;
-            var missing = fromDepot.ShortOf(depot.Request);
-            var incoming = missing.Scale(Math.Clamp(budget[region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
+            var incoming = Request(depot);
+            if (force.Sustainment != null) incoming = incoming.WithRounds(incoming.Rounds.Share(ration));
             spent += (incoming.Tons + fromDepot.Tons) / StandardLoad;
             var pending = (prior.GetValueOrDefault(region)?.Warehouse?.OnRoute ?? []).ToBuilder();
             var unshipped = bridge?.Unshipped ?? 0;

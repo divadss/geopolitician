@@ -113,7 +113,11 @@ public sealed class NuclearAffairsTests
         Assert.True(settled.MarketShock < affairs.MarketShock);
         Assert.True(Assert.Single(settled.Emergencies).Burden < emergency.Burden);
         Assert.Equal(0, Assert.Single(later.Security.CivilianCasualties ?? []).AwaitingCare);
+        Assert.Equal(0, Assert.Single(settled.Emergencies).LastMonthReliefTreatments);
         Assert.All(settled.Countries.Values, position => Assert.Equal(0, position.ReliefContribution));
+        var following = Until(engine, later, later.Date.AddMonths(1)).Security!.NuclearAffairs!;
+        Assert.Equal(0, Assert.Single(following.Emergencies).LastMonthReliefTreatments);
+        Assert.All(following.Countries.Values, position => Assert.Equal(0, position.ReliefContribution));
         Assert.Equal(JsonSerializer.Serialize(settled.Countries["LYD"], options),
             JsonSerializer.Serialize(replay.Security!.NuclearAffairs!.Countries["LYD"], options));
         var legacy = engine.RestoreSecurity(world with { Security = world.Security with { NuclearAffairs = null } });

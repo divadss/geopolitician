@@ -8,6 +8,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
     internal SecurityState Security => state;
+    internal EquipmentEstimate? Equipment(string country) => scenario.Security?.EquipmentEstimates?.GetValueOrDefault(country);
 
     // A formation may still be on the battlefield on the first morning
     // after a victory. Ground deployments additionally require a front line.

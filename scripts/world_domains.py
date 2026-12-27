@@ -25,7 +25,8 @@ GROUPS = {
     "defense": "militaryShare activePersonnel airPersonnel aircraft airSpending militarySpending navalSpending "
                "movementSpending logisticsSpending movingFormations fleets readiness intelligence activeSites mobilizedPersonnel",
     "conflict": "warStarts civilStarts renewals activeWars militaryLosses civilianLosses battleDeaths completedWars "
-                "warDuration treaties nuclearUse bombardments airCommitted airIntercepted",
+                "warDuration treaties nuclearUse nuclearStopped nuclearPartial nuclearBreaches "
+                "ammunitionLost bombardments airCommitted airIntercepted",
     "diplomacy": "hostilePairs pacts sanctions tariffActions hybridExposed externalGrants",
     "regions": "regions regionOutput regionHealth regionEducation regionJobs",
     "risks": "disasters healthCrises currencyCrises creditSqueezes disruption trauma",
@@ -82,12 +83,15 @@ SCALES = dict(BASE, birthRate=3, deathRate=2, researchShare=.8, migrationRate=5,
 WORLD = {"coups", "failedCoups"}
 REFERENCES = {**WDI, **ENERGY, "politicalRights": "V-Dem", **dict.fromkeys(WORLD, "Powell-Thyne")}
 COUNTERS = set("""elections warStarts civilStarts renewals tariffActions hybridExposed disasters healthCrises
-    currencyCrises creditSqueezes completedWars treaties nuclearUse bombardments airCommitted airIntercepted
+    currencyCrises creditSqueezes completedWars treaties nuclearUse nuclearStopped nuclearPartial nuclearBreaches
+    ammunitionLost bombardments airCommitted airIntercepted
     coups failedCoups revolutions collapses juntaMonths interimMonths strikeMonths regimeChanges""".split())
 COUNTERS.update(" ".join(CRISIS_EVENTS.values()).split())
-EVENTS = sorted(k for k in COUNTERS if not k.endswith("Months") and k not in ("airCommitted", "airIntercepted"))
+EVENTS = sorted(k for k in COUNTERS if not k.endswith("Months") and
+                k not in ("airCommitted", "airIntercepted", "ammunitionLost"))
 UNITS = {}
 for unit, keys in {
+    "tonnes": "ammunitionLost",
     "million USD": "gdp annualGdp realGdp debtUsd exports imports reserves militarySpending airSpending navalSpending "
                    "movementSpending logisticsSpending externalGrants",
     "USD": "perCapita", "km2": "area", "people/km2": "density", "years": "lifeExpectancy", "days": "warDuration",

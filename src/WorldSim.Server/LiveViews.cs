@@ -568,7 +568,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
                 var prior = field.Get(before);
                 if (prior != null && value != null && field.Name is
                     "events" or "energyRoutes" or "civicMarkers" or "impacts" or "battleMarkers" or "currencyUnits" or
-                    "administration" or "occupations" or "contestedControl" or "oppositionRegions" or "nuclearReserves" or "constitution")
+                    "administration" or "occupations" or "contestedControl" or "oppositionRegions" or "nuclearReserves" or "strategic" or "constitution")
                 {
                     if (CommonChanges.Get(prior, value) is { } fragment) changes.Add(field.Name, fragment);
                 }

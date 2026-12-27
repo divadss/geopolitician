@@ -118,11 +118,21 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
             Add(row, "durationDays", 1 + world.Date.DayNumber - since.DayNumber);
             if (d.Chronicle?.Agreement != null) Add(row, "treaties");
         }
+        foreach (var result in NuclearOutcome.On(security, world.Date))
+        {
+            var row = Get(result.Actor);
+            Add(row, result.Confirmed ? "nuclearUse" : "nuclearStopped");
+            if (result.Confirmed && result.Stopped > 0) Add(row, "nuclearPartial");
+            if (result.Breach) Add(row, "nuclearBreaches");
+        }
+        foreach (var force in security.Defense)
+            if (force.Sustainment is { LostToday.Tons: > 0 } book && book.On == world.Date)
+                Add(Get(force.CountryId), "ammunitionLost", book.LostToday.Tons);
         foreach (var record in security.StrategicHistory ?? [])
         {
-            if (record.Incident.On != world.Date) continue;
+            if (record.Incident.On != world.Date || record.Incident.Kind == StrategicIncidentKind.NuclearUse) continue;
             var row = Get(record.Incident.CountryId);
-            Add(row, record.Incident.Kind == StrategicIncidentKind.NuclearUse ? "nuclearUse" : "bombardments");
+            Add(row, "bombardments");
             if (record.AirRaid is { } air)
             {
                 Add(row, "airCommitted", air.Committed);

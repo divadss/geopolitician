@@ -56,6 +56,11 @@ class DomainTests(unittest.TestCase):
         prior = dict(militaryTakeovers=2, totalConflictDeaths=2)
         years, counts = m.annual_events(sample, prior)
         self.assertEqual((years, counts["coups"], counts["nuclearUse"]), (1.5, 1, 0))
+        sample["domains"]["A"].update(nuclearStopped=1, nuclearBreaches=1, ammunitionLost=8.5)
+        _, updated = m.annual_events(sample, prior)
+        self.assertEqual((updated["nuclearUse"], updated["nuclearStopped"], updated["nuclearBreaches"]), (0, 1, 1))
+        self.assertNotIn("ammunitionLost", updated)
+        self.assertEqual(m.UNITS["ammunitionLost"], "tonnes")
         self.assertAlmostEqual(m.interval(0, 100)[1], 3.688879, places=5)
         for key in ("militaryTakeovers", "totalConflictDeaths", "domestic", "episodes"):
             with self.assertRaisesRegex(ValueError, key):

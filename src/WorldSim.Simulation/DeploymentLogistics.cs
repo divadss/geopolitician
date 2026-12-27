@@ -225,8 +225,11 @@ internal static class DeploymentLogistics
             bool InField() => personnel > 0 && fronts?.Any(f => f.RegionId == region && f.Condition != null) == true;
             if (previous?.WithdrawUntil is { } until && until > date && !InField())
             {
-                var paused = previous.Warehouse;
-                if (paused is { ShoreTons: > 0 }) paused = paused with { ShoreTons = 0 };
+                // Stock and undelivered cargo survive a pause, yesterday's
+                // receipts and issues do not belong to today's national account.
+                var paused = previous.Warehouse is { } held ?
+                    new RegionalWarehouse(held.Stock, default, default, default, default, default, 0, held.Repairs)
+                    { OnRoute = held.OnRoute } : null;
                 regions.Add(previous with { Personnel = personnel, Coverage = 0, Warehouse = paused });
                 continue;
             }
@@ -266,6 +269,7 @@ internal static class DeploymentLogistics
         return force with
         {
             DeploymentSupply = new(regions.ToImmutable(), (old?.AccruedCost ?? 0) + delivered * unitCost, old?.LastMonthSpending ?? 0)
+            { IssuedOn = warehouses != null && force.Sustainment != null ? date : null }
         };
     }
 

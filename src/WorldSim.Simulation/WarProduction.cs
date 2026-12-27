@@ -79,21 +79,37 @@ internal static class WarProduction
                 RecordedDeaths = (deaths ??= RecordedDeaths(state)).GetValueOrDefault(id)
             };
             var prior = book.Alert;
-            if (date.Day == 1 || book.On == date.AddDays(-1) && force.Sustainment == null)
+            var doctrine = state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine;
+            if (doctrine != null || date.Day == 1 || force.Sustainment == null || prior > 0)
             {
-                var nuclear = scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.PublicStatus
+                var nuclear = doctrine?.Available > 0 || doctrine == null && (scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.PublicStatus
                     is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability" ||
-                    scenario.Security?.NuclearReserves?.Any(r => r.CountryId == id && r.GameUnits > 0) == true;
-                var mandate = WarStrategyCalendar.Mandate(current?.Chronicle?.Strategy, id);
-                var danger = (state.Occupations ?? []).Any(o => o.Sovereign == id && o.WithdrawalOn == null);
-                var target = !nuclear || current == null ? 0 : danger || mandate?.Threat > .8 ? 3 :
-                    WarEffort.Pressure(current) > .58 || mandate?.Threat > .45 ? 2 : 1;
-                book = book with { Alert = prior + Math.Sign(target - prior) };
+                    scenario.Security?.NuclearReserves?.Any(r => r.CountryId == id && r.GameUnits > 0) == true);
+                var target = 0;
+                if (nuclear && force.Governance?.CanAuthorize != false)
+                    foreach (var war in roles[id])
+                    {
+                        if (war.DomesticOpposition != null || NuclearDiplomacy.Paused(state, war, date)) continue;
+                        var mandate = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id);
+                        var danger = (state.Occupations ?? []).Any(o => o.Sovereign == id &&
+                            o.Since >= war.WarSince && o.Since <= date && o.CessionOn == null && o.WithdrawalOn == null &&
+                            war.Id == o.DisputeId && (war.ActiveWarId ?? war.Id) == o.WarId && war.Opposes(id, o.Controller)) ||
+                            state.NuclearAffairs?.Councils?.Any(c => c.Country == id && c.DisputeId == war.Id &&
+                                c.WarSince == war.WarSince && (c.Level == 3 || c.AnswerTo != null) && !c.Decided) == true;
+                        target = Math.Max(target, danger || mandate?.Threat > .8 ? 3 :
+                            WarEffort.Pressure(war) > .58 || mandate?.Threat > .45 ? 2 : 1);
+                        if (target == 3) break;
+                    }
+                if (target != prior) book = book with { Alert = prior + Math.Sign(target - prior) };
                 if (prior != book.Alert)
                     events.Add(new($"{date:yyyyMMdd}/alert/{id}", "nuclear_alert", date, id, null,
                         "Nuclear readiness changed", $"Alert level {book.Alert}", null));
             }
-            updated[i] = force with { Sustainment = book, Command = current == null ? null : force.Command };
+            var supply = force.DeploymentSupply;
+            if (supply is { Regions.Length: > 0 })
+                supply = AmmunitionLedger.Restore(supply, AmmunitionLedger.National(book,
+                    CampaignCapacityModel.Requirements(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id))));
+            updated[i] = force with { Sustainment = book, DeploymentSupply = supply, Command = current == null ? null : force.Command };
         }
         state = state with { Defense = updated.MoveToImmutable() };
         return WartimeDiplomacy.Advance(scenario, state, wars, date, events);
@@ -156,10 +172,26 @@ internal static class WarProduction
             var raids = CollectionsMarshal.AsSpan(reports.GetValueOrDefault(id));
             var districts = AirBalance.Review(f, raids, date);
             var flights = 0;
+            var destroyed = default(AmmunitionLoad);
+            StrategicIncidentRecord? firstLoss = null;
             foreach (var raid in raids)
+            {
+                if (raid.Mission is { Hits: > 0, Supplies.Rounds.Tons: > 0 } mission && mission.Contact.Enemy == id)
+                {
+                    firstLoss ??= raid;
+                    destroyed = destroyed.Add(mission.Supplies.Rounds);
+                }
                 flights = checked(flights + (raid.Incident.CountryId == id
                     ? (raid.AirRaid?.Committed ?? 0) + raid.Mission!.Escort
                     : AirBalance.InterceptorSorties(raid.AirRaid ?? raid.MissileFlight)));
+            }
+            if (destroyed.Tons > 0 || old.LostToday != default)
+                old = AmmunitionLedger.Debit(old, destroyed,
+                    CampaignCapacityModel.Requirements(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id)));
+            if (firstLoss != null && old.LostToday.Tons > 0)
+                events.Add(new(FormattableString.Invariant($"{date:yyyyMMdd}/ammunition_loss/{id}"), "ammunition_loss",
+                    date, id, null, "Ammunition losses confirmed", "Destroyed supplies were deducted from the national balance.",
+                    firstLoss.EventId, PartnerCountryId: firstLoss.Incident.CountryId));
             sorties += flights;
             var demand = new WarStocks(rounds.Total, engaged * .005, sorties * 1.4,
                 armour * .037 + sorties * .22 + engaged * .0006, armour * .21 + sorties * 3.8 + engaged * .002);
@@ -228,15 +260,35 @@ internal static class WarProduction
             quota.Aviation * scale * (.3 + .7 * tech.AirIndustry), quota.Spares * output * compatibility,
             quota.Fuel * scale * (.48 + .52 * supply));
         var available = old.Stock.Add(made);
+        var (held, field) = AmmunitionLedger.Distribution(f.DeploymentSupply, date);
+        // Field issues already include combat. The independent engagement
+        // estimate may be higher, but never charge both for the same rounds.
+        if (field.Tons > 0)
+        {
+            var heavy = requested ?? new HeavyRounds(0, demand.Shells, 0);
+            requested = new HeavyRounds(Math.Max(heavy.Tank, field.Tank), Math.Max(heavy.Tube, field.Tube),
+                Math.Max(heavy.Rocket, field.Rocket));
+            demand = demand with
+            {
+                SmallArms = Math.Max(demand.SmallArms, field.SmallArms),
+                Shells = requested.Value.Total,
+                Aviation = Math.Max(demand.Aviation, field.Aviation)
+            };
+        }
+        var free = available with
+        {
+            SmallArms = Math.Max(0, available.SmallArms - held.SmallArms),
+            Aviation = Math.Max(0, available.Aviation - held.Aviation)
+        };
         // A shortage releases finite old rifle kits. New production cannot recreate the reserve.
-        var release = Math.Min(old.ReserveKits, (int)Math.Ceiling(Math.Max(0, demand.SmallArms - available.SmallArms) / .012));
+        var release = Math.Min(old.ReserveKits, (int)Math.Ceiling(Math.Max(0, demand.SmallArms - free.SmallArms) / .012));
         available = available with { SmallArms = available.SmallArms + release * .012 };
-        var used = demand.Limit(available);
+        var used = demand.Limit(free with { SmallArms = free.SmallArms + release * .012 });
         var stock = available.Add(used.Scale(-1)).Limit(old.Target);
         var plan = CampaignCapacityModel.Requirements(estimate);
         var mix = plan.Total > 0 ? plan.Scale(1 / plan.Total) : new HeavyRounds(0, 1, 0);
         var capacity = CampaignCapacityModel.Issue(old.Capacity ?? new(), plan, old.Stock.Shells, made.Shells,
-            old.Target.Shells, requested ?? mix.Scale(demand.Shells));
+            old.Target.Shells, requested ?? mix.Scale(demand.Shells), held.Heavy);
         stock = stock with { Shells = capacity.Magazine.Total };
         used = used with { Shells = capacity.Expended.Total };
         static double Coverage(double amount, double need, double target, double remaining) =>
@@ -260,7 +312,7 @@ internal static class WarProduction
             Capacity = capacity,
             Stock = stock,
             Used = used,
-            Production = made.Limit(stock.Add(used).Add(old.Stock.Scale(-1))) with { Shells = Math.Clamp(stock.Shells + used.Shells - old.Stock.Shells, 0, made.Shells) },
+            Production = made.Limit(stock.Add(used).Add(old.Stock.Scale(-1))) with { Shells = capacity.Produced.Total },
             ReserveKits = old.ReserveKits - release,
             LegacyReleased = old.LegacyReleased + release,
             Conversion = conversion,

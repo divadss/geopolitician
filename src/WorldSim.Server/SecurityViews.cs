@@ -620,20 +620,61 @@ internal static class SecurityViews
             NuclearAffairs = security.NuclearAffairs is { } affairs && affairs.Countries.TryGetValue(country.Id, out var position)
                 ? new
                 {
-                    Position = position,
+                    Position = position with { Doctrine = null },
+                    Doctrine = position.Doctrine is { } policy && policy.Since <= run.World.Date ? new
+                    {
+                        policy.Posture,
+                        policy.Since,
+                        policy.Credibility,
+                        policy.Reserve,
+                        policy.Available,
+                        policy.Sealed,
+                        policy.Lost,
+                        policy.Retired,
+                        policy.InspectionMonths,
+                        policy.PledgeOn,
+                        policy.BreachOn,
+                        policy.ReviewStarted,
+                        policy.RegimeChangedOn,
+                        Alert = defense?.Sustainment?.Alert ?? 0
+                    } : null,
+                    Councils = (affairs.Councils ?? []).Where(c => c.Country == country.Id && c.Since <= run.World.Date)
+                        .Select(c => new
+                        {
+                            c.EventId,
+                            c.Since,
+                            c.Level,
+                            c.Decided,
+                            c.Reason,
+                            Partner = names.GetValueOrDefault(c.Opponent, c.Opponent)
+                        }),
+                    Decisions = (affairs.Minutes ?? []).Where(m => m.Country == country.Id && m.On <= run.World.Date)
+                        .Reverse().Take(24).Select(m => new
+                        {
+                            m.EventId,
+                            m.On,
+                            m.Decision,
+                            m.Reason,
+                            Partner = m.Partner == null ? null : names.GetValueOrDefault(m.Partner, m.Partner)
+                        }),
                     affairs.SettledMonth,
                     affairs.MarketShock,
+                    affairs.ClimateStress,
+                    affairs.HarvestLoss,
                     Reports = (affairs.Reports ?? []).Where(r => r.On <= run.World.Date && r.Concerns(country.Id))
                         .OrderByDescending(r => r.On).Select(r => new
                         {
                             r.EventId,
                             r.On,
                             r.DiplomaticAlert,
+                            r.Action,
+                            Region = r.Action?.RegionId is { } area ? regionNames.GetValueOrDefault(area, area) : null,
+                            Actor = r.Action is { } completed ? names.GetValueOrDefault(completed.Actor, completed.Actor) : null,
                             UsedBy = r.UsedBy is { } actor ? names.GetValueOrDefault(actor) ?? actor : null,
                             Partner = names.GetValueOrDefault(r.CountryA == country.Id ? r.CountryB : r.CountryA),
                             CarePressure = r.CarePressure(run.World.Date)
                         }),
-                    Crises = affairs.Crises.Where(crisis => security.Disputes.Any(dispute => dispute.Id == crisis.DisputeId &&
+                    Crises = affairs.Crises.Where(crisis => crisis.OpenedOn <= run.World.Date && security.Disputes.Any(dispute => dispute.Id == crisis.DisputeId &&
                         (dispute.SideA == country.Id || dispute.SideB == country.Id)))
                         .Select(crisis => new
                         {
@@ -643,10 +684,12 @@ internal static class SecurityViews
                             crisis.ResolvedOn,
                             crisis.EventId
                         }),
-                    Emergencies = affairs.Emergencies.Where(item => item.CountryId == country.Id)
+                    Emergencies = affairs.Emergencies.Where(item => item.CountryId == country.Id && item.On <= run.World.Date)
                         .Select(item => new
                         {
-                            Region = regionNames[item.RegionId],
+                            Region = regionNames.GetValueOrDefault(item.RegionId, item.RegionId),
+                            item.RegionId,
+                            item.Aftermath,
                             item.On,
                             item.Burden,
                             item.CauseId,
@@ -655,6 +698,8 @@ internal static class SecurityViews
                             AwaitingCare = security.CivilianCasualties?.FirstOrDefault(row => row.RegionId == item.RegionId)?.AwaitingCare ?? 0
                         })
                 } : null,
+            Ammunition = national ? WorldSim.Simulation.AmmunitionBalance.Read(rules, defense, run.World.Date,
+                scenario.GlobalCalibration) : null,
             Defense = defense?.Composition is { } units ? defense with
             {
                 Composition = units with
@@ -1119,6 +1164,7 @@ internal static class SecurityViews
             TargetCountryId = item.Mission?.Contact.Enemy,
             Underway = item.Mission?.Contact.Underway == true,
             Hits = item.Mission?.Hits,
+            SuppliesLost = item.Mission is { Supplies.Ammunition: > 0 } mission ? (FieldCargo?)mission.Supplies : null,
             AirRaid = InterceptionView(item.AirRaid, regions),
             NavalMissile = item.MissileFlight != null && item.Incident.Flight == null,
             MissileFlight = InterceptionView(item.MissileFlight, regions)

@@ -710,10 +710,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(dispute.SideB, news.PartnerCountryId);
         Assert.Null(news.RegionId);
         Assert.Equal(note.EventId, result.MarketCause);
-        Assert.Equal(.18, result.MarketShock);
+        Assert.Equal(.045, result.MarketShock);
+        Assert.Null(note.Action);
+        Assert.Null(note.UsedBy);
+        Assert.DoesNotContain(result.Emergencies, e => e.Aftermath != null);
         Assert.Equal(0, note.CarePressure(month));
-        Assert.Equal(.10, note.CarePressure(date));
-        Assert.Equal(.05, note.CarePressure(date.AddMonths(6)));
+        Assert.Equal(.015, note.CarePressure(date));
+        Assert.Equal(0, note.CarePressure(date.AddMonths(1)));
+        Assert.Equal(0, note.CarePressure(date.AddMonths(6)));
         Assert.Equal(0, note.CarePressure(date.AddMonths(12)));
         var json = System.Text.Json.JsonSerializer.Serialize(result);
         var restored = System.Text.Json.JsonSerializer.Deserialize<NuclearAffairs>(json)!;

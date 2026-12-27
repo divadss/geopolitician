@@ -104,7 +104,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         })], disputes, BilateralBaselinesApplied: definition.OpeningRelationships is not null);
         if (_pacts != null) state = state with { DefensePacts = _pacts.Open() };
         if (_stations != null) state = _stations.Open(state, governments);
-        if (_nuclear is not null) state = state with { NuclearAffairs = _nuclear.Open() };
+        if (_nuclear is not null) state = state with { NuclearAffairs = _nuclear.Open(governments) };
         if (_membership is not null) state = _membership.Open(state, scenario.Start);
         if (_aid is not null) state = _aid.Pledge(state, scenario.Start);
         if (_sanctions is not null) state = _sanctions.Advance(state, scenario.Start, null, null);
@@ -152,7 +152,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     : d)]
             };
         }
-        if (saved.NuclearAffairs is null && _nuclear is not null) saved = saved with { NuclearAffairs = _nuclear.Open() };
+        if (_nuclear is not null && _nuclear.Restore(saved.NuclearAffairs, countries) is { } affairs &&
+            !ReferenceEquals(affairs, saved.NuclearAffairs)) saved = saved with { NuclearAffairs = affairs };
         saved = RestoreRelationships(saved, date);
         if (saved.Intelligence == null && _intelligence != null)
             saved = saved with { Intelligence = _intelligence.Open(countries, date) };
@@ -303,14 +304,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var allocations = new Dictionary<string, DefenseAllocation>(StringComparer.Ordinal);
         var governments = world.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var affairs = _nuclear?.Close(state, governments, month, events);
-        if (state.NuclearAffairs?.SettledMonth != month && affairs?.Reports is { } reports)
-            foreach (var report in reports)
-            {
-                if (report.On != date || report.UsedBy is not { } actor) continue;
-                var dispute = state.Disputes.Single(d => d.Id == report.DisputeId);
-                var response = _diplomacy.ReactToNuclearIncident(dispute, actor, date);
-                state = state with { Disputes = state.Disputes.Replace(dispute, response) };
-            }
         var policies = affairs?.Countries.ToBuilder();
         var outputs = world.Regions.ToDictionary(item => item.Id, item => item.NominalOutput, StringComparer.Ordinal);
         var activeGovernments = world.Countries.Where(country => country.Institutions is not { HasState: false } and not { UsesMoney: false })
@@ -1130,7 +1123,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             };
             if (_field != null && !current.BattleUpdates.IsDefault) current = _field.Inventory(current, date);
             detail.Next("inventory");
-            if (_nuclear is not null && current.NuclearAffairs is null) current = current with { NuclearAffairs = _nuclear.Open() };
+            if (_nuclear is not null)
+                current = _nuclear.Advance(current, governments, date, _diplomacy, events);
             if (_intelligence != null) current = _intelligence.Advance(current, governments, date, events);
             detail.Next("intelligence");
             if (_field != null) current = FieldOperations.ClearMines(current, date);
@@ -1156,6 +1150,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             detail.Next("evolution");
             if (scenario.Id == "world-2000") current = WarProduction.Close(scenario, current, date, events, governments);
+            if (_nuclear != null) current = _nuclear.ReviewCustody(current, governments, date, events);
             detail.Next("production");
             if (_stations != null) current = _stations.Reconcile(current, date);
             detail.Next("stations");
@@ -1183,7 +1178,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (input.Modeled && date.Day == 1 && dispute.WarSince is null)
             dispute = ReviewRegionalRelations(dispute, input, issueA, issueB, trustA, trustB, date, events);
         if (dispute.Escalation is null || date.Day == 1 || dispute.MediationOfferedOn == date || _diplomacy.IsGuaranteeBoundary(date))
-            dispute = _diplomacy.Review(dispute, date);
+            dispute = _diplomacy.Review(dispute, date, affairs: affairs);
         var assessment = dispute.Escalation is { IsEmpty: false } reviews ? reviews[^1] : null;
         var channels = _mediation[dispute.Id];
         foreach (var channel in channels.Where(item => item.From == date))
@@ -1230,7 +1225,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     Decision = reason,
                     AttitudeA = Math.Min(100, dispute.AttitudeA + 2),
                     AttitudeB = Math.Min(100, dispute.AttitudeB + 2)
-                }, date), []);
+                }, date, affairs: affairs), []);
             }
             var (initiator, reasonBlocked) = ConflictCalendar.Decision(dispute, countries, defense, affairs);
             if (initiator is null && input.Modeled)
@@ -1698,7 +1693,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         {
             AttitudeA = Math.Max(-100, dispute.AttitudeA - trigger.RelationshipShock),
             AttitudeB = Math.Max(-100, dispute.AttitudeB - trigger.RelationshipShock)
-        }, date);
+        }, date, affairs: affairs);
         var assessment = updated.Escalation!.Value[^1];
         if (!dynamicReview && (!Eligible(dispute.SideA, countries[dispute.SideA].GovernmentSupport, updated.AttitudeA, assessment.ViewedByA.PoliticalCost) ||
             !Eligible(dispute.SideB, dispute.DomesticOpposition?.PublicSupport ?? countries[dispute.SideB].GovernmentSupport,

@@ -337,6 +337,8 @@ internal static class HistoricalWorldLoader
                 territory.FlagSprite is not (null or "territorial") || territory.FlagVerifiedYear > start.Year ||
                 territory.Flag is { } flag && (flag.Length == 0 || flag.Any(character => !char.IsAsciiLetterLower(character) && !char.IsAsciiDigit(character) && character != '-'))) ||
             history.NuclearPolicies.Values.Any(policy => !history.Sources.ContainsKey(policy.Source) ||
+                policy.NoFirstUse is { } pledge && (pledge.On == default || pledge.On > start ||
+                    !history.Sources.ContainsKey(pledge.Source)) ||
                 policy.NptEvidence is { } evidence && (string.IsNullOrWhiteSpace(evidence.PublishedName) ||
                     evidence.Date < new DateOnly(1968, 7, 1) || evidence.Date > start ||
                     !history.Sources.ContainsKey(evidence.Source))))

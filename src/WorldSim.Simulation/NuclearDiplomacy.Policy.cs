@@ -1,0 +1,198 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class NuclearDiplomacy
+{
+    // Foreign policy commitments and the ability to uphold them are different facts.
+    // The historical catalogue is read only at opening or for a pre-doctrine save.
+    private NuclearDoctrine? OpeningDoctrine(string id, CountryState? country = null)
+    {
+        if (!scenario.GlobalCalibration || !_participants.Contains(id)) return null;
+        var pledge = scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.NoFirstUse;
+        var order = country?.Institutions;
+        return new(pledge == null ? "Last resort" : "No first use", pledge?.On ?? scenario.Start,
+            6, pledge == null ? .65 : .92, pledge?.On,
+            Regime: order == null ? null : GovernmentSignature(order), ReviewedOn: order == null ? null : scenario.Start);
+    }
+
+    private static DoctrineRegime GovernmentSignature(InstitutionState institutions)
+    {
+        var regime = institutions.Government;
+        return new(regime?.Authority ?? institutions.Practice.Authority, regime?.Level, regime?.Form,
+            regime?.System, regime?.Since ?? institutions.Since);
+    }
+
+    internal NuclearAffairs Restore(NuclearAffairs? affairs, ImmutableArray<CountryState> countries)
+    {
+        if (affairs != null && (!scenario.GlobalCalibration || !_participants.Any(id =>
+            affairs.Countries.TryGetValue(id, out var item) && item.Doctrine == null))) return affairs;
+        var governments = countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        return affairs == null ? Open(governments) : EnsurePolicies(affairs, governments);
+    }
+
+    private NuclearAffairs EnsurePolicies(NuclearAffairs affairs, IReadOnlyDictionary<string, CountryState> governments)
+    {
+        var countries = affairs.Countries;
+        foreach (var id in _participants)
+            if (countries.TryGetValue(id, out var item) && item.Doctrine == null &&
+                OpeningDoctrine(id, governments.GetValueOrDefault(id)) is { } policy)
+                countries = countries.SetItem(id, item with { Doctrine = policy });
+        return countries == affairs.Countries ? affairs : affairs with { Countries = countries };
+    }
+
+    internal static bool HoldsReserve(NuclearAffairs? affairs, string id, bool opening) =>
+        affairs?.Countries.GetValueOrDefault(id)?.Doctrine is { } policy ? policy.Available > 0 : opening;
+
+    // Apply each change once, including a change during a long war. A new cabinet
+    // alone does not supersede a treaty or amount to a change in political regime.
+    internal static (NuclearDoctrine Policy, string? Decision) ReviewDoctrine(NuclearDoctrine prior,
+        NuclearPosition position, CountryState government, DateOnly date, bool atWar, double draw, bool changeOnly = false)
+    {
+        if (government.Institutions is not { HasState: true } institutions) return (prior, null);
+        var regime = institutions.Government;
+        var signature = GovernmentSignature(institutions);
+        var change = prior.Regime != null && prior.Regime != signature;
+        var firstReview = prior.Regime == null;
+        if (!change && !firstReview && (changeOnly || prior.ReviewedOn >= date)) return (prior, null);
+        if (firstReview && changeOnly) return (prior with { Regime = signature }, null);
+
+        var axes = institutions.Practice.Axes;
+        var safeguards = Math.Clamp((axes.CivilianControl + axes.ExecutiveChecks + axes.InternationalOpenness) / 300, 0, 1);
+        var disrupted = regime?.Authority is RegimeState.Junta or RegimeState.Interim or RegimeState.Occupation or RegimeState.Collapse;
+        var adverse = Math.Clamp(.55 * (1 - safeguards) + (disrupted ? .25 : 0) +
+            (position.Posture == "Review commitments" ? .16 : 0) + (atWar ? .12 : 0), 0, 1);
+        var target = Math.Clamp(.55 + .4 * safeguards + .10 * position.AssuranceConfidence -
+            (disrupted ? .24 : 0) - (atWar ? .08 : 0) - (prior.BreachOn != null ? .32 : 0), .1, .97);
+        var credibility = prior.Credibility + (changeOnly ? 0 : .035 * (target - prior.Credibility));
+        var next = prior with
+        {
+            Regime = signature,
+            RegimeChangedOn = change ? date : prior.RegimeChangedOn,
+            Credibility = credibility,
+            ReviewedOn = date,
+            Memory = changeOnly ? prior.Memory : prior.Memory * .991
+        };
+        string? decision = null;
+        var caretaker = government.Assembly?.Caretaker == true;
+        // A public review keeps the pledge in force. Only a government with
+        // a mandate may close it, at a later monthly decision, without daily rerolls.
+        var completing = !caretaker && prior.ReviewStarted is { } began && date.DayNumber - began.DayNumber >= 90;
+        var review = change || !firstReview && (completing || prior.ReviewStarted == null &&
+            (position.GovernmentTerm != government.GovernmentTerm || date.Month == 1));
+        if (review && (prior.Reserve > 0 || prior.ReviewStarted != null))
+        {
+            if (prior.Pledged)
+            {
+                var revoke = change ? .04 + .36 * adverse : completing ? .04 + .30 * adverse : .001 * adverse;
+                var weaken = change ? .22 + .58 * adverse : .008 * adverse;
+                if (!caretaker && draw < revoke)
+                {
+                    decision = "Pledge withdrawn";
+                    next = next with
+                    {
+                        PledgeOn = null,
+                        ReviewStarted = null,
+                        Credibility = Math.Max(.05, credibility * .45),
+                        Posture = "Last resort",
+                        Since = date
+                    };
+                }
+                else if (change && caretaker || (change || !completing) && draw < weaken)
+                {
+                    decision = "Pledge under review";
+                    next = next with { ReviewStarted = date, Credibility = Math.Max(.05, credibility * (change ? .53 : .86)) };
+                }
+                else if (change || completing)
+                {
+                    decision = "Pledge reaffirmed";
+                    next = next with { ReviewStarted = null, Credibility = Math.Min(.97, credibility + .04) };
+                }
+            }
+            else if (!caretaker && !atWar && position.Posture == "Seek agreements" &&
+                position.DisarmamentSupport >= 55 && draw < .08 * safeguards)
+            {
+                decision = "Pledge adopted";
+                next = next with { Posture = "No first use", PledgeOn = date, Since = date, Credibility = Math.Max(.6, credibility) };
+            }
+            else if (change)
+            {
+                decision = "Doctrine reviewed";
+                next = next with { Credibility = disrupted ? credibility * .75 : credibility };
+            }
+        }
+
+        if (changeOnly) return (next with { InspectionMonths = 0 }, decision);
+
+        // A reciprocal agreement and a sustained domestic mandate are required.
+        // An election does not sign it or remove a single reserve unit on its own.
+        var inspecting = !atWar && !caretaker && next.Reserve > 0 && next.Pledged && next.ReviewStarted == null &&
+            position.Posture == "Seek agreements" && position.DisarmamentSupport >= 65 &&
+            position.Treaties.Any(t => t.Id.StartsWith("accord-", StringComparison.Ordinal) && t.Status == "In force");
+        var months = inspecting ? prior.InspectionMonths + 1 : 0;
+        if (months >= 36)
+        {
+            var units = next.Reserve - 1;
+            next = next with
+            {
+                Reserve = units,
+                Sealed = Math.Max(0, next.Sealed - 1),
+                Retired = next.Retired + 1,
+                Posture = units == 0 ? "Disarmed" : next.Posture,
+                Since = units == 0 ? date : next.Since
+            };
+            months = 0;
+            decision = units == 0 ? "Verified disarmament" : "Verified reduction";
+        }
+        else if (months == 1 && decision == null) decision = "Inspections opened";
+        if (next.Sealed > 0 && !atWar && !disrupted && !caretaker && decision == null &&
+            next.SafetyReview is { } inspection && date.DayNumber - inspection.DayNumber >= 90)
+        {
+            next = next with { Sealed = next.Sealed - 1, SafetyReview = date };
+            decision = "Reserve cleared";
+        }
+        return (next with { InspectionMonths = months }, decision);
+    }
+
+    private static ImmutableArray<NuclearMinute> Record(ImmutableArray<NuclearMinute>? prior, NuclearMinute item)
+    {
+        // The permanent archive is the event log. Bound the working timeline in every checkpoint.
+        var recent = prior ?? [];
+        return recent.Length >= 192 ? recent.RemoveRange(0, recent.Length - 191).Add(item) : recent.Add(item);
+    }
+
+    private NuclearAffairs ReviewPolicies(NuclearAffairs affairs, SecurityState state, DateOnly date,
+        IReadOnlyDictionary<string, CountryState> governments, ImmutableArray<WorldEvent>.Builder events,
+        bool changeOnly = false)
+    {
+        var countries = affairs.Countries;
+        var minutes = affairs.Minutes;
+        // The current roster may include successors that were absent at opening.
+        foreach (var force in state.Defense)
+        {
+            var id = force.CountryId;
+            if (!countries.TryGetValue(id, out var position) || position.Doctrine is not { } old ||
+                !governments.TryGetValue(id, out var government)) continue;
+            if (changeOnly && (government.Institutions is not { HasState: true } current ||
+                old.Regime == GovernmentSignature(current))) continue;
+            var atWar = state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Involves(id));
+            var (policy, decision) = ReviewDoctrine(old, position, government, date, atWar, Roll(id, "doctrine", date), changeOnly);
+            if (ReferenceEquals(old, policy)) continue;
+            if (decision != null)
+            {
+                var key = FormattableString.Invariant($"{date:yyyyMMdd}/nuclear_policy/{id}");
+                var reason = decision switch
+                {
+                    "Inspections opened" or "Verified reduction" or "Verified disarmament" => "Arms limitation agreement",
+                    _ when old.Regime != null && old.Regime != policy.Regime => "Change of regime",
+                    _ => "Government review"
+                };
+                minutes = Record(minutes, new(key, date, id, null, null, decision, reason));
+                events.Add(new(key, "nuclear_policy", date, id, null, decision, reason, null));
+            }
+            countries = countries.SetItem(id, position with { Doctrine = policy });
+        }
+        return countries == affairs.Countries ? affairs : affairs with { Countries = countries, Minutes = minutes };
+    }
+}

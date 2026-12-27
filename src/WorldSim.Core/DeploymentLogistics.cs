@@ -17,6 +17,9 @@ public sealed record RegionalDeploymentSupply(string RegionId, int Personnel, do
 public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> Regions, double AccruedCost,
     double LastMonthSpending = 0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? IssuedOn { get; init; }
+
     public RegionalDeploymentSupply? At(string region)
     {
         foreach (var row in Regions)
@@ -55,18 +58,51 @@ public sealed record TheatreBudget(string War, string Scale, int Requested, int 
 public sealed record DeploymentBlock(string Target, string Reason);
 public sealed record SectorBudget(string Battle, int Personnel);
 
+// The five non-interchangeable components of national and distributed ammunition, in tonnes.
+public readonly record struct AmmunitionLoad(double SmallArms, double Tank, double Tube, double Rocket, double Aviation)
+{
+    [System.Text.Json.Serialization.JsonIgnore] public HeavyRounds Heavy => new(Tank, Tube, Rocket);
+    [System.Text.Json.Serialization.JsonIgnore] public double Tons => SmallArms + Heavy.Total + Aviation;
+    public AmmunitionLoad Scale(double x) => new(SmallArms * x, Tank * x, Tube * x, Rocket * x, Aviation * x);
+    public AmmunitionLoad Add(AmmunitionLoad b) => new(SmallArms + b.SmallArms, Tank + b.Tank, Tube + b.Tube,
+        Rocket + b.Rocket, Aviation + b.Aviation);
+    public AmmunitionLoad Limit(AmmunitionLoad b) => new(Math.Min(SmallArms, b.SmallArms), Math.Min(Tank, b.Tank),
+        Math.Min(Tube, b.Tube), Math.Min(Rocket, b.Rocket), Math.Min(Aviation, b.Aviation));
+    public AmmunitionLoad Minus(AmmunitionLoad b) => new(Math.Max(0, SmallArms - b.SmallArms), Math.Max(0, Tank - b.Tank),
+        Math.Max(0, Tube - b.Tube), Math.Max(0, Rocket - b.Rocket), Math.Max(0, Aviation - b.Aviation));
+    public AmmunitionLoad Share(AmmunitionLoad share) => new(SmallArms * share.SmallArms, Tank * share.Tank,
+        Tube * share.Tube, Rocket * share.Rocket, Aviation * share.Aviation);
+}
+
 // Physical freight in metric tonnes. Food stays a single aggregate in the economy.
 public readonly record struct FieldCargo(double Fuel, double Ammunition, double Food, double Parts)
 {
+    // Older saves and scenarios without a national magazine only have a combined weight.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public AmmunitionLoad Rounds { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public double Tons => Fuel + Ammunition + Food + Parts;
-    public FieldCargo Scale(double factor) => new(Fuel * factor, Ammunition * factor, Food * factor, Parts * factor);
+    public FieldCargo WithRounds(AmmunitionLoad rounds) => this with { Rounds = rounds, Ammunition = rounds.Tons };
+    public FieldCargo Scale(double factor) => new(Fuel * factor, Ammunition * factor, Food * factor, Parts * factor)
+    { Rounds = Rounds.Scale(factor) };
     public FieldCargo Plus(FieldCargo other) => new(Fuel + other.Fuel, Ammunition + other.Ammunition,
-        Food + other.Food, Parts + other.Parts);
-    public FieldCargo Minimum(FieldCargo other) => new(Math.Min(Fuel, other.Fuel), Math.Min(Ammunition, other.Ammunition),
-        Math.Min(Food, other.Food), Math.Min(Parts, other.Parts));
-    public FieldCargo ShortOf(FieldCargo target) => new(Math.Max(0, target.Fuel - Fuel),
-        Math.Max(0, target.Ammunition - Ammunition), Math.Max(0, target.Food - Food), Math.Max(0, target.Parts - Parts));
+        Food + other.Food, Parts + other.Parts)
+    { Rounds = Classified && other.Classified ? Rounds.Add(other.Rounds) : default };
+
+    private bool Classified => Ammunition == 0 || Rounds.Tons > 0;
+    public FieldCargo Minimum(FieldCargo other)
+    {
+        var result = new FieldCargo(Math.Min(Fuel, other.Fuel), Math.Min(Ammunition, other.Ammunition),
+            Math.Min(Food, other.Food), Math.Min(Parts, other.Parts));
+        return Classified && other.Classified ? result.WithRounds(Rounds.Limit(other.Rounds)) : result;
+    }
+
+    public FieldCargo ShortOf(FieldCargo target)
+    {
+        var result = new FieldCargo(Math.Max(0, target.Fuel - Fuel), Math.Max(0, target.Ammunition - Ammunition),
+            Math.Max(0, target.Food - Food), Math.Max(0, target.Parts - Parts));
+        return Classified && target.Classified ? result.WithRounds(target.Rounds.Minus(Rounds)) : result;
+    }
 }
 
 public sealed record RegionalWarehouse(FieldCargo Stock, FieldCargo Demand, FieldCargo Incoming,

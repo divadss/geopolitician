@@ -8,7 +8,7 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
-    public void OccupationDuringThreatenedStateCollapseConfirmsUseAtMonthlySettlement()
+    public void OccupationAmidStateCollapseStartsConsultationsWithoutAutomaticFirstUse()
     {
         var engine = new WorldEngine(Scenario);
         var world = February.Value;
@@ -45,80 +45,180 @@ public sealed partial class WorldIntegrationTests
             Safety = country.Safety! with { SenseOfSafety = 20 }
         };
         var next = engine.Advance(world with { Countries = world.Countries.Replace(country, crisis) }, true);
-        var news = Assert.Single(next.Events, e => e.Type == "nuclear_use");
-        Assert.Equal(owner, news.CountryId);
-        Assert.Equal(war.SideA, news.PartnerCountryId);
-        Assert.Null(news.RegionId);
+        Assert.DoesNotContain(next.Events, e => e.Type == "nuclear_use");
         var affairs = next.Security!.NuclearAffairs!;
-        var report = Assert.Single(affairs.Reports!.Value, r => r.UsedBy == owner);
-        Assert.Equal(news.Id, report.EventId);
-        Assert.Equal(next.Date, report.On);
-        Assert.Equal(.1, report.CarePressure(next.Date));
-        Assert.Equal(news.Id, affairs.MarketCause);
-        Assert.Equal(.18, affairs.MarketShock);
-        Assert.Contains(affairs.Crises, c => c.EventId == news.Id && c.ResolvedOn == null);
-        Assert.True(next.Security.Disputes.Single(d => d.Id == war.Id).AttitudeA < -45);
-        Assert.DoesNotContain(next.Events, e => e.Type == "nuclear_crisis_report");
+        Assert.Contains(affairs.Councils ?? [], c => c.Country == owner && c.DisputeId == war.Id);
+        Assert.DoesNotContain(affairs.Reports ?? [], r => r.Action != null);
+        Assert.DoesNotContain(affairs.Emergencies, e => e.Aftermath != null);
+    }
+
+    private static SecurityState NuclearWar(string owner = "USA", string enemy = "CZE")
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var war = state.Disputes[0] with
+        {
+            Id = "survival",
+            SideA = owner,
+            SideB = enemy,
+            DomesticOpposition = null,
+            WarSince = world.Date,
+            ActiveWarId = "current",
+            PeaceOn = null,
+            Battles = [],
+            Surrender = null,
+            Chronicle = null
+        };
+        var occupied = Scenario.Countries.Single(c => c.Id == owner).Regions.Select(r =>
+            new RegionalOccupation(r.Id, owner, enemy, war.Id, "current", r.Id, world.Date));
+        var affairs = new NuclearDiplomacy(Scenario, Scenario.Security!).Open(world.Countries.ToDictionary(c => c.Id));
+        return state with
+        {
+            Disputes = [war],
+            Occupations = [.. occupied],
+            CeasefireOffers = null,
+            NuclearAffairs = affairs,
+            Defense = [.. state.Defense.Select(f => f.CountryId == owner || f.CountryId == enemy ?
+                f with { Sustainment = WarProduction.Start(f, Scenario.Security!, world.Date) with { Alert = 3 } } : f)]
+        };
+    }
+
+    private static SecurityState ReviewDays(SecurityState state, int seed, int start, int count,
+        ImmutableArray<WorldEvent>.Builder events, IReadOnlyDictionary<string, CountryState>? governments = null)
+    {
+        var world = February.Value;
+        governments ??= world.Countries.ToDictionary(c => c.Id);
+        var diplomacy = new CrisisDiplomacy(Scenario.History, Scenario.Security!);
+        var model = new NuclearDiplomacy(Scenario with { EventSeed = seed }, Scenario.Security!);
+        for (var day = start; day < start + count; day++)
+            state = model.Advance(state, governments, world.Date.AddDays(day), diplomacy, events);
+        return state;
     }
 
     [Fact]
-    public void TerritorialThreatRequiresAnActiveOccupationOfTheParticipantAndDoesNotRepeatAfterRestore()
+    public void NuclearCeasefireStandsDownReadinessAndInvalidatesAnUnfinishedReview()
     {
-        var world = February.Value;
-        var month = world.Date;
-        var security = world.Security!;
-        var model = new NuclearDiplomacy(Scenario, Scenario.Security!);
-        var governments = world.Countries.ToDictionary(c => c.Id);
+        var state = NuclearWar();
+        var war = state.Disputes[0];
+        var start = February.Value.Date;
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var dispute = security.Disputes[0] with
+        state = ReviewDays(state, 5727, 0, 3, events);
+        Assert.False(Assert.Single(state.NuclearAffairs!.Councils!.Value).Decided);
+        var day = start.AddDays(3);
+        var truce = new CeasefireOffer(Guid.Empty, war.Id, start, war.SideB, war.SideA, 7,
+            day.AddDays(-1), day.AddDays(1), day, true, day, day.AddDays(7), day);
+        Assert.False(NuclearDiplomacy.Paused(state with { CeasefireOffers = [truce with { RegionId = "local" }] }, war, day));
+        Assert.False(NuclearDiplomacy.Paused(state with { CeasefireOffers = [truce with { WarSince = start.AddYears(-1) }] }, war, day));
+        state = state with { CeasefireOffers = [truce] };
+        for (var i = 0; i < 7; i++)
         {
-            Id = "survival",
-            SideA = "USA",
-            SideB = "CZE",
-            DomesticOpposition = null,
-            WarSince = month,
-            ActiveWarId = "current",
-            PeaceOn = null,
-            Battles = []
-        };
-        ImmutableArray<RegionalOccupation> Occupied(string owner, string opponent) =>
-            [.. Scenario.Countries.Single(c => c.Id == owner).Regions.OrderBy(r => r.Population)
-                .Select(r => new RegionalOccupation(r.Id, owner, opponent, dispute.Id, "current", r.Id, month))];
-        var occupied = Occupied("USA", "CZE");
-        var population = Scenario.Countries.Single(c => c.Id == "USA").Regions.ToDictionary(r => r.Id, r => r.Population);
-        var total = population.Values.Sum();
-        var firstMajority = 1;
-        while (occupied.Take(firstMajority).Sum(o => population[o.RegionId]) * 2 < total) firstMajority++;
-        occupied = occupied[..firstMajority];
-        var state = security with { Disputes = [dispute], Occupations = occupied };
+            state = WarProduction.Open(Scenario, state, day.AddDays(i), events);
+            state = ReviewDays(state, 5727, 3 + i, 1, events);
+            Assert.Empty(state.NuclearAffairs!.Councils ?? []);
+            Assert.Equal(Math.Max(0, 2 - i), state.Defense.Single(f => f.CountryId == war.SideA).Sustainment!.Alert);
+            Assert.Null(state.NuclearAffairs.Reports);
+        }
+        Assert.False(NuclearDiplomacy.Paused(state, war, day.AddDays(7)));
+        var next = WarProduction.Open(Scenario, state, day.AddDays(7), events);
+        Assert.Equal(1, next.Defense.Single(f => f.CountryId == war.SideA).Sustainment!.Alert);
+        var resumed = ReviewDays(next, 5727, 10, 1, events);
+        Assert.Equal(day.AddDays(7), Assert.Single(resumed.NuclearAffairs!.Councils!.Value).Since);
+        Assert.Null(resumed.NuclearAffairs.Reports);
+    }
+
+    [Fact]
+    public void NuclearCouncilRequiresActiveForeignOccupationOfThisEpisodeOrConfirmedUse()
+    {
+        var state = NuclearWar();
+        var war = state.Disputes[0];
+        var day = February.Value.Date;
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var occupied = state.Occupations!.Value;
         foreach (var excluded in new[]
         {
-            state with { Occupations = occupied[..^1] },
-            state with { Occupations = [.. occupied.Select(o => o with { CessionOn = month.AddMonths(1) })] },
-            state with { Occupations = Occupied("CZE", "USA") },
-            state with { Disputes = [dispute with { ActiveWarId = "renewed" }] },
-            state with { Disputes = [dispute with { PeaceOn = month }] },
-            state with { Disputes = [dispute with { WarSince = null }] },
-            state with { Disputes = [dispute with { DomesticOpposition = new("local", "Local", 50, 50, "test") }] }
+            state with { Occupations = [] },
+            state with { Occupations = [.. occupied.Select(o => o with { CessionOn = day })] },
+            state with { Occupations = [.. occupied.Select(o => o with { WithdrawalOn = day })] },
+            state with { Occupations = [.. occupied.Select(o => o with { Since = day.AddMonths(1) })] },
+            state with { Occupations = [.. occupied.Select(o => o with { Controller = "POL" })] },
+            state with { Disputes = [war with { ActiveWarId = "renewed" }] },
+            state with { Disputes = [war with { PeaceOn = day }] },
+            state with { Disputes = [war with { WarSince = null }] },
+            state with { Disputes = [war with { DomesticOpposition = new("local", "Local", 50, 50, "test") }] }
         })
-            Assert.DoesNotContain(model.Close(excluded, governments, month, events).Reports ?? [], r => r.UsedBy != null);
+        {
+            var result = ReviewDays(excluded, 5727, 0, 6, events);
+            Assert.Empty(result.NuclearAffairs!.Councils ?? []);
+            Assert.Null(result.NuclearAffairs.Reports);
+        }
+        Assert.Empty(events);
+    }
 
-        var result = model.Close(state, governments, month, events);
-        var restored = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(result))!;
-        Assert.Equal("USA", Assert.Single(restored.Reports!.Value).UsedBy);
-        var again = model.Close(state with { NuclearAffairs = restored }, governments, month.AddMonths(1), events);
-        Assert.Single(again.Reports!.Value);
+    [Fact]
+    public void NuclearCouncilCanDeclineAndDoesNotRerollEveryMorningOrOnRestore()
+    {
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var pending = ReviewDays(NuclearWar(), 42, 0, 3, events);
+        var council = Assert.Single(pending.NuclearAffairs!.Councils!.Value);
+        Assert.Equal(3, council.Level);
+        Assert.False(council.Decided);
+        var next = ReviewDays(pending, 42, 3, 1, events);
+        var closed = next.NuclearAffairs!;
+        Assert.True(Assert.Single(closed.Councils!.Value).Decided);
+        Assert.Null(closed.Reports);
+        var restored = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(closed));
+        var same = ReviewDays(next with { NuclearAffairs = restored }, 5727, 3, 35, events);
+        Assert.Null(same.NuclearAffairs!.Reports);
+        Assert.Single(events, e => e.Title == "Restraint");
+        var peace = ReviewDays(same with { Occupations = [] }, 42, 38, 1, events);
+        Assert.Empty(peace.NuclearAffairs!.Councils ?? []);
+        Assert.Single(events, e => e.Title == "Review concluded");
+    }
+
+    [Fact]
+    public void NuclearFirstUseCanBreachEvenACrediblePledgeAndChargesOnceWithTraceableConsequences()
+    {
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var state = NuclearWar();
+        var affairs = state.NuclearAffairs!;
+        var actor = affairs.Countries["USA"];
+        var pledged = actor.Doctrine! with { PledgeOn = Scenario.Start, Credibility = .92, Posture = "No first use" };
+        state = state with
+        {
+            NuclearAffairs = affairs with { Countries = affairs.Countries.SetItem("USA", actor with { Doctrine = pledged }) }
+        };
+        var pending = ReviewDays(state, 5727, 0, 3, events);
+        Assert.Null(pending.NuclearAffairs!.Reports);
+        var result = ReviewDays(pending, 5727, 3, 1, events);
+        var report = Assert.Single(result.NuclearAffairs!.Reports!.Value);
+        var action = report.Action!;
+        var use = Assert.Single(events, e => e.Type == "nuclear_use");
+        Assert.Equal("USA", report.UsedBy);
+        Assert.Equal("CZE", use.PartnerCountryId);
+        Assert.Equal(use.Id, report.EventId);
+        Assert.True(action.Breach);
+        Assert.NotNull(action.RegionId);
+        Assert.Equal(action.RegionId, use.RegionId);
+        Assert.Equal(use.Id, Assert.Single(events, e => e.Type == "nuclear_breach").CauseId);
+        Assert.Equal(use.Id, result.NuclearAffairs.MarketCause);
+        var emergency = Assert.Single(result.NuclearAffairs.Emergencies);
+        Assert.Equal(use.Id, emergency.CauseId);
+        Assert.True(emergency.Aftermath!.Contamination > 0);
+        var policy = result.NuclearAffairs.Countries["USA"].Doctrine!;
+        Assert.Equal(pledged.Reserve - action.Committed, policy.Reserve);
+        Assert.Equal(report.On, policy.BreachOn);
+        Assert.True(policy.Credibility < pledged.Credibility);
+        Assert.True(result.Disputes[0].AttitudeB < state.Disputes[0].AttitudeB);
+        var restored = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(result.NuclearAffairs))!;
+        var again = ReviewDays(result with { NuclearAffairs = restored }, 5727, 3, 35, events);
+        Assert.Equal(report, Assert.Single(again.NuclearAffairs!.Reports!.Value));
         Assert.Single(events, e => e.Type == "nuclear_use");
-        Assert.True(again.MarketShock < restored.MarketShock);
-
-        var later = month.AddMonths(2);
         var renewed = state with
         {
-            NuclearAffairs = again,
-            Disputes = [dispute with { WarSince = later, ActiveWarId = "renewed" }],
-            Occupations = [.. occupied.Select(o => o with { WarId = "renewed", Since = later })]
+            NuclearAffairs = again.NuclearAffairs,
+            Disputes = [state.Disputes[0] with { WarSince = report.On.AddDays(35), ActiveWarId = "renewed" }],
+            Occupations = [.. state.Occupations!.Value.Select(o => o with { WarId = "renewed", Since = report.On.AddDays(35) })]
         };
-        var history = model.Close(renewed, governments, later, events).Reports!.Value;
-        Assert.Equal([month, later], history.Where(r => r.UsedBy == "USA").Select(r => r.WarSince));
+        Assert.False(Assert.Single(ReviewDays(renewed, 42, 38, 1, events).NuclearAffairs!.Councils!.Value).Decided);
     }
 }

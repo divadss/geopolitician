@@ -78,6 +78,8 @@ source('gcc', 'Gulf Cooperation Council · Founding Day', 'https://www.gcc-sg.or
 source('saarc', 'SAARC Secretariat · founding members', 'https://www.saarc-sec.org/', '1985 charter')
 source('npt', 'United Nations Yearbook · Disarmament', 'https://digitallibrary.un.org/record/460783/files/671236-EN.pdf#page=490', '1999 reporting year')
 source('nptNz', 'New Zealand Treaties Online', 'https://www.treaties.mfat.govt.nz/search/details/t/671/805', '1970 NPT territorial application')
+source('security1995', 'United Nations · Statement on security assurances', 'https://digitallibrary.un.org/record/188020/files/NPT_CONF.1995_26-EN.pdf#page=2', '5 April 1995, paragraph 1')
+source('disarmament1998', 'United Nations · Conference on Disarmament', 'https://digitallibrary.un.org/record/260408/files/CD_PV.801-EN.pdf#page=5', 'Parliamentary declaration of 4 August 1998')
 source('p5Assurances', 'UN Security Council Resolution 984', 'https://main.un.org/securitycouncil/sites/default/files/en/sc/repertoire/93-95/Chapter%208/GENERAL%20ISSUES/93-95_8-30-P5%20SECURITY%20ASSURANCES.pdf', '1995')
 source('budapest', 'United Nations General Assembly · Budapest Memoranda', 'https://digitallibrary.un.org/record/169471/files/A_49_765_S_1994_1399-EN.pdf', 'A/49/765 and S/1994/1399, 1994')
 source('japanTreaty', 'Japan Ministry of Foreign Affairs · Treaty of Mutual Cooperation and Security', 'https://www.mofa.go.jp/region/n-america/us/q&a/ref/1.html', '1960')
@@ -192,6 +194,10 @@ const nuclearPolicies = Object.fromEntries([...countryIds].map(id => [id, {
       'Party · withdrawal notice suspended' : 'Party · non-nuclear-weapon state',
   confidence: ['ISR', 'PRK', 'SRB', 'TWN'].includes(id) ? 'Qualified' : 'Dated public record', source: nzTreatyAreas.has(id) ? 'nptNz' : 'npt',
 }]))
+
+// Dated public undertakings. A missing record makes no assertion about first use.
+nuclearPolicies.CHN.noFirstUse = { on: '1995-04-05', source: 'security1995' }
+nuclearPolicies.IND.noFirstUse = { on: '1998-08-04', source: 'disarmament1998' }
 
 const religionColumns = {
   Christianity: ['chrstgenpct'], Islam: ['islmgenpct'], Hinduism: ['hindgenpct'],

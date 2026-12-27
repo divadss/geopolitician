@@ -6184,7 +6184,7 @@
     "HND": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Honduras","date":"1973-05-16","source":"nptIaea1999"}},
     "HUN": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Hungary","date":"1969-05-27","source":"nptIaea1999"}},
     "ISL": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Iceland","date":"1969-07-18","source":"nptIaea1999"}},
-    "IND": {"publicStatus":"Publicly demonstrated nuclear capability","nptStatus":"Outside the treaty","confidence":"Dated public record","source":"npt"},
+    "IND": {"publicStatus":"Publicly demonstrated nuclear capability","nptStatus":"Outside the treaty","confidence":"Dated public record","source":"npt","noFirstUse":{"on":"1998-08-04","source":"disarmament1998"}},
     "IDN": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Indonesia","date":"1979-07-12","source":"nptIaea1999"}},
     "IRN": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Iran, Islamic Republic of","date":"1970-02-02","source":"nptIaea1999"}},
     "IRQ": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Iraq","date":"1969-10-29","source":"nptIaea1999"}},
@@ -6242,7 +6242,7 @@
     "PAN": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Panama","date":"1977-01-13","source":"nptIaea1999"}},
     "PNG": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Papua New Guinea","date":"1982-01-13","source":"nptIaea1999"}},
     "PRY": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Paraguay","date":"1970-02-04","source":"nptIaea1999"}},
-    "CHN": {"publicStatus":"Declared nuclear-weapon state","nptStatus":"Party · nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"China","date":"1992-03-09","source":"nptDeposits"}},
+    "CHN": {"publicStatus":"Declared nuclear-weapon state","nptStatus":"Party · nuclear-weapon state","confidence":"Dated public record","source":"npt","noFirstUse":{"on":"1995-04-05","source":"security1995"},"nptEvidence":{"publishedName":"China","date":"1992-03-09","source":"nptDeposits"}},
     "PER": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Peru","date":"1970-03-03","source":"nptIaea1999"}},
     "PHL": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Philippines","date":"1972-10-05","source":"nptIaea1999"}},
     "POL": {"publicStatus":"No declared independent nuclear capability","nptStatus":"Party · non-nuclear-weapon state","confidence":"Dated public record","source":"npt","nptEvidence":{"publishedName":"Poland","date":"1969-06-12","source":"nptIaea1999"}},
@@ -10221,6 +10221,18 @@
       "name": "New Zealand Treaties Online",
       "url": "https://www.treaties.mfat.govt.nz/search/details/t/671/805",
       "version": "1970 NPT territorial application",
+      "license": "Public factual records"
+    },
+    "security1995": {
+      "name": "United Nations · Statement on security assurances",
+      "url": "https://digitallibrary.un.org/record/188020/files/NPT_CONF.1995_26-EN.pdf#page=2",
+      "version": "5 April 1995, paragraph 1",
+      "license": "Public factual records"
+    },
+    "disarmament1998": {
+      "name": "United Nations · Conference on Disarmament",
+      "url": "https://digitallibrary.un.org/record/260408/files/CD_PV.801-EN.pdf#page=5",
+      "version": "Parliamentary declaration of 4 August 1998",
       "license": "Public factual records"
     },
     "p5Assurances": {

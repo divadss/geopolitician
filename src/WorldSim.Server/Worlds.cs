@@ -285,7 +285,8 @@ internal sealed record WorldView(
     object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null,
     IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrategicSituation? Strategic = null);
 
 internal static class WorldViews
 {
@@ -319,6 +320,10 @@ internal static class WorldViews
             if (Recent(incident.On) && IncidentTimeline.ImpactKind(record) is { } kind)
                 results.Add(new(incident.RegionId, incident.On, kind));
         }
+        if (security.NuclearAffairs?.Reports is { } notes)
+            for (var i = notes.Length - 1; i >= 0 && world.Date.DayNumber - notes[i].On.DayNumber < 3; i--)
+                if (Recent(notes[i].On) && notes[i].Action is { Reached: > 0, RegionId: { } region })
+                    results.Add(new(region, notes[i].On, "nuclear"));
         // Bulletins retain the reporting scope and survive monthly settlement.
         // National reports would otherwise appear once per regional ledger.
         foreach (var item in security.CivilBulletins ?? [])
@@ -1242,6 +1247,7 @@ internal static class WorldViews
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
                     item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? PublicConstitution(world), world.Records,
+            Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date) : common.Strategic,
             FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));

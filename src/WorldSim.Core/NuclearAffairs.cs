@@ -1,38 +1,96 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
-// Public positions and recorded civilian consequences only. Historical catalogs remain unchanged.
 public sealed record TreatyParticipation(string Id, string Name, string Status, DateOnly? ChangedOn = null);
+
+// A change of cabinet alone does not reset a continuing government's commitments.
+public readonly record struct DoctrineRegime(string Authority, string? Level, string? Form, string? System, DateOnly Since);
+
+// Finite, abstract game units. No site register, real arsenal estimates or future decisions.
+public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve, double Credibility,
+    DateOnly? PledgeOn = null, DateOnly? BreachOn = null, int Sealed = 0, int Retired = 0,
+    int InspectionMonths = 0, double Memory = 0, DateOnly? ReviewedOn = null, DoctrineRegime? Regime = null,
+    DateOnly? ReviewStarted = null, DateOnly? SafetyReview = null, int Lost = 0, DateOnly? RegimeChangedOn = null)
+{
+    [JsonIgnore] public int Available => Math.Max(0, Reserve - Sealed);
+    [JsonIgnore] public bool Pledged => PledgeOn.HasValue;
+}
 
 public sealed record NuclearPosition(string CountryId, string Posture, double Concern, double DisarmamentSupport,
     double AssuranceConfidence, double ApprovalChange, bool Demonstrations, ImmutableArray<TreatyParticipation> Treaties,
-    int GovernmentTerm, double PolicySpending = 0, DateOnly? LastDecision = null, double ReliefContribution = 0);
+    int GovernmentTerm, double PolicySpending = 0, DateOnly? LastDecision = null, double ReliefContribution = 0)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NuclearDoctrine? Doctrine { get; init; }
+}
 
 public sealed record DiplomaticCrisis(string DisputeId, string EventId, DateOnly OpenedOn, string Response,
     DateOnly? ResolvedOn = null);
 
 public sealed record CivilEmergency(string RegionId, string CountryId, string CauseId, DateOnly On, double Burden,
-    long LastMonthReliefTreatments = 0);
+    long LastMonthReliefTreatments = 0)
+{
+    // Null on ordinary wartime health emergencies, even in countries with elevated readiness.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RegionalAftermath? Aftermath { get; init; }
+}
+
+public sealed record RegionalAftermath(double Contamination, double Damage, double InitialBurden, DateOnly LastReview,
+    double Recovery = 0, double AcuteBurden = 0, double CapitalLossThisMonth = 0);
+
+public sealed record NuclearCouncil(string Country, string Opponent, string DisputeId, DateOnly WarSince,
+    DateOnly Since, int Level, string Reason, string EventId, string? AnswerTo = null, bool Decided = false);
+
+// Each summary is a completed simulation outcome. Only an observed impact has an affected region.
+public sealed record NuclearAction(string Actor, string Delivery, int Committed, int Stopped, int Magnitude,
+    string Scope, string? RegionId, string? AnswerTo = null, bool Breach = false)
+{
+    [JsonIgnore] public int Reached => Math.Max(0, Committed - Stopped);
+    [JsonIgnore]
+    public double Burden => Reached == 0 ? 0 :
+        Math.Min(1, (.19 + .22 * (Magnitude - 1)) * (1 + .42 * (Reached - 1)));
+}
 
 // A published humanitarian report links both societies to one episode.
 // The order of the countries carries no attribution.
 public sealed record NuclearCrisisReport(string EventId, string DisputeId, DateOnly WarSince, DateOnly On,
     string CountryA, string CountryB, bool DiplomaticAlert = false,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    string? UsedBy = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UsedBy = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NuclearAction? Action { get; init; }
+
     public bool Concerns(string country) => country == CountryA || country == CountryB;
     public double CarePressure(DateOnly date)
     {
         if (date < On) return 0;
         var months = (date.Year - On.Year) * 12 + date.Month - On.Month;
-        return DiplomaticAlert ? (months == 0 ? .005 : 0) : .10 * Math.Max(0, 1 - months / 12d);
+        if (DiplomaticAlert) return months == 0 ? .005 : 0;
+        if (Action is { Reached: 0 }) return months == 0 ? .008 : 0;
+        if (UsedBy is null) return months == 0 ? .015 : 0;
+        // Direct regional cases are already held in the local casualty ledger.
+        return (Action == null ? .10 : .02 + .06 * Action.Burden) * Math.Max(0, 1 - months / 12d);
     }
 }
+
+public sealed record NuclearMinute(string EventId, DateOnly On, string Country, string? Partner,
+    string? DisputeId, string Decision, string Reason);
 
 public sealed record NuclearAffairs(ImmutableDictionary<string, NuclearPosition> Countries,
     ImmutableArray<DiplomaticCrisis> Crises, ImmutableArray<CivilEmergency> Emergencies,
     DateOnly? SettledMonth = null, double MarketShock = 0, string? MarketCause = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    ImmutableArray<NuclearCrisisReport>? Reports = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<NuclearCrisisReport>? Reports = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<NuclearCouncil>? Councils { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<NuclearMinute>? Minutes { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ClimateStress { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double HarvestLoss { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? ReviewedOn { get; init; }
+}

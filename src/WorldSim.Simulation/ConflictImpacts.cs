@@ -202,8 +202,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 item.Incident.Kind == StrategicIncidentKind.NuclearUse && IncidentWeight(item) > 0))
             {
                 var region = record.Incident.RegionId;
-                var emergencies = affairs.Emergencies.RemoveAll(item => item.RegionId == region);
-                affairs = affairs with { Emergencies = emergencies.Add(new(region, _regions[region], record.EventId, date, 1)) };
+                affairs = NuclearAftermath.Register(affairs, region, _regions[region], record.EventId, date, 1);
             }
             state = state with { NuclearAffairs = affairs };
         }
@@ -287,6 +286,23 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     .5 * Math.Min(directStrike, days[group.Key].Max(d => d.Line?.Intensity ?? 0)) : directStrike;
             }
         }
+        // A confirmed incident occupies a single place in the shared exposure ledger.
+        // Do this after ordinary raid attribution so mixed days cannot overwrite it.
+        if (state.NuclearAffairs?.Reports is { Length: > 0 } releases)
+            for (var i = releases.Length - 1; i >= 0 && releases[i].On == date; i--)
+            {
+                var report = releases[i];
+                if (report.Action is not { RegionId: { } area, Reached: > 0 } action || !_policies.ContainsKey(area)) continue;
+                var weight = 8 + 22 * action.Burden;
+                Exposure(area, weight, null);
+                direct[area] = Math.Max(direct.GetValueOrDefault(area), weight);
+                var record = records[area];
+                records[area] = record with
+                {
+                    IncidentCauseId = report.EventId,
+                    Reports = (record.Reports ?? []).Add(new(date, report.DisputeId, "nuclear", report.EventId))
+                };
+            }
         var published = new HashSet<string>();
         foreach (var (region, notice) in _news.Read(state, previousDay, date, events))
         {
@@ -354,8 +370,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 var residents = Math.Max(0, homePopulation - casualties.Deaths - casualties.AwaitingCare - (ledger?.Away ?? 0) - 1);
                 if (fighting.ContainsKey(entry.RegionId))
                     weight *= Math.Clamp(residents / Math.Max(1d, homePopulation), 0, 1);
-                var expectedDeaths = weight * estimates.DeathsPerHighIntensityDay + casualties.DeathRemainder;
-                var expectedInjuries = weight * estimates.InjuriesPerHighIntensityDay + casualties.InjuryRemainder;
+                var acute = scenario.GlobalCalibration && emergency?.On == date ?
+                    (emergency.Aftermath?.AcuteBurden ?? 0) * (1 - relief.GetValueOrDefault(entry.RegionId).Rate) : 0;
+                var expectedDeaths = Math.Max(weight * estimates.DeathsPerHighIntensityDay, residents * .008 * acute) + casualties.DeathRemainder;
+                var expectedInjuries = Math.Max(weight * estimates.InjuriesPerHighIntensityDay, residents * .025 * acute) + casualties.InjuryRemainder;
                 var deaths = Math.Min(residents, (long)Math.Floor(expectedDeaths));
                 var injuries = Math.Min(Math.Max(0, residents - deaths), (long)Math.Floor(expectedInjuries));
                 casualties = casualties with
@@ -382,7 +400,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             // Sustained fighting makes evacuation more likely than a single strike.
             weight *= 1 + 18 * fighting.GetValueOrDefault(entry.RegionId);
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
-            var returning = !(emergency?.Burden > .65) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
+            if (scenario.GlobalCalibration && emergency?.On == date && emergency.Aftermath is { } damage)
+                arrivals = Math.Max(arrivals, (int)Math.Min(Math.Max(0, limit - ledger.Away),
+                    Math.Max(0, homePopulation * .065 * damage.AcuteBurden)));
+            var returning = !(emergency?.Burden > .65 || scenario.GlobalCalibration && emergency?.Aftermath?.Contamination > .18) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
             if (returning > 0 && scenario.Id == "world-2000")
                 returning = Math.Min(returning, CivilianReturns.Remaining(ledger, migration));
@@ -453,6 +474,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
             var protectedShare = item.WeightedDays > 0 ? item.ProtectedCareDays / item.WeightedDays : 0;
             var treatmentLoss = (effective - exposure * protectedShare) * policy.TreatmentCapacityLoss;
+            if (scenario.GlobalCalibration && emergency?.Aftermath is { } hazard)
+            {
+                var disruption = Math.Max(hazard.Damage, hazard.Contamination);
+                productionLoss = Math.Max(productionLoss, .65 * disruption);
+                treatmentLoss = Math.Max(treatmentLoss, .55 * disruption);
+                extraCare = (int)Math.Min(int.MaxValue, extraCare + Math.Round(.0007 * hazard.Contamination * _population[item.RegionId]));
+            }
             var overload = awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .003);
             var collapse = scenario.Id == "world-2000" ? Math.Clamp(.7 * item.CareCollapse +
                 effective * (.2 * effective + .4 * Math.Min(1, overload)) * (1 - protectedShare), 0, .85) : 0;
@@ -463,6 +491,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (report)
             {
                 var damage = exposure * policy.CapitalDamageSharePerMonth;
+                if (scenario.GlobalCalibration && emergency?.On >= month && emergency.On < date && emergency.Aftermath != null)
+                    damage = Math.Max(damage, emergency.Aftermath.CapitalLossThisMonth);
                 effects.Add(item.RegionId, new(productionLoss, treatmentLoss, extraCare, id, damage));
                 events.Add(new(id, type, date, _regions[item.RegionId], item.RegionId, "Conflict constrains civilian activity",
                     FormattableString.Invariant($"Production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),

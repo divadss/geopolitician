@@ -104,7 +104,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             localThreat || hostility >= (recurrent ? 48 : 40) || grievance >= 22 && hostility >= 20;
         var chance = recurrent ? .004 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? .0025 : .0065;
         if (localThreat) chance += Math.Min(.15, regional!.Pressure * .0017);
-        var mutualDeterrent = !domestic && _nuclear.Contains(a.Id) && _nuclear.Contains(b.Id);
+        var mutualDeterrent = !domestic && NuclearDiplomacy.HoldsReserve(security.NuclearAffairs, a.Id, _nuclear.Contains(a.Id)) &&
+            NuclearDiplomacy.HoldsReserve(security.NuclearAffairs, b.Id, _nuclear.Contains(b.Id));
         var dependence = domestic ? 0 : _trade.GetValueOrDefault(BilateralDiplomacy.Key(a.Id, b.Id));
         if (domestic) chance += .035 * breakdown + .012 * hunger;
         else chance *= 1 + 1.25 * (a.Politics?.Direction?.Escalation ?? 0);

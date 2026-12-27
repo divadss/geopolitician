@@ -600,6 +600,9 @@ public sealed partial class WorldEngine
             }
         }
         if (randomEvents is not null) seasonalLosses = randomEvents.AdjustHarvest(seasonalLosses, _regions.Length);
+        // Scripted incidents already have calibrated regional production losses.
+        if (_scenario.GlobalCalibration)
+            seasonalLosses = NuclearAftermath.Harvest(nuclear, _regions.Length, _regionIndex, seasonalLosses);
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
         var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,

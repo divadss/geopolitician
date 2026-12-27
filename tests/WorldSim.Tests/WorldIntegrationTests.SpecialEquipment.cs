@@ -161,39 +161,39 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void StrategicPatrolRespondsOnceAndRequiresAnAvailableSubmarine()
+    public void StrategicPatrolNeedsAvailableSubmarineAndResponseRequiresIndependentReview()
     {
         var world = February.Value;
-        var state = world.Security!;
-        var month = world.Date;
-        var war = state.Disputes[0] with
+        var state = NuclearWar("RUS", "USA");
+        var first = new NuclearCrisisReport("prior", "survival", world.Date, world.Date.AddDays(3), "RUS", "USA", UsedBy: "RUS")
         {
-            Id = "survival",
-            SideA = "RUS",
-            SideB = "USA",
-            WarSince = month,
-            ActiveWarId = "current",
-            PeaceOn = null,
-            DomesticOpposition = null,
-            Battles = []
+            Action = new("RUS", "Bomber", 1, 0, 1, "Local", "test")
         };
-        var occupied = Scenario.Countries.Single(c => c.Id == "RUS").Regions.Select(r =>
-            new RegionalOccupation(r.Id, "RUS", "USA", war.Id, "current", r.Id, month));
-        state = state with { Disputes = [war], Occupations = [.. occupied] };
-        var model = new NuclearDiplomacy(Scenario with { EventSeed = 4 }, Scenario.Security!);
-        var governments = world.Countries.ToDictionary(c => c.Id);
+        state = state with { NuclearAffairs = state.NuclearAffairs! with { Reports = [first] } };
         var events = System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>();
-        var initial = model.Close(state, governments, month, events);
-        Assert.Collection(initial.Reports!.Value, first => Assert.Equal("RUS", first.UsedBy),
-            response => Assert.Equal("USA", response.UsedBy));
-        var saved = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(initial));
-        var next = model.Close(state with { NuclearAffairs = saved }, governments, month.AddMonths(1), events);
-        Assert.Equal(2, next.Reports!.Value.Length);
+        var pending = ReviewDays(state, 439, 4, 3, events);
+        Assert.Single(pending.NuclearAffairs!.Reports!.Value);
+        Assert.Equal("prior", Assert.Single(pending.NuclearAffairs.Councils!.Value).AnswerTo);
+        var saved = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(pending.NuclearAffairs));
+        var next = ReviewDays(pending with { NuclearAffairs = saved }, 439, 7, 1, events);
+        var response = Assert.Single(next.NuclearAffairs!.Reports!.Value, r => r.UsedBy == "USA");
+        Assert.Equal("Submarine", response.Action!.Delivery);
+        Assert.Equal("prior", response.Action.AnswerTo);
+        Assert.False(response.Action.Breach);
         var force = state.Defense.Single(d => d.CountryId == "USA");
-        var fleet = NavalCapabilities.Read(Scenario.Security!, force, month);
-        var docked = force with { FieldInventory = [new(EquipmentCategory.Submarines, month, 0, fleet.Strategic + fleet.AttackSubs, 0, 0, 0, 0, 0, 0)] };
-        var blocked = model.Close(state with { Defense = state.Defense.Replace(force, docked) }, governments, month, events);
-        Assert.Equal("RUS", Assert.Single(blocked.Reports!.Value).UsedBy);
+        var fleet = NavalCapabilities.Read(Scenario.Security!, force, world.Date);
+        var docked = force with { FieldInventory = [new(EquipmentCategory.Submarines, world.Date, 0, fleet.Strategic + fleet.AttackSubs, 0, 0, 0, 0, 0, 0)] };
+        var model = new NuclearDiplomacy(Scenario, Scenario.Security!);
+        Assert.Equal("Submarine", model.Means(force, world.Date, .1));
+        Assert.NotEqual("Submarine", model.Means(docked, world.Date, .1));
+        foreach (var unconfirmed in new[] { first with { UsedBy = null, Action = null },
+            first with { UsedBy = null, Action = first.Action with { Stopped = 1, RegionId = null, Scope = "Intercepted" } } })
+        {
+            var quiet = state with { Occupations = [], NuclearAffairs = state.NuclearAffairs with { Reports = [unconfirmed] } };
+            var result = ReviewDays(quiet, 439, 4, 5, events);
+            Assert.Null(result.NuclearAffairs!.Councils);
+            Assert.Single(result.NuclearAffairs.Reports!.Value);
+        }
     }
 
     [Fact]

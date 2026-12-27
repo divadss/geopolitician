@@ -158,6 +158,7 @@ internal sealed partial class FieldOperations
         var ships = 0;
         double coordination = 0, airControl = 0, commandLoss = 0, rifleShortage = 0, assistance = 0;
         var shortages = new HeavyRounds();
+        var missingRounds = default(AmmunitionLoad);
         double missingFuel = 0, missingAmmo = 0, missingParts = 0;
         double delivery = 0, training = 0, intel = 0, health = 0, distance = 0, resupply = 0;
         int paths = 0, cut = 0, delay = 0, largest = 0;
@@ -299,7 +300,12 @@ internal sealed partial class FieldOperations
                     delivered = delivered * (1 - share) + share * Math.Max(Math.Min(delivered, depot.Coverage), buffer * .75);
                     double Shortage(double used, double need) => need > 0 ? deployed * Unit(1 - used / need) : 0;
                     missingFuel += Shortage(depot.Used.Fuel, depot.Demand.Fuel);
-                    missingAmmo += Shortage(depot.Used.Ammunition, depot.Demand.Ammunition);
+                    if (depot.Demand.Rounds.Tons > 0)
+                    {
+                        var ratio = AmmunitionLedger.Shares(depot.Used.Rounds, depot.Demand.Rounds);
+                        missingRounds = missingRounds.Add(new AmmunitionLoad(1, 1, 1, 1, 1).Minus(ratio).Scale(deployed));
+                    }
+                    else missingAmmo += Shortage(depot.Used.Ammunition, depot.Demand.Ammunition);
                     missingParts += Shortage(depot.Used.Parts, depot.Demand.Parts);
                 }
             }
@@ -435,7 +441,8 @@ internal sealed partial class FieldOperations
             Math.Min(supplyRatio, Unit(1 - missingAmmo / n)), consumption, movement, old?.Parts ?? 1,
             experience, technology, Unit(coordination / n), Unit(intel / n), armed / n * weather, fpv / n * weather,
             Math.Clamp(date.DayNumber - (battle.Line?.On.DayNumber ?? date.DayNumber) - 1, 0, 30),
-            new HeavyRounds(1, 1, 1).Add(shortages.Scale(-1d / n)));
+            new HeavyRounds(1, 1, 1).Add(shortages.Scale(-1d / n)),
+            new AmmunitionLoad(1, 1, 1, 1, 1).Minus(missingRounds.Scale(1d / n)));
         if (report.Decision is "Resupply" or "Reorganize" && posture is not ("Break out" or "Entrench"))
             posture = report.Decision;
         var ammo = report.Ammunition.Sum(x => x.Balance * x.Used) / Math.Max(.0001, report.Ammunition.Sum(x => x.Used));

@@ -68,7 +68,7 @@ internal static class CampaignModel
     internal static double CargoCoverage(FieldCargo available, FieldCargo need)
     {
         static double Ratio(double value, double required) => required > 0 ? Math.Min(1, value / required) : 1;
-        return .25 * Ratio(available.Fuel, need.Fuel) + .35 * Ratio(available.Ammunition, need.Ammunition) +
+        return .25 * Ratio(available.Fuel, need.Fuel) + .35 * Ratio(available.Minimum(need).Ammunition, need.Ammunition) +
                .25 * Ratio(available.Food, need.Food) + .15 * Ratio(available.Parts, need.Parts);
     }
 

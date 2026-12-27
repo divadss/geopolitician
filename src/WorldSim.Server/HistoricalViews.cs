@@ -87,7 +87,8 @@ internal static class HistoricalViews
             history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies.GetValueOrDefault(governmentId);
-        var commitments = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(governmentId)?.Treaties;
+        var posture = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(governmentId);
+        var commitments = posture?.Treaties;
         string? Status(string id) => commitments?.FirstOrDefault(item => item.Id == id)?.Status;
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
         var memberships = (world.Security?.Memberships ?? []).Where(item => item.EffectiveOn <= world.Date)
@@ -136,6 +137,12 @@ internal static class HistoricalViews
             NuclearPolicy = policy == null ? null : new
             {
                 policy.PublicStatus,
+                OpeningPledge = policy.NoFirstUse is { } pledge && pledge.On <= world.Date &&
+                    history.Sources.TryGetValue(pledge.Source, out var publication) &&
+                    Uri.TryCreate(publication.Url, UriKind.Absolute, out var link) && link.Scheme == Uri.UriSchemeHttps
+                    ? new { pledge.On, publication.Name, publication.Url } : null,
+                Doctrine = posture?.Doctrine is { } doctrine && doctrine.Since <= world.Date ? new
+                { doctrine.Posture, doctrine.Since, doctrine.PledgeOn, doctrine.BreachOn, doctrine.ReviewStarted, doctrine.Credibility } : null,
                 NptStatus = Status("npt") ?? policy.NptStatus,
                 policy.Confidence,
                 SimulatedChanges = commitments?.Where(item => item.ChangedOn is not null)

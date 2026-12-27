@@ -110,6 +110,7 @@ internal static class WarSeries
             var campaigns = wars.Select(w => w.Campaign).OfType<OverseasCampaign>().DistinctBy(x => x.Id).ToArray();
             var blocks = new Dictionary<string, int>();
             var flags = new List<string>();
+            AuditReserves(scenario.Security!, s, world.Date, flags);
             var drops = new List<string>();
             var transitions = new Dictionary<string, Dictionary<string, int>>();
             var arrived = new List<string>();
@@ -179,6 +180,7 @@ internal static class WarSeries
                 quiet[w.Id] = w.PeaceOn == null && w.Chronicle?.Operation?.Phase == "Talks" ?
                     quiet.GetValueOrDefault(w.Id) + 1 : 0;
             }
+            var outcomes = NuclearOutcome.On(s, world.Date).ToArray();
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 c.Name,
@@ -218,11 +220,46 @@ internal static class WarSeries
                 civil = wars.Sum(w => w.Chronicle?.CivilDeaths ?? 0),
                 defenderDeaths = wars.Sum(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Enemy)?.Killed ?? 0),
                 occupied = ArmyFormations.Controllers(s).Where(kv => regions.Contains(kv.Key) && kv.Value != c.Enemy).ToDictionary(),
-                nuclear = (s.StrategicHistory ?? []).Count(x => x.Incident.On == world.Date && x.Incident.Kind == StrategicIncidentKind.NuclearUse),
+                nuclear = outcomes.Count(x => x.Confirmed),
+                nuclearStopped = outcomes.Count(x => !x.Confirmed),
+                nuclearPartial = outcomes.Count(x => x.Confirmed && x.Stopped > 0),
+                nuclearBreaches = outcomes.Count(x => x.Breach),
+                ammunitionLost = s.Defense.Sum(f => f.Sustainment?.LostToday.Tons ?? 0),
                 times = day == c.Days ? times : null
             }));
         }
         return 0;
+    }
+
+    private static void AuditReserves(SecurityDefinition rules, SecurityState state, DateOnly day, List<string> flags)
+    {
+        static bool Valid(AmmunitionLoad x) => double.IsFinite(x.Tons) && x is
+        { SmallArms: >= -1e-8, Tank: >= -1e-8, Tube: >= -1e-8, Rocket: >= -1e-8, Aviation: >= -1e-8 };
+        var lost = new Dictionary<string, AmmunitionLoad>();
+        foreach (var record in StrategicIncidentCalendar.On(state.StrategicHistory, day))
+            if (record.Mission is { Hits: > 0, Supplies.Rounds.Tons: > 0 } strike)
+            {
+                var owner = strike.Contact.Enemy;
+                lost[owner] = lost.GetValueOrDefault(owner).Add(strike.Supplies.Rounds);
+            }
+        foreach (var force in state.Defense)
+        {
+            var id = force.CountryId;
+            if (state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine is { } policy &&
+                (policy.Reserve < 0 || policy.Sealed < 0 || policy.Sealed > policy.Reserve ||
+                    !double.IsFinite(policy.Credibility) || policy.Credibility is < 0 or > 1))
+                flags.Add("reserve/" + id);
+            if (force.Sustainment is not { } book) continue;
+            var plan = CampaignCapacityModel.Requirements(rules.EquipmentEstimates?.GetValueOrDefault(id));
+            var stock = AmmunitionLedger.National(book, plan);
+            var held = AmmunitionLedger.Reserved(force.DeploymentSupply);
+            if (!Valid(stock) || !Valid(held) || held.Minus(stock).Tons > 1e-6 ||
+                !Valid(book.LostToday) || !Valid(book.TotalLost)) flags.Add("ammunition/" + id);
+            lost.Remove(id, out var reports);
+            if (reports.Minus(book.LostToday).Tons + book.LostToday.Minus(reports).Tons > 1e-6)
+                flags.Add("ammunition-loss/" + id);
+        }
+        foreach (var id in lost.Keys) flags.Add("ammunition-unaccounted/" + id);
     }
 
     internal static WorldState WorldConflict(Scenario scenario, WorldEngine engine, WorldState world) =>

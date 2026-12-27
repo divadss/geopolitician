@@ -26,6 +26,11 @@ public sealed record WarReadiness(DateOnly On, WarStocks Target, WarStocks Stock
     double TankOutput, double ArmourOutput, double GunOutput, int ReserveKits)
 {
     public CampaignCapacity? Capacity { get; init; }
+    // Destroyed freight is recorded separately from expenditure on operations.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public AmmunitionLoad LostToday { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public AmmunitionLoad TotalLost { get; init; }
     public long RecordedDeaths { get; init; }
     public double Training { get; init; }
     public double ShellCoverage { get; init; } = 1;
@@ -48,6 +53,8 @@ public sealed record SupportMission(string War, string Donor, string Recipient, 
     bool DefenceOnly, bool Proxy, bool Delivered = false)
 {
     public double? PartsCompatibility { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public HeavyRounds Shells { get; init; }
 }
 public sealed record PeaceAssurance(string Sponsor, string Protected, string Against, DateOnly From, DateOnly Until,
     double Credibility);
@@ -80,6 +87,8 @@ public sealed record CampaignCapacity
 {
     public HeavyRounds Magazine { get; init; }
     public HeavyRounds Expended { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public HeavyRounds Produced { get; init; }
     public HeavyRounds Coverage { get; init; } = new(1, 1, 1);
     public ImmutableArray<ReplacementBatch> Orders { get; init; } = [];
     public double Specialists { get; init; } = 1;

@@ -26,7 +26,8 @@ internal sealed partial class FieldOperations
 
     internal static FieldReport Combine(List<FieldLot> lots, List<UnitArrival> units, Ground ground, FieldForce? prior,
         int people, double ammunition, double deliveries, double consumption, double movement, double parts,
-        double experience, double technology, double coordination, double recon, double armed, double fpv, int gap, HeavyRounds? coverage = null)
+        double experience, double technology, double coordination, double recon, double armed, double fpv, int gap, HeavyRounds? coverage = null,
+        AmmunitionLoad? delivered = null)
     {
         var n = Math.Max(1, people);
         // Preserve the encounter order within each role, even for mixed contingents.
@@ -91,19 +92,19 @@ internal sealed partial class FieldOperations
         var previous = prior?.Report;
         // Balances are fractions of a finite local magazine. A day is measured at
         // today's burn rate. Zero demand is explicitly reported as idle.
-        FireStock Supply(string kind, double rate, int capacity, double match)
+        FireStock Supply(string kind, double rate, int capacity, double match, double? ceiling)
         {
             var start = previous?.Ammunition.FirstOrDefault(x => x.Class == kind)?.Balance ?? ammunition;
-            var flow = deliveries * distribution * match;
+            var flow = Math.Min(deliveries, ceiling ?? 1) * distribution * match;
             var used = consumption * rate;
             var balance = Stock(Stock(start, flow * gap, 0, capacity), flow, used, capacity);
             return new(kind, balance, used, used > 0 ? Math.Round(balance * capacity / used, 1) : 0);
         }
-        var small = Supply("Infantry", .58 + .24 * infantry, 10, 1);
-        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility * (coverage?.Tank ?? 1));
-        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility * (coverage?.Tube ?? 1));
-        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility * (coverage?.Rocket ?? 1));
-        var air = Supply("Air", Math.Min(1.4, aircraft * 350 / n), 6, compatibility);
+        var small = Supply("Infantry", .58 + .24 * infantry, 10, 1, delivered?.SmallArms);
+        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility * (coverage?.Tank ?? 1), delivered?.Tank);
+        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility * (coverage?.Tube ?? 1), delivered?.Tube);
+        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility * (coverage?.Rocket ?? 1), delivered?.Rocket);
+        var air = Supply("Air", Math.Min(1.4, aircraft * 350 / n), 6, compatibility, delivered?.Aviation);
         var screen = Unit(infantry * 1.25) * teamwork;
         var armour = Unit((tank * 24 * (1 - .62 * ground.Obstruction) + light * 13 * (1 - .23 * ground.Obstruction)
             + ifv * 13 * (.65 + .35 * screen) + apc * 4) / n) * shells.Balance * (.48 + .52 * screen);

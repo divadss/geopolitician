@@ -106,7 +106,9 @@ public sealed record SecurityAssurance(
     string Name, string Kind, DateOnly Since, string[] Providers, string[] Recipients, string Source, string[]? ExcludedRegions = null);
 
 public sealed record NuclearPolicy(string PublicStatus, string NptStatus, string Confidence, string Source,
-    NptEvidence? NptEvidence = null);
+    NptEvidence? NptEvidence = null, PublicPledge? NoFirstUse = null);
+
+public sealed record PublicPledge(DateOnly On, string Source);
 
 public sealed record NptEvidence(string PublishedName, DateOnly Date, string Source);
 

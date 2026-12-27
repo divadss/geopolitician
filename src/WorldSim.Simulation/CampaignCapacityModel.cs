@@ -14,18 +14,31 @@ internal static class CampaignCapacityModel
             Math.Max(0, (stock?.Artillery ?? 0) - rocket) * .63, rocket * 1.3);
     }
 
+    internal static HeavyRounds Reconcile(HeavyRounds stored, HeavyRounds plan, double opening)
+    {
+        if (stored.Total > opening) return stored.Scale(opening / stored.Total);
+        if (stored.Total == opening) return stored;
+        var mix = plan.Total > 0 ? plan.Scale(1 / plan.Total) : new HeavyRounds(0, 1, 0);
+        return stored.Add(mix.Scale(opening - stored.Total));
+    }
+
     // Reconcile legacy saves and proportional aid withdrawals without converting
     // leftover shells of one type into a different type on a shortage day.
     internal static CampaignCapacity Issue(CampaignCapacity previous, HeavyRounds plan, double opening,
-        double production, double target, HeavyRounds requested)
+        double production, double target, HeavyRounds requested, HeavyRounds held = default)
     {
         var mix = plan.Total > 0 ? plan.Scale(1 / plan.Total) : new HeavyRounds(0, 1, 0);
         HeavyRounds Split(double tons) => mix.Scale(tons);
-        var stored = previous.Magazine;
-        stored = stored.Total > opening ? stored.Scale(opening / stored.Total) : stored.Add(Split(opening - stored.Total));
+        var stored = Reconcile(previous.Magazine, plan, opening);
         var available = stored.Add(Split(production));
-        var fired = requested.Limit(available);
-        var balance = available.Add(fired.Scale(-1)).Limit(Split(target));
+        var fired = requested.Limit(available.Add(held.Limit(available).Scale(-1)));
+        var remaining = stored.Add(fired.Limit(stored).Scale(-1));
+        var after = available.Add(fired.Scale(-1));
+        var balance = after.Limit(Split(target));
+        // A legacy balance above today's allocation does not disappear.
+        balance = new(Math.Max(balance.Tank, remaining.Tank), Math.Max(balance.Tube, remaining.Tube),
+            Math.Max(balance.Rocket, remaining.Rocket));
+        var replenished = balance.Add(fired).Add(stored.Scale(-1));
         static double Ratio(double used, double demand, double left, double max) =>
             demand > 0 ? Unit(used / demand) : max > 0 ? Unit(15 * left / max) : 1;
         var limit = Split(target);
@@ -33,6 +46,7 @@ internal static class CampaignCapacityModel
         {
             Magazine = balance,
             Expended = fired,
+            Produced = new(Math.Max(0, replenished.Tank), Math.Max(0, replenished.Tube), Math.Max(0, replenished.Rocket)),
             Coverage = new(Ratio(fired.Tank, requested.Tank, balance.Tank, limit.Tank),
                 Ratio(fired.Tube, requested.Tube, balance.Tube, limit.Tube),
                 Ratio(fired.Rocket, requested.Rocket, balance.Rocket, limit.Rocket))
