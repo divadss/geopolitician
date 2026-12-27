@@ -9,6 +9,7 @@ internal sealed class BridgeTransport(double airTons, double seaTons, Func<Overs
     internal const double AirPayload = .15; // tonnes per transport seat
     internal const double SeaPayload = 1.5; // tonnes per deck load unit
     private double airBooked, seaBooked;
+    private HashSet<string>? closed;
     internal double AirReserved { get; private set; }
     internal double SeaReserved { get; private set; }
 
@@ -33,8 +34,18 @@ internal sealed class BridgeTransport(double airTons, double seaTons, Func<Overs
 
     private double Cost(OverseasLift lift) => lift.Mode == "airport" ? flightCost?.Invoke(lift) ?? 1 : 1;
 
-    internal void Reserve(ArmyFormation group)
+    // Columns on the same front can use different terminals and roads.
+    // A stranded column must neither hold a rotation nor borrow another
+    // column's route when the shared regional order is split into shipments.
+    internal bool RouteOpen(ArmyFormation group) => closed?.Contains(group.Id) != true;
+
+    internal void Reserve(ArmyFormation group, bool routeOpen = true)
     {
+        if (!routeOpen)
+        {
+            (closed ??= new(StringComparer.Ordinal)).Add(group.Id);
+            return;
+        }
         if (!Bridge(group)) return;
         var mission = group.Mission!;
         var lift = mission.Lift!;
@@ -65,7 +76,7 @@ internal sealed class BridgeTransport(double airTons, double seaTons, Func<Overs
             var perPerson = tons / demand[region];
             foreach (var group in loads[region])
             {
-                if (!Bridge(group) || group.Mission!.Lift is not { Arrived: true } lift) continue;
+                if (!Bridge(group) || group.Mission!.Lift is not { Arrived: true } lift || !RouteOpen(group)) continue;
                 var required = perPerson * group.Personnel * Cycle(lift.VoyageDays, lift.Onward?.Length ?? 0);
                 if (lift.Mode == "airport")
                 {
@@ -82,9 +93,13 @@ internal sealed class BridgeTransport(double airTons, double seaTons, Func<Overs
     private double airShare = 1, seaShare = 1;
     internal double Unshipped { get; private set; }
 
-    internal double Share(ArmyFormation group) =>
-        !Bridge(group) ? 1 : group.Mission!.Lift!.Mode != "airport" ? seaShare :
-            double.IsFinite(Cost(group.Mission.Lift)) ? airShare : 0;
+    internal double Share(ArmyFormation group)
+    {
+        if (!RouteOpen(group)) return 0;
+        if (!Bridge(group)) return 1;
+        var lift = group.Mission!.Lift!;
+        return lift.Mode != "airport" ? seaShare : double.IsFinite(Cost(lift)) ? airShare : 0;
+    }
 
     internal FieldCargo Allocate(FieldCargo shipment, double share)
     {

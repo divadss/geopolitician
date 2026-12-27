@@ -118,8 +118,8 @@ internal static class CampaignFreight
             new(lift.Terminal, lift.ReceivingTerminal, day.Date, Math.Max(0, lift.VoyageDays - (lift.Onward?.Length ?? 0)),
                 lift.LandingBattle == null ? g.Mission.BattleId : null) : null;
         var bridge = day.Bridges.GetValueOrDefault(country);
-        if (!troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true } ||
-            bridge != null && BridgeTransport.Bridge(g) && g.Mission!.Lift!.Arrived)) Send(null, voyage.Days, dispatch);
+        if (!troops.Any(g => g.Mission?.Lift is { Arrived: true } lift && (lift.Mode == "port" ||
+            bridge != null && (BridgeTransport.Bridge(g) || !bridge.RouteOpen(g))))) Send(null, voyage.Days, dispatch);
         else
         {
             var arrived = troops.Where(g => g.Mission?.Lift is not { Arrived: false, VoyageDays: > 0 }).ToArray();

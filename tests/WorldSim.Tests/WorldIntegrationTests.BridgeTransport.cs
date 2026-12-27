@@ -72,6 +72,51 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ExpeditionReviewAClosedRoadStopsOnlyItsOwnColumnsReplacementCargo()
+    {
+        foreach (var mode in new[] { "port", "airport" })
+        {
+            var clear = BridgeGroup(mode, "coast", 8);
+            var cut = BridgeGroup(mode, "coast", 9) with { Id = "detour" };
+            ArmyFormation[] groups = [clear, cut];
+            var expected = new BridgeTransport(2000, 2000);
+            expected.Reserve(clear);
+            for (int i = 0; i < 3; i++)
+            {
+                var day = ShoreDay(i);
+                var transport = new BridgeTransport(2000, 2000);
+                day.Bridges["IND"] = transport;
+                transport.Reserve(clear, routeOpen: i != 1);
+                transport.Reserve(cut, routeOpen: i == 2);
+                transport.Limit(new() { ["coast"] = 40 }, new() { ["coast"] = 2000 },
+                    groups.ToLookup(g => g.Mission!.RegionId));
+                var pending = ImmutableArray.CreateBuilder<FreightShipment>();
+                var incoming = CampaignFreight.Dispatch(day, "IND", groups, (0, 8, 0), new(10, 10, 10, 10), pending);
+                Assert.Equal(0, incoming.Tons);
+                Assert.Equal(40, transport.Unshipped + pending.Sum(s => s.Cargo.Tons), 8);
+                if (i == 0)
+                {
+                    Assert.Equal(expected.AirReserved, transport.AirReserved);
+                    Assert.Equal(expected.SeaReserved, transport.SeaReserved);
+                    var cargo = Assert.Single(pending);
+                    Assert.Equal(20, cargo.Cargo.Tons);
+                    Assert.Equal(day.Date.AddDays(8), cargo.Due);
+                }
+                else if (i == 1)
+                {
+                    Assert.Empty(pending);
+                    Assert.Equal(0, transport.AirReserved + transport.SeaReserved);
+                }
+                else
+                {
+                    Assert.Equal(0, transport.Unshipped);
+                    Assert.Equal([day.Date.AddDays(8), day.Date.AddDays(9)], pending.Select(s => s.Due).ToArray());
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void ExpeditionReviewForeignFrontsShareOneSupplyFleetEvenAfterArrival()
     {
         var one = BridgeGroup("port", "one", 4);

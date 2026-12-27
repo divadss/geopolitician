@@ -434,7 +434,17 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         // available for a sustained supply service through friendly terminals.
         var convoySpace = Math.Max(0, (naval + Math.Min(charter, naval)) * shippingService - occupied);
         var bridgeLift = new BridgeTransport(aircraft.Rotations * BridgeTransport.AirPayload, convoySpace * BridgeTransport.SeaPayload, FlightCost);
-        foreach (var group in groups) bridgeLift.Reserve(group);
+        foreach (var group in groups)
+        {
+            // Once troops are ashore, replacement cargo still needs the
+            // entire route, including the port and road behind the column.
+            bool open = group.Mission is not { Lift: { Arrived: true } lift } mission ||
+                Request(mission.BattleId) is not { } campaign ||
+                _terminals.TryGetValue(lift.Terminal, out var dockSite) && Origin(dockSite) &&
+                (lift.Mode == "airport" ? aircraft.Seats > 0 : fleet > 0) &&
+                Reception(id, campaign, lift, day, resupply: true);
+            bridgeLift.Reserve(group, open);
+        }
         day.Bridges[id] = bridgeLift;
         aircraft.ReserveSupply((int)Math.Ceiling(bridgeLift.AirReserved / BridgeTransport.AirPayload));
         var reserved = (int)Math.Ceiling(bridgeLift.SeaReserved / BridgeTransport.SeaPayload);
@@ -646,10 +656,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             if (lift.Arrived)
             {
                 var coverage = force.DeploymentSupply?.At(mission.RegionId)?.Coverage ?? 0;
-                var open = _terminals.TryGetValue(lift.Terminal, out var dockSite) && Origin(dockSite) &&
-                    (lift.Mode == "airport" ? aircraft.Seats > 0 : fleet > 0) &&
-                    Reception(id, campaign, lift, day, resupply: true);
-                var days = SupplyDays(lift, coverage, open);
+                var days = SupplyDays(lift, coverage, bridgeLift.RouteOpen(group));
                 var factor = Sustainment(campaign);
                 if (days != lift.SupplyDays || factor != lift.Sustainment)
                 {
