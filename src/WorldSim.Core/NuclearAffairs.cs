@@ -66,6 +66,11 @@ public sealed record NuclearCrisisReport(string EventId, string DisputeId, DateO
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NuclearAction? Action { get; init; }
 
+    // The response belongs to this incident even when the government
+    // declined and there is no second incident to link back to it.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? ReplyDecidedOn { get; init; }
+
     public bool Concerns(string country) => country == CountryA || country == CountryB;
     public double CarePressure(DateOnly date)
     {

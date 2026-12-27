@@ -63,7 +63,7 @@ internal sealed partial class NuclearDiplomacy
             {
                 // Older saves lack a confirmed physical outcome. Do not invent
                 // one on restore. Interception and mediation can end an exchange.
-                if (last.Action is not { Reached: > 0 } action || last.On >= date ||
+                if (last.Action is not { Reached: > 0 } action || last.ReplyDecidedOn != null || last.On >= date ||
                     date.DayNumber - last.On.DayNumber > 21) continue;
                 var respondent = action.Actor == war.SideA ? war.SideB : war.SideA;
                 var rounds = reports.Count(r => r.Action != null && r.DisputeId == war.Id && r.WarSince == since);
@@ -121,6 +121,7 @@ internal sealed partial class NuclearDiplomacy
         var candidates = new List<Resolution>();
         var minutes = affairs.Minutes;
         var crises = affairs.Crises;
+        var reports = affairs.Reports;
 
         void Minute(NuclearCouncil row, string decision, string reason, string? cause)
         {
@@ -171,6 +172,10 @@ internal sealed partial class NuclearDiplomacy
             }
             if (level == 3 && !row.Decided && date.DayNumber - row.Since.DayNumber >= 3)
             {
+                // Standing down after restraint reduces the alert. Neither
+                // that change nor the end of a truce creates a fresh attack.
+                if (q.Answer is { } source && reports is { } entries)
+                    reports = entries.Replace(source, source with { ReplyDecidedOn = date });
                 var checks = (institutions.Practice.Axes.CivilianControl + institutions.Practice.Axes.ExecutiveChecks) / 200;
                 var mutual = affairs.Countries.GetValueOrDefault(q.Opponent)?.Doctrine is { Available: > 0 };
                 var chance = Risk(position, threat, response, talks, mutual, checks);
@@ -192,7 +197,7 @@ internal sealed partial class NuclearDiplomacy
                 Minute(former with { EventId = Key(former.DisputeId, former.Country) },
                     "Review concluded", "Conditions changed", former.EventId);
 
-        affairs = affairs with { Minutes = minutes, Crises = crises, ReviewedOn = date };
+        affairs = affairs with { Minutes = minutes, Crises = crises, Reports = reports, ReviewedOn = date };
         // Both cabinets consider the *same* opening facts. One state cannot
         // commit its national reserve to multiple wars at once. Exact ties defer.
         foreach (var item in candidates.OrderByDescending(c => c.Priority))

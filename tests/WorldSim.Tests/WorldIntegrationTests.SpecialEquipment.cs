@@ -180,6 +180,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("Submarine", response.Action!.Delivery);
         Assert.Equal("prior", response.Action.AnswerTo);
         Assert.False(response.Action.Breach);
+        Assert.Equal(response.On, next.NuclearAffairs.Reports.Value[0].ReplyDecidedOn);
+        Assert.Null(response.ReplyDecidedOn);
         var force = state.Defense.Single(d => d.CountryId == "USA");
         var fleet = NavalCapabilities.Read(Scenario.Security!, force, world.Date);
         var docked = force with { FieldInventory = [new(EquipmentCategory.Submarines, world.Date, 0, fleet.Strategic + fleet.AttackSubs, 0, 0, 0, 0, 0, 0)] };

@@ -176,6 +176,41 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NuclearResponseDeclinedOnceStaysClosedAcrossAlertChangesReloadAndCeasefire()
+    {
+        var date = February.Value.Date;
+        var state = NuclearWar("RUS", "USA");
+        var first = new NuclearCrisisReport("prior", "survival", date, date.AddDays(3), "RUS", "USA", UsedBy: "RUS")
+        {
+            Action = new("RUS", "Bomber", 1, 0, 1, "Local", "test")
+        };
+        state = state with { Occupations = [], NuclearAffairs = state.NuclearAffairs! with { Reports = [first] } };
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        state = ReviewDays(state, 42, 4, 4, events);
+        Assert.Single(events, e => e.Title == "Restraint");
+        var stored = JsonSerializer.Serialize(state.NuclearAffairs);
+        state = state with { NuclearAffairs = JsonSerializer.Deserialize<NuclearAffairs>(stored) };
+
+        // After declining a response the alert can fall. A lower alert must
+        // not create a new consultation about the very same confirmed event.
+        var day = date.AddDays(11);
+        var truce = new CeasefireOffer(Guid.Empty, "survival", date, "USA", "RUS", 3,
+            day.AddDays(-1), day.AddDays(1), day, true, day, day.AddDays(3), day);
+        for (var i = 8; i <= 25; i++)
+        {
+            if (i == 11) state = state with { CeasefireOffers = [truce] };
+            state = WarProduction.Open(Scenario, state, date.AddDays(i), events);
+            state = ReviewDays(state, 42, i, 1, events);
+        }
+        Assert.Single(events, e => e.Title == "Critical review");
+        Assert.DoesNotContain(events, e => e.Title == "Emergency consultations");
+        Assert.Single(events, e => e.Title == "Restraint");
+        Assert.Equal(date.AddDays(7), Assert.Single(state.NuclearAffairs!.Reports!.Value).ReplyDecidedOn);
+        Assert.Empty(state.NuclearAffairs.Councils ?? []);
+        Assert.InRange(state.Defense.Single(f => f.CountryId == "USA").Sustainment!.Alert, 0, 2);
+    }
+
+    [Fact]
     public void NuclearFirstUseCanBreachEvenACrediblePledgeAndChargesOnceWithTraceableConsequences()
     {
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
