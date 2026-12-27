@@ -7,6 +7,37 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FleetGradesUseOnlyReadyHullsAndDeliveredBoatsRetainConventionalRoles()
+    {
+        var world = February.Value;
+        var rules = Scenario.Security!;
+        var force = world.Security!.Defense.Single(d => d.CountryId == "USA");
+        var date = world.Date;
+        var fleet = NavalCapabilities.FromInventory(rules, force, date,
+        [
+            new(EquipmentCategory.SurfaceShips, 24, null, Groups:
+            [
+                new(EquipmentType.SurfaceCombatants, 10, 60, 2),
+                new(EquipmentType.SurfaceCombatants, 12, 98, 0),
+                new(EquipmentType.PatrolAndSupportShips, 2, 35)
+            ]),
+            new(EquipmentCategory.SurfaceShips, 1, 80, Type: EquipmentType.SurfaceCombatants, Purchased: true),
+            new(EquipmentCategory.Submarines, 12, null, Groups:
+                [new(EquipmentType.Submarines, 12, 75, 4)], Purchased: true),
+            new(EquipmentCategory.AircraftCarriers, 2, null, Groups:
+                [new(EquipmentType.AircraftCarriers, 2, 85, 1)])
+        ]);
+        var baseline = rules.EquipmentEstimates![force.CountryId].TechBaseline;
+        Assert.Equal(ServiceTechnology.For(force, EquipmentCategory.SurfaceShips, 54, date, false, baseline), fleet.Ships);
+        Assert.Equal(ServiceTechnology.For(force, EquipmentCategory.Submarines, 75, date, true, baseline), fleet.Subs);
+        Assert.Equal(3, fleet.Combatants);
+        Assert.Equal(2, fleet.Patrol + fleet.Replenishment + fleet.Sweepers + fleet.Landing + fleet.Auxiliary);
+        Assert.Equal(4, fleet.Diesel);
+        Assert.Equal(0, fleet.NuclearAttack + fleet.Strategic);
+        Assert.Equal(1, fleet.Carriers);
+    }
+
+    [Fact]
     public void UnderseaRolesPartitionReadyHullsAndDependOnWatersAndGeneration()
     {
         var world = new WorldEngine(Scenario).Create();
