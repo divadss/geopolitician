@@ -11,6 +11,22 @@ public sealed partial class WorldIntegrationTests
         new(4000, 2500, .68, .87, .8, .8, .2, .5, 0, 0, .5, .5, 0, 0, 0, 0, 2, 50, .5, 0, 0, 0, 0, 0, 0);
 
     [Fact]
+    public void FrontCensusRequiresOpposingTroopsAndActualContactOnTheViewedDay()
+    {
+        var date = new DateOnly(2000, 6, 30);
+        var force = SuppliedLine();
+        var lane = new ContactSector(.4, .45, 0, 0);
+        var front = new FieldFront(date, "Holding", 0, 20, .1, 1, 0, .5, force, force,
+            [lane, lane with { Hours = 1 }], 0, 0, 0);
+        Assert.True(front.FoughtOn(date));
+        Assert.False(front.FoughtOn(date.AddDays(1)));
+        Assert.False((front with { Sectors = [lane] }).FoughtOn(date));
+        Assert.False((front with { Phase = "Consolidation" }).FoughtOn(date));
+        Assert.False((front with { Left = force with { Engaged = 0 } }).FoughtOn(date));
+        Assert.False((front with { Right = force with { Engaged = 0 } }).FoughtOn(date));
+    }
+
+    [Fact]
     public void FieldAssaultFollowsReadinessAndDoesNotWaitForCalendar()
     {
         var force = SuppliedLine() with { PreparationDays = 15 };

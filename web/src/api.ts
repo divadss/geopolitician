@@ -1967,7 +1967,8 @@ export interface SecurityProfile {
     battles: { id: string; regionId: string; region: string; status: string; activeDays: number; pauseReason?: string; openedOn: string; warId: string }[] }[]
 }
 export interface BattleDetail {
-  theatre?: { id: string; region: string; status: string; score: number; closedOn?: string | null
+  theatre?: { id: string; regionId: string; region: string; status: string; score: number; closedOn?: string | null
+    sideA: string; sideB: string; sideACountryId: string; sideBCountryId: string | null; inCombat: boolean
     phase?: string | null; on?: string | null; disputed?: number | null; supply?: number | null }[]
   date: string; war: string; region: string; sideA: string; sideB: string; administrator: string
   sideACountryId: string; sideBCountryId: string | null; sideAFlag: string | null; sideBFlag: string | null

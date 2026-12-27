@@ -1408,13 +1408,21 @@ internal static class SecurityViews
                         var summary = x.Battle.Id == selected.Id ? selected :
                             BattleAt(runner, run, x.Battle, cutoff, includeReport: false);
                         var line = snapshot ? x.Battle.Line : summary.Latest?.Line;
+                        var left = x.Battle.LocalParties?.SideA ?? dispute.SideA;
+                        var right = x.Battle.LocalParties?.SideB ?? dispute.SideB;
                         return new
                         {
                             summary.Id,
                             summary.Status,
                             summary.Score,
                             summary.ClosedOn,
+                            x.Battle.RegionId,
                             Region = index.Regions[x.Battle.RegionId].Name,
+                            SideA = countries[left].Name,
+                            SideB = dispute.DomesticOpposition?.Name ?? countries[right].Name,
+                            SideACountryId = left,
+                            SideBCountryId = dispute.DomesticOpposition == null ? right : null,
+                            InCombat = summary.ClosedOn == null && line?.FoughtOn(cutoff) == true,
                             Phase = line?.Phase,
                             On = line?.On,
                             Disputed = line?.Disputed,

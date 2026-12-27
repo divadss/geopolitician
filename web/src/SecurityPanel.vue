@@ -17,6 +17,7 @@ import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import { equipmentNames, equipmentTypeNames, hasAirDefense, visibleEquipment } from './equipment'
 import FieldReport from './FieldReport.vue'
+import BattleFronts from './BattleFronts.vue'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import MembershipTable from './MembershipTable.vue'
@@ -451,19 +452,8 @@ async function loadDay(date: string, continuous = false) {
               </tbody>
             </table>
           </details>
-          <details v-if="view.theatre && view.theatre.length > 1" class="security-relation" open>
-            <summary>{{ t('All fronts') }} · {{ view.date }}</summary>
-            <table>
-              <thead><tr><th>{{ t('Region') }}</th><th>{{ t('Status') }}</th><th>{{ t('Disputed') }}</th></tr></thead>
-              <tbody><tr v-for="front in view.theatre" :key="front.id">
-                <th scope="row">{{ localPlace(front.region) }}</th>
-                <td>{{ t(front.status) }}<template v-if="front.phase"> · {{ t(front.phase) }}</template>
-                  <small v-if="front.on && front.on !== view.date"> · {{ front.on }}</small>
-                  <small v-if="!front.closedOn && front.supply != null && front.supply < .2"> · {{ t('Critical shortage') }}</small></td>
-                <td>{{ front.disputed == null ? '–' : percent.format(front.disputed) }}</td>
-              </tr></tbody>
-            </table>
-          </details>
+          <BattleFronts v-if="view.theatre && view.theatre.length > 1" :view="view" :replaying="!!replayDate"
+            @inspect="(id, region) => emit('battle', id, region)" />
           <FieldReport
             v-if="view.battle.latest?.line" :line="view.battle.latest.line"
             :a="localCountry(view.sideA)" :b="localCountry(view.sideB)" :history="history"

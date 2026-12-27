@@ -987,7 +987,9 @@ function openBattle(id: string, regionId?: string, name?: string) {
 
 function inspectBattle(id: string, regionId?: string, filters?: SecurityFilters) {
   if (!regionId || !filters || (tab.value !== 'military' && tab.value !== 'diplomacy')) {
+    const origin = tab.value === 'battle' ? battleOrigin.value : undefined
     openBattle(id, regionId)
+    if (origin) battleOrigin.value = origin
     return
   }
   const origin: BattleOrigin = { id: selected.value, name: selectedName.value, tab: tab.value, filters }
