@@ -47,7 +47,7 @@ export default async function startServer(config, prepareDatabase) {
   try {
     const deadline = Date.now() + 60000
     while (Date.now() < deadline) {
-      if (launchError || child.exitCode !== null) {
+      if (launchError || child.exitCode !== null || child.signalCode !== null) {
         throw new Error('The local test server exited before startup. ' + (launchError ?? output))
       }
       // Wait for this process to bind, so an unrelated service cannot satisfy readiness.
