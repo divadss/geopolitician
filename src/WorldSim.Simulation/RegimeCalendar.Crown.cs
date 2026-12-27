@@ -4,6 +4,35 @@ namespace WorldSim.Simulation;
 
 internal static partial class RegimeCalendar
 {
+    // Incremental amendments can move only the powers still available for
+    // transfer. A weak parliament alone cannot give a ceremonial sovereign
+    // executive authority. Changing that division requires a new charter.
+    internal static int CrownAdjustment(RegimeState government, PoliticalAxes axes, PowerBalance power,
+        bool sitting, double draw)
+    {
+        if (government.Charter is not { Crown: not null } rules || government.Suspended) return 0;
+        var support = government.Influence?.Trust.Head ?? power.Legitimacy;
+        var restraint = .38 * axes.ExecutiveChecks + .24 * axes.Competition +
+            .22 * power.ReformPressure + .16 * government.Organization;
+        var central = .45 * support + .26 * government.SecurityLoyalty + .29 * (100 - axes.ExecutiveChecks);
+        // A sitting chamber can organize around checks on an already powerful
+        // court, particularly during popular protests.
+        if (sitting)
+            restraint += .48 * Math.Max(0, rules.HeadPower - 45) + .25 * government.Protest;
+        var gap = restraint - central;
+        if (Math.Abs(gap) < 14) return 0;
+        var transfer = gap > 0;
+        if (transfer && (!sitting || rules.HeadPower <= 4)) return 0;
+        if (!transfer && (axes.ExecutiveChecks >= 62 || !government.Democracy && government.Resilience > 85 ||
+            rules.Confidence && rules.HeadPower <= 12 && rules.Procedure.Assent == AssentRule.Formal)) return 0;
+        var available = transfer ? rules.HeadPower - 2 : 98 - rules.HeadPower;
+        if (available <= 0) return 0;
+        var room = Math.Min(1, available / (transfer ? 18d : 36d));
+        if (draw >= Math.Min(.24, Math.Abs(gap) / 260) * room) return 0;
+        var step = Math.Min(available, Math.Clamp((int)(Math.Abs(gap) / 10), 1, 4));
+        return transfer ? -step : step;
+    }
+
     private sealed partial class ReviewMonth
     {
         private void Throne(RegimeState original, bool drafting)
@@ -83,20 +112,12 @@ internal static partial class RegimeCalendar
         private void CrownPowers()
         {
             var rules = g.Charter!;
-            var support = g.Influence?.Trust.Head ?? power.Legitimacy;
-            var restraint = .38 * Axes.ExecutiveChecks + .24 * Axes.Competition +
-                .22 * power.ReformPressure + .16 * g.Organization;
-            var central = .45 * support + .26 * g.SecurityLoyalty + .29 * (100 - Axes.ExecutiveChecks);
-            var gap = restraint - central;
-            if (Math.Abs(gap) < 14 || Draw("royal settlement") > Math.Min(.28, Math.Abs(gap) / 220)) return;
-            // Procedural ratification protects ceremonial monarchies from an
-            // automatic drift toward executive rule after a popular accession.
-            var transfer = gap > 0;
-            if (!transfer && (Axes.ExecutiveChecks >= 62 || !g.Democracy && g.Resilience > 85)) return;
-            if (transfer && (rules.HeadPower <= 4 || result.Assembly == null)) return;
-            var step = Math.Clamp((int)(Math.Abs(gap) / 10), 1, 4);
-            var powerAfter = Math.Clamp(rules.HeadPower + (transfer ? -step : step), 2, 98);
-            if (powerAfter == rules.HeadPower) return;
+            var sitting = result.Assembly is { Constituent: false, Provisional: false } house &&
+                PoliticalBallots.Occupied(house) > 0;
+            var adjustment = CrownAdjustment(g, Axes, power, sitting, Draw("royal settlement"));
+            if (adjustment == 0) return;
+            var transfer = adjustment < 0;
+            var powerAfter = rules.HeadPower + adjustment;
             var revised = rules with { HeadPower = powerAfter };
             if (transfer && rules.Executive == ExecutiveModel.Royal && powerAfter <= 30 && Axes.Competition >= 42)
             {

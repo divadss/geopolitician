@@ -7,6 +7,44 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("KHM")]
+    [InlineData("MYS")]
+    [InlineData("GBR")]
+    public void CrownAmendmentsCannotTurnAWeakLegislatureIntoARoyalExecutive(string id)
+    {
+        var c = RegimeCountry(id);
+        var original = c.Institutions!.Government!;
+        var order = original with
+        {
+            Influence = null,
+            SecurityLoyalty = 97,
+            Organization = 10,
+            Resilience = 52,
+            Protest = 0
+        };
+        var weak = c.Institutions.Practice.Axes with { Competition = 12, ExecutiveChecks = 13 };
+        var court = c.Politics!.Power with { Legitimacy = 93, ReformPressure = 5 };
+        var reform = court with { Legitimacy = 25, ReformPressure = 84 };
+        var strong = weak with { Competition = 77, ExecutiveChecks = 84 };
+        var royal = new ConstitutionalRules(ExecutiveModel.Royal, HeadSelection.Hereditary, 64,
+            Crown: new(SuccessionLaw.Equal, 52));
+        Assert.Equal(0, RegimeCalendar.CrownAdjustment(order, weak, court, true, 0));
+        Assert.Equal(0, RegimeCalendar.CrownAdjustment(order with { Charter = null }, weak, court, true, 0));
+        var executive = order with { Charter = royal };
+        Assert.InRange(RegimeCalendar.CrownAdjustment(executive, weak, court, true, .03), 1, 4);
+        Assert.InRange(RegimeCalendar.CrownAdjustment(executive, strong, reform, true, .03), -4, -1);
+        Assert.Equal(0, RegimeCalendar.CrownAdjustment(executive, strong, reform, false, 0));
+        Assert.Equal(0, RegimeCalendar.CrownAdjustment(executive with { Authority = RegimeState.Junta }, weak, court, true, 0));
+        foreach (var strength in new[] { 95, 97, 98, 99, 100 })
+        {
+            var absolute = executive with { Charter = royal with { HeadPower = strength } };
+            var step = RegimeCalendar.CrownAdjustment(absolute, weak, court, false, 0);
+            Assert.Equal(Math.Max(0, 98 - strength), step);
+            Assert.Equal(0, RegimeCalendar.CrownAdjustment(absolute, weak, court, false, .03));
+        }
+    }
+
     [Fact]
     public void CrownOrderDistinguishesBirthGenderKinshipAndCouncilBacking()
     {
