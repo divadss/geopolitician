@@ -320,6 +320,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
                     Minimum: 50 + priority * .3, PrestigeCost: priority * .15)
                 {
+                    GroundDays = history.Days == 0 ? 0 : null,
                     Consent = id == war.Initiator && war.OpeningConsent is { Permitted: true } authorization
                         ? authorization : DeploymentAuthorization.Decide(govt, OpeningLaw(), date, mission)
                 };

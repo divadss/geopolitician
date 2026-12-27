@@ -350,6 +350,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var administration = (state.Occupations ?? []).ToLookup(o => o.Controller);
         static IEnumerable<string> Participants(DisputeState war) => war.Members().Select(p => p.CountryId)
             .Append(war.SideA).Append(war.SideB);
+        var campaigns = _field == null ? null : GroundCampaign.Current(state.Disputes, date.AddDays(-1));
+        var contested = state.Disputes.Where(w => w.PeaceOn == null).SelectMany(w => w.Battles)
+            .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet(StringComparer.Ordinal);
+        var survival = state.Disputes.Where(w => w.PeaceOn == null)
+            .SelectMany(w => w.Chronicle?.Strategy?.Members ?? [])
+            .Where(m => m.Left == null && m.Primary.Priority >= 96).Select(m => m.Country).ToHashSet(StringComparer.Ordinal);
         var conversion = state.Disputes.Where(w => w.PeaceOn == null && !WarStrategyCalendar.Paused(w))
             .SelectMany(w => w.Chronicle?.Strategy?.Members ?? []).Where(m => m.Left == null)
             .GroupBy(m => m.Country).ToDictionary(g => g.Key, g => g.Max(m => m.WarEconomy));
@@ -436,21 +442,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 input.BranchAssignments is not { Length: > 0 } && item.Composition != null &&
                 MilitaryAccounting.StaffReview(item.Composition, month) is { } assignment)
                 input = input with { BranchAssignments = [assignment] };
-            var existential = state.Disputes.Any(w => w.PeaceOn == null &&
-                w.Chronicle?.Strategy?.Members.Any(m => m.Country == item.CountryId && m.Left == null && m.Primary.Priority >= 96) == true);
-            var campaignDays = _field == null || item.ActiveDaysThisMonth == 0 ? 0 :
-                state.Disputes.Where(w => w.PeaceOn == null && w.WarSince != null && (w.Initiator != null || WarEffort.InheritedFront(w)) &&
-                    w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null && b.Line is { LimitedTheatre: false } &&
-                        (b.LocalParties == null ? w.Involves(item.CountryId) :
-                            b.LocalParties.SideA == item.CountryId || b.LocalParties.SideB == item.CountryId)))
-                    .Select(w => w.Chronicle?.FrontDays ?? 0).DefaultIfEmpty().Max();
-            var targets = campaignDays == 0 ? [] : state.Disputes.Where(w => w.PeaceOn == null && w.Involves(item.CountryId))
-                .SelectMany(w => w.Battles).Where(b => b.ClosedOn == null && b.CeasefireUntil == null && b.ActiveDays > 0)
-                .Select(b => b.RegionId).Distinct().ToArray();
+            var existential = survival.Contains(item.CountryId);
+            var campaign = item.ActiveDaysThisMonth == 0 ? null : campaigns?.GetValueOrDefault(item.CountryId);
+            var campaignDays = campaign?.Days ?? 0;
+            var targets = campaign?.Regions ?? Enumerable.Empty<string>();
             var depots = campaignDays == 0 && item.MobilizedPersonnel == 0 ? [] : country.Regions
                 .Where(r => controllers.GetValueOrDefault(r.Id, country.Id) == country.Id &&
-                    !(state.BufferRegions ?? []).Contains(r.Id) && !state.Disputes.Any(w =>
-                        w.PeaceOn == null && w.Battles.Any(b => b.RegionId == r.Id && b.ClosedOn == null)))
+                    !(state.BufferRegions ?? []).Contains(r.Id) && !contested.Contains(r.Id))
                 .ToArray();
             var expeditionOnly = expeditions.Contains(item.CountryId) &&
                 !state.Occupations.GetValueOrDefault([]).Any(o => o.Sovereign == item.CountryId);
@@ -460,13 +458,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             int? equipped = null;
             if (scenario.GlobalCalibration && campaignDays >= 30 && item.Composition != null)
             {
+                static double Ready(EquipmentInventoryEntry e) => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0;
                 var ready = EquipmentRoster.DetailedAt(definition, item.CountryId, month, item)
                     .Concat(EquipmentRoster.PurchasesAt(item, month)).Where(e =>
                         e.Category is EquipmentCategory.Artillery or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Tanks)
-                    .Sum(e => (double)(e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0));
+                    .Sum(Ready);
                 // Light infantry can train with basic equipment. Each ready heavy system
                 // can support one additional squad in the monthly training rotation.
-                equipped = (int)Math.Min(int.MaxValue, ready * 10 + (item.ActivePersonnel ?? 0) * .015);
+                equipped = (int)Math.Min(int.MaxValue, ready * CampaignModel.SquadSize + (item.ActivePersonnel ?? 0) * .015);
             }
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
                 _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,

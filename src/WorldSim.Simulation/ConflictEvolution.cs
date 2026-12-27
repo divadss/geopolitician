@@ -233,6 +233,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                     $"{d.Name} · {actions}", null, PartnerCountryId: d.DomesticOpposition != null ? null :
                         actor == d.SideA ? d.SideB : d.SideA));
             }
+            var openingWar = openingWars.GetValueOrDefault(d.Id);
             var report = old with
             {
                 FirstContact = first ? date : old.FirstContact,
@@ -241,9 +242,11 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 FrontMonths = FrontReports.Update(old.FrontMonths, month, days, changes),
                 Strategy = old.Strategy is not { } strategy ? null : strategy with
                 {
-                    Members = [.. strategy.Members.Select(m => m.Left != null || !entry.Participants.Contains(m.Country) && !entry.Residents.ContainsKey(m.Country)
+                    Members = [.. strategy.Members.Select(m => m.Left != null || !entry.Participants.Contains(m.Country) &&
+                        !entry.Residents.ContainsKey(m.Country) && entry.Ground?.Contains(m.Country) != true
                         ? m : m with
                         {
+                            GroundDays = GroundCampaign.Record(m, entry.Ground, openingWar, d, date),
                             Killed = m.Killed + entry.Deaths.GetValueOrDefault(m.Country),
                             NavyDeaths = m.NavyDeaths + entry.NavyDeaths.GetValueOrDefault(m.Country),
                             AirDeaths = m.AirDeaths + entry.AirDeaths.GetValueOrDefault(m.Country),
