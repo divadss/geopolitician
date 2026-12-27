@@ -9,7 +9,6 @@ internal sealed partial class FormationDeployments
     // because new detachments are appended. Retain roster order for every tie.
     internal sealed class DispatchRoster
     {
-        private readonly Dictionary<string, int> position = new(StringComparer.Ordinal);
         private readonly Dictionary<MilitaryBranch, List<int>> reserves = [];
         private readonly HashSet<(MilitaryBranch, string)> missions = [];
         private readonly Dictionary<(string Parent, string Battle), bool> sent = [];
@@ -18,7 +17,6 @@ internal sealed partial class FormationDeployments
         private readonly DateOnly date;
         private double dispatched;
         internal int Dispatched => (int)Math.Ceiling(dispatched - 1e-7);
-        internal int Position(ArmyFormation group) => position[group.Id];
         internal bool HasMission(MilitaryBranch branch, string battle) => missions.Contains((branch, battle));
         // Any active detachment blocks a second initial order. Reinforcements
         // need only wait for a lift or another departure on the same day.
@@ -36,7 +34,7 @@ internal sealed partial class FormationDeployments
             for (int i = 0; i < roster.Count; i++)
             {
                 var unit = roster[i];
-                Add(unit, i);
+                Add(unit, appended: true);
                 if (unit.Movement != null || unit.Mission != null) continue;
                 if (!reserves.TryGetValue(unit.Branch, out var units)) reserves[unit.Branch] = units = [];
                 units.Add(i);
@@ -45,9 +43,8 @@ internal sealed partial class FormationDeployments
 
         // Reserve membership describes the opening pool. Consumers
         // recheck current orders before selecting any remaining reserve.
-        internal void Add(ArmyFormation unit, int index)
+        internal void Add(ArmyFormation unit, bool appended)
         {
-            var appended = position.TryAdd(unit.Id, index);
             if (unit.Movement is { Purpose: MarchPurpose.Deployment } move && move.StartedOn == date)
                 dispatched += unit.Personnel * DeploymentLogistics.Load(unit);
             if (appended && unit.DetachmentOf is { } parent)
