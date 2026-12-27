@@ -16,6 +16,7 @@ internal sealed class DistrictPreferences
     private readonly double[] destination;
     private readonly bool[] qualified;
     private readonly int[] seats;
+    private TransferableCount? transferable;
 
     internal DistrictPreferences(PoliticalParty[] parties, bool joint, DistrictRunoff? runoff,
         string? independent = null)
@@ -56,19 +57,22 @@ internal sealed class DistrictPreferences
 
     internal Dictionary<string, int> Count(Dictionary<string, double> weights, int magnitude, string region,
         DateOnly date, double turnout, long ballots, int? districtSize,
-        CandidateRemainders? unused = null)
+        CandidateRemainders? unused = null, int[]? sizes = null, Dictionary<string, int>? tally = null)
     {
-        if (magnitude <= 0) return [];
+        if (magnitude <= 0) return tally ?? [];
+        Array.Clear(seats);
         if (ballots <= 0 || runoff is { MinimumFinalTurnout: > 0 } law && turnout <= law.MinimumFinalTurnout ||
-            !weights.Values.Any(v => v > 0)) return new() { ["vacant"] = magnitude };
+            !weights.Values.Any(v => v > 0)) return Result(magnitude, tally);
 
         var vacancies = 0;
-        Array.Clear(seats);
-        // Where exact boundaries are not known, group the regional mandate
-        // into multimember districts of similar size. No seats cross regions.
-        var districts = districtSize is { } size ? Math.Clamp((int)Math.Round((double)magnitude / size), 1, magnitude)
-            : magnitude;
-        for (var number = 0; number < districts; number++)
+        if (districtSize is { } typical)
+        {
+            for (var i = 0; i < first.Length; i++)
+                first[i] = Math.Max(0, weights.GetValueOrDefault(Nominee(i)));
+            transferable ??= new(affinity, parties, independent);
+            return Result(transferable.Count(first, seats, magnitude, region, date, ballots, typical, sizes), tally);
+        }
+        for (var number = 0; number < magnitude; number++)
         {
             var candidates = nominations?.Candidates(weights, region, date, number) ?? weights;
             // Bound local variation so that it cannot routinely turn a
@@ -77,7 +81,7 @@ internal sealed class DistrictPreferences
             {
                 var id = Nominee(i);
                 var value = Math.Max(0, candidates.GetValueOrDefault(id));
-                if (value > 0 && (districtSize == null || districts > 1))
+                if (value > 0)
                 {
                     var local = RandomEventCalendar.Sample(number, new(2000, 1, 1), region, id);
                     var variation = RandomEventCalendar.Sample(number, date, region, id);
@@ -86,49 +90,24 @@ internal sealed class DistrictPreferences
                 }
                 first[i] = value;
             }
-            if (districtSize != null)
-                Transferable(first, magnitude / districts + (number < magnitude % districts ? 1 : 0),
-                    Math.Max(1L, ballots / districts + (number < ballots % districts ? 1 : 0)));
+            var winner = Winner(first, turnout);
+            if (winner < 0) vacancies++;
             else
             {
-                var winner = Winner(first, turnout);
-                if (winner < 0) vacancies++;
-                else
-                {
-                    seats[winner]++;
-                    unused?.Record(first, winner);
-                }
+                seats[winner]++;
+                unused?.Record(first, winner);
             }
         }
-        var result = new Dictionary<string, int>(parties.Length, StringComparer.Ordinal);
+        return Result(vacancies, tally);
+    }
+
+    private Dictionary<string, int> Result(int vacancies, Dictionary<string, int>? tally)
+    {
+        var result = tally ?? new Dictionary<string, int>(parties.Length, StringComparer.Ordinal);
         if (vacancies > 0) result["vacant"] = vacancies;
         for (var i = 0; i < seats.Length; i++)
             if (seats[i] > 0) result.Add(Nominee(i), seats[i]);
         return result;
-    }
-
-    // One transferable party ballot represents several candidates on a
-    // common list. A further candidate uses a surplus before preferences
-    // outside that list. Count whole mandates with a Droop quota.
-    private void Transferable(double[] votes, int places, long ballots)
-    {
-        var quota = Prepare(votes) * ((ballots / (places + 1) + 1d) / ballots);
-        while (places > 0)
-        {
-            var leader = Extremes(out var last, out _);
-            if (last == leader)
-            {
-                seats[leader] += places;
-                return;
-            }
-            if (shares[leader] >= quota)
-            {
-                seats[leader]++;
-                shares[leader] -= quota;
-                places--;
-            }
-            else Eliminate(last);
-        }
     }
 
     internal int Winner(double[] votes, double turnout)

@@ -72,6 +72,9 @@ const preferenceGroups = computed(() => {
       <dl>
         <div><dt>Eligible voters</dt><dd>{{ numbers.format(region.ballot.eligible) }}</dd></div>
         <div v-if="districtRegion"><dt>{{ t('District seats counted with') }}</dt><dd>{{ localRegion(districtRegion) }}</dd></div>
+        <div v-if="region.ballot.districtSizes?.length">
+          <dt>{{ t('Seats in each district') }}</dt><dd>{{ region.ballot.districtSizes.join(' · ') }}</dd>
+        </div>
         <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
       </dl>
       <table aria-label="Regional vote totals" class="regional-results">
