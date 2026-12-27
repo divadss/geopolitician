@@ -8,6 +8,64 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("KWT", "IRQ", "KW-JA", "KW-KU", MilitaryBranch.Land)]
+    [InlineData("CZE", "DEU", "CZ-32", "CZ-20", MilitaryBranch.Joint)]
+    public void GarrisonsRetreatOrEnterCaptivityOnceAfterLosingTheirPost(
+        string country, string opponent, string origin, string refuge, MilitaryBranch branch)
+    {
+        var date = Scenario.Start.AddDays(10);
+        var definition = Scenario.Security! with { FormationNetwork = new([new(origin, refuge)]) };
+        var calendar = new ConflictRecoveryCalendar(Scenario, definition);
+        var idle = new ArmyFormation("post", origin, branch, 320);
+        var fighting = idle with { Id = "holding", Personnel = 90, Mission = new("other", origin, true) };
+        var moving = idle with
+        {
+            Id = "leaving",
+            Personnel = 10,
+            Movement = new(refuge, date.AddDays(1), "withdrawal", Route: [origin, refuge])
+        };
+        var force = new DefenseState(country, 420, 0, 10, 70)
+        {
+            Composition = new([], [new(origin, branch, 420)], 0, "test", default, Formations: [idle, fighting, moving])
+        };
+        var war = new DisputeState("war", "War", country, opponent, "", "", 0, 0,
+            Scenario.Start, null, null, "", [], ActiveWarId: "episode");
+        var zone = new RegionalOccupation(origin, country, opponent, war.Id, "episode", "fallen", date);
+        var state = new SecurityState([force], [war], [], Occupations: [zone]);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        SecurityState Review(SecurityState current) =>
+            calendar.CountServiceLosses(current, date, events, null, [], current);
+
+        var safe = Review(state);
+        var roster = ArmyFormations.For(Assert.Single(safe.Defense).Composition!);
+        var withdrawal = roster.Single(g => g.Id == idle.Id);
+        Assert.Equal(origin, withdrawal.RegionId);
+        Assert.Equal(refuge, withdrawal.Home);
+        Assert.Equal(MarchPurpose.Return, withdrawal.Movement!.Purpose);
+        Assert.True(withdrawal.Movement.ArrivesOn > date);
+        Assert.Equal([origin, refuge], withdrawal.Movement.Route!.Value.ToArray());
+        Assert.Contains(fighting, roster);
+        Assert.Contains(moving, roster);
+        Assert.Equal(420, roster.Sum(g => g.Personnel));
+        Assert.Empty(safe.ServiceRecovery ?? []);
+        Assert.Same(safe, Review(safe));
+
+        var cut = state with { BufferRegions = [refuge], Occupations = [zone with { Since = date.AddDays(-1) }] };
+        var captured = Review(cut);
+        Assert.Equal(100, Assert.Single(captured.Defense).ActivePersonnel);
+        var prisoners = Assert.Single(captured.ServiceRecovery!.Value);
+        Assert.Equal("captive", prisoners.Status);
+        Assert.Equal(war.ActiveWarId, prisoners.WarId);
+        Assert.Equal(idle.Personnel, prisoners.Personnel);
+        Assert.Equal(idle.Personnel, Assert.Single(captured.ServiceLosses!.Value).Captive);
+        Assert.Same(captured, Review(captured));
+        var peace = cut with { Disputes = [war with { PeaceOn = date }] };
+        Assert.Same(peace, Review(peace));
+        var former = cut with { Occupations = [zone with { WarId = "earlier" }] };
+        Assert.Same(former, Review(former));
+    }
+
+    [Theory]
     [InlineData("USA", "US-CA", "US-NY")]
     [InlineData("IND", "IN-PB", "IN-RJ")]
     public void GraduatesFillVacantPostsBeforeExpandingTheGarrison(string id, string home, string other)

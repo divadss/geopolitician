@@ -203,6 +203,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var lossesTimer = SettlementTimer.Detailed();
         var crewRisk = DestroyedCrews(state);
         var claims = new List<CrewClaim>();
+        // Control can change the morning after the last battle has closed.
+        if (scenario.Id == "world-2000") state = LostBases(state, date, claims);
         if (scenario.Id == "world-2000" && (!state.BattleUpdates.IsDefaultOrEmpty ||
             date.DayNumber % 7 == 0 && (state.Occupations is { Length: > 0 } ||
                 state.Disputes.Any(w => WarEffort.Pressure(w) > 0)) ||
@@ -221,8 +223,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         if (scenario.Id == "world-2000")
             foreach (var war in state.Disputes)
             {
-                if (war.Chronicle?.Strategy == null) continue;
                 if (claims.Count > 0) campaigns.TryAdd(war.Id, war);
+                if (war.Chronicle?.Strategy == null) continue;
                 if (war.PeaceOn != null || war.WarSince == null) continue;
                 foreach (var front in war.Battles) fieldWars.TryAdd(front.Id, war);
             }

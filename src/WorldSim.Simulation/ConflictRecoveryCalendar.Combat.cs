@@ -415,6 +415,6 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         state = modified ? state with { Defense = defense.ToImmutable() } : state;
-        return MissionLosses(BaseAndFieldLosses(LostBases(state, date, claims), date, claims), date, claims);
+        return MissionLosses(BaseAndFieldLosses(state, date, claims), date, claims);
     }
 }
