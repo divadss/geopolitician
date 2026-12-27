@@ -16,7 +16,8 @@ public sealed partial class WorldIntegrationTests
         var line = new FieldFront(date, "Holding", 0, 100, .1, 1, .2, .8, guard, guard,
             [new(.25, .5, 0, 0)], 0, 0, 0);
         var battle = new BattleState("sector", area.Region, "D", date, 12, 1, 0, 0, [0],
-            LocalParties: new("D", "C")) { Line = line };
+            LocalParties: new("D", "C"))
+        { Line = line };
         var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, date, null, null, "",
             [battle, battle with { Id = "other", LocalParties = new("A", "C"), Line = null }],
             Partners: [new("C", "B", "B", date, "", true), new("D", "A", "A", date, "", true)]);
