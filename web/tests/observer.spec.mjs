@@ -4418,6 +4418,27 @@ test('shows adopted strategy and reconciles monthly changes on mobile', async ({
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
+test('reports the two legislative routes to the presidency without naming a person', async ({ request }) => {
+  const panel = async id => {
+    const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&layers=0&territory=' + id + '&panel=politics')
+    expect(response.ok()).toBeTruthy()
+    const c = (await response.json()).countries.find(item => item.id === id)
+    return c.institutions.constitution
+  }
+  const lists = await panel('GUY')
+  expect(lists.summary.succession).toBe('Presidency decided by list votes')
+  expect(lists.head).toContain('Progressive Party')
+  expect(lists.mandate.joint.terms).toBe(1)
+  const members = await panel('KIR')
+  expect(members.summary.succession).toBe('Popular election after parliamentary nomination')
+  expect(members.head).toBe('Maneaban Te Mauri')
+  expect(members.mandate).toMatchObject({
+    limit: 3, years: 4, joint: { terms: 2, confidenceDissolves: true, nominees: [] },
+  })
+  expect(members.summary.chamber).toMatchObject({ cabinet: 14, opposition: 11, unassigned: 17, total: 42 })
+  expect(JSON.stringify([members, lists])).not.toMatch(/Teburoro|Tito|Bharrat|Jagdeo|https?:|source|estimate/i)
+})
+
 test('compares constitutional powers on a single archived date and keeps the politics panel compact', async ({ page, request }) => {
   test.setTimeout(120_000)
   const base = '/api/v1/worlds/world-2000'

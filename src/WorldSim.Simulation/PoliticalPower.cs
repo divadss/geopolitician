@@ -178,7 +178,7 @@ internal sealed partial class PoliticalMonth
         var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
         if (Charter.Council) holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
-        if (state.Institutions?.Government is { NewConstitution: true })
+        if (state.Institutions?.Government is { NewConstitution: true } || Representation?.Presidency != null)
             holder = state.NationalOffice?.Name ?? state.NationalOffice?.Affiliation;
         var government = state.Institutions?.Government;
         var constitution = government?.Charter ?? (government?.NewConstitution == true ? null : country.Charter);
@@ -186,7 +186,8 @@ internal sealed partial class PoliticalMonth
         var committee = ExecutiveCommittee.Governs(constitution, government, axes);
         if (committee && old != null) holder = old.Leader.Name;
         if (sovereign) holder = government?.Crown is { Regency: not Regency.None } ? "Regency council" : "Crown";
-        var leader = old is null || holder != null && holder != old.Leader.Name
+        var newMandate = Representation?.Presidency != null && state.NationalOffice?.InOfficeSince > prior?.AsOf;
+        var leader = old is null || newMandate || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
         if (sovereign) leader = leader with
         {
@@ -224,7 +225,7 @@ internal sealed partial class PoliticalMonth
             succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
                 !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
         }
-        if (sovereign || committee || constitution?.Executive == ExecutiveModel.AssemblyPresident &&
+        if (sovereign || committee || Representation?.Presidency != null || constitution?.Executive == ExecutiveModel.AssemblyPresident &&
             !interim && government?.Suspended != true && government?.Level != RegimeState.Closed)
             succession = internalOffice = false;
         var contest = sovereign || committee ? null : old?.Contest;

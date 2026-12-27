@@ -90,6 +90,22 @@ Tato vymezení jsou vstupní data v `opening-calibration-2000.json`. Pozdější
 
 [Collier a Hoeffler](https://ora.ox.ac.uk/objects/uuid%3A51403b51-4530-457f-a7a1-f17c787fdfc4/files/m7aa1f9689878544644716eaddd09b3c3#page=12) pozorují po převratu vyšší riziko dalšího zásahu, které postupně klesá. [Předání úřadu civilistům](https://press.anu.edu.au/downloads/press/p33231/mobile/ch01.html) samo nedokládá, že armáda ztratila politický vliv. Ve hře se proto po každém úspěšném zásahu eviduje jeho skutečné datum. Přímý přístup účastníků ke státnímu aparátu slábne šest let. Dopad na ambice důstojníků a odolnost institucí slábne deset let. U obou vlivů se po obnovení civilní moci postupně zohledňuje její trvání a loajalita obou ozbrojených složek. Samotné vyhlášení přechodné vlády k poklesu nestačí. Delší civilní správa se silnou podporou může během dvou let zeslabit přetrvávající účinky až o tři čtvrtiny. Horizonty, váhy a lineární útlum jsou kalibrační předpoklady.
 
+### Jak často se pokusy opakují
+
+Ke každému měsíci země přiřadíme dobu od předchozího pokusu. V měsíci zásahu rozhoduje vzdálenost od staršího pokusu, aby vlastní událost nemohla snížit svůj odstup na nulu. V sousedních státech se nadále projeví pouze skutečné převzetí moci.
+
+| Měsíce od předchozího pokusu | Počet pokusů 1990–99 | Na 100 let jedné země | Počet pokusů 2000–25 | Na 100 let jedné země |
+| --- | ---: | ---: | ---: | ---: |
+| 1 až 18 | 17 | 21,56 | 13 | 12,99 |
+| 19 až 36 | 7 | 10,07 | 11 | 13,39 |
+| 37 až 72 | 8 | 6,73 | 4 | 2,73 |
+| 73 až 120 | 4 | 3,18 | 10 | 4,75 |
+| Déle než deset let nebo bez předchozího pokusu | 25 | 1,90 | 34 | 0,86 |
+
+Dlouhodobá vazba na důstojnické sítě zůstává zachována osmnáct let. Kratší vliv sporů uvnitř velení je nejsilnější prvních osmnáct měsíců, ve třetím roce klesne na dvě pětiny a během dalších tří let vymizí. Při souběhu se použije vyšší z obou vlivů. Úspěch při dalších pokusech tlumí připravenost obránců a loajalita armády. V prvním intervalu uspěly čtyři ze sedmnácti pokusů v letech 1990–99 a tři ze třinácti v letech 2000–25. Intervaly a parametry výpočtu jsou zjednodušením těchto malých vzorků.
+
+Srovnání reprodukuje přepínač `--recurrence` skriptu `regime-calibration.py`. Historický jmenovatel zahrnuje země výchozího katalogu s klasifikací V-Dem v předchozím roce. Do určení odstupu pro rok 1990 vstupuje ještě předcházející desetiletí, pouze ve srovnávacím skriptu. V simulaci se započítává každý měsíc všech existujících vlád včetně nových států. Počty měsíců, zásahů a převzetí moci se kontrolují proti samostatnému přehledu událostí.
+
 ### Bezpečnostní složky a nestandardní převzetí moci
 
 Definice [Powella a Thyna](https://www.uky.edu/~clthyn2/powell-thyne-JPR-2010.pdf) zahrnuje i pokus jiných složek státního aparátu o odstranění nejvyššího představitele. Důležitý je cíl převzít výkonnou moc. Stávka policie, běžné nástupnictví, potlačení protestu ani vzpoura proti vlastnímu veliteli samy nestačí.

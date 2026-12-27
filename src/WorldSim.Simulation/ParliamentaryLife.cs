@@ -121,7 +121,7 @@ internal sealed partial class PoliticalMonth
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
-        if (a?.Premier != null) return a;
+        if (a?.Premier != null || a?.Nomination != null) return a;
         if (a is { Caretaker: true, Pending: null, Provisional: false } && prior != null)
         {
             if (CaretakerMandate.Supported(a, date)) return a;

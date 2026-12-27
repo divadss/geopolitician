@@ -244,7 +244,7 @@ internal static partial class RegimeCalendar
                         {
                             NextElection = DateOnly.MaxValue,
                             ElectionCycle = null,
-                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Premier = null, Investiture = null, Confidence = null } : null
+                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Premier = null, Nomination = null, PresidentialResult = null, Investiture = null, Confidence = null } : null
                         };
                     }
                     Record("Change in political rights", "regime_transition");
@@ -563,6 +563,8 @@ internal static partial class RegimeCalendar
                     Cabinet = [],
                     Pending = null,
                     Premier = null,
+                    Nomination = null,
+                    PresidentialResult = null,
                     Investiture = null,
                     Confidence = null,
                     ConfidenceLostOn = null,
@@ -625,6 +627,8 @@ internal static partial class RegimeCalendar
                     Confidence = null,
                     Pending = null,
                     Premier = null,
+                    Nomination = null,
+                    PresidentialResult = null,
                     Investiture = null,
                     ConfidenceLostOn = null,
                     Provisional = false,
@@ -744,9 +748,10 @@ internal static partial class RegimeCalendar
                 if (g.Suspended || country.Safety is not { PoliceFte: >= 1 } police) return;
                 var risk = SecurityIntervention.Attempt(g, input, police.PoliceFte, strain, priorRisk, parameters.CoupRisk);
                 if (!internalSecurity && (risk <= 0 || Draw("putsch") >= risk)) return;
+                var defeated = !internalSecurity && Draw("security headquarters") >=
+                    SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess);
                 g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
-                if (!internalSecurity && Draw("security headquarters") >=
-                    SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess))
+                if (defeated)
                 {
                     g = g with { Cooldown = 6, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
                     Shift(-2, -3, -2);

@@ -66,7 +66,7 @@ internal sealed partial class WorldCalibration
     {
         if (country.Leadership is not { Opening.Title: "President", ChangesWithCabinet: false, Appointments: null } leadership ||
             country.ElectionLaw?.FormsGovernment == true || country.ParliamentaryProfile is not null ||
-            country.Charter is not { Head: HeadSelection.Popular } charter)
+            country.Charter is not { Head: HeadSelection.Popular } charter || charter.Representation?.Presidency != null)
             return null;
 
         var termYears = charter.HeadTermYears(null, null);

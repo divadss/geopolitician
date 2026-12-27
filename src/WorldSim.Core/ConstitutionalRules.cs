@@ -103,6 +103,10 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         HeadSelection.JointPrinces => "Joint heads of state by office",
         HeadSelection.RoyalElection when Crown?.TermYears > 0 => "Election by ruling houses",
         HeadSelection.RoyalElection => "Election by council for life",
+        HeadSelection.Popular when Representation?.Presidency?.Mode == LinkedSelection.PresidentialList =>
+            "Presidency decided by list votes",
+        HeadSelection.Popular when Representation?.Presidency?.Mode == LinkedSelection.HouseNomination =>
+            "Popular election after parliamentary nomination",
         HeadSelection.Popular => "Direct presidential election",
         HeadSelection.Electors => "Electoral college",
         HeadSelection.Collective => "Collective presidency",

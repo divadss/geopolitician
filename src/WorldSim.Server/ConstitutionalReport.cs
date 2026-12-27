@@ -11,8 +11,12 @@ internal sealed record PresidencyView(int Members, double Consensus, DateOnly Ch
     string[] Affiliations);
 internal sealed record MandateView(string Conflict, string Opponent, DeploymentConsent Consent);
 internal sealed record PremierView(int FormationDays, PremierStage? Stage, DateOnly? Due, string? First, string? Second);
+internal sealed record JointBallotView(int Terms, bool ConfidenceDissolves, string[] Nominees, LinkedResult? Result);
 internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acting, int Round = 0, int Votes = 0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public JointBallotView? Joint { get; init; }
+
     internal static HeadTerm? Read(CountryDefinition definition, CountryState c, ConstitutionalRules rules, DateOnly date)
     {
         var g = c.Institutions?.Government;
@@ -30,6 +34,20 @@ internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acti
                 Scheduled(cycle.NextElection), cycle.Officeholder.Acting);
         }
         var poll = g?.Indirect;
+        if (g?.NewConstitution != true && rules.Representation?.Presidency is { } joint)
+        {
+            var pending = c.Assembly?.Nomination;
+            var nominees = pending?.Candidates.Select(n => n.Party == null ? PoliticalViews.Nonpartisan :
+                PoliticalViews.Party(c, definition, n.Party)).ToArray() ?? [];
+            var tally = c.Assembly is { Provisional: false } house && house.PresidentialResult?.Date <= date
+                ? house.PresidentialResult : null;
+            return new(c.ElectionCycle?.TermYears ?? definition.ElectionLaw?.TermYears ?? 4,
+                g?.UnlimitedTerms == true || joint.TermLimit == 0 ? null : joint.TermLimit,
+                joint.Mode == LinkedSelection.HouseNomination ? pending?.Due : Scheduled(c.NextElection), poll?.Acting == true)
+            {
+                Joint = new(poll?.Terms ?? joint.OpeningTerms, joint.ConfidenceDissolves, nominees, tally)
+            };
+        }
         if (poll == null && rules.Head != HeadSelection.Parliament) return null;
         var years = rules.HeadTermYears(g, definition.ParliamentaryProfile);
         return new(years, null, poll == null ? null : Scheduled(poll.Next), poll?.Acting == true,
@@ -62,7 +80,7 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
             state ? rule?.Succession ?? opening.Succession : null, rule?.Structure,
             state && order?.Suspended == true, state && order?.Emergency?.Applies(on) == true,
             Round(legal), Round(influence?.Actual), Round(influence?.Trust), influence?.Relationship,
-            state && order?.Suspended != true ? Tally(c, on) : null,
+            state && order?.Suspended != true ? Tally(c, definition, on) : null,
             RoundScore(power?.Legitimacy), RoundScore(power?.Stability),
             RoundScore(influence?.Capacity * 100), RoundScore(influence?.Distortion * 100));
     }
@@ -78,13 +96,16 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
             Math.Round(x.Communities, 1));
     }
 
-    private static OfficeShares? Tally(CountryState c, DateOnly on)
+    private static OfficeShares? Tally(CountryState c, CountryDefinition definition, DateOnly on)
     {
         if (c.Assembly is not { Constituent: false, Provisional: false } house) return null;
         var agreement = house.Confidence is { AbstainOnly: false } deal && deal.Active(on) ? deal : null;
         var pact = c.Politics?.PresidentialPact;
         var government = c.Institutions?.Government;
-        var governing = government?.GoverningParty;
+        var governing = government == null ? definition.Charter?.Representation?.Presidency?.OpeningParty :
+            government.GoverningParty;
+        if (pact != null && pact.President != (government?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId ??
+            government?.Indirect?.Party ?? governing)) pact = null;
         var cabinet = !house.IndependentCaretaker && (house.Cabinet?.Count > 0 || governing != null || pact != null);
         var members = 0;
         var allies = 0;
@@ -99,6 +120,7 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
                 members += number;
             else if (agreement?.Parties.Contains(id) == true || pact?.Partners.Contains(id) == true)
                 allies += number;
+            else if (definition.Assembly?.Parties.GetValueOrDefault(id) is { Unaffiliated: true }) unassigned += number;
             else opposition += number;
         }
         return new(members, allies, opposition, unassigned, vacant, members + allies + opposition + unassigned + vacant);
@@ -136,16 +158,19 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
         var current = g?.Vetting;
         var excluded = current != null && current.On <= world.Date && current.Expires > world.Date
             ? current.Excluded.Length : 0;
+        var joint = rule.Representation?.Presidency != null && g?.NewConstitution != true;
         var head = influence?.HeadParty;
         var cabinet = influence?.CabinetParty;
+        var directOffice = joint && !summary.Suspended && g?.Indirect?.Acting != true ?
+            PoliticalViews.OfficeParty(c, definition) : null;
         var palace = g?.Crown;
         var contest = c.Assembly?.Premier;
         var sharing = rule.Sharing;
         return new(summary, rule.Procedure, rule.Confidence,
             rule.Articles?.WarChamber ?? WarChamber.Assembly, rule.Articles?.RatificationDays,
             rule.Articles?.TerritorialDefence == true,
-            head == null || summary.Suspended ? null : Party(head),
-            cabinet == null || summary.Suspended ? null : Party(cabinet),
+            joint ? directOffice : head == null || summary.Suspended ? null : Party(head),
+            joint ? directOffice : cabinet == null || summary.Suspended ? null : Party(cabinet),
             influence?.Months, influence?.Friction, influence?.SecurityShare,
             sharing?.VitalInterest == true, sharing?.Chiefs ?? ChiefsRole.None,
             rule.Civic?.MandatoryCharter == true, excluded, c.Politics?.Power.Interests?.Oligarchic == true,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Country } from './api'
-import { durationLabel, percentLabel } from './format'
+import { durationLabel, numberFormat, percentLabel } from './format'
 import { displayCountry } from './observer/preferences'
 import { t } from './observer/locale'
 import { points, relationship, structure, translated, type ConstitutionalReport } from './institutions'
@@ -10,6 +10,8 @@ import PowerDiagram from './PowerDiagram.vue'
 
 const props = defineProps<{ report: ConstitutionalReport; countries: Country[] }>()
 const s = computed(() => props.report.summary)
+const joint = computed(() => props.report.mandate?.joint)
+const count = numberFormat({ maximumFractionDigits: 0 }).format
 const p = computed(() => props.report.procedure)
 const e = computed(() => props.report.emergency)
 const l = computed(() => props.report.legislature)
@@ -106,6 +108,20 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
         <div v-if="report.mandate?.limit"><dt>{{ t('Term limit') }}</dt><dd>{{ report.mandate.limit }}</dd></div>
         <div v-if="report.mandate?.next && !s.suspended">
           <dt>{{ t('Next selection of the head of state') }}</dt><dd>{{ t(report.mandate.next) }}</dd>
+        </div>
+        <div v-if="joint?.terms && report.mandate?.limit">
+          <dt>{{ t('Terms served') }}</dt><dd>{{ joint.terms }}</dd>
+        </div>
+        <div v-if="joint?.confidenceDissolves">
+          <dt>{{ t('Loss of confidence') }}</dt><dd>{{ t('New legislative and presidential elections') }}</dd>
+        </div>
+        <div v-if="joint?.nominees.length">
+          <dt>{{ t('Candidates nominated by parliament') }} · {{ joint.nominees.length }}</dt>
+          <dd>{{ joint.nominees.map(p => t(p)).join(' · ') }}</dd>
+        </div>
+        <div v-if="joint?.result?.total">
+          <dt>{{ t('Winning presidential vote') }} · {{ t(joint.result.date) }}</dt>
+          <dd>{{ count(joint.result.votes) }} / {{ count(joint.result.total) }} · {{ percentLabel(joint.result.votes / joint.result.total) }}</dd>
         </div>
         <div v-if="report.mandate?.round">
           <dt>{{ t('Last round of indirect voting') }}</dt><dd>{{ report.mandate.round }} · {{ t('Votes') }} {{ report.mandate.votes }}</dd>

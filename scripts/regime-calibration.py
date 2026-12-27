@@ -64,10 +64,15 @@ def benchmark(rows):
     return output.getvalue()
 
 
-def coups(path):
+def identifiers():
     world = json.loads(Path("data/scenarios/00-world.json").read_text(encoding="utf-8"))
     ids = {c["name"]: c["id"] for c in world["countries"]}
-    ids.update({"Gambia": "GMB", "Sao Tome and Principe": "STP"})
+    ids.update({"Gambia": "GMB", "Sao Tome and Principe": "STP", "Swaziland": "SWZ"})
+    return ids
+
+
+def coups(path):
+    ids = identifiers()
     prior, observed = defaultdict(list), Counter()
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
@@ -111,6 +116,74 @@ internal static class CoupHistory
     };
 }
 """, observed
+
+
+INTERVALS = ("recent", "recovery", "medium", "distant", "none")
+
+
+def recurrence(records, coverage, start, end):
+    """Count events and country-months by time since the preceding attempt."""
+    months, attempts, transfers = Counter(), Counter(), Counter()
+    for code, observed in coverage.items():
+        events = records.get(code, {})
+        previous = None
+        for year in range(start - 10, end + 1):
+            for m in range(12):
+                on = year * 12 + m
+                if year >= start and year - 1 in observed:
+                    age = on - previous if previous is not None else 121
+                    group = INTERVALS[sum(age > n for n in (18, 36, 72, 120))]
+                    months[group] += 1
+                    if on in events:
+                        attempts[group] += len(events[on])
+                        transfers[group] += sum(events[on])
+                # Within-month events share the same starting information.
+                if on in events:
+                    previous = on
+    return {"months": months, "attempts": attempts, "transfers": transfers}
+
+
+def check_recurrence(counts, expected=None):
+    rows = []
+    for group in INTERVALS:
+        months, attempts, transfers = (counts[key].get(group, 0) for key in ("months", "attempts", "transfers"))
+        if months < 0 or not 0 <= transfers <= attempts or attempts and not months:
+            raise ValueError(f"Inconsistent intervention history in {group}")
+        rows.append((group, months, attempts, transfers, round(1200 * attempts / months, 2) if months else "-"))
+    if expected is not None and tuple(sum(row[i] for row in rows) for i in (1, 2, 3)) != expected:
+        raise ValueError("Intervention history disagrees with event totals")
+    return rows
+
+
+def show_recurrence(path, prior, observed, audits, panel_size):
+    ids = identifiers()
+    coverage = {code: set(prior.get(code, {})) | set(observed.get(code, {})) for code in set(ids.values())}
+    records = defaultdict(lambda: defaultdict(list))
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for record in csv.DictReader(stream):
+            year = int(record["year"])
+            if not 1980 <= year <= 2025:
+                continue
+            # A predecessor outside today's geography cannot be assigned
+            # to a successor by name. This affects the warm-up only.
+            if year < 1990 and record["country"] not in ids:
+                continue
+            day = date.fromisoformat(record["date"])
+            code = ids[record["country"]]
+            records[code][day.year * 12 + day.month - 1].append(record["outcome"] == "successful")
+    print("sample interval months attempts successful attemptsPer100CountryYears")
+    for start, end in [(1990, 1999), (2000, 2025)]:
+        for data in check_recurrence(recurrence(records, coverage, start, end)):
+            print(f"{start}-{end}", *data)
+    for seed, row, _ in read_series(audits, panel_size):
+        report = row.get("institutions", {})
+        if "interventions" not in report:
+            raise ValueError(f"Missing intervention history for {seed}. Rerun regime-audit with the current simulator.")
+        events = Counter(row["events"])
+        success = events["Military coup"] + events["Rival officers seized power"] + events["Security forces seized power"]
+        failed = events["Coup attempt defeated"] + events["Security coup attempt defeated"]
+        for data in check_recurrence(report["interventions"], (report["exposures"]["total"], success + failed, success)):
+            print(seed, *data)
 
 
 def read_series(paths, panel_size):
@@ -201,6 +274,7 @@ def main():
     parser.add_argument("coups", type=Path)
     parser.add_argument("audits", type=Path, nargs="*")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
     args = parser.parse_args()
     prior, observed = defaultdict(dict), defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
@@ -224,6 +298,8 @@ def main():
         print(path)
     if args.audits:
         summarize(args.audits, reference, attempts)
+    if args.recurrence:
+        show_recurrence(args.coups, prior, observed, args.audits, len(reference.splitlines()) - 1)
 
 
 if __name__ == "__main__":

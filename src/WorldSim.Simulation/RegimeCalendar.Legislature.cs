@@ -34,9 +34,32 @@ internal static partial class RegimeCalendar
                 result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - cost) };
                 g = g with { Protest = Clamp(g.Protest + cost), Organization = Clamp(g.Organization + .3 * cost) };
             }
+            if (g.Charter.Representation?.Presidency?.ConfidenceDissolves == true &&
+                LinkedElectionCalendar.ConfidenceLost(result, g, date, Draw("presidential confidence")))
+            {
+                CallElection(2);
+                // The executive and chamber lose their mandates together. A
+                // caretaker authority continues until the new popular vote.
+                var interim = new IndirectMandate(null, date, result.NextElection, 0, 0, true) { Terms = 0 };
+                g = g with { GoverningParty = null, Indirect = interim };
+                result = result with
+                {
+                    NationalOffice = new(null, date),
+                    Assembly = result.Assembly! with
+                    {
+                        Cabinet = [],
+                        Confidence = null,
+                        ConfidenceLostOn = date,
+                        Caretaker = true,
+                        OutgoingSince = null
+                    }
+                };
+                Record("Presidency vacated after loss of confidence", "government_lost_confidence");
+                return;
+            }
             ReviewCharges(current);
             if (decision || current.StalledMonths < 6 || current.Case is { Decided: null } ||
-                result.Assembly.Pending != null || result.Assembly.Premier != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
+                result.Assembly.Pending != null || result.Assembly.Premier != null || result.Assembly.Nomination != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
                 !LegislativeConsent.MayDissolve(result, date, result.Assembly.ConfidenceLostOn != null) ||
                 Draw("dissolution") >= Math.Min(.45, .05 * (current.StalledMonths - 5))) return;
             if (result.NextElection <= date.AddMonths(2)) return;
@@ -161,7 +184,13 @@ internal static partial class RegimeCalendar
                     }
                 };
             if (g.Indirect is { } former)
-                g = g with { Indirect = former with { Party = null, Since = date, Next = date.AddMonths(1), Acting = true } };
+            {
+                var next = g.Charter.Representation?.Presidency == null ? date.AddMonths(1) :
+                    result.Assembly?.Nomination?.Due ?? result.NextElection;
+                g = g with { Indirect = former with { Party = null, Since = date, Next = next, Acting = true, Terms = 0 } };
+                if (g.Charter.Representation?.Presidency != null && result.Assembly != null)
+                    result = result with { Assembly = result.Assembly with { Cabinet = [], Confidence = null } };
+            }
             if (directlyRules || g.Charter.Executive == ExecutiveModel.AssemblyPresident)
             {
                 g = g with { GoverningParty = null };

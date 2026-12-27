@@ -4326,7 +4326,8 @@
       },
       "ex-officio-and-appointed-members": {
         "name": "Ex officio and appointed members",
-        "unaffiliated": true
+        "unaffiliated": true,
+        "appointed": true
       },
       "pillars-of-truth": {
         "name": "Pillars of Truth"

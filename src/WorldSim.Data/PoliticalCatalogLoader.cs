@@ -95,7 +95,9 @@ internal static class PoliticalCatalogLoader
                 if (office.ChangesWithCabinet) office = office with { SeparateOffice = true };
             }
             if (charter?.Representation is { } seats &&
-                (seats.Constituencies is { } byRegion && (chamber == null ||
+                (seats.Presidency is { } joint && (presidency != null || office == null || country.ParliamentaryProfile != null ||
+                    !joint.Matches(legislature, chamber, scenario.Start)) ||
+                    seats.Constituencies is { } byRegion && (chamber == null ||
                     byRegion.Values.Sum(x => (long)x) != chamber.Opening.Size ||
                     byRegion.Keys.Any(key => !country.Regions.Any(r => r.Id == key))) ||
                     seats.Local?.Matches(country, scenario.Start) == false ||

@@ -25,6 +25,22 @@ internal static class MilitaryIntervention
         return .00055 * (Remaining(past.Latest) + Remaining(past.Previous) + Remaining(past.Earlier));
     }
 
+    // A divided command may still organize a second attempt. A failed
+    // attempt and a takeover can both leave rival groups on alert. The
+    // observed excess risk drops quickly after the first 18 months.
+    internal static double Divisions(InterventionHistory? history, DateOnly on)
+    {
+        if (history is not { } past || past.Latest >= on) return 0;
+        var months = (on.Year - past.Latest.Year) * 12 + on.Month - past.Latest.Month;
+        return months switch
+        {
+            <= 18 => 1,
+            <= 36 => 1 - (months - 18) / 30d,
+            < 72 => (72 - months) / 90d,
+            _ => 0
+        };
+    }
+
     // The personnel and political contacts from an earlier seizure
     // outlast a formal handover. They lose influence as both commands
     // accept a civilian authority and the new administration endures.
@@ -48,7 +64,17 @@ internal static class MilitaryIntervention
         // access. Count decay from the actual turnover, including after a handover.
         var recent = Legacy(g, date, 6);
         var access = g.Military ? .003 + .0015 * recent : .003 * recent;
-        var rate = propensity * (.0021 + strain * .00015 + priorRisk + access);
+        // The initial contest and the long-term networks overlap. A
+        // functioning transfer reduces the influence of former commanders.
+        var divisions = Divisions(g.InterventionAttempts, date);
+        var contested = .016 * divisions;
+        if (divisions > 0 && g.LastCoup == g.InterventionAttempts?.Latest && !g.Military)
+        {
+            var since = date.DayNumber - g.LastCoup!.Value.DayNumber;
+            var raw = Math.Max(0, 1 - since / (6 * 365.2425));
+            if (raw > 0) contested *= recent / raw;
+        }
+        var rate = propensity * (.0021 + strain * .00015 + Math.Max(priorRisk + access, contested));
         rate *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
         // A faction that already transferred troops cannot mobilize those
         // same formations behind a rival claim in the capital.
@@ -103,6 +129,10 @@ internal static class MilitaryIntervention
         // A loyal security service can identify the plot. A fragmented
         // command has difficulty carrying it out even in a severe crisis.
         var security = .08 * Math.Clamp(input.Intelligence / 100d, 0, 1) * (g.SecurityLoyalty / 100);
-        return Math.Clamp(baseline + backing + organization - security, .04, .94);
+        // Rival organizations and loyal units can defeat a second
+        // challenge even where an attempted intervention is likely.
+        var division = .19 * Divisions(g.InterventionAttempts, g.Reviewed);
+        var loyal = .001 * Math.Max(0, g.ArmyLoyalty - 20);
+        return Math.Clamp(baseline + backing + organization - security - division - loyal, .04, .94);
     }
 }

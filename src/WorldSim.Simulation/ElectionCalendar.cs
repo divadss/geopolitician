@@ -18,7 +18,15 @@ internal static class ElectionCalendar
             ExecutiveCycle = country.ExecutiveCycle is { } executive && executive.NextElection <= restored
                 ? executive with { NextElection = next, PendingTransition = null, Runoff = null, Delegation = null } : country.ExecutiveCycle,
             Assembly = country.Assembly is { Pending: { } pending } assembly && pending.Date <= restored
-                ? assembly with { Pending = null } : country.Assembly,
+                ? assembly with { Pending = null } :
+                country.Assembly is { Nomination: { } poll } elected && poll.Due <= restored
+                    ? elected with
+                    {
+                        Nomination = poll with
+                        {
+                            Due = restored.AddDays(Math.Min(30, DateOnly.MaxValue.DayNumber - restored.DayNumber))
+                        }
+                    } : country.Assembly,
         };
     }
 
@@ -65,6 +73,8 @@ internal static class ElectionCalendar
                     }
                 };
         }
+        if (definition.Charter?.Representation?.Presidency != null)
+            state = LinkedElectionCalendar.Restore(state, definition, date);
         var restored = RestoreLegislature(state, definition, date, readEvent);
         restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
         var executive = ExecutiveCalendar.Restore(state, definition, date);
@@ -82,12 +92,12 @@ internal static class ElectionCalendar
     }
 
     private static ParliamentaryOfficeholder? OpeningCabinet(CountryDefinition definition) =>
-        definition is
+        LinkedElectionCalendar.Opening(definition) ?? (definition is
         {
             ParliamentaryProfile: null, ElectionLaw.FormsGovernment: true,
             Leadership: { ChangesWithCabinet: true, Opening: { } opening },
         } && (definition.ExecutiveElectionLaw == null || definition.Leadership.SeparateOffice)
-            ? new(opening.Holder, opening.InOfficeSince) : null;
+            ? new(opening.Holder, opening.InOfficeSince) : null);
 
     private static CountryState ScheduleLegislature(CountryState state, ElectionLaw law) =>
         state with { NextElection = law.FirstElection, ElectionCycle = new(law.PreviousElection, law.TermYears) };
@@ -149,7 +159,7 @@ internal static class ElectionCalendar
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date ||
                     date == country.Assembly?.Premier?.Due);
         }
-        if (date == country.Assembly?.Premier?.Due || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
+        if (date == country.Assembly?.Nomination?.Due || date == country.Assembly?.Premier?.Due || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
             ParliamentaryCalendar.IsDue(country, definition, date) ||
             ExtraordinaryCalendar.NeedsModelReview(country, definition, date) ||
@@ -165,7 +175,7 @@ internal static class ElectionCalendar
     }
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events = null, double? legislativeSupport = null)
+        ImmutableArray<WorldEvent>.Builder? events = null, double? legislativeSupport = null, int seed = 0)
     {
         if (state.Institutions?.Government is { } order)
         {
@@ -190,6 +200,8 @@ internal static class ElectionCalendar
         var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true
             ? cabinet : AdvanceLegislature(cabinet, definition, date, events,
                 legislativeSupport: cabinet.GovernmentTerm == state.GovernmentTerm ? legislativeSupport : null);
+        if (legislature.Institutions?.Government?.Charter?.Representation?.Presidency != null)
+            return LinkedElectionCalendar.Advance(state, legislature, definition, date, seed, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
         return PremierCalendar.Advance(ExecutiveCalendar.Advance(parliamentary, definition, date, events), definition, date, events);
     }
