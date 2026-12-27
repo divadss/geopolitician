@@ -115,6 +115,21 @@ Soubor `*.operations.csv` umožňuje porovnat národní plány s přidělenými 
 | `local_parties` | Počet různých států v roli místního protivníka na alespoň jedné frontě bez příměří. |
 | `reports_on_opponent`, `reports_in_region` | Kolik z těchto států má využitelné letecké hlášení o přímém protivníkovi nebo v některém z vlastních bojových regionů. Oba ukazatele se počítají zvlášť. Loď na cestě se nepočítá jako přítomná v cíli. |
 
+## Kontrola na stejných pozicích
+
+Pro samostatnou kontrolu rozkazů posloužily dvě uložené pozice z jedné koaliční války ve verzi `2e01427`. Níže uvedené počty patří k těmto pozicím. Po změně pravidel mohou nové kampaně dojít ke stejnému datu s jinými hranicemi i počty vojáků.
+
+| Stav na konci dne | Účastníci | Otevřené fronty | Fronty v boji | Dvojice sousedů v boji |
+|---|---:|---:|---:|---:|
+| 14. 4. 2000 | 176 | 128 | 112 | 72 |
+| 30. 6. 2000 | 170 | 117 | 116 | 77 |
+
+Při rozdělení dopravy může ze stejného mateřského útvaru zbýt několik příliš malých skupin. Po odeslání ostatních kolon se mohou spojit do družstva na jedné z původních tras. Stále musí zbývat místo v cílovém sektoru, na silnici i v přepravním rozpočtu. V porovnání s `5495abb` se v dubnu zachovalo všech 201 původních přesunů přidělených společným plánem a v červenci všech 218. V obou případech mohlo následující ráno vyrazit šest dalších skupin, celkem 78 a 64 lidí.
+
+Při vyhodnocení klamného útoku rozhoduje skutečná přítomnost obou armád. V červnové pozici splnilo tuto podmínku 12 z 22 původně započtených akcí. Devět z těchto dvanácti se odehrálo na frontě vedené jinou dvojicí států. Porovnání samotných názvů bojujících stran by tedy vyřadilo i účinnou spolupráci spojenců.
+
+Vliv sousedních front vychází z posledního dokončeného dne. Starý výkaz po přerušení bojů zůstává v historii. Testy v `WorldIntegrationTests.FrontReports.cs` ověřují také příměří, postup bez odporu, neuskutečněný příjezd posil a rozdíl mezi zpravodajským hlášením a skutečnou účastí v boji.
+
 ## Čtení historie na velkém bojišti
 
 Od verze 9 databáze SQLite ukládá hra pro nový den boje vedle úplného výkazu ve formátu JSON se Zstandardem i stručný přehled pro mapu a časovou řadu. Při prvním otevření se přidá sloupec `battle_days.overview`. Starší řádky se nepřepisují. Pokud přehled chybí, hra ho odvodí z původního JSON. Před návratem ke starší verzi hry je potřeba použít zálohu databáze pořízenou před aktualizací.
