@@ -1,10 +1,12 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes routes)
 {
+    private static readonly MovementCosts NoCost = new();
     private const string NoRoute = "No open route with transit permission";
     private const string NoAccess = "Destination access suspended";
 
@@ -79,7 +81,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         HashSet<string> stations, TransitAccess transit, MovementDay day, DateOnly date, double allowance, double unitCost,
         ImmutableArray<WorldEvent>.Builder events, out MovementCosts spent, CorridorIndex? corridors = null)
     {
-        spent = new();
+        spent = NoCost;
         var destination = movement.DestinationRegionId;
         var path = movement.Route is { Length: > 0 } saved ? saved : [group.RegionId];
         var index = movement.LegIndex;
@@ -219,7 +221,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
 
         var queued = false;
         var remaining = 1d;
-        var cost = new MovementCosts();
+        double transport = 0, allowances = 0, lodging = 0, civil = 0, fees = 0;
         while (remaining > 1e-9 && index < path.Length - 1)
         {
             var next = path[index + 1];
@@ -250,10 +252,13 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 if (step < requested) observed.CapacityDays = remaining / step;
             }
             var elapsed = days * step;
-            var shared = fromSite is not null || toSite is not null;
-            var expense = new MovementCosts(rate * leg.Km * step / 100, elapsed * .25, elapsed * .15,
-                shared ? .1 * step : 0, transit.Paid(next) ? .15 * step : 0);
-            cost = cost.Add(expense.Scale(baseCost));
+            // Charge in leg order. Round each component at the same point as
+            // the individual fare, then issue one statement for today's march.
+            transport += rate * leg.Km * step / 100 * baseCost;
+            allowances += elapsed * .25 * baseCost;
+            lodging += elapsed * .15 * baseCost;
+            if (fromSite != null || toSite != null) civil += .1 * step * baseCost;
+            if (transit.Paid(next)) fees += .15 * step * baseCost;
             day.Reserve(fromSite, group.Personnel * step, log.OrderId);
             day.Reserve(toSite, group.Personnel * step, log.OrderId);
             if (scenario.GlobalCalibration)
@@ -267,14 +272,22 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
             progress = 0;
             observed = default;
         }
-        spent = cost.Total > allowance ? cost.Scale(allowance / cost.Total) : cost;
-        group = group with { RegionId = location, HomeRegionId = group.Home, Fatigue = fatigue, RestUntil = null };
+        spent = new(transport, allowances, lodging, civil, fees);
+        if (spent.Total > allowance) spent = spent.Scale(allowance / spent.Total);
         if (index == path.Length - 1)
             return ArmyFormationOperations.Complete(country, group, log, true, date, events) with
-            { RestUntil = scenario.GlobalCalibration ? Later(2) : null };
+            {
+                HomeRegionId = log.Purpose == MarchPurpose.Transfer ? destination : group.Home,
+                Fatigue = fatigue,
+                RestUntil = scenario.GlobalCalibration ? Later(2) : null
+            };
+        if (location != group.RegionId) group = group with { RegionId = location, HomeRegionId = group.Home };
         var estimate = Estimate(fatigue >= 80 ? 2 : 0);
         return group with
         {
+            HomeRegionId = group.Home,
+            Fatigue = fatigue,
+            RestUntil = null,
             Movement = log with
             {
                 Route = path,
@@ -288,7 +301,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 WaitingDays = queued ? movement.WaitingDays + 1 : 0,
                 Transit = permits,
                 StartedOn = started,
-                Costs = (log.Costs ?? new()).Add(spent)
+                Costs = log.Costs?.Add(spent) ?? spent
             }
         };
 
@@ -343,7 +356,7 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         {
             var plan = movement.LegArrivalDays.GetValueOrDefault();
             var offset = !plan.IsDefault && index < plan.Length ? plan[index] : index;
-            ImmutableArray<int>.Builder? changed = null;
+            int[]? changed = null;
             var days = (double)hold;
             var strain = resumeFatigue ?? Math.Max(0, fatigue - 20 * hold);
             var previous = mode;
@@ -381,12 +394,12 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
                 var arrival = offset + delay;
                 if (changed == null && (plan.IsDefault || plan.Length != path.Length || plan[i] != arrival))
                 {
-                    changed = ImmutableArray.CreateBuilder<int>(path.Length);
-                    for (int j = 0; j < i; j++) changed.Add(!plan.IsDefault && j < plan.Length ? plan[j] : j);
+                    changed = new int[path.Length];
+                    for (int j = 0; j < i; j++) changed[j] = !plan.IsDefault && j < plan.Length ? plan[j] : j;
                 }
-                changed?.Add(arrival);
+                if (changed != null) changed[i] = arrival;
             }
-            return (Later(delay), changed?.MoveToImmutable() ?? plan);
+            return (Later(delay), changed == null ? plan : ImmutableCollectionsMarshal.AsImmutableArray(changed));
         }
 
         DateOnly Later(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));

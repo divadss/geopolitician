@@ -433,6 +433,7 @@ public sealed class FormationTravelTests
         var allowed = owners.Keys.ToHashSet();
         var group = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000,
             new("LYD-02", date.AddDays(10), "test", Route: ["ARV-02", "ARV-01", "LYD-01", "LYD-02"], StartedOn: date));
+        var charges = new MovementCosts();
         var day = Step();
         Assert.Equal("ARV-02", group.Home);
         Assert.Equal("ARV-01", group.RegionId);
@@ -462,6 +463,7 @@ public sealed class FormationTravelTests
         Assert.True(group.Movement.DistanceKm > distance);
         for (var i = 0; i < 30 && group.Movement is not null; i++) Step();
         Assert.Equal("LYD-02", group.RegionId);
+        Assert.Equal("LYD-02", group.Home);
         Assert.Null(group.Movement);
         Assert.True(group.RestUntil > date);
         Assert.Single(events, item => item.Type == "army_arrived");
@@ -473,6 +475,8 @@ public sealed class FormationTravelTests
             var access = new TransitAccess(traffic, "ARV", allowed, owners, new Dictionary<string, string>(), [], false);
             group = travel.Advance("ARV", group, group.Movement!, false, allowed, access, traffic, date, .1, .000001, events, out var cost);
             Assert.InRange(cost.Total, 0, .1);
+            charges = charges.Add(cost);
+            if (group.Movement != null) Assert.Equal(charges, group.Movement.Costs);
             return traffic;
         }
     }
