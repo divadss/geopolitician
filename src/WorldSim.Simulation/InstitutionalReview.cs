@@ -16,14 +16,14 @@ internal static class InstitutionalReview
 
     internal static string? Cabinet(CountryState c, RegimeState? g)
     {
-        if (g?.Suspended == true) return null;
+        if (g?.Suspended == true || c.Assembly?.IndependentCaretaker == true) return null;
+        if (c.Assembly?.OpeningExecutive != null && ExecutiveCaucus.Current(c, g) is { } group) return group;
         if (g?.Charter?.Executive == ExecutiveModel.Party) return g.Committee?.Party ?? g.GoverningParty;
         if (g?.Charter?.Executive == ExecutiveModel.AssemblyPresident && g.Indirect is { } office)
             return office.Acting ? null : office.Party;
         if (g?.Charter?.Executive == ExecutiveModel.Presidential)
             return g.Presidency?.Acting == true || c.ExecutiveCycle?.Officeholder.Acting == true
                 ? null : President(c, g) ?? g.GoverningParty;
-        if (c.Assembly?.IndependentCaretaker == true) return null;
         if (c.Assembly?.Cabinet is { Count: > 0 } cabinet) return cabinet[0];
         if (g?.Charter?.Confidence == true && c.Assembly is { Caretaker: true }) return null;
         return g?.GoverningParty ?? c.ExecutiveCycle?.Officeholder.PartyId ?? c.LegislativeWinner?.PartyId;
@@ -42,8 +42,9 @@ internal static class InstitutionalReview
             assembly?.Cabinet?.Contains(head) != true) return ExecutiveRelationship.Cohabitation;
         if (charter.Executive == ExecutiveModel.Presidential && head != null && assembly != null)
         {
-            var backing = c.Politics?.PresidentialPact is { } pact && pact.President == head
-                ? pact.Seats : assembly.Seats.GetValueOrDefault(head);
+            var group = premier ?? head;
+            var backing = c.Politics?.PresidentialPact is { } pact && pact.President == group
+                ? pact.Seats : assembly.Seats.GetValueOrDefault(group);
             if (backing < assembly.Majority()) return ExecutiveRelationship.DividedLegislature;
         }
         if (assembly?.Cabinet?.Count > 1 || c.Politics?.PresidentialPact?.Partners.Length > 1)

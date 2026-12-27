@@ -16,7 +16,11 @@ public static class ElectionField
         out string? list)
     {
         var order = state.Institutions?.Government;
-        return Permitted(order, order?.Charter ?? country.Charter, ticket, on, out list);
+        var law = order?.Charter ?? country.Charter;
+        if (!Permitted(order, law, ticket, on, out list)) return false;
+        if (state.Assembly?.OpeningExecutive?.Ticket == ticket && ExecutiveCaucus.Current(state, order) is { } group)
+            return Permitted(order, law, group, on, out list);
+        return true;
     }
 
     private static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,

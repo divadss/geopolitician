@@ -18,6 +18,7 @@ internal static class AssemblyCalendar
                 CorrectiveSeats = definition.Map?.Mixed is { } mixed
                     ? opening.Size - (mixed.PreviousSize ?? mixed.Total) : 0
             };
+        if (opening.ExecutiveCaucus != null) chamber = chamber with { OpeningExecutive = opening.ExecutiveCaucus };
         return ByElectionCalendar.Opening(chamber, definition, date);
     }
 

@@ -336,11 +336,12 @@ public static class ScenarioLoader
             assembly.Caucuses is { } sitting && (sitting.Since < assembly.Opening.Date || sitting.Since > start ||
                 !ValidAssemblyBaseline(new(sitting.Since, assembly.Opening.Size, sitting.Seats, sitting.Cabinet), assembly.Parties)) ||
             assembly.Results is null || assembly.Results.Any(pair => pair.Value is not { } result ||
-                pair.Key != result.Date.Year || result.Date < start || result.Date <= convening ||
+                result.ExecutiveCaucus != null || pair.Key != result.Date.Year || result.Date < start || result.Date <= convening ||
                 !ValidAssemblyBaseline(result, assembly.Parties)))
         {
             throw new InvalidDataException($"Invalid assembly data for {country.Id}.");
         }
+        assembly.Opening.ExecutiveCaucus?.Validate(country, assembly);
         assembly.Map?.Validate(country);
         ValidateEarlyElectionMotions(country, assembly, start);
         ParliamentaryEventsData.Validate(country, assembly, start);

@@ -95,7 +95,8 @@ internal static partial class RegimeCalendar
                 prior?.Decided >= date.AddMonths(-18)) return;
             var election = result.ExecutiveCycle;
             var incumbent = g.Presidency?.Since ?? election?.Officeholder.TermStarted ?? g.Indirect?.Since;
-            var party = InstitutionalReview.President(result, g);
+            var party = g.Charter.Executive == ExecutiveModel.Presidential
+                ? InstitutionalReview.Cabinet(result, g) : InstitutionalReview.President(result, g);
             var active = prior is { Decided: null };
             void Publish(ImpeachmentCase motion, string label)
             {

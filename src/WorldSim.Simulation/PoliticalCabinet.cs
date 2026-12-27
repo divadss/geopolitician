@@ -52,10 +52,19 @@ internal sealed partial class PoliticalMonth
         if (!independent && update == null && prior != null && chamber?.OutgoingSince != null &&
             prior.Term == state.GovernmentTerm && prior.Ministers.Length >= 5)
             return prior.Ministers;
-        if (update == null && prior is { Ministers.Length: >= 5 } &&
-            (presidential == null ? prior.PresidentialPact == null :
-                prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) &&
-            (!independent || prior.Ministers.All(m => m.Party == "Independent")) &&
+        bool SameMembership(PoliticalLife previous)
+        {
+            if (independent) return previous.Ministers.All(m => m.Party == "Independent");
+            if (presidential != null) return previous.PresidentialPact is { } old &&
+                old.President == presidential.President && old.Partners.SequenceEqual(presidential.Partners);
+            if (previous.PresidentialPact != null || previous.PartiesDetail?.Pact.Partners is not { } roster) return false;
+            if (chamber?.Cabinet is { Count: > 0 } coalition)
+                return ReferenceEquals(roster, coalition) || roster.SequenceEqual(coalition);
+            if (Incumbent != null && parties.Any(p => p.Id == Incumbent))
+                return roster is [var leader] && leader == Incumbent && previous.Ministers[0].Party != "Independent";
+            return roster.Count == 0 && previous.Ministers.All(m => m.Party == "Independent");
+        }
+        if (update == null && prior is { Ministers.Length: >= 5 } && SameMembership(prior) &&
             prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement is "Caretaker" or "Technocratic cabinet") && power.CrisisMonths != 3)
             return prior.Ministers;
@@ -222,7 +231,8 @@ internal sealed partial class PoliticalMonth
                     charter.Procedure.Assent != AssentRule.Formal)
                 {
                     var reconsidered = bill.Review == "Returned for reconsideration";
-                    var head = InstitutionalReview.President(state, order);
+                    var head = charter.Executive == ExecutiveModel.Presidential
+                        ? Incumbent : InstitutionalReview.President(state, order);
                     var review = charter.Procedure.Assent;
                     var agenda = parties.FirstOrDefault(p => p.Id == head)?.Program;
                     var weakensChecks = bill.Title == "Executive powers" && bill.Direction > 0;

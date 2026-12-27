@@ -14,7 +14,7 @@ internal sealed partial class PoliticalMonth
             state.Assembly is not { Provisional: false, IndependentCaretaker: false } chamber || power.Competition < 32 ||
             order is { NewConstitution: true, PartyTerms: 0 }) return null;
         // A two-party separation of powers does not imply a coalition cabinet.
-        var incumbent = InstitutionalReview.President(state, order);
+        var incumbent = Incumbent;
         if (incumbent == null || chamber.Seats.Count(p => p.Value > 0 && !PoliticalBallots.Vacant(p.Key)) < 3 ||
             parties.FirstOrDefault(p => p.Id == incumbent && p.Admitted) is not { } president) return null;
         var last = prior?.PresidentialPact;

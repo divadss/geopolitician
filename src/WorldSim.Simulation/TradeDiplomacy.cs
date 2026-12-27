@@ -10,24 +10,7 @@ internal static class TradeDiplomacy
     internal static double Pressure(CountryState country)
     {
         var trade = country.Institutions?.Practice.Axes.Economic.Trade ?? 60;
-        var mandate = trade;
-        if (country.Politics is { } politics && country.Assembly is { Cabinet.Count: > 0 } chamber)
-        {
-            double seats = 0, openness = 0;
-            foreach (var party in politics.Parties.Where(p => chamber.Cabinet.Contains(p.Id)))
-            {
-                var votes = Math.Max(1, chamber.Seats.GetValueOrDefault(party.Id));
-                seats += votes;
-                openness += votes * (.65 * party.Program.Openness + .35 * party.Program.Integration);
-            }
-            if (seats > 0) mandate = openness / seats;
-        }
-        else if (country.Politics is { } executive)
-        {
-            var leader = country.ExecutiveCycle?.Officeholder.PartyId ?? country.LegislativeWinner?.PartyId;
-            var ruling = executive.Parties.FirstOrDefault(p => p.Id == leader) ?? executive.Parties.MaxBy(p => p.Base);
-            if (ruling != null) mandate = .65 * ruling.Program.Openness + .35 * ruling.Program.Integration;
-        }
+        var mandate = new CabinetMandate(country).BySeats(static p => .65 * p.Openness + .35 * p.Integration, trade);
         if (country.EconomyReport is not { } economy) return 1 - trade / 100;
         var labour = economy.Labour;
         var unemployment = labour.Unemployed / Math.Max(1, labour.Workforce);

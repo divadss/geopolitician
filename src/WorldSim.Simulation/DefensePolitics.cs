@@ -68,15 +68,17 @@ internal static class DefensePolitics
         var parties = politics?.Parties ?? [];
         var pressure = .23 * (review.PublicSupport - 50) + .095 * review.BusinessPressure +
             .08 * review.UnionPressure - 8 * debt - 16 * (review.SchoolGap + review.HealthGap + review.InfrastructureGap) / 3;
-        if (assembly == null || !parties.Any(p => assembly.Seats.ContainsKey(p.Id)))
+        if (government.Institutions?.Government?.Suspended == true || assembly is not { Provisional: false, Constituent: false } ||
+            !parties.Any(p => assembly.Seats.GetValueOrDefault(p.Id) > 0))
         {
             var backing = .52 * review.CabinetPreference + .48 * (politics?.Power.Loyalty ?? government.GovernmentSupport);
             var assent = (int)Math.Round(Math.Clamp(backing + pressure, 0, 100));
             return new("Executive council", assent, 100, null, null, request, assent > 50 ? request : 0, reason);
         }
+        var ministry = new CabinetMandate(government);
         bool Supports(PoliticalParty p)
         {
-            var discipline = assembly.Cabinet?.Contains(p.Id) == true ? .26 * p.Cohesion :
+            var discipline = ministry.Includes(p.Id) ? .26 * p.Cohesion :
                 assembly.Confidence?.Backs(p.Id, on ?? politics!.AsOf) == true ? 6 : -8;
             return p.Program.Defence + discipline + pressure - .12 * (p.Program.Welfare - 50) >= 50;
         }

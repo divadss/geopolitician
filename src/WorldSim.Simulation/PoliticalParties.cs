@@ -6,7 +6,8 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    private string? Incumbent { get; } = IncumbentId(state);
+    private readonly CabinetMandate ministry = new(state, country);
+    private string? Incumbent => ministry.Leader;
     internal static string? IncumbentId(CountryState government) =>
         InstitutionalReview.Cabinet(government, government.Institutions?.Government);
 
@@ -18,12 +19,8 @@ internal sealed partial class PoliticalMonth
     // acquiring ministers or being registered as a parliamentary party.
     private bool Accountable(string id)
     {
-        if (state.Institutions?.Government?.Suspended == true) return false;
-        if (id == Incumbent) return true;
-        if (state.Assembly?.IndependentCaretaker == true) return false;
-        return state.Assembly?.Cabinet?.Contains(id) == true ||
-            prior?.PresidentialPact is { } pact && pact.President == Incumbent && pact.Partners.Contains(id) ||
-            id == "civic-bloc" && Incumbent == null;
+        return ministry.Includes(id) || id == "civic-bloc" && Incumbent == null &&
+            state.Institutions?.Government?.Suspended != true && state.Assembly?.IndependentCaretaker != true;
     }
 
     internal static PoliticalParty? StrongestOrganization(IReadOnlyList<PoliticalParty> parties,
