@@ -8,6 +8,30 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void LocalControlFollowsTheFightingPairInsideACoalition()
+    {
+        var date = new DateOnly(2000, 3, 1);
+        var area = new ConflictArea("C", "D", "border", "Valley", "Territory", .4);
+        var guard = SuppliedLine();
+        var line = new FieldFront(date, "Holding", 0, 100, .1, 1, .2, .8, guard, guard,
+            [new(.25, .5, 0, 0)], 0, 0, 0);
+        var battle = new BattleState("sector", area.Region, "D", date, 12, 1, 0, 0, [0],
+            LocalParties: new("D", "C")) { Line = line };
+        var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, date, null, null, "",
+            [battle, battle with { Id = "other", LocalParties = new("A", "C"), Line = null }],
+            Partners: [new("C", "B", "B", date, "", true), new("D", "A", "A", date, "", true)]);
+        double? Control(DisputeState conflict, ConflictArea claim) =>
+            RegionalConflictCalendar.FieldControl(claim, [conflict], date, 60);
+        Assert.Equal(50d, Control(war, area));
+        Assert.Equal(25d, Control(war, area with { First = "D", Second = "C" }));
+        Assert.Equal(48d, Control(war with { Battles = [battle with { Line = null }] }, area));
+        Assert.Null(Control(war, area with { First = "A", Second = "B" }));
+        Assert.Null(Control(war with { PeaceOn = date }, area));
+        Assert.Null(Control(war with { Battles = [battle with { ActiveDays = 0 }] }, area));
+        Assert.Null(Control(war with { Battles = [battle with { OpenedOn = date.AddDays(1) }] }, area));
+    }
+
+    [Fact]
     public void GeopoliticsUsesWorldInterestsWithoutSchedulingWars()
     {
         var world = February.Value;

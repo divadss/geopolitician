@@ -585,7 +585,9 @@ internal sealed partial class FieldOperations
         combatTimer.Next("field.preparation");
         var width = Math.Clamp(depth * (1 - .42 * rough) * (.8 + .2 * weather), limited ? .25 : 4, 240);
         var prior = battle.Line;
-        var homeA = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA);
+        var localA = battle.LocalParties?.SideA ?? war.SideA;
+        var localB = battle.LocalParties?.SideB ?? war.SideB;
+        var homeA = battle.Administrator == localA;
         var domestic = war.DomesticOpposition != null;
         var coast = ports.Contains(region.Id) || network.LandingCoasts?.ContainsKey(region.Id) == true;
         var island = coast && !domestic && !limited && !land.Contains(region.Id) && area < 25_000;
@@ -610,7 +612,7 @@ internal sealed partial class FieldOperations
         var intensity = WarEffort.Tempo(battle, opposed, campaign, homeA, out var push, out var preparing);
         if (!limited)
         {
-            var invader = homeA ? battle.LocalParties?.SideB ?? war.SideB : battle.LocalParties?.SideA ?? war.SideA;
+            var invader = homeA ? localB : localA;
             var boundary = domestic ? 0 : borders[region.Id].Where(x =>
                 day.Controllers.GetValueOrDefault(x.Neighbour, owners[x.Neighbour]) == invader &&
                 !day.Blocked(x.Neighbour)).Sum(x => x.Km);
@@ -668,13 +670,13 @@ internal sealed partial class FieldOperations
         var prepared = .1 + .2 * urban;
         var initial = homeA ? new ContactSector(1, 0, prepared, 0) : new ContactSector(0, 1, 0, prepared);
         // A contested part of a region can already be split when the first contact occurs.
-        if (prior == null && war.Initiator != null && battle.LocalParties == null &&
-            ConflictArea.ByPair[BilateralDiplomacy.Key(war.SideA, war.SideB)]
+        if (prior == null && war.Initiator != null && !domestic &&
+            ConflictArea.ByPair[BilateralDiplomacy.Key(localA, localB)]
                 .FirstOrDefault(r => r.Region == region.Id) is { OpeningControl: { } opening } claim)
         {
             var control = security.Geopolitics?.Areas.FirstOrDefault(r => r.Region == region.Id &&
                 r.First == claim.First && r.Second == claim.Second)?.FirstControl ?? opening;
-            var share = Unit((claim.First == war.SideA ? control : 100 - control) / 100);
+            var share = Unit((claim.First == localA ? control : 100 - control) / 100);
             initial = new(share, 1 - share, prepared * share, prepared * (1 - share));
         }
         var defence = (homeA ? 1 : -1) * (1 + 2 * rough + 2 * urban);
@@ -691,7 +693,7 @@ internal sealed partial class FieldOperations
                     !x.Suspended && x.Line?.On >= date.AddDays(-3))) return 0;
             return 3 * CampaignCommand.Coordination(plan, battle.Id, date);
         }
-        if (opposed) initiative += Feint(war.SideA) * (1 - b.Recon) - Feint(war.SideB) * (1 - a.Recon);
+        if (opposed) initiative += Feint(localA) * (1 - b.Recon) - Feint(localB) * (1 - a.Recon);
         var relief = 6 * (Unit((a.Committed - a.Engaged) / (width * 120)) -
             Unit((b.Committed - b.Engaged) / (width * 120)));
         var neighboursInContact = war.Battles.Where(x => x.ClosedOn == null && x.CeasefireUntil == null &&
@@ -721,7 +723,7 @@ internal sealed partial class FieldOperations
         }
         // Match only the same opposing sides and the preceding day's reports.
         // Project pressure onto the nearer end of the line, never across sea.
-        var origin = homeA ? battle.LocalParties?.SideB ?? war.SideB : battle.LocalParties?.SideA ?? war.SideA;
+        var origin = homeA ? localB : localA;
         var staging = security.Occupations?.FirstOrDefault(o => o.WarId == (war.ActiveWarId ?? war.Id) &&
             o.Controller == origin && !o.Disrupted && land[region.Id].Contains(o.RegionId));
         var bearing = prior?.Bearing ?? Axis(region, origin, homeA, staging?.RegionId);

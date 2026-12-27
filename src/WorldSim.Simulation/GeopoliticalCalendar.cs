@@ -93,6 +93,7 @@ internal sealed class GeopoliticalCalendar
         var active = countries.Values.Where(c => c.Institutions?.HasState != false && !absent.Contains(c.Id))
             .OrderBy(c => c.Id, StringComparer.Ordinal).ToArray();
         var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, _modeled);
+        var opposition = new WarOpposition(security, date);
         double Opinion(string a, string b)
         {
             var key = BilateralDiplomacy.Key(a, b);
@@ -177,7 +178,7 @@ internal sealed class GeopoliticalCalendar
             var previous = prior.GetValueOrDefault(pair);
             var neighbour = _borders.Contains(pair);
             var allied = Allied(a, b);
-            var war = disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null };
+            var war = opposition.Since(a, b) != null;
             var hostility = Math.Max(0, -Opinion(a, b));
             var value = bases.GetValueOrDefault(pair);
             var loss = Math.Max(.91 * (previous?.AccessLoss ?? 0), (previous?.BaseValue ?? 0) - value);
@@ -267,7 +268,7 @@ internal sealed class GeopoliticalCalendar
             .Select(g => g.MaxBy(r => r.Pressure)!).ToHashSet();
         var reviewed = new GeopoliticalState(date, [.. policies.Values], [.. result.Select(r => r.Sponsoring && !winners.Contains(r)
             ? r with { Sponsoring = false } : r)]);
-        return _regional.Review(reviewed, security, countries, forces, date, order, local, disputes, Opinion, Allied, events);
+        return _regional.Review(reviewed, security, countries, forces, date, order, local, disputes, Opinion, Allied, events, opposition);
     }
 
     private double Expansion(string actor, string target, DateOnly date, IEnumerable<DefensePact> pacts,
