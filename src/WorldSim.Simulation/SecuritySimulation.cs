@@ -834,9 +834,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                             g.Branch == MilitaryBranch.Land && g.Mission is { } mission &&
                             (mission.Lift?.LandingBattle ?? mission.BattleId) == item.Battle.Id &&
                             mission.Lift?.Returning != true) == true) &&
-                    defense.GetValueOrDefault(control)?.AirCampaign?.Contacts.Any(c => c.War == plan.State.Id &&
-                        c.Region == item.Battle.RegionId && c.Quality >= .35 && date.DayNumber - c.Seen.DayNumber <= 7 &&
-                        c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing) != true;
+                    defense.GetValueOrDefault(control)?.AirCampaign?.Contacts.Any(c => c.Region == item.Battle.RegionId &&
+                        c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing &&
+                        AirCapabilities.Warns(plan.State, control, c, date)) != true;
                 // Control and the first opponent depend on the complete
                 // roster, including participants filtered out of dispatch.
                 var firstA = participants.FirstOrDefault(p => p.Side == ConflictSide.A).CountryId;

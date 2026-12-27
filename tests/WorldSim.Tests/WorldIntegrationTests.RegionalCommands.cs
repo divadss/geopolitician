@@ -263,12 +263,27 @@ public sealed partial class WorldIntegrationTests
         var calendar = new OverseasCalendar(Scenario);
         var force = state.Defense.Single(f => f.CountryId == "USA") with { Governance = null };
         var signal = new AirContact("war", "RUS", StrikeTarget.Transport, "GUM", null, world.Date, .7, "ally");
-        FormationFront[] Alerts(AirContact contact) => calendar.IslandAlerts(force with
-        { AirCampaign = new(world.Date, 0, 0, 0, 1, 0, [contact, contact]) }, [war], day).ToArray();
-        Assert.Equal("GUM", Assert.Single(Alerts(signal)).RegionId);
+        FormationFront[] Alerts(AirContact contact, DisputeState? episode = null) => calendar.IslandAlerts(force with
+        { AirCampaign = new(world.Date, 0, 0, 0, 1, 0, [contact, contact]) }, [episode ?? war], day).ToArray();
+        var first = Assert.Single(Alerts(signal));
+        Assert.Equal("GUM", first.RegionId);
         Assert.Empty(Alerts(signal with { Seen = world.Date.AddDays(-8) }));
+        Assert.Empty(Alerts(signal with { Seen = world.Date.AddDays(1) }));
         Assert.Empty(Alerts(signal with { Enemy = "CAN" }));
         Assert.Empty(Alerts(signal with { Quality = .1 }));
+        var partner = new WarPartner("BRA", "RUS", "RUS", world.Date, "Agreement", true);
+        var ally = signal with { Enemy = partner.CountryId };
+        Assert.Single(Alerts(ally, war with { Partners = [partner] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { On = world.Date.AddDays(1) }] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { LeftOn = world.Date }] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { Ally = "USA" }] }));
+        var beach = new BattleState(first.BattleId, first.RegionId, "USA", Scenario.Start, 0, 1, 0, 0, [0]);
+        Assert.Empty(Alerts(signal, war with { Battles = [beach] }));
+        var regrouping = war with { Battles = [beach with { ClosedOn = world.Date.AddDays(-1) }] };
+        var guard = Assert.Single(Alerts(signal, regrouping));
+        Assert.NotEqual(first.BattleId, guard.BattleId);
+        Assert.Equal(OverseasCalendar.NextShoreKey(regrouping, first.RegionId), guard.BattleId);
+        Assert.Equal(guard.BattleId, Assert.Single(Alerts(signal with { Seen = world.Date.AddDays(-2) }, regrouping)).BattleId);
         Assert.Empty(war.Battles);
     }
 

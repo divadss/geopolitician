@@ -48,6 +48,12 @@ internal readonly record struct AirCapabilities(double Recon, double Armed, doub
         return radius * (tankers && platform is StrikePlatform.Multirole or StrikePlatform.Bomber or StrikePlatform.Fighter ? 1.5 : 1);
     }
 
+    // An alert can remain useful longer than an exact firing solution.
+    // Ignore future sightings and former or prospective belligerents.
+    internal static bool Warns(DisputeState war, string defender, AirContact contact, DateOnly date) =>
+        contact.War == war.Id && contact.Quality >= .35 && date.DayNumber - contact.Seen.DayNumber is >= 0 and <= 7 &&
+        war.Opposes(defender, contact.Enemy, date);
+
     internal static double Freshness(AirContact contact, DateOnly date) => Freshness(contact, date, contact.Quality);
 
     internal static double Freshness(AirContact contact, DateOnly date, double quality)

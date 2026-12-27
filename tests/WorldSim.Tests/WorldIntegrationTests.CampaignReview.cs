@@ -331,6 +331,16 @@ public sealed partial class WorldIntegrationTests
             CeasefireUntil: date.AddDays(15), LocalParties: new("PAK", "IND"));
         Assert.Contains(Watch(war with { Battles = [remote] }), f => f.RegionId == "GUM");
         Assert.Empty(Watch(war with { Battles = [remote with { RegionId = "US-AK", Administrator = "USA", LocalParties = null }] }));
+        var past = remote with
+        {
+            RegionId = "GUM",
+            Administrator = "USA",
+            LocalParties = null,
+            CeasefireUntil = null,
+            ClosedOn = date.AddDays(-1)
+        };
+        Assert.Contains(Watch(war with { Battles = [past] }), f => f.RegionId == "GUM");
+        Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(1) } }));
         Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(-46) } }));
         Assert.Empty(Watch(war with { PeaceOn = date }));
         Assert.Contains(IslandDefence.Hubs(Scenario), h => h.Country != "USA");
