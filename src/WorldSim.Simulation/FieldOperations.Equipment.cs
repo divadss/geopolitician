@@ -109,14 +109,15 @@ internal sealed partial class FieldOperations
         public bool Arrived;
     }
 
-    internal readonly record struct GroundStrength(double Experience, double Staffing, double Quality, int Suppressed, int Away);
+    internal readonly record struct GroundStrength(double Experience, double Staffing, double Quality, int Suppressed, int Away,
+        LiftSupport Lift = default);
 
     // National shares were normalised together by ParticipationCalendar. Round only down,
     // before distributing each cohort to local units. A purchased unit needs its own crew.
     internal static GroundStrength Issue(DefenseState force, BattleState battle, BattleParticipation member,
         IReadOnlyList<EquipmentInventoryEntry> inventory, ArmyFormation[] here, Ground ground, DateOnly date,
         FieldReport? prior, List<FieldLot> lots, List<UnitArrival> units, double supply, double airService, IEnumerable<ArmyFormation>? opening = null,
-        EquipmentEstimate? stock = null, MovementDay? day = null, PriorLots? priorLots = null)
+        EquipmentEstimate? stock = null, MovementDay? day = null, PriorLots? priorLots = null, FieldOperations? transport = null)
     {
         var id = member.CountryId;
         var count = member.DeployedPersonnel ?? Math.Max(1, (int)(25000 * member.AllocatedShare));
@@ -343,9 +344,9 @@ internal sealed partial class FieldOperations
         Support("Recovery", support.Recovery, 2);
         Support("MobileDefence", support.MobileDefence, 3);
         var present = count - remaining;
-        return present > 0
-            ? new(experience / present, staffing / present, quality / present, suppressed, away)
-            : new(0, 1, 1, 0, 0);
+        if (present == 0) return new(0, 1, 1, 0, 0);
+        var delivery = day != null && transport != null ? transport.LiftDelivery(force, day, local.AsSpan(0, used), present) : default;
+        return new(experience / present, staffing / present, quality / present, suppressed, away, delivery);
     }
 
     // Model support establishments from the equipment to be served. Daily serviceability

@@ -289,6 +289,60 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void FieldSupplyUsesTheBookedSailingLegAndOnlyTheTroopsAssignedToTheLine()
+    {
+        var network = new FormationNetwork([
+            new("ARV-01", "west", true, true, SeaDistanceKm: 120),
+            new("west", "middle", true, true, SeaDistanceKm: 4000),
+            new("LYD-01", "middle", true, true, SeaDistanceKm: 150),
+            new("middle", "east", true, true, SeaDistanceKm: 5000),
+            new("VES-01", "east", true, true, SeaDistanceKm: 180)],
+            SeaRegions: [new("west", -28, 42.5, -29, 42, -27, 43), new("middle", 0, 42.5, -1, 42, 1, 43),
+                new("east", 26, 40.5, 25, 40, 27, 41)]);
+        CivilTerminal Port(string region) => new(region, region, "port", region, 0, 0, new(8000, 0, 0));
+        var scenario = _scenario with
+        {
+            CivilTransport = _scenario.CivilTransport! with { Terminals = [Port("ARV-01"), Port("LYD-01"), Port("VES-01")] }
+        };
+        var field = new FieldOperations(scenario, network);
+        var sea = new OverseasLift("port", "ARV-01", 0, 1000, 0)
+        {
+            LandingBattle = "front",
+            VoyageDays = 17,
+            ReceivingTerminal = "VES-01",
+            Onward = ["VES-01", "VES-01"]
+        };
+        Assert.Equal(9300d, field.SupplyPassage(sea, "VES-02"));
+        Assert.Equal(9300d, field.SupplyPassage(sea with { ReceivingTerminal = null }, "VES-01"));
+        Assert.Equal(5330d, field.SupplyPassage(sea with { Refuelling = new("LYD-01", 8) }, "VES-02"));
+        Assert.Null(field.SupplyPassage(sea with { ReceivingTerminal = "unknown" }, "VES-02"));
+
+        var battle = new BattleState("front", "VES-02", "VES", scenario.Start, 0, 0, 0, 0, [0]);
+        var member = new BattleParticipation("ARV", ConflictSide.A, .5, 80, 80, DeployedPersonnel: 1000);
+        var byAir = new ArmyFormation("A", "ARV-01", MilitaryBranch.Land, 900,
+            Mission: new("air/front", "VES-02", false, new("airport", "field", 0, 900, 0) { LandingBattle = "front" }));
+        var bySea = new ArmyFormation("B", "ARV-01", MilitaryBranch.Land, 1000, Mission: new("sea/front", "VES-02", false, sea));
+        var force = new DefenseState("ARV", 12000, 0, 10, 85,
+            Composition: new([], [], 0, "", EvidenceStatus.Unknown, Formations: [bySea, byAir]));
+        var day = new MovementDay(scenario, new([force], []), new Dictionary<string, CountryState>(), scenario.Start, null, null);
+        FieldOperations.LiftSupport Review() => FieldOperations.Issue(force, battle, member, [], [bySea, byAir], default,
+            scenario.Start, null, [], [], 1, 1, day: day, transport: field).Lift;
+        var delivery = Review();
+        Assert.Equal(.9, delivery.ByAir);
+        Assert.Equal(.9, delivery.AirDelivery);
+        Assert.Equal(.1, delivery.BySea);
+        var fleet = day.Fleet(force);
+        Assert.Equal(.1 * (.45 + .55 * ConflictRecoveryCalendar.Reach(9300, fleet, 1)), delivery.SeaDelivery, 10);
+        var capacity = new BridgeTransport(5000, 5000);
+        day.Bridges["ARV"] = capacity;
+        capacity.Reserve(byAir, null);
+        capacity.Reserve(bySea, sea with { ReceivingTerminal = "LYD-01" });
+        var changed = Review();
+        Assert.Equal(0, changed.AirDelivery);
+        Assert.Equal(.1 * (.45 + .55 * ConflictRecoveryCalendar.Reach(4270, fleet, 1)), changed.SeaDelivery, 10);
+    }
+
+    [Fact]
     public void TerminalLocationsAreSharedOnlyWithinTheSameScenario()
     {
         var terminal = new CivilTerminal("dock", "Dock", "port", "ARV-01", 0, 0, new(100, 0, 0));

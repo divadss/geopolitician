@@ -169,13 +169,14 @@ internal sealed partial class FieldOperations
                 airService *= flyers.Pilots * flyers.AirCoverage * flyers.FuelCoverage;
             // Landing vessels add lift, but only surface combatants can provide the escort screen.
             var sea = sailors >= StrikeOperations.CombatantCrew;
-            var fleet = sea || landed ? day.Fleet(force) : default;
+            var fleet = sea ? day.Fleet(force) : default;
             var vessels = sea ? Math.Min(sailors / StrikeOperations.CombatantCrew,
                 (int)Math.Floor(fleet.Combatants * member.AllocatedShare *
                     fleet.Ships.Availability * (.68 + .32 * fleet.Ships.Power))) : 0;
             var start = lots.Count;
             var troops = Issue(force, battle, member, items, here, ground, date, old?.Report, lots, units, old?.Delivery ?? 1, airService,
-                stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day, priorLots: priorLots);
+                stock: scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id), day: day, priorLots: priorLots,
+                transport: !domestic && (landed || flown) ? this : null);
             veterans += count * troops.Experience;
             // Lots here belong to this region and battle. Do not mix in freight
             // that will only become available after today's engagements.
@@ -210,24 +211,14 @@ internal sealed partial class FieldOperations
             {
                 var seaPower = Unit(vessels / 3d);
                 var airPower = Unit(planes / 10d);
-                support = landed ? (.42 + .23 * seaPower) * CampaignFreight.ShoreDelivery(here) : coastal && supply.Access ? .65 * seaPower : 0;
+                var lift = troops.Lift;
+                support = (.42 + .23 * seaPower) * lift.SeaDelivery;
+                if (coastal && supply.Access) support += (1 - lift.BySea) * .65 * seaPower;
                 // Blockade acts on the maritime leg only, before updating stocks.
                 var enemy = flank == ConflictSide.A ? battle.Line?.Right : battle.Line?.Left;
-                if (landed)
-                {
-                    var km = routes.Distance(hubs[id], battle.RegionId);
-                    var station = false;
-                    foreach (var site in day.NavalSites(security.Stations, id, date))
-                        if (routes.Distance(site.Region, battle.RegionId) < 1600)
-                        {
-                            station = true;
-                            break;
-                        }
-                    var reach = ConflictRecoveryCalendar.Reach(station ? km * .35 : km, fleet, force.Sustainment?.FuelCoverage ?? 1);
-                    support *= .45 + .55 * reach;
-                }
                 support *= 1 - .55 * Unit((enemy?.Sea ?? 0) - (old?.Escort ?? 0));
-                support += flown ? .25 + .12 * transport : airfields.Contains(battle.RegionId) && supply.Access ? .18 * airPower : 0;
+                support += (.25 + .12 * transport) * lift.AirDelivery;
+                if (airfields.Contains(battle.RegionId) && supply.Access) support += (1 - lift.ByAir) * .18 * airPower;
             }
             if (supply.CutOff) cut += count;
             if (supply.Route != null && count > largest)
