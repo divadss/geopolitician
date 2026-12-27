@@ -865,16 +865,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             foreach (var g in groups)
             {
                 Track(g);
-                if (FormationDeployments.Staged(g) && g.Movement == null && g.RegionId == g.Mission!.RegionId)
+                if (FormationDeployments.Staged(g) && g.Movement == null && g.RegionId == g.Mission!.RegionId &&
+                    StrikeOperations.OnDuty(g, date))
                 {
                     if (!assembly.TryGetValue(g.RegionId, out var waiting)) assembly[g.RegionId] = waiting = [];
                     waiting.Add(g);
                 }
                 if (g.DetachmentOf is { } parent) detached[parent] = detached.GetValueOrDefault(parent) + g.Personnel;
-                else if (g.Branch == MilitaryBranch.Land && g.RegionId == g.Home && g.Mission == null &&
-                    g.Movement == null && g.EquipmentPurchaseId == null && !day.Blocked(g.Home) &&
+                else if (FieldOperations.AvailableReserve(g, date, minimum: 1) && !day.Blocked(g.Home) &&
                     day.Controllers.GetValueOrDefault(g.Home, _owners[g.Home]) == id && !day.Contested.Contains(g.Home) &&
-                    !day.Severed(id).Contains(g.Home) && !(g.RestUntil > date) && DeploymentLogistics.CanDeploy(force, g.Home, date))
+                    !day.Severed(id).Contains(g.Home) && DeploymentLogistics.CanDeploy(force, g.Home, date))
                     reserves.Add(g);
             }
             profile.Next("overseas.rank");

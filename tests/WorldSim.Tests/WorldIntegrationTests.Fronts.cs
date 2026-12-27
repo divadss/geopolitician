@@ -313,9 +313,14 @@ public sealed partial class WorldIntegrationTests
         var front = new FormationFront("front", region, country, .535, false, true, Reinforce: true);
         var order = new CampaignOrder(date, date, phase, 533, 0, 0, 0, 0, null);
         var theatre = new TheatreBudget("war", "Major", 535, 535, 0, [new(front.BattleId, 535)], 0, null);
-        int Dispatch(FormationFront request, CampaignOrder command, int committed = 2, int capacity = 1000)
+        int Dispatch(FormationFront request, CampaignOrder command, int committed = 2, int capacity = 1000,
+            DateOnly? suppressed = null, DateOnly? dispersed = null)
         {
-            var guard = new ArmyFormation("guard", origin, MilitaryBranch.Land, 1000 - committed);
+            var guard = new ArmyFormation("guard", origin, MilitaryBranch.Land, 1000 - committed)
+            {
+                SuppressedUntil = suppressed,
+                DispersedUntil = dispersed
+            };
             var scouts = new ArmyFormation("scouts", region, MilitaryBranch.Land, committed, HomeRegionId: origin,
                 Mission: new(front.BattleId, region, false));
             var force = initial with
@@ -336,6 +341,9 @@ public sealed partial class WorldIntegrationTests
             return units.Where(g => g.Mission?.BattleId == front.BattleId && g.Movement != null).Sum(g => g.Personnel);
         }
         Assert.Equal(533, Dispatch(front, order));
+        Assert.Equal(0, Dispatch(front, order, suppressed: date));
+        Assert.Equal(0, Dispatch(front, order, dispersed: date));
+        Assert.Equal(533, Dispatch(front, order, dispersed: date.AddDays(-1)));
         Assert.Equal(0, Dispatch(front, order, capacity: 0));
         Assert.Equal(100, Dispatch(front, order, capacity: 115));
         Assert.Equal(0, Dispatch(front, order, 534));

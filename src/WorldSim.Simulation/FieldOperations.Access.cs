@@ -15,11 +15,11 @@ internal sealed partial class FieldOperations
                     (DeploymentLogistics.Approaching(g.Movement, b.RegionId) ||
                         includePresent && DeploymentLogistics.PresentAt(g, b.Id, b.RegionId))))) == true;
 
-    internal static bool AvailableReserve(ArmyFormation group, DateOnly date) => group is
+    internal static bool AvailableReserve(ArmyFormation group, DateOnly date, int minimum = 2) => group is
     {
         Branch: MilitaryBranch.Land, Movement: null, Mission: null, DetachmentOf: null,
-        EquipmentPurchaseId: null, Personnel: > 1
-    } && group.Home == group.RegionId && !(group.RestUntil > date) &&
+        EquipmentPurchaseId: null
+    } && group.Personnel >= minimum && group.Home == group.RegionId && StrikeOperations.OnDuty(group, date) &&
         !group.Id.StartsWith("exchange-", StringComparison.Ordinal);
 
     // One review can propose several crossings. The same reachable battalion

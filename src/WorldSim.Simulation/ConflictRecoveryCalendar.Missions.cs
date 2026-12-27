@@ -175,13 +175,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 var transport = contact.Target == StrikeTarget.Transport;
                 if (exposed > 0) claims.Add(new(war.Id, target, group.Branch, exposed, transport ? .32 : .18,
                     Cause: transport ? "transport" : "air strike", Formation: group.Id, Incident: raid.EventId));
-                DateOnly Until(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
-                var shaken = group with
-                {
-                    Fatigue = Math.Min(100, group.Fatigue + severity * 55),
-                    SuppressedUntil = Until(hits >= 4 ? 2 : 1),
-                    DispersedUntil = Until(3)
-                };
+                var shaken = StrikeOperations.Disrupt(group, date, hits, severity);
                 // Formations share the country's actual serviceable pool. A
                 // missing mobility tag does not imply a column of only guns.
                 var assets = EquipmentRoster.DetailedAt(definition, target, date, force)

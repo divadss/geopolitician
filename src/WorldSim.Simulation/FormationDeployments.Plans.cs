@@ -219,8 +219,7 @@ internal sealed partial class FormationDeployments
         {
             var index = reserves[i];
             var g = groups[index];
-            if (g is not { Mission: null, Movement: null, DetachmentOf: null, EquipmentPurchaseId: null, Personnel: > 0 } ||
-                g.RegionId != g.Home || g.RestUntil > date || g.Id.StartsWith("exchange-", StringComparison.Ordinal) ||
+            if (!FieldOperations.AvailableReserve(g, date, minimum: 1) ||
                 day.Blocked(g.Home) || day.Severed(force.CountryId).Contains(g.Home) ||
                 day.Controllers.GetValueOrDefault(g.Home, _owners[g.Home]) != force.CountryId) continue;
             available[countAvailable++] = (index, g);

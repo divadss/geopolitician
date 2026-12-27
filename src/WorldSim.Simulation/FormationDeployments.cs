@@ -247,7 +247,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                         var gap = next.Commitment * (force.ActivePersonnel ?? 0) - groups.Where(g =>
                             (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == next.BattleId).Sum(g => g.Personnel);
                         var column = ready.Where(g => g.Personnel <= Math.Min(gap, surplus) && g.DetachmentOf != null &&
-                            g.Fatigue < 45 && !(g.RestUntil > date) && g.Personnel * DeploymentLogistics.Load(g) +
+                            g.Fatigue < 45 && StrikeOperations.OnDuty(g, date) && g.Personnel * DeploymentLogistics.Load(g) +
                             busy <= GroundLimit(policy))
                             .OrderByDescending(g => g.Personnel).FirstOrDefault();
                         if (column == null || routes.Find(column, next.RegionId, accessible, Access(false).Allowed, true, date)
@@ -327,10 +327,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 holding = staging?.Key == stage.BattleId && (staging.Region == stage.RegionId || staging.Additional.Contains(stage.RegionId)) ||
                     next.BattleId != null && group.Movement != null || campaigns?.Any(c => c.Defender == other && c.Initiators.Contains(force.CountryId) ||
                         c.Initiators.Contains(other) && c.Defender == force.CountryId) == true;
-                if (group.Movement == null && next.BattleId != null && group.RegionId != next.RegionId &&
-                    (policy != null || scenario.GlobalCalibration && force.Deployment != null) &&
-                    DeploymentLogistics.Dispatched(groups, date) + group.Personnel * DeploymentLogistics.Load(group) >
-                    GroundLimit(policy))
+                if (group.Movement == null && next.BattleId != null &&
+                    (!StrikeOperations.OnDuty(group, date) || group.RegionId != next.RegionId &&
+                        (policy != null || scenario.GlobalCalibration && force.Deployment != null) &&
+                        DeploymentLogistics.Dispatched(groups, date) + group.Personnel * DeploymentLogistics.Load(group) >
+                        GroundLimit(policy)))
                 {
                     holding = true;
                     next = default;
@@ -508,9 +509,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                         GroundLimit(policy), Schedule);
             if (voyage && moving == 0 && budget > 0)
             {
-                var ready = groups.Where(g => g.Branch == MilitaryBranch.Navy && g.RegionId == g.Home &&
-                    g.Movement == null && g.Mission == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null &&
-                    g.RestUntil == null && g.Fatigue == 0 && accessible.Contains(g.Home) && _sea!.Exits(g.Home).Count > 0 &&
+                var ready = groups.Where(g => StrikeOperations.ReadySailors(g, date) && g.RegionId == g.Home &&
+                    g.Mission == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null &&
+                    g.Fatigue == 0 && accessible.Contains(g.Home) && _sea!.Exits(g.Home).Count > 0 &&
                     g.Personnel * unitCost <= budget).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
                 if (ready.Length > 0)
                 {
@@ -683,7 +684,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 {
                     var group = groups[reserves[i]];
                     if (group.Mission != null || group.Movement != null || group.Id.StartsWith("exchange-", StringComparison.Ordinal) ||
-                        group.EquipmentPurchaseId != null || group.RegionId != group.Home || group.RestUntil > date ||
+                        group.EquipmentPurchaseId != null || group.RegionId != group.Home || !StrikeOperations.OnDuty(group, date) ||
                         front.Reinforce && branch == MilitaryBranch.Land && pool.Sent(group.Id, front.BattleId)) continue;
                     if (group.RegionId != front.RegionId && (scenario.GlobalCalibration && !(force.ApprovedMonthlyBudget > 0) ||
                         threatened.Contains(group.RegionId) || !(allowed ??= DeploymentLogistics.CanDeploy(force, front.RegionId, date)))) continue;

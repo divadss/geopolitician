@@ -250,6 +250,9 @@ public sealed partial class WorldIntegrationTests
         Assert.True(CanOpen(company));
         Assert.False(CanOpen(company with { Personnel = 399 }));
         Assert.False(CanOpen(company with { RestUntil = world.Date.AddDays(1) }));
+        Assert.False(CanOpen(company with { SuppressedUntil = world.Date }));
+        Assert.False(CanOpen(company with { DispersedUntil = world.Date }));
+        Assert.True(CanOpen(company with { RestUntil = world.Date, DispersedUntil = world.Date.AddDays(-1) }));
         Assert.False(CanOpen(company with { Movement = new(goal, world.Date.AddDays(1), "deploy") }));
         Assert.False(CanOpen(company with { Mission = new("other", origin, true) }));
         Assert.False(CanOpen(company with { DetachmentOf = "garrison" }));

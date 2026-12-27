@@ -8,6 +8,28 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FurtherRaidsCannotShortenSuppressionOrDispersal()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var group = new ArmyFormation("column", "front", MilitaryBranch.Land, 3500);
+        Assert.Same(group, StrikeOperations.Disrupt(group, date, 0, .1));
+        var first = StrikeOperations.Disrupt(group, date, 4, .2);
+        var second = StrikeOperations.Disrupt(first, date, 1, .1);
+        var reverse = StrikeOperations.Disrupt(StrikeOperations.Disrupt(group, date, 1, .1), date, 4, .2);
+        Assert.Equal(reverse, second);
+        Assert.Equal(date.AddDays(2), second.SuppressedUntil);
+        Assert.Equal(date.AddDays(3), second.DispersedUntil);
+        Assert.False(StrikeOperations.OnDuty(second, date.AddDays(3)));
+        Assert.True(StrikeOperations.OnDuty(second, date.AddDays(4)));
+        var later = StrikeOperations.Disrupt(second, date.AddDays(2), 1, .1);
+        Assert.Equal(date.AddDays(3), later.SuppressedUntil);
+        Assert.Equal(date.AddDays(5), later.DispersedUntil);
+        var last = StrikeOperations.Disrupt(group, DateOnly.MaxValue, 4, .2);
+        Assert.Equal(DateOnly.MaxValue, last.SuppressedUntil);
+        Assert.Equal(DateOnly.MaxValue, last.DispersedUntil);
+    }
+
+    [Fact]
     public void FlightPrioritiesKeepTheOriginalDatedTargetKey()
     {
         const string observer = "Z/1";

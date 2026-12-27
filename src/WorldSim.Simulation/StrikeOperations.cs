@@ -10,6 +10,24 @@ internal static class StrikeOperations
         group.Personnel > 0 && group.Mission?.Lift == null && !(group.RestUntil > date) &&
         !(group.SuppressedUntil >= date) && !(group.DispersedUntil >= date);
 
+    // RestUntil is the first day back on duty. Air-raid effects include the
+    // last indicated day. A second, lighter raid cannot hasten recovery.
+    internal static ArmyFormation Disrupt(ArmyFormation group, DateOnly date, int hits, double severity)
+    {
+        if (hits <= 0) return group;
+        DateOnly Until(DateOnly? prior, int days)
+        {
+            var end = date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
+            return prior > end ? prior.Value : end;
+        }
+        return group with
+        {
+            Fatigue = Math.Min(100, group.Fatigue + severity * 55),
+            SuppressedUntil = Until(group.SuppressedUntil, hits >= 4 ? 2 : 1),
+            DispersedUntil = Until(group.DispersedUntil, 3)
+        };
+    }
+
     internal static bool ReadyAircrew(ArmyFormation group, DateOnly date) =>
         group is { Branch: MilitaryBranch.Air, Movement: null } && OnDuty(group, date);
 

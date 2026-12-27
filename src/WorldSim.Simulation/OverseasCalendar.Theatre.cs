@@ -338,8 +338,7 @@ internal sealed partial class OverseasCalendar
                 var capacity = CampaignModel.FrontLimit(army.ActivePersonnel.Value, WarEffort.Pressure(d),
                     (int)Math.Floor(Fleet(army, date) / 2), policy.OfficerShortage);
                 if (other.Length + 1 >= capacity || (army.Composition?.Formations ?? []).Where(g =>
-                    g.Branch == MilitaryBranch.Land && g.Mission == null && g.Movement == null &&
-                    !(g.RestUntil > date)).Sum(g => g.Personnel) < 5000 ||
+                    FieldOperations.AvailableReserve(g, date, minimum: 1)).Sum(g => g.Personnel) < 5000 ||
                     Select(country, null) is not { } target) continue;
                 reserved.Add(target);
                 orders.Add(new(country, new(target) { Constraint = "Awaiting equipped convoy" },

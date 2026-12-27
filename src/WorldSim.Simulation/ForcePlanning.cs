@@ -443,8 +443,7 @@ internal static class ForcePlanning
                     order?.Phase is "Withdraw" or "Resupply" ? order.Phase :
                     assigned.Any(g => g.Mission?.Lift is { Equipped: false }) ? "Equipment convoy" :
                     force.Governance?.CanAuthorize == false && total == 0 ? "New mandate required" :
-                    !roster.Any(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home && g.Mission == null &&
-                        g.Movement == null && g.DetachmentOf == null && !(g.RestUntil > date)) ? "No ready formation" :
+                    !roster.Any(g => FieldOperations.AvailableReserve(g, date, minimum: 1)) ? "No ready formation" :
                     operation?.Constraint ?? blocks.FirstOrDefault()?.Reason ?? interruption ?? "Reinforcement review";
                 return t with
                 {

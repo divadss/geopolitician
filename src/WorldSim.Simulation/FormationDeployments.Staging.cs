@@ -94,10 +94,8 @@ internal sealed partial class FormationDeployments
             !day.Severed(force.CountryId).Contains(r) && !day.Blocked(r)).ToHashSet();
         domestic.Add(order.Region);
         var find = routes.LandRoutesTo(order.Region, domestic, domestic.Contains, false, day.Date);
-        foreach (var g in groups.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home &&
-            g.Home != order.Region && domestic.Contains(g.Home) && g.Mission == null && g.Movement == null &&
-            g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.Personnel >= 4 &&
-            !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && !(g.RestUntil > day.Date))
+        foreach (var g in groups.Where(g => FieldOperations.AvailableReserve(g, day.Date, minimum: 4) &&
+            g.Home != order.Region && domestic.Contains(g.Home))
             .OrderBy(g => routes.Distance(g.Home, order.Region)).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
             var load = DeploymentLogistics.Load(g);
