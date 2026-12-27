@@ -87,6 +87,46 @@ export function polygons(geometry: Geometry): Position[][][] {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.type === 'MultiPolygon' ? geometry.coordinates : []
 }
 
+function lakeBounds(rings: Position[][]) {
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity
+  for (const point of rings[0] ?? []) {
+    west = Math.min(west, point[0]!)
+    east = Math.max(east, point[0]!)
+    south = Math.min(south, point[1]!)
+    north = Math.max(north, point[1]!)
+  }
+  return { rings, west, south, east, north }
+}
+
+function wrap(rings: Position[][], centre: number) {
+  return rings.map(ring => ring.map(([x, y]) => [x! + 360 * Math.round((centre - x!) / 360), y!]))
+}
+
+export function lakeIndex(lakes: Shape[]) {
+  return lakes.flatMap(row => polygons(row.geometry).map(rings => {
+    const box = lakeBounds(rings)
+    if (box.east - box.west <= 180) return box
+    // A lake straddling 180° must have a narrow box before the spatial
+    // filter, including when its island and its shore use different wraps.
+    return lakeBounds(wrap(rings, 180))
+  }))
+}
+
+// Work on one copy of the world, including islands inside lake polygons.
+// Keep the full outline and its holes together when shifting across 180°.
+export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<typeof lakeIndex>): Shape {
+  const land = polygons(region.geometry).map(poly => lakeBounds(wrap(poly, longitude)))
+  const geometry: Geometry = { type: 'MultiPolygon', coordinates: land.map(p => p.rings) }
+  const nearby: Position[][][] = []
+  for (const lake of lakes) {
+    const shift = 360 * Math.round((longitude - (lake.west + lake.east) / 2) / 360)
+    if (land.some(p => p.west <= lake.east + shift && lake.west + shift <= p.east &&
+        p.south <= lake.north && lake.south <= p.north))
+      nearby.push(shift ? wrap(lake.rings, longitude) : lake.rings)
+  }
+  return { properties: region.properties, geometry, water: nearby }
+}
+
 type Interval = [number, number]
 function intervals(polygon: Position[][], a: LngLat, b: LngLat) {
   const dx = b[0] - a[0], dy = b[1] - a[1]

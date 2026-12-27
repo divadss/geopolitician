@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, groupArmies, intensity, onLand, sectorLines } from '../src/map-overlays.ts'
+import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegion, groupArmies, intensity,
+  lakeIndex, onLand, sectorLines } from '../src/map-overlays.ts'
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 
 test('fronts follow only shared land edges between opposing administrations', () => {
@@ -160,6 +161,23 @@ test('front positions stay on their own land, excluding independent lakes and po
   expect(anchor[1]).toBeCloseTo(.015)
   expect(onLand({ ...island, water: [[box(.24, .27, .01, .02)]] }, project, { depth: .5, along: .5 })).toBeUndefined()
   expect(onLand({ geometry: { type: 'MultiPolygon', coordinates: [] } }, project, { depth: .5, along: .5 })).toBeUndefined()
+})
+
+test('a lake crossing the date line preserves its island but excludes the surrounding water', () => {
+  const shape = (...coordinates) => ({ properties: {}, geometry: { type: 'Polygon', coordinates } })
+  const box = (west, east) => [[west,-1],[east,-1],[east,1],[west,1],[west,-1]]
+  const water = lakeIndex([shape(box(179.4,-179.4), box(179.9,-179.9))])
+  const region = shape(box(179, -179))
+  const area = frontRegion(region, 179.75, water)
+  const spans = clipFront(area, [179,0], [181,0])
+  expect(spans).toHaveLength(3)
+  expect(spans[1][0][0]).toBeCloseTo(179.9)
+  expect(spans[1][1][0]).toBeCloseTo(180.1)
+  const axis = frontAxis({ longitude: 180, latitude: 0 }, { bearing: 0, widthKm: 222 })
+  expect(onLand(area, axis, { depth: .5, along: .5 })).toEqual([180,0])
+  const west = frontRegion(region, -179.75, water)
+  expect(clipFront(west, [-181,0], [-179,0])).toHaveLength(3)
+  expect(clipFront(west, [-180.5,0], [-180.2,0])).toHaveLength(0)
 })
 
 test('a change of width or a subdivision is not an advance, and crossing water is clipped', () => {

@@ -6,9 +6,12 @@ import { fromGeojsonVt } from '@maplibre/vt-pbf'
 import assert from 'node:assert/strict'
 
 import { flagFiles, sprites } from './flags.mjs'
+import { ringContains } from '../scripts/atlas-topology.mjs'
 import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
 import { overviewGeometry } from './overview-geometry.mjs'
+import { territoryAnchors } from './territory-anchors.mjs'
 import { encodeTile } from './src/atlas-tile.ts'
+import { frontAxis, frontRegion, lakeIndex, onLand, polygons } from './src/map-overlays.ts'
 
 // Check the published atlas against the scenario before launching the browser suite.
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -35,6 +38,35 @@ const encode = (tile, name = 'atlas') => tile?.features.length
   ? Buffer.from(fromGeojsonVt({[name]:tile},{version:2,extent:8192})) : Buffer.alloc(0)
 let checked=0
 const land = ['countries','regions'].map(name => read('public/maps/'+name+'.geojson'))
+
+// Independently check the projected points against the polygon rings. A
+// coarse lake outline can otherwise erase an entire island at tactical zoom.
+function checkFrontPositions(regions) {
+  const index = new Map(regions.map(feature => [feature.properties.id, feature]))
+  const water = lakeIndex(['lakes', 'regional-lakes'].flatMap(name => read('dist/maps/'+name+'.geojson').features))
+  const anchors = territoryAnchors()
+  const contains = ([outer, ...holes], point) =>
+    ringContains(outer, ...point) && !holes.some(ring => ringContains(ring, ...point))
+  let count = 0
+  for (const country of atlas.countries) for (const region of country.regions) {
+    const anchor = anchors[region.id]
+    const at = anchor ? { longitude: anchor[2], latitude: anchor[3] } : region
+    const area = frontRegion(index.get(region.id), at.longitude, water)
+    const ground = polygons(area.geometry)
+    for (const [bearing, widthKm] of [[0, 5], [36.42, 52], [90, 130], [-122.7, 240]]) {
+      const axis = frontAxis(at, { bearing, widthKm })
+      for (const [along, depth] of [[.02, .04], [.18, .88], [.5, .5], [.66, .25], [.97, .94]]) {
+        const point = onLand(area, axis, { along, depth })
+        assert.ok(point && ground.some(poly => contains(poly, point)) && !area.water.some(poly => contains(poly, point)),
+          `No land position in ${region.id} at ${bearing}° for ${along},${depth}`)
+        count++
+      }
+    }
+  }
+  console.log(`Checked ${count} deployment positions on land in the atlas.`)
+}
+checkFrontPositions(land[1].features)
+
 const overview = overviewGeometry(land)
 const rings = geometry => geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
 function project([lon,lat]) {

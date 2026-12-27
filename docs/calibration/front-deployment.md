@@ -40,6 +40,10 @@ Srovnání s revizí `c4f3052` používá stejná data a stejné výchozí podm�
 
 V novém běhu se součty shodovaly ve všech úsecích. Kontrola vůči polygonům regionů a jezer našla na souši všech 1 447 denních poloh útvarů, 240 souhrnných poloh a 4 428 bodů úseků. Dalších 1 412 záznamů se týkalo teprve přesouvaných posil.
 
+Delší kontrola se stejnými třemi hodnotami `EventSeed` zahrnovala 366 kroků na běh. V 2 083 hlášeních souhlasily součty ve všech 24 170 úsecích. Z 20 025 poloh bylo 19 401 přiřazených útvarům a 624 souhrnných. Všech 18 194 návazných dvojic poloh stejného útvaru mělo stejné označení a přesný odkaz na předchozí bod. Během kontroly došlo třikrát ke změně počtu úseků a 41krát k přechodu mezi vnitřní linií a okrajem regionu.
+
+Samostatná zkouška v `web/verify-tiles.mjs` prověřuje i regiony, kde během těchto běhů nevznikla fronta. Pro každý region ověří 20 zkušebních bodů při různých směrech a šířkách fronty. Kontroluje příslušnost k regionu i vyloučení vodní plochy včetně ostrovů uvnitř jezer.
+
 Pro samostatnou kontrolu souběžných front slouží uměle zahájené zátěžové scénáře. Po sestavení v režimu Release je lze zopakovat z kořene repozitáře.
 
 ```sh
