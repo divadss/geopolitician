@@ -67,9 +67,67 @@ public sealed partial class WorldIntegrationTests
         var light = new TransportFleet(6, 0, 0, 0, 0);
         Assert.True(heavy.Capacity(11000, true) > 0);
         Assert.Equal(0, light.Capacity(11000, true));
-        Assert.Equal(JointLogistics.Combine(heavy, light), JointLogistics.Combine(light, heavy));
-        Assert.Equal(heavy.Capacity(11000, true), JointLogistics.Combine(heavy, light).Capacity(11000, true));
-        Assert.Equal(heavy.Seats + light.Seats, JointLogistics.Combine(heavy, light).Seats);
+        var shortHaul = new AirliftPool(heavy, [new("GBR", light, true)], 0);
+        var longHaul = new AirliftPool(light, [new("GBR", heavy, true)], 0);
+        var leg = new AirLeg(11000, true);
+        Assert.Equal(heavy.Capacity(11000, true), shortHaul.Room(leg));
+        Assert.Equal(shortHaul.Room(leg), longHaul.Room(leg));
+        Assert.Equal(shortHaul.Cost(leg), longHaul.Cost(leg));
+        Assert.Equal(heavy.Seats + light.Seats, shortHaul.Seats);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyTheOwnerOfAnAircraftThatCanFlyTheRouteIsCharged(bool borrowed)
+    {
+        var world = February.Value;
+        var forces = world.Security!.Defense.Where(f => f.CountryId == "GBR")
+            .Select(f => f with { ReturningLift = null }).ToImmutableArray();
+        var heavy = new TransportFleet(0, 0, 3, 0, 1);
+        var shortRange = heavy with { Refuel = 0 };
+        var leg = new AirLeg(11000, true);
+        var registry = new JointLogistics();
+        var pool = new AirliftPool(borrowed ? shortRange : heavy, [new("GBR", borrowed ? heavy : shortRange, true)], 0);
+        var freight = heavy.Capacity(leg.Km, true);
+        Assert.Equal(freight, pool.Room(leg));
+        var flight = new ReturnLift("airport", world.Date.AddDays(5), 0, freight, "departure");
+        var (domestic, paid) = pool.Book(leg, flight, registry);
+        var foreign = registry.Settle(forces).Single().ReturningLift;
+        var actual = borrowed ? Assert.Single(foreign!.Value) : domestic;
+        Assert.Equal(flight with { AircraftSlots = heavy.Seats }, actual);
+        Assert.Equal(borrowed ? heavy.Seats : 0, paid);
+        Assert.Equal(borrowed, domestic == null);
+        Assert.Equal(borrowed, foreign != null);
+        Assert.Equal(0, pool.Room(leg));
+        Assert.Equal(shortRange.Seats, pool.Room(new(1000, false)));
+    }
+
+    [Fact]
+    public void ReturningAircraftAndSupplyCommitmentsLimitSplitBookingsWithoutDoubleCountingPassengers()
+    {
+        var world = February.Value;
+        var forces = world.Security!.Defense.Where(f => f.CountryId == "GBR")
+            .Select(f => f with { ReturningLift = null }).ToImmutableArray();
+        var local = new TransportFleet(1, 0, 0, 0, 0);
+        var borrowed = new TransportFleet(0, 1, 0, 0, 0);
+        var registry = new JointLogistics();
+        var leg = new AirLeg(1000, false);
+        var pool = new AirliftPool(local, [new("GBR", borrowed, true)], local.Seats * 6 - 4);
+        Assert.Equal(4 + borrowed.Seats, pool.Room(leg));
+        pool.ReserveSupply(pool.Rotations - 19);
+        Assert.Equal(19, pool.Room(leg));
+        var movement = new ReturnLift("airport", world.Date.AddDays(3), 19, 0, "departure");
+        var (home, paid) = pool.Book(leg, movement, registry);
+        Assert.Equal(movement with { Seats = 4, AircraftSlots = 4 }, home);
+        var hired = Assert.Single(registry.Settle(forces).Single().ReturningLift!.Value);
+        Assert.Equal(movement with { Seats = 15, AircraftSlots = 15 }, hired);
+        Assert.Equal(15, paid);
+        Assert.Equal(0, pool.Room(leg));
+        var busy = new AirliftPool(borrowed, [new("GBR", local, true)], borrowed.Seats * 6);
+        Assert.Equal(0, busy.Room(new(3000, false)));
+        Assert.True(double.IsPositiveInfinity(busy.Cost(new(3000, true))));
+        Assert.Equal(local.Seats, busy.Room(leg));
     }
 
     [Fact]

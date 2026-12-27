@@ -366,16 +366,14 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var spent = 0d;
         var repatriation = 0d;
         var local = day.Joint.Own(id, Aircraft(force, date, day));
-        var leases = day.Joint.Leases(id);
-        var aircraft = leases.Aggregate(local, (current, lease) => JointLogistics.Combine(current, lease.Aircraft));
-        var foreignSeats = leases.Select(l => l.Aircraft.Seats).ToArray();
-        double Cost(CivilTerminal from, CivilTerminal? to, string? region, bool cargo) =>
-            from.Mode != "airport" ? 1 : aircraft.Cost(_routes != null && (to?.RegionId ?? region) is { } target
+        var aircraft = new AirliftPool(local, day.Joint.Leases(id), returning.Aircraft);
+        AirLeg Flight(CivilTerminal from, CivilTerminal? to, string? region, bool cargo) =>
+            new(from.Mode == "airport" && _routes != null && (to?.RegionId ?? region) is { } target
                 ? AirDistance(from.RegionId, target) : 4500, cargo);
         double FlightCost(OverseasLift lift) =>
             _terminals.TryGetValue(lift.Terminal, out var from) && lift.ReceivingTerminal != null &&
-            _terminals.TryGetValue(lift.ReceivingTerminal, out var to) ? Cost(from, to, null, true) : double.PositiveInfinity;
-        var airSpace = Math.Max(0, aircraft.Seats * 6 - returning.Aircraft);
+            _terminals.TryGetValue(lift.ReceivingTerminal, out var to)
+                ? aircraft.Cost(Flight(from, to, null, true)) : double.PositiveInfinity;
         var forward = ForwardBases(id, day);
         var departures = _ports[id].Concat(forward.Keys.SelectMany(region => _byRegion[region])).ToArray();
         var charter = _ports[id].Where(t => t.Mode == "port" && !t.Caspian && !t.SmallLanding && Origin(t))
@@ -394,12 +392,10 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         // Escort and turnaround constrain the share of civilian shipping
         // available for a sustained supply service through friendly terminals.
         var convoySpace = Math.Max(0, (naval + Math.Min(charter, naval)) * shippingService - occupied);
-        var bridgeLift = new BridgeTransport(airSpace * BridgeTransport.AirPayload, convoySpace * BridgeTransport.SeaPayload, FlightCost);
+        var bridgeLift = new BridgeTransport(aircraft.Rotations * BridgeTransport.AirPayload, convoySpace * BridgeTransport.SeaPayload, FlightCost);
         foreach (var group in groups) bridgeLift.Reserve(group);
         day.Bridges[id] = bridgeLift;
-        airSpace = Math.Max(0, airSpace - (int)Math.Ceiling(bridgeLift.AirReserved / BridgeTransport.AirPayload));
-        var seats = Math.Min(aircraft.Seats, airSpace);
-        int Seats(double cost) => (int)Math.Floor(seats / cost);
+        aircraft.ReserveSupply((int)Math.Ceiling(bridgeLift.AirReserved / BridgeTransport.AirPayload));
         var reserved = (int)Math.Ceiling(bridgeLift.SeaReserved / BridgeTransport.SeaPayload);
         shipping.Book(reserved, portTransfer: true);
         Projection? projection = null;
@@ -435,35 +431,20 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             return Math.Min(shipping.Available, AssaultLift(fleet, protection, shipping.FreeCharter, shippingService,
                 shipping.NavalUsed, c.Site.WorkDays, c.SeaBalance));
         }
-        void Book(CivilTerminal site, CivilTerminal? receiving, int passengers, int freight, int days, double cost)
+        void Book(CivilTerminal site, CivilTerminal? receiving, int passengers, int freight, int days, AirLeg flight)
         {
             if (passengers + freight <= 0) return;
-            int? slots = null;
-            var hiredSlots = 0;
+            var arrival = date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1));
             if (site.Mode == "airport")
             {
-                slots = (int)Math.Ceiling((passengers + freight) * cost);
-                seats = Math.Max(0, seats - slots.Value);
+                var booking = aircraft.Book(flight, new(site.Mode, arrival, passengers, freight, site.Id), day.Joint);
+                if (booking.Domestic != null) returning.Book(booking.Domestic);
+                if (booking.PaidSlots > 0 && policy != null)
+                    spent += booking.PaidSlots * policy.DailyCostMillionsPerThousand / 1000;
+                return;
             }
-            else
-            {
-                hiredSlots = shipping.Book(passengers + freight, portTransfer: receiving?.Mode == "port");
-            }
-            for (var i = 0; i < leases.Count && slots is > 0; i++)
-            {
-                if (foreignSeats[i] <= 0) continue;
-                var lease = leases[i];
-                var hired = Math.Min(slots.Value, foreignSeats[i]);
-                foreignSeats[i] -= hired;
-                slots -= hired;
-                day.Joint.Book(lease.Provider, new("airport", date.AddDays(Math.Min(
-                    DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), 0, 0, site.Id)
-                { AircraftSlots = hired });
-                if (lease.Paid) spent += hired * policy!.DailyCostMillionsPerThousand / 1000;
-                if (slots == 0) return;
-            }
-            returning.Book(new(site.Mode, date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 2 * days + 1)), passengers, freight, site.Id)
-            { AircraftSlots = slots, CharteredSlots = hiredSlots });
+            returning.Book(new(site.Mode, arrival, passengers, freight, site.Id)
+            { CharteredSlots = shipping.Book(passengers + freight, portTransfer: receiving?.Mode == "port") });
         }
 
         bool Origin(CivilTerminal t) => (Controlled(t, id, day) || forward.TryGetValue(t.RegionId, out var host) && Controlled(t, host, day)) &&
@@ -549,13 +530,13 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 lift.ReceivingTerminal is { } lost && gateways.TryGetValue(request.Id, out var diversion) &&
                 (diversion.Terminal.Id != lost || !diversion.Road.SequenceEqual(lift.Onward ?? [])) &&
                 _terminals.TryGetValue(lift.Terminal, out var start) && start.Mode == diversion.Terminal.Mode &&
-                double.IsFinite(Cost(start, diversion.Terminal, null, false)) && day.Available(diversion.Terminal) > 0)
+                (start.Mode != "airport" || aircraft.CanReach(Flight(start, diversion.Terminal, null, false))) && day.Available(diversion.Terminal) > 0)
             {
                 CivilTerminal? dockTo = null;
                 if (lift.Freight is { } freight && _terminals.TryGetValue(freight.Terminal, out var source))
                     dockTo = _byRegion[diversion.Terminal.RegionId].FirstOrDefault(t => t.Mode == source.Mode &&
                         !t.Caspian && Controlled(t, diversion.Host, day) && day.Available(t) > 0 &&
-                        double.IsFinite(Cost(source, t, null, true)));
+                        (source.Mode != "airport" || aircraft.CanReach(Flight(source, t, null, true))));
                 var diverted = Divert(lift, diversion, dockTo, date);
                 if (!ReferenceEquals(diverted, lift))
                 {
@@ -736,15 +717,15 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var space = (int)Math.Min(load - lift.Loaded, allowance);
                 var receiving = lift.ReceivingTerminal == null ? null : _terminals[lift.ReceivingTerminal];
                 var cargoOnly = lift.Loaded >= group.Personnel;
-                var cost = Cost(site, receiving, campaign.Destination, cargoOnly);
+                var flight = Flight(site, receiving, campaign.Destination, cargoOnly);
                 if (site.Mode == "airport" && !cargoOnly) space = Math.Min(space, group.Personnel - lift.Loaded);
-                space = Math.Min(space, site.Mode == "airport" ? Seats(cost) : Sealift(campaign));
+                space = Math.Min(space, site.Mode == "airport" ? aircraft.Room(flight) : Sealift(campaign));
                 if (receiving != null) space = Math.Min(space, day.Available(receiving));
                 var amount = day.Load(site, space, mission.BattleId);
                 if (amount == 0) continue;
                 day.Reserve(receiving, amount, mission.BattleId);
                 var passengers = Math.Min(amount, Math.Max(0, group.Personnel - lift.Loaded));
-                Book(site, receiving, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), cost);
+                Book(site, receiving, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), flight);
                 allowance -= amount;
                 spent += amount * policy!.DailyCostMillionsPerThousand / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
                 lift = lift with { Loaded = lift.Loaded + amount, Terminal = site.Id };
@@ -787,12 +768,12 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 {
                     var receiving = cargo.ReceivingTerminal == null ? null : _terminals.GetValueOrDefault(cargo.ReceivingTerminal);
                     var spare = (int)Math.Min(lift.Cargo - cargo.Loaded, allowance);
-                    var cost = Cost(dock, receiving, campaign.Destination, true);
-                    spare = Math.Min(spare, dock.Mode == "airport" ? Seats(cost) : shipping.Available);
+                    var flight = Flight(dock, receiving, campaign.Destination, true);
+                    spare = Math.Min(spare, dock.Mode == "airport" ? aircraft.Room(flight) : shipping.Available);
                     if (receiving != null) spare = Math.Min(spare, day.Available(receiving));
                     var volume = day.Load(dock, spare, mission.BattleId);
                     day.Reserve(receiving, volume, mission.BattleId);
-                    Book(dock, receiving, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), cost);
+                    Book(dock, receiving, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), flight);
                     spent += volume * policy.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
                     allowance -= volume;
                     cargo = cargo with { Loaded = cargo.Loaded + volume };
@@ -855,7 +836,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (ranked.TryGetValue(key, out var choices)) return choices;
                     return ranked[key] = [.. RankedDepartures(usable.Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
                             t.RegionId != c.Destination && CapacityAt(t) > 0 &&
-                            (t.Mode != "airport" || Seats(Cost(t, gateway.Terminal, null, false)) > 0) &&
+                            (t.Mode != "airport" || aircraft.Room(Flight(t, gateway.Terminal, null, false)) > 0) &&
                             (t.Mode != "port" || fleet > 0 && !t.Caspian)),
                         t => (TravelDays(t, gateway.Terminal, null) + 1000d / CapacityAt(t), 0))];
                 }
@@ -936,9 +917,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     }
                     var bridge = gateways.TryGetValue(c.Id, out var gateway);
                     var receiving = bridge ? gateway.Terminal : c.Operation == "Transit" ? ReceivingSite(c, site.Mode, day) : null;
-                    var flightCost = Cost(site, receiving, c.Destination, false);
+                    var flight = Flight(site, receiving, c.Destination, false);
                     var deckSpace = site.Mode == "port" ? Deck(c, site) : 0;
-                    if ((site.Mode == "airport" ? Seats(flightCost) : Math.Min(Sealift(c), deckSpace)) <= 0 || c.Destination != null && day.Blocked(c.Destination))
+                    if ((site.Mode == "airport" ? aircraft.Room(flight) : Math.Min(Sealift(c), deckSpace)) <= 0 || c.Destination != null && day.Blocked(c.Destination))
                     {
                         Block(c.Destination != null && day.Blocked(c.Destination) ? "Destination closed" :
                             site.Mode == "port" ? "Shipping capacity" : "Aircraft capacity");
@@ -1115,7 +1096,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     }
                     if (site.Mode == "airport")
                     {
-                        var daily = Math.Min(Seats(flightCost), day.Available(site));
+                        var daily = Math.Min(aircraft.Room(flight), day.Available(site));
                         if (receiving != null) daily = Math.Min(daily, day.Available(receiving));
                         count = Math.Min(count, (int)Math.Max(0, daily * (bridge && sentByMode.Count == 0 ? 4L : 8L) - approaching));
                     }
@@ -1133,7 +1114,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     if (bridge)
                     {
                         routeLoad = BridgeTransport.Load(home.Mobility, TravelDays(site, receiving, null), 0) *
-                            Cost(site, receiving, null, true);
+                            (flying ? aircraft.Cost(Flight(site, receiving, null, true)) : 1);
                         count = Math.Min(count, bridgeLift.Room(flying, routeLoad));
                         if (count < 1)
                         {

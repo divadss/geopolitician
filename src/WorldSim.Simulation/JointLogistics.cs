@@ -15,11 +15,6 @@ internal sealed class JointLogistics
     internal static TransportFleet Scale(TransportFleet fleet, double share) =>
         new(fleet.Light * share, fleet.Tactical * share, fleet.Heavy * share, fleet.Oversize * share, fleet.Refuel);
 
-    internal static TransportFleet Combine(TransportFleet own, TransportFleet lease) =>
-        new(own.Light + lease.Light, own.Tactical + lease.Tactical, own.Heavy + lease.Heavy, own.Oversize + lease.Oversize,
-            own.Heavy + own.Oversize == 0 ? lease.Refuel :
-            lease.Heavy + lease.Oversize == 0 ? own.Refuel : Math.Min(own.Refuel, lease.Refuel));
-
     internal void Allocate(OverseasCalendar calendar, MovementDay day, IEnumerable<DisputeState> wars,
         Dictionary<string, DefenseState> forces)
     {
