@@ -112,7 +112,10 @@ public sealed class StationTests
         var posting = lease with { Treaty = "defense" };
         var pact = new DefensePact("defense", "Test", date, false, ["A", "B"], 80, [])
         {
-            Providers = ["A"], Recipients = ["B"], Regions = ["coast", "inland"], ExcludedRegions = ["inland"]
+            Providers = ["A"],
+            Recipients = ["B"],
+            Regions = ["coast", "inland"],
+            ExcludedRegions = ["inland"]
         };
         var port = new Station("port", "A", "coast", "B", MilitaryBranch.Navy, 100, 40, 0,
             .9, "Active", false, 0, 0, 0, 50, []);
