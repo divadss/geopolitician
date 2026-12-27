@@ -60,9 +60,25 @@ internal static partial class PoliticalBallots
         var caretaker = chamber.Caretaker || chamber.ConfidenceLostOn != null;
         var disputes = caretaker ? 0 : details?.Pact.Disputes ?? 0;
         var majorityParty = eligible.FirstOrDefault(id => chamber.Seats[id] >= majority);
+        if (majorityParty != null && requiredLeader != null && requiredLeader != majorityParty)
+            return CabinetOffer.Failed;
+        if (election && !chamber.Provisional && chamber.ConfidenceLostOn != chamber.Election &&
+            Partners(life, chamber, eligible, parties, majorityParty, majority, caretaker, out var pledged) is { } ticket)
+        {
+            if (requiredLeader != null && requiredLeader != ticket[0])
+            {
+                var place = Array.IndexOf(ticket, requiredLeader);
+                if (place < 0) return CabinetOffer.Failed;
+                (ticket[place], ticket[0]) = (ticket[0], ticket[place]);
+            }
+            var continuing = !caretaker && prior != null && prior.Count == ticket.Length && ticket.All(prior.Contains);
+            var prompt = life.System.Method is "Plurality" or "Alternative vote";
+            var days = prompt ? (continuing ? 2 : 5) : (continuing ? 7 : 12) + 2 * ticket.Length +
+                Math.Min(8, disputes * 2) + (int)Math.Round((100 - life.Trust) / 10);
+            return Offer(ticket, null, days, pledged);
+        }
         if (majorityParty != null)
         {
-            if (requiredLeader != null && requiredLeader != majorityParty) return CabinetOffer.Failed;
             var continuity = !caretaker && prior is { Count: 1 } && prior[0] == majorityParty;
             var swiftTransfer = life.System.Method is "Plurality" or "Alternative vote";
             var delay = swiftTransfer ? continuity ? 1 : 3 :

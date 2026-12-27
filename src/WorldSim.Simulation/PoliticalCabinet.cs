@@ -140,7 +140,7 @@ internal sealed partial class PoliticalMonth
                     if (power.Interests is { } interests) score += InterestPolitics.Influence(interests, p, bill);
                     if (bill.Sponsor == p.Id) score += 36;
                     if (bill.Amendment == p.Id) score += 17;
-                    var dissent = Math.Clamp((100 - p.Cohesion) * .002 + Math.Max(0, 16 - Math.Abs(score - 53)) * .008, 0, .35);
+                    var dissent = PoliticalBallots.Dissent(p.Cohesion, score - 53);
                     var fraction = score >= 53 ? 1 - dissent : dissent;
                     var seats = assembly?.Seats.GetValueOrDefault(p.Id) ?? 0;
                     if (seats > 0) yes += division[p.Id] = (int)Math.Round(fraction * seats);

@@ -30,15 +30,16 @@ public sealed record PartySystem(
     IReadOnlyList<CabinetRecord> Cabinets, LegislativeTerm Pact, IReadOnlyList<Commitment> Commitments,
     IReadOnlyDictionary<string, double> Policies)
 {
-    public double Trust(string a, string b)
+    public double Trust(string a, string b) => a == b ? 100 : Relation(a, b)?.Trust ?? 50;
+
+    public PartyTie? Relation(string a, string b)
     {
-        if (a == b) return 100;
         for (var i = 0; i < Relations.Count; i++)
         {
             var link = Relations[i];
-            if (link.A == a && link.B == b || link.A == b && link.B == a) return link.Trust;
+            if (link.A == a && link.B == b || link.A == b && link.B == a) return link;
         }
-        return 50;
+        return null;
     }
 }
 
