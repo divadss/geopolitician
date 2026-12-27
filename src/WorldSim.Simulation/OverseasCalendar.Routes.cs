@@ -84,6 +84,24 @@ internal sealed partial class OverseasCalendar
         return OpenRoad(road, first, country, day, campaign.LandingBattle);
     }
 
+    // A replacement load starts afresh. It may use today's authorised gateway
+    // without diverting an arrived column or rewriting a shipment already at sea.
+    internal OverseasLift? ResupplyRoute(string country, OverseasCampaign campaign, OverseasLift lift,
+        MovementDay day, Gateway? alternative)
+    {
+        if (Reception(country, campaign, lift, day, resupply: true)) return lift;
+        if (!lift.Arrived || alternative is not { HasCapacity: true } via || via.Terminal.Mode != lift.Mode ||
+            !_terminals.TryGetValue(lift.Terminal, out var from) || from.Mode != lift.Mode ||
+            via.Terminal.Id == lift.ReceivingTerminal && via.Road.SequenceEqual(lift.Onward ?? [])) return null;
+        var route = lift with
+        {
+            ReceivingTerminal = via.Terminal.Id,
+            Onward = via.Road.IsEmpty ? null : via.Road,
+            VoyageDays = TravelDays(from, via.Terminal, null) + via.Road.Length
+        };
+        return Reception(country, campaign, route, day, resupply: true) ? route : null;
+    }
+
     // Search backwards from the last legal entry into the battle. Do not cross
     // neutral territory on the way from a friendly port or airport.
     internal IEnumerable<Gateway> Gateways(string country, FormationFront front, MovementDay day)

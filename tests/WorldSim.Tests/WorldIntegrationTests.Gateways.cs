@@ -115,6 +115,67 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReplacementCargoCanChangePortsWithoutMovingLandedTroopsOrExistingShipments()
+    {
+        var governments = February.Value.Countries.ToDictionary(c => c.Id);
+        foreach (var country in Scenario.Countries.Where(c => c.Regions.Length >= 4).Take(2))
+        {
+            var origin = country.Regions[0].Id;
+            var closed = country.Regions[1].Id;
+            var open = country.Regions[2].Id;
+            var front = country.Regions[3].Id;
+            CivilTerminal Port(string region) => new(region, region, "port", region, 0, 0, new(8000, 0, 0));
+            var terminals = new[] { Port(origin), Port(closed), Port(open) };
+            var scenario = Scenario with { CivilTransport = Scenario.CivilTransport! with { Terminals = [.. terminals] } };
+            var calendar = new OverseasCalendar(scenario);
+            var day = new MovementDay(scenario, new([], [], BufferRegions: [closed]), governments, scenario.Start, null, null);
+            var campaign = new OverseasCampaign("sea/front", country.Id, [], [], [])
+            {
+                Operation = "Sealift",
+                StagingRegion = open,
+                LandingBattle = "front",
+                Destination = front
+            };
+            var original = new OverseasLift("port", origin, 0, 1000, 0)
+            {
+                Onward = [closed],
+                ReceivingTerminal = closed,
+                VoyageDays = 30,
+                LandingBattle = "front"
+            };
+            var unit = new ArmyFormation("column", origin, MilitaryBranch.Land, 1000,
+                Mission: new(campaign.Id, front, true, original));
+            var gateway = new OverseasCalendar.Gateway(terminals[2], country.Id, [open, open], 1);
+            OverseasLift? Via(OverseasCalendar.Gateway? candidate) =>
+                calendar.ResupplyRoute(country.Id, campaign, original, day, candidate);
+            Assert.Null(Via(null));
+            Assert.Null(Via(gateway with { HasCapacity = false }));
+            Assert.Null(Via(gateway with { Road = [open, closed] }));
+            var replacement = Assert.IsType<OverseasLift>(Via(gateway));
+            var capacity = new BridgeTransport(0, 20000);
+            day.Bridges[country.Id] = capacity;
+            capacity.Reserve(unit, replacement);
+            var pending = ImmutableArray.CreateBuilder<FreightShipment>();
+            var previous = new FreightShipment(day.Date.AddDays(3), new(1, 0, 0, 0))
+            {
+                Sea = true, Leg = new(origin, closed, day.Date.AddDays(-1), 3, null)
+            };
+            pending.Add(previous);
+            var voyage = CampaignFreight.Voyage([unit], unit.Personnel, capacity);
+            var incoming = CampaignFreight.Dispatch(day, country.Id, [unit], voyage, new(2, 0, 0, 0), pending);
+            Assert.Equal(0, incoming.Tons);
+            Assert.Same(previous, pending[0]);
+            var load = Assert.Single(pending.Skip(1));
+            var leg = Assert.IsType<FreightLeg>(load.Leg);
+            Assert.Equal(open, leg.ReceivingTerminal);
+            Assert.Equal(leg.SailingDays + 2, voyage.Days);
+            Assert.Equal(day.Date.AddDays(voyage.Days), load.Due);
+            Assert.Same(original, unit.Mission!.Lift);
+            Assert.True(DeploymentLogistics.PresentAt(unit, "front", front));
+        }
+    }
+
+    [Fact]
     public void ClosingTheRoadBehindTroopsStillStopsTheFollowingConvoyAndResupply()
     {
         var governments = February.Value.Countries.ToDictionary(c => c.Id);

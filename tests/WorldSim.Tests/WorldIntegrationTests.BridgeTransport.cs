@@ -86,8 +86,8 @@ public sealed partial class WorldIntegrationTests
                 var day = ShoreDay(i);
                 var transport = new BridgeTransport(2000, 2000);
                 day.Bridges["IND"] = transport;
-                transport.Reserve(clear, routeOpen: i != 1);
-                transport.Reserve(cut, routeOpen: i == 2);
+                transport.Reserve(clear, i == 1 ? null : clear.Mission!.Lift);
+                transport.Reserve(cut, i == 2 ? cut.Mission!.Lift : null);
                 transport.Limit(new() { ["coast"] = 40 }, new() { ["coast"] = 2000 },
                     groups.ToLookup(g => g.Mission!.RegionId));
                 var pending = ImmutableArray.CreateBuilder<FreightShipment>();

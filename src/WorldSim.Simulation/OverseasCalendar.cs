@@ -438,12 +438,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         {
             // Once troops are ashore, replacement cargo still needs the
             // entire route, including the port and road behind the column.
-            bool open = group.Mission is not { Lift: { Arrived: true } lift } mission ||
-                Request(mission.BattleId) is not { } campaign ||
-                _terminals.TryGetValue(lift.Terminal, out var dockSite) && Origin(dockSite) &&
-                (lift.Mode == "airport" ? aircraft.Seats > 0 : fleet > 0) &&
-                Reception(id, campaign, lift, day, resupply: true);
-            bridgeLift.Reserve(group, open);
+            if (group.Mission is not { Lift: { Arrived: true } lift } mission || Request(mission.BattleId) is not { } campaign)
+            {
+                bridgeLift.Reserve(group);
+                continue;
+            }
+            var ready = _terminals.TryGetValue(lift.Terminal, out var dockSite) && Origin(dockSite) &&
+                (lift.Mode == "airport" ? aircraft.Seats > 0 : fleet > 0);
+            var route = ready ? ResupplyRoute(id, campaign, lift, day,
+                gateways.TryGetValue(mission.BattleId, out var gateway) ? gateway : null) : null;
+            bridgeLift.Reserve(group, route);
         }
         day.Bridges[id] = bridgeLift;
         aircraft.ReserveSupply((int)Math.Ceiling(bridgeLift.AirReserved / BridgeTransport.AirPayload));
@@ -656,7 +660,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             if (lift.Arrived)
             {
                 var coverage = force.DeploymentSupply?.At(mission.RegionId)?.Coverage ?? 0;
-                var days = SupplyDays(lift, coverage, bridgeLift.RouteOpen(group));
+                var days = SupplyDays(lift, coverage, bridgeLift.SupplyRoute(group) != null);
                 var factor = Sustainment(campaign);
                 if (days != lift.SupplyDays || factor != lift.Sustainment)
                 {
