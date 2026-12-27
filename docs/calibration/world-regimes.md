@@ -32,7 +32,7 @@ Starší uložené hry bez údajů o vládě je získají při první měsíčn�
 - [Powell a Thyne, Global Instances of Coups](https://doi.org/10.1177/0022343310397436), [vydání z 29. 8. 2026](https://jonathanmpowell.com/coups/), [tabulka událostí](https://github.com/datasets/coups/blob/main/data/coups.csv). Pro roky 1982–1999 lze se státy na počáteční mapě spojit 117 ze 118 záznamů. Zásah z roku 1986 v samostatném Jižním Jemenu nepřechází na sjednocený Jemen. V 57 zemích se z těchto záznamů vybírá datum posledního úspěšného převratu a až tři poslední pokusy včetně potlačených. Vliv každého pokusu slábne samostatně osmnáct let. Stejnou paměť aktualizují nová selhání i převzetí moci. Jen úspěšný převrat může posílit vliv důstojnické sítě ve vládě a vyvolat odezvu v sousedních státech. Výchozí záznam nevytvoří novou událost. Srovnávací řada obsahuje i jiné převraty uvnitř státu než čistě vojenské. Autoři vyžadují u úspěšného převratu sedm dní u moci. Hra sleduje převzetí moci v měsíční uzávěrce.
 - [Kontrolní tabulka](regime-benchmark.csv) zahrnuje 170 zemí s plnou řadou 2000–2025 a srovnatelnou počáteční kategorií. Černá Hora a Jižní Súdán na úvodní mapě patří k předchůdcům, Kosovo a Východní Timor mají zvláštní správu. U ostatních chybějících zemí se hodnoty nedopočítávají. Hra při běhu kontrolní tabulku nepoužívá.
 - Převraty a délky mimořádných správ se počítají ve všech zemích, včetně nově vzniklých. Roční změny se porovnávají mezi 1. prosincem jednoho roku a 1. prosincem dalšího roku. Změna o dvě kategorie je jediný přechod. Přechod mezi demokracií a autokracií je podmnožinou těchto změn. Změny, které se během roku zcela vrátí, jsou zachyceny jen v měsíčních událostech.
-- Váhy a pravděpodobnosti jsou modelové parametry. Pro trvání správ slouží jako orientační příklady přechod v Nigeru 2010–2011, v Mali 2012–2013 a rozdílně dlouhá období v Thajsku 2006–2008 a 2014–2019. Trvání se počítá po souvislých měsících stejného typu správy. Puč uvnitř junty proto nemusí znamenat konec vojenského období. Neukončené úseky jsou vykázány zvlášť. U sudého počtu pozorování příkaz uvádí horní prostřední hodnotu.
+- Váhy a pravděpodobnosti jsou modelové parametry. Pro trvání správ slouží jako orientační příklady přechod v Nigeru 2010–2011, v Mali 2012–2013 a rozdílně dlouhá období v Thajsku 2006–2008 a 2014–2019. Trvání se počítá po souvislých měsících stejného typu správy. Puč uvnitř junty proto nemusí znamenat konec vojenského období. Neukončené úseky jsou vykázány zvlášť.
 
 ## Reprodukce měření
 
@@ -46,7 +46,7 @@ dotnet build src/WorldSim.Cli -c Release
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll regime-audit \
   data/scenarios/00-world.json docs/calibration/regime-benchmark.csv 2026 2000 2001 42 2026 2025 > /tmp/regime-audit.jsonl
 python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl \
-  --institutions --recurrence --turnover
+  --institutions --recurrence --turnover --by-country --through 2025
 ```
 
 Skript ověřuje obě tabulky minulosti a nezávislou referenci. Přepínač `--write` slouží k jejich záměrné aktualizaci po kontrole nového vydání. Pro toto měření měl soubor OWID SHA-256 `a7e5f6e29c406c19efece3e1764dee257bd5942b6a5858bfbed193093d9c922e` a soubor převratů `cb41293d2462904f34f8ade02439a6cc17f3ea5ca56b0152adf644606d45c1e2`. Při změně vydání je třeba přezkoumat odlišné řádky.
@@ -61,7 +61,7 @@ Délka mimořádné správy počítá měsíce od prvního pozorování do posle
 
 V první dvojici běhů vyšlo 220 a 211 změn mezi čtyřmi kategoriemi, ale pouze 74 a 61 přechodů mezi demokracií a autokracií. Po zvýšení pravděpodobnosti zvratu nedávných reforem jich naopak bylo 155 a 120. Mediány dokončených přechodných správ se po zkrácení prodlevy před novou ústavou snížily z 38 a 30 měsíců na 17 a 22. První dva běhy také obsahovaly jen 21 a 24 úspěšných převratů a 17 a 14 neúspěšných. Další úprava proto oddělila vliv dřívějších pokusů o převrat od obecné nestability, zvýšila četnost pokusů a snížila šanci na úspěch každého z nich. U nedávných reforem se naopak zmírnil tlak na jejich zvrácení.
 
-### Výsledky poslední verze v letech 2000–2025
+### Dřívější kontrolní dvojice běhů za roky 2000–2025
 
 | Ukazatel | Historická řada | Semeno 2000 | Semeno 2001 |
 | --- | ---: | ---: | ---: |
@@ -105,6 +105,12 @@ Přepínač `--turnover` v `scripts/regime-calibration.py` vyhodnocuje všech 4 
 | Volební demokracie | 1 237 | 73 | 5,90 % | 13,75 % | 3,75 % |
 
 Ve stejné řadě přešlo 29 liberálních demokracií do kategorie volební demokracie a 20 přechodů proběhlo opačným směrem. Proto se zvlášť posuzuje i oslabování kontrolních institucí při zachování voleb. Měsíční míry zahájení programu, jeho délka a vliv předchozích změn jsou parametry simulace. Skutečná kategorie se může změnit i jiným způsobem.
+
+### Jak dlouho země v jednotlivých kategoriích setrvají
+
+Přepínač `--by-country` vypisuje na řádcích `profile` počty prosincových pozorování v každé ze čtyř kategorií, změny kategorie, přechody mezi demokracií a autokracií, návraty po jediném roce a délku nejdelšího souvislého úseku. Do tohoto srovnání vstupují pouze roky 2000 až 2025. Nejdelší úsek končí na hranici pozorovaného období, i když se režim nezměnil. U posloupnosti A, B, A se počítají dvě změny a jeden návrat. U posloupnosti A, B, C se počítají dvě změny bez návratu. Roční rozlišení nezachytí dva převraty mezi stejnými prosincovými pozorováními.
+
+Řádky `distribution` sčítají 4 420 pozorování ze 170 zemí a třídí země podle počtu změn. V historické řadě bylo 637 pozorování uzavřené autokracie, 1 469 volební autokracie, 1 290 volební demokracie a 1 024 liberální demokracie. V 72 zemích se kategorie nezměnila, 35 ji změnilo jednou a 63 opakovaně. Z 231 přechodů jich 28 znamenalo návrat po jediném roce. Tento rozklad pomáhá odhalit, zda se stejný celkový počet změn v modelu soustřeďuje do menší skupiny zemí nebo zda dlouhá stabilita jedné skupiny zakrývá časté změny jinde.
 
 ### Vliv dřívějších převratů
 

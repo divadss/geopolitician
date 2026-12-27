@@ -12,6 +12,7 @@ from datetime import date
 from statistics import median
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 
 LEVELS = ("Closed autocracy", "Electoral autocracy", "Electoral democracy", "Liberal democracy")
@@ -330,23 +331,72 @@ def turnover(levels):
     return counts
 
 
-def show_turnover(prior, observed, audits, reference):
+class CountryProfile(NamedTuple):
+    closed: int
+    restricted: int
+    electoral: int
+    liberal: int
+    changes: int
+    crossings: int
+    returns: int
+    longest: int
+
+
+def country_profile(values):
+    """Count the 26 observed Decembers and the 25 intervals between them."""
+    counts = [0] * len(LEVELS)
+    longest = run = changes = crossings = reversals = 0
+    earlier = previous = None
+    for year in range(2000, 2026):
+        current = values.get(year)
+        if type(current) is not int or current not in range(len(LEVELS)):
+            raise ValueError(f"Missing or invalid regime in {year}")
+        counts[current] += 1
+        if previous is not None and current != previous:
+            changes += 1
+            crossings += current // 2 != previous // 2
+            # A-B-A counts once. A-B-C is a further change, not a reversal.
+            reversals += current == earlier
+            run = 0
+        run += 1
+        longest = max(longest, run)
+        earlier, previous = previous, current
+    return CountryProfile(*counts, changes, crossings, reversals, longest)
+
+
+def show_countries(label, levels):
+    profiles = {code: country_profile(values) for code, values in sorted(levels.items())}
+    if label == "reference":
+        print("profile sample country closedYears restrictedYears electoralYears liberalYears changes crossings",
+              "oneYearReturns longestRun")
+    for code, profile in profiles.items():
+        print("profile", label, code, *profile)
+    if label == "reference":
+        print("distribution sample countries closedYears restrictedYears electoralYears liberalYears changes crossings",
+              "oneYearReturns unchanged changedOnce changedRepeatedly")
+    totals = [sum(column) for column in zip(*profiles.values())]
+    frequency = Counter(min(2, row.changes) for row in profiles.values())
+    print("distribution", label, len(profiles), *totals[:-1], *(frequency[n] for n in range(3)))
+
+
+def comparison_panels(prior, observed, audits, reference):
     panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
-    print("sample from age years closed restricted electoral liberal changesPer100CountryYears")
-
-    def show(label, levels):
-        for (start, group), numbers in sorted(turnover(levels).items()):
-            total = sum(numbers.values())
-            rate = 100 * (total - numbers[start]) / total
-            print(label, start, group, total, *(numbers[to] for to in range(4)), round(rate, 2))
-
     before = {code: prior.get(code, {}) for code in panel}
-    show("reference", {code: before[code] | observed[code] for code in panel})
+    yield "reference", {code: before[code] | observed[code] for code in panel}
     for seed, series in read_series(audits, len(panel), yearly=True):
         if series[0].get("levels", {}).keys() != panel:
             raise ValueError(f"December observations required for {seed}. Rerun regime-audit with the current simulator.")
-        show(seed, {code: before[code] | {row["year"]: row["levels"][code] for row in series[:26]}
-                    for code in panel})
+        yield seed, {code: before[code] | {row["year"]: row["levels"][code] for row in series[:26]}
+                     for code in panel}
+
+
+def show_turnover(label, levels):
+    if label == "reference":
+        print("sample from age years closed restricted electoral liberal changesPer100CountryYears")
+    for (start, group), numbers in sorted(turnover(levels).items()):
+        total = sum(numbers.values())
+        rate = 100 * (total - numbers[start]) / total
+        print(label, start, group, total, *(numbers[to] for to in range(4)), round(rate, 2))
 
 
 def read_series(paths, panel_size, yearly=False, through=None):
@@ -395,7 +445,10 @@ def read_series(paths, panel_size, yearly=False, through=None):
 
 def summaries(paths, reference, through=None):
     panel = list(csv.DictReader(io.StringIO(reference)))
+    codes = {r["country"] for r in panel}
     for seed, row, last in read_series(paths, len(panel), through=through):
+        if "levels" in row and row["levels"].keys() != codes:
+            raise ValueError(f"Different comparison countries for {seed}")
         events = Counter(row["events"])
         durations = row["durations"]
         measures = {key: row[key] for key in ("changes", "countries", "openings", "closures",
@@ -574,6 +627,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
     parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
+    parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
     parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
     parser.add_argument("--through", type=int, help="Common last year of the institutional summary (2025 or later)")
     args = parser.parse_args()
@@ -603,8 +657,12 @@ def main():
         summarize(args.audits, reference, attempts, args.through)
     if args.institutions:
         show_institutions(args.audits, len(reference.splitlines()) - 1, args.through)
-    if args.turnover:
-        show_turnover(prior, observed, args.audits, reference)
+    if args.turnover or args.by_country:
+        for label, levels in comparison_panels(prior, observed, args.audits, reference):
+            if args.turnover:
+                show_turnover(label, levels)
+            if args.by_country:
+                show_countries(label, levels)
     if args.recurrence:
         panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
         show_recurrence(args.coups, prior, observed, args.audits, panel)
