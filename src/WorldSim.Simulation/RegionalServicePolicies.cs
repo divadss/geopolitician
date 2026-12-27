@@ -23,7 +23,9 @@ public sealed class RegionalServicePolicies(Scenario scenario, SecurityDefinitio
         return new(country, region, MilitaryBranch.Land, 1, recovery);
     }
 
-    public IEnumerable<ServiceLossPolicy> Additional(SecurityState state)
+    public IEnumerable<ServiceLossPolicy> Additional(SecurityState state) => Additional(state, null);
+
+    internal IEnumerable<ServiceLossPolicy> Additional(SecurityState state, Dictionary<string, int>? roster)
     {
         if (scenario.Id != "world-2000" || state.BattleUpdates.IsDefaultOrEmpty) yield break;
         var seen = new HashSet<(string, string)>();
@@ -34,7 +36,7 @@ public sealed class RegionalServicePolicies(Scenario scenario, SecurityDefinitio
             {
                 var key = (p.CountryId, day.RegionId);
                 if (p.ActorName != null || _covered.Contains(key) || !seen.Add(key) ||
-                    !state.Defense.Any(f => f.CountryId == p.CountryId)) continue;
+                    !(roster?.ContainsKey(p.CountryId) ?? state.Defense.Any(f => f.CountryId == p.CountryId))) continue;
                 yield return Fallback(p.CountryId, day.RegionId);
             }
         }

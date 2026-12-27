@@ -206,7 +206,9 @@ public sealed partial class WorldIntegrationTests
             var changes = new List<ServiceChange>();
             var events = ImmutableArray.CreateBuilder<WorldEvent>();
             var after = calendar.CountServiceLosses(state, date, events, null, changes, state);
-            var units = ArmyFormations.For(after.Defense.Single().Composition!);
+            var survivors = Assert.Single(after.Defense);
+            var units = ArmyFormations.For(survivors.Composition!);
+            Assert.Equal(units.Sum(g => g.Personnel), survivors.ActivePersonnel);
             Assert.True(units.Single(g => g.Id == trapped.Id).Personnel < trapped.Personnel);
             Assert.Equal(both, units.Single(g => g.Id == guard.Id).Personnel < guard.Personnel);
             var prisoners = after.ServiceRecovery!.Value.Where(r => r.Status == "captive").ToArray();
