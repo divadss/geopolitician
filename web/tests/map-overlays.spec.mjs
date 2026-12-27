@@ -33,14 +33,20 @@ test('transfers replace both outlines while a new state needs only the former pa
     .toEqual({ ids: ['X','Y'], verticals: [0,3] })
   const areas = transfers => holdings(opening, transfers, changedBorders(maps, transfers), r => r)
   const held = areas([{ regionId: 'b', sovereign: 'Y' }])
-  expect(held.regions.get('X')).toEqual(['a'])
-  expect(held.regions.get('Y')).toEqual(['b', 'c'])
+  expect(held.selection('X')).toEqual({ sovereign: 'X', areas: ['a'] })
+  expect(held.selection('Y')).toEqual({ sovereign: 'Y', areas: ['b', 'c'] })
+  expect(held.selection('Z')).toBeUndefined()
   expect(held.labels.get('X').longitude).toBe(.5)
   const absorbed = ['a', 'b'].map(regionId => ({ regionId, sovereign: 'Y' }))
   expect(areas(absorbed).labels.get('X')).toBeUndefined()
   const exchanged = areas([...absorbed, { regionId: 'c', sovereign: 'X' }])
   expect(exchanged.labels.get('X').longitude).toBe(2.5)
   expect(exchanged.labels.get('Y').longitude).toBe(1)
+  const united = areas(['a', 'b', 'c'].map(regionId => ({ regionId, sovereign: 'union' })))
+  const unions = [{ id: 'union', members: ['X', 'Y'] }]
+  for (const id of ['X', 'Y', 'union'])
+    expect(united.selection(id, unions)).toEqual({ sovereign: 'union', areas: ['a', 'b', 'c'] })
+  expect(united.selection('Z', unions)).toBeUndefined()
 })
 
 test('fronts follow only shared land edges between opposing administrations', () => {

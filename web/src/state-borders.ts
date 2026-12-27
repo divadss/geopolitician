@@ -136,7 +136,14 @@ export function holdings(opening: AtlasCountry[], transfers: Transfer[], data: B
     labels.set(country.id, nearest && labelSpan(country.id, interior(nearest), data))
   }
   const regions = new Map([...territory].map(([id, areas]) => [id, areas.map(r => r.id)]))
-  return { regions, labels }
+  // The directory still opens a member's profile after unification.
+  // Only the union has an international outline on the political map.
+  function selection(owner: string, unions?: { id: string; members: string[] }[]) {
+    const sovereign = unions?.find(u => u.members.includes(owner))?.id ?? owner
+    const areas = regions.get(sovereign)
+    if (areas) return { sovereign, areas }
+  }
+  return { selection, labels }
 }
 
 // Historical playback may cross the same boundary change repeatedly.

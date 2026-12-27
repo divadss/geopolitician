@@ -468,16 +468,17 @@ function styleSelection(view: MapLibreMap, owner?: string) {
     if (country) view.setFeatureState({ ...target, id: country }, { outlined: true })
     outlined = country
   }
-  const areas = owner && revised?.regions.get(owner)
+  const selection = owner ? revised?.selection(owner, props.constitution?.federations) : undefined
+  const areas = selection?.areas
   const shade = owner && props.metric === 'none'
   paint('selection-shade', 'fill-opacity', shade && !areas ? .10 : 0)
   paint('countries-selected', 'line-opacity', country && !areas ? 1 : 0)
-  layout('revised-shade', 'visibility', shade && areas ? 'visible' : 'none')
-  if (shade && areas) filterLayer('revised-shade', ['!', ['in', ['get', 'id'], ['literal', areas]]])
+  layout('revised-shade', 'visibility', shade && areas?.length ? 'visible' : 'none')
+  if (shade && areas?.length) filterLayer('revised-shade', ['!', ['in', ['get', 'id'], ['literal', areas]]])
   if (view.getSource('revised-borders')) {
-    layout('revised-selected', 'visibility', country && areas ? 'visible' : 'none')
-    if (country && areas) filterLayer('revised-selected', ['any',
-      ['==', ['get', 'left'], country], ['==', ['get', 'right'], country]])
+    layout('revised-selected', 'visibility', country && areas?.length ? 'visible' : 'none')
+    if (country && selection) filterLayer('revised-selected', ['any',
+      ['==', ['get', 'left'], selection.sovereign], ['==', ['get', 'right'], selection.sovereign]])
   }
   filterLayer('regions-selected', ['==', ['get', 'id'], owner && !country ? props.selected : ''])
   filterLayer('neutral-selected', ['==', ['get', 'id'], owner ? '' : props.selected])
