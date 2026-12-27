@@ -26,6 +26,57 @@ public sealed class StationTests
     }
 
     [Fact]
+    public void MonthlyReviewKeepsCapturedSitesUnavailableUntilControlReturns()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var site = state.Stations!.Sites.First(s => s.Country == s.Host && s.Branch == MilitaryBranch.Land &&
+            s.Permanent > 0 && !state.Stations.Agreements.Any(p => p.Guest == s.Country));
+        var controller = world.Countries.First(c => c.Id != site.Country).Id;
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var day = scenario.Start.AddDays(1);
+        var calendar = new StationCalendar(scenario);
+        Station Read(SecurityState s) => s.Stations!.Sites.Single(x => x.Id == site.Id);
+        var held = calendar.Reconcile(state with
+        {
+            Occupations = [new(site.Region, site.Country, controller, "war", "episode", "battle", day)]
+        }, day);
+        for (var month = 1; month <= 2; month++)
+        {
+            var date = scenario.Start.AddMonths(month);
+            held = calendar.Update(held, countries, date);
+            Assert.Equal("Occupied", Read(held).Status);
+            Assert.Equal(0, Read(held).Permanent + Read(held).Temporary);
+            held = calendar.Reconcile(held, date);
+        }
+        Assert.Single(Read(held).History, h => h.Status == "Occupied");
+        var released = calendar.Reconcile(held with { Occupations = null }, day.AddMonths(2));
+        Assert.Equal("Active", Read(released).Status);
+        Assert.Equal(site.Permanent, Read(released).Permanent);
+        Assert.Equal(site.Permanent, Read(released).History[^1].Personnel);
+    }
+
+    [Fact]
+    public void ClosedFrontStopsWearingDownStationsWhileTheWarContinues()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var site = state.Stations!.Sites.First(s => s.Country == s.Host && s.Permanent > 0);
+        var battle = new BattleState("sector", site.Region, site.Host, scenario.Start, 0, 0, 0, 0, [0]);
+        var war = state.Disputes.First() with { WarSince = scenario.Start, PeaceOn = null };
+        var calendar = new StationCalendar(scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        double Condition(params BattleState[] battles) => calendar.Update(
+            state with { Disputes = [war with { Battles = [.. battles] }] }, countries, scenario.Start.AddMonths(2))
+            .Stations!.Sites.Single(s => s.Id == site.Id).Condition;
+        var closed = battle with { ClosedOn = scenario.Start.AddDays(1) };
+        Assert.Equal(Condition(), Condition(closed));
+        Assert.Equal(.004, Condition(closed) - Condition(closed, battle with { Id = "reopened" }), 8);
+    }
+
+    [Fact]
     public void WithdrawalReconcilesPeopleAndPreservesEarlierPostings()
     {
         var scenario = Load();
