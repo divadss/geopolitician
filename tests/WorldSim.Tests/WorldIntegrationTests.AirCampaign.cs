@@ -8,6 +8,33 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void InterceptionUsesTheFightersThatCanLaunchAndReachTheRaidTogether()
+    {
+        var routes = new FormationRoutes(Scenario, Scenario.Security!.FormationNetwork!);
+        var target = new AirCampaignCalendar.TargetRange(routes, "US-CA", null);
+        static AirCampaignCalendar.FlightPool Wing(string site, int available, double range, bool deck = false) =>
+            new(site, new(EquipmentType.Fighters, available, 50), null, false, deck, available)
+            { WithoutTanker = range };
+        var damaged = Wing("US-CA", 40, 1000);
+        var inland = Wing("US-NV", 8, routes.Distance("US-NV", "US-CA"));
+        var remote = Wing("US-NY", 60, 10);
+        var deck = Wing("US-WA", 20, 10000, deck: true);
+        var runways = new Dictionary<string, int> { ["US-CA"] = 1, ["US-NV"] = 9, ["US-NY"] = 60 };
+        List<AirCampaignCalendar.FlightPool> fighters = [damaged, inland, remote];
+        Assert.Equal(8, AirCampaignCalendar.SelectCover(fighters, runways, target, 12, out var cover));
+        Assert.Same(inland, cover);
+        Assert.Equal(1, AirCampaignCalendar.SelectCover(fighters, runways, target, 1, out cover));
+        Assert.Same(damaged, cover);
+        runways["US-CA"] = 14;
+        Assert.Equal(12, AirCampaignCalendar.SelectCover(fighters, runways, target, 12, out cover));
+        Assert.Same(damaged, cover);
+        Assert.Equal(0, AirCampaignCalendar.SelectCover(fighters, runways, target, 0, out cover));
+        Assert.Null(cover);
+        Assert.Equal(4, AirCampaignCalendar.SelectCover([deck], runways, target, 12, out cover));
+        Assert.Same(deck, cover);
+    }
+
+    [Fact]
     public void FighterEscortsUseOnlyRemainingTankersAndPreferUnassistedFlights()
     {
         static AirCampaignCalendar.FlightPool Wing(int level, int free) =>

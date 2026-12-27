@@ -58,6 +58,28 @@ internal sealed partial class AirCampaignCalendar
         return count;
     }
 
+    // Interceptors need to take off together. A large squadron at a
+    // damaged runway can provide less cover than a smaller one nearby.
+    internal static int SelectCover(List<FlightPool> fighters, Dictionary<string, int> runway,
+        TargetRange target, int limit, out FlightPool? best)
+    {
+        best = null;
+        if (limit <= 0) return 0;
+        var available = 0;
+        foreach (var fighter in fighters)
+        {
+            if (fighter.Free <= available) continue;
+            var capacity = fighter.Deck ? 4 : runway[fighter.Region];
+            var offer = Math.Min(limit, Math.Min(fighter.Free, capacity));
+            if (offer <= 0 || offer < available || offer == available && fighter.Free <= best!.Free ||
+                !target.Possible(fighter.Region, fighter.WithoutTanker) ||
+                target.Distance(fighter.Region) > fighter.WithoutTanker) continue;
+            best = fighter;
+            available = offer;
+        }
+        return available;
+    }
+
     internal static int Escort(Dictionary<string, int> screens, int count, Func<string, double> distance)
     {
         var assigned = 0;
@@ -203,13 +225,9 @@ internal sealed partial class AirCampaignCalendar
                 refuel |= wing.Refuelling < before;
             }
         }
-        FlightPool? cover = null;
-        foreach (var fighter in defender.Bases().Fighters)
-            if (fighter.Free > (cover?.Free ?? 0) && (fighter.Deck || defender.Runway[fighter.Region] > 0) &&
-                targetRange.Possible(fighter.Region, fighter.WithoutTanker) && Distance(fighter.Region) <= fighter.WithoutTanker)
-                cover = fighter;
-        var response = cover == null ? 0 : (int)Math.Min(defender.Stock(date).Sorties,
-            Math.Min(count, Math.Min(cover.Free, cover.Deck ? 4 : defender.Runway[cover.Region])));
+        var fighters = defender.Bases().Fighters;
+        var response = SelectCover(fighters, defender.Runway, targetRange,
+            fighters.Count == 0 ? 0 : (int)Math.Min(count, defender.Stock(date).Sorties), out var cover);
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
             (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1) *
             (defender.Force.Sustainment?.AirCoverage ?? 1));
