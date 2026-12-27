@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { numberFormat } from './format'
 import { equipmentTypeNames } from './equipment'
+import EquipmentIcon from './EquipmentIcon.vue'
+import { isEquipmentSymbol } from './equipment-icons'
 import { t } from './observer/locale'
 import type { BattleDay, FieldFront, EquipmentType } from './api'
 
@@ -105,7 +107,8 @@ const constraints = computed(() => {
           <th>{{ t('Combat ready') }}</th><th>{{ t('Reserve') }}</th><th>{{ t('In repair nationwide') }}</th></tr></thead>
         <tbody>
           <tr v-for="r of stock" :key="r.country + r.role">
-            <th>{{ r.country }} · {{ role(r.role) }}</th><td>{{ amount(r.ready + r.transit + r.reserve) }}</td>
+            <th><EquipmentIcon v-if="isEquipmentSymbol(r.role)" :kind="r.role" compact />{{ r.country }} · {{ role(r.role) }}</th>
+            <td>{{ amount(r.ready + r.transit + r.reserve) }}</td>
             <td>{{ amount(r.transit) }}</td><td>{{ amount(r.ready) }}</td><td>{{ amount(r.reserve) }}</td><td>{{ amount(r.repairs) }}</td>
           </tr>
         </tbody>
@@ -122,7 +125,12 @@ const constraints = computed(() => {
     </table>
     <details>
       <summary>{{ t('Combat effectiveness') }}</summary>
-      <dl><div v-for="(labelText, key) of metrics" :key="key"><dt>{{ t(labelText) }}</dt><dd>{{ pct.format(report[key]) }}</dd></div></dl>
+      <dl>
+        <div v-for="(labelText, key) of metrics" :key="key">
+          <dt><EquipmentIcon v-if="key === 'fpv' || key === 'attackDrones'" :kind="key" compact />{{ t(labelText) }}</dt>
+          <dd>{{ pct.format(report[key]) }}</dd>
+        </div>
+      </dl>
     </details>
     <details>
       <summary>{{ t('Equipment losses') }} · {{ t(log[0]!.on) }} – {{ t(line.on) }}</summary>
@@ -138,7 +146,8 @@ const constraints = computed(() => {
             <th>{{ t('Damaged') }}</th><th>{{ t('Of which breakdowns') }}</th><th>{{ t('Captured equipment') }}</th></tr></thead>
           <tbody>
             <tr v-for="r of stock.filter(x => x.destroyed + x.abandoned + x.damage + x.captured)" :key="r.country + r.role">
-              <th>{{ r.country }} · {{ role(r.role) }}</th><td>{{ r.destroyed }}</td><td>{{ r.abandoned }}</td>
+              <th><EquipmentIcon v-if="isEquipmentSymbol(r.role)" :kind="r.role" compact />{{ r.country }} · {{ role(r.role) }}</th>
+              <td>{{ r.destroyed }}</td><td>{{ r.abandoned }}</td>
               <td>{{ r.damage }}</td><td>{{ r.failures }}</td><td>{{ r.captured }}</td>
             </tr>
           </tbody>

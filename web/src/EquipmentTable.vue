@@ -45,7 +45,7 @@ function toggle(item: InventoryRow) {
         <tr>
           <th v-if="item.span !== 0" scope="row" :rowspan="item.span">
             <span class="equipment-type">
-              <EquipmentIcon :category="item.category" :model="item.model" :type="item.type" />
+              <EquipmentIcon :kind="item.type ?? item.category" :model="item.model" />
               <span>
                 {{ item.model ?? (byGroup && item.type ? equipmentTypeNames[item.type] : equipmentNames[item.category]) }}
                 <small v-if="item.purchased">Purchased</small>
@@ -81,7 +81,7 @@ function toggle(item: InventoryRow) {
       <tr v-if="airDefense && airDefense.systems > 0">
         <th scope="row">
           <span class="equipment-type">
-            <EquipmentIcon category="AirDefense" :model="null" />
+            <EquipmentIcon kind="AirDefense" />
             Air defense systems
           </span>
         </th>
@@ -91,7 +91,7 @@ function toggle(item: InventoryRow) {
       <tr v-if="airDefense && airDefense.missileDefenseSystems > 0">
         <th scope="row">
           <span class="equipment-type">
-            <EquipmentIcon category="AirDefense" :model="null" />
+            <EquipmentIcon kind="MissileDefense" />
             Missile defense systems
           </span>
         </th>
@@ -125,22 +125,9 @@ function toggle(item: InventoryRow) {
   color: var(--muted);
   font-weight: normal;
 }
-.equipment-type svg {
-  flex: none;
-  width: 2rem;
-  height: 1.75rem;
-  padding: .2rem;
-  border-radius: .35rem;
-  background: #29444a;
-  color: #b6e3d3;
-}
 .equipment-inventory thead th:nth-child(2),
 .equipment-score {
   white-space: nowrap;
-}
-.equipment-details .equipment-type svg {
-  width: 1.6rem;
-  height: 1.4rem;
 }
 .equipment-inventory .breakdown { display: block; margin-inline-start: auto; padding: 2px 0; min-height: 28px; text-align: right; }
 .breakdown::before { content: '▸'; margin-inline-end: .3em; }

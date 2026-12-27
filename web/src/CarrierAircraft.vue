@@ -18,7 +18,7 @@ const place = (name: string) => name.startsWith('Sea ') ? t('Sea region ·') + '
 <template>
   <section v-if="activeGroups.length" class="carrier-aviation" aria-label="Carrier aircraft">
     <header>
-      <EquipmentIcon category="Aircraft" :model="null" />
+      <EquipmentIcon kind="Fighters" />
       <strong>Carrier aircraft</strong>
       <span>Fighters · {{ num(aboard + flying) }}</span>
     </header>
@@ -45,7 +45,6 @@ const place = (name: string) => name.startsWith('Sea ') ? t('Sea region ·') + '
 <style scoped>
 .carrier-aviation { margin-block: 12px; padding: 12px; background: var(--raised); border-radius: 9px; font-size: 13px; font-variant-numeric: tabular-nums }
 header, .totals, .ship > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px }
-header svg { width: 26px; height: 24px; color: var(--mint) }
 header span { margin-inline-start: auto; color: var(--mint) }
 .totals { margin-block: 8px; justify-content: space-between }
 .totals b { margin-inline-start: 4px; font-size: 17px }

@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks, worldFrame } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { mergeView } from '../src/live-view.ts'
+import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
+import { equipmentPlate } from '../src/equipment-icons.ts'
 import { territoryAnchors } from '../territory-anchors.mjs'
 
 const tileResponse = name => response => response.ok() && new URL(response.url()).pathname.startsWith('/maps/tiles/' + name + '/')
@@ -976,6 +978,19 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   await expect(page.getByText('Cede to the occupying state · Included in peace agreement')).toBeVisible()
 })
 
+test('equipment categories and subtypes have distinct silhouettes', () => {
+  const kinds = new Set([...Object.keys(equipmentNames), ...Object.keys(equipmentTypeNames), 'AirDefense', 'MissileDefense'])
+  const plates = new Set()
+  for (const kind of kinds) {
+    const plate = equipmentPlate(kind)
+    expect(plate.body).toBeTruthy()
+    expect(plate.brass).toBeTruthy()
+    plates.add(JSON.stringify(plate))
+  }
+  expect(plates.size).toBe(kinds.size)
+  expect(equipmentPlate('LightTanks', 'Unlisted model')).toEqual(equipmentPlate('LightTanks'))
+})
+
 test('hides empty equipment categories, groups and entire inventories', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/armies/ARV/ARV-01*', async route => {
@@ -1044,7 +1059,7 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
     await expect(row.getByRole('cell')).toHaveText([count, level + ' / 100'])
     const icon = row.locator('svg')
     await expect(icon).toBeVisible()
-    icons.add(await icon.locator('path').getAttribute('d'))
+    icons.add(await icon.locator('path').evaluateAll(paths => paths.map(path => path.getAttribute('d')).join(' ')))
   }
   expect(icons.size).toBe(3)
   await expect(inventory.getByRole('rowheader', { name: 'Armored vehicles' })).toBeVisible()
@@ -1064,7 +1079,9 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
   await breakdown.click()
   const aircraft = fleet.getByRole('table', { name: 'Aircraft tech groups' })
   await expect(aircraft.getByRole('columnheader', { name: 'Tech power' })).toBeVisible()
-  await expect(aircraft.getByRole('rowheader', { name: 'Fighters' }).first()).toBeVisible()
+  const fighter = aircraft.getByRole('rowheader', { name: 'Fighters' }).first().locator('svg')
+  await expect(fighter).toBeVisible()
+  await expect(fighter.locator('path').first()).toHaveAttribute('d', equipmentPlate('Fighters').body)
   await breakdown.click()
   await expect(aircraft).toHaveCount(0)
   await expect(fleet.getByText('Estimated', { exact: true })).toHaveCount(0)
