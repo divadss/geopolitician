@@ -235,7 +235,17 @@ internal sealed partial class PoliticalMonth
         for (int i = 0; i < list.Count; i++)
             list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
         if (landscape?.Blocs is { Length: > 0 } alliances) ElectoralAlliances.Endorse(list, Previous, alliances);
-        else if (campaign && system.Threshold > 0) JointLists(list);
+        else
+        {
+            if (country.Assembly?.Map?.Parallel is { Pact: { } pact } map)
+            {
+                var applies = power.CharterAdopted == null && system.Method == "Parallel" &&
+                    system.Act?.Allocation == null && system.Act?.Districts == map.Districts &&
+                    system.Act.ReservedParty == null;
+                ElectoralAlliances.EndorsePair(list, Previous, applies ? pact : null);
+            }
+            if (campaign && system.Threshold > 0) JointLists(list);
+        }
         return list;
     }
 

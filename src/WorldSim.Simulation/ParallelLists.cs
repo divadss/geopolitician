@@ -24,10 +24,7 @@ internal static class ParallelLists
         var candidates = life.Parties.Select((party, index) => (party, index)).Where(x => x.party.Admitted).ToArray();
         var parties = candidates.Select(x => x.party).ToArray();
         var pact = plan.Pact;
-        if (pact != null && (!parties.Any(p => p.Id == pact.Main) || !parties.Any(p => p.Id == pact.Partner) ||
-            (life.PartiesDetail?.Trust(pact.Main, pact.Partner) ?? 50) <= 25 ||
-            PoliticalDirection.Incompatible(parties.First(p => p.Id == pact.Main), parties.First(p => p.Id == pact.Partner))))
-            pact = null;
+        if (pact != null && !ElectoralAlliances.Active(pact, parties, life.PartiesDetail)) pact = null;
         foreach (var block in regions.GroupBy(r => plan.Blocks[r.Id]))
         {
             var lists = new Dictionary<string, double>();

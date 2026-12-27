@@ -7,6 +7,34 @@ internal static class ElectoralAlliances
     internal static bool Allied(PoliticalParty a, PoliticalParty b) =>
         a.Organization?.Bloc is { } bloc && b.Organization?.Bloc == bloc;
 
+    // The local ballot and post-election talks must see the same pact.
+    // Defections, loss of eligibility and policy distance can all end it.
+    internal static bool Active(DistrictPact pact, IReadOnlyList<PoliticalParty> parties, PartySystem? memory)
+    {
+        PoliticalParty? a = null, b = null;
+        for (var i = 0; i < parties.Count; i++)
+        {
+            var p = parties[i];
+            if (!p.Admitted) continue;
+            if (p.Id == pact.Main) a = p;
+            if (p.Id == pact.Partner) b = p;
+        }
+        return a != null && b != null && (memory?.Trust(a.Id, b.Id) ?? 50) > 25 &&
+            a.Program.Distance(b.Program) <= 29 && !PoliticalDirection.Incompatible(a, b);
+    }
+
+    internal static void EndorsePair(List<PoliticalParty> parties, PartySystem? memory, DistrictPact? pact)
+    {
+        var active = pact != null && Active(pact, parties, memory);
+        for (var i = 0; i < parties.Count; i++)
+        {
+            var p = parties[i];
+            var bloc = active && (p.Id == pact!.Main || p.Id == pact.Partner) ? "Joint district candidates" : null;
+            if (p.Organization is { } org && org.Bloc != bloc)
+                parties[i] = p with { Organization = org with { Bloc = bloc } };
+        }
+    }
+
     // Endorse a common district candidate without merging membership, manifestos or list votes.
     internal static void Endorse(List<PoliticalParty> parties, PartySystem? memory, ElectoralBloc[] alliances)
     {
