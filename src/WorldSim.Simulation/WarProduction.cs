@@ -30,9 +30,9 @@ internal static class WarProduction
 
         // Control is clamped after each raid, so both sides need the original
         // chronological order even if they alternated attacks and interceptions.
-        foreach (var raid in state.StrategicHistory ?? [])
+        foreach (var raid in StrategicIncidentCalendar.On(state.StrategicHistory, date))
         {
-            if (raid.Incident.On != date || raid.Mission is not { } mission) continue;
+            if (raid.Mission is not { } mission) continue;
             Add(raid.Incident.CountryId, raid);
             if (mission.Contact.Enemy != raid.Incident.CountryId) Add(mission.Contact.Enemy, raid);
         }

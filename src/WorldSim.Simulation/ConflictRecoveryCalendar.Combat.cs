@@ -399,14 +399,15 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         // Confirmed raid losses are already deducted by AutomaticAirOperations. Account for the crew only.
-        foreach (var raid in (state.StrategicHistory ?? []).Where(r => r.Incident.On == date && r.AirRaid is { Intercepted: > 0 }))
+        foreach (var raid in StrategicIncidentCalendar.On(state.StrategicHistory, date))
         {
-            if (raid.Mission != null) continue;
+            if (raid.Mission != null || raid.AirRaid is not { Intercepted: > 0 } flight) continue;
             var id = raid.Incident.CountryId;
             var force = state.Defense[index[id]];
-            var remaining = raid.AirRaid!.Intercepted;
-            foreach (var loss in (force.AircraftLosses ?? []).Where(l => l.On == date && l.IncidentId == null))
+            var remaining = flight.Intercepted;
+            foreach (var loss in force.AircraftLosses ?? [])
             {
+                if (loss.On != date || loss.IncidentId != null) continue;
                 var count = Math.Min(remaining, loss.Count);
                 claims.Add(new(raid.Incident.DisputeId, id, MilitaryBranch.Air,
                     count * (loss.Type == EquipmentType.Bombers ? 4 : 1), .52, loss.RegionId, Aircraft: count));

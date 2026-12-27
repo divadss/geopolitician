@@ -127,9 +127,17 @@ public sealed partial class WorldIntegrationTests
                 Raid("prior", day.AddDays(-1), "GBR", "FRA", false, 5),
                 Raid("bombers", day, "USA", "GBR", false, 3),
                 Raid("missiles", day, "USA", "GBR", true, 4),
-                Raid("return", day, "GBR", "USA", true, 1)
+                Raid("return", day, "GBR", "USA", true, 1),
+                Raid("later", day.AddDays(2), "FRA", "USA", false, 4)
             ]
         };
+        var window = StrategicIncidentCalendar.On(state.StrategicHistory, day);
+        Assert.Equal(["bombers", "missiles", "return"], window.ToArray().Select(r => r.EventId));
+        Assert.True(StrategicIncidentCalendar.HasFlights(state, day));
+        Assert.False(StrategicIncidentCalendar.HasFlights(state, day.AddDays(1)));
+        Assert.True(StrategicIncidentCalendar.On(null, day).IsEmpty);
+        Assert.True(StrategicIncidentCalendar.On(state.StrategicHistory, day.AddDays(-2)).IsEmpty);
+        Assert.True(StrategicIncidentCalendar.On(state.StrategicHistory, day.AddDays(3)).IsEmpty);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var closed = WarProduction.Close(Scenario, state, day, events);
         foreach (var (id, flights) in new[] { ("USA", 9), ("GBR", 7), ("FRA", 0) })

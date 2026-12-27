@@ -209,7 +209,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             date.DayNumber % 7 == 0 && (state.Occupations is { Length: > 0 } ||
                 state.Disputes.Any(w => WarEffort.Pressure(w) > 0)) ||
             state.Disputes.Any(d => d.PeaceOn == null && d.Campaign is { Engaged.Length: > 0 }) ||
-            state.StrategicHistory?.Any(r => r.Incident.On == date && (r.AirRaid != null || r.MissileFlight != null)) == true))
+            StrategicIncidentCalendar.HasFlights(state, date)))
             state = ResolveCrewLosses(state, previousDay, date, claims, events);
         if (scenario.Id == "world-2000" && date.DayNumber % 7 == 0 &&
             (state.Disputes.Any(w => w.WarSince != null && w.PeaceOn == null) || state.Defense.Any(f => f.Approaches != null)))
