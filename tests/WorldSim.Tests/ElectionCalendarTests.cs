@@ -479,6 +479,20 @@ public sealed class ElectionCalendarTests
     }
 
     [Fact]
+    public void AnActingOfficeholderDoesNotTransferApprovalToAnotherNomineeOnTheTicket()
+    {
+        var date = new DateOnly(2000, 3, 1);
+        var holder = new ExecutiveOfficeholder("Interim", date.AddDays(-20), 0, "A", Acting: true);
+        var cycle = new ExecutiveCycle(holder, date.AddYears(-4), date);
+        ElectionCandidate[] slate = [new("Nominee", "A", "A", 40), new("Rival", "B", "B", 50)];
+        var caretaker = PresidentialBallots.Rank(slate, cycle, 100);
+        Assert.Equal("B", caretaker[0].Candidate.PartyId);
+        Assert.Equal(40, caretaker[1].Votes);
+        var elected = cycle with { Officeholder = holder with { Acting = false, ConsecutiveTerms = 1 } };
+        Assert.Equal("A", PresidentialBallots.Rank(slate, elected, 100)[0].Candidate.PartyId);
+    }
+
+    [Fact]
     public void DemocracyWithoutAnObservedScheduleUsesTheSharedFourYearFallback()
     {
         var catalogPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ScenarioPath())!, "..", "catalogs", "competitive-calendars.json"));
@@ -496,6 +510,7 @@ public sealed class ElectionCalendarTests
             catalog["legislatures"]!.AsObject().Remove("BFA");
             catalog["legislatures"]!.AsObject().Remove("CAN");
             catalog.Remove("assembliesFile");
+            catalog.Remove("additionalAssembliesFile");
             catalog.Remove("presidentialTermsFile");
             catalog.Remove("baselinesFile");
             catalog.Remove("affiliationsFile");
@@ -503,7 +518,7 @@ public sealed class ElectionCalendarTests
             catalog.Remove("constitutionsFile");
             catalog.Remove("authorityFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
-            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
+            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json",
                 "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
                 "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
                 "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",

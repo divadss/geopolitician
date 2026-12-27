@@ -321,8 +321,10 @@ internal static class ExecutiveCalendar
             if (candidates.Length > 0)
                 return candidates.Select(c => c with
                 {
-                    Weight = Math.Max(1, (int)Math.Round(c.Weight * (!incumbent.Acting && c.Name == incumbent.Name &&
-                        (c.Name != null || c.PartyId == incumbent.PartyId) ? 1 + approval : 1)))
+                    // A named candidate already on the ballot can gain or
+                    // lose support while serving in an acting capacity.
+                    Weight = Math.Max(1, (int)Math.Round(c.Weight * (c.Name == incumbent.Name &&
+                        (c.Name != null || !incumbent.Acting && c.PartyId == incumbent.PartyId) ? 1 + approval : 1)))
                 });
         }
         if (definition.Assembly != null && date == definition.ExecutiveElectionLaw!.FirstElection &&

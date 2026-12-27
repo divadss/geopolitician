@@ -40,7 +40,7 @@ internal static class PresidentialBallots
         // elector just because a party supplied more than one nomination.
         return choices.DistinctBy(c => c.PartyId, StringComparer.Ordinal)
             .Select(c => new PresidentialScore(c, c.Weight *
-                (c.PartyId == cycle.Officeholder.PartyId ? (50 + support) / 100 : 1)))
+                (!cycle.Officeholder.Acting && c.PartyId == cycle.Officeholder.PartyId ? (50 + support) / 100 : 1)))
             .OrderByDescending(item => item.Votes)
             .ThenBy(item => item.Candidate.PartyId, StringComparer.Ordinal).ToArray();
     }
