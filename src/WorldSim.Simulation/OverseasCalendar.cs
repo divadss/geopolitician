@@ -93,9 +93,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             .GroupBy(x => x.Item.Campaign!.Id))
         {
             if (!group.Any(x => x.Item.Partners?.Any(m => m.LeftOn == date) == true)) continue;
-            var initiators = group.SelectMany(x => x.Item.Members().Where(m => m.Ally == x.Item.Initiator)
+            var initiators = group.SelectMany(x => x.Item.Members().Where(m => m.On <= date && m.Ally == x.Item.Initiator)
                 .Select(m => m.CountryId).Prepend(x.Item.Initiator!)).Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
-            var defenders = group.SelectMany(x => x.Item.Members().Where(m => m.Ally != x.Item.Initiator)
+            var defenders = group.SelectMany(x => x.Item.Members().Where(m => m.On <= date && m.Ally != x.Item.Initiator)
                 .Select(m => m.CountryId)).Except(initiators).Order(StringComparer.Ordinal).ToImmutableArray();
             foreach (var (i, w) in group)
                 result[i] = w with { Campaign = w.Campaign! with { Initiators = initiators, Allies = defenders } };
@@ -109,7 +109,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         bool Compatible(string a, string b)
         {
             var d = relations.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
-            if (disputes.Any(w => w.Opposes(a, b))) return false;
+            if (disputes.Any(w => w.Opposes(a, b, date))) return false;
             var opening = BilateralDiplomacy.Opening(scenario.Security, a, b);
             var opinion = BilateralDiplomacy.Score(a, b, opening, d, security.DiplomaticRelations);
             return opinion.FromFirst >= 0 && opinion.FromSecond >= 0;
@@ -120,7 +120,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         {
             var attacker = d.Initiator!;
             var defender = attacker == d.SideA ? d.SideB : d.SideA;
-            var members = d.Members().ToArray();
+            var members = d.Members().Where(m => m.On <= date).ToArray();
             var attacking = members.Where(m => m.Ally == attacker).Select(m => m.CountryId).Prepend(attacker).ToArray();
             var existing = result[index].Campaign ?? (Independent(d) ? null : result.FirstOrDefault(other => Eligible(other) && !Independent(other) &&
                 (!SeaLead(attacker) || SeaLead(other.Initiator!)) && other.Campaign is { Destination: null, Operation: null } c &&
@@ -146,7 +146,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         bool NeedsRoster(DisputeState d) => Eligible(d) && (!DeploymentAuthorization.Restricted(d, d.Initiator!) &&
             d.Campaign == null ||
             d.Partners?.Any(m => m.On == date || m.LeftOn == date) == true || d.Councils?.Any(c => c.On == date && c.Activated) == true);
-        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null && (d.Battles.IsEmpty || d.Campaign != null) &&
+        bool Eligible(DisputeState d) => d.WarSince <= date && d.PeaceOn == null && (d.Battles.IsEmpty || d.Campaign != null) &&
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
     }
 
@@ -175,7 +175,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var mode = staging != null ? "Transit" : landing ? "Amphibious" : "Air and naval";
         if (d.Campaign is { } old && old.Destination == battle.RegionId && old.StagingCountry == staging?.Host && old.StagingRegion == staging?.Region &&
             old.Operation == mode) return d;
-        var members = d.Members().ToArray();
+        var members = d.Members().Where(m => m.On <= date).ToArray();
         var campaign = new OverseasCampaign((d.ActiveWarId ?? d.Id) + "/expedition/" + battle.Id + "/" + mode,
             defender, [attacker, .. members.Where(m => m.Ally == attacker).Select(m => m.CountryId)],
             [.. members.Where(m => m.Ally == defender).Select(m => m.CountryId)], [])
@@ -1335,17 +1335,25 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             {
                 if (forces.GetValueOrDefault(id) is not { Composition: { } roster } force ||
                     force.Governance?.CanContinue == false) continue;
-                var present = ArmyFormations.For(roster).Where(g => g.Mission is { } mission && c.Owns(mission.BattleId) &&
-                    g.Mission.Lift is { Arrived: true, LandingBattle: null } && DeploymentLogistics.EffectivePersonnel(g, force) >= 1).ToArray();
-                if (present.Length > 0) available[id] = present.Any(g => g.Mission!.Lift!.Mode == "port") &&
-                    (c.Theatre == null || Fleet(force, date) > 0);
+                var present = false;
+                var seaborne = false;
+                foreach (var groupAtFront in ArmyFormations.For(roster))
+                {
+                    if (groupAtFront.Mission is not { Lift: { Arrived: true, LandingBattle: null } lift } mission ||
+                        !c.Owns(mission.BattleId) || DeploymentLogistics.EffectivePersonnel(groupAtFront, force) < 1) continue;
+                    present = true;
+                    if (lift.Mode != "port") continue;
+                    seaborne = true;
+                    break;
+                }
+                if (present) available[id] = seaborne && Fleet(force, date) > 0;
             }
             var defending = c.Allies.Append(c.Defender).Where(available.ContainsKey).Where(id => !busy.Contains(id)).ToArray();
             var candidates = group.Where(x => x.Item.PeaceOn == null && !WarStrategyCalendar.Paused(x.Item) &&
                 !CeasefireNegotiations.General(x.Item, ceasefires, date) &&
                 !((x.Item.Campaign?.Theatre != null || x.Item.Chronicle?.Strategy?.Accepted == true) && x.Item.Chronicle is { } process &&
                   ConflictEvolution.Approved(process) && CoalitionSettlement.Approved(x.Item))).Select(x => (x.Index,
-                Present: x.Item.Members().Where(p => p.Ally == x.Item.Initiator).Select(p => p.CountryId)
+                Present: x.Item.Members().Where(p => p.On <= date && p.Ally == x.Item.Initiator).Select(p => p.CountryId)
                     .Prepend(x.Item.Initiator!).Where(id => available.ContainsKey(id) && !busy.Contains(id)).ToArray()))
                 .Where(x => x.Present.Length > 0).ToArray();
             // Presence does not imply simultaneous participation by every government.
@@ -1401,13 +1409,16 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var landed = old.LandingBattle != null && d.Battles.Any(b => b.Id == old.LandingBattle && b.Line?.On == date) &&
                     old.Initiators.Any(id => forces[id].Composition?.Formations?.Any(g =>
                         g.Mission?.Lift is { Arrived: true } lift && lift.LandingBattle == old.LandingBattle) == true);
+                // Airlifted troops may join a land action, but do not put their
+                // country's fleet at sea. Only a sortie uses the air mission.
+                if (sea) engaged = [.. engaged.Where(id => available[id])];
                 if (sea && old.MaritimeDays == 0)
                     events.Add(new($"{date:yyyyMMdd}/offshore/{d.ActiveWarId ?? d.Id}", "offshore_contact", date,
                         d.Initiator!, null, "First offshore conflict encounter", "Both sides have completed sea transport.",
                         null, PartnerCountryId: c.Defender));
                 foreach (var id in engaged)
                     if (sea) patrols[id] = patrols.GetValueOrDefault(id) + 1;
-                    else airMissions.Add(id);
+                    else if (air) airMissions.Add(id);
                 active.UnionWith(engaged);
                 occupied.UnionWith(engaged);
                 offshore.UnionWith(engaged);
