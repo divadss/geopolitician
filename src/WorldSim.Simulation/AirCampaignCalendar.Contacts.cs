@@ -206,7 +206,7 @@ internal sealed partial class AirCampaignCalendar
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic, frontRegion);
 
-    private void Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date, Observations contacts)
+    private void Detect(DisputeState war, Wing wing, ReadOnlySpan<Signal> available, DateOnly date, Observations contacts)
     {
         var observer = _observers.GetValueOrDefault(wing.Id, -1);
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);

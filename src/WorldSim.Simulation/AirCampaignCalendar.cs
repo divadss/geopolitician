@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -342,12 +343,22 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             foreach (var id in actors)
                 if (!wings.ContainsKey(id)) wings[id] = Open(forces[id], state, date);
             var reality = new Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), AirContact>();
-            var byEnemy = new Dictionary<string, List<Signal>>(actors.Length);
+            // All observers on one side share a single ordered signal list.
+            // Build it in actor order and let parallel scans borrow it read-only.
+            var views = actors.GroupBy(war.SideOf).Select(side =>
+            {
+                var first = side.First();
+                var enemies = actors.Where(other => war.Opposes(first, other)).ToHashSet();
+                var capacity = actors.Length >= 16 && previous != null ?
+                    (int)((long)previous.Count * enemies.Count / actors.Length) : 0;
+                return (Side: side, Enemies: enemies, Signals: new List<Signal>(capacity));
+            }).ToArray();
+            var incoming = new List<Signal>();
             var areas = new BattleAreas(war);
             var warChannel = RandomEventCalendar.Hash(war.Id);
             foreach (var actor in actors)
             {
-                var signals = byEnemy[actor] = [];
+                incoming.Clear();
                 foreach (var c in Observe(war, forces[actor], date, wings[actor], areas))
                 {
                     if (!_owners.TryGetValue(c.Region, out var owner) || !Valid(c) || blocked.Contains(c.Region) ||
@@ -360,27 +371,25 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                         channels ??= new(previous?.Count ?? 0);
                         channels[identity] = row = previous?.GetValueOrDefault(identity) ?? new uint[_observers.Count];
                     }
-                    signals.Add(SignalFor(c, identity.Key, row, wings[actor], date, areas.FrontRegion(c)));
+                    incoming.Add(SignalFor(c, identity.Key, row, wings[actor], date, areas.FrontRegion(c)));
                 }
+                if (incoming.Count == 0) continue;
+                foreach (var view in views)
+                    if (view.Enemies.Contains(actor)) view.Signals.AddRange(CollectionsMarshal.AsSpan(incoming));
             }
-            // Members of one side see the same ordered set of possible targets.
-            // Detection itself still uses each wing's own intelligence and rolls.
             var hostiles = new Dictionary<string, HashSet<string>>(actors.Length);
-            var signalsByActor = new Dictionary<string, Signal[]>(actors.Length);
+            var signalsByActor = new Dictionary<string, List<Signal>>(actors.Length);
             using var observed = new Reconnaissance(actors.Length);
-            foreach (var side in actors.GroupBy(war.SideOf))
+            foreach (var (side, enemies, signals) in views)
             {
-                var first = side.First();
-                var enemies = actors.Where(other => war.Opposes(first, other)).ToHashSet();
-                var targetsForSide = actors.Where(enemies.Contains).SelectMany(enemy => byEnemy[enemy]).ToArray();
-                observed.Prepare(side, targetsForSide.Length);
+                observed.Prepare(side, signals.Count);
                 foreach (var id in side)
                 {
                     hostiles[id] = enemies;
-                    signalsByActor[id] = targetsForSide;
+                    signalsByActor[id] = signals;
                 }
             }
-            void Scan(string id) => Detect(war, wings[id], signalsByActor[id], date, observed[id]);
+            void Scan(string id) => Detect(war, wings[id], CollectionsMarshal.AsSpan(signalsByActor[id]), date, observed[id]);
             var workers = SecuritySimulation.PlanningWorkers(actors.Length, reality.Count, Environment.ProcessorCount);
             if (workers == 1)
             {
