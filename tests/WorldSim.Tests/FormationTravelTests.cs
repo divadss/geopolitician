@@ -261,6 +261,34 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void ConcurrentSailingTreesKeepSeparateOriginsAfterEviction()
+    {
+        const int count = 260;
+        var cells = Enumerable.Range(0, count).Select(i =>
+            new SeaRegion($"offshore-{i}", i - 130, 0, i - 130.5, -.5, i - 129.5, .5)).ToImmutableArray();
+        var links = Enumerable.Range(1, count - 1).Select(i =>
+            new FormationLink(cells[i - 1].Id, cells[i].Id, true, true, SeaDistanceKm: 150)).ToImmutableArray();
+        var network = new FormationNetwork(links, SeaRegions: cells);
+        var routes = new FormationRoutes(_scenario, network);
+        var shared = new FormationRoutes(_scenario, network);
+        // More origins than fit in the tree cache. Change the destination on
+        // every pass so a saved voyage cannot mask a corrupted predecessor.
+        for (int pass = 0; pass < 3; pass++)
+        {
+            int offset = 76 + 2 * pass;
+            Parallel.For(0, count, start =>
+            {
+                var end = (start + offset) % count;
+                var from = cells[start].Id;
+                var to = cells[end].Id;
+                Assert.Equal(150d * Math.Abs(end - start), routes.SailingDistance(from, to));
+                var middle = cells[(end + start) / 2].Id;
+                Assert.Equal(0, shared.Distance(middle, new SeaPosition(from, to, .5)));
+            });
+        }
+    }
+
+    [Fact]
     public void ObservationChecksTheCurrentSnapshotEvenWhenRegionOrderChanges()
     {
         var regions = new WorldEngine(_scenario).Create().Regions;
