@@ -46,10 +46,12 @@ async function chooseAdditionalSection(scope, name) {
 
 test('finds both directions of opening diplomacy for every country', async ({ page, request }) => {
   const world = '/api/v1/worlds/world-2000'
-  const [snapshot, diplomacy] = await Promise.all([
+  const [snapshot, diplomacy, atlas] = await Promise.all([
     request.get(world + '?date=2000-01-01').then(response => response.json()),
     request.get(world + '/security?territory=CZE&date=2000-01-01').then(response => response.json()),
+    request.get(world + '/security?territory=CZE&date=2000-01-01&view=relationships').then(response => response.json()),
   ])
+  expect(atlas).toEqual({ date: diplomacy.date, revision: diplomacy.revision, countryId: 'CZE', relationships: diplomacy.relationships })
   expect(diplomacy.relationships).toHaveLength(snapshot.countries.length - 1)
   expect(diplomacy.relationships).toContainEqual({ countryId: 'SVK', country: 'Slovakia', towardPartner: 74, fromPartner: 77 })
   expect(diplomacy.relationships).toContainEqual(expect.objectContaining({ countryId: 'NZL' }))
@@ -110,6 +112,53 @@ test('shows local conflict areas and armed organizations in Czech diplomacy', as
   await expect(panel.getByRole('heading', { name: 'Ozbrojené organizace' })).toBeVisible()
   await expect(panel.getByText(/^Hamás ·/)).toBeVisible()
   await expect(panel.getByText(/Kontrola sporného území/).first()).toBeVisible()
+})
+
+test('distinguishes reserves offshore from deployed groups and pages same-day incidents', async ({ page }) => {
+  test.setTimeout(120_000)
+  await useBasemapOnly(page)
+  const overseas = Array.from({ length: 544 }, (_, i) => ({
+    id: 'group/' + i, mode: 'port', personnel: 50, cargo: 10, arrived: true, equipped: true, returning: false,
+    status: { stage: i === 543 ? 'staged' : 'deployed', destination: 'CD-NK', regionId: i === 543 ? null : 'CD-NK' },
+  }))
+  const incidents = Array.from({ length: 25 }, (_, i) => ({
+    id: 'raid/sea #+' + i, on: '2000-01-01', country: 'France', region: 'Distant harbour', underway: i < 24, hits: 0,
+    airRaid: { committed: 1, intercepted: 0, reached: 1 },
+  }))
+  let cursor
+  await page.route('**/world-2000/security?*', async route => {
+    const params = new URL(route.request().url()).searchParams
+    if (params.get('territory') !== 'COD') return route.continue()
+    if (params.get('view') === 'incidents') {
+      cursor = params.get('before')
+      return route.fulfill({ json: { strategicHistory: incidents.slice(24), hasOlderIncidents: false } })
+    }
+    if (params.get('view') !== 'military') return route.continue()
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(), overseas,
+      strategicHistory: incidents.slice(0, 24), hasOlderIncidents: true } })
+  })
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByLabel('Explore country').selectOption('COD')
+  await chooseAdditionalSection(page, 'Military')
+  const list = page.getByRole('region', { name: 'Overseas transport' })
+  await expect(list.locator('section.notice')).toHaveCount(12)
+  await list.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(list).toContainText('2 / 46')
+  await list.getByLabel('Transport stage').selectOption({ label: 'Staged offshore' })
+  await expect(list.locator('section.notice')).toHaveCount(1)
+  await expect(list.locator('section.notice')).toContainText('Staged offshore')
+  await expect(list.locator('section.notice')).not.toContainText('Location')
+  await expect(list.locator('section.notice')).toContainText('Destination')
+  const history = page.getByRole('region', { name: 'Strategic incidents' })
+  await expect(history.getByRole('listitem')).toHaveCount(24)
+  await expect(history).not.toContainText('Distant harbour')
+  await history.getByRole('button', { name: 'Older incidents' }).click()
+  await expect(history).toContainText('Distant harbour')
+  expect(cursor).toBe(incidents[23].id)
+  await history.getByRole('button', { name: 'Latest incidents' }).click()
+  await expect(history.getByRole('listitem')).toHaveCount(24)
 })
 
 test('scopes conflicts to the selection and restores filters after visiting a battle', async ({ page }) => {
@@ -1021,6 +1070,17 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   const openingPolicy = await (await request.get('/api/v1/worlds/m4-laboratory/security?territory=LYD&date=2000-01-01')).json()
   expect(openingPolicy.nuclearAffairs.emergencies).toEqual([])
   expect(openingPolicy.nuclearAffairs.crises).toEqual([])
+  const historyUrl = '/api/v1/worlds/m4-laboratory/security?territory=LYD'
+  const history = await (await request.get(historyUrl)).json()
+  const incidents = await (await request.get(historyUrl + '&view=incidents')).json()
+  expect(incidents.strategicHistory).toEqual([...history.strategicHistory].reverse().slice(0, 24))
+  expect(incidents.hasOlderIncidents).toBe(history.strategicHistory.length > 24)
+  expect(incidents).not.toHaveProperty('defense')
+  const before = encodeURIComponent(incidents.strategicHistory[0].id)
+  const previous = await (await request.get(historyUrl + '&view=incidents&before=' + before)).json()
+  expect(previous.strategicHistory).toEqual([...history.strategicHistory].reverse().slice(1, 25))
+  const opening = await (await request.get(historyUrl + '&view=incidents&date=2000-01-01')).json()
+  expect(opening.strategicHistory).toEqual([...openingPolicy.strategicHistory].reverse())
   await expect(page.getByRole('heading', { name: 'Strategic incidents' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Military', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Strategic incidents' })).toBeVisible()

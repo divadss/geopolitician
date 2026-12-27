@@ -1604,7 +1604,7 @@ export interface RegionalAirDefense {
 
 export interface InterceptionOutcome {
   committed: number; intercepted: number; reached: number; defenseLevel: number
-  engagements: { regionId: string; region: string; source: 'AirDefense' | 'Fighters' | 'MissileDefense';
+  engagements: { regionId: string; region: string; source: 'AirDefense' | 'Fighters' | 'MissileDefense'; shipborne?: boolean;
     defenseTechPower: number; targetTechPower: number; chance: number; attempts: number; shotDown: number }[] | null
 }
 export interface CarrierAirGroup {
@@ -1822,6 +1822,8 @@ export interface SecurityProfile {
   intelligence?: IntelligenceService | null
   defensePacts?: DefensePact[]
   overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean; equipped?: boolean
+    status?: { stage: 'return' | 'approach' | 'loading' | 'inland' | 'landing' | 'transit' | 'staged' | 'deployed'
+      regionId: string | null; destination: string | null } | null
     returning: boolean; defending: boolean; campaign: { defender: string; initiators: string[] } | null }[]
   stations?:Site[]
   stationAgreements?:{host:string; guest:string; region:string; from:string; until:string; basis:string; support:number; feeUsd:number; ended?:string; reason?:string}[]
@@ -1914,7 +1916,9 @@ export interface SecurityProfile {
   aircraftCount?: number | null
   civilBulletins?: { eventId: string; on: string; source: string; region: string | null }[]
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
+    targetCountryId?: string | null; underway?: boolean; hits?: number | null
     airRaid: InterceptionOutcome | null; navalMissile?: boolean; missileFlight: InterceptionOutcome | null }[]
+  hasOlderIncidents?: boolean
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]
   displacement: { originRegionId: string; hostRegionId: string; away: number;
