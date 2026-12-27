@@ -1079,7 +1079,7 @@ internal static class SecurityViews
         }
     }
 
-    private static object IncidentView(StrategicIncidentRecord item, IReadOnlyDictionary<string, string> names,
+    private static object IncidentView(StrategicIncidentRecord item, Dictionary<string, string> names,
         IReadOnlyDictionary<string, RegionDefinition> regions) => new
     {
         item.Incident.Id,
