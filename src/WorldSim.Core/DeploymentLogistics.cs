@@ -15,7 +15,15 @@ public sealed record RegionalDeploymentSupply(string RegionId, int Personnel, do
 }
 
 public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> Regions, double AccruedCost,
-    double LastMonthSpending = 0);
+    double LastMonthSpending = 0)
+{
+    public RegionalDeploymentSupply? At(string region)
+    {
+        foreach (var row in Regions)
+            if (row.RegionId == region) return row;
+        return null;
+    }
+}
 
 public sealed record AssemblyPlan(string Opponent, DateOnly Since, ImmutableArray<string> Sites,
     int Stores, int Equipment, int Ammunition);

@@ -102,6 +102,8 @@ public sealed record FieldFront(DateOnly On, string Phase, double Bearing, doubl
     public TheatreWorks? Works { get; init; }
     [JsonIgnore]
     public bool Unopposed => Phase is "Unopposed" or "Consolidation";
+    public bool FoughtOn(DateOnly date) => On == date && !Unopposed && Left.Engaged > 0 && Right.Engaged > 0 &&
+        Sectors.Any(s => s.Hours > 0);
     public double ControlA => Sectors.Average(s => s.A);
     public double ControlB => Sectors.Average(s => s.B);
     public double Disputed => Math.Max(0, 1 - ControlA - ControlB);

@@ -12,11 +12,12 @@ import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
 import CarrierAircraft from './CarrierAircraft.vue'
-import type { Journey, BattleDay, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
+import type { Journey, BattleTimelineEntry, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import { equipmentNames, equipmentTypeNames, hasAirDefense, visibleEquipment } from './equipment'
 import FieldReport from './FieldReport.vue'
+import BattleFronts from './BattleFronts.vue'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import EquipmentIcon from './EquipmentIcon.vue'
@@ -189,7 +190,7 @@ const noNavy = computed(() => {
 })
 const interceptorLabels = { AirDefense: 'Air defense', Fighters: 'Fighters', MissileDefense: 'Missile defense' } as const
 const battle = shallowRef<BattleDetail>()
-const history = shallowRef<BattleDay[]>([])
+const history = shallowRef<BattleTimelineEntry[]>([])
 const replayDate = ref('')
 const replay = shallowRef<BattleDetail>()
 const comparison = computed(() => (replay.value ?? battle.value)?.battle.latest?.calculation?.equipment
@@ -267,7 +268,7 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
       const base = '/battles/' + encodeURIComponent(props.battleId)
       const [details, days] = await Promise.all([
         request<BattleDetail>(path(base), options),
-        request<BattleDay[]>(path(base + '/history', { limit: String(pageSize) }), options),
+        request<BattleTimelineEntry[]>(path(base + '/history', { limit: String(pageSize), timeline: 'true' }), options),
       ])
       battle.value = details
       const oldest = days.at(-1)?.date
@@ -318,8 +319,8 @@ async function olderDays() {
   through.setUTCDate(through.getUTCDate() - 1)
   loadingOlder.value = true
   try {
-    const days = await request<BattleDay[]>(path('/battles/' + encodeURIComponent(id) + '/history', {
-      through: through.toISOString().slice(0, 10), limit: String(archiveSize),
+    const days = await request<BattleTimelineEntry[]>(path('/battles/' + encodeURIComponent(id) + '/history', {
+      through: through.toISOString().slice(0, 10), limit: String(archiveSize), timeline: 'true',
     }))
     if (props.battleId !== id || props.archiveDate !== date) return
     history.value = [...history.value, ...days]
@@ -460,19 +461,10 @@ async function loadDay(date: string, continuous = false) {
               </tbody>
             </table>
           </details>
-          <details v-if="view.theatre && view.theatre.length > 1" class="security-relation" open>
-            <summary>{{ t('All fronts') }} · {{ view.date }}</summary>
-            <table>
-              <thead><tr><th>{{ t('Region') }}</th><th>{{ t('Status') }}</th><th>{{ t('Disputed') }}</th></tr></thead>
-              <tbody><tr v-for="front in view.theatre" :key="front.id">
-                <th scope="row">{{ localPlace(front.region) }}</th>
-                <td>{{ t(front.status) }}<template v-if="front.phase"> · {{ t(front.phase) }}</template>
-                  <small v-if="front.on && front.on !== view.date"> · {{ front.on }}</small>
-                  <small v-if="!front.closedOn && front.supply != null && front.supply < .2"> · {{ t('Critical shortage') }}</small></td>
-                <td>{{ front.disputed == null ? '–' : percent.format(front.disputed) }}</td>
-              </tr></tbody>
-            </table>
-          </details>
+          <BattleFronts
+            v-if="view.theatre && view.theatre.length > 1" :view="view" :replaying="!!replayDate"
+            @inspect="(id, region) => emit('battle', id, region)"
+          />
           <FieldReport
             v-if="view.battle.latest?.line" :line="view.battle.latest.line"
             :a="localCountry(view.sideA)" :b="localCountry(view.sideB)" :history="history"

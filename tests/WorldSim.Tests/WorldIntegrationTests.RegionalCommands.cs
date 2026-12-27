@@ -252,6 +252,50 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RegionalPartnersWaitForTheLocalOpponentOnEitherSideOfTheWar()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var battle = new BattleState("sector", "IN-PB", "IND", date, 0, 0, 0, 0, [0],
+            LocalParties: new("IND", "PAK"));
+        var war = new DisputeState("war", "", "RUS", "USA", "", "", 0, 0, Scenario.Start,
+            null, null, "", [battle], Initiator: "RUS", Partners: [
+                new("IND", "RUS", "RUS", date, "Joint declaration", true),
+                new("PAK", "USA", "USA", date, "Joint declaration", true)]);
+        ParticipationRequest[] roster = [new(battle.Id, battle.RegionId, "IND", ConflictSide.A, .2, 50),
+            new(battle.Id, battle.RegionId, "PAK", ConflictSide.B, .2, 50)];
+        var forces = world.Security!.Defense.Where(d => d.CountryId is "IND" or "PAK")
+            .ToDictionary(f => f.CountryId, f => f with { AirCampaign = null });
+        bool Waiting(DisputeState w, BattleState b) => SecuritySimulation.AwaitingThreat(w, b, "IND", roster, forces, date);
+        Assert.True(Waiting(war, battle));
+        Assert.True(Waiting(war with { Initiator = "USA" }, battle));
+        Assert.False(Waiting(war, battle with { ActiveDays = 1 }));
+
+        var enemy = forces["PAK"];
+        var march = new FormationMovement(battle.RegionId, date.AddDays(1), "move", MarchPurpose.Deployment);
+        var unit = new ArmyFormation("column", "PK-PB", MilitaryBranch.Land, 50, march,
+            Mission: new(battle.Id, battle.RegionId, false));
+        bool With(ArmyFormation column)
+        {
+            forces["PAK"] = enemy with { Composition = enemy.Composition! with { Formations = [column] } };
+            return Waiting(war, battle);
+        }
+        Assert.False(With(unit));
+        Assert.False(With(unit with { Movement = null, RegionId = battle.RegionId }));
+        Assert.True(With(unit with { Movement = march with { WaitingDays = DeploymentLogistics.ReinforcementHorizon } }));
+        Assert.True(With(unit with { Personnel = 0 }));
+        Assert.True(With(unit with
+        {
+            Movement = null,
+            Mission = new(battle.Id, battle.RegionId, false,
+            new("sea", "port", 0, 50, 5, Returning: true))
+        }));
+        var signal = new AirContact(war.Id, "PAK", StrikeTarget.Column, battle.RegionId, null, date, .7, "ally");
+        forces["IND"] = forces["IND"] with { AirCampaign = new(date, 0, 0, 0, 1, 0, [signal]) };
+        Assert.False(Waiting(war, battle));
+    }
+
+    [Fact]
     public void RegionalCommandReinforcesAnIslandOnlyAfterAnObservedThreat()
     {
         var world = February.Value;
@@ -263,12 +307,27 @@ public sealed partial class WorldIntegrationTests
         var calendar = new OverseasCalendar(Scenario);
         var force = state.Defense.Single(f => f.CountryId == "USA") with { Governance = null };
         var signal = new AirContact("war", "RUS", StrikeTarget.Transport, "GUM", null, world.Date, .7, "ally");
-        FormationFront[] Alerts(AirContact contact) => calendar.IslandAlerts(force with
-        { AirCampaign = new(world.Date, 0, 0, 0, 1, 0, [contact, contact]) }, [war], day).ToArray();
-        Assert.Equal("GUM", Assert.Single(Alerts(signal)).RegionId);
+        FormationFront[] Alerts(AirContact contact, DisputeState? episode = null) => calendar.IslandAlerts(force with
+        { AirCampaign = new(world.Date, 0, 0, 0, 1, 0, [contact, contact]) }, [episode ?? war], day).ToArray();
+        var first = Assert.Single(Alerts(signal));
+        Assert.Equal("GUM", first.RegionId);
         Assert.Empty(Alerts(signal with { Seen = world.Date.AddDays(-8) }));
+        Assert.Empty(Alerts(signal with { Seen = world.Date.AddDays(1) }));
         Assert.Empty(Alerts(signal with { Enemy = "CAN" }));
         Assert.Empty(Alerts(signal with { Quality = .1 }));
+        var partner = new WarPartner("BRA", "RUS", "RUS", world.Date, "Agreement", true);
+        var ally = signal with { Enemy = partner.CountryId };
+        Assert.Single(Alerts(ally, war with { Partners = [partner] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { On = world.Date.AddDays(1) }] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { LeftOn = world.Date }] }));
+        Assert.Empty(Alerts(ally, war with { Partners = [partner with { Ally = "USA" }] }));
+        var beach = new BattleState(first.BattleId, first.RegionId, "USA", Scenario.Start, 0, 1, 0, 0, [0]);
+        Assert.Empty(Alerts(signal, war with { Battles = [beach] }));
+        var regrouping = war with { Battles = [beach with { ClosedOn = world.Date.AddDays(-1) }] };
+        var guard = Assert.Single(Alerts(signal, regrouping));
+        Assert.NotEqual(first.BattleId, guard.BattleId);
+        Assert.Equal(OverseasCalendar.NextShoreKey(regrouping, first.RegionId), guard.BattleId);
+        Assert.Equal(guard.BattleId, Assert.Single(Alerts(signal with { Seen = world.Date.AddDays(-2) }, regrouping)).BattleId);
         Assert.Empty(war.Battles);
     }
 

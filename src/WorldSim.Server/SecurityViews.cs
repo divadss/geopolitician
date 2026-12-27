@@ -217,18 +217,23 @@ internal static class SecurityViews
         var government = run.World.Countries.First(item => item.Id == countryId);
         var airDefense = (scenario.Security?.AirDefenses ?? [])
             .FirstOrDefault(item => item.CountryId == countryId && item.RegionId == regionId);
-        var roster = ArmyFormations.For(composition).Where(item => item.RegionId == regionId && item.Mission?.Lift == null).Select(item => new
+        var formations = ArmyFormations.For(composition);
+        var parents = formations.Where(g => g.DetachmentOf != null).Select(g => g.DetachmentOf!).ToHashSet(StringComparer.Ordinal);
+        var roster = formations.Where(item => item.RegionId == regionId && item.Mission?.Lift == null).Select(item => new
         {
             item.Id,
             item.RegionId,
             item.Branch,
             item.Personnel,
             item.Mobility,
+            item.ServiceType,
             item.Fatigue,
             Resting = item.RestUntil > run.World.Date,
             EquipmentCrew = item.EquipmentPurchaseId is not null,
             Home = LocationName(item.Home),
+            HomeRegionId = item.Home,
             Detachment = item.DetachmentOf is not null,
+            HasDetachments = parents.Contains(item.Id),
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
             Movement = item.Movement is { } move ? new
             {
@@ -1347,24 +1352,35 @@ internal static class SecurityViews
         var runner = worlds.Find(id);
         var (run, cutoff) = BattleView(runner, date);
         if (runner is null || run?.World.Security is not { } security) return Results.NotFound();
-        var regions = runner.Scenario.Countries.SelectMany(country => country.Regions).ToDictionary(row => row.Id, StringComparer.Ordinal);
-        return Results.Ok(security.Disputes.SelectMany(dispute =>
+        var regions = ScenarioIndex.For(runner.Scenario).Regions;
+        var matches = security.Disputes.SelectMany(dispute =>
             Battles(dispute).Where(item => (war is null || war == dispute.Id || war == item.WarId) &&
                 (region is null || region == item.Battle.RegionId) && item.Battle.OpenedOn <= cutoff)
-            .Select(item => new { item.Battle, State = BattleAt(runner, run, item.Battle, cutoff), item.WarId })
-            .Where(item => status is null || status.Equals(item.State.Status, StringComparison.OrdinalIgnoreCase))
+                .Select(item => (item.Battle, item.WarId, War: dispute.Name))).ToArray();
+        var archive = cutoff == run.World.Date ? null :
+            runner.BattleOverviews(run.BranchId, [.. matches.Select(item => item.Battle.Id)], cutoff);
+        return Results.Ok(matches
+            .Select(item => new
+            {
+                item.Battle,
+                Status = archive == null ? item.Battle.Status :
+                    archive.GetValueOrDefault(item.Battle.Id, BattleOverview.Opening).Status,
+                item.WarId,
+                item.War
+            })
+            .Where(item => status is null || status.Equals(item.Status, StringComparison.OrdinalIgnoreCase))
             .Select(item => new
             {
                 item.Battle.Id,
                 item.Battle.RegionId,
                 Name = regions[item.Battle.RegionId].Name,
                 item.WarId,
-                War = dispute.Name,
+                item.War,
                 regions[item.Battle.RegionId].Longitude,
                 regions[item.Battle.RegionId].Latitude,
-                item.State.Status,
+                item.Status,
                 item.Battle.Administrator
-            })));
+            }));
     }
 
     public static IResult Detail(string id, string battleId, DateOnly? date, Worlds worlds)
@@ -1376,32 +1392,47 @@ internal static class SecurityViews
         {
             var (warId, battle) = Battles(dispute).FirstOrDefault(item => item.Battle.Id == battleId && item.Battle.OpenedOn <= cutoff);
             if (battle is null) continue;
-            var countries = runner.Scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
-            var region = runner.Scenario.Countries.SelectMany(country => country.Regions).First(row => row.Id == battle.RegionId);
+            var index = ScenarioIndex.For(runner.Scenario);
+            var countries = index.Countries;
+            var region = index.Regions[battle.RegionId];
             var selected = BattleAt(runner, run, battle, cutoff);
+            var theatre = Battles(dispute).Where(x => x.WarId == warId && x.Battle.OpenedOn <= cutoff)
+                .Select(x => x.Battle).OrderBy(x => x.RegionId, StringComparer.Ordinal).ThenBy(x => x.OpenedOn).ToArray();
+            // Only the selected front needs a full report. Between checkpoints
+            // fetch all other lines together, without reading their inventories.
+            var archive = cutoff == run.World.Date ? null :
+                runner.BattleOverviews(run.BranchId, [.. theatre.Where(x => x.Id != selected.Id).Select(x => x.Id)], cutoff);
             var first = battle.LocalParties?.SideA ?? dispute.SideA;
             var second = battle.LocalParties?.SideB ?? dispute.SideB;
             return Results.Ok(new
             {
                 Date = cutoff,
                 Battle = selected,
-                Theatre = Battles(dispute).Where(x => x.WarId == warId && x.Battle.OpenedOn <= cutoff)
-                    .OrderBy(x => x.Battle.RegionId, StringComparer.Ordinal).ThenBy(x => x.Battle.OpenedOn)
-                    .Select(x =>
+                Theatre = theatre.Select(front =>
                     {
-                        var summary = x.Battle.Id == selected.Id ? selected : BattleAt(runner, run, x.Battle, cutoff);
-                        var line = summary.Latest?.Line;
+                        var overview = archive == null ? BattleOverview.From(front) :
+                            front.Id == selected.Id ? BattleOverview.From(selected.Latest) :
+                            archive.GetValueOrDefault(front.Id, BattleOverview.Opening);
+                        var closed = front.ClosedOn <= cutoff ? front.ClosedOn : null;
+                        var left = front.LocalParties?.SideA ?? dispute.SideA;
+                        var right = front.LocalParties?.SideB ?? dispute.SideB;
                         return new
                         {
-                            summary.Id,
-                            summary.Status,
-                            summary.Score,
-                            summary.ClosedOn,
-                            Region = countries.Values.SelectMany(c => c.Regions).First(r => r.Id == x.Battle.RegionId).Name,
-                            Phase = line?.Phase,
-                            On = line?.On,
-                            Disputed = line?.Disputed,
-                            Supply = line == null || line.Unopposed ? (double?)null : Math.Min(line.Left.Delivery, line.Right.Delivery)
+                            front.Id,
+                            overview.Status,
+                            overview.Score,
+                            ClosedOn = closed,
+                            front.RegionId,
+                            Region = index.Regions[front.RegionId].Name,
+                            SideA = countries[left].Name,
+                            SideB = dispute.DomesticOpposition?.Name ?? countries[right].Name,
+                            SideACountryId = left,
+                            SideBCountryId = dispute.DomesticOpposition == null ? right : null,
+                            InCombat = closed == null && overview.FoughtOn(cutoff),
+                            overview.Phase,
+                            overview.On,
+                            overview.Disputed,
+                            overview.Supply
                         };
                     }).ToArray(),
                 WarId = warId,
@@ -1466,7 +1497,7 @@ internal static class SecurityViews
         };
     }
 
-    public static IResult History(string id, string battleId, DateOnly? date, DateOnly? through, int? limit, Worlds worlds)
+    public static IResult History(string id, string battleId, DateOnly? date, DateOnly? through, int? limit, bool? timeline, Worlds worlds)
     {
         var runner = worlds.Find(id);
         var (run, asOf) = BattleView(runner, date);
@@ -1474,7 +1505,10 @@ internal static class SecurityViews
             !security.Disputes.Any(dispute => Battles(dispute).Any(item => item.Battle.Id == battleId && item.Battle.OpenedOn <= asOf)))
             return Results.NotFound();
         var cutoff = through is { } requested && requested < asOf ? requested : asOf;
-        return Results.Ok(runner.BattleHistory(run.BranchId, battleId, cutoff, Math.Clamp(limit ?? 30, 1, 100)));
+        var count = Math.Clamp(limit ?? 30, 1, 100);
+        return timeline == true
+            ? Results.Ok(runner.BattleTimeline(run.BranchId, battleId, cutoff, count))
+            : Results.Ok(runner.BattleHistory(run.BranchId, battleId, cutoff, count));
     }
 
     private static IEnumerable<(string WarId, BattleState Battle)> Battles(DisputeState dispute) =>
@@ -1492,9 +1526,9 @@ internal static class SecurityViews
 
     private static BattleSummary BattleAt(WorldRunner runner, RunState run, BattleState battle, DateOnly cutoff)
     {
-        var days = runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1);
-        var latest = days.Count == 0 ? null : days[0];
         var snapshot = cutoff == run.World.Date;
+        var days = runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1);
+        var latest = days.Count > 0 ? days[0] : null;
         var closed = battle.ClosedOn <= cutoff ? battle.ClosedOn : null;
         var status = snapshot ? battle.Status : latest?.Status ?? "Active";
         var score = snapshot ? battle.Score : latest?.Score ?? 0;

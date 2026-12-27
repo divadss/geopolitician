@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
@@ -350,6 +351,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var administration = (state.Occupations ?? []).ToLookup(o => o.Controller);
         static IEnumerable<string> Participants(DisputeState war) => war.Members().Select(p => p.CountryId)
             .Append(war.SideA).Append(war.SideB);
+        var campaigns = _field == null ? null : GroundCampaign.Current(state.Disputes, date.AddDays(-1));
+        var contested = state.Disputes.Where(w => w.PeaceOn == null).SelectMany(w => w.Battles)
+            .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet(StringComparer.Ordinal);
+        var survival = state.Disputes.Where(w => w.PeaceOn == null)
+            .SelectMany(w => w.Chronicle?.Strategy?.Members ?? [])
+            .Where(m => m.Left == null && m.Primary.Priority >= 96).Select(m => m.Country).ToHashSet(StringComparer.Ordinal);
         var conversion = state.Disputes.Where(w => w.PeaceOn == null && !WarStrategyCalendar.Paused(w))
             .SelectMany(w => w.Chronicle?.Strategy?.Members ?? []).Where(m => m.Left == null)
             .GroupBy(m => m.Country).ToDictionary(g => g.Key, g => g.Max(m => m.WarEconomy));
@@ -436,21 +443,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 input.BranchAssignments is not { Length: > 0 } && item.Composition != null &&
                 MilitaryAccounting.StaffReview(item.Composition, month) is { } assignment)
                 input = input with { BranchAssignments = [assignment] };
-            var existential = state.Disputes.Any(w => w.PeaceOn == null &&
-                w.Chronicle?.Strategy?.Members.Any(m => m.Country == item.CountryId && m.Left == null && m.Primary.Priority >= 96) == true);
-            var campaignDays = _field == null || item.ActiveDaysThisMonth == 0 ? 0 :
-                state.Disputes.Where(w => w.PeaceOn == null && w.WarSince != null && (w.Initiator != null || WarEffort.InheritedFront(w)) &&
-                    w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null && b.Line is { LimitedTheatre: false } &&
-                        (b.LocalParties == null ? w.Involves(item.CountryId) :
-                            b.LocalParties.SideA == item.CountryId || b.LocalParties.SideB == item.CountryId)))
-                    .Select(w => w.Chronicle?.FrontDays ?? 0).DefaultIfEmpty().Max();
-            var targets = campaignDays == 0 ? [] : state.Disputes.Where(w => w.PeaceOn == null && w.Involves(item.CountryId))
-                .SelectMany(w => w.Battles).Where(b => b.ClosedOn == null && b.CeasefireUntil == null && b.ActiveDays > 0)
-                .Select(b => b.RegionId).Distinct().ToArray();
+            var existential = survival.Contains(item.CountryId);
+            var campaign = item.ActiveDaysThisMonth == 0 ? null : campaigns?.GetValueOrDefault(item.CountryId);
+            var campaignDays = campaign?.Days ?? 0;
+            var targets = campaign?.Regions ?? Enumerable.Empty<string>();
             var depots = campaignDays == 0 && item.MobilizedPersonnel == 0 ? [] : country.Regions
                 .Where(r => controllers.GetValueOrDefault(r.Id, country.Id) == country.Id &&
-                    !(state.BufferRegions ?? []).Contains(r.Id) && !state.Disputes.Any(w =>
-                        w.PeaceOn == null && w.Battles.Any(b => b.RegionId == r.Id && b.ClosedOn == null)))
+                    !(state.BufferRegions ?? []).Contains(r.Id) && !contested.Contains(r.Id))
                 .ToArray();
             var expeditionOnly = expeditions.Contains(item.CountryId) &&
                 !state.Occupations.GetValueOrDefault([]).Any(o => o.Sovereign == item.CountryId);
@@ -460,13 +459,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             int? equipped = null;
             if (scenario.GlobalCalibration && campaignDays >= 30 && item.Composition != null)
             {
+                static double Ready(EquipmentInventoryEntry e) => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0;
                 var ready = EquipmentRoster.DetailedAt(definition, item.CountryId, month, item)
                     .Concat(EquipmentRoster.PurchasesAt(item, month)).Where(e =>
                         e.Category is EquipmentCategory.Artillery or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Tanks)
-                    .Sum(e => (double)(e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0));
+                    .Sum(Ready);
                 // Light infantry can train with basic equipment. Each ready heavy system
                 // can support one additional squad in the monthly training rotation.
-                equipped = (int)Math.Min(int.MaxValue, ready * 10 + (item.ActivePersonnel ?? 0) * .015);
+                equipped = (int)Math.Min(int.MaxValue, ready * CampaignModel.SquadSize + (item.ActivePersonnel ?? 0) * .015);
             }
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
                 _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,
@@ -812,7 +812,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 defense.GetValueOrDefault(plan.State.SideA)?.Governance?.CanContinue != false &&
                 (plan.State.DomesticOpposition is not null || governments[plan.State.SideB].Institutions?.HasState != false &&
                     defense.GetValueOrDefault(plan.State.SideB)?.Governance?.CanContinue != false)).Select(item => (plan, item))).ToArray();
-            var requests = new FormationFront[jobs.Length][];
+            var requests = new ArraySegment<FormationFront>[jobs.Length];
             var regionalRosters = new ParticipationRequest[jobs.Length][];
             void Prepare(int index)
             {
@@ -825,18 +825,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 // stays at home. An approved front waiting only for contact
                 // still has an active plan, even if yesterday was quiet.
                 var pendingMandate = !item.Active && item.Battle is { LocalParties: not null, ActiveDays: 0 };
-                // Keep the sovereign's own guard. A dormant front label alone is
-                // insufficient to draw every treaty partner across the ocean.
-                var waiting = item.Battle.ActiveDays == 0 && plan.State.Initiator != null &&
-                    plan.State.DomesticOpposition == null && plan.State.Opposes(control, plan.State.Initiator) &&
-                    !participants.Any(p => plan.State.Opposes(p.CountryId, control) &&
-                        defense.GetValueOrDefault(p.CountryId)?.Composition?.Formations?.Any(g =>
-                            g.Branch == MilitaryBranch.Land && g.Mission is { } mission &&
-                            (mission.Lift?.LandingBattle ?? mission.BattleId) == item.Battle.Id &&
-                            mission.Lift?.Returning != true) == true) &&
-                    defense.GetValueOrDefault(control)?.AirCampaign?.Contacts.Any(c => c.War == plan.State.Id &&
-                        c.Region == item.Battle.RegionId && c.Quality >= .35 && date.DayNumber - c.Seen.DayNumber <= 7 &&
-                        c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing) != true;
+                var waiting = AwaitingThreat(plan.State, item.Battle, control, participants, defense, date);
                 // Control and the first opponent depend on the complete
                 // roster, including participants filtered out of dispatch.
                 var firstA = participants.FirstOrDefault(p => p.Side == ConflictSide.A).CountryId;
@@ -865,12 +854,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var naval = item.Front.IncludesNavalEquipment || _field != null && _coastal.Contains(item.Battle.RegionId);
                 var effort = WarEffort.Pressure(plan.State);
                 double momentum = 0;
-                var entries = new FormationFront[participants.Length];
+                var entries = requests[index].AsSpan();
                 var count = 0;
                 foreach (var p in participants)
                 {
                     if (defense.GetValueOrDefault(p.CountryId)?.Governance?.CanContinue == false ||
-                        p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control))) continue;
+                        p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control, date))) continue;
                     if (count == 0) momentum = report?.Sectors.Average(s => s.Momentum) ?? 0;
                     var left = p.Side == ConflictSide.A;
                     var principal = p.CountryId == (left
@@ -889,27 +878,43 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         Flank: p.Side, Principal: principal,
                         Retreat: (left ? -1 : 1) * momentum);
                 }
-                if (count != entries.Length) Array.Resize(ref entries, count);
-                requests[index] = entries;
+                requests[index] = requests[index][..count];
             }
-            // Read only the opening snapshot. Commit requests in dispute and battle
-            // order so competing assignments never depend on worker scheduling.
-            var requestWorkers = PlanningWorkers(jobs.Length, plans.Length, Environment.ProcessorCount);
-            if (requestWorkers > 1)
-                Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
-            else for (int i = 0; i < jobs.Length; i++) Prepare(i);
             var regionalLosses = _transport?.RegionalLosses(state);
             var planned = state with { Disputes = [.. plans.Select(plan => plan.State)], Defense = forces };
-            traffic = new(scenario, planned, governments, date, civil, regionalLosses);
-            _field?.ConcentrateSupport(requests, row =>
+            Dictionary<string, FormationFront[]> fronts;
+            // Each worker owns a disjoint slice. Consume the rows in battle order
+            // and keep only the national plans after returning the scratch space.
+            var room = jobs.Sum(job => ParticipationCalendar.RequestCapacity(job.item.Front));
+            var buffer = ArrayPool<FormationFront>.Shared.Rent(room);
+            try
             {
-                var (plan, item) = jobs[row];
-                var standing = item.Battle.LocalParties == null
-                    ? _disputes[plan.State.Id].Fronts.FirstOrDefault(f => f.RegionId == item.Battle.RegionId)?.Coalition
-                    : null;
-                return (plan.State, item.Battle, standing);
-            }, defense, traffic, _overseas);
-            var fronts = ReliefPlanning.Request(requests, defense, state, date);
+                var offset = 0;
+                for (var i = 0; i < jobs.Length; i++)
+                {
+                    var size = ParticipationCalendar.RequestCapacity(jobs[i].item.Front);
+                    requests[i] = new(buffer, offset, size);
+                    offset += size;
+                }
+                var requestWorkers = PlanningWorkers(jobs.Length, plans.Length, Environment.ProcessorCount);
+                if (requestWorkers > 1)
+                    Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
+                else for (int i = 0; i < jobs.Length; i++) Prepare(i);
+                traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+                _field?.ConcentrateSupport(requests, row =>
+                {
+                    var (plan, item) = jobs[row];
+                    var standing = item.Battle.LocalParties == null
+                        ? _disputes[plan.State.Id].Fronts.FirstOrDefault(f => f.RegionId == item.Battle.RegionId)?.Coalition
+                        : null;
+                    return (plan.State, item.Battle, standing);
+                }, defense, traffic, _overseas);
+                fronts = ReliefPlanning.Request(requests, defense, state, date);
+            }
+            finally
+            {
+                ArrayPool<FormationFront>.Shared.Return(buffer, clearArray: true);
+            }
             traffic.Fronts = fronts.Values.SelectMany(g => g).ToLookup(f => f.BattleId,
                 f => (f.CountryId, f.Flank, f.AidRequested));
             var staging = Preparations(planned, traffic);
@@ -921,13 +926,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 .Append(w.SideA).Append(w.SideB).Concat(w.Campaign?.Initiators ?? [])
                 .Concat(w.Campaign?.Allies ?? []).Distinct().Select(id => (id, w))).ToLookup(x => x.id, x => x.w);
             var proposed = new ForceBudget?[forces.Length];
+            var reviewIndex = scenario.Id == "world-2000" && activeWars.Length > 0
+                ? new ForcePlanning.ReviewIndex(activeWars, defense) : null;
             var layouts = new RegionalOperations.Layouts();
             void Propose(int i)
             {
                 var force = forces[i];
                 var id = force.CountryId;
                 var wars = scenario.Id == "world-2000" ? warsByCountry[id].ToArray() : [];
-                if (ForcePlanning.Review(force, wars, fronts.GetValueOrDefault(id) ?? [], defense, date, regionalOperations, layouts) is not { } plan) return;
+                if (ForcePlanning.Review(force, wars, fronts.GetValueOrDefault(id) ?? [], defense, date,
+                    regionalOperations, layouts, reviewIndex) is not { } plan) return;
                 if (_defense[id].Logistics is { } transport)
                     plan = plan with { MovementCapacity = DeploymentLogistics.MovementLimit(force with { Deployment = plan }, transport, date) };
                 proposed[i] = plan;
@@ -1027,9 +1035,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var allocated = ParticipationCalendar.Allocate(combatRequests.Select(p =>
                 defense.GetValueOrDefault(p.CountryId) is { Deployment: not null } f ?
                     p with { Commitment = ForcePlanning.Share(f, p.BattleId, p.Commitment, traffic) } : p), defense, landOnly: _field != null);
+        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
         if (_field != null && traffic != null)
         {
-            FieldOperations.PlanFreight(definition, allocated, defense, traffic);
+            FieldOperations.PlanFreight(definition, allocated, defense, traffic, inventory);
             _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
                 .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
         }
@@ -1037,7 +1046,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         // Freeze ordnance and participants before any front draws on shared supplies.
         // Workers write to their own slots. Effects are always applied in plan order.
         var engagements = plans.SelectMany(p => p.Battles).Where(b => b.Active && b.Reason != null).ToArray();
-        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
         var prepared = new PreparedBattle[engagements.Length];
         int contestedBattles = 0, participantsInCombat = 0;
         for (var index = 0; index < engagements.Length; index++)
@@ -1050,14 +1058,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 participantsInCombat += members.Length;
             }
         }
-        var equipmentCountries = prepared.SelectMany(item => item.Members).Select(m => m.CountryId).Distinct().ToArray();
+        var equipmentCountries = prepared.SelectMany(item => item.Members).Select(m => m.CountryId)
+            .Distinct().Where(id => !inventory.ContainsKey(id)).ToArray();
         var gearRows = new EquipmentInventoryEntry[equipmentCountries.Length][];
         void Equip(int i)
         {
             var country = equipmentCountries[i];
             var force = defense.GetValueOrDefault(country);
-            gearRows[i] = [.. EquipmentRoster.DetailedAt(definition, country, date, force),
-                .. EquipmentRoster.PurchasesAt(force, date)];
+            gearRows[i] = FieldOperations.WithPurchases(EquipmentRoster.DetailedAt(definition, country, date, force), force, date);
         }
         int inventoryWorkers = PlanningWorkers(equipmentCountries.Length, participantsInCombat, Environment.ProcessorCount);
         if (inventoryWorkers > 1)
@@ -1083,6 +1091,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         for (var index = 0; index < prepared.Length; index++) calculations.Add(engagements[index], prepared[index]);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
+        if (traffic?.OpeningStores is { } stocks) forces = FieldOperations.SettleOpening(forces, stocks, updates);
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
@@ -1454,6 +1463,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var defence = !authorized && consent && dynamic && review && authority && continuing &&
                 home == battle.Administrator &&
                 WarEffort.DefensiveRenewal(dispute, battle, mandateA, mandateB, date);
+            if (review && !wantsPeace && !strategicPause && VacatedLanding(dispute, battle, home, defense, security, date))
+            {
+                const string reason = "Landing withdrawn";
+                battles.Add(new(battle with { ClosedOn = date, Outcome = reason, Suspended = false }, front, false, reason));
+                continue;
+            }
             // Do not reserve a coalition crossing indefinitely for a deployment
             // that never arrived and can no longer be authorized.
             if (!wantsPeace && local != null && review && !authorized && !strategicPause &&

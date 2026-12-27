@@ -163,7 +163,7 @@ internal sealed partial class ConflictRecoveryCalendar
         {
             if (b.Line is not { IslandFront: true, Unopposed: false, Left.Ships: 0, Right.Ships: 0 } line ||
                 line.On != date || !line.Sectors.Any(s => s.Hours > 0) || b.Suspended) continue;
-            bool Present(string id) => EscortedStrength(force(id), b.Id) > 0 && OverseasCalendar.Fleet(force(id)) > 0;
+            bool Present(string id) => EscortedStrength(force(id), b.Id) > 0 && OverseasCalendar.Fleet(force(id), date) > 0;
             if (!Present(war.SideA) || !Present(war.SideB)) continue;
             var other = war.Initiator == war.SideA ? war.SideB : war.SideA;
             return new(b.Id, other, [war.Initiator], [], [war.SideA, war.SideB], 1)
@@ -177,6 +177,7 @@ internal sealed partial class ConflictRecoveryCalendar
     {
         var defense = state.Defense.ToBuilder();
         var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
+        IReadOnlyDictionary<string, string>? airfieldControl = null;
         var modified = false;
         // Field inventory already debited ships supporting coastal fronts. Assign only
         // today's losses, once per nation, before resolving independent offshore hits.
@@ -225,7 +226,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 if (!sea || campaign.Theatre == null || f.Composition == null) return mandate;
                 var deployed = ArmyFormations.For(f.Composition).Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                     g.Mission.Lift is { Mode: "port", Arrived: true }).Sum(g => g.Personnel);
-                return mandate * Math.Clamp(.25 + deployed / Math.Max(1, 600 * OverseasCalendar.Fleet(f)), .25, 1.5);
+                return mandate * Math.Clamp(.25 + deployed / Math.Max(1, 600 * OverseasCalendar.Fleet(f, date)), .25, 1.5);
             }
             // Patrol/support hulls have some exposure but do not project the same strength.
             var powers = new Dictionary<string, (double Hulls, double Power)>();
@@ -233,7 +234,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 foreach (var id in campaign.Engaged)
                 {
                     var navy = defense[index[id]];
-                    if (OverseasCalendar.Fleet(navy) <= 0 || campaign.Theatre != null &&
+                    if (OverseasCalendar.Fleet(navy, date) <= 0 || campaign.Theatre != null &&
                         !ArmyFormations.For(navy.Composition!).Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                             g.Mission.Lift is { Mode: "port", Arrived: true, LandingBattle: null })) continue;
                     var (hulls, power) = SurfaceStrength(navy, date);
@@ -247,7 +248,8 @@ internal sealed partial class ConflictRecoveryCalendar
             if (!sea)
                 foreach (var id in campaign.Engaged)
                     if (ExpeditionAir.Prepare(definition, _patrolRoutes, defense[index[id]], date,
-                        campaign.Destination ?? campaign.Theatre?.Coast) is { } flight) flights[id] = flight;
+                        campaign.Destination ?? campaign.Theatre?.Coast, airfieldControl ??= ArmyFormations.Controllers(state),
+                        security: state) is { } flight) flights[id] = flight;
             var offensive = powers.Where(p => Attacking(p.Key)).Sum(p => p.Value.Power);
             var defensive = powers.Where(p => !Attacking(p.Key)).Sum(p => p.Value.Power);
             foreach (var country in campaign.Engaged)
@@ -397,14 +399,15 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         // Confirmed raid losses are already deducted by AutomaticAirOperations. Account for the crew only.
-        foreach (var raid in (state.StrategicHistory ?? []).Where(r => r.Incident.On == date && r.AirRaid is { Intercepted: > 0 }))
+        foreach (var raid in StrategicIncidentCalendar.On(state.StrategicHistory, date))
         {
-            if (raid.Mission != null) continue;
+            if (raid.Mission != null || raid.AirRaid is not { Intercepted: > 0 } flight) continue;
             var id = raid.Incident.CountryId;
             var force = state.Defense[index[id]];
-            var remaining = raid.AirRaid!.Intercepted;
-            foreach (var loss in (force.AircraftLosses ?? []).Where(l => l.On == date && l.IncidentId == null))
+            var remaining = flight.Intercepted;
+            foreach (var loss in force.AircraftLosses ?? [])
             {
+                if (loss.On != date || loss.IncidentId != null) continue;
                 var count = Math.Min(remaining, loss.Count);
                 claims.Add(new(raid.Incident.DisputeId, id, MilitaryBranch.Air,
                     count * (loss.Type == EquipmentType.Bombers ? 4 : 1), .52, loss.RegionId, Aircraft: count));
@@ -413,6 +416,6 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         state = modified ? state with { Defense = defense.ToImmutable() } : state;
-        return MissionLosses(BaseAndFieldLosses(LostBases(state, date, claims), date, claims), date, claims);
+        return MissionLosses(BaseAndFieldLosses(state, date, claims), date, claims);
     }
 }

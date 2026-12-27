@@ -124,24 +124,30 @@ internal sealed partial class ConflictRecoveryCalendar
         var wars = state.Disputes.ToBuilder();
         var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
         var struck = new Dictionary<(string Owner, string Unit, EquipmentCategory Category), int>();
-        var first = history.Length;
-        while (first > 0 && history[first - 1].Incident.On == date) first--;
+        var first = history.Length - StrategicIncidentCalendar.On(history, date).Length;
+        var warIndex = -1;
         for (var i = first; i < history.Length; i++)
         {
             var raid = history[i];
             if (raid.Mission is not { } report) continue;
             var contact = report.Contact;
-            var war = wars.First(w => w.Id == contact.War);
             var target = contact.Enemy;
             var region = contact.Region;
             var force = forces[index[target]];
             // Uncrewed vehicles never create aircrew casualties. Use the actual
             // model and owner for both sides, once per mission.
-            foreach (var actor in new[] { raid.Incident.CountryId, target })
-                foreach (var loss in (forces[index[actor]].AircraftLosses ?? []).Where(l => l.IncidentId == raid.EventId))
-                    claims.Add(new(war.Id, actor, MilitaryBranch.Air, loss.Count * (loss.Type == EquipmentType.Bombers ? 4 : 1),
-                        .45, Aircraft: loss.Count, Cause: "air combat"));
+            Aircrew(raid.Incident.CountryId, contact.War, raid.EventId);
+            Aircrew(target, contact.War, raid.EventId);
             if (report.Hits <= 0 || force.Composition == null) continue;
+            // Sorties are usually grouped by war. Cache the position, never
+            // the record, since every strike can change the next one's front.
+            if (warIndex < 0 || wars[warIndex].Id != contact.War)
+            {
+                warIndex = 0;
+                while (warIndex < wars.Count && wars[warIndex].Id != contact.War) warIndex++;
+                if (warIndex == wars.Count) throw new InvalidDataException($"Missing war for mission {raid.EventId}.");
+            }
+            var war = wars[warIndex];
             double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, raid.EventId, key);
             var hits = report.Hits;
             var severity = Math.Min(.7, .07 * Math.Sqrt(hits) * (.8 + Draw("damage")));
@@ -156,11 +162,12 @@ internal sealed partial class ConflictRecoveryCalendar
                     var shocked = war.Opposes(target, war.SideB) ?
                         battle with { MoraleA = Math.Max(0, (battle.MoraleA ?? 50) - 12 * severity) } :
                         battle with { MoraleB = Math.Max(0, (battle.MoraleB ?? 50) - 12 * severity) };
-                    wars[wars.IndexOf(war)] = war with { Battles = war.Battles.Replace(battle, shocked) };
+                    wars[warIndex] = war with { Battles = war.Battles.Replace(battle, shocked) };
                 }
                 var cover = line == null || line.Sectors.IsEmpty || contact.Target != StrikeTarget.FieldArmy ? 0 :
                     line.Sectors.Average(s => war.Opposes(target, war.SideB) ? s.WorksA : s.WorksB);
-                var terrain = scenario.History?.Terrain.GetValueOrDefault(region)?.RuggedShare ?? .2;
+                var terrain = AirCampaignCalendar.Underway(contact) ? 0 :
+                    scenario.History?.Terrain.GetValueOrDefault(region)?.RuggedShare ?? .2;
                 var exposure = contact.Target switch
                 {
                     StrikeTarget.Transport => 2.4,
@@ -175,13 +182,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 var transport = contact.Target == StrikeTarget.Transport;
                 if (exposed > 0) claims.Add(new(war.Id, target, group.Branch, exposed, transport ? .32 : .18,
                     Cause: transport ? "transport" : "air strike", Formation: group.Id, Incident: raid.EventId));
-                DateOnly Until(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
-                var shaken = group with
-                {
-                    Fatigue = Math.Min(100, group.Fatigue + severity * 55),
-                    SuppressedUntil = Until(hits >= 4 ? 2 : 1),
-                    DispersedUntil = Until(3)
-                };
+                var shaken = StrikeOperations.Disrupt(group, date, hits, severity);
                 // Formations share the country's actual serviceable pool. A
                 // missing mobility tag does not imply a column of only guns.
                 var assets = EquipmentRoster.DetailedAt(definition, target, date, force)
@@ -298,7 +299,7 @@ internal sealed partial class ConflictRecoveryCalendar
                     report = report with { Disruption = severity };
                 }
                 if (force.DeploymentSupply is { } supply &&
-                    supply.Regions.FirstOrDefault(r => r.RegionId == (contact.Warehouse ?? region)) is { Warehouse: { } warehouse } row)
+                    supply.At(contact.Warehouse ?? region) is { Warehouse: { } warehouse } row)
                 {
                     var (depot, lost) = RaidStores(warehouse, contact.Target, region, date, severity, contact.Shipment);
                     force = force with
@@ -319,5 +320,13 @@ internal sealed partial class ConflictRecoveryCalendar
             Disputes = wars.DrainToImmutable(),
             StrategicHistory = records?.DrainToImmutable() ?? history
         };
+
+        void Aircrew(string actor, string war, string incident)
+        {
+            foreach (var loss in forces[index[actor]].AircraftLosses ?? [])
+                if (loss.IncidentId == incident)
+                    claims.Add(new(war, actor, MilitaryBranch.Air, loss.Count * (loss.Type == EquipmentType.Bombers ? 4 : 1),
+                        .45, Aircraft: loss.Count, Cause: "air combat"));
+        }
     }
 }

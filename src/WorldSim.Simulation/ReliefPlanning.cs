@@ -13,7 +13,7 @@ internal static class ReliefPlanning
 
     // Only participants with an existing mandate may respond. Divide one shortfall
     // among eligible partners before their national budgets and regional cap apply.
-    internal static Dictionary<string, FormationFront[]> Request(FormationFront[][] requests,
+    internal static Dictionary<string, FormationFront[]> Request(ArraySegment<FormationFront>[] requests,
         IReadOnlyDictionary<string, DefenseState> forces, SecurityState security, DateOnly date)
     {
         // A wide coalition can submit tens of thousands of requests per day.
@@ -22,9 +22,12 @@ internal static class ReliefPlanning
         var sides = new Dictionary<(string, ConflictSide), List<(int Row, int Slot)>>();
         var remaining = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var row = 0; row < requests.Length; row++)
-            for (var slot = 0; slot < requests[row].Length; slot++)
+            for (var slot = 0; slot < requests[row].Count; slot++)
             {
-                ref readonly var front = ref requests[row][slot];
+                ref readonly var front = ref requests[row].AsSpan()[slot];
+                // A disarmed principal can still request help. Keep its
+                // diplomatic seat, but never task an ally with no troops.
+                if (!front.Principal && forces.GetValueOrDefault(front.CountryId)?.ActivePersonnel == 0) continue;
                 var key = (front.BattleId, front.Flank);
                 if (!sides.TryGetValue(key, out var positions)) sides[key] = positions = [];
                 positions.Add((row, slot));
@@ -57,7 +60,7 @@ internal static class ReliefPlanning
             is { ActivePersonnel: > 0, Governance.CanAuthorize: not false } or { ActivePersonnel: > 0, Governance: null };
         foreach (var group in sides.Values)
         {
-            ref readonly var first = ref requests[group[0].Row][group[0].Slot];
+            ref readonly var first = ref requests[group[0].Row].AsSpan()[group[0].Slot];
             if (first.Condition is not { } own || first.Limited || !first.Reinforce)
             {
                 foreach (var (row, slot) in group) Allocate(requests[row][slot]);
@@ -72,13 +75,13 @@ internal static class ReliefPlanning
             var pool = 0d;
             foreach (var (row, slot) in group)
             {
-                ref readonly var member = ref requests[row][slot];
+                ref readonly var member = ref requests[row].AsSpan()[slot];
                 principal |= member.Principal;
                 if (Ally(member)) pool += forces[member.CountryId].ActivePersonnel ?? 0;
             }
             foreach (var (row, slot) in group)
             {
-                ref readonly var f = ref requests[row][slot];
+                ref readonly var f = ref requests[row].AsSpan()[slot];
                 var pressure = Pressure(own, first.Contact, first.Retreat, Warning(f.CountryId, f.Opponent));
                 var request = principal && pool > 0 && pressure >= .28 && Ally(f)
                     ? (int)Math.Floor(Math.Min(.035, need / pool) * (forces[f.CountryId].ActivePersonnel ?? 0)) : 0;
@@ -96,10 +99,12 @@ internal static class ReliefPlanning
         return gap > 0 && gap >= Math.Max(Math.Min(35, target * .5), target * (.065 - .035 * f.Effort));
     }
 
+    internal static bool Urgent(FormationFront f) => f.Urgency >= .42 || f.AidRequested > 0;
+
     internal static bool Dispatch(FormationFront f, int gap, double target)
     {
         if (!f.Reinforce || f.Condition is not { Routes: > 0, Isolation: 0, Delivery: >= .3 } side) return false;
-        var urgent = f.Urgency >= .42 || f.AidRequested > 0;
+        var urgent = Urgent(f);
         var threshold = Math.Max(urgent ? 1 : 35, target * (urgent ? .005 :
             (.065 - .035 * f.Effort) * (1 + side.Congestion) * (1 - f.Urgency)));
         return gap >= threshold && (side.Rest == 0 || urgent || side.Fatigue >= .65);

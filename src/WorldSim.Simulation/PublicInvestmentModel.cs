@@ -12,7 +12,7 @@ internal sealed class PublicInvestmentModel
     private readonly int _seed;
     private readonly ImmutableArray<CountryDefinition> _countries;
     private readonly Project[][] _byCountry;
-    private readonly Dictionary<string, CivilTerminal> _terminals;
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals;
     private readonly int[] _openingOwners;
     private readonly int[][] _openingRegions;
     private readonly int[] _regionCurrencies;
@@ -28,7 +28,7 @@ internal sealed class PublicInvestmentModel
         _seed = scenario.EventSeed;
         _regionalTransport = scenario is { GlobalCalibration: true, Id: "world-2000" };
         _countries = scenario.Countries;
-        _terminals = (scenario.CivilTransport?.Terminals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        _terminals = ScenarioIndex.For(scenario).Terminals;
         _services = (scenario.PublicServices?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         _openingOwners = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();

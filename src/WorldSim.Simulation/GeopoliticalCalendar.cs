@@ -88,6 +88,7 @@ internal sealed class GeopoliticalCalendar
         var active = countries.Values.Where(c => c.Institutions?.HasState != false && !absent.Contains(c.Id))
             .OrderBy(c => c.Id, StringComparer.Ordinal).ToArray();
         var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, _modeled);
+        var opposition = new WarOpposition(security, date);
         double Opinion(string a, string b)
         {
             var key = BilateralDiplomacy.Key(a, b);
@@ -134,7 +135,7 @@ internal sealed class GeopoliticalCalendar
                 var affinity = Opinion(id, other);
                 if (affinity < 0) continue;
                 var ally = Allied(id, other);
-                var hosting = bases.GetValueOrDefault((other, id));
+                var hosting = bases.GetValueOrDefault((other, id)).Influence;
                 var proximity = _borders.Contains((id, other)) ? 20 :
                     hosting > 0 ? 0 : -Remoteness(id, other) * (ally ? .25 : 1);
                 var credit = c.Exposure?.Creditor == other ? 16 * c.Exposure.CreditLeverage : 0;
@@ -172,9 +173,9 @@ internal sealed class GeopoliticalCalendar
             var previous = prior.GetValueOrDefault(pair);
             var neighbour = _borders.Contains(pair);
             var allied = Allied(a, b);
-            var war = disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null };
+            var war = opposition.Since(a, b) != null;
             var hostility = Math.Max(0, -Opinion(a, b));
-            var value = bases.GetValueOrDefault(pair);
+            var (value, sites) = bases.GetValueOrDefault(pair);
             var loss = Math.Max(.91 * (previous?.AccessLoss ?? 0), (previous?.BaseValue ?? 0) - value);
             if (loss < 1) loss = 0;
             var expansion = neighbour && !allied ? Expansion(a, b, date, pacts[b], Opinion) : 0;
@@ -191,7 +192,7 @@ internal sealed class GeopoliticalCalendar
             }
             if (pivot < 1 || allied) pivot = 0;
             var deployment = neighbour ? hosts[b].Where(k => k.Key.Guest != a && Opinion(a, k.Key.Guest) < -25)
-                .Select(k => k.Value).DefaultIfEmpty().Max() : 0;
+                .Select(k => k.Value.Influence).DefaultIfEmpty().Max() : 0;
             var returnClaim = claims[pair].FirstOrDefault();
             var claim = returnClaim == null ? disputed.Contains(pair) ? 85d : 0 :
                 returnClaim.Unilateral ? 100 : 35;
@@ -215,8 +216,7 @@ internal sealed class GeopoliticalCalendar
                 m.Phase is "Insurgency" or "Frozen" or "Petition" or "Autonomy" &&
                 (m.Sponsor == null || m.Sponsor == a) &&
                 (_frontier.Contains((a, m.Region)) || interests[pair].Any(h => h.Region == m.Region) ||
-                    value > 0 && security.Stations!.Agreements.Any(t => t.Guest == a && t.Host == b &&
-                        t.Region == m.Region && t.Ended == null))).MaxBy(m => m.Support + m.Control +
+                    value > 0 && sites.Contains(m.Region))).MaxBy(m => m.Support + m.Control +
                     (interests[pair].Any(h => h.Region == m.Region) ? 60 : 0)) : null;
             if (movement != null)
             {
@@ -225,7 +225,7 @@ internal sealed class GeopoliticalCalendar
                     (.6 * movement.LocalCommunity + .4 * movement.LocalLanguage) + .4 * movement.Control));
             }
             if (region == null && value > 0)
-                region = security.Stations!.Agreements.FirstOrDefault(t => t.Guest == a && t.Host == b && t.Ended == null)?.Region;
+                region = sites[0];
             if (claim + grievance + expansion + pivot + value + loss + deployment <= 0 && previous?.HybridMonths is not > 0) continue;
             var motive = Math.Clamp((actor.Revisionism - 25) / 55, .1, 1.3);
             var stakes = .20 * claim + .19 * grievance + .27 * expansion + .32 * pivot +
@@ -262,7 +262,7 @@ internal sealed class GeopoliticalCalendar
             .Select(g => g.MaxBy(r => r.Pressure)!).ToHashSet();
         var reviewed = new GeopoliticalState(date, [.. policies.Values], [.. result.Select(r => r.Sponsoring && !winners.Contains(r)
             ? r with { Sponsoring = false } : r)]);
-        return _regional.Review(reviewed, security, countries, forces, date, order, local, disputes, Opinion, Allied, events);
+        return _regional.Review(reviewed, security, countries, forces, date, order, local, disputes, Opinion, Allied, events, opposition);
     }
 
     private double Expansion(string actor, string target, DateOnly date, IEnumerable<DefensePact> pacts,
@@ -286,23 +286,29 @@ internal sealed class GeopoliticalCalendar
         return maximum;
     }
 
-    private Dictionary<(string Guest, string Host), double> BaseValues(SecurityState security, DateOnly date)
+    // Political influence requires both a usable agreement and an actual presence.
+    // Keep only the regions that contributed, even when a pair has several treaties.
+    internal Dictionary<(string Guest, string Host), (double Influence, List<string> Regions)> BaseValues(
+        SecurityState security, DateOnly date)
     {
-        var bases = new Dictionary<(string, string), double>();
-        if (security.Stations is not { } register) return bases;
-        var sites = register.Sites.Where(s => s.Host != s.Country && s.Status is "Active" or "Temporary")
-            .ToLookup(s => (s.Country, s.Host, s.Region));
-        foreach (var agreement in register.Agreements.Where(a => a.Ended == null && a.From <= date && a.Until >= date))
+        var bases = new Dictionary<(string, string), (double, List<string>)>();
+        if (security.Stations is not { Agreements.Length: > 0 } register) return bases;
+        var controllers = ArmyFormations.Controllers(security);
+        var permits = register.Agreements.Where(a => a.Ended == null && a.From <= date && date < a.Until)
+            .ToLookup(a => (a.Guest, a.Host, a.Region));
+        foreach (var site in register.Sites)
         {
-            var key = (agreement.Guest, agreement.Host);
-            foreach (var site in sites[(agreement.Guest, agreement.Host, agreement.Region)])
-            {
-                var personnel = site.Permanent + site.Temporary;
-                if (personnel <= 0) continue;
-                var value = (18 + Math.Min(52, 1.7 * Math.Sqrt(personnel)) + (_ports.Contains(site.Region) ? 25 : 0)) *
-                    Math.Clamp(site.Condition, 0, 1);
-                bases[key] = Math.Min(100, bases.GetValueOrDefault(key) + value);
-            }
+            if (site.Country == site.Host || site.Status is not ("Active" or "Temporary") || site.Condition <= 0) continue;
+            var personnel = site.Permanent + site.Temporary;
+            if (personnel <= 0 || !permits[(site.Country, site.Host, site.Region)]
+                    .Any(a => a.Usable(site.Branch, date, security, controllers))) continue;
+            var value = (18 + Math.Min(52, 1.7 * Math.Sqrt(personnel)) + (_ports.Contains(site.Region) ? 25 : 0)) *
+                Math.Clamp(site.Condition, 0, 1);
+            var key = (site.Country, site.Host);
+            var (previous, regions) = bases.GetValueOrDefault(key);
+            regions ??= [];
+            if (!regions.Contains(site.Region)) regions.Add(site.Region);
+            bases[key] = (Math.Min(100, previous + value), regions);
         }
         return bases;
     }

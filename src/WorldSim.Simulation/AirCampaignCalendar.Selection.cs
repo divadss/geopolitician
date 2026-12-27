@@ -1,53 +1,64 @@
 using System.Buffers;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed partial class AirCampaignCalendar
 {
-    // Every detection in this batch has today's timestamp. Share the target
-    // until a report actually makes it into a wing's contact list.
-    internal sealed class Observations(string source, Memory<Observations.Sighting> buffer)
+    // Signals are complete before the parallel scan. Keep references
+    // in the shared list and only store indices in the per-wing buffers.
+    internal sealed class Observations(string source, List<Signal> signals, Memory<Observations.Detection> buffer)
     {
-        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport, int FrontRegion = 0);
-        internal Observations(string source, int capacity) : this(source, new Sighting[capacity]) { }
+        internal readonly record struct Sighting(AirContact Target, double Quality, bool FalseReport);
+        internal readonly record struct Detection(double Quality, int FrontRegion, int Reference)
+        {
+            // The complement also represents a false report for signal zero.
+            internal bool FalseReport => Reference < 0;
+            internal int Index => FalseReport ? ~Reference : Reference;
+        }
         private int count;
-        internal ReadOnlySpan<Sighting> Items => buffer.Span[..count];
+        internal ReadOnlySpan<Signal> Available => CollectionsMarshal.AsSpan(signals);
+        internal ReadOnlySpan<Detection> Items => buffer.Span[..count];
         internal string Source => source;
         internal double Best { get; private set; }
 
-        internal void Add(AirContact target, double quality, bool falseReport, int frontRegion = 0)
+        internal AirContact Target(Detection item) => signals[item.Index].Contact;
+        internal Sighting Report(Detection item) => new(Target(item), item.Quality, item.FalseReport);
+
+        internal void Add(int index, double quality, bool falseReport, int frontRegion)
         {
             Best = Math.Max(Best, quality);
-            buffer.Span[count++] = new(target, quality, falseReport, frontRegion);
+            buffer.Span[count++] = new(quality, frontRegion, falseReport ? ~index : index);
         }
     }
 
     private sealed class Reconnaissance(int count) : IDisposable
     {
         private readonly Dictionary<string, Observations> reports = new(count);
-        private readonly List<Observations.Sighting[]> buffers = [];
+        private readonly List<Observations.Detection[]> buffers = [];
         internal Observations this[string id] => reports[id];
 
         // A signal produces at most one report per observer. Renting hundreds
         // of equal-sized arrays can exhaust the shared pool on every day.
         // Pack whole wings into blocks, with disjoint slices for parallel scans.
-        internal void Prepare(IGrouping<string?, string> side, int capacity)
+        internal void Prepare(IGrouping<string?, string> side, List<Signal> signals)
         {
+            var capacity = signals.Count;
             const int block = 131072;
             int remaining = side.Count();
-            Memory<Observations.Sighting> free = default;
+            Memory<Observations.Detection> free = default;
             foreach (var id in side)
             {
                 if (free.Length < capacity)
                 {
                     int wings = Math.Min(remaining, Math.Max(1, block / capacity));
-                    var buffer = ArrayPool<Observations.Sighting>.Shared.Rent(wings * capacity);
+                    var buffer = ArrayPool<Observations.Detection>.Shared.Rent(wings * capacity);
                     buffers.Add(buffer);
                     free = buffer;
                 }
-                reports.Add(id, new(id, free[..capacity]));
+                reports.Add(id, new(id, signals, free[..capacity]));
                 free = free[capacity..];
                 remaining--;
             }
@@ -56,7 +67,7 @@ internal sealed partial class AirCampaignCalendar
         public void Dispose()
         {
             foreach (var buffer in buffers)
-                ArrayPool<Observations.Sighting>.Shared.Return(buffer, clearArray: true);
+                ArrayPool<Observations.Detection>.Shared.Return(buffer);
             buffers.Clear();
         }
     }
@@ -99,18 +110,21 @@ internal sealed partial class AirCampaignCalendar
         foreach (var id in actors)
         {
             if (wings[id].Selection is not { Full: true } selection) continue;
-            foreach (ref readonly var item in observed[id].Items)
+            var batch = observed[id];
+            foreach (ref readonly var item in batch.Items)
                 if (item.FrontRegion != 0 && watchers[item.FrontRegion].Contains(id))
-                    selection.Prioritize(item, id, 1);
+                    selection.Prioritize(batch.Report(item), id, 1);
         }
         for (var i = 0; i < actors.Length; i++)
         {
             var source = actors[i];
-            foreach (ref readonly var item in observed[source].Items)
+            var batch = observed[source];
+            foreach (ref readonly var item in batch.Items)
             {
                 if (audiences[item.FrontRegion] is not { } here) continue;
+                var report = batch.Report(item);
                 foreach (var (selection, factors) in here)
-                    if (factors[i] > 0) selection.Prioritize(item, source, factors[i]);
+                    if (factors[i] > 0) selection.Prioritize(report, source, factors[i]);
             }
         }
     }
@@ -128,9 +142,20 @@ internal sealed partial class AirCampaignCalendar
             internal Report Report;
         }
 
+        private readonly record struct ReportKey(string War, string Enemy, StrikeTarget Target, string Key)
+        {
+            internal ReportKey(AirContact contact, string? war = null) :
+                this(war ?? contact.War, contact.Enemy, contact.Target, ContactKey(contact))
+            { }
+
+            // Most sightings in a batch concern the same war. Only hash the
+            // target and site or unit, but compare all four fields for equality.
+            public override int GetHashCode() => Key.GetHashCode(StringComparison.Ordinal) ^ (int)Target;
+        }
+
         private readonly List<Slot> ranking = new(capacity);
         private readonly Stack<Slot> spare = new(capacity);
-        private readonly Dictionary<(string, string, StrikeTarget, string), Slot> keys = new(capacity);
+        private readonly Dictionary<ReportKey, Slot> keys = new(capacity);
         private double threshold = double.NegativeInfinity;
         private ImmutableArray<AirContact> snapshot;
 
@@ -166,7 +191,7 @@ internal sealed partial class AirCampaignCalendar
                 var quality = item.Quality * multiplier;
                 if (quality > threshold)
                 {
-                    Include(item.Target, null, quality, quality, batch.Source, item.FalseReport);
+                    Include(batch.Target(item), null, quality, quality, batch.Source, item.FalseReport);
                     if (best <= threshold) break;
                 }
             }
@@ -185,35 +210,35 @@ internal sealed partial class AirCampaignCalendar
 
         private void Include(AirContact contact, string? war, double quality, double score, string source, bool falseReport)
         {
-            var identity = Identity(contact);
-            if (war != null) identity.War = war;
-            if (keys.TryGetValue(identity, out var slot))
+            var identity = new ReportKey(contact, war);
+            ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(keys, identity, out var existing);
+            Slot slot;
+            if (existing)
             {
+                slot = known!;
                 if (slot.Score >= score) return;
                 ranking.Remove(slot);
             }
-            else
+            else if (ranking.Count == Limit)
             {
-                if (ranking.Count == Limit)
-                {
-                    slot = ranking[^1];
-                    var key = Identity(slot.Report.Contact);
-                    key.War = slot.Report.War;
-                    keys.Remove(key);
-                    ranking.RemoveAt(Limit - 1);
-                }
-                else slot = spare.TryPop(out var free) ? free : new();
-                keys.Add(identity, slot);
+                slot = ranking[^1];
+                var key = new ReportKey(slot.Report.Contact, slot.Report.War);
+                // Assign the new key before mutating the dictionary again.
+                known = slot;
+                keys.Remove(key);
+                ranking.RemoveAt(Limit - 1);
             }
+            else known = slot = spare.TryPop(out var free) ? free : new();
             slot.Report = new(contact, identity.War, quality, source, falseReport);
             slot.Score = score;
             // Insert after equal scores, including when a stronger report
             // replaces an earlier one for the same target.
             int low = 0, high = ranking.Count;
+            var items = CollectionsMarshal.AsSpan(ranking);
             while (low < high)
             {
                 var middle = (low + high) / 2;
-                if (ranking[middle].Score.CompareTo(score) >= 0) low = middle + 1;
+                if (items[middle].Score.CompareTo(score) >= 0) low = middle + 1;
                 else high = middle;
             }
             ranking.Insert(low, slot);
@@ -223,7 +248,7 @@ internal sealed partial class AirCampaignCalendar
 
         internal void Remove(AirContact contact)
         {
-            if (!keys.Remove(Identity(contact), out var slot)) return;
+            if (!keys.Remove(new ReportKey(contact), out var slot)) return;
             ranking.Remove(slot);
             slot.Report = default;
             spare.Push(slot);

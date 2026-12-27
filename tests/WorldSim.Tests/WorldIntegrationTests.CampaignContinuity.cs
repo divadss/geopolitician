@@ -121,7 +121,13 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(after.Composition, MilitaryAccounting.RotateReservists(after.Composition!, ref cohorts, date, false, 200));
         var returned = ArmyFormations.Apply(assigned, ArmyFormations.For(assigned).Replace(column,
             column with { Personnel = 80 }), date);
-        var released = MilitaryAccounting.RotateReservists(returned, ref cohorts, date, false, 200);
+        var partial = MilitaryAccounting.RotateReservists(returned, ref cohorts, date, false, 40);
+        var retained = Assert.Single(ArmyFormations.For(partial), MilitaryAccounting.Reservist);
+        Assert.Equal(40, retained.Personnel);
+        Assert.Equal(50, retained.Establishment);
+        Assert.Equal(CampaignModel.Staffing(deployed), CampaignModel.Staffing(retained));
+        Assert.Equal(40, cohorts.Sum(c => c.Assigned));
+        var released = MilitaryAccounting.RotateReservists(partial, ref cohorts, date, false, 200);
         Assert.Equal(0, cohorts.Sum(c => c.Assigned));
         Assert.Equal(ArmyFormations.For(roster).ToArray(), ArmyFormations.For(released).ToArray());
     }

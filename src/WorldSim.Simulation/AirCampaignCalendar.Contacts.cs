@@ -8,8 +8,11 @@ internal sealed partial class AirCampaignCalendar
     internal static bool Maritime(StrikeTarget target) =>
         target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy;
 
-    private readonly Dictionary<string, string> _terminals =
-        (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, t => t.RegionId);
+    // Ships use their destination as a display region throughout the voyage.
+    // They enter its airspace only when the current leg actually reaches it.
+    internal static bool Underway(AirContact contact) => contact.Position is { Progress: < 1 };
+
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals = ScenarioIndex.For(scenario).Terminals;
 
     internal double DistanceTo(string site, AirContact task) => task.Position is { } position ?
         _routes.Distance(site, position) : _routes.Distance(site, task.Region);
@@ -17,9 +20,9 @@ internal sealed partial class AirCampaignCalendar
     private SeaPosition? Position(string origin, string? receiving, string destination, int remaining, int days, NavalStop? stop = null)
     {
         if (!_terminals.TryGetValue(origin, out var from)) return null;
-        var to = receiving == null ? destination : _terminals.GetValueOrDefault(receiving);
+        var to = receiving == null ? destination : _terminals.GetValueOrDefault(receiving)?.RegionId;
         if (to == null || !_owners.ContainsKey(to)) return null;
-        return AtSea(from, to, remaining, days, stop);
+        return AtSea(from.RegionId, to, remaining, days, stop);
     }
 
     internal static SeaPosition AtSea(string from, string to, int remaining, int days, NavalStop? stop)
@@ -50,6 +53,7 @@ internal sealed partial class AirCampaignCalendar
     {
         internal readonly HashSet<string> Fronts = [];
         internal readonly Dictionary<string, int> Regions = [];
+        private readonly Dictionary<string, FieldFront?> lines = [];
         private readonly HashSet<string>? ceasefires;
 
         internal BattleAreas(DisputeState war)
@@ -57,6 +61,7 @@ internal sealed partial class AirCampaignCalendar
             foreach (var b in war.Battles)
             {
                 if (b.ClosedOn != null) continue;
+                lines.TryAdd(b.RegionId, b.Line);
                 if (b.CeasefireUntil != null) (ceasefires ??= []).Add(b.RegionId);
                 else
                 {
@@ -67,12 +72,11 @@ internal sealed partial class AirCampaignCalendar
         }
 
         internal bool UnderCeasefire(AirContact contact) => ceasefires != null &&
-            contact.Position is not { Progress: < 1 } && ceasefires.Contains(contact.Region);
+            !Underway(contact) && ceasefires.Contains(contact.Region);
 
-        // Zero means outside every active front. A ship's display region is
-        // its destination even when the ship is still far out at sea.
-        internal int FrontRegion(AirContact contact) => contact.Position is { Progress: < 1 } ?
-            0 : Regions.GetValueOrDefault(contact.Region);
+        internal int FrontRegion(AirContact contact) => Underway(contact) ? 0 : Regions.GetValueOrDefault(contact.Region);
+
+        internal FieldFront? Line(AirContact contact) => Underway(contact) ? null : lines.GetValueOrDefault(contact.Region);
     }
 
     private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
@@ -100,8 +104,11 @@ internal sealed partial class AirCampaignCalendar
                 if (!assigned || lift.Returning) continue;
                 if (lift.Arrived && lift.LandingBattle != null)
                     yield return At(lift.Landing != null ? StrikeTarget.Landing : StrikeTarget.FieldArmy, mission.RegionId, g.Id);
-                else if (lift.Mode == "port" && lift.Approach == null &&
-                    lift.Loaded >= g.Personnel + (lift.Freight == null ? lift.Cargo : 0) &&
+                else if (lift.RoadRegion is { } surface)
+                    yield return At(StrikeTarget.Column, surface, g.Id);
+                else if (!lift.Arrived && lift.Loaded < lift.RequiredLoad(g.Personnel))
+                    yield return At(StrikeTarget.Assembly, _terminals.GetValueOrDefault(lift.Terminal)?.RegionId ?? g.RegionId, g.Id);
+                else if (lift.Mode == "port" && lift.Loaded >= lift.RequiredLoad(g.Personnel) &&
                     (lift.Onward == null || lift.Remaining > lift.Onward.Value.Length))
                 {
                     var road = lift.Onward?.Length ?? 0;
@@ -112,12 +119,10 @@ internal sealed partial class AirCampaignCalendar
                     offshore |= position.To == coast && position.Progress == 1;
                     yield return At(StrikeTarget.Transport, position.To, g.Id) with { Position = position };
                 }
-                else if (lift.Loaded == 0 && lift.Approach == null)
-                    yield return At(StrikeTarget.Assembly, g.RegionId, g.Id);
                 continue;
             }
             if (!assigned && !InArea(g.RegionId) &&
-                !(FormationDeployments.Staged(g) && mission?.BattleId == "staging/" + (id == war.SideA ? war.SideB : war.SideA))) continue;
+                !(FormationDeployments.StagingOpponent(g) is { } other && war.Opposes(id, other, date))) continue;
             yield return At(g.Movement != null ? StrikeTarget.Column :
                 InArea(g.RegionId) ? StrikeTarget.FieldArmy : StrikeTarget.Assembly, g.RegionId, g.Id);
             if (g.Movement?.Mode is "Rail" or "Road" or "River") yield return At(StrikeTarget.TransportLink, g.RegionId);
@@ -126,7 +131,7 @@ internal sealed partial class AirCampaignCalendar
         if (coast != null && campaign != null && (campaign.Initiators.Contains(id) || id == campaign.Defender ||
             campaign.Engaged.Contains(id)))
         {
-            if ((wing?.Surface ?? OverseasCalendar.Fleet(enemy)) > 0 && (offshore || roster.Any(g =>
+            if ((wing?.Surface ?? OverseasCalendar.Fleet(enemy, date)) > 0 && (offshore || roster.Any(g =>
                 g.Branch == MilitaryBranch.Navy && g.Movement == null && g.Personnel > 0 &&
                 _routes.Distance(g.RegionId, coast) <= 350))) yield return At(StrikeTarget.Fleet, coast);
             if (campaign.Site is { Pier: true } && campaign.Initiators.Contains(id)) yield return At(StrikeTarget.Pier, coast);
@@ -172,6 +177,17 @@ internal sealed partial class AirCampaignCalendar
     private double Draw(DateOnly date, string id, string purpose) =>
         RandomEventCalendar.Sample(scenario.EventSeed, date, id, purpose);
 
+    // Retain the original observer/enemy/region/target/formation draw,
+    // including the trailing separator when no formation was identified.
+    internal static uint TargetKey(uint observer, AirContact contact)
+    {
+        var key = RandomEventCalendar.Append(observer, contact.Enemy);
+        key = RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), contact.Region);
+        var name = (uint)contact.Target < TargetNames.Length ? TargetNames[(int)contact.Target] : contact.Target.ToString();
+        key = RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), name);
+        return RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), contact.Formation);
+    }
+
     private static readonly uint ContactRoll = RandomEventCalendar.Hash("contact");
     private static readonly uint FalseRoll = RandomEventCalendar.Hash("misidentification");
     private static readonly string[] TargetNames = Enum.GetNames<StrikeTarget>();
@@ -183,7 +199,7 @@ internal sealed partial class AirCampaignCalendar
         .Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
     private volatile Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), uint[]>? _channels;
 
-    private readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
+    internal readonly record struct Signal(AirContact Contact, string Key, uint[]? Channels, double Known,
         double Concealed, double Electronic, int FrontRegion);
 
     private const double FixedSiteAdvantage = .34;
@@ -193,8 +209,9 @@ internal sealed partial class AirCampaignCalendar
             item.Formation != null && enemy.Groups.GetValueOrDefault(item.Formation)?.DispersedUntil >= date ? .25 : 0,
             .18 * enemy.Tech.Electronic, frontRegion);
 
-    private void Detect(DisputeState war, Wing wing, Signal[] available, DateOnly date, Observations contacts)
+    private void Detect(DisputeState war, Wing wing, DateOnly date, Observations contacts)
     {
+        var available = contacts.Available;
         var observer = _observers.GetValueOrDefault(wing.Id, -1);
         var prefix = RandomEventCalendar.Append(RandomEventCalendar.Append(RandomEventCalendar.Hash(war.Id), "/"), wing.Id);
         prefix = RandomEventCalendar.Append(prefix, "/");
@@ -244,7 +261,7 @@ internal sealed partial class AirCampaignCalendar
                 var reliability = Math.Clamp(quality[i], .06, .96);
                 if (RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], ContactRoll) > reliability) continue;
                 ref readonly var signal = ref available[start + i];
-                contacts.Add(signal.Contact, reliability,
+                contacts.Add(start + i, reliability,
                     RandomEventCalendar.Roll(scenario.EventSeed, date, keys[i], FalseRoll) < .22 * (1 - reliability),
                     signal.FrontRegion);
             }

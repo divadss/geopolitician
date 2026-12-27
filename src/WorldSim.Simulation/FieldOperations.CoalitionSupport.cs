@@ -9,7 +9,7 @@ internal sealed partial class FieldOperations
     // evenly between every battle of every partner. Choose the supporting
     // sectors before dividing the shortfall or preparing national budgets.
     // The diplomatic roster and the physical count at each battle stay intact.
-    internal void ConcentrateSupport(FormationFront[][] requests,
+    internal void ConcentrateSupport(ArraySegment<FormationFront>[] requests,
         Func<int, (DisputeState War, BattleState Battle, ImmutableArray<CoalitionMandate>? Standing)> context,
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, OverseasCalendar? overseas)
     {
@@ -32,7 +32,7 @@ internal sealed partial class FieldOperations
         var reviewed = new HashSet<string>(StringComparer.Ordinal);
         for (var row = 0; row < requests.Length; row++)
         {
-            if (requests[row].Length == 0) continue;
+            if (requests[row].Count == 0) continue;
             var (war, battle, standing) = context(row);
             if (war.DomesticOpposition != null || war.Initiator == null || !war.Members().Any()) continue;
             if (reviewed.Add(war.Id) && war.Chronicle?.Strategy is { } strategy)
@@ -44,9 +44,9 @@ internal sealed partial class FieldOperations
             var campaign = war.Campaign;
             if (campaign != null && !LandingAt(campaign, battle.Id)) campaign = null;
             var capacity = Math.Min(war.Battles.Length, requests.Length - row);
-            for (var slot = 0; slot < requests[row].Length; slot++)
+            for (var slot = 0; slot < requests[row].Count; slot++)
             {
-                ref readonly var front = ref requests[row][slot];
+                ref readonly var front = ref requests[row].AsSpan()[slot];
                 var id = front.CountryId;
                 if (!claims.TryGetValue(id, out var orders)) claims.Add(id, orders = new(capacity));
                 var required = front.Principal || front.Limited || id == controller || id == battle.Administrator ||
@@ -81,13 +81,13 @@ internal sealed partial class FieldOperations
             var candidates = new List<(int Row, int Slot)>(orders.Count);
             foreach (var (row, slot, required) in orders)
             {
-                ref readonly var f = ref requests[row][slot];
+                ref readonly var f = ref requests[row].AsSpan()[slot];
                 if (required || assigned.Contains(f.BattleId) || local.Contains(f.RegionId))
                 {
                     slots--;
                     continue;
                 }
-                (omitted[row] ??= new bool[requests[row].Length])[slot] = true;
+                (omitted[row] ??= new bool[requests[row].Count])[slot] = true;
                 if (!day.Blocked(f.RegionId) && DeploymentLogistics.CanDeploy(force, f.RegionId, day.Date))
                     candidates.Add((row, slot));
             }
@@ -132,6 +132,12 @@ internal sealed partial class FieldOperations
         }
         for (var row = 0; row < requests.Length; row++)
             if (omitted[row] is { } skip)
-                requests[row] = requests[row].Where((_, slot) => !skip[slot]).ToArray();
+            {
+                var entries = requests[row].AsSpan();
+                var kept = 0;
+                for (var slot = 0; slot < entries.Length; slot++)
+                    if (!skip[slot]) entries[kept++] = entries[slot];
+                requests[row] = requests[row][..kept];
+            }
     }
 }

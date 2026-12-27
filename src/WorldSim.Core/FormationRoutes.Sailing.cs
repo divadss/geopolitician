@@ -7,7 +7,55 @@ public sealed partial class FormationRoutes
     internal sealed record Passage(string[] Nodes, double[] Km);
     internal readonly record struct SailingPlan(double Km, Passage? Course);
     internal readonly record struct Mooring(string Cell, double Outbound, double Inbound);
-    internal readonly record struct SeaEdge(int Source, double Distance, double Cost);
+    internal readonly record struct SeaEdge(int Source, int Target, double Distance, double Cost);
+
+    // Keep the search and each cached predecessor tree proportional to the
+    // offshore network, independent of how many roads and ports share the map.
+    internal sealed class SeaGraph(string[] cells, Dictionary<string, int> ids, int[] offsets, SeaEdge[] legs)
+    {
+        internal readonly string[] Cells = cells;
+        internal readonly Dictionary<string, int> Ids = ids;
+        internal readonly SeaEdge[] Legs = legs;
+        private readonly RouteCache<int, int[]> trees = new(256);
+        private Search? spare;
+
+        internal int[] Tree(int start) => trees.Get(start, this, static (map, id) => map.BuildTree(id));
+
+        private sealed class Search(int count)
+        {
+            internal readonly double[] Cost = new double[count];
+            internal readonly PriorityQueue<int, double> Queue = new();
+        }
+
+        private int[] BuildTree(int start)
+        {
+            // Different roots can be requested concurrently. Share at most
+            // one idle workspace. Only the completed tree escapes this call.
+            var search = Interlocked.Exchange(ref spare, null) ?? new Search(Cells.Length);
+            var cost = search.Cost;
+            var queue = search.Queue;
+            var previous = new int[cost.Length];
+            Array.Fill(cost, double.PositiveInfinity);
+            Array.Fill(previous, -1);
+            cost[start] = 0;
+            queue.Enqueue(start, 0);
+            while (queue.TryDequeue(out var here, out var km))
+            {
+                if (km > cost[here]) continue;
+                for (int i = offsets[here]; i < offsets[here + 1]; i++)
+                {
+                    ref readonly var leg = ref Legs[i];
+                    var next = km + leg.Cost;
+                    if (next >= cost[leg.Target]) continue;
+                    cost[leg.Target] = next;
+                    previous[leg.Target] = i;
+                    queue.Enqueue(leg.Target, next);
+                }
+            }
+            Volatile.Write(ref spare, search);
+            return previous;
+        }
+    }
 
     // Patrols, transport and interception use the same immutable graph. Only
     // geometry is shared. Blockades, weather and access are evaluated by callers.
@@ -15,9 +63,8 @@ public sealed partial class FormationRoutes
     {
         private readonly Dictionary<(string From, string To), SailingPlan> voyages = [];
         private readonly Queue<(string From, string To)> order = [];
-        private readonly RouteCache<int, int[]> trees = new(256);
         internal readonly ConcurrentDictionary<string, Mooring> Anchorages = new();
-        private SeaEdge[]? legs;
+        private SeaGraph? graph;
 
         // Most pairs are compared for reach or ETA and never sailed. Store
         // the length alone until a position along this course is requested.
@@ -44,11 +91,8 @@ public sealed partial class FormationRoutes
             }
         }
 
-        internal int[] Tree(FormationRoutes routes, int start) =>
-            trees.Get(start, routes, static (r, id) => r.BuildTree(id));
-
-        internal SeaEdge[] Legs(FormationRoutes routes) =>
-            Volatile.Read(ref legs) ?? LazyInitializer.EnsureInitialized(ref legs, routes.SailingCosts);
+        internal SeaGraph Network(FormationRoutes routes) =>
+            Volatile.Read(ref graph) ?? LazyInitializer.EnsureInitialized(ref graph, routes.SailingCosts);
     }
 
     // An open beach has no port link. Join the nearest offshore cell, without
@@ -80,18 +124,25 @@ public sealed partial class FormationRoutes
         var destination = Anchorage(to);
         var start = origin.Cell;
         var end = destination.Cell;
-        if (start == end || !_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local(Distance(from, to));
+        if (start == end)
+        {
+            if (from == start) return Local(destination.Inbound);
+            if (to == end) return Local(origin.Outbound);
+            return Local(Distance(from, to));
+        }
+        if (!_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local(Distance(from, to));
 
-        var source = _links.Ids[start];
-        var target = _links.Ids[end];
-        var previous = _links.Sailing.Tree(this, source);
+        var graph = _links.Sailing.Network(this);
+        var source = graph.Ids[start];
+        var target = graph.Ids[end];
+        var previous = graph.Tree(source);
         if (previous[target] < 0) return Local(Distance(from, to)); // disconnected regional test networks
-        var legs = _links.Sailing.Legs(this);
+        var legs = graph.Legs;
         var count = 1 + (from == start ? 0 : 1) + (to == end ? 0 : 1);
         for (var node = target; node != source; node = legs[previous[node]].Source) count++;
         // Nearby coasts in adjoining cells should not require a detour to
-        // both cell centres. Longer voyages follow each ocean segment.
-        if (count <= 4)
+        // both cell centres. A fleet already at sea follows the charted legs.
+        if (from != start && to != end && count == 4)
         {
             var direct = Distance(from, to);
             if (direct < 450) return Local(direct);
@@ -109,7 +160,7 @@ public sealed partial class FormationRoutes
         for (var node = target; node != source;)
         {
             var leg = legs[previous[node]];
-            if (nodes != null) nodes[index] = _links.Names[node];
+            if (nodes != null) nodes[index] = graph.Cells[node];
             lengths[index--] = leg.Distance;
             node = leg.Source;
         }
@@ -129,7 +180,7 @@ public sealed partial class FormationRoutes
         private readonly Dictionary<TKey, Lazy<TValue>> entries = new();
         private readonly Queue<TKey> order = new();
 
-        public TValue Get(TKey key, FormationRoutes owner, Func<FormationRoutes, TKey, TValue> build)
+        public TValue Get(TKey key, SeaGraph owner, Func<SeaGraph, TKey, TValue> build)
         {
             Lazy<TValue> entry;
             lock (entries)
@@ -144,64 +195,41 @@ public sealed partial class FormationRoutes
             return entry.Value;
         }
 
-        private static Lazy<TValue> Create(FormationRoutes owner, TKey key, Func<FormationRoutes, TKey, TValue> build)
+        private static Lazy<TValue> Create(SeaGraph owner, TKey key, Func<SeaGraph, TKey, TValue> build)
             => new(() => build(owner, key));
     }
 
-    private SeaEdge[] SailingCosts()
+    private SeaGraph SailingCosts()
     {
-        var legs = new SeaEdge[_links.Targets.Length];
-        Array.Fill(legs, new SeaEdge(-1, 0, double.PositiveInfinity));
-        foreach (var here in _seaRegions)
+        var cells = _seaRegions.ToArray();
+        var ids = cells.Index().ToDictionary(x => x.Item, x => x.Index, StringComparer.Ordinal);
+        var offsets = new int[cells.Length + 1];
+        var legs = new List<SeaEdge>();
+        for (int source = 0; source < cells.Length; source++)
         {
+            var here = cells[source];
             var id = _links.Ids[here];
             for (int i = _links.Start(id); i < _links.End(id); i++)
             {
                 var link = _links.Link(i);
-                if (!link.SeaCrossing || !_seaRegions.Contains(link.To)) continue;
+                if (!link.SeaCrossing || !ids.TryGetValue(link.To, out var target)) continue;
                 // The polar penalty affects routing only, never the physical distance.
                 var polar = Math.Max(Math.Abs(Latitude(here)), Math.Abs(Latitude(link.To)));
                 var km = Math.Max(Distance(here, link.To), link.SeaDistanceKm ?? 0);
                 // The first crossing in catalogue order measures a physical
                 // segment even when a parallel crossing costs less to sail.
                 var distance = km;
-                for (int j = _links.Start(id); j < i; j++)
-                    if (legs[j].Source == id && _links.Targets[j] == _links.Targets[i])
+                for (int j = offsets[source]; j < legs.Count; j++)
+                    if (legs[j].Target == target)
                     {
                         distance = legs[j].Distance;
                         break;
                     }
-                legs[i] = new(id, distance, km * (1 + Math.Max(0, polar - 69) * .35));
+                legs.Add(new(source, target, distance, km * (1 + Math.Max(0, polar - 69) * .35)));
             }
+            offsets[source + 1] = legs.Count;
         }
-        return legs;
-    }
-
-    private int[] BuildTree(int start)
-    {
-        var legs = _links.Sailing.Legs(this);
-        var cost = new double[_links.Names.Length];
-        var previous = new int[cost.Length];
-        Array.Fill(cost, double.PositiveInfinity);
-        Array.Fill(previous, -1);
-        cost[start] = 0;
-        var queue = new PriorityQueue<int, double>();
-        queue.Enqueue(start, 0);
-        while (queue.TryDequeue(out var here, out var km))
-        {
-            if (km > cost[here]) continue;
-
-            for (int i = _links.Start(here); i < _links.End(here); i++)
-            {
-                var target = _links.Targets[i];
-                var next = km + legs[i].Cost;
-                if (next >= cost[target]) continue;
-                cost[target] = next;
-                previous[target] = i;
-                queue.Enqueue(target, next);
-            }
-        }
-        return previous;
+        return new(cells, ids, offsets, legs.ToArray());
     }
 
     public double SailingDistance(string from, string to) => _links.Sailing.Voyage(this, from, to, false).Km;

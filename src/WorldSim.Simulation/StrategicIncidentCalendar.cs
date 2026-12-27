@@ -12,6 +12,25 @@ internal sealed class StrategicIncidentCalendar(Scenario scenario, SecurityDefin
         for (var i = history.Length - 1; i >= 0; i--) yield return history[i];
     }
 
+    // Settlement needs the original order within the day. Normally this is
+    // the last day in the log, but a replay can ask for an earlier window.
+    internal static ReadOnlySpan<StrategicIncidentRecord> On(ImmutableArray<StrategicIncidentRecord>? history, DateOnly date)
+    {
+        if (history is not { IsDefaultOrEmpty: false } records || records[^1].Incident.On < date) return [];
+        var end = records.Length;
+        while (end > 0 && records[end - 1].Incident.On > date) end--;
+        var first = end;
+        while (first > 0 && records[first - 1].Incident.On == date) first--;
+        return records.AsSpan(first, end - first);
+    }
+
+    internal static bool HasFlights(SecurityState state, DateOnly date)
+    {
+        foreach (var record in On(state.StrategicHistory, date))
+            if (record.AirRaid != null || record.MissileFlight != null) return true;
+        return false;
+    }
+
     private readonly ILookup<DateOnly, StrategicIncident> _schedule = (definition.StrategicIncidents ?? []).ToLookup(item => item.On);
     private readonly Dictionary<(string Country, string Region), int> _reserves = (definition.NuclearReserves ?? [])
         .ToDictionary(item => (item.CountryId, item.RegionId), item => item.GameUnits);

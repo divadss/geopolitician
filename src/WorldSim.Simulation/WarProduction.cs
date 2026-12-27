@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -8,6 +9,35 @@ internal static class WarProduction
     internal static double Unit(double value) => Math.Clamp(value, 0, 1);
     internal static IEnumerable<string> Participants(DisputeState war) =>
         war.Members().Select(m => m.CountryId).Append(war.SideA).Append(war.SideB).Distinct();
+
+    private static Dictionary<string, long> RecordedDeaths(SecurityState state)
+    {
+        var totals = new Dictionary<string, long>(state.Defense.Length, StringComparer.Ordinal);
+        foreach (var loss in state.ServiceLosses ?? [])
+            if (loss.Deaths is { } deaths && deaths != 0)
+                totals[loss.CountryId] = checked(totals.GetValueOrDefault(loss.CountryId) + deaths);
+        return totals;
+    }
+
+    private static Dictionary<string, List<StrategicIncidentRecord>> DailyRaids(SecurityState state, DateOnly date)
+    {
+        var reports = new Dictionary<string, List<StrategicIncidentRecord>>(StringComparer.Ordinal);
+        void Add(string id, StrategicIncidentRecord raid)
+        {
+            if (!reports.TryGetValue(id, out var list)) reports.Add(id, list = []);
+            list.Add(raid);
+        }
+
+        // Control is clamped after each raid, so both sides need the original
+        // chronological order even if they alternated attacks and interceptions.
+        foreach (var raid in StrategicIncidentCalendar.On(state.StrategicHistory, date))
+        {
+            if (raid.Mission is not { } mission) continue;
+            Add(raid.Incident.CountryId, raid);
+            if (mission.Contact.Enemy != raid.Incident.CountryId) Add(mission.Contact.Enemy, raid);
+        }
+        return reports;
+    }
 
     internal static WarReadiness Start(DefenseState force, SecurityDefinition rules, DateOnly date)
     {
@@ -37,15 +67,16 @@ internal static class WarProduction
         var wars = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null && w.Surrender?.SignedOn == null).ToArray();
         if (wars.Length == 0 && state.WarRelations == null && !state.Defense.Any(f => f.Sustainment != null)) return state;
         var roles = wars.SelectMany(w => Participants(w).Select(id => (id, w))).ToLookup(p => p.id, p => p.w);
+        Dictionary<string, long>? deaths = null;
         var updated = state.Defense.ToBuilder();
         foreach (var (i, force) in state.Defense.Index())
         {
             var id = force.CountryId;
-            var current = roles[id].OrderByDescending(WarEffort.Pressure).FirstOrDefault();
+            var current = roles[id].MaxBy(WarEffort.Pressure);
             if (current == null && force.Sustainment == null) continue;
             var book = force.Sustainment ?? Start(force, scenario.Security!, date) with
             {
-                RecordedDeaths = (state.ServiceLosses ?? []).Where(l => l.CountryId == id).Sum(l => (long)(l.Deaths ?? 0))
+                RecordedDeaths = (deaths ??= RecordedDeaths(state)).GetValueOrDefault(id)
             };
             var prior = book.Alert;
             if (date.Day == 1 || book.On == date.AddDays(-1) && force.Sustainment == null)
@@ -53,7 +84,7 @@ internal static class WarProduction
                 var nuclear = scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.PublicStatus
                     is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability" ||
                     scenario.Security?.NuclearReserves?.Any(r => r.CountryId == id && r.GameUnits > 0) == true;
-                var mandate = current?.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id);
+                var mandate = WarStrategyCalendar.Mandate(current?.Chronicle?.Strategy, id);
                 var danger = (state.Occupations ?? []).Any(o => o.Sovereign == id && o.WithdrawalOn == null);
                 var target = !nuclear || current == null ? 0 : danger || mandate?.Threat > .8 ? 3 :
                     WarEffort.Pressure(current) > .58 || mandate?.Threat > .45 ? 2 : 1;
@@ -74,10 +105,15 @@ internal static class WarProduction
         var fights = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
             .SelectMany(u => (u.Participation ?? []).Where(p => p.ActorName == null)
                 .Select(p => (p.CountryId, Member: p, Line: u.Line!, u.BattleId))).ToLookup(x => x.CountryId);
-        var raids = (state.StrategicHistory ?? []).Where(r => r.Incident.On == date && r.Mission != null).ToArray();
+        var reports = DailyRaids(state, date);
         var forces = state.Defense.ToBuilder();
+        // All members see the same roster and pressure on this day. In a
+        // large coalition, rebuilding that roster for every member is costly.
         var roles = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null)
-            .SelectMany(w => Participants(w).Select(id => (id, w))).ToLookup(p => p.id, p => p.w);
+            .Select(w => (War: w, Countries: Participants(w).ToArray(), Pressure: WarEffort.Pressure(w)))
+            .SelectMany(role => role.Countries.Select(id => (id, role))).ToLookup(p => p.id, p => p.role);
+        Dictionary<string, long>? deaths = null;
+        var rivals = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (i, f) in state.Defense.Index())
         {
             var id = f.CountryId;
@@ -117,35 +153,44 @@ internal static class WarProduction
                     events.Add(new($"{date:yyyyMMdd}/mutiny/{id}/{member.Side}/{battle}", "unit_mutiny",
                         date, id, null, "Units refused orders", "Operations disrupted by a collapse in morale", null));
             }
+            var raids = CollectionsMarshal.AsSpan(reports.GetValueOrDefault(id));
             var districts = AirBalance.Review(f, raids, date);
-            sorties += raids.Where(r => r.Incident.CountryId == id).Sum(r => (r.AirRaid?.Committed ?? 0) + r.Mission!.Escort);
+            var flights = 0;
+            foreach (var raid in raids)
+                flights = checked(flights + (raid.Incident.CountryId == id
+                    ? (raid.AirRaid?.Committed ?? 0) + raid.Mission!.Escort
+                    : AirBalance.InterceptorSorties(raid.AirRaid ?? raid.MissileFlight)));
+            sorties += flights;
             var demand = new WarStocks(rounds.Total, engaged * .005, sorties * 1.4,
                 armour * .037 + sorties * .22 + engaged * .0006, armour * .21 + sorties * 3.8 + engaged * .002);
             var embarked = (f.Composition?.Formations ?? []).Where(g => g.Mission?.Lift is
             { Mode: "port", Loaded: > 0, LandingBattle: null }).Sum(g => (double)g.Personnel);
             demand = demand.Add(new WarStocks(0, 0, 0, embarked * .0006, embarked * .006));
-            var pressure = roles[id].Select(WarEffort.Pressure).DefaultIfEmpty().Max();
             var losses = (f.AircraftLosses ?? []).Where(l => l.On == date).Sum(l => l.Count);
-            var fatalities = (state.ServiceLosses ?? []).Where(l => l.CountryId == id).Sum(l => (long)(l.Deaths ?? 0));
+            var fatalities = (deaths ??= RecordedDeaths(state)).GetValueOrDefault(id);
             var newDeaths = Math.Max(0, fatalities - old.RecordedDeaths);
             old = old with { RecordedDeaths = fatalities, Officers = Unit(old.Officers - 1.4 * newDeaths / Math.Max(1d, f.ActivePersonnel ?? 0)) };
             var interdiction = f.Approaches?.Interdiction ?? 0;
-            var rivals = 0;
-            // Once risk has saturated, further opponents cannot change it.
-            foreach (var other in roles[id].SelectMany(Participants).Distinct())
+            rivals.Clear();
+            double pressure = 0, dissent = 0;
+            foreach (var (war, countries, intensity) in roles[id])
             {
-                if (!roles[id].Any(w => w.Opposes(id, other))) continue;
-                if (++rivals / 5d + interdiction >= 1) break;
+                pressure = Math.Max(pressure, intensity);
+                if (WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id) is { } m)
+                    dissent = Math.Max(dissent, Unit((m.Primary.Priority - m.Support) / 100) *
+                        Unit(m.MilitaryStrain / 100 + .35));
+                // Opponents shared by several wars count once. Pressure and
+                // dissent still need all mandates after risk reaches its cap.
+                if (rivals.Count / 5d + interdiction >= 1) continue;
+                foreach (var other in countries)
+                    if (war.Opposes(id, other) && rivals.Add(other) && rivals.Count / 5d + interdiction >= 1) break;
             }
-            var risk = pressure * Unit(rivals / 5d + interdiction);
+            var risk = pressure * Unit(rivals.Count / 5d + interdiction);
             // Replacements are ordered as soon as equipment is used. Even a
             // limited engagement can consume stocks before the next council.
             var replacement = ReplacementPressure(f.ActivePersonnel ?? 0, engaged, sorties);
             var book = Produce(f, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
                 losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
-            var dissent = roles[id].Select(w => w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == id))
-                .OfType<WarMandate>().Select(m => Unit((m.Primary.Priority - m.Support) / 100) *
-                    Unit(m.MilitaryStrain / 100 + .35)).DefaultIfEmpty().Max();
             book = CampaignCapacityModel.Close(f, book, pressure, newDeaths, failed, committed, contact, dissent);
             forces[i] = f with { Sustainment = book, AirDistricts = districts };
         }

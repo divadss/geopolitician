@@ -6,7 +6,8 @@ namespace WorldSim.Simulation;
 internal sealed record StagingOrder(string Opponent, string Region, bool Defensive)
 {
     internal ImmutableArray<string> Additional { get; init; } = [];
-    internal string Key => "staging/" + Opponent;
+    internal const string Prefix = "staging/";
+    internal string Key => Prefix + Opponent;
 }
 
 internal sealed partial class SecuritySimulation
@@ -53,8 +54,7 @@ internal sealed partial class SecuritySimulation
             if (region == null) return;
             var age = force.Assembly is { } prep && prep.Opponent == other ? day.Date.DayNumber - prep.Since.DayNumber : 0;
             var allied = (state.Stations?.Agreements ?? []).Where(a => a.Guest == id && a.Host != other &&
-                a.Allows(MilitaryBranch.Land, day.Date) &&
-                day.Controllers.GetValueOrDefault(a.Region, a.Host) == a.Host && !day.Blocked(a.Region) &&
+                a.Usable(MilitaryBranch.Land, day.Date, state, day.Controllers) && !day.Blocked(a.Region) &&
                 day.Permission(id, a.Host, false, null) != null && borders.Any(b => b.From == a.Region && b.Right == other))
                 .Select(a => a.Region);
             var alternatives = border.Length > 0 ? border.Select(b => b.From).Where(Safe) :
@@ -72,17 +72,23 @@ internal sealed partial class SecuritySimulation
 internal sealed partial class FormationDeployments
 {
     internal static bool Staged(ArmyFormation g) =>
-        g.Mission is { Lift: null } m && m.BattleId.StartsWith("staging/", StringComparison.Ordinal);
+        g.Mission is { Lift: null } m && m.BattleId.StartsWith(StagingOrder.Prefix, StringComparison.Ordinal);
+
+    internal static string? StagingOpponent(ArmyFormation g) =>
+        Staged(g) ? g.Mission!.BattleId[StagingOrder.Prefix.Length..] : null;
 
     private bool Assemble(DefenseState force, StagingOrder order, ImmutableArray<ArmyFormation>.Builder groups,
-        HashSet<string> accessible, MovementDay day, DeploymentLogisticsPolicy policy,
+        HashSet<string> accessible, MovementDay day, DeploymentLogisticsPolicy policy, int movement,
         Func<ArmyFormation, string, FormationRoute, MarchPurpose, ArmyFormation> schedule)
     {
         if (!accessible.Contains(order.Region) || groups.Any(g => Staged(g) && g.Mission!.RegionId == order.Region &&
             (g.Movement != null || day.Date.DayNumber % 14 != 0)) || force.Governance?.CanAuthorize == false ||
             !DeploymentLogistics.CanDeploy(force, order.Region, day.Date)) return false;
-        var room = DeploymentLogistics.FundedCapacity(force, policy, day.Date) -
-            groups.Where(DeploymentLogistics.IsAway).Sum(g => (double)g.Personnel);
+        // Even before hostilities, all assembly areas use the same day's
+        // transport. Supplies for existing deployments are already spoken for.
+        var slots = movement - DeploymentLogistics.Dispatched(groups, day.Date);
+        if (slots < 1) return false;
+        var room = DeploymentLogistics.Remaining(force, policy, day.Date, groups, [], 1).People();
         var stock = groups.Where(Staged).Sum(g => g.Personnel);
         var age = force.Assembly == null ? 0 : day.Date.DayNumber - force.Assembly.Since.DayNumber;
         var limit = (int)Math.Min(Math.Min(room, policy.DailyTransportCapacity * .35 / (1 + order.Additional.Length)),
@@ -92,26 +98,27 @@ internal sealed partial class FormationDeployments
             !day.Severed(force.CountryId).Contains(r) && !day.Blocked(r)).ToHashSet();
         domestic.Add(order.Region);
         var find = routes.LandRoutesTo(order.Region, domestic, domestic.Contains, false, day.Date);
-        foreach (var g in groups.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home &&
-            g.Home != order.Region && domestic.Contains(g.Home) && g.Mission == null && g.Movement == null &&
-            g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.Personnel >= 4 &&
-            !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && !(g.RestUntil > day.Date))
+        foreach (var g in groups.Where(g => FieldOperations.AvailableReserve(g, day.Date, minimum: 4) &&
+            g.Home != order.Region && domestic.Contains(g.Home))
             .OrderBy(g => routes.Distance(g.Home, order.Region)).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
-            if (find(g) is not { Days: > 0 } path || path.Days > DateOnly.MaxValue.DayNumber - day.Date.DayNumber) continue;
-            var count = Math.Min(limit, g.Personnel / 4);
+            var load = DeploymentLogistics.Load(g);
+            var count = Math.Min(Math.Min(limit, g.Personnel / 4), (int)Math.Floor((slots + 1e-7) / load));
+            if (count < 1 || find(g) is not { Days: > 0 } path || path.Days > DateOnly.MaxValue.DayNumber - day.Date.DayNumber) continue;
             var attached = groups.Where(x => x.DetachmentOf == g.Id).Sum(x => x.Personnel);
             count = Math.Min(count, g.Personnel - (g.Personnel + attached + 3) / 4);
             if (count < 1) continue;
+            var establishment = CampaignModel.Establishment(g, count);
             var column = g with
             {
                 Id = $"{g.Id}/{order.Key}/{order.Region}/{day.Date:yyyyMMdd}",
                 DetachmentOf = g.Id,
                 HomeRegionId = g.Home,
                 Personnel = count,
+                Establishment = establishment,
                 Mission = new(order.Key, order.Region, order.Defensive)
             };
-            groups[groups.IndexOf(g)] = g with { Personnel = g.Personnel - count };
+            groups[groups.IndexOf(g)] = g with { Personnel = g.Personnel - count, Establishment = g.Establishment - establishment };
             groups.Add(schedule(column, order.Region, path, MarchPurpose.Deployment));
             return true;
         }

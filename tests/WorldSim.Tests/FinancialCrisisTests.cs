@@ -64,6 +64,40 @@ public sealed class FinancialCrisisTests
         Assert.Same(closing, FinancialCrises.Relieve(cooldown, closing));
     }
 
+    [Theory]
+    [InlineData("ARG")]
+    [InlineData("UGA")]
+    public void MeetingWithdrawalsAtTheLendingLimitAvoidsAPaymentCrisis(string id)
+    {
+        var country = Country(id);
+        var report = country.EconomyReport! with { Crisis = null };
+        var loans = new BankingBalance(100, 21, 8, 7, 100, 0, 15);
+        double Stress(BankingBalance balance, double unpaid)
+        {
+            var bank = country.Banking! with
+            {
+                Balance = balance,
+                LiquidityConstrained = true,
+                Flows = new(report.Month, 0, 0, 0, 0, 0, 0, 0, 1, unpaid)
+            };
+            var crisis = FinancialCrises.Close(country with { Banking = bank, EconomyReport = report },
+                report.Treasury, report.Finance with { ForeignRisk = 0 }, report.External,
+                new(0, 0, 0, 0), 1, 0, false);
+            return crisis?.BankingStress ?? 0;
+        }
+
+        Assert.Equal(0, Stress(loans, 0));
+        Assert.Equal(.71, Stress(loans with { LiquidAssets = 0, Deposits = 92 }, 1), 8);
+        Assert.Equal(.71, Stress(loans with { Equity = -1, OtherFunding = 16 }, 0), 8);
+        Assert.InRange(Stress(loans with { NonperformingLoans = 45 }, 0), .1, .5);
+        var leveraged = loans with { OtherAssets = 142, OtherFunding = 135 };
+        Assert.InRange(Stress(leveraged, 0), .1, .5);
+        var exchanged = leveraged with { Loans = 50, NonperformingLoans = 10.5, OtherAssets = 192 };
+        Assert.Equal(Stress(leveraged, 0), Stress(exchanged, 0), 8);
+        var insolvent = new BankingBalance(0, 0, 8, 91, 100, 0, -1);
+        Assert.InRange(Stress(insolvent, 0), .5, 1);
+    }
+
     [Fact]
     public void BalanceSheetPressureDecaysAndCommonMoneyDoesNotGetAnIndependentExchangeShock()
     {

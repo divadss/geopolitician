@@ -7,6 +7,65 @@ namespace WorldSim.Tests;
 
 public sealed class FieldContactTests
 {
+    [Theory]
+    [InlineData(1, 100, 1, .32)]
+    [InlineData(3, 0, 1, .32)]
+    [InlineData(3, 100, 0, .4)]
+    [InlineData(3, 100, 1, .25)]
+    public void WeeklyReserveChoicesRetainTheSeededPlanAcrossOtherCommands(int count, int confidence,
+        double supply, double expected)
+    {
+        var date = new DateOnly(2000, 1, 1);
+        var orders = Enumerable.Range(0, count).Select(i =>
+            new FrontOrder($"b{i}", "region", i == 0, 1, confidence, 45, "Advance", true, false, 1d / count, null)).ToArray();
+        Assert.Equal(expected, ReserveSearch.Choose(42, date, "A", orders, supply));
+        ReserveSearch.Choose(5, date.AddDays(1), "B", orders, 1 - supply);
+        Assert.Equal(expected, ReserveSearch.Choose(42, date, "A", orders, supply));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OpeningStoresAreSharedOnlyBySuppliedFrontsAgainstThePreparedOpponent(bool reverse)
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+        var world = new WorldEngine(scenario).Create();
+        var date = world.Date.AddDays(1);
+        var network = scenario.Security!.FormationNetwork!;
+        var field = new FieldOperations(scenario, network with { Links = [new("ARV-02", "LYD-01")] });
+        var home = new BattleState("defence", "ARV-02", "ARV", date, 0, 0, 0, 0, []);
+        var border = home with { Id = "border", RegionId = "LYD-01", Administrator = "LYD" };
+        var war = new DisputeState("war", "war", "ARV", "LYD", "", "", 0, 0, date, null, null, "", [home, border],
+            Initiator: "LYD", Partners: [new("VES", "LYD", "LYD", date, "Joint declaration", true)]);
+        var state = world.Security! with { Disputes = [war] };
+        var force = state.Defense.Single(d => d.CountryId == "ARV") with
+        {
+            Assembly = new("LYD", world.Date, ["ARV-02"], 600, 300, 200)
+        };
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var day = new MovementDay(scenario, state, countries, date, null, null);
+        var blocked = new MovementDay(scenario, state with { BufferRegions = ["ARV-02"] }, countries, date, null, null);
+        field.ReserveOpening(force, war, border, ConflictSide.A, 600, blocked, []);
+        Assert.Null(blocked.OpeningStores);
+        field.ReserveOpening(force, war, home with { ActiveDays = 1 }, ConflictSide.A, 500, day, []);
+        field.ReserveOpening(force, war, home with { LocalParties = new("ARV", "VES") }, ConflictSide.A, 500, day, []);
+        field.ReserveOpening(force, war, border with { RegionId = "VES-01" }, ConflictSide.A, 500, day, []);
+        Assert.Null(day.OpeningStores);
+        foreach (var b in reverse ? war.Battles.Reverse() : war.Battles)
+            field.ReserveOpening(force, war, b, ConflictSide.A, b == home ? 900 : 600, day, []);
+        var issue = Assert.Single(day.OpeningStores!).Value;
+        issue.Divide();
+        Assert.Equal(360, issue.For(home.Id));
+        Assert.Equal(240, issue.For(border.Id));
+        var updates = ImmutableArray.CreateBuilder<BattleDay>();
+        updates.Add(new(home.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 1, 0)));
+        updates.Add(new(border.Id, date, "Suspended", 0, 0, 0, null, ""));
+        var part = Assert.Single(FieldOperations.SettleOpening([force], day.OpeningStores!, updates));
+        Assert.Equal(force.Assembly with { Stores = 240, Equipment = 120, Ammunition = 80 }, part.Assembly);
+        updates[1] = updates[1] with { Calculation = updates[0].Calculation };
+        Assert.Null(Assert.Single(FieldOperations.SettleOpening([force], day.OpeningStores!, updates)).Assembly);
+    }
+
     [Fact]
     public void AlliedSupportRespectsCommandRangeWithoutAbandoningExistingPositions()
     {
@@ -40,10 +99,15 @@ public sealed class FieldContactTests
             };
             var snapshot = world.Security with { Defense = [national], Disputes = [war], BufferRegions = closed ? ["LYD-01"] : null };
             var traffic = new MovementDay(scenario, snapshot, world.Countries.ToDictionary(c => c.Id), date, null, null);
-            FormationFront[][] requests = [[near], [other]];
+            var guard = near with { CountryId = "LYD", Principal = true };
+            var escort = other with { CountryId = "VES", Principal = true };
+            FormationFront[] buffer = [near, guard, other, escort];
+            ArraySegment<FormationFront>[] requests = [new(buffer, 0, 2), new(buffer, 2, 2)];
             field.ConcentrateSupport(requests, i => (war, war.Battles[i], i == 1 ? standing : null),
                 new Dictionary<string, DefenseState> { ["ARV"] = national }, traffic, null);
-            return requests.SelectMany(r => r).Select(f => f.BattleId).ToArray();
+            Assert.Equal(guard, requests[0][^1]);
+            Assert.Equal(escort, requests[1][^1]);
+            return requests.SelectMany(r => r).Where(f => f.CountryId == "ARV").Select(f => f.BattleId).ToArray();
         }
 
         Assert.Equal(["near"], Select(island, [unit]));
@@ -96,7 +160,9 @@ public sealed class FieldContactTests
     [InlineData(0, 3)]
     [InlineData(3, 1)]
     [InlineData(1, 3)]
-    public void EmptySectorsCannotAdvanceOrBuildDefences(int left, int right)
+    [InlineData(3, 1000)]
+    [InlineData(1000, 3)]
+    public void OnlyPresentTroopsMoveAndOnlyOpposedSectorsReportCombat(int left, int right)
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
         var world = new WorldEngine(scenario).Create();
@@ -143,6 +209,15 @@ public sealed class FieldContactTests
 
         Assert.Equal(line.Left.Engaged, line.Sectors.Sum(s => s.EngagedA));
         Assert.Equal(line.Right.Engaged, line.Sectors.Sum(s => s.EngagedB));
+        if (left >= 1000 || right >= 1000)
+        {
+            Assert.Contains(line.Sectors, s => s.Hours > 0 && s.EngagedA > 0 && s.EngagedB > 0);
+            var free = Assert.Single(line.Sectors, s => s.EngagedA == 0 || s.EngagedB == 0);
+            Assert.Equal(0, free.Hours);
+            Assert.Equal(0, free.Intensity);
+            Assert.True((free.EngagedA - free.EngagedB) * (free.A - free.B - (sector.A - sector.B)) > 0);
+            return;
+        }
         Assert.All(line.Sectors, s => Assert.Equal(0, s.Hours));
         var empty = line.Sectors.Where(s => s.EngagedA + s.EngagedB == 0).ToArray();
         Assert.NotEmpty(empty);

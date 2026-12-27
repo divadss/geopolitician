@@ -17,11 +17,32 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(100, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 100,
             includeMoving: false, fieldBattles: ["fight"]));
         Assert.Equal([810, 90, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal([900, 100, 0, 0], units.Select(g => g.Establishment).ToArray());
+        Assert.All(units, g => Assert.Null(g.ServiceType));
         Assert.Equal(1, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 1,
             includeMoving: false, fieldBattles: ["fight"], offset: .98));
         Assert.Equal(899, ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land, "front", 1200,
             includeMoving: false, fieldBattles: ["fight"]));
         Assert.Equal(["other", "moving"], units.Select(g => g.Id).ToArray());
+    }
+
+    [Fact]
+    public void DesertionsAndCasualtiesDrawOnTheSameReportedContingent()
+    {
+        ArmyFormation Unit(string id, int personnel) =>
+            new(id, "front", MilitaryBranch.Land, personnel, Mission: new("fight", "front", false));
+        var units = ImmutableArray.Create(Unit("large", 900), Unit("replacement", 100),
+            Unit("reserve", 1000) with { Mission = null }, Unit("other", 100) with { Mission = new("elsewhere", "front", false) },
+            Unit("moving", 100) with { Movement = new("front", Scenario.Start.AddDays(1), "move") }).ToBuilder();
+        Dictionary<string, int> committed = new() { ["large"] = 100, ["replacement"] = 100, ["other"] = 100, ["moving"] = 100 };
+        int Remove(int count, bool crews) => ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land,
+            "front", count, includeMoving: false, includeEquipmentCrews: crews, fieldBattle: "fight", committed: committed);
+        Assert.Equal(100, Remove(100, false));
+        Assert.Equal([850, 50, 1000, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal([900, 100, 0, 0, 0], units.Select(g => g.Establishment).ToArray());
+        Assert.Equal(100, Remove(1200, true));
+        Assert.Equal([800, 1000, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal(0, Remove(1, true));
     }
 
     [Fact]
@@ -32,13 +53,17 @@ public sealed partial class WorldIntegrationTests
         var policy = new DeploymentLogisticsPolicy(600, 1, .2, .5, 14, 14);
         var shortage = new RegionalDeploymentSupply("front", 1200, .4, 7, null);
         var group = new ArmyFormation("deployed", "front", MilitaryBranch.Land, 1200,
-            HomeRegionId: "home", Mission: new("battle", "front", false), DetachmentOf: "base");
+            HomeRegionId: "home", Mission: new("battle", "front", false), DetachmentOf: "base", RestUntil: date.AddDays(6))
+        { Establishment = 1500 };
         var units = ImmutableArray.Create(group).ToBuilder();
         Assert.Equal(0, FormationDeployments.Thin(units, front, shortage, policy, date, _ => false));
         Assert.Equal(0, FormationDeployments.Thin(units, front, shortage with { ConsecutiveShortfallDays = 1 }, policy, date, _ => true));
         Assert.Equal(0, FormationDeployments.Thin(units, front, shortage with { Coverage = 0 }, policy, date, _ => true));
         Assert.Equal(0, FormationDeployments.Thin(units, front, shortage with { Personnel = 5000 }, policy, date, _ => true));
         Assert.Equal(400, FormationDeployments.Thin(units, front, shortage, policy, date, _ => true));
+        Assert.Equal(1500, units.Sum(g => g.Establishment));
+        Assert.Equal(500, units.Single(g => g.Mission == null).Establishment);
+        Assert.All(units, g => Assert.Equal(date.AddDays(6), g.RestUntil));
         Assert.Equal(800, units.Single(g => g.Mission != null).Personnel);
         Assert.Equal(400, units.Single(g => g.Mission == null).Personnel);
         Assert.All(units, g => Assert.Equal("front", g.RegionId));
@@ -56,14 +81,26 @@ public sealed partial class WorldIntegrationTests
     {
         var first = new ArmyFormation("one", "front", MilitaryBranch.Land, 300,
             HomeRegionId: "base", Mission: new("battle", "front", false), DetachmentOf: "parent", Fatigue: 40)
-        { Experience = .8 };
-        var next = first with { Id = "two", Personnel = 100, Experience = 0, Fatigue = 0 };
+        { Experience = .8, Establishment = 420 };
+        var next = first with
+        {
+            Id = "two",
+            Personnel = 100,
+            Experience = 0,
+            Fatigue = 0,
+            Establishment = 0,
+            SuppressedUntil = Scenario.Start.AddDays(2),
+            DispersedUntil = Scenario.Start.AddDays(3)
+        };
         var moving = next with { Id = "march", Movement = new("front", Scenario.Start.AddDays(1), "move") };
         var other = next with { Id = "other", DetachmentOf = "another" };
         var units = ImmutableArray.Create(first, next, moving, other).ToBuilder();
         Assert.True(FormationDeployments.Consolidate(units));
         Assert.False(FormationDeployments.Consolidate(units));
         Assert.Equal(400, units[0].Personnel);
+        Assert.Equal(520, units[0].Establishment);
+        Assert.Equal(next.SuppressedUntil, units[0].SuppressedUntil);
+        Assert.Equal(next.DispersedUntil, units[0].DispersedUntil);
         Assert.Equal(.6, units[0].Experience, 8);
         Assert.Equal(30, units[0].Fatigue);
         Assert.Contains(other, units);

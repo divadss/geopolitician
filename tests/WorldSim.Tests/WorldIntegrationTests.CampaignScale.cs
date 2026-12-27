@@ -7,6 +7,108 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("KWT", "IRQ", "KW-JA", "KW-KU", MilitaryBranch.Land, null)]
+    [InlineData("CZE", "DEU", "CZ-32", "CZ-20", MilitaryBranch.Joint, null)]
+    [InlineData("KWT", "IRQ", "IQ-BA", "KW-JA", MilitaryBranch.Land, "IRQ")]
+    [InlineData("KWT", "IRN", "IQ-BA", "KW-JA", MilitaryBranch.Land, "IRQ")]
+    public void GarrisonsRetreatOrEnterCaptivityOnceAfterLosingTheirPost(
+        string country, string opponent, string origin, string refuge, MilitaryBranch branch, string? host)
+    {
+        var date = Scenario.Start.AddDays(10);
+        var definition = Scenario.Security! with { FormationNetwork = new([new(origin, refuge)]) };
+        var calendar = new ConflictRecoveryCalendar(Scenario, definition);
+        var idle = new ArmyFormation(host == null ? "post" : "exchange-" + host, origin, branch, 320);
+        var fighting = idle with { Id = "holding", DetachmentOf = idle.Id, Personnel = 90, Mission = new("other", origin, true) };
+        var moving = idle with
+        {
+            Id = "leaving",
+            DetachmentOf = idle.Id,
+            Personnel = 10,
+            Movement = new(refuge, date.AddDays(1), "withdrawal", Route: [origin, refuge])
+        };
+        var force = new DefenseState(country, 420, 0, 10, 70)
+        {
+            Composition = new([], [new(origin, branch, 420)], 0, "test", default, Formations: [idle, fighting, moving])
+        };
+        var war = new DisputeState("war", "War", country, opponent, "", "", 0, 0,
+            Scenario.Start, null, null, "", [], ActiveWarId: "episode");
+        var zone = new RegionalOccupation(origin, host ?? country, opponent, war.Id, "episode", "fallen", date.AddDays(-1));
+        var state = new SecurityState([force], [war], [], Occupations: host == opponent ? null : [zone],
+            Stations: host == null ? null : new([], [new(country, host, origin, Scenario.Start,
+                date.AddYears(1), "exchange", null, 60, 0, Ended: date)], []));
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        SecurityState Review(SecurityState current) =>
+            calendar.CountServiceLosses(current, date, events, null, [], current);
+
+        var safe = Review(state);
+        var roster = ArmyFormations.For(Assert.Single(safe.Defense).Composition!);
+        var withdrawal = roster.Single(g => g.Id == idle.Id);
+        Assert.Equal(origin, withdrawal.RegionId);
+        Assert.Equal(refuge, withdrawal.Home);
+        Assert.Equal(MarchPurpose.Return, withdrawal.Movement!.Purpose);
+        Assert.True(withdrawal.Movement.ArrivesOn > date);
+        Assert.Equal([origin, refuge], withdrawal.Movement.Route!.Value.ToArray());
+        Assert.Contains(fighting, roster);
+        Assert.Contains(moving, roster);
+        Assert.Equal(420, roster.Sum(g => g.Personnel));
+        Assert.Empty(safe.ServiceRecovery ?? []);
+        Assert.Same(safe, Review(safe));
+
+        var cut = state with { BufferRegions = [refuge] };
+        var paused = cut with
+        {
+            CeasefireOffers = [new(Guid.Empty, war.Id, Scenario.Start, country, opponent, 7, date.AddDays(-2),
+                date.AddDays(1), date.AddDays(-1), true, date, date.AddDays(7), date)]
+        };
+        Assert.Same(paused, Review(paused));
+        var contested = cut with { Disputes = [war with { Battles = [new("sector", origin, opponent, date, 0, 0, 0, 0, [0])] }] };
+        Assert.Same(contested, Review(contested));
+        var captured = Review(cut);
+        Assert.Equal(100, Assert.Single(captured.Defense).ActivePersonnel);
+        var prisoners = Assert.Single(captured.ServiceRecovery!.Value);
+        Assert.Equal("captive", prisoners.Status);
+        Assert.Equal(war.ActiveWarId, prisoners.WarId);
+        Assert.Equal(idle.Personnel, prisoners.Personnel);
+        Assert.Equal(idle.Personnel, Assert.Single(captured.ServiceLosses!.Value).Captive);
+        Assert.Same(captured, Review(captured));
+        var peace = cut with { Disputes = [war with { PeaceOn = date }] };
+        Assert.Same(peace, Review(peace));
+        var former = cut with { Occupations = [zone with { WarId = "earlier", Controller = host == null ? opponent : country }] };
+        Assert.Same(former, Review(former));
+    }
+
+    [Theory]
+    [InlineData("USA", "US-CA", "US-NY")]
+    [InlineData("IND", "IN-PB", "IN-RJ")]
+    public void GraduatesFillVacantPostsBeforeExpandingTheGarrison(string id, string home, string other)
+    {
+        var source = February.Value.Security!.Defense.Single(f => f.CountryId == id).Composition!;
+        var date = February.Value.Date;
+        var first = new ArmyFormation("first", home, MilitaryBranch.Land, 1000) { Establishment = 1000 };
+        var veterans = new ArmyFormation("second", other, MilitaryBranch.Land, 80, Fatigue: 50)
+        { Establishment = 100, Experience = .75 };
+        var deployed = veterans with { Id = "deployed", Mission = new("battle", other, true) };
+        var reserve = veterans with { Id = "reserve", ServiceType = "Reserve" };
+        var crew = veterans with { Id = "crew", EquipmentPurchaseId = Guid.Empty };
+        var land = source.Services.Single(s => s.Plan.Branch == MilitaryBranch.Land);
+        var roster = ArmyFormations.Apply(source, [first, deployed, reserve, crew, veterans], date) with
+        {
+            Services = [land with { Plan = land.Plan with { Personnel = 8000 } }],
+            UnassignedPersonnel = 135
+        };
+        var state = MilitaryAccounting.Replenish(roster, date, 100, 240);
+        var groups = ArmyFormations.For(state);
+        Assert.Equal(100, state.UnassignedPersonnel);
+        Assert.Equal(first with { Personnel = 1015, Establishment = 1015 }, groups[0]);
+        Assert.Equal(deployed, groups[1]);
+        Assert.Equal(reserve, groups[2]);
+        Assert.Equal(crew, groups[3]);
+        Assert.Equal(veterans with { Personnel = 100, Experience = .6, Fatigue = 40 }, groups[4]);
+        var rotation = MilitaryAccounting.RotateHome(veterans, 20, 20);
+        Assert.Equal(veterans with { Experience = .5625, Fatigue = 37.5 }, rotation);
+    }
+
     [Fact]
     public void CampaignScaleNeverUsesAFallbackCrewQuotaToGeneratePrisoners()
     {
@@ -146,15 +248,24 @@ public sealed partial class WorldIntegrationTests
         var war = CampaignAfterBattle(date, false, 0);
         var cut = SuppliedLine() with { Engaged = 6000, Committed = 6000, CutOffDays = 14, Ammunition = .1, Delivery = .1 };
         var line = new FieldFront(date, "Encirclement", 0, 100, .4, 1, .2, .55, cut, cut, [new(.3, .7, .1, .1)], 0, 0, 0);
-        var front = war.Battles.Single() with { ClosedOn = null, Line = line };
+        var report = Kit([]) with
+        {
+            Units = [new(country, "trapped", 6000, 0, 0, "land", 0, 0),
+                new(country, "reserve", 0, 6000, 0, "land", 2, 0),
+                new("ally", "reserve", 6000, 0, 0, "land", 0, 0)]
+        };
+        var reported = cut with { Report = report };
+        var main = line with { Left = reported, Right = reported };
+        var front = war.Battles.Single() with { ClosedOn = null, Line = main };
         var other = front with { Id = "other-front" };
         var army = world.Security!.Defense.Single(f => f.CountryId == country);
         var trapped = new ArmyFormation("trapped", front.RegionId, MilitaryBranch.Land, 6000,
             Mission: new(front.Id, front.RegionId, false));
+        var reserve = trapped with { Id = "reserve" };
         var guard = trapped with { Id = "guard", Mission = new(other.Id, other.RegionId, false) };
         var day = new BattleDay(front.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 0, 0),
             RegionId: front.RegionId, Participation: [new(country, side, 1, 50, 50, DeployedPersonnel: 6000)])
-        { Line = line };
+        { Line = main };
         var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
         foreach (var both in new[] { false, true })
         {
@@ -163,8 +274,8 @@ public sealed partial class WorldIntegrationTests
             {
                 Defense = [army with
                 {
-                    ActivePersonnel = 12000,
-                    Composition = ArmyFormations.Apply(army.Composition!, [guard, trapped], date)
+                    ActivePersonnel = 18000,
+                    Composition = ArmyFormations.Apply(army.Composition!, [guard, trapped, reserve], date)
                 }],
                 Disputes = [war with { Id = "second", Battles = [adjacent] }, war with { Battles = [front] }],
                 BattleUpdates = [day with { BattleId = other.Id, Line = adjacent.Line }, day],
@@ -175,14 +286,17 @@ public sealed partial class WorldIntegrationTests
             var changes = new List<ServiceChange>();
             var events = ImmutableArray.CreateBuilder<WorldEvent>();
             var after = calendar.CountServiceLosses(state, date, events, null, changes, state);
-            var units = ArmyFormations.For(after.Defense.Single().Composition!);
+            var survivors = Assert.Single(after.Defense);
+            var units = ArmyFormations.For(survivors.Composition!);
+            Assert.Equal(units.Sum(g => g.Personnel), survivors.ActivePersonnel);
             Assert.True(units.Single(g => g.Id == trapped.Id).Personnel < trapped.Personnel);
+            Assert.Equal(reserve.Personnel, units.Single(g => g.Id == reserve.Id).Personnel);
             Assert.Equal(both, units.Single(g => g.Id == guard.Id).Personnel < guard.Personnel);
             var prisoners = after.ServiceRecovery!.Value.Where(r => r.Status == "captive").ToArray();
             Assert.Equal(war.Id, Assert.Single(prisoners, r => r.Battle == front.Id).WarId);
             Assert.Equal(both, prisoners.Any(r => r.Battle == other.Id && r.WarId == "second"));
             Assert.Equal(prisoners.Sum(r => r.Personnel), changes.Sum(r => r.Captured));
-            Assert.Equal(12000 - units.Sum(g => g.Personnel), changes.Sum(r => r.Captured + r.Missing + r.Dead + r.Injured));
+            Assert.Equal(18000 - units.Sum(g => g.Personnel), changes.Sum(r => r.Captured + r.Missing + r.Dead + r.Injured));
             Assert.Equal(events.Count, events.Select(e => e.Id).Distinct().Count());
         }
     }

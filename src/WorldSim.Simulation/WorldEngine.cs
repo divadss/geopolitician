@@ -9,7 +9,7 @@ public sealed partial class WorldEngine
     private readonly HashSet<string>? _capitalRegions;
     private readonly Dictionary<string, long>? _housingCapacity;
     private readonly HashSet<int> _sharedCurrencies;
-    private readonly Dictionary<string, string> _terminalRegions;
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals;
     private static readonly ParallelOptions RegionalWorkers = new() { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) };
     private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
     private readonly RegionDefinition[] _regions;
@@ -89,7 +89,7 @@ public sealed partial class WorldEngine
         _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _housingCapacity = scenario.Migration?.Regions.ToDictionary(r => r.RegionId, r => r.HousingCapacity, StringComparer.Ordinal);
         _sharedCurrencies = _countryCurrencies.GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
-        _terminalRegions = scenario.CivilTransport?.Terminals.ToDictionary(t => t.Id, t => t.RegionId, StringComparer.Ordinal) ?? [];
+        _terminals = ScenarioIndex.For(scenario).Terminals;
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
@@ -1165,7 +1165,7 @@ public sealed partial class WorldEngine
                 var diverted = group.Sum(s => s.ValueUsd);
                 if (held + diverted < .01) continue;
                 events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/maritime_delay/{group.Key}"),
-                    "maritime_delay", date, port.CountryId, _terminalRegions[group.Key],
+                    "maritime_delay", date, port.CountryId, _terminals[group.Key].RegionId,
                     "Maritime trade disrupted", FormattableString.Invariant($"Alternative routes carried USD {diverted:N2} million. USD {held:N2} million remained unshipped."), null));
             }
         }

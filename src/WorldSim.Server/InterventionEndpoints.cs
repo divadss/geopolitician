@@ -9,7 +9,7 @@ namespace WorldSim.Server;
 
 internal static class InterventionEndpoints
 {
-    internal static void MapInterventions(this RouteGroupBuilder world)
+    internal static void MapInterventions(this RouteGroupBuilder world, Accounts users)
     {
         var group = world.MapGroup("/interventions");
         group.MapGet("/outcome", (string id, string eventId, DateOnly? date, Worlds worlds, SqliteRunStore db) =>
@@ -89,7 +89,7 @@ internal static class InterventionEndpoints
                 ClaimsPrincipal user, SqliteAccountStore accounts, TimeProvider clock, IHubContext<WorldHub> hub) =>
             {
                 if (worlds.Find(id) is not { } runner) return Results.NotFound();
-                if (!Account(user, out var account) || !preview && accounts.Visit(account, Accounts.DayAt(clock.GetUtcNow())) == null)
+                if (!Account(user, out var account) || !preview && accounts.Visit(account, users.CreditDay(clock.GetUtcNow())) == null)
                     return Results.Unauthorized();
                 try
                 {

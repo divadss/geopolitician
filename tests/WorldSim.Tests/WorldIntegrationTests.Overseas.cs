@@ -7,6 +7,99 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void OverseasCommandStartsWithTheWarAndAddsPartnersOnlyOnTheirEntryDate()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var calendar = new OverseasCalendar(Scenario);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var war = new DisputeState("joint", "Joint", "USA", "BRA", "", "", 0, 0,
+            date, null, null, "", [], Initiator: "USA",
+            Partners: [new("GBR", "USA", "USA", date.AddDays(1), "test", true)]);
+        DisputeState Link(DisputeState current, int offset) =>
+            Assert.Single(calendar.Link([current], world.Security!, date.AddDays(offset), events));
+        Assert.Null(Link(war, -1).Campaign);
+        var today = Link(war, 0);
+        Assert.Equal("USA", Assert.Single(today.Campaign!.Initiators));
+        var tomorrow = Link(today, 1);
+        Assert.Collection(tomorrow.Campaign!.Initiators, first => Assert.Equal("USA", first),
+            second => Assert.Equal("GBR", second));
+        var withdrawn = tomorrow with { Partners = [tomorrow.Partners!.Value[0] with { LeftOn = date.AddDays(2) }] };
+        Assert.Equal("USA", Assert.Single(Link(withdrawn, 2).Campaign!.Initiators));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AShipEncounterNeedsTwoAvailableCrewsAndExcludesAnAirliftedAlly(bool crewAvailable)
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var id = Enumerable.Range(0, 1000).Select(i => "landing-" + i).First(key =>
+            RandomEventCalendar.Sample(Scenario.EventSeed, date, "overseas-contact", key) < .16);
+        var campaign = new OverseasCampaign(id, "BRA", ["USA"], ["GBR"], []);
+        var war = new DisputeState("joint", "Joint", "USA", "BRA", "", "", 0, 0, date.AddDays(-1), null, null,
+            "", [], Initiator: "USA", Campaign: campaign, Partners: [new("GBR", "BRA", "BRA", date, "test", true)]);
+        var forces = world.Security!.Defense.Where(f => f.CountryId is "USA" or "BRA" or "GBR").ToDictionary(f => f.CountryId);
+        foreach (var (country, force) in forces.ToArray())
+        {
+            var group = new ArmyFormation("column", "front", MilitaryBranch.Land, 1000,
+                Mission: new(id, "front", true, new(country == "GBR" ? "airport" : "port", "base", 0, 1000, 0)));
+            var crew = new ArmyFormation("crew", "home", MilitaryBranch.Navy, 1000,
+                RestUntil: country == "BRA" && !crewAvailable ? date.AddDays(1) : null);
+            forces[country] = force with
+            {
+                Governance = null,
+                DeploymentSupply = null,
+                Composition = force.Composition! with { Formations = [crew, group] }
+            };
+        }
+        var active = new HashSet<string>();
+        var next = new OverseasCalendar(Scenario).Contact([war], forces, date, active, ImmutableArray.CreateBuilder<WorldEvent>());
+        var encounter = Assert.Single(next).Campaign!;
+        Assert.Equal(crewAvailable ? 1 : 0, encounter.MaritimeDays);
+        Assert.Equal(crewAvailable ? 0 : 1, encounter.ExpeditionGroundDays);
+        Assert.Equal(0, encounter.AirDays);
+        Assert.Contains("USA", encounter.Engaged);
+        Assert.Contains("BRA", encounter.Engaged);
+        Assert.Equal(!crewAvailable, encounter.Engaged.Contains("GBR"));
+        Assert.True(active.SetEquals(encounter.Engaged));
+    }
+
+    [Fact]
+    public void TransportedInfantryFightingOnLandLeavesTheAirWingFreeForAnotherWar()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var forces = world.Security!.Defense.Where(f => f.CountryId is "FRA" or "DEU" or "USA").ToDictionary(f => f.CountryId);
+        double Roll(string key, string kind) => RandomEventCalendar.Sample(Scenario.EventSeed, date, kind, key);
+        var land = Enumerable.Range(0, 1000).Select(i => "army-" + i).First(key =>
+            Roll(key, "overseas-contact") < .16 && Roll(key, "patrol-priority") < .5);
+        var air = Enumerable.Range(0, 1000).Select(i => "flight-" + i).First(key =>
+            Roll(key, "remote-engagement") > .88 && Roll(key, "patrol-priority") > .5);
+        foreach (var country in new[] { "USA", "FRA" })
+        {
+            var force = forces[country];
+            var roster = force.Composition!;
+            var column = new ArmyFormation("column", "front", MilitaryBranch.Land, 1000,
+                Mission: new(land, "front", true, new("airport", "departure", 0, 1000, 0)));
+            forces[country] = force with
+            {
+                Governance = null,
+                Composition = roster with { Formations = [.. ArmyFormations.For(roster), column] }
+            };
+        }
+        var first = new DisputeState("army", "Army", "USA", "FRA", "", "", 0, 0, date.AddDays(-1), null, null,
+            "", [], Initiator: "USA", Campaign: new(land, "FRA", ["USA"], [], []));
+        var second = new DisputeState("flight", "Flight", "FRA", "DEU", "", "", 0, 0, date.AddDays(-1), null, null,
+            "", [], Initiator: "FRA", Campaign: new(air, "DEU", ["FRA"], [], []) { Destination = "DE-BW" });
+        var next = new OverseasCalendar(Scenario).Contact([first, second], forces, date, [], ImmutableArray.CreateBuilder<WorldEvent>());
+        Assert.Equal(1, next[0].Campaign!.ExpeditionGroundDays);
+        Assert.Equal(0, next[0].Campaign!.AirDays);
+        Assert.Equal(1, next[1].Campaign!.AirDays);
+    }
+
+    [Fact]
     public void JointOverseasWarUsesRealTransportAndOneRegionalLedger()
     {
         var scenario = Scenario with { EventSeed = 17 };

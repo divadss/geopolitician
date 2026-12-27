@@ -159,7 +159,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         // Only today's incidents affect new exposure. A prior cause may
         // still be the strongest in a region, even after a quieter raid.
         var history = state.StrategicHistory ?? [];
-        var today = history.IsEmpty ? [] : history.Where(item => item.Incident.On == date).ToArray();
+        var today = StrategicIncidentCalendar.On(history, date).ToArray();
         foreach (var group in today.Where(item =>
             (item.Mission == null || item.Mission is { Hits: > 0, Contact.Target: StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.TransportLink }) &&
             _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))

@@ -172,7 +172,7 @@ internal sealed class CampaignViability(Scenario scenario)
     {
         if (force.Governance?.CanContinue == false) return "Defence";
         if (role is "Supply" or "Intelligence" or "Transit" or "Finance") return "Support";
-        if (OverseasCalendar.Fleet(force) > 0 && (war.Campaign?.MaritimeDays > 0 ||
+        if (OverseasCalendar.Fleet(force, date) > 0 && (war.Campaign?.MaritimeDays > 0 ||
             scenario.Countries.First(c => c.Id == enemy).Regions.Any(r => coast.Contains(r.Id)))) return "Naval";
         if (force.Composition?.Services.Any(s => s.Plan.Aircraft > 0) == true &&
             StrikeOperations.Stock(force, date).Sorties > 0) return "Air";
@@ -276,7 +276,7 @@ internal sealed class CampaignViability(Scenario scenario)
                     var priority = claim == null || claims.Add(claim);
                     if (!priority) tension += 8;
                     var role = w == leader ? "Lead" : !priority ? "Supply" :
-                        OverseasCalendar.Fleet(f) > 0 && OverseasCalendar.CanLift(scenario, id) ? "Transit" :
+                        OverseasCalendar.Fleet(f, date) > 0 && OverseasCalendar.CanLift(scenario, id) ? "Transit" :
                         f.Sustainment?.ReserveKits > 100 ? "Supply" :
                         countries[id].BudgetBalance > 0 ? "Finance" : "Intelligence";
                     members.Add(new(id, role, Hub(id, aim ?? claim, controllers, state), claim, priority));

@@ -7,6 +7,59 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void ReturnBookingsKeepTheirOrderAndReleaseCapacityOnTheAvailableDay()
+    {
+        var date = February.Value.Date;
+        var ship = new ReturnLift("port", date.AddDays(1), 35, 10, "berth") { CharteredSlots = 12 };
+        var air = new ReturnLift("airport", date.AddDays(2), 10, 4, "runway") { AircraftSlots = 19 };
+        var legacy = air with { AircraftSlots = null };
+        var due = ship with { Available = date };
+        var force = February.Value.Security!.Defense[0] with { ReturningLift = [ship, due, air, legacy] };
+        var unchanged = new OverseasCalendar.ReturnRoster(force.ReturningLift, date.AddDays(-1));
+        Assert.Same(force, unchanged.Close(force));
+        var today = new OverseasCalendar.ReturnRoster(force.ReturningLift, date);
+        Assert.Equal(45, today.Ships);
+        Assert.Equal(12, today.Charters);
+        Assert.Equal(33, today.Aircraft);
+        var booked = ship with { Available = date.AddDays(4) };
+        today.Book(booked);
+        var next = today.Close(force);
+        Assert.Equal(new[] { ship, air, legacy, booked }, next.ReturningLift!.Value.ToArray());
+        Assert.Equal(4, force.ReturningLift!.Value.Length);
+        var released = new OverseasCalendar.ReturnRoster(next.ReturningLift, booked.Available);
+        Assert.Null(released.Close(next).ReturningLift);
+    }
+
+    [Fact]
+    public void LandingRosterCountsPartialUnloadingAndKeepsSeparateAirAndSeaSupplyHistory()
+    {
+        var campaign = new OverseasCampaign("invasion", "USA", ["RUS"], [], []) { LandingBattle = "beach" };
+        var ship = new OverseasLift("port", "berth", 0, 100, 0) { LandingBattle = "beach", SupplyDays = 30 };
+        ArmyFormation Column(string id, int count, OverseasLift lift) => new(id, "RU-PRI", MilitaryBranch.Land,
+            count, Mission: new(campaign.Id, "US-AK", false, lift));
+        var columns = new[]
+        {
+            Column("ashore", 100, ship),
+            Column("offshore", 50, ship with { LandingBattle = null, SupplyDays = 4 }),
+            Column("unloading", 80, ship with { Remaining = 1, Unloaded = 24 }),
+            Column("waiting", 70, ship with { Landing = new(Scenario.Start, 2, 1, 0), SupplyDays = 99 }),
+            Column("return", 100, ship with { Returning = true, SupplyDays = 120 }),
+            Column("air", 40, ship with { Mode = "airport", SupplyDays = 84 })
+        };
+        var routes = OverseasCalendar.LandingRoster.Capture(columns, [campaign, campaign with { LandingBattle = "other" }],
+            new() { [campaign.Id] = 300, ["empty"] = 100 });
+        var wave = routes[campaign.Id];
+        Assert.Equal(170, wave.Ashore);
+        Assert.Equal(50, wave.Offshore);
+        Assert.Equal(194, wave.Disembarked);
+        Assert.True(wave.HasPort);
+        Assert.Equal(84, wave.SupplyDays);
+        Assert.Equal(OverseasCalendar.RouteFactor(84, true, .75), wave.Factor(.75));
+        Assert.False(routes["empty"].Equipped);
+        Assert.Equal(1, routes["empty"].Factor(1));
+    }
+
+    [Fact]
     public void OverseasCoastalGeographySeparatesOceanShoreFromBerthsAndInlandWater()
     {
         var grid = Scenario.Security!.FormationNetwork!;

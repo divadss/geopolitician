@@ -10,6 +10,52 @@ internal sealed partial class FieldOperations
 
     internal sealed record Column(string Battle, string Country, double Demand, List<string[]> Paths, string? Destination = null, int Priority = 0);
 
+    internal readonly record struct LiftSupport(double BySea, double ByAir, double SeaDelivery, double AirDelivery);
+
+    // The sea leg ends at the receiving port. The remaining road has its own
+    // access and travel time. A refuelling stop splits the endurance requirement.
+    internal double? SupplyPassage(OverseasLift route, string coast)
+    {
+        if (!terminals.TryGetValue(route.Terminal, out var from) || from.Mode != "port") return null;
+        if (route.ReceivingTerminal is { } terminal)
+        {
+            if (!terminals.TryGetValue(terminal, out var to) || to.Mode != "port") return null;
+            coast = to.RegionId;
+        }
+        if (!regions.ContainsKey(from.RegionId) || !regions.ContainsKey(coast)) return null;
+        if (route.Refuelling is not { } stop) return routes.SailingDistance(from.RegionId, coast);
+        if (!regions.ContainsKey(stop.Region)) return null;
+        return Math.Max(routes.SailingDistance(from.RegionId, stop.Region), routes.SailingDistance(stop.Region, coast));
+    }
+
+    // Use the people actually issued to this front. A single arriving squad
+    // cannot supply another division, and different columns may use different ports.
+    private LiftSupport LiftDelivery(DefenseState force, MovementDay day, ReadOnlySpan<LocalUnit> assigned, int people)
+    {
+        var bridge = day.Bridges.GetValueOrDefault(force.CountryId);
+        int bySea = 0, byAir = 0, flying = 0;
+        double delivered = 0;
+        NavalCapabilities? fleet = null;
+        foreach (ref readonly var slot in assigned)
+        {
+            if (slot.Unit.Mission is not { Lift: { Arrived: true } lift } mission) continue;
+            var route = bridge == null ? lift : bridge.SupplyRoute(slot.Unit);
+            if (lift.Mode == "airport")
+            {
+                byAir += slot.People;
+                if (route != null) flying += slot.People;
+            }
+            else if (lift.Mode == "port")
+            {
+                bySea += slot.People;
+                if (route == null || SupplyPassage(route, mission.RegionId) is not { } km) continue;
+                var reach = ConflictRecoveryCalendar.Reach(km, fleet ??= day.Fleet(force), force.Sustainment?.FuelCoverage ?? 1);
+                delivered += slot.People * (route.Landing?.Delivery ?? 1) * (.45 + .55 * reach);
+            }
+        }
+        return new(bySea / (double)people, byAir / (double)people, delivered / people, flying / (double)people);
+    }
+
     // All columns use the same start-of-day capacity. Split between independent
     // routes, then offer unsent loads to paths that still have spare capacity.
     internal static Dictionary<(string Battle, string Country), double> Deliver(
@@ -98,8 +144,9 @@ internal sealed partial class FieldOperations
                 var (coverage, fatigue) = Readiness(force, battle, day);
                 var supply = LandAccess(id, battle.RegionId, day, paths) with { Coverage = coverage, Fatigue = fatigue };
                 day.Supplies.Add((battle.Id, id), supply with { Route = paths.FirstOrDefault() });
-                if (paths.Count == 0) continue;
                 var count = member.DeployedPersonnel ?? Math.Max(1, (int)(25000 * member.AllocatedShare));
+                if (force.Assembly != null) ReserveOpening(force, war, battle, member.Side, count, day, paths);
+                if (paths.Count == 0) continue;
                 var previous = battle.Line?.Side(member.Side);
                 var load = LoadFactor(intensity, previous);
                 if (preparing && previous is { Ammunition: < 1 } or { Fuel: < 1 }) load = Math.Max(load, .75);
@@ -116,6 +163,8 @@ internal sealed partial class FieldOperations
                     force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Priority ?? 0));
             }
         }
+        if (day.OpeningStores != null)
+            foreach (var stock in day.OpeningStores.Values) stock.Divide();
         Dispatch(day, columns, observations);
     }
 

@@ -64,7 +64,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     {
         var permits = new HashSet<(string Guest, string Host, string Region)>();
         foreach (var agreement in register.Agreements)
-            if (agreement.Allows(MilitaryBranch.Navy, on))
+            if (agreement.Allows(MilitaryBranch.Navy, on) && agreement.HasAuthority(security, on))
                 permits.Add((agreement.Guest, agreement.Host, agreement.Region));
         WarOpposition? opposition = null;
         bool Friendly(Station site) => site.Host == site.Country ||
@@ -96,6 +96,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal readonly Dictionary<string, (HashSet<string> Access, TransitAccess Transit, HashSet<string> Bases, HashSet<string> Separated)> Rear = [];
     internal readonly Dictionary<(string Country, string Battle, string Region), (DefenseState Force, ArmyFormation[] Units)> Present = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
+    internal Dictionary<string, FieldOperations.OpeningSupply>? OpeningStores { get; set; }
     internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
     internal readonly Dictionary<string, (DefenseState Force, DateOnly On, FieldOperations.Reinforcements Data)> Reinforcements = [];
     // Strategic submarine reserves are debited locally in each comparison.
@@ -399,7 +400,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     public IEnumerable<string> Depots(string country)
     {
         _depots ??= (state.Stations?.Sites ?? []).Where(s => s.Branch == MilitaryBranch.Land &&
-            s.Status == "Active" && s.Permanent >= 500 && s.Condition >= .6).ToLookup(s => s.Country, s => s.Region);
+            s.Status == "Active" && s.Permanent >= 500 && s.Condition >= .6 &&
+            Controllers.GetValueOrDefault(s.Region, s.Host) == s.Host && !Contested.Contains(s.Region) && !Blocked(s.Region) &&
+            (s.Country == s.Host || StationAccess(s.Country, s.Host, s.Region))).ToLookup(s => s.Country, s => s.Region);
         return _depots[country];
     }
 
@@ -444,7 +447,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         // Preserve the region order of the original per-country scan.
         _controlled ??= owners.ToLookup(item => Controllers.GetValueOrDefault(item.Key, item.Value),
             item => item.Key, StringComparer.Ordinal);
-        var allowed = ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country]);
+        var allowed = ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country], state);
         if (state.BufferRegions is { Length: > 0 } buffers) allowed.ExceptWith(buffers);
         return allowed;
     }
@@ -469,18 +472,41 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal static double WithFatigue(double pace, double fatigue) =>
         Math.Clamp(pace * (1 - fatigue / 200), .15, 1);
 
+    private const double StormPenalty = .22;
+    private const int StormInterval = 11;
+    private readonly double _winter = Winter(date.DayOfYear);
+
+    private static double Winter(double dayOfYear) => Math.Cos((dayOfYear - 15) * 2 * Math.PI / 365.25);
+
+    private static double Season(double winter, double latitude) =>
+        1 - .24 * Math.Max(0, winter * Math.Sign(latitude)) * Math.Min(1, Math.Abs(latitude) / 60);
+
+    // Keep today's observed congestion and road condition, but let a long
+    // march cross seasons. Use the same storm frequency in both directions.
+    internal double ForecastPace(double pace, double latitude, double offset, double duration)
+    {
+        var mid = offset + duration / 2;
+        if (mid < 3 || latitude == 0) return pace;
+        const double storms = StormPenalty / StormInterval;
+        double Expected(double delta) => Season(Winter(date.DayOfYear + delta), latitude) - storms;
+        var expected = Expected(mid);
+        if (duration >= 24)
+        {
+            var step = duration / 3;
+            expected = (Expected(mid - step) + expected + Expected(mid + step)) / 3;
+        }
+        return pace * expected / (Season(_winter, latitude) - storms);
+    }
+
     public (double Today, double Seasonal) Pace(ArmyFormation group, string next, double latitude, CivilTerminal? terminal, double funding,
         string? departure = null, double? fatigue = null)
     {
         if (!scenario.GlobalCalibration) return (1, 1);
-        var winter = Math.Max(0, Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365.25) * Math.Sign(latitude));
         // Reproducible regional weather, independent of iteration order and process hash randomization.
-        const double penalty = .22;
-        const int interval = 11;
         var seed = (uint)date.DayNumber;
         foreach (var ch in next) seed = unchecked(seed * 16777619 ^ ch);
-        var season = 1 - .24 * winter * Math.Min(1, Math.Abs(latitude) / 60);
-        var weather = season - (seed % interval == 0 ? penalty : 0);
+        var season = Season(_winter, latitude);
+        var weather = season - (seed % StormInterval == 0 ? StormPenalty : 0);
         // A column that has turned onto a new leg or rerouted since the
         // morning census must not subtract itself from that leg's traffic.
         var from = departure ?? group.RegionId;
@@ -502,18 +528,29 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         double Speed(double conditions) => roads * conditions * congestion * (.55 + .45 * funding);
         // Use the incidence of storms for planning. Today's weather affects
         // actual progress once, without predicting any future weather draw.
-        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - penalty / interval));
+        return (WithFatigue(Speed(weather), fatigue ?? group.Fatigue), Speed(season - StormPenalty / StormInterval));
     }
 
     // Passenger-less freight ports still have berth time. A small landing
     // has neither the ramps nor the marshalling yards of a commercial port.
+    private const double FreightPortHandling = 40_000;
+
     private double TerminalCapacity(CivilTerminal site)
     {
         var daily = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
         if (site.Mode != "port") return daily;
         if (site.SmallLanding) return daily > 0 ? Math.Min(daily, 1000) : 1000;
-        return daily > 0 ? daily : 40_000;
+        return daily > 0 ? daily : FreightPortHandling;
     }
+
+    // Ships carry their crews. Express their berth time in the same units as
+    // passenger reservations, using the existing freight-port estimate even
+    // when the port also has a small passenger service. Damage and competing
+    // bookings reduce the same shared capacity for ships and embarked troops.
+    internal double BerthDemand(CivilTerminal? site, int crew) =>
+        scenario.GlobalCalibration && site is { Mode: "port", SmallLanding: false }
+            ? crew * Math.Min(1, TerminalCapacity(site) / FreightPortHandling)
+            : crew;
 
     // Carry bookings for unfinished embarkations across midnights. Release
     // them on diversion/recall. Keep capacity for other urgent operations.
@@ -544,6 +581,25 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         if (!availability.TryGetValue(site.Id, out var value)) availability[site.Id] = value = Free(site, null);
         return value;
     }
+
+    // A formation's leg records fractional progress. At a small terminal its
+    // entire daily military allowance can be less than one passenger. Let
+    // loading span several days, while manifests still require whole seats.
+    internal double MarchSeats(CivilTerminal site, bool fleet = false)
+    {
+        var seats = Available(site);
+        if (fleet && site is { Mode: "port", SmallLanding: false })
+        {
+            // Berth time is divisible even when the remaining passenger
+            // allowance is below one whole seat.
+            var free = Share(site) * Handling(site);
+            return seats + (free - Math.Floor(free));
+        }
+        if (seats > 0) return seats;
+        var daily = Handling(site);
+        return .25 * SupplyCapacity(site.RegionId) * daily < 1 ? Share(site) * daily : 0;
+    }
+
     private int Free(CivilTerminal site, string? job)
     {
         var free = Remaining(site);
@@ -646,10 +702,16 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal readonly Dictionary<(string Region, string Host), bool> RearAccess = [];
 
     private HashSet<(string, string, string)>? stations;
-    internal bool StationAccess(string guest, string host, string region) =>
-        Access(guest, host)?.Hub == region || state.Stations != null &&
-        (stations ??= state.Stations.Agreements.Where(a => a.Allows(MilitaryBranch.Land, date))
-            .Select(a => (a.Guest, a.Host, a.Region)).ToHashSet()).Contains((guest, host, region));
+    internal bool StationAccess(string guest, string host, string region)
+    {
+        if (Access(guest, host)?.Hub == region)
+            return Controllers.GetValueOrDefault(region, host) == host &&
+                ArmyFormations.HostAvailable(state, guest, host, region, date);
+        if (state.Stations == null) return false;
+        stations ??= state.Stations.Agreements.Where(a => a.Usable(MilitaryBranch.Land, date, state, Controllers))
+            .Select(a => (a.Guest, a.Host, a.Region)).ToHashSet();
+        return stations.Contains((guest, host, region));
+    }
 
     // An open battle selects its war for both reinforcement and joint
     // transit. Only share a decision when the battle unambiguously selects
@@ -788,10 +850,10 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             .ToDictionary(item => BilateralDiplomacy.Key(item.SideA, item.SideB), StringComparer.Ordinal);
         var pair = BilateralDiplomacy.Key(guest, host);
         var dispute = _disputes.GetValueOrDefault(pair);
-        if (dispute?.WarSince is not null) return null;
+        if (dispute?.WarSince <= date) return null;
         _coalitions ??= [.. state.Disputes.Where(d => d.PeaceOn == null && (d.Partners != null || d.Councils is { Length: > 0 }))];
         foreach (var war in _coalitions)
-            if (war.Opposes(guest, host)) return null;
+            if (war.Opposes(guest, host, date)) return null;
         var rules = scenario.Security!;
         sanctions ??= (rules.Sanctions ?? []).Where(rule => state.Sanctions?.Any(item =>
             item.Id == rule.Id && item.ImplementedOn <= date && item.EndedOn is null) == true)

@@ -7,7 +7,7 @@ namespace WorldSim.Tests;
 
 public sealed class StationTests
 {
-    private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+    private static Scenario Load() => WorldTestData.Opening;
 
     [Fact]
     public void OpeningSitesAreRegionalAggregatesAndForeignPostingsAreNotExtraPersonnel()
@@ -23,6 +23,153 @@ public sealed class StationTests
         Assert.All(book.Sites, s => Assert.InRange(s.Permanent, 1, s.Capacity));
         foreach (var f in state.Defense)
             Assert.Equal(f.ActivePersonnel ?? 0, book.Sites.Where(s => s.Country == f.CountryId).Sum(s => s.Permanent + s.Temporary));
+    }
+
+    [Fact]
+    public void MonthlyReviewKeepsCapturedSitesUnavailableUntilControlReturns()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var site = state.Stations!.Sites.First(s => s.Country == s.Host && s.Branch == MilitaryBranch.Land &&
+            s.Permanent > 0 && !state.Stations.Agreements.Any(p => p.Guest == s.Country));
+        var controller = world.Countries.First(c => c.Id != site.Country).Id;
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var day = scenario.Start.AddDays(1);
+        var calendar = new StationCalendar(scenario);
+        Station Read(SecurityState s) => s.Stations!.Sites.Single(x => x.Id == site.Id);
+        var held = calendar.Reconcile(state with
+        {
+            Occupations = [new(site.Region, site.Country, controller, "war", "episode", "battle", day)]
+        }, day);
+        for (var month = 1; month <= 2; month++)
+        {
+            var date = scenario.Start.AddMonths(month);
+            held = calendar.Update(held, countries, date);
+            Assert.Equal("Occupied", Read(held).Status);
+            Assert.Equal(0, Read(held).Permanent + Read(held).Temporary);
+            held = calendar.Reconcile(held, date);
+        }
+        Assert.Single(Read(held).History, h => h.Status == "Occupied");
+        var released = calendar.Reconcile(held with { Occupations = null }, day.AddMonths(2));
+        Assert.Equal("Active", Read(released).Status);
+        Assert.Equal(site.Permanent, Read(released).Permanent);
+        Assert.Equal(site.Permanent, Read(released).History[^1].Personnel);
+    }
+
+    [Fact]
+    public void ClosedFrontStopsWearingDownStationsWhileTheWarContinues()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var site = state.Stations!.Sites.First(s => s.Country == s.Host && s.Permanent > 0);
+        var battle = new BattleState("sector", site.Region, site.Host, scenario.Start, 0, 0, 0, 0, [0]);
+        var war = state.Disputes.First() with { WarSince = scenario.Start, PeaceOn = null };
+        var calendar = new StationCalendar(scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        double Condition(params BattleState[] battles) => calendar.Update(
+            state with { Disputes = [war with { Battles = [.. battles] }] }, countries, scenario.Start.AddMonths(2))
+            .Stations!.Sites.Single(s => s.Id == site.Id).Condition;
+        var closed = battle with { ClosedOn = scenario.Start.AddDays(1) };
+        Assert.Equal(Condition(), Condition(closed));
+        Assert.Equal(.004, Condition(closed) - Condition(closed, battle with { Id = "reopened" }), 8);
+    }
+
+    [Fact]
+    public void EndingAHostilePostingDoesNotReturnTheGuestUntilItCanLeave()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var pact = state.Stations!.Agreements.First();
+        var war = new DisputeState("hostile", "War", pact.Host, pact.Guest, "", "", 0, 0,
+            scenario.Start, null, null, "", []);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var date = scenario.Start.AddMonths(1);
+        var calendar = new StationCalendar(scenario);
+        DefenseState Guest(SecurityState current) => current.Defense.Single(f => f.CountryId == pact.Guest);
+        var posted = ArmyFormations.For(Guest(state).Composition!).Single(g => g.Id == "exchange-" + pact.Host);
+        var trapped = calendar.Update(state with { Disputes = [war] }, countries, date);
+        Assert.Equal(date, trapped.Stations!.Agreements.First().Ended);
+        Assert.Contains(posted, ArmyFormations.For(Guest(trapped).Composition!));
+        var peace = calendar.Update(trapped with { Disputes = [war with { PeaceOn = date.AddDays(1) }] },
+            countries, date.AddMonths(1));
+        Assert.Equal(date, peace.Stations!.Agreements.First().Ended);
+        var roster = ArmyFormations.For(Guest(peace).Composition!);
+        Assert.DoesNotContain(roster, g => g.Id == posted.Id && g.RegionId == posted.RegionId);
+        Assert.Equal(ArmyFormations.For(Guest(state).Composition!).Sum(g => g.Personnel), roster.Sum(g => g.Personnel));
+        var retired = trapped with { Defense = trapped.Defense.Remove(Guest(trapped)) };
+        var later = calendar.Update(retired, countries, date.AddMonths(1));
+        Assert.Equal(trapped.Stations.Agreements.First(), later.Stations!.Agreements.First());
+    }
+
+    [Fact]
+    public void TreatyPostingsNeedCurrentCoverageForEveryService()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var lease = new StationAgreement("A", "B", "coast", date, date.AddYears(2), "Lease", null, 65, 0);
+        var posting = lease with { Treaty = "defense" };
+        var pact = new DefensePact("defense", "Test", date, false, ["A", "B"], 80, [])
+        {
+            Providers = ["A"],
+            Recipients = ["B"],
+            Regions = ["coast", "inland"],
+            ExcludedRegions = ["inland"]
+        };
+        var port = new Station("port", "A", "coast", "B", MilitaryBranch.Navy, 100, 40, 0,
+            .9, "Active", false, 0, 0, 0, 50, []);
+        var controllers = new Dictionary<string, string>();
+        void Check(StationAgreement agreement, DefensePact? treaty, bool expected)
+        {
+            var register = new StationRegister([port], [agreement], []);
+            var state = new SecurityState([], [], Stations: register, DefensePacts: treaty == null ? [] : [treaty]);
+            foreach (var branch in new[] { MilitaryBranch.Land, MilitaryBranch.Air, MilitaryBranch.Navy })
+                Assert.Equal(expected, agreement.Usable(branch, date, state, controllers));
+            Assert.Equal(expected, MovementDay.NavalAccess(register, controllers, date, state).ContainsKey("A"));
+        }
+        Check(posting, pact, true);
+        Check(posting, pact with { ExcludedRegions = ["coast"] }, false);
+        Check(posting, pact with { Regions = ["inland"] }, false);
+        Check(posting, pact with { Since = date.AddDays(1) }, false);
+        Check(posting, pact with { Providers = ["B"] }, false);
+        Check(posting, pact with { DissolvedOn = date }, false);
+        Check(posting, null, false);
+        Check(lease, null, true);
+    }
+
+    [Fact]
+    public void MonthlyReviewUsesTheCurrentLeaseAndClosesItWhenTheRegionIsExcluded()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var before = state.Stations!;
+        var first = before.Agreements.First();
+        var date = scenario.Start.AddMonths(1);
+        var defense = new DefensePact("lease", "Test", scenario.Start, false, [first.Guest, first.Host], 80, []);
+        var old = first with { Support = 10, Ended = date.AddDays(-1) };
+        var current = first with { From = date, Treaty = defense.Id };
+        var updated = state with
+        {
+            DefensePacts = [defense],
+            Stations = before with { Agreements = before.Agreements.SetItem(0, old).Add(current) }
+        };
+        var calendar = new StationCalendar(scenario);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var active = calendar.Update(updated, countries, date);
+        var register = active.Stations!;
+        Assert.Null(register.Agreements[^1].Ended);
+        Assert.Equal(register.Agreements[^1].Support, Assert.Single(register.Sites, s => s.Country == first.Guest &&
+            s.Host == first.Host && s.Region == first.Region && s.Branch == MilitaryBranch.Land).PublicSupport);
+        var next = date.AddMonths(1);
+        var revised = active with { DefensePacts = [defense with { ExcludedRegions = [first.Region] }] };
+        var ended = calendar.Update(revised, countries, next).Stations!;
+        Assert.Equal(old, ended.Agreements[0]);
+        Assert.Equal(next, ended.Agreements[^1].Ended);
+        Assert.Equal("Authority withdrawn", ended.Agreements[^1].Reason);
+        Assert.Equal(0, ended.Agreements[^1].FeeUsd);
+        Assert.Equal(before.Sites.Sum(s => s.Permanent + s.Temporary), ended.Sites.Sum(s => s.Permanent + s.Temporary));
     }
 
     [Fact]

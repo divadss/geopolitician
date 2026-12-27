@@ -153,6 +153,16 @@ public sealed partial class WorldIntegrationTests
         Assert.True(light < heavy);
         Assert.Equal(heavy, router.Route(large)!.Days);
         Assert.Equal(light, router.Route(small)!.Days);
+        // An assault may enter the region without obtaining permission to use its quay.
+        var permitted = true;
+        var assault = new MarchRouter(routes, owners, day, goal, r => r != goal || permitted, true);
+        Assert.Equal(light, assault.Route(small)!.Days);
+        permitted = false;
+        assault.Changed(goal);
+        Assert.Equal(heavy, assault.Route(small)!.Days);
+        permitted = true;
+        assault.Changed(goal);
+        Assert.Equal(light, assault.Route(small)!.Days);
         Assert.True(day.Marches!.Barge(goal, origin, 1e9, true) > 0);
         Assert.Equal(heavy, router.Route(small)!.Days);
         Assert.Equal(Fresh().Route(small)!.Days, router.Route(small)!.Days);
@@ -199,6 +209,27 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void SparseSightingsKeepTheirOriginalSignalAndIgnoreOtherWingsInTheSameBuffer()
+    {
+        var date = new DateOnly(2000, 3, 10);
+        var signals = Enumerable.Range(0, 70).Select(i => new AirCampaignCalendar.Signal(
+            new("war", "enemy", StrikeTarget.Column, "road", $"unit-{i}", date, 1, ""),
+            "", null, 0, 0, 0, i)).ToList();
+        var buffer = new AirCampaignCalendar.Observations.Detection[signals.Count * 2];
+        var first = new AirCampaignCalendar.Observations("scout", signals, buffer.AsMemory(0, signals.Count));
+        var second = new AirCampaignCalendar.Observations("patrol", signals, buffer.AsMemory(signals.Count));
+        first.Add(0, .35, true, 0);
+        second.Add(0, .9, false, 0);
+        first.Add(68, .75, false, 68);
+        Assert.Equal(2, first.Items.Length);
+        Assert.Equal(1, second.Items.Length);
+        Assert.Equal(new AirCampaignCalendar.Observations.Sighting(signals[0].Contact, .35, true), first.Report(first.Items[0]));
+        Assert.Equal(new AirCampaignCalendar.Observations.Sighting(signals[0].Contact, .9, false), second.Report(second.Items[0]));
+        Assert.Equal(68, first.Items[1].FrontRegion);
+        Assert.Same(signals[68].Contact, first.Target(first.Items[1]));
+    }
+
+    [Fact]
     public void SharingTodaysSightingsKeepsTheSameWinnersAndSourcesAsIndividualReports()
     {
         var date = new DateOnly(2000, 3, 10);
@@ -212,16 +243,18 @@ public sealed partial class WorldIntegrationTests
             reports.Offer(old, date);
             batches.Offer(old, date);
         }
+        var signals = targets.Select(t => new AirCampaignCalendar.Signal(t, "", null, 0, 0, 0, 0)).ToList();
         for (int i = 0; i < 40; i++)
         {
             var source = $"wing-{i}";
-            var sightings = new AirCampaignCalendar.Observations(source, targets.Length);
+            var sightings = new AirCampaignCalendar.Observations(source, signals,
+                new AirCampaignCalendar.Observations.Detection[targets.Length]);
             double discount = i % 3 == 0 ? 1 : .68;
             foreach (var (j, target) in targets.Index())
             {
                 var quality = (j + i) % 4 == 0 ? Math.BitIncrement(.9) : .9;
                 var mistaken = (i + j) % 7 == 0;
-                sightings.Add(target, quality, mistaken);
+                sightings.Add(j, quality, mistaken, 0);
                 reports.Offer(target with { Quality = quality, Source = source, FalseReport = mistaken }, date, discount);
             }
             batches.Offer(sightings, discount);

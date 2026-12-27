@@ -1,9 +1,104 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed partial class OverseasCalendar
 {
+    // Retain every unexpired booking in dispatch order. Avoid rebuilding
+    // yesterday's entire list on days with no new sailings or releases.
+    internal struct ReturnRoster
+    {
+        private readonly ImmutableArray<ReturnLift> opening;
+        private ImmutableArray<ReturnLift>.Builder? updated;
+        internal int Aircraft { get; private set; }
+        internal int Ships { get; private set; }
+        internal int Charters { get; private set; }
+
+        internal ReturnRoster(ImmutableArray<ReturnLift>? returns, DateOnly date)
+        {
+            opening = returns ?? [];
+            for (var i = 0; i < opening.Length; i++)
+            {
+                var lift = opening[i];
+                if (lift.Available <= date)
+                {
+                    if (updated == null)
+                    {
+                        updated = ImmutableArray.CreateBuilder<ReturnLift>(opening.Length);
+                        updated.AddRange(opening.AsSpan(0, i));
+                    }
+                    continue;
+                }
+                updated?.Add(lift);
+                var slots = lift.AircraftSlots ?? (lift.Seats + lift.Freight);
+                if (lift.Mode == "port") Ships = checked(Ships + slots);
+                if (lift.Mode == "airport") Aircraft = checked(Aircraft + slots);
+                Charters = checked(Charters + lift.CharteredSlots);
+            }
+        }
+
+        internal void Book(ReturnLift lift) => (updated ??= opening.ToBuilder()).Add(lift);
+
+        internal readonly DefenseState Close(DefenseState force) => updated == null ? force :
+            force with { ReturningLift = updated.Count == 0 ? null : updated.DrainToImmutable() };
+    }
+
+    // The landing wave and the route's maturity are decided from the
+    // opening roster. Only the unloading count changes during the day.
+    internal sealed class LandingRoster(string? beach)
+    {
+        internal int Ashore, Offshore, Disembarked;
+        private int? airDays, surfaceDays;
+        internal bool HasPort { get; private set; }
+        internal bool Equipped => airDays != null || surfaceDays != null;
+        internal int SupplyDays => Math.Max(airDays ?? 0, surfaceDays ?? 0);
+
+        // RouteFactor is monotone in the number of supply days for each
+        // mode. Keep the two maxima separate, including zero-day routes.
+        internal double Factor(double access) => Math.Max(
+            RouteFactor(airDays ?? 0, true, access), RouteFactor(surfaceDays ?? 0, false, access));
+
+        private void Observe(ArmyFormation group, OverseasLift lift)
+        {
+            if (lift.Mode == "port")
+            {
+                // A partially unloaded column counts once even across days.
+                if (lift.LandingBattle != null)
+                    Disembarked = checked(Disembarked + (lift.Arrived ? group.Personnel : Math.Min(group.Personnel, lift.Unloaded)));
+                if (lift.Arrived && beach != null)
+                {
+                    if (lift.LandingBattle == beach) Ashore = checked(Ashore + group.Personnel);
+                    if (lift.LandingBattle == null) Offshore = checked(Offshore + group.Personnel);
+                }
+            }
+            if (!lift.Equipped) return;
+            HasPort |= lift.Mode == "port";
+            if (lift.Mode == "airport") airDays = Math.Max(airDays ?? 0, lift.SupplyDays);
+            else surfaceDays = Math.Max(surfaceDays ?? 0, lift.SupplyDays);
+        }
+
+        internal static Dictionary<string, LandingRoster> Capture(ReadOnlySpan<ArmyFormation> formations,
+            OverseasCampaign[] offshore, Dictionary<string, int> supported)
+        {
+            var routes = new Dictionary<string, LandingRoster>(Math.Max(offshore.Length, supported.Count), StringComparer.Ordinal);
+            foreach (var campaign in offshore) routes.TryAdd(campaign.Id, new(campaign.LandingBattle));
+            foreach (var id in supported.Keys)
+                if (!routes.ContainsKey(id)) routes.Add(id, new(null));
+            foreach (var group in formations)
+            {
+                if (group.Mission is not { Lift: { Returning: false } lift } mission) continue;
+                if (!routes.TryGetValue(mission.BattleId, out var route))
+                {
+                    if (!lift.Equipped) continue;
+                    routes.Add(mission.BattleId, route = new(null));
+                }
+                route.Observe(group, lift);
+            }
+            return routes;
+        }
+    }
+
     // One loading phase. A ship in transit still occupies a hull, an unfinished
     // load blocks another departure, a convoy on the road does neither.
     private sealed class Berth

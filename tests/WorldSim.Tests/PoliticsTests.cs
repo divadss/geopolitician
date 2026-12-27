@@ -269,5 +269,30 @@ public sealed class PoliticsTests
         Assert.Contains(split.Politics!.History, r => r.Kind == "Party split");
         Assert.Equal(100, split.Politics.Parties.Sum(p => p.Support), 7);
         Assert.Equal(czechia.Assembly, split.Assembly);
+
+        // A small party with no seats and a compatible programme is
+        // absorbed in January, before the regular review of defections.
+        var host = divided.Parties.First(p => czechia.Assembly!.Seats.ContainsKey(p.Id) &&
+            p.Admitted && p.Organization != null && p.Support > 1);
+        var former = host with
+        {
+            Id = "unseated",
+            Name = "Unseated party",
+            Support = .1,
+            Poll = .1,
+            Base = .1,
+            Organization = host.Organization! with { WeakMonths = 24 }
+        };
+        var merging = divided with
+        {
+            Regions = [.. divided.Regions.Select(r => r with { Support = r.Support.Add(0) })],
+            Parties = [.. divided.Parties.Select(p => p == host
+                ? p with { Support = p.Support - .1, Base = p.Base - .1, Poll = p.Poll - .1 } : p), former]
+        };
+        var absorbed = Settle(czechia with { Politics = merging }, seed);
+        Assert.Contains(absorbed.Politics!.History, r => r.Date == date && r.Kind == "Merger" && r.Detail.Contains(former.Name, StringComparison.Ordinal));
+        Assert.DoesNotContain(absorbed.Politics.History, r => r.Date == date && r.Kind == "Floor crossing");
+        Assert.DoesNotContain(absorbed.Politics.Parties, p => p.Id == former.Id);
+        Assert.Equal(czechia.Assembly, absorbed.Assembly);
     }
 }

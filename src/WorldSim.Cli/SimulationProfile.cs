@@ -168,9 +168,7 @@ internal static class SimulationProfile
         census?.Report(state);
     }
 
-    private static bool Fighting(BattleState battle, DateOnly date) =>
-        battle.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 } line &&
-        line.On == date && line.Sectors.Any(x => x.Hours > 0);
+    private static bool Fighting(BattleState battle, DateOnly date) => battle.Line?.FoughtOn(date) == true;
 
     // Follow this declaration even if another war becomes larger. Count a
     // shared border once, however many regional crossings the map contains.

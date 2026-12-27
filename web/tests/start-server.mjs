@@ -18,6 +18,7 @@ export default async function startServer(config, prepareDatabase) {
     process.env.WORLDSIM_TEST_SERVER ?? 'src/WorldSim.Server/bin/Release/net11.0/WorldSim.Server.dll',
     '--Database', database, '--urls', address,
     '--Accounts:TestProviderUrl', identity.address,
+    '--Accounts:TestCreditUtc', '2026-12-26T11:00:00Z',
     '--Accounts:Administrator:Provider', 'LocalTest', '--Accounts:Administrator:Subject', 'test-admin',
     '--Accounts:KeyDirectory', path.join(root, '.local', 'browser-keys'),
     ...['Google', 'Facebook', 'Microsoft', 'GitHub'].flatMap(provider => [
@@ -46,7 +47,7 @@ export default async function startServer(config, prepareDatabase) {
   try {
     const deadline = Date.now() + 60000
     while (Date.now() < deadline) {
-      if (launchError || child.exitCode !== null) {
+      if (launchError || child.exitCode !== null || child.signalCode !== null) {
         throw new Error('The local test server exited before startup. ' + (launchError ?? output))
       }
       // Wait for this process to bind, so an unrelated service cannot satisfy readiness.

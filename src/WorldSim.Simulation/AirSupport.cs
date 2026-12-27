@@ -58,6 +58,15 @@ internal readonly record struct AirSupport(int Refuelling, int Warning, int Jamm
     internal double Radius(StrikePlatform platform, int level, bool refuel) =>
         AirCapabilities.Range(platform, level, refuel) * (platform == StrikePlatform.Bomber && !Strategic ? .47 : 1);
 
+    internal int Reachable(StrikePlatform platform, int level, double distance, int requested, ref int tankerSlots)
+    {
+        if (distance <= Radius(platform, level, false)) return requested;
+        if (tankerSlots <= 0 || distance > Radius(platform, level, true)) return 0;
+        var served = Math.Min(requested, tankerSlots);
+        tankerSlots -= served;
+        return served;
+    }
+
     internal static int MissileDefence(string id, int year, int level, bool ballistic)
     {
         if (!ballistic) return level;

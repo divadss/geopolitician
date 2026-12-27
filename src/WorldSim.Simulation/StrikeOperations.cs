@@ -4,6 +4,47 @@ namespace WorldSim.Simulation;
 
 internal static class StrikeOperations
 {
+    internal static readonly int CombatantCrew = EquipmentMarket.Offers.First(o => o.Type == EquipmentType.SurfaceCombatants).CrewPerUnit;
+
+    internal static bool RestingOrSuppressed(ArmyFormation group, DateOnly date) =>
+        group.RestUntil > date || group.SuppressedUntil >= date;
+
+    internal static bool OnDuty(ArmyFormation group, DateOnly date) =>
+        group.Personnel > 0 && group.Mission?.Lift == null && !RestingOrSuppressed(group, date) && !(group.DispersedUntil >= date);
+
+    // RestUntil is the first day back on duty. Air-raid effects include the
+    // last indicated day. A second, lighter raid cannot hasten recovery.
+    internal static ArmyFormation Disrupt(ArmyFormation group, DateOnly date, int hits, double severity)
+    {
+        if (hits <= 0) return group;
+        DateOnly Until(DateOnly? prior, int days)
+        {
+            var end = date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
+            return prior > end ? prior.Value : end;
+        }
+        return group with
+        {
+            Fatigue = Math.Min(100, group.Fatigue + severity * 55),
+            SuppressedUntil = Until(group.SuppressedUntil, hits >= 4 ? 2 : 1),
+            DispersedUntil = Until(group.DispersedUntil, 3)
+        };
+    }
+
+    internal static bool ReadyAircrew(ArmyFormation group, DateOnly date) =>
+        group is { Branch: MilitaryBranch.Air, Movement: null } && OnDuty(group, date);
+
+    internal static bool ReadySailors(ArmyFormation group, DateOnly date) =>
+        group is { Branch: MilitaryBranch.Navy, Movement: null } && OnDuty(group, date);
+
+    internal static int CrewedCombatants(DefenseState force, DateOnly date)
+    {
+        if (force.Composition is not { } pool) return 0;
+        var personnel = 0;
+        foreach (var group in ArmyFormations.For(pool))
+            personnel += NavalReadiness.CombatCrew(force, group, date);
+        return personnel / CombatantCrew;
+    }
+
     internal static double Shipping(DefenseState force, DateOnly date) => force.SealiftDamage is { } loss ?
         1 - Math.Max(0, loss.Damage - Math.Max(0, date.DayNumber - loss.On.DayNumber) *
             .012 * (force.Stores?.Availability ?? 1)) : 1;
@@ -56,9 +97,8 @@ internal static class StrikeOperations
     {
         var old = force.Strikes;
         var days = old == null ? 0 : Math.Max(0, date.DayNumber - old.On.DayNumber);
-        var fleet = force.Composition?.Services.Sum(x => x.Plan.SurfaceFleet ?? 0) ?? 0;
         var aircraft = force.Composition?.Services.Sum(x => x.Plan.Aircraft ?? 0) ?? 0;
-        var ships = Math.Max(0, fleet - (force.FieldInventory?.FirstOrDefault(x => x.Category == EquipmentCategory.SurfaceShips)?.Destroyed ?? 0));
+        var ships = NavalReadiness.SurfaceHulls(force, date, operational: false);
         var missiles = ships * (.18 + .005 * force.Readiness);
         var rotations = Math.Max(1, aircraft * .35);
         var stores = force.Stores;
@@ -77,9 +117,12 @@ internal static class StrikeOperations
         if (ready <= 0 || force.ActivePersonnel <= 0) return 0;
         var stock = Stock(force, date);
         var supply = force.Stores?.Availability ?? 1;
-        var personnel = (force.Composition?.Formations ?? []).Where(g => g.Movement == null &&
-            (sea ? g.Branch == MilitaryBranch.Navy : g.Branch == MilitaryBranch.Air && g.RegionId == site)).Sum(g => g.Personnel);
-        var serviceable = Math.Min(ready, personnel / (sea ? 20 : 2));
+        var personnel = 0;
+        if (!sea && force.Composition is { } composition)
+            foreach (var group in ArmyFormations.For(composition))
+                if (group.RegionId == site && ReadyAircrew(group, date))
+                    personnel += group.Personnel;
+        var serviceable = Math.Min(ready, sea ? CrewedCombatants(force, date) : personnel / 2);
         if (serviceable == 0 || supply <= 0 || weather <= 0) return 0;
         var sustained = Math.Clamp((effort - .5) * 2, 0, 1) * supply * Math.Clamp(force.Readiness / 100, 0, 1);
         var tempo = (sea ? .014 + .05 * effort + .025 * sustained : .04 + .14 * effort + .1 * sustained) * supply * weather * (sea ? 1 : Availability(force, site, date))

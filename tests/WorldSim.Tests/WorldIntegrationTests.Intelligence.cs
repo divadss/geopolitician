@@ -9,6 +9,33 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FieldIntelligenceUsesTheServiceAndReportsAvailableOnThisDay()
+    {
+        var date = new DateOnly(2000, 7, 1);
+        IntelligenceReport report = new("B", "A", "Activity", date.AddDays(-16), date.AddDays(-14), 65, "A", null);
+        var service = new IntelligenceService("A", 70, date,
+        [
+            report,
+            report with { Confidence = 91, On = date.AddDays(-15) },
+            report with { Confidence = 99, On = date.AddDays(1) },
+            report with { Confidence = 80, Concerned = "C" },
+            report with { Confidence = 78, Subject = "C" }
+        ]);
+        var small = new SecurityState([], [], Intelligence: [service]);
+        var others = Enumerable.Range(0, 197).Select(i => service with { CountryId = $"ally-{i}", Reports = [] });
+        var before = small with { Intelligence = [.. others, service] };
+        var shared = service with { Reports = [.. service.Reports, report with { Concerned = "C", Confidence = 75, Treaty = "pact" }] };
+        var after = before with { Intelligence = [shared, .. others] };
+
+        Assert.Same(service, IntelligenceCalendar.Service(small, "A"));
+        Assert.Equal(.65, FieldOperations.FieldIntelligence(IntelligenceCalendar.Service(before, "A"), "B", date));
+        Assert.Equal(.75, FieldOperations.FieldIntelligence(IntelligenceCalendar.Service(after, "A"), "B", date));
+        Assert.Same(service, IntelligenceCalendar.Service(before, "A"));
+        Assert.Equal(.99, FieldOperations.FieldIntelligence(service, "B", date.AddDays(1)));
+        Assert.Equal(0, FieldOperations.FieldIntelligence(IntelligenceCalendar.Service(after, "absent"), "B", date));
+    }
+
+    [Fact]
     public void IntelligenceIsDatedAndPersistsAcrossSnapshots()
     {
         var world = February.Value;

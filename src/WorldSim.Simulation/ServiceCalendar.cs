@@ -51,7 +51,8 @@ internal static class ServiceCalendar
         // in the civilian workforce until they enter the paid service roster two months later.
         var roster = ArmyFormations.For(force.Composition);
         var home = roster.Where(g => !MilitaryAccounting.Reservist(g) && g.Branch == MilitaryBranch.Land && g.Movement is null && g.Mission is null &&
-            g.EquipmentPurchaseId is null && g.DetachmentOf is null && country.Regions.Any(r => r.Id == g.RegionId))
+            g.Personnel > 0 && g.RegionId == g.Home && g.EquipmentPurchaseId is null && g.DetachmentOf is null &&
+            !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && country.Regions.Any(r => r.Id == g.RegionId))
             .MaxBy(g => g.Personnel);
         var turnover = Math.Min(regular, (int)Math.Round(regular * (0.003 + (100 - morale) * 0.00002)));
         var exits = home is null ? 0 : Math.Min(turnover, home.Personnel - 1);
@@ -64,9 +65,14 @@ internal static class ServiceCalendar
             Math.Max(0, room - graduates - trainees + 2 * exits)) : 0;
         var change = graduates - exits;
         var composition = force.Composition;
-        if (home is not null && change != 0)
+        if (home is not null && (graduates > 0 || exits > 0))
         {
-            composition = ArmyFormations.Apply(composition, roster.Replace(home, home with { Personnel = home.Personnel + change }), month.AddMonths(1));
+            var incoming = MilitaryAccounting.RotateHome(home, graduates, exits);
+            if (incoming != home)
+                composition = ArmyFormations.Apply(composition, roster.Replace(home, incoming), month.AddMonths(1));
+        }
+        if (change != 0)
+        {
             composition = composition with
             {
                 Services = [.. composition.Services.Select(row =>

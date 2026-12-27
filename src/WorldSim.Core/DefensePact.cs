@@ -13,15 +13,15 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
     public ImmutableArray<string>? Recipients { get; init; }
     public ImmutableArray<string>? Regions { get; init; }
     public ImmutableArray<string>? ExcludedRegions { get; init; }
+    internal bool CoversRegion(string id) => Regions?.Contains(id) != false && ExcludedRegions?.Contains(id) != true;
     public bool AppliesTo(DisputeState war)
     {
         if (Regions == null && ExcludedRegions == null) return true;
-        bool Covered(string id) => Regions?.Contains(id) != false && ExcludedRegions?.Contains(id) != true;
         var active = war.Battles.Where(b => b.ClosedOn == null).ToArray();
-        if (active.Length > 0) return active.Any(b => Covered(b.RegionId));
+        if (active.Length > 0) return active.Any(b => CoversRegion(b.RegionId));
         var target = war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.Primary.Region ??
             war.Campaign?.Theatre?.Coast;
-        return target == null ? Regions == null : Covered(target);
+        return target == null ? Regions == null : CoversRegion(target);
     }
     public bool Protects(string member) => DissolvedOn == null && Members.Contains(member) &&
         (Recipients == null || Recipients.Value.Contains(member));
@@ -115,37 +115,58 @@ public static class WarCoalition
     // Large coalitions ask about every pair of actors repeatedly. Key the
     // index by the immutable snapshot so an exit or a new vote cannot leak
     // into another day, branch or replay. An explicit exit masks older votes.
-    private static readonly ConditionalWeakTable<DisputeState, Dictionary<string, string?>> Sides = new();
+    private readonly record struct Affiliation(string? Ally, DateOnly Joined);
+    private static readonly ConditionalWeakTable<DisputeState, Dictionary<string, Affiliation>> Sides = new();
 
-    private static Dictionary<string, string?> IndexSides(DisputeState war)
+    private static Dictionary<string, Affiliation> IndexSides(DisputeState war)
     {
-        var sides = new Dictionary<string, string?>(war.Partners?.Length ?? 0, StringComparer.Ordinal);
+        var sides = new Dictionary<string, Affiliation>(war.Partners?.Length ?? 0, StringComparer.Ordinal);
         foreach (var partner in war.Partners ?? [])
-            sides.TryAdd(partner.CountryId, partner.LeftOn == null ? partner.Ally : null);
+            sides.TryAdd(partner.CountryId, new(partner.LeftOn == null ? partner.Ally : null, partner.On));
         foreach (var council in war.Councils ?? [])
             if (council.Activated)
                 foreach (var vote in council.Decisions)
-                    if (vote.Decision == Military) sides.TryAdd(vote.CountryId, council.Defender);
+                    if (vote.Decision == Military) sides.TryAdd(vote.CountryId, new(council.Defender, council.On));
         return sides;
     }
 
-    internal static string? SideOf(this DisputeState war, string id)
+    private static Affiliation Membership(DisputeState war, string id)
     {
-        if (id == war.SideA || id == war.SideB) return id;
+        if (id == war.SideA || id == war.SideB) return new(id, default);
         if (war.Partners is { Length: >= 16 }) return Sides.GetValue(war, IndexSides).GetValueOrDefault(id);
         foreach (var partner in war.Partners ?? [])
-            if (partner.CountryId == id) return partner.LeftOn == null ? partner.Ally : null;
+            if (partner.CountryId == id) return new(partner.LeftOn == null ? partner.Ally : null, partner.On);
         foreach (var council in war.Councils ?? [])
             if (council.Activated)
                 foreach (var vote in council.Decisions)
-                    if (vote.CountryId == id && vote.Decision == Military) return council.Defender;
-        return null;
+                    if (vote.CountryId == id && vote.Decision == Military) return new(council.Defender, council.On);
+        return default;
     }
+
+    internal static string? SideOf(this DisputeState war, string id) => Membership(war, id).Ally;
 
     public static bool Involves(this DisputeState war, string country) =>
         war.WarSince != null && war.PeaceOn == null && war.SideOf(country) != null;
 
+    internal static bool Involves(this DisputeState war, string country, DateOnly on) =>
+        war.WarSince <= on && war.PeaceOn == null &&
+        Membership(war, country) is { Ally: not null } member && member.Joined <= on;
+
     public static bool Opposes(this DisputeState war, string first, string second) =>
         war.WarSince != null && war.PeaceOn == null && war.DomesticOpposition == null &&
         war.SideOf(first) is { } a && war.SideOf(second) is { } b && a != b;
+
+    // A host can lose a foreign base agreement as soon as the parties
+    // become enemies, including through a later coalition accession.
+    internal static bool Opposes(this DisputeState war, string first, string second, DateOnly on) =>
+        war.WarSince <= on && war.PeaceOn == null && war.DomesticOpposition == null &&
+        Membership(war, first) is { Ally: { } a } left && left.Joined <= on &&
+        Membership(war, second) is { Ally: { } b } right && right.Joined <= on && a != b;
+
+    internal static bool AtWar(this SecurityState state, string first, string second, DateOnly on)
+    {
+        foreach (var war in state.Disputes)
+            if (war.Opposes(first, second, on)) return true;
+        return false;
+    }
 }

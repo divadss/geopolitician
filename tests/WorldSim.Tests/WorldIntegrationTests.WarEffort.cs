@@ -48,6 +48,78 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NavalFireRequiresAnAvailableCrewForEachCombatant()
+    {
+        var date = February.Value.Date;
+        var force = February.Value.Security!.Defense.Single(f => f.CountryId == "USA");
+        var crew = EquipmentMarket.Offers.Single(o => o.Type == EquipmentType.SurfaceCombatants).CrewPerUnit;
+        var shortWatch = new ArmyFormation("watch", "US-CA", MilitaryBranch.Navy, crew - 1);
+        var relief = shortWatch with { Id = "relief", Personnel = 1 };
+        DefenseState Manning(ArmyFormation unit) => force with
+        {
+            Composition = force.Composition! with { Formations = [shortWatch, unit] },
+            Strikes = null
+        };
+        int Salvo(ArmyFormation unit) => StrikeOperations.Capacity(Manning(unit), "target", date, 1, 200, sea: true);
+
+        Assert.Equal(1, Salvo(relief));
+        Assert.Equal(0, Salvo(relief with { Branch = MilitaryBranch.Air }));
+        Assert.Equal(0, Salvo(relief with { RestUntil = date.AddDays(1) }));
+        Assert.Equal(1, Salvo(relief with { RestUntil = date }));
+        Assert.Equal(0, Salvo(relief with { SuppressedUntil = date }));
+        Assert.Equal(0, Salvo(relief with { DispersedUntil = date }));
+        Assert.Equal(0, Salvo(relief with { Mission = new("troopship", "shore", false, new("port", "berth", 0, 1, 2)) }));
+        Assert.Equal(3, StrikeOperations.CrewedCombatants(Manning(relief with { Personnel = 2 * crew + 1 }), date));
+    }
+
+    [Fact]
+    public void OperationalHullsRespectTheDamageDateAndTheCrewsOfDeliveredShips()
+    {
+        var date = February.Value.Date;
+        var navy = February.Value.Security!.Defense.Single(f => f.CountryId == "USA");
+        var service = navy.Composition!.Services.Single(s => s.Plan.Branch == MilitaryBranch.Navy);
+        var sailors = new ArmyFormation("sailors", "US-CA", MilitaryBranch.Navy, 2500);
+        var order = new EquipmentPurchase(Guid.Empty, EquipmentType.PatrolAndSupportShips, 3, 70, "US-CA",
+            CrewSource.Unallocated, 18, 30, date.AddMonths(-1), ProcurementStatus.Delivered, date)
+        {
+            FieldLoss = new(EquipmentCategory.SurfaceShips, date, 1, 1, 0, 1, 1, 0, 0, 0)
+        };
+        var dedicated = sailors with { Id = "patrol", EquipmentPurchaseId = order.Id, Personnel = 90 };
+        var roster = navy.Composition with
+        {
+            Services = [service with { Plan = service.Plan with { SurfaceFleet = 10 } }],
+            Formations = [sailors, dedicated]
+        };
+        var force = navy with
+        {
+            Composition = roster,
+            Governance = null,
+            Strikes = null,
+            FieldInventory =
+            [
+                new(EquipmentCategory.SurfaceShips, date, 3, 1, 0, 1, 1, 0, 0, 0),
+                new(EquipmentCategory.AircraftCarriers, date, 0, 0, 0, 1, 0, 0, 0, 0)
+            ],
+            EquipmentPurchases = [order]
+        };
+        Assert.Equal(10, NavalReadiness.SurfaceHulls(force, date.AddDays(-1), operational: true));
+        Assert.Equal(8, NavalReadiness.SurfaceHulls(force, date, operational: false));
+        Assert.Equal(6, NavalReadiness.SurfaceHulls(force, date, operational: true));
+        var resting = sailors with { RestUntil = date.AddDays(1) };
+        var offDuty = force with { Composition = roster with { Formations = [resting, dedicated] } };
+        Assert.Equal(1, NavalReadiness.SurfaceHulls(offDuty, date, operational: true));
+        Assert.Equal(0, StrikeOperations.CrewedCombatants(offDuty, date));
+        Assert.Equal(StrikeOperations.Stock(force, date).Missiles, StrikeOperations.Stock(offDuty, date).Missiles);
+        var noCrews = force with { Composition = roster with { Formations = [resting] } };
+        Assert.Equal(0, OverseasCalendar.Fleet(noCrews, date));
+        Assert.Equal(5, NavalReadiness.SurfaceHulls(noCrews, date.AddDays(1), operational: true));
+        Assert.Equal(0, NavalReadiness.SurfaceHulls(force with
+        {
+            Composition = roster with { Formations = [sailors with { Personnel = 17 }, dedicated with { Personnel = 17 }] }
+        }, date, operational: true));
+    }
+
+    [Fact]
     public void WarEffortTrainingAndReleaseConservePersonnel()
     {
         var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA");

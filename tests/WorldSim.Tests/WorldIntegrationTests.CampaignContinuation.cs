@@ -7,6 +7,47 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("IRQ", "IQ-WA", "IQ-BG", "IQ-BA")]
+    [InlineData("IND", "IN-HR", "IN-PB", "IN-RJ")]
+    public void StagingAreasShareTheTransportOfTheDayBeforeAWar(string id, string home, string first, string second)
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var state = world.Security! with { Disputes = [] };
+        var source = state.Defense.Single(d => d.CountryId == id);
+        var force = source with
+        {
+            ActivePersonnel = 8000,
+            ApprovedMonthlyBudget = 500,
+            Deployment = null,
+            DeploymentSupply = null,
+            Composition = ArmyFormations.Apply(source.Composition!,
+                [new("motor", home, MilitaryBranch.Land, 360, Mobility: GroundMobility.Mechanized)], date)
+        };
+        var network = new FormationNetwork([new(home, first), new(home, second)]);
+        var planner = new FormationDeployments(Scenario, network);
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var order = new StagingOrder("opponent", first, false) { Additional = [second] };
+        var policy = Scenario.Security!.Defense.Single(d => d.CountryId == id).Logistics!;
+        var funded = DeploymentLogistics.FundedCapacity(force, policy, date, double.PositiveInfinity);
+        ArmyFormation[] Stage(double ceiling)
+        {
+            var limited = policy with { DailyCostMillionsPerThousand = policy.DailyCostMillionsPerThousand * funded / ceiling };
+            Assert.Equal((int)ceiling, DeploymentLogistics.MovementLimit(force, limited, date));
+            var after = planner.Advance(force, state, [], true, date, ImmutableArray.CreateBuilder<WorldEvent>(), day, limited, order);
+            var groups = ArmyFormations.For(after.Composition!);
+            Assert.Equal(360, groups.Sum(g => g.Personnel));
+            Assert.True(DeploymentLogistics.Dispatched(groups, date) <= (int)ceiling);
+            return [.. groups.Where(FormationDeployments.Staged)];
+        }
+        Assert.Empty(Stage(1.25));
+        Assert.Collection(Stage(150.25),
+            g => Assert.Equal((first, 90), (g.Mission!.RegionId, g.Personnel)),
+            g => Assert.Equal((second, 10), (g.Mission!.RegionId, g.Personnel)));
+        Assert.Collection(Stage(300.25), g => Assert.Equal(90, g.Personnel), g => Assert.Equal(67, g.Personnel));
+    }
+
     [Fact]
     public void CampaignStagingMovesRealTroopsOnlyInsideHomeAndRecallsThemAfterDeescalation()
     {
@@ -25,9 +66,13 @@ public sealed partial class WorldIntegrationTests
         var order = Assert.Single(simulator.Preparations(state, day)).Value;
         Assert.False(order.Defensive);
         Assert.Equal("IND", owners[order.Region]);
-        var groups = ArmyFormations.For(initial.Composition!);
+        var groups = ArmyFormations.For(initial.Composition!)
+            .Select(g => g with { Establishment = 2 * g.Personnel }).ToImmutableArray();
+        initial = initial with { Composition = ArmyFormations.Apply(initial.Composition!, groups, date) };
         var force = deployments.Advance(initial, state, [], true, date, events, day, policy, order);
         var column = Assert.Single(ArmyFormations.For(force.Composition!), FormationDeployments.Staged);
+        Assert.Equal(2 * column.Personnel, column.Establishment);
+        Assert.Equal(groups.Sum(g => g.Establishment), ArmyFormations.For(force.Composition!).Sum(g => g.Establishment));
         Assert.All(column.Movement!.Route!.Value, r => Assert.Equal("IND", owners[r]));
         Assert.True(column.Personnel <= initial.ActivePersonnel * .06);
         Assert.Equal(groups.Sum(g => g.Personnel), ArmyFormations.For(force.Composition!).Sum(g => g.Personnel));
@@ -37,6 +82,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(simulator.Preparations(peaceful, tomorrow));
         force = deployments.Advance(force, peaceful, [], true, tomorrow.Date, events, tomorrow, policy);
         Assert.DoesNotContain(ArmyFormations.For(force.Composition!), FormationDeployments.Staged);
+        Assert.Equal(groups.Sum(g => g.Establishment), ArmyFormations.For(force.Composition!).Sum(g => g.Establishment));
         Assert.Equal(groups.Sum(g => g.Personnel), ArmyFormations.For(force.Composition!).Sum(g => g.Personnel));
         var warning = new IntelligenceReport("PAK", "IND", "warning", date, date, 78, "GBR", "pact", date);
         var alert = peaceful with { Intelligence = [new("IND", 80, date, [warning])] };
@@ -68,10 +114,39 @@ public sealed partial class WorldIntegrationTests
         var policy = new DeploymentLogisticsPolicy(1000, .1, .5, .8, 7, 7);
         var ship = new OverseasLift("port", "dock", 300, 1500, 0) { Sustainment = 2 };
         var group = new ArmyFormation("g", "from", MilitaryBranch.Land, 1200, Mission: new("war", "to", false, ship));
-        Assert.Equal(650, DeploymentLogistics.GroundRoom(force, policy, Scenario.Start, 1, [group]));
-        Assert.Equal(50, DeploymentLogistics.GroundRoom(force, policy, Scenario.Start, 1,
-            [group with { Mission = group.Mission! with { Lift = ship with { Remaining = 2 } } }]));
-        Assert.Equal(0, DeploymentLogistics.GroundRoom(force with { ApprovedMonthlyBudget = .001 }, policy, Scenario.Start, 1, [group]));
+        double Room(DefenseState army, params ArmyFormation[] columns) =>
+            DeploymentLogistics.Remaining(army, policy, Scenario.Start, columns, [], policy.MinimumCoverage).People();
+        Assert.Equal(650, Room(force, group));
+        Assert.Equal(50, Room(force, group with { Mission = group.Mission! with { Lift = ship with { Remaining = 2 } } }));
+        Assert.Equal(0, Room(force with { ApprovedMonthlyBudget = .001 }, group));
+        var demobilized = force with { ActivePersonnel = 0, Deployment = new(0, 0, 0, 0, []) };
+        Assert.Equal(0, DeploymentLogistics.FundedStrength(demobilized, policy, Scenario.Start));
+        Assert.Equal(0, DeploymentLogistics.MovementLimit(demobilized, policy, Scenario.Start));
+        Assert.Equal(0, Room(demobilized));
+    }
+
+    [Fact]
+    public void EstablishedSupplyLinesOnlyReduceTheLoadOfTheirOwnDestination()
+    {
+        var force = February.Value.Security!.Defense.Single(d => d.CountryId == "USA") with { ApprovedMonthlyBudget = 100000 };
+        var policy = new DeploymentLogisticsPolicy(1000, .1, .5, .8, 7, 7);
+        var front = new FormationFront("front", "near", force.CountryId, .5, false, true,
+            SuppliedLine() with { Delivery = 1, Routes = 2 }, ActiveDays: 55);
+        var veterans = new ArmyFormation("g", "from", MilitaryBranch.Land, 800, Mission: new("front", "near", false));
+        var detachment = new ArmyFormation("d", "from", MilitaryBranch.Land, 600, Mission: new("second", "far", false));
+        var room = DeploymentLogistics.Remaining(force, policy, Scenario.Start, [veterans, detachment],
+            [front, front with { ActiveDays = 20 }], policy.MinimumCoverage);
+        Assert.Equal(2, room.Rate("near"));
+        Assert.Equal(1, room.Rate("far"));
+        Assert.Equal(250, room.People(room.Rate("far")));
+        Assert.Equal(500, room.People(room.Rate("near")));
+        var after = room.Spend(300, room.Rate("near"));
+        Assert.Equal(100, after.People(room.Rate("far")));
+        Assert.Equal(0, after.Spend(100, room.Rate("far")).People(room.Rate("near")));
+        Assert.Equal(0, DeploymentLogistics.Remaining(force, policy, Scenario.Start, [veterans, detachment], [front], 1).People(4));
+        var outbound = veterans with { Mission = new("front", "near", false, new("port", "dock", 0, 800, 2)) };
+        Assert.Equal(450, DeploymentLogistics.Remaining(force, policy, Scenario.Start, [outbound], [front],
+            policy.MinimumCoverage).People());
     }
 
     [Fact]

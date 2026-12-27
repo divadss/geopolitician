@@ -32,6 +32,9 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DeploymentConsent? Consent { get; init; }
+    // Null in saves that only counted front-days for the war as a whole.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? GroundDays { get; init; }
     public DateOnly? ContinueUntil { get; init; }
     public double MilitaryStrain { get; init; }
     public double EconomicStrain { get; init; }

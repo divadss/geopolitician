@@ -20,12 +20,39 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
         new("polisario", "Polisario Front", "SAH", "SAH", "MAR", 55, 60, "DZA", 0, 0, null)
     ];
 
+    // A region may be disputed by more than one pair of countries. A local
+    // fight belongs to its actual opponents, including in a wider coalition.
+    internal static double? FieldControl(ConflictArea area, IEnumerable<DisputeState> wars, DateOnly date, double baseline)
+    {
+        BattleState? latest = null;
+        var firstOnLeft = false;
+        foreach (var war in wars)
+        {
+            if (!war.Opposes(area.First, area.Second, date)) continue;
+            foreach (var battle in war.Battles)
+            {
+                if (battle.RegionId != area.Region || battle.ActiveDays == 0 || battle.OpenedOn > date ||
+                    latest != null && latest.OpenedOn > battle.OpenedOn) continue;
+                var left = battle.LocalParties?.SideA ?? war.SideA;
+                var right = battle.LocalParties?.SideB ?? war.SideB;
+                if (!(left == area.First && right == area.Second || left == area.Second && right == area.First)) continue;
+                latest = battle;
+                firstOnLeft = left == area.First;
+            }
+        }
+        if (latest == null) return null;
+        return latest.Line is { } line ? 100 * (firstOnLeft ? line.ControlA : line.ControlB) :
+            Math.Clamp(baseline + (firstOnLeft ? 1 : -1) * latest.Score, 0, 100);
+    }
+
     internal GeopoliticalState Review(GeopoliticalState current, SecurityState state,
         Dictionary<string, CountryState> countries, Dictionary<string, DefenseState> forces, DateOnly date,
         TerritorialOrder order, Dictionary<string, RegionState>? local, Dictionary<string, DisputeState> disputes,
         Func<string, string, double> opinion, Func<string, string, bool> allied,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, WarOpposition? opposition = null)
     {
+        opposition ??= new(state, date);
+        var wars = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null && w.DomesticOpposition == null).ToArray();
         var riskScale = CalibrationParameters.AtClose(tuning, date, scenario.Start).RegionalIncidentRisk;
         var old = state.Geopolitics;
         var policies = current.Policies.ToDictionary(p => p.Country);
@@ -52,7 +79,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
                 (state.Administration ?? []).Any(t => t.RegionId == area.Region && t.Sovereign == t.Administrator)) continue;
             var prior = indexed.GetValueOrDefault((a, b, area.Region));
             var d = disputes.GetValueOrDefault(area.Pair);
-            var active = d is { WarSince: not null, PeaceOn: null };
+            var active = opposition.Since(a, b) != null;
             var hostility = Math.Max(0, -Math.Min(opinion(a, b), opinion(b, a)));
             var exclusion = Exclusion(countries[owner], local?.GetValueOrDefault(area.Region));
             var religious = area.Kind == "Community" ? ReligiousRightsPressure(countries[owner],
@@ -71,11 +98,8 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
             var control = prior?.FirstControl ?? baseline;
             if (active && area.Share < 1)
             {
-                var battle = d!.Battles.LastOrDefault(x => x.RegionId == area.Region);
-                if (battle != null && battle.ActiveDays > 0)
-                    control = battle.Line is { } line ? 100 * (d.SideA == a ? line.ControlA : line.ControlB) :
-                        Math.Clamp(baseline + (d.SideA == a ? 1 : -1) * battle.Score, 0, 100);
-                if (area.Maritime && d.Campaign is { MaritimeDays: > 0 } c)
+                control = FieldControl(area, wars, date, baseline) ?? control;
+                if (area.Maritime && d?.Campaign is { MaritimeDays: > 0 } c && d.Opposes(a, b, date))
                 {
                     var balance = Naval(a) - Naval(b);
                     control = Math.Clamp(50 + Math.Sign(balance) * Math.Min(45, c.MaritimeDays * .4), 5, 95);
@@ -99,10 +123,10 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
         }
         foreach (var d in disputes.Values)
         {
-            if (d.WarSince != null && d.PeaceOn == null || !Live(d.SideA, d.SideB) || allied(d.SideA, d.SideB) ||
+            if (!Live(d.SideA, d.SideB) || allied(d.SideA, d.SideB) ||
                 date == scenario.Start || Math.Min(d.AttitudeA, d.AttitudeB) > -15 ||
                 d.Id.StartsWith("opinion-", StringComparison.Ordinal) || !d.Id.StartsWith("relations-", StringComparison.Ordinal) ||
-                Draw("border-incident", d.Id) >= .004 * riskScale) continue;
+                Draw("border-incident", d.Id) >= .004 * riskScale || opposition.Since(d.SideA, d.SideB) != null) continue;
             var region = _borders.GetValueOrDefault(BilateralDiplomacy.Key(d.SideA, d.SideB));
             if (region != null) Record(d.SideA, d.SideB, region, "Border incident", 18);
         }

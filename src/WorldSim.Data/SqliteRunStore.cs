@@ -33,14 +33,14 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8))
+            if (schema is < 0 or > 9)
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 8) return;
+            if (schema == 9) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -109,7 +109,15 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                     backfill.ExecuteNonQuery();
                 }
             }
-            using var upgraded = Create(connection, "PRAGMA user_version=8;", transaction);
+            // Existing rows keep their original JSON. The nullable overview also
+            // identifies new rows whose full report is stored as Zstandard JSON.
+            using var hasOverview = Create(connection, "SELECT 1 FROM pragma_table_info('battle_days') WHERE name='overview';", transaction);
+            if (hasOverview.ExecuteScalar() is null)
+            {
+                using var addOverview = Create(connection, "ALTER TABLE battle_days ADD COLUMN overview BLOB;", transaction);
+                addOverview.ExecuteNonQuery();
+            }
+            using var upgraded = Create(connection, "PRAGMA user_version=9;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -385,20 +393,84 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             : null;
     }
 
-    public IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit)
+    private readonly record struct BattleIndex(BattleOverview Overview, BattleTimelineEntry Timeline);
+    // Reading the whole theatre only needs the first part of the index.
+    // Let the JSON reader skip the per-country arrival and incident arrays.
+    private readonly record struct BattleHeader(BattleOverview Overview);
+
+    public IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit) =>
+        ReadBattleDays(branchId, battleId, through, limit, """
+            SELECT payload, overview IS NOT NULL FROM battle_days
+            WHERE branch = $branch AND battle = $battle AND day <= $day
+            ORDER BY day DESC LIMIT $limit;
+            """, static (payload, packed) => packed ? UnpackBattle(payload) : Deserialize<BattleDay>(payload));
+
+    public IReadOnlyList<BattleTimelineEntry> ReadBattleTimeline(Guid branchId, string battleId, DateOnly through, int limit) =>
+        ReadBattleDays(branchId, battleId, through, limit, """
+            SELECT COALESCE(overview, payload), overview IS NOT NULL FROM battle_days
+            WHERE branch = $branch AND battle = $battle AND day <= $day
+            ORDER BY day DESC LIMIT $limit;
+            """, static (payload, packed) => packed ? Deserialize<BattleIndex>(payload).Timeline
+                : BattleTimelineEntry.From(Deserialize<BattleDay>(payload)));
+
+    private List<T> ReadBattleDays<T>(Guid branchId, string battleId, DateOnly through, int limit, string sql,
+        Func<byte[], bool, T> decode)
     {
         using var connection = Open();
-        using var query = BranchQuery(connection, """
-            SELECT payload FROM battle_days WHERE branch = $branch AND battle = $battle AND day <= $day
-            ORDER BY day DESC LIMIT $limit;
-            """, branchId);
+        using var query = BranchQuery(connection, sql, branchId);
         query.Parameters.AddWithValue("$battle", battleId);
         query.Parameters.AddWithValue("$day", through.DayNumber);
         query.Parameters.AddWithValue("$limit", limit);
         using var reader = query.ExecuteReader();
-        var history = new List<BattleDay>();
-        while (reader.Read()) history.Add(Deserialize<BattleDay>(reader.GetFieldValue<byte[]>(0)));
+        var history = new List<T>();
+        while (reader.Read()) history.Add(decode(reader.GetFieldValue<byte[]>(0), reader.GetBoolean(1)));
         return history;
+    }
+
+    public IReadOnlyDictionary<string, BattleOverview> ReadBattleOverviews(Guid branchId,
+        IReadOnlyCollection<string> battles, DateOnly through)
+    {
+        var overviews = new Dictionary<string, BattleOverview>(battles.Count, StringComparer.Ordinal);
+        if (battles.Count == 0) return overviews;
+        using var connection = Open();
+        // One backwards seek on (branch, battle, day) per requested front. Only
+        // pre-upgrade rows need their full inventories to reconstruct the line.
+        using var query = BranchQuery(connection, """
+            SELECT wanted.value, report.overview IS NULL, COALESCE(report.overview, report.payload)
+            FROM json_each($battles) AS wanted
+            JOIN battle_days AS report ON report.rowid = (
+                SELECT rowid FROM battle_days
+                WHERE branch = $branch AND battle = wanted.value AND day <= $day
+                ORDER BY day DESC LIMIT 1
+            );
+            """, branchId);
+        query.Parameters.AddWithValue("$battles", JsonSerializer.Serialize(battles));
+        query.Parameters.AddWithValue("$day", through.DayNumber);
+        using var reader = query.ExecuteReader();
+        while (reader.Read())
+        {
+            var payload = reader.GetFieldValue<byte[]>(2);
+            overviews[reader.GetString(0)] = reader.GetBoolean(1)
+                ? BattleOverview.From(Deserialize<BattleDay>(payload))
+                : Deserialize<BattleHeader>(payload).Overview;
+        }
+        return overviews;
+    }
+
+    private static byte[] PackBattle(BattleDay report)
+    {
+        using var buffer = new MemoryStream();
+        using (var encoder = new ZstandardStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
+            JsonSerializer.Serialize(encoder, report, ScenarioLoader.JsonOptions);
+        return buffer.ToArray();
+    }
+
+    private static BattleDay UnpackBattle(byte[] payload)
+    {
+        using var buffer = new MemoryStream(payload);
+        using var decoder = new ZstandardStream(buffer, CompressionMode.Decompress);
+        return JsonSerializer.Deserialize<BattleDay>(decoder, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException("A battle report is empty.");
     }
 
     public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
@@ -515,16 +587,18 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
 
         if (battleDays is { Count: > 0 })
         {
-            using var insert = BranchQuery(connection, "INSERT INTO battle_days VALUES ($branch, $battle, $day, $payload);",
+            using var insert = BranchQuery(connection, "INSERT INTO battle_days VALUES ($branch, $battle, $day, $payload, $overview);",
                 stateToCommit.BranchId, transaction);
             var battle = insert.Parameters.Add("$battle", SqliteType.Text);
             var day = insert.Parameters.Add("$day", SqliteType.Integer);
             var payload = insert.Parameters.Add("$payload", SqliteType.Blob);
+            var overview = insert.Parameters.Add("$overview", SqliteType.Blob);
             foreach (var entry in battleDays)
             {
                 battle.Value = entry.BattleId;
                 day.Value = entry.Date.DayNumber;
-                payload.Value = Serialize(entry);
+                payload.Value = PackBattle(entry);
+                overview.Value = Serialize(new BattleIndex(BattleOverview.From(entry), BattleTimelineEntry.From(entry)));
                 insert.ExecuteNonQuery();
             }
         }

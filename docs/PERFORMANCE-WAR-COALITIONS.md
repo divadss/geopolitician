@@ -72,11 +72,36 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 | `open`, `fighting` | Všechny otevřené fronty této války a z nich ty s dnešním bojem. Zahrnují i zámořská vylodění a více os na jedné hranici. |
 | `idle_14_days` | Otevřené fronty staré alespoň 14 dní bez jediného aktivního dne a bez sjednaného příměří. |
 
-V testu s výchozím semenem je na začátku 158 takových dvojic. Je to údaj o geografii a členství. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
+Výchozí počet dvojic závisí na verzi dat a složení ozbrojených sil. V běhu `cc99f7a` se semenem 42 jich bylo 155. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
 
 Volba `--min-contact-pairs 20` v krátkém příkladu vyžaduje alespoň jeden měřený den s 20 různými dvojicemi v boji při současné účasti alespoň 150 států. Ovlivňuje pouze vyhodnocení. Souhrn ukazuje také první otevření, první boj, maxima a počet dní s nejméně 150 účastníky. Při změně herních pravidel se změny průběhu hodnotí samostatně. Pro kontrolu čistých optimalizací patří na obě strany porovnání stejná pravidla.
 
 Delší příklad s `--min-contact-pairs 60 --min-contact-days 30` vyžaduje 30 po sobě jdoucích dní, kdy ve válce zůstává alespoň 150 států a každý den bojuje alespoň 60 různých dvojic sousedů. Jednotlivé dvojice se mohou měnit. Pokles pod kteroukoli mez přeruší řadu. Souhrn uvádí použitý práh `contact_pair_threshold` i nejdelší takovou řadu `longest_contact_streak`. Bez zadaného prahu se délka řady počítá od jedné bojující dvojice.
+
+## Kontrola změn v bojích a přesunech
+
+U optimalizací vybavení na frontě lze porovnat verze `266a912` a `cc99f7a`. V každé verzi spusťte odpovídající příkaz po sestavení Release. Pro porovnání dvou různých sestavení použijte samostatné adresáře.
+
+```bash
+python3 scripts/check-performance.py .local/pred --cases coalition:181 --workers 2 --seed 137 --checkpoint-every 31 --verify-reload 155 --min-contact-pairs 60 --min-contact-days 30
+python3 scripts/check-performance.py .local/po --cases coalition:181 --workers 4 --seed 137 --checkpoint-every 31 --min-contact-pairs 60 --min-contact-days 30
+```
+
+Shodovalo se všech pět průběžných otisků a celé soubory `*.fronts.csv`, `*.strength.csv` a `*.operations.csv`. Obě sestavení i běh po načtení uložené hry skončily otiskem `5397B6C9734916FC126FF9CFC8200601AB3B8EE1FDA07F71AA46EB4924F18B65`. Celkové alokace klesly z 20,63 na 19,66 GB. Lišil se počet pracovníků, proto tento běh slouží hlavně ke kontrole shody výsledků.
+
+V roční zkoušce `cc99f7a` se semenem 42, dvěma pracovníky a načtením po kroku 310 platilo následující.
+
+| Ukazatel | Výsledek |
+|---|---:|
+| První otevření fronty | 4. 1. 2000 |
+| První boj | 5. 1. 2000 |
+| Dní s alespoň 150 účastníky | 183 |
+| Nejvíce současně otevřených front | 138 |
+| Nejvíce front s bojem za den | 126 |
+| Nejvíce sousedních dvojic v boji při alespoň 150 účastnících | 82 |
+| Nejdelší řada dnů s alespoň 150 účastníky a 60 bojujícími dvojicemi | 121 |
+
+Po 365 krocích měly nepřerušená i znovu načtená hra otisk `3A7A7C9B536AB7CB283C8A2EAD994446D5E84DD26BAD7C45E464C63C83F379BE`. Při změně pravidel, například při opravě sdílení zásob, se může změnit i výsledek války. Pak ověřte opakovatelnost na nové verzi a každou opravu posuďte podle počtů lidí, dostupné kapacity a skutečné polohy jednotek.
 
 ## Kam státy poslaly vojáky
 
@@ -89,3 +114,28 @@ Soubor `*.operations.csv` umožňuje porovnat národní plány s přidělenými 
 | `marches`, `past_due` | Pohybové rozkazy těchto jednotek a z nich ty, jejichž odhad příjezdu leží v minulosti. Zámořská přeprava má vlastní časový plán. |
 | `local_parties` | Počet různých států v roli místního protivníka na alespoň jedné frontě bez příměří. |
 | `reports_on_opponent`, `reports_in_region` | Kolik z těchto států má využitelné letecké hlášení o přímém protivníkovi nebo v některém z vlastních bojových regionů. Oba ukazatele se počítají zvlášť. Loď na cestě se nepočítá jako přítomná v cíli. |
+
+## Kontrola na stejných pozicích
+
+Pro samostatnou kontrolu rozkazů posloužily dvě uložené pozice z jedné koaliční války ve verzi `2e01427`. Níže uvedené počty patří k těmto pozicím. Po změně pravidel mohou nové kampaně dojít ke stejnému datu s jinými hranicemi i počty vojáků.
+
+| Stav na konci dne | Účastníci | Otevřené fronty | Fronty v boji | Dvojice sousedů v boji |
+|---|---:|---:|---:|---:|
+| 14. 4. 2000 | 176 | 128 | 112 | 72 |
+| 30. 6. 2000 | 170 | 117 | 116 | 77 |
+
+Při rozdělení dopravy může ze stejného mateřského útvaru zbýt několik příliš malých skupin. Po odeslání ostatních kolon se mohou spojit do družstva na jedné z původních tras. Stále musí zbývat místo v cílovém sektoru, na silnici i v přepravním rozpočtu. V porovnání s `5495abb` se v dubnu zachovalo všech 201 původních přesunů přidělených společným plánem a v červenci všech 218. V obou případech mohlo následující ráno vyrazit šest dalších skupin, celkem 78 a 64 lidí.
+
+Při vyhodnocení klamného útoku rozhoduje skutečná přítomnost obou armád. V červnové pozici splnilo tuto podmínku 12 z 22 původně započtených akcí. Devět z těchto dvanácti se odehrálo na frontě vedené jinou dvojicí států. Porovnání samotných názvů bojujících stran by tedy vyřadilo i účinnou spolupráci spojenců.
+
+Vliv sousedních front vychází z posledního dokončeného dne. Starý výkaz po přerušení bojů zůstává v historii. Testy v `WorldIntegrationTests.FrontReports.cs` ověřují také příměří, postup bez odporu, neuskutečněný příjezd posil a rozdíl mezi zpravodajským hlášením a skutečnou účastí v boji.
+
+## Čtení historie na velkém bojišti
+
+Od verze 9 databáze SQLite ukládá hra pro nový den boje vedle úplného výkazu ve formátu JSON se Zstandardem i stručný přehled pro mapu a časovou řadu. Při prvním otevření se přidá sloupec `battle_days.overview`. Starší řádky se nepřepisují. Pokud přehled chybí, hra ho odvodí z původního JSON. Před návratem ke starší verzi hry je potřeba použít zálohu databáze pořízenou před aktualizací.
+
+Detail zvoleného boje a výchozí odpověď `/battles/{battleId}/history` zachovávají všechny údaje. Parametr `timeline=true` vrací podklady pro graf, vývoj kontroly území, incidenty a příjezdy posil podle státu. Pro každý den platí stejný výběr větve hry, data, horní meze `through` a počtu výkazů `limit`. Poslední známou linii z dřívějšího dne lze zobrazit i za klidu zbraní. Do počtu právě bojujících front se započítá jen v den kontaktu.
+
+V lokální kontrole jsme vzali 154 bojišť jedné koaliční války z 30. června, z toho 152 s linií. Pro porovnání obou cest čtení jsme v dočasné databázi vytvořili i starší den se stejnou skladbou sil a odlišným stavem. Při výběru dne mezi uloženými stavy klesl počet dotazů na výkazy ze 154 na 1 pro seznam a ze 154 na 2 pro detail. Serializované odpovědi se přesně shodovaly. Do počtu nezahrnujeme společné vyhledání uloženého světa.
+
+Pro zátěžovou kontrolu grafu jsme přiřadili 31 největších výkazů z jednoho dne postupně 31 datům jedné modelové bitvy. Vzorek tedy nepopisuje skutečný měsíční průběh této bitvy. Vstup obsahoval skutečnou výzbroj, přesuny a incidenty z linií, bez samostatných výpočtů bojů a účastnických tabulek. Výsledný JSON měl 13 227 548 bajtů ve výchozím režimu a 52 255 bajtů v režimu časové řady. Ve všech 31 pohledech se na obou stranách shodovaly výsledky výpočtů klienta pro kontrolu území, změny směru postupu, stav techniky, škody i doručené posily.

@@ -1,10 +1,34 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed class IntelligenceCalendar(Scenario scenario)
 {
+    // Security snapshots can change repeatedly within a day while the service
+    // roster stays the same. A new roster (including a declaration) gets a new index.
+    private static readonly ConditionalWeakTable<IntelligenceService[], Dictionary<string, IntelligenceService>> Rosters = new();
+
+    internal static IntelligenceService? Service(SecurityState state, string country)
+    {
+        if (state.Intelligence is not { IsDefaultOrEmpty: false } services) return null;
+        if (services.Length < 16)
+        {
+            foreach (var service in services)
+                if (service.CountryId == country) return service;
+            return null;
+        }
+
+        return Rosters.GetValue(ImmutableCollectionsMarshal.AsArray(services)!, static roster =>
+        {
+            var index = new Dictionary<string, IntelligenceService>(roster.Length, StringComparer.Ordinal);
+            foreach (var service in roster) index.TryAdd(service.CountryId, service);
+            return index;
+        }).GetValueOrDefault(country);
+    }
+
     private readonly Dictionary<string, (double Output, long Population)> _opening = scenario.Countries.ToDictionary(c => c.Id,
         c => (c.Regions.Sum(r => r.MonthlyOutputMillions) /
             scenario.Currencies.First(x => x.Id == c.CurrencyId).UnitsPerDollar, c.Regions.Sum(r => r.Population)));
@@ -72,10 +96,9 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
         var review = weekly || date.Day == 2 || fresh.Length != 0;
         var wars = new WarOpposition(state, date);
         bool AtWar(string a, string b) => wars.Since(a, b) != null;
-        var existing = (state.Intelligence ?? []).ToDictionary(i => i.CountryId);
         var services = countries.Values.OrderBy(c => c.Id, StringComparer.Ordinal).Select(c =>
         {
-            var old = existing.GetValueOrDefault(c.Id);
+            var old = Service(state, c.Id);
             var quality = review || old == null || c.Institutions?.HasState == false ? Quality(c) : old.Quality;
             var reports = quality == 0 || old == null || old.Reports.IsEmpty ? [] :
                 Current(old, wars, date).RemoveAll(r => !countries.ContainsKey(r.Subject) || !countries.ContainsKey(r.Concerned));
@@ -215,7 +238,7 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
         if (dispute == null) return 0;
         var other = opponent ?? (dispute.SideA == country ? dispute.SideB : dispute.SideB == country ? dispute.SideA : null);
         if (other == null || opponent != null && !dispute.Opposes(country, other)) return 0;
-        var reports = state.Intelligence?.FirstOrDefault(s => s.CountryId == country)?.Reports ?? [];
+        var reports = Service(state, country)?.Reports ?? [];
         return reports.Where(r => r.Concerned == country && r.Subject == other && r.PreparedOn < date)
             .Select(r => r.PreparedOn < r.ConfirmedOn ? .25 : r.ActivityMonth != null ? .10 : 0)
             .DefaultIfEmpty().Max();

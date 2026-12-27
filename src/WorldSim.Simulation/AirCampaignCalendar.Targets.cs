@@ -33,7 +33,7 @@ internal sealed partial class AirCampaignCalendar
         }
     }
 
-    private sealed class TargetRange
+    internal sealed class TargetRange
     {
         private readonly FormationRoutes routes;
         private readonly string region;
