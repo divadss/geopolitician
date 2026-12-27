@@ -46,7 +46,8 @@ public sealed partial class WorldIntegrationTests
         MovementDay Road(OverseasLift journey, DateOnly? suppressed = null, DateOnly? rest = null)
         {
             var group = new ArmyFormation("column", region, MilitaryBranch.Land, 80,
-                Mission: new("front", region, true, journey)) { SuppressedUntil = suppressed, RestUntil = rest };
+                Mission: new("front", region, true, journey))
+            { SuppressedUntil = suppressed, RestUntil = rest };
             var army = force with { Composition = force.Composition! with { Formations = [group] } };
             var day = new MovementDay(Scenario, security with { Defense = [army] }, governments, date, null, null);
             day.BeginMarches(world.Regions, forecast);
