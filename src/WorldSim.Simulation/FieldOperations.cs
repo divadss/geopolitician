@@ -6,8 +6,9 @@ namespace WorldSim.Simulation;
 // Geography is shared. Only contested regions allocate a line and a short history.
 internal sealed partial class FieldOperations(Scenario scenario, FormationNetwork network, Func<DateOnly, CalibrationParameters>? fieldTuning = null)
 {
-    private readonly Dictionary<string, RegionDefinition> regions = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id);
+    private readonly IReadOnlyDictionary<string, RegionDefinition> regions = ScenarioIndex.For(scenario).Regions;
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
+    private readonly IReadOnlyDictionary<string, CivilTerminal> terminals = ScenarioIndex.For(scenario).Terminals;
     private readonly Dictionary<string, string> hubs = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!.Id);
     private readonly ILookup<string, string> land = network.Links.Where(l => !l.SeaCrossing && !l.FleetOnly)
         .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).Distinct().ToLookup(l => l.Item1, l => l.Item2);
@@ -180,7 +181,12 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                     .MinBy(g => routes.Distance(g.RegionId, region));
                 if (origin == null) continue;
                 var count = Math.Min(origin.Personnel / 2, (int)Math.Max(100, Math.Sqrt(regions[region].AreaKm2) * 55));
-                groups[groups.IndexOf(origin)] = origin with { Personnel = origin.Personnel - count };
+                var establishment = CampaignModel.Establishment(origin, count);
+                groups[groups.IndexOf(origin)] = origin with
+                {
+                    Personnel = origin.Personnel - count,
+                    Establishment = origin.Establishment - establishment
+                };
                 groups.Add(origin with
                 {
                     Id = $"{origin.Id}/contact/{battle.Id}",
@@ -188,6 +194,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                     HomeRegionId = origin.Home,
                     Mission = new(battle.Id, region, false),
                     DetachmentOf = origin.Id,
+                    Establishment = establishment,
                     Personnel = count
                 });
                 units[units.IndexOf(force)] = force with { Composition = ArmyFormations.Apply(composition, groups, date) };

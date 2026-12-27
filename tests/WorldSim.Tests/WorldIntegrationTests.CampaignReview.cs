@@ -36,6 +36,35 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NationalProposalsShareOneMorningRosterAndRespectWithdrawalsAndCouncilVotes()
+    {
+        var date = February.Value.Date;
+        var forces = February.Value.Security!.Defense.ToDictionary(f => f.CountryId);
+        foreach (var (id, size) in new[] { ("USA", 5), ("CAN", 7), ("CHN", 11), ("IND", 13), ("BRA", 17) })
+            forces[id] = forces[id] with { ActivePersonnel = size };
+        var front = new BattleState("front", "US-AK", "USA", date, 0, 0, 0, 0, [0]);
+        var war = new DisputeState("war", "war", "USA", "CHN", "", "", 0, 0, date, null, null, "",
+            [front, front with { Score = 50 }], Initiator: "CHN")
+        {
+            Partners = [new("IND", "CHN", "CHN", date, "Joint declaration", true),
+                new("BRA", "USA", "USA", date, "Defensive pact", false, LeftOn: date)],
+            Councils = [new("pact", date, "USA", true, [
+                new("CAN", "USA", WarCoalition.Military, "Treaty", date, 0),
+                new("BRA", "USA", WarCoalition.Military, "Treaty", date, 0)])]
+        };
+        var morning = new ForcePlanning.ReviewIndex([war], forces);
+        Assert.Same(front, morning.Battles(war)![front.Id]);
+        Assert.Equal(24d, morning.Opponents(war, "USA"));
+        Assert.Equal(24d, morning.Opponents(war, "CAN"));
+        Assert.Equal(12d, morning.Opponents(war, "IND"));
+        Assert.Equal(0d, morning.Opponents(war, "BRA"));
+        forces["CAN"] = forces["CAN"] with { ActivePersonnel = 3 };
+        var next = new ForcePlanning.ReviewIndex([war], forces);
+        Assert.Equal(8d, next.Opponents(war, "CHN"));
+        Assert.Equal(12d, morning.Opponents(war, "CHN"));
+    }
+
+    [Fact]
     public void CampaignReviewKeepsLocalVictoriesSeparateByDayAndFrontLine()
     {
         var date = Scenario.Start.AddDays(100);
@@ -154,6 +183,56 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void AWithdrawnLandingReleasesTheCoastButAnAlliedReliefColumnKeepsItOpen()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var date = world.Date;
+        var side = SuppliedLine();
+        var battle = new BattleState("beach", "US-AK", "USA", date, 0, 12, 0, 0, [0],
+            Suspended: true, Dynamic: true, PauseReason: WarEffort.AwaitingForces)
+        { Line = new(date, "Holding", 0, 100, .4, 1, .2, .55, side, side, [new(.4, .4, 0, 0)], 0, 0, 0) };
+        var campaign = new OverseasCampaign("invasion", "USA", ["RUS", "CHN"], [], [])
+        {
+            Theatre = new("US-AK"),
+            LandingBattle = battle.Id,
+            Commands = [new ExpeditionCommand("CHN", new("GUM"), new("GUM", true, null), "flank", 3)
+                { Dispatch = "other" }]
+        };
+        var war = new DisputeState("war", "war", "RUS", "USA", "", "", 0, 0, date, null, null, "", [battle],
+            Initiator: "RUS", Campaign: campaign);
+        var forces = state.Defense.ToDictionary(f => f.CountryId);
+        var ally = forces["CHN"];
+        var lift = new OverseasLift("port", "departure", 0, 100, 2);
+        void Dispatch(string key, OverseasLift passage) => forces["CHN"] = ally with
+        {
+            Composition = ally.Composition! with
+            {
+                Formations = [new("guard", "CN-GD", MilitaryBranch.Land, 100,
+                    Mission: new(key, "US-AK", false, passage))]
+            }
+        };
+        bool Vacated(int days = 28, BattleState? front = null, SecurityState? control = null) =>
+            SecuritySimulation.VacatedLanding(war, front ?? battle, "USA", forces, control ?? state, date.AddDays(days));
+
+        Assert.False(Vacated(27));
+        Assert.True(Vacated());
+        Assert.False(Vacated(front: battle with { CeasefireUntil = date.AddDays(40) }));
+        Assert.False(Vacated(front: battle with { Id = "unrelated" }));
+        Assert.False(Vacated(control: state with { Occupations = [new("US-AK", "USA", "RUS", war.Id, war.Id, battle.Id, date)] }));
+        Dispatch("other", lift);
+        Assert.True(Vacated());
+        Dispatch(campaign.Id, lift);
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id });
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id, Remaining = 0 });
+        Assert.False(Vacated());
+        Dispatch("relief", lift with { LandingBattle = battle.Id, Returning = true });
+        Assert.True(Vacated());
+    }
+
+    [Fact]
     public void CampaignReviewCountsTheGuardAtItsLandingAndNeverAtBothEnds()
     {
         var lift = new OverseasLift("airport", "departure", 0, 100, 0) { LandingBattle = "watch" };
@@ -252,6 +331,16 @@ public sealed partial class WorldIntegrationTests
             CeasefireUntil: date.AddDays(15), LocalParties: new("PAK", "IND"));
         Assert.Contains(Watch(war with { Battles = [remote] }), f => f.RegionId == "GUM");
         Assert.Empty(Watch(war with { Battles = [remote with { RegionId = "US-AK", Administrator = "USA", LocalParties = null }] }));
+        var past = remote with
+        {
+            RegionId = "GUM",
+            Administrator = "USA",
+            LocalParties = null,
+            CeasefireUntil = null,
+            ClosedOn = date.AddDays(-1)
+        };
+        Assert.Contains(Watch(war with { Battles = [past] }), f => f.RegionId == "GUM");
+        Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(1) } }));
         Assert.Empty(Watch(war with { Chronicle = h with { LastSeaContact = date.AddDays(-46) } }));
         Assert.Empty(Watch(war with { PeaceOn = date }));
         Assert.Contains(IslandDefence.Hubs(Scenario), h => h.Country != "USA");

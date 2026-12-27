@@ -34,6 +34,52 @@ internal sealed partial class AirCampaignCalendar
         pool.Deck ? StrikePlatform.Carrier : pool.Group.Type == EquipmentType.Bombers ? StrikePlatform.Bomber :
         tech.Multirole && pool.Group.TechPower >= 40 ? StrikePlatform.Multirole : StrikePlatform.Fighter;
 
+    // Compare whole escort flights before booking tankers. A large
+    // short-range pool can supply fewer escorts than a smaller local one.
+    internal static int AssignEscorts(IEnumerable<FlightPool> aircraft, double distance, int requested, ref int tankerSlots)
+    {
+        FlightPool? best = null;
+        int count = 0, fuel = 0;
+        foreach (var candidate in aircraft)
+        {
+            if (candidate.Deck || candidate.Group.Type != EquipmentType.Fighters || candidate.Free <= 0 ||
+                distance > candidate.WithTanker) continue;
+            var needsFuel = distance > candidate.WithoutTanker;
+            var available = Math.Min(requested, candidate.Free);
+            if (needsFuel) available = Math.Min(available, tankerSlots);
+            var cost = needsFuel ? available : 0;
+            if (available <= 0 || available < count || available == count &&
+                (cost > fuel || cost == fuel && candidate.Free <= best!.Free)) continue;
+            (best, count, fuel) = (candidate, available, cost);
+        }
+        if (best == null) return 0;
+        best.Free -= count;
+        tankerSlots -= fuel;
+        return count;
+    }
+
+    // Interceptors need to take off together. A large squadron at a
+    // damaged runway can provide less cover than a smaller one nearby.
+    internal static int SelectCover(List<FlightPool> fighters, Dictionary<string, int> runway,
+        TargetRange target, int limit, out FlightPool? best)
+    {
+        best = null;
+        if (limit <= 0) return 0;
+        var available = 0;
+        foreach (var fighter in fighters)
+        {
+            if (fighter.Free <= available) continue;
+            var capacity = fighter.Deck ? 4 : runway[fighter.Region];
+            var offer = Math.Min(limit, Math.Min(fighter.Free, capacity));
+            if (offer <= 0 || offer < available || offer == available && fighter.Free <= best!.Free ||
+                !target.Possible(fighter.Region, fighter.WithoutTanker) ||
+                target.Distance(fighter.Region) > fighter.WithoutTanker) continue;
+            best = fighter;
+            available = offer;
+        }
+        return available;
+    }
+
     internal static int Escort(Dictionary<string, int> screens, int count, Func<string, double> distance)
     {
         var assigned = 0;
@@ -47,20 +93,27 @@ internal sealed partial class AirCampaignCalendar
         return assigned;
     }
 
-    private StrategicIncidentRecord? Fly(Wing wing, Wing defender, DisputeState war, AirContact task, bool accurate, DateOnly date, TargetIndex targets)
+    private readonly record struct FlightOrder(string Id, uint Channel, bool Night, double Platform);
+
+    private FlightOrder PlanFlight(Wing wing, string war, DateOnly date)
+    {
+        var id = FormattableString.Invariant($"mission-{war}-{wing.Id}-{date:yyyyMMdd}-{wing.Missions}");
+        var channel = RandomEventCalendar.Hash(id);
+        var night = RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash("night"));
+        var platform = RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash("platform"));
+        return new(id, channel, night < .12 + .45 * wing.Tech.Electronic, platform);
+    }
+
+    private StrategicIncidentRecord? Fly(Wing wing, Wing defender, DisputeState war, AirContact task, bool accurate, DateOnly date,
+        TargetIndex targets, FlightOrder order, double effort, FieldFront? line)
     {
         var force = wing.Force;
         var tempo = wing.Account;
-        var effort = WarEffort.Pressure(war);
-        var line = war.Battles.FirstOrDefault(b => b.RegionId == task.Region && b.ClosedOn == null)?.Line;
         var weather = line?.Weather ?? 1;
         var naval = Maritime(task.Target);
-        var key = FormattableString.Invariant($"mission-{war.Id}-{wing.Id}-{date:yyyyMMdd}-{wing.Missions}");
-        var channel = RandomEventCalendar.Hash(key);
+        var (key, channel, night, standard) = order;
         double Roll(string label) => RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash(label));
-        var night = Roll("night") < .12 + .45 * wing.Tech.Electronic;
         var level = (int)Math.Clamp(force.Readiness, 1, 100);
-        var standard = Roll("platform");
         var drone = !naval && standard < .25 * wing.Tech.Armed;
         var expendable = !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);
@@ -73,7 +126,7 @@ internal sealed partial class AirCampaignCalendar
             : wing.Screens.Keys.Where(r => wing.Screens[r] > 0).MinBy(Distance);
         var coastal = site != null && wing.Fleet.Shore > 0 && _owners.GetValueOrDefault(site) == wing.Id && Distance(site) <= 350;
         if (naval) level = (int)(100 * wing.Fleet.Ships.Weapons);
-        var missile = site != null && tempo.AntiShip >= 1 && OverseasCalendar.Fleet(force) > 0 &&
+        var missile = site != null && tempo.AntiShip >= 1 && wing.Surface > 0 &&
             Distance(site) <= AirCapabilities.Range(StrikePlatform.AntiShip, level, false) && Roll("missile") < (coastal ? .61 : .44);
         var platform = missile ? StrikePlatform.AntiShip : drone ? StrikePlatform.ArmedDrone : StrikePlatform.Loitering;
         var origin = site;
@@ -88,7 +141,7 @@ internal sealed partial class AirCampaignCalendar
         {
             // Dedicated anti-ship magazines are separate from both aircraft
             // rotations and the land-attack missiles in StrikeReserve.
-            maximum = (int)Math.Min(tempo.AntiShip, Math.Min(funding, Math.Ceiling(OverseasCalendar.Fleet(force) * readiness)));
+            maximum = (int)Math.Min(tempo.AntiShip, Math.Min(funding, Math.Ceiling(wing.Surface * readiness)));
         }
         else if (!crewed)
         {
@@ -131,8 +184,8 @@ internal sealed partial class AirCampaignCalendar
             maximum = (int)Math.Min(budget, Math.Min(usable, Math.Ceiling(pool.Free * allocation)));
             maximum = Math.Min(maximum, AirCapabilities.StrikeAllowance(wing.Strength, effort, readiness) - wing.Committed);
         }
-        var airspace = AirBalance.At(wing.Force, task.Region);
-        var local = AirBalance.At(defender.Force, task.Region);
+        var airspace = AirBalance.At(wing.Force, task);
+        var local = AirBalance.At(defender.Force, task);
         if (crewed && wing.Force.Sustainment is { } resources)
             maximum = (int)Math.Ceiling(maximum * resources.Pilots * resources.FuelCoverage * resources.AirCoverage);
         if (staging != null) maximum = Math.Min(maximum, Math.Min(wing.Refuelling, wing.Staging[staging].Free));
@@ -163,25 +216,21 @@ internal sealed partial class AirCampaignCalendar
         {
             pool.Free -= count;
             if (!pool.Deck) wing.Runway[origin] -= count;
-            var fighters = wing.BasedAt(origin).Where(p => !p.Deck && p.Group.Type == EquipmentType.Fighters &&
-                p.Free > 0 && Distance(origin) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0))
-                .MaxBy(p => p.Free);
-            if (fighters != null && !refuel && staging == null)
+            var requested = Math.Min((int)budget - count, Math.Min(wing.Runway.GetValueOrDefault(origin), (count + 2) / 3));
+            if (requested > 0 && staging == null)
             {
-                escort = Math.Min((int)budget - count, Math.Min(wing.Runway[origin], Math.Min(fighters.Free, (count + 2) / 3)));
-                fighters.Free -= escort;
-                wing.Runway[origin] -= escort;
+                var before = wing.Refuelling;
+                escort = AssignEscorts(wing.BasedAt(origin), Distance(origin), requested, ref wing.Refuelling);
+                if (escort > 0) wing.Runway[origin] -= escort;
+                refuel |= wing.Refuelling < before;
             }
         }
-        FlightPool? cover = null;
-        foreach (var fighter in defender.Bases().Fighters)
-            if (fighter.Free > (cover?.Free ?? 0) && (fighter.Deck || defender.Runway[fighter.Region] > 0) &&
-                targetRange.Possible(fighter.Region, fighter.Interception) && Distance(fighter.Region) <= fighter.Interception)
-                cover = fighter;
-        var response = cover == null ? 0 : (int)Math.Min(defender.Stock(date).Sorties,
-            Math.Min(count, Math.Min(cover.Free, cover.Deck ? 4 : defender.Runway[cover.Region])));
+        var fighters = defender.Bases().Fighters;
+        var response = SelectCover(fighters, defender.Runway, targetRange,
+            fighters.Count == 0 ? 0 : (int)Math.Min(count, defender.Stock(date).Sorties), out var cover);
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
-            (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1));
+            (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1) *
+            (defender.Force.Sustainment?.AirCoverage ?? 1));
         if (response > 0 && cover != null)
         {
             cover.Free -= response;
@@ -217,7 +266,8 @@ internal sealed partial class AirCampaignCalendar
                 (stealth ? .46 : 1) / (1 + escort * .25), 0, .8);
             var hits = (int)Math.Floor(attempts * chance + Roll(source.ToString() + engagements.Count));
             lost += hits;
-            engagements.Add(new(task.Region, source, power, level, chance, attempts, hits));
+            engagements.Add(new(task.Region, source, power, level, chance, attempts, hits)
+            { Shipborne = naval && source != InterceptionSource.Fighters });
         }
         Engage(response, cover?.Group.TechPower ?? 0, InterceptionSource.Fighters);
         var shield = naval ? (int)(defender.Fleet.Ships.Sensors * 100) : ground?.Level ?? 0;
@@ -295,7 +345,7 @@ internal sealed partial class AirCampaignCalendar
                 {
                     var p = index.Pools[start + i];
                     var ready = p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0);
-                    var radius = ready ? p.Radius(wing) : -1;
+                    var radius = !ready ? -1 : wing.Refuelling > 0 ? p.WithTanker : p.WithoutTanker;
                     ready = ready && target.Possible(p.Region, radius);
                     km[i] = ready ? target.Distance(p.Region) : 0;
                     margin[i] = ready ? radius : -1;

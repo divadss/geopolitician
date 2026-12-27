@@ -70,6 +70,54 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(3300, roster.Sum(g => g.Personnel));
     }
 
+    [Theory]
+    [InlineData("Reserve", "Mobilized")]
+    [InlineData("Mobilized", "Reserve")]
+    [InlineData("Conscript", "Professional")]
+    [InlineData(null, "Conscript")]
+    public void ReplacementsFillOnlyVacantPostsOfTheirOwnService(string? service, string other)
+    {
+        var date = Scenario.Start;
+        var first = new ArmyFormation("first", "front", MilitaryBranch.Land, 80,
+            Mission: new("fight", "front", false), DetachmentOf: "base", Fatigue: 20)
+        {
+            Experience = .75,
+            Establishment = 100,
+            ServiceType = service,
+            SuppressedUntil = date.AddDays(3)
+        };
+        var second = first with { Id = "second", DetachmentOf = "other", Personnel = 180, Establishment = 200 };
+        var column = first with
+        {
+            Id = "new",
+            DetachmentOf = "replacement/home/200001",
+            Personnel = 75,
+            Establishment = 90,
+            Experience = 0,
+            Fatigue = 70,
+            RestUntil = date.AddDays(2),
+            SuppressedUntil = date,
+            DispersedUntil = date.AddDays(1)
+        };
+        var mismatch = first with { Id = "different", ServiceType = other, Personnel = 1 };
+        var full = first with { Id = "full", Personnel = 20, Establishment = 20 };
+        var roster = ImmutableArray.Create(mismatch, full, first, second, column).ToBuilder();
+        Assert.True(FormationDeployments.Refill(roster));
+        Assert.Equal(mismatch, roster[0]);
+        Assert.Equal(full, roster[1]);
+        Assert.Equal(100, roster[2].Personnel);
+        Assert.Equal(100, roster[2].Establishment);
+        Assert.Equal(.6, roster[2].Experience, 8);
+        Assert.Equal(30, roster[2].Fatigue);
+        Assert.Equal(first.SuppressedUntil, roster[2].SuppressedUntil);
+        Assert.Equal(column.DispersedUntil, roster[2].DispersedUntil);
+        Assert.Equal(column.RestUntil, roster[2].RestUntil);
+        Assert.Equal(200, roster[3].Personnel);
+        Assert.Equal(column with { Personnel = 35, Establishment = 42 }, roster[4]);
+        Assert.False(FormationDeployments.Refill(roster));
+        Assert.Equal(356, roster.Sum(g => g.Personnel));
+    }
+
     [Fact]
     public void RecalledTroopsAreUnavailableButNoLongerReinforceTheFront()
     {

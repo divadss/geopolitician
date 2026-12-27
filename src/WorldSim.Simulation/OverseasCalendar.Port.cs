@@ -30,7 +30,7 @@ internal sealed partial class OverseasCalendar
             ArmyFormations.Controllers(state).GetValueOrDefault(port, _owners[port]) != c.Defender ||
             state.Defense.FirstOrDefault(f => f.CountryId == actor) is not { Composition: { } army } force ||
             force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
-            !DeploymentLogistics.CanDeploy(force, port, date) || Fleet(force) <= 0 ||
+            !DeploymentLogistics.CanDeploy(force, port, date) || Fleet(force, date) <= 0 ||
             ArmyFormations.For(army).Where(g => g.Mission?.Lift is { Equipped: true, Mode: "port" } l &&
                 l.LandingBattle == c.LandingBattle && g.Mission.RegionId == site.Region).Sum(g => g.Personnel) < 500)
             return war;

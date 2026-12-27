@@ -8,6 +8,59 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void AlliedRaidDebitsOnlyTheDefendingGroundBatteriesOnTheNextReport()
+    {
+        var start = new DateOnly(2000, 4, 14);
+        var today = start.AddDays(3);
+        var side = SuppliedLine() with { AirDefenceSystems = 4, AirDefence = 1 };
+        var line = new FieldFront(start, "Holding", 0, 50, .4, 1, .2, .5, side, side, [], 0, 0, 0);
+        var battle = new BattleState("sector", "port", "host", start, 0, 0, 0, 0, [], LocalParties: new("army", "host"))
+        { Line = line };
+        var war = new DisputeState("war", "war", "A", "B", "", "", 0, 0, start.AddDays(-2), null, null, "", [battle],
+            Partners: [new("army", "A", "A", start, "Joint declaration", true),
+                new("ally", "A", "A", start, "Joint declaration", true),
+                new("host", "B", "B", start, "Joint declaration", true)]);
+        var raid = new StrategicIncident("raid", start, war.Id, "ally", battle.RegionId, StrategicIncidentKind.Bombardment);
+        var contact = new AirContact(war.Id, "host", StrikeTarget.Port, battle.RegionId, null, start, 1, "ally");
+        var shot = new InterceptionEngagement(battle.RegionId, InterceptionSource.AirDefense, 70, 50, .5, 2, 1);
+        var result = new AirRaidOutcome(12, 1, 70, [shot, shot with { Source = InterceptionSource.Fighters, ShotDown = 0 },
+            shot with { Source = InterceptionSource.MissileDefense, ShotDown = 0 },
+            shot with { RegionId = "elsewhere", ShotDown = 0 }, shot with { Shipborne = true, ShotDown = 0 }]);
+        var mission = new MissionReport(contact, StrikePlatform.Fighter, "base", 0, false, false, 1, 0);
+        var report = new StrategicIncidentRecord(raid, raid.Id, result) { Mission = mission };
+        var reply = raid with { Id = "reply", CountryId = "host", On = start.AddDays(1) };
+        ImmutableArray<StrategicIncidentRecord> records =
+        [
+            report with { Incident = raid with { On = start.AddDays(-1) } },
+            report,
+            report with { Mission = mission with { Contact = contact with { Target = StrikeTarget.Convoy } } },
+            report with { Incident = raid with { DisputeId = "other" } },
+            new(reply, reply.Id, new(1, 0, 70, [shot with { Attempts = 1, ShotDown = 0 }])),
+            report with { Incident = raid with { On = today } }
+        ];
+        Assert.Equal((1, 2), FieldOperations.DefensiveFire(war, battle, today, records));
+        Assert.Equal((0, 2), FieldOperations.DefensiveFire(war,
+            battle with { Line = line with { On = today } }, today.AddDays(1), records));
+        Assert.Equal((1, 0), FieldOperations.DefensiveFire(war,
+            battle with { Line = line with { Right = side with { AirDefenceSystems = 0 } } }, today, records));
+    }
+
+    [Fact]
+    public void ShipAndShoreFireRemainDistinctAfterReload()
+    {
+        var (outcome, _) = InterceptionModel.Resolve("escort", [50, 50, 50, 50],
+            [new("bay", InterceptionSource.AirDefense, 60, 2, Shipborne: true),
+             new("bay", InterceptionSource.AirDefense, 60, 2)]);
+        var saved = JsonSerializer.Serialize(outcome);
+        var restored = JsonSerializer.Deserialize<AirRaidOutcome>(saved)!;
+        var shots = restored.Engagements!.Value;
+        Assert.True(shots[0].Shipborne);
+        Assert.False(shots[1].Shipborne);
+        Assert.Equal(2, shots[0].Attempts);
+        Assert.Equal(2, shots[1].Attempts);
+    }
+
+    [Fact]
     public void WarReadinessStocksConserveCategoriesAndPilotsMustGraduate()
     {
         var force = February.Value.Security!.Defense.Single(d => d.CountryId == "USA") with { ApprovedMonthlyBudget = 5000 };
@@ -32,6 +85,72 @@ public sealed partial class WorldIntegrationTests
         Assert.True(ready.Pilots > saved.Pilots);
         Assert.True(ready.TankOutput > 0 && ready.GunOutput > 0 && ready.ArmourOutput > 0);
         Assert.Equal(saved.Stock.Shells + ready.Production.Shells, ready.Stock.Shells, 8);
+    }
+
+    [Fact]
+    public void AirPatrolsSpendStoresForFightersLaunchedAgainstAircraftAndMissiles()
+    {
+        var day = new DateOnly(2000, 3, 1);
+        DefenseState Ready(string id)
+        {
+            var force = February.Value.Security!.Defense.Single(d => d.CountryId == id) with
+            {
+                ApprovedMonthlyBudget = 0,
+                AircraftLosses = null,
+                Composition = null,
+                AirDistricts = null
+            };
+            var book = WarProduction.Start(force, Scenario.Security!, day) with
+            {
+                Stock = new(0, 0, 100, 100, 100)
+            };
+            return force with { Sustainment = book };
+        }
+
+        StrategicIncidentRecord Raid(string id, DateOnly on, string sender, string target, bool missile, int fighters)
+        {
+            var outcome = new AirRaidOutcome(6, 1, 50, [
+                new("bay", InterceptionSource.Fighters, 50, 50, .1, fighters, 0),
+                new("bay", InterceptionSource.AirDefense, 50, 50, .1, 5, 1)
+            ]);
+            return new(new(id, on, "war", sender, "bay", StrategicIncidentKind.Bombardment), id,
+                missile ? null : outcome, missile ? outcome : null)
+            {
+                Mission = new(new("war", target, StrikeTarget.Fleet, "bay", null, on, 1, sender),
+                    missile ? StrikePlatform.AntiShip : StrikePlatform.Bomber, "base", missile ? 0 : 2, false, false, 1, 0)
+            };
+        }
+
+        var state = new SecurityState([Ready("USA"), Ready("GBR"), Ready("FRA")], [], [])
+        {
+            StrategicHistory = [
+                Raid("prior", day.AddDays(-1), "GBR", "FRA", false, 5),
+                Raid("bombers", day, "USA", "GBR", false, 3),
+                Raid("missiles", day, "USA", "GBR", true, 4),
+                Raid("return", day, "GBR", "USA", true, 1),
+                Raid("later", day.AddDays(2), "FRA", "USA", false, 4)
+            ]
+        };
+        var window = StrategicIncidentCalendar.On(state.StrategicHistory, day);
+        Assert.Equal(["bombers", "missiles", "return"], window.ToArray().Select(r => r.EventId));
+        Assert.True(StrategicIncidentCalendar.HasFlights(state, day));
+        Assert.False(StrategicIncidentCalendar.HasFlights(state, day.AddDays(1)));
+        Assert.True(StrategicIncidentCalendar.On(null, day).IsEmpty);
+        Assert.True(StrategicIncidentCalendar.On(state.StrategicHistory, day.AddDays(-2)).IsEmpty);
+        Assert.True(StrategicIncidentCalendar.On(state.StrategicHistory, day.AddDays(3)).IsEmpty);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var closed = WarProduction.Close(Scenario, state, day, events);
+        foreach (var (id, flights) in new[] { ("USA", 9), ("GBR", 7), ("FRA", 0) })
+        {
+            var book = closed.Defense.Single(d => d.CountryId == id).Sustainment!;
+            Assert.Equal(1.4 * flights, book.Used.Aviation, 8);
+            Assert.Equal(3.8 * flights, book.Used.Fuel, 8);
+            Assert.Equal(.22 * flights, book.Used.Spares, 8);
+            Assert.Equal(100, book.Stock.Aviation + book.Used.Aviation, 8);
+            Assert.Equal(1, book.Pilots);
+        }
+        var again = WarProduction.Close(Scenario, closed, day, events);
+        Assert.Equal(closed.Defense.ToArray(), again.Defense.ToArray());
     }
 
     [Fact]

@@ -108,7 +108,8 @@ internal sealed class CarrierAviation(Scenario scenario, SecurityDefinition rule
             // The formation can have moved since departure. Rejoin by ship identity.
             return group with { Flight = null, CompletedFlights = group.CompletedFlights + 1, LastReturn = date };
         }
-        if (!active || group.Fighters == 0 || ship.RestUntil > date || ship.Mission?.Lift != null) return group;
+        // A carrier can launch while under way. Its crew must still be on duty.
+        if (!active || group.Fighters == 0 || !StrikeOperations.OnDuty(ship, date)) return group;
         var day = date.DayNumber - scenario.Start.DayNumber;
         if ((day + group.Ship - 2) % (int)Math.Round(7 - 2 * type.NuclearShare) != 0 && ship.Movement?.StartedOn != date) return group;
         if (!_areas.TryGetValue(ship.RegionId, out var areas)) return group;

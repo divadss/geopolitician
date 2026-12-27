@@ -359,7 +359,7 @@ internal static class MilitaryAccounting
                 if (remaining == 0) break;
                 var release = Math.Min(remaining, group.Personnel);
                 roster = release == group.Personnel ? roster.Remove(group) :
-                    roster.Replace(group, group with { Personnel = group.Personnel - release });
+                    roster.Replace(group, RotateHome(group, 0, release));
                 remaining -= release;
             }
         }
@@ -373,6 +373,29 @@ internal static class MilitaryAccounting
                     Infantry = s.Plan.Infantry is { } infantry ? Math.Min(land.Personnel.Value + delta, infantry) : null } },
                 _ => s
             })]
+        };
+    }
+
+    // Voluntary departures and demobilization retire posts as well as people.
+    // New graduates fill vacancies before expanding the establishment and
+    // do not inherit their predecessors' combat experience or fatigue.
+    internal static ArmyFormation RotateHome(ArmyFormation home, int graduates, int departures = 0)
+    {
+        var retained = home.Personnel - departures;
+        var total = checked(retained + graduates);
+        var posts = home.Establishment;
+        if (posts > 0)
+        {
+            if (total < home.Personnel) posts = CampaignModel.Establishment(home, total);
+            posts = Math.Max(total, posts);
+        }
+        double Average(double value) => graduates == 0 ? value : value * retained / total;
+        return home with
+        {
+            Personnel = total,
+            Establishment = posts,
+            Experience = Average(home.Experience),
+            Fatigue = Average(home.Fatigue)
         };
     }
 
@@ -393,21 +416,34 @@ internal static class MilitaryAccounting
             var quota = (int)Math.Ceiling(count * Math.Min(.035, campaignDays / 9000d));
             var amount = Math.Min(available - assigned, Math.Min(quota, gap));
             if (amount <= 0) continue;
-            var home = groups.Where(g => g.Branch == service.Plan.Branch && !Reservist(g) && g.Mission == null &&
-                g.Movement == null && g.RegionId == g.Home && g.DetachmentOf == null && g.EquipmentPurchaseId == null)
-                .MaxBy(g => g.Personnel);
-            if (home == null && depot != null && service.Plan.Branch == MilitaryBranch.Land)
+            // A smaller unit may still have vacant posts after combat.
+            // Exhaust those vacancies before expanding the largest garrison.
+            var home = -1;
+            for (var i = 0; i < groups.Count && amount > 0; i++)
             {
-                home = ReplacementUnit(depot, month);
-                if (groups.Any(g => g.Id == home.Id)) continue;
-                groups.Add(home);
+                var group = groups[i];
+                if (group.Branch != service.Plan.Branch || Reservist(group) || group.Mission != null ||
+                    group.Movement != null || group.RegionId != group.Home || group.DetachmentOf != null ||
+                    group.EquipmentPurchaseId != null || group.Id.StartsWith("exchange-", StringComparison.Ordinal)) continue;
+                var refill = Math.Min(amount, group.Establishment - group.Personnel);
+                if (refill > 0)
+                {
+                    groups[i] = RotateHome(group, refill);
+                    assigned += refill;
+                    amount -= refill;
+                }
+                if (home < 0 || groups[i].Personnel > groups[home].Personnel) home = i;
             }
-            if (home == null) continue;
-            groups[groups.IndexOf(home)] = home with
+            if (amount == 0) continue;
+            if (home < 0)
             {
-                Personnel = home.Personnel + amount,
-                Experience = home.Experience * home.Personnel / (home.Personnel + amount)
-            };
+                if (depot == null || service.Plan.Branch != MilitaryBranch.Land) continue;
+                var unit = ReplacementUnit(depot, month);
+                if (groups.Any(g => g.Id == unit.Id)) continue;
+                home = groups.Count;
+                groups.Add(unit);
+            }
+            groups[home] = RotateHome(groups[home], amount);
             assigned += amount;
         }
         return assigned == 0 ? composition : ArmyFormations.Apply(composition, groups, month) with

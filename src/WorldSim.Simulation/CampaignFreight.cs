@@ -36,14 +36,15 @@ internal static class CampaignFreight
     // A landing party and the next wave can share a destination. Only the
     // disembarked fraction needs a return supply line. The remainder eats
     // aboard and builds up its carried stock, all from the same paid tonnage.
-    internal static (double Aboard, int Days, double Carry) Voyage(IEnumerable<ArmyFormation> units, int people)
+    internal static (double Aboard, int Days, double Carry) Voyage(IEnumerable<ArmyFormation> units, int people,
+        BridgeTransport? bridge = null)
     {
         if (people <= 0) return default;
         double atSea = 0, days = 0, carried = 0;
         foreach (var group in units)
         {
             if (group.Mission?.Lift is not { VoyageDays: > 0 } lift) continue;
-            if (lift.Arrived) days += group.Personnel * (double)lift.VoyageDays;
+            if (lift.Arrived) days += group.Personnel * (double)(bridge?.SupplyRoute(group) ?? lift).VoyageDays;
             else
             {
                 atSea += group.Personnel;
@@ -114,18 +115,19 @@ internal static class CampaignFreight
         // must neither bypass a sea queue nor be held up by it.
         string? Shore(ArmyFormation g) => g.Mission?.Lift is { Arrived: true, Mode: "port", LandingBattle: not null }
             ? day.Beach(country, g.Mission.BattleId) : null;
-        FreightLeg? Leg(ArmyFormation g) => g.Mission?.Lift is { Mode: "port", Arrived: true } lift ?
-            new(lift.Terminal, lift.ReceivingTerminal, day.Date, Math.Max(0, lift.VoyageDays - (lift.Onward?.Length ?? 0)),
-                lift.LandingBattle == null ? g.Mission.BattleId : null) : null;
         var bridge = day.Bridges.GetValueOrDefault(country);
-        if (!troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true } ||
-            bridge != null && BridgeTransport.Bridge(g) && g.Mission!.Lift!.Arrived)) Send(null, voyage.Days, dispatch);
+        OverseasLift? Route(ArmyFormation g) => bridge == null ? g.Mission?.Lift : bridge.SupplyRoute(g);
+        FreightLeg? Leg(ArmyFormation g) => Route(g) is { Mode: "port", Arrived: true } lift ?
+            new(lift.Terminal, lift.ReceivingTerminal, day.Date, Math.Max(0, lift.VoyageDays - (lift.Onward?.Length ?? 0)),
+                lift.LandingBattle == null ? g.Mission!.BattleId : null) : null;
+        if (!troops.Any(g => g.Mission?.Lift is { Arrived: true } lift && (lift.Mode == "port" ||
+            bridge != null && (BridgeTransport.Bridge(g) || bridge.SupplyRoute(g) == null)))) Send(null, voyage.Days, dispatch);
         else
         {
             var arrived = troops.Where(g => g.Mission?.Lift is not { Arrived: false, VoyageDays: > 0 }).ToArray();
             var total = arrived.Sum(g => g.Personnel);
             if (total == 0) return incoming;
-            foreach (var route in arrived.GroupBy(g => (Beach: Shore(g), Days: g.Mission?.Lift?.VoyageDays ?? 0,
+            foreach (var route in arrived.GroupBy(g => (Beach: Shore(g), Days: Route(g)?.VoyageDays ?? 0,
                 Leg: Leg(g), Share: bridge?.Share(g) ?? 1)))
             {
                 var shipment = dispatch.Scale(route.Sum(g => g.Personnel) / (double)total);
@@ -181,9 +183,9 @@ internal static class CampaignFreight
     internal static DeploymentSupply? Land(DeploymentSupply? supply, string origin, string destination, int people)
     {
         if (supply == null || origin == destination || people <= 0) return supply;
-        var source = supply.Regions.FirstOrDefault(r => r.RegionId == origin);
+        var source = supply.At(origin);
         if (source is not { Warehouse: { } depot, Personnel: > 0 }) return supply;
-        var target = supply.Regions.FirstOrDefault(r => r.RegionId == destination);
+        var target = supply.At(destination);
         var share = Math.Min(1, people / (double)source.Personnel);
         var carried = depot.Stock.Scale(share);
         var beach = target?.Warehouse ?? new(default, default, default, default, default, default, 1, 0);
@@ -201,100 +203,113 @@ internal static class CampaignFreight
         return supply with { Regions = target == null ? rows.Add(next) : rows.Replace(target, next) };
     }
 
+    // Keep the day's opening stock separate from transfers. Only the two
+    // transfer totals change while neighbouring depots satisfy each other.
+    private sealed record Depot(string Region, FieldCargo Stock, FieldCargo Consumption, FieldCargo Local,
+        FieldCargo Request, double Repairs, bool Open, (double Aboard, int Days, double Carry) Voyage)
+    {
+        internal FieldCargo Forwarded;
+        internal FieldCargo Received;
+    }
+
     internal static Dictionary<string, RegionalWarehouse> Supply(DefenseState force, Dictionary<string, int> demand,
-        Dictionary<string, RegionalDeploymentSupply> prior, IEnumerable<FormationFront> fronts,
+        ILookup<string, ArmyFormation> loads, Dictionary<string, RegionalDeploymentSupply> prior, IEnumerable<FormationFront> fronts,
         MovementDay day, double paid, Func<string, double> efficiency, out double spent)
     {
-        var loads = ArmyFormations.For(force.Composition!).Where(DeploymentLogistics.IsAway).ToLookup(g => g.Mission!.RegionId);
         var available = Math.Min(paid * StandardLoad, Capacity(force));
-        var cargo = new Dictionary<string, FieldCargo>();
-        var requests = new Dictionary<string, FieldCargo>();
-        var local = new Dictionary<string, FieldCargo>();
-        var stock = new Dictionary<string, FieldCargo>();
-        var repairs = new Dictionary<string, double>();
-        var forwarded = new Dictionary<string, FieldCargo>();
-        var received = new Dictionary<string, FieldCargo>();
-        var sailing = new Dictionary<string, (double Aboard, int Days, double Carry)>();
-        var paths = new HashSet<string>();
-        var budget = new Dictionary<string, double>();
+        var depots = new List<Depot>(demand.Count);
+        var budget = new Dictionary<string, double>(demand.Count, StringComparer.Ordinal);
         var id = force.CountryId;
+        var bridge = day.Bridges.GetValueOrDefault(id);
         var retained = prior.Values.Where(r => r.Warehouse is { } w && (w.Stock.Tons > .01 || !w.OnRoute.IsEmpty) &&
             (r.Depot > 0 || !w.OnRoute.IsEmpty) && day.Domestic(id, r.RegionId)).Select(r => r.RegionId);
         foreach (var region in demand.Keys.Union(retained).Order(StringComparer.Ordinal))
         {
             var people = demand.GetValueOrDefault(region);
             var troops = loads[region];
-            var heavy = troops.Where(g => g.Mobility == GroundMobility.Mechanized).Sum(g => g.Personnel) / Math.Max(1d, people);
-            var moving = troops.Where(g => g.Movement != null || g.Mission?.Lift is { Arrived: false }).Sum(g => g.Personnel) / Math.Max(1d, people);
+            int mechanized = 0, travelling = 0;
+            bool lifted = false, docked = false;
+            foreach (var unit in troops)
+            {
+                var lift = unit.Mission?.Lift;
+                if (unit.Mobility == GroundMobility.Mechanized) mechanized = checked(mechanized + unit.Personnel);
+                if (unit.Movement != null || lift is { Arrived: false }) travelling = checked(travelling + unit.Personnel);
+                lifted |= lift != null;
+                if (!docked && lift is { Mode: "port", Arrived: true } && day.Beach(id, unit.Mission!.BattleId) == null)
+                    docked = true;
+            }
+            var heavy = mechanized / Math.Max(1d, people);
+            var moving = travelling / Math.Max(1d, people);
             var front = fronts.FirstOrDefault(f => f.RegionId == region);
             var posture = front.Condition?.Posture;
             var tempo = front.Contact == 0 ? .08 : posture is "Prepared offensive" or "Push forward" or "Break out" ?
                 1 : posture is "Entrench" or "Conserve" ? .32 : .45 + .3 * front.Effort;
-            cargo[region] = CampaignModel.Consumption(people, heavy, tempo, moving);
+            var consumption = CampaignModel.Consumption(people, heavy, tempo, moving);
             var previous = prior.GetValueOrDefault(region);
             var depot = previous?.Warehouse;
-            stock[region] = depot?.Stock ?? default;
+            var stock = depot?.Stock ?? default;
             var access = day.SupplyCapacity(region);
-            var voyage = sailing[region] = Voyage(troops, people);
+            var voyage = Voyage(troops, people, bridge);
             var closed = day.Blocked(region) || front.Condition == null && previous?.WithdrawUntil > day.Date ||
                 front.Condition is { Isolation: > 0, Routes: 0 } && voyage.Days == 0;
-            var home = day.Domestic(id, region) && !day.Contested.Contains(region) && !day.Severed(id).Contains(region) &&
-                !troops.Any(g => g.Mission?.Lift != null);
+            var home = !lifted && day.Domestic(id, region) && !day.Contested.Contains(region) && !day.Severed(id).Contains(region);
             var development = previous?.Depot ?? 0;
-            repairs[region] = closed ? 0 : Math.Clamp((depot?.Repairs ?? 0) + .008 * development * access, 0, 1 - access);
-            if (!closed) paths.Add(region);
-            var port = troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true } &&
-                day.Beach(id, g.Mission.BattleId) == null) ? 1 - StrikeOperations.Damage(force, region, day.Date).Port : 1;
-            var flow = closed ? 0 : voyage.Aboard + (1 - voyage.Aboard) * (access + repairs[region]) * day.Surface(region) * port;
+            var repairs = closed ? 0 : Math.Clamp((depot?.Repairs ?? 0) + .008 * development * access, 0, 1 - access);
+            var port = docked ? 1 - StrikeOperations.Damage(force, region, day.Date).Port : 1;
+            var flow = closed ? 0 : voyage.Aboard + (1 - voyage.Aboard) * (access + repairs) * day.Surface(region) * port;
             // Open beaches are metered on arrival, not against today's weather at departure.
             flow *= ShoreDelivery(troops, campaign => day.Beach(id, campaign) != null);
-            local[region] = home ? new FieldCargo(.06 * cargo[region].Fuel, 0, .35 * cargo[region].Food, .08 * cargo[region].Parts)
+            var local = home ? new FieldCargo(.06 * consumption.Fuel, 0, .35 * consumption.Food, .08 * consumption.Parts)
                 .Scale(flow * (force.Stores?.Availability ?? 1)) : default;
-            var target = cargo[region].Scale(1.25 + .8 * development + voyage.Carry + voyage.Days * (1 - voyage.Aboard));
+            var target = consumption.Scale(1.25 + .8 * development + voyage.Carry + voyage.Days * (1 - voyage.Aboard));
             var pipeline = (depot?.OnRoute ?? []).Aggregate(default(FieldCargo), (sum, batch) => sum.Plus(batch.Cargo));
-            requests[region] = stock[region].Plus(local[region]).Plus(pipeline).ShortOf(target);
-            budget[region] = Math.Min(requests[region].Tons, available * flow * Math.Min(1, .6 * efficiency(region)));
+            var request = stock.Plus(local).Plus(pipeline).ShortOf(target);
+            depots.Add(new(region, stock, consumption, local, request, repairs, !closed, voyage));
+            budget[region] = Math.Min(request.Tons, available * flow * Math.Min(1, .6 * efficiency(region)));
         }
         // Move only yesterday's surplus through a friendly contiguous edge.
         // Neither newly received cargo nor incoming national deliveries can be relayed today.
-        foreach (var region in cargo.Keys.Where(r => budget[r] > 0))
+        foreach (var destination in depots)
         {
-            foreach (var donor in cargo.Keys.Where(r => r != region && paths.Contains(r) &&
-                stock[r].Tons > cargo[r].Tons && day.Connects(id, r, region)))
+            var region = destination.Region;
+            if (budget[region] <= 0) continue;
+            foreach (var donor in depots)
             {
-                var surplus = cargo[donor].Plus(forwarded.GetValueOrDefault(donor)).ShortOf(stock[donor]);
-                var missing = received.GetValueOrDefault(region).ShortOf(requests[region]);
+                if (donor.Region == region || !donor.Open || donor.Stock.Tons <= donor.Consumption.Tons ||
+                    !day.Connects(id, donor.Region, region)) continue;
+                var surplus = donor.Consumption.Plus(donor.Forwarded).ShortOf(donor.Stock);
+                var missing = destination.Received.ShortOf(destination.Request);
                 var transfer = missing.Minimum(surplus);
                 if (transfer.Tons <= 0) continue;
                 transfer = transfer.Scale(Math.Min(1, Math.Min(available, budget[region]) / transfer.Tons));
-                forwarded[donor] = forwarded.GetValueOrDefault(donor).Plus(transfer);
-                received[region] = received.GetValueOrDefault(region).Plus(transfer);
+                donor.Forwarded = donor.Forwarded.Plus(transfer);
+                destination.Received = destination.Received.Plus(transfer);
                 available -= transfer.Tons;
                 budget[region] -= transfer.Tons;
             }
         }
         RegionalOperations.Ration(budget, available, force.Deployment?.Theatres.SelectMany(t => t.Commands ?? []) ?? []);
-        var bridge = day.Bridges.GetValueOrDefault(id);
         bridge?.Limit(budget, demand, loads);
         var total = budget.Values.Sum();
         var ratio = total > 0 ? Math.Clamp(available / total, 0, 1) : 0;
-        var result = new Dictionary<string, RegionalWarehouse>();
+        var result = new Dictionary<string, RegionalWarehouse>(depots.Count, StringComparer.Ordinal);
         spent = 0;
-        foreach (var region in cargo.Keys)
+        foreach (var depot in depots)
         {
-            var fromDepot = received.GetValueOrDefault(region);
-            var missing = fromDepot.ShortOf(requests[region]);
+            var region = depot.Region;
+            var fromDepot = depot.Received;
+            var missing = fromDepot.ShortOf(depot.Request);
             var incoming = missing.Scale(Math.Clamp(budget[region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
             spent += (incoming.Tons + fromDepot.Tons) / StandardLoad;
             var pending = (prior.GetValueOrDefault(region)?.Warehouse?.OnRoute ?? []).ToBuilder();
             var unshipped = bridge?.Unshipped ?? 0;
-            incoming = Dispatch(day, id, loads[region], sailing[region], incoming, pending,
-                cargo[region].Scale(sailing[region].Aboard));
+            incoming = Dispatch(day, id, loads[region], depot.Voyage, incoming, pending,
+                depot.Consumption.Scale(depot.Voyage.Aboard));
             if (bridge != null) spent -= (bridge.Unshipped - unshipped) / StandardLoad;
             double shoreTons = 0;
-            if (paths.Contains(region)) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
-            result[region] = CampaignModel.Consume(stock[region], incoming, local[region], cargo[region],
-                forwarded.GetValueOrDefault(region), fromDepot, repairs[region]) with
+            if (depot.Open) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
+            result[region] = CampaignModel.Consume(depot.Stock, incoming, depot.Local, depot.Consumption,
+                depot.Forwarded, fromDepot, depot.Repairs) with
             { OnRoute = pending.ToImmutable(), ShoreTons = shoreTons };
         }
         return result;

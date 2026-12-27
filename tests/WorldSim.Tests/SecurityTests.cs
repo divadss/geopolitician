@@ -749,6 +749,36 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void DividingAnUnderstrengthUnitPreservesItsStaffingAndCannotChangeTheTypeOfService()
+    {
+        var engine = new WorldEngine(StrategicFixture());
+        var world = engine.Create();
+        var initial = world.Security!.Defense.Single(d => d.CountryId == "ARV");
+        var unit = new ArmyFormation("depleted", "ARV-01", MilitaryBranch.Land, 801, Fatigue: 32)
+        {
+            Establishment = 1200,
+            ServiceType = "Reserve",
+            Experience = .65
+        };
+        var regular = unit with { Id = "regular", ServiceType = null };
+        var force = initial with { Composition = ArmyFormations.Apply(initial.Composition!, [unit, regular], world.Date) };
+        world = world with { Security = world.Security with { Defense = world.Security.Defense.Replace(initial, force) } };
+        var split = engine.OrderArmy(world, new(Guid.NewGuid(), "army-split", null,
+            new("ARV", unit.Id, world.Revision, Personnel: 267)));
+        var units = ArmyFormations.For(split.Security!.Defense.Single(f => f.CountryId == "ARV").Composition!);
+        var separate = Assert.Single(units, g => g.Id != unit.Id && g.Id != regular.Id);
+        Assert.Equal(400, separate.Establishment);
+        Assert.Equal(800, units.Single(g => g.Id == unit.Id).Establishment);
+        Assert.Equal(CampaignModel.Staffing(unit), CampaignModel.Staffing(separate));
+        WorldState Merge(string id) => engine.OrderArmy(split, new(Guid.NewGuid(), "army-merge", null,
+            new("ARV", unit.Id, split.Revision, MergeWith: id)));
+        Assert.Throws<InvalidOperationException>(() => Merge(regular.Id));
+        var joined = Merge(separate.Id);
+        var restored = ArmyFormations.For(joined.Security!.Defense.Single(f => f.CountryId == "ARV").Composition!);
+        Assert.Equal(unit, restored.Single(g => g.Id == unit.Id));
+    }
+
+    [Fact]
     public void SimultaneousTerritorialClaimsAreIndependentOfDisputeOrder()
     {
         var fixture = StrategicFixture();
@@ -1828,6 +1858,53 @@ public sealed class SecurityTests
         });
         var withoutFighters = engine.Advance(state, false);
         Assert.Empty(Assert.Single(withoutFighters.Security!.StrategicHistory ?? []).AirRaid!.Engagements!.Value);
+    }
+
+    [Fact]
+    public void FrontRaidsRequireAnAvailableCrewAtAnAccessibleAirfield()
+    {
+        var fixture = StrategicFixture();
+        var rules = fixture.Security! with { StrategicIncidents = [] };
+        var world = Advance(new WorldEngine(fixture with { Security = rules }), fixture.Start.AddDays(1));
+        var date = world.Date.AddDays(1);
+        var state = world.Security!;
+        var war = Dispute(world);
+        var battle = Assert.Single(war.Battles) with { ActiveDays = 2, Line = null };
+        var force = state.Defense.Single(f => f.CountryId == "ARV");
+        var composition = force.Composition!;
+        var roster = ArmyFormations.For(composition);
+        var other = roster.Where(g => g.Branch != MilitaryBranch.Air);
+        var ready = roster.First(g => g.Branch == MilitaryBranch.Air) with
+        {
+            RegionId = "ARV-02",
+            Personnel = 100,
+            Mission = new(battle.Id, battle.RegionId, false),
+            Movement = null,
+            RestUntil = date
+        };
+        var calendar = new AutomaticAirOperations(fixture, rules);
+        SecurityState Fly(params ArmyFormation[] units)
+        {
+            var deployed = force with { Composition = ArmyFormations.Apply(composition, other.Concat(units), date) };
+            var input = state with
+            {
+                Disputes = [war with { Battles = [battle] }],
+                Defense = state.Defense.Replace(force, deployed),
+                StrategicHistory = []
+            };
+            return calendar.Advance(input, date, ImmutableArray.CreateBuilder<WorldEvent>());
+        }
+
+        Assert.Single(Fly(ready).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { RestUntil = date.AddDays(1) }).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { DispersedUntil = date }).StrategicHistory ?? []);
+        Assert.Empty(Fly(ready with { SuppressedUntil = date }).StrategicHistory ?? []);
+        var stranded = ready with { Id = "stranded", RegionId = "ARV-01" };
+        Assert.Empty(Fly(stranded).StrategicHistory ?? []);
+        var recovered = Fly(stranded with { Personnel = 10 }, ready with { Personnel = 90 });
+        Assert.Single(recovered.StrategicHistory ?? []);
+        Assert.All(recovered.Defense.Single(f => f.CountryId == "ARV").AircraftLosses ?? [],
+            loss => Assert.Equal("ARV-02", loss.RegionId));
     }
 
     [Fact]

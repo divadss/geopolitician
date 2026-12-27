@@ -4,10 +4,19 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class FieldOperations
 {
+    // DetailedAt has already applied losses, repairs and captures to a
+    // private copy. Purchased units have their own carriers and must not
+    // enter the pool distributed among ordinary marching formations.
+    internal static EquipmentInventoryEntry[] WithPurchases(IReadOnlyList<EquipmentInventoryEntry> stock,
+        DefenseState? force, DateOnly date) =>
+        force?.EquipmentPurchases is not { IsEmpty: false } && stock is EquipmentInventoryEntry[] entries
+            ? entries : [.. stock, .. EquipmentRoster.PurchasesAt(force, date)];
+
     // Allocate only the national remainder after all stationary participants have
     // reserved their shares. A march cannot use the equipment at either endpoint.
     internal static void PlanFreight(SecurityDefinition rules, ILookup<string, BattleParticipation> allocation,
-        IReadOnlyDictionary<string, DefenseState> forces, MovementDay day)
+        IReadOnlyDictionary<string, DefenseState> forces, MovementDay day,
+        Dictionary<string, EquipmentInventoryEntry[]> inventory)
     {
         if (day.Fronts == null) return;
         var reserved = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -28,13 +37,23 @@ internal sealed partial class FieldOperations
             if (marching.Length == 0) continue;
             var people = marching.Sum(g => g.Personnel);
             var share = Math.Min(Unit(1 - reserved.GetValueOrDefault(country)), people / (double)force.ActivePersonnel.Value);
-            var stocks = EquipmentRoster.DetailedAt(rules, country, day.Date, force)
-                .Where(e => e.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery)
-                .SelectMany(e => e.Groups ?? []).GroupBy(g => (g.Type, g.TechPower));
-            foreach (var cohort in stocks)
+            if (share <= 0) continue;
+            var stock = EquipmentRoster.DetailedAt(rules, country, day.Date, force);
+            inventory.Add(country, WithPurchases(stock, force, day.Date));
+            var ready = new Dictionary<(EquipmentType, int), int>();
+            foreach (var entry in stock)
             {
-                var (type, grade) = cohort.Key;
-                var count = (int)Math.Floor(share * cohort.Sum(g => g.ReadyCount ?? g.Count));
+                if (entry.Category is not (EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery)
+                    || entry.Groups == null) continue;
+                foreach (var group in entry.Groups)
+                {
+                    var key = (group.Type, group.TechPower);
+                    ready[key] = checked(ready.GetValueOrDefault(key) + (group.ReadyCount ?? group.Count));
+                }
+            }
+            foreach (var ((type, grade), available) in ready)
+            {
+                var count = (int)Math.Floor(share * available);
                 if (count < 1) continue;
                 var assigned = 0;
                 long cumulative = 0;

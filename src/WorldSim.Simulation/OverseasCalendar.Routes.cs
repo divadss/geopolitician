@@ -84,6 +84,24 @@ internal sealed partial class OverseasCalendar
         return OpenRoad(road, first, country, day, campaign.LandingBattle);
     }
 
+    // A replacement load starts afresh. It may use today's authorised gateway
+    // without diverting an arrived column or rewriting a shipment already at sea.
+    internal OverseasLift? ResupplyRoute(string country, OverseasCampaign campaign, OverseasLift lift,
+        MovementDay day, Gateway? alternative)
+    {
+        if (Reception(country, campaign, lift, day, resupply: true)) return lift;
+        if (!lift.Arrived || alternative is not { HasCapacity: true } via || via.Terminal.Mode != lift.Mode ||
+            !_terminals.TryGetValue(lift.Terminal, out var from) || from.Mode != lift.Mode ||
+            via.Terminal.Id == lift.ReceivingTerminal && via.Road.SequenceEqual(lift.Onward ?? [])) return null;
+        var route = lift with
+        {
+            ReceivingTerminal = via.Terminal.Id,
+            Onward = via.Road.IsEmpty ? null : via.Road,
+            VoyageDays = TravelDays(from, via.Terminal, null) + via.Road.Length
+        };
+        return Reception(country, campaign, route, day, resupply: true) ? route : null;
+    }
+
     // Search backwards from the last legal entry into the battle. Do not cross
     // neutral territory on the way from a friendly port or airport.
     internal IEnumerable<Gateway> Gateways(string country, FormationFront front, MovementDay day)
@@ -274,7 +292,7 @@ internal sealed partial class OverseasCalendar
             if (t.Mode == "port" && !t.Caspian && !t.SmallLanding &&
                 scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true) sea = true;
         }
-        sea &= Fleet(force) > 0;
+        sea &= Fleet(force, day.Date) > 0;
         if (!air && !sea) return static _ => false;
         return front => front.Commitment * (force.ActivePersonnel ?? 0) >= MinimumLandingParty &&
             Gateways(id, front, day).Any(entry => entry.HasCapacity &&
@@ -325,7 +343,7 @@ internal sealed partial class OverseasCalendar
                 any = true;
                 if (entry.Terminal.Mode == "airport") airports.Offer(entry);
                 // Island relief already uses a dedicated ship-to-shore plan.
-                else if (!airOnly && _links.Contains(front.RegionId) && (hasFleet ??= Fleet(force) > 0) &&
+                else if (!airOnly && _links.Contains(front.RegionId) && (hasFleet ??= Fleet(force, day.Date) > 0) &&
                     (entry.Host != id || !_links.Contains(entry.Terminal.RegionId) || entry.Road.Length > 0)) ports.Offer(entry);
             }
             if (!any && onTime == 0) day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");

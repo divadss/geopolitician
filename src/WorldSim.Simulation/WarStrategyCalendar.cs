@@ -133,7 +133,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
 
     private static double Quality(SecurityState state, string id, string enemy)
     {
-        var service = state.Intelligence?.FirstOrDefault(s => s.CountryId == id);
+        var service = IntelligenceCalendar.Service(state, id);
         return Points((service?.Quality ?? 40) + .2 * (service?.Reports.Where(r => r.Subject == enemy)
             .Select(r => r.Confidence).DefaultIfEmpty().Max() ?? 0));
     }
@@ -147,8 +147,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var shared = scenario.Security?.FormationNetwork?.Links.Any(l => !l.FleetOnly && !l.SeaCrossing &&
             (land.Contains(l.From) && foreign.Contains(l.To) || land.Contains(l.To) && foreign.Contains(l.From))) == true;
         var stationed = state.Stations?.Agreements.Any(a => a.Guest == actor &&
-            a.Allows(MilitaryBranch.Land, date) && dispute.Fronts.Any(f => f.RegionId == a.Region)) == true;
-        var naval = OverseasCalendar.Fleet(own) > 0 && OverseasCalendar.CanLift(scenario, actor);
+            dispute.Fronts.Any(f => f.RegionId == a.Region) &&
+            a.Usable(MilitaryBranch.Land, date, state, ArmyFormations.Controllers(state))) == true;
+        var naval = OverseasCalendar.Fleet(own, date) > 0 && OverseasCalendar.CanLift(scenario, actor);
         var reach = shared || stationed || naval;
         var backing = (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date &&
             p.Members.Contains(actor) && !p.Members.Contains(other)).SelectMany(p => p.Members)
@@ -319,6 +320,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
                     Minimum: 50 + priority * .3, PrestigeCost: priority * .15)
                 {
+                    GroundDays = history.Days == 0 ? 0 : null,
                     Consent = id == war.Initiator && war.OpeningConsent is { Permitted: true } authorization
                         ? authorization : DeploymentAuthorization.Decide(govt, OpeningLaw(), date, mission)
                 };

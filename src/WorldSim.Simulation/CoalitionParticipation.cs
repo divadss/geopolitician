@@ -46,6 +46,9 @@ internal static class ParticipationCalendar
             battle.RegionId, title, reason, null));
     }
 
+    // Two principals and at most one entry per mandate, before filtering.
+    internal static int RequestCapacity(FrontDefinition front) => 2 + (front.Coalition?.Length ?? 0);
+
     public static IEnumerable<ParticipationRequest> Requests(DisputeState dispute, BattleState battle, FrontDefinition front, DateOnly date)
     {
         yield return new(battle.Id, battle.RegionId, battle.LocalParties?.SideA ?? dispute.SideA, ConflictSide.A, front.ParticipationA, battle.MoraleA ?? 50);

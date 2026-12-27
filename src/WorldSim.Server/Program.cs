@@ -153,7 +153,7 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 
 var world = api.MapGroup("/worlds/{id}");
 app.Services.GetRequiredService<SqliteAccountStore>();
-world.MapInterventions();
+world.MapInterventions(accounts);
 world.MapGet("/clock", (string id, Worlds worlds, HttpResponse response) =>
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();

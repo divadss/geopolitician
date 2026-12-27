@@ -172,7 +172,8 @@ public sealed partial class WorldIntegrationTests
         var offered = JointLogistics.Scale(fleet, .2);
         var kept = JointLogistics.Scale(fleet, .8);
         Assert.InRange(offered.Seats + kept.Seats, fleet.Seats - 1, fleet.Seats);
-        Assert.Equal(fleet.Seats, JointLogistics.Combine(kept, offered).Seats);
+        var pool = new AirliftPool(kept, [new("GBR", offered, false)], 0);
+        Assert.Equal(kept.Seats + offered.Seats, pool.Room(new(0, false)));
         var registry = new JointLogistics();
         var source = February.Value.Security!.Defense.Where(f => f.CountryId is "CAN" or "GBR")
             .Select(f => f with { ReturningLift = null }).ToImmutableArray();

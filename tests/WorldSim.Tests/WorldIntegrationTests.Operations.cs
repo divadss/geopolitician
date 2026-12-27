@@ -194,6 +194,48 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReinforcementsAssembleAtHomeUnlessTheyCanRelieveAnUrgentFrontInTime()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var front = new FormationFront("first", "KW-JA", "IRQ", .5, false, true, SuppliedLine(), Reinforce: true);
+        var force = state.Defense.Single(d => d.CountryId == "IRQ") with
+        {
+            ActivePersonnel = 1000,
+            ApprovedMonthlyBudget = 500,
+            Operations = new(world.Date, .25, [
+                new(front.BattleId, front.RegionId, true, 90, 50, 50, "Deploy", false, false, 1, null)])
+        };
+        int March(int home, int attached, FormationFront request, double distance = .01, int capacity = 1000)
+        {
+            var network = new FormationNetwork([new("IQ-BG", request.RegionId)], DistanceScale: distance);
+            var deployment = new FormationDeployments(Scenario, network);
+            var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
+            groups.Add(new("parent", "IQ-BG", MilitaryBranch.Land, home));
+            if (attached > 0) groups.Add(new("old", "IQ-BA", MilitaryBranch.Land, attached, HomeRegionId: "IQ-BG",
+                DetachmentOf: "parent", Mission: new("other", "IQ-BA", true)));
+            return deployment.AllocateGround(force, groups, [request], [request.RegionId], day, _ => false,
+                capacity, world.Date, _ => 500).Sum(o => o.People);
+        }
+        Assert.Equal(0, March(259, 741, front));
+        Assert.Equal(10, March(260, 740, front));
+        Assert.Equal(9, March(12, 0, front));
+        Assert.Equal(9, March(259, 741, front with { RegionId = "IQ-BA", Reinforce = false }));
+        Assert.Equal(9, March(259, 741, front with { Limited = true }));
+        Assert.Equal(9, March(259, 741, front with { AidRequested = 9 }));
+        Assert.Equal(9, March(259, 741, front with { Urgency = .42 }));
+        Assert.Equal(0, March(259, 741, front with { Urgency = .42 }, 10));
+        Assert.Equal(0, March(259, 741, front with { Urgency = .42, Reinforce = false }));
+        // The parent can spare a full squad. The final transport share cannot.
+        Assert.Equal(0, March(500, 500, front, capacity: 9));
+        Assert.Equal(10, March(500, 500, front, capacity: 10));
+        Assert.Equal(9, March(500, 500, front with { AidRequested = 9 }, capacity: 9));
+        Assert.Equal(0, March(500, 500, front with { Urgency = .42 }, 10, capacity: 9));
+        Assert.Equal(9, March(500, 500, front with { RegionId = "IQ-BA", Reinforce = false }, capacity: 9));
+    }
+
+    [Fact]
     public void ReinforcementChecksEveryDetachmentOfTheParentOnThatFront()
     {
         var world = February.Value;
@@ -216,13 +258,23 @@ public sealed partial class WorldIntegrationTests
             var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
             groups.Add(parent);
             groups.AddRange(columns);
-            return deployment.AllocateGround(ordered, groups, [front with { Reinforce = reinforce }],
-                ["KW-JA"], day, _ => false, 10000, today, _ => 8000).Count;
+            var roster = new FormationDeployments.DispatchRoster(groups, today);
+            Assert.Equal(columns.Sum(c => (long)c.Personnel), roster.Detached(parent.Id));
+            int Dispatch(FormationDeployments.DispatchRoster? index) =>
+                deployment.AllocateGround(ordered, groups, [front with { Reinforce = reinforce }],
+                    ["KW-JA"], day, _ => false, 10000, today, _ => 8000, roster: index).Count;
+            var count = Dispatch(roster);
+            Assert.Equal(Dispatch(null), count);
+            return count;
         }
         Assert.Equal(0, Count(false, old));
         Assert.Equal(1, Count(true, old));
         Assert.Equal(0, Count(true, sent, old));
         Assert.Equal(0, Count(true, old, sea));
+        var recalled = sea with { Mission = sea.Mission! with { Lift = sea.Mission.Lift! with { Returning = true } } };
+        Assert.Equal(1, Count(false, recalled));
+        Assert.Equal(1, Count(true, old, recalled));
+        Assert.Equal(0, Count(true, sent, recalled));
         Assert.Equal(1, Count(true, old, sent with { Mission = new("other", "KW-JA", false) }));
     }
 
@@ -242,6 +294,16 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("first", Assert.Single(plan.Orders, o => o.Main).Battle);
         Assert.Equal(1, plan.Orders.Sum(o => o.Share), 8);
         Assert.Equal(JsonSerializer.Serialize(plan), JsonSerializer.Serialize(field.Plan(force, [b, a], state, day).Operations));
+        FormationFront[] requests = [b with { Limited = true }, a with { Commitment = 0 }, b, a, b with { Urgency = .9 }];
+        var original = requests.ToArray();
+        Assert.Equal(JsonSerializer.Serialize(plan), JsonSerializer.Serialize(field.Plan(force, requests, state, day).Operations));
+        Assert.Equal(original, requests);
+        Assert.Same(ordered, field.Plan(ordered, [a, b], state, day));
+        Assert.NotSame(ordered, field.Plan(ordered, [a with { Urgency = .9 }, b], state, day));
+        var demobilized = field.Plan(ordered with { ActivePersonnel = 0 }, [a, b], state, day);
+        Assert.Null(demobilized.Operations);
+        Assert.Null(demobilized.Command);
+        Assert.Same(demobilized, field.Plan(demobilized, [a, b], state, day));
         var saved = JsonSerializer.Deserialize<OperationPlan>(JsonSerializer.Serialize(plan));
         Assert.Equal(plan.Orders.ToArray(), saved!.Orders.ToArray());
         var units = ImmutableArray.CreateBuilder<ArmyFormation>();
@@ -263,6 +325,7 @@ public sealed partial class WorldIntegrationTests
         var state = world.Security!;
         var network = new FormationNetwork([new(west, first), new(east, second)]);
         var deployments = new FormationDeployments(Scenario, network);
+        var singleSource = new FormationDeployments(Scenario, new FormationNetwork([new(west, first), new(west, second)]));
         var a = new FormationFront("first", first, country, .5, false, true);
         var b = new FormationFront("second", second, country, .5, false, true);
         var force = state.Defense.Single(d => d.CountryId == country) with
@@ -274,22 +337,93 @@ public sealed partial class WorldIntegrationTests
                 new(a.BattleId, first, true, 90, 50, 50, "Deploy", false, false, .5, null),
                 new(b.BattleId, second, false, 70, 50, 50, "Deploy", false, false, .5, null)])
         };
-        (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000)
+        (int First, int Second) March(int slots, int support, int secondNeed = 1000,
+            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1, int detached = 0,
+            int firstNeed = 1000, bool sameParent = false)
         {
             var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
             var units = ImmutableArray.CreateBuilder<ArmyFormation>();
-            units.Add(new("heavy", west, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Mechanized));
-            units.Add(new("light", east, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Infantry));
-            var orders = deployments.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
-                slots, day.Date, f => f == b ? secondNeed : 1000, support: support);
+            units.Add(new("heavy", west, MilitaryBranch.Land, 1000 - detached, Mobility: GroundMobility.Mechanized));
+            units.Add(new("light", east, MilitaryBranch.Land, 1000 - detached, Mobility: GroundMobility.Infantry));
+            if (detached > 0)
+            {
+                units.Add(new("heavy-post", first, MilitaryBranch.Land, detached, HomeRegionId: west,
+                    Mobility: GroundMobility.Mechanized, Mission: new("old", first, true), DetachmentOf: "heavy"));
+                units.Add(new("light-post", second, MilitaryBranch.Land, detached, HomeRegionId: east,
+                    Mobility: GroundMobility.Infantry, Mission: new("old", second, true), DetachmentOf: "light"));
+            }
+            var planner = sameParent ? singleSource : deployments;
+            var orders = planner.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
+                slots, day.Date, f => f == b ? secondNeed : firstNeed,
+                support: new(support, freight, new Dictionary<string, double> { [first] = westRate, [second] = eastRate }));
             Assert.True(orders.Sum(o => o.People * DeploymentLogistics.Load(units[o.Index])) <= slots + 1e-7);
             Assert.True(orders.Sum(o => o.People) <= support);
+            Assert.True(orders.Sum(o => o.People / (o.Front == a ? westRate : eastRate)) <= freight + 1e-7);
             return (orders.Where(o => o.Front == a).Sum(o => o.People), orders.Where(o => o.Front == b).Sum(o => o.People));
         }
         Assert.Equal((230, 300), March(690, 2000));
         Assert.Equal((160, 160), March(690, 320));
         Assert.Equal((750, 750), March(2250, 2000));
         Assert.Equal((437, 30), March(690, 2000, 30));
+        Assert.Equal((400, 200), March(3000, 2000, freight: 400, westRate: 2));
+        Assert.Equal((200, 400), March(3000, 2000, freight: 400, eastRate: 2));
+        Assert.Equal((740, 30), March(3000, 2000, 30, 400, 2));
+        Assert.Equal((306, 200), March(690, 2000, freight: 400, westRate: 2));
+        // Two half-squads on different routes cannot reinforce one another.
+        Assert.Equal((10, 0), March(690, 10, detached: 100));
+        Assert.Equal((10, 10), March(690, 20, detached: 100));
+        // The first sector has room for only half a squad. It can't borrow
+        // troops at another base, but a common parent can send ten to the second.
+        Assert.Equal((0, 0), March(690, 10, detached: 100, firstNeed: 5));
+        Assert.Equal((0, 10), March(690, 10, detached: 100, firstNeed: 5, sameParent: true));
+        Assert.Equal((0, 0), March(690, 10, 9, detached: 100, firstNeed: 5, sameParent: true));
+        Assert.Equal((0, 0), March(690, 10, freight: 9, detached: 100, firstNeed: 5, sameParent: true));
+    }
+
+    [Theory]
+    [InlineData("IRQ", "IQ-BG", "IQ-BA")]
+    [InlineData("IND", "IN-PB", "IN-RJ")]
+    public void OverlappingFrontsShareTheirGarrisonAndTheSameSupplyCorridor(string country, string region, string origin)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var network = new FormationNetwork([new(origin, region)]);
+        var deployment = new FormationDeployments(Scenario, network);
+        var a = new FormationFront("first", region, country, .5, false, true);
+        var b = new FormationFront("second", region, country, .5, false, true);
+        var force = state.Defense.Single(d => d.CountryId == country) with
+        {
+            ActivePersonnel = 1400,
+            ApprovedMonthlyBudget = 500,
+            Deployment = null,
+            DeploymentSupply = null,
+            Operations = new(world.Date, .25, [
+                new(a.BattleId, region, true, 90, 50, 50, "Deploy", false, false, .5, null),
+                new(b.BattleId, region, false, 70, 50, 50, "Deploy", false, false, .5, null)])
+        };
+        var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
+        groups.Add(new("local-b", region, MilitaryBranch.Land, 101));
+        groups.Add(new("local-a", region, MilitaryBranch.Land, 299));
+        groups.Add(new("remote", origin, MilitaryBranch.Land, 1000));
+
+        (int LocalA, int LocalB, int MarchA, int MarchB) Dispatch(int room, int needA = 500, int needB = 500)
+        {
+            var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var orders = deployment.AllocateGround(force, groups, [a, b], [region], day, _ => false,
+                1000, world.Date, f => f == a ? needA : needB, regionalRoom: _ => room);
+            foreach (var group in orders.GroupBy(o => o.Index))
+                Assert.InRange(group.Sum(o => o.People), 1, groups[group.Key].Personnel);
+            Assert.Distinct(orders.Select(o => (o.Index, o.Front.BattleId)));
+            int Count(FormationFront front, bool local) =>
+                orders.Where(o => o.Front == front && (o.Route.Days == 0) == local).Sum(o => o.People);
+            return (Count(a, true), Count(b, true), Count(a, false), Count(b, false));
+        }
+        Assert.Equal((200, 200, 150, 150), Dispatch(300));
+        Assert.Equal((200, 200, 300, 300), Dispatch(1000));
+        Assert.Equal((100, 300, 0, 0), Dispatch(0, 250, 750));
+        Assert.Equal((0, 400, 0, 100), Dispatch(300, 0));
+        groups[1] = groups[1] with { RestUntil = world.Date.AddDays(1) };
+        Assert.Equal((51, 50, 150, 150), Dispatch(300));
     }
 
     [Fact]

@@ -487,6 +487,20 @@ public sealed class ElectionCalendarTests
     }
 
     [Fact]
+    public void AnActingOfficeholderDoesNotTransferApprovalToAnotherNomineeOnTheTicket()
+    {
+        var date = new DateOnly(2000, 3, 1);
+        var holder = new ExecutiveOfficeholder("Interim", date.AddDays(-20), 0, "A", Acting: true);
+        var cycle = new ExecutiveCycle(holder, date.AddYears(-4), date);
+        ElectionCandidate[] slate = [new("Nominee", "A", "A", 40), new("Rival", "B", "B", 50)];
+        var caretaker = PresidentialBallots.Rank(slate, cycle, 100);
+        Assert.Equal("B", caretaker[0].Candidate.PartyId);
+        Assert.Equal(40, caretaker[1].Votes);
+        var elected = cycle with { Officeholder = holder with { Acting = false, ConsecutiveTerms = 1 } };
+        Assert.Equal("A", PresidentialBallots.Rank(slate, elected, 100)[0].Candidate.PartyId);
+    }
+
+    [Fact]
     public void DemocracyWithoutAnObservedScheduleUsesTheSharedFourYearFallback()
     {
         var catalogPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ScenarioPath())!, "..", "catalogs", "competitive-calendars.json"));

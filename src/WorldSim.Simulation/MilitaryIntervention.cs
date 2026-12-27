@@ -142,7 +142,7 @@ internal static class MilitaryIntervention
                 if (group.Branch != MilitaryBranch.Land) continue;
                 stationed += group.Personnel;
                 if (!seats.Contains(group.RegionId) || group.Mission != null || group.Movement != null ||
-                    group.RestUntil > on || group.SuppressedUntil > on || group.DispersedUntil > on) continue;
+                    !StrikeOperations.OnDuty(group, on)) continue;
                 present += group.Personnel * Math.Clamp(1 - group.Fatigue / 100, 0, 1);
             }
         }

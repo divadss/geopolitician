@@ -8,6 +8,16 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("A", false, true, "Already controlled")]
+    [InlineData("A", true, false, "Already controlled")]
+    [InlineData("B", false, false, "Home defence only")]
+    [InlineData("B", true, false, null)]
+    [InlineData("B", false, true, null)]
+    public void BorderReviewDistinguishesRecoveryFromAnAttackAbroad(string controller, bool reclaim, bool offensive,
+        string? reason) =>
+        Assert.Equal(reason, SecuritySimulation.BorderRestriction("A", controller, reclaim, offensive));
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void BorderPrioritiesRespondToActualOpeningsRegardlessOfInputOrder(bool reverse)
@@ -189,6 +199,47 @@ public sealed partial class WorldIntegrationTests
     [Theory]
     [InlineData("IRQ", "IQ-BA", "KW-JA")]
     [InlineData("CZE", "CZ-32", "DE-BY")]
+    public void BorderOrdersReserveFundingOnlyAfterFindingASuppliedCrossing(string id, string origin, string goal)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        var field = new FieldOperations(Scenario, Scenario.Security!.FormationNetwork!);
+        var source = state.Defense.Single(d => d.CountryId == id);
+        var policy = new DeploymentLogisticsPolicy(10000, .1, .5, .8, 7, 7);
+        var lift = new OverseasLift("port", "dock", 0, 1000, 2) { Returning = true };
+        ArmyFormation returning = new("returning", origin, MilitaryBranch.Land, 1000,
+            Mission: new("old", goal, false, lift));
+        var force = source with
+        {
+            Operations = null,
+            ApprovedMonthlyBudget = 1,
+            Composition = source.Composition! with
+            {
+                Formations = [
+                    new("first", origin, MilitaryBranch.Land, 2000),
+                    new("second", origin, MilitaryBranch.Land, 6000), returning]
+            }
+        };
+        var rate = DeploymentLogistics.FundedStrength(force, policy, day.Date);
+        FieldOperations.BorderReserve Pool(int supported) => new(field,
+            force with { ApprovedMonthlyBudget = (supported + .5) / rate }, day, null, policy);
+
+        var shortfall = Pool(3999);
+        Assert.True(shortfall.Ready() >= 6000);
+        Assert.False(shortfall.TryAssign(goal, 3000));
+        var funded = Pool(4500);
+        Assert.False(funded.TryAssign(goal, 3000, new HashSet<string> { goal }));
+        Assert.True(funded.TryAssign(goal, 3000));
+        Assert.True(funded.Ready() >= 3000);
+        Assert.False(funded.TryAssign(goal, 501));
+        Assert.True(funded.TryAssign(goal, 500));
+        Assert.False(funded.CanSustain(1));
+    }
+
+    [Theory]
+    [InlineData("IRQ", "IQ-BA", "KW-JA")]
+    [InlineData("CZE", "CZ-32", "DE-BY")]
     public void NewFrontNeedsAnAvailableReserveWithASuppliedCrossing(string id, string origin, string goal)
     {
         var world = February.Value;
@@ -209,6 +260,9 @@ public sealed partial class WorldIntegrationTests
         Assert.True(CanOpen(company));
         Assert.False(CanOpen(company with { Personnel = 399 }));
         Assert.False(CanOpen(company with { RestUntil = world.Date.AddDays(1) }));
+        Assert.False(CanOpen(company with { SuppressedUntil = world.Date }));
+        Assert.False(CanOpen(company with { DispersedUntil = world.Date }));
+        Assert.True(CanOpen(company with { RestUntil = world.Date, DispersedUntil = world.Date.AddDays(-1) }));
         Assert.False(CanOpen(company with { Movement = new(goal, world.Date.AddDays(1), "deploy") }));
         Assert.False(CanOpen(company with { Mission = new("other", origin, true) }));
         Assert.False(CanOpen(company with { DetachmentOf = "garrison" }));

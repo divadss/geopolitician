@@ -173,6 +173,19 @@ test('scopes conflicts to the selection and restores filters after visiting a ba
   await expect(register.locator('[data-battle]')).toHaveCount(0)
   await episode.click()
   await expect(register.locator('[data-battle]')).toHaveCount(1)
+  await register.locator('[data-battle]').click()
+  const theatre = battle.getByRole('table', { name: 'All fronts' })
+  await expect(theatre.locator('tr[aria-current]')).toContainText('North Kivu')
+  await battle.getByRole('button', { name: 'Fronts in combat · 0' }).click()
+  await expect(battle.getByText('No matching fronts.')).toBeVisible()
+  await battle.getByRole('button', { name: 'Open fronts · 2' }).click()
+  await theatre.getByRole('button').click()
+  await expect(region).toHaveValue('CD-EQ')
+  await expect(theatre.getByRole('button', { name: 'North Kivu' })).toBeVisible()
+  await battle.getByRole('button', { name: '← Military' }).click()
+  await expect(region).toHaveValue('CD-NK')
+  await expect(scope).toHaveValue('region')
+  await expect(register.locator('[data-battle]')).toBeFocused()
 })
 
 test('limits agreements and refugee counts to their actual regions', async ({ request }) => {
@@ -2268,11 +2281,14 @@ test('opens the historical conflict and defense accounts without leaking later b
   const coalition = await (await request.get(world + '/battles/second-congo-war-CD-EQ?date=2000-01-01')).json()
   expect(coalition.theatre).toHaveLength(2)
   expect(coalition.theatre.every(f => !f.on && !f.phase)).toBe(true)
+  expect(coalition.theatre.every(f => !f.inCombat && f.sideACountryId === 'COD' && f.sideBCountryId === 'UGA')).toBe(true)
+  expect(coalition.theatre.map(f => f.regionId)).toEqual(['CD-EQ', 'CD-NK'])
   expect(coalition.coalition.map(item => item.countryId)).toEqual(['ZWE', 'NAM'])
   const angola = await (await request.get(world + '/battles?war=angolan-civil-war&date=2000-01-01')).json()
   expect(angola.map(item => item.regionId)).toEqual(['AO-HUA', 'AO-BIE'])
   const huambo = await (await request.get(world + '/battles/angolan-civil-war-AO-HUA?date=2000-01-01')).json()
   expect(huambo.sideB).toContain('UNITA')
+  expect(huambo.theatre.every(f => f.sideBCountryId === null && f.sideB === huambo.sideB)).toBe(true)
   expect(huambo.administrator).toBe('Angola')
 
   const live = await (await request.get(world)).json()
@@ -2301,6 +2317,14 @@ test('opens the historical conflict and defense accounts without leaking later b
   expect(mapSnapshot.battleMarkers.flatMap(m => m.battles).some(b => b.line)).toBe(false)
   expect(early.civilianEffects).toBeNull()
   const liveBattle = await (await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI')).json()
+  for (const detail of [early, liveBattle]) {
+    const same = detail.theatre.find(item => item.id === detail.battle.id)
+    expect(same.status).toBe(detail.battle.status)
+    expect(same.score).toBe(detail.battle.score)
+    expect(same.on ?? null).toBe(detail.battle.latest?.line?.on ?? null)
+    expect(same.disputed ?? null).toBe(detail.battle.latest?.line?.disputed ?? null)
+    expect(detail.theatre.every(item => !item.on || item.on <= detail.date)).toBe(true)
+  }
   expect(liveBattle.civilianEffects.linkedBattles).toBeGreaterThan(0)
   expect(liveBattle.civilianEffects.deaths).toBeNull()
   const diplomacy = await (await request.get(world + '/security?territory=ETH')).json()
@@ -3501,6 +3525,9 @@ test('opens trade consultations and records both governments agreeing to a settl
   expect(opening.trade.forums).toContainEqual(expect.objectContaining({ id: 'WTO', member: false, memberSince: null }))
   expect(opening.trade.cases).toHaveLength(0)
   expect(opening.trade.consultationPartners).toHaveLength(0)
+  const archivedMember = await (await request.get('/api/v1/worlds/world-2000/security?territory=KEN&date=2000-01-01')).json()
+  expect(archivedMember.trade.forums).toContainEqual(expect.objectContaining({ id: 'WTO', member: true }))
+  expect(archivedMember.trade.consultationPartners).toHaveLength(0)
   const member = await (await request.get('/api/v1/worlds/world-2000/security?territory=USA')).json()
   expect(member.trade.forums).toContainEqual(expect.objectContaining({ id: 'WTO', member: true }))
   expect(member.trade.consultationPartners).toContainEqual(expect.objectContaining({ id: 'CAN' }))
@@ -3790,6 +3817,11 @@ test('opens the local fleet before the national overview and separates current c
   const battles = await (await request.get(world + '/battles?region=LYD-01')).json()
   const battle = battles[0]
   const days = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) + '/history?date=2000-01-10')).json()
+  const timeline = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) +
+    '/history?date=2000-01-10&timeline=true')).json()
+  const point = ({ date, status, score, decision }) => ({ date, status, score, decision })
+  expect(timeline.map(point)).toEqual(days.map(point))
+  expect(timeline.some(day => 'calculation' in day || 'participation' in day)).toBeFalsy()
   const calculation = days.find(day => day.calculation?.equipment?.length)?.calculation
   expect(calculation?.equipment).toEqual(expect.arrayContaining([
     expect.objectContaining({ category: 'Tanks', type: 'MainBattleTanks', unitsA: expect.any(Number), unitsB: expect.any(Number) }),

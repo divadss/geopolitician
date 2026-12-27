@@ -19,6 +19,7 @@ internal sealed class ConflictCharges
     internal long ServiceDeaths, CivilDeaths, Injured, Displaced;
     internal double Cost;
     internal readonly HashSet<string> Participants = new(StringComparer.Ordinal);
+    internal HashSet<string>? Ground;
 
     internal ContactKind Strikes;
     internal bool Bombarded => Strikes != ContactKind.None;
@@ -51,7 +52,7 @@ internal sealed class ConflictCharges
             var war = raid.Incident.DisputeId;
             yield return (war, actor, Share(actor, flight.Committed + (raid.Mission?.Escort ?? 0)), kind);
             if (raid.Mission?.Contact.Enemy is not { } target) continue;
-            var cover = flight.Engagements?.Where(e => e.Source == InterceptionSource.Fighters).Sum(e => e.Attempts) ?? 0;
+            var cover = AirBalance.InterceptorSorties(flight);
             if (cover > 0) yield return (war, target, Share(target, cover), kind);
         }
     }
@@ -101,6 +102,8 @@ internal sealed class ConflictCharges
             {
                 if (updates.GetValueOrDefault(b.Id) is not { Calculation: not null } day) continue;
                 Add(regions, b.RegionId, d.Id, 1);
+                if (d.Chronicle?.Strategy != null && b.Line is { LimitedTheatre: false } line)
+                    GroundCampaign.Include(d, b, line, entry.Ground ??= new(StringComparer.Ordinal));
                 foreach (var p in day.Participation ?? [])
                 {
                     entry.Participants.Add(p.CountryId);

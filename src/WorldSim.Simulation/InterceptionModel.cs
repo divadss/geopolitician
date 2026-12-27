@@ -6,7 +6,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal readonly record struct InterceptionLayer(string Region, InterceptionSource Source, int TechPower, int Capacity);
+internal readonly record struct InterceptionLayer(string Region, InterceptionSource Source, int TechPower, int Capacity,
+    bool Shipborne = false);
 
 internal static class InterceptionModel
 {
@@ -39,7 +40,8 @@ internal static class InterceptionModel
             }
             if (results.Count > 0) defenseLevel = Math.Max(defenseLevel, layer.TechPower);
             foreach (var (target, (attempts, hits)) in results)
-                engagements.Add(new(layer.Region, layer.Source, layer.TechPower, target, Chance(layer.TechPower, target), attempts, hits));
+                engagements.Add(new(layer.Region, layer.Source, layer.TechPower, target, Chance(layer.TechPower, target), attempts, hits)
+                { Shipborne = layer.Shipborne });
             layerNumber++;
         }
         return (new(targets.Count, intercepted, defenseLevel, engagements.ToImmutable()), lost);

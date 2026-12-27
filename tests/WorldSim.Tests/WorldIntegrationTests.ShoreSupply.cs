@@ -103,7 +103,8 @@ public sealed partial class WorldIntegrationTests
             day.RegisterLanding("CHN", "war", coast, tons);
             var old = new Dictionary<string, RegionalDeploymentSupply>();
             if (prior != null) old[coast] = new(coast, 1000, 1, 0, null) { Warehouse = prior };
-            return CampaignFreight.Supply(force, new() { [coast] = 1000 }, old, [], day, budget, _ => 1, out spent)[coast];
+            return CampaignFreight.Supply(force, new() { [coast] = 1000 }, new[] { unit }.ToLookup(g => g.Mission!.RegionId),
+                old, [], day, budget, _ => 1, out spent)[coast];
         }
         var departure = Run(0, 0, null, 100000, out var paid);
         var shipment = Assert.Single(departure.OnRoute);

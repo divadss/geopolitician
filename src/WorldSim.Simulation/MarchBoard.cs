@@ -103,14 +103,15 @@ internal sealed partial class MarchBoard(MovementDay day, Scenario scenario, IRe
     {
         if (lift.Returning || (lift.AdvancedOn ?? lift.OrderedOn) is not { } last ||
             day.Date.DayNumber - last.DayNumber < QueueDays) return;
+        var regrouping = StrikeOperations.RestingOrSuppressed(group, day.Date);
         if (lift.Approach is { Length: > 0 } road)
         {
-            Queue(road[0], (group.Personnel + lift.Cargo) * (1 - lift.RoadProgress));
+            if (!regrouping) Queue(road[0], (group.Personnel + lift.Cargo) * (1 - lift.RoadProgress));
             return;
         }
-        var load = group.Personnel + (lift.Freight == null ? lift.Cargo : 0);
+        var load = lift.RequiredLoad(group.Personnel);
         if (lift.Loaded < load || lift.Onward is not { Length: > 0 } onward) return;
-        if (lift.Remaining > 0 && lift.Remaining <= onward.Length)
+        if (!regrouping && lift.Remaining > 0 && lift.Remaining <= onward.Length)
             Queue(onward[^lift.Remaining], load * (1 - lift.RoadProgress));
         if (lift.Freight is { Remaining: > 0 } freight && freight.Loaded >= lift.Cargo &&
             freight.Remaining <= onward.Length)

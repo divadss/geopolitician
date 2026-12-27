@@ -15,18 +15,15 @@ internal sealed class JointLogistics
     internal static TransportFleet Scale(TransportFleet fleet, double share) =>
         new(fleet.Light * share, fleet.Tactical * share, fleet.Heavy * share, fleet.Oversize * share, fleet.Refuel);
 
-    internal static TransportFleet Combine(TransportFleet own, TransportFleet lease) =>
-        new(own.Light + lease.Light, own.Tactical + lease.Tactical, own.Heavy + lease.Heavy, own.Oversize + lease.Oversize,
-            own.Heavy + own.Oversize == 0 ? lease.Refuel : Math.Min(own.Refuel, lease.Refuel));
-
     internal void Allocate(OverseasCalendar calendar, MovementDay day, IEnumerable<DisputeState> wars,
         Dictionary<string, DefenseState> forces)
     {
         var requests = new Dictionary<string, HashSet<string>>();
-        foreach (var w in wars.Where(w => !WarStrategyCalendar.Paused(w)))
+        foreach (var w in wars.Where(w => !WarStrategyCalendar.Paused(w) &&
+            !CeasefireNegotiations.General(w, day.Security.CeasefireOffers, day.Date)))
             foreach (var side in new[] { w.SideA, w.SideB })
             {
-                var members = w.Members().Where(m => m.Ally == side).Select(m => m.CountryId).Append(side)
+                var members = w.Members().Where(m => m.Ally == side && m.On <= day.Date).Select(m => m.CountryId).Append(side)
                     .Concat(CampaignViability.Partners(w, side)).Distinct().Where(forces.ContainsKey).ToArray();
                 if (members.Length < 2) continue;
                 foreach (var id in members)
@@ -39,7 +36,7 @@ internal sealed class JointLogistics
                     peers.UnionWith(members);
                 }
             }
-        var fleets = requests.Values.SelectMany(x => x).Distinct().ToDictionary(x => x, x => calendar.Aircraft(forces[x], day.Date));
+        var fleets = requests.Values.SelectMany(x => x).Distinct().ToDictionary(x => x, x => calendar.Aircraft(forces[x], day.Date, day));
         // Offer spare slots once per provider. A debtor cannot re-lend hired lift.
         foreach (var (host, fleet) in fleets.OrderByDescending(x => x.Value.Seats).ThenBy(x => x.Key, StringComparer.Ordinal))
         {

@@ -284,6 +284,14 @@ public sealed partial class WorldIntegrationTests
         Assert.True(Access(garrison) > remote);
         Assert.True(Access(garrison with { Fatigue = 70 }) < Access(garrison));
         Assert.Equal(remote, Access(garrison with { RestUntil = day.AddDays(1) }));
+        Assert.Equal(Access(garrison), Access(garrison with { RestUntil = day }));
+        Assert.Equal(remote, Access(garrison with { SuppressedUntil = day }));
+        Assert.Equal(remote, Access(garrison with { DispersedUntil = day }));
+        Assert.Equal(Access(garrison), Access(garrison with
+        {
+            SuppressedUntil = day.AddDays(-1),
+            DispersedUntil = day.AddDays(-1)
+        }));
         Assert.Equal(remote, Access(garrison with { DispersedUntil = day.AddDays(1) }));
         Assert.Equal(remote, Access(garrison with { Branch = MilitaryBranch.Air }));
         Assert.Equal(remote, Access(garrison with { Mission = new("battle", away, false) }));

@@ -6,10 +6,29 @@ namespace WorldSim.Simulation;
 internal sealed partial class OverseasCalendar
 {
     private readonly record struct Road(string Region, ImmutableArray<string> Path, double Cost);
-    private sealed class Reach(Road[] terminals, (int Region, double Speed)[] access,
-        (int Region, int Days, double Delay)[] delays)
+    private sealed class Reach
     {
-        internal Road[] Terminals => terminals;
+        internal Road[] Terminals { get; private set; } = [];
+        private ArraySegment<(int Region, double Speed)> access = ArraySegment<(int, double)>.Empty;
+        private ArraySegment<(int Region, int Days, double Delay)> delays = ArraySegment<(int, int, double)>.Empty;
+
+        // Only terminals can escape the corridor lock. Refresh dependencies
+        // in place when replacing one of a front's four saved routes.
+        internal void Save(List<Road> paths, List<(int, double)> inspected, List<(int, int, double)> waits)
+        {
+            Terminals = paths.ToArray();
+            access = Store(access, inspected);
+            delays = Store(delays, waits);
+            snapshot = null;
+        }
+        private static ArraySegment<T> Store<T>(ArraySegment<T> previous, List<T> rows) where T : struct
+        {
+            var buffer = previous.Array!;
+            if (buffer.Length < rows.Count) return rows.ToArray();
+            rows.CopyTo(buffer);
+            return new(buffer, 0, rows.Count);
+        }
+
         private object? snapshot;
         private readonly Dictionary<string, bool> permits = [];
         private bool possible;
@@ -84,8 +103,9 @@ internal sealed partial class OverseasCalendar
                 }
             timing.Next("route.validate");
             SettlementTimer.Lookup("road.build");
-            var result = roads.Search(passage, front, day);
+            var result = saved.Count == 4 ? saved[0] : new Reach();
             if (saved.Count == 4) saved.RemoveAt(0);
+            roads.Search(passage, front, day, result);
             saved.Add(result);
             timing.Next("route.rebuild");
             return result.Terminals;
@@ -145,7 +165,7 @@ internal sealed partial class OverseasCalendar
             return Math.Min(6, schedule.Congestion(days));
         }
 
-        internal Reach Search(MovementDay.Passage passage, FormationFront front, MovementDay day)
+        internal void Search(MovementDay.Passage passage, FormationFront front, MovementDay day, Reach result)
         {
             // The eighteen-day horizon usually reaches only a small fraction
             // of the map. Reset a cell when first inspected by this search.
@@ -201,7 +221,7 @@ internal sealed partial class OverseasCalendar
                     queue.Enqueue((to, id, duration, length + duration), cost + duration + delay);
                 }
             }
-            return new(paths.ToArray(), access.ToArray(), delays.ToArray());
+            result.Save(paths, access, delays);
         }
     }
 }

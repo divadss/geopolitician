@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { dateFormat } from './format'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import type { BattleDay } from './api'
+import type { BattleTimelineEntry } from './api'
 
-const props = defineProps<{ days: BattleDay[]; selected: string }>()
+const props = defineProps<{ days: BattleTimelineEntry[]; selected: string }>()
 const emit = defineEmits<{ day: [date: string] }>()
 const canvas = ref<HTMLCanvasElement>()
 const days = computed(() => [...props.days].reverse())

@@ -107,6 +107,25 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(a.Lines[0], b.Lines![0]);
     }
 
+    [Fact]
+    public void FreightConnectionsKeepMarketOrderAndCheckOnlyTheDirectionTheyBind()
+    {
+        var outgoing = new EnergyLink("KR-41", "JP-13", 8);
+        var incoming = new EnergyLink("JP-13", "KR-41", 9);
+        var scenario = Scenario with { EnergyLinks = [incoming, incoming, outgoing], FoodMarket = null, Tourism = null };
+        var definition = new CivilTransportDefinition([
+            new("from", "Departure", "port", "KR-41", 0, 0, new(0, 10, 0)),
+            new("to", "Arrival", "port", "JP-13", 0, 0, new(0, 2, 0))
+        ], [new("energy", "from", "to")], null);
+        var month = new CivilTransportNetwork(scenario, definition).Open(Scenario.Start, false);
+        Assert.Equal(new double[] { 5, 6, 2 }, month.Settle(TerminalTraffic.Energy, [5, 6, 8]));
+        var ambiguous = scenario with { EnergyLinks = [incoming, outgoing, outgoing] };
+        Assert.Throws<InvalidOperationException>(() => new CivilTransportNetwork(ambiguous, definition));
+        var missing = scenario with { EnergyLinks = [incoming] };
+        var unbound = new CivilTransportNetwork(missing, definition).Open(Scenario.Start, false);
+        Assert.Equal(5, Assert.Single(unbound.Settle(TerminalTraffic.Energy, [5])));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(.5)]

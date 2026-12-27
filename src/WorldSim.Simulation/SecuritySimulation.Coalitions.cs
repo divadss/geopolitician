@@ -11,6 +11,63 @@ internal sealed partial class SecuritySimulation
         .Where(l => !l.FleetOnly && !l.SeaCrossing)
         .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(x => x.Item1, x => x.Item2);
 
+    private static bool ApproachingFront(DefenseState force, BattleState battle, OverseasCampaign? campaign)
+    {
+        foreach (var unit in force.Composition?.Formations ?? [])
+        {
+            if (unit.Branch != MilitaryBranch.Land || unit.Personnel <= 0 ||
+                DeploymentLogistics.CommittedMission(unit) is not { } mission) continue;
+            if ((mission.Lift?.LandingBattle ?? mission.BattleId) == battle.Id &&
+                (DeploymentLogistics.PresentAt(unit, battle.Id, battle.RegionId) ||
+                    DeploymentLogistics.Approaching(unit.Movement, battle.RegionId) ||
+                    mission.Lift is { Arrived: false })) return true;
+            // Until disembarkation, the lift carries the dispatch key.
+            // A convoy for another coast cannot keep this one active.
+            if (mission.Lift is { LandingBattle: null } && campaign?.Owns(mission.BattleId) == true &&
+                campaign.Operations(force.CountryId).Any(c => c.Id == mission.BattleId && c.LandingBattle == battle.Id)) return true;
+        }
+        return false;
+    }
+
+    // Keep the sovereign's guard but wait for an approaching opponent or
+    // a recent warning before calling in partners. The local attacker can
+    // belong to either side of the original declaration.
+    internal static bool AwaitingThreat(DisputeState war, BattleState battle, string control,
+        ReadOnlySpan<ParticipationRequest> participants, IReadOnlyDictionary<string, DefenseState> forces, DateOnly date)
+    {
+        if (battle.ActiveDays != 0 || war.Initiator == null || war.DomesticOpposition != null) return false;
+        if (battle.LocalParties is { } local)
+        {
+            if (!war.Opposes(control, local.SideA, date) && !war.Opposes(control, local.SideB, date)) return false;
+        }
+        else if (!war.Opposes(control, war.Initiator, date)) return false;
+        foreach (ref readonly var p in participants)
+            if (war.Opposes(p.CountryId, control, date) && forces.TryGetValue(p.CountryId, out var force) &&
+                ApproachingFront(force, battle, war.Campaign)) return false;
+        foreach (var c in forces.GetValueOrDefault(control)?.AirCampaign?.Contacts ?? [])
+            if (c.Region == battle.RegionId && c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing &&
+                AirCapabilities.Warns(war, control, c, date)) return false;
+        return true;
+    }
+
+    // Allow four weekly reviews for a rotation, as for a renewed landing.
+    // A defender holding the coast alone cannot keep an invasion open forever.
+    internal static bool VacatedLanding(DisputeState war, BattleState battle, string? sovereign,
+        IReadOnlyDictionary<string, DefenseState> forces, SecurityState state, DateOnly date)
+    {
+        if (war.Campaign is not { Theatre: not null } campaign || !WarEffort.Regrouping(battle) ||
+            date.DayNumber - battle.Line!.On.DayNumber < 28 || !battle.Dynamic ||
+            campaign.Defender != sovereign || battle.Administrator != sovereign ||
+            campaign.LandingBattle != battle.Id && !(campaign.Commands ?? []).Any(o => o.Battle == battle.Id) ||
+            CeasefireNegotiations.General(war, state.CeasefireOffers, date) ||
+            CeasefireNegotiations.Between(war, battle.LocalParties?.SideA ?? war.SideA, battle.LocalParties?.SideB ?? war.SideB) ||
+            ArmyFormations.Controllers(state).GetValueOrDefault(battle.RegionId, sovereign) != sovereign ||
+            (state.ContestedControl ?? []).Any(c => c.RegionId == battle.RegionId)) return false;
+        foreach (var country in campaign.Initiators)
+            if (forces.TryGetValue(country, out var force) && ApproachingFront(force, battle, campaign)) return false;
+        return true;
+    }
+
     // Rebuild local crossings after an occupation. A new line is possible
     // both for a counterattack from home and for a supplied advance inland.
     private IEnumerable<(string Left, string Right, string From, string To)> Crossings(
@@ -73,6 +130,11 @@ internal sealed partial class SecuritySimulation
 
     internal readonly record struct BorderTarget(string Region, string Host, bool Reclaim, int Past, bool Staged);
 
+    // A crossing from the original map can now lead into friendly territory.
+    // Defensive authority extends only to recovering a lost province.
+    internal static string? BorderRestriction(string actor, string controller, bool reclaim, bool offensive) =>
+        controller == actor ? "Already controlled" : !offensive && !reclaim ? "Home defence only" : null;
+
     // Keep the authorised objective and the recovery of home territory first.
     // For other coalition operations favour an uncovered neighbour over an
     // additional axis against the same opponent. Only actual openings change
@@ -114,7 +176,7 @@ internal sealed partial class SecuritySimulation
         FieldOperations.BorderReserve Reserve(string actor)
         {
             if (!pools.TryGetValue(actor, out var pool))
-                pools[actor] = pool = new(_field, forces[actor], Rear(), used);
+                pools[actor] = pool = new(_field, forces[actor], Rear(), used, _defense.GetValueOrDefault(actor)?.Logistics);
             return pool;
         }
         var result = disputes.ToBuilder();
@@ -190,6 +252,11 @@ internal sealed partial class SecuritySimulation
                     continue;
                 }
                 var pool = Reserve(actor);
+                if (!pool.CanSustain(reservePerFront))
+                {
+                    review.Add(new(actor + "/" + region, "Sustainment limit"));
+                    continue;
+                }
                 if (Slots(actor, Active(actor), pool.Ready(), 1, policy) <= 0)
                 {
                     review.Add(new(actor + "/" + region, "Command capacity"));
@@ -241,6 +308,11 @@ internal sealed partial class SecuritySimulation
                     var force = forces[actor];
                     var support = policy?.Support ?? 0;
                     var pool = Reserve(actor);
+                    if (!pool.CanSustain(reservePerFront))
+                    {
+                        review.Add(new(actor, "Sustainment limit"));
+                        continue;
+                    }
                     var free = pool.Ready();
                     // Retain every origin, including alternatives when a route is cut.
                     var targets = direction.ToLookup(x => x.To, StringComparer.Ordinal);
@@ -272,8 +344,13 @@ internal sealed partial class SecuritySimulation
                     {
                         var region = crossings.Key;
                         var reclaim = _administrators[region] == actor;
-                        if ((!permitted && !reclaim) || used.Contains(region) || (state.BufferRegions ?? []).Contains(region)) continue;
+                        if (used.Contains(region) || (state.BufferRegions ?? []).Contains(region)) continue;
                         var host = area.Controllers.GetValueOrDefault(region, _administrators[region]);
+                        if (BorderRestriction(actor, host, reclaim, permitted) is { } constraint)
+                        {
+                            review.Add(new(actor + "/" + region, constraint));
+                            continue;
+                        }
                         if (!members.TryGetValue(host, out var opponent) || opponent == side ||
                             restrictions.Count > 0 && restrictions.Contains(BilateralDiplomacy.Key(actor, host)) ||
                             !CanDefend(host) || disputes.Any(d => d.Id != war.Id && d.Opposes(actor, host))) continue;
@@ -341,6 +418,11 @@ internal sealed partial class SecuritySimulation
                         slots--;
                         free -= reservePerFront;
                         if (i + 1 == choices.Count) break;
+                        if (!pool.CanSustain(reservePerFront))
+                        {
+                            review.Add(new(actor, "Sustainment limit"));
+                            break;
+                        }
                         if (slots <= 0 || free < reservePerFront)
                         {
                             review.Add(new(actor, free < reservePerFront ? "No ready reserve" : "Command capacity"));

@@ -25,6 +25,8 @@ internal sealed class StationCalendar(Scenario scenario)
         ("USA","PLW","Compact of Free Association"), ("RUS","UKR","Black Sea Fleet agreement")
     ];
 
+    internal static string ExchangeId(string host) => "exchange-" + host;
+
     public SecurityState Open(SecurityState state, Dictionary<string, CountryState> countries)
     {
         var agreements = ImmutableArray.CreateBuilder<StationAgreement>();
@@ -73,7 +75,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 if (region == null) continue;
                 var size = (int)Math.Min(source.Personnel / 20, Math.Max(5, Math.Min(3500, region.Population / 2000)));
                 formation[formation.IndexOf(source)] = source with { Personnel = source.Personnel - size };
-                formation.Add(new($"exchange-{host}", region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
+                formation.Add(new(ExchangeId(host), region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
                 agreements.Add(new(guest, host, region.Id, scenario.Start, scenario.Start.AddYears(5), basis,
                     local.NationalOffice?.Name, 55, 0)
                 {
@@ -156,12 +158,22 @@ internal sealed class StationCalendar(Scenario scenario)
         return opening ? result : Reconcile(result, date);
     }
 
+    private static HashSet<(string Country, string Region)>? OccupiedHomes(SecurityState state) =>
+        state.Occupations is { Length: > 0 } zones ? zones.Select(o => (o.Sovereign, o.RegionId)).ToHashSet() : null;
+
     internal SecurityState Reconcile(SecurityState state, DateOnly date)
     {
         if (state.Stations is not { } register) return state;
         var forces = state.Defense.ToBuilder();
         var changes = new Dictionary<(string Country, string Region, MilitaryBranch Branch), (int Total, int Home)>();
         var refreshed = new HashSet<string>();
+        var occupied = OccupiedHomes(state);
+        // A transfer of control can release a site without any formation
+        // having moved today. Recount its garrison from the actual roster.
+        HashSet<string>? released = null;
+        foreach (var site in register.Sites)
+            if (site.Status == "Occupied" && occupied?.Contains((site.Country, site.Region)) != true)
+                (released ??= new(StringComparer.Ordinal)).Add(site.Country);
         for (var index = 0; index < forces.Count; index++)
         {
             var f = forces[index];
@@ -185,13 +197,13 @@ internal sealed class StationCalendar(Scenario scenario)
                 }
                 forces[index] = f with { RegionalStaff = staff.Count > 0 ? staff.ToImmutable() : null };
             }
-            if (c.LastPresenceChange != date) continue;
+            if (c.LastPresenceChange != date && released?.Contains(f.CountryId) != true) continue;
             refreshed.Add(f.CountryId);
             foreach (var group in ArmyFormations.For(c))
             {
                 if (group.Mission?.Lift != null) continue;
                 var region = group.Branch == MilitaryBranch.Navy && _sea.IsWater(group.RegionId) ? group.Home : group.RegionId;
-                if (!_owners.ContainsKey(region)) continue;
+                if (!_owners.ContainsKey(region) || occupied?.Contains((f.CountryId, region)) == true) continue;
                 var id = (f.CountryId, region, group.Branch);
                 var old = changes.GetValueOrDefault(id);
                 changes[id] = (old.Total + group.Personnel, old.Home +
@@ -204,10 +216,8 @@ internal sealed class StationCalendar(Scenario scenario)
         for (var i = 0; i < sites.Count; i++)
         {
             var site = sites[i];
-            if (site.Country == site.Host && state.Occupations?.Any(o => o.RegionId == site.Region &&
-                o.Sovereign == site.Country) == true)
+            if (occupied?.Contains((site.Country, site.Region)) == true)
             {
-                changes.Remove((site.Country, site.Region, site.Branch));
                 if (site.Status != "Occupied")
                     sites[i] = site with
                     {
@@ -218,16 +228,18 @@ internal sealed class StationCalendar(Scenario scenario)
                     };
                 continue;
             }
-            if (site.Status == "Occupied") sites[i] = site = site with { Status = "Closed", History = site.History.Add(new(date, "Closed", 0)) };
-            if (!refreshed.Contains(site.Country)) continue;
+            var liberated = site.Status == "Occupied";
+            if (!liberated && !refreshed.Contains(site.Country)) continue;
             changes.Remove((site.Country, site.Region, site.Branch), out var current);
             var permanent = Math.Min(site.Capacity, current.Home);
-            if (permanent == site.Permanent && current.Total == site.Permanent + site.Temporary) continue;
+            if (!liberated && permanent == site.Permanent && current.Total == site.Permanent + site.Temporary) continue;
+            var status = current.Total == 0 ? "Closed" : permanent > 0 ? "Active" : "Temporary";
             sites[i] = site with
             {
                 Permanent = permanent,
                 Temporary = current.Total - permanent,
-                Status = current.Total == 0 ? "Closed" : permanent > 0 ? "Active" : "Temporary"
+                Status = status,
+                History = liberated ? site.History.Add(new(date, status, current.Total)) : site.History
             };
         }
         foreach (var (id, current) in changes)
@@ -246,6 +258,9 @@ internal sealed class StationCalendar(Scenario scenario)
         rates ??= _quotes;
         var previous = state.Stations ?? new StationRegister([], [], []);
         var controlling = ArmyFormations.Controllers(state);
+        var occupied = OccupiedHomes(state);
+        var contested = state.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null)
+            .SelectMany(d => d.Battles).Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
         var units = state.Defense.ToBuilder();
         var accords = previous.Agreements.ToBuilder();
         // A pact permits negotiations, not automatic basing. Offer only spare host capacity.
@@ -259,11 +274,13 @@ internal sealed class StationCalendar(Scenario scenario)
                     if (!countries.TryGetValue(host, out var local) || local.GovernmentSupport < 55 ||
                         local.Institutions?.HasState != true || local.Assembly?.Caretaker == true) continue;
                     var site = previous.Sites.Where(s => s.Host == host && s.Country == host && s.Condition >= .7 &&
-                        s.Capacity - s.Permanent - s.Temporary >= 200 && (pact.Regions?.Contains(s.Region) ?? true))
+                        s.Status is "Active" or "Reserve" && controlling.GetValueOrDefault(s.Region, host) == host &&
+                        !contested.Contains(s.Region) && !accords.Any(a => a.Region == s.Region && a.Ended == null) &&
+                        s.Capacity - s.Permanent - s.Temporary >= 200 && pact.CoversRegion(s.Region))
                         .MaxBy(s => s.Capacity - s.Permanent - s.Temporary);
-                    if (site == null || accords.Any(a => a.Region == site.Region && a.Ended == null)) continue;
+                    if (site == null) continue;
                     var guest = pact.Members.FirstOrDefault(g => pact.Owes(g, host) && countries.GetValueOrDefault(g)?.GovernmentSupport >= 45 &&
-                        !state.Disputes.Any(d => d.Opposes(host, g)) &&
+                        !state.AtWar(host, g, date) &&
                         !accords.Any(a => a.Host == host && a.Guest == g && (a.Ended == null || a.Ended.Value.AddYears(3) > date)) &&
                         RandomEventCalendar.Sample(scenario.EventSeed, date, "base/" + host, g) < .008);
                     if (guest == null) continue;
@@ -278,46 +295,61 @@ internal sealed class StationCalendar(Scenario scenario)
                 }
             }
         }
-        var occupied = state.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null).SelectMany(d => d.Battles).Select(b => b.RegionId).ToHashSet();
         foreach (var (i, p) in previous.Agreements.Index())
         {
-            if (p.Ended != null) continue;
-            var host = countries[p.Host];
+            if (p.From > date || p.Ended != null && previous.Agreements.Any(a => a.Guest == p.Guest &&
+                a.Host == p.Host && a.Region == p.Region && a.From > p.From && a.From <= date)) continue;
+            var idx = 0;
+            while (idx < units.Count && units[idx].CountryId != p.Guest) idx++;
+            if (idx == units.Count || units[idx].Composition is not { } composition ||
+                !countries.TryGetValue(p.Host, out var host) || !countries.TryGetValue(p.Guest, out var guest))
+            {
+                if (p.Ended == null) accords[i] = p with { Ended = date, Reason = "Authority withdrawn", FeeUsd = 0 };
+                continue;
+            }
+            var force = units[idx];
+            var groups = ArmyFormations.For(composition);
+            var exchange = ExchangeId(p.Host);
+            var foreign = groups.FirstOrDefault(g => g.Id == exchange && g.Home == p.Region);
+            if (p.Ended != null && foreign == null) continue;
             var power = host.NationalOffice?.Name;
             var change = power != p.Government;
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
-            var reason = p.Treaty != null && !(state.DefensePacts ?? []).Any(t => t.Id == p.Treaty && t.Owes(p.Guest, p.Host)) ||
+            var reason = !p.HasAuthority(state, date) ||
                 controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
-                countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.Opposes(p.Host, p.Guest))
+                guest.Institutions?.HasState == false || state.AtWar(p.Host, p.Guest, date)
                 ? "Authority withdrawn" :
                 support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;
-            var idx = units.IndexOf(units.First(x => x.CountryId == p.Guest));
-            var force = units[idx];
-            var groups = ArmyFormations.For(force.Composition!);
-            var foreign = groups.Where(g => g.Id == "exchange-" + p.Host).ToArray();
-            if (reason != null)
+            // Only a peaceful rotation can be settled in the monthly personnel ledger.
+            // Leave a trapped guest in place for the daily retreat and capture rules.
+            // If peace or release from a mission comes later, finish that same rotation.
+            if ((p.Ended != null || reason != null) && foreign is { Mission: null, Movement: null } && foreign.RegionId == p.Region &&
+                !contested.Contains(p.Region) && !state.AtWar(p.Guest, controlling.GetValueOrDefault(p.Region, p.Host), date))
             {
-                // Monthly exchange personnel leave the roster abroad and rejoin their domestic service.
-                var home = groups.Where(g => g.Branch == MilitaryBranch.Land && _owners.GetValueOrDefault(g.Home) == p.Guest && g.Mission == null && g.Movement == null).MaxBy(g => g.Personnel);
-                if (home == null && foreign.Length > 0)
+                var home = groups.Where(g => g.Branch == foreign.Branch && g.ServiceType == foreign.ServiceType &&
+                    g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.RegionId == g.Home &&
+                    _owners.GetValueOrDefault(g.Home) == p.Guest && controlling.GetValueOrDefault(g.Home, p.Guest) == p.Guest &&
+                    g.Mission == null && g.Movement == null).MaxBy(g => g.Personnel);
+                if (home == null || groups.Any(g => g.DetachmentOf == foreign.Id))
                 {
                     var region = _countries[p.Guest].Regions.OrderByDescending(r => r.Population)
                         .FirstOrDefault(r => controlling.GetValueOrDefault(r.Id, p.Guest) == p.Guest);
                     if (region != null)
                         units[idx] = force with
                         {
-                            Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
-                            .Append(new ArmyFormation("return-" + p.Host, region.Id, MilitaryBranch.Land, foreign.Sum(x => x.Personnel))), date)
+                            Composition = ArmyFormations.Apply(composition, groups.Replace(foreign,
+                                foreign with { RegionId = region.Id, HomeRegionId = region.Id }), date)
                         };
                 }
-                else if (home != null && foreign.Length > 0)
+                else
                     units[idx] = force with
                     {
-                        Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
-                        .Select(g => g == home ? g with { Personnel = g.Personnel + foreign.Sum(x => x.Personnel) } : g), date)
+                        Composition = ArmyFormations.Apply(composition, groups.Remove(foreign)
+                            .Replace(home, ArmyFormationOperations.Combine(home, foreign)), date)
                     };
             }
-            var fee = opening || reason != null ? 0 : Math.Min(foreign.Sum(x => x.Personnel) * .0004,
+            if (p.Ended != null) continue;
+            var fee = opening || reason != null ? 0 : Math.Min((foreign?.Personnel ?? 0) * .0004,
                 (force.LastMonthlySpending ?? 0) / rates[_countries[p.Guest].CurrencyId] * .001);
             accords[i] = p with
             {
@@ -328,6 +360,16 @@ internal sealed class StationCalendar(Scenario scenario)
                 Reason = reason,
                 Until = reason == null && date >= p.Until ? date.AddYears(5) : p.Until
             };
+        }
+        // The register keeps expired leases for the posting history. Only a
+        // current agreement with this host can supply support for a new stay.
+        var consent = new Dictionary<(string Guest, string Host, string Region), StationAgreement>();
+        foreach (var agreement in accords)
+        {
+            if (agreement.Ended != null || agreement.From > date || date >= agreement.Until) continue;
+            var key = (agreement.Guest, agreement.Host, agreement.Region);
+            if (!consent.TryGetValue(key, out var current) || agreement.From > current.From)
+                consent[key] = agreement;
         }
         var sites = ImmutableArray.CreateBuilder<Station>();
         var oldSites = previous.Sites.ToDictionary(s => s.Id);
@@ -352,7 +394,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 if (source != null && home.Length > 2 && oldSites.TryGetValue($"{country}/{source.Home}/Land", out var site))
                 {
                     var destination = _countries[country].Regions.Where(r => r.Id != source.Home &&
-                        controlling.GetValueOrDefault(r.Id, country) == country && !occupied.Contains(r.Id))
+                        controlling.GetValueOrDefault(r.Id, country) == country && !contested.Contains(r.Id))
                         .Where(r => funding < .55 ? oldSites.TryGetValue($"{country}/{r.Id}/Land", out var target) &&
                             target.Capacity - target.Permanent >= source.Personnel : site.Condition < .6 && !groups.Any(g => g.Home == r.Id))
                         .MaxBy(r => r.Population);
@@ -375,6 +417,7 @@ internal sealed class StationCalendar(Scenario scenario)
             foreach (var room in rooms)
             {
                 var (region, branch) = room.Key;
+                if (occupied?.Contains((f.CountryId, region)) == true) continue;
                 var id = $"{f.CountryId}/{region}/{branch}";
                 oldSites.Remove(id, out var old);
                 var staff = room.Where(g => g.Home == region && g.Movement == null).Sum(g => g.Personnel);
@@ -387,7 +430,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 var share = (staff + visitors) / (double)Math.Max(1, f.ActivePersonnel ?? 1);
                 var costs = share * budget;
                 var condition = Math.Clamp((old?.Condition ?? .85) + (opening ? 0 : .012 * (funding - .58)) -
-                    (occupied.Contains(region) && !opening ? .004 : 0), .1, 1);
+                    (contested.Contains(region) && !opening ? .004 : 0), .1, 1);
                 var work = build || !opening && old == null && staff > 0 || condition < .65 && funding > .55 ? costs * .025 : 0;
                 if (build) capacity += Math.Max(1, (int)Math.Ceiling(capacity * .08));
                 if (!opening && funding < .45 && date.Month == 1) capacity = Math.Max(1, (int)(capacity * .95));
@@ -400,15 +443,18 @@ internal sealed class StationCalendar(Scenario scenario)
                 sites.Add(new(id, f.CountryId, region, _owners[region], branch, capacity, staff, visitors, condition, status,
                     _terminals[region].Contains(branch == MilitaryBranch.Air ? "airport" : branch == MilitaryBranch.Navy ? "port" : "-"),
                     costs * .045, work, (int)((staff + visitors) * .055 * condition),
-                    accords.FirstOrDefault(x => x.Region == region && x.Guest == f.CountryId)?.Support ?? countries[f.CountryId].GovernmentSupport,
+                    consent.GetValueOrDefault((f.CountryId, _owners[region], region))?.Support ?? countries[f.CountryId].GovernmentSupport,
                     history.Length > 60 ? history.RemoveAt(0) : history));
             }
         }
         foreach (var old in oldSites.Values)
         {
             var elapsed = date.DayNumber - old.History[^1].Date.DayNumber;
-            var status = old.Status == "Temporary" ? "Closed" : old.Status switch
+            // A station held by the enemy cannot become a reserve base on
+            // the first of every month and be captured again that evening.
+            var status = occupied?.Contains((old.Country, old.Region)) == true ? "Occupied" : old.Status switch
             {
+                "Temporary" or "Occupied" => "Closed",
                 "Reserve" when elapsed >= 365 => "Closed",
                 "Closed" when elapsed >= 730 => "Civil use",
                 "Closed" or "Civil use" => old.Status,

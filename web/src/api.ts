@@ -1613,6 +1613,7 @@ export interface RegionalArmy {
   equipment: ArmyEquipment[]
   airDefense: RegionalAirDefense | null
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
+    homeRegionId: string; hasDetachments: boolean; serviceType: string | null;
     equipmentCrew: boolean; fatigue: number; resting: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
     movement: { destinationRegionId: string; destination: string; orderId: string; purpose: 'Transfer' | 'Deployment' | 'Return' | 'Cruise' } | null }[]
@@ -1968,7 +1969,8 @@ export interface SecurityProfile {
     battles: { id: string; regionId: string; region: string; status: string; activeDays: number; pauseReason?: string; openedOn: string; warId: string }[] }[]
 }
 export interface BattleDetail {
-  theatre?: { id: string; region: string; status: string; score: number; closedOn?: string | null
+  theatre?: { id: string; regionId: string; region: string; status: string; score: number; closedOn?: string | null
+    sideA: string; sideB: string; sideACountryId: string; sideBCountryId: string | null; inCombat: boolean
     phase?: string | null; on?: string | null; disputed?: number | null; supply?: number | null }[]
   date: string; war: string; region: string; sideA: string; sideB: string; administrator: string
   sideACountryId: string; sideBCountryId: string | null; sideAFlag: string | null; sideBFlag: string | null
@@ -2009,6 +2011,22 @@ export interface FieldFront {
   populationA: number; populationB: number; disputed: number; mines: number; damage: number; civiliansAtRisk: number
   sectors: { a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number }[]
 }
+type FlankTrend = Pick<FieldForce, 'cutOffDays' | 'delivery' | 'rest' | 'fatigue' | 'posture'> & {
+  report?: {
+    incidents: FieldEquipmentReport['incidents']
+    units: Pick<FieldEquipmentReport['units'][number], 'country' | 'arrived'>[]
+    lots: Pick<FieldEquipmentReport['lots'][number], 'country' | 'arrived'>[]
+  } | null
+}
+
+export type FrontTrend = Pick<FieldFront, 'on' | 'phase' | 'controlA' | 'controlB'> & {
+  left: FlankTrend; right: FlankTrend
+}
+
+export type BattleTimelineEntry = Pick<BattleDay, 'date' | 'status' | 'score' | 'decision'> & {
+  line?: FrontTrend | null
+}
+
 export interface BattleDay {
   line?: FieldFront | null
   date: string; status: string; score: number; change: number; decision: string
