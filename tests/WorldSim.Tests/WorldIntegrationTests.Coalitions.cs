@@ -8,6 +8,16 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("A", false, true, "Already controlled")]
+    [InlineData("A", true, false, "Already controlled")]
+    [InlineData("B", false, false, "Home defence only")]
+    [InlineData("B", true, false, null)]
+    [InlineData("B", false, true, null)]
+    public void BorderReviewDistinguishesRecoveryFromAnAttackAbroad(string controller, bool reclaim, bool offensive,
+        string? reason) =>
+        Assert.Equal(reason, SecuritySimulation.BorderRestriction("A", controller, reclaim, offensive));
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void BorderPrioritiesRespondToActualOpeningsRegardlessOfInputOrder(bool reverse)

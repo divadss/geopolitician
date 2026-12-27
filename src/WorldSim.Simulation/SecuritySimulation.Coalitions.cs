@@ -130,6 +130,11 @@ internal sealed partial class SecuritySimulation
 
     internal readonly record struct BorderTarget(string Region, string Host, bool Reclaim, int Past, bool Staged);
 
+    // A crossing from the original map can now lead into friendly territory.
+    // Defensive authority extends only to recovering a lost province.
+    internal static string? BorderRestriction(string actor, string controller, bool reclaim, bool offensive) =>
+        controller == actor ? "Already controlled" : !offensive && !reclaim ? "Home defence only" : null;
+
     // Keep the authorised objective and the recovery of home territory first.
     // For other coalition operations favour an uncovered neighbour over an
     // additional axis against the same opponent. Only actual openings change
@@ -339,8 +344,13 @@ internal sealed partial class SecuritySimulation
                     {
                         var region = crossings.Key;
                         var reclaim = _administrators[region] == actor;
-                        if ((!permitted && !reclaim) || used.Contains(region) || (state.BufferRegions ?? []).Contains(region)) continue;
+                        if (used.Contains(region) || (state.BufferRegions ?? []).Contains(region)) continue;
                         var host = area.Controllers.GetValueOrDefault(region, _administrators[region]);
+                        if (BorderRestriction(actor, host, reclaim, permitted) is { } constraint)
+                        {
+                            review.Add(new(actor + "/" + region, constraint));
+                            continue;
+                        }
                         if (!members.TryGetValue(host, out var opponent) || opponent == side ||
                             restrictions.Count > 0 && restrictions.Contains(BilateralDiplomacy.Key(actor, host)) ||
                             !CanDefend(host) || disputes.Any(d => d.Id != war.Id && d.Opposes(actor, host))) continue;
