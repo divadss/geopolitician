@@ -421,17 +421,22 @@ internal sealed partial class FormationDeployments
             }
         }
         HashSet<string>? assembling = null;
-        for (var i = 0; i < choices.Count; i++)
+        List<int>? skipped = null;
+        int[]? held = null;
+        int Dispatch(int i, int assembled = 0)
         {
             var choice = choices[i];
             var g = groups[choice.Index];
             var front = fronts[choice.Front];
             var load = force.Deployment != null ? DeploymentLogistics.Load(g) : 1;
             var rate = room.Rate(front.RegionId);
-            var first = reserved?[i] ?? 0;
-            var extra = space.Allow(choice.Arc.Sent - first, load, rate);
+            var first = assembled == 0 ? reserved?[i] ?? 0 : 0;
+            var sector = shared?.GetValueOrDefault(front.RegionId);
+            var ceiling = assembled == 0 ? choice.Arc.Sent :
+                Math.Min(assembled, Math.Min(demandByFront[choice.Front], sector?.Capacity ?? int.MaxValue));
+            var extra = space.Allow(ceiling - first, load, rate);
             var count = first + extra;
-            if (count < 1) continue;
+            if (count < (assembled == 0 ? 1 : CampaignModel.SquadSize)) return 0;
             var column = count == g.Personnel ? g : g with { Personnel = count };
             var route = choice.Router.Coordinate(column, choice.Router.Route(column) ?? choice.Route) ?? choice.Route;
             // Shared transport can cut a full proposal down to a single
@@ -440,22 +445,40 @@ internal sealed partial class FormationDeployments
                 route.Days > PartialMarchLimit(front, force, roster, day))
             {
                 (assembling ??= []).Add(front.BattleId);
+                (skipped ??= []).Add(i);
+                (held ??= new int[groups.Count])[choice.Index] += count;
                 space = space.Spend(-first, load, rate);
-                continue;
+                return 0;
             }
             if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber)
             {
                 space = space.Spend(-first, load, rate);
-                continue;
+                return 0;
             }
             space = space.Spend(extra, load, rate);
+            demandByFront[choice.Front] -= count;
+            if (sector != null) sector.Capacity -= count;
             moves.Add(new(choice.Index, front, count, route));
             if (day.Marches != null)
             {
                 day.Marches.Book(column, new(front.RegionId, date.AddDays(route.Days),
                     g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays), Repair);
             }
+            return count;
         }
+
+        for (var i = 0; i < choices.Count; i++) Dispatch(i);
+
+        // A formation may have enough people for a squad but have had them
+        // split across several routes. Only retry its own rejected shares,
+        // after preserving every legal departure and paying for its transport.
+        if (skipped is { Count: > 1 } && held != null)
+            foreach (var i in skipped)
+            {
+                var index = choices[i].Index;
+                if (held[index] >= CampaignModel.SquadSize)
+                    held[index] -= Dispatch(i, held[index]);
+            }
         if (assembling != null)
         {
             foreach (var move in moves) assembling.Remove(move.Front.BattleId);

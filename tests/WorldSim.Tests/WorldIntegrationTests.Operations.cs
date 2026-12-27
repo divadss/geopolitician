@@ -325,6 +325,7 @@ public sealed partial class WorldIntegrationTests
         var state = world.Security!;
         var network = new FormationNetwork([new(west, first), new(east, second)]);
         var deployments = new FormationDeployments(Scenario, network);
+        var singleSource = new FormationDeployments(Scenario, new FormationNetwork([new(west, first), new(west, second)]));
         var a = new FormationFront("first", first, country, .5, false, true);
         var b = new FormationFront("second", second, country, .5, false, true);
         var force = state.Defense.Single(d => d.CountryId == country) with
@@ -336,8 +337,9 @@ public sealed partial class WorldIntegrationTests
                 new(a.BattleId, first, true, 90, 50, 50, "Deploy", false, false, .5, null),
                 new(b.BattleId, second, false, 70, 50, 50, "Deploy", false, false, .5, null)])
         };
-        (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000,
-            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1, int detached = 0)
+        (int First, int Second) March(int slots, int support, int secondNeed = 1000,
+            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1, int detached = 0,
+            int firstNeed = 1000, bool sameParent = false)
         {
             var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
             var units = ImmutableArray.CreateBuilder<ArmyFormation>();
@@ -350,8 +352,9 @@ public sealed partial class WorldIntegrationTests
                 units.Add(new("light-post", second, MilitaryBranch.Land, detached, HomeRegionId: east,
                     Mobility: GroundMobility.Infantry, Mission: new("old", second, true), DetachmentOf: "light"));
             }
-            var orders = deployments.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
-                slots, day.Date, f => f == b ? secondNeed : 1000,
+            var planner = sameParent ? singleSource : deployments;
+            var orders = planner.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
+                slots, day.Date, f => f == b ? secondNeed : firstNeed,
                 support: new(support, freight, new Dictionary<string, double> { [first] = westRate, [second] = eastRate }));
             Assert.True(orders.Sum(o => o.People * DeploymentLogistics.Load(units[o.Index])) <= slots + 1e-7);
             Assert.True(orders.Sum(o => o.People) <= support);
@@ -369,6 +372,12 @@ public sealed partial class WorldIntegrationTests
         // Two half-squads on different routes cannot reinforce one another.
         Assert.Equal((10, 0), March(690, 10, detached: 100));
         Assert.Equal((10, 10), March(690, 20, detached: 100));
+        // The first sector has room for only half a squad. It can't borrow
+        // troops at another base, but a common parent can send ten to the second.
+        Assert.Equal((0, 0), March(690, 10, detached: 100, firstNeed: 5));
+        Assert.Equal((0, 10), March(690, 10, detached: 100, firstNeed: 5, sameParent: true));
+        Assert.Equal((0, 0), March(690, 10, 9, detached: 100, firstNeed: 5, sameParent: true));
+        Assert.Equal((0, 0), March(690, 10, freight: 9, detached: 100, firstNeed: 5, sameParent: true));
     }
 
     [Theory]
