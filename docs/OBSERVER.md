@@ -34,6 +34,17 @@ U nové války rozlišujte den schválení akce a první ozbrojený střet. Pře
 
 U prvního střetu může být více druhů boje, například při odpálení rakety z lodi. Nová fronta ani účast spojence nevytváří další válku. Po uzavření míru může ve stejném sporu dojít k obnovení bojů.
 
+## Jednotky na mapě
+
+Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velkém přiblížení**. Z nabídky **Přiblížit na frontu** vyberte region. Stejný pohled otevře tlačítko **Zobrazit jednotky na mapě** v denním hlášení bitvy. Nabídka se objeví po prvním hlášení s rozpisem sil.
+
+- Barevný obdélník označuje útvar. Uvnitř je počet přítomných vojáků. Tenká spojnice vede ke schematické poloze útvaru. Značka s násobkem otevře seznam jednotek ve skupině. Symbol Σ označuje souhrn sil.
+- Čísla na frontě označují úseky. Světlé úseky byly bez přímého střetu. Kliknutím na číslo zjistíte délku bojů, síly obou stran a stav opevnění. Výběrem útvaru zvýrazníte úseky, které drží.
+- Proužek pod počtem vojáků ukazuje podíl v přímém boji. V legendě jej můžete přepnout na připravenost, únavu nebo zásobování celé strany. Vykřičník upozorňuje na odříznutí pozemního spojení nebo obklíčení části útvaru.
+- **Historie fronty** přehraje potvrzená hlášení až ke dni otevření. Vyberte útvar a pomocí šipek sledujte jeho změny. Jestliže hlášení chybí, zobrazí se mezera. Přehrávání neovládá hodiny světa.
+
+Údaje o poloze vycházejí z [rozmístění v simulaci](calibration/front-deployment.md). Počty u jednotek jsou už zahrnuté v celkových stavech. Při oddálení značky útvarů zmizí.
+
 ## Válečné koalice
 
 V profilu zapojené země otevřete **Diplomacie → Válečné koalice**. U každé strany číslo se znaménkem plus udává počet dalších států. Po rozbalení uvidíte, kdo podepsal společné vyhlášení války, kdo se připojil později, kdy a z jakého důvodu. Vojenský přehled uchovává tyto informace i po uzavření míru.

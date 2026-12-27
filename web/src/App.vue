@@ -15,6 +15,7 @@ import { t } from './observer/locale'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
+import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
 import { eventImage } from './event-icons'
@@ -27,7 +28,7 @@ import { creditEditor, panelActions, type Shortcut } from './interventions'
 import { panels } from './panels'
 import { preload, cancelPreload } from './preload'
 import JournalPanel from './JournalLauncher.vue'
-import type { Journey, MilitaryMarker } from './api'
+import type { FrontFrame, FrontReview, Journey, MilitaryMarker } from './api'
 import type { SecurityFilters } from './SecurityPanel.vue'
 import TerritoryNavigation from './TerritoryNavigation.vue'
 import { budgetTotals } from './budget'
@@ -59,6 +60,7 @@ const PublicSafetyPanel = defineAsyncComponent(panels.safety)
 const PoliticsPanel = defineAsyncComponent(panels.politics)
 const TerritoryProfilePanel = defineAsyncComponent(panels.profile)
 const SecurityPanel = defineAsyncComponent(panels.diplomacy)
+const FrontHistory = defineAsyncComponent(() => import('./FrontHistory.vue'))
 const ArmyPanel = defineAsyncComponent(() => import('./ArmyPanel.vue'))
 const TerritoryOverview = defineAsyncComponent(panels.overview)
 
@@ -111,6 +113,12 @@ const politicalNames = ref(true)
 const passengers = ref(false)
 const tab = ref<TerritoryTab>('overview')
 const showBattles = ref(true)
+const showFrontUnits = ref(true)
+const frontReview = shallowRef<FrontReview>()
+const frontFrame = shallowRef<FrontFrame>()
+const mappedFronts = computed(() => battlesOnMap.value.flatMap(marker => marker.battles
+  .filter(entry => entry.line?.hasPositions && entry.line.on === world.value?.date)
+  .map(entry => ({ id: entry.id, region: marker.territory.name, war: entry.war }))))
 const frontLayer = ref<import('./map-overlays').FrontLayer>('current')
 const showMilitary = ref(true)
 const showStations = ref(false)
@@ -122,8 +130,9 @@ const showAdministration = ref(true)
 const hasControlZones = computed(() => world.value?.constitution?.order?.zones.some(zone => zone.share > 0))
 // Keep panel-only renders from changing array props on the map.
 const emptyLayer: never[] = []
-const administration = computed(() => showAdministration.value ? world.value?.administration : undefined)
-const contested = computed(() => showAdministration.value ? world.value?.contestedControl : undefined)
+const administrationVisible = computed(() => showAdministration.value && !frontReview.value)
+const administration = computed(() => administrationVisible.value ? world.value?.administration : undefined)
+const contested = computed(() => administrationVisible.value ? world.value?.contestedControl : undefined)
 const administrationRegions = computed(() => administration.value?.filter(
   item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? emptyLayer)
 const contestedRegions = computed(() => contested.value?.map(item => item.regionId) ?? emptyLayer)
@@ -209,7 +218,7 @@ const selectedInfrastructureId = ref('')
 const siteReturn = ref<{ site: string; label: string; territory: string; name: string; tab: TerritoryTab; terminal: string }>()
 const resetMapSettings = mapSettings(scenario, {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
-  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showInfrastructure,
+  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showInfrastructure,
   showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration,
 })
 const visibleCivic = ref(0)
@@ -985,6 +994,55 @@ function openBattle(id: string, regionId?: string, name?: string) {
   tab.value = 'battle'
 }
 
+function chooseFront(event: Event) {
+  const picker = event.target as HTMLSelectElement
+  locateFront(picker.value)
+  picker.value = ''
+}
+
+function locateFront(id: string) {
+  if (!mappedFronts.value.some(front => front.id === id)) return
+  exitFrontReview()
+  showBattles.value = true
+  showFrontUnits.value = true
+  closeLayers()
+  mapOptions.value = false
+  if (detailsOpen.value) closeDetails()
+  void nextTick(() => map.value?.focusFront(id))
+}
+
+let focusReview = false
+function reviewFront(id: string, openedOn: string, start: string, regionId?: string, closedOn?: string | null) {
+  const marker = battlesOnMap.value.find(row => row.battles.some(b => b.id === id))
+  const region = marker?.territory ?? (regionId ? atlasIndex.value.get(regionId)?.region : undefined)
+  let through = world.value?.date
+  if (closedOn && through && closedOn <= through)
+    through = new Date(Date.parse(closedOn) - 86400000).toISOString().slice(0, 10)
+  if (!region || !through || start < openedOn || start > through) return
+  showBattles.value = true
+  showFrontUnits.value = true
+  closeLayers()
+  mapOptions.value = false
+  focusReview = detailsOpen.value || mapZoom.value < unitZoom
+  if (detailsOpen.value) closeDetails()
+  frontFrame.value = undefined
+  frontReview.value = { id, region: territoryPoint(region), openedOn, start, through }
+}
+function setFrontDay(frame?: FrontFrame) {
+  if (!frontReview.value) return
+  frontFrame.value = frame
+  if (!frame || !focusReview) return
+  focusReview = false
+  void nextTick(() => map.value?.focusFront(frame.marker.id))
+}
+function exitFrontReview() {
+  frontReview.value = undefined
+  frontFrame.value = undefined
+}
+watch([() => world.value?.branchId, date], exitFrontReview)
+watch([showBattles, showFrontUnits], ([battles, units]) => { if (!battles || !units) exitFrontReview() })
+watch(mapZoom, (zoom, old) => { if (old >= unitZoom && zoom < unitZoom) exitFrontReview() })
+
 function inspectBattle(id: string, regionId?: string, filters?: SecurityFilters) {
   if (!regionId || !filters || (tab.value !== 'military' && tab.value !== 'diplomacy')) {
     const origin = tab.value === 'battle' ? battleOrigin.value : undefined
@@ -1152,6 +1210,7 @@ function openNews(entry: WorldEvent) {
 function keyboard(event: KeyboardEvent) {
   // A refresh of a quote can remove the focused input while the modal stays open.
   if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
+  if (event.key === 'Escape' && frontReview.value) { exitFrontReview(); return }
   if (event.key==='Escape' && immersive.value) { toggleFocus(); return }
   if (!modalInspector.value && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
     event.preventDefault()
@@ -1397,22 +1456,28 @@ onUnmounted(() => {
             :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="showPlaces"
             :political-borders="politicalBorders" :political-names="politicalNames" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="civicOnMap" :show-civic="showCivic"
-            :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles" :impacts="world?.impacts ?? emptyLayer"
+            :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles && !frontReview" :impacts="world?.impacts ?? emptyLayer"
+            :show-front-units="showFrontUnits" :view-date="frontFrame?.deployment.on ?? world?.date" :branch-id="world?.branchId"
+            :front-frame="frontFrame"
             :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
-            :show-stations="showStations" :show-military="showMilitary" :show-military-ports="showMilitaryPorts"
-            :show-military-airfields="showMilitaryAirfields" :show-sea-regions="showSeaRegions"
-            :show-administration="showAdministration"
+            :show-stations="showStations && !frontReview" :show-military="showMilitary && !frontReview" :show-military-ports="showMilitaryPorts && !frontReview"
+            :show-military-airfields="showMilitaryAirfields && !frontReview" :show-sea-regions="showSeaRegions"
+            :show-administration="administrationVisible"
             :administration-regions="administrationRegions"
-            :occupations="showAdministration ? world?.occupations ?? emptyLayer : emptyLayer"
+            :occupations="administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
             :contested-regions="contestedRegions"
-            :opposition-regions="showAdministration ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
+            :opposition-regions="administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :cessions="sovereignty" :constitution="world?.constitution"
-            :nuclear-reserves="showMilitary ? reservesOnMap : emptyLayer"
-            @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
+            :nuclear-reserves="showMilitary && !frontReview ? reservesOnMap : emptyLayer"
+            @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="(id, name, click) => select(id, name, false, click)" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
-          <div class="map-toolbar" :class="{ 'options-open': mapOptions }">
+          <FrontHistory
+            v-if="frontReview && world && scenario" :key="frontReview.id" :review="frontReview" :world="scenario.id"
+            :branch="world.branchId" @frame="setFrontDay" @close="exitFrontReview"
+          />
+          <div v-show="!frontReview" class="map-toolbar" :class="{ 'options-open': mapOptions }">
             <button ref="optionsButton" type="button" class="map-options" :aria-expanded="mapOptions" @click="mapOptions = !mapOptions; closeLayers()">
               {{ mapOptions ? 'Close' : 'Map settings' }}
             </button>
@@ -1513,8 +1578,16 @@ onUnmounted(() => {
                       {{ t(frontLayer === 'civil' ? 'Darker areas indicate higher civilian exposure.' :
                         frontLayer === 'supply' ? 'Dashes show supply corridors between regions.' :
                         frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
-                        'Only front lines with a report for that day are drawn. Markers stay current.') }}
+                        'Dashed lines show the earlier positions where a report is available. Solid lines show the selected day.') }}
                     </p>
+                    <label><input v-model="showFrontUnits" type="checkbox"> {{ t('Units at high zoom') }}</label>
+                    <template v-if="showFrontUnits && mappedFronts.length">
+                      <p v-if="mapZoom < unitZoom" class="map-layer-hint">{{ t('Zoom in on a front to see its units and sectors.') }}</p>
+                      <select class="infrastructure-picker" :aria-label="t('Zoom to front')" value="" @change="chooseFront">
+                        <option disabled value="">{{ t('Zoom to front') }}</option>
+                        <option v-for="front in mappedFronts" :key="front.id" :value="front.id">{{ localPlace(front.region) }} · {{ front.war }}</option>
+                      </select>
+                    </template>
                   </template>
                   <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
                   <p v-if="showMilitary && world?.journeys.length" class="map-layer-hint">
@@ -1596,11 +1669,11 @@ onUnmounted(() => {
             <span v-if="showSeaRegions && selectedSea">{{ localPlace(selectedSea.name) }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
             <div v-if="cargoVisible" class="legend">Blue dashes · industrial cargo at selected ports</div>
             <div v-if="powerRoutes.length || foodVisible || cargoVisible" class="legend">Line width shows delivered volume within each layer</div>
-            <div v-if="showBattles && world?.impacts?.length" class="legend">✶ Strikes reported in the last three days</div>
-            <div v-if="showAdministration && mapZoom >= 3 && (world?.occupations?.length || world?.constitution?.order?.zones.some(z => z.status === 'Front'))" class="legend">Red lines mark contact along regional boundaries</div>
-            <div v-if="showAdministration && (world?.occupations?.length || hasControlZones)" class="legend occupation-key">Striped regions indicate military occupation or partial control</div>
-            <div v-if="showAdministration && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
-            <div v-if="showAdministration && world?.oppositionRegions?.length" class="legend">Purple borders indicate majority control by the domestic opposition</div>
+            <div v-if="showBattles && !frontReview && world?.impacts?.length" class="legend">✶ Strikes reported in the last three days</div>
+            <div v-if="administrationVisible && mapZoom >= 3 && (world?.occupations?.length || world?.constitution?.order?.zones.some(z => z.status === 'Front'))" class="legend">Red lines mark contact along regional boundaries</div>
+            <div v-if="administrationVisible && (world?.occupations?.length || hasControlZones)" class="legend occupation-key">Striped regions indicate military occupation or partial control</div>
+            <div v-if="administrationVisible && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
+            <div v-if="administrationVisible && world?.oppositionRegions?.length" class="legend">Purple borders indicate majority control by the domestic opposition</div>
             <div v-if="physicalLayer" class="legend" :aria-label="t(physicalLayers[physicalLayer].label)">
               <div v-for="(color, label) in physicalLayers[physicalLayer].colors" :key="label"><i :style="{ background: color }" />{{ label }}</div>
             </div>
@@ -1841,7 +1914,8 @@ onUnmounted(() => {
                   :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="displayCountry(country)" :revision="world.revision"
                   :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
                   :return-mode="battleOrigin?.tab" :restore="restoredFilters"
-                  @applied="interventionApplied" @follow="followJourney"
+                  :can-locate-front="mappedFronts.some(f => f.id === selectedBattle)"
+                  @applied="interventionApplied" @follow="followJourney" @locate-front="locateFront" @review-front="reviewFront"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="inspectBattle" @back="leaveBattle" @economy="tab = 'economy'"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { contactLines, fieldPaths, groupArmies, intensity, sectorLines, type FrontLayer } from './map-overlays'
+import { contactLines, fieldPaths, frontAxis, groupArmies, intensity, sectorLines, unitZoom, type FrontLayer, type Shape } from './map-overlays'
+import { defineAsyncComponent } from 'vue'
 import type { World } from './api'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
@@ -67,6 +68,10 @@ const props = defineProps<{
   battleMarkers: BattleMarker[]
   impacts: World['impacts']
   showBattles: boolean
+  showFrontUnits: boolean
+  frontFrame?: import('./api').FrontFrame
+  viewDate?: string
+  branchId?: string
   frontLayer: FrontLayer
   journeys: Journey[]
   activeJourney?: string
@@ -99,6 +104,7 @@ const emit = defineEmits<{
   visibleCivic: [count:number]
   civic: [id: string, regionId: string, name: string]
   battle: [id: string, regionId: string, name: string]
+  reviewFront: [id: string, openedOn: string, date: string]
   military: [id: string, name: string]
   fleet: [marker: MilitaryMarker]
   journey: [item: Journey]
@@ -136,6 +142,9 @@ const profile = computed(()=>{
     label:props.theme?.label ?? metrics[props.metric].label }
 })
 let map: MapLibreMap | undefined
+const FrontUnits = defineAsyncComponent(() => import('./FrontUnits.vue'))
+const frontMap = shallowRef<MapLibreMap>()
+const frontShapes = shallowRef<Shape[]>([])
 let fictionalBounds: LngLatBounds | undefined
 let ready = false
 let labelsVisible = true
@@ -1077,7 +1086,8 @@ function drawImpacts() {
   }
 }
 
-const activeLines = computed(() => visibleBattles.value.filter(b => b.battles.some(entry => entry.line)))
+const activeLines = computed(() => props.frontFrame ? [props.frontFrame.marker] :
+  visibleBattles.value.filter(b => b.battles.some(entry => entry.line)))
 const fronts = computed(() => {
   if (!props.showAdministration) return []
   const active = new Set(props.battleMarkers.filter(b => b.battles.some(entry => entry.line)).map(b => b.territory.id))
@@ -1088,7 +1098,7 @@ const fronts = computed(() => {
     regionId: z.region, sovereign: z.sovereign, controller: z.controller
   }))]
 })
-const frontLayers = ['front-lines', 'front-halo', 'front-exposure', 'front-supply', 'front-movement']
+const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-exposure', 'front-supply', 'front-movement']
 let frontDirty = true
 let hasFronts = false
 function drawFronts(view: MapLibreMap) {
@@ -1109,10 +1119,13 @@ function drawFronts(view: MapLibreMap) {
   const shapes = view.querySourceFeatures(layer, useTiles ? { sourceLayer: detail ? 'regions' : 'atlas' } : {})
   const layerMode = props.showBattles ? props.frontLayer : 'current'
   const historical = layerMode === 'week' || layerMode === 'month'
-  const lines = contactLines(shapes, historical ? [] : fronts.value, ownerId)
+  const lines = contactLines(shapes, fronts.value, ownerId)
   if (activeLines.value.length) {
-    lines.features.push(...sectorLines(shapes, activeLines.value, layerMode).features)
-    lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region))
+    const full = new Set(frontShapes.value.map(s => s.properties.id))
+    const local = full.size ? [...frontShapes.value, ...shapes.filter(s => !full.has(s.properties.id))] : shapes
+    if (historical) lines.features.push(...sectorLines(local, activeLines.value, layerMode).features)
+    lines.features.push(...sectorLines(local, activeLines.value, historical ? 'current' : layerMode).features)
+    lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region, local))
   }
   frontDirty = false
   if (hasFronts || lines.features.length) {
@@ -1176,6 +1189,8 @@ function drawBattles() {
       if (line) {
         button.title += ' · ' + t(line.phase) + ' · ' + t('Intensity') + ' ' + line.intensity + '%' +
           ' · ' + t('Supply A / B') + ' ' + line.supplyA + '% / ' + line.supplyB + '%'
+        if (line.hours?.length) button.title += ' · ' + t('Sectors in combat') + ' ' +
+          line.hours.filter(h => h > 0).length + '/' + line.hours.length
         if (line.week != null) button.title += ' · ' + t('Side A change in points') + ' · 7 d ' + line.week
         if (line.month != null) button.title += ' · 30 d ' + line.month
       }
@@ -2003,11 +2018,27 @@ function focusJourney(item: Journey, width: number) {
     duration: motionPreference?.matches ? 0 : 350 })
 }
 
+function focusFront(id: string) {
+  if (!map) return
+  for (const marker of activeLines.value) {
+    const line = marker.battles.find(entry => entry.id === id)?.line
+    if (!line?.lanes.length) continue
+    const point = frontAxis(marker.territory, line)
+    const depth = line.lanes.reduce((sum, d) => sum + d, 0) / line.lanes.length
+    const centre = point(depth, .5)
+    const canvas = map.getCanvas()
+    const available = Math.max(220, Math.min(canvas.clientWidth - 180, canvas.clientHeight - 190))
+    const scale = 40075 * Math.cos(centre[1] * Math.PI / 180) * available / (512 * Math.max(.25, line.widthKm))
+    map.easeTo({ center: centre, zoom: Math.min(12.5, Math.max(unitZoom + .1, Math.log2(scale))),
+      duration: reducedMotion() ? 0 : 500 })
+  }
+}
+
 function place(x:number,y:number) { map?.easeTo({ center:[x,y],zoom:8,duration:reducedMotion()?0:450 }) }
 function zoomToSites() {
   if (map) map.easeTo({ zoom: Math.max(4.5, map.getZoom()), duration: reducedMotion() ? 0 : 400 })
 }
-defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney })
+defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney, focusFront })
 
 const useTiles = tiled && props.scenario.map === 'earth'
 const vectorLayer = useTiles ? { 'source-layer': 'atlas' } : {}
@@ -2139,14 +2170,20 @@ onMounted(() => {
           { id: 'front-exposure', type: 'fill', source: 'front-lines', filter: ['has', 'exposure'], layout: { visibility: 'none' },
             paint: { 'fill-color': '#bc4521', 'fill-opacity': ['interpolate', ['linear'], ['get', 'exposure'], 0, .05, 100, .75] } },
           { id: 'front-supply', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'supply'],
-            layout: { visibility: 'none' }, paint: { 'line-color': '#175c69', 'line-width': 3, 'line-dasharray': [3, 1.5] } },
-          { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
-            layout: { visibility: 'none' }, paint: { 'line-color': '#212738', 'line-width': 2 } },
-          { id: 'front-halo', type: 'line', source: 'front-lines', filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']]], layout: { 'line-cap': 'round', visibility: 'none' },
-            paint: { 'line-color': '#fff5db', 'line-width': 5.2 } },
-          { id: 'front-lines', type: 'line', source: 'front-lines', filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']]], layout: { 'line-cap': 'round', visibility: 'none' },
+            layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#155786', '#9c401e'],
+              'line-width': 3, 'line-dasharray': [3, 1.5] } },
+          { id: 'front-past', type: 'line', source: 'front-lines', filter: ['==', ['get', 'past'], true],
+            layout: { visibility: 'none' }, paint: { 'line-color': '#3d364a', 'line-width': 2.5, 'line-dasharray': [3, 1.8] } },
+          { id: 'front-halo', type: 'line', source: 'front-lines',
+            filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']], ['!=', ['get', 'past'], true]],
+            layout: { 'line-cap': 'round', visibility: 'none' }, paint: { 'line-color': '#fff5db', 'line-width': 5.2 } },
+          { id: 'front-lines', type: 'line', source: 'front-lines',
+            filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']], ['!=', ['get', 'past'], true]],
+            layout: { 'line-cap': 'round', visibility: 'none' },
             paint: { 'line-color': ['interpolate', ['linear'], ['coalesce', ['get', 'intensity'], 65],
-              0, '#916340', 65, '#992f1e', 100, '#c31e1e'], 'line-width': 3 } },
+              0, '#635d50', 24, '#bc7929', 65, '#b8441e', 100, '#991c14'], 'line-width': 3 } },
+          { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
+            layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c'], 'line-width': 2 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
             paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
               'line-width': ['interpolate', ['linear'], ['get', 'intensity'], 0, 1.3, 1, 6], 'line-dasharray': [2, 2] } },
@@ -2210,6 +2247,7 @@ onMounted(() => {
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
     map.on('load', () => {
       ready = true
+      frontMap.value = map
       drawJourneys()
       zoom.value = map?.getZoom() ?? 2
       resizeSymbols(zoom.value)
@@ -2421,7 +2459,7 @@ watch(() => props.infrastructureSites, deferred(drawInfrastructure))
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], deferred(drawCivic))
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
 watch([() => props.impacts, () => props.showBattles, visibleBattles, () => prefs.language], deferred(drawImpacts))
-watch([activeLines, () => props.frontLayer, () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
+watch([activeLines, frontShapes, () => props.frontLayer, () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
   frontDirty = true
   map?.triggerRepaint()
 })
@@ -2457,6 +2495,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  <FrontUnits
+    v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && branchId && viewDate"
+    :map="frontMap" :atlas="atlasIndex" :battles="activeLines" :tiled="useTiles" :scenario="scenario"
+    :branch="branchId" :day="viewDate" :motion="!reducedMotion()" :replay="frontFrame?.deployment" @land="frontShapes = $event"
+    @review="(id, opened, on) => emit('reviewFront', id, opened, on)"
+    @battle="(id, region, name) => emit('battle', id, region, name)"
+  />
   <dialog ref="groupDialog" class="unit-group" aria-labelledby="nearby-heading" @close="activeGroup = undefined">
     <header>
       <h2 id="nearby-heading">{{ t(activeGroup?.national ? 'Nearby armies' : 'Nearby garrisons') }}</h2>

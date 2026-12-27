@@ -1561,10 +1561,43 @@ export interface NuclearReserveMarker {
 
 export interface ContactView {
   phase: string; bearing: number; widthKm: number; lanes: number[]
+  on: string; hours: number[]; hasPositions: boolean
   weekLine?: { widthKm: number; lanes: number[] } | null
   monthLine?: { widthKm: number; lanes: number[] } | null
   routeA?: string[]; routeB?: string[]; exposure?: number
   intensity: number; supplyA: number; supplyB: number; week: number | null; month: number | null
+}
+export interface FieldPoint {
+  along: number; depth: number
+}
+export interface FieldPosition {
+  point: FieldPoint; previous?: FieldPoint; number?: number; first: number; strength: number[]
+  support: number; forming: number; reserve: number; strain: number
+}
+export interface DeployedUnit {
+  country: string | null; formation: string | null; home: string | null; mobility: string | null
+  readiness: number | null; present: number; arrived: number; position: FieldPosition; equipment: Record<string, number> | null
+}
+export interface DeployedSide {
+  name: string; delivery: number; ammunition: number; fuel: number; cutOffDays: number; units: DeployedUnit[]
+}
+export interface ContactSector {
+  a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number
+  engagedA?: number; engagedB?: number; hours?: number; intensity?: number
+}
+export interface FrontDeployment {
+  id: string; on: string; openedOn: string; status: string; phase: string; bearing: number; widthKm: number; intensity: number
+  left: DeployedSide; right: DeployedSide; sectors: ContactSector[]
+}
+export interface FrontReview {
+  id: string; region: RouteEndpoint; openedOn: string; start: string; through: string
+}
+export interface FrontFrame {
+  marker: BattleMarker; deployment: FrontDeployment
+}
+export function frontDeployments(world: string, branch: string, date: string, regions: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ date, branch, regions })
+  return request<FrontDeployment[]>('/' + encodeURIComponent(world) + '/front-deployments?' + query, { signal })
 }
 export interface BattleMarker {
   id: string; territory: RouteEndpoint; status: string; count: number
@@ -1713,7 +1746,7 @@ export interface Site {
 interface CampaignAim { goal: string; region?: string | null; fulfilment: number; acceptance: number }
 interface WarObjective { goal: string; region?: string | null; priority: number; progress: number }
 export interface FrontMonth {
-  month: string; battle: string; region: string; days: number; personDays: number; peak: number
+  month: string; battle: string; region: string; days: number; quietDays?: number; personDays: number; peak: number
   contactHours: number; offensiveDays: number; killed: number; wounded: number
   minor: number; critical: number; missing: number; captured: number
   diedOfWounds: number; crewCases: number; shellingDeaths: number; crewDeaths: number
@@ -1998,7 +2031,8 @@ export interface BattleDetail {
 }
 export interface FieldEquipmentReport {
   lots: { country: string; formation: string; role: string; grade: number; ready: number; transit: number; reserve: number; arrived?: number }[]
-  units: { country: string; formation: string; present: number; incoming: number; arrived: number; mode: string; days: number; integrating: number }[]
+  units: { country: string; formation: string; present: number; incoming: number; arrived: number; mode: string; days: number; integrating: number; position?: FieldPosition }[]
+  unassigned?: FieldPosition
   incidents: { country: string; role: string; destroyed: number; abandoned: number; light: number; medium: number; heavy: number; breakdown: number; captor?: string }[]
   ammunition: { class: string; balance: number; days: number; used: number }[]
   workshops?: { country: string; role: string; repairs: number }[]
@@ -2021,7 +2055,7 @@ export interface FieldFront {
   on: string; phase: string; widthKm: number; urban: number; weather: number; terrain: number
   intensity: number; left: FieldForce; right: FieldForce; controlA: number; controlB: number
   populationA: number; populationB: number; disputed: number; mines: number; damage: number; civiliansAtRisk: number
-  sectors: { a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number }[]
+  sectors: ContactSector[]
 }
 type FlankTrend = Pick<FieldForce, 'cutOffDays' | 'delivery' | 'rest' | 'fatigue' | 'posture'> & {
   report?: {

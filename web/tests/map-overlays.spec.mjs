@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { contactLines, fieldPaths, groupArmies, intensity, sectorLines } from '../src/map-overlays.ts'
+import { clipFront, contactLines, fieldPaths, frontAxis, groupArmies, intensity, onLand, sectorLines } from '../src/map-overlays.ts'
+import { counterReading, describeUnit, overlaps, placeCounters } from '../src/front-layout.ts'
 
 test('fronts follow only shared land edges between opposing administrations', () => {
   function box(id, x) {
@@ -125,4 +126,96 @@ test('sector lines only connect complete supply corridors across the date line',
   const lookup = id => ({ longitude: id === 'depot' ? 178 : 179, latitude: 4 })
   expect(fieldPaths(routes, 'supply', lookup)[0].geometry.coordinates).toEqual([[178,4],[179,4],[182,4]])
   expect(fieldPaths(routes, 'supply', id => id === 'crossing' ? undefined : lookup(id))).toEqual([])
+})
+
+test('front positions stay on their own land, excluding independent lakes and polygon holes', () => {
+  const box = (w, e, s, n) => [[w,s], [e,s], [e,n], [w,n], [w,s]]
+  const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon',
+    coordinates: [box(-1,1,-1,1),box(-.6,-.4,-.2,.2)] }, water: [[box(-.2,.3,-1,1)]] }
+  const project = frontAxis({ longitude: 0, latitude: 0 }, { bearing: 0, widthKm: 222 })
+  expect(project(.5, .5)).toEqual([0,0])
+  const pieces = clipFront(area, [-1,0], [1,0])
+  expect(pieces).toHaveLength(3)
+  expect(pieces[0][1][0]).toBeCloseTo(-.6)
+  expect(pieces[1][0][0]).toBeCloseTo(-.4)
+  expect(pieces[1][1][0]).toBeCloseTo(-.2)
+  expect(pieces[2][0][0]).toBeCloseTo(.3)
+  const [x,y] = onLand(area, project, { depth: .5, along: .5 })
+  expect(y).toBe(0)
+  expect(x).toBeLessThan(-.2)
+  expect(x).toBeGreaterThan(-.4)
+  const narrow = { geometry: { type: 'MultiPolygon', coordinates: [[box(.25,.5,.5,.7)]] } }
+  const nearby = onLand(narrow, project, { depth: .8, along: .5 })
+  expect(nearby[0]).toBeLessThan(.5)
+  expect(nearby[1]).toBeGreaterThanOrEqual(.5)
+  const island = { geometry: { type: 'Polygon', coordinates: [box(.25, .26, .012, .018)] } }
+  const anchor = onLand(island, project, { depth: .5, along: .5 })
+  expect(anchor[0]).toBeGreaterThan(.25)
+  expect(anchor[0]).toBeLessThan(.26)
+  expect(anchor[1]).toBeCloseTo(.015)
+  expect(onLand({ ...island, water: [[box(.24, .27, .01, .02)]] }, project, { depth: .5, along: .5 })).toBeUndefined()
+  expect(onLand({ geometry: { type: 'MultiPolygon', coordinates: [] } }, project, { depth: .5, along: .5 })).toBeUndefined()
+})
+
+test('a change of width or a subdivision is not an advance, and crossing water is clipped', () => {
+  const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon',
+    coordinates: [[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]]] },
+    water: [[[[-.1,-1],[.1,-1],[.1,1],[-.1,1],[-.1,-1]]]] }
+  const line = { bearing: 0, widthKm: 111, lanes: [.2,.2,.7,.7], hours: [0,5,12,0], intensity: 30,
+    weekLine: { widthKm: 55.5, lanes: [.2,.7] } }
+  const rows = [{ territory: { id: 'plain', longitude: 0, latitude: 0 }, battles: [{ line }] }]
+  expect(fieldPaths(rows, 'operations', () => {}, [area])).toEqual([])
+  expect(sectorLines([area], rows).features.map(f => f.properties.intensity).sort((a,b) => a-b)).toEqual([0,30,72])
+  line.lanes = [.8,.2,.7,.15]
+  const paths = fieldPaths(rows, 'operations', () => {}, [area])
+  expect(paths.map(p => p.properties.side)).toEqual(['A','B'])
+  for (const path of paths) {
+    for (const [[a], [b]] of path.geometry.coordinates) expect(a * b).toBeGreaterThan(0)
+  }
+  line.weekLine.lanes = [.2,.5,.7]
+  expect(fieldPaths(rows, 'operations')).toEqual([])
+})
+
+test('only the committed part of an identified unit is in contact or encircled', () => {
+  const report = { id: 's', left: { name: 'first' }, right: { name: 'other' },
+    sectors: [{ hours: 10 }, { hours: 0 }, { hours: 4, pocketA: 5 }] }
+  const unit = { country: 'AB', formation: '01', present: 300, equipment: { MainBattleTanks: 1 },
+    position: { first: 1, number: 7, strength: [80, 65] } }
+  const left = describeUnit(unit, 'left', report)
+  expect(left).toMatchObject({ code: 'AB 07', forward: 145, fighting: 65, trapped: 65, days: 5, echelon: 'Second line', symbol: 'infantry' })
+  const right = describeUnit({ ...unit, mobility: 'Mechanized' }, 'right', report)
+  expect(right).toMatchObject({ forward: 145, fighting: 65, trapped: 0, symbol: 'mechanized' })
+  expect(left.id).not.toBe(right.id)
+  const combined = describeUnit({ present: 220, position: { first: 0, strength: [] } }, 'right', report)
+  expect(combined).toMatchObject({ code: 'other', forward: 0, fighting: 0, echelon: 'In reserve', symbol: 'aggregate' })
+})
+
+test('stack indicators weight by headcount and keep unknown readiness separate from zero', () => {
+  const rows = [
+    { fighting: 75, delivery: .42, unit: { present: 300, readiness: .8, position: { strain: .5 } } },
+    { fighting: 25, delivery: .42, unit: { present: 100, readiness: 0, position: { strain: .3 } } },
+  ]
+  expect(counterReading(rows, 'fighting')).toBe(.25)
+  expect(counterReading(rows, 'readiness')).toBeCloseTo(.6)
+  expect(counterReading(rows, 'fatigue')).toBeCloseTo(.45)
+  expect(counterReading(rows, 'supply')).toBe(.42)
+  rows[1].unit.readiness = null
+  expect(counterReading(rows, 'readiness')).toBeUndefined()
+})
+
+test('crowded counters preserve both sides, battle identity, membership and clear controls', () => {
+  const items = Array.from({ length: 60 }, (_, i) => ({
+    x: 138 + i%3, y: 170, id: String(i), battle: i%2 ? 'border' : 'lake', side: i < 40 ? 'left' : 'right',
+    normal: { x: i < 40 ? -1 : 1, y: 0 },
+  }))
+  const bars = [{ x: 140, y: 40, width: 280, height: 80 }, { x: 100, y: 300, width: 200, height: 60 }]
+  const boxes = placeCounters(items, 280, 330, bars)
+  expect(boxes.flatMap(b => b.members).sort((a,b) => Number(a.id) - Number(b.id))).toEqual(items)
+  expect(boxes.length).toBeLessThan(items.length)
+  for (const a of boxes) {
+    expect(new Set(a.members.map(m => m.battle + '/' + m.side)).size).toBe(1)
+    expect(a.x - a.width / 2).toBeGreaterThanOrEqual(0)
+    expect(a.x + a.width / 2).toBeLessThanOrEqual(280)
+    for (const b of [...boxes, ...bars]) if (a !== b) expect(overlaps(a,b)).toBe(false)
+  }
 })

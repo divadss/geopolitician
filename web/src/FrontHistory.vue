@@ -1,0 +1,158 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { frontDeployments, type FrontFrame, type FrontReview } from './api'
+import { frontFrame } from './front-layout'
+import { dateFormat } from './format'
+import { localPlace } from './observer/place-names'
+import { t } from './observer/locale'
+
+const props = defineProps<{ review: FrontReview; world: string; branch: string }>()
+const emit = defineEmits<{ close: []; frame: [day: FrontFrame | undefined] }>()
+const day = 86400000
+const first = Date.parse(props.review.openedOn)
+const length = Math.round((Date.parse(props.review.through) - first) / day)
+const selected = ref(Math.round((Date.parse(props.review.start) - first) / day))
+const displayed = ref(selected.value)
+const iso = (index: number) => new Date(first + index * day).toISOString().slice(0, 10)
+const date = computed(() => iso(displayed.value))
+const compact = dateFormat({ day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
+const playing = ref(false)
+const state = ref<'ready' | 'loading' | 'missing' | 'failed'>('loading')
+const bar = ref<HTMLElement>()
+let pending: AbortController | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
+const cache = new Map<number, FrontFrame | undefined>()
+
+function pause() {
+  playing.value = false
+  clearTimeout(timer)
+}
+// Advance only after a response and only through the date the viewer opened.
+// The shared simulation clock is independent and can continue in the meantime.
+async function show(index: number, continuous = false) {
+  if (!Number.isInteger(index) || index < 0 || index > length) return
+  if (!continuous) pause()
+  pending?.abort()
+  const controller = new AbortController()
+  pending = controller
+  selected.value = index
+  state.value = 'loading'
+  try {
+    if (!cache.has(index)) {
+      const current = iso(index)
+      const rows = await frontDeployments(props.world, props.branch, current, props.review.region.id, controller.signal)
+      if (controller.signal.aborted) return
+      cache.set(index, frontFrame(props.review, current, rows))
+      if (cache.size > 14) cache.delete(cache.keys().next().value!)
+    }
+    const frame = cache.get(index)
+    displayed.value = index
+    state.value = frame ? 'ready' : 'missing'
+    emit('frame', frame)
+    // The opening day can precede the first field report. Display a gap
+    // for a missing day and let a running replay reach subsequent reports.
+    if (index >= length) pause()
+    if (playing.value) timer = setTimeout(() => { void show(index + 1, true) }, 1200)
+  } catch {
+    if (controller.signal.aborted) return
+    pause()
+    displayed.value = index
+    state.value = 'failed'
+    emit('frame', undefined)
+  }
+}
+function toggle() {
+  if (playing.value) return pause()
+  playing.value = true
+  // At the end, restart with the most recent fortnight of confirmed dates.
+  void show(selected.value === length ? Math.max(0, length - 13) : selected.value + 1, true)
+}
+function choose(event: Event) {
+  const input = event.target as HTMLInputElement
+  const i = input.type === 'date' ? (input.valueAsNumber - first) / day : input.valueAsNumber
+  if (input.validity.valid && Number.isInteger(i)) void show(i)
+  else input.value = date.value
+}
+onMounted(() => {
+  bar.value?.focus({ preventScroll: true })
+  void show(selected.value)
+})
+onBeforeUnmount(() => { pause(); pending?.abort() })
+</script>
+
+<template>
+  <section
+    ref="bar" class="front-history" tabindex="-1" :aria-label="t('Front history')"
+    :aria-busy="state === 'loading'" :title="t('Only this front is shown for the selected date.')" @keydown.esc.stop="emit('close')"
+  >
+    <strong>{{ t('Front history') }} · {{ localPlace(review.region.name) }}</strong>
+    <div>
+      <button type="button" :aria-label="t('Previous day')" :disabled="!selected" @click="show(selected - 1)">‹</button>
+      <button
+        type="button" :aria-label="t(playing ? 'Stop replay' : 'Play front history')"
+        :disabled="!length" :aria-pressed="playing" @click="toggle"
+      >
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+          <path :d="playing ? 'M1 0h4v12H1zM7 0h4v12H7z' : 'M1 0L11 6 1 12Z'" />
+        </svg>
+      </button>
+      <button type="button" :aria-label="t('Next day')" :disabled="selected === length" @click="show(selected + 1)">›</button>
+      <label class="date">
+        <input
+          type="date" :aria-label="t('Fronts on date')" :min="review.openedOn" :max="review.through"
+          :value="date" @pointerdown="pause" @change="choose"
+        >
+        <time :datetime="date" aria-hidden="true">
+          <span>{{ t(date) }}</span><span>{{ compact.format(new Date(date)) }}</span>
+        </time>
+      </label>
+    </div>
+    <input
+      type="range" min="0" :max="length" :value="selected" :aria-valuetext="t(iso(selected))" :aria-label="t('Review the battle')"
+      @pointerdown="pause" @input="pause" @change="choose"
+    >
+    <button class="leave-history" type="button" :aria-label="t('Exit front history')" @click="emit('close')">×</button>
+    <span v-if="state !== 'ready'" role="status">
+      <button v-if="state === 'failed'" type="button" @click="show(selected)">{{ t('Retry') }}</button>
+      <template v-else-if="state === 'loading'">{{ t('Loading…') }} {{ t(iso(selected)) }}</template>
+      <template v-else>{{ t('No deployment report for this day.') }}</template>
+    </span>
+  </section>
+</template>
+
+<style scoped>
+.front-history { position: absolute; z-index: 3; left: 12px; top: var(--toolbar-top); max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 6px; background: var(--panel); color: var(--text); box-shadow: var(--shadow);
+  border: 1px solid var(--line); padding-left: 10px; outline: none; font-size: 13px; }
+strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+div { display: flex; }
+button, input { min-height: 34px; padding: 3px 6px; }
+button { min-width: 34px; font-size: 19px; line-height: 1; }
+button[aria-pressed] { font-size: 13px; }
+.date { position: relative; display: flex; width: 156px; }
+input[type=date] { flex: 1; min-width: 0; width: 100%; }
+time { position: absolute; inset: 2px 27px 2px 2px; padding-left: 6px; display: flex; align-items: center;
+  white-space: nowrap; background: var(--panel); font-variant-numeric: tabular-nums; pointer-events: none; }
+.date:focus-within time { display: none; }
+time span:last-child { display: none; }
+input[type=range] { width: clamp(90px,18vw,305px); cursor: ew-resize; padding: 0; min-width: 60px; accent-color: var(--mint); }
+[role=status] { position: absolute; left: 50%; top: calc(100% + 6px); background: var(--panel); padding: 4px 8px; box-shadow: var(--shadow); }
+[role=status] button { font-size: 13px; }
+@media (max-width: 960px), (max-height: 680px) {
+  .front-history { left: 108px; max-width: calc(100% - 116px); }
+  input[type=range] { display: none; }
+}
+@media (max-width: 650px) {
+  .front-history { width: 100%; padding: 0 4px; display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 0; }
+  .leave-history { grid-column: 2; grid-row: 1; }
+  div { grid-column: span 2; }
+  .date { flex: 1; min-width: 0; }
+  time { font-size: 12px; }
+  [role=status] { left: 0; }
+}
+@media (max-width: 380px) {
+  time { padding-left: 3px; font-size: 11px; }
+  time span:first-child { display: none; }
+  time span:last-child { display: inline; }
+}
+</style>

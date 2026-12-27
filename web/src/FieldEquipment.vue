@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { numberFormat } from './format'
-import { equipmentTypeNames } from './equipment'
+import { fieldEquipmentName } from './equipment'
 import EquipmentIcon from './EquipmentIcon.vue'
 import { isEquipmentSymbol } from './equipment-icons'
 import { t } from './observer/locale'
-import type { BattleTimelineEntry, FieldFront, FrontTrend, EquipmentType } from './api'
+import type { BattleTimelineEntry, FieldFront, FrontTrend } from './api'
 
 const props = defineProps<{ line: FieldFront; flank: 'left' | 'right'; label: string; history: BattleTimelineEntry[] }>()
 const side = computed(() => props.line[props.flank])
@@ -13,9 +13,7 @@ const report = computed(() => side.value.report)
 const number = numberFormat({ maximumFractionDigits: 0 })
 const pct = numberFormat({ style: 'percent', maximumFractionDigits: 0 })
 const amount = (n: number) => number.format(n)
-const auxiliary: Record<string, string> = { Engineers: 'Engineering vehicles', Recovery: 'Recovery vehicles',
-  MobileDefence: 'Mobile air defence', Trucks: 'Supply trucks' }
-const role = (key: string) => t(auxiliary[key] ?? equipmentTypeNames[key as EquipmentType] ?? key)
+const role = (key: string) => t(fieldEquipmentName(key))
 const ammo: Record<string, string> = { Infantry: 'Infantry', Tank: 'Tanks', Artillery: 'Artillery', Rocket: 'Rockets', Air: 'Aircraft' }
 const modes: Record<string, string> = { port: 'By sea', airport: 'By air', land: 'By land' }
 const metrics = { mobility: 'Mobility', firepower: 'Artillery support', armour: 'Armoured support', precision: 'Precision',

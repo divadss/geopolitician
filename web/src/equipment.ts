@@ -1,5 +1,11 @@
 import type { ArmyEquipment, EquipmentCategory, EquipmentType, RegionalAirDefense } from './api'
 
+const auxiliary: Record<string, string> = { Engineers: 'Engineering vehicles', Recovery: 'Recovery vehicles',
+  MobileDefence: 'Mobile air defence', Trucks: 'Supply trucks' }
+export function fieldEquipmentName(key: string) {
+  return auxiliary[key] ?? equipmentTypeNames[key as EquipmentType] ?? key
+}
+
 export function visibleEquipment(items: ArmyEquipment[]) {
   // A null quantity can still carry a known technology rating.
   return items.filter(item => item.count !== 0)

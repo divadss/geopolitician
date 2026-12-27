@@ -18,7 +18,8 @@ const n = Math.round
         <b>{{ r.killed }} <span>killed</span> · {{ r.wounded }} <span>wounded</span></b>
       </summary>
       <p>Days in contact / offensive days <b>{{ r.days }} / {{ r.offensiveDays }}</b></p>
-      <p>Average / peak in combat <b>{{ n(r.personDays / r.days) }} / {{ r.peak }}</b></p>
+      <p v-if="r.quietDays">Days without direct fighting <b>{{ r.quietDays }}</b></p>
+      <p v-if="r.days">Average / peak in combat <b>{{ n(r.personDays / r.days) }} / {{ r.peak }}</b></p>
       <p>Combat hours across sectors <b>{{ r.contactHours }}</b></p>
       <p>Shelling / vehicle crew deaths <b>{{ r.shellingDeaths }} / {{ r.crewDeaths }}</b></p>
       <p>Other direct combat deaths <b>{{ r.killed - r.diedOfWounds - r.shellingDeaths - r.crewDeaths }}</b></p>

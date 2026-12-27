@@ -639,6 +639,8 @@ V záložce **Armáda** ukaž vedle celkového počtu osob oddělené přehledy 
 
 **Míra detailu.** Součet regionální přítomnosti, přítomnosti mimo území státu a nerozděleného zbytku musí odpovídat státnímu počtu aktivních osob. U zahraniční přítomnosti započítej osoby do státu, kterému náleží, a v hostitelském regionu je ukaž zvlášť. Pokud je k dispozici pouze státní údaj, použij státní značku. Vojenské přístavy a letiště zobrazuj jako symbolické body scénáře na úrovni regionu s označením „Přibližné zobrazení“. Nepřiřazuj jim samostatnou ekonomiku ani přesné údaje o poloze skutečných jednotek. U námořních značek použij vhodnou pobřežní kotvu. U území bez pobřeží nevytvářej fiktivní mořský přístav.
 
+**Jednotky na frontě.** Od úrovně přiblížení 7 lze ve vrstvě bitev rozbalit [rozmístění pozemních útvarů](calibration/front-deployment.md). Značky rozepisují přítomné síly na frontě a nezvyšují regionální ani národní součty. Poloha je schematická a vychází z denního přiřazení k úsekům. Zvlášť ukaž vojáky na linii, účastníky přímého boje, zálohy, podporu a začleňované posily. Při chybějícím rozpisu zachovej souhrn příslušné strany.
+
 #### Jaderné zbraně jako politický faktor
 
 Od M4 zahrň **jaderné odstrašení, spojenecké záruky a politické následky krizí**. Cílem je, aby se státy během sporů rozhodovaly jinak podle vnímaného rizika, smluv a důvěry. Jaderné postavení samo nezvyšuje sílu armády, rychlost postupu ani pravděpodobnost získání území. Model zůstává u státní politiky, mezinárodních vztahů a souhrnných společenských dopadů.
@@ -774,6 +776,7 @@ Pro koalici váž R, M a U jednotlivých účastníků jejich vypořádaným pod
 3. **Proč se výsledek změnil.** Na grafu zobraz průběh S, přerušení, vstup a odchod člena, dočasné omezení, vyrovnání, potvrzený obrat a uzavření. Rozbalovací výpočet ukáže včerejší stav, složky rozdílu, los, vliv dostupnosti, zaokrouhlení a skutečnou změnu. Přidej přepínač „Dopady na obyvatele“ a odkaz na veřejné finance. Vedle grafu nabídni tutéž historii v tabulce.
 4. **Zprávy.** Zveřejni začátek, potvrzený obrat, vznik patu, dohodu, její ukončení a konečný výsledek. Drobné změny sdruž. Na vysoké rychlosti zachovej všechny milníky v historii i tehdy, když celá bitva proběhla mezi dvěma zprávami klientovi. Volitelné zastavení u důležité zprávy v místní hře platí až po potvrzení dne. Ve sdíleném světě zastaví jen přehrávání vlastního pohledu.
 5. **Kronika.** Uzavřený záznam zachová cíle a členství k tehdejšímu datu, největší převahu každé strany, zvraty, dny příměří, důvod ukončení a přehled následků. Umožni porovnat dvě bitvy jedné války a otevřít stav mapy před událostí a po ní. Novější opravy označ. Zpětné přehrání nezakládá další události ani pokyny.
+6. **Detail fronty.** Na čísle úseku porovnej hodiny kontaktu, přítomné útvary obou stran, opevnění a kontrolu území. Útvar může působit ve více úsecích. Jeho detail ukazuje počty v jednotlivých úsecích, připravenost, únavu a provozuschopnou pozemní techniku. Při přehrávání historie ber linii i jednotky vždy ze stejného denního hlášení a stejné větve. Při chybějícím hlášení ukaž mezeru. Změna měřítka, přehrávání ani výběr jednotky nemění stav simulace.
 
 #### Mezinárodní společenství
 

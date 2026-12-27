@@ -56,9 +56,11 @@ const props = defineProps<{
   mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
   returnMode?: 'diplomacy' | 'military'
   restore?: SecurityFilters
+  canLocateFront?: boolean
 }>()
 const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: string, regionId?: string, filters?: SecurityFilters]; back: []; economy: []; country: [id: string, name: string];
-  diplomat: [id: string, name: string]; military: [id: string, name: string];
+  diplomat: [id: string, name: string]; military: [id: string, name: string]; locateFront: [id: string];
+  reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
 const fieldInventory = computed(() => {
@@ -194,6 +196,20 @@ const battle = shallowRef<BattleDetail>()
 const history = shallowRef<BattleTimelineEntry[]>([])
 const replayDate = ref('')
 const replay = shallowRef<BattleDetail>()
+// A battle which has since ended no longer has a marker on the live map.
+// Its historical report still identifies the region and its daily roster.
+const recordedFront = computed(() => {
+  const view = replay.value
+  const line = view?.battle.latest?.line
+  if (!view || !line || line.on !== replayDate.value || !['Active', 'Stalemate'].includes(view.battle.status)) return
+  if (![line.left, line.right].some(s => s.report?.unassigned || s.report?.units.some(u => u.position))) return
+  return view.theatre?.find(b => b.id === view.battle.id)?.regionId
+})
+function locate(view: BattleDetail) {
+  if (!replayDate.value) emit('locateFront', view.battle.id)
+  else if (recordedFront.value)
+    emit('reviewFront', view.battle.id, view.battle.openedOn, replayDate.value, recordedFront.value, battle.value?.battle.closedOn)
+}
 const comparison = computed(() => (replay.value ?? battle.value)?.battle.latest?.calculation?.equipment
   ?.filter(group => group.unitsA !== 0 || group.unitsB !== 0) ?? [])
 let replayRequest: AbortController | undefined
@@ -469,6 +485,8 @@ async function loadDay(date: string, continuous = false) {
           <FieldReport
             v-if="view.battle.latest?.line" :line="view.battle.latest.line"
             :a="localCountry(view.sideA)" :b="localCountry(view.sideB)" :history="history"
+            :can-locate="replayDate ? !!recordedFront : canLocateFront && view.battle.latest.line.on === currentDate"
+            @locate="locate(view)"
           />
           <details v-if="view.battle.latest?.calculation" class="security-relation">
             <summary>Daily calculation</summary>

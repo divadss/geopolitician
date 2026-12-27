@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import FieldEquipment from './FieldEquipment.vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
 import type { BattleTimelineEntry, FieldForce, FieldFront } from './api'
 
-const props = defineProps<{ line: FieldFront; a: string; b: string; history: BattleTimelineEntry[] }>()
+const props = defineProps<{ line: FieldFront; a: string; b: string; history: BattleTimelineEntry[]; canLocate?: boolean }>()
+defineEmits<{ locate: [] }>()
+const active = computed(() => props.line.sectors.filter(s => s.hours))
+const chosen = ref<number>()
+const selected = computed(() => chosen.value === undefined ? undefined : props.line.sectors[chosen.value])
+watch(() => props.line.sectors.length, () => { chosen.value = undefined })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const number = numberFormat({ maximumFractionDigits: 0 })
 const trend = computed(() => props.history.filter(d => d.line?.on === d.date && d.date <= props.line.on).reverse())
@@ -37,7 +42,7 @@ const pockets = computed(() => (['pocketA', 'pocketB'] as const).map(key => {
 }))
 const points = numberFormat({ maximumFractionDigits: 2, signDisplay: 'exceptZero' })
 const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supplyRoute' | 'report'>, string, boolean?][]][] = [
-  ['Ground forces', [['committed', 'Deployed personnel', true], ['engaged', 'In contact', true],
+  ['Ground forces', [['committed', 'Deployed personnel', true], ['engaged', 'Holding the line', true],
     ['experience', 'Experience'], ['fatigue', 'Fatigue'], ['stress', 'Stress'], ['rest', 'Rest days', true]]],
   ['Supply and care', [['delivery', 'Supply coverage'], ['routes', 'Land access routes', true],
     ['distance', 'Supply distance (km)', true], ['travelDays', 'Transit days', true], ['congestion', 'Supplies delayed by congestion'],
@@ -53,16 +58,34 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
 
 <template>
   <section class="field-report">
-    <h4>{{ t('Front line') }} · {{ t(line.phase) }} · {{ line.on }}</h4>
+    <h4>{{ t('Front line') }} · {{ t(line.phase) }} · {{ t(line.on) }}</h4>
+    <div class="front-heading">
+      <span>{{ t('Sectors in combat') }} <b>{{ active.length }} / {{ line.sectors.length }}</b></span>
+      <button v-if="canLocate" class="locate-front" type="button" @click="$emit('locate')">{{ t('Show units on map') }}</button>
+    </div>
     <div class="key"><span>A · {{ a }} {{ percent.format(line.controlA) }}</span>
       <span>{{ t('Disputed') }} {{ percent.format(line.disputed) }}</span>
       <span>B · {{ b }} {{ percent.format(line.controlB) }}</span></div>
-    <div class="sectors" aria-hidden="true">
-      <div v-for="(sector, i) of line.sectors" :key="i">
-        <i :class="{ pocket: sector.pocketA }" :style="{ width: sector.a * 100 + '%' }" />
-        <i :class="{ pocket: sector.pocketB }" :style="{ width: sector.b * 100 + '%' }" />
-      </div>
+    <div class="sectors" role="group" :aria-label="t('Front sectors')">
+      <button
+        v-for="(sector, i) of line.sectors" :key="i" type="button"
+        :aria-pressed="chosen === i" :class="{ quiet: !sector.hours }"
+        :aria-label="t('Front sector') + ' ' + (i + 1) + ' · ' + (sector.hours || 0) + ' h · ' + a + ' ' + (sector.engagedA || 0) + ' · ' + b + ' ' + (sector.engagedB || 0)"
+        @click="chosen = i === chosen ? undefined : i"
+      >
+        <span>{{ i + 1 }}</span>
+        <span class="holdings">
+          <i :class="{ pocket: sector.pocketA }" :style="{ width: sector.a * 100 + '%' }" />
+          <i :class="{ pocket: sector.pocketB }" :style="{ width: sector.b * 100 + '%' }" />
+        </span>
+        <b>{{ sector.hours ? sector.hours + ' h' : '–' }}</b>
+      </button>
     </div>
+    <p v-if="selected && chosen !== undefined" class="sector-info">
+      {{ t('Front sector') }} {{ chosen + 1 }} · {{ selected.hours ? selected.hours + ' h' : t('No direct fighting') }}
+      <br>{{ a }} <b>{{ number.format(selected.engagedA ?? 0) }}</b> · {{ b }} <b>{{ number.format(selected.engagedB ?? 0) }}</b>
+      <br>{{ t('Fortifications') }} · {{ percent.format(selected.worksA) }} / {{ percent.format(selected.worksB) }}
+    </p>
     <template v-for="(pocket, index) in pockets" :key="index">
       <p v-if="pocket.sectors" class="cut-off">
         {{ index ? b : a }} · {{ t('Encircled sectors') }} {{ number.format(pocket.sectors) }}
@@ -95,6 +118,12 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
             <td>{{ points.format(100 * change.a) }}</td><td>{{ points.format(100 * change.b) }}</td>
           </tr>
           <tr><th>{{ t('Population under control') }}</th><td>{{ percent.format(line.populationA) }}</td><td>{{ percent.format(line.populationB) }}</td></tr>
+          <tr>
+            <th>{{ t('In direct combat') }}</th>
+            <td v-for="key in (['engagedA', 'engagedB'] as const)" :key="key">
+              {{ number.format(active.reduce((sum, s) => sum + (s[key] ?? 0), 0)) }}
+            </td>
+          </tr>
           <tr><th>{{ t('Fortifications') }}</th>
             <td v-for="side in (['worksA', 'worksB'] as const)" :key="side">
               {{ percent.format(line.sectors.reduce((n, s) => n + s[side], 0) / line.sectors.length) }}
@@ -132,11 +161,19 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
 
 <style scoped>
 .field-report { font-variant-numeric: tabular-nums; margin-block: 1rem; }
-.key, .sectors div, .trend div { display: flex; justify-content: space-between; }
+.key, .holdings, .trend div, .front-heading { display: flex; justify-content: space-between; }
+.front-heading { align-items: center; gap: .3rem; margin-block: .4rem; flex-wrap: wrap; font-size: .85rem; }
+.locate-front { font-size: inherit; padding: 5px 8px; }
 .key { gap: .5rem; flex-wrap: wrap; font-size: .85rem; }
-.sectors, .trend { background: repeating-linear-gradient(45deg, #85878955 0 2px, transparent 2px 5px); margin-block: .45rem; }
-.sectors div { height: 6px; }
-.sectors div + div { border-top: 1px solid #0002; }
+.holdings, .trend { background: repeating-linear-gradient(45deg, #85878955 0 2px, transparent 2px 5px); }
+.holdings { height: 10px; }
+.sectors, .trend { margin-block: .45rem; }
+.sectors button { display: grid; width: 100%; padding: 1px 3px; min-height: 22px; grid-template-columns: 2ch 1fr 4ch;
+  align-items: center; gap: 7px; color: var(--text); font-size: .76rem; background: transparent; border: 0; text-align: end; }
+.sectors button:hover, .sectors button[aria-pressed=true] { background: var(--hover); }
+.sectors b { color: var(--mint); }
+.sectors .quiet b { color: var(--muted); }
+.sector-info { padding: .5rem; border-inline-start: 2px solid var(--mint); font-size: .87rem; background: var(--raised); }
 .sectors .pocket { background-image: repeating-linear-gradient(45deg, #0008 0 2px, transparent 2px 5px); }
 .cut-off { font-weight: 600; font-size: .88rem; }
 .trend { height: 46px; display: flex; gap: 1px; }
