@@ -6,18 +6,30 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
-    [Fact]
-    public void RestoringAdministrationKeepsAConferenceUnderTheSameTransitionalCharter()
+    [Theory]
+    [InlineData(false, RegimeState.Collapse)]
+    [InlineData(true, RegimeState.Interim)]
+    public void RestoringAdministrationKeepsAConferenceUnderTheSameTransitionalCharter(bool consent, string authority)
     {
         var state = RegimeCountry("SOM");
         var definition = Scenario.Countries.Single(d => d.Id == state.Id);
         var date = definition.Assembly!.ConvenesOn!.Value;
         var government = state.Institutions!.Government!;
-        var quiet = WithOrder(state, government with { CalmMonths = 5, Protest = 0, RivalControl = 0 });
-        var restored = ReviewOrder(quiet with { Society = state.Society! with { Administration = 50 } }, new());
-        Assert.Equal(RegimeState.Interim, restored.Institutions!.Government!.Authority);
-        Assert.True(ElectionCalendar.IsDue(restored, definition, date));
-        var delegates = ElectionCalendar.Advance(restored, definition, date);
+        var on = government.Reviewed.AddMonths(1);
+        var quiet = WithOrder(state, government with { CalmMonths = 5, Protest = 0, RivalControl = 0 }) with
+        {
+            Society = state.Society! with { Administration = 50 }
+        };
+        // Select the councils' recorded vote independently of the resulting
+        // authority. The archived delegate conference is a separate mandate.
+        var reviewed = Enumerable.Range(1, 10000)
+            .Where(s => RandomEventCalendar.Sample(s, on, "constitution/regional conference", state.Id) < .04)
+            .Select(s => ReviewOrder(quiet, new(Army: false), s))
+            .First(c => c.Institutions!.Government!.History.Any(e => e.Date == on && e.CouncilVote?.Passed == consent));
+        Assert.Equal(authority, reviewed.Institutions!.Government!.Authority);
+        Assert.Equal(government.Charter, reviewed.Institutions.Government.Charter);
+        Assert.True(ElectionCalendar.IsDue(reviewed, definition, date));
+        var delegates = ElectionCalendar.Advance(reviewed, definition, date);
         Assert.Equal(245, delegates.Assembly!.Seats.Values.Sum());
         Assert.True(delegates.Assembly.Constituent);
         Assert.Null(delegates.Assembly.Cabinet);
