@@ -185,11 +185,14 @@ internal sealed partial class FieldOperations
                 for (var i = start; i < lots.Count; i++)
                 {
                     var lot = lots[i];
-                    if (lot.Type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters) planes += lot.Ready;
-                    if (lot.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles) armour += lot.Ready;
-                    if (lot.Category == EquipmentCategory.Artillery) artillery += lot.Ready;
+                    if (lot.Ready == 0) continue;
+                    var type = lot.Type;
+                    var category = type is { } known ? EquipmentRoster.CategoryOf(known) : null;
+                    if (type is EquipmentType.Fighters or EquipmentType.Bombers or EquipmentType.AttackHelicopters) planes += lot.Ready;
+                    if (category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles) armour += lot.Ready;
+                    if (category == EquipmentCategory.Artillery) artillery += lot.Ready;
                     if (lot.Role == "MobileDefence") systems += lot.Ready;
-                    if (AircraftMix.Transport(lot.Type)) transports += lot.Ready;
+                    if (AircraftMix.Transport(type)) transports += lot.Ready;
                 }
             }
             contributions.Add((id, artillery, armour, planes));

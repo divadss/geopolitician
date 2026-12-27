@@ -182,6 +182,11 @@ public sealed partial class WorldIntegrationTests
         var tank = Assert.Single(held, t => t.Type == EquipmentType.MainBattleTanks);
         Assert.Equal(20, tank.Transit);
         Assert.All(held, t => Assert.Equal(0, t.Ready));
+        var unchanged = Issue(lift, Kit(held));
+        Assert.Same(tank, Assert.Single(unchanged, t => t.Type == EquipmentType.MainBattleTanks));
+        var outdated = tank with { Arrived = 1, Unserviceable = 2, Stored = 3, Crew = tank.Crew + 1 };
+        var corrected = Issue(lift, Kit([outdated]));
+        Assert.Equal(tank, Assert.Single(corrected, t => t.Type == EquipmentType.MainBattleTanks));
         var delivered = Issue(lift with { Freight = null, CargoLossShare = .25 }, Kit(held));
         var landing = Assert.Single(delivered, t => t.Type == EquipmentType.MainBattleTanks);
         Assert.Equal(15, landing.Assigned);

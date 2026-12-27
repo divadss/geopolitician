@@ -195,7 +195,10 @@ internal sealed partial class FieldOperations
             });
             if (g.SuppressedUntil >= date) suppressed += people;
             if (DeploymentLogistics.IsAway(g)) away += people;
-            units.Add(new(id, g.Id, people, 0, arrival, g.Mission?.Lift?.Mode ?? "land", 0, induction));
+            var mode = g.Mission?.Lift?.Mode ?? "land";
+            units.Add(last is { Incoming: 0, Days: 0 } && last.Present == people && last.Arrived == arrival &&
+                last.Mode == mode && last.Integrating == induction
+                ? last : new(id, g.Id, people, 0, arrival, mode, 0, induction));
         }
         var share = Unit(member.AllocatedShare);
         var main = force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Main == true;
@@ -279,9 +282,19 @@ internal sealed partial class FieldOperations
                 var available = Math.Min(capacity, (int)Math.Round((delivered - stored - down) * release *
                     (.94 + .06 * veteran)));
                 g.Trained -= available * crew;
-                lots.Add(new(id, u.Id, role, grade, available, amount - delivered, delivered - available,
-                    crew, heavy ? tech.Power * (.86 + .14 * modern) : tech.Power, tech.Age, tech.Imported, order)
-                { Arrived = inbound, Stored = stored, Unserviceable = down });
+                var power = heavy ? tech.Power * (.86 + .14 * modern) : tech.Power;
+                var transit = amount - delivered;
+                var reserve = delivered - available;
+                // The lookup already matched owner, unit, role, grade and order.
+                // Carry the immutable lot forward only if every balance still agrees.
+                if (previous != null && previous.Ready == available && previous.Transit == transit &&
+                    previous.Reserve == reserve && previous.Crew == crew && previous.Power == power &&
+                    previous.Age == tech.Age && previous.ImportShare == tech.Imported &&
+                    previous.Arrived == inbound && previous.Stored == stored && previous.Unserviceable == down)
+                    lots.Add(previous);
+                else
+                    lots.Add(new(id, u.Id, role, grade, available, transit, reserve, crew, power, tech.Age, tech.Imported, order)
+                    { Arrived = inbound, Stored = stored, Unserviceable = down });
             }
         }
 
