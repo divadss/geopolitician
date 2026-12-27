@@ -176,7 +176,7 @@ public sealed partial class WorldIntegrationTests
             EquipmentPurchases: [purchase]);
         var day = new MovementDay(Scenario, new([force], []), new Dictionary<string, CountryState>(), FieldDate, null, null)
         {
-            Fronts = new[] { "front", "second" }.ToLookup(b => b, _ => (country, ConflictSide.A, 0))
+            Fronts = new[] { march.Mission!.BattleId, "second" }.ToLookup(b => b, _ => (country, ConflictSide.A, 0))
         };
         var allocated = new[] { new BattleParticipation(country, ConflictSide.A, .75, 80, 80) }.ToLookup(_ => "second");
         var inventory = new Dictionary<string, EquipmentInventoryEntry[]>();
