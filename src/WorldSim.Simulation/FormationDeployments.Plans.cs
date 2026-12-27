@@ -50,7 +50,7 @@ internal sealed partial class FormationDeployments
             if (seen.TryAdd(key, i)) continue;
             var index = seen[key];
             var prior = groups[index];
-            if (prior.Home != g.Home || prior.Mobility != g.Mobility || prior.ServiceType != g.ServiceType) continue;
+            if (!ArmyFormationOperations.Compatible(prior, g)) continue;
             groups[index] = ArmyFormationOperations.Combine(prior, g);
             (removed ??= []).Add(i);
             changed = true;

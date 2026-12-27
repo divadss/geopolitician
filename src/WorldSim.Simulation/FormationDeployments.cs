@@ -465,14 +465,15 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 for (int i = 0; i < groups.Count; i++) parents.TryAdd(groups[i].Id, i);
             }
             var parent = parents.TryGetValue(parentId, out var parentIndex) ? groups[parentIndex] : null;
-            if (parent is null || parent.Home != detachment.Home)
+            // An old order can outlive a reorganisation of the parent. Release
+            // these troops at home without changing their service or equipment.
+            if (parent is null || parentIndex == index || !ArmyFormationOperations.Compatible(parent, detachment))
             {
                 groups[index] = detachment with { DetachmentOf = null };
                 changed = true;
                 continue;
             }
-            if (parent.RegionId != detachment.RegionId || parent.Movement is not null || parent.Mission is not null ||
-                parent.Branch != detachment.Branch || parent.Mobility.GetValueOrDefault() != detachment.Mobility.GetValueOrDefault())
+            if (parent.RegionId != detachment.RegionId || parent.Movement is not null || parent.Mission is not null)
                 continue;
             groups[parentIndex] = ArmyFormationOperations.Combine(parent, detachment);
             (merged ??= []).Add(index);

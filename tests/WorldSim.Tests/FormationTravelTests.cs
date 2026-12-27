@@ -906,6 +906,38 @@ public sealed class FormationTravelTests
     }
 
     [Theory]
+    [InlineData("ARV", "ARV-02")]
+    [InlineData("LYD", "LYD-01")]
+    public void ReturningDetachmentsKeepTheirServiceAndEquipmentAfterReorganisation(string country, string home)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var date = world.Date.AddDays(1);
+        var parent = new ArmyFormation("home", home, MilitaryBranch.Land, 100) { Establishment = 120 };
+        var returning = parent with { Id = "ordinary", DetachmentOf = parent.Id, Personnel = 15, Establishment = 20 };
+        var reserve = returning with { Id = "reserve", ServiceType = "Reserve" };
+        var regular = returning with { Id = "professional", ServiceType = "Professional" };
+        var mechanized = returning with { Id = "armour", Mobility = GroundMobility.Mechanized };
+        var crew = returning with { Id = "crew", EquipmentPurchaseId = Guid.Parse("4791dc68-8288-4efb-9057-e911bb61134e") };
+        var force = world.Security!.Defense.Single(f => f.CountryId == country);
+        force = force with
+        {
+            Composition = force.Composition! with { Formations = [parent, returning, reserve, regular, mechanized, crew] }
+        };
+        var security = world.Security with { Defense = [force], Disputes = [] };
+        var day = new MovementDay(_scenario, security, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var result = new FormationDeployments(_scenario, new FormationNetwork([])).Advance(force, security, [], true, date,
+            events, day, null);
+        var roster = ArmyFormations.For(result.Composition!);
+        Assert.Equal(175, roster.Sum(g => g.Personnel));
+        Assert.Equal(220, roster.Sum(g => g.Establishment));
+        Assert.Equal(parent with { Personnel = 115, Establishment = 140 }, Assert.Single(roster, g => g.Id == parent.Id));
+        foreach (var group in new[] { reserve, regular, mechanized, crew })
+            Assert.Contains(group with { DetachmentOf = null }, roster);
+        Assert.Single(events, e => e.Type == "army_formations_merged");
+    }
+
+    [Theory]
     [InlineData(true, false, false)]
     [InlineData(false, true, true)]
     public void RebasingAircraftRequiresAirRightsRegardlessOfLandRights(bool land, bool air, bool arrives)

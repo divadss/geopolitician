@@ -58,8 +58,7 @@ internal static class ArmyFormationOperations
     {
         var partner = groups.FirstOrDefault(item => item.Id == partnerId);
         if (partner is not { Personnel: > 0, Movement: null, Mission: null, EquipmentPurchaseId: null, DetachmentOf: null } ||
-            partner.Id == formation.Id || partner.RegionId != formation.RegionId || partner.Home != formation.Home ||
-            partner.Branch != formation.Branch || partner.Mobility != formation.Mobility || partner.ServiceType != formation.ServiceType ||
+            partner.Id == formation.Id || partner.RegionId != formation.RegionId || !Compatible(partner, formation) ||
             formation.EquipmentPurchaseId is not null || formation.DetachmentOf is not null ||
             groups.Any(item => item.DetachmentOf == partner.Id || item.DetachmentOf == formation.Id))
             throw new InvalidOperationException("Choose two compatible formations at the same station with no active detachments.");
@@ -67,6 +66,12 @@ internal static class ArmyFormationOperations
         return new(groups.Remove(partner).Replace(formation, merged), "army_merged", "Formations merged",
             "Both personnel rosters are recorded under one formation.");
     }
+
+    // Combining two rosters keeps the first one's classification. In particular,
+    // an unspecified standing unit uses national training, not professional quality.
+    internal static bool Compatible(ArmyFormation first, ArmyFormation second) =>
+        first.Home == second.Home && first.Branch == second.Branch && first.Mobility == second.Mobility &&
+        first.ServiceType == second.ServiceType && first.EquipmentPurchaseId == second.EquipmentPurchaseId;
 
     internal static DateOnly RecoveryUntil(ArmyFormation group, DateOnly date)
     {
