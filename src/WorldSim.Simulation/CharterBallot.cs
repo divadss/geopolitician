@@ -122,7 +122,9 @@ internal static class CharterBallot
                 };
             }
             var winner = ranked[0];
-            var chamber = new AssemblyState(date, seats, executive ? null : state.Assembly?.Cabinet, Ballots: ballots, Chamber: "National Assembly");
+            var nominated = order.Charter?.Articles?.Ministry != null;
+            var chamber = new AssemblyState(date, seats, executive && !nominated ? null : state.Assembly?.Cabinet,
+                Ballots: ballots, Chamber: "National Assembly");
             if (provisional)
             {
                 // A separate presidential vote is valid. The disputed
@@ -134,6 +136,18 @@ internal static class CharterBallot
                     ConfidenceLostOn = state.Assembly?.ConfidenceLostOn,
                     Caretaker = state.Assembly?.Caretaker == true,
                     OutgoingSince = state.Assembly?.OutgoingSince
+                };
+            }
+            else if (nominated)
+            {
+                chamber = chamber with
+                {
+                    Caretaker = order.PartyTerms == 0 || state.Assembly?.Caretaker == true,
+                    OutgoingSince = state.Assembly?.OutgoingSince,
+                    Investiture = state.Assembly?.Investiture,
+                    UpperInvestiture = state.Assembly?.UpperInvestiture,
+                    Censure = order.Charter?.Articles?.Ministry?.AnnualCensure == true ? state.Assembly?.Censure : null,
+                    AppointedOn = state.Assembly?.AppointedOn
                 };
             }
             else if (!executive && order.Charter?.Representation?.Premier != null)
@@ -224,23 +238,32 @@ internal static class CharterBallot
         state = CivicContinuity.Review(state, definition, date, events);
         if (state.Assembly?.Formation?.Due == date)
             state = CabinetFormation.Advance(state, definition, date, seed, events);
-        if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
+        if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date &&
+            (pending.Presidential == null || order.Presidency?.Next != date))
         {
             var term = state.GovernmentTerm;
             state = AssemblyCalendar.Appoint(state, definition, date, events);
-            if (state.GovernmentTerm == term) return state;
-            AssemblyCalendar.AnnounceConfidence(state, definition, date, events);
-            var id = pending.Caretaker ? null : pending.Nominee.PartyId;
-            order = order with { GoverningParty = id, PartyTerms = order.GoverningParty == id ? order.PartyTerms + 1 : 1 };
-            state = state with
+            if (state.GovernmentTerm != term)
             {
-                NationalOffice = new(null, date, pending.Nominee.Party),
-                Institutions = state.Institutions! with { Government = order }
-            };
+                AssemblyCalendar.AnnounceConfidence(state, definition, date, events);
+                if (order.Charter?.Executive != ExecutiveModel.Presidential)
+                {
+                    var id = pending.Caretaker ? null : pending.Nominee.PartyId;
+                    order = order with { GoverningParty = id, PartyTerms = order.GoverningParty == id ? order.PartyTerms + 1 : 1 };
+                    state = state with
+                    {
+                        NationalOffice = new(null, date, pending.Nominee.Party),
+                        Institutions = state.Institutions! with { Government = order }
+                    };
+                }
+            }
         }
         var review = date == state.NextElection && state.ElectionCycle is not
             ({ RerunOrderedOn: not null } or { SuspendedOn: not null }) &&
             CivicContinuity.ReviewPoll(state, definition, date, seed);
-        return PremierCalendar.Advance(Hold(state, order, date, events, review), definition, date, events);
+        var elected = Hold(state, order, date, events, review);
+        return order.Charter?.Articles?.Ministry != null
+            ? PresidentialMinistry.Reconsider(state, elected, definition, date, events)
+            : PremierCalendar.Advance(elected, definition, date, events);
     }
 }

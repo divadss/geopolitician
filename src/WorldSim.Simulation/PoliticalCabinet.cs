@@ -18,6 +18,23 @@ internal sealed partial class PoliticalMonth
         return mediation < referral ? "Mediated" : "Returned";
     }
 
+    private ImmutableArray<Minister> ReplaceMinister(ImmutableArray<Minister> ministry, PowerBalance power)
+    {
+        if (ministry.IsDefaultOrEmpty) return ministry;
+        var index = 0;
+        for (var i = 1; i < ministry.Length; i++)
+            if (ministry[i].Integrity + ministry[i].Skill < ministry[index].Integrity + ministry[index].Skill)
+                index = i;
+        var outgoing = ministry[index];
+        var successor = Person(outgoing.Office + " replacement", outgoing: outgoing.Name);
+        return ministry.SetItem(index, outgoing with
+        {
+            Name = successor.Name,
+            Skill = Score(.7 * successor.Experience + .3 * power.Legitimacy),
+            Integrity = Score(86 - .45 * power.Patronage + 20 * (Draw("replacement integrity") - .5))
+        });
+    }
+
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
         var ministers = Appoint(parties, power, update);

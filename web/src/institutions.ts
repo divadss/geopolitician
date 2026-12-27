@@ -38,6 +38,11 @@ export interface ConstitutionalComparison {
   left: ConstitutionalSummary; right: ConstitutionalSummary
 }
 
+interface Investiture {
+  on: string; rule: string; secondBallot: boolean
+  votes: { total: number; yes: number; no: number; abstain: number; absent: number }
+}
+
 export interface ConstitutionalReport {
   summary: ConstitutionalSummary
   procedure: {
@@ -45,10 +50,17 @@ export interface ConstitutionalReport {
     earlyVote?: string | null; electionDays?: number | null
     limits?: {
       firstMonths: number; lastMonths: number; overlap: boolean; retainCalendar: boolean; oncePerYear: boolean
+      formationException: boolean
     } | null
     formation?: {
       attempts: number; intervalDays: number; ranked: boolean; minimumDays: number; minimumMonths: number
       mandatory: boolean; independentCaretaker: boolean; ordinaryWindow: number; overrideInterval: boolean
+    } | null
+    ministry?: {
+      censure: string; nominationDays: number; dismissible: boolean; onPresidency: boolean
+      onLegislature: boolean; majorityNominee: boolean; protectedMonths: number; retryMonths: number
+      refusals: number; appointOnRefusal: boolean; chambers: string; dissolveDays: number
+      eitherMayCensure: boolean; repeatDissolution: boolean; annualCensure: boolean; actingOnRefusal: boolean
     } | null
     impeachment: boolean; appropriationMonths: number | null; indirectYears: number
     emergencyTerm: number; renewals: number; deployment: string; reviewMonths: number
@@ -60,9 +72,15 @@ export interface ConstitutionalReport {
   mandatoryBallot: boolean; excluded: number; oligarchic: boolean; districts: number; constituent: boolean
   formation?: { rejections: number; firstRejection: string | null; due: string } | null
   ordinaryPoll?: string | null
-  investiture?: {
-    on: string; rule: string; secondBallot: boolean
-    votes: { total: number; yes: number; no: number; abstain: number; absent: number }
+  investiture?: Investiture | null
+  upperInvestiture?: Investiture | null
+  nomination?: {
+    requested: string; due: string; party: string; refusals: number; substitute: boolean
+  } | null
+  censure?: {
+    on: string; rule: string; total: number; yes: number; required: number; outcome: string
+    upperTotal?: number | null; upperYes?: number | null; upperRequired?: number | null
+    publicSupport?: number | null; upperOnly: boolean
   } | null
   premier?: {
     formationDays: number; stage: 'Poll' | 'Runoff' | 'Formation' | null; due: string | null

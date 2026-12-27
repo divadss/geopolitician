@@ -258,6 +258,10 @@ internal static partial class RegimeCalendar
                                 Investiture = null,
                                 Formation = null,
                                 EarlyVote = null,
+                                Censure = null,
+                                UpperInvestiture = null,
+                                PriorCensure = false,
+                                AppointedOn = null,
                                 Confidence = null
                             } : null
                         };
@@ -586,6 +590,10 @@ internal static partial class RegimeCalendar
                     PresidentialResult = null,
                     Investiture = null,
                     EarlyVote = null,
+                    Censure = null,
+                    UpperInvestiture = null,
+                    PriorCensure = false,
+                    AppointedOn = null,
                     Formation = null,
                     Confidence = null,
                     ConfidenceLostOn = null,
@@ -652,6 +660,10 @@ internal static partial class RegimeCalendar
                     PresidentialResult = null,
                     Investiture = null,
                     EarlyVote = null,
+                    Censure = null,
+                    UpperInvestiture = null,
+                    PriorCensure = false,
+                    AppointedOn = null,
                     Formation = null,
                     ConfidenceLostOn = null,
                     Provisional = false,

@@ -121,6 +121,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        Articles?.Ministry?.Validate(id, this);
         if (Articles is { EarlyVote: not null } or { Limits: not null } or { Dissolution: DissolutionRule.CabinetAdvice } &&
             (Executive is not (ExecutiveModel.Parliamentary or ExecutiveModel.Dual) ||
                 Articles.Dissolution == DissolutionRule.Fixed))
@@ -128,7 +129,8 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         if (Articles is { Formation: not null } &&
                 (Executive is not (ExecutiveModel.Parliamentary or ExecutiveModel.Dual) ||
                 Articles.Dissolution == DissolutionRule.Fixed || Representation?.Premier != null) ||
-            Articles is { Dissolution: DissolutionRule.FailedFormation, Formation: null })
+            Articles is { Dissolution: DissolutionRule.FailedFormation, Formation: null }
+                && Articles.Ministry is not { Refusals: > 0 })
             throw new InvalidDataException($"Invalid formation procedure in {id}.");
         if (Articles is { WarChamber: not WarChamber.Assembly } && Representation is not { Upper: > 0 })
             throw new InvalidDataException($"Missing upper chamber for war approval in {id}.");

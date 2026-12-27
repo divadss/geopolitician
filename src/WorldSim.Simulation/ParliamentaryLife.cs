@@ -7,7 +7,8 @@ internal sealed partial class PoliticalMonth
 {
     private IReadOnlyDictionary<string, int>? RenewUpper(ImmutableArray<PoliticalParty> parties)
     {
-        if (system.UpperSeats == 0 || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 })
+        if (system.UpperSeats == 0 || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 } &&
+            state.Assembly?.Pending?.Presidential == null)
             return null;
         if (!parties.Any(p => p.Admitted)) return prior?.Senate?.Values.Sum() == system.UpperSeats ? prior.Senate : null;
         var replacement = state.Institutions?.Government is { NewConstitution: true };
@@ -122,6 +123,9 @@ internal sealed partial class PoliticalMonth
     {
         var a = state.Assembly;
         if (a?.Premier != null || a?.Nomination != null || a?.Formation != null) return a;
+        if (prior != null && a != null &&
+            state.Institutions?.Government?.Charter?.Articles?.Ministry is { } ministry)
+            return PresidentialMinistry.Review(state, country, a, prior, parties, ministry, date, seed, events, out callEarly);
         if (a is { Caretaker: true, Pending: null, Provisional: false } && prior != null)
         {
             if (CaretakerMandate.Supported(a, date)) return a;

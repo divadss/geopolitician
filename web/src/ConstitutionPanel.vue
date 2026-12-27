@@ -7,6 +7,7 @@ import { t } from './observer/locale'
 import { points, relationship, structure, translated, type ConstitutionalReport } from './institutions'
 import * as law from './constitutional-labels'
 import PowerDiagram from './PowerDiagram.vue'
+import MinistryArticles from './MinistryArticles.vue'
 
 const props = defineProps<{ report: ConstitutionalReport; countries: Country[] }>()
 const s = computed(() => props.report.summary)
@@ -56,6 +57,10 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
     <p v-if="s.emergency && e" class="warning">{{ t('State of emergency') }} · {{ translated(e.cause, law.emergency) }}</p>
     <p v-if="hearing" class="warning">
       {{ t('Government formation in progress') }} · {{ t('Next review') }} {{ t(hearing.due) }}
+    </p>
+    <p v-if="report.nomination" class="warning">
+      {{ t(report.nomination.substitute ? 'Successor approved' : 'Cabinet nomination') }} · {{ t(report.nomination.party) }}<br>
+      {{ t('Next review') }} {{ t(report.nomination.due) }}
     </p>
     <p v-if="report.constituent" class="warning">{{ t('Constituent assembly') }}</p>
     <div v-if="blocs.length && s.chamber" class="balance">
@@ -168,7 +173,8 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
         <div><dt>{{ t('Assent to laws') }}</dt><dd>{{ translated(p.assent, law.assent) }}</dd></div>
         <div>
           <dt>{{ t(p.earlyVote ? 'Dissolution by the executive' : 'Dissolution of parliament') }}</dt>
-          <dd>{{ translated(p.dissolution, law.dissolution) }}</dd>
+          <dd>{{ p.dissolution === 'FailedConfidence' && p.ministry?.refusals
+            ? t('After loss of confidence or rejected nominations') : translated(p.dissolution, law.dissolution) }}</dd>
         </div>
         <div v-if="p.earlyVote">
           <dt>{{ t('Parliamentary vote on early elections') }}</dt><dd>{{ translated(p.earlyVote, law.earlyVote) }}</dd>
@@ -194,7 +200,8 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
           <dt>{{ t('Minimum interval') }}</dt><dd>{{ months(p.dissolutionInterval) }}</dd>
         </div>
         <div v-if="limits?.firstMonths">
-          <dt>{{ t('Protection after a regular election') }}</dt><dd>{{ months(limits.firstMonths) }}</dd>
+          <dt>{{ t(limits.retainCalendar ? 'Protection after a regular election' : 'Protection after a legislative election') }}</dt>
+          <dd>{{ months(limits.firstMonths) }}<template v-if="limits.formationException"><br>{{ t('Except after failed nominations') }}</template></dd>
         </div>
         <div v-if="limits?.lastMonths">
           <dt>{{ t('Protection before the presidential term ends') }}</dt>
@@ -207,7 +214,8 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
           <dt>{{ t('Ordinary election date') }}</dt>
           <dd>{{ report.ordinaryPoll ? t(report.ordinaryPoll) : t('Unaffected by early elections') }}</dd>
         </div>
-        <div v-if="report.confidence">
+        <MinistryArticles v-if="p.ministry" :report="report" />
+        <div v-else-if="report.confidence">
           <dt>{{ t('Taking office') }}</dt>
           <dd>{{ translated(p.investiture, law.investiture) }}</dd>
         </div>
@@ -245,10 +253,10 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
             <template v-if="ballot.votes.absent"> · {{ t('Absent') }} {{ ballot.votes.absent }}</template>
           </dd>
         </div>
-        <div v-if="report.confidence && p.negativeConfidence">
+        <div v-if="report.confidence && !p.ministry && p.negativeConfidence">
           <dt>{{ t('Motion of no confidence') }}</dt><dd>{{ t('Majority of all members') }}</dd>
         </div>
-        <div v-if="report.confidence"><dt>{{ t('Constructive vote of no confidence') }}</dt><dd>{{ yes(p.constructive) }}</dd></div>
+        <div v-if="report.confidence && !p.ministry"><dt>{{ t('Constructive vote of no confidence') }}</dt><dd>{{ yes(p.constructive) }}</dd></div>
         <div><dt>{{ t('Impeachment') }}</dt><dd>{{ yes(p.impeachment) }}</dd></div>
         <div v-if="p.appropriationMonths != null"><dt>{{ t('Temporary budget limit') }}</dt><dd>{{ months(p.appropriationMonths) }}</dd></div>
         <div v-if="p.guardianReview"><dt>{{ t('Religious review of candidates and laws') }}</dt><dd>{{ yes(true) }}</dd></div>

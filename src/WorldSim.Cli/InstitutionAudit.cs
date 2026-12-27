@@ -8,6 +8,10 @@ internal sealed class InstitutionAudit
 {
     private readonly CabinetLedger ledger = new();
     private readonly Dictionary<string, int> ballots = new();
+    private readonly Dictionary<string, int> delays = new();
+    private readonly Dictionary<string, int> appointments = new();
+    private readonly Dictionary<string, int> refusals = new();
+    private readonly Dictionary<string, DateOnly> caretakerSince = new();
     private readonly Dictionary<string, DateOnly> formed = new();
     private readonly List<int> cabinets = [];
     private readonly List<int> negotiations = [];
@@ -52,6 +56,11 @@ internal sealed class InstitutionAudit
                 case "general_election":
                 case "early_election_called":
                 case "cabinet_formed":
+                case "cabinet_nomination":
+                case "cabinet_dismissal":
+                case "cabinet_resignation":
+                case "cabinet_censure":
+                case "cabinet_formation_failed":
                 case "confidence_agreement":
                 case "premier_election":
                 case "executive_election":
@@ -65,9 +74,12 @@ internal sealed class InstitutionAudit
                     break;
             }
             if (e.Type == "revolution") revolutions.Add((e.CountryId, e.Date));
+            if (e.Type == "cabinet_formation_failed") Increment(refusals, e.CountryId);
             if (e.Type != "cabinet_formed") continue;
             var government = world.Countries.FirstOrDefault(c => c.Id == e.CountryId);
             if (government?.Assembly is not { } chamber) continue;
+            if (government.Institutions?.Government?.Charter?.Articles?.Ministry != null &&
+                chamber.AppointedOn == e.Date) Increment(appointments, e.CountryId);
             if (formed.TryGetValue(e.CountryId, out var start)) cabinets.Add(e.Date.DayNumber - start.DayNumber);
             formed[e.CountryId] = e.Date;
             lastTerm[e.CountryId] = government.GovernmentTerm;
@@ -85,6 +97,13 @@ internal sealed class InstitutionAudit
         {
             if (c.Institutions?.Government is not { } g || !c.Institutions.HasState) continue;
             previous.Add(c.Id);
+            if (!g.Suspended && g.Level != RegimeState.Closed && c.Assembly is { Caretaker: true } outgoing)
+            {
+                if (!caretakerSince.TryGetValue(c.Id, out var interim))
+                    caretakerSince[c.Id] = interim = outgoing.OutgoingSince ?? outgoing.ConfidenceLostOn ?? world.Date;
+                if (world.Date.DayNumber - interim.DayNumber >= 180) Increment(delays, c.Id);
+            }
+            else caretakerSince.Remove(c.Id);
             // Do not attribute a coup, loss of a legislature or a change of
             // constitution to a cabinet appointed years earlier.
             if (formed.TryGetValue(c.Id, out var start) &&
@@ -95,6 +114,7 @@ internal sealed class InstitutionAudit
             }
             Observe(c, g, world.Date);
         }
+        foreach (var id in caretakerSince.Keys.Where(id => !previous.Contains(id)).ToArray()) caretakerSince.Remove(id);
         foreach (var id in formed.Keys.Where(id => !previous.Contains(id)).ToArray())
         {
             formed.Remove(id);
@@ -208,6 +228,7 @@ internal sealed class InstitutionAudit
             on = world.Date,
             ballots,
             cabinetYear = ledger.Report(),
+            formation = new { presidentialAppointments = appointments, failedVotes = refusals, monthsBeyond180Days = delays },
             exposures,
             interventions = new { months = interventionMonths, attempts, transfers = takeovers },
             priorAttempts = new { months = priorMonths, attempts = priorAttempts, transfers = priorTakeovers },

@@ -28,7 +28,8 @@ internal sealed class CabinetLedger
         {
             var changed = e is { Type: "political_change", Title: "Coalition exit" or "National unity" };
             var election = e.Type is "general_election" or "constitutional_poll";
-            var resignation = e.Type is "early_election_called" or "government_lost_confidence" or "cabinet_formation_failed";
+            var resignation = e.Type is "early_election_called" or "government_lost_confidence" or
+                "cabinet_formation_failed" or "cabinet_nomination" or "cabinet_dismissal" or "cabinet_resignation";
             if (!changed && !election && !resignation && e.Type is not ("cabinet_formed" or "premier_election"))
                 continue;
             var government = world.Countries.FirstOrDefault(c => c.Id == e.CountryId);
@@ -55,7 +56,8 @@ internal sealed class CabinetLedger
                 // A formal loss of confidence is a new caretaker mandate.
                 // Mere continuations are classified by their actual length
                 // after the full series is available, even across New Year.
-                Continuation = outgoing && (election || e.Type == "early_election_called" && house.ConfidenceLostOn != e.Date)
+                Continuation = outgoing && (election || e.Type is "early_election_called" or "cabinet_nomination" &&
+                    house.ConfidenceLostOn != e.Date)
             });
         }
     }

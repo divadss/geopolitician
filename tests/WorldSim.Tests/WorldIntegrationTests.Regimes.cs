@@ -171,7 +171,12 @@ public sealed partial class WorldIntegrationTests
             g.History.Any(h => h.Reason == "Military defections"));
         var model = RegimeCountry("CZE");
         var stable = WithOrder(model, order with { Level = Liberal, Authority = Civil, ArmyLoyalty = 90, Resilience = 96 });
-        var early = Enumerable.Range(1, 40).Select(i => ReviewOrder(stable, new(Army: false), i))
+        // A strike alone cannot replace a required parliamentary vote.
+        Assert.DoesNotContain(Enumerable.Range(1, 40).Select(i => ReviewOrder(stable, new(Army: false), i)),
+            x => x.Institutions!.Government!.History.Any(h => h.Reason == "Early elections after protests"));
+        var discretionary = (order.Charter! with { Articles = new(Dissolution: DissolutionRule.Discretionary) });
+        var authorized = WithOrder(stable, stable.Institutions!.Government! with { Charter = discretionary });
+        var early = Enumerable.Range(1, 40).Select(i => ReviewOrder(authorized, new(Army: false), i))
             .First(x => x.Institutions!.Government!.History.Any(h => h.Reason == "Early elections after protests"));
         Assert.Equal(early.Institutions!.Government!.Reviewed.AddMonths(3), early.NextElection);
         Assert.False(early.Institutions.Government.Suspended);

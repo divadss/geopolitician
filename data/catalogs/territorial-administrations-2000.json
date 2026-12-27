@@ -145,7 +145,7 @@
             "new": { "name": "New Party" }, "other": { "name": "Other parties and independents", "unaffiliated": true }
           },
           "opening": {
-            "date": "1998-12-05", "size": 225, "seats": { "kmt": 123, "dpp": 70, "new": 11, "other": 21 },
+            "date": "1998-12-05", "size": 225, "seats": { "kmt": 123, "dpp": 70, "new": 11, "other": 21 }, "cabinet": ["kmt"],
             "source": "https://vote.nccu.edu.tw/cec/B1998006.PDF"
           },
           "results": {}

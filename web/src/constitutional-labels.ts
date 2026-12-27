@@ -13,6 +13,16 @@ export const investiture: Record<string, string> = {
   SecondBallot: 'Absolute majority, then a simple majority in a second ballot',
   TwoFifths: 'Majority present and at least two fifths of all members',
 }
+export const censure: Record<string, string> = {
+  None: 'No parliamentary dismissal', Majority: 'Majority of all members',
+  Minister: 'Majority to remove one minister', TwoThirds: 'Two thirds of all members',
+  ConstructiveTwoThirds: 'Two thirds and a named successor party',
+  Repeat: 'Second majority within three months', Referral: 'Reconsideration and possible referendum',
+}
+export const censureOutcome: Record<string, string> = {
+  Defeated: 'Motion rejected', Referred: 'Referred back to parliament', Dismissed: 'Cabinet dismissed',
+  Replacement: 'Successor approved', Dissolved: 'Early elections called', MinisterRemoved: 'Minister removed',
+}
 export const dissolution: Record<string, string> = {
   Fixed: 'Fixed parliamentary term', FailedConfidence: 'Only after loss of confidence',
   Discretionary: 'At the discretion of the head of state',

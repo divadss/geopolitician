@@ -4482,6 +4482,51 @@ test('distinguishes a chamber vote from executive dissolution at narrow widths',
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
+test('reports presidential appointments and independent chamber powers without personal names', async ({ request }) => {
+  const panel = async id => {
+    const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&layers=0&territory=' + id + '&panel=politics')
+    expect(response.ok()).toBeTruthy()
+    const c = (await response.json()).countries.find(item => item.id === id)
+    return c.institutions.constitution
+  }
+  const russian = await panel('RUS')
+  expect(russian.procedure.ministry).toMatchObject({ censure: 'Repeat', refusals: 3, appointOnRefusal: true })
+  expect(JSON.stringify(russian)).not.toMatch(/putin|yeltsin|vladimir|boris/i)
+  expect(russian.nomination ?? null).toBeNull()
+  expect(russian.censure ?? null).toBeNull()
+  const belarus = await panel('BLR')
+  expect(belarus.procedure.ministry).toMatchObject({ actingOnRefusal: true, refusals: 2, protectedMonths: 12 })
+  expect(belarus.procedure.limits).toMatchObject({ firstMonths: 12, formationException: false })
+  expect(russian.procedure.limits.formationException).toBe(true)
+  expect((await panel('TGO')).procedure.ministry.censure).toBe('ConstructiveTwoThirds')
+  expect((await panel('NAM')).procedure.ministry.censure).toBe('Minister')
+  expect((await panel('KAZ')).procedure.ministry.chambers).toBe('Both')
+  const haiti = await panel('HTI')
+  expect(haiti.procedure.ministry).toMatchObject({ chambers: 'Both', eitherMayCensure: true })
+  expect(haiti.summary.chamber.vacant).toBe(83)
+  expect(haiti.investiture ?? null).toBeNull()
+  expect(haiti.upperInvestiture ?? null).toBeNull()
+})
+
+test('reads a presidential cabinet procedure at narrow widths', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await useBasemapOnly(page)
+  await page.goto('/')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  await country.selectOption('RUS')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Political profile' })
+  await panel.getByText('Succession and constitutional rules').press('Enter')
+  await expect(panel.getByText('Second majority within three months')).toBeVisible()
+  await expect(panel.getByText('Except after failed nominations', { exact: false })).toBeVisible()
+  await expect(panel.getByText('Rejections before an early election')).toBeVisible()
+  await expect(panel.getByText('Appointment before early elections', { exact: false })).toBeVisible()
+  await expect(panel.getByText('Cabinet nomination', { exact: true })).toBeVisible()
+  await expectNoDataSources(panel)
+  await expect(panel).not.toContainText(/putin|yeltsin|vladimir|boris/i)
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('reports formation deadlines and protected terms under the current charter', async ({ request }) => {
   const panel = async id => {
     const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&layers=0&territory=' + id + '&panel=politics')

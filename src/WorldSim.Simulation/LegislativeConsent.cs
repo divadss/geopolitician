@@ -49,7 +49,8 @@ internal static class LegislativeConsent
         if (procedure.Limits is { } limits)
         {
             if (limits.OncePerYear && last?.Year == on.Year ||
-                limits.FirstMonths > 0 && !formation && chamber.Election != early &&
+                limits.FirstMonths > 0 && (!formation || !limits.FormationException) &&
+                (!limits.RetainCalendar || chamber.Election != early) &&
                 chamber.Election > on.AddMonths(-limits.FirstMonths)) return false;
             if (limits.LastMonths > 0)
             {
@@ -75,7 +76,12 @@ internal static class LegislativeConsent
         bool cabinet = false)
     {
         if (emergency || c.Assembly?.EarlyVote?.On == on || !Open(c, on)) return false;
-        return c.Institutions?.Government?.Charter?.Procedure.Dissolution switch
+        var procedure = c.Institutions?.Government?.Charter?.Procedure;
+        if (failed && procedure?.Ministry is { DissolveDays: > 0 } limit &&
+            (c.Assembly?.Censure is not { Approved: true } vote || vote.On > on ||
+             on.DayNumber - vote.On.DayNumber > limit.DissolveDays))
+            return false;
+        return procedure?.Dissolution switch
         {
             DissolutionRule.FailedFormation => false,
             DissolutionRule.FailedConfidence => failed,
@@ -83,6 +89,11 @@ internal static class LegislativeConsent
             _ => true
         };
     }
+
+    internal static bool AfterPresidentialRefusals(CountryState c, DateOnly on, int count) =>
+        c.Assembly is { Caretaker: true } &&
+        c.Institutions?.Government?.Charter?.Articles?.Ministry is { Refusals: > 0 } law &&
+        count >= law.Refusals && Open(c, on, formation: true);
 
     internal static bool AfterRejections(CountryState c, DateOnly on, FormationLaw law) =>
         c.Assembly is { Caretaker: true, Formation: not null } &&
