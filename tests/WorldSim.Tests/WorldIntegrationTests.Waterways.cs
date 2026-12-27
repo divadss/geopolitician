@@ -153,6 +153,16 @@ public sealed partial class WorldIntegrationTests
         Assert.True(light < heavy);
         Assert.Equal(heavy, router.Route(large)!.Days);
         Assert.Equal(light, router.Route(small)!.Days);
+        // An assault may enter the region without obtaining permission to use its quay.
+        var permitted = true;
+        var assault = new MarchRouter(routes, owners, day, goal, r => r != goal || permitted, true);
+        Assert.Equal(light, assault.Route(small)!.Days);
+        permitted = false;
+        assault.Changed(goal);
+        Assert.Equal(heavy, assault.Route(small)!.Days);
+        permitted = true;
+        assault.Changed(goal);
+        Assert.Equal(light, assault.Route(small)!.Days);
         Assert.True(day.Marches!.Barge(goal, origin, 1e9, true) > 0);
         Assert.Equal(heavy, router.Route(small)!.Days);
         Assert.Equal(Fresh().Route(small)!.Days, router.Route(small)!.Days);

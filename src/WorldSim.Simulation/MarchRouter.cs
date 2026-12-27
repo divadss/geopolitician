@@ -13,7 +13,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         internal ArmyFormation Unit = unit;
         internal MarchField? Field;
         internal readonly Dictionary<int, FormationRoute?> Paths = [];
-        internal readonly Dictionary<(int From, int To), JourneyLeg> Crossings = [];
+        internal readonly Dictionary<(int From, int To), (JourneyLeg Land, JourneyLeg Best)> Crossings = [];
         internal long RiverRevision;
         internal readonly List<int> ChangedEndpoints = [];
         internal readonly List<int> Stale = [];
@@ -53,9 +53,9 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
                 var from = map.Names[edge.From];
                 var to = map.Names[edge.To];
                 if (profile.Unit.Personnel == unit.Personnel && !day.Marches!.ChangedSince(from, to, profile.RiverRevision)) continue;
-                var next = day.Marches!.PreferRiver(unit, from, to, legs[(edge.From, edge.To, mode)].Leg!.Value);
-                if (next == prior) continue;
-                profile.Crossings[edge] = next;
+                var next = day.Marches!.PreferRiver(unit, from, to, prior.Land);
+                if (next == prior.Best) continue;
+                profile.Crossings[edge] = (prior.Land, next);
                 if (!dirty.Contains(edge.To)) dirty.Add(edge.To);
             }
             profile.Unit = unit;
@@ -69,7 +69,7 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         profile.RiverRevision = revision;
         return profile;
     }
-    private readonly Dictionary<(int, int, GroundMobility), (JourneyLeg? Leg, bool River)> legs = new();
+
     private Dictionary<int, int[]>? customGraph;
     private readonly FormationRoutes.Graph map = routes.Network;
     private Dictionary<string, HashSet<string>?>? corridors;
@@ -101,24 +101,20 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
 
     private JourneyLeg? Leg(ArmyFormation group, int source, int destination)
     {
-        var mode = group.Mobility ?? GroundMobility.Infantry;
-        var key = (source, destination, mode);
-        if (!legs.TryGetValue(key, out var value))
-        {
-            var from = map.Names[source];
-            var to = map.Names[destination];
-            if (Open(destination) && routes.Leg(group, source, destination, day.Date) is { } stage &&
-                openLeg?.Invoke(from, to, stage.Mode) != false)
-                value = (stage, stage.Mode is "Road" or "Rail" or "Foot" &&
-                    Waterways.Crossings.ContainsKey((from, to)) && transit(to) && transit(from));
-            legs[key] = value;
-        }
-        if (!value.River || day.Marches is not { } board) return value.Leg;
-        var crossings = profiles[mode].Crossings;
-        var edge = (key.Item1, key.Item2);
+        // The graph already shares the base cost. Only a river choice
+        // needs both the original and the load-dependent leg for repair.
+        if (!Open(destination) || routes.Leg(group, source, destination, day.Date) is not { } stage)
+            return null;
+        var from = map.Names[source];
+        var to = map.Names[destination];
+        if (openLeg?.Invoke(from, to, stage.Mode) == false) return null;
+        if (day.Marches is not { } board || stage.Mode is not ("Road" or "Rail" or "Foot") ||
+            !Waterways.Crossings.ContainsKey((from, to)) || !transit(to) || !transit(from)) return stage;
+        var crossings = profiles[group.Mobility ?? GroundMobility.Infantry].Crossings;
+        var edge = (source, destination);
         if (!crossings.TryGetValue(edge, out var crossing))
-            crossings[edge] = crossing = board.PreferRiver(group, map.Names[source], map.Names[destination], value.Leg!.Value);
-        return crossing;
+            crossings[edge] = crossing = (stage, board.PreferRiver(group, from, to, stage));
+        return crossing.Best;
     }
 
     private double Weight(ArmyFormation group, int from, int to)
@@ -153,7 +149,6 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
             diversions?.Clear();
             permitted.Clear();
             profiles.Clear();
-            legs.Clear();
             corridors?.Clear();
             return;
         }
