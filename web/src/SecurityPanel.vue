@@ -20,6 +20,7 @@ import FieldReport from './FieldReport.vue'
 import BattleFronts from './BattleFronts.vue'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
+import EquipmentIcon from './EquipmentIcon.vue'
 import MembershipTable from './MembershipTable.vue'
 import WarCoalitions from './WarCoalitions.vue'
 import TradePanel from './TradePanel.vue'
@@ -161,6 +162,14 @@ const fleet = computed(() => {
 const surfaceFleet = computed(() => fleet.value ? fleet.value.surfaceFleet : navy.value?.plan.surfaceFleet ?? null)
 const submarines = computed(() => fleet.value ? fleet.value.submarines : navy.value?.plan.submarines ?? null)
 const readyFleet = computed(() => profile.value?.fleetReadiness)
+const carrierIcon = computed(() => {
+  switch (readyFleet.value?.carrierType) {
+    case 'Light': return 'LightCarrier'
+    case 'Medium': return 'MediumCarrier'
+    case 'Heavy': return 'HeavyCarrier'
+    default: return 'AircraftCarriers'
+  }
+})
 const shipClasses = computed(() => ([
   ['Corvettes', 'corvettes'], ['Frigates', 'frigates'], ['Destroyers', 'destroyers'], ['Cruisers', 'cruisers'],
   ['Patrol craft', 'patrol'], ['Landing ships', 'landing'], ['Auxiliary ships', 'auxiliary'],
@@ -490,7 +499,7 @@ async function loadDay(date: string, continuous = false) {
                   :key="group.category + '/' + group.opposingCategory + '/' + group.type"
                 >
                   <th scope="row">
-                    {{ group.type ? equipmentTypeNames[group.type] : equipmentNames[group.category] }}
+                    <EquipmentIcon :kind="group.type ?? group.category" compact />{{ group.type ? equipmentTypeNames[group.type] : equipmentNames[group.category] }}
                     <template v-if="group.opposingCategory"> / {{ equipmentNames[group.opposingCategory] }}</template>
                   </th>
                   <td>
@@ -589,9 +598,11 @@ async function loadDay(date: string, continuous = false) {
         <dl>
           <div v-for="item in airDefenses" :key="item.region">
             <dt>{{ localPlace(item.region) }}</dt>
-            <dd v-if="item.systems > 0">{{ numbers.format(item.systems) }} air defense systems · {{ item.level }} / 100</dd>
+            <dd v-if="item.systems > 0">
+              <EquipmentIcon kind="AirDefense" compact />{{ numbers.format(item.systems) }} air defense systems · {{ item.level }} / 100
+            </dd>
             <dd v-if="item.missileDefenseSystems > 0">
-              {{ numbers.format(item.missileDefenseSystems) }} missile defense systems · {{ item.missileDefenseLevel }} / 100
+              <EquipmentIcon kind="MissileDefense" compact />{{ numbers.format(item.missileDefenseSystems) }} missile defense systems · {{ item.missileDefenseLevel }} / 100
             </dd>
           </div>
         </dl>
@@ -698,7 +709,9 @@ async function loadDay(date: string, continuous = false) {
         <section v-if="fieldInventory.length">
           <h3>Equipment losses and repairs</h3>
           <details v-for="row in fieldInventory" :key="row.category" class="security-relation">
-            <summary>{{ equipmentNames[row.category] }} · {{ numbers.format(row.destroyed + row.abandoned - row.replaced) }} {{ t('awaiting replacement') }}</summary>
+            <summary>
+              <EquipmentIcon :kind="row.category" compact />{{ equipmentNames[row.category] }} · {{ numbers.format(row.destroyed + row.abandoned - row.replaced) }} {{ t('awaiting replacement') }}
+            </summary>
             <dl>
               <div><dt>Destroyed</dt><dd>{{ numbers.format(row.destroyed) }}</dd></div>
               <div><dt>Abandoned</dt><dd>{{ numbers.format(row.abandoned) }}</dd></div>
@@ -746,8 +759,12 @@ async function loadDay(date: string, continuous = false) {
           <details v-if="readyFleet && (shipClasses.length || readyFleet.carriers)">
             <summary>Operational ships by class</summary>
             <dl>
-              <div v-for="[label, key] in shipClasses" :key="key"><dt>{{ label }}</dt><dd>{{ count(readyFleet[key]) }}</dd></div>
-              <div v-if="readyFleet.carriers"><dt>{{ readyFleet.carrierType }} aircraft carriers</dt><dd>{{ count(readyFleet.carriers) }}</dd></div>
+              <div v-for="[label, key] in shipClasses" :key="key">
+                <dt><EquipmentIcon :kind="key" compact />{{ label }}</dt><dd>{{ count(readyFleet[key]) }}</dd>
+              </div>
+              <div v-if="readyFleet.carriers">
+                <dt><EquipmentIcon :kind="carrierIcon" compact />{{ readyFleet.carrierType }} aircraft carriers</dt><dd>{{ count(readyFleet.carriers) }}</dd>
+              </div>
               <div v-if="readyFleet.deckCapacity"><dt>Fighter capacity at sea</dt><dd>{{ count(readyFleet.deckCapacity) }}</dd></div>
               <div v-if="readyFleet.mines"><dt>Mine hazard</dt><dd>{{ percent.format(readyFleet.mines) }}</dd></div>
               <div v-if="readyFleet.interdiction"><dt>Port capacity lost to raids</dt><dd>{{ percent.format(readyFleet.interdiction) }}</dd></div>
