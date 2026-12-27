@@ -264,6 +264,10 @@ internal static class ElectionCalendar
         }
 
         if (date != next || next == DateOnly.MaxValue) return state;
+        // A negotiated joint poll is decided once, at the monthly review,
+        // when the authorities know whether electoral access still exists.
+        if (law == null && cycle == null && definition.ExecutiveElectionLaw == null && state.ExecutiveCycle == null &&
+            state.Institutions?.Government?.Charter?.Representation?.ByAgreement == true) return state;
         var causeId = cycle?.RerunOrderedOn is { } annulled ? EventId(annulled, "poll_annulled", definition.Id) :
             cycle?.EarlyElectionCalledOn is { } called ? EventId(called, "early_election_called", definition.Id) : reformId;
 

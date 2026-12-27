@@ -115,7 +115,8 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
           <dd>{{ report.premier.first }}<template v-if="report.premier.second"> · {{ report.premier.second }}</template></dd>
         </div>
         <div v-if="report.mandate">
-          <dt>{{ t('Term of the head of state') }}</dt><dd>{{ durationLabel(report.mandate.years, 'year') }}</dd>
+          <dt>{{ t('Term of the head of state') }}</dt>
+          <dd>{{ report.mandate.years == null ? t('Until the next agreed election') : durationLabel(report.mandate.years, 'year') }}</dd>
         </div>
         <div v-if="report.mandate?.limit"><dt>{{ t('Term limit') }}</dt><dd>{{ report.mandate.limit }}</dd></div>
         <div v-if="report.mandate?.next && !s.suspended">

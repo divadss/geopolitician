@@ -15,7 +15,7 @@ internal sealed record CabinetNominationView(DateOnly Requested, DateOnly Due, s
 internal sealed record FormationView(int Rejections, DateOnly? FirstRejection, DateOnly Due);
 internal sealed record PremierView(int FormationDays, PremierStage? Stage, DateOnly? Due, string? First, string? Second);
 internal sealed record JointBallotView(int Terms, bool ConfidenceDissolves, string[] Nominees, LinkedResult? Result);
-internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acting, int Round = 0, int Votes = 0)
+internal sealed record HeadTerm(int? Years, int? Limit, DateOnly? Next, bool Acting, int Round = 0, int Votes = 0)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public JointBallotView? Joint { get; init; }
@@ -25,6 +25,9 @@ internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acti
         var g = c.Institutions?.Government;
         if (g is { Suspended: true } or { Level: RegimeState.Closed }) return null;
         static DateOnly? Scheduled(DateOnly day) => day == DateOnly.MaxValue ? null : day;
+        if (g?.NewConstitution != true && rules.Representation?.ByAgreement == true &&
+            definition.ElectionLaw == null && definition.ExecutiveElectionLaw == null)
+            return new(null, null, Scheduled(c.NextElection), g?.Presidency?.Acting == true);
         if (g?.Presidency is { } elected)
             return new(g.Elections?.HeadYears ?? g.Elections?.TermYears ?? 4,
                 g.UnlimitedTerms ? null : g.Elections?.TermLimit ?? 2, Scheduled(elected.Next), elected.Acting);

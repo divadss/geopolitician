@@ -87,7 +87,7 @@ export interface ConstitutionalReport {
     first: string | null; second: string | null
   } | null
   mandate?: {
-    years: number; limit: number | null; next: string | null; acting: boolean; round: number; votes: number
+    years: number | null; limit: number | null; next: string | null; acting: boolean; round: number; votes: number
     joint?: {
       terms: number; confidenceDissolves: boolean; nominees: string[]
       result?: { date: string; votes: number; total: number; candidates: number } | null

@@ -123,6 +123,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
             "Presidency decided by list votes",
         HeadSelection.Popular when Representation?.Presidency?.Mode == LinkedSelection.HouseNomination =>
             "Popular election after parliamentary nomination",
+        HeadSelection.Popular when Representation?.ByAgreement == true => "Concurrent elections by agreement",
         HeadSelection.Popular => "Direct presidential election",
         HeadSelection.Electors => "Electoral college",
         HeadSelection.Collective => "Collective presidency",

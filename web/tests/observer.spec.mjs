@@ -4607,6 +4607,14 @@ test('reports the two legislative routes to the presidency without naming a pers
     const c = (await response.json()).countries.find(item => item.id === id)
     return c.institutions.constitution
   }
+  const temporary = await panel('PSX')
+  expect(temporary.summary.succession).toBe('Concurrent elections by agreement')
+  expect(temporary.mandate.years ?? null).toBeNull()
+  expect(temporary.mandate.next ?? null).toBeNull()
+  expect(temporary.mandate.limit ?? null).toBeNull()
+  const linked = await panel('SAH')
+  expect(linked.summary.succession).toBe('Head of state by party office')
+  expect(linked.mandate ?? null).toBeNull()
   const lists = await panel('GUY')
   expect(lists.summary.succession).toBe('Presidency decided by list votes')
   expect(lists.head).toContain('Progressive Party')
