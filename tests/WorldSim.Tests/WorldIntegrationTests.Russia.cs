@@ -96,21 +96,24 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void RussianActingPresidentCanWinAFirstTermOrFaceAnActualChallenger()
     {
-        var definition = Scenario.Countries.Single(c => c.Id == "RUS");
+        var definition = PoliticalOpening.Prepare(Scenario.Countries.Single(c => c.Id == "RUS"), Scenario.Start);
         var current = February.Value.Countries.Single(c => c.Id == "RUS");
+        Assert.Empty(definition.CompetitiveElections!.Presidency!.Ballots);
         Assert.True(current.ExecutiveCycle!.Officeholder.Acting);
         ExecutiveCycle Poll(double approval) => ExecutiveCalendar.Advance(current with { GovernmentSupport = approval },
             definition, new(2000, 3, 26)).ExecutiveCycle!;
-        var result = Poll(80).PendingTransition!;
-        Assert.Equal("Vladimir Putin", result.Winner!.Name);
+        var result = Assert.IsType<ExecutiveTransition>(Poll(80).PendingTransition);
+        Assert.Equal(current.ExecutiveCycle.Officeholder.Name, result.Winner!.Name);
+        Assert.Equal("independent", result.Winner.PartyId);
         Assert.False(result.IncumbentReelected);
         var elected = ExecutiveCalendar.Advance(current with { ExecutiveCycle = Poll(80) }, definition,
             result.Inauguration).ExecutiveCycle!.Officeholder;
         Assert.False(elected.Acting);
         Assert.Equal(1, elected.ConsecutiveTerms);
         Assert.Equal(result.Winner.Name, elected.Name);
-        var contested = Poll(10).Runoff!;
+        var contested = Assert.IsType<ExecutiveRunoff>(Poll(10).Runoff);
         Assert.Equal(new DateOnly(2000, 4, 16), contested.Poll);
-        Assert.Contains("Gennady Zyuganov", new[] { contested.First.Name, contested.Second.Name });
+        Assert.Equal("independent", contested.First.PartyId);
+        Assert.Equal("RU2", contested.Second.PartyId);
     }
 }

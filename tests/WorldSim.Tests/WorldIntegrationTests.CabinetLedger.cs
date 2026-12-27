@@ -7,6 +7,43 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void CivilMandateAuditFirstCloseReconcilesGovernmentAndInterventionMonths()
+    {
+        var world = February.Value;
+        var ledger = new InstitutionAudit();
+        ledger.Day(world with { Date = world.Date.AddDays(-1) }, world with { Events = [] });
+        var report = JsonSerializer.SerializeToElement(ledger.Report(world));
+        var active = world.Countries.Count(country => country.Institutions is { HasState: true, Government: not null });
+        var months = report.GetProperty("interventionYear").GetProperty("months");
+        Assert.Equal(active, report.GetProperty("exposures").GetProperty("total").GetInt32());
+        Assert.Equal(active, months.EnumerateObject().Count());
+        Assert.All(months.EnumerateObject(), entry => Assert.Equal(2, entry.Value.GetInt32()));
+    }
+
+    [Fact]
+    public void CivilMandateAuditMatchesOnlyTheObservedMonthsOfEachYear()
+    {
+        var panel = new InterventionPanel();
+        panel.Observe("X", new(2000, 2, 1), true, false);
+        panel.Observe("X", new(2000, 12, 1), true, true);
+        Assert.Throws<InvalidDataException>(() => panel.Observe("X", new(2000, 12, 1), false, false));
+        Assert.Throws<InvalidDataException>(() => panel.Observe("Y", new(2000, 12, 1), false, true));
+        var first = panel.Report();
+        panel.Observe("Y", new(2001, 1, 1), false, false);
+        Assert.Throws<InvalidDataException>(() => panel.Observe("Y", new(2000, 3, 1), false, false));
+        var start = JsonSerializer.SerializeToElement(first);
+        Assert.Equal(2050, start.GetProperty("months").GetProperty("X").GetInt32());
+        Assert.Equal(2, start.GetProperty("attempts").GetProperty("X").GetInt32());
+        Assert.Equal(1, start.GetProperty("transfers").GetProperty("X").GetInt32());
+        var next = JsonSerializer.SerializeToElement(panel.Report());
+        Assert.Equal(2001, next.GetProperty("year").GetInt32());
+        Assert.Equal(1, next.GetProperty("months").GetProperty("Y").GetInt32());
+        Assert.False(next.GetProperty("months").TryGetProperty("X", out _));
+        Assert.Empty(next.GetProperty("attempts").EnumerateObject());
+        Assert.Empty(next.GetProperty("transfers").EnumerateObject());
+    }
+
+    [Fact]
     public void CivilMandateAuditSeparatesExclusionsFromGainsAndTiedLeaders()
     {
         var c = RegimeCountry("CZE");
@@ -20,11 +57,21 @@ public sealed partial class WorldIntegrationTests
             Politics = p with { Parties = [a with { Official = first }, b with { Official = 100 - first }, banned] }
         };
         var audit = new CivilMandateAudit();
+        var poll = p.AsOf.AddDays(1);
+        audit.BeforeBallot(Contest(60), poll);
+        audit.BeforeBallot(WithOrder(Contest(60), office with { SuppressedParty = a.Id }), poll);
+        audit.BeforeBallot(null, poll);
         audit.Observe(Contest(40), office);
         audit.Observe(Contest(50), office);
         audit.Observe(Contest(60), office);
         audit.Observe(c with { Politics = p with { Parties = [a, banned] } }, office);
         var report = JsonSerializer.SerializeToElement(audit.Report());
+        var elections = report.GetProperty("atElection");
+        Assert.Equal(2, elections.GetProperty("outsideContest").GetInt32());
+        var votes = elections.GetProperty("competitive");
+        Assert.Equal(1, votes.GetProperty("contests").GetInt32());
+        Assert.Equal(1, votes.GetProperty("changed").GetInt32());
+        Assert.Equal(20, votes.GetProperty("mean").GetDouble(), 7);
         Assert.Equal(1, report.GetProperty("outsideContest").GetInt32());
         var count = report.GetProperty("competitive");
         Assert.Equal(3, count.GetProperty("months").GetInt32());

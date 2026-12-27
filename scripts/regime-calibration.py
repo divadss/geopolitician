@@ -187,7 +187,50 @@ def check_origins(report, total, successful):
     return [(actor, attempts[actor], transfers[actor]) for actor in actors]
 
 
-def show_recurrence(path, prior, observed, audits, panel_size):
+def paired_interventions(series, panel, records):
+    """Compare only shared country-months. Bit zero denotes January."""
+    totals = [0, 0, 0]
+    months = model = taken = actual = successful = 0
+    affected, witnessed = set(), set()
+    for row in series:
+        year = row["year"]
+        report = row["institutions"]
+        annual = report.get("interventionYear", {})
+        if annual.get("year") != year or set(row.get("levels", {})) != panel:
+            raise ValueError(f"Incomplete intervention panel in {year}")
+        masks = annual["months"]
+        attempts, transfers = Counter(annual["attempts"]), Counter(annual["transfers"])
+        if (set(attempts) | set(transfers) | panel) - masks.keys():
+            raise ValueError(f"Unobserved country in {year}")
+        for code, mask in masks.items():
+            n, won = attempts[code], transfers[code]
+            if (type(mask) is not int or not 1 <= mask <= 4095 or year == 2000 and mask & 1 or
+                    code in panel and not mask & 2048 or type(n) is not int or type(won) is not int or
+                    not 0 <= won <= n <= mask.bit_count()):
+                raise ValueError(f"Invalid monthly intervention data for {code} in {year}")
+            totals[0] += mask.bit_count()
+            totals[1] += n
+            totals[2] += won
+            if code not in panel or year > 2025:
+                continue
+            months += mask.bit_count()
+            model += n
+            taken += won
+            if n:
+                affected.add(code)
+            events = records.get(code, {})
+            for m in range(12):
+                if mask & (1 << m) and (outcomes := events.get(year * 12 + m)):
+                    actual += len(outcomes)
+                    successful += sum(outcomes)
+                    witnessed.add(code)
+        check_recurrence(report["interventions"], tuple(totals))
+        if totals[0] != report["exposures"]["total"]:
+            raise ValueError(f"Unmatched monthly exposure in {year}")
+    return len(panel), months, model, taken, actual, successful, len(affected), len(witnessed)
+
+
+def show_recurrence(path, prior, observed, audits, panel):
     ids = identifiers()
     coverage = {code: set(prior.get(code, {})) | set(observed.get(code, {})) for code in set(ids.values())}
     records = defaultdict(lambda: defaultdict(list))
@@ -210,7 +253,9 @@ def show_recurrence(path, prior, observed, audits, panel_size):
         events = recurrence(records, coverage, start, end, by_count=True)
         for data in check_recurrence(events, groups=PRIOR_ATTEMPTS):
             print(f"{start}-{end}", *data)
-    for seed, row, _ in read_series(audits, panel_size):
+    paired = []
+    for seed, series in read_series(audits, len(panel), yearly=True):
+        row = series[25]
         report = row.get("institutions", {})
         if "interventions" not in report:
             raise ValueError(f"Missing intervention history for {seed}. Rerun regime-audit with the current simulator.")
@@ -226,6 +271,13 @@ def show_recurrence(path, prior, observed, audits, panel_size):
         if "byOrigin" in report:
             for actor, attempts, transfers in check_origins(report["byOrigin"], success + failed, success):
                 print(seed, actor, "-", attempts, transfers, "-")
+        if any("interventionYear" in r.get("institutions", {}) for r in series):
+            paired.append((seed, *paired_interventions(series, panel, records)))
+    if paired:
+        print("paired seed countries months modelAttempts modelSuccessful observedAttempts observedSuccessful "
+              "modelAffected observedAffected")
+        for data in paired:
+            print("paired", *data)
 
 
 def check_levels(seed, series, panel_size):
@@ -297,7 +349,7 @@ def show_turnover(prior, observed, audits, reference):
                     for code in panel})
 
 
-def read_series(paths, panel_size, yearly=False):
+def read_series(paths, panel_size, yearly=False, through=None):
     """Keep 2026+ for diagnostics, never score those years against 2000–2025."""
     seen = set()
     for path in paths:
@@ -331,15 +383,19 @@ def read_series(paths, panel_size, yearly=False):
                     raise ValueError(f"Unmatched revolution for {seed} in {r['year']}")
             if any("levels" in row for row in series):
                 check_levels(seed, series, panel_size)
+            if through is not None:
+                if not 2025 <= through <= series[-1]["year"]:
+                    raise ValueError(f"Comparison year {through} must be between 2025 and {series[-1]['year']} for {seed}")
+                series = series[:through - 1999]
             if yearly:
                 yield seed, series
             else:
                 yield seed, series[25], series[-1]
 
 
-def summaries(paths, reference):
+def summaries(paths, reference, through=None):
     panel = list(csv.DictReader(io.StringIO(reference)))
-    for seed, row, last in read_series(paths, len(panel)):
+    for seed, row, last in read_series(paths, len(panel), through=through):
         events = Counter(row["events"])
         durations = row["durations"]
         measures = {key: row[key] for key in ("changes", "countries", "openings", "closures",
@@ -366,7 +422,7 @@ def summaries(paths, reference):
         yield seed, measures
 
 
-def participation_metrics(record, months, after, where):
+def participation_metrics(record, months, after, elections, where):
     stages = ("junta", "collapse", "occupation", "waiting", "protests", "insecure",
               "sittingChamber", "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote")
     regimes = {"Military junta": "junta", "Provisional government": "provisional",
@@ -380,11 +436,22 @@ def participation_metrics(record, months, after, where):
         raise ValueError(f"Inconsistent suspension ledger for {where}")
     values = {f"stage.{k}": status[k] for k in stages}
     values.update({f"afterThreeYears.{name}": authority[k] for k, name in regimes.items()})
-    values["certification.outsideContest"] = outside
-    total = months["suspended"] + outside
+    values.update(certification_metrics(record, months["total"] - months["suspended"], "months",
+                                        "certification", where))
+    if "atElection" in record:
+        values.update(certification_metrics(record["atElection"], elections["general_election"], "contests",
+                                            "beforeElection", where))
+    return values
+
+
+def certification_metrics(record, expected, unit, prefix, where):
+    total = record["outsideContest"]
+    if type(total) is not int or total < 0:
+        raise ValueError(f"Invalid exclusions for {prefix} in {where}")
+    values = {f"{prefix}.outsideContest": total}
     for group in ("competitive", "restricted"):
         block = record[group]
-        count, changed, gains = (block[k] for k in ("months", "changed", "aboveFive"))
+        count, changed, gains = (block[k] for k in (unit, "changed", "aboveFive"))
         mean, maximum = block["mean"], block["max"]
         if (any(type(n) is not int or n < 0 for n in (count, changed, gains))
                 or max(changed, gains) > count
@@ -393,9 +460,9 @@ def participation_metrics(record, months, after, where):
                                or not 0 <= mean <= maximum <= 100))):
             raise ValueError(f"Inconsistent certification ledger for {group} in {where}")
         total += count
-        for key in ("months", "changed", "aboveFive", "mean", "max"):
-            values[f"certification.{group}.{key}"] = block[key]
-    if total != months["total"]:
+        for key in (unit, "changed", "aboveFive", "mean", "max"):
+            values[f"{prefix}.{group}.{key}"] = block[key]
+    if total != expected:
         raise ValueError(f"Inconsistent participation for {where}")
     return values
 
@@ -432,7 +499,7 @@ def institution_metrics(row):
 
     values = {"end": row["year"]}
     if "participation" in report:
-        values.update(participation_metrics(report["participation"], months, after, where))
+        values.update(participation_metrics(report["participation"], months, after, elections, where))
     for key in ("total", "democracy", "suspended", "cohabitation", "monarchy", "regency", "committee",
                 "leaderVacant", "emergency", "strike", "prolongedStrike", "contested", "caretaker",
                 "constituent", "nonresident", "unclassified"):
@@ -465,9 +532,9 @@ def institution_metrics(row):
     return values
 
 
-def show_institutions(paths, panel_size):
+def show_institutions(paths, panel_size, through=None):
     rows = {}
-    for seed, series in read_series(paths, panel_size, yearly=True):
+    for seed, series in read_series(paths, panel_size, yearly=True, through=through):
         for row in series:
             rows[seed] = institution_metrics(row)
     if len({scores["end"] for scores in rows.values()}) != 1:
@@ -479,11 +546,13 @@ def show_institutions(paths, panel_size):
         print(key, *(v if v is not None else "-" for v in values), *summary)
 
 
-def summarize(paths, reference, attempts):
+def summarize(paths, reference, attempts, through=None):
     panel = list(csv.DictReader(io.StringIO(reference)))
     totals = [sum(int(row[key]) for row in panel) for key in
               ("changes", "openings", "closures", "democratizations", "autocratizations")]
-    rows = dict(summaries(paths, reference))
+    rows = dict(summaries(paths, reference, through))
+    if len({r.get("end") for r in rows.values() if "end" in r}) > 1:
+        raise ValueError("Institutional comparison requires a common end year. Specify --through.")
     header = list(dict.fromkeys(key for scores in rows.values() for key in scores))
     print("seed", *header)
     print("reference", totals[0], sum(int(r["changes"]) > 0 for r in panel), *totals[1:],
@@ -506,9 +575,10 @@ def main():
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
     parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
     parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
+    parser.add_argument("--through", type=int, help="Common last year of the institutional summary (2025 or later)")
     args = parser.parse_args()
-    if args.institutions and not args.audits:
-        parser.error("--institutions requires at least one regime-audit file")
+    if (args.institutions or args.through is not None) and not args.audits:
+        parser.error("--institutions and --through require at least one regime-audit file")
     prior, observed = defaultdict(dict), defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
@@ -530,13 +600,14 @@ def main():
             raise SystemExit(f"Unexpected data in {path}")
         print(path)
     if args.audits:
-        summarize(args.audits, reference, attempts)
+        summarize(args.audits, reference, attempts, args.through)
     if args.institutions:
-        show_institutions(args.audits, len(reference.splitlines()) - 1)
+        show_institutions(args.audits, len(reference.splitlines()) - 1, args.through)
     if args.turnover:
         show_turnover(prior, observed, args.audits, reference)
     if args.recurrence:
-        show_recurrence(args.coups, prior, observed, args.audits, len(reference.splitlines()) - 1)
+        panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
+        show_recurrence(args.coups, prior, observed, args.audits, panel)
 
 
 if __name__ == "__main__":

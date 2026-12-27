@@ -39,6 +39,8 @@ Při ohrožení státu může kabinet přizvat další klub. Při výběru se zo
 
 Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
 
+U vlády jedné strany je pro první rozdělení resortů podstatná právní forma a to, zda ve sněmovně působí jediná oprávněná organizace. Názorový proud může mít i větší podporu než ona, sám průzkum ho však neopravňuje k převzetí moci. Úřednická vláda bez stranického mandátu nepřebírá politický program ani pravomoci vedoucí strany v průzkumu.
+
 ### Kabinet jmenovaný prezidentem
 
 Jestliže příslušný článek ústavy dává prezidentovi právo navrhovat vládu, určí se její politická příslušnost podle rozložení sil v obsazené komoře, přístupu prezidenta ke klubům a předchozích odmítnutí. Výslovný nárok parlamentní většiny má přednost. Po neúspěchu se hledá i alternativa schopná získat důvěru. Strana, která mezitím ztratila způsobilost, se nemůže ujmout funkce.
@@ -48,6 +50,8 @@ Jmenování, vyslovení důvěry, právo odvolat vládu a možnost rozpustit par
 Nedůvěra může vést k výměně jednoho ministra, k odchodu celého kabinetu, k výběru nástupce nebo k opakovanému hlasování. Za podmínek stanovených ústavou může následovat referendum či rozpuštění sněmovny. Změna kabinetu sama neukončuje mandát prezidenta. Při změně ústavy se posoudí slučitelnost těchto pravomocí s novým uspořádáním. Přijatou změnu počtu křesel může provést až první skutečná obnova komor.
 
 [Podklady pro výchozí stav a omezení modelu](calibration/world-cabinets.md#kabinety-jmenované-prezidentem) zahrnují i období bez obsazené sněmovny. Veřejný přehled uvádí u rozjednané nominace pouze stranu a procesní údaje.
+
+Prezidentská strana může být ve sněmovně zastoupena společnou kandidátkou. Úvodní vazba platí pro doložený mandát a sněmovnu. Při posuzování většiny se každé křeslo počítá jednou. Menšinová koalice může pokračovat bez rozšíření o nejsilnější opoziční stranu. Podnětem k novým jednáním jsou například volby, rozpad koalice, delší krize, nepřípustnost nebo ztráta posledního mandátu partnera. Dočasné zastupování prezidenta nedává jeho straně automaticky přístup do vlády.
 
 ### Přímo volený předseda vlády
 

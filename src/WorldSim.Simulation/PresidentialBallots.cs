@@ -38,9 +38,13 @@ internal static class PresidentialBallots
     {
         // At most one ticket per group. Do not assign multiple votes to an
         // elector just because a party supplied more than one nomination.
+        // Acting service confers no party mandate. An independent's weight
+        // already includes the response to approval in the nomination.
+        var holder = cycle.Officeholder;
+        var governing = holder.Acting || ExecutiveCampaigns.Unaffiliated(holder) ? null : holder.PartyId;
         return choices.DistinctBy(c => c.PartyId, StringComparer.Ordinal)
             .Select(c => new PresidentialScore(c, c.Weight *
-                (!cycle.Officeholder.Acting && c.PartyId == cycle.Officeholder.PartyId ? (50 + support) / 100 : 1)))
+                (governing != null && c.PartyId == governing ? (50 + support) / 100 : 1)))
             .OrderByDescending(item => item.Votes)
             .ThenBy(item => item.Candidate.PartyId, StringComparer.Ordinal).ToArray();
     }

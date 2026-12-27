@@ -200,6 +200,61 @@ public sealed partial class WorldIntegrationTests
             Assert.Throws<InvalidDataException>(() => (data with { Presidency = wrong }).Validate(country, Scenario.Start));
     }
 
+    [Theory]
+    [InlineData("RUS")]
+    [InlineData("TWN")]
+    [InlineData("FIN")]
+    [InlineData("HRV")]
+    [InlineData("UZB")]
+    public void AutonomousCalendarCampaignSharesOneElectorateWithIndependentAndLateNominees(string id)
+    {
+        var country = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == id), Scenario.Start);
+        var c = RegimeCountry(id);
+        var survey = country.PoliticalBaseline!.Landscape!.Presidency!;
+        var on = country.ExecutiveElectionLaw!.FirstElection;
+        if (on < c.Politics!.AsOf)
+        {
+            // The first vote can precede the first round of monthly surveys.
+            var world = new WorldEngine(Scenario).Create();
+            c = world.Countries.Single(d => d.Id == id);
+        }
+        var nominees = ExecutiveCampaigns.Nominees(country, c, on, survey).ToArray();
+        Assert.True(nominees.Length > 1);
+        Assert.Equal(nominees.Length, nominees.DistinctBy(n => n.PartyId).Count());
+        Assert.InRange(Math.Abs(100000 - nominees.Sum(n => n.Weight)), 0, nominees.Length);
+        if (survey.RegisteredOnly) Assert.All(nominees, n => Assert.True(survey.Support.ContainsKey(n.PartyId)));
+        if (!survey.Support.TryGetValue("independent", out var observed)) return;
+        var candidate = Assert.Single(nominees, n => n.PartyId == "independent");
+        var prior = Math.Exp(-(on.DayNumber - survey.AsOf.DayNumber) / 180d);
+        var current = survey.IncumbentTicket == "independent" ? .5 * (observed + c.GovernmentSupport) : observed;
+        var expected = prior * 100 * observed / survey.Support.Values.Sum() + (1 - prior) * current;
+        Assert.InRange(Math.Abs(expected - candidate.Weight / 1000d), 0, .00051);
+    }
+
+    [Fact]
+    public void AutonomousCalendarApprovalCountsOnceAndARejectedListCannotBoostAnIndependent()
+    {
+        var c = RegimeCountry("RUS") with { GovernmentSupport = 75 };
+        var cycle = c.ExecutiveCycle!;
+        var holder = cycle.Officeholder with { Acting = false, PartyId = "independent", Party = "Independent" };
+        ElectionCandidate a = new("A", "A", "A", 30000);
+        ElectionCandidate b = new("B", "B", "B", 40000);
+        var two = ExecutiveCampaigns.IncludeIndependent([a, b], holder, c).ToArray();
+        var one = ExecutiveCampaigns.IncludeIndependent([a], holder, c).ToArray();
+        Assert.Equal(one[^1].Weight, two[^1].Weight);
+        Assert.Equal(100000, one.Sum(x => x.Weight));
+        Assert.InRange(two.Sum(x => x.Weight), 99999, 100001);
+        var ranked = PresidentialBallots.Rank(two, cycle with { Officeholder = holder }, c.GovernmentSupport);
+        Assert.All(ranked, entry => Assert.Equal(entry.Candidate.Weight, entry.Votes));
+        var acting = cycle.Officeholder with { PartyId = a.PartyId, Acting = true };
+        var neutral = PresidentialBallots.Rank([a, b], cycle with { Officeholder = acting }, 100);
+        Assert.Equal(b, neutral[0].Candidate);
+        Assert.Equal(a.Weight, neutral[1].Votes);
+        var elected = acting with { Acting = false, Party = "A" };
+        var mandate = PresidentialBallots.Rank([a, b], cycle with { Officeholder = elected }, 100);
+        Assert.Equal(a, mandate[0].Candidate);
+    }
+
     [Fact]
     public void AutonomousCalendarOpeningPresidentialSurveyCannotReturnAReplacedActingHolder()
     {

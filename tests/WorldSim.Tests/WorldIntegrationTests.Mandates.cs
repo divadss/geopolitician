@@ -56,10 +56,12 @@ public sealed partial class WorldIntegrationTests
             ReviewOrder(coalition, new()).Institutions!.Practice.Axes.ExecutiveChecks);
         var outgoing = c.Assembly! with { Caretaker = true, OutgoingSince = c.Politics.AsOf };
         var caretaker = CloseCabinet(c with { Assembly = outgoing });
-        Assert.Equal(lead.Id, caretaker.Politics!.Direction!.Party);
-        Assert.Equal(0, caretaker.Politics!.Direction!.Power);
-        Assert.Equal(0, caretaker.Politics.Direction.Pressure);
-        var independent = CloseCabinet(c with { Assembly = outgoing with { Cabinet = [], OutgoingSince = null } });
+        var limited = Assert.IsType<GovernmentDirection>(caretaker.Politics!.Direction);
+        Assert.Equal(lead.Id, limited.Party);
+        Assert.Equal(0, limited.Power);
+        Assert.Equal(0, limited.Pressure);
+        var independent = CloseCabinet(c with { Assembly = outgoing with { OutgoingSince = null } });
+        Assert.Null(PoliticalMonth.IncumbentId(independent));
         Assert.Null(independent.Politics!.Direction);
     }
 

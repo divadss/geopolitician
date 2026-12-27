@@ -26,6 +26,7 @@ internal static class InstitutionalReview
                 ? null : President(c, g) ?? g.GoverningParty;
         if (c.Assembly?.Cabinet is { Count: > 0 } cabinet) return cabinet[0];
         if (g?.Charter?.Confidence == true && c.Assembly is { Caretaker: true }) return null;
+        if (c.ExecutiveCycle?.Officeholder.Acting == true) return null;
         return g?.GoverningParty ?? c.ExecutiveCycle?.Officeholder.PartyId ?? c.LegislativeWinner?.PartyId;
     }
 

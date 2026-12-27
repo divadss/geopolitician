@@ -26,11 +26,10 @@ internal sealed partial class PoliticalMonth
             if (ministry[i].Integrity + ministry[i].Skill < ministry[index].Integrity + ministry[index].Skill)
                 index = i;
         var outgoing = ministry[index];
-        var successor = Person(outgoing.Office + " replacement", outgoing: outgoing.Name);
         return ministry.SetItem(index, outgoing with
         {
-            Name = successor.Name,
-            Skill = Score(.7 * successor.Experience + .3 * power.Legitimacy),
+            Name = "",
+            Skill = Score(.7 * Experience(outgoing.Office + " replacement") + .3 * power.Legitimacy),
             Integrity = Score(86 - .45 * power.Patronage + 20 * (Draw("replacement integrity") - .5))
         });
     }
@@ -79,8 +78,7 @@ internal sealed partial class PoliticalMonth
             var capacity = state.Society?.Administration ?? power.Legitimacy;
             return [.. offices.Select(office =>
             {
-                var expert = Person(office + " independent");
-                return new Minister(office, "Independent", expert.Name, Score(.7 * expert.Experience + .3 * capacity),
+                return new Minister(office, "Independent", "", Score(.7 * Experience(office + " independent") + .3 * capacity),
                     Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
             })];
         }
@@ -99,9 +97,8 @@ internal sealed partial class PoliticalMonth
                 return Math.Sqrt(1 + seats) * (.65 + interest / 100) / (1 + assigned.GetValueOrDefault(p.Id));
             })!;
             assigned[party.Id] = assigned.GetValueOrDefault(party.Id) + 1;
-            var person = Person(office + party.Id);
-            return new Minister(office, party.Name, person.Name,
-                Score(person.Experience * .7 + party.Cohesion * .3), Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
+            return new Minister(office, party.Name, "",
+                Score(Experience(office + party.Id) * .7 + party.Cohesion * .3), Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
         })];
     }
 

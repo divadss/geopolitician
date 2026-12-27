@@ -11,6 +11,9 @@ internal sealed class CivilMandateAudit
     private readonly Tally competitive = new();
     private readonly Tally restricted = new();
     private int outsideContest;
+    private readonly Tally openPolls = new();
+    private readonly Tally restrictedPolls = new();
+    private int outsidePolls;
 
     internal void Observe(CountryState country, RegimeState government)
     {
@@ -21,12 +24,24 @@ internal sealed class CivilMandateAudit
             return;
         }
 
-        if (country.Politics is not { } life ||
+        if (!Compare(country, country.Politics, competitive, restricted)) outsideContest++;
+    }
+
+    // Attribute one observation to each general election. The previous
+    // snapshot still contains the outgoing government, even if a cabinet
+    // is appointed or a constitutional change occurs on the polling day.
+    internal void BeforeBallot(CountryState? country, DateOnly poll)
+    {
+        if (country?.Politics is not { } life || country.Institutions?.Government is not { Suspended: false } order ||
+            !Compare(country, ElectionField.AtPoll(life, order, order.Charter, poll), openPolls, restrictedPolls))
+            outsidePolls++;
+    }
+
+    private static bool Compare(CountryState country, PoliticalLife? life, Tally competitive, Tally restricted)
+    {
+        if (life == null ||
             life.System.Method is "Internal appointment" or "Non-competitive selection" or "Appointed commission")
-        {
-            outsideContest++;
-            return;
-        }
+            return false;
         var active = 0;
         double support = 0, official = 0;
         foreach (var party in life.Parties)
@@ -36,11 +51,7 @@ internal sealed class CivilMandateAudit
             support += party.Support;
             official += party.Official;
         }
-        if (active < 2 || support <= 0 || official <= 0)
-        {
-            outsideContest++;
-            return;
-        }
+        if (active < 2 || support <= 0 || official <= 0) return false;
         var axes = country.Institutions!.Practice.Axes;
         var tally = axes is { Competition: >= 70, ExecutiveChecks: >= 70, CivilLiberties: >= 70 }
             ? competitive : restricted;
@@ -62,6 +73,7 @@ internal sealed class CivilMandateAudit
             else if (reported == first) winnerSupport = Math.Max(winnerSupport, share);
         }
         tally.Record(largestGain, bestSupport > winnerSupport + 1e-8);
+        return true;
     }
 
     internal void ThreeYears(RegimeState government)
@@ -98,12 +110,18 @@ internal sealed class CivilMandateAudit
         afterRevolution,
         outsideContest,
         competitive = competitive.Report(),
-        restricted = restricted.Report()
+        restricted = restricted.Report(),
+        atElection = new
+        {
+            outsideContest = outsidePolls,
+            competitive = openPolls.Report(ballots: true),
+            restricted = restrictedPolls.Report(ballots: true)
+        }
     };
 
     private sealed class Tally
     {
-        private int months;
+        private int count;
         private int changed;
         private int aboveFive;
         private double sum;
@@ -111,20 +129,19 @@ internal sealed class CivilMandateAudit
 
         internal void Record(double margin, bool different)
         {
-            months++;
+            count++;
             if (different) changed++;
             if (margin > 5 + 1e-8) aboveFive++;
             sum += margin;
             maximum = Math.Max(maximum, margin);
         }
 
-        internal object Report() => new
+        internal object Report(bool ballots = false)
         {
-            months,
-            changed,
-            aboveFive,
-            mean = months == 0 ? (double?)null : Math.Round(sum / months, 4),
-            max = months == 0 ? (double?)null : Math.Round(maximum, 4)
-        };
+            var mean = count == 0 ? (double?)null : Math.Round(sum / count, 4);
+            var max = count == 0 ? (double?)null : Math.Round(maximum, 4);
+            if (ballots) return new { contests = count, changed, aboveFive, mean, max };
+            return new { months = count, changed, aboveFive, mean, max };
+        }
     }
 }
