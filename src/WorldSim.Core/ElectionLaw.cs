@@ -28,7 +28,7 @@ public sealed record ElectionSchedule(int TermYears, bool FormsGovernment, bool 
     DayOfWeek PollingWeekday = DayOfWeek.Sunday, int PollingWeek = 1);
 
 public sealed record ElectionLawAmendment(DateOnly EffectiveDate, int TermYears, bool AppliesToSittingTerm = true,
-    int? PollingMonth = null, int? PollingWeek = null);
+    int? PollingMonth = null, int? PollingWeek = null, DateOnly? AdoptedOn = null);
 
 public sealed record ElectionCycle(DateOnly LastElection, int TermYears, DateOnly? EarlyElectionCalledOn = null,
     DateOnly? RerunOrderedOn = null, DateOnly? ReviewOn = null, DateOnly? SuspendedOn = null)

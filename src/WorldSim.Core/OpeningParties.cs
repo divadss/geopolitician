@@ -6,15 +6,27 @@ namespace WorldSim.Core;
 // a party splits, joins an alliance or forms between two general elections.
 public sealed record ParliamentaryGroups(DateOnly Since, IReadOnlyDictionary<string, int> Seats, string[] Cabinet);
 public sealed record OpeningCampaign(IReadOnlyDictionary<string, double> Support, bool Replace = false);
+public sealed record ExecutiveCampaign(DateOnly AsOf, IReadOnlyDictionary<string, double> Support,
+    string? IncumbentTicket = null, bool RegisteredOnly = false);
 public sealed record PartyBase(IReadOnlyDictionary<string, double> Regions, double Elsewhere = 1, double Legacy = 0);
 public sealed record ElectoralBloc(string Name, string[] Members);
 
 public sealed record ElectoralLandscape(OpeningCampaign? Campaign = null, ElectoralBloc[]? Blocs = null,
     IReadOnlyDictionary<string, PartyBase>? Bases = null)
 {
-    public void Validate(CountryDefinition country)
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExecutiveCampaign? Presidency { get; init; }
+
+    public void Validate(CountryDefinition country, DateOnly? start = null)
     {
         bool Active(string id) => country.Assembly?.Parties.GetValueOrDefault(id)?.Unaffiliated == false;
+        if (Presidency is { } poll && (country.ExecutiveElectionLaw is not { } law ||
+            poll.AsOf == default || poll.AsOf > start || poll.AsOf >= law.FirstElection ||
+            poll.Support is not { Count: >= 2 } || poll.Support.Any(item =>
+                item.Key != "independent" && !Active(item.Key) || !double.IsFinite(item.Value) || item.Value is <= 0 or > 100) ||
+            poll.Support.Values.Sum() > 100.001 ||
+            poll.IncumbentTicket is { } incumbent && !poll.Support.ContainsKey(incumbent)))
+            throw new InvalidDataException($"Invalid opening presidential campaign for {country.Id}.");
         if (Campaign is { } launch)
         {
             var shares = launch.Support;

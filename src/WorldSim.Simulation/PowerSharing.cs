@@ -100,13 +100,8 @@ internal static class PowerSharing
         return new(on, vote.AddMonths(2), excluded.ToImmutable());
     }
 
-    internal static string? Alliance(ConstitutionalRules? law, string? ticket)
-    {
-        if (ticket == null || law?.Sharing?.Alliances is not { } alliances) return ticket;
-        foreach (var group in alliances)
-            if (group.Lists.Contains(ticket)) return group.Id;
-        return ticket;
-    }
+    internal static string? Alliance(ConstitutionalRules? law, string? ticket) =>
+        ElectionField.Alliance(law, ticket);
 
     internal static bool Protected(string title) => title is "Constitution" or "Executive powers" or "Electoral safeguards" or
         "Regional powers" or "Regional autonomy" or "Collective defence mandate";

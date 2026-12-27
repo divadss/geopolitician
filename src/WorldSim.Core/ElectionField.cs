@@ -1,0 +1,86 @@
+namespace WorldSim.Core;
+
+// The set of affiliations visible today can differ from a closed ballot.
+// It never consults future election returns, names or survey weights.
+public static class ElectionField
+{
+    public static string? Alliance(ConstitutionalRules? law, string? ticket)
+    {
+        if (ticket == null || law?.Sharing?.Alliances is not { } alliances) return ticket;
+        foreach (var group in alliances)
+            if (group.Lists.Contains(ticket)) return group.Id;
+        return ticket;
+    }
+
+    private static bool Permitted(CountryDefinition country, CountryState state, string ticket, DateOnly on,
+        out string? list)
+    {
+        var order = state.Institutions?.Government;
+        var law = order?.Charter ?? country.Charter;
+        var review = law?.Procedure.GuardianReview == true ? order?.Vetting : null;
+        list = Alliance(law, ticket);
+        return (order?.SuppressedParty is not { } blocked || blocked != ticket && blocked != list) &&
+            review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);
+    }
+
+    public static bool Admitted(CountryDefinition country, CountryState state, string ticket, DateOnly on)
+    {
+        if (!Permitted(country, state, ticket, on, out var list)) return false;
+        // A registered independent or a finalist from an ongoing opening
+        // contest does not have to hold any seats in the outgoing chamber.
+        if (state.Politics != null)
+            foreach (var party in state.Politics.Parties)
+                if (party.Id == list) return party.Admitted;
+        return true;
+    }
+
+    public static ExecutiveCampaign? Presidency(CountryDefinition country, CountryState state, DateOnly on) =>
+        state.Institutions?.Government?.NewConstitution != true &&
+        country.ExecutiveElectionLaw is { } law && state.ExecutiveCycle?.NextElection == law.FirstElection &&
+        country.PoliticalBaseline?.Landscape?.Presidency is { } poll && poll.AsOf <= on ? poll : null;
+
+    // Enumerated only when a user opens the national detail. At the start
+    // the first monthly register is not yet available. A list can already be
+    // active in the opening campaign even if it won no seats last time.
+    public static IEnumerable<(string Id, string Label)> Groups(CountryDefinition country, CountryState state,
+        DateOnly on, bool presidential)
+    {
+        var next = presidential ? state.ExecutiveCycle?.NextElection : state.NextElection;
+        if (next == null || next == DateOnly.MaxValue || state.Institutions?.Government?.Suspended == true)
+            yield break;
+        var poll = presidential ? Presidency(country, state, on) : null;
+        bool Open(string id) => (poll?.RegisteredOnly != true || poll.Support.ContainsKey(id)) &&
+            Permitted(country, state, id, on, out _);
+        if (state.Politics is { } active)
+        {
+            foreach (var party in active.Parties)
+                if (party.Admitted && Open(party.Id)) yield return (party.Id, party.Name);
+        }
+        else if (country.Assembly is { } house && state.Assembly is { } current)
+        {
+            var start = current.Election == house.Opening.Date ? country.PoliticalBaseline?.Landscape?.Campaign : null;
+            foreach (var (id, group) in house.Parties)
+            {
+                if (group.Unaffiliated || group.Appointed || !Open(id)) continue;
+                if (start?.Replace != true && current.Seats.GetValueOrDefault(id) > 0 ||
+                    start?.Support.ContainsKey(id) == true || poll?.Support.ContainsKey(id) == true)
+                    yield return (id, group.Name);
+            }
+        }
+
+        if (!presidential || state.ExecutiveCycle is not { } cycle || country.ExecutiveElectionLaw is not { } law)
+            yield break;
+        var holder = cycle.Officeholder;
+        var nominee = poll?.Support.ContainsKey("independent") == true;
+        var returning = nominee && poll!.IncumbentTicket == "independent";
+        if (returning && (holder.Name != law.OpeningOfficeholder.Name ||
+            holder.TermStarted != law.OpeningOfficeholder.TermStarted)) yield break;
+        if (poll == null && !holder.Acting && (holder.Party == "Independent" || holder.PartyId == "independent"))
+            returning = true;
+        if (returning && state.Institutions?.Government?.UnlimitedTerms != true &&
+            !law.RulesFor(on, cycle.NextElection).CanStand(cycle, holder.Name)) yield break;
+        if ((returning || nominee) && Open("independent") && (!returning || holder.PartyId == null ||
+            Permitted(country, state, holder.PartyId, on, out _)))
+            yield return (returning ? holder.PartyId ?? "independent" : "independent", "Independent");
+    }
+}

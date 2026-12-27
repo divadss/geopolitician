@@ -2747,7 +2747,15 @@ test('shows ballot affiliations for the selected year without personal names', a
 
   await country.selectOption('RUS')
   if (await ballot.getAttribute('open') === null) await page.getByText('Presidential ballot', { exact: true }).click()
-  await expect(ballot.getByText('Independent (liberal)', { exact: true })).toBeVisible()
+  await expect(ballot.getByText('Independent (national-conservative)', { exact: true })).toBeVisible()
+  await expect(ballot.getByText('Currently eligible groups')).toBeVisible()
+  await expect(ballot.getByText('Independent (liberal)', { exact: true })).toHaveCount(0)
+
+  await country.selectOption('FIN')
+  if (await ballot.getAttribute('open') === null) await page.getByText('Presidential ballot', { exact: true }).click()
+  await expect(ballot.getByText('Registered nominations')).toBeVisible()
+  await expect(ballot.locator('li')).toHaveCount(7)
+  await expect(ballot).not.toContainText(/Halonen|Ahtisaari|Aho |%/i)
 
   await country.selectOption('CZE')
   const legislature = page.locator('details').filter({ has: page.getByText('Legislative ballot', { exact: true }) })
@@ -2756,46 +2764,41 @@ test('shows ballot affiliations for the selected year without personal names', a
   await expect(page.getByText('Václav Klaus', { exact: true })).toHaveCount(0)
 })
 
-test('shows a scheduled assembly in the opening archive and seats once it convenes', async ({ page, request }) => {
-  test.setTimeout(60_000)
+test('keeps unscheduled future parliaments out of the archive and the live world', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  await useBasemapOnly(page)
   await page.goto('/')
   const archive = page.getByLabel('Saved snapshot')
   await archive.selectOption('2000-01-01')
   const country = page.getByRole('combobox', { name: 'Explore country' })
-  await country.selectOption('PAK')
-  await page.getByText('Elections and mandates', { exact: true }).click()
-  await expect(page.getByText('National Assembly convenes', { exact: true })).toBeVisible()
-  await expect(page.getByText('16 November 2002', { exact: true })).toBeVisible()
-  await expect(page.getByText('Next legislative election', { exact: true })).toHaveCount(0)
-  await country.selectOption('SOM')
-  await page.getByText('Elections and mandates', { exact: true }).click()
-  await expect(page.getByText('Transitional National Assembly convenes', { exact: true })).toBeVisible()
-  await expect(page.getByText('13 August 2000', { exact: true })).toBeVisible()
-  await expect(page.getByText('Transitional National Assembly seats', { exact: true })).toHaveCount(0)
-
-  const world = '/api/v1/worlds/world-2000'
-  let { date } = await (await request.get(world)).json()
-  while (date < '2000-08-13') {
-    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
-    expect(response.ok()).toBe(true)
-    date = (await response.json()).date
+  for (const [id, title, opening] of [
+    ['PAK', 'National Assembly', '16 November 2002'],
+    ['SOM', 'Transitional National Assembly', '13 August 2000'],
+  ]) {
+    await country.selectOption(id)
+    await expect(country).toHaveValue(id)
+    const snapshot = await (await request.get(world + '?date=2000-01-01&territory=' + id)).json()
+    const polity = snapshot.countries.find(item => item.id === id)
+    expect(polity.assemblyOpening ?? null).toBeNull()
+    expect(polity.assembly ?? null).toBeNull()
+    await expect(page.getByText(title + ' convenes', { exact: true })).toHaveCount(0)
+    await expect(page.getByText(opening, { exact: true })).toHaveCount(0)
+    await expect(page.getByText(title + ' seats', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Next legislative election', { exact: true })).toHaveCount(0)
   }
+
+  await advanceUntil(request, world, '2000-09-01')
   const live = await (await request.get(world + '?territory=SOM')).json()
   const host = live.countries.find(item => item.id === 'SOM')
-  expect(host.assembly, JSON.stringify({ date: live.date, order: host.politics?.order, scheduled: host.assemblyOpening }))
-    .toMatchObject({ chamber: 'Transitional National Assembly', seats: 245, constituent: true })
+  expect(host.assemblyOpening ?? null).toBeNull()
+  expect(host.assembly?.formed).not.toBe('2000-08-13')
   await page.getByRole('button', { name: 'Back to live' }).click()
-  await page.getByText('Transitional National Assembly seats', { exact: true }).click()
-  await expect(page.getByRole('table', { name: 'Seat allocation' }).getByRole('row', { name: /Transitional conference delegates 245/ })).toBeVisible()
-  await expect(page.getByText('Constituent assembly without a governing mandate')).toBeVisible()
   await expect(page.getByText('Transitional National Assembly convenes', { exact: true })).toHaveCount(0)
-
   const eventUrl = world + '/event?eventId=' + encodeURIComponent('2000-08-13/legislature_convened/SOM')
   expect((await request.get(eventUrl + '&date=2000-01-01')).status()).toBe(404)
+  expect((await request.get(eventUrl)).status()).toBe(404)
   expect((await request.get(world + '?territory=CZ-10/invalid-level')).status()).toBe(404)
-  const response = await request.get(eventUrl)
-  expect(response.ok()).toBe(true)
-  expect(await response.json()).toMatchObject({ title: 'Legislature convenes', countryId: 'SOM', date: '2000-08-13' })
 })
 
 test('matches crisis pressure in the rankings and in the national review', async ({ request, page }) => {
@@ -3007,7 +3010,11 @@ test('counts American federal seats and excludes DC from Congress', async ({ pag
   await expect(state.locator('option')).toHaveCount(52)
   const budget = block.locator('dl').filter({ hasText: 'Federal budget' })
   await expect(budget.locator('dd').first()).toHaveText('Funded')
-  await expect(block.getByText('Presidential primaries')).toHaveCount(0)
+  const contests = block.locator('details').filter({ has: page.getByText('Presidential primaries') })
+  await contests.locator('summary').press('Enter')
+  await expect(contests).toHaveAttribute('open', '')
+  await expect(contests.getByText('Delegates', { exact: true }).first()).toBeVisible()
+  await expect(contests).not.toContainText(/Bill Clinton|George W\. Bush|Al Gore|primary\//i)
   const seats = block.locator('dl').filter({ hasText: 'House seats' }).locator('dd')
   await expect(seats).toHaveText(['435', '100', '1990'])
   await state.selectOption('US-CA')

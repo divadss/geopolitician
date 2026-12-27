@@ -9,8 +9,10 @@ internal static class AutonomousWorld
     internal static Scenario Open(Scenario input)
     {
         if (input.Id != "world-2000" || input.ReferenceExperiment) return input;
-        return ScenarioCalibration.Apply(input, "free") with
+        var free = ScenarioCalibration.Apply(input, "free");
+        return free with
         {
+            Countries = [.. free.Countries.Select(c => PoliticalOpening.Prepare(c, input.Start))],
             Shock = input.Shock?.Start <= input.Start ? input.Shock : null,
             SeasonalHarvestShortfalls = input.SeasonalHarvestShortfalls?.Where(h => h.Month <= input.Start).ToImmutableArray(),
             HarvestWeather = input.HarvestWeather is { } weather ? weather with

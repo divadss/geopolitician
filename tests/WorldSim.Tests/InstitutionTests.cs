@@ -155,7 +155,7 @@ public sealed class InstitutionTests
     [InlineData(70, false)]
     public void CzechConfidenceMotionCanTransferTheCabinetWithoutChangingTheMandate(int opposition, bool approved)
     {
-        var scenario = Historical("CZE");
+        var scenario = Historical("CZE") with { ReferenceExperiment = true };
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
         var authority = opening.Countries[0];
@@ -193,7 +193,7 @@ public sealed class InstitutionTests
     [Fact]
     public void FrenchRunoffAndBritishAccessionUseDistinctOfficeTimelines()
     {
-        var france = Historical("FRA");
+        var france = Historical("FRA") with { ReferenceExperiment = true };
         var presidential = new WorldEngine(france);
         var opening = presidential.Create();
         var poll = france.Countries[0].ExecutiveElectionLaw!.FirstElection;
@@ -205,7 +205,7 @@ public sealed class InstitutionTests
         Assert.Equal(new DateOnly(2002, 5, 17), Get(finale).ExecutiveCycle!.PendingTransition!.Inauguration);
         Assert.Contains(finale.Events, item => item.Type == "executive_election" && item.CauseId?.Contains("first_round", StringComparison.Ordinal) == true);
 
-        var britain = Historical("GBR");
+        var britain = Historical("GBR") with { ReferenceExperiment = true };
         var definition = britain.Countries[0];
         var profile = definition.ParliamentaryProfile!;
         Assert.Empty(profile.Successions ?? []);
@@ -267,7 +267,7 @@ public sealed class InstitutionTests
     [Fact]
     public void TheChineseLegislatureSelectsAPresidentWithoutAPopularElection()
     {
-        var scenario = Historical("CHN");
+        var scenario = Historical("CHN") with { ReferenceExperiment = true };
         var definition = scenario.Countries[0];
         var profile = definition.Leadership!;
         Assert.Empty(profile.Appointments ?? []);

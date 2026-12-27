@@ -1,0 +1,81 @@
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal static partial class JournalViews
+{
+    // One catalogue for the section filter, the daily lead and the priority
+    // of events on the map. A routine review cannot outrank a change of power.
+    private static int GovernmentNews(string type) => type switch
+    {
+        "regime_transition" or "revolution" or "palace_coup" or "coup" or "state_collapse" or "civil_transfer" => 6,
+        "constitutional_change" or "failed_coup" or "legislature_suspended" or "authority_suspended"
+            or "government_lost_confidence" or "poll_annulled" => 5,
+        "cabinet_dismissal" or "cabinet_resignation" or "political_crisis" or "legislature_replaced"
+            or "royal_succession" or "head_of_state_succeeded" or "acting_president" or "authority_restored"
+            or "constitutional_presidency" or "constitutional_poll" or "civil_conflict_phase" or "civil_accord"
+            or "early_election_called" or "military_authority_changed" => 4,
+        "cabinet_censure" or "cabinet_formed" or "cabinet_formation_failed" or "civil_authority"
+            or "confidence_withdrawn" or "emergency_review" or "executive_appointed" or "executive_delegations"
+            or "executive_first_round" or "executive_inauguration" or "executive_repeat" or "head_of_state_term_started"
+            or "leadership_council" or "legislature_convened" or "political_change" or "premier_formation_failed"
+            or "premier_law_changed" or "premier_runoff" or "presidential_repoll" => 3,
+        "budget_decision" or "cabinet_nomination" or "candidate_review" or "confidence_agreement" or "legislature_confirmed"
+            or "no_confidence_rejected" or "poll_confirmed" or "presidential_nomination" or "early_election_motion_rejected" => 2,
+        "cabinet_review" or "national_priority" => 1,
+        _ when type.Contains("reform", StringComparison.Ordinal) => 2,
+        _ when type.Contains("election", StringComparison.Ordinal) => 3,
+        _ => 0
+    };
+
+    internal static string Section(WorldEvent e) => e.Type switch
+    {
+        "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
+        "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
+            or "intercontinental_missile_intercepted" or "intercontinental_missile_impact"
+            or "fictional_nuclear_use" or "fictional_bombardment" or "nuclear_economic_shock"
+            or "nuclear_crisis_report" or "nuclear_use" or "collective_defense" or "overseas_arrival" or "campaign_joined"
+            or "overseas_contact" or "offshore_contact" or "intelligence_warning" => "International",
+        "coalition_consultation" or "defense_requested" or "separate_armistice" or "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
+            or "defense_dissolved" => "Diplomacy",
+        "technology_milestone" => "Technology",
+        "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
+            or "financial_stress" or "fund_program" => "Economy",
+        _ when GovernmentNews(e.Type) > 0 => "Government",
+        _ when e.Type.Contains("war_", StringComparison.Ordinal) || e.Type.Contains("peace", StringComparison.Ordinal) => "International",
+        _ when e.Type.StartsWith("random_", StringComparison.Ordinal) || e.Type.StartsWith("living_costs_", StringComparison.Ordinal) => "Society",
+        _ => "Other"
+    };
+
+    internal static int Priority(WorldEvent e) => Significance(e) switch
+    {
+        >= 5 => 4,
+        4 => 3,
+        3 or 2 => 2,
+        _ => e.RegionId != null ? 1 : 0
+    };
+
+    private static int Significance(WorldEvent e) => e.Type switch
+    {
+        "war_opened" or "war_renewed" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" => 6,
+        "nuclear_crisis_report" or "nuclear_use" or "fictional_nuclear_use" or "strategic_crisis_report" => 6,
+        "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
+            or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
+        "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,
+        "war_entry" or "war_withdrawal" or "separate_armistice" or "defense_requested" => 4,
+        "allied_refusal" or "defense_membership" or "defense_council" => 4,
+        "debt_distress" or "financial_stress" or "currency_float" => 5,
+        "living_costs_confidence_crisis" or "technology_milestone" or "political_change" => 4,
+        "cabinet_formed" or "cooperation_forum" or "fund_program" or "funding_squeeze" => 3,
+        "territorial_cession_effective" => 5,
+        "tariff_dispute" or "opinion_crisis" => 4,
+        "opinion_crisis_closed" => 3,
+        "business_cycle" or "player_intervention" or "intelligence_warning" => 2,
+        "negotiation" or "coalition_consultation" => 1,
+        _ when e.Type.Contains("peace", StringComparison.Ordinal) ||
+            e.Type.Contains("war_", StringComparison.Ordinal) => 3,
+        _ when e.Type.StartsWith("random_", StringComparison.Ordinal) || e.Type.StartsWith("living_costs_", StringComparison.Ordinal) => 2,
+        "strategic_interest" or "supply_chain" => 1,
+        _ => GovernmentNews(e.Type)
+    };
+}

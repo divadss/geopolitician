@@ -32,6 +32,9 @@ public sealed record FederalCongress(int CensusYear, IReadOnlyDictionary<string,
     public int? HouseBudgetVotes { get; init; }
     public int? SenateBudgetVotes { get; init; }
     public IReadOnlyList<PrimaryCandidate>? Primaries { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? PrimaryMonth { get; init; }
 }
 
 public sealed record PrimaryCandidate(int Year, string Party, string Name, string Office, string? Home,

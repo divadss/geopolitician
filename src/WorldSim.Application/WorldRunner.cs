@@ -53,6 +53,9 @@ public sealed partial class WorldRunner
             _store.Commit(_current, IsAnnualCheckpoint(scenario.Start) ? [_current] : [], [],
                 discardedBranch: discardedBranch ?? existing?.BranchId);
         }
+        // The API and archive must see the same enacted electoral rules
+        // as the engine, including when restoring a saved campaign.
+        Scenario = _engine.PlayableScenario;
         ResetClock();
     }
 

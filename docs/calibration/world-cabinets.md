@@ -189,3 +189,27 @@ cmp .local/parlgov/observations.csv docs/calibration/cabinet-benchmark.csv
 | --- | --- |
 | view_election | `4b318c36b1cbe8de74af4a3ca77295f86dd420bbba74b5d24099923fee99ac64` |
 | view_cabinet | `bd39f73335e8bc49c00d5000ab5a68e7a8c41ca0eb17d8c89ff6d05ba93e6063` |
+
+## Volební soutěž na začátku hry
+
+Běžný svět při načtení oddělí výsledky pozdějších voleb, váhy jejich kandidátů, pozdější složení sněmoven, schůze o důvěře, rozpouštění komor a budoucí novely. Zůstávají rozběhnutá druhá kola, dříve vyhlášená předání úřadu a platně přijaté zákony s odloženou účinností. U novely bez data přijetí se za nejdříve známý okamžik považuje účinnost. Výslovný historický experiment zachovává původní záznamy pro porovnání. Herní server čte stejnou sadu pravidel jako výpočet voleb.
+
+Podpora z prvního prezidentského průzkumu má váhu `exp(−počet dní / 180)`. Uváděné podíly se přepočtou na poměr hlasů mezi sledovanými kandidaturami. Zbytek váhy získávají aktuální preference, před první měsíční uzávěrkou pak výsledky předchozích voleb nebo zastoupení ve sněmovně. Předběžná registrace se nepřenáší do dalšího cyklu. Zákaz kandidatury, úmrtí a omezení počtu mandátů se kontrolují i mezi koly.
+
+| Země | Podklady dostupné do 1. ledna 2000 | Převod do simulace |
+| --- | --- | --- |
+| Finsko | [Sedm registrací](<https://www.edilex.fi/saadoskokoelma/19990139.pdf#page=10>) a [intervaly z 31. prosince](<https://www.sanoraama.fi/1999/11/11/n9915presidenttikilvantilanne.htm>) | Středy intervalů po 36, 30, 19, 9 a 3 bodech, zbytek 2 a 1 pro dvě malé kandidatury. Dosavadní prezident nekandiduje. |
+| Chorvatsko | [Možné nominace a pořadí podle průzkumu z 15. prosince](<https://www.rferl.org/a/1142054.html>) | Váhy 38, 32, 21 a 6 vyjadřují odhad síly čtyř politických proudů. Zastupující hlava státu nemá automatický nárok na nominaci. |
+| Rusko | [Listopadový průzkum VCIOM](<https://www.brookings.edu/wp-content/uploads/2016/07/putinsrussia_chapter.pdf#page=39>) | Zachován poměr 29, 17 a 13. Dosavadní předseda vlády kandiduje samostatně, pokud stále vykonává zastupující funkci. Zastupování se nepočítá jako první zvolený mandát. |
+| Tchaj-wan | [Dvě šetření z 9. až 11. prosince](<https://www.wsws.org/en/articles/1999/12/taiw-d20.pdf#page=1>) a [listopadová situace](<https://www.taipeitimes.com/News/local/archives/1999/11/08/0000009908>) | Prostý průměr šetření pro KMT, nezávislou kandidaturu a DPP činí 19, 23,15 a 23,65 bodu. Ostatní připuštěné strany mohou také nominovat. |
+| Uzbekistán | [Registrace dvou kandidátů a podmínky soutěže podle OBSE](<https://cdn.osce.org/sites/default/files/f/documents/a/1/14769.pdf#page=4>) | Výchozí převahu držitele úřadu vyjadřuje modelový poměr 80 ku 20. Počty odevzdaných hlasů z ledna do něj nevstupují. |
+
+U nestranické sněmovny bez aktivních stran lze nominovat jednotlivce. Při vyčerpání mandátu soutěží dvě nové kandidatury. Rozhodují podpora vlády, důvěra a občanská podpora systému. Nestranický režim se nezapne prostým zákazem opozičních stran. V přehledech se ukazuje pouze politická příslušnost nebo nezávislá kandidatura.
+
+### Spojené státy a politické skupiny bez mandátu
+
+V letech s volbou přes sbor volitelů se státní primárky mohou konat už v prvním cyklu. Jednotka se do přidělení delegátů započítá jen jednou za cyklus. Znovunačtení měsíce počet nezvýší. Simulace používá velikost sboru volitelů jako společnou stupnici pro porovnání podpory uvnitř stran. Skutečné počty delegátů stranických sjezdů se liší.
+
+[Součet FEC za rok 1998](<https://www.fec.gov/resources/cms-content/documents/FederalElections98_1998VotesCastfortheHouse.pdf#page=4>) dává 31 572 344 hlasů pro demokraty, 32 024 475 pro republikány a 2 522 662 pro ostatní. [Podrobnější soupis](<https://www.electionstracker.com/united-states/1998-house-of-representatives>) rozlišuje čtyři celostátní kandidující strany bez mandátu s alespoň 0,1 % hlasů. Pro ně se do první kampaně přenáší 880 024, 239 173, 195 015 a 70 932 hlasů pro libertariány, reformisty, stranu přírodního zákona a zelené. Rozdíly v zatřídění dalších malých kandidatur a zápisů na lístek se na nové strany nepřevádějí. Poměr hlavních dvou stran se normalizuje až při sestavení první kampaně. Rozdělení křesel v Kongresu se změní až volbou.
+
+Rozhraní odděluje aktuálně způsobilá uskupení, registrované kandidatury a účastníky druhého kola. U zahájené volby zveřejní potvrzené podíly z prvního kola. Před hlasováním nezobrazuje váhy použité pro výpočet výsledku.

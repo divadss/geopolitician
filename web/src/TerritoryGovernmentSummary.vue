@@ -201,18 +201,21 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
     </details>
     <details v-if="country.election?.candidates?.length" class="ballot overview-disclosure">
       <summary>Legislative ballot</summary>
+      <p class="assembly-summary">{{ t('Currently eligible groups') }}</p>
       <ul>
-        <li v-for="candidate in country.election.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
+        <li v-for="candidate in country.election.candidates" :key="candidate.affiliation">{{ t(candidate.affiliation) }}</li>
       </ul>
     </details>
     <details v-if="country.executive?.candidates?.length" class="ballot overview-disclosure">
       <summary>Presidential ballot</summary>
+      <p v-if="!country.executive.ballot?.registrationClosed" class="assembly-summary">{{ t('Currently eligible groups') }}</p>
+      <p v-else-if="!country.executive.ballot?.firstRound" class="assembly-summary">{{ t('Registered nominations') }}</p>
       <p v-if="country.executive.ballot?.firstRound" class="assembly-summary">
         {{ t('First-round result') }} · {{ displayDate(country.executive.ballot.firstRound) }}
       </p>
       <ul>
         <li v-for="(candidate, index) in country.executive.candidates" :key="index">
-          <span>{{ candidate.affiliation }}</span>
+          <span>{{ t(candidate.affiliation) }}</span>
           <strong v-if="country.executive.ballot?.firstShare != null && country.executive.ballot.secondShare != null">
             · {{ firstRoundShare.format((index ? country.executive.ballot.secondShare : country.executive.ballot.firstShare) / 100) }}
           </strong>

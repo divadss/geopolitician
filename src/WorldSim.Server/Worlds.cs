@@ -182,7 +182,8 @@ internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly
     IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PresidentialBallotView? Ballot = null);
 internal sealed record PresidentialBallotView(string Method, int? Threshold, bool Inclusive, int? Alternative, bool AlternativeInclusive,
-    int Margin, int Districts, int Of, int Interval, DateOnly? FirstRound = null, double? FirstShare = null, double? SecondShare = null);
+    int Margin, int Districts, int Of, int Interval, DateOnly? FirstRound = null, double? FirstShare = null, double? SecondShare = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool RegistrationClosed = false);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HouseholdEnergyView? Household = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EnergyOrigin? Origin = null,
@@ -507,16 +508,14 @@ internal static class WorldViews
             selected && cycle.Runoff is { } runoff
                 ? [PoliticalViews.Candidate(definition, runoff.First), PoliticalViews.Candidate(definition, runoff.Second)] :
             selected && pending is null
-                ? DisplayCandidates(definition, state, definition.CompetitiveElections?.Presidency, cycle.NextElection,
-                    candidate => rules.CanStand(cycle, candidate.Name) &&
-                        (candidate.Name is null || cycle.DeceasedOfficeholders?.Contains(candidate.Name, StringComparer.Ordinal) != true)) : null,
+                ? DisplayCandidates(definition, state, date, true) : null,
             nextTermYears == termYears ? null : nextTermYears,
             rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null,
-            selected ? DescribeBallot(definition, law, cycle, state) : null);
+            selected ? DescribeBallot(definition, law, cycle, state, date) : null);
     }
 
     private static PresidentialBallotView DescribeBallot(CountryDefinition definition, ExecutiveElectionLaw law,
-        ExecutiveCycle cycle, CountryState state)
+        ExecutiveCycle cycle, CountryState state, DateOnly date)
     {
         var order = state.Institutions?.Government;
         var voting = law.Voting;
@@ -533,21 +532,21 @@ internal static class WorldViews
             voting?.Inclusive == true, voting?.Alternative, voting?.AlternativeInclusive == true,
             voting?.Lead ?? 0, districts, of,
             order?.UnlimitedTerms == true ? 0 : law.Interval, cycle.Runoff?.FirstRound,
-            cycle.Runoff?.FirstShare, cycle.Runoff?.SecondShare);
+            cycle.Runoff?.FirstShare, cycle.Runoff?.SecondShare,
+            cycle.Runoff != null || ElectionField.Presidency(definition, state, date)?.RegisteredOnly == true);
     }
 
-    private static CandidateView[]? DisplayCandidates(CountryDefinition definition, CountryState state, ElectionRoster? roster, DateOnly date,
-        Predicate<ElectionCandidate>? eligible = null)
+    private static CandidateView[]? DisplayCandidates(CountryDefinition definition, CountryState state, DateOnly on,
+        bool presidential)
     {
-        if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
-        {
-            var campaigns = politics.Parties.Where(p => p.Admitted && p.Campaign > 0)
-                .Select(p => new CandidateView(PoliticalViews.PartyLabel(p.Name))).ToArray();
-            return campaigns.Length == 0 ? null : campaigns;
-        }
-        if (date == DateOnly.MaxValue || roster is null || roster.Candidates(date.Year) is not { Length: > 0 } candidates) return null;
-        return candidates.Where(candidate => eligible?.Invoke(candidate) != false)
-            .Select(candidate => PoliticalViews.Candidate(definition, candidate)).Distinct().ToArray();
+        var independent = presidential && state.ExecutiveCycle?.Officeholder.Name is { } name &&
+            name == definition.ExecutiveElectionLaw?.OpeningOfficeholder.Name &&
+            ElectionField.Presidency(definition, state, on)?.IncumbentTicket == "independent"
+                ? definition.Affiliations?.Executive : null;
+        var field = ElectionField.Groups(definition, state, on, presidential)
+            .Select(g => new CandidateView(PoliticalViews.Affiliation(definition, g.Label, g.Id, independent)))
+            .Distinct().ToArray();
+        return field.Length == 0 ? null : field;
     }
 
     // The global projections have the same lifetime as the immutable revision.
@@ -1051,7 +1050,7 @@ internal static class WorldViews
                         law.IsObservedPoll(cycle.LastElection, state.NextElection), cycle.EarlyElectionCalledOn.HasValue, law.TermIsMaximum,
                         law.SharedSchedule?.TermIsEstimated == true, law.SharedSchedule?.RenewsInParts == true, law.FormsGovernment,
                         state.LegislativeWinner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
-                        selected ? DisplayCandidates(definition, state, definition.CompetitiveElections?.Legislature, state.NextElection) : null,
+                        selected ? DisplayCandidates(definition, state, world.Date, false) : null,
                         cycle.RerunOrderedOn.HasValue)
                     : null,
                 isState ? DescribeExecutive(definition, state, world.Date, selected) : null,

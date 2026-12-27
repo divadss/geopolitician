@@ -1192,6 +1192,7 @@ export interface Country extends Territory {
       firstRound: string | null
       firstShare: number | null
       secondShare: number | null
+      registrationClosed?: boolean
     }
     nextElection: string | null
     recordedPollingDate: boolean
