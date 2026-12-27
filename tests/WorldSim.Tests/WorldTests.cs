@@ -245,6 +245,70 @@ public sealed class WorldTests : IDisposable
     }
 
     [Fact]
+    public void TheatreReadsMixedSchemaEightAndCompressedReportsWithoutLeakingFutureContact()
+    {
+        RunState run;
+        using (var initial = Store())
+            run = new WorldRunner(Scenario(), initial, new ManualClock()).Current;
+        var day = run.World.Date;
+        var side = new FieldForce(100, 60, .75, .9, .8, .7, .2, .5, 0, 0, .5, .5, 0, 0, 0, 0, 1, 25, .5, 0, 0, 0, 0, 0, 0);
+        var line = new FieldFront(day, "Holding", 0, 20, .1, 1, 0, .5, side, side with { Delivery = .25 },
+            [new ContactSector(.25, .5, 0, 0) { Hours = 3 }], 0, 0, 0);
+        var opening = new BattleDay("a", day, "Active", 5, 5, 1, null, "opening") { Line = line };
+        var pause = opening with { Date = day.AddDays(1), Status = "Paused", Decision = "no contact" };
+        var other = opening with { BattleId = "b", Date = day.AddDays(2), Score = -5, Line = null };
+        var resumed = opening with
+        {
+            Date = other.Date,
+            ActiveDays = 2,
+            Line = line with { On = other.Date },
+            Participation = [new("A", ConflictSide.A, 1, 60, 60, DeployedPersonnel: 100)]
+        };
+        using (var connection = new SqliteConnection("Data Source=" + DatabasePath))
+        {
+            connection.Open();
+            using var seed = new SqliteCommand("""
+                ALTER TABLE battle_days DROP COLUMN overview;
+                INSERT INTO battle_days VALUES ($branch, 'a', $day, $payload);
+                PRAGMA user_version=8;
+                """, connection);
+            seed.Parameters.AddWithValue("$branch", run.BranchId.ToString("D"));
+            seed.Parameters.AddWithValue("$day", day.DayNumber);
+            seed.Parameters.AddWithValue("$payload", JsonSerializer.SerializeToUtf8Bytes(opening, ScenarioLoader.JsonOptions));
+            seed.ExecuteNonQuery();
+        }
+
+        using (var migrated = Store())
+            migrated.Commit(run, [], [], battleDays: [pause, resumed, other]);
+        using var store = Store();
+        var branch = run.BranchId;
+        string[] ids = ["a", "b", "missing"];
+        Assert.Empty(store.ReadBattleOverviews(branch, [], other.Date));
+        Assert.Empty(store.ReadBattleOverviews(branch, ids, day.AddDays(-1)));
+        Assert.Empty(store.ReadBattleOverviews(Guid.NewGuid(), ids, other.Date));
+        var first = Assert.Single(store.ReadBattleOverviews(branch, ids, day)).Value;
+        Assert.Equal(BattleOverview.From(opening), first);
+        Assert.True(first.FoughtOn(day));
+        var quiet = Assert.Single(store.ReadBattleOverviews(branch, ids, pause.Date)).Value;
+        Assert.Equal("Paused", quiet.Status);
+        Assert.Equal(day, quiet.On);
+        Assert.False(quiet.FoughtOn(pause.Date));
+        var latest = store.ReadBattleOverviews(branch, ids, other.Date);
+        Assert.Equal(2, latest.Count);
+        Assert.Equal(BattleOverview.From(other), latest["b"]);
+        Assert.True(latest["a"].FoughtOn(other.Date));
+        Assert.Equal(.25, latest["a"].Supply);
+        Assert.Equal(.25, latest["a"].Disputed);
+        Assert.Equal([BattleTimelineEntry.From(pause), BattleTimelineEntry.From(opening)],
+            store.ReadBattleTimeline(branch, "a", pause.Date, 3));
+        Assert.Equal(BattleTimelineEntry.From(resumed), Assert.Single(store.ReadBattleTimeline(branch, "a", other.Date, 1)));
+        Assert.Empty(store.ReadBattleTimeline(Guid.NewGuid(), "a", other.Date, 3));
+        var actual = store.ReadBattleHistory(branch, "a", other.Date, 3);
+        Assert.Equal(JsonSerializer.Serialize(new[] { resumed, pause, opening }, ScenarioLoader.JsonOptions),
+            JsonSerializer.Serialize(actual, ScenarioLoader.JsonOptions));
+    }
+
+    [Fact]
     public void EventDayVersionTracksOnlyVisibleReportsOnTheRequestedBranchAndDate()
     {
         using var store = Store();

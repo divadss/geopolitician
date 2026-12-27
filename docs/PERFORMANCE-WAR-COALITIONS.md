@@ -114,3 +114,13 @@ Soubor `*.operations.csv` umožňuje porovnat národní plány s přidělenými 
 | `marches`, `past_due` | Pohybové rozkazy těchto jednotek a z nich ty, jejichž odhad příjezdu leží v minulosti. Zámořská přeprava má vlastní časový plán. |
 | `local_parties` | Počet různých států v roli místního protivníka na alespoň jedné frontě bez příměří. |
 | `reports_on_opponent`, `reports_in_region` | Kolik z těchto států má využitelné letecké hlášení o přímém protivníkovi nebo v některém z vlastních bojových regionů. Oba ukazatele se počítají zvlášť. Loď na cestě se nepočítá jako přítomná v cíli. |
+
+## Čtení historie na velkém bojišti
+
+Od verze 9 databáze SQLite ukládá hra pro nový den boje vedle úplného výkazu ve formátu JSON se Zstandardem i stručný přehled pro mapu a časovou řadu. Při prvním otevření se přidá sloupec `battle_days.overview`. Starší řádky se nepřepisují. Pokud přehled chybí, hra ho odvodí z původního JSON. Před návratem ke starší verzi hry je potřeba použít zálohu databáze pořízenou před aktualizací.
+
+Detail zvoleného boje a výchozí odpověď `/battles/{battleId}/history` zachovávají všechny údaje. Parametr `timeline=true` vrací podklady pro graf, vývoj kontroly území, incidenty a příjezdy posil podle státu. Pro každý den platí stejný výběr větve hry, data, horní meze `through` a počtu výkazů `limit`. Poslední známou linii z dřívějšího dne lze zobrazit i za klidu zbraní. Do počtu právě bojujících front se započítá jen v den kontaktu.
+
+V lokální kontrole jsme vzali 154 bojišť jedné koaliční války z 30. června, z toho 152 s linií. Pro porovnání obou cest čtení jsme v dočasné databázi vytvořili i starší den se stejnou skladbou sil a odlišným stavem. Při výběru dne mezi uloženými stavy klesl počet dotazů na výkazy ze 154 na 1 pro seznam a ze 154 na 2 pro detail. Serializované odpovědi se přesně shodovaly. Do počtu nezahrnujeme společné vyhledání uloženého světa.
+
+Pro zátěžovou kontrolu grafu jsme přiřadili 31 největších výkazů z jednoho dne postupně 31 datům jedné modelové bitvy. Vzorek tedy nepopisuje skutečný měsíční průběh této bitvy. Vstup obsahoval skutečnou výzbroj, přesuny a incidenty z linií, bez samostatných výpočtů bojů a účastnických tabulek. Výsledný JSON měl 13 227 548 bajtů ve výchozím režimu a 52 255 bajtů v režimu časové řady. Ve všech 31 pohledech se na obou stranách shodovaly výsledky výpočtů klienta pro kontrolu území, změny směru postupu, stav techniky, škody i doručené posily.

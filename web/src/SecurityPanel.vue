@@ -12,7 +12,7 @@ import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
 import CarrierAircraft from './CarrierAircraft.vue'
-import type { Journey, BattleDay, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
+import type { Journey, BattleTimelineEntry, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import { equipmentNames, equipmentTypeNames, hasAirDefense, visibleEquipment } from './equipment'
@@ -181,7 +181,7 @@ const noNavy = computed(() => {
 })
 const interceptorLabels = { AirDefense: 'Air defense', Fighters: 'Fighters', MissileDefense: 'Missile defense' } as const
 const battle = shallowRef<BattleDetail>()
-const history = shallowRef<BattleDay[]>([])
+const history = shallowRef<BattleTimelineEntry[]>([])
 const replayDate = ref('')
 const replay = shallowRef<BattleDetail>()
 const comparison = computed(() => (replay.value ?? battle.value)?.battle.latest?.calculation?.equipment
@@ -259,7 +259,7 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
       const base = '/battles/' + encodeURIComponent(props.battleId)
       const [details, days] = await Promise.all([
         request<BattleDetail>(path(base), options),
-        request<BattleDay[]>(path(base + '/history', { limit: String(pageSize) }), options),
+        request<BattleTimelineEntry[]>(path(base + '/history', { limit: String(pageSize), timeline: 'true' }), options),
       ])
       battle.value = details
       const oldest = days.at(-1)?.date
@@ -310,8 +310,8 @@ async function olderDays() {
   through.setUTCDate(through.getUTCDate() - 1)
   loadingOlder.value = true
   try {
-    const days = await request<BattleDay[]>(path('/battles/' + encodeURIComponent(id) + '/history', {
-      through: through.toISOString().slice(0, 10), limit: String(archiveSize),
+    const days = await request<BattleTimelineEntry[]>(path('/battles/' + encodeURIComponent(id) + '/history', {
+      through: through.toISOString().slice(0, 10), limit: String(archiveSize), timeline: 'true',
     }))
     if (props.battleId !== id || props.archiveDate !== date) return
     history.value = [...history.value, ...days]

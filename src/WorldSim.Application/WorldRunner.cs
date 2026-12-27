@@ -437,6 +437,12 @@ public sealed partial class WorldRunner
     public IReadOnlyList<BattleDay> BattleHistory(Guid branchId, string battleId, DateOnly through, int limit) =>
         _store.ReadBattleHistory(branchId, battleId, through, limit);
 
+    public IReadOnlyList<BattleTimelineEntry> BattleTimeline(Guid branchId, string battleId, DateOnly through, int limit) =>
+        _store.ReadBattleTimeline(branchId, battleId, through, limit);
+
+    public IReadOnlyDictionary<string, BattleOverview> BattleOverviews(Guid branchId, IReadOnlyCollection<string> battles,
+        DateOnly through) => _store.ReadBattleOverviews(branchId, battles, through);
+
     private static bool IsAnnualCheckpoint(DateOnly date) => date is { Month: 1, Day: 1 };
 
     private void ResetClock()

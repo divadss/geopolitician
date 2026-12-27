@@ -2009,6 +2009,22 @@ export interface FieldFront {
   populationA: number; populationB: number; disputed: number; mines: number; damage: number; civiliansAtRisk: number
   sectors: { a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number }[]
 }
+type FlankTrend = Pick<FieldForce, 'cutOffDays' | 'delivery' | 'rest' | 'fatigue' | 'posture'> & {
+  report?: {
+    incidents: FieldEquipmentReport['incidents']
+    units: Pick<FieldEquipmentReport['units'][number], 'country' | 'arrived'>[]
+    lots: Pick<FieldEquipmentReport['lots'][number], 'country' | 'arrived'>[]
+  } | null
+}
+
+export type FrontTrend = Pick<FieldFront, 'on' | 'phase' | 'controlA' | 'controlB'> & {
+  left: FlankTrend; right: FlankTrend
+}
+
+export type BattleTimelineEntry = Pick<BattleDay, 'date' | 'status' | 'score' | 'decision'> & {
+  line?: FrontTrend | null
+}
+
 export interface BattleDay {
   line?: FieldFront | null
   date: string; status: string; score: number; change: number; decision: string

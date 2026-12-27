@@ -3,9 +3,9 @@ import { computed } from 'vue'
 import { numberFormat } from './format'
 import { equipmentTypeNames } from './equipment'
 import { t } from './observer/locale'
-import type { BattleDay, FieldFront, EquipmentType } from './api'
+import type { BattleTimelineEntry, FieldFront, FrontTrend, EquipmentType } from './api'
 
-const props = defineProps<{ line: FieldFront; flank: 'left' | 'right'; label: string; history: BattleDay[] }>()
+const props = defineProps<{ line: FieldFront; flank: 'left' | 'right'; label: string; history: BattleTimelineEntry[] }>()
 const side = computed(() => props.line[props.flank])
 const report = computed(() => side.value.report)
 const number = numberFormat({ maximumFractionDigits: 0 })
@@ -21,7 +21,7 @@ const metrics = { mobility: 'Mobility', firepower: 'Artillery support', armour: 
   engineers: 'Engineering support', recovery: 'Vehicle recovery', counterBattery: 'Counter-battery fire',
   fpv: 'FPV drones', attackDrones: 'Attack drones' } as const
 const log = computed(() => {
-  const days = new Map<string, FieldFront>()
+  const days = new Map<string, FrontTrend>()
   for (const day of props.history) if (day.line && day.line.on <= props.line.on) days.set(day.line.on, day.line)
   days.set(props.line.on, props.line)
   return [...days.values()].sort((a,b) => a.on.localeCompare(b.on)).map(line => {

@@ -3,9 +3,9 @@ import FieldEquipment from './FieldEquipment.vue'
 import { computed } from 'vue'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
-import type { BattleDay, FieldForce, FieldFront } from './api'
+import type { BattleTimelineEntry, FieldForce, FieldFront } from './api'
 
-const props = defineProps<{ line: FieldFront; a: string; b: string; history: BattleDay[] }>()
+const props = defineProps<{ line: FieldFront; a: string; b: string; history: BattleTimelineEntry[] }>()
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const number = numberFormat({ maximumFractionDigits: 0 })
 const trend = computed(() => props.history.filter(d => d.line?.on === d.date && d.date <= props.line.on).reverse())

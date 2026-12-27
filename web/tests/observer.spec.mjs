@@ -3757,6 +3757,11 @@ test('opens the local fleet before the national overview and separates current c
   const battles = await (await request.get(world + '/battles?region=LYD-01')).json()
   const battle = battles[0]
   const days = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) + '/history?date=2000-01-10')).json()
+  const timeline = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) +
+    '/history?date=2000-01-10&timeline=true')).json()
+  const point = ({ date, status, score, decision }) => ({ date, status, score, decision })
+  expect(timeline.map(point)).toEqual(days.map(point))
+  expect(timeline.some(day => 'calculation' in day || 'participation' in day)).toBeFalsy()
   const calculation = days.find(day => day.calculation?.equipment?.length)?.calculation
   expect(calculation?.equipment).toEqual(expect.arrayContaining([
     expect.objectContaining({ category: 'Tanks', type: 'MainBattleTanks', unitsA: expect.any(Number), unitsB: expect.any(Number) }),

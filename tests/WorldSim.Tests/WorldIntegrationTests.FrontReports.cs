@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using WorldSim.Application;
 using WorldSim.Core;
 using WorldSim.Simulation;
 
@@ -24,6 +25,29 @@ public sealed partial class WorldIntegrationTests
         Assert.False((front with { Phase = "Consolidation" }).FoughtOn(date));
         Assert.False((front with { Left = force with { Engaged = 0 } }).FoughtOn(date));
         Assert.False((front with { Right = force with { Engaged = 0 } }).FoughtOn(date));
+    }
+
+    [Fact]
+    public void BattleTimelineKeepsIncidentsAndSumsOnlyTheDaysArrivalsByCountry()
+    {
+        var lot = new FieldLot("A", "first", "MainBattleTanks", 1, 21, 4, 3, 5, 1, 0, 0);
+        var incident = new FieldIncident("A", lot.Role, 1, null, 2, 1, 3, 0, 0, 1, 0, "B");
+        var report = Kit([]) with
+        {
+            Incidents = [incident],
+            Lots = [lot, lot with { Country = "B", Arrived = 3 }, lot with { Formation = "second", Arrived = 5 }],
+            Units = [new("B", "third", 500, 60, 10, "land", 1, 8), new("B", "fourth", 400, 55, 12, "land", 2, 9)]
+        };
+        var line = new FieldFront(FieldDate, "Holding", 0, 20, .1, 1, 0, .5,
+            SuppliedLine() with { Report = report }, SuppliedLine(), [new(.25, .5, 0, 0)], 0, 0, 0);
+        var day = new BattleDay("front", FieldDate, "Active", 4, 4, 1, null, "hold") { Line = line };
+        var entry = BattleTimelineEntry.From(day);
+        var changes = Assert.IsType<FieldChanges>(entry.Line!.Left.Report);
+        Assert.Null(entry.Line.Right.Report);
+        Assert.Equal(incident, Assert.Single(changes.Incidents));
+        Assert.Equal(new FieldArrivals("B", 22), Assert.Single(changes.Units));
+        Assert.Equal([new FieldArrivals("A", 5), new FieldArrivals("B", 3)], changes.Lots);
+        Assert.Equal(3, report.Lots.Length);
     }
 
     [Fact]
