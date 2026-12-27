@@ -289,6 +289,21 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void TerminalLocationsAreSharedOnlyWithinTheSameScenario()
+    {
+        var terminal = new CivilTerminal("dock", "Dock", "port", "ARV-01", 0, 0, new(100, 0, 0));
+        var first = _scenario with { CivilTransport = _scenario.CivilTransport! with { Terminals = [terminal] } };
+        var second = first with
+        {
+            CivilTransport = first.CivilTransport! with { Terminals = [terminal with { RegionId = "ARV-02" }] }
+        };
+        var locations = ScenarioIndex.For(first).Terminals;
+        Assert.Same(locations, ScenarioIndex.For(first).Terminals);
+        Assert.Equal("ARV-02", ScenarioIndex.For(second).Terminals[terminal.Id].RegionId);
+        Assert.Same(terminal, locations[terminal.Id]);
+    }
+
+    [Fact]
     public void ObservationChecksTheCurrentSnapshotEvenWhenRegionOrderChanges()
     {
         var regions = new WorldEngine(_scenario).Create().Regions;

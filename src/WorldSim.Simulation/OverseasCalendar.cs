@@ -29,8 +29,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         .Where(l => !l.SeaCrossing && !l.FleetOnly).SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) })
         .ToLookup(x => x.Item1, x => x.Item2);
 
-    private readonly Dictionary<string, CivilTerminal> _terminals =
-        (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals = ScenarioIndex.For(scenario).Terminals;
     private readonly ILookup<string, CivilTerminal> _ports = Terminals(scenario);
 
     private static IEnumerable<CivilTerminal> RankedDepartures(IEnumerable<CivilTerminal> candidates,

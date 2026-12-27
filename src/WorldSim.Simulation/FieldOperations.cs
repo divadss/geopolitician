@@ -6,8 +6,9 @@ namespace WorldSim.Simulation;
 // Geography is shared. Only contested regions allocate a line and a short history.
 internal sealed partial class FieldOperations(Scenario scenario, FormationNetwork network, Func<DateOnly, CalibrationParameters>? fieldTuning = null)
 {
-    private readonly Dictionary<string, RegionDefinition> regions = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id);
+    private readonly IReadOnlyDictionary<string, RegionDefinition> regions = ScenarioIndex.For(scenario).Regions;
     private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
+    private readonly IReadOnlyDictionary<string, CivilTerminal> terminals = ScenarioIndex.For(scenario).Terminals;
     private readonly Dictionary<string, string> hubs = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!.Id);
     private readonly ILookup<string, string> land = network.Links.Where(l => !l.SeaCrossing && !l.FleetOnly)
         .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).Distinct().ToLookup(l => l.Item1, l => l.Item2);

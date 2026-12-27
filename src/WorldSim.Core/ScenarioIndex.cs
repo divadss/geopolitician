@@ -11,6 +11,10 @@ public sealed class ScenarioIndex
     public IReadOnlyDictionary<string, CountryDefinition> Countries { get; }
     public IReadOnlyDictionary<string, RegionDefinition> Regions { get; }
     public IReadOnlyDictionary<string, string> Owners { get; }
+    // A terminal's location belongs to this scenario. Access, capacity and
+    // damage are daily state and must never be cached alongside it.
+    private readonly Lazy<IReadOnlyDictionary<string, CivilTerminal>> terminals;
+    internal IReadOnlyDictionary<string, CivilTerminal> Terminals => terminals.Value;
     private readonly Dictionary<string, int> positions = new(StringComparer.Ordinal);
 
     // The scenario supplies a position, never a cached observation. Validate
@@ -27,6 +31,7 @@ public sealed class ScenarioIndex
 
     private ScenarioIndex(Scenario scenario)
     {
+        terminals = new(() => (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, StringComparer.Ordinal));
         Countries = scenario.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         var regions = new Dictionary<string, RegionDefinition>(StringComparer.Ordinal);
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);

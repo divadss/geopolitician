@@ -81,8 +81,7 @@ internal sealed partial class FieldOperations
         {
             foreach (var group in Present(force, battle, day))
                 if (group.Personnel > 0 && group.Mission?.Lift is { Equipped: true } lift &&
-                    (scenario.CivilTransport?.Terminals ?? []).Any(t =>
-                        t.Id == (lift.Freight?.Terminal ?? lift.Terminal) && t.RegionId == site)) return true;
+                    terminals.GetValueOrDefault(lift.Freight?.Terminal ?? lift.Terminal)?.RegionId == site) return true;
             return false;
         }
     }

@@ -5,8 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefinition rules)
 {
-    private readonly Dictionary<string, CivilTerminal> _terminals =
-        (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals = ScenarioIndex.For(scenario).Terminals;
     private readonly FormationRoutes? _routes = rules.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly HashSet<string> _impactRegions = (rules.CivilianImpacts ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);

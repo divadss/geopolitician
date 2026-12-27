@@ -12,8 +12,7 @@ internal sealed partial class AirCampaignCalendar
     // They enter its airspace only when the current leg actually reaches it.
     internal static bool Underway(AirContact contact) => contact.Position is { Progress: < 1 };
 
-    private readonly Dictionary<string, string> _terminals =
-        (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, t => t.RegionId);
+    private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals = ScenarioIndex.For(scenario).Terminals;
 
     internal double DistanceTo(string site, AirContact task) => task.Position is { } position ?
         _routes.Distance(site, position) : _routes.Distance(site, task.Region);
@@ -21,9 +20,9 @@ internal sealed partial class AirCampaignCalendar
     private SeaPosition? Position(string origin, string? receiving, string destination, int remaining, int days, NavalStop? stop = null)
     {
         if (!_terminals.TryGetValue(origin, out var from)) return null;
-        var to = receiving == null ? destination : _terminals.GetValueOrDefault(receiving);
+        var to = receiving == null ? destination : _terminals.GetValueOrDefault(receiving)?.RegionId;
         if (to == null || !_owners.ContainsKey(to)) return null;
-        return AtSea(from, to, remaining, days, stop);
+        return AtSea(from.RegionId, to, remaining, days, stop);
     }
 
     internal static SeaPosition AtSea(string from, string to, int remaining, int days, NavalStop? stop)
