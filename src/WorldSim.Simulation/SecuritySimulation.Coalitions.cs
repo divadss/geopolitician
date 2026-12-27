@@ -147,7 +147,7 @@ internal sealed partial class SecuritySimulation
         FieldOperations.BorderReserve Reserve(string actor)
         {
             if (!pools.TryGetValue(actor, out var pool))
-                pools[actor] = pool = new(_field, forces[actor], Rear(), used);
+                pools[actor] = pool = new(_field, forces[actor], Rear(), used, _defense.GetValueOrDefault(actor)?.Logistics);
             return pool;
         }
         var result = disputes.ToBuilder();
@@ -223,6 +223,11 @@ internal sealed partial class SecuritySimulation
                     continue;
                 }
                 var pool = Reserve(actor);
+                if (!pool.CanSustain(reservePerFront))
+                {
+                    review.Add(new(actor + "/" + region, "Sustainment limit"));
+                    continue;
+                }
                 if (Slots(actor, Active(actor), pool.Ready(), 1, policy) <= 0)
                 {
                     review.Add(new(actor + "/" + region, "Command capacity"));
@@ -274,6 +279,11 @@ internal sealed partial class SecuritySimulation
                     var force = forces[actor];
                     var support = policy?.Support ?? 0;
                     var pool = Reserve(actor);
+                    if (!pool.CanSustain(reservePerFront))
+                    {
+                        review.Add(new(actor, "Sustainment limit"));
+                        continue;
+                    }
                     var free = pool.Ready();
                     // Retain every origin, including alternatives when a route is cut.
                     var targets = direction.ToLookup(x => x.To, StringComparer.Ordinal);
@@ -374,6 +384,11 @@ internal sealed partial class SecuritySimulation
                         slots--;
                         free -= reservePerFront;
                         if (i + 1 == choices.Count) break;
+                        if (!pool.CanSustain(reservePerFront))
+                        {
+                            review.Add(new(actor, "Sustainment limit"));
+                            break;
+                        }
                         if (slots <= 0 || free < reservePerFront)
                         {
                             review.Add(new(actor, free < reservePerFront ? "No ready reserve" : "Command capacity"));

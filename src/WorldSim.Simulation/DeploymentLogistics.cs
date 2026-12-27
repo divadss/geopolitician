@@ -90,6 +90,9 @@ internal static class DeploymentLogistics
         return Math.Min(CampaignFreight.People(force, policy) * sustainment, budget / unitCost);
     }
 
+    internal static double FundedStrength(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date) =>
+        FundedCapacity(force, policy, date, double.PositiveInfinity) / policy.MinimumCoverage;
+
     // A mature bridge consumes fewer daily transport slots per deployed
     // person. It never discounts payroll or the cost of supplies.
     internal static double GroundRoom(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date,
@@ -103,7 +106,7 @@ internal static class DeploymentLogistics
             transport += group.Personnel / efficiency;
         }
         var room = CampaignFreight.People(force, policy) / policy.MinimumCoverage - transport;
-        var budget = FundedCapacity(force, policy, date, double.PositiveInfinity) / policy.MinimumCoverage - demand;
+        var budget = FundedStrength(force, policy, date) - demand;
         return Math.Floor(Math.Max(0, Math.Min(room * groundFactor, budget)));
     }
 
