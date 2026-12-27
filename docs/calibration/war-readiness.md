@@ -30,7 +30,7 @@ Příkazy k pohybu jednotek hráč nedostává.
 | 18 | Dezerce, vzpoura a kapitulace reagují na izolaci, stres a rozpady morálky. |
 | 19 | Součinnost obrněnců, pěchoty, dělostřelectva a letectva vyžaduje místní techniku, velení a zásoby. |
 | 20 | Každá strana může postupně vybudovat až tři obranná pásma. |
-| 21 | Národní sklad odděluje dělostřeleckou, pěchotní a leteckou munici, díly a palivo v tunách. Každý člen koalice hradí palbu vlastní techniky. |
+| 21 | Národní sklad odděluje pěchotní, tankovou, hlavňovou, raketovou a leteckou munici, díly a palivo v tunách. Každý člen koalice hradí palbu vlastní techniky. [Bilance munice](nuclear-policy.md#vlastnictví-munice) rozlišuje výdej a ztráty ve skladech a při přepravě. |
 | 22 | Náhrady tanků, ostatních obrněnců a děl mají samostatné denní výkony, zlomky se přenášejí. |
 | 23 | Přestavba průmyslu nabíhá a ustupuje postupně. Mění výrobní kapacitu a využití civilních pracovníků. |
 | 24 | Mobilizace a lidé vyslaní do ciziny ubírají kvalifikované pracovníky. |

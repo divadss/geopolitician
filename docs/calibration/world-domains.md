@@ -43,6 +43,8 @@ V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném C
 | `rare-events.csv` | Roční a kumulativní události, státoroky, sazba na 100 státoroků, orientační 95% Poissonův interval a počet doložených převratů, pokud je dostupný |
 | `domain-drift.csv` | Při kontrole základního běhu pokles úplnosti modelu a posun mediánu nebo 90. percentilu o více než 15 % s minimální základnou 0,01 |
 
+V oblasti konfliktů označuje `nuclearUse` potvrzené zásahy, `nuclearStopped` úplná zachycení a `nuclearPartial` podmnožinu potvrzených zásahů s částečným zachycením. `nuclearBreaches` počítá porušení veřejného závazku i při úplném zachycení. Jedna událost se připisuje pouze jednajícímu státu. `ammunitionLost` je roční součet ztrát munice vlastníka v tunách. Do počtu vzácných událostí se hmotnost nezahrnuje.
+
 [Základní běh](world-domains-baseline.csv) zachycuje roky 2000–2004 pro seed 2000. Kontrola v CI vyžaduje zachování počtu referencí a porovnaných dvojic. U optimalizovaných ukazatelů hlídá medián i 90. percentil absolutních chyb v mezích 110 % původní hodnoty plus 5 % normalizačního měřítka. Původní limity jednotlivých států a ročních výsledků platí souběžně. Pohyb diagnostických ukazatelů je podnět k prověření. Bez historického cíle nelze určit, zda změna znamená zlepšení.
 
 ## Metodika

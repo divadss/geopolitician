@@ -10,8 +10,10 @@ actual strength of a historical navy.
 ## How to read the model
 
 * **1–8.** Each day of combat uses the ready national stock. Attack boats can be nuclear,
-  conventional or coastal. A separate strategic allocation can respond to confirmed
-  nuclear use once per crisis. Its boats are excluded from attack and equipment comparisons.
+  conventional or coastal. A separate strategic allocation can be reported in a
+  [completed nuclear decision](nuclear-policy.md) if crews and vessels are available.
+  Each response requires an independent review by the government. The strategic boats
+  remain excluded from attack and equipment comparisons.
   Weekly wartime patrols resolve undersea detection, attacks against ships, antisubmarine
   losses and disruption of commercial shipping. Local waters use a coarse proximity
   test between ocean ports. More distant patrols depend on endurance and replenishment.

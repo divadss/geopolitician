@@ -59,6 +59,20 @@ Zábor uvidíte od přiblížení 5 i při vypnutých značkách útvarů. Jedno
 
 Údaje o poloze vycházejí z [rozmístění v simulaci](calibration/front-deployment.md). Počty u jednotek jsou už zahrnuté v celkových stavech. Při oddálení značky útvarů zmizí.
 
+## Jaderná situace
+
+V nabídce **Vrstvy mapy** zapněte **Jaderná situace**. Číslo 0–3 u zkratky země ukazuje stupeň pohotovosti. Pomlčka znamená, že stát nemá použitelnou rezervu. Vykřičník značí probíhající mimořádné jednání.
+
+Podtržení označuje veřejný závazek nepoužít jaderné zbraně jako první. Přerušované podtržení znamená, že vláda závazek přezkoumává. Závazek po dobu přezkumu dál platí. V **Diplomacii** najdete jeho důvěryhodnost na stupnici 0–100, datum případného porušení a důvody rozhodnutí. I vláda s vysokým skóre může závazek porušit. Nový režim ho může také potvrdit nebo odvolat. Po kliknutí na značku státu uvidíte datum změny režimu i poslední rozhodnutí. Odvolání závazku před krizí a porušení platného závazku se v hlášeních rozlišují.
+
+**Strategická hlášení** ve spodní legendě otevřou seznam i pro místa mimo výřez. U potvrzené události za posledních 30 dnů zjistíte obě země, způsob použití, výsledek obrany a rozsah následků. Spojnice ukazuje vztah mezi zeměmi. Štít u země značí úplné zachycení bez zásahu. Fialové šrafování označuje celý region, který se dosud zotavuje. Vývoj poškození, kontaminace a obnovy můžete sledovat i po zmizení hlášení. Tyto ukazatele jsou herní odhady.
+
+## Zásoby a ztráty munice
+
+V profilu státu otevřete **Armáda → Zásoby munice**. Před první mobilizací je stav odvozen ze složení a připravenosti armády. Později přehled ukazuje bilanci podle posledního dne. Rozbalením řádku zjistíte, kolik daného druhu zůstává volně k dispozici, kolik je v polních skladech a kolik na cestě. Všechny tři části už patří do celkových zásob. Procenta porovnávají zásoby s cílovým množstvím. Spotřeba a zničená munice se vykazují odděleně.
+
+Přes **Ukázat poslední ztrátu na mapě** nebo vrstvu **Ztráty munice** najdete hlášené ztráty za posledních sedm dní. Při oddálení se ukáže symbol bedny, při přiblížení také hmotnost. U nákladu na moři uvidíte přibližnou polohu na trase. Odkaz v detailu vede k zásobám vlastníka i v případě, že ke ztrátě došlo za hranicemi.
+
 ## Válečné koalice
 
 V profilu zapojené země otevřete **Diplomacie → Válečné koalice**. U každé strany číslo se znaménkem plus udává počet dalších států. Po rozbalení uvidíte, kdo podepsal společné vyhlášení války, kdo se připojil později, kdy a z jakého důvodu. Vojenský přehled uchovává tyto informace i po uzavření míru.
