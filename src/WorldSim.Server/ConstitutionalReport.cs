@@ -10,6 +10,8 @@ internal sealed record CommitteeView(LeadershipBasis Basis, int Seats, int Refor
 internal sealed record PresidencyView(int Members, double Consensus, DateOnly ChairSince, int? RotationMonths,
     string[] Affiliations);
 internal sealed record MandateView(string Conflict, string Opponent, DeploymentConsent Consent);
+internal sealed record CabinetNominationView(DateOnly Requested, DateOnly Due, string Party,
+    int Refusals, bool Substitute);
 internal sealed record FormationView(int Rejections, DateOnly? FirstRejection, DateOnly Due);
 internal sealed record PremierView(int FormationDays, PremierStage? Stage, DateOnly? Due, string? First, string? Second);
 internal sealed record JointBallotView(int Terms, bool ConfidenceDissolves, string[] Nominees, LinkedResult? Result);
@@ -107,6 +109,11 @@ internal sealed record ConstitutionalSummary(string Id, string Level, string For
             government.GoverningParty;
         if (pact != null && pact.President != (government?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId ??
             government?.Indirect?.Party ?? governing)) pact = null;
+        if (house.Cabinet is [var premier, ..] && government?.Charter?.Executive == ExecutiveModel.Dual)
+        {
+            governing = premier;
+            pact = null;
+        }
         var cabinet = !house.IndependentCaretaker && (house.Cabinet?.Count > 0 || governing != null || pact != null);
         var members = 0;
         var allies = 0;
@@ -137,6 +144,9 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
     public HeadTerm? Mandate { get; init; }
     public PremierView? Premier { get; init; }
     public InvestitureResult? Investiture { get; init; }
+    public InvestitureResult? UpperInvestiture { get; init; }
+    public MinistryDivision? Censure { get; init; }
+    public CabinetNominationView? Nomination { get; init; }
     public EarlyElectionVote? EarlyVote { get; init; }
     public FormationView? Formation { get; init; }
     public DateOnly? OrdinaryPoll { get; init; }
@@ -163,12 +173,20 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
         var excluded = current != null && current.On <= world.Date && current.Expires > world.Date
             ? current.Excluded.Length : 0;
         var joint = rule.Representation?.Presidency != null && g?.NewConstitution != true;
-        var head = influence?.HeadParty;
-        var cabinet = influence?.CabinetParty;
+        // The power index is monthly. Office transfers, including a change
+        // of cohabitation, take effect on the actual appointment day.
+        var head = g?.Presidency is { } elected ? elected.Acting ? null : elected.Party :
+            c.ExecutiveCycle?.Officeholder is { } holder ? holder.Acting ? null : holder.PartyId :
+            g?.Indirect is { } indirect ? indirect.Acting ? null : indirect.Party : influence?.HeadParty;
+        var cabinet = rule.Executive == ExecutiveModel.Presidential ? head :
+            c.Assembly?.IndependentCaretaker == true ? null :
+            c.Assembly?.Cabinet is [var incumbent, ..] ? incumbent : influence?.CabinetParty;
         var directOffice = joint && !summary.Suspended && g?.Indirect?.Acting != true ?
             PoliticalViews.OfficeParty(c, definition) : null;
         var palace = g?.Crown;
         var contest = c.Assembly?.Premier;
+        var ministry = !summary.Suspended && g?.Level != RegimeState.Closed &&
+            rule.Articles?.Ministry != null && c.Assembly is { Provisional: false, Constituent: false };
         var sharing = rule.Sharing;
         return new(summary, rule.Procedure, rule.Confidence,
             rule.Articles?.WarChamber ?? WarChamber.Assembly, rule.Articles?.RatificationDays,
@@ -186,7 +204,14 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
                     contest?.First is { } first ? Party(first) : null, contest?.Second is { } second ? Party(second) : null)
                 : null,
             Investiture = c.Assembly?.Investiture is { } recorded && recorded.On <= world.Date &&
-                !summary.Suspended && rule.Confidence ? recorded : null,
+                !summary.Suspended && (rule.Confidence || ministry) ? recorded : null,
+            UpperInvestiture = ministry && c.Assembly?.UpperInvestiture is { } upper &&
+                upper.On <= world.Date ? upper : null,
+            Censure = ministry && c.Assembly?.Censure is { } motion && motion.On <= world.Date ? motion : null,
+            Nomination = ministry && c.Assembly?.Pending is { Presidential: { } proposal } appointment &&
+                proposal.Requested <= world.Date && appointment.Date >= world.Date
+                ? new(proposal.Requested, appointment.Date, Party(appointment.Nominee.PartyId),
+                    proposal.Refusals, proposal.Substitute) : null,
             EarlyVote = c.Assembly?.EarlyVote is { } vote && vote.On <= world.Date &&
                 !summary.Suspended && rule.Articles?.EarlyVote != null ? vote : null,
             Formation = !summary.Suspended && g?.Level != RegimeState.Closed && rule.Articles?.Formation != null &&

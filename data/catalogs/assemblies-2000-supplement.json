@@ -1313,7 +1313,10 @@
         "alliance-for-democracy-and-federation": 2,
         "african-democratic-rally": 2
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2047_97.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2047_97.htm",
+      "cabinet": [
+        "congress-for-democracy-and-progress"
+      ]
     },
     "results": {},
     "chamber": "National Assembly"
@@ -1461,7 +1464,7 @@
   "BLR": {
     "parties": {
       "house-of-representatives-deputies": {
-        "name": "House of Representatives deputies",
+        "name": "Non-partisan deputies",
         "unaffiliated": true
       },
       "kommunisticheskaia-partiia-belarusi": {
@@ -1527,16 +1530,23 @@
       },
       "non-partisans": {
         "name": "Non-partisans"
+      },
+      "other-affiliations": {
+        "name": "Other party members",
+        "unaffiliated": true
       }
     },
     "opening": {
       "date": "1996-11-27",
       "size": 110,
       "seats": {
-        "house-of-representatives-deputies": 110
+        "house-of-representatives-deputies": 63,
+        "communist-party-of-belarus": 24,
+        "belarusian-agrarian-party": 12,
+        "other-affiliations": 11
       },
       "estimated": true,
-      "source": "https://data.ipu.org/election-summary/HTML/2027_95.htm"
+      "source": "https://palityka.org/wp-content/uploads/journal/15-2010-nezalezhnasts-ideya-i-instytuty/15-2010_02_Parliament.pdf#page=19"
     },
     "results": {
       "2000": {
@@ -1854,7 +1864,11 @@
         "cameroon-democratic-union": 5,
         "other-parties": 3
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2053_97.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2053_97.htm",
+      "cabinet": [
+        "cameroon-peoples-democratic-movement",
+        "national-union-for-democracy-and-progress"
+      ]
     },
     "results": {},
     "chamber": "National Assembly"
@@ -2031,7 +2045,10 @@
       "seats": {
         "popular-rally-for-progress-rpp-front-for-the-restoration-of-unity-and-democracy": 65
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2089_97.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2089_97.htm",
+      "cabinet": [
+        "popular-rally-for-progress-rpp-front-for-the-restoration-of-unity-and-democracy"
+      ]
     },
     "results": {
       "2003": {
@@ -2765,7 +2782,10 @@
         "independents": 112,
         "appointed-members": 10
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2097_95.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2097_95.htm",
+      "cabinet": [
+        "national-democratic-party"
+      ]
     },
     "results": {
       "2000": {
@@ -3197,7 +3217,10 @@
         "independents": 7,
         "other-parties": 7
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2115_96.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2115_96.htm",
+      "cabinet": [
+        "gabonese-democratic-party"
+      ]
     },
     "results": {
       "2001": {
@@ -3699,11 +3722,14 @@
         "name": "Louvri Baryè Party"
       },
       "espace-de-concentration": {
-        "name": "Espace de Concentration"
+        "name": "Espace de concertation"
       },
       "other-and-independent-members": {
         "name": "Other and independent members",
         "unaffiliated": true
+      },
+      "organisation-du-peuple-en-lutte": {
+        "name": "Organisation du peuple en lutte"
       }
     },
     "opening": {
@@ -5009,7 +5035,11 @@
         "sri-lanka-progressive-front": 1,
         "others-including-independent-groups": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2295_94.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2295_94.htm",
+      "cabinet": [
+        "peoples-alliance",
+        "sri-lanka-muslim-congress"
+      ]
     },
     "results": {},
     "chamber": "Parliament"
@@ -5159,7 +5189,10 @@
         "fihaonana": 1,
         "independents": 32
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2193_98.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2193_98.htm",
+      "cabinet": [
+        "vanguard-of-the-malagasy-revolution"
+      ]
     },
     "results": {},
     "chamber": "National Assembly"
@@ -5503,7 +5536,10 @@
         "mozambican-liberation-front": 133,
         "mozambican-national-resistance": 117
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2223_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2223_99.htm",
+      "cabinet": [
+        "mozambican-liberation-front"
+      ]
     },
     "results": {},
     "chamber": "Assembly of the Republic"
@@ -5693,7 +5729,10 @@
         "united-democratic-front-of-namibia": 2,
         "monitor-action-group": 1
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2225_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2225_99.htm",
+      "cabinet": [
+        "south-west-african-peoples-organization"
+      ]
     },
     "results": {
       "2004": {
@@ -6509,6 +6548,15 @@
       "independents": {
         "name": "Independents",
         "unaffiliated": true
+      },
+      "united-democratic-salvation-front": {
+        "name": "United Democratic Salvation Front"
+      },
+      "free-sudanese-national-party": {
+        "name": "Free Sudanese National Party"
+      },
+      "islamic-ummah-party": {
+        "name": "Islamic Ummah Party"
       }
     },
     "opening": {
@@ -7515,7 +7563,10 @@
         "togolese-peoples-rally": 79,
         "independents": 2
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2315_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2315_99.htm",
+      "cabinet": [
+        "togolese-peoples-rally"
+      ]
     },
     "results": {},
     "chamber": "National Assembly"
@@ -7900,7 +7951,10 @@
         "renovation-movement": 5,
         "socialist-liberal-party": 2
       },
-      "source": "https://data.ipu.org/election-summary/HTML/2321_99.htm"
+      "source": "https://data.ipu.org/election-summary/HTML/2321_99.htm",
+      "cabinet": [
+        "democratic-constitutional-rally"
+      ]
     },
     "results": {
       "2004": {

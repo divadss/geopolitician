@@ -27,7 +27,7 @@ internal static partial class PoliticalBallots
         };
 
     // National approximations where district boundaries and constituency exceptions are unavailable.
-    internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null)
+    internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null, AssemblyState? chamber = null)
     {
         var representation = country.Charter?.Representation;
         if (representation?.Method == "Appointed commission") return new("Appointed commission", 0, 0, false);
@@ -35,8 +35,10 @@ internal static partial class PoliticalBallots
             (competition ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition) < 46)
             return new(country.Assembly == null ? "Internal appointment" : "Non-competitive selection", 0, 0, false);
         var rule = country.Assembly?.Constituencies;
+        var upper = representation?.Reform is { } reform && chamber != null &&
+            chamber.Election == country.Assembly?.Opening.Date ? reform.PreviousUpper : representation?.Upper ?? 0;
         return new(representation?.Method ?? (rule?.Allocation == "plurality" ? "Plurality" : "D’Hondt"),
-            representation?.Threshold ?? (rule?.Threshold ?? 0) * 100, representation?.Upper ?? 0,
+            representation?.Threshold ?? (rule?.Threshold ?? 0) * 100, upper,
             representation?.Preferential == true);
     }
 
@@ -80,7 +82,9 @@ internal static partial class PoliticalBallots
         if (system.Method == "Hagenbach–Bischoff" && system.Act?.Seats == 200 && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
             return SwissInstitutions.Count(definition, life with { System = system });
         var act = system.Act;
-        var size = chamber.OrdinarySize(act);
+        var reform = !partial && life.Power.CharterAdopted == null && act?.Seats == null &&
+            chamber.Election == definition.Assembly?.Opening.Date ? definition.Charter?.Representation?.Reform : null;
+        var size = reform?.Seats ?? chamber.OrdinarySize(act);
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (parties.Length == 0) return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
         var map = definition.Assembly?.Map;
@@ -116,6 +120,16 @@ internal static partial class PoliticalBallots
         if (act?.ReservedParty is { } reserved && definition.Assembly!.Parties.ContainsKey(reserved))
             result[reserved] = act.Reserved;
         if (life.Power.CharterAdopted != null) result.Clear();
+        else if (reform != null && act?.ReservedParty == null && result.Count > 0)
+        {
+            // Preserve the share of non-party representation, not the former
+            // absolute number of independents in an enlarged or reduced house.
+            var occupied = Occupied(chamber);
+            var quota = occupied > 0 ? (int)Math.Round(result.Values.Sum() * (double)size / occupied) : 0;
+            result = quota == 0 ? new(StringComparer.Ordinal) :
+                RegionalVoting.Apportion(result.ToDictionary(p => p.Key, p => (double)p.Value), quota)
+                    .Where(p => p.Value > 0).ToDictionary(p => p.Key, p => (int)p.Value, StringComparer.Ordinal);
+        }
         if (result.Values.Sum() > size)
             result = RegionalVoting.Apportion(result.ToDictionary(p => p.Key, p => (double)p.Value), size)
                 .ToDictionary(p => p.Key, p => (int)p.Value);

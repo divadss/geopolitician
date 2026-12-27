@@ -186,6 +186,22 @@ internal static class AssemblyCalendar
             }
         }
 
+        if (!law.FormsGovernment && state.Institutions?.Government?.Charter?.Articles?.Ministry is { } ministry &&
+            state.Assembly is { } previous)
+        {
+            // A new chamber does not by itself remove a presidential appointee.
+            // New votes use the new seat distribution and a fresh set of pledges.
+            assembly = assembly with
+            {
+                AppointedOn = previous.AppointedOn,
+                Investiture = previous.Investiture,
+                UpperInvestiture = previous.UpperInvestiture,
+                Censure = ministry.AnnualCensure ? previous.Censure : null,
+                Confidence = null,
+                ConfidenceLostOn = previous.ConfidenceLostOn
+            };
+        }
+
         const string type = "general_election";
         var chamber = profile.Chamber ?? law.Chamber;
         var explanation = winner is null
@@ -203,6 +219,8 @@ internal static class AssemblyCalendar
     {
         if (state.Assembly is not { Pending: { } appointment } assembly || appointment.Date != date) return state;
 
+        if (appointment.Presidential is { } nomination)
+            return PresidentialMinistry.Decide(state, definition, date, appointment, nomination, events);
         if (appointment.Negotiated && !CabinetSurvival.CanAppoint(state, definition, assembly, appointment))
         {
             var id = ElectionCalendar.EventId(date, "cabinet_formation_failed", definition.Id);
@@ -231,7 +249,11 @@ internal static class AssemblyCalendar
         var sameParty = assembly.Cabinet is { Count: > 0 } current && nominee.PartyId == current[0];
         var retain = sameParty && !appointment.LeadershipChange && (state.Politics is null ||
             nominee.Name == (state.ParliamentaryOffices?.HeadOfGovernment ?? state.NationalOffice)?.Name);
-        state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, retain);
+        // The national office can represent the independently elected president.
+        // Ministerial responsibility alone never transfers that mandate.
+        if (state.Institutions?.Government?.Charter?.Articles?.Ministry == null ||
+            state.ParliamentaryOffices != null || definition.Leadership?.SeparateOffice == true)
+            state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, retain);
 
         if (appointment.LeadershipChange && state.Politics is { } life &&
             life.Parties.FirstOrDefault(p => p.Id == nominee.PartyId) is { } party)
@@ -256,7 +278,7 @@ internal static class AssemblyCalendar
                 Confidence = appointment.Confidence,
                 Investiture = appointment.Division,
                 Caretaker = appointment.Caretaker,
-                OutgoingSince = null,
+                OutgoingSince = appointment.Caretaker && appointment.Parties.Count > 0 ? date : null,
                 ConfidenceLostOn = appointment.Caretaker ? assembly.ConfidenceLostOn : null
             },
             GovernmentTerm = state.GovernmentTerm + 1,
@@ -292,10 +314,23 @@ internal static class AssemblyCalendar
         CountryDefinition country, AssemblyDefinition profile, CountryState state, DateOnly date,
         bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
     {
-        if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null &&
-            politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null || current.Seats.Any(s => profile.Parties.GetValueOrDefault(s.Key)?.Unaffiliated != true)))
-            return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
-        var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
+        if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null)
+        {
+            if (politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null ||
+                current.Seats.Any(s => profile.Parties.GetValueOrDefault(s.Key)?.Unaffiliated != true) ||
+                PoliticalBallots.Occupied(current) == 0))
+                return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
+
+            // An unaffiliated chamber can still elect independents. Vacancies and
+            // barred parties cannot introduce an electoral return from the future.
+            var remaining = current.Seats.Where(s => AssemblyState.Vacant(s.Key) ||
+                profile.Parties.GetValueOrDefault(s.Key)?.Unaffiliated == true).ToDictionary(StringComparer.Ordinal);
+            var unfilled = current.Seats.Values.Sum() - remaining.Values.Sum();
+            if (unfilled > 0) remaining["vacant-seats"] = remaining.GetValueOrDefault("vacant-seats") + unfilled;
+            return (remaining.ToFrozenDictionary(StringComparer.Ordinal), []);
+        }
+        var reference = (state.Politics == null ? profile.Results.GetValueOrDefault(date.Year)?.Seats : null)
+            ?? state.Assembly?.Seats ?? profile.Opening.Seats;
         // A movement can disappear between elections, including while the chamber is suspended.
         // Without an active ballot, keep the chamber size but do not put dissolved parties on the list.
         if (reference.Keys.Any(id => !profile.Parties.ContainsKey(id)))

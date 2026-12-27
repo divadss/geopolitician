@@ -111,7 +111,25 @@ internal static class CharterDraft
             model == ExecutiveModel.Dual ? AssentRule.Majority :
             effectiveChecks > 65 && head == HeadSelection.Parliament ? AssentRule.Judicial : AssentRule.Formal;
         var formation = parliamentary && previous?.Executive == model ? previous.Articles?.Formation : null;
-        var dissolution = !parliamentary ? DissolutionRule.Fixed :
+        // Preserve the appointment clause only for a compatible office. A
+        // new dual executive can also negotiate a president-nominated cabinet.
+        var ministry = previous?.Executive == model && previous.Head == head ?
+            previous.Articles?.Ministry : null;
+        var retainedMinistry = ministry != null;
+        if (ministry != null)
+        {
+            investiture = previous!.Procedure.Investiture;
+            replace = previous.Procedure.Constructive;
+        }
+        else if (model == ExecutiveModel.Dual && !replace && formation == null &&
+            draw("presidential nomination") < Math.Clamp((strength - 25) / 45, .2, .75))
+        {
+            ministry = new(CensureRule.Majority, 14, Dismissible: effectiveChecks < 60,
+                OnPresidency: true, OnLegislature: effectiveChecks >= 50, MajorityNominee: effectiveChecks >= 55);
+            if (effectiveChecks < 40) investiture = InvestitureRule.NoInitialVote;
+        }
+        var dissolution = retainedMinistry ? previous!.Procedure.Dissolution :
+            !parliamentary ? DissolutionRule.Fixed :
             formation != null && previous?.Articles?.Dissolution is { } retained ? retained :
             replace || effectiveChecks > 58 ? DissolutionRule.FailedConfidence : DissolutionRule.Discretionary;
         // Preserve guarantees for communities even if the new presidency
@@ -126,6 +144,8 @@ internal static class CharterDraft
         return new ConstitutionalRules(model, head, (int)Math.Round(strength), structure,
             preserveCrown ? previous?.Crown ?? new(SuccessionLaw.FamilyCouncil, 50) : null)
         {
+            Representation = ministry is { Chambers: not MinistryChambers.Assembly } &&
+                previous?.Representation is { Upper: > 0 } chambers ? new(Upper: chambers.Upper) : null,
             Sharing = sharing,
             Neutrality = previous?.Neutrality ?? NeutralityRule.None,
             Civic = previous?.Civic,
@@ -138,11 +158,12 @@ internal static class CharterDraft
             {
                 Investiture = investiture,
                 Formation = formation,
-                DissolutionInterval = formation == null ? null : previous?.Articles?.DissolutionInterval,
+                Ministry = ministry,
+                DissolutionInterval = formation == null && !retainedMinistry ? null : previous?.Articles?.DissolutionInterval,
                 Limits = parliamentary && previous?.Executive == model && previous.Head == head ?
                     previous.Articles?.Limits : null,
                 ElectionDays = parliamentary ? previous?.Articles?.ElectionDays : null,
-                EarlyVote = !parliamentary ? null : previous?.Articles?.EarlyVote ??
+                EarlyVote = !parliamentary || dissolution == DissolutionRule.Fixed ? null : previous?.Articles?.EarlyVote ??
                     (effectiveChecks > 55 && draw("parliamentary dissolution vote") < .22
                         ? effectiveChecks > 75 ? EarlyVoteRule.TwoThirds : EarlyVoteRule.ThreeFifths
                         : (EarlyVoteRule?)null)
@@ -175,6 +196,7 @@ internal static class CharterDraft
         var threshold = method == "Plurality" ? 0 : concentration < 33 ? 2 : concentration > 55 ? 5 : 3;
         var upper = charter.Structure is StateStructure.Federal or StateStructure.Confederation && life.Regions.Length > 1
             ? Math.Clamp(2 * life.Regions.Length, 6, Math.Max(6, size / 2)) : 0;
+        if (charter.Representation is { Upper: > 0 } both) upper = both.Upper;
         return new(term, headTerm, limit, new ElectoralAct(method, size, threshold, Upper: upper));
     }
 }

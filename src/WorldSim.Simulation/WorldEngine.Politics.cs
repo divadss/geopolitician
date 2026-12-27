@@ -61,7 +61,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private readonly List<PoliticalRecord> records = [];
     private readonly PoliticalSystem system = state.Institutions?.Government is { NewConstitution: true } charter
         ? CharterBallot.Rules(charter, state.Institutions, date)
-        : PoliticalBallots.Apply(PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition),
+        : PoliticalBallots.Apply(PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition, state.Assembly),
             Legislation.Current(state.Institutions).Ballot, date);
     private readonly RepresentationRules? Representation = state.Institutions?.Government is { NewConstitution: true } g
         ? g.Charter?.Representation : state.Institutions?.Government?.Charter?.Representation ?? country.Charter?.Representation;
@@ -191,9 +191,15 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust, congress, electorate.Regions);
         var appointed = state.Institutions?.Government is { NewConstitution: true, Charter.Executive: ExecutiveModel.Party };
-        var assembly = suspended || appointed || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 }
+        var assembly = suspended || appointed || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 } &&
+            (state.Institutions.Government.Charter?.Articles?.Ministry == null ||
+                state.Assembly is not { Caretaker: true, Provisional: false, Constituent: false })
             ? state.Assembly : Floor(ref polls);
+        if (assembly?.Censure is { Outcome: MinistryOutcome.MinisterRemoved } removal && removal.On == date &&
+            state.Assembly?.Censure?.On != date)
+            cabinet = ReplaceMinister(cabinet, power);
         if (!suspended && !callEarly && assembly is { Cabinet.Count: > 0 } seats &&
+            state.Institutions?.Government?.Charter?.Articles?.Ministry == null &&
             CabinetSurvival.Replacement(state, state.Institutions?.Government?.Charter ?? country.Charter,
                 polls, seats, date) is { } handover)
         {
@@ -218,7 +224,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         {
             failure = ElectionCalendar.EventId(date, "government_lost_confidence", country.Id);
             events.Add(new(failure, "government_lost_confidence", date, country.Id, null, "Government loses confidence",
-                "The cabinet lost a confidence vote.", assembly?.Pending?.CauseId));
+                "The cabinet lost a confidence vote.", assembly?.Pending?.CauseId ?? (assembly?.Censure?.On == date
+                    ? ElectionCalendar.EventId(date, "cabinet_censure", country.Id) : null)));
             if (assembly?.Pending is { } appointment)
                 assembly = assembly with { Pending = appointment with { CauseId = failure } };
             else if (assembly?.Formation is { } round)

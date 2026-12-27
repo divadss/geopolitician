@@ -3,6 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
+// An enacted reorganization can leave the sitting mandate intact. The
+// new chamber sizes apply when that legislature is actually replaced.
+public sealed record ChamberReform(int Seats, int PreviousUpper);
+
 public sealed record UpperRenewal(int Years, int Portion, int Month, int FirstYear = 2000,
     bool Regional = false, bool Concurrent = false);
 
@@ -47,6 +51,9 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MajorityCorrection { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChamberReform? Reform { get; init; }
+
     public bool RequiresParticipation(string region) => Compulsory ||
         CompulsoryRegions is { } regions && regions.Contains(region);
 
@@ -56,6 +63,7 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
         Presidency?.Validate(id, charter);
         if (Method != null && string.IsNullOrWhiteSpace(Method) ||
             Threshold is < 0 or > 100 || Upper is < 0 or > 5000 ||
+            Reform is { Seats: < 2 or > 10000 } or { PreviousUpper: < 0 or > 5000 } ||
             MajorityCorrection && Method != "Transferable vote" ||
             DistrictSize != null && (Method != "Transferable vote" || DistrictSize is < 2 or > 99) ||
             Runoff is { } runoff && (Method != "Two rounds" ||

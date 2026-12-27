@@ -35,6 +35,16 @@ Při ohrožení státu může kabinet přizvat další klub. Při výběru se zo
 
 Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
 
+### Kabinet jmenovaný prezidentem
+
+Jestliže příslušný článek ústavy dává prezidentovi právo navrhovat vládu, určí se její politická příslušnost podle rozložení sil v obsazené komoře, přístupu prezidenta ke klubům a předchozích odmítnutí. Výslovný nárok parlamentní většiny má přednost. Po neúspěchu se hledá i alternativa schopná získat důvěru. Strana, která mezitím ztratila způsobilost, se nemůže ujmout funkce.
+
+Jmenování, vyslovení důvěry, právo odvolat vládu a možnost rozpustit parlament mají samostatná pravidla. Kde se hlasuje v obou komorách, každá většina se počítá zvlášť. Neobsazená křesla nepřidávají hlasy ani nevytvářejí většinu. Odložené hlasování se nepočítá jako odmítnutí. Počty neúspěšných pokusů, termín dalšího projednání a poslední výsledek se ukládají do stavu sněmovny.
+
+Nedůvěra může vést k výměně jednoho ministra, k odchodu celého kabinetu, k výběru nástupce nebo k opakovanému hlasování. Za podmínek stanovených ústavou může následovat referendum či rozpuštění sněmovny. Změna kabinetu sama neukončuje mandát prezidenta. Při změně ústavy se posoudí slučitelnost těchto pravomocí s novým uspořádáním. Přijatou změnu počtu křesel může provést až první skutečná obnova komor.
+
+[Podklady pro výchozí stav a omezení modelu](calibration/world-cabinets.md#kabinety-jmenované-prezidentem) zahrnují i období bez obsazené sněmovny. Veřejný přehled uvádí u rozjednané nominace pouze stranu a procesní údaje.
+
 ### Přímo volený předseda vlády
 
 Pravomoc je součástí volebního práva dané ústavy. V roce 2000 ji má Izrael podle [základního zákona o vládě z roku 1992](https://www.refworld.org/legal/legislation/natlegbod/1992/93849), zejména článků 3 až 15 a 19 až 24. [Dobový přehled voleb](https://www.gov.il/en/pages/elections-in-israel-1996-background) vysvětluje oba hlasovací lístky. První nabízí strany do parlamentu, druhý přímo vybírá premiéra. Změna podpory tak může v jedněch volbách přinést dvě různá vítězství.

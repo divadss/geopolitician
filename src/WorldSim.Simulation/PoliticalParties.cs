@@ -144,7 +144,7 @@ internal sealed partial class PoliticalMonth
         }
         // A plurality seat lead overstates the underlying popular vote. Apply
         // a tempered inverse seat bonus only without any pre-start vote records.
-        if (prior == null && system.Method == "Plurality" && list.Count > 2 &&
+        if (prior == null && landscape?.Campaign?.Replace != true && system.Method == "Plurality" && list.Count > 2 &&
             country.PoliticalBaseline?.Parties.Values.Any(p => p.Votes.HasValue) != true)
         {
             var shares = list.Select(p => Math.Pow(p.Base, .84)).ToArray();

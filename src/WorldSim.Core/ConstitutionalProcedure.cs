@@ -60,11 +60,12 @@ public sealed record FormationRound(DateOnly Due, DateOnly? FirstRejection, int 
 // These limits bind the office dissolving parliament. They need not
 // prevent the chamber itself from voting to shorten its mandate.
 public sealed record DissolutionLimits(int FirstMonths = 0, int LastMonths = 0,
-    bool Overlap = false, bool RetainCalendar = false, bool OncePerYear = false)
+    bool Overlap = false, bool RetainCalendar = false, bool OncePerYear = false, bool FormationException = false)
 {
     internal void Validate(string id)
     {
-        if (FirstMonths is < 0 or > 24 || LastMonths is < 0 or > 24 || Overlap && LastMonths == 0)
+        if (FirstMonths is < 0 or > 24 || LastMonths is < 0 or > 24 || Overlap && LastMonths == 0 ||
+            FormationException && FirstMonths == 0)
             throw new InvalidDataException($"Invalid dissolution limits in {id}.");
     }
 }
@@ -92,6 +93,9 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FormationLaw? Formation { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MinistryLaw? Ministry { get; init; }
 
     internal void Validate(string id)
     {
@@ -127,6 +131,9 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FormationLaw? Formation { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MinistryLaw? Ministry { get; init; }
+
     public static ConstitutionalProcedure For(ConstitutionalRules rules)
     {
         var overrides = rules.Articles;
@@ -153,6 +160,7 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
             ElectionDays = overrides?.ElectionDays,
             Limits = overrides?.Limits,
             Formation = overrides?.Formation,
+            Ministry = overrides?.Ministry,
             Investiture = overrides?.Investiture ?? (overrides?.NegativeConfidence == true
                 ? InvestitureRule.NoMajorityAgainst : InvestitureRule.Absolute)
         };

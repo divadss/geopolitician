@@ -86,6 +86,14 @@ public sealed partial class WorldIntegrationTests
         Assert.False(ledger.Appointments[^1].Continuation);
         Close(resignation with { Election = failed.AddDays(60) }, failed.AddDays(60), "general_election");
         Assert.Equal(3, ledger.Appointments.Count);
+        var handover = failed.AddDays(90);
+        Close(resignation with { OutgoingSince = handover }, handover, "cabinet_nomination");
+        Assert.Equal(4, ledger.Appointments.Count);
+        Assert.True(ledger.Appointments[^1].Continuation);
+        var dismissal = failed.AddDays(95);
+        Close(resignation with { OutgoingSince = dismissal }, dismissal, "cabinet_dismissal", "cabinet_nomination");
+        Assert.Equal(5, ledger.Appointments.Count);
+        Assert.False(ledger.Appointments[^1].Continuation);
     }
 
     [Fact]

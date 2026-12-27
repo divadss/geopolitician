@@ -198,7 +198,11 @@ internal static class ElectionCalendar
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
         if (ExtraordinaryCalendar.NeedsModelReview(reviewed, definition, date))
             reviewed = ExtraordinaryCalendar.ModelReview(reviewed, definition, date, events);
-        var cabinet = reviewed.NextElection == date && reviewed.Assembly?.Pending?.Date == date
+        // An outgoing president cannot install a ministry on the day the
+        // new mandate begins. The incoming office submits a fresh nomination.
+        var cabinet = reviewed.Assembly?.Pending is { } appointment && appointment.Date == date &&
+            (reviewed.NextElection == date || appointment.Presidential != null &&
+                reviewed.ExecutiveCycle?.PendingTransition?.Inauguration == date)
             ? reviewed with { Assembly = reviewed.Assembly with { Pending = null } }
             : AssemblyCalendar.Appoint(reviewed, definition, date, events);
         if (cabinet.Assembly?.Formation?.Due == date)
@@ -210,7 +214,10 @@ internal static class ElectionCalendar
         if (legislature.Institutions?.Government?.Charter?.Representation?.Presidency != null)
             return LinkedElectionCalendar.Advance(state, legislature, definition, date, seed, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
-        return PremierCalendar.Advance(ExecutiveCalendar.Advance(parliamentary, definition, date, events), definition, date, events);
+        var elected = ExecutiveCalendar.Advance(parliamentary, definition, date, events);
+        if (elected.Institutions?.Government?.Charter?.Articles?.Ministry != null)
+            return PresidentialMinistry.Reconsider(state, elected, definition, date, events);
+        return PremierCalendar.Advance(elected, definition, date, events);
     }
 
     private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,
