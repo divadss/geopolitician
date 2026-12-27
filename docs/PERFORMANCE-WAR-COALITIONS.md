@@ -72,11 +72,36 @@ Soubor `*.fronts.csv` sleduje jedinou vyhlášenou válku od vzniku do míru. P�
 | `open`, `fighting` | Všechny otevřené fronty této války a z nich ty s dnešním bojem. Zahrnují i zámořská vylodění a více os na jedné hranici. |
 | `idle_14_days` | Otevřené fronty staré alespoň 14 dní bez jediného aktivního dne a bez sjednaného příměří. |
 
-V testu s výchozím semenem je na začátku 158 takových dvojic. Je to údaj o geografii a členství. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
+Výchozí počet dvojic závisí na verzi dat a složení ozbrojených sil. V běhu `cc99f7a` se semenem 42 jich bylo 155. Pro posouzení smysluplnosti konkrétního útoku je třeba zkontrolovat také mandát, zálohy, průchodnost trasy a zásobování. I fronta bez střetu může mít na cestě posily. Počet nečinných front tak pomáhá vyhledat případy k prověření.
 
 Volba `--min-contact-pairs 20` v krátkém příkladu vyžaduje alespoň jeden měřený den s 20 různými dvojicemi v boji při současné účasti alespoň 150 států. Ovlivňuje pouze vyhodnocení. Souhrn ukazuje také první otevření, první boj, maxima a počet dní s nejméně 150 účastníky. Při změně herních pravidel se změny průběhu hodnotí samostatně. Pro kontrolu čistých optimalizací patří na obě strany porovnání stejná pravidla.
 
 Delší příklad s `--min-contact-pairs 60 --min-contact-days 30` vyžaduje 30 po sobě jdoucích dní, kdy ve válce zůstává alespoň 150 států a každý den bojuje alespoň 60 různých dvojic sousedů. Jednotlivé dvojice se mohou měnit. Pokles pod kteroukoli mez přeruší řadu. Souhrn uvádí použitý práh `contact_pair_threshold` i nejdelší takovou řadu `longest_contact_streak`. Bez zadaného prahu se délka řady počítá od jedné bojující dvojice.
+
+## Kontrola změn v bojích a přesunech
+
+U optimalizací vybavení na frontě lze porovnat verze `266a912` a `cc99f7a`. V každé verzi spusťte odpovídající příkaz po sestavení Release. Pro porovnání dvou různých sestavení použijte samostatné adresáře.
+
+```bash
+python3 scripts/check-performance.py .local/pred --cases coalition:181 --workers 2 --seed 137 --checkpoint-every 31 --verify-reload 155 --min-contact-pairs 60 --min-contact-days 30
+python3 scripts/check-performance.py .local/po --cases coalition:181 --workers 4 --seed 137 --checkpoint-every 31 --min-contact-pairs 60 --min-contact-days 30
+```
+
+Shodovalo se všech pět průběžných otisků a celé soubory `*.fronts.csv`, `*.strength.csv` a `*.operations.csv`. Obě sestavení i běh po načtení uložené hry skončily otiskem `5397B6C9734916FC126FF9CFC8200601AB3B8EE1FDA07F71AA46EB4924F18B65`. Celkové alokace klesly z 20,63 na 19,66 GB. Lišil se počet pracovníků, proto tento běh slouží hlavně ke kontrole shody výsledků.
+
+V roční zkoušce `cc99f7a` se semenem 42, dvěma pracovníky a načtením po kroku 310 platilo následující.
+
+| Ukazatel | Výsledek |
+|---|---:|
+| První otevření fronty | 4. 1. 2000 |
+| První boj | 5. 1. 2000 |
+| Dní s alespoň 150 účastníky | 183 |
+| Nejvíce současně otevřených front | 138 |
+| Nejvíce front s bojem za den | 126 |
+| Nejvíce sousedních dvojic v boji při alespoň 150 účastnících | 82 |
+| Nejdelší řada dnů s alespoň 150 účastníky a 60 bojujícími dvojicemi | 121 |
+
+Po 365 krocích měly nepřerušená i znovu načtená hra otisk `3A7A7C9B536AB7CB283C8A2EAD994446D5E84DD26BAD7C45E464C63C83F379BE`. Při změně pravidel, například při opravě sdílení zásob, se může změnit i výsledek války. Pak ověřte opakovatelnost na nové verzi a každou opravu posuďte podle počtů lidí, dostupné kapacity a skutečné polohy jednotek.
 
 ## Kam státy poslaly vojáky
 
