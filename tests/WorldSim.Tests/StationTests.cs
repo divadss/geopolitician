@@ -7,7 +7,7 @@ namespace WorldSim.Tests;
 
 public sealed class StationTests
 {
-    private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+    private static Scenario Load() => WorldTestData.Opening;
 
     [Fact]
     public void OpeningSitesAreRegionalAggregatesAndForeignPostingsAreNotExtraPersonnel()
@@ -74,6 +74,34 @@ public sealed class StationTests
         var closed = battle with { ClosedOn = scenario.Start.AddDays(1) };
         Assert.Equal(Condition(), Condition(closed));
         Assert.Equal(.004, Condition(closed) - Condition(closed, battle with { Id = "reopened" }), 8);
+    }
+
+    [Fact]
+    public void EndingAHostilePostingDoesNotReturnTheGuestUntilItCanLeave()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var pact = state.Stations!.Agreements.First();
+        var war = new DisputeState("hostile", "War", pact.Host, pact.Guest, "", "", 0, 0,
+            scenario.Start, null, null, "", []);
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var date = scenario.Start.AddMonths(1);
+        var calendar = new StationCalendar(scenario);
+        DefenseState Guest(SecurityState current) => current.Defense.Single(f => f.CountryId == pact.Guest);
+        var posted = ArmyFormations.For(Guest(state).Composition!).Single(g => g.Id == "exchange-" + pact.Host);
+        var trapped = calendar.Update(state with { Disputes = [war] }, countries, date);
+        Assert.Equal(date, trapped.Stations!.Agreements.First().Ended);
+        Assert.Contains(posted, ArmyFormations.For(Guest(trapped).Composition!));
+        var peace = calendar.Update(trapped with { Disputes = [war with { PeaceOn = date.AddDays(1) }] },
+            countries, date.AddMonths(1));
+        Assert.Equal(date, peace.Stations!.Agreements.First().Ended);
+        var roster = ArmyFormations.For(Guest(peace).Composition!);
+        Assert.DoesNotContain(roster, g => g.Id == posted.Id && g.RegionId == posted.RegionId);
+        Assert.Equal(ArmyFormations.For(Guest(state).Composition!).Sum(g => g.Personnel), roster.Sum(g => g.Personnel));
+        var retired = trapped with { Defense = trapped.Defense.Remove(Guest(trapped)) };
+        var later = calendar.Update(retired, countries, date.AddMonths(1));
+        Assert.Equal(trapped.Stations.Agreements.First(), later.Stations!.Agreements.First());
     }
 
     [Fact]

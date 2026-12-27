@@ -25,6 +25,8 @@ internal sealed class StationCalendar(Scenario scenario)
         ("USA","PLW","Compact of Free Association"), ("RUS","UKR","Black Sea Fleet agreement")
     ];
 
+    internal static string ExchangeId(string host) => "exchange-" + host;
+
     public SecurityState Open(SecurityState state, Dictionary<string, CountryState> countries)
     {
         var agreements = ImmutableArray.CreateBuilder<StationAgreement>();
@@ -73,7 +75,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 if (region == null) continue;
                 var size = (int)Math.Min(source.Personnel / 20, Math.Max(5, Math.Min(3500, region.Population / 2000)));
                 formation[formation.IndexOf(source)] = source with { Personnel = source.Personnel - size };
-                formation.Add(new($"exchange-{host}", region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
+                formation.Add(new(ExchangeId(host), region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
                 agreements.Add(new(guest, host, region.Id, scenario.Start, scenario.Start.AddYears(5), basis,
                     local.NationalOffice?.Name, 55, 0)
                 {
@@ -272,10 +274,11 @@ internal sealed class StationCalendar(Scenario scenario)
                     if (!countries.TryGetValue(host, out var local) || local.GovernmentSupport < 55 ||
                         local.Institutions?.HasState != true || local.Assembly?.Caretaker == true) continue;
                     var site = previous.Sites.Where(s => s.Host == host && s.Country == host && s.Condition >= .7 &&
-                    controlling.GetValueOrDefault(s.Region, host) == host && !contested.Contains(s.Region) &&
+                        s.Status is "Active" or "Reserve" && controlling.GetValueOrDefault(s.Region, host) == host &&
+                        !contested.Contains(s.Region) && !accords.Any(a => a.Region == s.Region && a.Ended == null) &&
                         s.Capacity - s.Permanent - s.Temporary >= 200 && (pact.Regions?.Contains(s.Region) ?? true))
                         .MaxBy(s => s.Capacity - s.Permanent - s.Temporary);
-                    if (site == null || accords.Any(a => a.Region == site.Region && a.Ended == null)) continue;
+                    if (site == null) continue;
                     var guest = pact.Members.FirstOrDefault(g => pact.Owes(g, host) && countries.GetValueOrDefault(g)?.GovernmentSupport >= 45 &&
                         !state.AtWar(host, g, date) &&
                         !accords.Any(a => a.Host == host && a.Guest == g && (a.Ended == null || a.Ended.Value.AddYears(3) > date)) &&
@@ -294,43 +297,59 @@ internal sealed class StationCalendar(Scenario scenario)
         }
         foreach (var (i, p) in previous.Agreements.Index())
         {
-            if (p.Ended != null) continue;
-            var host = countries[p.Host];
+            if (p.From > date || p.Ended != null && previous.Agreements.Any(a => a.Guest == p.Guest &&
+                a.Host == p.Host && a.Region == p.Region && a.From > p.From && a.From <= date)) continue;
+            var idx = 0;
+            while (idx < units.Count && units[idx].CountryId != p.Guest) idx++;
+            if (idx == units.Count || units[idx].Composition is not { } composition ||
+                !countries.TryGetValue(p.Host, out var host) || !countries.TryGetValue(p.Guest, out var guest))
+            {
+                if (p.Ended == null) accords[i] = p with { Ended = date, Reason = "Authority withdrawn", FeeUsd = 0 };
+                continue;
+            }
+            var force = units[idx];
+            var groups = ArmyFormations.For(composition);
+            var exchange = ExchangeId(p.Host);
+            var foreign = groups.FirstOrDefault(g => g.Id == exchange && g.Home == p.Region);
+            if (p.Ended != null && foreign == null) continue;
             var power = host.NationalOffice?.Name;
             var change = power != p.Government;
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
             var reason = p.Treaty != null && !(state.DefensePacts ?? []).Any(t => t.Id == p.Treaty && t.Owes(p.Guest, p.Host)) ||
                 controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
-                countries[p.Guest].Institutions?.HasState == false || state.AtWar(p.Host, p.Guest, date)
+                guest.Institutions?.HasState == false || state.AtWar(p.Host, p.Guest, date)
                 ? "Authority withdrawn" :
                 support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;
-            var idx = units.IndexOf(units.First(x => x.CountryId == p.Guest));
-            var force = units[idx];
-            var groups = ArmyFormations.For(force.Composition!);
-            var foreign = groups.Where(g => g.Id == "exchange-" + p.Host).ToArray();
-            if (reason != null)
+            // Only a peaceful rotation can be settled in the monthly personnel ledger.
+            // Leave a trapped guest in place for the daily retreat and capture rules.
+            // If peace or release from a mission comes later, finish that same rotation.
+            if ((p.Ended != null || reason != null) && foreign is { Mission: null, Movement: null } && foreign.RegionId == p.Region &&
+                !contested.Contains(p.Region) && !state.AtWar(p.Guest, controlling.GetValueOrDefault(p.Region, p.Host), date))
             {
-                // Monthly exchange personnel leave the roster abroad and rejoin their domestic service.
-                var home = groups.Where(g => g.Branch == MilitaryBranch.Land && _owners.GetValueOrDefault(g.Home) == p.Guest && g.Mission == null && g.Movement == null).MaxBy(g => g.Personnel);
-                if (home == null && foreign.Length > 0)
+                var home = groups.Where(g => g.Branch == foreign.Branch && g.ServiceType == foreign.ServiceType &&
+                    g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.RegionId == g.Home &&
+                    _owners.GetValueOrDefault(g.Home) == p.Guest && controlling.GetValueOrDefault(g.Home, p.Guest) == p.Guest &&
+                    g.Mission == null && g.Movement == null).MaxBy(g => g.Personnel);
+                if (home == null || groups.Any(g => g.DetachmentOf == foreign.Id))
                 {
                     var region = _countries[p.Guest].Regions.OrderByDescending(r => r.Population)
                         .FirstOrDefault(r => controlling.GetValueOrDefault(r.Id, p.Guest) == p.Guest);
                     if (region != null)
                         units[idx] = force with
                         {
-                            Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
-                            .Append(new ArmyFormation("return-" + p.Host, region.Id, MilitaryBranch.Land, foreign.Sum(x => x.Personnel))), date)
+                            Composition = ArmyFormations.Apply(composition, groups.Replace(foreign,
+                                foreign with { RegionId = region.Id, HomeRegionId = region.Id }), date)
                         };
                 }
-                else if (home != null && foreign.Length > 0)
+                else
                     units[idx] = force with
                     {
-                        Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
-                        .Select(g => g == home ? g with { Personnel = g.Personnel + foreign.Sum(x => x.Personnel) } : g), date)
+                        Composition = ArmyFormations.Apply(composition, groups.Remove(foreign)
+                            .Replace(home, ArmyFormationOperations.Combine(home, foreign)), date)
                     };
             }
-            var fee = opening || reason != null ? 0 : Math.Min(foreign.Sum(x => x.Personnel) * .0004,
+            if (p.Ended != null) continue;
+            var fee = opening || reason != null ? 0 : Math.Min((foreign?.Personnel ?? 0) * .0004,
                 (force.LastMonthlySpending ?? 0) / rates[_countries[p.Guest].CurrencyId] * .001);
             accords[i] = p with
             {

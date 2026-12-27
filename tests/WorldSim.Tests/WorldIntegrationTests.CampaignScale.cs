@@ -8,19 +8,22 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
-    [InlineData("KWT", "IRQ", "KW-JA", "KW-KU", MilitaryBranch.Land)]
-    [InlineData("CZE", "DEU", "CZ-32", "CZ-20", MilitaryBranch.Joint)]
+    [InlineData("KWT", "IRQ", "KW-JA", "KW-KU", MilitaryBranch.Land, null)]
+    [InlineData("CZE", "DEU", "CZ-32", "CZ-20", MilitaryBranch.Joint, null)]
+    [InlineData("KWT", "IRQ", "IQ-BA", "KW-JA", MilitaryBranch.Land, "IRQ")]
+    [InlineData("KWT", "IRN", "IQ-BA", "KW-JA", MilitaryBranch.Land, "IRQ")]
     public void GarrisonsRetreatOrEnterCaptivityOnceAfterLosingTheirPost(
-        string country, string opponent, string origin, string refuge, MilitaryBranch branch)
+        string country, string opponent, string origin, string refuge, MilitaryBranch branch, string? host)
     {
         var date = Scenario.Start.AddDays(10);
         var definition = Scenario.Security! with { FormationNetwork = new([new(origin, refuge)]) };
         var calendar = new ConflictRecoveryCalendar(Scenario, definition);
-        var idle = new ArmyFormation("post", origin, branch, 320);
-        var fighting = idle with { Id = "holding", Personnel = 90, Mission = new("other", origin, true) };
+        var idle = new ArmyFormation(host == null ? "post" : "exchange-" + host, origin, branch, 320);
+        var fighting = idle with { Id = "holding", DetachmentOf = idle.Id, Personnel = 90, Mission = new("other", origin, true) };
         var moving = idle with
         {
             Id = "leaving",
+            DetachmentOf = idle.Id,
             Personnel = 10,
             Movement = new(refuge, date.AddDays(1), "withdrawal", Route: [origin, refuge])
         };
@@ -30,8 +33,10 @@ public sealed partial class WorldIntegrationTests
         };
         var war = new DisputeState("war", "War", country, opponent, "", "", 0, 0,
             Scenario.Start, null, null, "", [], ActiveWarId: "episode");
-        var zone = new RegionalOccupation(origin, country, opponent, war.Id, "episode", "fallen", date);
-        var state = new SecurityState([force], [war], [], Occupations: [zone]);
+        var zone = new RegionalOccupation(origin, host ?? country, opponent, war.Id, "episode", "fallen", date.AddDays(-1));
+        var state = new SecurityState([force], [war], [], Occupations: host == opponent ? null : [zone],
+            Stations: host == null ? null : new([], [new(country, host, origin, Scenario.Start,
+                date.AddYears(1), "exchange", null, 60, 0, Ended: date)], []));
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         SecurityState Review(SecurityState current) =>
             calendar.CountServiceLosses(current, date, events, null, [], current);
@@ -50,7 +55,15 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(safe.ServiceRecovery ?? []);
         Assert.Same(safe, Review(safe));
 
-        var cut = state with { BufferRegions = [refuge], Occupations = [zone with { Since = date.AddDays(-1) }] };
+        var cut = state with { BufferRegions = [refuge] };
+        var paused = cut with
+        {
+            CeasefireOffers = [new(Guid.Empty, war.Id, Scenario.Start, country, opponent, 7, date.AddDays(-2),
+                date.AddDays(1), date.AddDays(-1), true, date, date.AddDays(7), date)]
+        };
+        Assert.Same(paused, Review(paused));
+        var contested = cut with { Disputes = [war with { Battles = [new("sector", origin, opponent, date, 0, 0, 0, 0, [0])] }] };
+        Assert.Same(contested, Review(contested));
         var captured = Review(cut);
         Assert.Equal(100, Assert.Single(captured.Defense).ActivePersonnel);
         var prisoners = Assert.Single(captured.ServiceRecovery!.Value);
@@ -61,7 +74,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(captured, Review(captured));
         var peace = cut with { Disputes = [war with { PeaceOn = date }] };
         Assert.Same(peace, Review(peace));
-        var former = cut with { Occupations = [zone with { WarId = "earlier" }] };
+        var former = cut with { Occupations = [zone with { WarId = "earlier", Controller = host == null ? opponent : country }] };
         Assert.Same(former, Review(former));
     }
 

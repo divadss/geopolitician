@@ -8,6 +8,42 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void OnlyUsableOccupiedPostsGiveTheirGuestPoliticalInfluence()
+    {
+        var date = Scenario.Start.AddMonths(1);
+        var calendar = new GeopoliticalCalendar(Scenario, Scenario.Security!);
+        var first = new Station("north", "USA", "DE-NW", "DEU", MilitaryBranch.Land,
+            300, 100, 0, .5, "Active", true, 0, 0, 0, 60, []);
+        var second = first with { Id = "south", Region = "DE-BY", Branch = MilitaryBranch.Air };
+        var permit = new StationAgreement(first.Country, first.Host, first.Region, Scenario.Start,
+            date.AddYears(1), "test", null, 60, 0);
+        var air = permit with { Region = second.Region };
+        var book = new StationRegister([first, second], [permit, air], []);
+        var state = new SecurityState([], [], Stations: book);
+        var key = (permit.Guest, permit.Host);
+        var full = calendar.BaseValues(state, date)[key];
+        Assert.Equal([first.Region, second.Region], full.Regions);
+        var limited = state with { Stations = book with { Agreements = [permit with { Until = date }, air, air] } };
+        var remaining = calendar.BaseValues(limited, date)[key];
+        Assert.Equal([second.Region], remaining.Regions);
+        Assert.True(remaining.Influence > 0 && remaining.Influence < full.Influence);
+        Assert.Equal(remaining.Influence,
+            calendar.BaseValues(state with { Stations = book with { Agreements = [air] } }, date)[key].Influence);
+        Assert.Empty(calendar.BaseValues(limited with
+        {
+            Occupations = [new(second.Region, first.Host, "FRA", "war", "episode", "battle", date)]
+        }, date));
+        Assert.Empty(calendar.BaseValues(state with
+        {
+            Stations = book with { Agreements = [permit with { Ended = date }, air with { Air = false }] }
+        }, date));
+        Assert.Empty(calendar.BaseValues(state with
+        {
+            Disputes = [new("war", "War", first.Country, first.Host, "", "", 0, 0, date, null, null, "", [])]
+        }, date));
+    }
+
+    [Fact]
     public void LocalControlFollowsTheFightingPairInsideACoalition()
     {
         var date = new DateOnly(2000, 3, 1);
