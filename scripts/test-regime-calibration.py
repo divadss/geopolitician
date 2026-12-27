@@ -1,7 +1,9 @@
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from importlib import import_module
+from io import StringIO
 from pathlib import Path
 
 audit = import_module("regime-calibration")
@@ -42,6 +44,43 @@ class RegimeAudit(unittest.TestCase):
         del observations[2011]
         with self.assertRaisesRegex(ValueError, "Missing observation"):
             audit.turnover({"AAA": observations})
+
+    def test_country_years_exclude_warmup_and_2026_and_distinguish_movement_from_reversals(self):
+        observations = {y: 1 for y in range(2000, 2026)}
+        observations.update({1999: 2, 2001: 2, 2003: 0, 2004: 2, 2005: 3, 2026: 0})
+        # 1 2 1 0 2 3 1 ... 1. Only the return in 2002 reverses the preceding year.
+        self.assertEqual(audit.country_profile(observations),
+                         audit.CountryProfile(1, 22, 2, 1, 6, 4, 1, 20))
+        for bad in (None, -1, True, 4):
+            with self.assertRaisesRegex(ValueError, "2001"):
+                audit.country_profile(observations | {2001: bad})
+        del observations[2011]
+        with self.assertRaisesRegex(ValueError, "2011"):
+            audit.country_profile(observations)
+
+    def test_country_profiles_keep_unchanged_states_and_only_count_one_year_returns(self):
+        stable = {y: 0 for y in range(2000, 2026)}
+        panel = {"C": stable | {2001: 1, 2003: 1}, "A": stable, "B": stable | {2025: 2}}
+        result = StringIO()
+        with redirect_stdout(result):
+            audit.show_countries(42, panel)
+        self.assertEqual(result.getvalue().splitlines(), [
+            "profile 42 A 26 0 0 0 0 0 0 26",
+            "profile 42 B 25 0 1 0 1 1 0 25",
+            "profile 42 C 24 2 0 0 4 0 3 22",
+            "distribution 42 3 75 2 1 0 5 1 3 1 1 1",
+        ])
+
+    def test_equal_panel_size_cannot_hide_a_country_swap_even_in_the_default_summary(self):
+        for row in self.series:
+            row.update(levels={"X": 1}, changes=0, countries=0, crossingCountries=0, openings=0,
+                       democratizations=0, autocratizations=0, events={}, durations={})
+            row["institutions"]["transitions"] = {}
+        self.file.write_text("\n".join(map(json.dumps, self.series)), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Different comparison countries"):
+            list(audit.summaries([self.file], "country\nY\n"))
+        with self.assertRaisesRegex(ValueError, "December observations"):
+            list(audit.comparison_panels({}, {"Y": {}}, [self.file], "country\nY\n"))
 
     def test_annual_levels_must_match_each_direction_and_affected_country(self):
         first = {"year": 2000, "levels": {"AAA": 0, "BBB": 3}, "changes": 0, "countries": 0, "openings": 0,

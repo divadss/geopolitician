@@ -7,6 +7,8 @@ internal static class ExecutiveCommittee
     internal static readonly LeadershipRules Collective = new(PlanTarget: .04);
     internal static readonly LeadershipRules Personal = new(9, Retirement: 87, Basis: LeadershipBasis.Personal);
 
+    internal static bool SupportsRelative(double support) => support >= 43;
+
     internal static bool Governs(ConstitutionalRules? law, RegimeState? g, PoliticalAxes axes)
     {
         if (law == null || law.Crown != null || g is { Suspended: true } or { Military: true } or { Democracy: true } ||

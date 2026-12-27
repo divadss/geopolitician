@@ -17,7 +17,9 @@ internal static class ParliamentaryCalendar
         if (outgoing is null || (retained && (nominee is null || nominee == outgoing.Name))) return state;
 
         var title = definition.ParliamentaryProfile?.HeadOfGovernment.Title ?? definition.Leadership?.Opening.Title ?? "Head of government";
-        var incoming = new ParliamentaryOfficeholder(nominee ?? definition.Leadership?.NameFor(date, title, outgoing.Name), date);
+        var key = nominee ?? definition.Leadership?.NameFor(date, title, outgoing.Name) ??
+            LeadershipProfile.OfficeKey(date, title, outgoing.Name);
+        var incoming = new ParliamentaryOfficeholder(key, date);
         return offices is null ? state with { NationalOffice = incoming } : state with { ParliamentaryOffices = offices with { HeadOfGovernment = incoming } };
     }
 
@@ -108,9 +110,11 @@ internal static class ParliamentaryCalendar
             ? ElectionCalendar.AddYears(offices.HeadOfState.InOfficeSince, years)
             : DateOnly.MaxValue;
 
-    private static ParliamentaryOffices BeginHeadOfStateTerm(ParliamentaryOffices offices, CountryDefinition definition, DateOnly date) =>
-        offices with
-        {
-            HeadOfState = new(definition.Leadership?.NameFor(date, definition.ParliamentaryProfile!.HeadOfState.Title, offices.HeadOfState.Name), date),
-        };
+    private static ParliamentaryOffices BeginHeadOfStateTerm(ParliamentaryOffices offices, CountryDefinition definition, DateOnly date)
+    {
+        var title = definition.ParliamentaryProfile!.HeadOfState.Title;
+        var previous = offices.HeadOfState.Name;
+        var key = definition.Leadership?.NameFor(date, title, previous) ?? LeadershipProfile.OfficeKey(date, title, previous);
+        return offices with { HeadOfState = new(key, date) };
+    }
 }

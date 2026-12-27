@@ -8,6 +8,12 @@ Národní parlament může sestavovat vládu i ve státě s přímo voleným pre
 
 Srovnání zahrnuje 45 samostatných monarchií roku 2000 včetně Nepálu, Barbadosu, Andorry a Vatikánu. Cookovy ostrovy a Niue počítáme zvlášť jako samosprávy v rámci Novozélandského království. Dynastická kontrola republiky sama o sobě monarchii nezakládá. Vstupy pro Monako a Tongu zachovávají počáteční dílčí osy. Kategorie politických práv u těchto dvou zemí je modelová. Rozpad centrální správy v Somálsku se projevuje od první uzávěrky. Pro obnovu se používají stejné podmínky klidu a správní kapacity jako po budoucích rozpadech.
 
+### Totožnost ve funkci
+
+Hra při sestavení výchozího světa odloží staré zásobníky fiktivních jmen. Pro obsazení funkce nebo novou kandidaturu používá interní identifikátor v rámci státu. Při obhájení úřadu se identita zachová. Záznamy o úmrtí a vyčerpaných mandátech tak nezablokují další generace po vyčerpání krátkého seznamu. Staré uložené hry zachovávají existující identity. V hráčském rozhraní i API se ukazuje pouze politická příslušnost nebo nezávislé postavení.
+
+O předání vedení v rodině rozhodují pravidla vládnoucího výboru, síla rodiny a výsledek hlasování. U osobní dynastické vlády bez výboru se při vnitřním nástupnictví používá místo síly rodiny průměr loajality vládnoucí skupiny a patronáže. Pro hladší předání je v obou případech třeba alespoň 43 bodů podpory. Jde o modelovou hranici. Příjmení ani dostupnost dalších jmen nemají na výsledek vliv.
+
 ### Podklady a hranice přesnosti
 
 - Kalendáře, složení sněmoven, politické osy a profily úřadů jsou vedeny v [politických katalozích](../data/catalogs/competitive-calendars.json). Institucionální profily vycházejí z těchto záznamů a typů ústav. Hodnota HeadPower od 0 do 100 je relativní rozsah pravomocí hlavy státu v exekutivě. Jde o modelový parametr, stejně jako zařazení sporných hybridních ústav, část věkových údajů a výchozí postavení neformálních institucí. Profily nejsou souborem právních posudků ke každé zemi.

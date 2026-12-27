@@ -96,7 +96,8 @@ public sealed class ElectionCalendarTests
 
         var onInauguration = engine.Advance(onPoll with { Date = inaugurationDate.AddDays(-1) }, true);
         var executive = Country(onInauguration, id).ExecutiveCycle!;
-        Assert.Equal(new ExecutiveOfficeholder(null, inaugurationDate, 1), executive.Officeholder);
+        var office = scenario.Countries.Single(country => country.Id == id).ExecutiveElectionLaw!.Office;
+        Assert.Equal(new ExecutiveOfficeholder(LeadershipProfile.OfficeKey(inaugurationDate, office), inaugurationDate, 1), executive.Officeholder);
         Assert.Null(executive.PendingTransition);
         var handover = Assert.Single(onInauguration.Events, item => item.CountryId == id && item.Type == "executive_inauguration");
         Assert.Equal(inaugurationDate, handover.Date);
@@ -119,12 +120,14 @@ public sealed class ElectionCalendarTests
         var usa = Country(restored, "USA");
         Assert.Equal(new DateOnly(2016, 11, 8), usa.NextElection);
         Assert.Equal(new DateOnly(2016, 11, 8), usa.ExecutiveCycle!.NextElection);
-        Assert.Equal(new ExecutiveOfficeholder(null, new(2013, 1, 20), 2), usa.ExecutiveCycle.Officeholder);
+        var electedIn2009 = LeadershipProfile.OfficeKey(new(2009, 1, 20), "President");
+        Assert.Equal(new ExecutiveOfficeholder(electedIn2009, new(2013, 1, 20), 2), usa.ExecutiveCycle.Officeholder);
         Assert.Empty(restored.Events);
 
         var inSecondTerm = engine.RestoreElections(legacy with { Date = new(2004, 11, 3) });
         var reelected = Country(inSecondTerm, "USA").ExecutiveCycle!;
-        Assert.Equal(new ExecutiveOfficeholder(null, new(2001, 1, 20), 1), reelected.Officeholder);
+        var electedIn2001 = LeadershipProfile.OfficeKey(new(2001, 1, 20), "President");
+        Assert.Equal(new ExecutiveOfficeholder(electedIn2001, new(2001, 1, 20), 1), reelected.Officeholder);
         Assert.Equal(new ExecutiveTransition(new(2005, 1, 20), true, TermYears: 4), reelected.PendingTransition);
         Assert.Same(inSecondTerm, engine.RestoreElections(inSecondTerm));
     }
@@ -286,7 +289,8 @@ public sealed class ElectionCalendarTests
         var previous = Country(before, "GBR").ParliamentaryOffices!;
         var offices = Country(after, "GBR").ParliamentaryOffices!;
         Assert.Equal("Tony Blair", previous.HeadOfGovernment.Name);
-        Assert.Equal(retained ? previous.HeadOfGovernment : new ParliamentaryOfficeholder(null, poll), offices.HeadOfGovernment);
+        var incoming = new ParliamentaryOfficeholder(LeadershipProfile.OfficeKey(poll, "Prime Minister"), poll);
+        Assert.Equal(retained ? previous.HeadOfGovernment : incoming, offices.HeadOfGovernment);
         Assert.Equal(previous.HeadOfState, offices.HeadOfState);
         Assert.Contains(after.Events, item => item.CountryId == "GBR" && item.Type == "general_election");
     }
@@ -296,7 +300,8 @@ public sealed class ElectionCalendarTests
     [InlineData("DEU", "Johannes Rau", "2004-07-01")]
     public void HeadOfStateTermRenewsOnItsOwnCalendar(string id, string incumbent, string nextTerm)
     {
-        var engine = new WorldEngine(Scenario());
+        var scenario = Scenario();
+        var engine = new WorldEngine(scenario);
         var date = DateOnly.ParseExact(nextTerm, "yyyy-MM-dd");
         var opening = engine.Create();
         var before = engine.RestoreElections(opening with
@@ -309,7 +314,8 @@ public sealed class ElectionCalendarTests
 
         var after = engine.Advance(before, true);
         var selected = Country(after, id);
-        Assert.Equal(new ParliamentaryOfficeholder(null, date), selected.ParliamentaryOffices!.HeadOfState);
+        var title = scenario.Countries.Single(country => country.Id == id).ParliamentaryProfile!.HeadOfState.Title;
+        Assert.Equal(new ParliamentaryOfficeholder(LeadershipProfile.OfficeKey(date, title), date), selected.ParliamentaryOffices!.HeadOfState);
         Assert.Equal(previous.ParliamentaryOffices.HeadOfGovernment, selected.ParliamentaryOffices.HeadOfGovernment);
         Assert.Equal(previous.NextElection, selected.NextElection);
         Assert.Equal(previous.GovernmentTerm, selected.GovernmentTerm);
@@ -346,7 +352,9 @@ public sealed class ElectionCalendarTests
 
             Assert.Equal(run.BranchId, restored.Current.BranchId);
             var active = Country(restored.Current.World, "CZE");
-            Assert.Equal(new ParliamentaryOfficeholder(null, poll), active.ParliamentaryOffices!.HeadOfGovernment);
+            var incoming = new ParliamentaryOfficeholder(LeadershipProfile.OfficeKey(poll, "Prime Minister"), poll);
+            Assert.Equal(incoming, Country(elected, "CZE").ParliamentaryOffices!.HeadOfGovernment);
+            Assert.Equal(incoming, active.ParliamentaryOffices!.HeadOfGovernment);
             Assert.Equal("Václav Havel", active.ParliamentaryOffices.HeadOfState.Name);
             Assert.Equal(80, active.GovernmentSupport);
             Assert.Equal(Country(saved, "CZE").GovernmentTerm, active.GovernmentTerm);
@@ -674,7 +682,7 @@ public sealed class ElectionCalendarTests
     }
 
     [Fact]
-    public void LeadershipProfilesSupplyOpeningAndPersistentFictionalNames()
+    public void LeadershipProfilesPreserveOpeningHoldersAndSaveSuccessorKeys()
     {
         var scenario = WorldTestData.Opening;
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Leadership));
@@ -696,7 +704,8 @@ public sealed class ElectionCalendarTests
         var after = engine.Advance(before, true);
         var elected = Country(after, "CZE").ParliamentaryOffices!.HeadOfGovernment;
         Assert.NotNull(elected.Name);
-        Assert.Contains(elected.Name, definition.Leadership!.FictionalNames);
+        Assert.StartsWith("office/", elected.Name, StringComparison.Ordinal);
+        Assert.DoesNotContain(elected.Name, definition.Leadership!.FictionalNames);
         Assert.NotEqual(czechia.ParliamentaryOffices!.HeadOfGovernment.Name, elected.Name);
         var restored = engine.RestoreElections(JsonSerializer.Deserialize<WorldState>(JsonSerializer.Serialize(after))!);
         Assert.Equal(elected, Country(restored, "CZE").ParliamentaryOffices!.HeadOfGovernment);
@@ -712,6 +721,7 @@ public sealed class ElectionCalendarTests
         var cabinetAfter = Country(engine.Advance(cabinetBefore, true), "NOR").NationalOffice!;
         Assert.NotNull(cabinetAfter.Name);
         Assert.NotEqual(norway.NationalOffice.Name, cabinetAfter.Name);
+        Assert.StartsWith("office/", cabinetAfter.Name, StringComparison.Ordinal);
     }
 
     private static CountryState Country(WorldState state, string id) => state.Countries.Single(country => country.Id == id);

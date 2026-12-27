@@ -141,7 +141,7 @@ The supplemental assembly catalog uses the same schema and transitions as the or
 
 ### National leadership
 
-Earth country definitions include an opening leader and a country-specific pool of fictional names. The dedicated presidency and parliamentary profiles supply their own opening offices. Generic cabinet-forming profiles store the current leader when the modeled office is part of the cabinet. Other profiles expose the opening authority. Iran exposes its Supreme Leader alongside the elected presidency. When a result has no verified nominee, the simulation picks a stable name using the accession date and office title and stores that name with the incoming officeholder. Restored snapshots retain existing names and fill missing officeholders through the electoral replay.
+Country definitions supply the opening authority. The presidential and parliamentary calendars can each have a separate opening office. The autonomous world removes both future appointments and the finite legacy list of fictional names before the first day. Persistent internal keys identify a mandate or nominee within a polity. Distinct offices and dates have distinct keys so that lifetime term limits and records of deceased holders survive long games. A returning holder keeps the existing key. Restored snapshots retain previously stored identities. The historical experiment and custom fixtures can still supply explicit rosters.
 
 Public office and ballot view models carry affiliation labels. Historical and live events use the same event projection, which takes the winning affiliation from the structured result and rewrites older election copy where it contains a person. Candidate identities in the simulation preserve eligibility rules and replay.
 

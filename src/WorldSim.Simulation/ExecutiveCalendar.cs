@@ -394,13 +394,15 @@ internal static class ExecutiveCalendar
     private static ExecutiveCycle Inaugurate(ExecutiveCycle cycle, ExecutiveElectionLaw law, CountryDefinition definition, DateOnly date,
         ExecutiveTransition transition, ImmutableArray<WorldEvent>.Builder? events)
     {
-        var successor = transition.Winner?.Name ?? definition.Leadership?.NameFor(date, law.Office, cycle.Officeholder.Name);
+        var retained = transition.IncumbentReelected && !cycle.Officeholder.Acting &&
+            (transition.Winner?.Name == null || transition.Winner.Name == cycle.Officeholder.Name);
+        var successor = retained ? cycle.Officeholder.Name : transition.Winner?.Name ??
+            definition.Leadership?.NameFor(date, law.Office, cycle.Officeholder.Name) ??
+            LeadershipProfile.OfficeKey(date, law.Office, cycle.Officeholder.Name);
         if (!IsLivingCandidate(cycle, successor))
             successor = definition.Leadership?.FictionalNames.FirstOrDefault(name =>
                 name != cycle.Officeholder.Name && IsLivingCandidate(cycle, name))
                 ?? FormattableString.Invariant($"executive/{definition.Id}/{date.DayNumber}");
-        var retained = transition.IncumbentReelected && !cycle.Officeholder.Acting &&
-            (transition.Winner?.Name == null || transition.Winner.Name == cycle.Officeholder.Name);
         var officeholder = retained
             ? cycle.Officeholder with
             {

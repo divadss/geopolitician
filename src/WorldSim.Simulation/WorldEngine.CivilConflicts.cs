@@ -150,7 +150,8 @@ public sealed partial class WorldEngine
     {
         var life = host.Politics!;
         var outgoing = life.Power.Leader.Name;
-        var name = definition.Leadership?.NameFor(date, authority, outgoing) ?? authority;
+        var name = definition.Leadership?.NameFor(date, authority, outgoing) ??
+            LeadershipProfile.OfficeKey(date, authority, outgoing);
         var internalOffice = host.NationalOffice != null || definition.Leadership?.SeparateOffice == true ||
             host.ExecutiveCycle == null && host.ParliamentaryOffices == null;
         var power = life.Power with

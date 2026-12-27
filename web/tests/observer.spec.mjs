@@ -4592,12 +4592,13 @@ test('publishes political offices by party in live and archived reports', async 
   await advanceUntil(request, world, '2000-03-01')
   const opening = await (await request.get(world + '?date=2000-01-01&territory=CHE')).json()
   expect(opening.countries.find(c => c.id === 'CHE').leader.affiliation).toBe("Swiss People's Party")
-  for (const id of ['CHE', 'USA', 'CZE']) {
+  for (const id of ['CHE', 'USA', 'CZE', 'HRV', 'GNB']) {
     const response = await request.get(world, { params: { territory: id } })
     expect(response.status()).toBe(200)
     const { countries } = await response.json()
     const country = countries.find(c => c.id === id)
     const life = country.politics
+    expect(JSON.stringify(country)).not.toMatch(/office\/\d+\/|(?:nominee|executive|acting)\/[^"/]+\/\d+/)
     expect(life.officeParty).toBeTruthy()
     expect(life.power.leader.name).toBe(life.officeParty)
     for (const p of life.parties) {

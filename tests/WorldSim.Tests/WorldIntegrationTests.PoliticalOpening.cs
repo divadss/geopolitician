@@ -7,6 +7,54 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("GNB")]
+    [InlineData("CZE")]
+    [InlineData("PRK")]
+    public void AutonomousCalendarDoesNotRecycleTermLimitedOrDeceasedHolders(string id)
+    {
+        var source = Scenario.Countries.Single(d => d.Id == id);
+        var profile = source.Leadership!;
+        var alternate = source with { Leadership = profile with { FictionalNames = ["first", "second"] } };
+        var free = PoliticalOpening.Prepare(alternate, Scenario.Start);
+        var office = free.Leadership!;
+        Assert.Empty(office.FictionalNames);
+        Assert.Equal(profile.Opening, office.Opening);
+        Assert.Same(office, PoliticalOpening.Prepare(free, Scenario.Start).Leadership);
+        Assert.Equal(2, alternate.Leadership!.FictionalNames.Count);
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        for (var n = 0; n < 250; n++)
+        {
+            var date = Scenario.Start.AddYears(4 * (n + 1));
+            var name = office.NameFor(date, "mandate");
+            Assert.StartsWith("office/", name, StringComparison.Ordinal);
+            Assert.Equal(LeadershipProfile.OfficeKey(date, "mandate"), name);
+            Assert.NotEqual(name, office.NameFor(date, "other"));
+            Assert.NotEqual(name, office.NameFor(date, "mandate", name));
+            Assert.True(used.Add(name));
+        }
+    }
+
+    [Fact]
+    public void AutonomousCalendarCanInstallDistinctSuccessorsWithoutAnOpeningRoster()
+    {
+        var c = RegimeCountry("CZE");
+        var def = Scenario.Countries.Single(d => d.Id == c.Id) with { Leadership = null };
+        var first = ParliamentaryCalendar.AppointHeadOfGovernment(c, def, Scenario.Start.AddYears(12), null, false);
+        var next = ParliamentaryCalendar.AppointHeadOfGovernment(first, def, Scenario.Start.AddYears(16), null, false);
+        var retained = ParliamentaryCalendar.AppointHeadOfGovernment(next, def, Scenario.Start.AddYears(20), null, true);
+        Assert.NotNull(first.ParliamentaryOffices!.HeadOfGovernment.Name);
+        Assert.NotEqual(first.ParliamentaryOffices.HeadOfGovernment.Name, next.ParliamentaryOffices!.HeadOfGovernment.Name);
+        Assert.Same(next, retained);
+    }
+
+    [Fact]
+    public void CommitteeHeirNeedsContinuingSupportEvenWithAnEstablishedDynasty()
+    {
+        Assert.False(ExecutiveCommittee.SupportsRelative(42.99));
+        Assert.True(ExecutiveCommittee.SupportsRelative(43));
+    }
+
     [Fact]
     public void AutonomousCalendarSeparatesAllLaterElectoralReturnsFromTheReferenceExperiment()
     {
@@ -35,6 +83,7 @@ public sealed partial class WorldIntegrationTests
             Assert.Empty(house?.ConfidenceWithdrawals ?? []);
             Assert.Empty(house?.PollReviews ?? []);
             Assert.Empty(country.Leadership?.Appointments ?? []);
+            Assert.Empty(country.Leadership?.FictionalNames ?? []);
             Assert.Empty(country.ParliamentaryProfile?.Successions ?? []);
             Assert.Empty(country.ElectionLaw?.ObservedFollowingPolls ?? []);
             Assert.All(country.ElectionLaw?.Amendments ?? [], a => Assert.True((a.AdoptedOn ?? a.EffectiveDate) <= input.Start));
