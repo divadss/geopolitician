@@ -92,6 +92,79 @@ public sealed partial class WorldIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("KOS", "KOS")]
+    [InlineData("TLS", "TLS")]
+    [InlineData("TLS", "CZE")]
+    public void LocalSelfGovernmentRequiresALiveMandateAndDoesNotDecideStatehood(string source, string id)
+    {
+        var definition = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == source), Scenario.Start)
+            with
+        { Id = id };
+        Assert.Null(definition.ElectionLaw);
+        var original = RegimeCountry(source);
+        var opening = original.Institutions!.Government!;
+        var charter = Assert.IsType<ConstitutionalRules>(opening.Charter);
+        Assert.True(charter.DelegationMandate);
+        var government = opening with { CalmMonths = 5, RivalControl = 0, Cooldown = 0, Protest = 0 };
+        var current = WithOrder(original, government) with
+        {
+            Id = id,
+            Assembly = new(opening.Reviewed, new Dictionary<string, int> { ["advisors"] = 12 })
+        };
+        var date = government.Reviewed.AddMonths(1);
+        var seed = Enumerable.Range(1, 200).First(i =>
+            RandomEventCalendar.Sample(i, date, "constitution/local delegation", id) < .09);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        CountryState Month(CountryState state, bool fighting = false, double occupied = 0) =>
+            RegimeCalendar.Review(definition, state, new(Army: false, Fighting: fighting, Occupied: occupied),
+                state.Institutions!.Government!.Reviewed.AddMonths(1), seed, events);
+        void Unchanged(CountryState state)
+        {
+            Assert.Equal(opening.Authority, state.Institutions!.Government!.Authority);
+            Assert.Equal(DateOnly.MaxValue, state.NextElection);
+        }
+        var interrupted = Month(current, true);
+        Unchanged(interrupted);
+        Assert.Equal(0, interrupted.Institutions!.Government!.CalmMonths);
+        Unchanged(Month(interrupted));
+        Unchanged(Month(current, occupied: .12));
+        Unchanged(Month(WithOrder(current, government with { RivalControl = 65 })));
+        Unchanged(Month(current with { Society = original.Society! with { Administration = 18 } }));
+        Unchanged(Month(WithOrder(current, government with { Charter = charter with { DelegationMandate = false } })));
+        Unchanged(Month(WithOrder(current, government with { NewConstitution = true })));
+        var highDraw = Enumerable.Range(1, 200).First(i =>
+            RandomEventCalendar.Sample(i, date, "constitution/local delegation", id) > .5);
+        Unchanged(RegimeCalendar.Review(definition, current, new(Army: false), date, highDraw, events));
+        events.Clear();
+        var local = Month(current);
+        var result = local.Institutions!.Government!;
+        Assert.Equal(RegimeState.Interim, result.Authority);
+        Assert.True(result.Suspended);
+        Assert.False(result.Charter!.DelegationMandate);
+        Assert.Null(local.Assembly);
+        Assert.Null(local.ElectionCycle);
+        Assert.Equal(DateOnly.MaxValue, local.NextElection);
+        Assert.Equal(current.Id, local.Id);
+        Assert.Equal(current.Institutions!.HasState, local.Institutions.HasState);
+        Assert.Equal(6, result.Cooldown);
+        Assert.Contains(events, e => e.Type == "regime_transition" && e.Title == "Local self-government negotiations opened");
+        Assert.DoesNotContain(events, e => e.Type is "constitutional_change" or "general_election" or "constitutional_poll");
+        Assert.DoesNotContain(Month(local).Institutions!.Government!.History.Skip(result.History.Length),
+            h => h.Reason == "Local self-government negotiations opened");
+    }
+
+    [Fact]
+    public void DelegationRequiresAnAppointedTransitionalAdministration()
+    {
+        var charter = new ConstitutionalRules(ExecutiveModel.Transitional, HeadSelection.Appointment, 35)
+        { DelegationMandate = true };
+        charter.Validate("XYZ");
+        Assert.Throws<InvalidDataException>(() => (charter with { Head = HeadSelection.Popular }).Validate("XYZ"));
+        Assert.Throws<InvalidDataException>(() => (charter with { Executive = ExecutiveModel.Parliamentary }).Validate("XYZ"));
+        Assert.Throws<InvalidDataException>(() => (charter with { Fragmented = true }).Validate("XYZ"));
+    }
+
     [Fact]
     public void ProvisionalAssemblyRequiresAnElectorateAndCannotSetTheNextParliamentSize()
     {
