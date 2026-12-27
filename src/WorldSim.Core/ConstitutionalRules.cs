@@ -41,6 +41,11 @@ public sealed record OpeningRights(double Competition, double Checks, double Lib
 public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection Head, int HeadPower,
     StateStructure Structure = StateStructure.Unitary, CrownLaw? Crown = null, bool Fragmented = false, OpeningRights? Rights = null)
 {
+    // A mandate to establish local institutions says nothing about the
+    // territory's eventual sovereignty or international recognition.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DelegationMandate { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RepresentationRules? Representation { get; init; }
 
@@ -150,6 +155,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         Sharing?.Validate(id, Head);
         Civic?.Validate(id);
         if (!Enum.IsDefined(Neutrality) || !Enum.IsDefined(Executive) || !Enum.IsDefined(Head) || !Enum.IsDefined(Structure) ||
+            DelegationMandate && (Executive != ExecutiveModel.Transitional || Head != HeadSelection.Appointment || Fragmented) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||
             Leadership != null && (Crown != null || Executive is not

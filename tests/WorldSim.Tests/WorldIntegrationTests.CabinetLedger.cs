@@ -7,6 +7,35 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void AuthorityPeriodsAverageTheMiddlePairAndKeepUnfinishedMandatesOutOfTheMedian()
+    {
+        var terms = new AuthorityPeriods();
+        for (var month = 1; month <= 12; month++)
+        {
+            terms.Observe("A", month < 10 ? RegimeState.Junta : RegimeState.Interim);
+            terms.Observe("B", RegimeState.Junta);
+            terms.Observe("C", RegimeState.Interim);
+            terms.CloseMonth(new HashSet<string> { "A", "B", "C" });
+        }
+        Assert.Equal(3, terms.Unfinished);
+        terms.Observe("B", null);
+        terms.CloseMonth(new HashSet<string> { "A", "B" });
+        Assert.Equal(1, terms.Lost);
+        Assert.Equal(1, terms.Unfinished);
+        var report = JsonSerializer.SerializeToElement(terms.Report());
+        var completed = report.GetProperty(RegimeState.Junta);
+        Assert.Equal(2, completed.GetProperty("n").GetInt32());
+        Assert.Equal(10.5, completed.GetProperty("medianMonths").GetDouble());
+        Assert.False(report.TryGetProperty(RegimeState.Interim, out _));
+
+        terms.Observe("C", RegimeState.Interim);
+        terms.Observe("C", null);
+        var update = JsonSerializer.SerializeToElement(terms.Report());
+        Assert.Equal(1, update.GetProperty(RegimeState.Interim).GetProperty("medianMonths").GetDouble());
+        Assert.Equal(1, terms.Lost);
+    }
+
+    [Fact]
     public void DomainAuditClosesDatedPoliticalEventsInTheirCalendarYearAcrossACheckpoint()
     {
         var world = February.Value;

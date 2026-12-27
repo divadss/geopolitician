@@ -197,7 +197,10 @@ internal static partial class RegimeCalendar
             UpdatePressures();
             ApplyMandate();
             var charter = power.CharterAdopted;
-            var drafting = country.Institutions!.Statutes?.RoyalInitiative == true && charter == null && !g.NewConstitution;
+            var delegation = g.Charter?.DelegationMandate == true && !g.NewConstitution && !g.Suspended &&
+                def.ElectionLaw == null && def.ExecutiveElectionLaw == null && country.ElectionCycle == null &&
+                country.ExecutiveCycle == null && country.NextElection == DateOnly.MaxValue;
+            var drafting = delegation || country.Institutions!.Statutes?.RoyalInitiative == true && charter == null && !g.NewConstitution;
             if (charter == date)
             {
                 if (g.Charter?.Executive != ExecutiveModel.Parliamentary)
@@ -209,6 +212,7 @@ internal static partial class RegimeCalendar
                 CivilAuthority();
                 if (!decision) Intervention();
                 if (!decision) Streets();
+                if (!decision && delegation) LocalMandate();
                 if (!decision && g.Suspended) Transition();
                 if (!decision && !g.Suspended && !drafting) Institutions();
             }
@@ -877,10 +881,28 @@ internal static partial class RegimeCalendar
             Record("Revolutionary government formed", "revolution");
         }
 
+        private bool Quiet => input.Occupied < .1 && !input.Fighting &&
+            (!input.Rebellion || g.RivalControl < 35) && g.Protest < 50;
+
+        private void LocalMandate()
+        {
+            // An appointed advisory council cannot ratify a settlement on
+            // behalf of the electorate. A local convention still has to meet.
+            var calm = Quiet && g.RivalControl < 35;
+            g = g with { CalmMonths = calm ? g.CalmMonths + 1 : 0 };
+            if (g.CalmMonths < 6 || g.Cooldown > 0 || institutions.Transition != null ||
+                country.Society is not { Administration: >= 25 } civil || CharterDraft.Delegates(country.Politics!) == 0)
+                return;
+            var chance = .10 + .001 * (civil.Administration + power.Legitimacy);
+            if (Draw("local delegation") >= chance) return;
+            Replace(Interim, Restricted, "Local self-government negotiations opened", false);
+            g = g with { Cooldown = 6, Charter = g.Charter! with { DelegationMandate = false } };
+            result = result with { Assembly = null };
+        }
+
         private void Transition()
         {
-            var quiet = input.Occupied < .1 && !input.Fighting && (!input.Rebellion || g.RivalControl < 35) && g.Protest < 50;
-            g = g with { CalmMonths = quiet ? g.CalmMonths + 1 : 0 };
+            g = g with { CalmMonths = Quiet ? g.CalmMonths + 1 : 0 };
             if (g.Authority == Collapse)
             {
                 if (g.CalmMonths >= 6 && (country.Society?.Administration ?? 50) >= 25)

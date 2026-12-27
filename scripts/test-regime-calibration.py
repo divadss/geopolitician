@@ -148,6 +148,59 @@ class RegimeAudit(unittest.TestCase):
             self.assertEqual(12, sum(counts["months"].values()))
             self.assertEqual(0, sum(counts["transfers"].values()))
 
+    def institution_row(self):
+        return {"year": 2026, "seed": 71, "unfinished": 1, "lost": 2,
+                "institutions": {
+                    "ballots": {"cabinet_formed": 4, "coalition": 2, "caretaker": 1, "constitutional_poll": 3},
+                    "exposures": {"total": 120, "monarchy": 20, "regency": 10, "constituent": 3, "suspended": 7},
+                    "priorAttempts": {"months": {"none": 120}}, "interventions": {"months": {"recent": 120}},
+                    "formation": {"presidentialAppointments": {"AAA": 2, "BBB": 1}, "failedVotes": {},
+                                  "monthsBeyond180Days": {"AAA": 3}},
+                    "terms": {"serving": 1, "invalidated": 1, "completedDays": {"n": 2, "median": 90, "p90": 94},
+                              "negotiationDays": {"n": 0, "median": None, "p90": None}},
+                    "conflicts": {"participants": 3, "ongoing": 1, "civil": 0, "consent": {"Defence": 3}},
+                    "afterThreeYears": {}, "pending": 0,
+                    **{key: {"type": 2} for key in ("regimes", "forms", "authorities", "systems")},
+                    "economy": {key: {"median": 2} for key in ("annualGrowth", "publicDebt", "support")}}}
+
+    def test_institution_metrics_distinguish_zeros_censoring_and_missing_observations(self):
+        scores = audit.institution_metrics(self.institution_row())
+        self.assertEqual(scores["events.general_election"], 0)
+        self.assertEqual(scores["events.constitutional_poll"], 3)
+        self.assertEqual(scores["formation.presidentialAppointments"], 3)
+        self.assertEqual(scores["exceptional.lost"], 2)
+        self.assertEqual(scores["exceptional.unfinished"], 1)
+        self.assertIsNone(scores["negotiationDays.median"])
+        with self.assertRaisesRegex(ValueError, "Rerun regime-audit"):
+            audit.institution_metrics(self.series[-1])
+
+    def test_each_country_month_carries_at_most_one_regime_and_mandates_reconcile(self):
+        for section, key, value in (("exposures", "regency", 22), ("exposures", "democracy", 118),
+                                    ("exposures", "constituent", 8), ("interventions", "months", {}),
+                                    ("terms", "serving", 2), ("ballots", "coalition", 4), ("authorities", "other", 2),
+                                    ("conflicts", "participants", 4), ("formation", "failedVotes", {"AAA": 3})):
+            with self.subTest(key=key):
+                row = self.institution_row()
+                row["institutions"][section][key] = value
+                with self.assertRaisesRegex(ValueError, "71 in 2026"):
+                    audit.institution_metrics(row)
+
+    def test_institutions_do_not_mix_end_years_or_skip_intermediate_failures(self):
+        for seed, end in ((71, 2025), (72, 2026)):
+            for position in range(end - 1999):
+                record = self.series[position]
+                source = self.institution_row()
+                source["institutions"].update({key: record["institutions"][key] for key in ("on", "transitions")})
+                record.update(unfinished=1, lost=2, seed=seed, institutions=source["institutions"])
+            path = self.file.with_name(str(seed) + ".jsonl")
+            path.write_text("\n".join(map(json.dumps, self.series[:end - 1999])), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "common end year"):
+            audit.show_institutions(sorted(self.file.parent.glob("*.jsonl")), 170)
+        self.series[1]["institutions"]["exposures"]["total"] = 121
+        self.read()
+        with self.assertRaisesRegex(ValueError, "72 in 2001"):
+            audit.show_institutions([self.file], 170)
+
     def test_duplicate_seed(self):
         with self.assertRaisesRegex(ValueError, "Duplicate seed"):
             self.read(2)

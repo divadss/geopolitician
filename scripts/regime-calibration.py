@@ -295,6 +295,8 @@ def show_turnover(prior, observed, audits, reference):
             raise ValueError(f"December observations required for {seed}. Rerun regime-audit with the current simulator.")
         show(seed, {code: before[code] | {row["year"]: row["levels"][code] for row in series[:26]}
                     for code in panel})
+
+
 def read_series(paths, panel_size, yearly=False):
     """Keep 2026+ for diagnostics, never score those years against 2000–2025."""
     seen = set()
@@ -364,6 +366,80 @@ def summaries(paths, reference):
         yield seed, measures
 
 
+def institution_metrics(row):
+    """Check stock/flow identities before comparing institutional diagnostics."""
+    report = row.get("institutions")
+    if not report or "formation" not in report or "lost" not in row:
+        raise ValueError("Current institutional audit required. Rerun regime-audit.")
+    elections = Counter(report["ballots"])
+    months = Counter(report["exposures"])
+    after = Counter(report["afterThreeYears"])
+    formation = report["formation"]
+    terms = report["terms"]
+    conflicts = report["conflicts"]
+    where = f'{row["seed"]} in {row["year"]}'
+    completed = terms["completedDays"]
+    if (months["total"] <= 0 or any(not 0 <= v <= months["total"] for v in months.values())
+            or months["regency"] > months["monarchy"] or months["leaderVacant"] > months["committee"]
+            or months["constituent"] > months["suspended"] or months["prolongedStrike"] > months["strike"]
+            or months["democracy"] + months["suspended"] > months["total"]
+            or any(sum(report[key]["months"].values()) != months["total"]
+                   for key in ("interventions", "priorAttempts"))):
+        raise ValueError(f"Inconsistent country-months for {where}")
+    if (completed["n"] + terms["serving"] + terms["invalidated"] != elections["cabinet_formed"]
+            or elections["coalition"] + elections["caretaker"] > elections["cabinet_formed"]
+            or sum(formation["failedVotes"].values()) != elections["cabinet_formation_failed"]
+            or sum(formation["presidentialAppointments"].values()) > elections["cabinet_formed"]):
+        raise ValueError(f"Inconsistent cabinet ledger for {where}")
+    if sum(conflicts["consent"].values()) != conflicts["participants"] or conflicts["civil"] > conflicts["ongoing"]:
+        raise ValueError(f"Inconsistent war mandates for {where}")
+    if len({sum(report[key].values()) for key in ("regimes", "forms", "authorities", "systems")}) != 1:
+        raise ValueError(f"Inconsistent government count for {where}")
+
+    values = {"end": row["year"]}
+    for key in ("total", "democracy", "suspended", "cohabitation", "monarchy", "regency", "committee",
+                "leaderVacant", "emergency", "strike", "prolongedStrike", "contested", "caretaker",
+                "constituent", "nonresident", "unclassified"):
+        values[f"months.{key}"] = months[key]
+    for key in ("general_election", "constitutional_poll", "executive_election", "constitutional_presidency",
+                "legislature_convened", "early_election_called", "charterApproved", "charterRejected",
+                "cabinet_formed", "coalition", "caretaker", "confidence_agreement", "government_lost_confidence",
+                "crownTransfer", "committeeTransfer", "revolution", "war_consent", "war_consent_denied",
+                "mandate_opened", "war_opened"):
+        values[f"events.{key}"] = elections[key]
+    for key in ("presidentialAppointments", "failedVotes", "monthsBeyond180Days"):
+        values[f"formation.{key}"] = sum(formation[key].values())
+    for name in ("completedDays", "negotiationDays"):
+        for key in ("n", "median", "p90"):
+            values[f"{name}.{key}"] = terms[name][key]
+    values["cabinets.serving"] = terms["serving"]
+    values["cabinets.invalidated"] = terms["invalidated"]
+    for key in ("democracy", "autocracy", "suspended", "missing"):
+        values[f"afterThreeYears.{key}"] = after[key]
+    values["afterThreeYears.pending"] = report["pending"]
+    values["exceptional.unfinished"] = row["unfinished"]
+    values["exceptional.lost"] = row["lost"]
+    for key in ("ongoing", "civil", "participants"):
+        values[f"conflicts.{key}"] = conflicts[key]
+    for key in ("annualGrowth", "publicDebt", "support"):
+        values[f"economy.{key}.median"] = report["economy"][key]["median"]
+    return values
+
+
+def show_institutions(paths, panel_size):
+    rows = {}
+    for seed, series in read_series(paths, panel_size, yearly=True):
+        for row in series:
+            rows[seed] = institution_metrics(row)
+    if len({scores["end"] for scores in rows.values()}) != 1:
+        raise ValueError("Institutional comparison requires a common end year")
+    print("institution", *rows, "min", "median", "max")
+    for key in next(iter(rows.values())):
+        values = [scores[key] for scores in rows.values()]
+        summary = (min(values), median(values), max(values)) if None not in values else ("-", "-", "-")
+        print(key, *(v if v is not None else "-" for v in values), *summary)
+
+
 def summarize(paths, reference, attempts):
     panel = list(csv.DictReader(io.StringIO(reference)))
     totals = [sum(int(row[key]) for row in panel) for key in
@@ -390,7 +466,10 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
     parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
+    parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
     args = parser.parse_args()
+    if args.institutions and not args.audits:
+        parser.error("--institutions requires at least one regime-audit file")
     prior, observed = defaultdict(dict), defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
@@ -413,6 +492,8 @@ def main():
         print(path)
     if args.audits:
         summarize(args.audits, reference, attempts)
+    if args.institutions:
+        show_institutions(args.audits, len(reference.splitlines()) - 1)
     if args.turnover:
         show_turnover(prior, observed, args.audits, reference)
     if args.recurrence:
