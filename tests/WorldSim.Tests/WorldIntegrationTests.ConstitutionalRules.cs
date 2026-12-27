@@ -14,7 +14,15 @@ public sealed partial class WorldIntegrationTests
         var date = definition.Assembly!.ConvenesOn!.Value;
         var government = state.Institutions!.Government!;
         var quiet = WithOrder(state, government with { CalmMonths = 5, Protest = 0, RivalControl = 0 });
-        var restored = ReviewOrder(quiet with { Society = state.Society! with { Administration = 50 } }, new());
+        var ready = quiet with { Society = state.Society! with { Administration = 50 } };
+        var review = government.Reviewed.AddMonths(1);
+        // The charter is tested after a successful council vote. Six calm
+        // months alone no longer guarantee a conference or its approval.
+        var restored = Enumerable.Range(1, 10000)
+            .Where(seed => RandomEventCalendar.Sample(seed, review, "constitution/regional conference", state.Id) < .04)
+            .Select(seed => ReviewOrder(ready, new(Army: false), seed))
+            .First(candidate => candidate.Institutions!.Government!.History.Any(change =>
+                change.Date == review && change.CouncilVote?.Passed == true));
         Assert.Equal(RegimeState.Interim, restored.Institutions!.Government!.Authority);
         Assert.True(ElectionCalendar.IsDue(restored, definition, date));
         var delegates = ElectionCalendar.Advance(restored, definition, date);
