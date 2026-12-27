@@ -1559,8 +1559,12 @@ export interface NuclearReserveMarker {
   territory: RouteEndpoint; available: number
 }
 
+export interface FrontControl {
+  nonSovereign?: 'A' | 'B' | null; domestic: boolean; limited: boolean
+}
 export interface ContactView {
   phase: string; bearing: number; widthKm: number; lanes: number[]
+  control?: FrontControl; gaps?: number[]
   on: string; hours: number[]; hasPositions: boolean
   weekLine?: { widthKm: number; lanes: number[] } | null
   monthLine?: { widthKm: number; lanes: number[] } | null
@@ -1587,7 +1591,7 @@ export interface ContactSector {
 }
 export interface FrontDeployment {
   id: string; on: string; openedOn: string; status: string; phase: string; bearing: number; widthKm: number; intensity: number
-  left: DeployedSide; right: DeployedSide; sectors: ContactSector[]
+  left: DeployedSide; right: DeployedSide; sectors: ContactSector[]; control?: FrontControl
 }
 export interface FrontReview {
   id: string; region: RouteEndpoint; openedOn: string; start: string; through: string

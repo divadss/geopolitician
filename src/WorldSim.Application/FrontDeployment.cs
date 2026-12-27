@@ -36,5 +36,26 @@ public sealed record DeployedSide(string Name, double Delivery, double Ammunitio
     }
 }
 
+// The administrator at the start of a counterattack may be the occupying
+// army. Compare the local parties to sovereignty on the day of the report.
+public sealed record FrontControl(ConflictSide? NonSovereign, bool Domestic, bool Limited)
+{
+    public static FrontControl From(WorldState world, string? openingOwner, DisputeState dispute,
+        BattleState battle, FieldFront line)
+    {
+        if (dispute.DomesticOpposition != null) return new(ConflictSide.B, true, line.LimitedTheatre);
+        var id = battle.RegionId;
+        var owner = world.Security?.Administration?.FirstOrDefault(r => r.RegionId == id && r.EffectiveOn <= line.On)?.Sovereign
+            ?? world.Security?.Occupations?.FirstOrDefault(r => r.RegionId == id && r.Since <= line.On)?.Sovereign
+            ?? world.Constitution?.States.LastOrDefault(s => s.Since <= line.On && s.Regions.Contains(id))?.Id
+            ?? openingOwner;
+        var a = battle.LocalParties?.SideA ?? dispute.SideA;
+        var b = battle.LocalParties?.SideB ?? dispute.SideB;
+        ConflictSide? other = owner == a ? ConflictSide.B : owner == b ? ConflictSide.A : null;
+        return new(other, false, line.LimitedTheatre);
+    }
+}
+
 public sealed record FrontDeployment(string Id, DateOnly On, DateOnly OpenedOn, string Status, string Phase, double Bearing,
-    double WidthKm, double Intensity, DeployedSide Left, DeployedSide Right, IReadOnlyList<ContactSector> Sectors);
+    double WidthKm, double Intensity, DeployedSide Left, DeployedSide Right, IReadOnlyList<ContactSector> Sectors,
+    FrontControl Control);

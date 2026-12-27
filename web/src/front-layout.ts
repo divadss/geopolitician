@@ -10,6 +10,7 @@ export function frontFrame(review: FrontReview, day: string, rows: FrontDeployme
   const line = {
     on, phase, bearing, widthKm, intensity: Math.round(intensity * 100), hasPositions: true,
     lanes: sectors.map(s => (1 + s.a - s.b) / 2), hours: sectors.map(s => s.hours ?? 0),
+    control: deployment.control, gaps: sectors.map(s => Math.max(0, 1 - s.a - s.b)),
     supplyA: Math.round(100 * left.delivery), supplyB: Math.round(100 * right.delivery), week: null, month: null,
   }
   const marker = { id, status, territory: review.region, count: 1, battles: [{ id, status, war: '', line }] }

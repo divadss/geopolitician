@@ -213,9 +213,10 @@ internal sealed record BattleMarkerEntry(string Id, string War, string Status, C
 internal sealed record PastContact(double WidthKm, double[] Lanes);
 internal sealed record ContactView(string Phase, double Bearing, double WidthKm, double[] Lanes,
     int Intensity, int SupplyA, int SupplyB, double? Week, double? Month, PastContact? WeekLine, PastContact? MonthLine,
-    string[]? RouteA, string[]? RouteB, int Exposure, DateOnly On, int[] Hours, bool HasPositions)
+    string[]? RouteA, string[]? RouteB, int Exposure, DateOnly On, int[] Hours, bool HasPositions,
+    FrontControl Control, double[] Gaps)
 {
-    internal static ContactView? From(BattleState battle)
+    internal static ContactView? From(BattleState battle, DisputeState dispute, WorldState world, string? openingOwner)
     {
         if (battle.Line is not { } f) return null;
         double? Gain(int days) => battle.Track?.FirstOrDefault(s => s.On == f.On.AddDays(-days)) is { } past
@@ -230,12 +231,27 @@ internal sealed record ContactView(string Phase, double Bearing, double WidthKm,
         }
         static bool Located(FieldForce side) => side.Report is { } r &&
             (r.Unassigned != null || r.Units.Any(u => u.Position != null));
-        return new(f.Phase, Math.Round(f.Bearing, 2), Math.Round(f.WidthKm, 2),
-            f.Sectors.Select(s => Math.Round((1 + s.A - s.B) / 2, 6)).ToArray(),
+        // Round the two edges before deriving the centre and the gap. A
+        // sector with zero ground on one side must still have zero after
+        // reconstruction, even for an odd number of millionths.
+        var lanes = new double[f.Sectors.Length];
+        var gaps = new double[f.Sectors.Length];
+        var hours = new int[f.Sectors.Length];
+        for (int i = 0; i < f.Sectors.Length; i++)
+        {
+            var sector = f.Sectors[i];
+            var a = Math.Round(1_000_000 * sector.A);
+            var b = Math.Round(1_000_000 * sector.B);
+            lanes[i] = (1_000_000 + a - b) / 2_000_000;
+            gaps[i] = Math.Max(0, 1_000_000 - a - b) / 1_000_000;
+            hours[i] = sector.Hours;
+        }
+        return new(f.Phase, Math.Round(f.Bearing, 2), Math.Round(f.WidthKm, 2), lanes,
             (int)Math.Round(f.Intensity * 100), (int)Math.Round(f.Left.Delivery * 100),
             (int)Math.Round(f.Right.Delivery * 100), Gain(7), Gain(30), Position(7), Position(30),
             f.Left.SupplyRoute, f.Right.SupplyRoute, (int)Math.Round(f.CiviliansAtRisk * 100),
-            f.On, [.. f.Sectors.Select(s => s.Hours)], Located(f.Left) || Located(f.Right));
+            f.On, hours, Located(f.Left) || Located(f.Right),
+            FrontControl.From(world, openingOwner, dispute, battle, f), gaps);
     }
 }
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
@@ -1145,13 +1161,15 @@ internal static class WorldViews
             .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)
             .Select(group => group.OrderByDescending(issue => issue.Timeline[^1].Date).ThenBy(issue => issue.Id, StringComparer.Ordinal).First())
             .Select(issue => new CivicMarkerView(issue.Id, territories[issue.RegionId], issue.Timeline[^1].Kind, issue.Status)).ToArray();
-        var battleMarkers = common?.BattleMarkers ?? world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (dispute.Name, Battle: battle)))
+        var battleMarkers = common?.BattleMarkers ?? world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (Dispute: dispute, Battle: battle)))
             .Where(item => item.Battle is { ClosedOn: null, CeasefireUntil: null, Suspended: false })
             .GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal)
             .Select(group =>
             {
+                var openingOwner = ScenarioIndex.For(runner.Scenario).Owners.GetValueOrDefault(group.Key);
                 var battles = group.OrderBy(item => item.Battle.IsStalemate).ThenBy(item => item.Battle.Id, StringComparer.Ordinal)
-                    .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status, ContactView.From(item.Battle))).ToArray();
+                    .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Dispute.Name, item.Battle.Status,
+                        ContactView.From(item.Battle, item.Dispute, world, openingOwner))).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
         var administration = common?.Administration ?? world.Security?.Administration ?? [];

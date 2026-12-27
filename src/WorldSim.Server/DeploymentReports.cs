@@ -41,7 +41,7 @@ internal sealed class DeploymentReports(WorldRunner runner)
                     _reports.Remove(_recent.Last!.Value.Key);
                     _recent.RemoveLast();
                 }
-                node = _recent.AddFirst(new Entry(key, new(() => Load(key, dispute, battle))));
+                node = _recent.AddFirst(new Entry(key, new(() => Load(key, run.World, dispute, battle))));
                 _reports.Add(key, node);
             }
         }
@@ -65,7 +65,7 @@ internal sealed class DeploymentReports(WorldRunner runner)
         }
     }
 
-    private FrontDeployment? Load(Key key, DisputeState dispute, BattleState battle)
+    private FrontDeployment? Load(Key key, WorldState world, DisputeState dispute, BattleState battle)
     {
         FieldFront? line;
         string? opposition;
@@ -88,11 +88,12 @@ internal sealed class DeploymentReports(WorldRunner runner)
             opposition = day.Participation?.FirstOrDefault(p => p.Side == ConflictSide.B && p.ActorName != null)?.ActorName;
         }
         if (line == null || line.On != key.Day) return null;
-        var countries = ScenarioIndex.For(runner.Scenario).Countries;
-        string Name(string country) => countries.TryGetValue(country, out var item) ? item.Name : country;
+        var index = ScenarioIndex.For(runner.Scenario);
+        string Name(string country) => index.Countries.TryGetValue(country, out var item) ? item.Name : country;
         var a = battle.LocalParties?.SideA ?? dispute.SideA;
         var b = battle.LocalParties?.SideB ?? dispute.SideB;
         return new(battle.Id, key.Day, battle.OpenedOn, status, line.Phase, line.Bearing, line.WidthKm, line.Intensity,
-            DeployedSide.From(Name(a), line.Left), DeployedSide.From(opposition ?? Name(b), line.Right), line.Sectors);
+            DeployedSide.From(Name(a), line.Left), DeployedSide.From(opposition ?? Name(b), line.Right), line.Sectors,
+            FrontControl.From(world, index.Owners.GetValueOrDefault(battle.RegionId), dispute, battle, line));
     }
 }

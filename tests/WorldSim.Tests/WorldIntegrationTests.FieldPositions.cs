@@ -419,6 +419,43 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(1, FieldOperations.Distribute(1, 15, 2, -1, 1)[2]);
     }
 
+    [Fact]
+    public void FieldControlFollowsDatedSovereigntyAndTheLocalPartiesDuringALiberation()
+    {
+        var side = SuppliedLine();
+        var line = new FieldFront(FieldDate, "Holding", 0, 100, .1, 1, .2, .8, side, side,
+            [new(.5, .4, 0, 0)], 0, 0, 0);
+        var battle = new BattleState("sector", "east", "B", FieldDate, 0, 1, 0, 0, [0]);
+        var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, FieldDate, null, null, "", [battle]);
+        var world = February.Value with { Security = new([], [war]), Constitution = null };
+        Assert.Equal(ConflictSide.A, FrontControl.From(world, "B", war, battle, line).NonSovereign);
+        Assert.Equal(ConflictSide.B, FrontControl.From(world, "A", war, battle, line).NonSovereign);
+        Assert.Null(FrontControl.From(world, "unrelated", war, battle, line).NonSovereign);
+        var local = battle with { LocalParties = new("partner", "B") };
+        Assert.Equal(ConflictSide.B, FrontControl.From(world, "partner", war, local, line).NonSovereign);
+        Assert.Null(FrontControl.From(world, "A", war, local, line).NonSovereign);
+        var later = FieldDate.AddDays(1);
+        world = world with
+        {
+            Constitution = new([], [new("partner", "", "", "parent", ["east"], FieldDate)], []),
+            Security = world.Security! with
+            {
+                Administration = [new("east", "parent", "B", "B", "peace", later, "", "B")]
+            }
+        };
+        Assert.Equal(ConflictSide.B, FrontControl.From(world, "parent", war, local, line).NonSovereign);
+        Assert.Equal(ConflictSide.A, FrontControl.From(world, "parent", war, local, line with { On = later }).NonSovereign);
+        world = world with
+        {
+            Constitution = null,
+            Security = world.Security with { Occupations = [new("east", "partner", "B", "war", "war", "first", FieldDate)] }
+        };
+        Assert.Equal(ConflictSide.B, FrontControl.From(world, "parent", war, local, line).NonSovereign);
+        var domestic = war with { SideB = "A", DomesticOpposition = new("opposition", "Opposition", .4, .5, "") };
+        Assert.Equal(new FrontControl(ConflictSide.B, true, true),
+            FrontControl.From(world, "A", domestic, battle, line with { LimitedTheatre = true }));
+    }
+
     [Theory]
     [InlineData("Consolidation", 0, 0)]
     [InlineData("Unopposed", 0, 0)]
