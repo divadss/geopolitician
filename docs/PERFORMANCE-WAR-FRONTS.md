@@ -137,3 +137,27 @@ Při 40 cyklech přiblížení přes prahy vrstev se pro tentýž den a region s
 ## Změny hranic
 
 Při sestavení atlasu se navazující hrany mezi stejnými regiony spojí do úseků a uloží po státech. Prohlížeč je vyžádá až při skutečné změně státní příslušnosti regionu. Běžný postup vojsk další soubory nevyžaduje. Při přehrávání se v paměti drží nejvýše 12 naposledy použitých souborů. Kontrola při sestavení porovnává hranice 198 výchozích států a 109 699 hran regionů s původní geometrií. Test přehrávání zahrnuje dva po sobě jdoucí převody regionu. Při přechodu přes obě data a zpět se každý ze tří dotčených souborů stáhne právě jednou.
+
+## Zátěž po doplnění historie hranic
+
+Po doplnění historie převodů území následovaly ještě tři dvojice běhů scénáře `coalition:125`. V každé dvojici jsme porovnali `db8b18d` s `9ad38d2` na stejných dvou logických CPU. Po obnovení cloudového počítače se změnilo prostředí, proto výsledky uvádíme odděleně od předchozích dvanácti dvojic. Pro opakování použijte stejnou proměnnou `base` a nastavení procesorů jako výše.
+
+```bash
+for run in 1 2 3
+do
+  taskset -c 0,1 python3 scripts/check-performance.py "/tmp/fronts-final-$run" \
+    --reference-cli "$base" --cases coalition:125 --workers 2 \
+    --checkpoint-every 14 --min-contact-pairs 30 --min-contact-days 90
+done
+```
+
+| Pokus | Celkem (s) | Medián dne (ms) | P95 dne (ms) | Alokace (MB) |
+|---|---:|---:|---:|---:|
+| 1 | 89,46 → 87,68 | 515,5 → 525,1 | 1 162,7 → 1 111,1 | 10 361,9 → 10 073,8 |
+| 2 | 100,06 → 94,91 | 719,1 → 676,1 | 1 016,9 → 928,4 | 10 360,1 → 10 078,9 |
+| 3 | 88,65 → 96,50 | 637,2 → 645,4 | 1 129,7 → 1 160,1 | 10 361,8 → 10 073,4 |
+| Medián | 89,46 → 94,91 | 637,2 → 645,4 | 1 129,7 → 1 111,1 | 10 361,8 → 10 073,8 |
+
+Každý pokus splnil všech sedm výkonnostních limitů. Shodovalo se 24 průběžných otisků a všechny tři konečné stavy, kalendáře i denní počty sil, front a operací. Alespoň 30 dvojic států bylo ve styku 106 dnů v řadě. Nejvíce současně bojovalo 126 front.
+
+Celkové alokace klesly v každé dvojici o 281 až 288 MB. Špička RSS se v mediánu změnila o méně než 1 MiB. Součet časů všech tří pokusů byl 278,18 → 279,08 s (+0,3 %), medián celkového času vzrostl o 6,1 %. Rozptyl časů je příliš velký na závěr o spolehlivém zrychlení celé simulace.
