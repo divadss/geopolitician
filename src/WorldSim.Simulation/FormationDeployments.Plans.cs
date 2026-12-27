@@ -15,6 +15,22 @@ internal sealed partial class FormationDeployments
         return (int)Math.Max(0, group.Personnel - reserve);
     }
 
+    // As detachments take losses, rounding the parent's reserve frees a
+    // handful of soldiers at a time. Assemble the next squad at home. Small
+    // independent units and local garrisons retain their normal strength.
+    internal static bool AwaitingSquad(long free, long attached) =>
+        free is > 0 and < CampaignModel.SquadSize && attached >= CampaignModel.SquadSize;
+
+    // Let the first guard move even if nobody else can defend this region.
+    // For later requests a partial squad must be able to arrive in time.
+    private int PartialMarchLimit(FormationFront front, DefenseState force, DispatchRoster roster, MovementDay day)
+    {
+        if (front.Limited || roster.Assigned(front.BattleId) == 0 &&
+            day.Controllers.GetValueOrDefault(front.RegionId, _owners[front.RegionId]) == force.CountryId)
+            return int.MaxValue;
+        return front.Reinforce && ReliefPlanning.Urgent(front) ? DeploymentLogistics.ReinforcementHorizon : 0;
+    }
+
     // Only combine stationary detachments of the same formation on the same
     // assignment. In-transit units still have their own route and cost ledger.
     internal static bool Consolidate(ImmutableArray<ArmyFormation>.Builder groups)
@@ -198,7 +214,7 @@ internal sealed partial class FormationDeployments
         MinCostFlow? network = null;
         var choices = new List<(MinCostFlow.Arc Arc, int Index, int Front, FormationRoute Route, MarchRouter Router)>();
         var supply = new long[countAvailable];
-        var traits = new (bool Reservist, bool Replacement, bool Mechanized, int Penalty)[countAvailable];
+        var traits = new (bool Reservist, bool Replacement, bool Mechanized, int Penalty, bool Partial)[countAvailable];
         // A single destination already has its own reverse search. Building a
         // second reachability graph only pays off when sharing it across fronts.
         var connectivity = fronts.Length > 1 ? new GroundReachability(routes, _owners, day, transit) : null;
@@ -225,9 +241,12 @@ internal sealed partial class FormationDeployments
         {
             var g = available[i].Item;
             if (threatened.Contains(g.Home)) continue;
-            traits[i] = (MilitaryAccounting.Reservist(g), g.Id.StartsWith("replacement/", StringComparison.Ordinal),
-                g.Mobility == GroundMobility.Mechanized, (int)(g.Fatigue / 5) + (int)(8 * (1 - CampaignModel.Staffing(g))));
-            supply[i] = Dispatchable(g, roster.Detached(g.Id), plan.Reserve, traits[i].Reservist);
+            var reservist = MilitaryAccounting.Reservist(g);
+            var attached = roster.Detached(g.Id);
+            supply[i] = Dispatchable(g, attached, plan.Reserve, reservist);
+            traits[i] = (reservist, g.Id.StartsWith("replacement/", StringComparison.Ordinal),
+                g.Mobility == GroundMobility.Mechanized, (int)(g.Fatigue / 5) + (int)(8 * (1 - CampaignModel.Staffing(g))),
+                AwaitingSquad(supply[i], attached));
         }
         foreach (var (j, f) in fronts.Index())
         {
@@ -235,12 +254,19 @@ internal sealed partial class FormationDeployments
             if (demand < 0) continue;
             var key = (f.RegionId, f.MayEnter);
             var allowed = force.ApprovedMonthlyBudget is > 0 && DeploymentLogistics.CanDeploy(force, f.RegionId, date);
+            var partialLimit = PartialMarchLimit(f, force, roster, day);
+            var gathering = false;
             for (int i = 0; i < countAvailable; i++)
             {
                 var pair = available[i];
                 var g = pair.Item;
                 if (supply[i] <= 0 || !allowed || g.Home == f.RegionId ||
                     roster.Sent(g.Id, f.BattleId, f.Reinforce)) continue;
+                if (traits[i].Partial && partialLimit == 0)
+                {
+                    gathering = true;
+                    continue;
+                }
                 ref var check = ref reach[origin[i]];
                 if (check.Stamp != j + 1)
                     check = (j + 1, connectivity?.Connects(g, f.RegionId, f.MayEnter));
@@ -263,6 +289,11 @@ internal sealed partial class FormationDeployments
                 if (!routers.TryGetValue(key, out var router))
                     routers[key] = router = new MarchRouter(routes, _owners, day, f.RegionId, transit, f.MayEnter);
                 if (router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
+                if (traits[i].Partial && path.Days > partialLimit)
+                {
+                    gathering = true;
+                    continue;
+                }
                 reachable.Add(f.BattleId);
                 origins[i] = true;
                 if (demand == 0) continue;
@@ -279,7 +310,7 @@ internal sealed partial class FormationDeployments
                 choices.Add((arc, pair.Index, j, path, router));
             }
             if (demand > 0 && !reachable.Contains(f.BattleId))
-                day.BlockDispatch(force.CountryId, f.BattleId, "No eligible ground route");
+                day.BlockDispatch(force.CountryId, f.BattleId, gathering ? "Assembling reinforcements" : "No eligible ground route");
         }
         // Count each reachable source only once, excluding local garrisons and reserves.
         if (network == null) return moves;

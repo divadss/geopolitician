@@ -59,7 +59,7 @@ internal sealed partial class FieldOperations
                 var attached = detached[group.Id].Sum(g => (long)g.Personnel);
                 var ready = FormationDeployments.Dispatchable(group, attached, force.Operations?.Reserve ?? .25,
                     MilitaryAccounting.Reservist(group));
-                if (ready > 0) units.Add((group, ready));
+                if (ready > 0 && !FormationDeployments.AwaitingSquad(ready, attached)) units.Add((group, ready));
             }
             if (logistics != null && force.Composition != null)
                 funded = DeploymentLogistics.FundedStrength(force, logistics, day.Date) - committed;

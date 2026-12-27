@@ -96,10 +96,12 @@ internal static class ReliefPlanning
         return gap > 0 && gap >= Math.Max(Math.Min(35, target * .5), target * (.065 - .035 * f.Effort));
     }
 
+    internal static bool Urgent(FormationFront f) => f.Urgency >= .42 || f.AidRequested > 0;
+
     internal static bool Dispatch(FormationFront f, int gap, double target)
     {
         if (!f.Reinforce || f.Condition is not { Routes: > 0, Isolation: 0, Delivery: >= .3 } side) return false;
-        var urgent = f.Urgency >= .42 || f.AidRequested > 0;
+        var urgent = Urgent(f);
         var threshold = Math.Max(urgent ? 1 : 35, target * (urgent ? .005 :
             (.065 - .035 * f.Effort) * (1 + side.Congestion) * (1 - f.Urgency)));
         return gap >= threshold && (side.Rest == 0 || urgent || side.Fatigue >= .65);

@@ -194,6 +194,42 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReinforcementsAssembleAtHomeUnlessTheyCanRelieveAnUrgentFrontInTime()
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var front = new FormationFront("first", "KW-JA", "IRQ", .5, false, true, SuppliedLine(), Reinforce: true);
+        var force = state.Defense.Single(d => d.CountryId == "IRQ") with
+        {
+            ActivePersonnel = 1000,
+            ApprovedMonthlyBudget = 500,
+            Operations = new(world.Date, .25, [
+                new(front.BattleId, front.RegionId, true, 90, 50, 50, "Deploy", false, false, 1, null)])
+        };
+        int March(int home, int attached, FormationFront request, double distance = .01)
+        {
+            var network = new FormationNetwork([new("IQ-BG", request.RegionId)], DistanceScale: distance);
+            var deployment = new FormationDeployments(Scenario, network);
+            var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
+            groups.Add(new("parent", "IQ-BG", MilitaryBranch.Land, home));
+            if (attached > 0) groups.Add(new("old", "IQ-BA", MilitaryBranch.Land, attached, HomeRegionId: "IQ-BG",
+                DetachmentOf: "parent", Mission: new("other", "IQ-BA", true)));
+            return deployment.AllocateGround(force, groups, [request], [request.RegionId], day, _ => false,
+                1000, world.Date, _ => 500).Sum(o => o.People);
+        }
+        Assert.Equal(0, March(259, 741, front));
+        Assert.Equal(10, March(260, 740, front));
+        Assert.Equal(9, March(12, 0, front));
+        Assert.Equal(9, March(259, 741, front with { RegionId = "IQ-BA", Reinforce = false }));
+        Assert.Equal(9, March(259, 741, front with { Limited = true }));
+        Assert.Equal(9, March(259, 741, front with { AidRequested = 9 }));
+        Assert.Equal(9, March(259, 741, front with { Urgency = .42 }));
+        Assert.Equal(0, March(259, 741, front with { Urgency = .42 }, 10));
+        Assert.Equal(0, March(259, 741, front with { Urgency = .42, Reinforce = false }));
+    }
+
+    [Fact]
     public void ReinforcementChecksEveryDetachmentOfTheParentOnThatFront()
     {
         var world = February.Value;

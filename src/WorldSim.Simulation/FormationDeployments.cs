@@ -666,15 +666,16 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                         front.Reinforce && branch == MilitaryBranch.Land && pool.Sent(group.Id, front.BattleId)) continue;
                     if (group.RegionId != front.RegionId && (scenario.GlobalCalibration && !(force.ApprovedMonthlyBudget > 0) ||
                         threatened.Contains(group.RegionId) || !(allowed ??= DeploymentLogistics.CanDeploy(force, front.RegionId, date)))) continue;
-                    var people = Deployable(group, front, transport, support);
-                    if (people <= 0) continue;
+                    var people = Deployable(group, front, transport, support, out var marchLimit);
+                    if (people <= 0 || marchLimit == 0) continue;
                     // Defer both searches until a reserve can actually leave.
                     transit ??= Access(false).Allowed;
                     Dispatch? candidate = null;
                     if (branch == MilitaryBranch.Land)
                     {
                         landRoutes ??= routes.LandRoutesTo(front.RegionId, accessible, transit, front.MayEnter, date);
-                        if (landRoutes(group) is { } path) candidate = new(group, people, front.RegionId, path, 0);
+                        if (landRoutes(group) is { } path && path.Days <= marchLimit)
+                            candidate = new(group, people, front.RegionId, path, 0);
                     }
                     else
                     {
@@ -728,8 +729,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 changed = true;
             }
 
-            int Deployable(ArmyFormation group, FormationFront front, double transport, double support)
+            int Deployable(ArmyFormation group, FormationFront front, double transport, double support, out int marchLimit)
             {
+                marchLimit = int.MaxValue;
                 // Local ground defenders stay put. Air and naval support may
                 // still need to move to a different operating base.
                 if (group.RegionId == front.RegionId && group.Branch == MilitaryBranch.Land) return front.Limited
@@ -749,6 +751,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var absent = force.Sustainment is { } book ?
                     (book.InTraining + book.PersonnelAbroad) / Math.Max(1d, force.ActivePersonnel ?? 0) : 0;
                 var reserve = (long)Math.Ceiling((group.Personnel + attached) * Math.Min(.85, held + absent));
+                if (AwaitingSquad(group.Personnel - reserve, attached))
+                    marchLimit = PartialMarchLimit(front, force, pool, traffic);
                 var commitment = Math.Min(1, front.Commitment);
                 var committed = Math.Ceiling(commitment * (force.ActivePersonnel ?? group.Personnel));
                 return (int)Math.Max(0, Math.Min(available, Math.Min(committed, group.Personnel - reserve)));
