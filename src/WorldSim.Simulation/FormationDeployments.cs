@@ -579,7 +579,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     }
                     timer.Next("deploy.demand");
                     var movements = AllocateGround(force, groups, joint, threatened, traffic, Access(false).Allowed,
-                        transport, date, ReachableDemand, ordersByFront.Count == orders.Length ? ordersByFront : null, room);
+                        transport, date, ReachableDemand, ordersByFront.Count == orders.Length ? ordersByFront : null, room, pool);
                     timer.Next("deploy.ground");
                     pendingWeight -= ground;
                     foreach (var f in joint) pending.Remove((f.BattleId, MilitaryBranch.Land));

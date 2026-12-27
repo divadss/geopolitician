@@ -7,12 +7,12 @@ internal sealed partial class FormationDeployments
 {
     // One dispatch phase, after withdrawals and returns. Positions are stable
     // because new detachments are appended. Retain roster order for every tie.
-    private sealed class DispatchRoster
+    internal sealed class DispatchRoster
     {
         private readonly Dictionary<string, int> position = new(StringComparer.Ordinal);
         private readonly Dictionary<MilitaryBranch, List<int>> reserves = [];
         private readonly HashSet<(MilitaryBranch, string)> missions = [];
-        private readonly HashSet<(string, string)> sent = [];
+        private readonly Dictionary<(string Parent, string Battle), bool> sent = [];
         private readonly Dictionary<string, long> attached = [];
         private readonly Dictionary<string, int> land = [], away = [], local = [];
         private readonly DateOnly date;
@@ -21,7 +21,10 @@ internal sealed partial class FormationDeployments
         internal int Dispatched => (int)Math.Ceiling(dispatched - 1e-7);
         internal int Position(ArmyFormation group) => position[group.Id];
         internal bool HasMission(MilitaryBranch branch, string battle) => missions.Contains((branch, battle));
-        internal bool Sent(string parent, string battle) => sent.Contains((parent, battle));
+        // Any active detachment blocks a second initial order. Reinforcements
+        // need only wait for a lift or another departure on the same day.
+        internal bool Sent(string parent, string battle, bool reinforce = true) =>
+            sent.TryGetValue((parent, battle), out var busy) && (!reinforce || busy);
         internal long Detached(string parent) => attached.GetValueOrDefault(parent);
         internal int Assigned(string battle) => land.GetValueOrDefault(battle);
         internal int Away(string region) => away.GetValueOrDefault(region);
@@ -57,7 +60,8 @@ internal sealed partial class FormationDeployments
             if (DeploymentLogistics.CommittedMission(unit) is not { } m) return;
             if (unit.DetachmentOf is { } source)
             {
-                if (m.Lift != null || unit.Movement?.StartedOn == date) sent.Add((source, m.BattleId));
+                if (m.Lift != null || unit.Movement?.StartedOn == date) sent[(source, m.BattleId)] = true;
+                else sent.TryAdd((source, m.BattleId), false);
             }
             missions.Add((unit.Branch, m.BattleId));
             if (unit.Branch == MilitaryBranch.Land)

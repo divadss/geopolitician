@@ -216,8 +216,14 @@ public sealed partial class WorldIntegrationTests
             var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
             groups.Add(parent);
             groups.AddRange(columns);
-            return deployment.AllocateGround(ordered, groups, [front with { Reinforce = reinforce }],
-                ["KW-JA"], day, _ => false, 10000, today, _ => 8000).Count;
+            var roster = new FormationDeployments.DispatchRoster(groups, today);
+            Assert.Equal(columns.Sum(c => (long)c.Personnel), roster.Detached(parent.Id));
+            int Dispatch(FormationDeployments.DispatchRoster? index) =>
+                deployment.AllocateGround(ordered, groups, [front with { Reinforce = reinforce }],
+                    ["KW-JA"], day, _ => false, 10000, today, _ => 8000, roster: index).Count;
+            var count = Dispatch(roster);
+            Assert.Equal(Dispatch(null), count);
+            return count;
         }
         Assert.Equal(0, Count(false, old));
         Assert.Equal(1, Count(true, old));
