@@ -163,7 +163,7 @@ internal sealed partial class ConflictRecoveryCalendar
         {
             if (b.Line is not { IslandFront: true, Unopposed: false, Left.Ships: 0, Right.Ships: 0 } line ||
                 line.On != date || !line.Sectors.Any(s => s.Hours > 0) || b.Suspended) continue;
-            bool Present(string id) => EscortedStrength(force(id), b.Id) > 0 && OverseasCalendar.Fleet(force(id)) > 0;
+            bool Present(string id) => EscortedStrength(force(id), b.Id) > 0 && OverseasCalendar.Fleet(force(id), date) > 0;
             if (!Present(war.SideA) || !Present(war.SideB)) continue;
             var other = war.Initiator == war.SideA ? war.SideB : war.SideA;
             return new(b.Id, other, [war.Initiator], [], [war.SideA, war.SideB], 1)
@@ -226,7 +226,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 if (!sea || campaign.Theatre == null || f.Composition == null) return mandate;
                 var deployed = ArmyFormations.For(f.Composition).Where(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                     g.Mission.Lift is { Mode: "port", Arrived: true }).Sum(g => g.Personnel);
-                return mandate * Math.Clamp(.25 + deployed / Math.Max(1, 600 * OverseasCalendar.Fleet(f)), .25, 1.5);
+                return mandate * Math.Clamp(.25 + deployed / Math.Max(1, 600 * OverseasCalendar.Fleet(f, date)), .25, 1.5);
             }
             // Patrol/support hulls have some exposure but do not project the same strength.
             var powers = new Dictionary<string, (double Hulls, double Power)>();
@@ -234,7 +234,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 foreach (var id in campaign.Engaged)
                 {
                     var navy = defense[index[id]];
-                    if (OverseasCalendar.Fleet(navy) <= 0 || campaign.Theatre != null &&
+                    if (OverseasCalendar.Fleet(navy, date) <= 0 || campaign.Theatre != null &&
                         !ArmyFormations.For(navy.Composition!).Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                             g.Mission.Lift is { Mode: "port", Arrived: true, LandingBattle: null })) continue;
                     var (hulls, power) = SurfaceStrength(navy, date);

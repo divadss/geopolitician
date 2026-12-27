@@ -60,7 +60,7 @@ internal sealed partial class OverseasCalendar
             // On a contested return only the sovereign and the occupying force
             // may dispatch their own ships. This does not open the port to airlift.
             if (controller != id && (id != owner || !front.MayEnter || front.Opponent != controller) ||
-                controller == id && day.Severed(id).Contains(region) || Fleet(force) <= 0) continue;
+                controller == id && day.Severed(id).Contains(region) || Fleet(force, day.Date) <= 0) continue;
             yield return new("relief/" + front.BattleId, id, [id], [], [])
             {
                 Operation = "Relief",

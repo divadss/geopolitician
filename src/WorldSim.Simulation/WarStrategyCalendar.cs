@@ -149,7 +149,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var stationed = state.Stations?.Agreements.Any(a => a.Guest == actor &&
             dispute.Fronts.Any(f => f.RegionId == a.Region) &&
             a.Usable(MilitaryBranch.Land, date, state, ArmyFormations.Controllers(state))) == true;
-        var naval = OverseasCalendar.Fleet(own) > 0 && OverseasCalendar.CanLift(scenario, actor);
+        var naval = OverseasCalendar.Fleet(own, date) > 0 && OverseasCalendar.CanLift(scenario, actor);
         var reach = shared || stationed || naval;
         var backing = (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date &&
             p.Members.Contains(actor) && !p.Members.Contains(other)).SelectMany(p => p.Members)

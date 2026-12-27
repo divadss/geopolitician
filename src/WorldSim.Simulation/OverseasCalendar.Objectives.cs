@@ -34,7 +34,7 @@ internal sealed partial class OverseasCalendar
         var land = _links[target].Any(r => Holder(r) == actor);
         var transit = security.Stations?.Agreements.Any(a => a.Guest == actor && a.Host != defender &&
             _links[target].Contains(a.Region) && a.Usable(MilitaryBranch.Land, date, security, controllers)) == true;
-        var sea = _coast.Contains(target) && Fleet(force) > 0 &&
+        var sea = _coast.Contains(target) && Fleet(force, date) > 0 &&
             _ports[actor].Any(t => t.Mode == "port" && !t.Caspian && Holder(t.RegionId) == actor);
         if (!land && !transit && !sea) return war;
         var id = $"{war.ActiveWarId ?? war.Id}-{target}";

@@ -172,7 +172,7 @@ internal sealed partial class FieldOperations
             if (!history.Strategy.Members.Any(m => m.Country == country && m.Left == null &&
                 m.Support >= 45 && m.Exhaustion < 55 && (o.ControlLoss > .1 || m.Primary.Progress < 80 || o.Resistance >= .2)) ||
                 state.Defense.FirstOrDefault(d => d.CountryId == country) is not { ApprovedMonthlyBudget: > 0 } force ||
-                force.Governance?.CanAuthorize == false || OverseasCalendar.Fleet(force) <= 0 ||
+                force.Governance?.CanAuthorize == false || OverseasCalendar.Fleet(force, day.Date) <= 0 ||
                 !DeploymentLogistics.CanDeploy(force, o.RegionId, day.Date) ||
                 !(scenario.CivilTransport?.Terminals ?? []).Any(t => t.Mode == "port" && owners.GetValueOrDefault(t.RegionId) == country &&
                     t.RegionId != o.RegionId && !PopulationScope.Separate(country, t.RegionId) &&

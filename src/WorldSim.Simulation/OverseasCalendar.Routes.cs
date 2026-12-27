@@ -274,7 +274,7 @@ internal sealed partial class OverseasCalendar
             if (t.Mode == "port" && !t.Caspian && !t.SmallLanding &&
                 scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true) sea = true;
         }
-        sea &= Fleet(force) > 0;
+        sea &= Fleet(force, day.Date) > 0;
         if (!air && !sea) return static _ => false;
         return front => front.Commitment * (force.ActivePersonnel ?? 0) >= MinimumLandingParty &&
             Gateways(id, front, day).Any(entry => entry.HasCapacity &&
@@ -325,7 +325,7 @@ internal sealed partial class OverseasCalendar
                 any = true;
                 if (entry.Terminal.Mode == "airport") airports.Offer(entry);
                 // Island relief already uses a dedicated ship-to-shore plan.
-                else if (!airOnly && _links.Contains(front.RegionId) && (hasFleet ??= Fleet(force) > 0) &&
+                else if (!airOnly && _links.Contains(front.RegionId) && (hasFleet ??= Fleet(force, day.Date) > 0) &&
                     (entry.Host != id || !_links.Contains(entry.Terminal.RegionId) || entry.Road.Length > 0)) ports.Offer(entry);
             }
             if (!any && onTime == 0) day.BlockDispatch(id, front.BattleId, "No accessible receiving hub");

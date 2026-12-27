@@ -73,7 +73,7 @@ internal sealed partial class AirCampaignCalendar
             : wing.Screens.Keys.Where(r => wing.Screens[r] > 0).MinBy(Distance);
         var coastal = site != null && wing.Fleet.Shore > 0 && _owners.GetValueOrDefault(site) == wing.Id && Distance(site) <= 350;
         if (naval) level = (int)(100 * wing.Fleet.Ships.Weapons);
-        var missile = site != null && tempo.AntiShip >= 1 && OverseasCalendar.Fleet(force) > 0 &&
+        var missile = site != null && tempo.AntiShip >= 1 && wing.Surface > 0 &&
             Distance(site) <= AirCapabilities.Range(StrikePlatform.AntiShip, level, false) && Roll("missile") < (coastal ? .61 : .44);
         var platform = missile ? StrikePlatform.AntiShip : drone ? StrikePlatform.ArmedDrone : StrikePlatform.Loitering;
         var origin = site;
@@ -88,7 +88,7 @@ internal sealed partial class AirCampaignCalendar
         {
             // Dedicated anti-ship magazines are separate from both aircraft
             // rotations and the land-attack missiles in StrikeReserve.
-            maximum = (int)Math.Min(tempo.AntiShip, Math.Min(funding, Math.Ceiling(OverseasCalendar.Fleet(force) * readiness)));
+            maximum = (int)Math.Min(tempo.AntiShip, Math.Min(funding, Math.Ceiling(wing.Surface * readiness)));
         }
         else if (!crewed)
         {

@@ -126,7 +126,7 @@ internal sealed partial class AirCampaignCalendar
         if (coast != null && campaign != null && (campaign.Initiators.Contains(id) || id == campaign.Defender ||
             campaign.Engaged.Contains(id)))
         {
-            if ((wing?.Surface ?? OverseasCalendar.Fleet(enemy)) > 0 && (offshore || roster.Any(g =>
+            if ((wing?.Surface ?? OverseasCalendar.Fleet(enemy, date)) > 0 && (offshore || roster.Any(g =>
                 g.Branch == MilitaryBranch.Navy && g.Movement == null && g.Personnel > 0 &&
                 _routes.Distance(g.RegionId, coast) <= 350))) yield return At(StrikeTarget.Fleet, coast);
             if (campaign.Site is { Pier: true } && campaign.Initiators.Contains(id)) yield return At(StrikeTarget.Pier, coast);

@@ -137,7 +137,7 @@ internal sealed partial class FieldOperations
                 landed |= formation.Mission?.Lift is { Arrived: true, Mode: "port" };
                 flown |= formation.Mission?.Lift is { Arrived: true, Mode: "airport" };
                 air |= StrikeOperations.ReadyAircrew(formation, date);
-                if (coastal && StrikeOperations.ReadySailors(formation, date)) sailors += formation.Personnel;
+                if (coastal) sailors += NavalReadiness.CombatCrew(force, formation, date);
             }
             var command = force.Command;
             var sector = AirBalance.At(force, battle.RegionId);

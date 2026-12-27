@@ -102,7 +102,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         }
         var relations = BilateralDiplomacy.IndexDisputes(disputes, new HashSet<string>());
         var forces = security.Defense.ToDictionary(f => f.CountryId);
-        bool SeaLead(string id) => forces.TryGetValue(id, out var f) && Fleet(f) > 0 &&
+        bool SeaLead(string id) => forces.TryGetValue(id, out var f) && Fleet(f, date) > 0 &&
             f.Governance?.CanAuthorize != false && _ports[id].Any(p => p.Mode == "port" && !p.Caspian);
         bool Independent(DisputeState war) => IsMaritime(war) ||
             WarStrategyCalendar.Target(war, war.Initiator!) != null;
@@ -323,7 +323,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         var changed = false;
         var limit = policy == null ? 0d : DeploymentLogistics.MovementLimit(force, policy, date);
         var transport = NavalCapabilities.Read(scenario.Security!, force, date);
-        var fleet = Fleet(force);
+        var fleet = Fleet(force, date);
         var sustainment = new Dictionary<OverseasCampaign, double>(ReferenceEqualityComparer.Instance);
         double Sustainment(OverseasCampaign c)
         {
@@ -1248,8 +1248,10 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         {
             double Power(IEnumerable<string> side, string lead) => side.Sum(id =>
             {
+                var ships = Fleet(forces[id], date);
+                if (ships <= 0) return 0;
                 var fleet = Navy(id);
-                return (.4 * Fleet(forces[id]) + .6 * fleet.Control(lead == defender)) * (id == lead ? 1 : .22);
+                return (.4 * ships + .6 * fleet.Control(lead == defender)) * (id == lead ? 1 : .22);
             });
             var attack = Power(attackers, actor);
             var defence = Power(defenders, defender);
@@ -1279,13 +1281,13 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                             .Any(g => g.Mission?.Lift is { Arrived: true } lift && lift.LandingBattle == c.LandingBattle));
                     var actor = d.Initiator!;
                     bool Ready(string id, MilitaryBranch branch) => (branch == MilitaryBranch.Navy
-                        ? patrols.GetValueOrDefault(id) < Patrols(Fleet(forces[id]))
+                        ? patrols.GetValueOrDefault(id) < Patrols(Fleet(forces[id], date))
                         : !airMissions.Contains(id)) &&
                         forces[id].Governance?.CanContinue != false && forces[id].Composition is { } pool &&
                         ArmyFormations.For(pool).Any(g => g.Branch == branch && g.Movement == null && StrikeOperations.OnDuty(g, date) &&
                             (g.Mission == null || d.Battles.Any(b => b.Id == g.Mission.BattleId)));
                     bool sea = (c.Destination == null || _coast.Contains(c.Destination)) && Ready(actor, MilitaryBranch.Navy) && Ready(c.Defender, MilitaryBranch.Navy) &&
-                        Fleet(forces[actor]) > 0 && Fleet(forces[c.Defender]) > 0;
+                        Fleet(forces[actor], date) > 0 && Fleet(forces[c.Defender], date) > 0;
                     var engagement = RandomEventCalendar.Sample(scenario.EventSeed, date, "remote-engagement", c.Id);
                     var convoy = sea && c.LandingBattle != null && forces[actor].Composition?.Formations?.Any(g =>
                         g.Mission?.Lift is { Mode: "port", Returning: false } lift && lift.LandingBattle == c.LandingBattle &&
@@ -1336,7 +1338,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var present = ArmyFormations.For(roster).Where(g => g.Mission is { } mission && c.Owns(mission.BattleId) &&
                     g.Mission.Lift is { Arrived: true, LandingBattle: null } && DeploymentLogistics.EffectivePersonnel(g, force) >= 1).ToArray();
                 if (present.Length > 0) available[id] = present.Any(g => g.Mission!.Lift!.Mode == "port") &&
-                    (c.Theatre == null || Fleet(force) > 0);
+                    (c.Theatre == null || Fleet(force, date) > 0);
             }
             var defending = c.Allies.Append(c.Defender).Where(available.ContainsKey).Where(id => !busy.Contains(id)).ToArray();
             var candidates = group.Where(x => x.Item.PeaceOn == null && !WarStrategyCalendar.Paused(x.Item) &&

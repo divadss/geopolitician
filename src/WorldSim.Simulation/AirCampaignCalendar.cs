@@ -148,8 +148,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             ? [.. national, .. EquipmentRoster.PurchasesAt(force, date)] : national;
         var air = AirSupport.From(force, era, profile.Air, inventory, estimate?.Airframes != null);
         var fleet = NavalCapabilities.FromInventory(rules, force, date, inventory);
-        var ships = OverseasCalendar.Fleet(force);
-        var magazines = ships * (1 + fleet.Ships.Weapons) + Math.Sqrt(fleet.Shore);
+        var ships = OverseasCalendar.Fleet(force, date);
+        var magazines = OverseasCalendar.Fleet(force, date, operational: false) * (1 + fleet.Ships.Weapons) + Math.Sqrt(fleet.Shore);
         var stores = Math.Max(1 + 16 * (tech.Armed + tech.Loitering), planes * 1.8);
         var industry = .3 + .7 * (force.Stores?.Conversion ?? .25);
         var account = new AirCampaignState(date, Math.Max(0, (old?.CrewFatigue ?? 0) - days * .09),

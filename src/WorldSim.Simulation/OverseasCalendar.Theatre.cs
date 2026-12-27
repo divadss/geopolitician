@@ -85,18 +85,10 @@ internal sealed partial class OverseasCalendar
         return opening + (int)(Math.Min(50000, opening * 1.5) * development * support);
     }
 
-    internal static double Fleet(DefenseState force)
+    internal static double Fleet(DefenseState force, DateOnly? date = null, bool operational = true)
     {
-        if (force.Governance?.CanContinue == false || force.Composition is not { } pool ||
-            !ArmyFormations.For(pool).Any(g => g.Branch == MilitaryBranch.Navy && g.Personnel > 0 && g.Movement == null)) return 0;
-        var ships = pool.Services.Where(s => s.Plan.Branch == MilitaryBranch.Navy).Sum(s => s.Plan.SurfaceFleet ?? 0);
-        var damage = force.FieldInventory?.FirstOrDefault(r => r.Category == EquipmentCategory.SurfaceShips);
-        if (damage != null) ships = Math.Max(0, ships - damage.Destroyed - damage.Abandoned + damage.Replaced - damage.InRepair);
-        ships += (force.EquipmentPurchases ?? []).Where(p => p.Status == ProcurementStatus.Delivered &&
-            EquipmentRoster.CategoryOf(p.Type) is EquipmentCategory.SurfaceShips or EquipmentCategory.AircraftCarriers)
-            .Sum(p => Math.Max(0, p.Quantity - (p.FieldLoss?.Destroyed ?? 0) - (p.FieldLoss?.InRepair ?? 0)));
-        var decks = force.FieldInventory?.FirstOrDefault(r => r.Category == EquipmentCategory.AircraftCarriers);
-        if (decks != null) ships = Math.Max(0, ships - decks.Destroyed + decks.Replaced - decks.InRepair);
+        if (operational && force.Governance?.CanContinue == false) return 0;
+        var ships = NavalReadiness.SurfaceHulls(force, date ?? DateOnly.MaxValue, operational);
         return Math.Sqrt(ships) * (1 - .5 * (force.Approaches is { Ports: null } legacy ? legacy.Mines : 0)) * force.Readiness / 100 * (force.Stores?.Availability ?? 1);
     }
 
@@ -197,7 +189,7 @@ internal sealed partial class OverseasCalendar
     internal static DisputeState Command(IEnumerable<DisputeState> wars) =>
         wars.FirstOrDefault(w => w.Campaign?.Theatre != null) ?? wars.First();
 
-    internal DisputeState SelectLead(IGrouping<string, DisputeState> group, Dictionary<string, DefenseState> forces)
+    internal DisputeState SelectLead(IGrouping<string, DisputeState> group, Dictionary<string, DefenseState> forces, DateOnly? date = null)
     {
         var current = Command(group);
         if (current.Campaign?.Theatre != null || !group.Skip(1).Any()) return current;
@@ -206,7 +198,7 @@ internal sealed partial class OverseasCalendar
             if (war.Initiator is not { } id || WarStrategyCalendar.Paused(war) || DeploymentAuthorization.Restricted(war, id) ||
                 !forces.TryGetValue(id, out var f) || f.Governance?.CanAuthorize == false ||
                 !_ports[id].Any(t => t.Mode == "port" && !t.Caspian)) return 0;
-            return Fleet(f);
+            return Fleet(f, date);
         }
         return group.OrderByDescending(Capacity).ThenBy(w => w.WarSince)
             .ThenBy(w => w.Id, StringComparer.Ordinal).First();
@@ -223,7 +215,7 @@ internal sealed partial class OverseasCalendar
         // One dispatcher per country assigns each battalion to a single
         // transport order, even when several coasts are being prepared.
         var leaders = disputes.Where(d => d.PeaceOn == null && d.Campaign != null)
-            .GroupBy(d => d.Campaign!.Id).ToDictionary(g => g.Key, g => SelectLead(g, forces).Id);
+            .GroupBy(d => d.Campaign!.Id).ToDictionary(g => g.Key, g => SelectLead(g, forces, date).Id);
         var used = disputes.Where(d => d.PeaceOn == null).SelectMany(d => d.Battles)
             .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
         used.UnionWith(state.BufferRegions ?? []);
@@ -255,7 +247,7 @@ internal sealed partial class OverseasCalendar
                 var b = front.LocalParties?.SideB ?? d.SideB;
                 if (a == c.Defender || b == c.Defender) (truce ??= []).Add(a == c.Defender ? b : a);
             }
-            var leadUnavailable = Fleet(forces[actor]) <= 0 || DeploymentAuthorization.Restricted(d, actor) ||
+            var leadUnavailable = Fleet(forces[actor], date) <= 0 || DeploymentAuthorization.Restricted(d, actor) ||
                 truce?.Contains(actor) == true;
             var orders = ImmutableArray.CreateBuilder<ExpeditionCommand>();
             var partners = d.Members().Where(m => m.Ally == actor && c.Initiators.Contains(m.CountryId))
@@ -269,7 +261,7 @@ internal sealed partial class OverseasCalendar
                 {
                     leadUnavailable = true;
                     coast = partners.Where(m => m.JointDeclaration && forces.TryGetValue(m.CountryId, out var partner) &&
-                        Fleet(partner) > 0 && partner.Governance?.CanAuthorize != false && !DeploymentAuthorization.Restricted(d, m.CountryId))
+                        Fleet(partner, date) > 0 && partner.Governance?.CanAuthorize != false && !DeploymentAuthorization.Restricted(d, m.CountryId))
                         .Select(m => Select(m.CountryId, null)).FirstOrDefault(candidate => candidate != null);
                 }
                 if (coast == null) continue;
@@ -288,7 +280,7 @@ internal sealed partial class OverseasCalendar
                     if (truce?.Contains(country) == true || DeploymentAuthorization.Restricted(d, country) ||
                         !partner.JointDeclaration && WarEffort.Level(d) < .6 ||
                         force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false ||
-                        force.ActivePersonnel is not >= 15000 || Fleet(force) < 1 ||
+                        force.ActivePersonnel is not >= 15000 || Fleet(force, date) < 1 ||
                         force.ApprovedMonthlyBudget is not > 0 || force.Composition?.Formations?.Any(g =>
                             g.Mission?.BattleId == c.Id && g.Mission.Lift != null) == true ||
                         d.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == country) is
@@ -328,7 +320,7 @@ internal sealed partial class OverseasCalendar
                     b.Line?.Side(actor == d.SideA ? ConflictSide.A : ConflictSide.B).Delivery >= .4) ||
                     other.Any(o => o.Battle == null || o.Days < 21)) continue;
                 var capacity = CampaignModel.FrontLimit(army.ActivePersonnel.Value, WarEffort.Pressure(d),
-                    (int)Math.Floor(Fleet(army) / 2), policy.OfficerShortage);
+                    (int)Math.Floor(Fleet(army, date) / 2), policy.OfficerShortage);
                 if (other.Length + 1 >= capacity || (army.Composition?.Formations ?? []).Where(g =>
                     g.Branch == MilitaryBranch.Land && g.Mission == null && g.Movement == null &&
                     !(g.RestUntil > date)).Sum(g => g.Personnel) < 5000 ||
@@ -410,7 +402,7 @@ internal sealed partial class OverseasCalendar
                     truce?.Contains(country) == true) return Wait("Ceasefire");
                 var force = forces[country];
                 if (force.Governance?.CanContinue == false) return Wait("No authority");
-                if (force.Composition == null || Fleet(force) <= 0) return Wait("Fleet unavailable");
+                if (force.Composition == null || Fleet(force, date) <= 0) return Wait("Fleet unavailable");
                 var mandate = history.Strategy?.Members.FirstOrDefault(m => m.Country == country && m.Left == null);
                 if (mandate is { Consent.Permitted: false } or { LowSupportMonths: >= 2, OpenToPeace: true })
                     return Wait("No offensive mandate");
@@ -449,14 +441,14 @@ internal sealed partial class OverseasCalendar
                 if (theatre.AuthorizedBy != country && force.Governance?.CanAuthorize == false)
                     return Wait("New mandate required");
                 var unopposed = date.DayNumber - d.WarSince!.Value.DayNumber >= 28 &&
-                    c.Allies.Append(c.Defender).All(id => Fleet(forces[id]) <= 0);
+                    c.Allies.Append(c.Defender).All(id => Fleet(forces[id], date) <= 0);
                 if (!unopposed && c.MaritimeDays < 4) return Wait("Awaiting sea contact");
                 var coastGuard = Guard(region);
                 if (theatre.SeaBalance < -.45 + Math.Min(.28, coastGuard / 60000d)) return Wait("Sea control");
                 double Ready(string member)
                 {
                     if (truce?.Contains(member) == true || forces.GetValueOrDefault(member) is not { Composition: { } pool } army ||
-                        Fleet(army) <= 0 || !DeploymentLogistics.CanDeploy(army, region, date)) return 0;
+                        Fleet(army, date) <= 0 || !DeploymentLogistics.CanDeploy(army, region, date)) return 0;
                     return ArmyFormations.For(pool).Where(g => g.Mission?.BattleId == plan.Id &&
                         g.Mission.Lift is { Equipped: true, Mode: "port", LandingBattle: null })
                         .Sum(g => DeploymentLogistics.EffectivePersonnel(g, army));

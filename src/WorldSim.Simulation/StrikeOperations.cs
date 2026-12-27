@@ -21,7 +21,7 @@ internal static class StrikeOperations
         if (force.Composition is not { } pool) return 0;
         var personnel = 0;
         foreach (var group in ArmyFormations.For(pool))
-            if (ReadySailors(group, date)) personnel += group.Personnel;
+            personnel += NavalReadiness.CombatCrew(force, group, date);
         return personnel / CombatantCrew;
     }
 
@@ -77,9 +77,8 @@ internal static class StrikeOperations
     {
         var old = force.Strikes;
         var days = old == null ? 0 : Math.Max(0, date.DayNumber - old.On.DayNumber);
-        var fleet = force.Composition?.Services.Sum(x => x.Plan.SurfaceFleet ?? 0) ?? 0;
         var aircraft = force.Composition?.Services.Sum(x => x.Plan.Aircraft ?? 0) ?? 0;
-        var ships = Math.Max(0, fleet - (force.FieldInventory?.FirstOrDefault(x => x.Category == EquipmentCategory.SurfaceShips)?.Destroyed ?? 0));
+        var ships = NavalReadiness.SurfaceHulls(force, date, operational: false);
         var missiles = ships * (.18 + .005 * force.Readiness);
         var rotations = Math.Max(1, aircraft * .35);
         var stores = force.Stores;

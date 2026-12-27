@@ -169,7 +169,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 // Home airfields need not be located in the coastal region. Cover at sea
                 // requires an actual escort and can be committed only once per day.
                 var navy = forces[country];
-                if (screenUsed.Contains(country) || OverseasCalendar.Fleet(navy) <= 0 ||
+                if (screenUsed.Contains(country) || OverseasCalendar.Fleet(navy, date) <= 0 ||
                     !ArmyFormations.For(navy.Composition!).Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                         g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null })) yield break;
                 var escorts = Combatants(navy);
@@ -204,7 +204,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 var incident = new StrategicIncident(id, date, war.Id, actor, region, StrategicIncidentKind.Bombardment);
                 var sea = roster.Any(g => g.Mission != null && campaign.Owns(g.Mission.BattleId) &&
                     g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null });
-                if (sea && OverseasCalendar.Fleet(force) > 0 && Draw("naval") < .44 + .15 * effort)
+                if (sea && OverseasCalendar.Fleet(force, date) > 0 && Draw("naval") < .44 + .15 * effort)
                 {
                     // A limited conventional allowance based on ready surface combatants. Nuclear stocks are separate.
                     var ships = Combatants(force);
