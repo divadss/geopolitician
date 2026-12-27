@@ -8,6 +8,42 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FighterEscortsUseOnlyRemainingTankersAndPreferUnassistedFlights()
+    {
+        static AirCampaignCalendar.FlightPool Wing(int level, int free) =>
+            new("base", new(EquipmentType.Fighters, free, level), null, false, false, free)
+            {
+                WithoutTanker = AirCapabilities.Range(StrikePlatform.Fighter, level, false),
+                WithTanker = AirCapabilities.Range(StrikePlatform.Fighter, level, true)
+            };
+        var shortRange = Wing(40, 20);
+        var longRange = Wing(80, 4);
+        var slots = 2;
+        var distance = shortRange.WithTanker;
+        Assert.True(longRange.WithoutTanker >= distance);
+        Assert.Equal(4, AirCampaignCalendar.AssignEscorts([shortRange, longRange], distance, 6, ref slots));
+        Assert.Equal(2, slots);
+        Assert.Equal(0, longRange.Free);
+        Assert.Equal(20, shortRange.Free);
+
+        Assert.Equal(0, AirCampaignCalendar.AssignEscorts([shortRange], Math.BitIncrement(distance), 6, ref slots));
+        Assert.Equal(2, slots);
+        Assert.Equal(2, AirCampaignCalendar.AssignEscorts([shortRange], distance, 6, ref slots));
+        Assert.Equal(0, slots);
+        Assert.Equal(18, shortRange.Free);
+        Assert.Equal(0, AirCampaignCalendar.AssignEscorts([shortRange], distance, 1, ref slots));
+        Assert.Equal(3, AirCampaignCalendar.AssignEscorts([shortRange], shortRange.WithoutTanker, 3, ref slots));
+        Assert.Equal(15, shortRange.Free);
+        Assert.Equal(0, slots);
+
+        slots = 4;
+        var alternative = Wing(80, 2);
+        Assert.Equal(2, AirCampaignCalendar.AssignEscorts([shortRange, alternative], distance, 2, ref slots));
+        Assert.Equal(4, slots);
+        Assert.Equal(0, alternative.Free);
+    }
+
+    [Fact]
     public void FurtherRaidsCannotShortenSuppressionOrDispersal()
     {
         var date = new DateOnly(2000, 3, 5);

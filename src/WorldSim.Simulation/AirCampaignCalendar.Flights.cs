@@ -34,6 +34,30 @@ internal sealed partial class AirCampaignCalendar
         pool.Deck ? StrikePlatform.Carrier : pool.Group.Type == EquipmentType.Bombers ? StrikePlatform.Bomber :
         tech.Multirole && pool.Group.TechPower >= 40 ? StrikePlatform.Multirole : StrikePlatform.Fighter;
 
+    // Compare whole escort flights before booking tankers. A large
+    // short-range pool can supply fewer escorts than a smaller local one.
+    internal static int AssignEscorts(IEnumerable<FlightPool> aircraft, double distance, int requested, ref int tankerSlots)
+    {
+        FlightPool? best = null;
+        int count = 0, fuel = 0;
+        foreach (var candidate in aircraft)
+        {
+            if (candidate.Deck || candidate.Group.Type != EquipmentType.Fighters || candidate.Free <= 0 ||
+                distance > candidate.WithTanker) continue;
+            var needsFuel = distance > candidate.WithoutTanker;
+            var available = Math.Min(requested, candidate.Free);
+            if (needsFuel) available = Math.Min(available, tankerSlots);
+            var cost = needsFuel ? available : 0;
+            if (available <= 0 || available < count || available == count &&
+                (cost > fuel || cost == fuel && candidate.Free <= best!.Free)) continue;
+            (best, count, fuel) = (candidate, available, cost);
+        }
+        if (best == null) return 0;
+        best.Free -= count;
+        tankerSlots -= fuel;
+        return count;
+    }
+
     internal static int Escort(Dictionary<string, int> screens, int count, Func<string, double> distance)
     {
         var assigned = 0;
@@ -170,20 +194,19 @@ internal sealed partial class AirCampaignCalendar
         {
             pool.Free -= count;
             if (!pool.Deck) wing.Runway[origin] -= count;
-            var fighters = wing.BasedAt(origin).Where(p => !p.Deck && p.Group.Type == EquipmentType.Fighters &&
-                p.Free > 0 && Distance(origin) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, wing.Refuelling > 0))
-                .MaxBy(p => p.Free);
-            if (fighters != null && !refuel && staging == null)
+            var requested = Math.Min((int)budget - count, Math.Min(wing.Runway.GetValueOrDefault(origin), (count + 2) / 3));
+            if (requested > 0 && staging == null)
             {
-                escort = Math.Min((int)budget - count, Math.Min(wing.Runway[origin], Math.Min(fighters.Free, (count + 2) / 3)));
-                fighters.Free -= escort;
-                wing.Runway[origin] -= escort;
+                var before = wing.Refuelling;
+                escort = AssignEscorts(wing.BasedAt(origin), Distance(origin), requested, ref wing.Refuelling);
+                if (escort > 0) wing.Runway[origin] -= escort;
+                refuel |= wing.Refuelling < before;
             }
         }
         FlightPool? cover = null;
         foreach (var fighter in defender.Bases().Fighters)
             if (fighter.Free > (cover?.Free ?? 0) && (fighter.Deck || defender.Runway[fighter.Region] > 0) &&
-                targetRange.Possible(fighter.Region, fighter.Interception) && Distance(fighter.Region) <= fighter.Interception)
+                targetRange.Possible(fighter.Region, fighter.WithoutTanker) && Distance(fighter.Region) <= fighter.WithoutTanker)
                 cover = fighter;
         var response = cover == null ? 0 : (int)Math.Min(defender.Stock(date).Sorties,
             Math.Min(count, Math.Min(cover.Free, cover.Deck ? 4 : defender.Runway[cover.Region])));
@@ -302,7 +325,7 @@ internal sealed partial class AirCampaignCalendar
                 {
                     var p = index.Pools[start + i];
                     var ready = p.Free > 0 && (p.Deck || wing.Runway[p.Region] > 0);
-                    var radius = ready ? p.Radius(wing) : -1;
+                    var radius = !ready ? -1 : wing.Refuelling > 0 ? p.WithTanker : p.WithoutTanker;
                     ready = ready && target.Possible(p.Region, radius);
                     km[i] = ready ? target.Distance(p.Region) : 0;
                     margin[i] = ready ? radius : -1;

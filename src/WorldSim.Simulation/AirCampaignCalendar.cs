@@ -89,7 +89,6 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 var pool = wing.Aircraft[i];
                 pool.Order = i;
                 if (pool.Group.Type != EquipmentType.Fighters) continue;
-                pool.Interception = AirCapabilities.Range(Role(pool, wing.Tech), pool.Group.TechPower, false);
                 Fighters.Add(pool);
             }
             int next = 0;
@@ -101,15 +100,17 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 {
                     Pools[next++] = pool;
                     var role = Role(pool, wing.Tech);
-                    normal = Math.Max(normal, pool.WithoutTanker ??= wing.Support.Radius(role, pool.Group.TechPower, false));
-                    extended = Math.Max(extended, pool.WithTanker ??= wing.Support.Radius(role, pool.Group.TechPower, true));
+                    pool.WithoutTanker = wing.Support.Radius(role, pool.Group.TechPower, false);
+                    pool.WithTanker = wing.Support.Radius(role, pool.Group.TechPower, true);
+                    normal = Math.Max(normal, pool.WithoutTanker);
+                    extended = Math.Max(extended, pool.WithTanker);
                 }
                 Sites.Add((site.Key, start, next, normal, extended));
             }
         }
     }
 
-    private sealed class FlightPool(string region, EquipmentTechGroup group, string? model,
+    internal sealed class FlightPool(string region, EquipmentTechGroup group, string? model,
         bool purchased, bool deck, int available)
     {
         internal readonly string Region = region;
@@ -119,14 +120,9 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal readonly bool Deck = deck;
         internal int Free = available;
         internal int? Carrier;
-        internal double Interception;
         internal int Order;
-        internal double? WithTanker, WithoutTanker;
-        internal double Radius(Wing wing)
-        {
-            if (wing.Refuelling > 0) return WithTanker ??= wing.Support.Radius(Role(this, wing.Tech), Group.TechPower, true);
-            return WithoutTanker ??= wing.Support.Radius(Role(this, wing.Tech), Group.TechPower, false);
-        }
+        // Set when the base index is built, before selection or interception.
+        internal double WithTanker, WithoutTanker;
     }
 
     private Wing Open(DefenseState force, SecurityState state, DateOnly date)
