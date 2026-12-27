@@ -125,6 +125,7 @@ const showFrontUnits = ref(true)
 const showFrontControl = ref(true)
 const frontReview = shallowRef<FrontReview>()
 const frontFrame = shallowRef<FrontFrame>()
+const frontDate = ref<string>()
 const mappedFronts = computed(() => battlesOnMap.value.flatMap(marker => marker.battles
   .filter(entry => entry.line?.hasPositions && entry.line.on === world.value?.date)
   .map(entry => ({ id: entry.id, region: marker.territory.name, war: entry.war }))))
@@ -373,15 +374,32 @@ const atlasProjection = computed<AtlasProjection>(previous => {
   return { directory, key, countries }
 })
 const atlasCountries = computed(() => atlasProjection.value.countries)
+const mapConstitution = computed(() => {
+  const constitution = world.value?.constitution
+  const day = frontDate.value
+  if (!constitution || !day) return constitution
+  const known = (entry: { since: string }) => entry.since <= day
+  const order = constitution.order
+  return {
+    ...constitution,
+    states: constitution.states.filter(known),
+    federations: constitution.federations.filter(known),
+    order: order && { ...order, governments: order.governments.filter(known), zones: order.zones.filter(known) },
+  }
+})
 const sovereignty = computed(() => {
+  const day = frontDate.value
   const transfers = new Map<string, string>()
-  for (const state of world.value?.constitution?.states ?? [])
+  for (const state of mapConstitution.value?.states ?? [])
     for (const region of state.regions) transfers.set(region, state.id)
   for (const item of world.value?.administration ?? [])
-    if (item.sovereign && item.sovereign !== item.recognizedTerritory) transfers.set(item.regionId, item.sovereign)
-  for (const union of world.value?.constitution?.federations ?? [])
-    for (const member of atlasCountries.value.filter(c => union.members.includes(c.id)))
-      for (const region of member.regions) transfers.set(region.id, union.id)
+    if (item.sovereign && item.sovereign !== item.recognizedTerritory && (!day || item.effectiveOn <= day))
+      transfers.set(item.regionId, item.sovereign)
+  for (const union of mapConstitution.value?.federations ?? []) {
+    const members = new Set(union.members)
+    for (const country of atlas.value?.countries ?? []) for (const region of country.regions)
+      if (members.has(transfers.get(region.id) ?? country.id)) transfers.set(region.id, union.id)
+  }
   return Array.from(transfers, ([regionId, sovereign]) => ({ regionId, sovereign }))
 })
 const atlasIndex = computed(() => {
@@ -1035,11 +1053,13 @@ function reviewFront(id: string, openedOn: string, start: string, regionId?: str
   focusReview = detailsOpen.value || mapZoom.value < unitZoom
   if (detailsOpen.value) closeDetails()
   frontFrame.value = undefined
+  frontDate.value = start
   frontReview.value = { id, region: territoryPoint(region), openedOn, start, through }
 }
-function setFrontDay(frame?: FrontFrame) {
+function setFrontDay(frame: FrontFrame | undefined, day: string) {
   if (!frontReview.value) return
   frontFrame.value = frame
+  frontDate.value = day
   if (!frame || !focusReview) return
   focusReview = false
   void nextTick(() => map.value?.focusFront(frame.marker.id))
@@ -1047,6 +1067,7 @@ function setFrontDay(frame?: FrontFrame) {
 function exitFrontReview() {
   frontReview.value = undefined
   frontFrame.value = undefined
+  frontDate.value = undefined
 }
 watch([() => world.value?.branchId, date], exitFrontReview)
 watch([showBattles, showFrontUnits], ([battles, units]) => { if (!battles || !units) exitFrontReview() })
@@ -1476,7 +1497,7 @@ onUnmounted(() => {
             :occupations="administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
             :contested-regions="contestedRegions"
             :opposition-regions="administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
-            :cessions="sovereignty" :constitution="world?.constitution"
+            :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
             :nuclear-reserves="showMilitary && !frontReview ? reservesOnMap : emptyLayer"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="(id, name, click) => select(id, name, false, click)" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"

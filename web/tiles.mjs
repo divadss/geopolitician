@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { GeoJSONVT } from '@maplibre/geojson-vt'
 import { detailZoom, encodeTile } from './src/atlas-tile.ts'
 import { overviewGeometry } from './overview-geometry.mjs'
+import { borderFiles } from './src/state-borders.ts'
 
 // The atlas draws strokes at most 3 px wide. Keep a 16 px tile margin for
 // joins and outlines, including when a world tile is scaled down at minZoom.
@@ -10,6 +11,10 @@ const borders = ['countries', 'regions']
 export function buildTiles(root) {
   const load = layer => JSON.parse(readFileSync(join(root,layer+'.geojson'),'utf8'))
   const land = borders.map(load)
+  // Only requested if a legal border changes during play.
+  const outlines = join(root, 'tiles', 'borders')
+  mkdirSync(outlines, { recursive: true })
+  for (const [id, arcs] of borderFiles(land[1].features)) writeFileSync(join(outlines, id + '.json'), JSON.stringify(arcs))
   const overview = overviewGeometry(land)
   const levels = Array.from({length:4}, (_, z) => overview(z))
   const detail = {}

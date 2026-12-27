@@ -6,13 +6,14 @@ import { fromGeojsonVt } from '@maplibre/vt-pbf'
 import assert from 'node:assert/strict'
 
 import { flagFiles, sprites } from './flags.mjs'
-import { ringContains } from '../scripts/atlas-topology.mjs'
+import { exteriorEdges, ringContains } from '../scripts/atlas-topology.mjs'
 import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
 import { overviewGeometry } from './overview-geometry.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 import { encodeTile } from './src/atlas-tile.ts'
 import { frontAxis, frontRegion, lakeIndex, onLand, polygons } from './src/map-overlays.ts'
 import { frontSurface } from './src/front-surface.ts'
+import { changedBorders } from './src/state-borders.ts'
 
 // Check the published atlas against the scenario before launching the browser suite.
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -39,6 +40,39 @@ const encode = (tile, name = 'atlas') => tile?.features.length
   ? Buffer.from(fromGeojsonVt({[name]:tile},{version:2,extent:8192})) : Buffer.alloc(0)
 let checked=0
 const land = ['countries','regions'].map(name => read('public/maps/'+name+'.geojson'))
+
+// The borders of all starting states must be reproducible from the same
+// arcs that will be redrawn after a transfer. In a single union only the
+// outer edges may remain. Full separation must preserve every shared edge.
+function checkBorders(countries, regions) {
+  const files = new Map(countries.map(c => {
+    const id = c.properties.id
+    return [id, read('dist/maps/tiles/borders/' + id + '.json')]
+  }))
+  const regionShapes = regions.filter(r => files.has(r.properties.countryId))
+  function actual(changes, chunks = files) {
+    const data = changedBorders(chunks, changes)
+    const result = new Set()
+    for (const f of data.features) for (const line of f.geometry.coordinates) for (let i=1;i<line.length;i++) {
+      const a = line[i-1].join(), b = line[i].join()
+      const key = a < b ? a+'/'+b : b+'/'+a
+      assert.ok(!result.has(key), 'Duplicated sovereign edge ' + key)
+      result.add(key)
+    }
+    return result
+  }
+  for (const c of countries) {
+    const id = c.properties.id
+    assert.deepEqual(actual([], new Map([[id, files.get(id)]])), exteriorEdges([c]), id)
+  }
+  const transfer = sovereign => regionShapes.map(r => ({ regionId: r.properties.id, sovereign: sovereign ?? r.properties.id }))
+  assert.deepEqual(actual(transfer('union')), exteriorEdges(regionShapes))
+  const separate = new Set()
+  for (const r of regionShapes) for (const edge of exteriorEdges([r])) separate.add(edge)
+  assert.deepEqual(actual(transfer()), separate)
+  console.log('Verified ' + files.size + ' sovereign outlines and ' + separate.size + ' regional edges after union and separation.')
+}
+checkBorders(land[0].features, land[1].features)
 
 // Independently check the projected points against the polygon rings. A
 // coarse lake outline can otherwise erase an entire island at tactical zoom.

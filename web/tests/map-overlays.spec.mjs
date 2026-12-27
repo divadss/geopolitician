@@ -3,6 +3,45 @@ import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegi
   lakeIndex, onLand, regionInView, sectorLines } from '../src/map-overlays.ts'
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 import { controlReading, frontSurface } from '../src/front-surface.ts'
+import { borderFiles, changedBorders, changedCountries, holdings } from '../src/state-borders.ts'
+
+test('transfers replace both outlines while a new state needs only the former parent regions', () => {
+  const box = (id, countryId, x) => ({ properties: { id, countryId, longitude: x + .5, latitude: .5 }, geometry: {
+    type: 'Polygon', coordinates: [[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]],
+  } })
+  const a = box('a','X',0), b = box('b','X',1), c = box('c','Y',2), d = box('d','Z',3)
+  const maps = borderFiles([a,b,c,d])
+  const opening = [
+    { id: 'X', longitude: 1, latitude: .5, regions: [a.properties,b.properties] },
+    { id: 'Y', longitude: 2.5, latitude: .5, regions: [c.properties] },
+    { id: 'Z', longitude: 3.5, latitude: .5, regions: [d.properties] },
+  ]
+  function changes(transfers) {
+    const ids = changedCountries(opening, transfers)
+    const outlines = changedBorders(new Map(ids.map(id => [id, maps.get(id)])), transfers).features
+    const verticals = []
+    for (const f of outlines) for (const arc of f.geometry.coordinates) for (let i=1;i<arc.length;i++) {
+      const [x] = arc[i-1]
+      if (x === arc[i][0]) verticals.push(x)
+    }
+    return { ids, verticals: verticals.sort() }
+  }
+  expect(changes([])).toEqual({ ids: [], verticals: [] })
+  expect(changes([{ regionId: 'b', sovereign: 'Y' }])).toEqual({ ids: ['X','Y'], verticals: [0,1,3] })
+  expect(changes([{ regionId: 'b', sovereign: 'new' }])).toEqual({ ids: ['X'], verticals: [0,1,2] })
+  expect(changes(['a','b','c'].map(regionId => ({ regionId, sovereign: 'union' }))))
+    .toEqual({ ids: ['X','Y'], verticals: [0,3] })
+  const areas = transfers => holdings(opening, transfers, changedBorders(maps, transfers), r => r)
+  const held = areas([{ regionId: 'b', sovereign: 'Y' }])
+  expect(held.regions.get('X')).toEqual(['a'])
+  expect(held.regions.get('Y')).toEqual(['b', 'c'])
+  expect(held.labels.get('X').longitude).toBe(.5)
+  const absorbed = ['a', 'b'].map(regionId => ({ regionId, sovereign: 'Y' }))
+  expect(areas(absorbed).labels.get('X')).toBeUndefined()
+  const exchanged = areas([...absorbed, { regionId: 'c', sovereign: 'X' }])
+  expect(exchanged.labels.get('X').longitude).toBe(2.5)
+  expect(exchanged.labels.get('Y').longitude).toBe(1)
+})
 
 test('fronts follow only shared land edges between opposing administrations', () => {
   function box(id, x) {

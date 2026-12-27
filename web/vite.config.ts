@@ -51,7 +51,7 @@ export default defineConfig(({command})=>({
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v5').digest('hex').slice(0, 16)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

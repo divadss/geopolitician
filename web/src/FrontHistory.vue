@@ -7,7 +7,7 @@ import { localPlace } from './observer/place-names'
 import { t } from './observer/locale'
 
 const props = defineProps<{ review: FrontReview; source: DeploymentSource }>()
-const emit = defineEmits<{ close: []; frame: [day: FrontFrame | undefined] }>()
+const emit = defineEmits<{ close: []; frame: [report: FrontFrame | undefined, day: string] }>()
 const day = 86400000
 const first = Date.parse(props.review.openedOn)
 const length = Math.round((Date.parse(props.review.through) - first) / day)
@@ -53,7 +53,7 @@ async function show(index: number, continuous = false) {
     const frame = cache.get(index)
     displayed.value = index
     state.value = frame ? 'ready' : 'missing'
-    emit('frame', frame)
+    emit('frame', frame, date.value)
     // The opening day can precede the first field report. Display a gap
     // for a missing day and let a running replay reach subsequent reports.
     if (index >= length) pause()
@@ -63,7 +63,7 @@ async function show(index: number, continuous = false) {
     pause()
     displayed.value = index
     state.value = 'failed'
-    emit('frame', undefined)
+    emit('frame', undefined, date.value)
   }
 }
 function toggle() {

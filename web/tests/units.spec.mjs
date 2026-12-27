@@ -119,6 +119,66 @@ async function prepareFront(page, request, region) {
   return id
 }
 
+test('only a dated transfer changes state outlines, including a replay day with no report', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const id = await prepareFront(page, request, region)
+  const files = [], errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('request', r => {
+    const path = new URL(r.url()).pathname
+    if (path.startsWith('/maps/tiles/borders/')) files.push(path.split('/').at(-1))
+  })
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (message, ...options) {
+      const payload = message?.data
+      if (payload?.source === 'revised-borders' && payload.data?.features)
+        window.outlines = payload.data.features.reduce((n, f) => n + f.geometry.coordinates.length, 0)
+      if (payload?.source === 'sovereign-labels' && payload.data?.features)
+        window.renamed = payload.data.features.some(f => f.properties.name === 'Changed name')
+      return send.call(this, message, ...options)
+    }
+  })
+  await page.route(url => url.pathname === world, async route => {
+    const url = new URL(route.request().url())
+    url.searchParams.delete('fromView')
+    url.searchParams.delete('since')
+    const response = await route.fetch({ url: url.href })
+    const snapshot = await response.json()
+    // A legal transfer in a different part of the world. The fighting
+    // and occupation in Tigray do not require new national borders.
+    snapshot.administration = [{ regionId: 'CZ-72', recognizedTerritory: 'CZE', administrator: 'SVK',
+      sovereign: 'SVK', accountingAuthority: 'SVK', effectiveOn: date, basis: 'Cede', agreementId: 'example' }]
+    snapshot.constitution ??= { states: [], federations: [], processes: [] }
+    snapshot.constitution.order = { zones: [], movements: [], governments: [
+      { id: 'CZE', name: 'Changed name', flag: 'CZE', status: 'Recognized', since: date, lost: false },
+    ] }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  const count = () => page.evaluate(() => window.outlines)
+  const renamed = () => page.evaluate(() => window.renamed)
+  await expect.poll(count, { timeout: 30000 }).toBeGreaterThan(0)
+  await expect.poll(renamed).toBe(true)
+  const transferred = await count()
+  await page.locator('.map-layers > summary').click()
+  await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
+  await page.getByRole('button', { name: 'Show front history' }).click()
+  const history = page.locator('.front-history')
+  await history.getByRole('button', { name: 'Previous day' }).click()
+  await expect.poll(count).toBe(0)
+  await expect.poll(renamed).toBe(false)
+  await history.locator('input[type=date]').fill('2000-01-01')
+  await expect(history.getByRole('status')).toContainText('No deployment report for this day.')
+  await expect.poll(count).toBe(0)
+  await history.getByRole('button', { name: 'Exit front history' }).click()
+  await expect.poll(count).toBe(transferred)
+  await expect.poll(renamed).toBe(true)
+  expect(files.sort()).toEqual(['CZE.json', 'SVK.json'])
+  expect(errors).toEqual([])
+})
+
 test('the atlas loads units at high zoom, drills down by keyboard and replays the front without advancing the clock', async ({ page, request }) => {
   test.setTimeout(180000)
   const id = await prepareFront(page, request, region)

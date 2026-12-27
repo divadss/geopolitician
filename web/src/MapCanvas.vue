@@ -28,7 +28,7 @@ import type { AtlasCountry, AtlasRegion, BattleMarker, CivicMarker, CivilTranspo
 import { metrics, nationalMetric, palette } from './map-metrics'
 import { tiled, vector, countryColors, detailLayers } from './vector-tiles'
 import { detailZoom } from './atlas-tile'
-import { flagAsset, mapAsset, unitIconPath } from './map-assets'
+import { flagAsset, mapAsset, territoryPoint, unitIconPath } from './map-assets'
 import { siteImage, siteScale, type SiteKind } from './infrastructure-icons'
 import { addCivicIcons, addSiteIcons, civicBadge, civicPoints, infrastructureZoom, pointLayers, sitePoints } from './map-points'
 import { inlandExits, portPoint, sitePosition, terminalPosition } from './port-points'
@@ -92,7 +92,8 @@ const props = defineProps<{
   occupations: RegionalOccupation[]
   contestedRegions: string[]
   oppositionRegions: string[]
-  cessions: { regionId: string; sovereign: string }[]
+  openingCountries: AtlasCountry[]
+  cessions: import('./state-borders').Transfer[]
   constitution?: Constitution | null
   nuclearReserves: NuclearReserveMarker[]
   infrastructureSites: HistoricalTransportSite[]
@@ -453,6 +454,7 @@ function loadLabels(layer: 'country-labels' | 'region-labels') {
 // vector layer for each selection would reparse its visible tiles.
 let highlighted: string | undefined
 let outlined: string | undefined
+let revised: ReturnType<typeof import('./state-borders').holdings> | undefined
 function styleSelection(view: MapLibreMap, owner?: string) {
   const target = useTiles ? { source: 'countries', sourceLayer: 'atlas' } : { source: 'countries' }
   const country = owner === props.selected ? owner : undefined
@@ -466,8 +468,17 @@ function styleSelection(view: MapLibreMap, owner?: string) {
     if (country) view.setFeatureState({ ...target, id: country }, { outlined: true })
     outlined = country
   }
-  paint('selection-shade', 'fill-opacity', owner && props.metric === 'none' ? .10 : 0)
-  paint('countries-selected', 'line-opacity', country ? 1 : 0)
+  const areas = owner && revised?.regions.get(owner)
+  const shade = owner && props.metric === 'none'
+  paint('selection-shade', 'fill-opacity', shade && !areas ? .10 : 0)
+  paint('countries-selected', 'line-opacity', country && !areas ? 1 : 0)
+  layout('revised-shade', 'visibility', shade && areas ? 'visible' : 'none')
+  if (shade && areas) filterLayer('revised-shade', ['!', ['in', ['get', 'id'], ['literal', areas]]])
+  if (view.getSource('revised-borders')) {
+    layout('revised-selected', 'visibility', country && areas ? 'visible' : 'none')
+    if (country && areas) filterLayer('revised-selected', ['any',
+      ['==', ['get', 'left'], country], ['==', ['get', 'right'], country]])
+  }
   filterLayer('regions-selected', ['==', ['get', 'id'], owner && !country ? props.selected : ''])
   filterLayer('neutral-selected', ['==', ['get', 'id'], owner ? '' : props.selected])
 }
@@ -554,7 +565,6 @@ function styleMap() {
   paint('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
   // Keep the regions available for hit testing without drawing transparent polygons.
   paint('regions-fill', 'fill-opacity', regionShades.value.size ? alpha : 0)
-  paint('countries-border', 'line-opacity', props.basemap === 'physical' ? .85 : .96)
   if (physical && !map.getSource('relief')) {
     map.addSource('relief', { type: 'image', url: mapAsset('relief.jpg'),
       coordinates: [[-179.99, 85.051], [179.99, 85.051], [179.99, -85.051], [-179.99, -85.051]] })
@@ -569,9 +579,7 @@ function styleMap() {
     }
   }
   layout('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
-  const bordersVisible = !physical || props.basemap === 'combined' || props.politicalBorders
-  layout('countries-border', 'visibility', bordersVisible ? 'visible' : 'none')
-  layout('countries-halo', 'visibility', bordersVisible ? 'visible' : 'none')
+  const bordersVisible = styleBorders()
   layout('regions-border', 'visibility', regionVisible && bordersVisible ? 'visible' : 'none')
   const administrationFilter: FilterSpecification = ['in', ['get', 'id'], ['literal', props.administrationRegions]]
   filterLayer('administration-fill', administrationFilter)
@@ -603,31 +611,40 @@ function styleMap() {
   const pixelsPerWorldPixel = 2 ** zoom.value
   const identities = props.constitution?.order?.governments ?? []
   const members = [...props.constitution?.federations.flatMap(f => f.members) ?? [], ...identities.map(g => g.id)]
+  const moved = [...revised?.labels.keys() ?? []]
   layout('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   if (props.politicalNames) {
     if (regionVisible) filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
     else {
       filterLayer('country-labels', ['all', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel],
-        ['!', ['in', ['get', 'id'], ['literal', members]]]])
+        ['!', ['in', ['get', 'id'], ['literal', [...members, ...moved]]]]])
       filterLayer('sovereign-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
     }
     filterLayer('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
   }
   const labels = [
+    ...moved.filter(id => !members.includes(id)).map(id => ({
+      id, name: displayCountry(props.openingCountries.find(c => c.id === id) ?? { id, name: id }), size: .95,
+    })),
     ...(props.constitution?.states ?? []).filter(s => !members.includes(s.id)).map(s => ({ id: s.id, name: displayCountry(s), size: 0.95 })),
     ...identities.filter(g => !g.lost && !props.constitution?.federations.some(f => f.members.includes(g.id)))
       .map(g => ({ id: g.id, name: displayCountry(g), size: 0.95 })),
-    ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15 })),
-  ]
+    ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15, union: true })),
+  ].flatMap(label => {
+    const changed = !('union' in label) && revised?.labels.has(label.id)
+    const site = changed && revised?.labels.get(label.id)
+    const seat = changed ? site : props.atlasIndex.get(label.id)?.country
+    if (!seat) return []
+    const size = site && site.width ? Math.min(4, .68 * site.width / Math.max(4, label.name.length)) : label.size
+    return [{ ...label, size, point: [seat.longitude, seat.latitude] }]
+  })
   const source = map.getSource<GeoJSONSource>('sovereign-labels')
   const key = JSON.stringify(labels)
   if (source && key !== sovereignKey) {
     sovereignKey = key
-    source.setData({ type: 'FeatureCollection', features: labels.flatMap(l => {
-      const seat = props.atlasIndex.get(l.id)?.country
-      return seat ? [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [seat.longitude, seat.latitude] },
-        properties: { ...l, text: l.name } }] : []
-    }) })
+    source.setData({ type: 'FeatureCollection', features: labels.map(({ point, ...l }) => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: point }, properties: { ...l, angle: 0, text: l.name },
+    })) })
   }
 }
 
@@ -2195,6 +2212,81 @@ defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJou
 
 const useTiles = tiled && props.scenario.map === 'earth'
 const vectorLayer = useTiles ? { 'source-layer': 'atlas' } : {}
+function countryBorder(halo: boolean, revised = false): LineLayerSpecification {
+  const base = {
+    id: (revised ? 'revised' : 'countries') + (halo ? '-halo' : '-border'),
+    type: 'line' as const, layout: { 'line-join': 'round' as const },
+    ...(revised ? { source: 'revised-borders' } : { source: 'countries', ...vectorLayer }),
+  }
+  return halo ? { ...base, minzoom: 4, paint: {
+    'line-color': '#fff9e9', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 6, .82],
+    'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 7, 4.5, 11, 5.6],
+  } } : { ...base, paint: {
+    'line-color': '#253b42', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, .8, 4, 1.3, 7, 1.9, 11, 2.5],
+  } }
+}
+
+function styleBorders() {
+  const visible = props.scenario.map !== 'earth' || props.basemap !== 'physical' || props.politicalBorders
+  for (const prefix of map?.getSource('revised-borders') ? ['countries', 'revised'] : ['countries']) {
+    paint(prefix + '-border', 'line-opacity', props.basemap === 'physical' ? .85 : .96)
+    layout(prefix + '-border', 'visibility', visible ? 'visible' : 'none')
+    layout(prefix + '-halo', 'visibility', visible ? 'visible' : 'none')
+  }
+  return visible
+}
+
+// Keep the tiled atlas as-is until sovereignty actually changes. An
+// occupation can change the hatching but never the international border.
+const bordersFailed = ref(false)
+const borderRetry = ref(0)
+watch([frontMap, () => props.openingCountries, () => JSON.stringify(props.cessions), borderRetry],
+  async ([view, countries], _, cleanup) => {
+    if (!view || !countries.length) return
+    const changes = props.cessions
+    let source = view.getSource<GeoJSONSource>('revised-borders')
+    bordersFailed.value = false
+    if (!changes.length && !source) return
+    const controller = new AbortController()
+    cleanup(() => controller.abort())
+    const { signal } = controller
+    function replace(ids: string[]) {
+      const filter: FilterSpecification = ['!', ['in', ['get', 'id'], ['literal', ids]]]
+      filterLayer('countries-halo', filter)
+      filterLayer('countries-border', filter)
+    }
+    try {
+      const { changedCountries, holdings, loadBorders } = await import('./state-borders')
+      const ids = changedCountries(countries, changes)
+      const data = ids.length ? await loadBorders(ids, changes, useTiles, mapPath, signal)
+        : { type: 'FeatureCollection' as const, features: [] }
+      if (signal.aborted) return
+      if (!source) {
+        view.addSource('revised-borders', { type: 'geojson', tolerance: 0, data: { type: 'FeatureCollection', features: [] } })
+        source = view.getSource<GeoJSONSource>('revised-borders')!
+        view.addLayer(countryBorder(true, true), 'opposition-outline')
+        view.addLayer(countryBorder(false, true), 'front-movement')
+        view.addLayer({ id: 'revised-selected', source: 'revised-borders', type: 'line', layout: { visibility: 'none' },
+          paint: { 'line-width': 3, 'line-color': '#9b361c' } }, 'countries-selected')
+        styleBorders()
+      }
+      await source.setData(data)
+      if (signal.aborted) return
+      revised = ids.length ? holdings(countries, changes, data, territoryPoint) : undefined
+      replace(ids)
+      queueDraw(styleMap)
+    } catch {
+      if (signal.aborted) return
+      bordersFailed.value = true
+      if (source) {
+        revised = undefined
+        replace([])
+        source.setData({ type: 'FeatureCollection', features: [] })
+        queueDraw(styleMap)
+      }
+    }
+  })
+
 function atlasLayers(layers: LayerSpecification[]) {
   if (!useTiles) return layers
   const result = detailLayers(layers, detailIds)
@@ -2309,9 +2401,7 @@ onMounted(() => {
           { id: 'port-rivers', type: 'line', source: 'port-rivers', minzoom: 5, paint: riverLayers[0]!.paint },
           { id: 'regions-border', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.85, 'line-dasharray': [3, 2], 'line-opacity': 0.63 } },
-          { id: 'countries-halo', type: 'line', source: 'countries', ...vectorLayer, minzoom: 4, layout: { 'line-join': 'round' },
-            paint: { 'line-color': '#fff9e9', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 6, .82],
-              'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.4, 7, 4.5, 11, 5.6] } },
+          countryBorder(true),
           { id: 'opposition-outline', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#bf87ff', 'line-width': 3 } },
           { id: 'contested-outline', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
@@ -2342,8 +2432,7 @@ onMounted(() => {
               0, '#9c5034', 24, '#cc5918', 65, '#ca321d', 100, '#a21116'],
               'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.6, 7, 4.8, 11, 5.3] } },
           // Retain a thin sovereign line even when contact follows the border.
-          { id: 'countries-border', type: 'line', source: 'countries', ...vectorLayer, layout: { 'line-join': 'round' },
-            paint: { 'line-color': '#253b42', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, .8, 4, 1.3, 7, 1.9, 11, 2.5] } },
+          countryBorder(false),
           { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
             layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c'], 'line-width': 2 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
@@ -2356,6 +2445,8 @@ onMounted(() => {
           { id:'selection-shade', type:'fill',source:'countries', ...vectorLayer,paint:{
             'fill-color': ['case', ['boolean', ['feature-state', 'owner'], false], 'transparent', '#041921'], 'fill-opacity': 0,
           } },
+          { id: 'revised-shade', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
+            paint: { 'fill-color': '#041921', 'fill-opacity': .10 } },
           { id: 'countries-selected', type: 'line', source: 'countries', ...vectorLayer,
             paint: { 'line-color': ['case', ['boolean', ['feature-state', 'outlined'], false], '#9b361c', 'transparent'],
               'line-width': 3, 'line-opacity': 0 } },
@@ -2615,6 +2706,9 @@ watch([
   () => prefs.language, () => prefs.contrast, () => prefs.theme, () => prefs.reduced, () => prefs.saver, () => props.theme, () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
   () => props.graticule, () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
+  () => JSON.stringify([props.constitution?.states.map(s => [s.id, s.name]),
+    props.constitution?.federations.map(f => [f.id, f.name, f.chair, f.members]),
+    props.constitution?.order?.governments.map(g => [g.id, g.name, g.lost])]),
   () => props.administrationRegions.join(','),
   () => JSON.stringify([controlPatterns.value, props.cessions, props.contestedRegions, props.oppositionRegions]),
   countryShades, regionShades,
@@ -2713,4 +2807,8 @@ onBeforeUnmount(() => {
     <small v-else>{{ t(profile.c.regime) }}</small>
   </aside>
   <p v-if="error" class="map-error" role="status">{{ error }}</p>
+  <p v-else-if="bordersFailed" class="map-error" role="status">
+    {{ t('Only the original borders are available.') }}
+    <button type="button" @click="borderRetry++">{{ t('Reload borders') }}</button>
+  </p>
 </template>
