@@ -14,7 +14,7 @@ public sealed class ScenarioIndex
     // A terminal's location belongs to this scenario. Access, capacity and
     // damage are daily state and must never be cached alongside it.
     private readonly Lazy<IReadOnlyDictionary<string, CivilTerminal>> terminals;
-    internal IReadOnlyDictionary<string, CivilTerminal> Terminals => terminals.Value;
+    public IReadOnlyDictionary<string, CivilTerminal> Terminals => terminals.Value;
     private readonly Dictionary<string, int> positions = new(StringComparer.Ordinal);
 
     // The scenario supplies a position, never a cached observation. Validate

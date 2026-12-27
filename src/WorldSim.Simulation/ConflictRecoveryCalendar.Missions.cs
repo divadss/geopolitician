@@ -166,7 +166,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 }
                 var cover = line == null || line.Sectors.IsEmpty || contact.Target != StrikeTarget.FieldArmy ? 0 :
                     line.Sectors.Average(s => war.Opposes(target, war.SideB) ? s.WorksA : s.WorksB);
-                var terrain = AirCampaignCalendar.Underway(contact) ? 0 :
+                var terrain = contact.Underway ? 0 :
                     scenario.History?.Terrain.GetValueOrDefault(region)?.RuggedShare ?? .2;
                 var exposure = contact.Target switch
                 {

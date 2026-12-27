@@ -9,7 +9,7 @@ internal static class AirBalance
         force.AirDistricts?.FirstOrDefault(d => d.Region == region);
 
     internal static AirDistrict? At(DefenseState force, AirContact contact) =>
-        AirCampaignCalendar.Underway(contact) ? null : At(force, contact.Region);
+        contact.Underway ? null : At(force, contact.Region);
 
     // The flight log records one attempt for each fighter that took off,
     // including failed interceptions and patrols against incoming missiles.
@@ -41,7 +41,7 @@ internal static class AirBalance
         foreach (var raid in raids)
         {
             var mission = raid.Mission!;
-            if (AirCampaignCalendar.Underway(mission.Contact)) continue;
+            if (mission.Contact.Underway) continue;
             var own = raid.Incident.CountryId == id;
             if (!own && mission.Contact.Enemy != id) continue;
             var region = mission.Contact.Region;
