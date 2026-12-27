@@ -20,11 +20,12 @@ public sealed partial class WorldIntegrationTests
             Assert.Single(calendar.Link([current], world.Security!, date.AddDays(offset), events));
         Assert.Null(Link(war, -1).Campaign);
         var today = Link(war, 0);
-        Assert.Equal(new[] { "USA" }, today.Campaign!.Initiators);
+        Assert.Equal("USA", Assert.Single(today.Campaign!.Initiators));
         var tomorrow = Link(today, 1);
-        Assert.Equal(new[] { "USA", "GBR" }, tomorrow.Campaign!.Initiators);
+        Assert.Collection(tomorrow.Campaign!.Initiators, first => Assert.Equal("USA", first),
+            second => Assert.Equal("GBR", second));
         var withdrawn = tomorrow with { Partners = [tomorrow.Partners!.Value[0] with { LeftOn = date.AddDays(2) }] };
-        Assert.Equal(new[] { "USA" }, Link(withdrawn, 2).Campaign!.Initiators);
+        Assert.Equal("USA", Assert.Single(Link(withdrawn, 2).Campaign!.Initiators));
     }
 
     [Theory]
