@@ -236,6 +236,7 @@ world.MapGet("/history", (string id, Worlds worlds) =>
 world.MapGet("/security", SecurityViews.Profile);
 world.MapGet("/armies/{countryId}/{regionId}", SecurityViews.Army);
 world.MapGet("/sea-regions", SecurityViews.SeaRegions);
+world.MapGet("/front-deployments", SecurityViews.Deployments);
 world.MapGet("/battles", SecurityViews.List);
 world.MapGet("/battles/{battleId}", SecurityViews.Detail);
 world.MapGet("/battles/{battleId}/history", SecurityViews.History);

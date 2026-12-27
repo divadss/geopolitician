@@ -219,7 +219,7 @@ public sealed partial class WorldIntegrationTests
         var first = Assert.IsType<FieldFront>(day.Line);
         var report = WorldEngine.Pair(Scenario, next.Security!, "ETH", "ERI")!.Chronicle!;
         var month = Assert.Single(report.FrontMonths!.Value, x => x.Battle == start.Id);
-        Assert.Equal(first.Left.Engaged + first.Right.Engaged, month.PersonDays);
+        Assert.Equal(first.Sectors.Where(s => s.Hours > 0).Sum(s => s.EngagedA + s.EngagedB), month.PersonDays);
         Assert.Equal(report.ServiceDeaths, month.Killed);
         var supplied = first.Left with
         {

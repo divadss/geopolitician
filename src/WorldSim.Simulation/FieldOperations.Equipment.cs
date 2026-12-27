@@ -185,7 +185,8 @@ internal sealed partial class FieldOperations
             // Count the soldiers on this report. A battalion can contribute
             // only part of its roster and a small detachment is not its equal.
             experience += people * g.Experience;
-            staffing += people * CampaignModel.Staffing(g);
+            var staffingLevel = CampaignModel.Staffing(g);
+            staffing += people * staffingLevel;
             quality += people * (g.ServiceType switch
             {
                 "Mobilized" => .57,
@@ -197,9 +198,15 @@ internal sealed partial class FieldOperations
             if (g.SuppressedUntil >= date) suppressed += people;
             if (DeploymentLogistics.IsAway(g)) away += people;
             var mode = g.Mission?.Lift?.Mode ?? "land";
-            units.Add(last is { Incoming: 0, Days: 0 } && last.Present == people && last.Arrived == arrival &&
-                last.Mode == mode && last.Integrating == induction
-                ? last : new(id, g.Id, people, 0, arrival, mode, 0, induction));
+            // Same staffing and fatigue factors as field training, now for
+            // this formation rather than the average of all contributors.
+            var strain = battle.Line?.On.DayNumber + 1 == date.DayNumber ? RetainedStrain(last?.Position, people, arrival) : 0;
+            units.Add(new(id, g.Id, people, 0, arrival, mode, 0, induction)
+            {
+                Home = g.Home,
+                Mobility = g.Mobility,
+                Readiness = UnitReadiness(member.Readiness, staffingLevel, g.Fatigue, strain)
+            });
         }
         var share = Unit(member.AllocatedShare);
         var main = force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Main == true;

@@ -213,7 +213,7 @@ internal sealed record BattleMarkerEntry(string Id, string War, string Status, C
 internal sealed record PastContact(double WidthKm, double[] Lanes);
 internal sealed record ContactView(string Phase, double Bearing, double WidthKm, double[] Lanes,
     int Intensity, int SupplyA, int SupplyB, double? Week, double? Month, PastContact? WeekLine, PastContact? MonthLine,
-    string[]? RouteA, string[]? RouteB, int Exposure)
+    string[]? RouteA, string[]? RouteB, int Exposure, DateOnly On, int[] Hours, bool HasPositions)
 {
     internal static ContactView? From(BattleState battle)
     {
@@ -225,13 +225,17 @@ internal sealed record ContactView(string Phase, double Bearing, double WidthKm,
             var sample = battle.Track?.FirstOrDefault(s => s.On == f.On.AddDays(-days));
             if (sample?.Positions == null || sample.Width <= 0) return null;
             var lanes = sample.Positions.Split(',').Select(s => int.TryParse(s, out var value) ? value / 1000d : -1).ToArray();
-            return lanes.Length == f.Sectors.Length && lanes.All(v => v >= 0 && v <= 1) ? new(sample.Width, lanes) : null;
+            return lanes.Length > 0 && f.Sectors.Length % lanes.Length == 0 &&
+                lanes.All(v => v >= 0 && v <= 1) ? new(sample.Width, lanes) : null;
         }
-        return new(f.Phase, Math.Round(f.Bearing), Math.Round(f.WidthKm),
-            f.Sectors.Select(s => Math.Round((1 + s.A - s.B) / 2, 3)).ToArray(),
+        static bool Located(FieldForce side) => side.Report is { } r &&
+            (r.Unassigned != null || r.Units.Any(u => u.Position != null));
+        return new(f.Phase, Math.Round(f.Bearing, 2), Math.Round(f.WidthKm, 2),
+            f.Sectors.Select(s => Math.Round((1 + s.A - s.B) / 2, 6)).ToArray(),
             (int)Math.Round(f.Intensity * 100), (int)Math.Round(f.Left.Delivery * 100),
             (int)Math.Round(f.Right.Delivery * 100), Gain(7), Gain(30), Position(7), Position(30),
-            f.Left.SupplyRoute, f.Right.SupplyRoute, (int)Math.Round(f.CiviliansAtRisk * 100));
+            f.Left.SupplyRoute, f.Right.SupplyRoute, (int)Math.Round(f.CiviliansAtRisk * 100),
+            f.On, [.. f.Sectors.Select(s => s.Hours)], Located(f.Left) || Located(f.Right));
     }
 }
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);

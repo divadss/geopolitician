@@ -24,7 +24,45 @@ public sealed record FieldIncident(string Country, string Role, int Grade, Guid?
     [JsonIgnore] public int Damaged => Light + Medium + Heavy;
 }
 public sealed record UnitArrival(string Country, string Formation, int Present, int Incoming, int Arrived,
-    string Mode, int Days, int Integrating);
+    string Mode, int Days, int Integrating)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Home { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GroundMobility? Mobility { get; init; }
+    // At issue, before the day's direct contact and relief.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Readiness { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FieldPosition? Position { get; init; }
+}
+
+// Coordinates in the front's own frame, independent of map zoom and sector
+// subdivision. Along runs along the line, depth runs from the A edge to B.
+public readonly record struct FieldPoint(double Along, double Depth);
+
+// Strength[i] soldiers hold sector First + i. Rear personnel are disjoint
+// from them. Integrating on the arrival report is a status, not another pool.
+public sealed record FieldPosition(FieldPoint Point, int First, ImmutableArray<int> Strength,
+    int Support, int Forming, int Reserve, double Strain)
+{
+    // Local map reference, never a real-world unit designation.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Number { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FieldPoint? Previous { get; init; }
+    [JsonIgnore] public int Forward => Strength.Sum();
+    [JsonIgnore] public int Present => Forward + Support + Forming + Reserve;
+
+    public int InContact(ImmutableArray<ContactSector> sectors)
+    {
+        var fighting = 0;
+        for (var i = 0; i < Strength.Length; i++)
+            if (sectors[First + i].Hours > 0) fighting += Strength[i];
+        return fighting;
+    }
+}
+
 public sealed record FireStock(string Class, double Balance, double Used, double Days);
 public sealed record FieldReport(ImmutableArray<FieldLot> Lots, ImmutableArray<FieldIncident> Incidents,
     ImmutableArray<UnitArrival> Units, ImmutableArray<FireStock> Ammunition, double Mobility, double Infantry,
@@ -34,6 +72,12 @@ public sealed record FieldReport(ImmutableArray<FieldLot> Lots, ImmutableArray<F
     double Exposure, string Decision)
 {
     public int ReservePersonnel { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int LastUnitNumber { get; init; }
+    // Some forces (e.g. domestic opposition) have only an aggregate ledger.
+    // Never invent a formation or attach these people to a coalition partner.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FieldPosition? Unassigned { get; init; }
     public int Requested { get; init; }
     public ImmutableArray<WorkshopReport> Workshops { get; init; } = [];
 }

@@ -53,4 +53,5 @@ public sealed record WarStrategy(DateOnly Reviewed, ImmutableArray<WarMandate> M
 public sealed record FrontMonth(DateOnly Month, string Battle, string Region, int Days = 0,
     long PersonDays = 0, int Peak = 0, long ContactHours = 0, int OffensiveDays = 0,
     long Killed = 0, long Wounded = 0, long Minor = 0, long Critical = 0, long Missing = 0,
-    long Captured = 0, long DiedOfWounds = 0, long CrewCases = 0, long ShellingDeaths = 0, long CrewDeaths = 0);
+    long Captured = 0, long DiedOfWounds = 0, long CrewCases = 0, long ShellingDeaths = 0, long CrewDeaths = 0,
+    int QuietDays = 0);

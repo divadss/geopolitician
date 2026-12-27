@@ -28,7 +28,7 @@ public sealed partial class WorldIntegrationTests
             new(region, region, parties?.SideB ?? "B", start, 0, 18, 0, 0, [], LocalParties: parties)
             {
                 Line = new(date, "Advance", 0, 30, 0, 1, 1, 1, region == "north" ? side with { Report = report } : side,
-                    side, [new(.4, .4, 0, 0)], 0, 0, 0)
+                    side, [new(.4, .4, 0, 0) { Hours = 8, EngagedA = side.Engaged, EngagedB = side.Engaged }], 0, 0, 0)
                 { LimitedTheatre = limited }
             };
         var strategy = new WarStrategy(start,

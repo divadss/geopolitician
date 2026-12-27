@@ -17,14 +17,16 @@ internal static class FrontReports
             while (index >= 0 && rows[index].Month == month && rows[index].Battle != day.BattleId) index--;
             var append = index < 0 || rows[index].Month != month;
             var row = append ? new FrontMonth(month, day.BattleId, day.RegionId) : rows[index];
-            var people = line.Left.Engaged + line.Right.Engaged;
+            var fought = line.FoughtOn(day.Date);
+            var people = fought ? line.Sectors.Where(s => s.Hours > 0).Sum(s => s.EngagedA + s.EngagedB) : 0;
             row = row with
             {
-                Days = row.Days + 1,
+                Days = row.Days + (fought ? 1 : 0),
+                QuietDays = row.QuietDays + (fought ? 0 : 1),
                 PersonDays = row.PersonDays + people,
                 Peak = Math.Max(people, row.Peak),
-                ContactHours = row.ContactHours + line.Sectors.Sum(s => s.Hours),
-                OffensiveDays = row.OffensiveDays + (line.Left.OffensiveDays + line.Right.OffensiveDays > 0 ? 1 : 0)
+                ContactHours = row.ContactHours + (fought ? line.Sectors.Sum(s => s.Hours) : 0),
+                OffensiveDays = row.OffensiveDays + (fought && line.Left.OffensiveDays + line.Right.OffensiveDays > 0 ? 1 : 0)
             };
             foreach (var change in changes ?? [])
             {

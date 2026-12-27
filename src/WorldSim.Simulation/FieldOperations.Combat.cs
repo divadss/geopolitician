@@ -874,12 +874,28 @@ internal sealed partial class FieldOperations
             var attacker = pressure > 0 ? a : b;
             var defender = pressure > 0 ? b : a;
             var both = left[i] > 0 && right[i] > 0;
-            var broken = both && Math.Abs(pressure) > 24 && (works < .2 || defender.Isolation > 6);
+            var contact = InContact(s, left[i], right[i], width / count, axisTempo * intensity, weather, rough,
+                limited || i == focus || multiAxis && i == second, Draw(battle.Id, date, $"patrol-{i}"));
+            double BuildWorks(FieldForce force, int people) => people == 0 ? 0 :
+                (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
+            if (both && !contact)
+            {
+                // Preserve both held edges, including any disputed strip.
+                // Running Shift with zero movement would still resize it.
+                lanes.Add(new(s.A, s.B, Unit(s.WorksA + BuildWorks(a, left[i])), Unit(s.WorksB + BuildWorks(b, right[i])))
+                {
+                    EngagedA = left[i],
+                    EngagedB = right[i],
+                    Momentum = Math.Round(.55 * s.Momentum, 4)
+                });
+                continue;
+            }
+            var broken = contact && Math.Abs(pressure) > 24 && (works < .2 || defender.Isolation > 6);
             breach |= broken && (pressure > 0 ? s.A < 1 : s.B < 1);
             siege |= town && urban > .55 && both && (works > .35 || defender.Isolation >= 5);
             var densityFactor = Math.Min(2, (left[i] + right[i]) * count / Math.Max(1d, a.Engaged + b.Engaged));
             var random = Draw(battle.Id, date, $"contact-{i}");
-            var sectorIntensity = !both || intensity <= 0 ? 0 : Unit(axisTempo * intensity * (.55 + .3 * densityFactor + .3 * random) +
+            var sectorIntensity = !contact ? 0 : Unit(axisTempo * intensity * (.55 + .3 * densityFactor + .3 * random) +
                 (broken ? .09 : 0));
             var hours = both && sectorIntensity > 0 ? (int)Math.Ceiling(2 + 12 * sectorIntensity + 6 * random) : 0;
             // An uncovered sector can be occupied at the pace of the wider
@@ -912,8 +928,6 @@ internal sealed partial class FieldOperations
                 Math.Clamp(510 / depth, 1.2, limited ? 50 : 8) / (1 + resistance);
             if (island && opposed && !broken && both)
                 motion *= .5 + .5 * Unit(attacker.Delivery - defender.Delivery);
-            double BuildWorks(FieldForce force, int people) => people == 0 ? 0 :
-                (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
             lanes.Add(Shift(s, motion, pressure, sectorIntensity, BuildWorks(a, left[i]), BuildWorks(b, right[i])) with
             {
                 EngagedA = left[i],
@@ -924,6 +938,8 @@ internal sealed partial class FieldOperations
         }
         combatTimer.Next("field.tactics");
         var sectors = Pockets(lanes.MoveToImmutable(), prior?.Sectors, a.Engaged > 0, b.Engaged > 0, axes);
+        a = Deploy(a, ConflictSide.A, sectors, prior, date, focus);
+        b = Deploy(b, ConflictSide.B, sectors, prior, date, focus);
         var surrounded = sectors.Any(s => s.PocketA > 0 || s.PocketB > 0);
         var relieved = prior != null && prior.Sectors.Index().Any(p =>
             p.Item.PocketA > 0 && sectors[p.Index].PocketA == 0 && sectors[p.Index].A > .03 ||

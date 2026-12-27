@@ -151,7 +151,10 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
         {
             if (d.WarSince is null || d.PeaceOn != null && d.PeaceOn != date) continue;
             var old = d.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
-            var days = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
+            var operations = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
+            // Logistics and occupation continue on days without direct ground
+            // contact. Older scenarios without field reports use the calculation.
+            var days = operations.Where(day => day.Date == date && (day.Line?.FoughtOn(date) ?? true)).ToArray();
             var overseas = d.Campaign?.Engaged ?? [];
             var strikes = charges[d.Id].Bombarded;
             var previous = d.Campaign == null ? null : openingWars.GetValueOrDefault(d.Id)?.Campaign;
@@ -239,7 +242,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 FirstContact = first ? date : old.FirstContact,
                 OpeningActions = first ? actions : old.OpeningActions,
                 LastContact = active ? date : old.LastContact,
-                FrontMonths = FrontReports.Update(old.FrontMonths, month, days, changes),
+                FrontMonths = FrontReports.Update(old.FrontMonths, month, operations, changes),
                 Strategy = old.Strategy is not { } strategy ? null : strategy with
                 {
                     Members = [.. strategy.Members.Select(m => m.Left != null || !entry.Participants.Contains(m.Country) &&

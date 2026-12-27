@@ -45,6 +45,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         if (indirectOnly && (front.LimitedTheatre || other.Guns <= 0 || other.Ammunition < .25 ||
             other.Rest > 0 || other.Posture is not ("Prepared offensive" or "Push forward" or "Offensive preparation"))) return 0;
         var atRisk = self.Engaged * Math.Min(1, (member.DeployedPersonnel ?? self.Committed) / (double)self.Committed);
+        var posted = FieldOperations.Posted(front, member);
         var works = front.Sectors.Average(s => member.Side == ConflictSide.A ? s.WorksA : s.WorksB);
         var opposition = Math.Clamp(Math.Sqrt(other.Engaged / (double)self.Engaged), .25, 2);
         var exposure = (.75 + .35 * other.Equipment + .3 * other.Air + .2 * other.Sea + .2 * other.Recon) *
@@ -62,7 +63,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             _ => 1
         };
         var risk = front.LimitedTheatre ? front.Intensity * front.Intensity :
-            FieldOperations.ContactRisk(front, member.Side) * (self.Rest > 0 ? .65 : posture);
+            FieldOperations.ContactRisk(front, member.Side, posted) * (self.Rest > 0 ? .65 : posture);
         // The sustained-contact coefficient is calibrated separately from short
         // incidents and microstates. Scale smoothly with the smaller force.
         var scale = front.LimitedTheatre ? 0 : Math.Clamp((Math.Min(self.Engaged, other.Engaged) - 1000) / 9000d, 0, 1);
@@ -73,7 +74,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         // Density affects the additional sustained exposure, not the opening
         // hazard a second time. At full scale the increment is at most .003.
         var increment = .003 * sustained * (.82 + .18 * density * Math.Clamp(front.Intensity, 0, 1));
-        var daily = atRisk * (.003 + (.0018 + increment) * scale) * opposition * risk * exposure;
+        // Indirect fire can still reach reserves, while direct losses depend
+        // on this contingent's own assignments and their hours of contact.
+        var daily = (posted?.Sum() ?? atRisk) * (.003 + (.0018 + increment) * scale) * opposition * risk * exposure;
         if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
         var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) *
             (other.Report is { } battery ? .75 * battery.Ammunition[2].Balance + .25 * battery.Ammunition[3].Balance : other.Ammunition)
@@ -150,16 +153,28 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     // A formation can have a reserve in the same province as the fight.
     // Charge only the soldiers who appeared on that country's field report.
     // Older reports without a unit roster retain the regional allocation.
-    private static Dictionary<string, int>? CommittedUnits(FieldMember[] members)
+    private static Dictionary<string, int>? CommittedUnits(FieldMember[] members, out Dictionary<string, int>? contact,
+        Dictionary<string, int>? trapped)
     {
         Dictionary<string, int>? present = null;
+        contact = null;
         foreach (var (update, member) in members)
         {
             if (update.Line?.Side(member.Side).Report is not { Units.IsDefaultOrEmpty: false } report) continue;
             present ??= new(StringComparer.Ordinal);
             foreach (var unit in report.Units)
-                if (unit.Country == member.CountryId && unit.Present > 0)
-                    present[unit.Formation] = checked(present.GetValueOrDefault(unit.Formation) + unit.Present);
+            {
+                if (unit.Country != member.CountryId || unit.Present <= 0) continue;
+                present[unit.Formation] = checked(present.GetValueOrDefault(unit.Formation) + unit.Present);
+                if (unit.Position is not { } position) continue;
+                contact ??= new(StringComparer.Ordinal);
+                contact[unit.Formation] = checked(contact.GetValueOrDefault(unit.Formation) + position.InContact(update.Line.Sectors));
+                if (trapped == null) continue;
+                var force = update.Line.Side(member.Side);
+                for (int i = 0; i < position.Strength.Length; i++)
+                    if (Collapsing(force, member.Side, update.Line.Sectors[position.First + i]))
+                        trapped[unit.Formation] = checked(trapped.GetValueOrDefault(unit.Formation) + position.Strength[i]);
+            }
         }
         return present;
     }
@@ -329,6 +344,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 limit = (int)Math.Floor(estimate + RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample));
             }
             Dictionary<string, int>? committed = null;
+            Dictionary<string, int>? contact = null;
+            Dictionary<string, int>? trapped = surrender > 0 ? new(StringComparer.Ordinal) : null;
             var deserted = 0;
             if (claim == null && firstField != null && rule.Branch == MilitaryBranch.Land)
             {
@@ -338,7 +355,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                         exposed += (x.Member.DeployedPersonnel ?? 0) * front.Side(x.Member.Side).Desertion;
                 var deserting = (int)Math.Floor(exposed * .04 + RandomEventCalendar.Sample(scenario.EventSeed, date,
                     rule.RegionId, sample + "/desertion"));
-                if (deserting > 0 || limit + surrender > 0) committed = CommittedUnits(members);
+                if (deserting > 0 || limit + surrender > 0) committed = CommittedUnits(members, out contact, trapped);
                 if (deserting > 0)
                 {
                     var left = RemovePersonnel(groups, rule.Branch, rule.RegionId, deserting, includeMoving: false,
@@ -365,10 +382,21 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             }
             var eligibleLosses = !remote && deployed is { } personnel
                 ? Math.Min(limit + surrender, Math.Max(0, personnel - deserted)) : limit + surrender;
-            var lost = claim != null ? RemoveCrew(groups, claim) :
-                RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false,
-                    fieldBattles: fronts, fieldBattle: separateBattle ?? firstField, committed: committed,
-                    offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample + "/casualty-share"));
+            // Direct fire affects only the people in sectors that fought.
+            // Use one diminishing roster for all draws. A local surrender
+            // cannot remove a neighbouring formation outside the pocket.
+            var casualties = Math.Min(eligibleLosses, limit);
+            var direct = contact == null || expected <= 0 ? 0 :
+                Math.Min(casualties, (int)Math.Round(limit * Math.Clamp(1 - (crew + shelling) / expected, 0, 1)));
+            int Remove(int amount, Dictionary<string, int>? exposed, string channel) =>
+                RemovePersonnel(groups, rule.Branch, rule.RegionId, amount, includeMoving: false,
+                    fieldBattles: fronts, fieldBattle: separateBattle ?? firstField, committed: committed, exposed: exposed,
+                    offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample + channel));
+            var removed = claim != null ? RemoveCrew(groups, claim) :
+                (direct > 0 ? Remove(direct, contact, "/contact-share") : 0) +
+                Remove(casualties - direct, null, "/casualty-share");
+            var lost = removed + (eligibleLosses > casualties ?
+                Remove(eligibleLosses - casualties, contact == null ? null : trapped, "/surrender-share") : 0);
             if (lost == 0) continue;
             rosterToday.Charge(rule.Branch, lost);
             var key = (rule.CountryId, rule.Branch);
@@ -389,7 +417,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var strain = episode == null ? 0 : MedicalStrain(careLoad[slot] + lost,
                     active, care,
                     force.Stores?.Availability ?? 1);
-                var combatLoss = claim?.Cause == "base capture" ? 0 : lost - CapturedOnSurrender(lost, limit, surrender);
+                var combatLoss = claim?.Cause == "base capture" ? 0 : lost - CapturedOnSurrender(lost, removed, surrender);
                 var expectedDeaths = recovery.EstimatedFatalShare is { } share ? combatLoss * Math.Min(1, share * (1 + .26 * strain) * CalibrationParameters.AtClose(tuning, date, scenario.Start).FatalityScale) + old.FatalRemainder : recovery.DeathsPerActiveDay;
                 var deaths = (int)Math.Min(residents, Math.Min(combatLoss, Math.Floor(expectedDeaths)));
                 // Mutually exclusive cases. Existing saves have only medical cohorts.
@@ -664,7 +692,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
 
     internal static int RemovePersonnel(ImmutableArray<ArmyFormation>.Builder groups, MilitaryBranch branch, string region, int requested,
         bool includeMoving = true, bool includeEquipmentCrews = true, string? campaign = null, HashSet<string>? fieldBattles = null, double offset = .5,
-        string? fieldBattle = null, Dictionary<string, int>? committed = null)
+        string? fieldBattle = null, Dictionary<string, int>? committed = null, Dictionary<string, int>? exposed = null)
     {
         if (requested <= 0) return 0;
         if (branch == MilitaryBranch.Land && !includeMoving && campaign == null && (fieldBattle != null || fieldBattles != null))
@@ -678,8 +706,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     lift.LandingBattle != null && Listed(lift.LandingBattle) :
                     g.RegionId == region && (g.Mission == null || Listed(g.Mission.BattleId)));
             var total = 0;
-            int Exposed(ArmyFormation group) => committed == null ? group.Personnel :
-                Math.Min(group.Personnel, committed.GetValueOrDefault(group.Id));
+            int Exposed(ArmyFormation group) => Math.Min(group.Personnel,
+                Math.Min(committed?.GetValueOrDefault(group.Id) ?? group.Personnel,
+                    exposed?.GetValueOrDefault(group.Id) ?? group.Personnel));
             for (var i = 0; i < groups.Count; i++)
                 if (Present(groups[i])) total = checked(total + Exposed(groups[i]));
             if (total == 0) return 0;
@@ -690,12 +719,12 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             {
                 var group = groups[i];
                 if (!Present(group)) continue;
-                var exposed = Exposed(group);
-                if (exposed <= 0) continue;
-                cumulative += exposed;
+                var available = Exposed(group);
+                if (available <= 0) continue;
+                cumulative += available;
                 var due = cumulative == total ? target : (int)Math.Floor(cumulative * target / (double)total + offset);
                 var loss = due - charged;
-                if (loss != 0 && committed != null) committed[group.Id] = exposed - loss;
+                if (loss != 0 && committed != null) committed[group.Id] -= loss;
                 if (loss == group.Personnel) groups.RemoveAt(i);
                 else if (loss > 0) groups[i] = group with
                 {

@@ -9,6 +9,13 @@ internal sealed partial class ConflictRecoveryCalendar
         Math.Clamp((resistance - .15) / .85, 0, 1) * Math.Clamp(days / 90d, 0, 1) *
         (disruption ? .006 : .0012) * (1.3 - .006 * readiness);
 
+    private static bool WholeLineCollapses(FieldForce force) =>
+        force.Mutiny && force.CutOffDays >= 7 ||
+        force.CutOffDays == 14 && force.Ammunition <= .35 && force.Delivery <= .2;
+
+    private static bool Collapsing(FieldForce force, ConflictSide side, ContactSector sector) =>
+        WholeLineCollapses(force) || force.CutOffDays < 14 && (side == ConflictSide.A ? sector.PocketA : sector.PocketB) == 14;
+
     // One surrender decision when an encirclement reaches two weeks. The
     // exposed headcount is divided among partners before reporting prisoners.
     internal static int Surrendered(FieldFront line, BattleParticipation member)
@@ -16,15 +23,22 @@ internal sealed partial class ConflictRecoveryCalendar
         var force = line.Side(member.Side);
         if (line.Unopposed || line.LimitedTheatre || force.Engaged == 0 || force.Committed == 0 ||
             member.DeployedPersonnel is not > 0) return 0;
-        var trapped = force.CutOffDays == 14 && force.Ammunition <= .35 && force.Delivery <= .2
-            ? force.Engaged : force.CutOffDays >= 14 ? 0 :
-            line.Sectors.Sum(s => member.Side == ConflictSide.A ?
-                s.PocketA == 14 ? s.EngagedA : 0 : s.PocketB == 14 ? s.EngagedB : 0);
-        if (force.Mutiny && force.CutOffDays >= 7) trapped = Math.Max(trapped, force.Engaged);
-        var share = Math.Min(1, member.DeployedPersonnel.Value / (double)force.Committed);
+        var posted = FieldOperations.Posted(line, member);
+        var engaged = posted?.Sum() ?? force.Engaged;
+        // A whole-front isolation is also recorded by legacy saves without
+        // any sector headcounts. Use that ledger directly for a total collapse.
+        var trapped = engaged;
+        if (!WholeLineCollapses(force))
+        {
+            trapped = 0;
+            foreach (var (index, sector) in line.Sectors.Index())
+                if (Collapsing(force, member.Side, sector))
+                    trapped += posted?[index] ?? (member.Side == ConflictSide.A ? sector.EngagedA : sector.EngagedB);
+        }
+        var share = posted == null ? Math.Min(1, member.DeployedPersonnel.Value / (double)force.Committed) : 1;
         var collapse = Math.Clamp(.25 + .45 * force.Stress + .20 * (1 - force.Ammunition) -
             .15 * force.Experience, .1, .9);
-        return (int)Math.Floor(Math.Min(force.Engaged, trapped) * share * collapse);
+        return (int)Math.Floor(Math.Min(engaged, trapped) * share * collapse);
     }
 
     // Civilian care in the home region determines hospital capacity. Forward

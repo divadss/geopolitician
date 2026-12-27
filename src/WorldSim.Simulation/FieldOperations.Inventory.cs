@@ -96,14 +96,27 @@ internal sealed partial class FieldOperations
                 force.FieldInventory?.Any(r =>
                 r.Workshops?.Any(w => w.Inspection > 0) == true || r.InRepair > 0 || r.Destroyed + r.Abandoned > r.Replaced) != true) continue;
             var old = force.FieldInventory ?? [];
-            var experience = security.BattleUpdates.Where(u => u.Calculation != null && u.Line is { Unopposed: false } &&
-                u.Participation?.Any(p => p.CountryId == country) == true).ToDictionary(u => u.BattleId, u => u.Line!.Intensity);
+            // A mission order is not evidence that the unit fought. Credit
+            // only those deployed in sectors with recorded hours of contact.
+            var experience = new Dictionary<string, double>(StringComparer.Ordinal);
+            foreach (var engagement in engagements)
+            {
+                var line = engagement.Line;
+                if (!line.FoughtOn(date)) continue;
+                foreach (var unit in line.Side(engagement.Member.Side).Report?.Units ?? [])
+                {
+                    if (unit.Country != country || unit.Position is not { } position || unit.Present <= 0) continue;
+                    var active = position.InContact(line.Sectors);
+                    if (active == 0) continue;
+                    experience[unit.Formation] = Math.Max(experience.GetValueOrDefault(unit.Formation),
+                        line.Intensity * active / unit.Present);
+                }
+            }
             var revised = force;
             if (experience.Count > 0 && force.Composition?.Formations is { } stationed)
             {
-                var trained = stationed.Select(g => g.Movement == null && g.Mission is { } mission &&
-                    (mission.Lift == null || mission.Lift.Arrived) &&
-                    experience.TryGetValue(mission.Lift?.LandingBattle ?? mission.BattleId, out var intensity)
+                var trained = stationed.Select(g => g.Movement == null && g.Mission?.Lift is not { Arrived: false } &&
+                    experience.TryGetValue(g.Id, out var intensity)
                     ? g with { Experience = Unit(g.Experience + .002 * intensity) } : g).ToImmutableArray();
                 revised = force with { Composition = force.Composition with { Formations = trained } };
             }

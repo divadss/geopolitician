@@ -63,28 +63,54 @@ internal sealed partial class FieldOperations
             result[i] = end - previous;
             previous = end;
         }
+        // Rounding a patrol across a broad frontage must not leave the
+        // chosen approach empty when both forces reach it.
+        if (troops > 0 && result[focus] == 0)
+        {
+            result[Array.IndexOf(result, result.Max())]--;
+            result[focus]++;
+        }
         return result;
+    }
+
+    // Holding ground does not imply firing all day. Away from the main
+    // effort, thin screens and poor visibility make contact intermittent.
+    // An existing clash is more likely to persist than a fresh one to start.
+    internal static bool InContact(ContactSector prior, int left, int right, double km, double tempo,
+        double weather, double rough, bool main, double draw)
+    {
+        if (left <= 0 || right <= 0 || tempo <= 0) return false;
+        if (main || prior.PocketA > 0 || prior.PocketB > 0) return true;
+        var density = Unit(Math.Min(left, right) / Math.Max(1, 65 * km));
+        var continuity = prior.Hours > 0 ? .12 : 0;
+        var chance = .18 + .49 * tempo + .24 * density + continuity + .08 * Math.Abs(prior.Momentum) -
+            .12 * rough - .1 * (1 - weather);
+        return draw < Math.Clamp(chance, .05, .97);
     }
 
     // Hours and intensity are distinct. Daily losses include a small persistent
     // component during contact, with an additional risk for prolonged fighting.
-    internal static double ContactRisk(FieldFront line, ConflictSide side)
+    internal static double ContactRisk(FieldFront line, ConflictSide side, int[]? assigned = null)
     {
         var forces = line.Side(side);
         var risk = 0d;
         var allocated = 0;
-        var mean = Math.Max(.001, line.Sectors.Average(x => x.Intensity));
-        foreach (var sector in line.Sectors)
+        // A quiet stretch reduces total exposure. It must not increase the
+        // intensity of every other sector through the normalizing average.
+        var mean = Math.Max(.001, line.Sectors.Sum(x => x.Intensity) / Math.Max(1, line.Sectors.Count(x => x.Hours > 0)));
+        foreach (var (index, sector) in line.Sectors.Index())
         {
-            var people = side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
+            var total = side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
+            var people = assigned?[index] ?? total;
             allocated += people;
             if (sector.Hours == 0 || people == 0) continue;
             var pace = Math.Clamp(line.Intensity * sector.Intensity / mean, 0, 1);
-            var density = people * line.Sectors.Length / Math.Max(1d, forces.Engaged);
+            var density = total * line.Sectors.Length / Math.Max(1d, forces.Engaged);
             var retreat = (side == ConflictSide.A ? -sector.Momentum : sector.Momentum) > .05;
             risk += people * (.055 + .945 * pace) * (.44 + .56 * sector.Hours / 16d) *
                 Math.Clamp(.8 + .2 * density, .8, 1.5) * (retreat ? 1.22 : 1);
         }
-        return allocated == 0 ? line.Intensity : risk / allocated;
+        if (allocated > 0) return risk / allocated;
+        return assigned == null ? line.Intensity : 0;
     }
 }
