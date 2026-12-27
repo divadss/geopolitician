@@ -119,6 +119,12 @@ V Austrálii kandidují členové koalice samostatně. Ve volbách 1998 získali
 
 Lokální úpravy vstupů a stran uchovává [evidence změn](../../data/research/party-adjustments-2000.json). Při aktualizaci nejprve spusťte `node scripts/opening-assemblies.mjs`, potom `python3 scripts/political-baselines.py`. Při importu PPEG provede první krok přímo `prepare-assemblies.mjs`. Před výměnou výchozího parlamentu je nutné ověřit použitelnost jeho volební mapy, pozdější sestavy klubů a dalších studií.
 
+## Zkreslení průzkumů a výsledků
+
+Úspěšná kampaň mění podporu voličů. Ovládnutí médií navíc ovlivňuje zveřejněné průzkumy a při slabých kontrolách může usnadnit zásahy do sčítání hlasů. Volební komise pod vlivem vlády může ovlivnit certifikaci výsledku i bez ovládnutí médií. Zkreslení nepřepisuje skutečnou podporu. Na hlasy nepřipuštěných stran se při přidělování mandátů nepřihlíží.
+
+Rozsah zásahu určuje soutěživost voleb, kontrola exekutivy a občanské svobody. Vliv kabinetu roste s dobou jeho působení a obsazováním úřadů. Omezují ho koaliční partneři, opoziční většina a soužití s prezidentem z jiné strany. Po převzetí vlády se původní personální vliv automaticky nepřevádí. Vláda v demisi v parlamentním systému, kolektivní orgán, přerušená civilní správa nebo nekandidující vládní strana neposkytují volební výhodu nejsilnější opoziční straně.
+
 ## Preferenční hlasy a druhá kola
 
 Ve francouzských obvodech potřebuje kandidát v prvním kole [nadpoloviční většinu hlasů a čtvrtinu registrovaných voličů](https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006134754/1999-03-26/). Do dalšího kola postupují [kandidáti s podporou alespoň 12,5 % registrovaných](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353379/2000-06-07), případně se výběr doplní na dva nejlepší. Mohou tak zůstat i tři soupeři. Pro Írán platí [hranice čtvrtiny hlasů](https://wwwex.ilo.org/dyn/natlex2/natlex2/files/download/91816/IRN91816%20Eng.pdf#page=2). Podmínky jsou součástí volebního předpisu. Změna metody nebo přijetí nové ústavy je může nahradit.

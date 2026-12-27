@@ -237,7 +237,9 @@ internal static class PresidentialBallots
         if (life == null) return popular > 50;
         // A new nomination faces a new vote. Capture influences the
         // certified count but is no guarantee that the referendum succeeds.
-        var distortion = Math.Clamp((100 - life.Power.Competition) * life.Power.MediaControl / 10000, 0, 1);
+        var incumbent = PoliticalMonth.IncumbentId(state);
+        var distortion = nominee.PartyId == incumbent || nominee.Name == cycle.Officeholder.Name
+            ? ElectionIntegrity.For(state, life.Power, incumbent ?? nominee.PartyId).Certification : 0;
         var support = nominee.Name == cycle.Officeholder.Name ? popular :
             .40 * popular + .35 * life.Trust + .25 * (Find(life, nominee.PartyId)?.Leader.Appeal ?? life.Power.Legitimacy);
         return (1 - distortion) * support + distortion * life.Power.Declared > 50;
