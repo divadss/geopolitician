@@ -141,15 +141,23 @@ internal static class CharterBallot
             else if (!executive)
             {
                 var majority = size / 2 + 1;
-                var negotiation = PoliticalBallots.Negotiate(electorate, chamber, [.. ranked.Select(p => p.Id)], majority,
-                    order.Charter?.Procedure.Investiture ?? InvestitureRule.Absolute);
+                var ranks = ranked.Select(p => p.Id).ToArray();
+                var rounds = order.Charter?.Articles?.Formation;
+                var sponsor = CabinetFormation.FirstNominee(rounds, electorate, ranks, order.SuppressedParty);
+                var negotiation = PoliticalBallots.Negotiate(electorate, chamber, ranks, majority,
+                    order.Charter?.Procedure.Investiture ?? InvestitureRule.Absolute, requiredLeader: sponsor);
                 var cabinet = negotiation.Cabinet;
                 var premier = negotiation.Supported(majority, order.Charter) ? parties.First(p => p.Id == cabinet[0]) : null;
                 var first = order.PartyTerms == 0;
                 var support = negotiation.Confidence;
                 // The first convention invests its own cabinet. Subsequent
                 // elections leave a caretaker until negotiations are complete.
-                if (premier == null)
+                if (premier == null && rounds != null)
+                {
+                    chamber = CabinetFormation.Begin(chamber, rounds, date,
+                        ElectionCalendar.EventId(date, "constitutional_poll", state.Id), true);
+                }
+                else if (premier == null)
                 {
                     chamber = chamber with
                     {
@@ -187,12 +195,13 @@ internal static class CharterBallot
                 if (!first && chamber.Pending != null)
                     chamber = CaretakerMandate.AfterElection(chamber, state.Assembly, date, order.Charter);
             }
+            var renewed = ElectionCycle.Renew(state.ElectionCycle, date, years, provisional);
             result = result with
             {
                 LegislativeWinner = provisional ? null : new(null, winner.Id, winner.Name),
                 Assembly = chamber,
-                ElectionCycle = new(date, years, ReviewOn: provisional ? date.AddDays(7) : null),
-                NextElection = ElectionCalendar.AddYears(date, years)
+                ElectionCycle = renewed,
+                NextElection = renewed.OrdinaryPoll ?? ElectionCalendar.AddYears(date, years)
             };
             if (state.ElectionCycle?.SuspendedOn is { } suspension)
                 events?.Add(new(ElectionCalendar.EventId(date, "legislature_replaced", state.Id),
@@ -213,6 +222,8 @@ internal static class CharterBallot
         DateOnly date, ImmutableArray<WorldEvent>.Builder? events, int seed)
     {
         state = CivicContinuity.Review(state, definition, date, events);
+        if (state.Assembly?.Formation?.Due == date)
+            state = CabinetFormation.Advance(state, definition, date, seed, events);
         if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
         {
             var term = state.GovernmentTerm;

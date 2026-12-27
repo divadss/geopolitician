@@ -121,7 +121,7 @@ internal sealed partial class PoliticalMonth
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
-        if (a?.Premier != null || a?.Nomination != null) return a;
+        if (a?.Premier != null || a?.Nomination != null || a?.Formation != null) return a;
         if (a is { Caretaker: true, Pending: null, Provisional: false } && prior != null)
         {
             if (CaretakerMandate.Supported(a, date)) return a;
@@ -133,6 +133,10 @@ internal sealed partial class PoliticalMonth
             }
             if (a.ConfidenceLostOn == null || state.ElectionCycle?.EarlyElectionCalledOn != null) return a;
             var rules = state.Institutions?.Government?.Charter ?? country.Charter;
+            if (rules?.Articles?.Formation is { } process)
+                return state.ElectionCycle is { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } &&
+                    date.DayNumber + process.IntervalDays < state.NextElection.DayNumber
+                    ? CabinetFormation.Begin(a, process, date, null) : a;
             var replacementPact = CaretakerMandate.SeekConfidence(state, a, prior, parties, date, rules,
                 PoliticalBallots.IndependentSeats(country.Assembly, a));
             if (replacementPact != null)
@@ -345,6 +349,8 @@ internal sealed partial class PoliticalMonth
             callEarly = LegislativeConsent.ElectionDate(date, charter) < state.NextElection;
             return CaretakerMandate.Continue(a, date) with { ConfidenceLostOn = date };
         }
+        if (charter?.Articles?.Formation is { Ranked: true } ranked && !charter.Procedure.Constructive)
+            return CabinetFormation.Begin(a with { ConfidenceLostOn = date }, ranked, date, events[^1].Id);
         var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor &&
                 p.Id != state.Institutions?.Government?.SuppressedParty)
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
@@ -379,6 +385,8 @@ internal sealed partial class PoliticalMonth
             p.Cohesion >= 40).Select(p => p.Id).ToArray();
         var mandate = (economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4 || economy.AnnualGrowth < -.025) &&
             backing.Sum(id => a.Seats[id]) >= majority && state.NextElection > date.AddMonths(6);
+        if (!mandate && charter?.Articles?.Formation is { } procedureAfterLoss)
+            return CabinetFormation.Begin(a with { ConfidenceLostOn = date }, procedureAfterLoss, date, events[^1].Id);
         callEarly = !mandate && LegislativeConsent.MayDissolve(state, date, true);
         if (state.NextElection <= date.AddDays(7))
             return CaretakerMandate.Continue(a, date) with { ConfidenceLostOn = date, Confidence = null };

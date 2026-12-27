@@ -4474,8 +4474,30 @@ test('distinguishes a chamber vote from executive dissolution at narrow widths',
   if (!await advice.isVisible()) await rules.press('Enter')
   await expect(advice).toBeVisible()
   await expect(panel.getByText('Time to early elections')).toBeVisible()
+  const minimum = panel.getByText('Minimum time from first rejection')
+  await expect(minimum).toBeVisible()
+  await expect(minimum.locator('..')).toContainText('2 months')
+  await expect(panel.getByText('Minimum interval waived', { exact: false })).toBeVisible()
   await expect(panel.getByText('Parliamentary vote on early elections')).toHaveCount(0)
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
+test('reports formation deadlines and protected terms under the current charter', async ({ request }) => {
+  const panel = async id => {
+    const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&layers=0&territory=' + id + '&panel=politics')
+    expect(response.ok()).toBeTruthy()
+    const c = (await response.json()).countries.find(item => item.id === id)
+    return c.institutions.constitution
+  }
+  const elected = await panel('BGR')
+  expect(elected.procedure.dissolution).toBe('FailedFormation')
+  expect(elected.procedure.formation).toMatchObject({ attempts: 3, ranked: true, independentCaretaker: true })
+  expect(elected.procedure.limits.lastMonths).toBe(3)
+  expect(elected.formation ?? null).toBeNull()
+  const fixed = await panel('SWE')
+  expect(fixed.procedure.formation).toMatchObject({ attempts: 4, ordinaryWindow: 3 })
+  expect(fixed.procedure.limits.retainCalendar).toBe(true)
+  expect(fixed.ordinaryPoll ?? null).toBeNull()
 })
 
 test('reports the two legislative routes to the presidency without naming a person', async ({ request }) => {

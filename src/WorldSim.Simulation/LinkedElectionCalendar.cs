@@ -298,7 +298,7 @@ internal static class LinkedElectionCalendar
         return c with
         {
             NextElection = After(date, 60),
-            ElectionCycle = c.ElectionCycle! with { EarlyElectionCalledOn = date },
+            ElectionCycle = c.ElectionCycle!.Call(date, c.NextElection, c.Institutions?.Government?.Charter),
             Assembly = c.Assembly! with { Nomination = null, PresidentialResult = null }
         };
     }

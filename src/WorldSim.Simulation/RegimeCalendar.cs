@@ -249,7 +249,17 @@ internal static partial class RegimeCalendar
                         {
                             NextElection = DateOnly.MaxValue,
                             ElectionCycle = null,
-                            Assembly = result.Assembly is { } assembly ? assembly with { Pending = null, Premier = null, Nomination = null, PresidentialResult = null, Investiture = null, Confidence = null } : null
+                            Assembly = result.Assembly is { } assembly ? assembly with
+                            {
+                                Pending = null,
+                                Premier = null,
+                                Nomination = null,
+                                PresidentialResult = null,
+                                Investiture = null,
+                                Formation = null,
+                                EarlyVote = null,
+                                Confidence = null
+                            } : null
                         };
                     }
                     Record("Change in political rights", "regime_transition");
@@ -575,6 +585,8 @@ internal static partial class RegimeCalendar
                     Nomination = null,
                     PresidentialResult = null,
                     Investiture = null,
+                    EarlyVote = null,
+                    Formation = null,
                     Confidence = null,
                     ConfidenceLostOn = null,
                     Caretaker = true,
@@ -639,6 +651,8 @@ internal static partial class RegimeCalendar
                     Nomination = null,
                     PresidentialResult = null,
                     Investiture = null,
+                    EarlyVote = null,
+                    Formation = null,
                     ConfidenceLostOn = null,
                     Provisional = false,
                     Ballots = null

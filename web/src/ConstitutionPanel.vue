@@ -17,6 +17,9 @@ const e = computed(() => props.report.emergency)
 const l = computed(() => props.report.legislature)
 const ballot = computed(() => props.report.investiture)
 const early = computed(() => props.report.earlyVote)
+const limits = computed(() => p.value.limits)
+const formation = computed(() => p.value.formation)
+const hearing = computed(() => props.report.formation)
 const r = computed(() => props.report.ratification)
 const crown = computed(() => props.report.crown)
 const committee = computed(() => props.report.committee)
@@ -51,6 +54,9 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
       <span v-if="s.structure"> · {{ translated(s.structure, structure) }}</span>
     </p>
     <p v-if="s.emergency && e" class="warning">{{ t('State of emergency') }} · {{ translated(e.cause, law.emergency) }}</p>
+    <p v-if="hearing" class="warning">
+      {{ t('Government formation in progress') }} · {{ t('Next review') }} {{ t(hearing.due) }}
+    </p>
     <p v-if="report.constituent" class="warning">{{ t('Constituent assembly') }}</p>
     <div v-if="blocs.length && s.chamber" class="balance">
       <div class="seats" aria-hidden="true">
@@ -187,10 +193,49 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
         <div v-if="p.dissolution !== 'Fixed' && p.dissolutionInterval">
           <dt>{{ t('Minimum interval') }}</dt><dd>{{ months(p.dissolutionInterval) }}</dd>
         </div>
+        <div v-if="limits?.firstMonths">
+          <dt>{{ t('Protection after a regular election') }}</dt><dd>{{ months(limits.firstMonths) }}</dd>
+        </div>
+        <div v-if="limits?.lastMonths">
+          <dt>{{ t('Protection before the presidential term ends') }}</dt>
+          <dd>{{ months(limits.lastMonths) }}<template v-if="limits.overlap"><br>{{ t('Except when both terms end together') }}</template></dd>
+        </div>
+        <div v-if="limits?.oncePerYear">
+          <dt>{{ t('Dissolutions per calendar year') }}</dt><dd>1</dd>
+        </div>
+        <div v-if="limits?.retainCalendar">
+          <dt>{{ t('Ordinary election date') }}</dt>
+          <dd>{{ report.ordinaryPoll ? t(report.ordinaryPoll) : t('Unaffected by early elections') }}</dd>
+        </div>
         <div v-if="report.confidence">
           <dt>{{ t('Taking office') }}</dt>
           <dd>{{ translated(p.investiture, law.investiture) }}</dd>
         </div>
+        <template v-if="formation">
+          <div v-if="formation.attempts > 1 || hearing">
+            <dt>{{ t('Unsuccessful nominations') }}</dt>
+            <dd>
+              <template v-if="hearing">{{ hearing.rejections }} / </template>{{ formation.attempts }}
+              <template v-if="formation.ranked"><br>{{ t('In order of parliamentary strength') }}</template>
+            </dd>
+          </div>
+          <div v-if="formation.minimumDays || formation.minimumMonths">
+            <dt>{{ t('Minimum time from first rejection') }}</dt>
+            <dd>{{ formation.minimumMonths ? months(formation.minimumMonths) : durationLabel(formation.minimumDays, 'day') }}</dd>
+          </div>
+          <div v-if="hearing?.firstRejection">
+            <dt>{{ t('First rejection') }}</dt><dd>{{ t(hearing.firstRejection) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('If no cabinet wins support') }}</dt>
+            <dd>
+              {{ t(formation.mandatory ? 'Early elections required' : 'Early elections possible') }}
+              <template v-if="formation.ordinaryWindow"><br>{{ t('Unless regular elections are due within') }} {{ months(formation.ordinaryWindow) }}</template>
+              <template v-if="formation.overrideInterval && p.dissolutionInterval"><br>{{ t('Minimum interval waived') }}</template>
+              <template v-if="formation.independentCaretaker"><br>{{ t('Independent caretaker cabinet') }}</template>
+            </dd>
+          </div>
+        </template>
         <div v-if="ballot">
           <dt>{{ t('Last investiture') }} · {{ t(ballot.on) }}</dt>
           <dd>

@@ -43,6 +43,13 @@ export interface ConstitutionalReport {
   procedure: {
     assent: string; dissolution: string; dissolutionInterval: number; constructive: boolean
     earlyVote?: string | null; electionDays?: number | null
+    limits?: {
+      firstMonths: number; lastMonths: number; overlap: boolean; retainCalendar: boolean; oncePerYear: boolean
+    } | null
+    formation?: {
+      attempts: number; intervalDays: number; ranked: boolean; minimumDays: number; minimumMonths: number
+      mandatory: boolean; independentCaretaker: boolean; ordinaryWindow: number; overrideInterval: boolean
+    } | null
     impeachment: boolean; appropriationMonths: number | null; indirectYears: number
     emergencyTerm: number; renewals: number; deployment: string; reviewMonths: number
     guardianReview: boolean; negativeConfidence: boolean; investiture: string
@@ -51,6 +58,8 @@ export interface ConstitutionalReport {
   head: string | null; cabinet: string | null; relationshipMonths: number | null
   friction: number | null; securityShare: number | null; communityVeto: boolean; chiefs: string
   mandatoryBallot: boolean; excluded: number; oligarchic: boolean; districts: number; constituent: boolean
+  formation?: { rejections: number; firstRejection: string | null; due: string } | null
+  ordinaryPoll?: string | null
   investiture?: {
     on: string; rule: string; secondBallot: boolean
     votes: { total: number; yes: number; no: number; abstain: number; absent: number }

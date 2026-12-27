@@ -31,4 +31,35 @@ public sealed record ElectionLawAmendment(DateOnly EffectiveDate, int TermYears,
     int? PollingMonth = null, int? PollingWeek = null);
 
 public sealed record ElectionCycle(DateOnly LastElection, int TermYears, DateOnly? EarlyElectionCalledOn = null,
-    DateOnly? RerunOrderedOn = null, DateOnly? ReviewOn = null, DateOnly? SuspendedOn = null);
+    DateOnly? RerunOrderedOn = null, DateOnly? ReviewOn = null, DateOnly? SuspendedOn = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? LastEarlyPoll { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? LastDissolution { get; init; }
+
+    // Some extraordinary polls fill only the remainder of an ordinary term.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? OrdinaryPoll { get; init; }
+
+    public ElectionCycle Call(DateOnly on, DateOnly ordinary, ConstitutionalRules? rules) => this with
+    {
+        EarlyElectionCalledOn = on,
+        OrdinaryPoll = rules?.Articles?.Limits?.RetainCalendar == true
+            ? OrdinaryPoll > on ? OrdinaryPoll : ordinary
+            : null
+    };
+
+    public static ElectionCycle Renew(ElectionCycle? previous, DateOnly poll, int term, bool review)
+    {
+        var early = previous is { EarlyElectionCalledOn: not null } ||
+            previous is { RerunOrderedOn: not null } && previous.LastEarlyPoll == previous.LastElection;
+        return new(poll, term, ReviewOn: review ? poll.AddDays(Math.Min(7, DateOnly.MaxValue.DayNumber - poll.DayNumber)) : null)
+        {
+            LastDissolution = previous?.EarlyElectionCalledOn ?? previous?.LastDissolution,
+            LastEarlyPoll = early ? poll : previous?.LastEarlyPoll,
+            OrdinaryPoll = previous?.OrdinaryPoll > poll ? previous.OrdinaryPoll : null
+        };
+    }
+}
