@@ -53,6 +53,34 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FormationMandateReachesTheFloorInTheDailyWorld(bool replacement)
+    {
+        var world = February.Value;
+        var engine = new WorldEngine(Scenario);
+        var original = RegimeCountry("CZE");
+        var at = world.Countries.IndexOf(original);
+        var country = HungChamber("GRC", world.Date.AddDays(-2), replacement);
+        var first = country.Assembly!.Formation!.Due;
+        Assert.Equal(world.Date.AddDays(1), first);
+        var start = world with { Countries = world.Countries.SetItem(at, country) };
+        var hearing = engine.Advance(start, true);
+        var next = hearing.Countries[at].Assembly!.Formation!;
+        Assert.Equal(1, next.Rejections);
+        Assert.Equal(first.AddDays(3), next.Due);
+        Assert.Single(hearing.Events, e => e.CountryId == original.Id && e.Type == "cabinet_formation_failed" &&
+            e.Date == first);
+        // A scheduled appointment can be called off before the debate.
+        // Revisiting this date on a different branch must not revive it.
+        var cancelled = engine.Advance(world, true);
+        Assert.DoesNotContain(cancelled.Events, e => e.CountryId == original.Id && e.Type == "cabinet_formation_failed" &&
+            e.Date == first);
+        while (hearing.Date < next.Due) hearing = engine.Advance(hearing, true);
+        Assert.Equal(2, hearing.Countries[at].Assembly!.Formation!.Rejections);
+    }
+
+    [Theory]
     [InlineData("GRC", 3, false)]
     [InlineData("BGR", 7, false)]
     [InlineData("BGR", 7, true)]
