@@ -937,7 +937,7 @@ internal static class WorldViews
                     value.PublicServices, value.PublicServices is { } services
                         ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null,
                     region.Id == territoryId ? InstitutionProfiles.Region(institutions.Preferences, definition, region) : null,
-                    region.Id == territoryId ? InstitutionViews.Ballot(definition, state.Assembly?.Ballots?.FirstOrDefault(ballot => ballot.RegionId == region.Id)) : null,
+                    region.Id == territoryId ? InstitutionViews.Ballot(state, definition, state.Assembly?.Ballots?.FirstOrDefault(ballot => ballot.RegionId == region.Id)) : null,
                     value.Accounts?.Food is { Demand: > 0 } food ? food.Consumed / food.Demand : value.Accounts?.StapleCoverage, present,
                     frontier is not null && knowledge is not null ? new(value.TechnologyAdoption?.InUse ?? new(value.Technology, value.Technology),
                         knowledge.Knowledge, frontier, knowledge.LastResearchShare, value.TechnologyAdoption?.AdoptionRate,

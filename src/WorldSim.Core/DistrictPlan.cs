@@ -6,12 +6,14 @@ namespace WorldSim.Core;
 // apportionment law and the participating territories remain compatible.
 public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = null,
     ParallelDistricts? Parallel = null, CompensationDistricts? Compensation = null,
-    bool JointNominations = false, FederalApportionment? Federal = null, ProvincialDistricts? ClosedLists = null)
+    bool JointNominations = false, FederalApportionment? Federal = null, ProvincialDistricts? ClosedLists = null,
+    MixedDistricts? Mixed = null, AdjustmentDistricts? Adjustment = null)
 {
     public void Validate(CountryDefinition country)
     {
         if ((OpenLists != null ? 1 : 0) + (ClosedLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
-            (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) != 1)
+            (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) +
+            (Mixed != null ? 1 : 0) + (Adjustment != null ? 1 : 0) != 1)
             throw Invalid();
         Federal?.Validate(country);
         var known = country.Assembly!.Parties;
@@ -19,6 +21,9 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
         bool Party(string id) => !string.IsNullOrWhiteSpace(id) && known.GetValueOrDefault(id)?.Unaffiliated == false;
         static bool Unit(double x) => x is >= 0 and <= 1;
         InvalidDataException Invalid() => new($"Invalid constituency map for {country.Id}.");
+        if (Mixed?.Valid(ids, country.Assembly.Opening.Size) == false ||
+            Adjustment?.Valid(ids, country.Assembly.Opening.Size) == false)
+            throw Invalid();
         if (OpenLists is { } lists && (!ids.SetEquals(lists.Keys) ||
             lists.Values.Any(n => n is < 1 or > 10000) || lists.Values.Sum(n => (long)n) != country.Assembly.Opening.Size))
             throw Invalid();

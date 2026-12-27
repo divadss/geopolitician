@@ -12,7 +12,11 @@ internal static class AssemblyCalendar
         var opening = definition.Opening;
         return definition.Caucuses is { } caucuses && caucuses.Since <= date
             ? new(opening.Date, caucuses.Seats, caucuses.Cabinet)
-            : new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence);
+            : new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence)
+            {
+                CorrectiveSeats = definition.Map?.Mixed is { } mixed
+                    ? opening.Size - (mixed.PreviousSize ?? mixed.Total) : 0
+            };
     }
 
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
@@ -54,6 +58,10 @@ internal static class AssemblyCalendar
         if (state.ElectionCycle?.SuspendedOn != null) return null;
         if (state.Assembly is { } existing)
         {
+            if (existing.CorrectiveSeats == 0 && profile.Map?.Mixed is { } mixed &&
+                existing.Election == profile.Opening.Date && existing.Seats.Values.Sum() == profile.Opening.Size &&
+                profile.Opening.Size > (mixed.PreviousSize ?? mixed.Total))
+                existing = existing with { CorrectiveSeats = profile.Opening.Size - (mixed.PreviousSize ?? mixed.Total) };
             return !existing.Caretaker && existing.Premier == null && existing.Pending == null &&
                 existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
                 existing.Election == profile.Opening.Date &&
@@ -117,7 +125,10 @@ internal static class AssemblyCalendar
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber)
         {
             OutgoingSince = state.Assembly?.OutgoingSince,
-            CorrectiveSeats = definition.Charter?.Representation?.MajorityCorrection == true &&
+            CorrectiveSeats = profile.Map?.Mixed is { } mixed && ballots.Count > 0 &&
+                ballots[0].Tier is SeatTier.NationalList or SeatTier.RegionalList
+                ? Math.Max(0, seats.Values.Sum() - mixed.Total) :
+                definition.Charter?.Representation?.MajorityCorrection == true &&
                 state.Assembly is { } old && state.Politics?.System is { Method: "Transferable vote" } system
                 ? Math.Max(0, seats.Values.Sum() - old.OrdinarySize(system.Act)) : 0
         };

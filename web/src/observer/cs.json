@@ -4328,8 +4328,8 @@
   "Republic": "Republika",
   "Separate executive": "Samostatná výkonná moc",
   "National allocation from regional votes": "Celostátní rozdělení podle hlasů v regionech",
-  "Regional plurality approximation": "Regionální odhad podle relativní většiny",
-  "Regional proportional approximation": "Regionální odhad podle poměrného zastoupení",
+  "Regional plurality vote": "Většinová volba v regionu",
+  "Regional proportional vote": "Poměrná volba v regionu",
   "International": "Zahraničí",
   "Other": "Ostatní",
   "Independent (nonpartisan)": "Nezávislý (nestraník)",
@@ -5478,7 +5478,7 @@
   "Tolerance agreement takes effect": "Dohoda o toleranci vstupuje v platnost",
   "Tolerance agreement withdrawn": "Ukončení dohody o toleranci",
   "Tolerance agreement ·": "Dohoda o toleranci ·",
-  "Additional national seats": "Dodatečné mandáty za celostátní výsledek",
+  "Extra seats for this term": "Dodatečné mandáty v tomto volebním období",
   "Challenging bloc": "Vyzyvatel",
   "Incumbent bloc": "Dosavadní mocenský blok",
   "Leadership challenge": "Pokus o sesazení vedení",
@@ -5502,5 +5502,9 @@
   "The assembly could not produce a valid presidential ballot.": "Parlamentu se nepodařilo zajistit platnou volbu prezidenta.",
   "The national ballot did not produce a unique winner.": "V celostátním hlasování se nepodařilo určit jediného vítěze.",
   "The presidential mandate was decided by popular vote.": "O prezidentském mandátu rozhodli voliči.",
-  "Winning presidential vote": "Hlasy pro vítěze prezidentské volby"
+  "Winning presidential vote": "Hlasy pro vítěze prezidentské volby",
+  "Ballot": "Hlasování",
+  "District winners keep their seats. List votes determine national representation.": "Vítězům obvodů mandát zůstává. O celostátním zastoupení rozhodují hlasy pro strany.",
+  "Fixed seats are shown here. Adjustment seats are allocated nationally.": "Tabulka uvádí přímé mandáty v regionu. Vyrovnávací mandáty se rozdělují celostátně.",
+  "The regional list fills the gap between each party’s entitlement and its district seats.": "Z regionální kandidátky se doplňují mandáty, které straně chybějí do jejího poměrného zastoupení."
 }

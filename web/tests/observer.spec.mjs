@@ -2613,6 +2613,7 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   if (await bundestag.getAttribute('open') === null) await bundestag.locator('summary').click()
   await expect(seats.getByRole('row', { name: /Social Democratic Party of Germany Government 298/ })).toBeVisible()
   await expect(seats.getByRole('row', { name: /Alliance 90\/Greens Government 47/ })).toBeVisible()
+  await expect(bundestag.getByText('Extra seats for this term 13', { exact: true })).toBeVisible()
 
   await country.selectOption('GBR')
   await page.getByText('Elections and mandates', { exact: true }).click()
@@ -2629,6 +2630,38 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   await expect(field('Next legislative election')).toHaveText('15 September 2002')
 })
 
+
+test('keeps district and list votes distinct on a narrow regional panel', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=DE-BY/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const state = snapshot.countries.find(c => c.id === 'DEU')
+    const region = state.regions.find(r => r.id === 'DE-BY')
+    region.ballot = {
+      eligible: 3300000, turnout: 3000000,
+      allocation: 'The regional list fills the gap between each party’s entitlement and its district seats.',
+      groups: [
+        { affiliation: 'Social Democratic Party of Germany', votes: 1345678, listVotes: 1478901, seats: 17, listSeats: 24 },
+        { affiliation: 'CDU/CSU', votes: 1654322, listVotes: 1521099, seats: 27, listSeats: 15 },
+      ],
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByLabel('Explore country').selectOption('DEU')
+  await page.getByLabel('Explore region').selectOption('DE-BY')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const table = page.getByRole('table', { name: 'Regional vote totals' })
+  const party = table.locator('tbody').filter({ hasText: 'Social Democratic Party of Germany' })
+  await expect(party.getByRole('row', { name: /Candidate votes 1.345.678 17/ })).toBeVisible()
+  await expect(party.getByRole('row', { name: /List votes 1.478.901 24/ })).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect(table).toBeVisible()
+  await expect.poll(() => table.evaluate(node => node.getBoundingClientRect().width <= node.parentElement.clientWidth + 1)).toBe(true)
+  await expectNoDataSources(table)
+})
 
 test('shows confidence support separately from government seats', async ({ page }) => {
   await page.goto('/')

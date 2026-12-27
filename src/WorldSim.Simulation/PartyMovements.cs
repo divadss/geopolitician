@@ -191,6 +191,9 @@ internal sealed partial class PoliticalMonth
     private void JointLists(List<PoliticalParty> list)
     {
         if (system.Method is not ("D’Hondt" or "Sainte-Laguë" or "Parallel")) return;
+        if (country.Assembly?.Map?.Adjustment is { } threshold && state.Assembly is { } house &&
+            prior?.Power.CharterAdopted == null && state.Institutions?.Government?.NewConstitution != true &&
+            prior != null && threshold.Applies(system, prior.Regions, house.OrdinarySize(system.Act))) return;
         var local = ProvincialThreshold;
         for (var i = 0; i < list.Count; i++)
         {

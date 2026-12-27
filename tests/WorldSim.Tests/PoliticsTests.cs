@@ -180,7 +180,13 @@ public sealed class PoliticsTests
             var chamber = country.Assembly!;
             var poll = new DateOnly(2031, 5, 1);
             var (seats, ballots) = PoliticalBallots.Count(definition, chamber, life, poll, false);
-            Assert.Equal(life.System.Act?.Seats ?? chamber.Seats.Values.Sum(), seats.Values.Sum());
+            if (definition.Assembly?.Map?.Mixed is { } mixed)
+            {
+                Assert.Equal(mixed.Direct, ballots.Sum(b => b.Seats!.Values.Sum()));
+                Assert.Equal(seats.Values.Sum(), mixed.Direct + ballots.Sum(b => b.ListSeats!.Values.Sum()));
+                Assert.InRange(seats.Values.Sum(), mixed.Total, mixed.Total + mixed.Direct);
+            }
+            else Assert.Equal(life.System.Act?.Seats ?? chamber.Seats.Values.Sum(), seats.Values.Sum());
             Assert.All(ballots, b =>
             {
                 Assert.Equal(b.Turnout, b.Votes.Values.Sum());

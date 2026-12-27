@@ -152,7 +152,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         <template v-else>{{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority</template>
       </p>
       <p v-if="country.assembly.correctiveSeats" class="assembly-summary">
-        {{ t('Additional national seats') }} {{ country.assembly.correctiveSeats }}
+        {{ t('Extra seats for this term') }} {{ country.assembly.correctiveSeats }}
       </p>
       <p v-if="country.assembly.constituent" class="assembly-summary">{{ t('Constituent assembly without a governing mandate') }}</p>
       <p v-else-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>

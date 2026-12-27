@@ -64,25 +64,38 @@ const preferenceGroups = computed(() => {
     <h3 v-if="region">{{ localRegion(region) }} · Regional politics</h3>
     <details v-if="region?.ballot" class="assembly" open>
       <summary>Regional ballots</summary>
-      <p class="comparison-note">{{ region.ballot.allocation }}</p>
+      <p class="comparison-note">{{ t(region.ballot.allocation) }}</p>
       <dl>
         <div><dt>Eligible voters</dt><dd>{{ numbers.format(region.ballot.eligible) }}</dd></div>
         <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
       </dl>
-      <table aria-label="Regional vote totals">
+      <table aria-label="Regional vote totals" class="regional-results">
         <thead>
           <tr>
-            <th scope="col">Affiliation</th>
-            <th scope="col">{{ twoVotes ? t('Candidate votes') : t('Votes') }}</th>
-            <th v-if="twoVotes" scope="col">List votes</th>
-            <th scope="col">{{ twoVotes ? t('District seats') : t('Seats') }}</th>
+            <th scope="col">{{ twoVotes ? t('Ballot') : t('Affiliation') }}</th>
+            <th scope="col">Votes</th>
+            <th scope="col">Seats</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="group in region.ballot.groups" :key="group.affiliation">
+        <template v-if="twoVotes">
+          <tbody v-for="(group, index) in region.ballot.groups" :key="index">
+            <tr><th scope="rowgroup" colspan="3">{{ group.affiliation }}</th></tr>
+            <tr>
+              <th scope="row">{{ t('Candidate votes') }}</th>
+              <td>{{ numbers.format(group.votes) }}</td>
+              <td>{{ group.seats ?? '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('List votes') }}</th>
+              <td>{{ group.listVotes == null ? '—' : numbers.format(group.listVotes) }}</td>
+              <td>{{ group.listSeats ?? '—' }}</td>
+            </tr>
+          </tbody>
+        </template>
+        <tbody v-else>
+          <tr v-for="(group, index) in region.ballot.groups" :key="index">
             <th scope="row">{{ group.affiliation }}</th>
             <td>{{ numbers.format(group.votes) }}</td>
-            <td v-if="twoVotes">{{ group.listVotes == null ? '—' : numbers.format(group.listVotes) }}</td>
             <td>{{ group.seats ?? '—' }}</td>
           </tr>
         </tbody>

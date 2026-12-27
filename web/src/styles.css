@@ -537,6 +537,20 @@ td:first-child, th:first-child { text-align: left; }
   vertical-align: top;
 }
 
+.politics-profile .regional-results :is(td, th[scope="col"]:not(:first-child)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.politics-profile .regional-results th[scope="rowgroup"] {
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.politics-profile .regional-results th[scope="row"] {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
 .politics-profile small {
   color: var(--muted);
 }

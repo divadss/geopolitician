@@ -5,6 +5,14 @@ namespace WorldSim.Simulation;
 
 internal static class ParallelLists
 {
+    internal static double CandidateAppeal(Constituency region, int index, PoliticalParty party, double bonus = 0)
+    {
+        var branch = region.Branches?.ElementAtOrDefault(index) ?? 0;
+        var reputation = .004 * (party.Leader.Appeal - 50) + .002 * (party.Credibility - 50);
+        return Math.Clamp(1 + reputation + .12 * Math.Clamp(branch / 100, 0, 1)
+            + bonus + (party.Organization?.Home == region.Id ? .35 : 0), .6, 1.8);
+    }
+
     internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
         PoliticalLife life, DateOnly poll, ParallelDistricts plan)
     {
@@ -31,13 +39,7 @@ internal static class ParallelLists
                 foreach (var (id, n) in votes) lists[id] = lists.GetValueOrDefault(id) + n;
                 var rural = plan.RuralBonus > 0 ? Math.Clamp(1 - region.Eligible / (double)plan.VotersPerRegion, 0, 1) : 0;
                 foreach (var (p, i) in candidates)
-                {
-                    var branch = region.Branches?.ElementAtOrDefault(i) ?? 0;
-                    var reputation = .004 * (p.Leader.Appeal - 50) + .002 * (p.Credibility - 50);
-                    weights[p.Id] *= Math.Clamp(1 + reputation + .12 * Math.Clamp(branch / 100, 0, 1)
-                        + (p.Id == plan.RuralParty ? plan.RuralBonus * rural : 0) +
-                        (p.Organization?.Home == region.Id ? .35 : 0), .6, 1.8);
-                }
+                    weights[p.Id] *= CandidateAppeal(region, i, p, p.Id == plan.RuralParty ? plan.RuralBonus * rural : 0);
                 // Partners pool part of their candidate vote but compete on separate lists.
                 if (pact != null)
                 {

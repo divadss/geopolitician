@@ -90,6 +90,10 @@ internal static partial class PoliticalBallots
             life.Power.CharterAdopted == null)
         {
             var regions = life.Regions;
+            if (map.Mixed is { } mixed && mixed.Applies(system, regions, size))
+                return MixedMemberVoting.Count(life, poll, mixed);
+            if (map.Adjustment is { } proportional && proportional.Applies(system, regions, size))
+                return AdjustmentSeats.Count(life, proportional);
             if (map.ClosedLists is { } closed && closed.Applies(system, regions, size))
                 return RegionalLists.Count(life, RegionalLists.Redistribute(closed, regions), system.Threshold);
             if (map.OpenLists is { } open && system.Method == "D’Hondt" && system.Preferential &&
@@ -249,14 +253,15 @@ internal static partial class PoliticalBallots
     // Single-member plurality districts and the constituency component
     // of parallel and mixed systems. Only the largest score is needed.
     internal static Dictionary<string, int> Districts(string method, Dictionary<string, double> weights,
-        int seats, string region, DateOnly date, ElectoralAlliances.Nominations? nominations = null)
+        int seats, string region, DateOnly date, ElectoralAlliances.Nominations? nominations = null,
+        double? concentration = null)
     {
         Dictionary<string, int> result = new();
         if (seats > 0 && !weights.Values.Any(v => v > 0)) return new() { ["vacant"] = seats };
         for (var district = 0; district < seats; district++)
         {
             var nominated = nominations?.Candidates(weights, region, date, district) ?? weights;
-            var strength = method == "Plurality" ? (nominated.Count <= 3 ? 1.65 : 1.28) : 1.05;
+            var strength = concentration ?? (method == "Plurality" ? (nominated.Count <= 3 ? 1.65 : 1.28) : 1.05);
             var maximum = double.NegativeInfinity;
             var winner = "vacant";
             foreach (var (id, value) in nominated)
