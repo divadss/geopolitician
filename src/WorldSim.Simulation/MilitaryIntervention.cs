@@ -17,7 +17,7 @@ internal static class MilitaryIntervention
     internal const int AfterDefeat = 6;
     internal const int AfterTransfer = 10;
     internal const double NetworkRate = .0065;
-    internal const double AcuteRate = .023;
+    internal const double AcuteRate = .018;
     // Distress already raises officer ambition and weakens loyalty.
     // Avoid multiplying both effects by another unbounded linear factor.
     internal static double Background(double strain) => .78 * (.0021 + .00015 * strain / (1 + strain / 32));
@@ -53,9 +53,11 @@ internal static class MilitaryIntervention
         if (past.Latest <= cutoff) return 0;
         var span = (double)(date.DayNumber - cutoff.DayNumber);
         double Remaining(DateOnly? on) => on > cutoff && on <= date ? (on.Value.DayNumber - cutoff.DayNumber) / span : 0;
-        // Recruitment pools overlap. The second and third networks have
-        // diminishing weight, and each ages from its own intervention.
-        return NetworkRate * Math.Sqrt(Remaining(past.Latest) + Remaining(past.Previous) + Remaining(past.Earlier));
+        // Successive factions draw on much the same personnel. Only a
+        // fraction of older contacts is additional to the newest group.
+        // Each network still expires relative to its own intervention.
+        var older = Remaining(past.Previous) + .25 * Remaining(past.Earlier);
+        return NetworkRate * Math.Sqrt(Remaining(past.Latest) + .25 * older);
     }
 
     // A divided command may still organize a second attempt. A failed
