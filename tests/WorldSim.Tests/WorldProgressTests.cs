@@ -28,8 +28,10 @@ public sealed class WorldProgressTests
             Assert.All(countries, c =>
             {
                 var flows = c.EconomyReport!.External;
+                // Compare the residual directly. Equivalent sums can lie one
+                // floating-point step apart on opposite sides of a rounding tie.
                 Assert.Equal(flows.InvestmentOutUsd, flows.CurrentUsd + flows.InvestmentInUsd + flows.PortfolioUsd
-                    + flows.InterventionUsd + c.Progress!.Finance.NetBorrowingUsd, 6);
+                    + flows.InterventionUsd + c.Progress!.Finance.NetBorrowingUsd, 1e-7);
                 if (month >= 12)
                 {
                     var annual = c.EconomyReport.History.TakeLast(12).Sum(p => p.Nominal);

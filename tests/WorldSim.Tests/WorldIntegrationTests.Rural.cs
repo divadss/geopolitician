@@ -110,12 +110,18 @@ public sealed partial class WorldIntegrationTests
     {
         var country = Scenario.Countries.Single(c => c.Id == "UGA");
         var current = February.Value.Countries.Single(c => c.Id == "UGA");
-        var poll = new DateOnly(2001, 3, 12);
         Assert.Equal(new DateOnly(1996, 5, 9), current.ExecutiveCycle!.LastElection);
-        Assert.Equal(poll, current.ExecutiveCycle.NextElection);
-        var winner = ExecutiveCalendar.Advance(current with { GovernmentSupport = 20 }, country, poll);
+        Assert.Equal(new DateOnly(2001, 5, 10), current.ExecutiveCycle.NextElection);
+        var opening = PoliticalOpening.Prepare(country, Scenario.Start);
+        var poll = new DateOnly(2001, 3, 12);
+        Assert.Equal(current, ExecutiveCalendar.Advance(current, opening, poll));
+
+        // The dated ballot and the named contenders belong to the reference election.
+        var reference = current with { ExecutiveCycle = ExecutiveCalendar.Initialize(country) };
+        Assert.Equal(poll, reference.ExecutiveCycle!.NextElection);
+        var winner = ExecutiveCalendar.Advance(reference with { GovernmentSupport = 20 }, country, poll);
         Assert.Equal("Kizza Besigye", winner.ExecutiveCycle!.PendingTransition!.Winner!.Name);
-        var reelected = ExecutiveCalendar.Advance(current with { GovernmentSupport = 80 }, country, poll);
+        var reelected = ExecutiveCalendar.Advance(reference with { GovernmentSupport = 80 }, country, poll);
         Assert.Equal("Yoweri Museveni", reelected.ExecutiveCycle!.PendingTransition!.Winner!.Name);
         Assert.Equal(new DateOnly(2002, 12, 27), Scenario.Countries.Single(c => c.Id == "KEN").ExecutiveElectionLaw!.FirstElection);
     }

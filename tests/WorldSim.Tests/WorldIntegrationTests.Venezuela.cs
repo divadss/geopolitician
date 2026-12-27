@@ -7,7 +7,7 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
-    public void VenezuelaKeepsTheOpeningAssemblyAndContestsBothElectionsInJuly()
+    public void VenezuelaKeepsTheOpeningAssemblyAndSchedulesBothElectionsAfterTheTransition()
     {
         var c = February.Value.Countries.Single(x => x.Id == "VEN");
         Assert.Equal(50, c.Assembly!.Seats["VE602"]);
@@ -15,8 +15,12 @@ public sealed partial class WorldIntegrationTests
         var party = Assert.Single(c.Politics.Parties, p => p.Id == "VE8");
         Assert.True(party.Admitted);
         Assert.Equal("Hugo Chávez", party.Leader.Name);
-        Assert.Equal(new DateOnly(2000, 7, 30), c.ExecutiveCycle!.NextElection);
-        Assert.Equal(6, Scenario.Countries.Single(x => x.Id == "VEN").ExecutiveElectionLaw!.TermYears);
+        var historical = Scenario.Countries.Single(x => x.Id == "VEN");
+        var opening = PoliticalOpening.Prepare(historical, Scenario.Start);
+        Assert.Equal(new DateOnly(2000, 6, 25), c.ExecutiveCycle!.NextElection);
+        Assert.Equal(opening.ElectionLaw!.FirstElection, c.ExecutiveCycle.NextElection);
+        Assert.Equal(new DateOnly(2000, 7, 30), ExecutiveCalendar.Initialize(historical)!.NextElection);
+        Assert.Equal(6, opening.ExecutiveElectionLaw!.TermYears);
         Assert.Equal("VE8", c.ExecutiveCycle.Officeholder.PartyId);
     }
 
