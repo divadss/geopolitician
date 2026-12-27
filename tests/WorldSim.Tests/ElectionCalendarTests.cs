@@ -444,7 +444,7 @@ public sealed class ElectionCalendarTests
     [Fact]
     public void PalauVotesSeparatelyForPresidentAndHouseAndRespectsTheSecondTermLimit()
     {
-        var scenario = ScenarioLoader.Load(ScenarioPath());
+        var scenario = WorldTestData.Opening;
         var definitions = scenario.Countries.ToDictionary(c => c.Id);
         foreach (var id in "ATG BHS LCA VCT KNA NRU KIR TUV".Split(' '))
         {
@@ -652,7 +652,7 @@ public sealed class ElectionCalendarTests
     [Fact]
     public void LeadershipProfilesSupplyOpeningAndPersistentFictionalNames()
     {
-        var scenario = ScenarioLoader.Load(ScenarioPath());
+        var scenario = WorldTestData.Opening;
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Leadership));
         var definition = scenario.Countries.Single(country => country.Id == "CZE");
         var engine = new WorldEngine(scenario with
@@ -696,7 +696,7 @@ public sealed class ElectionCalendarTests
 
     private static Scenario Scenario(bool includeCandidates = false)
     {
-        var scenario = ScenarioLoader.Load(ScenarioPath());
+        var scenario = WorldTestData.Opening;
         return scenario with
         {
             Countries = [.. scenario.Countries.Select(country => includeCandidates ? country with { Assembly = null } :

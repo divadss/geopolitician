@@ -1,14 +1,13 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using WorldSim.Core;
-using WorldSim.Data;
 using WorldSim.Simulation;
 
 namespace WorldSim.Tests;
 
 public sealed class PoliticsTests
 {
-    private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+    private static Scenario Load() => WorldTestData.Opening;
 
     private static WorldState Month(WorldEngine engine, WorldState world)
     {

@@ -299,7 +299,7 @@ public sealed class InstitutionTests
 
     private static Scenario Historical(string id)
     {
-        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var scenario = WorldTestData.Opening;
         return scenario with
         {
             Countries = [scenario.Countries.Single(country => country.Id == id)],
