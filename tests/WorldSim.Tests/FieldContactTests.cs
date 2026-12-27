@@ -99,10 +99,15 @@ public sealed class FieldContactTests
             };
             var snapshot = world.Security with { Defense = [national], Disputes = [war], BufferRegions = closed ? ["LYD-01"] : null };
             var traffic = new MovementDay(scenario, snapshot, world.Countries.ToDictionary(c => c.Id), date, null, null);
-            FormationFront[][] requests = [[near], [other]];
+            var guard = near with { CountryId = "LYD", Principal = true };
+            var escort = other with { CountryId = "VES", Principal = true };
+            FormationFront[] buffer = [near, guard, other, escort];
+            ArraySegment<FormationFront>[] requests = [new(buffer, 0, 2), new(buffer, 2, 2)];
             field.ConcentrateSupport(requests, i => (war, war.Battles[i], i == 1 ? standing : null),
                 new Dictionary<string, DefenseState> { ["ARV"] = national }, traffic, null);
-            return requests.SelectMany(r => r).Select(f => f.BattleId).ToArray();
+            Assert.Equal(guard, requests[0][^1]);
+            Assert.Equal(escort, requests[1][^1]);
+            return requests.SelectMany(r => r).Where(f => f.CountryId == "ARV").Select(f => f.BattleId).ToArray();
         }
 
         Assert.Equal(["near"], Select(island, [unit]));

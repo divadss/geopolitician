@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
@@ -811,7 +812,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 defense.GetValueOrDefault(plan.State.SideA)?.Governance?.CanContinue != false &&
                 (plan.State.DomesticOpposition is not null || governments[plan.State.SideB].Institutions?.HasState != false &&
                     defense.GetValueOrDefault(plan.State.SideB)?.Governance?.CanContinue != false)).Select(item => (plan, item))).ToArray();
-            var requests = new FormationFront[jobs.Length][];
+            var requests = new ArraySegment<FormationFront>[jobs.Length];
             var regionalRosters = new ParticipationRequest[jobs.Length][];
             void Prepare(int index)
             {
@@ -853,7 +854,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var naval = item.Front.IncludesNavalEquipment || _field != null && _coastal.Contains(item.Battle.RegionId);
                 var effort = WarEffort.Pressure(plan.State);
                 double momentum = 0;
-                var entries = new FormationFront[participants.Length];
+                var entries = requests[index].AsSpan();
                 var count = 0;
                 foreach (var p in participants)
                 {
@@ -877,27 +878,43 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         Flank: p.Side, Principal: principal,
                         Retreat: (left ? -1 : 1) * momentum);
                 }
-                if (count != entries.Length) Array.Resize(ref entries, count);
-                requests[index] = entries;
+                requests[index] = requests[index][..count];
             }
-            // Read only the opening snapshot. Commit requests in dispute and battle
-            // order so competing assignments never depend on worker scheduling.
-            var requestWorkers = PlanningWorkers(jobs.Length, plans.Length, Environment.ProcessorCount);
-            if (requestWorkers > 1)
-                Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
-            else for (int i = 0; i < jobs.Length; i++) Prepare(i);
             var regionalLosses = _transport?.RegionalLosses(state);
             var planned = state with { Disputes = [.. plans.Select(plan => plan.State)], Defense = forces };
-            traffic = new(scenario, planned, governments, date, civil, regionalLosses);
-            _field?.ConcentrateSupport(requests, row =>
+            Dictionary<string, FormationFront[]> fronts;
+            // Each worker owns a disjoint slice. Consume the rows in battle order
+            // and keep only the national plans after returning the scratch space.
+            var room = jobs.Sum(job => ParticipationCalendar.RequestCapacity(job.item.Front));
+            var buffer = ArrayPool<FormationFront>.Shared.Rent(room);
+            try
             {
-                var (plan, item) = jobs[row];
-                var standing = item.Battle.LocalParties == null
-                    ? _disputes[plan.State.Id].Fronts.FirstOrDefault(f => f.RegionId == item.Battle.RegionId)?.Coalition
-                    : null;
-                return (plan.State, item.Battle, standing);
-            }, defense, traffic, _overseas);
-            var fronts = ReliefPlanning.Request(requests, defense, state, date);
+                var offset = 0;
+                for (var i = 0; i < jobs.Length; i++)
+                {
+                    var size = ParticipationCalendar.RequestCapacity(jobs[i].item.Front);
+                    requests[i] = new(buffer, offset, size);
+                    offset += size;
+                }
+                var requestWorkers = PlanningWorkers(jobs.Length, plans.Length, Environment.ProcessorCount);
+                if (requestWorkers > 1)
+                    Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
+                else for (int i = 0; i < jobs.Length; i++) Prepare(i);
+                traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+                _field?.ConcentrateSupport(requests, row =>
+                {
+                    var (plan, item) = jobs[row];
+                    var standing = item.Battle.LocalParties == null
+                        ? _disputes[plan.State.Id].Fronts.FirstOrDefault(f => f.RegionId == item.Battle.RegionId)?.Coalition
+                        : null;
+                    return (plan.State, item.Battle, standing);
+                }, defense, traffic, _overseas);
+                fronts = ReliefPlanning.Request(requests, defense, state, date);
+            }
+            finally
+            {
+                ArrayPool<FormationFront>.Shared.Return(buffer, clearArray: true);
+            }
             traffic.Fronts = fronts.Values.SelectMany(g => g).ToLookup(f => f.BattleId,
                 f => (f.CountryId, f.Flank, f.AidRequested));
             var staging = Preparations(planned, traffic);

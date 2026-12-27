@@ -312,10 +312,10 @@ public sealed partial class WorldIntegrationTests
         Assert.False(ReliefPlanning.Dispatch(request with { Condition = own with { Routes = 0 } }, 60, 10000));
         var ally = request with { CountryId = "B", Principal = false };
         var forces = new Dictionary<string, DefenseState> { ["B"] = new("B", 30000, 0, 15, 60) };
-        var response = ReliefPlanning.Request([[request, ally]], forces, new([], []), FieldDate);
+        var response = ReliefPlanning.Request([new[] { request, ally }], forces, new([], []), FieldDate);
         Assert.Equal(0, Assert.Single(response["A"]).AidRequested);
         Assert.InRange(Assert.Single(response["B"]).AidRequested, 1, 1050);
-        var paused = ReliefPlanning.Request([[request with { Reinforce = false }, ally with { Reinforce = false }]],
+        var paused = ReliefPlanning.Request([new[] { request with { Reinforce = false }, ally with { Reinforce = false } }],
             forces, new([], []), FieldDate);
         Assert.All(paused.Values, rows => Assert.Equal(0, Assert.Single(rows).AidRequested));
     }
@@ -330,7 +330,7 @@ public sealed partial class WorldIntegrationTests
             var lead = new FormationFront("battle", "region", "A", .1, false, true,
                 SuppliedLine() with { Report = report }, true, Contact: 20000, Retreat: .2);
             var ally = lead with { CountryId = "B", Principal = false };
-            var plans = ReliefPlanning.Request([[lead, ally]], forces, new([], []), FieldDate);
+            var plans = ReliefPlanning.Request([new[] { lead, ally }], forces, new([], []), FieldDate);
             return Assert.Single(plans["B"]).AidRequested;
         }
 
@@ -354,7 +354,7 @@ public sealed partial class WorldIntegrationTests
             ["C"] = new("C", 30000, 0, 15, 60)
         };
 
-        var plans = ReliefPlanning.Request([[lead, enemy], [], [later, ally]],
+        var plans = ReliefPlanning.Request([new[] { lead, enemy }, ArraySegment<FormationFront>.Empty, new[] { later, ally }],
             forces, new([], []), FieldDate);
 
         Assert.Equal(["A", "B", "C"], plans.Keys.ToArray());

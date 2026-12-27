@@ -13,7 +13,7 @@ internal static class ReliefPlanning
 
     // Only participants with an existing mandate may respond. Divide one shortfall
     // among eligible partners before their national budgets and regional cap apply.
-    internal static Dictionary<string, FormationFront[]> Request(FormationFront[][] requests,
+    internal static Dictionary<string, FormationFront[]> Request(ArraySegment<FormationFront>[] requests,
         IReadOnlyDictionary<string, DefenseState> forces, SecurityState security, DateOnly date)
     {
         // A wide coalition can submit tens of thousands of requests per day.
@@ -22,9 +22,9 @@ internal static class ReliefPlanning
         var sides = new Dictionary<(string, ConflictSide), List<(int Row, int Slot)>>();
         var remaining = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var row = 0; row < requests.Length; row++)
-            for (var slot = 0; slot < requests[row].Length; slot++)
+            for (var slot = 0; slot < requests[row].Count; slot++)
             {
-                ref readonly var front = ref requests[row][slot];
+                ref readonly var front = ref requests[row].AsSpan()[slot];
                 var key = (front.BattleId, front.Flank);
                 if (!sides.TryGetValue(key, out var positions)) sides[key] = positions = [];
                 positions.Add((row, slot));
@@ -57,7 +57,7 @@ internal static class ReliefPlanning
             is { ActivePersonnel: > 0, Governance.CanAuthorize: not false } or { ActivePersonnel: > 0, Governance: null };
         foreach (var group in sides.Values)
         {
-            ref readonly var first = ref requests[group[0].Row][group[0].Slot];
+            ref readonly var first = ref requests[group[0].Row].AsSpan()[group[0].Slot];
             if (first.Condition is not { } own || first.Limited || !first.Reinforce)
             {
                 foreach (var (row, slot) in group) Allocate(requests[row][slot]);
@@ -72,13 +72,13 @@ internal static class ReliefPlanning
             var pool = 0d;
             foreach (var (row, slot) in group)
             {
-                ref readonly var member = ref requests[row][slot];
+                ref readonly var member = ref requests[row].AsSpan()[slot];
                 principal |= member.Principal;
                 if (Ally(member)) pool += forces[member.CountryId].ActivePersonnel ?? 0;
             }
             foreach (var (row, slot) in group)
             {
-                ref readonly var f = ref requests[row][slot];
+                ref readonly var f = ref requests[row].AsSpan()[slot];
                 var pressure = Pressure(own, first.Contact, first.Retreat, Warning(f.CountryId, f.Opponent));
                 var request = principal && pool > 0 && pressure >= .28 && Ally(f)
                     ? (int)Math.Floor(Math.Min(.035, need / pool) * (forces[f.CountryId].ActivePersonnel ?? 0)) : 0;
