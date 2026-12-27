@@ -1035,9 +1035,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var allocated = ParticipationCalendar.Allocate(combatRequests.Select(p =>
                 defense.GetValueOrDefault(p.CountryId) is { Deployment: not null } f ?
                     p with { Commitment = ForcePlanning.Share(f, p.BattleId, p.Commitment, traffic) } : p), defense, landOnly: _field != null);
+        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
         if (_field != null && traffic != null)
         {
-            FieldOperations.PlanFreight(definition, allocated, defense, traffic);
+            FieldOperations.PlanFreight(definition, allocated, defense, traffic, inventory);
             _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
                 .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
         }
@@ -1045,7 +1046,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         // Freeze ordnance and participants before any front draws on shared supplies.
         // Workers write to their own slots. Effects are always applied in plan order.
         var engagements = plans.SelectMany(p => p.Battles).Where(b => b.Active && b.Reason != null).ToArray();
-        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>(StringComparer.Ordinal);
         var prepared = new PreparedBattle[engagements.Length];
         int contestedBattles = 0, participantsInCombat = 0;
         for (var index = 0; index < engagements.Length; index++)
@@ -1058,14 +1058,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 participantsInCombat += members.Length;
             }
         }
-        var equipmentCountries = prepared.SelectMany(item => item.Members).Select(m => m.CountryId).Distinct().ToArray();
+        var equipmentCountries = prepared.SelectMany(item => item.Members).Select(m => m.CountryId)
+            .Distinct().Where(id => !inventory.ContainsKey(id)).ToArray();
         var gearRows = new EquipmentInventoryEntry[equipmentCountries.Length][];
         void Equip(int i)
         {
             var country = equipmentCountries[i];
             var force = defense.GetValueOrDefault(country);
-            gearRows[i] = [.. EquipmentRoster.DetailedAt(definition, country, date, force),
-                .. EquipmentRoster.PurchasesAt(force, date)];
+            gearRows[i] = FieldOperations.WithPurchases(EquipmentRoster.DetailedAt(definition, country, date, force), force, date);
         }
         int inventoryWorkers = PlanningWorkers(equipmentCountries.Length, participantsInCombat, Environment.ProcessorCount);
         if (inventoryWorkers > 1)

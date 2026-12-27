@@ -161,6 +161,39 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void MarchingColumnsShareOnlyUnreservedEquipmentAndPurchasesKeepTheirCrews()
+    {
+        const string country = "USA";
+        var purchase = new EquipmentPurchase(Guid.Parse("b5b2af71-1b9e-4e8d-92fa-afe4486262e0"),
+            EquipmentType.MainBattleTanks, 100, 75, "US-AL", CrewSource.Unallocated, 4, 20, FieldDate.AddMonths(-1),
+            ProcurementStatus.Delivered, FieldDate.AddDays(-1));
+        var march = new ArmyFormation("column", "US-AL", MilitaryBranch.Land, 1000,
+            Movement: new("US-GA", FieldDate.AddDays(2), "move", MarchPurpose.Deployment),
+            Mission: new("front", "US-GA", false));
+        var hired = march with { Id = "crews", Personnel = 400, EquipmentPurchaseId = purchase.Id };
+        var force = new DefenseState(country, 2000, 0, 10, 85,
+            Composition: new([], [], 600, "", EvidenceStatus.Unknown, Formations: [march, hired]),
+            EquipmentPurchases: [purchase]);
+        var day = new MovementDay(Scenario, new([force], []), new Dictionary<string, CountryState>(), FieldDate, null, null)
+        {
+            Fronts = new[] { "front", "second" }.ToLookup(b => b, _ => (country, ConflictSide.A, 0))
+        };
+        var allocated = new[] { new BattleParticipation(country, ConflictSide.A, .75, 80, 80) }.ToLookup(_ => "second");
+        var inventory = new Dictionary<string, EquipmentInventoryEntry[]>();
+        FieldOperations.PlanFreight(Scenario.Security!, allocated, new Dictionary<string, DefenseState> { [country] = force },
+            day, inventory);
+        var purchased = Assert.Single(inventory[country], row => row.Purchased);
+        Assert.Equal(100, Assert.Single(purchased.Groups!).ReadyCount);
+        var expected = EquipmentRoster.DetailedAt(Scenario.Security!, country, FieldDate, force)
+            .Where(e => e.Category == EquipmentCategory.Tanks).SelectMany(e => e.Groups ?? [])
+            .GroupBy(g => (g.Type, g.TechPower)).Select(g => g.Sum(u => u.ReadyCount ?? u.Count) / 4).Sum();
+        var cargo = day.Freight[("front", country)];
+        Assert.True(expected > 0);
+        Assert.Equal(expected, cargo.Where(l => l.Category == EquipmentCategory.Tanks).Sum(l => l.Transit));
+        Assert.All(cargo, lot => Assert.Equal("column", lot.Formation));
+    }
+
+    [Fact]
     public void CohortsCombineReadyStockAndKeepTheFirstClaimAmongEqualGrades()
     {
         EquipmentInventoryEntry[] inventory =
