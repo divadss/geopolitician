@@ -69,7 +69,7 @@ internal static class CampaignCommand
             !fronts.Any(f => f.BattleId != old.Axis && f.Urgency >= .9 && f.AidRequested > 0 && date.DayNumber - old.From.DayNumber >= 10))
             return old;
         var resources = force.Sustainment;
-        var intel = (state.Intelligence?.FirstOrDefault(s => s.CountryId == id)?.Quality ?? 40) / 100d;
+        var intel = (IntelligenceCalendar.Service(state, id)?.Quality ?? 40) / 100d;
         var practice = resources?.Lessons ?? 0;
         var staff = Math.Clamp(.28 * intel + .34 * force.Readiness / 100 + .28 * (resources?.Officers ?? .7) + .1 * practice, .1, 1);
         var command = Math.Clamp(.5 * (resources?.Officers ?? .6) + .4 * force.Readiness / 100 +

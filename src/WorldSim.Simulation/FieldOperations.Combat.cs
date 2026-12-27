@@ -87,6 +87,24 @@ internal sealed partial class FieldOperations
 
     // Equipment shares are bounded by the country's already allocated commitments.
     // Use whole pieces and credit only formations physically at the battle or its support base.
+    internal static double FieldIntelligence(IntelligenceService? service, string opponent, DateOnly date)
+    {
+        if (service == null) return 0;
+        var best = 0;
+        foreach (var report in service.Reports)
+            if (report.Subject == opponent && date.DayNumber - report.On.DayNumber is >= 0 and <= 14 &&
+                (report.Concerned == service.CountryId || report.Treaty != null))
+                best = Math.Max(best, report.Confidence);
+        return best / 100d;
+    }
+
+    private static bool Participates(BattleParticipation[] side, string country)
+    {
+        foreach (var member in side)
+            if (member.CountryId == country) return true;
+        return false;
+    }
+
     private FieldForce Force(DisputeState war, BattleState battle, ConflictSide flank, FieldForce? old, BattleParticipation[] side,
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, SecurityState security, DateOnly date,
         double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground)
@@ -261,12 +279,10 @@ internal sealed partial class FieldOperations
                 Unit(cadreQuality + (1 - cadreQuality) * field.Training) * (.78 + .22 * field.Officers) : cadreQuality;
             instruction *= .7 + .3 * (force.Sustainment?.Capacity?.GroundTraining ?? 1);
             training += count * instruction * (.65 + .35 * staffing) * (1 - .45 * cadre) * Unit(member.Readiness / 100 * (1 - .4 * tired) * (1 - .4 * force.MobilizedPersonnel / Math.Max(1d, force.ActivePersonnel ?? count)));
-            var service = security.Intelligence?.FirstOrDefault(s => s.CountryId == id);
+            var service = IntelligenceCalendar.Service(security, id);
             var opponent = member.Side == ConflictSide.A ? battle.LocalParties?.SideB ?? war.SideB :
                 battle.LocalParties?.SideA ?? war.SideA;
-            var reports = service?.Reports.Where(r => r.On <= date && r.On >= date.AddDays(-14) &&
-                r.Subject == opponent && (r.Concerned == id || r.Treaty != null))
-                .Select(r => r.Confidence / 100d).DefaultIfEmpty().Max() ?? 0;
+            var reports = FieldIntelligence(service, opponent, date);
             var digital = Electronics(planes, member.Readiness, country?.Development?.Milestones.Length ?? 0);
             digitalSupport += count * Unit(digital);
             var capability = AirCapabilities.For(force, era, digital);
@@ -418,11 +434,15 @@ internal sealed partial class FieldOperations
         if (old != null && battle.ActiveDays > 10 && old.OffensiveDays > 2 && old.Stress > .35 &&
             report.Decision is "Artillery support" or "Mobile warfare" or "Light infantry") doctrine = report.Decision;
         var night = Unit(.08 + .10 * technology + .14 * optics + .16 * experience + .08 * recon);
-        var installations = scenario.Security?.AirDefenses?.Where(x => x.RegionId == battle.RegionId &&
-            side.Any(m => m.CountryId == x.CountryId)).ToArray();
         // Fixed installations and mobile systems protect this front together.
-        var interceptors = (installations?.Sum(x => x.Systems) ?? 0) + mobile;
-        var level = Math.Max(installations?.Select(x => x.Level).DefaultIfEmpty().Max() ?? 0, mobileLevel / Math.Max(1, mobile));
+        var interceptors = mobile;
+        var level = mobileLevel / Math.Max(1, mobile);
+        foreach (var site in scenario.Security?.AirDefenses ?? [])
+            if (site.RegionId == battle.RegionId && Participates(side, site.CountryId))
+            {
+                interceptors = checked(interceptors + site.Systems);
+                level = Math.Max(level, site.Level);
+            }
         // The raid is resolved after ground contact. Debit actual local engagements
         // once, on the next report, including an intervening ceasefire.
         var attempts = 0;
@@ -433,7 +453,7 @@ internal sealed partial class FieldOperations
                 var incident = record.Incident;
                 if (incident.On < battle.Line.On) break;
                 if (incident.DisputeId != war.Id || incident.RegionId != battle.RegionId || incident.On >= date ||
-                    side.Any(p => p.CountryId == incident.CountryId)) continue;
+                    Participates(side, incident.CountryId)) continue;
                 foreach (var engagement in record.AirRaid?.Engagements ?? [])
                     if (engagement.Source == InterceptionSource.AirDefense && engagement.RegionId == battle.RegionId)
                         attempts = checked(attempts + engagement.Attempts);

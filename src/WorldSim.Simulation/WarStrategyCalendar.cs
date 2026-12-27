@@ -133,7 +133,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
 
     private static double Quality(SecurityState state, string id, string enemy)
     {
-        var service = state.Intelligence?.FirstOrDefault(s => s.CountryId == id);
+        var service = IntelligenceCalendar.Service(state, id);
         return Points((service?.Quality ?? 40) + .2 * (service?.Reports.Where(r => r.Subject == enemy)
             .Select(r => r.Confidence).DefaultIfEmpty().Max() ?? 0));
     }

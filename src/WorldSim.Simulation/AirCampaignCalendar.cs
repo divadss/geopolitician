@@ -155,7 +155,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             Math.Min(stores, (old?.Stores ?? stores) + days * stores * support * industry * .045),
             Math.Min(magazines, (old?.AntiShip ?? magazines) + days * magazines * support * industry * .018),
             [.. (old?.Contacts ?? []).Where(c => AirCapabilities.Freshness(c, date) > .05)]);
-        var wing = new Wing(force, account, tech, state.Intelligence?.FirstOrDefault(s => s.CountryId == force.CountryId),
+        var wing = new Wing(force, account, tech, IntelligenceCalendar.Service(state, force.CountryId),
             Math.Max(1, planes))
         {
             OpeningInventory = national,

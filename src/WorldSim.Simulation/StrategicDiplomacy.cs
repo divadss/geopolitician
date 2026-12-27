@@ -30,7 +30,7 @@ internal static class StrategicDiplomacy
         var (issuer, recipient) = d.AttitudeA <= d.AttitudeB ? (a, b) : (b, a);
         if (StrategicReview.Last(issuer) is not { } policy || policy.Doctrine == "Isolation" && pressure < 76)
             return prior;
-        var intelligence = security.Intelligence?.FirstOrDefault(i => i.CountryId == issuer.Id)?.Quality ?? 40;
+        var intelligence = IntelligenceCalendar.Service(security, issuer.Id)?.Quality ?? 40;
         double Power(string id) => forces.GetValueOrDefault(id) is { } f ?
             (f.ActivePersonnel ?? 0) * (double)f.Readiness : 0;
         var odds = Estimate(Power(issuer.Id), Power(recipient.Id), intelligence, draw);

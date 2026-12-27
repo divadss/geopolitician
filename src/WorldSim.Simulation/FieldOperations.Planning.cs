@@ -138,7 +138,7 @@ internal sealed partial class FieldOperations
             return force;
 
         var cycle = CampaignCommand.Review(force, fronts, state, date, scenario.EventSeed, scenario.Security);
-        var service = state.Intelligence?.FirstOrDefault(s => s.CountryId == id);
+        var service = IntelligenceCalendar.Service(state, id);
         var roster = ArmyFormations.For(force.Composition);
         var local = new Dictionary<string, int>(StringComparer.Ordinal);
         bool air = false, sea = false;
