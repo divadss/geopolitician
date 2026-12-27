@@ -52,7 +52,7 @@ internal sealed class ConflictCharges
             var war = raid.Incident.DisputeId;
             yield return (war, actor, Share(actor, flight.Committed + (raid.Mission?.Escort ?? 0)), kind);
             if (raid.Mission?.Contact.Enemy is not { } target) continue;
-            var cover = flight.Engagements?.Where(e => e.Source == InterceptionSource.Fighters).Sum(e => e.Attempts) ?? 0;
+            var cover = AirBalance.InterceptorSorties(flight);
             if (cover > 0) yield return (war, target, Share(target, cover), kind);
         }
     }

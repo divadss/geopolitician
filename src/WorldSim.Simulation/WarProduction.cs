@@ -157,8 +157,9 @@ internal static class WarProduction
             var districts = AirBalance.Review(f, raids, date);
             var flights = 0;
             foreach (var raid in raids)
-                if (raid.Incident.CountryId == id)
-                    flights = checked(flights + (raid.AirRaid?.Committed ?? 0) + raid.Mission!.Escort);
+                flights = checked(flights + (raid.Incident.CountryId == id
+                    ? (raid.AirRaid?.Committed ?? 0) + raid.Mission!.Escort
+                    : AirBalance.InterceptorSorties(raid.AirRaid ?? raid.MissileFlight)));
             sorties += flights;
             var demand = new WarStocks(rounds.Total, engaged * .005, sorties * 1.4,
                 armour * .037 + sorties * .22 + engaged * .0006, armour * .21 + sorties * 3.8 + engaged * .002);

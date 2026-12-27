@@ -211,7 +211,8 @@ internal sealed partial class AirCampaignCalendar
         var response = cover == null ? 0 : (int)Math.Min(defender.Stock(date).Sorties,
             Math.Min(count, Math.Min(cover.Free, cover.Deck ? 4 : defender.Runway[cover.Region])));
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
-            (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1));
+            (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1) *
+            (defender.Force.Sustainment?.AirCoverage ?? 1));
         if (response > 0 && cover != null)
         {
             cover.Free -= response;
