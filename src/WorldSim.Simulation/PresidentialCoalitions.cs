@@ -18,7 +18,7 @@ internal sealed partial class PoliticalMonth
         if (incumbent == null || chamber.Seats.Count(p => p.Value > 0 && !PoliticalBallots.Vacant(p.Key)) < 3 ||
             parties.FirstOrDefault(p => p.Id == incumbent && p.Admitted) is not { } president) return null;
         var last = prior?.PresidentialPact;
-        var mandate = PoliticalBallots.Occupied(chamber) / 2 + 1;
+        var mandate = chamber.Majority();
         var recession = Math.Clamp(-(state.EconomyReport?.AnnualGrowth ?? 0), 0, .18);
         var pressure = Math.Clamp(.65 * power.Corruption + .35 * (100 - power.Approval) +
             150 * recession + Math.Min(18, power.CrisisMonths * 3), 0, 100);

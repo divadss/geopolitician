@@ -41,7 +41,8 @@ internal static partial class PoliticalBallots
             chamber.Seats.GetValueOrDefault(id) > 0).Distinct(StringComparer.Ordinal).ToArray();
         var count = eligible.Length;
         if (count == 0 || requiredLeader != null && !eligible.Contains(requiredLeader)) return CabinetOffer.Failed;
-        var total = Occupied(chamber);
+        var standard = chamber.Division(0);
+        var total = standard.Present;
         var negative = rule is InvestitureRule.NoInitialVote or InvestitureRule.NoMajorityAgainst;
         var conventional = rule == InvestitureRule.Convention;
         CabinetOffer Offer(string[] cabinet, ConfidenceAgreement? pact, int delay, int yes, int abstain = 0, int absent = 0)
@@ -49,7 +50,7 @@ internal static partial class PoliticalBallots
             var extra = rule == InvestitureRule.SecondBallot && yes < majority ? 2 : 0;
             return new(cabinet, pact, delay + extra, yes, abstain, yes < majority)
             {
-                Division = new(total, yes, abstain, absent),
+                Division = standard with { Yes = yes, Abstain = abstain, Absent = absent },
                 Rule = rule
             };
         }
@@ -199,7 +200,7 @@ internal static partial class PoliticalBallots
                             absent += leave;
                             abstentions += seats[i] - leave;
                         }
-                        var vote = new ConfidenceDivision(total, votes, abstentions, absent);
+                        var vote = standard with { Yes = votes, Abstain = abstentions, Absent = absent };
                         if (vote.Approves(rule, second: true))
                         {
                             var score = cost + tolerance + (12d + supplyRisk) * (majority - votes) / majority -

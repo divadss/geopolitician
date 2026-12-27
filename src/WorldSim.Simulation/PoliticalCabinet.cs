@@ -146,7 +146,7 @@ internal sealed partial class PoliticalMonth
                     if (seats > 0) yes += division[p.Id] = (int)Math.Round(fraction * seats);
                     upperYes += (int)Math.Round(fraction * (senate?.GetValueOrDefault(p.Id) ?? 0));
                 }
-                var total = council ? 100 : PoliticalBallots.Occupied(assembly!);
+                var total = council ? 100 : assembly!.VotingSize();
                 if (!council && system.Act?.ReservedParty is { } minority && assembly!.Seats.TryGetValue(minority, out var reserved))
                 {
                     yes -= division.GetValueOrDefault(minority);

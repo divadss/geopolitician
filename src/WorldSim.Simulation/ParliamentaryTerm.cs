@@ -23,7 +23,7 @@ internal sealed partial class PoliticalMonth
     {
         if (occupied == 0 || state.Institutions?.Government is not { Charter.Articles.EarlyVote: { } rule } order)
             return null;
-        var majority = occupied / 2 + 1;
+        var majority = chamber.StatutoryMajority ? chamber.Majority() : occupied / 2 + 1;
         var stall = order.Legislature?.StalledMonths ?? 0;
         var crisis = Math.Clamp(.12 * pact.Disputes + .08 * stall +
             (pact.Budget == "Provisional" ? .22 : 0) +
@@ -40,7 +40,7 @@ internal sealed partial class PoliticalMonth
         var yes = 0;
         var abstain = 0;
         var total = chamber.Seats.Values.Sum();
-        var absent = total;
+        var absent = occupied;
         // A seat bonus in a district election is not a loss of voter support.
         // Count list votes once across constituencies, including lost lists.
         Dictionary<string, long>? tally = null;
@@ -86,6 +86,7 @@ internal sealed partial class PoliticalMonth
                 abstain += seats;
         }
         // A sponsorship threshold keeps purely symbolic motions off the floor.
-        return 5 * yes < occupied ? null : new(date, rule, new(total, yes, abstain, absent));
+        return 5 * yes < occupied ? null : new(date, rule,
+            new(total, yes, abstain, absent) { Vacancies = total - occupied });
     }
 }

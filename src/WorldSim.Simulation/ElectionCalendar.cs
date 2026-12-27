@@ -11,6 +11,14 @@ internal static class ElectionCalendar
     public static CountryState Resume(CountryState country, DateOnly restored)
     {
         var next = AddYears(restored, 1);
+        if (country.Assembly is { Supplementary: { } by } pendingHouse && by.Due <= restored)
+            country = country with
+            {
+                Assembly = pendingHouse with
+                {
+                    Supplementary = by with { Due = restored.AddDays(Math.Min(30, DateOnly.MaxValue.DayNumber - restored.DayNumber)) }
+                }
+            };
         return country with
         {
             NextElection = country.NextElection <= restored ? next : country.NextElection,
@@ -198,6 +206,8 @@ internal static class ElectionCalendar
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
         if (ExtraordinaryCalendar.NeedsModelReview(reviewed, definition, date))
             reviewed = ExtraordinaryCalendar.ModelReview(reviewed, definition, date, events);
+        if (reviewed.Assembly?.Supplementary?.Due == date)
+            reviewed = ByElectionCalendar.Advance(reviewed, definition, date, events);
         // An outgoing president cannot install a ministry on the day the
         // new mandate begins. The incoming office submits a fresh nomination.
         var cabinet = reviewed.Assembly?.Pending is { } appointment && appointment.Date == date &&
@@ -346,7 +356,7 @@ internal static class ElectionCalendar
         }
 
         var seats = assembly.Seats.Values.Sum();
-        var votes = motion.SupportingParties.Sum(id => assembly.Seats.GetValueOrDefault(id));
+        var votes = motion.SupportingParties.Sum(id => AssemblyState.Vacant(id) ? 0 : assembly.Seats.GetValueOrDefault(id));
         var threshold = (int)(((long)seats * motion.SupportNumerator + motion.SupportDenominator - 1) / motion.SupportDenominator);
         var approved = votes >= threshold;
         var type = approved ? "early_election_called" : "early_election_motion_rejected";

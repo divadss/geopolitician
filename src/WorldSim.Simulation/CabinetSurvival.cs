@@ -189,7 +189,8 @@ internal static class CabinetSurvival
                 if (!Admitted(id, pact.Backs(id, proposal.Date))) return false;
         var required = rules?.Procedure.Investiture ?? InvestitureRule.Absolute;
         if (proposal.Division is not { } vote) return !required.RequiresVote();
-        if (vote.On != proposal.Date || vote.Votes.Total != PoliticalBallots.Occupied(seats) ||
+        var expected = seats.Division(0);
+        if (vote.On != proposal.Date || vote.Votes.Total != expected.Total || vote.Votes.Vacancies != expected.Vacancies ||
             vote.Votes.Yes > pledged + PoliticalBallots.IndependentSeats(definition.Assembly, seats)) return false;
         if (rules?.Procedure.Constructive == true && seats.ConfidenceLostOn > seats.Election && !seats.Caretaker)
             required = InvestitureRule.Absolute;
@@ -223,8 +224,7 @@ internal static class CabinetSurvival
                      house.Confidence is { AbstainOnly: true } agreement && agreement.Active(date) && agreement.Parties.Contains(p.Id)))
                 abstain += count;
         }
-        var total = PoliticalBallots.Occupied(house);
-        var division = new ConfidenceDivision(total, support, abstain);
+        var division = house.Division(support, abstain);
         if (!division.Approves(rule, second: true)) return null;
         var second = rule == InvestitureRule.SecondBallot && !division.Approves(rule);
         var delay = rules.Representation?.LeadershipVote == true ? 3 : 5 + Math.Min(12, 2 * members.Count);

@@ -121,8 +121,8 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         {
             if (country.Assembly is not { Pending: null, Provisional: false } assembly)
                 return "A sitting legislature could not approve the proposal.";
-            var seats = assembly.Seats.Values.Sum();
-            var support = parties.Sum(id => assembly.Seats.GetValueOrDefault(id));
+            var seats = assembly.VotingSize();
+            var support = parties.Sum(id => AssemblyState.Vacant(id) ? 0 : assembly.Seats.GetValueOrDefault(id));
             if (support <= seats / 2) return "The proposal failed to obtain a majority of the sitting chamber.";
             if (proposal.VetoOverrideShare is { } overrideShare && country.ExecutiveCycle is { Officeholder.PartyId: { } executive } &&
                 !parties.Contains(executive, StringComparer.Ordinal) && support < Math.Ceiling(seats * overrideShare))

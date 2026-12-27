@@ -24,6 +24,8 @@ export function reportText(text: string) {
   if (match) return 'Stěhování obyvatel · ' + match[2] + ' → ' + match[3] + ' · počet osob ' + decimal(match[1]!)
   match = /^([\d,]+) additional residents arrived along pooled migration routes\.$/.exec(text)
   if (match) return 'Počet nově příchozích obyvatel na souhrnných migračních trasách činí ' + decimal(match[1]!) + '.'
+  match = /^Voters filled (\d+) of (\d+) vacant seats\.$/.exec(text)
+  if (match) return 'V doplňovacích volbách se podařilo obsadit ' + match[1] + ' z celkového počtu ' + match[2] + ' volných míst.'
   match = /^(\d+) seats renewed · (.+)$/.exec(text)
   if (match) return 'Počet obnovených mandátů · ' + match[1] + ' · ' + t(match[2]!)
   match = /^(.+) · (\d+\/\d+) (seats|council support)$/.exec(text)

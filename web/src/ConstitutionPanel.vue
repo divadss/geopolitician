@@ -189,11 +189,12 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
             {{ t(early.approved ? 'Approved' : 'Rejected') }}
             <br>{{ t('Votes and threshold') }} {{ early.votes.yes }} / {{ early.required }}
             <template v-if="early.quorum">
-              <br>{{ t(early.votes.total - early.votes.absent < early.quorum ? 'Quorum not met' : 'Attendance') }}
-              {{ early.votes.total - early.votes.absent }} / {{ early.quorum }}
+              <br>{{ t(early.votes.total - early.votes.absent - (early.votes.vacancies ?? 0) < early.quorum ? 'Quorum not met' : 'Attendance') }}
+              {{ early.votes.total - early.votes.absent - (early.votes.vacancies ?? 0) }} / {{ early.quorum }}
             </template>
             <br>{{ t('Against') }} {{ early.votes.no }}
             <template v-if="early.votes.abstain"> · {{ t('Abstained') }} {{ early.votes.abstain }}</template>
+            <template v-if="early.votes.vacancies"> · {{ t('Vacant seats') }} {{ early.votes.vacancies }}</template>
             <template v-if="early.votes.absent"> · {{ t('Absent') }} {{ early.votes.absent }}</template>
           </dd>
         </div>
@@ -251,6 +252,7 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
             {{ translated(ballot.rule, law.investiture) }}<template v-if="ballot.secondBallot"> · {{ t('Second ballot') }}</template>
             <br>{{ t('For') }} {{ ballot.votes.yes }} · {{ t('Against') }} {{ ballot.votes.no }}
             <template v-if="ballot.votes.abstain"> · {{ t('Abstained') }} {{ ballot.votes.abstain }}</template>
+            <template v-if="ballot.votes.vacancies"> · {{ t('Vacant seats') }} {{ ballot.votes.vacancies }}</template>
             <template v-if="ballot.votes.absent"> · {{ t('Absent') }} {{ ballot.votes.absent }}</template>
           </dd>
         </div>

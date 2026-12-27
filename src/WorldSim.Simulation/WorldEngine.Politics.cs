@@ -242,7 +242,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         if (assembly?.Cabinet != state.Assembly?.Cabinet)
             cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];
-        var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
+        var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) >= assembly.Majority();
         var agreement = assembly?.OutgoingSince != null ? "Outgoing cabinet" :
             assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is { LeadershipChange: false } ? "Negotiations" :

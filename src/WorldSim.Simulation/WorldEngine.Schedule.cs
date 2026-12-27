@@ -111,6 +111,7 @@ public sealed partial class WorldEngine
                             Schedule(ParliamentaryCalendar.NextHeadOfStateTerm(offices, _scenario.Countries[i].ParliamentaryProfile));
                         Schedule(c.Assembly?.Pending?.Date);
                         Schedule(c.Assembly?.Formation?.Due);
+                        Schedule(c.Assembly?.Supplementary?.Due);
                         Schedule(c.Assembly?.Confidence?.EffectiveOn);
                         Schedule(c.Institutions?.Transition?.EffectiveOn);
                         if (c.Safety != null)

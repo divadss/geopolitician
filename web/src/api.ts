@@ -1158,6 +1158,8 @@ export interface Country extends Territory {
     caretaker: boolean
     outgoingSince?: string
     correctiveSeats?: number
+    supplementary?: { due: string; districtSeats: number; listSeats: number }
+    lastSupplementary?: { on: string; unfilled: number; gains: { party: string; seats: number }[] }
     nonresident?: { registered: number; votes: number; seats: number; reserved: number; byTurnout: boolean }
     confidenceLostOn: string | null
     provisional: boolean

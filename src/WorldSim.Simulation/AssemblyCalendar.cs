@@ -10,18 +10,20 @@ internal static class AssemblyCalendar
     {
         if (definition == null || definition.ConvenesOn > date) return null;
         var opening = definition.Opening;
-        return definition.Caucuses is { } caucuses && caucuses.Since <= date
-            ? new(opening.Date, caucuses.Seats, caucuses.Cabinet)
+        AssemblyState chamber = definition.Caucuses is { } caucuses && caucuses.Since <= date
+            ? new(opening.Date, caucuses.Seats, caucuses.Cabinet) { StatutoryMajority = definition.StatutoryMajority }
             : new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence)
             {
+                StatutoryMajority = definition.StatutoryMajority,
                 CorrectiveSeats = definition.Map?.Mixed is { } mixed
                     ? opening.Size - (mixed.PreviousSize ?? mixed.Total) : 0
             };
+        return ByElectionCalendar.Opening(chamber, definition, date);
     }
 
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
         state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||
-        state.Assembly?.Formation?.Due == date ||
+        state.Assembly?.Formation?.Due == date || state.Assembly?.Supplementary?.Due == date ||
         (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
 
     internal static bool ConventionDue(CountryState state, CountryDefinition definition, DateOnly date) =>
@@ -63,6 +65,15 @@ internal static class AssemblyCalendar
                 existing.Election == profile.Opening.Date && existing.Seats.Values.Sum() == profile.Opening.Size &&
                 profile.Opening.Size > (mixed.PreviousSize ?? mixed.Total))
                 existing = existing with { CorrectiveSeats = profile.Opening.Size - (mixed.PreviousSize ?? mixed.Total) };
+            if (state.Institutions?.Government?.NewConstitution != true)
+            {
+                if (profile.StatutoryMajority && !existing.StatutoryMajority)
+                    existing = existing with { StatutoryMajority = true };
+                if (existing.Election == profile.Opening.Date && existing.LastSupplementary == null &&
+                    existing.Supplementary == null && profile.Map?.National is { Repeat.Opening: not null } tier &&
+                    state.Politics is { Power.CharterAdopted: null } life && tier.Applies(life.System, existing.OrdinarySize(life.System.Act)))
+                    existing = ByElectionCalendar.Opening(existing, profile, date, state.NextElection);
+            }
             return !existing.Caretaker && existing.Premier == null && existing.Pending == null &&
                 existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
                 existing.Election == profile.Opening.Date &&
@@ -100,7 +111,11 @@ internal static class AssemblyCalendar
                 }
             }
         }
-        return new(cycle.LastElection, seats, cabinet) { Nonresident = nonresident };
+        return new(cycle.LastElection, seats, cabinet)
+        {
+            Nonresident = nonresident,
+            StatutoryMajority = profile.StatutoryMajority
+        };
     }
 
     public static CountryState Elect(CountryState state, CountryDefinition definition, DateOnly poll, string? causeId,
@@ -127,6 +142,7 @@ internal static class AssemblyCalendar
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber)
         {
             Nonresident = nonresident,
+            StatutoryMajority = profile.StatutoryMajority && state.Institutions?.Government?.NewConstitution != true,
             OutgoingSince = state.Assembly?.OutgoingSince,
             CorrectiveSeats = profile.Map?.Mixed is { } mixed && ballots.Count > 0 &&
                 ballots[0].Tier is SeatTier.NationalList or SeatTier.RegionalList
@@ -139,7 +155,7 @@ internal static class AssemblyCalendar
             assembly = PremierCalendar.Concurrent(state, assembly, poll, "general_election");
         else if (law.FormsGovernment && !provisional && (winner != null || state.Politics != null))
         {
-            var majority = PoliticalBallots.Occupied(assembly) / 2 + 1;
+            var majority = assembly.Majority();
             if (state.Politics is { } politics)
             {
                 var rules = state.Institutions?.Government?.Charter ?? definition.Charter;
@@ -212,6 +228,7 @@ internal static class AssemblyCalendar
             provisional ? "Provisional legislative result" : law.FormsGovernment ? "General election" : "Legislative election",
             explanation, causeId, winner));
 
+        if (!provisional) assembly = ByElectionCalendar.AfterPoll(state, profile, assembly, ballots, poll);
         return state with { Assembly = assembly, LegislativeWinner = provisional ? null : winner };
     }
 

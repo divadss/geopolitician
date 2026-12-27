@@ -50,7 +50,7 @@ internal static class CaretakerMandate
         var votes = 0;
         foreach (var member in agreement.Parties.Distinct(StringComparer.Ordinal))
             votes += chamber.Seats.GetValueOrDefault(member);
-        return votes > PoliticalBallots.Occupied(chamber) / 2;
+        return votes >= chamber.Majority();
     }
 
     internal static bool CanVote(AssemblyState? seats, DateOnly on, string bill) =>
@@ -69,7 +69,7 @@ internal static class CaretakerMandate
             p.Id != country.Institutions?.Government?.SuppressedParty)
             .OrderByDescending(p => seats.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
         if (eligible.Length == 0) return null;
-        var majority = PoliticalBallots.Occupied(seats) / 2 + 1;
+        var majority = seats.Majority();
         var proposal = PoliticalBallots.Negotiate(previous with { Parties = parties }, seats,
             [.. eligible.Select(p => p.Id)], majority, charter.Procedure.Investiture, independents);
         if (!proposal.Supported(majority, charter)) return null;

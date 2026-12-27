@@ -2691,6 +2691,26 @@ test('names the shared district without assigning its seats twice', async ({ pag
   await expectNoDataSources(details)
 })
 
+test('keeps the legal majority while district seats await a supplementary election', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  for (const [id, free, width] of [['RUS', '9', 360], ['UKR', '4', 320]]) {
+    await page.getByLabel('Explore country').selectOption(id)
+    const chamber = page.locator('details.assembly').filter({ hasText: 'Next supplementary election' })
+    await expect(chamber.locator('summary')).toBeVisible()
+    if (!await chamber.evaluate(node => node.open)) await chamber.locator('summary').click()
+    await expect(chamber).toContainText('450 seats · 226 for a majority')
+    await expect(chamber.locator('div').filter({ has: page.getByText('District seats to fill', { exact: true }) }).locator('dd')).toHaveText(free)
+    await expect(chamber.getByRole('row').filter({ hasText: 'Vacant seats' }).getByRole('cell')).toHaveText(free)
+    await expect(chamber.getByText('Last supplementary election')).toHaveCount(0)
+    await page.setViewportSize({ width, height: 800 })
+    await expect.poll(() => chamber.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
+    await expectNoDataSources(chamber)
+    await page.setViewportSize({ width: 1280, height: 800 })
+  }
+})
+
 test('shows confidence support separately from government seats', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')

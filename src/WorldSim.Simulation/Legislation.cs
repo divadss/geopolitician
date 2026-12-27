@@ -69,7 +69,7 @@ internal static class Legislation
         }
         if (law.Introduced?.AddMonths(6) > date) return state;
         var majority = assembly?.Cabinet is not { Count: > 0 } coalition ||
-            coalition.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
+            coalition.Sum(id => assembly.Seats.GetValueOrDefault(id)) >= assembly.Majority();
         var bargain = law.Proposal != "Family and budget agreement" ||
             assembly?.Cabinet is { Count: >= 2 } && debt < .8 && law.FamilySupport == 0 && law.DeficitLimit == null;
         var approved = bargain && funded && support >= (law.Referenda ? 50 : 46) && power.Stability >= 35 &&
