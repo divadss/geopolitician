@@ -87,7 +87,7 @@ internal static class PremierCalendar
                 Pending = null
             },
             NextElection = jointly ? due : ordinary,
-            ElectionCycle = jointly && c.ElectionCycle != null ? c.ElectionCycle with { EarlyElectionCalledOn = date } : c.ElectionCycle
+            ElectionCycle = jointly && c.ElectionCycle != null ? c.ElectionCycle.Call(date, c.NextElection, c.Institutions?.Government?.Charter) : c.ElectionCycle
         };
     }
 

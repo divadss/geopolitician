@@ -14,10 +14,12 @@ internal static class ElectionCalendar
         return country with
         {
             NextElection = country.NextElection <= restored ? next : country.NextElection,
-            ElectionCycle = country.ElectionCycle is { } cycle ? cycle with { EarlyElectionCalledOn = null } : null,
+            ElectionCycle = country.ElectionCycle is { } cycle ? cycle with { EarlyElectionCalledOn = null, OrdinaryPoll = null } : null,
             ExecutiveCycle = country.ExecutiveCycle is { } executive && executive.NextElection <= restored
                 ? executive with { NextElection = next, PendingTransition = null, Runoff = null, Delegation = null } : country.ExecutiveCycle,
-            Assembly = country.Assembly is { Pending: { } pending } assembly && pending.Date <= restored
+            Assembly = country.Assembly is { Formation: { } round } negotiating && round.Due <= restored
+                ? negotiating with { Formation = round with { Due = restored.AddDays(Math.Min(1, DateOnly.MaxValue.DayNumber - restored.DayNumber)) } } :
+                country.Assembly is { Pending: { } pending } assembly && pending.Date <= restored
                 ? assembly with { Pending = null } :
                 country.Assembly is { Nomination: { } poll } elected && poll.Due <= restored
                     ? elected with
@@ -144,7 +146,7 @@ internal static class ElectionCalendar
     private static CountryState RestoreNextPoll(CountryState state, ElectionLaw law, DateOnly date)
     {
         // Upgrade legacy projections while leaving elections already held in the saved timeline intact.
-        return state.ElectionCycle is { EarlyElectionCalledOn: null } cycle &&
+        return state.ElectionCycle is { EarlyElectionCalledOn: null, OrdinaryPoll: null } cycle &&
             RecordedProjection(law, cycle, date) is { } observed && observed > date &&
             state.NextElection == ProjectRegularPoll(law, cycle, date)
             ? state with { NextElection = observed } : state;
@@ -157,7 +159,8 @@ internal static class ElectionCalendar
             if (order.Suspended) return AssemblyCalendar.ConventionDue(country, definition, date);
             if (order.NewConstitution) return date != DateOnly.MaxValue &&
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date ||
-                    date == country.Assembly?.Premier?.Due || date == country.ElectionCycle?.ReviewOn);
+                    date == country.Assembly?.Premier?.Due || date == country.ElectionCycle?.ReviewOn ||
+                    date == country.Assembly?.Formation?.Due);
         }
         if (date == country.Assembly?.Nomination?.Due || date == country.Assembly?.Premier?.Due || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
@@ -195,7 +198,11 @@ internal static class ElectionCalendar
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
         if (ExtraordinaryCalendar.NeedsModelReview(reviewed, definition, date))
             reviewed = ExtraordinaryCalendar.ModelReview(reviewed, definition, date, events);
-        var cabinet = AssemblyCalendar.Appoint(reviewed, definition, date, events);
+        var cabinet = reviewed.NextElection == date && reviewed.Assembly?.Pending?.Date == date
+            ? reviewed with { Assembly = reviewed.Assembly with { Pending = null } }
+            : AssemblyCalendar.Appoint(reviewed, definition, date, events);
+        if (cabinet.Assembly?.Formation?.Due == date)
+            cabinet = CabinetFormation.Advance(cabinet, definition, date, seed, events);
         AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
         var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true
             ? cabinet : AdvanceLegislature(cabinet, definition, date, events,
@@ -226,7 +233,7 @@ internal static class ElectionCalendar
                 if (cycle.EarlyElectionCalledOn is null || regularPoll <= next)
                 {
                     next = regularPoll < date ? date : regularPoll;
-                    cycle = cycle with { EarlyElectionCalledOn = null };
+                    cycle = cycle with { EarlyElectionCalledOn = null, OrdinaryPoll = null };
                 }
             }
             reformId = EventId(date, "election_law_changed", definition.Id);
@@ -242,7 +249,11 @@ internal static class ElectionCalendar
             definition.Assembly?.EarlyElectionMotions?.FirstOrDefault(motion => motion.VoteOn == date) is { } motion &&
             VoteOnEarlyElection(state, definition, law, cycle, motion, events))
         {
-            return state with { ElectionCycle = cycle with { EarlyElectionCalledOn = date }, NextElection = motion.PollOn };
+            return state with
+            {
+                ElectionCycle = cycle.Call(date, state.NextElection, state.Institutions?.Government?.Charter ?? definition.Charter),
+                NextElection = motion.PollOn
+            };
         }
 
         if (date != next || next == DateOnly.MaxValue) return state;
@@ -258,7 +269,7 @@ internal static class ElectionCalendar
                 events?.Add(new(EventId(date, "legislature_replaced", definition.Id), "legislature_replaced", date,
                     definition.Id, null, "Replacement legislature elected", "An election ended the suspension.",
                     EventId(suspension, "legislature_suspended", definition.Id)));
-            cycle = new(date, term?.TermYears ?? cycle.TermYears, ReviewOn: review ? date.AddDays(7) : null);
+            cycle = ElectionCycle.Renew(cycle, date, term?.TermYears ?? cycle.TermYears, review);
         }
         state = state with
         {
@@ -338,7 +349,8 @@ internal static class ElectionCalendar
     }
 
     private static DateOnly Project(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn) =>
-        RecordedProjection(law, cycle, knownOn) ?? ProjectRegularPoll(law, cycle, knownOn);
+        cycle.OrdinaryPoll > knownOn ? cycle.OrdinaryPoll.Value :
+            RecordedProjection(law, cycle, knownOn) ?? ProjectRegularPoll(law, cycle, knownOn);
 
     private static DateOnly? RecordedProjection(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn) =>
         law.ObservedFollowingPolls is not null && law.Amendments?.Any(change => change.EffectiveDate <= knownOn &&

@@ -253,6 +253,15 @@ internal static partial class PoliticalBallots
         {
             var continuing = !caretaker && prior?.Count == members;
             for (int i = 0; continuing && i < members; i++) continuing &= incumbent[active[i]];
+            // A named formateur can negotiate portfolios in parallel.
+            // There is no contest over who leads the cabinet. A distant or
+            // exceptionally wide coalition may still miss its legal deadline.
+            if (requiredLeader != null)
+            {
+                var focused = 4 + 2 * members + .26 * cost + (outside ? 4 : 0) +
+                    Math.Min(8, disputes * 2) + 6 * obstruction + Math.Min(6, fragmentation);
+                return Math.Max(5, (int)Math.Round(focused * (continuing ? .76 : 1)));
+            }
             var delay = 4 + 5 * members + burden + 1.15 * cost + (outside ? 7 : 0) +
                 Math.Min(24, disputes * 4) + 10 * obstruction;
             // Contested leadership, previous failed pacts and fragmentation

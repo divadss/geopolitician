@@ -17,6 +17,7 @@ export const dissolution: Record<string, string> = {
   Fixed: 'Fixed parliamentary term', FailedConfidence: 'Only after loss of confidence',
   Discretionary: 'At the discretion of the head of state',
   CabinetAdvice: 'On the advice of the government',
+  FailedFormation: 'After failed government formation',
 }
 export const earlyVote: Record<string, string> = {
   Cast: 'Majority of votes cast, one third of members present',

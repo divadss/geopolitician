@@ -221,6 +221,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 "The cabinet lost a confidence vote.", assembly?.Pending?.CauseId));
             if (assembly?.Pending is { } appointment)
                 assembly = assembly with { Pending = appointment with { CauseId = failure } };
+            else if (assembly?.Formation is { } round)
+                assembly = assembly with { Formation = round with { CauseId = failure } };
         }
         if (callEarly && assembly != null && charter?.Confidence == true)
             assembly = CaretakerMandate.Continue(assembly, date);
@@ -282,7 +284,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             Institutions = institutions,
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
-            ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
+            ElectionCycle = callEarly ? state.ElectionCycle!.Call(date, state.NextElection, charter) : state.ElectionCycle,
             NextElection = callEarly ? LegislativeConsent.ElectionDate(date, charter) : state.NextElection
         };
         if (Charter.Council)

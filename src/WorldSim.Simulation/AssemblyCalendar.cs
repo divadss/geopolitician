@@ -21,6 +21,7 @@ internal static class AssemblyCalendar
 
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
         state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||
+        state.Assembly?.Formation?.Due == date ||
         (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
 
     internal static bool ConventionDue(CountryState state, CountryDefinition definition, DateOnly date) =>
@@ -110,6 +111,7 @@ internal static class AssemblyCalendar
         var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true,
             legislativeSupport: legislativeSupport);
         var available = seats.Where(pair => pair.Value > 0 && !PoliticalBallots.Vacant(pair.Key) &&
+                pair.Key != state.Institutions?.Government?.SuppressedParty &&
                 profile.Parties.GetValueOrDefault(pair.Key)?.Unaffiliated == false)
             .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToArray();
         ElectionCandidate Candidate(string id)
@@ -140,8 +142,10 @@ internal static class AssemblyCalendar
             if (state.Politics is { } politics)
             {
                 var rules = state.Institutions?.Government?.Charter ?? definition.Charter;
+                var rounds = rules?.Articles?.Formation;
+                var first = CabinetFormation.FirstNominee(rounds, politics, available, state.Institutions?.Government?.SuppressedParty);
                 var proposal = PoliticalBallots.Negotiate(politics, assembly, available, majority,
-                    rules?.Procedure.Investiture ?? InvestitureRule.Absolute, PoliticalBallots.IndependentSeats(profile, assembly));
+                    rules?.Procedure.Investiture ?? InvestitureRule.Absolute, PoliticalBallots.IndependentSeats(profile, assembly), first);
                 var takesOffice = poll.AddDays(Math.Min(proposal.Delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
                 var supported = proposal.Supported(majority, rules);
                 var confidence = proposal.Confidence is { } deal ? deal with { EffectiveOn = takesOffice } : null;
@@ -151,6 +155,8 @@ internal static class AssemblyCalendar
                         Pending = new(takesOffice, proposal.Cabinet, Candidate(proposal.Cabinet[0]), confidence)
                         { Negotiated = true, Division = proposal.Ballot(takesOffice) }
                     }
+                    : rounds != null
+                    ? CabinetFormation.Begin(assembly, rounds, poll, ElectionCalendar.EventId(poll, "general_election", definition.Id), true)
                     : assembly with
                     {
                         Pending = CaretakerMandate.Appointment(takesOffice),
@@ -216,6 +222,8 @@ internal static class AssemblyCalendar
                     Caretaker = true
                 }
             };
+            if (state.Institutions?.Government?.Charter?.Articles?.Formation is { } rounds)
+                return interim with { Assembly = CabinetFormation.FailedAppointment(interim.Assembly!, rounds, date, id, appointment) };
             return PremierCalendar.FailedNomination(interim, definition, date, events, id, appointment.Nominee.PartyId);
         }
 
@@ -244,6 +252,7 @@ internal static class AssemblyCalendar
             {
                 Cabinet = appointment.Parties,
                 Pending = null,
+                Formation = appointment.Caretaker ? assembly.Formation : null,
                 Confidence = appointment.Confidence,
                 Investiture = appointment.Division,
                 Caretaker = appointment.Caretaker,

@@ -10,6 +10,7 @@ internal sealed record CommitteeView(LeadershipBasis Basis, int Seats, int Refor
 internal sealed record PresidencyView(int Members, double Consensus, DateOnly ChairSince, int? RotationMonths,
     string[] Affiliations);
 internal sealed record MandateView(string Conflict, string Opponent, DeploymentConsent Consent);
+internal sealed record FormationView(int Rejections, DateOnly? FirstRejection, DateOnly Due);
 internal sealed record PremierView(int FormationDays, PremierStage? Stage, DateOnly? Due, string? First, string? Second);
 internal sealed record JointBallotView(int Terms, bool ConfidenceDissolves, string[] Nominees, LinkedResult? Result);
 internal sealed record HeadTerm(int Years, int? Limit, DateOnly? Next, bool Acting, int Round = 0, int Votes = 0)
@@ -137,6 +138,8 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
     public PremierView? Premier { get; init; }
     public InvestitureResult? Investiture { get; init; }
     public EarlyElectionVote? EarlyVote { get; init; }
+    public FormationView? Formation { get; init; }
+    public DateOnly? OrdinaryPoll { get; init; }
     public LegislativeCrisis? Legislature { get; init; }
     public EmergencyDeclaration? Emergency { get; init; }
     public CharterDecision? Ratification { get; init; }
@@ -186,6 +189,11 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
                 !summary.Suspended && rule.Confidence ? recorded : null,
             EarlyVote = c.Assembly?.EarlyVote is { } vote && vote.On <= world.Date &&
                 !summary.Suspended && rule.Articles?.EarlyVote != null ? vote : null,
+            Formation = !summary.Suspended && g?.Level != RegimeState.Closed && rule.Articles?.Formation != null &&
+                c.Assembly is { Caretaker: true, Provisional: false, Formation: { } round } && round.Due >= world.Date
+                ? new(round.Rejections, round.FirstRejection, round.Due) : null,
+            OrdinaryPoll = !summary.Suspended && rule.Articles?.Limits?.RetainCalendar == true &&
+                c.ElectionCycle?.OrdinaryPoll > world.Date ? c.ElectionCycle.OrdinaryPoll : null,
             Legislature = chamber,
             Emergency = g?.Emergency,
             Ratification = g?.LastRatification,

@@ -110,8 +110,10 @@ internal static class CharterDraft
             model == ExecutiveModel.Presidential ? effectiveChecks > 65 ? AssentRule.ThreeFifths : AssentRule.TwoThirds :
             model == ExecutiveModel.Dual ? AssentRule.Majority :
             effectiveChecks > 65 && head == HeadSelection.Parliament ? AssentRule.Judicial : AssentRule.Formal;
-        var dissolution = !parliamentary ? DissolutionRule.Fixed : replace || effectiveChecks > 58 ?
-            DissolutionRule.FailedConfidence : DissolutionRule.Discretionary;
+        var formation = parliamentary && previous?.Executive == model ? previous.Articles?.Formation : null;
+        var dissolution = !parliamentary ? DissolutionRule.Fixed :
+            formation != null && previous?.Articles?.Dissolution is { } retained ? retained :
+            replace || effectiveChecks > 58 ? DissolutionRule.FailedConfidence : DissolutionRule.Discretionary;
         // Preserve guarantees for communities even if the new presidency
         // is single-member. A collective term may begin only with a new vote.
         var sharing = previous?.Sharing;
@@ -135,6 +137,11 @@ internal static class CharterDraft
                     effectiveChecks > 62 ? WarApproval.Prior : effectiveChecks < 25 ? WarApproval.Executive : WarApproval.Review)
             {
                 Investiture = investiture,
+                Formation = formation,
+                DissolutionInterval = formation == null ? null : previous?.Articles?.DissolutionInterval,
+                Limits = parliamentary && previous?.Executive == model && previous.Head == head ?
+                    previous.Articles?.Limits : null,
+                ElectionDays = parliamentary ? previous?.Articles?.ElectionDays : null,
                 EarlyVote = !parliamentary ? null : previous?.Articles?.EarlyVote ??
                     (effectiveChecks > 55 && draw("parliamentary dissolution vote") < .22
                         ? effectiveChecks > 75 ? EarlyVoteRule.TwoThirds : EarlyVoteRule.ThreeFifths

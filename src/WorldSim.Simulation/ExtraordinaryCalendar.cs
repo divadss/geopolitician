@@ -40,7 +40,7 @@ internal static class ExtraordinaryCalendar
         return state with
         {
             NextElection = poll,
-            ElectionCycle = state.ElectionCycle! with { EarlyElectionCalledOn = date },
+            ElectionCycle = state.ElectionCycle!.Call(date, state.NextElection, state.Institutions?.Government?.Charter ?? definition.Charter),
             Assembly = assembly with
             {
                 Confidence = null,

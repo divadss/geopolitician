@@ -32,20 +32,43 @@ internal static class LegislativeConsent
         return on.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - on.DayNumber));
     }
 
-    private static bool Open(CountryState c, DateOnly on)
+    private static bool Open(CountryState c, DateOnly on, bool chamberVote = false, bool formation = false)
     {
         var g = c.Institutions?.Government;
         if (c.Institutions?.HasState == false || g is { Suspended: true } or { Level: RegimeState.Closed } ||
             g?.Emergency?.Applies(on) == true ||
             c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||
             c.Assembly is not { Constituent: false, Provisional: false, Pending: null, Premier: null, Nomination: null } chamber ||
-            ElectionDate(on, g?.Charter) >= c.NextElection) return false;
+            !formation && chamber.Formation != null || ElectionDate(on, g?.Charter) >= c.NextElection) return false;
         if (g?.Charter == null) return true;
         var procedure = g.Charter.Procedure;
+        if (chamberVote) return true;
         if (procedure.Dissolution == DissolutionRule.Fixed) return false;
-        // A regular election alone does not count as a previous dissolution.
-        return g.Legislature?.Dissolved is not { } last ||
-            (chamber.Election >= last ? chamber.Election : last) <= on.AddMonths(-procedure.DissolutionInterval);
+        var last = c.ElectionCycle.LastDissolution ?? g.Legislature?.Dissolved;
+        var early = c.ElectionCycle.LastEarlyPoll;
+        if (procedure.Limits is { } limits)
+        {
+            if (limits.OncePerYear && last?.Year == on.Year ||
+                limits.FirstMonths > 0 && !formation && chamber.Election != early &&
+                chamber.Election > on.AddMonths(-limits.FirstMonths)) return false;
+            if (limits.LastMonths > 0)
+            {
+                // A scheduled handover still belongs to the outgoing term.
+                var expires = g.Presidency?.Next ?? g.Indirect?.Next;
+                if (expires == null && !g.NewConstitution && c.ExecutiveCycle is { } office)
+                    expires = office.PendingTransition?.Inauguration ?? office.NextElection;
+                if (expires is { } end && end != DateOnly.MaxValue && end >= on &&
+                    end.AddMonths(-limits.LastMonths) <= on &&
+                    !(limits.Overlap && c.NextElection.AddMonths(-limits.LastMonths) <= end)) return false;
+            }
+        }
+        // A later regular election must not restart an old dissolution ban.
+        // Old saves only recorded the decision, not its polling date.
+        if (formation && procedure.Formation?.OverrideInterval == true) return true;
+        var since = last > early || early == null ? last : early;
+        if (last != null && early == null && chamber.Election >= last &&
+            chamber.Election.DayNumber - last.Value.DayNumber <= 180) since = chamber.Election;
+        return since == null || since <= on.AddMonths(-procedure.DissolutionInterval);
     }
 
     internal static bool MayDissolve(CountryState c, DateOnly on, bool failed, bool emergency = false,
@@ -54,16 +77,21 @@ internal static class LegislativeConsent
         if (emergency || c.Assembly?.EarlyVote?.On == on || !Open(c, on)) return false;
         return c.Institutions?.Government?.Charter?.Procedure.Dissolution switch
         {
+            DissolutionRule.FailedFormation => false,
             DissolutionRule.FailedConfidence => failed,
             DissolutionRule.CabinetAdvice => cabinet || failed,
             _ => true
         };
     }
 
+    internal static bool AfterRejections(CountryState c, DateOnly on, FormationLaw law) =>
+        c.Assembly is { Caretaker: true, Formation: not null } &&
+        c.Institutions?.Government?.Charter?.Articles?.Formation == law && Open(c, on, formation: true);
+
     internal static bool MayVoteOnTerm(CountryState c, DateOnly on) =>
         c.Institutions?.Government?.Charter?.Articles?.EarlyVote != null &&
         c.Assembly is { Caretaker: false } chamber &&
-        (chamber.EarlyVote == null || chamber.EarlyVote.On <= on.AddMonths(-3)) && Open(c, on);
+        (chamber.EarlyVote == null || chamber.EarlyVote.On <= on.AddMonths(-3)) && Open(c, on, chamberVote: true);
 
     internal static bool CanReplace(ConstitutionalRules? rules, bool majority, bool tolerated) =>
         majority || tolerated && rules?.Procedure.Constructive != true;
@@ -124,7 +152,7 @@ internal static class LegislativeConsent
         var stalled = last?.StalledMonths ?? 0;
         var rejection = rejected ? date : last?.LastRejection;
         var recent = rejection >= date.AddMonths(-2);
-        var deadlock = budget > 0 || veto || !enacted && (pending && chamber.ConfidenceLostOn != null ||
+        var deadlock = budget > 0 || veto || !enacted && (pending && (chamber.ConfidenceLostOn != null || chamber.Formation != null) ||
             divided && recent && (rejected || stalled > 0));
         stalled = deadlock ? stalled + 1 : Math.Max(0, stalled - (enacted ? 3 : 1));
         var dispute = budget > 0 ? "Appropriations" : veto ? "Veto" : stalled > 0 ?

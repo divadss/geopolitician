@@ -6,7 +6,7 @@ namespace WorldSim.Core;
 public enum AssentRule { Formal, Return, Majority, ThreeFifths, TwoThirds, Absolute, Judicial }
 
 [JsonConverter(typeof(JsonStringEnumConverter<DissolutionRule>))]
-public enum DissolutionRule { Fixed, FailedConfidence, Discretionary, CabinetAdvice }
+public enum DissolutionRule { Fixed, FailedConfidence, Discretionary, CabinetAdvice, FailedFormation }
 
 // The power of a chamber to end its term exists independently of
 // the circumstances under which the executive may call a new election.
@@ -39,6 +39,36 @@ public sealed record EarlyElectionVote(DateOnly On, EarlyVoteRule Rule, Confiden
 [JsonConverter(typeof(JsonStringEnumConverter<WarApproval>))]
 public enum WarApproval { Executive, Review, Prior, Council }
 
+// Separation of constitutional minima and the usual time between
+// nominations lets a parliament try a new majority before any deadline.
+public sealed record FormationLaw(int Attempts, int IntervalDays, bool Ranked = false,
+    int MinimumDays = 0, int MinimumMonths = 0, bool Mandatory = false,
+    bool IndependentCaretaker = false, int OrdinaryWindow = 0, bool OverrideInterval = false)
+{
+    internal void Validate(string id)
+    {
+        if (Attempts is < 1 or > 12 || IntervalDays is < 1 or > 120 || MinimumDays is < 0 or > 366 ||
+            MinimumMonths is < 0 or > 12 || MinimumDays != 0 && MinimumMonths != 0 ||
+            OrdinaryWindow is < 0 or > 12 || OverrideInterval && !Mandatory)
+            throw new InvalidDataException($"Invalid government formation timetable in {id}.");
+    }
+}
+
+public sealed record FormationRound(DateOnly Due, DateOnly? FirstRejection, int Rejections,
+    IReadOnlyList<string> Tries, string? CauseId);
+
+// These limits bind the office dissolving parliament. They need not
+// prevent the chamber itself from voting to shorten its mandate.
+public sealed record DissolutionLimits(int FirstMonths = 0, int LastMonths = 0,
+    bool Overlap = false, bool RetainCalendar = false, bool OncePerYear = false)
+{
+    internal void Validate(string id)
+    {
+        if (FirstMonths is < 0 or > 24 || LastMonths is < 0 or > 24 || Overlap && LastMonths == 0)
+            throw new InvalidDataException($"Invalid dissolution limits in {id}.");
+    }
+}
+
 // Unspecified articles use the conventional defaults for this executive.
 // Constitutional amendments change individual articles without restarting terms.
 public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRule? Dissolution = null,
@@ -57,8 +87,16 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ElectionDays { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DissolutionLimits? Limits { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FormationLaw? Formation { get; init; }
+
     internal void Validate(string id)
     {
+        Limits?.Validate(id);
+        Formation?.Validate(id);
         if (Investiture is { } rule && !Enum.IsDefined(rule) ||
             EarlyVote is { } early && !Enum.IsDefined(early) || ElectionDays is < 1 or > 180 ||
             Assent is { } veto && !Enum.IsDefined(veto) ||
@@ -82,6 +120,12 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
     public EarlyVoteRule? EarlyVote { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ElectionDays { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DissolutionLimits? Limits { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FormationLaw? Formation { get; init; }
 
     public static ConstitutionalProcedure For(ConstitutionalRules rules)
     {
@@ -107,6 +151,8 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
         {
             EarlyVote = overrides?.EarlyVote,
             ElectionDays = overrides?.ElectionDays,
+            Limits = overrides?.Limits,
+            Formation = overrides?.Formation,
             Investiture = overrides?.Investiture ?? (overrides?.NegativeConfidence == true
                 ? InvestitureRule.NoMajorityAgainst : InvestitureRule.Absolute)
         };
