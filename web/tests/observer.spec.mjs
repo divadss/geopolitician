@@ -2663,6 +2663,34 @@ test('keeps district and list votes distinct on a narrow regional panel', async 
   await expectNoDataSources(table)
 })
 
+test('names the shared district without assigning its seats twice', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=KR-50/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const state = snapshot.countries.find(c => c.id === 'KOR')
+    const region = state.regions.find(r => r.id === 'KR-50')
+    region.ballot = {
+      eligible: 48000, turnout: 30000, districtRegion: 'KR-44',
+      allocation: 'One vote elects local candidates and counts towards party seats nationally.',
+      groups: [{ affiliation: 'Independent', votes: 30000, seats: null }],
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByLabel('Explore country').selectOption('KOR')
+  await page.getByLabel('Explore region').selectOption('KR-50')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const details = page.locator('details.assembly').filter({ hasText: 'Regional ballots' })
+  await expect(details.getByText('District seats counted with')).toBeVisible()
+  await expect(details).toContainText('South Chungcheong')
+  await expect(details.getByRole('row', { name: /Independent 30.000 —/ })).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 800 })
+  await expect.poll(() => details.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
+  await expectNoDataSources(details)
+})
+
 test('shows confidence support separately from government seats', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')

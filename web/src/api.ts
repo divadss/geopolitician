@@ -817,7 +817,7 @@ export interface Region extends Territory {
   accounts: MonthlyAccounts | null
   publicServices: RegionalPublicServices | null
   preferences: PoliticalPreferences | null
-  ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; listVotes?: number; listSeats?: number; seats: number | null }[] } | null
+  ballot: { eligible: number; turnout: number; allocation: string; districtRegion?: string; groups: { affiliation: string; votes: number; listVotes?: number; listSeats?: number; seats: number | null }[] } | null
   stapleCoverage: number | null
   inFoodMarket?: boolean
   localFood?: FoodAccounts

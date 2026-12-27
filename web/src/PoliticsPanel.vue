@@ -18,6 +18,10 @@ defineEmits<{ cause: [id: string] }>()
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const twoVotes = computed(() => props.region?.ballot?.groups.some(g => g.listVotes != null))
+const districtRegion = computed(() => {
+  const id = props.region?.ballot?.districtRegion
+  return id ? props.country.regions.find(region => region.id === id) : undefined
+})
 const reforms = computed(() => {
   const local = props.region && props.profile.regionalContracts?.[props.region.id]
   return [
@@ -67,6 +71,7 @@ const preferenceGroups = computed(() => {
       <p class="comparison-note">{{ t(region.ballot.allocation) }}</p>
       <dl>
         <div><dt>Eligible voters</dt><dd>{{ numbers.format(region.ballot.eligible) }}</dd></div>
+        <div v-if="districtRegion"><dt>{{ t('District seats counted with') }}</dt><dd>{{ localRegion(districtRegion) }}</dd></div>
         <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
       </dl>
       <table aria-label="Regional vote totals" class="regional-results">
