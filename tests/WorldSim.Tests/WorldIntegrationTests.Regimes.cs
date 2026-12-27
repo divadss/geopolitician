@@ -268,8 +268,12 @@ public sealed partial class WorldIntegrationTests
                 if (history.Previous is { } previous) Assert.True(previous < history.Latest);
                 if (history.Earlier is { } earlier) Assert.True(earlier < history.Previous);
             }
-            var (years, changes) = RegimeLegacy.Before2000(country.Id);
+            var (years, shifts, closing) = RegimeLegacy.Before2000(country.Id);
+            var changes = System.Numerics.BitOperations.PopCount(shifts);
             Assert.InRange(years + changes, 0, 20);
+            Assert.True(shifts < 1u << RegimeContinuity.Horizon);
+            Assert.True(System.Numerics.BitOperations.TrailingZeroCount(shifts) >= years);
+            if (closing is null) Assert.Equal(0, years + changes);
         }
     }
 

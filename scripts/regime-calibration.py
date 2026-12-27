@@ -25,23 +25,29 @@ def legacy(rows):
         years = 0
         while years < 20 and series.get(1998 - years) == series[1999]:
             years += 1
-        changes = sum(series[y] != series[y - 1] for y in series if y - 1 in series)
-        groups[years, changes].append(code)
+        shifts = sum(1 << (1999 - year) for year in range(1980, 2000)
+                     if year in series and year - 1 in series and series[year] != series[year - 1])
+        groups[years, shifts, series[1999]].append(code)
     lines = []
-    for key, codes in sorted(groups.items()):
+    for (years, shifts, level), codes in sorted(groups.items()):
+        closing = ("Closed", "Restricted", "Electoral", "Liberal")[level]
+        key = f"({years}, 0x{shifts:05X}u, {closing})"
         for start in range(0, len(codes), 7):
             cases = " or ".join(json.dumps(code) for code in codes[start:start + 7])
             lines.append(f"        {cases} => {key},")
-    return """namespace WorldSim.Simulation;
+    return """using static WorldSim.Core.RegimeState;
 
-// V-Dem v16 via OWID, 1979–1999 only. Completed years of continuity
-// and category changes within the preceding twenty observed intervals.
+namespace WorldSim.Simulation;
+
+// V-Dem v16 via OWID, 1979–1999 only. Bit 0 records a change between
+// 1998 and 1999. Bit 19 compares 1979 to 1980. Gaps never imply turnover.
 internal static class RegimeLegacy
 {
-    internal static (int Years, int Changes) Before2000(string id) => id switch
+    internal const int StartYear = 2000;
+    internal static (int Years, uint Shifts, string? ClosingLevel) Before2000(string id) => id switch
     {
 """ + "\n".join(lines) + """
-        _ => (0, 0)
+        _ => default
     };
 }
 """
@@ -208,7 +214,74 @@ def show_recurrence(path, prior, observed, audits, panel_size):
                 print(seed, *data)
 
 
-def read_series(paths, panel_size):
+def check_levels(seed, series, panel_size):
+    """Match the December panel to the independent ledger, including directions."""
+    previous = None
+    moves = Counter()
+    changed, crossed = set(), set()
+    for row in series:
+        levels = row.get("levels", {})
+        if (len(levels) != panel_size or previous is not None and levels.keys() != previous.keys() or
+                any(type(level) is not int or level not in range(4) for level in levels.values())):
+            raise ValueError(f"Inconsistent annual panel for {seed} in {row['year']}")
+        if previous is not None:
+            for code, now in levels.items():
+                was = previous[code]
+                if was == now:
+                    continue
+                moves[was, now] += 1
+                changed.add(code)
+                if was // 2 != now // 2:
+                    crossed.add(code)
+        expected = {
+            "changes": sum(moves.values()), "countries": len(changed), "crossingCountries": len(crossed),
+            "openings": sum(n for (a, b), n in moves.items() if a < b),
+            "closures": sum(n for (a, b), n in moves.items() if a > b),
+            "democratizations": sum(n for (a, b), n in moves.items() if a < 2 <= b),
+            "autocratizations": sum(n for (a, b), n in moves.items() if b < 2 <= a),
+        }
+        matrix = {f"{a}-{b}": n for (a, b), n in moves.items()}
+        if (row["institutions"]["transitions"] != matrix or
+                any(row.get(k) != n for k, n in expected.items())):
+            raise ValueError(f"Unmatched annual transitions for {seed} in {row['year']}")
+        previous = levels
+
+
+def turnover(levels):
+    """Exposure by starting level and time since a recorded change, 2001–25."""
+    counts = defaultdict(Counter)
+    for code, series in levels.items():
+        for year in range(2001, 2026):
+            if year not in series or year - 1 not in series:
+                raise ValueError(f"Missing observation for {code} in {year}")
+            was, now = series[year - 1], series[year]
+            shifts = [year - 1 - y for y in range(year - 20, year)
+                      if y in series and y - 1 in series and series[y] != series[y - 1]]
+            age = min(shifts, default=20)
+            group = "first" if age == 0 else "1-5" if age <= 5 else "6-9" if age <= 9 else "10+"
+            counts[was, "all"][now] += 1
+            counts[was, group][now] += 1
+    return counts
+
+
+def show_turnover(prior, observed, audits, reference):
+    panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
+    print("sample from age years closed restricted electoral liberal changesPer100CountryYears")
+
+    def show(label, levels):
+        for (start, group), numbers in sorted(turnover(levels).items()):
+            total = sum(numbers.values())
+            rate = 100 * (total - numbers[start]) / total
+            print(label, start, group, total, *(numbers[to] for to in range(4)), round(rate, 2))
+
+    before = {code: prior.get(code, {}) for code in panel}
+    show("reference", {code: before[code] | observed[code] for code in panel})
+    for seed, series in read_series(audits, len(panel), yearly=True):
+        if series[0].get("levels", {}).keys() != panel:
+            raise ValueError(f"December observations required for {seed}. Rerun regime-audit with the current simulator.")
+        show(seed, {code: before[code] | {row["year"]: row["levels"][code] for row in series[:26]}
+                    for code in panel})
+def read_series(paths, panel_size, yearly=False):
     """Keep 2026+ for diagnostics, never score those years against 2000–2025."""
     seen = set()
     for path in paths:
@@ -240,7 +313,12 @@ def read_series(paths, panel_size):
                     raise ValueError(f"Incomplete institutional audit for {seed} in {r['year']}")
                 if observations["ballots"].get("revolution", 0) != sum(observations["afterThreeYears"].values()) + observations["pending"]:
                     raise ValueError(f"Unmatched revolution for {seed} in {r['year']}")
-            yield seed, series[25], series[-1]
+            if any("levels" in row for row in series):
+                check_levels(seed, series, panel_size)
+            if yearly:
+                yield seed, series
+            else:
+                yield seed, series[25], series[-1]
 
 
 def summaries(paths, reference):
@@ -297,6 +375,7 @@ def main():
     parser.add_argument("audits", type=Path, nargs="*")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
+    parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
     args = parser.parse_args()
     prior, observed = defaultdict(dict), defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
@@ -320,6 +399,8 @@ def main():
         print(path)
     if args.audits:
         summarize(args.audits, reference, attempts)
+    if args.turnover:
+        show_turnover(prior, observed, args.audits, reference)
     if args.recurrence:
         show_recurrence(args.coups, prior, observed, args.audits, len(reference.splitlines()) - 1)
 

@@ -23,6 +23,39 @@ class RegimeAudit(unittest.TestCase):
         self.file.write_text("\n".join(map(json.dumps, self.series)), encoding="utf-8")
         return list(audit.read_series([self.file] * copies, 170))
 
+    def test_regime_window_keeps_exact_years_and_does_not_depend_on_future_observations(self):
+        observations = {1979: 2, 1980: 1, 1983: 0, 1996: 0, 1997: 1, 1998: 1, 1999: 2}
+        source = audit.legacy({"AAA": observations, "BBB": {1992: 1}})
+        self.assertIn('"AAA" => (0, 0x80005u, Electoral)', source)
+        self.assertNotIn('"BBB"', source)
+        self.assertEqual(source, audit.legacy({"AAA": observations | {2000: 0, 2010: 1}}))
+        self.assertIn('"AAA" => (2, 0x00000u, Closed)', audit.legacy({"AAA": {1997: 0, 1998: 0, 1999: 0}}))
+
+    def test_annual_changes_and_age_use_the_previous_year_only(self):
+        observations = {y: 1 for y in range(1998, 2027)}
+        observations.update({1999: 2, 2001: 2, 2002: 3, 2026: 3})
+        counts = audit.turnover({"AAA": observations})
+        self.assertEqual(counts[1, "first"][2], 1)
+        self.assertEqual(counts[2, "first"][3], 1)
+        self.assertEqual(sum(sum(row.values()) for (start, age), row in counts.items() if age == "all"), 25)
+        self.assertEqual(counts[1, "10+"][3], 0)
+        del observations[2011]
+        with self.assertRaisesRegex(ValueError, "Missing observation"):
+            audit.turnover({"AAA": observations})
+
+    def test_annual_levels_must_match_each_direction_and_affected_country(self):
+        first = {"year": 2000, "levels": {"AAA": 0, "BBB": 3}, "changes": 0, "countries": 0, "openings": 0,
+                 "closures": 0, "democratizations": 0, "autocratizations": 0, "crossingCountries": 0,
+                 "institutions": {"transitions": {}}}
+        second = first | {"year": 2001, "levels": {"AAA": 2, "BBB": 3}, "changes": 1, "countries": 1, "openings": 1,
+                          "democratizations": 1, "crossingCountries": 1, "institutions": {"transitions": {"0-2": 1}}}
+        audit.check_levels(7, [first, second], 2)
+        for levels in ({"AAA": 2}, {"CCC": 2, "BBB": 3}, {"AAA": -1, "BBB": 3}, {"AAA": 1, "BBB": 3}):
+            with self.assertRaisesRegex(ValueError, "annual"):
+                audit.check_levels(7, [first, second | {"levels": levels}], 2)
+        with self.assertRaisesRegex(ValueError, "annual"):
+            audit.check_levels(7, [first, second | {"crossingCountries": 0}], 2)
+
     def test_historical_totals_are_frozen_in_2025(self):
         [(seed, historical, last)] = self.read()
         self.assertEqual((seed, historical["changes"], last["year"]), (71, 25, 2026))

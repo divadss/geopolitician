@@ -71,8 +71,8 @@ internal static class MilitaryIntervention
         if (g.LastCoup is not { } last || last > date) return 0;
         var elapsed = date.DayNumber - last.DayNumber;
         var remaining = Math.Max(0, 1 - elapsed / (365.2425 * years));
-        if (remaining <= 0 || g.Suspended || g.Military || g.Since <= last) return remaining;
-        var tenure = Math.Clamp((date.DayNumber - g.Since.DayNumber) / 730.485, 0, 1);
+        if (remaining <= 0 || RegimeContinuity.CivilianControl(g, date) is not { } civilian) return remaining;
+        var tenure = Math.Clamp((date.DayNumber - civilian.DayNumber) / 730.485, 0, 1);
         var acceptance = Math.Clamp((Math.Min(g.ArmyLoyalty, g.SecurityLoyalty) - 30) / 50, 0, 1);
         return remaining * (1 - .75 * tenure * acceptance);
     }

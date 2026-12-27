@@ -28,7 +28,7 @@ Starší uložené hry bez údajů o vládě je získají při první měsíčn�
 
 ## Historické podklady a hranice srovnání
 
-- [V-Dem v16 přes Our World in Data](https://ourworldindata.org/grapher/political-regime), ukazatel 1210053, verze 17. 3. 2026. Kategorie vycházejí z Regimes of the World podle Lührmann, Tannenberga a Lindberga. Pro vlastní simulaci se z řady berou jen roky 1979–1999. Počítají se souvislé roky v poslední kategorii a počet změn v pozorovaných dvojicích let. Chybějící minulost nepřidává bonus za stabilitu.
+- [V-Dem v16 přes Our World in Data](https://ourworldindata.org/grapher/political-regime), ukazatel 1210053, verze 17. 3. 2026. Kategorie vycházejí z Regimes of the World podle Lührmann, Tannenberga a Lindberga. Pro vlastní simulaci se z řady berou jen roky 1979–1999. Počítají se souvislé roky v poslední kategorii a jednotlivé změny v pozorovaných dvojicích let. Pokud se poslední kategorie liší od počátečního stavu scénáře, její trvání se na novou kategorii nepřenese. Chybějící minulost nepřidává bonus za stabilitu.
 - [Powell a Thyne, Global Instances of Coups](https://doi.org/10.1177/0022343310397436), [vydání z 29. 8. 2026](https://jonathanmpowell.com/coups/), [tabulka událostí](https://github.com/datasets/coups/blob/main/data/coups.csv). Pro roky 1982–1999 lze se státy na počáteční mapě spojit 117 ze 118 záznamů. Zásah z roku 1986 v samostatném Jižním Jemenu nepřechází na sjednocený Jemen. V 57 zemích se z těchto záznamů vybírá datum posledního úspěšného převratu a až tři poslední pokusy včetně potlačených. Vliv každého pokusu slábne samostatně osmnáct let. Stejnou paměť aktualizují nová selhání i převzetí moci. Jen úspěšný převrat může posílit vliv důstojnické sítě ve vládě a vyvolat odezvu v sousedních státech. Výchozí záznam nevytvoří novou událost. Srovnávací řada obsahuje i jiné převraty uvnitř státu než čistě vojenské. Autoři vyžadují u úspěšného převratu sedm dní u moci. Hra sleduje převzetí moci v měsíční uzávěrce.
 - [Kontrolní tabulka](regime-benchmark.csv) zahrnuje 170 zemí s plnou řadou 2000–2025 a srovnatelnou počáteční kategorií. Černá Hora a Jižní Súdán na úvodní mapě patří k předchůdcům, Kosovo a Východní Timor mají zvláštní správu. U ostatních chybějících zemí se hodnoty nedopočítávají. Hra při běhu kontrolní tabulku nepoužívá.
 - Převraty a délky mimořádných správ se počítají ve všech zemích, včetně nově vzniklých. Roční změny se porovnávají mezi 1. prosincem jednoho roku a 1. prosincem dalšího roku. Změna o dvě kategorie je jediný přechod. Přechod mezi demokracií a autokracií je podmnožinou těchto změn. Změny, které se během roku zcela vrátí, jsou zachyceny jen v měsíčních událostech.
@@ -85,6 +85,21 @@ Výchozí vojenský stav musí respektovat institucionální působnost. Příto
 - [Special Mobile Force na Mauriciu spadala pod policejní velení](https://2009-2017.state.gov/j/drl/rls/hrrpt/2000/af/857.htm). Jako v ostatních zemích s tímto uspořádáním se civilní složka neúčastní pravidelné vojenské mobilizace. [Dobový přehled](https://edu.ametsoc.org/DS-Ocean/factbook-2000/geos/mp.html) do policie zahrnuje i pobřežní stráž.
 
 Tato vymezení jsou vstupní data v `opening-calibration-2000.json`. Pozdější historické založení nebo rozpuštění armády se nevynucuje.
+
+### Jak dlouho vydrží politické uspořádání
+
+U každé vlády se ukládá poslední roční kategorie a dvacet příznaků změny. Při prvním přezkumu v novém roce se započítá jen rozdíl mezi dvěma po sobě jdoucími konci roku. Výměna kabinetu při stejné úrovni práv ani krátký výkyv uvnitř roku další změnu nepřidá. Po dvaceti letech každý jednotlivý záznam zaniká. Mezera mezi záznamy se nepovažuje za změnu. Starší uložené hry přebírají jen doložitelné roky původní řady. Nové státy začínají s prázdnou řadou.
+
+Délka trvání posiluje odolnost institucí. Nedávná změna zvyšuje pravděpodobnost dalšího sporu o reformy a tento vliv slábne během osmi let. Nová kategorie začíná s nulovou délkou trvání i v prvním roce simulace. Mírné rozšíření či oslabení práv samo o sobě neruší dosavadní civilní dohled nad ozbrojenými složkami.
+
+Přepínač `--turnover` v `scripts/regime-calibration.py` vyhodnocuje všech 4 250 ročních intervalů na pevném panelu 170 zemí. Přechody počítá samostatně z prosincových pozorování po zemích. Kontroluje shodu s počty obou směrů změn a s počtem zemí včetně návratů k dřívějšímu režimu. Při řazení intervalů do skupin se používají pouze změny z dřívějších let. Poslední skupina zahrnuje i případy bez doložené dřívější změny.
+
+| Výchozí úroveň práv | Roků v panelu 2001–2025 | Změny kategorie | Roční četnost | První rok po změně | Po nejméně deseti letech nebo bez záznamu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Volební autokracie | 1 415 | 88 | 6,22 % | 22,73 % | 3,63 % |
+| Volební demokracie | 1 237 | 73 | 5,90 % | 13,75 % | 3,75 % |
+
+Ve stejné řadě přešlo 29 liberálních demokracií do kategorie volební demokracie a 20 přechodů proběhlo opačným směrem. Proto se zvlášť posuzuje i oslabování kontrolních institucí při zachování voleb. Měsíční míry zahájení programu, jeho délka a vliv předchozích změn jsou parametry simulace. Skutečná kategorie se může změnit i jiným způsobem.
 
 ### Vliv dřívějších převratů
 
