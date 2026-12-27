@@ -54,7 +54,9 @@ internal static partial class RegimeCalendar
             Liberal => Math.Clamp(index, 81, 94),
             _ => index
         };
-        var (years, changes) = RegimeLegacy.Before2000(country.Id);
+        var (years, shifts, previous) = RegimeLegacy.Before2000(country.Id);
+        if (previous != level) years = 0;
+        var changes = System.Numerics.BitOperations.PopCount(shifts);
         var history = CoupHistory.Opening(country.Id);
         var strength = .38 * a.ExecutiveChecks + .28 * a.CivilianControl + .19 * a.CivilLiberties +
             15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
@@ -63,6 +65,7 @@ internal static partial class RegimeCalendar
         {
             PriorYears = years,
             PriorChanges = changes,
+            Window = new(shifts, previous ?? level),
             LastCoup = history.Takeover,
             InterventionAttempts = history.Attempts,
             Charter = country.Charter,
@@ -89,7 +92,7 @@ internal static partial class RegimeCalendar
         var months = target == g.Candidate ? g.CandidateMonths + 1 : 1;
         if (months < 4 || date.DayNumber - g.Since.DayNumber < 180)
             return g with { Candidate = target, CandidateMonths = months };
-        return g with { Level = target, Since = date, Candidate = null, CandidateMonths = 0 };
+        return g with { Level = target, Since = date, PriorYears = 0, Candidate = null, CandidateMonths = 0 };
     }
 
     internal static CountryState Review(CountryDefinition def, CountryState c, PoliticalSignals signals,
@@ -162,6 +165,8 @@ internal static partial class RegimeCalendar
             if (g.FoundingApproval != null && (g.Authority != Interim || g.Since.AddYears(2) <= date))
                 g = g with { FoundingApproval = null };
             var first = country.Institutions!.Government == null;
+            if (!first && (g.Window == null || date.Year != g.Reviewed.Year))
+                g = RegimeContinuity.Advance(g, country.Id, date);
             // Upgrade old opening snapshots without undoing an intervening revolution.
             if (!first && g.Charter == null && !g.NewConstitution && def.Charter is { } openingCharter)
                 g = g with
@@ -273,7 +278,12 @@ internal static partial class RegimeCalendar
             var authority = g.Authority;
             if (authority is Liberal or Electoral or Restricted && g.Level is Liberal or Electoral or Restricted)
                 authority = g.Level;
-            g = g with { Authority = authority };
+            g = g with
+            {
+                Authority = authority,
+                PriorYears = g.Since == original.Since ? g.PriorYears : 0,
+                CivilianSince = RegimeContinuity.CivilianControl(g, date)
+            };
             var changed = original.Authority != authority || replaced || charter == date;
             var pillar = changed ? authority switch
             {
@@ -445,11 +455,10 @@ internal static partial class RegimeCalendar
                 Math.Min(18, 2 * power.CrisisMonths) + 22 * input.Occupied + Math.Min(8, input.Funding * 12));
             var officer = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers");
             var police = power.Blocs.FirstOrDefault(b => b.Name == "Security services");
-            var age = Math.Clamp((date.DayNumber - g.Since.DayNumber) / 7300d +
-                (g.Since.Year == 2000 ? g.PriorYears / 20d : 0), 0, 1);
+            var age = RegimeContinuity.Maturity(g, date);
             var legacy = 15 * MilitaryIntervention.Legacy(g, date, 10);
             var resilience = Move(g.Resilience, .32 * a.ExecutiveChecks + .31 * a.CivilianControl +
-                .22 * (country.Society?.Administration ?? 50) + 15 * age - legacy - 2 * g.PriorChanges * Math.Clamp((2020 - date.Year) / 20d, 0, 1), .025);
+                .22 * (country.Society?.Administration ?? 50) + 15 * age - legacy - 2 * g.PriorChanges, .025);
             var army = Move(g.ArmyLoyalty, 16 + .34 * (officer?.Loyalty ?? power.Loyalty) +
                 .38 * a.CivilianControl + .18 * power.Legitimacy - .47 * strain - 12 * fiscal - 22 * input.Defection, .16);
             var security = Move(g.SecurityLoyalty, 22 + .48 * (police?.Loyalty ?? power.Loyalty) +
@@ -750,7 +759,7 @@ internal static partial class RegimeCalendar
                 if (!internalSecurity && (risk <= 0 || Draw("putsch") >= risk)) return;
                 var defeated = !internalSecurity && Draw("security headquarters") >=
                     SecurityIntervention.Success(g, input, strain, parameters.CoupSuccess);
-                g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
+                g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date, InterventionOrigin.Security) };
                 if (defeated)
                 {
                     g = g with { Cooldown = MilitaryIntervention.AfterDefeat, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
@@ -766,15 +775,27 @@ internal static partial class RegimeCalendar
             }
             var capture = country.Politics?.Direction is { } direction ? direction.Pressure * direction.Capture : 0;
             var chance = MilitaryIntervention.Attempt(g, input, date, strain, priorRisk, capture, parameters.CoupRisk);
-            if (!internalVictory && Draw("putsch") >= chance) return;
-
+            var attempt = internalVictory ? InterventionOrigin.Command :
+                chance.Total > 0 ? chance.Select(Draw("putsch")) : null;
+            if (attempt is not { } origin) return;
+            var dissidents = origin == InterventionOrigin.Dissidents;
             var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
             var access = MilitaryIntervention.Access(def, input, date);
-            var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access);
-            g = g with { Cooldown = MilitaryIntervention.AfterDefeat, InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
+            var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access, dissidents);
+            g = g with
+            {
+                Cooldown = MilitaryIntervention.AfterDefeat,
+                InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date, origin)
+            };
             if (!internalVictory && Draw("garrison") >= success)
             {
-                g = g with { ArmyLoyalty = Clamp(g.ArmyLoyalty + 12), OfficerAmbition = Clamp(g.OfficerAmbition - 10) };
+                // Suppression strengthens the winning command. Defeating
+                // a smaller faction need not remove senior commanders.
+                g = g with
+                {
+                    ArmyLoyalty = Clamp(g.ArmyLoyalty + (dissidents ? 6 : 12)),
+                    OfficerAmbition = Clamp(g.OfficerAmbition - (dissidents ? 3 : 10))
+                };
                 Shift(-2, -3, -2, 4);
                 Record("Coup attempt defeated", "failed_coup");
                 return;
@@ -951,13 +972,30 @@ internal static partial class RegimeCalendar
                     return;
                 }
                 // Recently changed, competitive systems are most exposed to counter-reforms.
-                var contested = 1 + .14 * Math.Min(3, g.PriorChanges) * Math.Clamp((2020 - date.Year) / 20d, 0, 1)
-                    + (g.Since.Year > 2000 && g.Since >= date.AddYears(-6) ? .48 : 0);
-                var open = parameters.ReformRisk * (g.Level == Closed ? .0013 : g.Level == Restricted ? .0055 * contested : .0018) *
+                var contested = RegimeContinuity.Contested(g, date);
+                var openingRate = g.Level switch
+                {
+                    Closed => .0013,
+                    Restricted => .0048 * contested,
+                    Electoral => .00125,
+                    _ => 0
+                };
+                var open = parameters.ReformRisk * openingRate *
                     (.32 + power.ReformPressure / 60 + g.Protest / 55 + .35 * input.Contagion);
                 var leader = country.Politics!.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(country));
                 var dominance = leader?.Support ?? 0;
-                var erosion = parameters.ReformRisk * (g.Level == Electoral ? .0064 * contested : .003) *
+                // An established liberal system has more independent checks
+                // to lose. Even a consolidation that weakens some of them
+                // need not end elections. Closing the last channels of
+                // competition is less common than weakening oversight.
+                var erosionRate = g.Level switch
+                {
+                    Restricted => .002,
+                    Electoral => .0057 * contested,
+                    Liberal => .0062,
+                    _ => 0
+                };
+                var erosion = parameters.ReformRisk * erosionRate *
                     Math.Clamp((102 - g.Resilience) / 55, .05, 1.6) *
                     (.5 + dominance / 80 + strain / 65 + Math.Max(0, 50 - (leader?.Program.Liberties ?? 50)) / 65);
                 if (country.Politics.Direction is { } agenda)
@@ -977,13 +1015,15 @@ internal static partial class RegimeCalendar
                     open *= Math.Clamp(1 + .65 * committee.Agenda - .0025 * committee.Concentration, .28, 1.65);
                     erosion *= Math.Clamp(1 - .45 * committee.Agenda, .55, 1.45);
                 }
+                if (openingRate == 0 || Axes.Competition >= 95) open = 0;
+                if (erosionRate == 0) erosion = 0;
                 var roll = Draw("constitutional programme");
-                if (g.Level != Liberal && roll < open && Axes.Competition < 95)
+                if (roll < open)
                 {
                     g = g with { Programme = "Political opening", ReformMonths = 0 };
                     Record("Political opening");
                 }
-                else if (g.Level != Closed && roll >= open && roll < open + erosion)
+                else if (roll < open + erosion)
                 {
                     g = g with { Programme = "Executive consolidation", ReformMonths = 0 };
                     Record("Executive consolidation");

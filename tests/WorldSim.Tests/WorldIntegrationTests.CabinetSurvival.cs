@@ -25,6 +25,73 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void CabinetSurvivalDatesCoalitionMembershipFromTheLastAccession()
+    {
+        var c = RegimeCountry("CZE");
+        var today = new DateOnly(2002, 1, 1);
+        var pact = new LegislativeTerm(2, 25, 1, "In force", 61, ["A", "B"], []);
+        var history = c.Politics!.PartiesDetail! with
+        {
+            Cabinets =
+            [
+                new(today.AddMonths(-29), 1, "Coalition", ["A", "B"], "A"),
+                new(today.AddMonths(-24), 2, "Coalition", ["A", "B"], "A"),
+                new(today.AddMonths(-8), 2, "Minority", ["A"], "A"),
+                new(today.AddMonths(-2), 2, "Coalition", ["A", "B"], "A"),
+                new(today.AddMonths(-1), 2, "New agreement", ["A", "B"], "A")
+            ]
+        };
+        Assert.Equal(25, CabinetSurvival.MembershipMonths(history, pact, "A", today));
+        Assert.Equal(3, CabinetSurvival.MembershipMonths(history, pact, "B", today));
+        Assert.Equal(4, CabinetSurvival.MembershipMonths(history, pact, "B", today.AddMonths(1)));
+        Assert.Equal(25, CabinetSurvival.MembershipMonths(null, pact, "B", today));
+        var lead = c.Politics.Parties[0];
+        var junior = c.Politics.Parties[1] with { Admitted = true };
+        Assert.Equal(1, CabinetSurvival.Withdrawal(junior, lead, 0, 100, 92, 0, 1, 700, true));
+        Assert.Equal(1, CabinetSurvival.Withdrawal(junior with { Admitted = false }, lead, 9, 100, 92, 0, 1, 700, true));
+    }
+
+    [Fact]
+    public void CabinetSurvivalRequiresConsentForUnityAndAllowsReconciliation()
+    {
+        var c = RegimeCountry("CZE");
+        var today = new DateOnly(2003, 5, 1);
+        var a = c.Politics!.Parties[0] with { Id = "A", Admitted = true, Organization = null };
+        var b = a with { Id = "B" };
+        var d = a with { Id = "D" };
+        var chamber = c.Assembly! with
+        {
+            Cabinet = ["A"],
+            Seats = new Dictionary<string, int> { ["A"] = 44, ["B"] = 42, ["D"] = 14 }
+        };
+        var history = c.Politics.PartiesDetail! with
+        {
+            Cabinets =
+            [
+                new(today.AddMonths(-19), 2, "Coalition", ["A", "B"], "A"),
+                new(today.AddMonths(-1), 2, "Minority", ["A"], "A")
+            ],
+            Relations = [new("B", "A", 60), new("A", "D", 55)]
+        };
+        Assert.Equal(60, history.Trust("A", "B"));
+        Assert.Equal(50, history.Trust("B", "D"));
+        Assert.Equal(100, history.Trust("B", "B"));
+        PoliticalParty? Ally(PartySystem ties, DateOnly date, string? banned = null) =>
+            CabinetSurvival.UnityPartner(chamber, [a, b, d], ties, 2, date, banned, .8);
+        Assert.Equal(d, Ally(history, today));
+        Assert.Null(Ally(history, today, "D"));
+        Assert.Equal(b, Ally(history, today.AddMonths(6)));
+        Assert.Equal(d, Ally(history, today.AddMonths(6), "B"));
+        Assert.Null(Ally(history, today.AddMonths(6), "A"));
+        var hostile = history with { Relations = [new("A", "B", 15), new("D", "A", 55)] };
+        Assert.Equal(d, Ally(hostile, today.AddMonths(12)));
+        Assert.Null(CabinetSurvival.UnityPartner(chamber, [a, b with { Admitted = false }], history, 2,
+            today.AddMonths(12), null, 1));
+        Assert.Null(CabinetSurvival.UnityPartner(chamber with { Seats = new Dictionary<string, int> { ["A"] = 44, ["B"] = 0 } },
+            [a, b], history, 2, today.AddMonths(12), null, 1));
+    }
+
+    [Fact]
     public void CabinetSurvivalDistinguishesInternalPressureFromAChangeOfCabinet()
     {
         var c = RegimeCountry("CZE");

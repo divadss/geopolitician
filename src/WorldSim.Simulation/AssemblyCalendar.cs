@@ -189,7 +189,7 @@ internal static class AssemblyCalendar
             provisional ? "Provisional legislative result" : law.FormsGovernment ? "General election" : "Legislative election",
             explanation, causeId, winner));
 
-        return state with { Assembly = assembly, LegislativeWinner = winner };
+        return state with { Assembly = assembly, LegislativeWinner = provisional ? null : winner };
     }
 
     public static CountryState Appoint(CountryState state, CountryDefinition definition, DateOnly date,

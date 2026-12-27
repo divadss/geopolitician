@@ -74,6 +74,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(Interim, next.Institutions!.Government!.Authority);
         Assert.False(next.Institutions.Government.Military);
         Assert.Contains(next.Institutions.Government.History, h => h.Reason == SecurityIntervention.Takeover);
+        Assert.Equal(InterventionOrigin.Security, next.Institutions.Government.InterventionAttempts?.Origin);
+        Assert.Equal(InterventionOrigin.Security, failed.Institutions!.Government!.InterventionAttempts?.Origin);
         Assert.Null(next.ExecutiveCycle);
         Assert.Equal(DateOnly.MaxValue, next.NextElection);
         var restored = JsonSerializer.Deserialize<RegimeState>(JsonSerializer.Serialize(next.Institutions.Government))!;

@@ -137,7 +137,7 @@ internal static class ElectionCalendar
             ElectionCycle = state.ElectionCycle ?? schedule.ElectionCycle,
             ParliamentaryOffices = state.ParliamentaryOffices ?? schedule.ParliamentaryOffices,
             NationalOffice = state.NationalOffice ?? schedule.NationalOffice,
-            LegislativeWinner = state.LegislativeWinner ?? schedule.LegislativeWinner,
+            LegislativeWinner = state.Assembly?.Provisional == true ? null : state.LegislativeWinner ?? schedule.LegislativeWinner,
         }, law, date);
     }
 
@@ -157,7 +157,7 @@ internal static class ElectionCalendar
             if (order.Suspended) return AssemblyCalendar.ConventionDue(country, definition, date);
             if (order.NewConstitution) return date != DateOnly.MaxValue &&
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date ||
-                    date == country.Assembly?.Premier?.Due);
+                    date == country.Assembly?.Premier?.Due || date == country.ElectionCycle?.ReviewOn);
         }
         if (date == country.Assembly?.Nomination?.Due || date == country.Assembly?.Premier?.Due || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
@@ -181,7 +181,7 @@ internal static class ElectionCalendar
         {
             if (order.Suspended) return AssemblyCalendar.ConventionDue(state, definition, date)
                 ? AssemblyCalendar.Convene(state, definition, date, events) : state;
-            if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events);
+            if (order.NewConstitution) return CharterBallot.Advance(state, definition, order, date, events, seed);
         }
         // Accounting can invoke the calendar even in a month with no
         // scheduled election. Expand the live party catalog only when a
@@ -199,7 +199,7 @@ internal static class ElectionCalendar
         AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
         var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true
             ? cabinet : AdvanceLegislature(cabinet, definition, date, events,
-                legislativeSupport: cabinet.GovernmentTerm == state.GovernmentTerm ? legislativeSupport : null);
+                legislativeSupport: cabinet.GovernmentTerm == state.GovernmentTerm ? legislativeSupport : null, seed: seed);
         if (legislature.Institutions?.Government?.Charter?.Representation?.Presidency != null)
             return LinkedElectionCalendar.Advance(state, legislature, definition, date, seed, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
@@ -208,7 +208,7 @@ internal static class ElectionCalendar
 
     private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null, bool restoring = false,
-        double? legislativeSupport = null)
+        double? legislativeSupport = null, int seed = 0)
     {
         var law = definition.ElectionLaw;
         var cycle = state.ElectionCycle;
@@ -253,7 +253,7 @@ internal static class ElectionCalendar
         {
             var term = law?.Amendments?.LastOrDefault(change => change.EffectiveDate <= date);
             var review = !restoring && cycle.RerunOrderedOn == null && cycle.SuspendedOn == null &&
-                CivicContinuity.ReviewPoll(state, definition, date);
+                CivicContinuity.ReviewPoll(state, definition, date, seed);
             if (cycle.SuspendedOn is { } suspension)
                 events?.Add(new(EventId(date, "legislature_replaced", definition.Id), "legislature_replaced", date,
                     definition.Id, null, "Replacement legislature elected", "An election ended the suspension.",

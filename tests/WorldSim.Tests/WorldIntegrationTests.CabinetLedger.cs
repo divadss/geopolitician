@@ -7,6 +7,53 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void DomainAuditClosesDatedPoliticalEventsInTheirCalendarYearAcrossACheckpoint()
+    {
+        var world = February.Value;
+        var january = new DateOnly(2002, 1, 1);
+        var c = RegimeCountry("CZE");
+        var d = RegimeCountry("BRA");
+        var order = d.Institutions!.Government!;
+        WorldState Day(DateOnly on) => world with
+        {
+            Date = on,
+            Countries =
+            [
+                WithOrder(c, c.Institutions!.Government! with { LastCoup = january }),
+                WithOrder(d, order with
+                {
+                    History =
+                    [
+                        new(january.AddMonths(-1), "Coup attempt defeated", order.Level, order.Form, order.Authority),
+                        new(january, "Coup attempt defeated", order.Level, order.Form, order.Authority)
+                    ]
+                })
+            ],
+            Events = [new("id", "general_election", on, c.Id, null, "", "", null)]
+        };
+        var first = Day(january);
+        var audit = new DomainAudit(world.Security!, Scenario.Start);
+        audit.Day(Day(january.AddDays(-1)));
+        audit.Day(first);
+        var prior = audit.CloseYear(first);
+        Assert.Equal(1, prior[c.Id]["elections"]);
+        Assert.False(prior[c.Id].ContainsKey("coups"));
+        var resumed = new DomainAudit(first.Security!, Scenario.Start);
+        resumed.OpenYear(first);
+        foreach (var panel in new[] { audit, resumed })
+        {
+            panel.Day(Day(january.AddDays(1)));
+            var current = panel.CloseYear(Day(january.AddYears(1)));
+            Assert.Equal(1, current[c.Id]["coups"]);
+            Assert.Equal(1, current[d.Id]["failedCoups"]);
+            Assert.Equal(2, current[c.Id]["elections"]);
+            var following = panel.CloseYear(Day(january.AddYears(2)));
+            Assert.False(following[c.Id].ContainsKey("coups"));
+            Assert.False(following.ContainsKey(d.Id));
+        }
+    }
+
+    [Fact]
     public void CabinetLedgerCountsPartnersButNotExternalSupportAndWaitsForFinalResults()
     {
         var world = February.Value;
