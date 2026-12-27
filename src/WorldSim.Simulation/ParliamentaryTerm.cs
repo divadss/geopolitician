@@ -5,6 +5,16 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
+    // A repeat campaign is less appealing soon after an early election.
+    // The effect fades with time and yields to a persistent funding crisis.
+    // It changes incentives only, never constitutional eligibility.
+    internal static double RepeatPollCost(DateOnly election, DateOnly? early, DateOnly on, int budgetMonths)
+    {
+        if (early != election || election > on) return 0;
+        var recency = Math.Max(0, 1 - (on.DayNumber - election.DayNumber) / 730d);
+        return .25 * recency * Math.Clamp(1 - budgetMonths / 4d, 0, 1);
+    }
+
     // An assembly can ask for fresh elections even where the executive
     // needs to lose confidence first. The statutory majority includes vacant
     // seats. Confidence agreements do not commit a party on this question.
@@ -23,7 +33,9 @@ internal sealed partial class PoliticalMonth
         // legislature time to govern and require a credible electoral gain.
         if (crisis < .2 && (pact.Months < 9 || date.Month != chamber.Election.Month &&
             date.Month != (chamber.Election.Month + 5) % 12 + 1)) return null;
-        var chance = .17 + .53 * crisis;
+        var repeat = RepeatPollCost(chamber.Election, state.ElectionCycle?.LastEarlyPoll, date,
+            order.Legislature?.BudgetMonths ?? 0);
+        var chance = (.17 + .53 * crisis) * (1 - 2 * repeat);
         if (Draw("motion for early elections") >= chance) return null;
         var yes = 0;
         var abstain = 0;
@@ -65,7 +77,8 @@ internal sealed partial class PoliticalMonth
                 party.Base > 0 ? party.Base : 100d * seats / occupied;
             var gain = Math.Clamp((party.Poll - baseline) / Math.Max(4, baseline), -.45, .45);
             var barrier = party.Poll < system.Threshold && seats < .12 * occupied ? .20 : 0;
-            var interest = (inOffice ? -.28 : -.08) + gain + .67 * crisis - barrier +
+            var backsCabinet = chamber.Confidence?.Backs(id, date) == true;
+            var interest = (inOffice ? -.28 : backsCabinet ? -.19 : -.08) + gain + .67 * crisis - barrier - repeat +
                 (Draw("support for early elections/" + party.Id) - .5) * .34;
             if (interest > 0)
                 yes += (int)Math.Round(seats * Math.Clamp(.82 + .0018 * party.Cohesion + .12 * interest, 0, 1));

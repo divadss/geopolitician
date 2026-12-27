@@ -273,14 +273,15 @@ internal sealed partial class PoliticalMonth
         var budget = date.Month == 12 || pact.Budget == "Provisional";
         var charter = state.Institutions!.Government?.Charter ?? country.Charter;
         var procedure = charter?.Procedure;
-        var negative = procedure?.NegativeConfidence == true || charter?.Representation?.Premier != null;
-        var supplyByVotesCast = negative || procedure?.Investiture is InvestitureRule.Cast
-            or InvestitureRule.Convention or InvestitureRule.SecondBallot;
+        var direct = charter?.Representation?.Premier;
+        var negative = procedure?.NegativeConfidence == true || direct != null;
+        var supplyByVotesCast = ParliamentarySupport.SupplyByVotesCast(procedure, direct != null);
         var agreement = a.Confidence?.Active(date) == true ? a.Confidence : null;
         var collapse = state.GovernmentSupport < 25 && seatsHeld < majority && agreement == null;
         if (!budget && !exit && !collapse && !(date.Month is 3 or 9 && friction > 32)) return a;
         var partners = exit ? members.Where(id => id != unrest).ToArray() : members;
         var votes = 0;
+        var budgetVotes = 0;
         var abstentions = 0;
         var tolerance = 0;
         foreach (var p in parties)
@@ -288,47 +289,47 @@ internal sealed partial class PoliticalMonth
             var seats = a.Seats.GetValueOrDefault(p.Id);
             if (seats <= 0 || !p.Admitted || p.Id == suppressed) continue;
             var loyal = partners.Contains(p.Id) || agreement?.Backs(p.Id, date) == true;
-            if (!loyal && agreement is { AbstainOnly: true } && agreement.Parties.Contains(p.Id) &&
-                p.Id != unrest)
+            if (loyal)
             {
+                var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
+                votes += (int)Math.Round(seats * Math.Clamp(1 - dissent / 160, .4, 1));
+                continue;
+            }
+            if (p.Id == unrest) continue;
+            var trust = Previous?.Trust(sponsor, p.Id) ?? 50;
+            if (agreement is { AbstainOnly: true } && agreement.Parties.Contains(p.Id) ||
+                negative && trust >= 44 && friction < 55 ||
+                procedure?.Investiture == InvestitureRule.NoInitialVote && trust >= 48 && friction < 42 &&
+                Draw("abstain on censure" + p.Id) < Math.Clamp(.65 + .016 * (trust - 50) - .006 * friction, 0, .95))
                 tolerance += seats;
-                if (!budget) continue;
-            }
-            var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
-            var defect = dissent / 160;
-            if (!loyal && !budget && negative && p.Id != unrest &&
-                (Previous?.Trust(sponsor, p.Id) ?? 50) >= 44 && friction < 55)
+            if (!budget) continue;
+            if (trust > 58 && Draw("budget deal" + p.Id) < .55) budgetVotes += (int)Math.Round(seats * .25);
+            else if (supplyByVotesCast && trust >= 48 && friction < 42 &&
+                Draw("abstain on supply" + p.Id) < Math.Clamp(.48 + (trust - 50) * .014 - .003 * friction, 0, .94))
                 abstentions += seats;
-            if (loyal) votes += (int)Math.Round(seats * Math.Clamp(1 - defect, .4, 1));
-            else if (p.Id != unrest && budget)
-            {
-                var trust = Previous?.Trust(sponsor, p.Id) ?? 50;
-                if (trust > 58 && Draw("budget deal" + p.Id) < .55) votes += (int)Math.Round(seats * .25);
-                else if (supplyByVotesCast && trust >= 48 && friction < 42 &&
-                    Draw("abstain on supply" + p.Id) < Math.Clamp(.48 + (trust - 50) * .014 - .003 * friction, 0, .94))
-                    abstentions += seats;
-            }
         }
         // Independents hold real seats, especially in island parliaments.
         // Do not turn every unaffiliated legislator into a permanent no vote.
         var independents = PoliticalBallots.IndependentSeats(country.Assembly, a);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
-        var opposed = occupied - votes - abstentions;
-        var approved = !budget && (negative || tolerance > 0) ? opposed - tolerance < majority :
-            budget && supplyByVotesCast ? votes > opposed : votes >= majority;
-        var direct = charter?.Representation?.Premier;
-        var budgetExpired = !approved && pact.Budget == "Provisional" &&
+        var support = new ParliamentarySupport(occupied, votes, tolerance, budgetVotes, abstentions);
+        var funded = support.Funds(supplyByVotesCast);
+        var budgetExpired = !funded && pact.Budget == "Provisional" &&
             (direct == null || date.Month == direct.BudgetMonths);
         var confidence = exit || !budget || budgetExpired;
+        var censure = direct == null && support.NeedsCensure(procedure) ||
+            direct != null && !budget;
+        var survives = censure ? support.Survives(procedure) : budget ? funded : votes >= majority;
+        var approved = (!budget || funded) && (!confidence || survives);
         pact = pact with
         {
-            Budget = budget ? approved ? "In force" : "Provisional" : pact.Budget,
+            Budget = budget ? funded ? "In force" : "Provisional" : pact.Budget,
             Disputes = Math.Clamp(pact.Disputes + (approved ? -1 : 1), 0, 9),
-            ConfidenceVotes = confidence ? votes : pact.ConfidenceVotes,
+            ConfidenceVotes = confidence ? budget && !censure ? support.FundingVotes : votes : pact.ConfidenceVotes,
             Partners = partners
         };
-        if (budget) Record("Budget", $"{pact.Budget} · {votes}/{occupied}");
+        if (budget) Record("Budget", $"{pact.Budget} · {support.FundingVotes}/{occupied}");
         if (exit)
         {
             var departing = unrest;
@@ -337,14 +338,11 @@ internal sealed partial class PoliticalMonth
             a = a with { Cabinet = partners };
         }
         if (!confidence) return a;
-        Record("Confidence vote", $"{votes}/{occupied}", true);
-        if (approved) return a;
-        // A failed appropriation is not proof of a majority for dismissal.
-        // Tolerating MPs make no budget pledge. In a separate confidence
-        // motion only the cabinet and their promised abstentions are safe.
-        if (budget && tolerance > 0 && direct == null &&
-            occupied - partners.Sum(id => a.Seats.GetValueOrDefault(id)) - tolerance < majority)
-            return a;
+        if (censure)
+            Record(survives ? "No-confidence motion rejected" : "No-confidence motion carried",
+                $"{support.CensureVotes}/{occupied}", true);
+        else Record("Confidence vote", $"{pact.ConfidenceVotes}/{occupied}", true);
+        if (survives) return a;
         if (direct != null)
         {
             // A no-confidence majority or expiry of the supply period ends
@@ -366,7 +364,7 @@ internal sealed partial class PoliticalMonth
             {
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);
-                var support = offer.Confidence is { } deal ? deal with { EffectiveOn = dateOfOffice } : null;
+                var negotiatedSupport = offer.Confidence is { } deal ? deal with { EffectiveOn = dateOfOffice } : null;
                 // A constructive motion only removes the cabinet when
                 // the successor is elected. An ordinary defeat is immediate.
                 if (procedure?.Constructive != true) a = CaretakerMandate.Continue(a, date);
@@ -375,7 +373,7 @@ internal sealed partial class PoliticalMonth
                     ConfidenceLostOn = date,
                     Confidence = null,
                     Pending = new(dateOfOffice,
-                    offer.Cabinet, new(leader.Leader.Name, leader.Id, leader.Name), support, events[^1].Id)
+                    offer.Cabinet, new(leader.Leader.Name, leader.Id, leader.Name), negotiatedSupport, events[^1].Id)
                     { Negotiated = true, Division = offer.Ballot(dateOfOffice) }
                 };
             }

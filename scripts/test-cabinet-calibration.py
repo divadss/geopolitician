@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from importlib import import_module
 from pathlib import Path
 
@@ -99,6 +99,28 @@ class CabinetCalibration(unittest.TestCase):
         self.cabinet["Seats"] = 101
         with self.assertRaisesRegex(ValueError, "Invalid government"):
             self.summarize()
+
+    def test_election_runs_include_polls_without_cabinets_and_reset_over_long_terms(self):
+        dates = [date(year, 1, 1) for year in (2000, 2001, 2002, 2006, 2007, 2008, 2009)]
+        panel = {("XYZ", day): [] for day in reversed(dates)}
+        panel["XYZ", dates[0]] = [(dates[0], 1, 33, 100, 1)]
+        rows = audit.by_country(panel, {"XYZ", "NOP"}, 2008)
+        self.assertEqual(rows["XYZ"], dict(polls=6, short=4, longestRun=2, regular=0, caretaker=1,
+                                           changes=0, coalitions=0, minorities=0))
+        self.assertTrue(all(value == 0 for value in rows["NOP"].values()))
+        self.assertEqual(audit.by_country(panel, {"XYZ"})["XYZ"]["longestRun"], 3)
+        with self.assertRaisesRegex(ValueError, "requires elections and governments"):
+            audit.summarize(panel)
+
+    def test_country_runs_use_the_same_strict_duration_boundary_as_the_overall_panel(self):
+        day = date(2000, 3, 1)
+        panel = {("XYZ", day): [(day, 1, 55, 100, 0)], ("XYZ", day + timedelta(days=912)): [],
+                 ("XYZ", day + timedelta(days=1825)): [], ("ABC", day): []}
+        rows = audit.by_country(panel, {"ABC", "XYZ"})
+        self.assertEqual(rows["XYZ"]["longestRun"], 1)
+        self.assertEqual(rows["ABC"]["longestRun"], 0)
+        for key in ("polls", "short", "regular", "caretaker", "changes", "coalitions", "minorities"):
+            self.assertEqual(sum(r[key] for r in rows.values()), audit.summarize(panel)[key])
 
     def test_end_of_window_does_not_use_future_appointments(self):
         panel = {("XYZ", date(2000, 12, 10)): [(date(2001, 1, 3), 2, 50, 100, 0),

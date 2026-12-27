@@ -71,6 +71,21 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void EarlyVoteReducesAppetiteForAnotherCampaignButAllowsARealDeadlock()
+    {
+        var poll = new DateOnly(2002, 1, 1);
+        var on = poll.AddMonths(6);
+        var recent = PoliticalMonth.RepeatPollCost(poll, poll, on, 0);
+        Assert.InRange(recent, .15, .25);
+        Assert.Equal(0, PoliticalMonth.RepeatPollCost(poll, null, on, 0));
+        Assert.Equal(0, PoliticalMonth.RepeatPollCost(poll, poll.AddMonths(-1), on, 0));
+        Assert.Equal(0, PoliticalMonth.RepeatPollCost(poll, poll, poll.AddYears(2), 0));
+        Assert.Equal(0, PoliticalMonth.RepeatPollCost(poll, poll, on, 4));
+        Assert.InRange(PoliticalMonth.RepeatPollCost(poll, poll, on, 2), 0, recent);
+        Assert.InRange(PoliticalMonth.RepeatPollCost(poll, poll, on.AddMonths(6), 0), 0, recent);
+    }
+
+    [Fact]
     public void EarlyVoteCanEndATermWithoutRemovingTheGovernmentByNoConfidence()
     {
         var c = RegimeCountry("CZE");

@@ -130,8 +130,13 @@ internal static partial class PoliticalBallots
         // of a single deputy as a whole additional negotiating bloc.
         var fragmentation = Math.Max(0, (double)assigned * assigned / concentration - 3);
         var consultations = Math.Min(260, 3.5 * fragmentation * fragmentation);
-        var tolerance = negative ? 5 : conventional ? 9 : 15;
-        var outsideCost = negative ? 10 : conventional ? 13 : 18;
+        // Tolerance can still be viable, but repeating an arrangement
+        // without votes for a pending budget has a cost. Keep this signal
+        // through a caretaker interval, even when ministers have left office.
+        var supplyRisk = details?.Pact is { Budget: "Provisional" } appropriation
+            ? 5 + Math.Min(8, 2 * appropriation.Disputes) : 0;
+        var tolerance = (negative ? 5 : conventional ? 9 : 15) + supplyRisk;
+        var outsideCost = (negative ? 10 : conventional ? 13 : 18) + supplyRisk / 2;
         for (int lead = 0; lead < count; lead++)
         {
             if (requiredLeader != null && eligible[lead] != requiredLeader) continue;
@@ -197,7 +202,7 @@ internal static partial class PoliticalBallots
                         var vote = new ConfidenceDivision(total, votes, abstentions, absent);
                         if (vote.Approves(rule, second: true))
                         {
-                            var score = cost + tolerance + 12d * (majority - votes) / majority -
+                            var score = cost + tolerance + (12d + supplyRisk) * (majority - votes) / majority -
                                 10d * seats[lead] / majority;
                             if (score < best)
                             {

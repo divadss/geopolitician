@@ -404,9 +404,12 @@ def institution_metrics(row):
     for key in ("general_election", "constitutional_poll", "executive_election", "constitutional_presidency",
                 "legislature_convened", "early_election_called", "charterApproved", "charterRejected",
                 "cabinet_formed", "coalition", "caretaker", "confidence_agreement", "government_lost_confidence",
-                "crownTransfer", "committeeTransfer", "revolution", "war_consent", "war_consent_denied",
+                "censureCarried", "censureRejected", "crownTransfer", "committeeTransfer",
+                "revolution", "war_consent", "war_consent_denied",
                 "mandate_opened", "war_opened"):
         values[f"events.{key}"] = elections[key]
+    for key in ("Royal powers expanded", "Royal powers curtailed"):
+        values[f"events.{key.replace(' ', '_')}"] = row.get("events", {}).get(key, 0)
     for key in ("presidentialAppointments", "failedVotes", "monthsBeyond180Days"):
         values[f"formation.{key}"] = sum(formation[key].values())
     for name in ("completedDays", "negotiationDays"):

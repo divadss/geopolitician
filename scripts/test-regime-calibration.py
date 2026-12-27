@@ -163,6 +163,17 @@ class RegimeAudit(unittest.TestCase):
                     **{key: {"type": 2} for key in ("regimes", "forms", "authorities", "systems")},
                     "economy": {key: {"median": 2} for key in ("annualGrowth", "publicDebt", "support")}}}
 
+    def test_censure_and_changes_to_royal_powers_are_not_executive_succession(self):
+        row = self.institution_row()
+        row["events"] = {"Royal powers expanded": 2, "Royal powers curtailed": 4}
+        row["institutions"]["ballots"].update(censureRejected=6, censureCarried=3, crownTransfer=8)
+        scores = audit.institution_metrics(row)
+        self.assertEqual(scores["events.censureRejected"], 6)
+        self.assertEqual(scores["events.censureCarried"], 3)
+        self.assertEqual(scores["events.Royal_powers_expanded"], 2)
+        self.assertEqual(scores["events.Royal_powers_curtailed"], 4)
+        self.assertEqual(scores["events.crownTransfer"], 8)
+
     def test_institution_metrics_distinguish_zeros_censoring_and_missing_observations(self):
         scores = audit.institution_metrics(self.institution_row())
         self.assertEqual(scores["events.general_election"], 0)

@@ -127,7 +127,11 @@ internal sealed partial class PoliticalMonth
                 Direction(g) * (Position(p.Program, g.Policy) - 50) < -29))
             .OrderByDescending(g => g.Policy == priority).ThenByDescending(g => state.Assembly?.Seats.GetValueOrDefault(g.Sponsor) ?? 0)
             .Select(g => g.Policy).Distinct().Take(5).ToArray();
-        pact = changed ? new(term, 1, 0, "In force", null, members, priorities) :
+        // A new ministry inherits the current appropriation. A ministry
+        // change cannot itself pass the previous cabinet's rejected budget.
+        var budget = old?.Budget == "Provisional" || state.Institutions?.Government?.Legislature?.BudgetMonths > 0
+            ? "Provisional" : "In force";
+        pact = changed ? new(term, 1, 0, budget, null, members, priorities) :
             old! with
             {
                 Months = old.Months + 1,
