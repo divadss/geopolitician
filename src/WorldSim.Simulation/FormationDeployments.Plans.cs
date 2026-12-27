@@ -218,7 +218,7 @@ internal sealed partial class FormationDeployments
             foreach (var column in detached[g.Id])
             {
                 attached = checked(attached + column.Personnel);
-                if (column.Mission is not { } mission) continue;
+                if (DeploymentLogistics.CommittedMission(column) is not { } mission) continue;
                 var previous = sent[i] ??= [];
                 if (mission.Lift != null || column.Movement?.StartedOn == date) previous[mission.BattleId] = true;
                 else previous.TryAdd(mission.BattleId, false);

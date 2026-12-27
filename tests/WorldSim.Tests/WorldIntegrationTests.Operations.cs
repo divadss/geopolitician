@@ -223,6 +223,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(1, Count(true, old));
         Assert.Equal(0, Count(true, sent, old));
         Assert.Equal(0, Count(true, old, sea));
+        var recalled = sea with { Mission = sea.Mission! with { Lift = sea.Mission.Lift! with { Returning = true } } };
+        Assert.Equal(1, Count(false, recalled));
+        Assert.Equal(1, Count(true, old, recalled));
+        Assert.Equal(0, Count(true, sent, recalled));
         Assert.Equal(1, Count(true, old, sent with { Mission = new("other", "KW-JA", false) }));
     }
 
