@@ -113,6 +113,12 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
         country.Institutions?.Government?.LastCoup == on;
 
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
+    // Rights measure how competitive the vote is. An enacted voting law
+    // survives a downgrade unless a new authority actually suspends it.
+    public bool PermitsElections(CountryState? country = null) =>
+        !Suspended && (Level != Closed || (NewConstitution ? Elections != null :
+            country?.ElectionCycle != null || country?.ExecutiveCycle != null));
+
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;
     public bool Monarchy => Charter != null ? Charter.Crown != null :

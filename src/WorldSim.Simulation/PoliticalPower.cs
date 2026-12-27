@@ -220,12 +220,12 @@ internal sealed partial class PoliticalMonth
         if (Charter.Council) succession = false;
         if (state.Institutions?.Government is { NewConstitution: true } successor)
         {
-            internalOffice = !successor.Suspended && successor.Level == RegimeState.Closed;
+            internalOffice = !successor.Suspended && !successor.PermitsElections(state);
             succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
                 !rest && crisis >= 6 && crisis % 6 == 0 && challenge);
         }
         if (sovereign || committee || Representation?.Presidency != null || constitution?.Executive == ExecutiveModel.AssemblyPresident &&
-            !interim && government?.Suspended != true && government?.Level != RegimeState.Closed)
+            !interim && government?.PermitsElections(state) != false)
             succession = internalOffice = false;
         var contest = sovereign || committee ? null : old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;

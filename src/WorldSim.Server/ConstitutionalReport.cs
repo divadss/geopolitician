@@ -23,7 +23,7 @@ internal sealed record HeadTerm(int? Years, int? Limit, DateOnly? Next, bool Act
     internal static HeadTerm? Read(CountryDefinition definition, CountryState c, ConstitutionalRules rules, DateOnly date)
     {
         var g = c.Institutions?.Government;
-        if (g is { Suspended: true } or { Level: RegimeState.Closed }) return null;
+        if (g?.PermitsElections(c) == false) return null;
         static DateOnly? Scheduled(DateOnly day) => day == DateOnly.MaxValue ? null : day;
         if (g?.NewConstitution != true && rules.Representation?.ByAgreement == true &&
             definition.ElectionLaw == null && definition.ExecutiveElectionLaw == null)
@@ -188,7 +188,8 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
             PoliticalViews.OfficeParty(c, definition) : null;
         var palace = g?.Crown;
         var contest = c.Assembly?.Premier;
-        var ministry = !summary.Suspended && g?.Level != RegimeState.Closed &&
+        var representative = !summary.Suspended && g?.PermitsElections(c) != false;
+        var ministry = representative &&
             rule.Articles?.Ministry != null && c.Assembly is { Provisional: false, Constituent: false };
         var sharing = rule.Sharing;
         return new(summary, rule.Procedure, rule.Confidence,
@@ -202,7 +203,7 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
             g?.Districts.Length ?? 0, c.Assembly?.Constituent == true)
         {
             Mandate = HeadTerm.Read(definition, c, rule, world.Date),
-            Premier = rule.Representation?.Premier is { } direct && !summary.Suspended && g?.Level != RegimeState.Closed
+            Premier = rule.Representation?.Premier is { } direct && representative
                 ? new(direct.FormationDays, contest?.Stage, contest?.Due,
                     contest?.First is { } first ? Party(first) : null, contest?.Second is { } second ? Party(second) : null)
                 : null,
@@ -217,7 +218,7 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
                     proposal.Refusals, proposal.Substitute) : null,
             EarlyVote = c.Assembly?.EarlyVote is { } vote && vote.On <= world.Date &&
                 !summary.Suspended && rule.Articles?.EarlyVote != null ? vote : null,
-            Formation = !summary.Suspended && g?.Level != RegimeState.Closed && rule.Articles?.Formation != null &&
+            Formation = representative && rule.Articles?.Formation != null &&
                 c.Assembly is { Caretaker: true, Provisional: false, Formation: { } round } && round.Due >= world.Date
                 ? new(round.Rejections, round.FirstRejection, round.Due) : null,
             OrdinaryPoll = !summary.Suspended && rule.Articles?.Limits?.RetainCalendar == true &&

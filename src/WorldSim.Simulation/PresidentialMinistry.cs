@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 internal static partial class PresidentialMinistry
 {
     internal static bool Active(CountryState c, DateOnly on) =>
-        c.Institutions is { HasState: true, Government: { Suspended: false, Level: not RegimeState.Closed } } &&
+        c.Institutions is { HasState: true, Government: { } g } && g.PermitsElections(c) &&
         c.Assembly is { Provisional: false, Constituent: false, Premier: null, Nomination: null, Formation: null } &&
         c.ElectionCycle is { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null, EarlyElectionCalledOn: null } &&
         c.NextElection > on && on != DateOnly.MaxValue;

@@ -24,6 +24,12 @@ Simulace rozhoduje samostatně. Datum převratu, vítěz voleb ani výsledek rev
 
 Index používá 50 % politické soutěže, 28 % občanských svobod a 22 % omezení exekutivy. Počáteční posun drží doloženou kategorii z roku 2000 i v případech, kdy jednotlivé dílčí indikátory používají odlišná měřítka. Přechod směrem k otevřenějšímu režimu má hranice 27, 52 a 77 bodů. Opačným směrem jsou to 23, 48 a 73. Nový ústavní řád přepočte výchozí pozici. Zvláštní status mezinárodní správy se nepřevádí na jednu ze čtyř kategorií jen na základě indexu.
 
+Na hranici mezi uzavřenou a volební autokracií má význam i skutečná možnost vybírat vládu. [Metodika V-Dem pro režimy světa](https://www.v-dem.net/documents/70/codebook_v16.pdf#page=318) rozlišuje formální soutěž o zákonodárnou i výkonnou moc a kvalitu takové soutěže. Hra za doklad přístupu považuje potvrzené všeobecné volby ve hře, ve kterých dostaly hlasy alespoň dvě dosud připuštěné kandidátky. Společný lístek se započte jednou, rezervovaná místa se vynechají. Poražený může zůstat bez mandátu. Volená sněmovna musí vybírat vládu nebo musí existovat další platný způsob volby výkonné moci. Poradní sbor u absolutního panovníka sám nestačí.
+
+Tento doklad umožňuje po stejných čtyřech měsících dosáhnout kategorie volební autokracie a brání návratu k uzavřené vládě na základě samotného indexu. Zákaz posledního soupeře, pozastavení řádného mandátu a čekání na přezkum výsledek zpochybní. Po uzavření režimu je třeba nový výsledek. Volby samy demokracii nezaručují. Jde o aproximaci s využitím hlasů v regionech, která nezjišťuje spravedlivost celé kampaně ani každé jednotlivé prezidentské kandidatury.
+
+Zhoršení práv samo o sobě neruší zákon, termíny, úřadujícího prezidenta ani jednání o vládě. Zůstávají v platnosti i po změně ústavy, pokud je nový řád zachoval. Skutečné převzetí moci s pozastavením institucí nebo zrušení volebního řádu je může ukončit. U starších uložených her se z dochovaného volebního řádu obnovuje pouze chybějící kalendář. Pokud lhůta už uplynula, nové hlasování dostane tři měsíce na přípravu. Žádné dříve vynechané volby ani výsledky se nedopočítávají zpětně.
+
 Starší uložené hry bez údajů o vládě je získají při první měsíční kontrole. Dříve zahájené hospodářské nebo regionální reformy pokračují. Změna politických os se promítá také do jejich výchozího a cílového stavu, aby pozdější přechod nepřepsal politický vývoj.
 
 ## Historické podklady a hranice srovnání

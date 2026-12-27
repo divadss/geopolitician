@@ -9,7 +9,7 @@ internal static partial class RegimeCalendar
         private void Investiture()
         {
             var rules = g.Charter;
-            if (rules == null || g.Suspended || g.Level == RegimeState.Closed ||
+            if (rules == null || !g.PermitsElections(result) ||
                 g.NewConstitution && g.PartyTerms == 0) return;
             if (rules.Representation?.ByAgreement == true && !g.NewConstitution &&
                 def.ElectionLaw == null && def.ExecutiveElectionLaw == null && result.ElectionCycle == null &&

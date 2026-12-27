@@ -23,7 +23,7 @@ public static class ElectionField
         return true;
     }
 
-    private static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
+    internal static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
         out string? list)
     {
         var review = law?.Procedure.GuardianReview == true ? order?.Vetting : null;

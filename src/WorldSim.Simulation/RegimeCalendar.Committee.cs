@@ -253,7 +253,8 @@ internal static partial class RegimeCalendar
                     Record("State office transferred", "executive_appointed");
                 }
             }
-            else if (!rules.ExOfficio && due && committee.Vacancy == 0 && result.ExecutiveCycle == null)
+            else if (!rules.ExOfficio && due && committee.Vacancy == 0 && result.ExecutiveCycle == null &&
+                g.Presidency == null && g.Elections == null)
             {
                 var eligible = rules.StateLimit == 0 || committee.StateTerms < rules.StateLimit || g.UnlimitedTerms;
                 var renew = !handover && eligible &&

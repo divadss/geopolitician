@@ -210,6 +210,9 @@ function fullView(route) {
 test('shows restricted legislative voting rules in Czech on a phone', async ({ request, page }) => {
   test.setTimeout(120_000)
   await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-03-01')
+  const response = await request.get('/api/v1/worlds/world-2000?layers=0&territory=SLE&panel=politics')
+  const sle = (await response.json()).countries.find(c => c.id === 'SLE')
+  expect(sle.institutions.constitution.mandate).toMatchObject({ years: 5, limit: 2, next: '2001-02-26' })
   await page.setViewportSize({ width: 320, height: 800 })
   await useBasemapOnly(page)
   await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))

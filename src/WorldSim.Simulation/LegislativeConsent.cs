@@ -35,7 +35,7 @@ internal static class LegislativeConsent
     private static bool Open(CountryState c, DateOnly on, bool chamberVote = false, bool formation = false)
     {
         var g = c.Institutions?.Government;
-        if (c.Institutions?.HasState == false || g is { Suspended: true } or { Level: RegimeState.Closed } ||
+        if (c.Institutions?.HasState == false || g?.PermitsElections(c) == false ||
             g?.Emergency?.Applies(on) == true ||
             c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||
             c.Assembly is not { Constituent: false, Provisional: false, Pending: null, Premier: null, Nomination: null } chamber ||

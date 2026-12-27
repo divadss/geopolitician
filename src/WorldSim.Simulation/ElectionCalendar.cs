@@ -65,7 +65,9 @@ internal static class ElectionCalendar
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
         Func<string, WorldEvent?>? readEvent)
     {
-        if (state.Institutions?.Government is { NewConstitution: true } or { Suspended: true } ||
+        if (state.Institutions?.Government is { NewConstitution: true } orderAtSave)
+            return CharterBallot.Restore(state, orderAtSave, date);
+        if (state.Institutions?.Government is { Suspended: true } ||
             state.Institutions?.Government == null && definition.Authority?.Regime is RegimeState.Junta or RegimeState.Interim)
             return state;
         if (state.Politics?.Power.CharterAdopted is { } adopted)
@@ -165,7 +167,7 @@ internal static class ElectionCalendar
         if (country.Institutions?.Government is { } order)
         {
             if (order.Suspended) return AssemblyCalendar.ConventionDue(country, definition, date);
-            if (order.NewConstitution) return date != DateOnly.MaxValue &&
+            if (order.NewConstitution) return order.PermitsElections() && date != DateOnly.MaxValue &&
                 (date == country.NextElection || date == order.Presidency?.Next || date == country.Assembly?.Pending?.Date ||
                     date == country.Assembly?.Premier?.Due || date == country.ElectionCycle?.ReviewOn ||
                     date == country.Assembly?.Formation?.Due);

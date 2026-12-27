@@ -7,12 +7,32 @@ internal static class CharterBallot
 {
     internal static PoliticalSystem Rules(RegimeState government, InstitutionState institutions, DateOnly date)
     {
-        if (government.Suspended || government.Level == RegimeState.Closed)
+        if (!government.PermitsElections())
             return new("Internal appointment", 0, 0, false);
         var original = PoliticalBallots.Apply(new("Largest remainder", 0, 0, false), government.Elections?.Ballot, date);
         var statute = institutions.Statutes?.Ballot;
         if (statute == null || statute.EffectiveFrom > date) return original;
         return PoliticalBallots.Apply(original, statute, date);
+    }
+
+    // Earlier snapshots could discard a live calendar after a change in
+    // political rights. Recover only a surviving electoral settlement.
+    internal static CountryState Restore(CountryState state, RegimeState order, DateOnly on)
+    {
+        if (order is not { NewConstitution: true, Suspended: false, Elections: { } law } ||
+            state.ElectionCycle != null || state.NextElection != DateOnly.MaxValue ||
+            on >= DateOnly.MaxValue.AddMonths(-3)) return state;
+        var last = state.Assembly?.Election ?? order.LastConvention ?? order.Since;
+        if (last > on) return state;
+        var next = ElectionCalendar.AddYears(last, law.TermYears);
+        if (next <= on || order.PartyTerms == 0) next = on.AddMonths(3);
+        return state with
+        {
+            ElectionCycle = new(last, law.TermYears),
+            NextElection = next,
+            Politics = state.Politics is { } life
+                ? life with { System = Rules(order, state.Institutions!, on) } : null
+        };
     }
 
     internal static PoliticalParty ElectPresident(PoliticalParty[] parties, bool plurality = false)
@@ -54,7 +74,7 @@ internal static class CharterBallot
     internal static CountryState Hold(CountryState state, RegimeState order, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events, bool provisional = false)
     {
-        if (order.Suspended || !order.NewConstitution || order.Level == RegimeState.Closed ||
+        if (!order.NewConstitution || !order.PermitsElections() ||
             date == DateOnly.MaxValue || state.Politics is not { } life) return state;
         var legislature = date == state.NextElection;
         var direct = order.System is RegimeState.Presidential or RegimeState.Dual;
@@ -241,6 +261,7 @@ internal static class CharterBallot
     internal static CountryState Advance(CountryState state, CountryDefinition definition, RegimeState order,
         DateOnly date, ImmutableArray<WorldEvent>.Builder? events, int seed)
     {
+        if (!order.PermitsElections() || date == DateOnly.MaxValue) return state;
         state = CivicContinuity.Review(state, definition, date, events);
         if (state.Assembly?.Formation?.Due == date)
             state = CabinetFormation.Advance(state, definition, date, seed, events);

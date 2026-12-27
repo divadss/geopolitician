@@ -74,14 +74,66 @@ internal static partial class RegimeCalendar
         };
     }
 
-    internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date)
+    // A certified multiparty return is evidence of electoral access. A
+    // consultative poll under an unelected executive is insufficient. Neither
+    // result establishes free elections, civil liberties or judicial review.
+    internal static bool ContestedMandate(CountryState? state, RegimeState g, DateOnly date)
+    {
+        if (state?.Assembly is not { Constituent: false, Provisional: false, Ballots.Count: > 0 } chamber ||
+            g.Suspended || g.Charter is not { } rules || state.Politics is not { } life ||
+            state.ElectionCycle is not { SuspendedOn: null, ReviewOn: null, RerunOrderedOn: null } cycle ||
+            cycle.LastElection != chamber.Election || chamber.Election > date ||
+            g.Level == Closed && chamber.Election < g.Since ||
+            state.NextElection == DateOnly.MaxValue || state.NextElection < date ||
+            g.NewConstitution && g.Elections == null) return false;
+
+        // A chamber can appoint the government directly. Where the chief
+        // executive is elected separately, require a real second route.
+        var executive = rules.Executive switch
+        {
+            ExecutiveModel.Parliamentary or ExecutiveModel.AssemblyPresident or ExecutiveModel.Directory => true,
+            ExecutiveModel.Dual or ExecutiveModel.Presidential =>
+                rules.Head == HeadSelection.Parliament && g.Indirect is { Acting: false } indirect &&
+                indirect.Since <= date && indirect.Next >= date && indirect.Next < DateOnly.MaxValue ||
+                rules.Head is HeadSelection.Popular or HeadSelection.Electors &&
+                (g.Presidency is { Acting: false } mandate && mandate.Since <= date &&
+                    mandate.Next >= date && mandate.Next < DateOnly.MaxValue ||
+                    state.ExecutiveCycle is { Officeholder.Acting: false } head &&
+                    head.Officeholder.TermStarted <= date && head.NextElection >= date && head.NextElection < DateOnly.MaxValue ||
+                    chamber.PresidentialResult is { Candidates: >= 2 } joint && joint.Date <= date),
+            _ => false
+        };
+        if (!executive) return false;
+        string? first = null;
+        foreach (var party in life.Parties)
+        {
+            // A legal challenger can lose every district. Require a recorded
+            // vote, not a seat. A joint candidacy counts once.
+            if (!party.Admitted || party.Id == life.System.Act?.ReservedParty ||
+                !ElectionField.Permitted(g, rules, party.Id, date, out var ticket) ||
+                ticket == null || first == ticket) continue;
+            for (var i = 0; i < chamber.Ballots.Count; i++)
+            {
+                var b = chamber.Ballots[i];
+                if (b.Votes.GetValueOrDefault(party.Id) <= 0 && !(b.ListVotes?.GetValueOrDefault(party.Id) > 0))
+                    continue;
+                if (first != null) return true;
+                first = ticket;
+                break;
+            }
+        }
+        return false;
+    }
+
+    internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date,
+        CountryState? country = null)
     {
         if (g.Suspended || g.Level is not (Closed or Restricted or Electoral or Liberal)) return g;
         var value = Index(axes) + g.Offset;
         var target = g.Level switch
         {
-            Closed when value >= 27 => Restricted,
-            Restricted when value <= 23 => Closed,
+            Closed when value >= 27 || ContestedMandate(country, g, date) => Restricted,
+            Restricted when value <= 23 && !ContestedMandate(country, g, date) => Closed,
             Restricted when value >= 52 => Electoral,
             Electoral when value <= 48 => Restricted,
             Electoral when value >= 77 => Liberal,
@@ -219,7 +271,7 @@ internal static partial class RegimeCalendar
             if (!decision && !drafting)
             {
                 var old = g.Level;
-                g = Classify(g, Axes, date);
+                g = Classify(g, Axes, date, result);
                 if (old != g.Level)
                 {
                     if (g.Democracy && g.Monarchy)
@@ -246,7 +298,7 @@ internal static partial class RegimeCalendar
                         g = g with { Authority = g.Level == Closed ? "Personalist rule" : Restricted };
                     if (old == Closed && g.Level == Restricted && result.NextElection == DateOnly.MaxValue &&
                         result.ExecutiveCycle == null) LaunchElections();
-                    if (g.Level == Closed && g.NewConstitution)
+                    if (g.NewConstitution && !g.PermitsElections())
                     {
                         g = g with { Presidency = null };
                         result = result with
