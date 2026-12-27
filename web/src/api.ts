@@ -1595,10 +1595,21 @@ export interface FrontReview {
 export interface FrontFrame {
   marker: BattleMarker; deployment: FrontDeployment
 }
-export function frontDeployments(world: string, branch: string, date: string, regions: string, signal: AbortSignal) {
-  const query = new URLSearchParams({ date, branch, regions })
-  return request<FrontDeployment[]>('/' + encodeURIComponent(world) + '/front-deployments?' + query, { signal })
+// Share only the last successful live view with the history bar. A new
+// snapshot owns its own source, so leaving a replay can never restore the
+// wrong branch or day. Older frames are held by the open replay itself.
+export function deploymentSource(world: string, branch: string, today: string, revision: number) {
+  let live: { regions: string; rows: FrontDeployment[] } | undefined
+  async function load(date: string, regions: string, signal: AbortSignal) {
+    if (date === today && live?.regions === regions) return live.rows
+    const query = new URLSearchParams({ date, branch, regions })
+    const rows = await request<FrontDeployment[]>('/' + encodeURIComponent(world) + '/front-deployments?' + query, { signal })
+    if (date === today && !signal.aborted && rows.length && rows.every(r => r.on === date)) live = { regions, rows }
+    return rows
+  }
+  return { world, branch, today, revision, load }
 }
+export type DeploymentSource = ReturnType<typeof deploymentSource>
 export interface BattleMarker {
   id: string; territory: RouteEndpoint; status: string; count: number
   battles: { id: string; war: string; status: string; line?: ContactView | null }[]

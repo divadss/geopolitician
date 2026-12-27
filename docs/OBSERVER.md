@@ -42,7 +42,8 @@ Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velké
 - Čísla na frontě označují úseky. Světlé úseky byly bez přímého střetu. Kliknutím na číslo zjistíte délku bojů, síly obou stran a stav opevnění. Výběrem útvaru zvýrazníte úseky, které drží. Pokud jedna strana ovládá všechny úseky v celé hloubce, mapa ukáže **Úseky na okraji regionu** a vynechá vnitřní dělicí čáru.
 - Proužek pod počtem vojáků ukazuje podíl v přímém boji. V legendě jej můžete přepnout na připravenost, únavu nebo zásobování celé strany. Vykřičník upozorňuje na odříznutí pozemního spojení nebo obklíčení části útvaru.
 - Kliknutím na názvy stran v legendě otevřete přehled celé fronty. U spojenců ukazuje počty přítomných, na linii a v přímém boji za každý stát zvlášť. Započítávají se pouze síly, které na frontu skutečně dorazily.
-- **Historie fronty** přehraje potvrzená hlášení až ke dni otevření. Vyberte útvar a pomocí šipek sledujte jeho změny. Jestliže hlášení chybí, zobrazí se mezera. Přehrávání neovládá hodiny světa.
+- V seznamu můžete vybrat i jednotku nebo úsek mimo obrazovku. Mapa je podle potřeby posune do volné části vedle hlášení. Na telefonu se zobrazí nad panelem nebo pod ním. Při ručním posunu a přehrávání historie si výřez určujete sami.
+- **Historie fronty** přehraje potvrzená hlášení až ke dni otevření. Vyberte útvar a pomocí šipek sledujte jeho změny. Na široké obrazovce můžete také táhnout posuvníkem. Během tažení uvidíte zvolené datum, hlášení se načte po uvolnění. Jestliže hlášení chybí, zobrazí se mezera. Přehrávání neovládá hodiny světa.
 
 Údaje o poloze vycházejí z [rozmístění v simulaci](calibration/front-deployment.md). Počty u jednotek jsou už zahrnuté v celkových stavech. Při oddálení značky útvarů zmizí.
 

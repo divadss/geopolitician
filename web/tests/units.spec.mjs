@@ -80,6 +80,20 @@ test('deployment API returns the selected day and sides, with no future or forei
   const same = front.left.units.find(u => u.position.previous)
   expect(previous.left.units.find(u => u.formation === same.formation && u.country === same.country).position.point)
     .toEqual(same.position.previous)
+
+  // Warm and concurrent reads cannot blend days, scopes or duplicate a
+  // region shared by several panels.
+  const [combined, replay, current, alien, future] = await Promise.all([
+    load({ regions: region + ',CD-NK,' + region }), load({ date: previous.on }), load(),
+    load({ branch: randomUUID() }), load({ date: '2000-02-02' }),
+  ])
+  const together = await combined.json()
+  expect(together).toHaveLength(2)
+  expect(together.filter(row => row.id === front.id)).toEqual([front])
+  expect(await replay.json()).toEqual([previous])
+  expect(await current.json()).toEqual([front])
+  expect(alien.status()).toBe(404)
+  expect(future.status()).toBe(404)
 })
 
 async function prepareFront(page, request, region) {
@@ -168,6 +182,10 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await history.getByRole('button', { name: 'Exit front history' }).click()
   await expect(history).toHaveCount(0)
   await expect(chosen).toBeVisible()
+  // Replaying the same day and returning to the same live snapshot should
+  // not download its deployment two more times.
+  expect(calls.filter(url => url.searchParams.get('date') === date && url.searchParams.get('regions') === region)).toHaveLength(1)
+  expect(calls.filter(url => url.searchParams.get('date') === '2000-01-31')).toHaveLength(1)
   await chosen.click()
   await popover.locator('.full-report').click()
   const report = page.locator('.field-report')
@@ -190,6 +208,7 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await expect(popover.locator('.stack button')).toHaveCount(members)
   const badge = await grouped.boundingBox(), sheet = await popover.boundingBox()
   expect(sheet.y + sheet.height <= badge.y || badge.y + badge.height <= sheet.y).toBe(true)
+  if (sheet.y >= badge.y + badge.height) await expect(page.locator('.front-key .unit-list')).not.toBeVisible()
   const first = popover.locator('.stack button').first()
   const code = await first.locator('b').first().innerText()
   await first.click()
@@ -197,6 +216,7 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await popover.getByRole('button', { name: 'Grouped units' }).click()
   await expect(popover.locator('.stack button')).toHaveCount(members)
   await page.keyboard.press('Escape')
+  await expect(page.locator('.front-key .unit-list')).toBeVisible()
   await page.locator('.front-key .unit-list').click()
   await expect(popover).toContainText('Units on this front')
   expect(await popover.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -208,6 +228,108 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   expect(calls.some(url => url.pathname.endsWith('/commands'))).toBe(false)
   expect(errors).toEqual([])
 })
+
+test('a selected pin leaves its sector numbers accessible and a pending date survives repeated confirmation', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const id = await prepareFront(page, request, region)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.locator('.map-layers > summary').click()
+  await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
+  await page.locator('.unit-counter').filter({ hasText: 'ETH 02' }).click()
+  const lanes = page.locator('.front-popover .lane-link')
+  await expect(lanes).toHaveCount(3)
+  const numbers = (await lanes.allTextContents()).map(text => text.match(/#(\d+)/)[1])
+  const linked = page.locator('.sector-spot.linked')
+  await expect(linked).toHaveText(numbers)
+  const pin = await page.locator('.unit-pin').boundingBox()
+  for (const tag of await linked.all()) {
+    const b = await tag.boundingBox()
+    expect(Math.hypot(b.x + b.width / 2 - pin.x - pin.width / 2, b.y + b.height / 2 - pin.y - pin.height / 2))
+      .toBeGreaterThanOrEqual(24)
+    await tag.click({ trial: true })
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('.review-front').click()
+  const history = page.locator('.front-history')
+  const input = history.locator('input[type=date]')
+  const requested = '2000-01-25'
+  const pending = Promise.withResolvers()
+  let count = 0
+  await page.route(url => url.pathname.endsWith('/front-deployments') && url.searchParams.get('date') === requested,
+    async route => {
+      count++
+      await pending.promise
+      await route.continue()
+    })
+  try {
+    const slider = history.getByRole('slider')
+    await slider.evaluate(el => {
+      el.value = '24'
+      el.dispatchEvent(new Event('input'))
+    })
+    await expect(history.locator('.scrub-date')).toHaveText(requested)
+    await expect(slider).toHaveAttribute('aria-valuetext', requested)
+    await expect(history.locator('time')).toHaveAttribute('datetime', date)
+    await expect(history).toHaveAttribute('aria-busy', 'false')
+    expect(count).toBe(0)
+    await slider.dispatchEvent('pointercancel')
+    await expect(history.locator('.scrub-date')).toHaveCount(0)
+    await expect(slider).toHaveValue('31')
+    await input.fill(requested)
+    await expect(history).toHaveAttribute('aria-busy', 'true')
+    await input.dispatchEvent('change')
+    await expect(input).toHaveValue(requested)
+    await expect(history.locator('time')).toHaveAttribute('datetime', date)
+  } finally {
+    pending.resolve()
+  }
+  await expect(history).toHaveAttribute('aria-busy', 'false')
+  await expect(history.locator('time')).toHaveAttribute('datetime', requested)
+  await expect(history.getByRole('status')).toHaveCount(0)
+  expect(count).toBe(1)
+})
+
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test('picking a hidden unit reveals its marker and position on a ' + width + 'px phone', async ({ page, request }) => {
+    test.setTimeout(120000)
+    const id = await prepareFront(page, request, region)
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.locator('.map-layers > summary').click()
+    await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
+    const key = page.locator('.front-key .unit-list')
+    await expect(key).toBeVisible({ timeout: 30000 })
+    const counters = page.locator('.unit-counter')
+    const codes = () => counters.evaluateAll(buttons => buttons.flatMap(button =>
+      button.title.split('\n').slice(0, -1).map(label => label.split(' · ')[0])))
+    const all = await codes()
+    await page.locator('.maplibregl-ctrl-zoom-in').click()
+    await expect.poll(async () => (await codes()).length).toBeLessThan(all.length)
+    await key.click()
+    const panel = page.locator('.front-popover')
+    const shown = await codes()
+    const target = (await panel.locator('.roster button').allTextContents()).find(code => !shown.includes(code))
+    expect(target).toBeTruthy()
+    await panel.locator('.roster button').filter({ hasText: target }).click()
+    await expect(panel.locator('h3 span')).toHaveText(target)
+    const active = page.locator('.unit-counter[aria-pressed=true]')
+    await expect(active).toHaveCount(1)
+    await expect(active).toBeInViewport({ ratio: 1 })
+    expect((await active.getAttribute('title')).split(' · ')[0]).toBe(target)
+    const marker = await active.boundingBox(), sheet = await panel.boundingBox()
+    expect(sheet.y + sheet.height <= marker.y || marker.y + marker.height <= sheet.y).toBe(true)
+    const pin = page.locator('.unit-pin')
+    await expect(pin).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => pin.evaluate(node => {
+      const b = node.getBoundingClientRect()
+      const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)
+      return !!hit && !hit.closest('.sector-spot,.unit-counter,.front-popover,.map-toolbar,.map-footer')
+    })).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(key).toBeFocused()
+  })
+}
 
 test('the atlas attributes coalition forces to their countries even on a narrow phone', async ({ page, request }) => {
   test.setTimeout(120000)

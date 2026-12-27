@@ -266,3 +266,19 @@ test('crowded counters preserve both sides, battle identity, membership and clea
     for (const b of [...boxes, ...bars]) if (a !== b) expect(overlaps(a,b)).toBe(false)
   }
 })
+
+test('switching to indexed placement keeps exact offsets and groups at the density threshold', () => {
+  const items = Array.from({ length: 47 }, (_, i) => ({
+    x: 104.5 + 80 * (i % 5), y: 120.5 + 46 * (i % 7), id: String(i),
+    battle: 'border', side: i % 2 ? 'left' : 'right', normal: { x: i % 2 ? -1 : 1, y: 0 },
+  }))
+  const bars = [{ x: 180, y: 40, width: 360, height: 80 }]
+  const expected = placeCounters(items, 532.5, 510, bars)
+  // Extra units at an existing anchor place last and introduce no new obstacles.
+  const extras = Array.from({ length: 65 }, (_, i) => ({ ...items[0], id: String(i + items.length) }))
+  for (const n of [1, extras.length]) {
+    const indexed = placeCounters([...items, ...extras.slice(0, n)], 532.5, 510, bars)
+    const original = indexed.map(b => ({ ...b, members: b.members.filter(m => +m.id < items.length) }))
+    expect(original.filter(b => b.members.length)).toEqual(expected)
+  }
+})

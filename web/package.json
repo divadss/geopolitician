@@ -11,6 +11,7 @@
     "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.native.json && vue-tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "bench:traffic": "node tests/bench-traffic.mjs",
+    "bench:fronts": "node tests/bench-fronts.mjs",
     "bench:observers": "node tests/bench-observers.mjs",
     "bench:frontend": "node tests/bench-frontend.mjs",
     "test:ci": "playwright test"

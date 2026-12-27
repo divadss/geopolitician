@@ -28,14 +28,14 @@ import { creditEditor, panelActions, type Shortcut } from './interventions'
 import { panels } from './panels'
 import { preload, cancelPreload } from './preload'
 import JournalPanel from './JournalLauncher.vue'
-import type { FrontFrame, FrontReview, Journey, MilitaryMarker } from './api'
+import type { DeploymentSource, FrontFrame, FrontReview, Journey, MilitaryMarker } from './api'
 import type { SecurityFilters } from './SecurityPanel.vue'
 import TerritoryNavigation from './TerritoryNavigation.vue'
 import { budgetTotals } from './budget'
 import TerritoryIcon from './TerritoryIcon.vue'
 import { adjacentTab, primary, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
-import { infrastructureLabels, request } from './api'
+import { deploymentSource, infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
 import { metrics, nationalMetric, palette, regionOnly } from './map-metrics'
 import { flagAsset, mapAsset, territoryMarker, territoryPoint, unitIconPath } from './map-assets'
@@ -67,6 +67,14 @@ const TerritoryOverview = defineAsyncComponent(panels.overview)
 const scenarios = ref<Scenario[]>([])
 const scenario = ref<Scenario>()
 const world = shallowRef<World>()
+const frontSource = computed<DeploymentSource | undefined>(previous => {
+  const id = scenario.value?.id, view = world.value
+  if (!id || !view) return
+  // Layer and selection changes can refresh the very same world revision.
+  if (previous?.world === id && previous.branch === view.branchId && previous.today === view.date &&
+    previous.revision === view.revision) return previous
+  return deploymentSource(id, view.branchId, view.date, view.revision)
+})
 // Live patches retain unchanged arrays. Keep those references through the
 // coordinate conversion so unrelated world updates don't trigger map watchers.
 function mapLayer<T, U>(read: (world: World) => T[], project: (rows: T[]) => U[]) {
@@ -1457,7 +1465,7 @@ onUnmounted(() => {
             :political-borders="politicalBorders" :political-names="politicalNames" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="civicOnMap" :show-civic="showCivic"
             :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles && !frontReview" :impacts="world?.impacts ?? emptyLayer"
-            :show-front-units="showFrontUnits" :view-date="frontFrame?.deployment.on ?? world?.date" :branch-id="world?.branchId"
+            :show-front-units="showFrontUnits" :front-source="frontSource"
             :front-frame="frontFrame"
             :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
             :show-stations="showStations && !frontReview" :show-military="showMilitary && !frontReview" :show-military-ports="showMilitaryPorts && !frontReview"
@@ -1474,8 +1482,8 @@ onUnmounted(() => {
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <FrontHistory
-            v-if="frontReview && world && scenario" :key="frontReview.id" :review="frontReview" :world="scenario.id"
-            :branch="world.branchId" @frame="setFrontDay" @close="exitFrontReview"
+            v-if="frontReview && frontSource" :key="frontReview.id" :review="frontReview" :source="frontSource"
+            @frame="setFrontDay" @close="exitFrontReview"
           />
           <div v-show="!frontReview" class="map-toolbar" :class="{ 'options-open': mapOptions }">
             <button ref="optionsButton" type="button" class="map-options" :aria-expanded="mapOptions" @click="mapOptions = !mapOptions; closeLayers()">

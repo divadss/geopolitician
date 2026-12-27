@@ -70,8 +70,7 @@ const props = defineProps<{
   showBattles: boolean
   showFrontUnits: boolean
   frontFrame?: import('./api').FrontFrame
-  viewDate?: string
-  branchId?: string
+  frontSource?: import('./api').DeploymentSource
   frontLayer: FrontLayer
   journeys: Journey[]
   activeJourney?: string
@@ -1100,8 +1099,15 @@ const fronts = computed(() => {
   }))]
 })
 const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-exposure', 'front-supply', 'front-movement']
+// Only the missing regions depend on which vector tiles are in view.
+const tiledFronts = computed(() => {
+  const ids = new Set(activeLines.value.map(m => m.territory.id))
+  for (const shape of frontShapes.value) if (shape.properties.id) ids.delete(shape.properties.id)
+  return ids
+})
 let frontDirty = true
 let hasFronts = false
+let publishedFullShapes = false
 function drawFronts(view: MapLibreMap) {
   if (!frontDirty || view.isMoving()) return
   const source = view.getSource<GeoJSONSource>('front-lines')
@@ -1111,26 +1117,32 @@ function drawFronts(view: MapLibreMap) {
       for (const id of frontLayers) layout(id, 'visibility', 'none')
       source.setData({ type: 'FeatureCollection', features: [] })
     }
-    frontDirty = hasFronts = false
+    frontDirty = hasFronts = publishedFullShapes = false
     return
   }
   const detail = useTiles && view.getZoom() >= detailZoom
   const layer = detail ? 'countries' : 'regions'
-  if (!view.isSourceLoaded(layer)) return
-  const shapes = view.querySourceFeatures(layer, useTiles ? { sourceLayer: detail ? 'regions' : 'atlas' } : {})
+  const needsTiles = fronts.value.length || tiledFronts.value.size
+  if (needsTiles && !view.isSourceLoaded(layer)) return
+  const shapes = needsTiles ? view.querySourceFeatures(layer, useTiles ? { sourceLayer: detail ? 'regions' : 'atlas' } : {}) : []
+  const partial = tiledFronts.value.size ? shapes.filter(s => tiledFronts.value.has(s.properties.id)) : []
+  // A pan inside a complete region changes screen coordinates only. No
+  // fresh clipping, worker data transfer or source invalidation is needed.
+  const fullOnly = !fronts.value.length && !partial.length
+  frontDirty = false
+  if (fullOnly && publishedFullShapes) return
+  publishedFullShapes = fullOnly
   const layerMode = props.showBattles ? props.frontLayer : 'current'
   const historical = layerMode === 'week' || layerMode === 'month'
-  const lines = contactLines(shapes, fronts.value, ownerId)
+  const lines = contactLines(fronts.value.length ? shapes : [], fronts.value, ownerId)
   if (activeLines.value.length) {
-    const full = new Set(frontShapes.value.map(s => s.properties.id))
-    const local = full.size ? [...frontShapes.value, ...shapes.filter(s => !full.has(s.properties.id))] : shapes
+    const local = partial.length ? [...frontShapes.value, ...partial] : frontShapes.value
     if (historical) lines.features.push(...sectorLines(local, activeLines.value, layerMode).features)
     lines.features.push(...sectorLines(local, activeLines.value, historical ? 'current' : layerMode).features)
     lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region, local))
   }
-  frontDirty = false
-  if (hasFronts || lines.features.length) {
-    source.setData(lines)
+  if (hasFronts || lines.features.length) source.setData(lines)
+  if (hasFronts !== !!lines.features.length) {
     for (const id of frontLayers) layout(id, 'visibility', lines.features.length ? 'visible' : 'none')
   }
   hasFronts = !!lines.features.length
@@ -2289,6 +2301,10 @@ onMounted(() => {
       focusInfrastructure()
     })
     map.on('moveend', () => {
+      if (hasFronts || activeLines.value.length || fronts.value.length) {
+        frontDirty = true
+        map?.triggerRepaint()
+      }
       container.value?.classList.remove('moving')
       summaryPositions.clear()
       namesChanged = true
@@ -2394,7 +2410,6 @@ onMounted(() => {
       }
     })
     map.on('movestart', () => {
-      frontDirty = true
       container.value?.classList.add('moving')
       clearHover()
     })
@@ -2461,6 +2476,7 @@ watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () =>
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
 watch([() => props.impacts, () => props.showBattles, visibleBattles, () => prefs.language], deferred(drawImpacts))
 watch([activeLines, frontShapes, () => props.frontLayer, () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
+  publishedFullShapes = false
   frontDirty = true
   map?.triggerRepaint()
 })
@@ -2497,10 +2513,11 @@ onBeforeUnmount(() => {
 <template>
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
   <FrontUnits
-    v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && branchId && viewDate"
+    v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && frontSource"
     v-model:indicator="unitIndicator"
     :map="frontMap" :atlas="atlasIndex" :battles="activeLines" :tiled="useTiles" :scenario="scenario"
-    :branch="branchId" :day="viewDate" :motion="!reducedMotion()" :replay="frontFrame?.deployment" @land="frontShapes = $event"
+    :source="frontSource" :day="frontFrame?.deployment.on ?? frontSource.today"
+    :motion="!reducedMotion()" :replay="frontFrame?.deployment" @land="frontShapes = $event"
     @review="(id, opened, on) => emit('reviewFront', id, opened, on)"
     @battle="(id, region, name) => emit('battle', id, region, name)"
   />

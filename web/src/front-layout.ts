@@ -113,44 +113,80 @@ export function overlaps(a: Box, b: Box, gap = 4) {
   return Math.abs(a.x - b.x) < (a.width + b.width) / 2 + gap && Math.abs(a.y - b.y) < (a.height + b.height) / 2 + gap
 }
 
+const turns = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8]
+
 // Anchor points never move to solve a label collision. Search first on the
 // formation's own side of the front. At maximum density, stack only friendly
 // counters of the same battle and retain every member for inspection.
 export function placeCounters<T extends Anchor>(items: T[], width: number, height: number, blocked: Box[]) {
   const placed: Counter<T>[] = []
+  if (!items.length) return placed
   const { width: w, height: h } = counterSize
-  const keep = [...blocked, ...items.map(p => ({ x: p.x, y: p.y, width: 5, height: 5 }))]
+  const left = w / 2 + 5, right = width - left, top = h / 2 + 5, bottom = height - top
+  // In a dense view, reserve only grid cells entirely covered by the
+  // exclusion rectangle of a placed counter. The border cells always
+  // use the exact test, so rounding cannot change grouping or priority.
+  const cell = 8, dx = w + 4, dy = h + 4
+  const stride = Math.ceil(width / cell), rows = Math.ceil(height / cell)
+  const busy = items.length >= 48 && stride > 0 && rows > 0 && stride * rows <= 262144
+    ? new Uint8Array(stride * rows) : undefined
+  function mark(mask: Uint8Array, x: number, y: number) {
+    const a = Math.max(0, Math.floor((x - dx) / cell) + 1), b = Math.min(stride, Math.floor((x + dx) / cell))
+    const start = Math.max(0, Math.floor((y - dy) / cell) + 1), end = Math.min(rows, Math.floor((y + dy) / cell))
+    for (let i = start; i < end; i++) mask.fill(1, i * stride + a, i * stride + b)
+  }
+  // Test candidate centres directly. A crowded stack can reject dozens of
+  // slots per member before one bounding box needs to be allocated.
+  function free(x: number, y: number, respectAnchors: boolean) {
+    if (busy && busy[Math.floor(y / cell) * stride + Math.floor(x / cell)]) return false
+    for (const p of placed) if (Math.abs(x - p.x) < dx && Math.abs(y - p.y) < dy) return false
+    for (const b of blocked)
+      if (Math.abs(x - b.x) < (w + b.width) / 2 + 4 && Math.abs(y - b.y) < (h + b.height) / 2 + 4) return false
+    if (respectAnchors) {
+      for (const p of items)
+        if (Math.abs(x - p.x) < (w + 5) / 2 + 4 && Math.abs(y - p.y) < (h + 5) / 2 + 4) return false
+    }
+    return true
+  }
   // Give each side a chance to place its first counter before filling in
   // friendly neighbours. A narrow viewport must not conceal the opposition.
-  const leaders = new Set<string>()
+  const teams = new Map<string, Counter<T>[]>()
+  const directions = new Map<number, Spot[]>()
   const priority: T[] = [], rest: T[] = []
   for (const item of items) {
     const key = item.battle + '/' + item.side
-    if (leaders.has(key)) rest.push(item)
-    else { leaders.add(key); priority.push(item) }
+    if (teams.has(key)) rest.push(item)
+    else { teams.set(key, []); priority.push(item) }
   }
   for (const item of [...priority, ...rest]) {
     const { x, y, normal: n } = item
     const angle = Math.atan2(n.y, n.x)
-    const friendly = placed.filter(p => p.members[0]!.battle === item.battle && p.members[0]!.side === item.side)
-    const free = (b: Box, obstacles: Box[]) => !placed.some(p => overlaps(p, b)) && !obstacles.some(p => overlaps(p, b))
+    const friendly = teams.get(item.battle + '/' + item.side)!
+    const vectors = directions.get(angle) ?? []
+    if (!vectors.length) directions.set(angle, vectors)
     const find = (distance: number, respectAnchors: boolean) => {
       for (let ring = 0; ring < distance; ring++) {
-        for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8]) {
-          const a = angle + turn * Math.PI / 8
-          const px = x + Math.cos(a) * (w * .72 + 25 * ring)
-          const py = y + Math.sin(a) * (h * .9 + 20 * ring)
-          const box = { width: w, height: h, x: Math.round(px), y: Math.round(py) }
-          if (px < w / 2 + 5 || px > width - w / 2 - 5 || py < h / 2 + 5 || py > height - h / 2 - 5) continue
-          if (free(box, respectAnchors ? keep : blocked)) return box
+        for (let i = 0; i < turns.length; i++) {
+          if (!vectors[i]) {
+            const a = angle + turns[i]! * Math.PI / 8
+            vectors[i] = { x: Math.cos(a), y: Math.sin(a) }
+          }
+          const v = vectors[i]!
+          const px = x + v.x * (w * .72 + 25 * ring)
+          const py = y + v.y * (h * .9 + 20 * ring)
+          if (px < left || px > right || py < top || py > bottom) continue
+          const cx = Math.round(px), cy = Math.round(py)
+          if (free(cx, cy, respectAnchors)) return { width: w, height: h, x: cx, y: cy }
         }
       }
     }
     let choice = find(5, true)
     if (!choice && friendly.length) {
       let nearest = friendly[0]!
+      let distance = Infinity
       for (const candidate of friendly) {
-        if (Math.hypot(candidate.x - x, candidate.y - y) < Math.hypot(nearest.x - x, nearest.y - y)) nearest = candidate
+        const d = (candidate.x - x) ** 2 + (candidate.y - y) ** 2
+        if (d < distance) { nearest = candidate; distance = d }
       }
       nearest.members.push(item)
       continue
@@ -160,16 +196,20 @@ export function placeCounters<T extends Anchor>(items: T[], width: number, heigh
       // The radial search can miss a slot along a screen edge. Only do a
       // full search for an otherwise entirely unrepresented side.
       let nearest = Infinity
-      for (let py = h / 2 + 5; py <= height - h / 2 - 5; py += 8) {
-        for (let px = w / 2 + 5; px <= width - w / 2 - 5; px += 8) {
+      for (let py = top; py <= bottom; py += 8) {
+        for (let px = left; px <= right; px += 8) {
           const d = (px - x) ** 2 + (py - y) ** 2
           if (d >= nearest) continue
-          const box = { width: w, height: h, x: px, y: py }
-          if (free(box, blocked)) { choice = box; nearest = d }
+          if (free(px, py, false)) { choice = { width: w, height: h, x: px, y: py }; nearest = d }
         }
       }
     }
-    if (choice) placed.push({ ...choice, members: [item] })
+    if (choice) {
+      const box = { ...choice, members: [item] }
+      if (busy) mark(busy, box.x, box.y)
+      placed.push(box)
+      friendly.push(box)
+    }
   }
   return placed
 }
