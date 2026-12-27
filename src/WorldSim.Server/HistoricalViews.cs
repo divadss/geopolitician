@@ -142,7 +142,15 @@ internal static class HistoricalViews
                     Uri.TryCreate(publication.Url, UriKind.Absolute, out var link) && link.Scheme == Uri.UriSchemeHttps
                     ? new { pledge.On, publication.Name, publication.Url } : null,
                 Doctrine = posture?.Doctrine is { } doctrine && doctrine.Since <= world.Date ? new
-                { doctrine.Posture, doctrine.Since, doctrine.PledgeOn, doctrine.BreachOn, doctrine.ReviewStarted, doctrine.Credibility } : null,
+                {
+                    doctrine.Posture,
+                    doctrine.Since,
+                    doctrine.PledgeOn,
+                    doctrine.BreachOn,
+                    doctrine.ReviewStarted,
+                    doctrine.Credibility,
+                    doctrine.Statement
+                } : null,
                 NptStatus = Status("npt") ?? policy.NptStatus,
                 policy.Confidence,
                 SimulatedChanges = commitments?.Where(item => item.ChangedOn is not null)

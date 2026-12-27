@@ -212,6 +212,8 @@ public sealed partial class WorldEngine
             var budget = c.Budget!;
             changed[index] = c with { Budget = budget.PayGrant(amount) };
         }
-        return world with { Countries = changed.ToImmutable(), Events = events.ToImmutable() };
+        var countries = changed.ToImmutable();
+        security = _security?.GovernmentsSettled(security, countries, date, events) ?? security;
+        return world with { Countries = countries, Security = security, Events = events.ToImmutable() };
     }
 }

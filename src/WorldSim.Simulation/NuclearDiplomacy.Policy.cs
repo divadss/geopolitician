@@ -17,12 +17,12 @@ internal sealed partial class NuclearDiplomacy
             Regime: order == null ? null : GovernmentSignature(order), ReviewedOn: order == null ? null : scenario.Start);
     }
 
-    private static DoctrineRegime GovernmentSignature(InstitutionState institutions)
-    {
-        var regime = institutions.Government;
-        return new(regime?.Authority ?? institutions.Practice.Authority, regime?.Level, regime?.Form,
-            regime?.System, regime?.Since ?? institutions.Since);
-    }
+    private static DoctrineRegime GovernmentSignature(RegimeState regime) =>
+        new(regime.Authority, regime.Level, regime.Form, regime.System, regime.Since);
+
+    private static DoctrineRegime GovernmentSignature(InstitutionState institutions) =>
+        institutions.Government is { } regime ? GovernmentSignature(regime) :
+            new(institutions.Practice.Authority, null, null, null, institutions.Since);
 
     internal NuclearAffairs Restore(NuclearAffairs? affairs, ImmutableArray<CountryState> countries)
     {
@@ -123,6 +123,8 @@ internal sealed partial class NuclearDiplomacy
             }
         }
 
+        if (decision is "Pledge adopted" or "Pledge withdrawn" or "Pledge reaffirmed")
+            next = next with { Statement = new(date, decision) };
         if (changeOnly) return (next with { InspectionMonths = 0 }, decision);
 
         // A reciprocal agreement and a sustained domestic mandate are required.
@@ -162,26 +164,32 @@ internal sealed partial class NuclearDiplomacy
         return recent.Length >= 192 ? recent.RemoveRange(0, recent.Length - 191).Add(item) : recent.Add(item);
     }
 
-    private NuclearAffairs ReviewPolicies(NuclearAffairs affairs, SecurityState state, DateOnly date,
-        IReadOnlyDictionary<string, CountryState> governments, ImmutableArray<WorldEvent>.Builder events,
+    internal NuclearAffairs ReviewPolicies(NuclearAffairs affairs, SecurityState state, DateOnly date,
+        IEnumerable<CountryState> governments, ImmutableArray<WorldEvent>.Builder events,
         bool changeOnly = false)
     {
         var countries = affairs.Countries;
         var minutes = affairs.Minutes;
         // The current roster may include successors that were absent at opening.
-        foreach (var force in state.Defense)
+        foreach (var government in governments)
         {
-            var id = force.CountryId;
-            if (!countries.TryGetValue(id, out var position) || position.Doctrine is not { } old ||
-                !governments.TryGetValue(id, out var government)) continue;
+            var id = government.Id;
+            if (!countries.TryGetValue(id, out var position) || position.Doctrine is not { } old) continue;
             if (changeOnly && (government.Institutions is not { HasState: true } current ||
                 old.Regime == GovernmentSignature(current))) continue;
+            // The political calendar first materializes the full regime at the
+            // first close. Compare it with the same opening record, so filling
+            // in a form of government cannot itself trigger a policy decision.
+            if (old.Regime is { Level: null } && government.Institutions?.Government is { } regime &&
+                _countries.TryGetValue(id, out var definition))
+                old = old with { Regime = GovernmentSignature(RegimeCalendar.Opening(definition, regime.Since)) };
             var atWar = state.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.Involves(id));
             var (policy, decision) = ReviewDoctrine(old, position, government, date, atWar, Roll(id, "doctrine", date), changeOnly);
-            if (ReferenceEquals(old, policy)) continue;
+            if (ReferenceEquals(position.Doctrine, policy)) continue;
             if (decision != null)
             {
                 var key = FormattableString.Invariant($"{date:yyyyMMdd}/nuclear_policy/{id}");
+                if (old.Regime != null && old.Regime != policy.Regime) key += "/regime";
                 var reason = decision switch
                 {
                     "Inspections opened" or "Verified reduction" or "Verified disarmament" => "Arms limitation agreement",

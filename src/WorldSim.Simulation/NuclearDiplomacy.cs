@@ -169,7 +169,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
         var old = state.NuclearAffairs ?? Open(governments);
         if (old.SettledMonth >= month) return old;
         var date = month.AddMonths(1);
-        old = ReviewPolicies(EnsurePolicies(old, governments), state, date, governments, events);
+        old = ReviewPolicies(EnsurePolicies(old, governments), state, date, governments.Values, events);
         var emergencies = old.Emergencies.Select(item => NuclearAftermath.Recover(item, month,
             governments.GetValueOrDefault(item.CountryId), item.Aftermath != null && state.Disputes.Any(w =>
                 w.PeaceOn == null && w.Battles.Any(b => b.RegionId == item.RegionId && b.ClosedOn == null && !b.Suspended)),

@@ -7,6 +7,7 @@ public sealed record TreatyParticipation(string Id, string Name, string Status, 
 
 // A change of cabinet alone does not reset a continuing government's commitments.
 public readonly record struct DoctrineRegime(string Authority, string? Level, string? Form, string? System, DateOnly Since);
+public sealed record PledgeStatement(DateOnly On, string Decision);
 
 // Finite, abstract game units. No site register, real arsenal estimates or future decisions.
 public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve, double Credibility,
@@ -14,6 +15,9 @@ public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve
     int InspectionMonths = 0, double Memory = 0, DateOnly? ReviewedOn = null, DoctrineRegime? Regime = null,
     DateOnly? ReviewStarted = null, DateOnly? SafetyReview = null, int Lost = 0, DateOnly? RegimeChangedOn = null)
 {
+    // Keep the last public ruling even after the rolling minutes expire.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PledgeStatement? Statement { get; init; }
     [JsonIgnore] public int Available => Math.Max(0, Reserve - Sealed);
     [JsonIgnore] public bool Pledged => PledgeOn.HasValue;
 }

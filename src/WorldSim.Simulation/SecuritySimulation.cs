@@ -70,6 +70,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             .SelectMany(item => new[] { (item.Restriction.From, item.RegionId, item.Restriction, Starts: true),
                 (item.Restriction.Until, item.RegionId, item.Restriction, Starts: false) })
             .ToLookup(item => item.Item1, item => (item.RegionId, item.Restriction, item.Starts));
+    // Political transitions at the end of a monthly close take effect on that
+    // date. Do not run that day's military decisions or monthly settlement twice.
+    internal SecurityState GovernmentsSettled(SecurityState state, ImmutableArray<CountryState> countries,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (_nuclear == null || !scenario.GlobalCalibration || state.NuclearAffairs is not { } affairs) return state;
+        var current = _nuclear.ReviewPolicies(affairs, state, date, countries, events, changeOnly: true);
+        return ReferenceEquals(current, affairs) ? state : state with { NuclearAffairs = current };
+    }
+
     public SecurityState Open(ImmutableArray<CountryState> countries)
     {
         var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);

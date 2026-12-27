@@ -33,7 +33,7 @@ internal static partial class RegimeCalendar
         return (labour, district == null ? damage : Math.Max(damage, 1 - RegionalAuthority.Operations(district)));
     }
 
-    private static RegimeState Opening(CountryDefinition country, DateOnly date)
+    internal static RegimeState Opening(CountryDefinition country, DateOnly date)
     {
         var baseline = InstitutionProfiles.Opening(country);
         var a = baseline.Practice.Axes;

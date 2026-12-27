@@ -3,7 +3,8 @@ using WorldSim.Core;
 namespace WorldSim.Application;
 
 public sealed record StrategicStatus(string CountryId, int Alert, bool Pledged, bool InSession, bool Available,
-    double? Credibility, DateOnly? ReviewStarted, DateOnly? BreachOn);
+    double? Credibility, DateOnly? ReviewStarted, DateOnly? BreachOn,
+    DateOnly? RegimeChangedOn = null, PledgeStatement? Statement = null);
 public sealed record StrategicReport(string EventId, DateOnly On, string Actor, string Other, string? RegionId,
     bool Intercepted, NuclearAction? Action);
 public sealed record CrisisArea(string CountryId, string RegionId, string EventId, DateOnly On,
@@ -33,7 +34,9 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
                 var pledged = policy.PledgeOn <= on;
                 countries.Add(new(country, force.Sustainment?.Alert ?? 0, pledged, reviewing, policy.Available > 0,
                     pledged ? policy.Credibility : null, policy.ReviewStarted <= on ? policy.ReviewStarted : null,
-                    policy.BreachOn <= on ? policy.BreachOn : null));
+                    policy.BreachOn <= on ? policy.BreachOn : null,
+                    policy.RegimeChangedOn <= on ? policy.RegimeChangedOn : null,
+                    policy.Statement?.On <= on ? policy.Statement : null));
             }
             foreach (var notice in affairs.Emergencies)
                 if (notice.On <= on && notice.Aftermath is { } area)

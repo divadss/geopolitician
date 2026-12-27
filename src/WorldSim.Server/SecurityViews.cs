@@ -636,6 +636,7 @@ internal static class SecurityViews
                         policy.BreachOn,
                         policy.ReviewStarted,
                         policy.RegimeChangedOn,
+                        policy.Statement,
                         Alert = defense?.Sustainment?.Alert ?? 0
                     } : null,
                     Councils = (affairs.Councils ?? []).Where(c => c.Country == country.Id && c.Since <= run.World.Date)

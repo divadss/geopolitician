@@ -109,7 +109,7 @@ internal sealed partial class NuclearDiplomacy
         var affairs = state.NuclearAffairs ?? Open(governments);
         if (!scenario.GlobalCalibration || affairs.ReviewedOn >= date)
             return state.NuclearAffairs == null ? state with { NuclearAffairs = affairs } : state;
-        affairs = ReviewPolicies(EnsurePolicies(affairs, governments), state, date, governments, events, changeOnly: true);
+        affairs = ReviewPolicies(EnsurePolicies(affairs, governments), state, date, governments.Values, events, changeOnly: true);
         var previous = affairs.Councils ?? [];
         // Daily work is sparse. Routine consultations still use the monthly path.
         if (previous.IsEmpty && !(state.Occupations ?? []).Any(o =>
