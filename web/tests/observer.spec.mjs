@@ -4508,7 +4508,9 @@ test('reports presidential appointments and independent chamber powers without p
   expect(haiti.upperInvestiture ?? null).toBeNull()
 })
 
-test('reads a presidential cabinet procedure at narrow widths', async ({ page }) => {
+test('reads a presidential cabinet procedure at narrow widths', async ({ page, request }) => {
+  test.setTimeout(120000)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-02-01')
   await page.setViewportSize({ width: 360, height: 800 })
   await useBasemapOnly(page)
   await page.goto('/')
@@ -4523,7 +4525,12 @@ test('reads a presidential cabinet procedure at narrow widths', async ({ page })
   await expect(panel.getByText('Appointment before early elections', { exact: false })).toBeVisible()
   await expect(panel.getByText('Cabinet nomination', { exact: true })).toBeVisible()
   await expectNoDataSources(panel)
-  await expect(panel).not.toContainText(/putin|yeltsin|vladimir|boris/i)
+  // Vladimir is also a region in the live electorate after the January close.
+  await expect(panel.locator('summary').filter({ hasText: /^Vladimir · authority/ })).toHaveCount(1)
+  await expect(panel).not.toContainText(/putin|yeltsin|boris|путин|ельцин|борис/i)
+  const offices = panel.getByRole('region', { name: 'Institutions and mandates' })
+  await expect(offices).toBeVisible()
+  await expect(offices).not.toContainText(/vladimir|владимир/i)
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
