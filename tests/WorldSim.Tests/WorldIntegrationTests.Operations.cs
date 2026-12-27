@@ -206,7 +206,7 @@ public sealed partial class WorldIntegrationTests
             Operations = new(world.Date, .25, [
                 new(front.BattleId, front.RegionId, true, 90, 50, 50, "Deploy", false, false, 1, null)])
         };
-        int March(int home, int attached, FormationFront request, double distance = .01)
+        int March(int home, int attached, FormationFront request, double distance = .01, int capacity = 1000)
         {
             var network = new FormationNetwork([new("IQ-BG", request.RegionId)], DistanceScale: distance);
             var deployment = new FormationDeployments(Scenario, network);
@@ -216,7 +216,7 @@ public sealed partial class WorldIntegrationTests
             if (attached > 0) groups.Add(new("old", "IQ-BA", MilitaryBranch.Land, attached, HomeRegionId: "IQ-BG",
                 DetachmentOf: "parent", Mission: new("other", "IQ-BA", true)));
             return deployment.AllocateGround(force, groups, [request], [request.RegionId], day, _ => false,
-                1000, world.Date, _ => 500).Sum(o => o.People);
+                capacity, world.Date, _ => 500).Sum(o => o.People);
         }
         Assert.Equal(0, March(259, 741, front));
         Assert.Equal(10, March(260, 740, front));
@@ -227,6 +227,12 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(9, March(259, 741, front with { Urgency = .42 }));
         Assert.Equal(0, March(259, 741, front with { Urgency = .42 }, 10));
         Assert.Equal(0, March(259, 741, front with { Urgency = .42, Reinforce = false }));
+        // The parent can spare a full squad. The final transport share cannot.
+        Assert.Equal(0, March(500, 500, front, capacity: 9));
+        Assert.Equal(10, March(500, 500, front, capacity: 10));
+        Assert.Equal(9, March(500, 500, front with { AidRequested = 9 }, capacity: 9));
+        Assert.Equal(0, March(500, 500, front with { Urgency = .42 }, 10, capacity: 9));
+        Assert.Equal(9, March(500, 500, front with { RegionId = "IQ-BA", Reinforce = false }, capacity: 9));
     }
 
     [Fact]
@@ -331,12 +337,19 @@ public sealed partial class WorldIntegrationTests
                 new(b.BattleId, second, false, 70, 50, 50, "Deploy", false, false, .5, null)])
         };
         (int Mechanized, int Infantry) March(int slots, int support, int secondNeed = 1000,
-            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1)
+            double freight = double.PositiveInfinity, double westRate = 1, double eastRate = 1, int detached = 0)
         {
             var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
             var units = ImmutableArray.CreateBuilder<ArmyFormation>();
-            units.Add(new("heavy", west, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Mechanized));
-            units.Add(new("light", east, MilitaryBranch.Land, 1000, Mobility: GroundMobility.Infantry));
+            units.Add(new("heavy", west, MilitaryBranch.Land, 1000 - detached, Mobility: GroundMobility.Mechanized));
+            units.Add(new("light", east, MilitaryBranch.Land, 1000 - detached, Mobility: GroundMobility.Infantry));
+            if (detached > 0)
+            {
+                units.Add(new("heavy-post", first, MilitaryBranch.Land, detached, HomeRegionId: west,
+                    Mobility: GroundMobility.Mechanized, Mission: new("old", first, true), DetachmentOf: "heavy"));
+                units.Add(new("light-post", second, MilitaryBranch.Land, detached, HomeRegionId: east,
+                    Mobility: GroundMobility.Infantry, Mission: new("old", second, true), DetachmentOf: "light"));
+            }
             var orders = deployments.AllocateGround(force, units, [a, b], [first, second], day, _ => false,
                 slots, day.Date, f => f == b ? secondNeed : 1000,
                 support: new(support, freight, new Dictionary<string, double> { [first] = westRate, [second] = eastRate }));
@@ -353,6 +366,9 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal((200, 400), March(3000, 2000, freight: 400, eastRate: 2));
         Assert.Equal((740, 30), March(3000, 2000, 30, 400, 2));
         Assert.Equal((306, 200), March(690, 2000, freight: 400, westRate: 2));
+        // Two half-squads on different routes cannot reinforce one another.
+        Assert.Equal((10, 0), March(690, 10, detached: 100));
+        Assert.Equal((10, 10), March(690, 20, detached: 100));
     }
 
     [Theory]

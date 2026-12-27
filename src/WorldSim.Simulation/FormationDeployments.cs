@@ -788,11 +788,12 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var absent = force.Sustainment is { } book ?
                     (book.InTraining + book.PersonnelAbroad) / Math.Max(1d, force.ActivePersonnel ?? 0) : 0;
                 var reserve = (long)Math.Ceiling((group.Personnel + attached) * Math.Min(.85, held + absent));
-                if (AwaitingSquad(group.Personnel - reserve, attached))
-                    marchLimit = PartialMarchLimit(front, force, pool, traffic);
                 var commitment = Math.Min(1, front.Commitment);
                 var committed = Math.Ceiling(commitment * (force.ActivePersonnel ?? group.Personnel));
-                return (int)Math.Max(0, Math.Min(available, Math.Min(committed, group.Personnel - reserve)));
+                var people = (int)Math.Max(0, Math.Min(available, Math.Min(committed, group.Personnel - reserve)));
+                if (AwaitingSquad(people, attached))
+                    marchLimit = PartialMarchLimit(front, force, pool, traffic);
+                return people;
             }
         }
 

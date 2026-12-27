@@ -242,6 +242,7 @@ internal sealed partial class FormationDeployments
         var sink = sectorNode + (shared?.Count ?? 0);
         MinCostFlow? network = null;
         var choices = new List<(MinCostFlow.Arc Arc, int Index, int Front, FormationRoute Route, MarchRouter Router)>();
+        var partialTranche = new bool[fronts.Length];
         var supply = new long[countAvailable];
         var traits = new (bool Reservist, bool Replacement, bool Mechanized, int Penalty, bool Partial)[countAvailable];
         // A single destination already has its own reverse search. Building a
@@ -326,6 +327,8 @@ internal sealed partial class FormationDeployments
                 reachable.Add(f.BattleId);
                 origins[i] = true;
                 if (demand == 0) continue;
+                if (path.Days <= partialLimit || roster.Detached(g.Id) < CampaignModel.SquadSize)
+                    partialTranche[j] = true;
                 var trained = f.Reinforce && traits[i].Replacement;
                 var rotation = trained && traits[i].Reservist && f.Condition != null
                     ? (int)Math.Min(9, f.ActiveDays / 28d + 6 * f.Condition.Fatigue) : 0;
@@ -372,6 +375,11 @@ internal sealed partial class FormationDeployments
             var sector = shared?.GetValueOrDefault(f.RegionId);
             if (sector != null)
                 tranche = Math.Min(tranche, Math.Floor(sector.Capacity * order.Share / Math.Max(.001, sector.Weight)));
+            // An unfilled squad cannot leave on a routine long march. Give
+            // the flow a chance to fill one before splitting the next share.
+            // The common transport and regional ceilings still apply.
+            if (!partialTranche[j] && tranche is > 0 and < CampaignModel.SquadSize && demand >= CampaignModel.SquadSize)
+                tranche = CampaignModel.SquadSize;
             network.Add(frontNode + j, sector?.Node ?? sink, tranche, 100 - order.Priority);
             network.Add(frontNode + j, sector?.Node ?? sink, demand - tranche, 800 - order.Priority);
         }
@@ -412,6 +420,7 @@ internal sealed partial class FormationDeployments
                 space = space.Spend(count, load, rate);
             }
         }
+        HashSet<string>? assembling = null;
         for (var i = 0; i < choices.Count; i++)
         {
             var choice = choices[i];
@@ -425,6 +434,15 @@ internal sealed partial class FormationDeployments
             if (count < 1) continue;
             var column = count == g.Personnel ? g : g with { Personnel = count };
             var route = choice.Router.Coordinate(column, choice.Router.Route(column) ?? choice.Route) ?? choice.Route;
+            // Shared transport can cut a full proposal down to a single
+            // soldier. Check the actual column and its coordinated route.
+            if (count < CampaignModel.SquadSize && AwaitingSquad(count, roster.Detached(g.Id)) &&
+                route.Days > PartialMarchLimit(front, force, roster, day))
+            {
+                (assembling ??= []).Add(front.BattleId);
+                space = space.Spend(-first, load, rate);
+                continue;
+            }
             if (route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber)
             {
                 space = space.Spend(-first, load, rate);
@@ -437,6 +455,11 @@ internal sealed partial class FormationDeployments
                 day.Marches.Book(column, new(front.RegionId, date.AddDays(route.Days),
                     g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays), Repair);
             }
+        }
+        if (assembling != null)
+        {
+            foreach (var move in moves) assembling.Remove(move.Front.BattleId);
+            foreach (var id in assembling) day.BlockDispatch(force.CountryId, id, "Assembling reinforcements");
         }
         return moves;
     }
