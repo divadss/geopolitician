@@ -2,11 +2,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Server;
 
-internal static class PoliticalViews
+internal static partial class PoliticalViews
 {
-    public const string Nonpartisan = "Independent (nonpartisan)";
-    private const string Unclassified = "Independent (unspecified ideology)";
-
     internal static ConstitutionalRules? Rules(CountryState country, CountryDefinition? definition)
     {
         var g = country.Institutions?.Government;
@@ -20,38 +17,15 @@ internal static class PoliticalViews
     {
         if (AssemblyState.Vacant(id)) return "Vacant seats";
         if (id == "delegates" && country.Assembly?.Constituent == true) return "Regional delegates";
-        return PartyLabel(country.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
-            country.Politics?.PartiesDetail?.Archive.FirstOrDefault(p => p.Id == id)?.Name ??
-            definition?.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? Nonpartisan);
-    }
-
-    public static string PartyLabel(string party) => party switch
-    {
-        "Freedom and Direct Democracy – Tomio Okamura" => "Freedom and Direct Democracy",
-        "Party of Civic Rights – Zeman's people" => "Party of Civic Rights",
-        "Denmark Democrats - Inger Støjberg" => "Denmark Democrats",
-        "People's Party - Dan Diaconescu" => "People's Party",
-        "Zoran Janković's List - Positive Slovenia" => "Positive Slovenia",
-        "Independent list Ivan Grubišić" => Independents,
-        "Independent list led by Željko Glasnović" => Independents,
-        "People's Party - Reformists - HSS Brace Radic - Umirovl Jenici  - ŽELJKO LACKOVIĆ - NEZAVISNE LISTE" =>
-            "People's Party - Reformists / Croatian Peasant Party / Pensioners / Independent Lists",
-        // Old personalist parties appended a leader after the generated region/year.
-        _ when party.Split(" · ") is [var title, var place, _] && place.Length >= 4 &&
-            int.TryParse(place.AsSpan(place.Length - 4), out _) => title + " · " + place,
-        _ => party,
-    };
-
-    private const string Independents = "Independents";
-
-    public static string Affiliation(CountryDefinition? country, string? party, string? partyId = null, string? fallback = null)
-    {
-        if (party is not null && !IsIndependent(PartyLabel(party))) return PartyLabel(party);
-        if (partyId is not null && country?.Affiliations?.IndependentCandidates?.GetValueOrDefault(partyId) is { } ideology)
+        if (country.Politics is { } life)
         {
-            return $"Independent ({ideology})";
+            foreach (var party in life.Parties)
+                if (party.Id == id) return PartyLabel(party.Name);
+            if (life.PartiesDetail?.Archive is { } history)
+                for (var i = 0; i < history.Count; i++)
+                    if (history[i].Id == id) return PartyLabel(history[i].Name);
         }
-        return fallback ?? Unclassified;
+        return PartyLabel(definition?.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? Nonpartisan);
     }
 
     public static CandidateView Candidate(CountryDefinition? country, ElectionCandidate candidate) =>
@@ -82,22 +56,6 @@ internal static class PoliticalViews
             ? PartyLabel(opening) : Nonpartisan;
     }
 
-    // Older snapshots and the append-only journal can contain pre-migration descriptions.
-    internal static string Detail(string kind, string detail)
-    {
-        if (kind == "Party congress" && detail.Split(" · ") is [.., var person, var result] parts &&
-            parts.Length >= 3 && result.EndsWith('%') && !person.Any(char.IsDigit))
-            return string.Join(" · ", parts[..^2]) + " · " + result;
-        if (kind == "Succession" && detail.IndexOf(" confirmed ", StringComparison.Ordinal) is var at && at >= 0)
-            return detail[..at];
-        if (kind == "Congressional election" && detail.IndexOf(" received ", StringComparison.Ordinal) is var vote && vote >= 0)
-            return Nonpartisan + detail[vote..];
-        if (kind == "Cabinet" && detail.IndexOf(" · ", StringComparison.Ordinal) is var cut && cut >= 0)
-            return detail[(cut + 3)..];
-        if (detail.Contains(" → ", StringComparison.Ordinal) && kind != "Regime transition") return kind;
-        return detail;
-    }
-
     public static EventView Event(WorldEvent item, CountryDefinition? country)
     {
         var explanation = item.Type == "political_change" ? Detail(item.Title, item.Explanation) : item.Explanation;
@@ -122,11 +80,4 @@ internal static class PoliticalViews
         }
         return new(item.Id, item.Type, item.Date, item.CountryId, item.RegionId, item.Title, explanation, item.CauseId, item.PartnerCountryId, JournalViews.Priority(item));
     }
-
-    private static bool IsIndependent(string party) => party.Equals("Independent", StringComparison.OrdinalIgnoreCase) ||
-        party.Equals("Independents", StringComparison.OrdinalIgnoreCase) ||
-        party.Equals("Others", StringComparison.OrdinalIgnoreCase) ||
-        party.Equals("Others/Independents", StringComparison.OrdinalIgnoreCase) ||
-        party.Equals("Non-Partisan", StringComparison.OrdinalIgnoreCase) ||
-        party.StartsWith("Independents/Non-Partisans", StringComparison.OrdinalIgnoreCase);
 }

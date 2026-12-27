@@ -508,3 +508,22 @@ The preceding source and the M2 engine were rebuilt locally in Release and run b
 | Earth, M2 | 2,302 | 1,912–2,506 | 113,412.9 |
 
 The laboratory median fell and Earth throughput was within the overlapping sample ranges. Allocations fell in both cases after replacing date predicates on ordinary days with direct calendar checks. District ballots allocate on election days. Institutional practice settles on monthly boundaries while an active transition is in progress.
+
+## Political reports for a full world
+
+A Release run advanced World 2000 with seed 2000 to 1 March 2000. Both versions
+of `PoliticalReport.Describe` read the same 198 states with 1,056 parties and
+3,470 regions. The separate JSON comparison matched all 5,459,556 bytes. The
+timed loop excluded serialization, HTTP and the simulation step. It alternated
+the order of the two implementations, warmed up for five pairs, then measured
+24 pairs of four world passes each in the same .NET 11 process.
+
+| Work per pass over all countries | Before label reuse (`0a4b140`) | With reuse |
+| --- | ---: | ---: |
+| Managed bytes allocated by the calling thread | 2,645,992 | 1,815,512 |
+| Median elapsed ms on the shared runner | 75.80 | 45.57 |
+| Median process CPU ms | 43.91 | 30.21 |
+
+Each pair saved 830,480 bytes (31.4%). The new implementation took less elapsed
+time in 20 of 24 pairs. Shared CPU load makes the timing less repeatable than
+the allocation count.
