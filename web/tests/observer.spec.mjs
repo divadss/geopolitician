@@ -239,7 +239,8 @@ test('explains the provisional government before regular elections resume', asyn
   await advanceUntil(request, world, '2000-02-01')
   const view = await (await request.get(world + '?territory=COG&layers=0')).json()
   const { order } = view.countries.find(c => c.id === 'COG').politics
-  expect(order).toMatchObject({ suspended: true, settlement: 'Preparations for constitutional talks' })
+  expect(order).toMatchObject({ suspended: true, settlement: 'Preparations for constitutional talks',
+    transitionTerm: { review: '2001-01-01', flexible: true } })
   await useBasemapOnly(page)
   await page.goto('/')
   const countries = page.getByLabel('Explore country', { exact: true })
@@ -248,8 +249,13 @@ test('explains the provisional government before regular elections resume', asyn
   const panel = page.getByRole('region', { name: 'Political life' })
   await expect(panel.getByText(order.settlement, { exact: true })).toBeVisible()
   await expect(panel.getByText('Constitution and elections suspended', { exact: true })).toBeVisible()
+  await expect(panel.getByText(/Transition timetable.*2001/)).toBeVisible()
   await expectNoDataSources(panel)
+  await countries.selectOption('RWA')
+  await expect(panel.getByText(/End of agreed interim term.*2003/)).toBeVisible()
+  await expect(panel.getByText(/Transition timetable/)).toHaveCount(0)
   await countries.selectOption('CZE')
+  await expect(panel.getByText(/End of agreed interim term/)).toHaveCount(0)
   await expect(panel.getByText(order.settlement)).toHaveCount(0)
 })
 

@@ -477,7 +477,8 @@ def summaries(paths, reference, through=None):
 
 def participation_metrics(record, months, after, elections, where):
     stages = ("junta", "collapse", "occupation", "waiting", "protests", "insecure",
-              "sittingChamber", "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote")
+              "sittingChamber", "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote",
+              "mandate")
     regimes = {"Military junta": "junta", "Provisional government": "provisional",
                "Occupation administration": "occupation", "Fragmented authority": "collapse"}
     status = Counter(record["suspended"])

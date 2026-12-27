@@ -69,6 +69,7 @@ internal static partial class RegimeCalendar
             LastCoup = history.Takeover,
             InterventionAttempts = history.Attempts,
             Charter = country.Charter,
+            TransitionTerm = authority == Interim ? country.Authority?.Transition : null,
             NewConstitution = authority is Collapse or Interim or Junta,
             Restoration = country.Charter?.Restoration
         };
@@ -620,6 +621,7 @@ internal static partial class RegimeCalendar
                 ElectoralBias = junta ? 24 : 0,
                 RivalControl = vacant ? g.RivalControl : g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
                 Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
+                TransitionTerm = null,
                 CalmMonths = 0,
                 NegotiationMonths = 0,
                 Protest = g.Protest * .55,
@@ -695,6 +697,7 @@ internal static partial class RegimeCalendar
                 Form = rules.Form,
                 Charter = rules,
                 Elections = settlement,
+                TransitionTerm = null,
                 Committee = null,
                 College = null,
                 Vetting = null,
@@ -999,10 +1002,11 @@ internal static partial class RegimeCalendar
                 return;
             }
             var stage = CivilSettlement.Stage(country, g);
-            if (stage is ProvisionalStage.Waiting or ProvisionalStage.Protests or ProvisionalStage.Insecure or
-                ProvisionalStage.Capacity or ProvisionalStage.Strike) return;
+            if (stage is ProvisionalStage.Waiting or ProvisionalStage.Mandate or ProvisionalStage.Protests or
+                ProvisionalStage.Insecure or ProvisionalStage.Capacity or ProvisionalStage.Strike) return;
             var mediation = stage == ProvisionalStage.Negotiating;
-            var chance = mediation ? .03 + .0008 * g.Organization + .0006 * power.Legitimacy : .20;
+            var chance = CivilSettlement.ProposalChance(g,
+                mediation ? .03 + .0008 * g.Organization + .0006 * power.Legitimacy : .20);
             if (country.Assembly is null or { Constituent: true })
             {
                 // In the absence of a parliament, negotiate a conference first.

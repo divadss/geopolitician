@@ -16,6 +16,8 @@ internal sealed record RegionalOpinion(string Id, string Name, long Eligible, do
 
 internal sealed record GroupReport(string Name, double Share, double Approval, string Preference, double Undecided);
 
+internal sealed record TransitionTarget(DateOnly Review, bool Flexible);
+
 internal sealed record GovernmentReport(string Level, string Form, string System, string Authority, bool Suspended,
     DateOnly Since, double ArmyLoyalty, double OfficerAmbition, double SecurityLoyalty, double Resilience,
     double Protest, double Organization, int StrikeMonths, double RivalControl, double Recognition, bool Exile,
@@ -24,12 +26,16 @@ internal sealed record GovernmentReport(string Level, string Form, string System
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Settlement { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TransitionTarget? TransitionTerm { get; init; }
+
     internal static string? ExplainTransition(CountryState country, RegimeState order)
     {
         if (order.Authority != RegimeState.Interim) return null;
         return CivilSettlement.Stage(country, order) switch
         {
             ProvisionalStage.Waiting => "Preparations for constitutional talks",
+            ProvisionalStage.Mandate => "The interim administration is serving its agreed term",
             ProvisionalStage.Protests => "Public protests during the transition",
             ProvisionalStage.Insecure => "Waiting for a stable security situation",
             ProvisionalStage.Capacity => "Insufficient access to the electorate",
@@ -112,7 +118,11 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
                 g.ArmyLoyalty, g.OfficerAmbition, g.SecurityLoyalty, g.Resilience, g.Protest, g.Organization,
                 g.StrikeMonths, g.RivalControl, g.Recognition, g.Exile != null,
                 g.SuppressedParty is { } id ? Party(id) : null, g.UnlimitedTerms, g.ElectoralBias, g.History)
-            { Settlement = GovernmentReport.ExplainTransition(country, g) } : null
+            {
+                Settlement = GovernmentReport.ExplainTransition(country, g),
+                TransitionTerm = g.Authority == RegimeState.Interim && g.TransitionTerm is { } term
+                    ? new(term.Review, term.Flexible) : null
+            } : null
         };
     }
 

@@ -293,6 +293,17 @@ class RegimeAudit(unittest.TestCase):
         self.assertIsNone(scores["certification.restricted.mean"])
         self.assertNotIn("stage.protests", audit.institution_metrics(self.institution_row()))
 
+    def test_transition_mandate_separates_legal_waiting_from_protests(self):
+        row = self.mandate_row()
+        stages = row["institutions"]["participation"]["suspended"]
+        stages.update(protests=1, mandate=2)
+        scores = audit.institution_metrics(row)
+        self.assertEqual(scores["stage.mandate"], 2)
+        self.assertEqual(scores["stage.protests"], 1)
+        stages["mandate"] += 1
+        with self.assertRaises(ValueError):
+            audit.institution_metrics(row)
+
     def test_mandate_ledger_rejects_lost_months_or_impossible_gains(self):
         for section, key, wrong in (("competitive", "changed", 91), ("competitive", "months", 89),
                                     ("competitive", "max", 1.0), ("restricted", "mean", 0.0),
