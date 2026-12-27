@@ -48,10 +48,10 @@ internal static class CharterBallot
         var rules = Rules(order, state.Institutions!, date);
         // Legalization can precede the next survey. An organization that
         // was ineligible had no official share, but its supporters still exist.
-        if (order.SuppressedParty != null || life.Parties.Any(p => p.Admitted && p.Official <= 0 && p.Support > 0))
+        life = ElectionField.AtPoll(life, order, null, date);
+        if (!ReferenceEquals(life, state.Politics) || life.Parties.Any(p => p.Admitted && p.Official <= 0 && p.Support > 0))
         {
-            var registered = life.Parties.Select(p => p.Id == order.SuppressedParty ?
-                p with { Admitted = false } : p).ToList();
+            var registered = life.Parties.ToList();
             var weights = PoliticalMonth.BallotWeights(state, registered, registered.Select(p => p.Support).ToArray(),
                 life.Power, rules);
             life = life with { Parties = weights };

@@ -67,12 +67,21 @@ internal sealed partial class PoliticalMonth
         List<PoliticalParty> list = [.. prior?.Parties ?? []];
         var chamber = state.Assembly;
         var landscape = country.PoliticalBaseline?.Landscape;
+        var observed = prior == null && chamber?.Ballots is { Count: > 0 } returns &&
+            chamber.Election > country.Assembly?.Opening.Date ? OpeningContest.DomesticVotes(returns) : null;
         if (chamber != null && country.Assembly is { } catalog)
         {
-            var total = Math.Max(1, PoliticalBallots.Occupied(chamber));
             var launch = chamber.Election == catalog.Opening.Date ? landscape?.Campaign : null;
-            if (launch?.Replace != true)
+            if (observed is { Count: > 0 })
             {
+                var valid = observed.Values.Sum();
+                foreach (var (id, count) in observed.OrderBy(x => x.Key, StringComparer.Ordinal))
+                    if (catalog.Parties.TryGetValue(id, out var item) && !item.Unaffiliated)
+                        list.Add(CreateParty(id, item, count * 100d / valid));
+            }
+            else if (launch?.Replace != true)
+            {
+                var total = Math.Max(1, PoliticalBallots.Occupied(chamber));
                 foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                     if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                         list.Add(CreateParty(id, p, seats * 100d / total));
@@ -114,9 +123,9 @@ internal sealed partial class PoliticalMonth
             var only = list[0];
             // A monopoly of legislative seats does not measure approval.
             // Retain a recorded competitive vote where one is available.
-            var observed = country.PoliticalBaseline?.Parties.GetValueOrDefault(only.Id)?.Votes;
-            var support = power.Competition >= 50 && observed is > 0 and < 100
-                ? observed.Value : CivicSupport(power);
+            var previousVote = country.PoliticalBaseline?.Parties.GetValueOrDefault(only.Id)?.Votes;
+            var support = power.Competition >= 50 && previousVote is > 0 and < 100
+                ? previousVote.Value : CivicSupport(power);
             list[0] = only with { Base = support, Support = support, Poll = support, Official = support };
             list.Add(CreateParty("civic-forum", new(opposition, 40), 100 - support));
         }
@@ -144,7 +153,8 @@ internal sealed partial class PoliticalMonth
         }
         // A plurality seat lead overstates the underlying popular vote. Apply
         // a tempered inverse seat bonus only without any pre-start vote records.
-        if (prior == null && landscape?.Campaign?.Replace != true && system.Method == "Plurality" && list.Count > 2 &&
+        if (prior == null && observed is not { Count: > 0 } && landscape?.Campaign?.Replace != true &&
+            system.Method == "Plurality" && list.Count > 2 &&
             country.PoliticalBaseline?.Parties.Values.Any(p => p.Votes.HasValue) != true)
         {
             var shares = list.Select(p => Math.Pow(p.Base, .84)).ToArray();
@@ -197,11 +207,11 @@ internal sealed partial class PoliticalMonth
             {
                 if (order.NewConstitution && !order.Suspended && order.Level != RegimeState.Closed)
                     admitted = order.Democracy || p == lead || p.Program.Liberties < axes.CivilLiberties + 24;
+                if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
+                    admitted = p == lead;
                 if (order.SuppressedParty == p.Id ||
                     order.Charter?.Procedure.GuardianReview == true && order.Vetting?.Bars(p.Id, date) == true)
                     admitted = false;
-                if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
-                    admitted = p == lead;
             }
             list[i] = p with
             {

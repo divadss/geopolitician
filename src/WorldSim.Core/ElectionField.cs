@@ -16,11 +16,35 @@ public static class ElectionField
         out string? list)
     {
         var order = state.Institutions?.Government;
-        var law = order?.Charter ?? country.Charter;
+        return Permitted(order, order?.Charter ?? country.Charter, ticket, on, out list);
+    }
+
+    private static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
+        out string? list)
+    {
         var review = law?.Procedure.GuardianReview == true ? order?.Vetting : null;
         list = Alliance(law, ticket);
         return (order?.SuppressedParty is not { } blocked || blocked != ticket && blocked != list) &&
             review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);
+    }
+
+    // A ban or a ruling can take effect in between the regular monthly surveys.
+    // Preserve party indices used by regional support arrays and the survey itself.
+    public static PoliticalLife AtPoll(PoliticalLife life, RegimeState? order, ConstitutionalRules? charter,
+        DateOnly on)
+    {
+        var law = order?.Charter ?? charter;
+        if (order?.SuppressedParty == null && (order?.Vetting == null || law?.Procedure.GuardianReview != true))
+            return life;
+        System.Collections.Immutable.ImmutableArray<PoliticalParty>.Builder? changes = null;
+        for (var i = 0; i < life.Parties.Length; i++)
+        {
+            var party = life.Parties[i];
+            if (!party.Admitted || Permitted(order, law, party.Id, on, out _)) continue;
+            changes ??= life.Parties.ToBuilder();
+            changes[i] = party with { Admitted = false, Campaign = 0, Official = 0 };
+        }
+        return changes == null ? life : life with { Parties = changes.MoveToImmutable() };
     }
 
     public static bool Admitted(CountryDefinition country, CountryState state, string ticket, DateOnly on)

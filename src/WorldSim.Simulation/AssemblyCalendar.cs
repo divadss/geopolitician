@@ -81,7 +81,7 @@ internal static class AssemblyCalendar
         }
 
         var winner = state.LegislativeWinner?.PartyId;
-        var (seats, _) = Allocate(definition, profile, state, cycle.LastElection, law.SharedSchedule?.RenewsInParts == true, winner);
+        var (seats, _) = Allocate(definition, profile, state, cycle.LastElection, law.SharedSchedule?.RenewsInParts == true, out var nonresident, winner);
         // Old snapshots already contain the appointed officeholder. Keep that cabinet decision.
         IReadOnlyList<string>? cabinet = null;
         if (law.FormsGovernment)
@@ -100,7 +100,7 @@ internal static class AssemblyCalendar
                 }
             }
         }
-        return new(cycle.LastElection, seats, cabinet);
+        return new(cycle.LastElection, seats, cabinet) { Nonresident = nonresident };
     }
 
     public static CountryState Elect(CountryState state, CountryDefinition definition, DateOnly poll, string? causeId,
@@ -109,7 +109,7 @@ internal static class AssemblyCalendar
         var profile = definition.Assembly!;
         var law = definition.ElectionLaw!;
         var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true,
-            legislativeSupport: legislativeSupport);
+            out var nonresident, legislativeSupport: legislativeSupport);
         var available = seats.Where(pair => pair.Value > 0 && !PoliticalBallots.Vacant(pair.Key) &&
                 pair.Key != state.Institutions?.Government?.SuppressedParty &&
                 profile.Parties.GetValueOrDefault(pair.Key)?.Unaffiliated == false)
@@ -126,6 +126,7 @@ internal static class AssemblyCalendar
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber)
         {
+            Nonresident = nonresident,
             OutgoingSince = state.Assembly?.OutgoingSince,
             CorrectiveSeats = profile.Map?.Mixed is { } mixed && ballots.Count > 0 &&
                 ballots[0].Tier is SeatTier.NationalList or SeatTier.RegionalList
@@ -312,14 +313,21 @@ internal static class AssemblyCalendar
 
     private static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Allocate(
         CountryDefinition country, AssemblyDefinition profile, CountryState state, DateOnly date,
-        bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
+        bool partialRenewal, out NonresidentTally? nonresident, string? recordedWinner = null,
+        double? legislativeSupport = null)
     {
+        nonresident = null;
+        var external = !partialRenewal && state.Institutions?.Government?.NewConstitution != true
+            ? profile.Map?.Nonresident : null;
+        var abroad = external != null && state.Progress is { } progress && !progress.Diaspora.IsDefaultOrEmpty
+            ? progress.Diaspora.Sum(g => g.Residents) : 0L;
         if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null)
         {
+            politics = ElectionField.AtPoll(politics, state.Institutions?.Government, country.Charter, date);
             if (politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null ||
                 current.Seats.Any(s => profile.Parties.GetValueOrDefault(s.Key)?.Unaffiliated != true) ||
                 PoliticalBallots.Occupied(current) == 0))
-                return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
+                return PoliticalBallots.Count(country, current, politics, date, partialRenewal, abroad, out nonresident);
 
             // An unaffiliated chamber can still elect independents. Vacancies and
             // barred parties cannot introduce an electoral return from the future.
@@ -328,6 +336,21 @@ internal static class AssemblyCalendar
             var unfilled = current.Seats.Values.Sum() - remaining.Values.Sum();
             if (unfilled > 0) remaining["vacant-seats"] = remaining.GetValueOrDefault("vacant-seats") + unfilled;
             return (remaining.ToFrozenDictionary(StringComparer.Ordinal), []);
+        }
+        if (state.Politics == null && state.Assembly?.Election == profile.Opening.Date &&
+            profile.Results.Count == 0 && recordedWinner == null &&
+            country.PoliticalBaseline?.Landscape?.Campaign is { Replace: true } launch)
+        {
+            // A vote can precede the first monthly survey. Use the actual
+            // campaign field and the enacted district plan, never the party
+            // weights of the outgoing chamber or the next recorded return.
+            var scores = OpeningContest.Support(country, state, launch, date, legislativeSupport);
+            var system = PoliticalBallots.Rules(country);
+            if (external != null && system is { Method: "D’Hondt", Preferential: false })
+                return NonresidentVoting.Count(country, external, date,
+                    OpeningContest.Ballots(country, scores, external.DomesticTurnout),
+                    system.Threshold, new(StringComparer.Ordinal), abroad, out nonresident);
+            return OpeningContest.Count(country, scores, system);
         }
         var reference = (state.Politics == null ? profile.Results.GetValueOrDefault(date.Year)?.Seats : null)
             ?? state.Assembly?.Seats ?? profile.Opening.Seats;
@@ -420,10 +443,11 @@ internal static class AssemblyCalendar
 
         var leadPlatform = PartyPlatform.ForParty(profile.Parties[lead], assembly.Election);
         var seatCount = assembly.Seats[lead];
+        var partners = assembly.Cabinet?.Contains(lead, StringComparer.Ordinal) == true ? assembly.Cabinet : null;
         List<string> cabinet = [lead];
         foreach (var partner in ranked.Skip(1)
             .OrderBy(id => leadPlatform.DistanceFrom(PartyPlatform.ForParty(profile.Parties[id], assembly.Election))
-                - (assembly.Cabinet?.Contains(id, StringComparer.Ordinal) == true ? 8 : 0)))
+                - (partners?.Contains(id, StringComparer.Ordinal) == true ? 8 : 0)))
         {
             cabinet.Add(partner);
             seatCount += assembly.Seats[partner];

@@ -54,6 +54,9 @@ internal sealed class InstitutionAudit
             switch (e.Type)
             {
                 case "general_election":
+                case "constitutional_poll":
+                case "constitutional_presidency":
+                case "legislature_convened":
                 case "early_election_called":
                 case "cabinet_formed":
                 case "cabinet_nomination":
@@ -135,6 +138,22 @@ internal sealed class InstitutionAudit
     private void Observe(CountryState c, RegimeState g, DateOnly on)
     {
         Increment(exposures, "total");
+        if (c.Assembly is { Constituent: true } delegates)
+        {
+            if (!g.Suspended || delegates.Cabinet is { Count: > 0 } || delegates.Pending != null ||
+                delegates.Confidence != null || delegates.Formation != null)
+                throw new InvalidDataException($"Constituent assembly exercising a governing mandate for {c.Id} on {on}");
+            Increment(exposures, "constituent");
+        }
+        if (g.LastRatification is { } draft && draft.Date == on && !draft.Amendment)
+            Increment(ballots, draft.Passed ? "charterApproved" : "charterRejected");
+        if (c.Assembly?.Nonresident is { } abroad)
+        {
+            if (abroad.Seats < 0 || abroad.Seats + abroad.Reserved > c.Assembly.Seats.Values.Sum() ||
+                abroad.Votes < 0 || abroad.Votes > abroad.Registered)
+                throw new InvalidDataException($"Invalid overseas electorate for {c.Id} on {on}");
+            Increment(exposures, "nonresident");
+        }
         // Classify the month using only information from before the event.
         // On a ballot day the live ledger has already advanced one place.
         var memory = g.InterventionAttempts;

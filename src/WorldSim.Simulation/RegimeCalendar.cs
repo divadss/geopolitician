@@ -450,7 +450,8 @@ internal static partial class RegimeCalendar
             var discontent = Math.Max(0, 55 - country.GovernmentSupport);
             var backsliding = Math.Max(0, power.MediaControl - 50);
             var election = country.ElectionCycle?.LastElection >= date.AddMonths(-2) ||
-                country.ExecutiveCycle?.LastElection >= date.AddMonths(-2) || country.Assembly?.Election >= date.AddMonths(-2);
+                country.ExecutiveCycle?.LastElection >= date.AddMonths(-2) ||
+                country.Assembly is { Constituent: false } elected && elected.Election >= date.AddMonths(-2);
             if (election && (g.LastFraud == null || g.LastFraud < date.AddMonths(-4)))
             {
                 if (g.ElectoralBias >= 8 || country.ElectionCycle?.RerunOrderedOn != null ||
@@ -641,7 +642,7 @@ internal static partial class RegimeCalendar
                 PartyTerms = 0,
                 GoverningParty = null
             };
-            var months = country.Assembly == null ? 6 : g.Protest >= 60 ? 4 : 3;
+            var months = country.Assembly is null or { Constituent: true } ? 6 : g.Protest >= 60 ? 4 : 3;
             result = result with
             {
                 NextElection = date.AddMonths(months),
@@ -905,7 +906,33 @@ internal static partial class RegimeCalendar
                     Replace(Interim, Restricted, "Army relinquished power", false);
                 return;
             }
-            if (g.Cooldown > 0 || g.CalmMonths < 4 || g.EmergencyMonths < 6 || Draw("convention") >= .20) return;
+            if (g.Cooldown > 0 || g.CalmMonths < 4 || g.EmergencyMonths < 6) return;
+            if (g.Authority == Interim && country.Assembly is null or { Constituent: true })
+            {
+                // In the absence of a parliament, negotiate a conference first.
+                // Do not import a later assembly from the historical calendar.
+                if (g.RivalControl >= 65 || (country.Society?.Administration ?? 50) < 25) return;
+                if (country.Assembly == null)
+                {
+                    if (Draw("convention") >= .20) return;
+                    var size = CharterDraft.Delegates(country.Politics!);
+                    if (size == 0) return;
+                    result = result with
+                    {
+                        Assembly = new(date, ImmutableDictionary<string, int>.Empty.Add("delegates", size),
+                            Chamber: "Constituent assembly")
+                        { Constituent = true }
+                    };
+                    Record("Constituent assembly convened", "legislature_convened");
+                    return;
+                }
+                // A first draft takes three months. Renewed fighting interrupts
+                // the vote. After a rejection the blocs must agree to try again.
+                var opening = country.Assembly.Election;
+                if (opening > date.AddMonths(-3) ||
+                    g.LastConvention >= opening && Draw("convention") >= .20) return;
+            }
+            else if (Draw("convention") >= .20) return;
             Convention();
         }
 

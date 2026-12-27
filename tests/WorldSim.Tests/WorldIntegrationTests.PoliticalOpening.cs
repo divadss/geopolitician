@@ -134,7 +134,9 @@ public sealed partial class WorldIntegrationTests
         var changed = ElectionCalendar.Advance(c, definition, c.NextElection, seed: Scenario.EventSeed);
         var check = ElectionCalendar.Advance(c, alternative, c.NextElection, seed: Scenario.EventSeed);
         Assert.Equal(c.NextElection, changed.Assembly!.Election);
-        Assert.Equal(c.Assembly!.Seats.Values.Sum(), changed.Assembly.Seats.Values.Sum());
+        if (profile.Map?.Nonresident is { } plan)
+            Assert.Equal(plan.DomesticSeats + plan.Reserved, changed.Assembly.OrdinarySize(null));
+        else Assert.Equal(c.Assembly!.Seats.Values.Sum(), changed.Assembly.Seats.Values.Sum());
         Assert.Equal(JsonSerializer.Serialize(changed.Assembly), JsonSerializer.Serialize(check.Assembly));
         Assert.DoesNotContain("future", JsonSerializer.Serialize(changed.Assembly));
     }

@@ -49,8 +49,8 @@ internal static class CharterRatification
         var delegateCount = amendment?.Total ?? (country.Assembly is { } chamber &&
             (chamber.Constituent || country.Institutions?.Government?.Suspended != true)
             ? PoliticalBallots.Occupied(chamber) : 0);
-        // Where no sitting legislature can vote, the provisional conference
-        // must still win a majority. Do not invent its size or individual seats.
+        // Where neither a sitting legislature nor delegates are present,
+        // require majority support without inventing a roll call.
         var delegateYes = amendment?.Yes ?? (int)Math.Round(delegateCount * Math.Clamp(support / 100, 0, 1));
         var direction = Math.Sign((int)target - (int)current);
         string? objection = null;

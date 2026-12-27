@@ -110,19 +110,27 @@ public sealed partial class WorldIntegrationTests
     {
         var country = Scenario.Countries.Single(c => c.Id == "UGA");
         var current = February.Value.Countries.Single(c => c.Id == "UGA");
+        var playable = PoliticalOpening.Prepare(country, Scenario.Start);
+        var law = playable.ExecutiveElectionLaw!;
         Assert.Equal(new DateOnly(1996, 5, 9), current.ExecutiveCycle!.LastElection);
-        Assert.Equal(new DateOnly(2001, 5, 10), current.ExecutiveCycle.NextElection);
-        var opening = PoliticalOpening.Prepare(country, Scenario.Start);
-        var poll = new DateOnly(2001, 3, 12);
-        Assert.Equal(current, ExecutiveCalendar.Advance(current, opening, poll));
+        Assert.Equal(new DateOnly(2001, 3, 8), current.ExecutiveCycle.NextElection);
+        var projected = current.ExecutiveCycle.NextElection;
+        var end = new DateOnly(2001, 5, 12);
+        for (var term = 0; term < 20; term++)
+        {
+            Assert.InRange(end.DayNumber - projected.DayNumber, 61, 90);
+            projected = ExecutiveCalendar.ProjectElection(law, projected, law.TermYears);
+            end = end.AddYears(law.TermYears);
+        }
 
-        // The dated ballot and the named contenders belong to the reference election.
-        var reference = current with { ExecutiveCycle = ExecutiveCalendar.Initialize(country) };
-        Assert.Equal(poll, reference.ExecutiveCycle!.NextElection);
-        var winner = ExecutiveCalendar.Advance(reference with { GovernmentSupport = 20 }, country, poll);
-        Assert.Equal("Kizza Besigye", winner.ExecutiveCycle!.PendingTransition!.Winner!.Name);
-        var reelected = ExecutiveCalendar.Advance(reference with { GovernmentSupport = 80 }, country, poll);
-        Assert.Equal("Yoweri Museveni", reelected.ExecutiveCycle!.PendingTransition!.Winner!.Name);
+        // Historical candidate lists are meaningful only in the reference experiment.
+        var archive = new WorldEngine(WorldTestData.Reference).Create().Countries.Single(c => c.Id == "UGA");
+        var poll = new DateOnly(2001, 3, 12);
+        Assert.Equal(poll, archive.ExecutiveCycle!.NextElection);
+        var winner = ExecutiveCalendar.Advance(archive with { GovernmentSupport = 20 }, country, poll);
+        Assert.Equal("movement-challenger", winner.ExecutiveCycle!.PendingTransition!.Winner!.PartyId);
+        var reelected = ExecutiveCalendar.Advance(archive with { GovernmentSupport = 80 }, country, poll);
+        Assert.Equal("movement-incumbent", reelected.ExecutiveCycle!.PendingTransition!.Winner!.PartyId);
         Assert.Equal(new DateOnly(2002, 12, 27), Scenario.Countries.Single(c => c.Id == "KEN").ExecutiveElectionLaw!.FirstElection);
     }
 }
