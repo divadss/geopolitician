@@ -90,6 +90,12 @@ public sealed class FinancialCrisisTests
         Assert.Equal(.71, Stress(loans with { LiquidAssets = 0, Deposits = 92 }, 1), 8);
         Assert.Equal(.71, Stress(loans with { Equity = -1, OtherFunding = 16 }, 0), 8);
         Assert.InRange(Stress(loans with { NonperformingLoans = 45 }, 0), .1, .5);
+        var leveraged = loans with { OtherAssets = 142, OtherFunding = 135 };
+        Assert.InRange(Stress(leveraged, 0), .1, .5);
+        var exchanged = leveraged with { Loans = 50, NonperformingLoans = 10.5, OtherAssets = 192 };
+        Assert.Equal(Stress(leveraged, 0), Stress(exchanged, 0), 8);
+        var insolvent = new BankingBalance(0, 0, 8, 91, 100, 0, -1);
+        Assert.InRange(Stress(insolvent, 0), .5, 1);
     }
 
     [Fact]

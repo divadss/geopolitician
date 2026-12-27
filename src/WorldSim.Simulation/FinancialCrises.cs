@@ -43,9 +43,12 @@ internal static class FinancialCrises
         var npl = balance?.NonperformingShare ?? 0;
         var defaulted = treasury.DistressMonths >= 3;
         var bank = .80 * (old?.BankingStress ?? 0);
-        if (balance is { Loans: > 0 })
+        if (balance != null && (balance.Assets > 0 || balance.Equity < 0))
         {
-            var shortfall = Math.Clamp(1 - balance.Equity / (.08 * balance.Loans), 0, 1);
+            // Lending limits, new capital and emergency borrowing all use
+            // equity over total assets. Selling loans for other assets cannot
+            // by itself restore capital or make an insolvent bank disappear.
+            var shortfall = Math.Clamp(1 - balance.CapitalRatio / .08, 0, 1);
             var banking = country.Banking!;
             var liquidity = banking.LiquidityConstrained ? 1 : 0;
             var strain = .32 * shortfall + .23 * liquidity + .55 * npl + .15 * funding.Stress +
