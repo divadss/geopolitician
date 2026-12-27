@@ -30,13 +30,86 @@ internal static class CabinetSurvival
             .012 * Math.Min(4, disputes) + .11 * scandal) * (leadershipVote ? 1.6 : 1), 0, .35);
     }
 
+    internal static PoliticalParty? Member(ImmutableArray<PoliticalParty> parties, string id)
+    {
+        foreach (var party in parties)
+            if (party.Id == id) return party;
+        return null;
+    }
+
+    private static int Months(DateOnly since, DateOnly date) =>
+        Math.Max(0, (date.Year - since.Year) * 12 + date.Month - since.Month);
+
+    // Time in this coalition, not the age of the largest partner's cabinet.
+    // A change in the agreement alone does not reset seniority. Cabinet history
+    // is bounded, so an uninterrupted membership can fall back to the term.
+    internal static int MembershipMonths(PartySystem? history, LegislativeTerm pact, string party, DateOnly date)
+    {
+        if (history?.Cabinets is not { Count: > 0 } cabinets) return pact.Months;
+        var since = date;
+        for (var i = cabinets.Count - 1; i >= 0; i--)
+        {
+            var record = cabinets[i];
+            if (record.Term != pact.Term) break;
+            if (!record.Parties.Contains(party)) return Math.Min(pact.Months, 1 + Months(since, date));
+            since = record.Since;
+        }
+        return pact.Months;
+    }
+
+    private static int MonthsOutside(PartySystem? history, int term, string party, DateOnly date)
+    {
+        if (history?.Cabinets is not { Count: > 0 } cabinets) return int.MaxValue;
+        var since = date;
+        for (var i = cabinets.Count - 1; i >= 0; i--)
+        {
+            var record = cabinets[i];
+            if (record.Term != term) break;
+            if (record.Parties.Contains(party)) return Months(since, date);
+            since = record.Since;
+            if (Months(since, date) >= 6) break;
+        }
+        return int.MaxValue;
+    }
+
+    internal static PoliticalParty? UnityPartner(AssemblyState chamber, ImmutableArray<PoliticalParty> parties,
+        PartySystem? history, int term, DateOnly date, string? suppressed, double danger)
+    {
+        if (chamber.Cabinet is not { Count: > 0 } members ||
+            Member(parties, members[0]) is not { Admitted: true } lead ||
+            lead.Id == suppressed) return null;
+        PoliticalParty? best = null;
+        var score = 0d;
+        foreach (var party in parties)
+        {
+            if (!party.Admitted || party.Id == suppressed || members.Contains(party.Id) ||
+                chamber.Seats.GetValueOrDefault(party.Id) <= 0) continue;
+            var outside = MonthsOutside(history, term, party.Id, date);
+            if (outside < 2) continue;
+            var trust = history?.Trust(lead.Id, party.Id) ?? 50;
+            var affinity = trust - .8 * lead.Program.Distance(party.Program) +
+                (ElectoralAlliances.Allied(lead, party) ? 10 : 0) + 22 * danger;
+            // A recent withdrawal is a real obstacle to a renewed pact.
+            var willingness = affinity - 30 - 7 * Math.Max(0, 6 - outside);
+            if (trust < 25 || willingness <= 0) continue;
+            var value = chamber.Seats[party.Id] * (1 + party.Cohesion / 100) * Math.Min(1, willingness / 25);
+            if (value > score || value == score && string.CompareOrdinal(party.Id, best?.Id) < 0)
+            {
+                best = party;
+                score = value;
+            }
+        }
+        return best;
+    }
+
     // A coalition partner can gain by distancing itself from a larger party,
     // even if the legislature regularly passes the agreed programme.
     internal static double Withdrawal(PoliticalParty member, PoliticalParty lead, int held, int total,
         double trust, double pressure, int months, int untilPoll, bool pivotal)
     {
-        if (months < 4 || total == 0) return 0;
-        if (held == 0 || !member.Admitted) return 1;
+        if (total <= 0) return 0;
+        if (held <= 0 || !member.Admitted) return 1;
+        if (months < 4) return 0;
         var voteLoss = Math.Clamp((member.Base - member.Poll) / Math.Max(4, member.Base), 0, 1);
         var competition = Math.Min(1, (member.Organization?.Opposition ?? 30) / 65);
         var constraint = .5 + .5 * (1 - member.Cohesion / 100);

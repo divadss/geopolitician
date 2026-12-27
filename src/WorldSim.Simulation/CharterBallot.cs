@@ -37,7 +37,7 @@ internal static class CharterBallot
     }
 
     internal static CountryState Hold(CountryState state, RegimeState order, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events)
+        ImmutableArray<WorldEvent>.Builder? events, bool provisional = false)
     {
         if (order.Suspended || !order.NewConstitution || order.Level == RegimeState.Closed ||
             date == DateOnly.MaxValue || state.Politics is not { } life) return state;
@@ -123,7 +123,20 @@ internal static class CharterBallot
             }
             var winner = ranked[0];
             var chamber = new AssemblyState(date, seats, executive ? null : state.Assembly?.Cabinet, Ballots: ballots, Chamber: "National Assembly");
-            if (!executive && order.Charter?.Representation?.Premier != null)
+            if (provisional)
+            {
+                // A separate presidential vote is valid. The disputed
+                // legislature cannot authorize a cabinet or a joint ballot.
+                chamber = chamber with
+                {
+                    Provisional = true,
+                    Confidence = state.Assembly?.Confidence,
+                    ConfidenceLostOn = state.Assembly?.ConfidenceLostOn,
+                    Caretaker = state.Assembly?.Caretaker == true,
+                    OutgoingSince = state.Assembly?.OutgoingSince
+                };
+            }
+            else if (!executive && order.Charter?.Representation?.Premier != null)
                 chamber = PremierCalendar.Concurrent(state, chamber, date, "constitutional_poll");
             else if (!executive)
             {
@@ -176,22 +189,30 @@ internal static class CharterBallot
             }
             result = result with
             {
-                LegislativeWinner = new(null, winner.Id, winner.Name),
+                LegislativeWinner = provisional ? null : new(null, winner.Id, winner.Name),
                 Assembly = chamber,
-                ElectionCycle = new(date, years),
+                ElectionCycle = new(date, years, ReviewOn: provisional ? date.AddDays(7) : null),
                 NextElection = ElectionCalendar.AddYears(date, years)
             };
+            if (state.ElectionCycle?.SuspendedOn is { } suspension)
+                events?.Add(new(ElectionCalendar.EventId(date, "legislature_replaced", state.Id),
+                    "legislature_replaced", date, state.Id, null, "Replacement legislature elected",
+                    "An election ended the suspension.", ElectionCalendar.EventId(suspension, "legislature_suspended", state.Id)));
+            var cause = state.ElectionCycle?.RerunOrderedOn is { } rerun
+                ? ElectionCalendar.EventId(rerun, "poll_annulled", state.Id)
+                : state.ElectionCycle?.EarlyElectionCalledOn is { } called
+                    ? ElectionCalendar.EventId(called, "early_election_called", state.Id) : null;
             events?.Add(new(ElectionCalendar.EventId(date, "constitutional_poll", state.Id),
-                "constitutional_poll", date, state.Id, null, "Parliamentary election", "Election under the current constitution",
-                state.ElectionCycle?.EarlyElectionCalledOn is { } called
-                    ? ElectionCalendar.EventId(called, "early_election_called", state.Id) : null));
+                "constitutional_poll", date, state.Id, null,
+                provisional ? "Provisional legislative result" : "Parliamentary election", "Election under the current constitution", cause));
         }
         return result with { Institutions = state.Institutions! with { Government = order } };
     }
 
     internal static CountryState Advance(CountryState state, CountryDefinition definition, RegimeState order,
-        DateOnly date, ImmutableArray<WorldEvent>.Builder? events)
+        DateOnly date, ImmutableArray<WorldEvent>.Builder? events, int seed)
     {
+        state = CivicContinuity.Review(state, definition, date, events);
         if (state.Assembly?.Pending is { } pending && pending.Date == date && state.NextElection != date)
         {
             var term = state.GovernmentTerm;
@@ -206,6 +227,9 @@ internal static class CharterBallot
                 Institutions = state.Institutions! with { Government = order }
             };
         }
-        return PremierCalendar.Advance(Hold(state, order, date, events), definition, date, events);
+        var review = date == state.NextElection && state.ElectionCycle is not
+            ({ RerunOrderedOn: not null } or { SuspendedOn: not null }) &&
+            CivicContinuity.ReviewPoll(state, definition, date, seed);
+        return PremierCalendar.Advance(Hold(state, order, date, events, review), definition, date, events);
     }
 }

@@ -109,6 +109,7 @@ internal static class SimulationAudit
             regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
         }
         var domains = allCountries && scenario.Id == "world-2000" ? new DomainAudit(world.Security!, scenario.Start) : null;
+        if (world.Date > scenario.Start) domains?.OpenYear(world);
         var warAudit = domains == null ? null : new ConflictYearAudit();
         while (world.Date < cutoff)
         {
@@ -155,7 +156,8 @@ internal static class SimulationAudit
             domains?.Day(world);
             warAudit?.Day(previous, world);
             if (world.Date.Day != 1) continue;
-            militaryTakeovers += world.Countries.Count(c => RegimeState.TookPower(c, world.Date));
+            var takeoversToday = world.Countries.Count(c => RegimeState.TookPower(c, world.Date));
+            militaryTakeovers += takeoversToday;
             months++;
             if (world.Europe?.Settlement is { } eu)
                 Check(eu.Month == world.Date.AddMonths(-1) && eu.Paid <= eu.Ceiling + 1e-8 &&
@@ -689,7 +691,7 @@ internal static class SimulationAudit
                     },
                     withoutTerritory = focus.Keys.Where(id => !owners.ContainsValue(id) &&
                         !world.Countries.Any(c => c.Id == id && c.Development != null)).ToArray(),
-                    domains = world.Date.Month == 1 ? domains?.CloseYear() : null,
+                    domains = world.Date.Month == 1 ? domains?.CloseYear(world) : null,
                     conflicts = world.Date.Month == 1 ? warAudit?.CloseYear() : null,
                     population,
                     energyTrade = world.Power?.Countries.Values is { } powerBooks ? new
@@ -820,7 +822,9 @@ internal static class SimulationAudit
                     episodes,
                     currencyCrises,
                     creditSqueezes,
-                    militaryTakeovers,
+                    // Checkpoints preserve the full count including 1 January.
+                    // Annual comparisons stop at the end of 31 December.
+                    militaryTakeovers = world.Date.Month == 1 ? militaryTakeovers - takeoversToday : militaryTakeovers,
                     countryMonths,
                     defaultEpisodes,
                     countriesDefaulted = distress.Count,

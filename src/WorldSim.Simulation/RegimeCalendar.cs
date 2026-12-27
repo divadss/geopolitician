@@ -775,13 +775,13 @@ internal static partial class RegimeCalendar
             }
             var capture = country.Politics?.Direction is { } direction ? direction.Pressure * direction.Capture : 0;
             var chance = MilitaryIntervention.Attempt(g, input, date, strain, priorRisk, capture, parameters.CoupRisk);
-            var dissidents = !internalVictory && (chance.Command <= 0 || Draw("putsch") >= chance.Command);
-            if (dissidents && (chance.Total <= chance.Command || Draw("rival command") >= chance.RivalGivenNoCommand)) return;
-
+            var attempt = internalVictory ? InterventionOrigin.Command :
+                chance.Total > 0 ? chance.Select(Draw("putsch")) : null;
+            if (attempt is not { } origin) return;
+            var dissidents = origin == InterventionOrigin.Dissidents;
             var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
             var access = MilitaryIntervention.Access(def, input, date);
             var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access, dissidents);
-            var origin = dissidents ? InterventionOrigin.Dissidents : InterventionOrigin.Command;
             g = g with
             {
                 Cooldown = MilitaryIntervention.AfterDefeat,

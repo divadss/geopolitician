@@ -30,8 +30,16 @@ public sealed record PartySystem(
     IReadOnlyList<CabinetRecord> Cabinets, LegislativeTerm Pact, IReadOnlyList<Commitment> Commitments,
     IReadOnlyDictionary<string, double> Policies)
 {
-    public double Trust(string a, string b) => a == b ? 100 :
-        Relations.FirstOrDefault(r => r.A == a && r.B == b || r.A == b && r.B == a)?.Trust ?? 50;
+    public double Trust(string a, string b)
+    {
+        if (a == b) return 100;
+        for (var i = 0; i < Relations.Count; i++)
+        {
+            var link = Relations[i];
+            if (link.A == a && link.B == b || link.A == b && link.B == a) return link.Trust;
+        }
+        return 50;
+    }
 }
 
 // Units are bounded, signed implementation levels. Existing saves have no additional effects.

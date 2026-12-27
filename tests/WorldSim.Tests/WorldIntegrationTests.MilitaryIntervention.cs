@@ -185,12 +185,17 @@ public sealed partial class WorldIntegrationTests
         var ordinary = Risk(order);
         Assert.True(ordinary.Total > 0);
         Assert.Equal(ordinary.Command, ordinary.Total);
-        Assert.Equal(0, ordinary.RivalGivenNoCommand);
+        Assert.Equal(InterventionOrigin.Command, ordinary.Select(0));
+        Assert.Null(ordinary.Select(ordinary.Command));
         var recent = order with { InterventionAttempts = new(date.AddMonths(-1)) };
         var divided = Risk(recent);
         Assert.Equal(ordinary.Command, divided.Command, 12);
-        Assert.True(divided.RivalGivenNoCommand > 0);
-        Assert.Equal(divided.Total, divided.Command + (1 - divided.Command) * divided.RivalGivenNoCommand, 12);
+        Assert.True(divided.Total > divided.Command);
+        Assert.Equal(InterventionOrigin.Command, divided.Select(double.BitDecrement(divided.Command)));
+        Assert.Equal(InterventionOrigin.Dissidents, divided.Select(divided.Command));
+        Assert.Equal(InterventionOrigin.Dissidents, divided.Select(double.BitDecrement(divided.Total)));
+        Assert.Null(divided.Select(divided.Total));
+        Assert.Equal(InterventionOrigin.Dissidents, (divided with { Command = 0 }).Select(0));
         Assert.Equal(divided.Total, ordinary.Total * (1 + MilitaryIntervention.AcuteRate /
             MilitaryIntervention.Background(28)), 12);
         var alert = Risk(recent with { Cooldown = 5 });
@@ -198,7 +203,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(divided.Total - ordinary.Total, alert.Total, 12);
         Assert.Equal(0, Risk(recent, 0).Total);
         Assert.Equal(1, Risk(recent, 100000).Command);
-        Assert.Equal(0, Risk(recent, 100000).RivalGivenNoCommand);
+        Assert.Equal(InterventionOrigin.Command, Risk(recent, 100000).Select(double.BitDecrement(1)));
+        Assert.Null(Risk(recent, 0).Select(0));
+        Assert.True(MilitaryIntervention.Background(64) > MilitaryIntervention.Background(32));
+        Assert.True(MilitaryIntervention.Background(64) - MilitaryIntervention.Background(32) <
+            MilitaryIntervention.Background(32) - MilitaryIntervention.Background(0));
         Assert.Equal(ordinary, Risk(order with { InterventionAttempts = new(date.AddYears(-18)) }));
         double Chance(bool group, double cohesion) =>
             MilitaryIntervention.Success(recent, new(), 28, .4, cohesion, 0, group);

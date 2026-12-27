@@ -2,12 +2,12 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-// Exclusive monthly probabilities. Only sample a rival network if the
-// senior command did not move. This preserves the total incidence without
-// giving a fragmented command two chances to win the same takeover.
+// Exclusive parts of a single monthly draw. Changing the mix of actors
+// without changing the total cannot create or remove an attempt.
 internal readonly record struct InterventionRisk(double Command, double Total)
 {
-    internal double RivalGivenNoCommand => Total <= Command ? 0 : (Total - Command) / (1 - Command);
+    internal InterventionOrigin? Select(double roll) =>
+        roll >= Total ? null : roll < Command ? InterventionOrigin.Command : InterventionOrigin.Dissidents;
 }
 
 // A political incentive to intervene and the capacity to take power are
@@ -18,7 +18,9 @@ internal static class MilitaryIntervention
     internal const int AfterTransfer = 10;
     internal const double NetworkRate = .0065;
     internal const double AcuteRate = .023;
-    internal static double Background(double strain) => .78 * (.0021 + .00015 * strain);
+    // Distress already raises officer ambition and weakens loyalty.
+    // Avoid multiplying both effects by another unbounded linear factor.
+    internal static double Background(double strain) => .78 * (.0021 + .00015 * strain / (1 + strain / 32));
 
     // Rivals may move during consolidation. Keep the moratorium on
     // conventions and other changes intact. Only open a review if the

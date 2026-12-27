@@ -43,6 +43,11 @@ public sealed partial class WorldIntegrationTests
             }
         };
         Assert.False(CivicContinuity.Tolerated(house, rejected, tolerance));
+        var seats = house.Seats.ToDictionary();
+        seats["CZ5"] = 0;
+        Assert.False(CivicContinuity.Tolerated(house with { Seats = seats }, c, tolerance));
+        var missing = c with { Politics = c.Politics with { Parties = [.. c.Politics.Parties.Where(p => p.Id != "CZ5")] } };
+        Assert.False(CivicContinuity.Tolerated(house, missing, tolerance));
         var broken = CivicContinuity.Review(rejected, def, new(2000, 3, 1), null);
         Assert.Null(broken.Assembly!.Confidence);
         Assert.Equal(new DateOnly(2000, 3, 1), broken.Assembly.LastConfidenceWithdrawal);

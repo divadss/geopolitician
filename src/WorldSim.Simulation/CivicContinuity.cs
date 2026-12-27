@@ -5,24 +5,32 @@ namespace WorldSim.Simulation;
 
 internal static class CivicContinuity
 {
-    // Simulated procedures never supersede a dated review in the political catalog.
-    internal static bool ReviewPoll(CountryState c, CountryDefinition definition, DateOnly date) =>
-        definition.ModeledPolitics && definition.Assembly != null &&
-        definition.Assembly.PollReviews?.Any(r => r.PollOn == date) != true &&
+    private static bool Representative(CountryState c, CountryDefinition definition) =>
+        c.Institutions?.Government is { } order
+            ? !order.Suspended && order.Level is RegimeState.Liberal or RegimeState.Electoral or RegimeState.Restricted
+            : definition.ModeledPolitics;
+
+    // A replacement charter can create a legislature where there was no
+    // opening chamber. Old procedures do not survive that constitution.
+    internal static bool ReviewPoll(CountryState c, CountryDefinition definition, DateOnly date, int seed = 0) =>
+        Representative(c, definition) &&
+        (c.Institutions?.Government?.NewConstitution == true ||
+            definition.Assembly is { } chamber && chamber.PollReviews?.Any(r => r.PollOn == date) != true) &&
         c.Politics?.Power is { CrisisMonths: >= 2, Stability: < 30, Corruption: > 65 } &&
         // Even a sustained court shutdown can erode at most five points from the local baseline.
         c.Safety is { } safety &&
         (safety.CourtTrust < 40 || safety.CourtTrust <= PublicSafetyModel.StartingTrust(definition) - 4) &&
-        RandomEventCalendar.Sample(0, date, "poll-review", c.Id) < .15;
+        date.DayNumber <= DateOnly.MaxValue.DayNumber - 67 &&
+        RandomEventCalendar.Sample(seed, date, "poll-review", c.Id) < .15;
 
     internal static bool Tolerated(AssemblyState chamber, CountryState c, ConfidenceAgreement pact)
     {
         if (chamber.Cabinet is not { Count: > 0 } partners) return false;
         foreach (var id in pact.Parties)
         {
-            if (partners.Contains(id) || !chamber.Seats.ContainsKey(id) ||
+            if (partners.Contains(id) || chamber.Seats.GetValueOrDefault(id) <= 0 ||
                 id == c.Institutions?.Government?.SuppressedParty ||
-                c.Politics?.Parties.FirstOrDefault(p => p.Id == id) is { Admitted: false } ||
+                c.Politics is { } life && !life.Parties.Any(p => p.Id == id && p.Admitted) ||
                 c.Politics?.PartiesDetail?.Trust(partners[0], id) < 30) return false;
         }
         return true;
@@ -31,12 +39,13 @@ internal static class CivicContinuity
     internal static CountryState Review(CountryState c, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
-        if (c.ElectionCycle is not { } cycle || definition.Assembly == null) return c;
+        var replacement = c.Institutions?.Government?.NewConstitution == true;
+        if (c.ElectionCycle is not { } cycle || !replacement && definition.Assembly == null) return c;
         if (cycle.ReviewOn == date)
         {
             events?.Add(new(ElectionCalendar.EventId(date, "poll_annulled", c.Id), "poll_annulled", date, c.Id,
                 null, "Legislative result annulled", "The electoral review found irregularities and ordered a repeat vote.",
-                ElectionCalendar.EventId(cycle.LastElection, "general_election", c.Id)));
+                ElectionCalendar.EventId(cycle.LastElection, replacement ? "constitutional_poll" : "general_election", c.Id)));
             return c with
             {
                 LegislativeWinner = null,
@@ -44,9 +53,11 @@ internal static class CivicContinuity
                 ElectionCycle = cycle with { ReviewOn = null, RerunOrderedOn = date }
             };
         }
-        if (!definition.ModeledPolitics || date.Day != 1 || c.Assembly is not { Pending: null, Provisional: false } chamber ||
+        if (date.Day != 1 || !Representative(c, definition) ||
+            c.Assembly is not { Pending: null, Provisional: false, Constituent: false, Premier: null, Nomination: null } chamber ||
             cycle.SuspendedOn != null || cycle.EarlyElectionCalledOn != null || cycle.RerunOrderedOn != null ||
-            c.NextElection <= date.AddDays(95) || ExtraordinaryCalendar.IsDue(definition.Assembly, date)) return c;
+            c.NextElection.DayNumber - date.DayNumber <= 95 ||
+            !replacement && ExtraordinaryCalendar.IsDue(definition.Assembly, date)) return c;
 
         if (c.Politics?.Power is { CrisisMonths: >= 4, Stability: < 20 } && c.GovernmentSupport < 20 &&
             c.Institutions?.Practice.Axes.ExecutiveChecks < 35 && chamber.Election.AddYears(1) < date)

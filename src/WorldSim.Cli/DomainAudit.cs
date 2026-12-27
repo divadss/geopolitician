@@ -32,13 +32,46 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
             (d.Chronicle?.FirstContact ?? d.WarSince) == world.Date &&
             item.Id.EndsWith("-" + d.Id, StringComparison.Ordinal));
 
+    private static bool Election(WorldEvent item) =>
+        item.Type is "general_election" or "executive_election" or "constitutional_poll";
+
+    // Fiscal settlements dated 1 January close December. A takeover,
+    // a court decision or a ballot dated 1 January belongs to the new year.
+    // Read precisely that day's state again when resuming a January snapshot.
+    internal void OpenYear(WorldState world)
+    {
+        if (world.Date is not { Day: 1, Month: 1 }) return;
+        foreach (var e in world.Events)
+            if (Election(e)) Add(Get(e.CountryId), "elections");
+        foreach (var c in world.Countries)
+            if (c.Institutions?.Government is { } order) PoliticalEvents(c, order, world.Date);
+    }
+
+    private void PoliticalEvents(CountryState c, RegimeState order, DateOnly on)
+    {
+        if (RegimeState.TookPower(c, on)) Add(Get(c.Id), "coups");
+        for (var i = order.History.Length - 1; i >= 0; i--)
+        {
+            var change = order.History[i];
+            if (change.Date != on) break;
+            var key = change.Reason switch
+            {
+                "Coup attempt defeated" or Simulation.SecurityIntervention.Defeat => "failedCoups",
+                "Revolutionary government formed" => "revolutions",
+                "Central authority collapsed" => "collapses",
+                _ => null
+            };
+            if (key != null) Add(Get(c.Id), key);
+        }
+    }
+
     internal void Day(WorldState world)
     {
         foreach (var e in world.Events)
         {
             var key = e.Type switch
             {
-                "general_election" or "executive_election" or "constitutional_poll" => "elections",
+                _ when Election(e) && world.Date is not { Day: 1, Month: 1 } => "elections",
                 "war_opened" => Domestic(world, e) ? "civilStarts" : "warStarts",
                 "war_renewed" => "renewals",
                 "tariff_dispute" => "tariffActions",
@@ -134,13 +167,7 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
             {
                 if (order.Suspended && (c.NextElection != DateOnly.MaxValue || c.ExecutiveCycle != null))
                     throw new InvalidDataException($"Election during suspension {c.Id} {world.Date}");
-                if (RegimeState.TookPower(c, world.Date)) Add(r, "coups");
-                foreach (var change in order.History.Reverse().TakeWhile(h => h.Date == world.Date))
-                {
-                    if (change.Reason is "Coup attempt defeated" or Simulation.SecurityIntervention.Defeat) Add(r, "failedCoups");
-                    if (change.Reason == "Revolutionary government formed") Add(r, "revolutions");
-                    if (change.Reason == "Central authority collapsed") Add(r, "collapses");
-                }
+                if (!yearEnd) PoliticalEvents(c, order, world.Date);
                 if (order.Authority == RegimeState.Junta) Add(r, "juntaMonths");
                 if (order.Authority == RegimeState.Interim) Add(r, "interimMonths");
                 if (order.StrikeMonths > 0) Add(r, "strikeMonths");
@@ -288,10 +315,11 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
         }
     }
 
-    internal Dictionary<string, Dictionary<string, double>> CloseYear()
+    internal Dictionary<string, Dictionary<string, double>> CloseYear(WorldState january)
     {
         var completed = _countries;
         _countries = [];
+        OpenYear(january);
         return completed;
     }
 }
