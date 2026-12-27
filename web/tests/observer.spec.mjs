@@ -3327,6 +3327,10 @@ test('opens trade consultations and records both governments agreeing to a settl
   const opening = await (await request.get('/api/v1/worlds/world-2000/security?territory=GEO&date=2000-01-01')).json()
   expect(opening.trade.forums).toContainEqual(expect.objectContaining({ id: 'WTO', member: false, memberSince: null }))
   expect(opening.trade.cases).toHaveLength(0)
+  expect(opening.trade.consultationPartners).toEqual([])
+  const member = await (await request.get('/api/v1/worlds/world-2000/security?territory=KEN&date=2000-01-01')).json()
+  expect(member.trade.forums).toContainEqual(expect.objectContaining({ id: 'WTO', member: true }))
+  expect(member.trade.consultationPartners).toEqual([])
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
   const date = page.getByTestId('simulation-date')
@@ -3721,17 +3725,20 @@ test('shows airport transfers without creating regional airports', async ({ requ
     prague.activity.handled.passengers.toLocaleString('en'))
 })
 
-test('keeps historical diplomacy details without document references', async ({ request, page }) => {
+test('keeps opening diplomacy history without importing later real-world decisions or document references', async ({ request, page }) => {
   test.setTimeout(120_000)
-  await advanceUntil(request, '/api/v1/worlds/world-2000', '2001-01-01')
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2001-01-01')
+  const lithuania = await (await request.get(world + '/security?territory=LTU&date=2001-01-01')).json()
+  expect(lithuania.periodEvidence.filter(item => item.on > '2000-01-01')).toEqual([])
   await useBasemapOnly(page)
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('LTU')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('PAN')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   const history = page.locator('details').filter({ has: page.getByText('Historical events', { exact: true }) })
   await history.getByText('Historical events', { exact: true }).click()
-  await expect(history.getByText('The WTO General Council approved the accession of Lithuania.')).toBeVisible()
-  await expect(history).not.toContainText('WT/')
+  await expect(history.getByText('The Panama Canal treaties concluded the withdrawal of United States forces')).toBeVisible()
+  await expect(history).not.toContainText('GAO-01-32')
   await expectNoDataSources(history)
 })
 

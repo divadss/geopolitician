@@ -1125,28 +1125,37 @@ internal static class SecurityViews
         if (scenario.Security is not { } definition) return null;
         var cases = (definition.TradeCases ?? []).AddRange(security.ModeledTradeCases ?? []);
         var archive = definition.TradeArchive ?? [];
-        if (cases.IsEmpty && archive.IsEmpty) return null;
+        // A forum is available before its first case. Autonomous play drops
+        // future filings, but still starts with the opening membership.
+        var modeled = scenario.GlobalCalibration &&
+            definition.VotingBodies?.Any(body => body.Id == ModeledTradeCase.Forum) == true;
+        if (cases.IsEmpty && archive.IsEmpty && !modeled) return null;
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
+        if (modeled) ids.Add(ModeledTradeCase.Forum);
         var bodies = (definition.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
             .Select(body => OrganizationPolicy.OpeningSeats(scenario, body))
             .ToDictionary(body => body.Id, StringComparer.Ordinal);
+        var seats = modeled ? bodies[ModeledTradeCase.Forum].EligibleSeats(world.Date, security.Memberships ?? []).ToArray() : [];
+        var membership = seats.FirstOrDefault(seat => seat.CountryId == country);
+        var filed = live && membership != null && !cases.IsEmpty ? cases.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null;
         string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel",
             "trade-appeal", "trade-implement", "trade-review"];
         return new
         {
-            ConsultationPartners = live && scenario.GlobalCalibration && bodies.GetValueOrDefault(ModeledTradeCase.Forum) is { } wto &&
-                world.Countries.Any(item => item.Id == country && item.Institutions?.HasState != false) &&
-                wto.EligibleSeats(world.Date, security.Memberships ?? []).Any(seat => seat.CountryId == country)
-                    ? wto.EligibleSeats(world.Date, security.Memberships ?? [])
+            ConsultationPartners = live && membership != null &&
+                world.Countries.Any(item => item.Id == country && item.Institutions?.HasState != false)
+                    ? seats
                         .Where(seat => seat.CountryId != country && countries.ContainsKey(seat.CountryId) &&
-                            !cases.Any(item => item.Id == ModeledTradeCase.Id(country, seat.CountryId)))
+                            (filed == null || !filed.Contains(ModeledTradeCase.Id(country, seat.CountryId))))
                         .Select(seat => new { Id = seat.CountryId, Name = countries[seat.CountryId] })
                         .OrderBy(item => item.Name, StringComparer.Ordinal).ToArray()
                     : [],
-            Forums = bodies.Values.Where(body => body.UseHistoricalMembership || cases.Any(item => item.BodyId == body.Id &&
+            Forums = bodies.Values.Where(body => body.UseHistoricalMembership || modeled && body.Id == ModeledTradeCase.Forum ||
+                cases.Any(item => item.BodyId == body.Id &&
                 item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))).Select(body =>
             {
-                var member = body.EligibleSeats(world.Date, security.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == country);
+                var member = modeled && body.Id == ModeledTradeCase.Forum ? membership :
+                    body.EligibleSeats(world.Date, security.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == country);
                 return new
                 {
                     body.Id,
