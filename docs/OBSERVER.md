@@ -41,11 +41,12 @@ Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velké
 **Jak číst mapu**
 
 - Tenká tmavá čára se světlým lemem vyznačuje hranici státu. Silnější červená až oranžová čára ukazuje frontu. Pokud se kryjí, zůstává uprostřed vidět hranice.
+- Hranice se překreslí ke dni účinnosti převodu území, vzniku nového státu nebo sjednocení. V historii fronty se pozdější změny hranic a názvů zobrazí až po dosažení příslušného dne.
 - Fialové šipky ukazují, kudy míří vojska k frontě. Plná čára značí uraženou cestu, přerušovaná zbývající trasu. Krátké šipky v barvách útvarů ukazují jejich pohyb od včerejšího hlášení.
 - Vrstva **Obsazené území u fronty** šrafuje zábor v barvě postupující strany. V domácím konfliktu označuje území pod kontrolou opozice. Žlutý pás s tečkami nedrží ani jedna strana. Státní hranice se záborem nemění.
 - U jediné zobrazené fronty uvádí legenda procenta z celého bojiště. Kliknutím na **Obsazeno** přiblížíte úsek s největším podílem záboru. Další kliknutí obnoví původní výřez. Podíly v konkrétním úseku najdete pod jeho číslem. Na telefonu rozbalte **Značky mapy**.
 
-Zábor uvidíte i při vypnutých značkách útvarů. Ve vrstvě ohrožení civilistů má přednost příslušné zbarvení. Pokud se v regionu současně odehrává více bitev, zobrazíte zábor jednotlivé bitvy v její historii.
+Zábor uvidíte od přiblížení 5 i při vypnutých značkách útvarů. Jednotky se zobrazí od přiblížení 7. Ve vrstvě ohrožení civilistů má přednost příslušné zbarvení. Pokud se v regionu současně odehrává více bitev, zobrazíte zábor jednotlivé bitvy v její historii.
 
 **Jednotky a úseky**
 

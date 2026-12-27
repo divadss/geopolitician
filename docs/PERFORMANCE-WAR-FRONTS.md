@@ -103,3 +103,37 @@ Skript `web/tests/bench-fronts.mjs` vytvoří svět, posune ho na 1. února 2000
 Největší rozdíl je u společného prohlížení historie jedné bitvy. Při rozdělení mezi různé fronty měla starší verze rozsah 26,61 až 57,33 ms a novější 26,49 až 33,58 ms. Z těchto měření nelze vyvodit obecné zrychlení všech dotazů.
 
 Samostatná kontrola načetla 104 dalších hlášení různých front a dnů, více než kapacitu serverové mezipaměti. Po opětovném načtení se původní živá i archivní data shodovala. Při posunu sdíleného světa na 2. února zůstalo otevřené přehrávání na 1. únoru. Po jeho zavření se načetl stav ke 2. únoru a po dalším kroku se detail zvoleného útvaru přepnul na 3. února. Za celý průchod prohlížeč stáhl pro každý z těchto dnů po jednom hlášení.
+
+## Zobrazení obsazeného území
+
+Předchozí tabulky popisují optimalizaci před doplněním šrafování. Nové měření porovnává stejný základ `db8b18d` se sestavením `efa400a`, v němž živá i archivní hlášení obsahují také údaje o územní kontrole. Mezi těmito dvěma měřeními se nezměnila pravidla simulace. Výpočty poloh a záboru v prohlížeči sdílejí jeden průřez souší pro každý obrys regionu a denní profil fronty. Posun kamery uvnitř regionu tento průřez nemění.
+
+Při opakování HTTP testu ve stejném pořadí vyšly tyto mediány. Mezi běhy se lišilo zatížení počítače. Srovnávat je proto vhodné dvojice v rámci jednotlivých tabulek.
+
+| Dotazy po 20 pozorovatelích | Výchozí P95 (ms) | P95 s kontrolou území (ms) | Komprimované odpovědi za 12 skupin (B) |
+|---|---:|---:|---:|
+| Živý den na jedné frontě | 13,59 | 12,97 | 365 040 → 378 000 |
+| Archiv jedné fronty | 45,25 | 23,90 | 364 260 → 377 280 |
+| Archiv více front | 34,60 | 26,36 | 376 685 → 389 675 |
+
+U stejné fronty přibylo na jedno hlášení po kompresi 54 B. Nejpomalejší ze tří nových měření společného prohlížení archivu mělo P95 36,08 ms, nejrychlejší ze tří výchozích 34,21 ms. Rozsahy se překrývají.
+
+Stejný postup v Chromiu jako výše dal tyto mediány ze tří průchodů. Časy ve sloupcích pro rozmístění zahrnují výpočet poloh popisků a skupin, samotná kresba a přenos dat se měří zvlášť.
+
+| Úloha | Výchozí sestavení | Se šrafováním |
+|---|---:|---:|
+| Výpočty rozmístění při třech taženích | 198 | 26 |
+| Součet časů rozmístění při tažení | 65,7 ms | 20,0 ms |
+| Nová odeslání linie vykreslovacímu vláknu při tažení | 3 | 0 |
+| Výpočty rozmístění při 14 změnách dne | 32 | 22 |
+| Součet časů rozmístění při změně dne | 8,0 ms | 10,9 ms |
+| Počet stažených hlášení za celý průchod | 10 | 8 |
+| Hlášení po kompresi | 17 144 B | 14 055 B |
+
+Pro oddělení nákladů samotného šrafování proběhl ve stejné hře a prohlížeči další test. V každém ze čtyř bloků proběhly tři průchody po 14 změnách dne. Vrstva byla postupně vypnutá, zapnutá, zapnutá a vypnutá. Medián celého průchodu včetně obsluhy ovládacích prvků a čekání na zobrazení byl 4,34 s bez vrstvy a 4,44 s se zapnutou vrstvou. Rozdíl 2,1 % je menší než rozdíly mezi jednotlivými opakováními. Výpočet rozmístění zabral v mediánu 6,05 a 5,10 ms, měření rozměrů prvků 6,40 a 10,45 ms. Časy celého průchodu nelze zaměňovat za trvání jednoho snímku nebo kroku simulace.
+
+Při 40 cyklech přiblížení přes prahy vrstev se pro tentýž den a region stáhlo jediné hlášení. Po skrytí vrstvy nezůstal aktivní žádný její obslužný program pohybu ukazatele. Ve 164 zkouškách výběru na osmi velikostech obrazovky zůstaly poloha útvaru, štítek a panel podrobností viditelné bez vzájemného překrytí.
+
+## Změny hranic
+
+Při sestavení atlasu se navazující hrany mezi stejnými regiony spojí do úseků a uloží po státech. Prohlížeč je vyžádá až při skutečné změně státní příslušnosti regionu. Běžný postup vojsk další soubory nevyžaduje. Při přehrávání se v paměti drží nejvýše 12 naposledy použitých souborů. Kontrola při sestavení porovnává hranice 198 výchozích států a 109 699 hran regionů s původní geometrií. Test přehrávání ověřuje, že při přechodu přes datum převodu a zpět se každý z obou dotčených souborů stáhne právě jednou.
