@@ -1754,7 +1754,9 @@ test('withholds old map labels while coarser tiles load after rapid zoom out', a
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('country')
   const bounds = await page.getByLabel('Interactive political map').boundingBox()
   const focus = projectWorldPoint([29, 49], bounds)
-  const clip = { x: Math.round(focus.x) - 145, y: Math.round(focus.y) - 95, width: 290, height: 190 }
+  // Sample the same country name at both scales. The anti-aliased edge of
+  // a neighbouring border can otherwise have exactly the colour of the ink.
+  const clip = { x: Math.round(focus.x) - 50, y: Math.round(focus.y) - 16, width: 100, height: 32 }
   const labelPixels = async () => {
     const png = await page.screenshot({ clip })
     return page.evaluate(async base64 => {
