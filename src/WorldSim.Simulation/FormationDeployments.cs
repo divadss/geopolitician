@@ -569,17 +569,11 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                     var free = Room();
                     var room = Math.Floor(Math.Max(0, free) * ground / pendingWeight);
                     var transport = Math.Max(0, GroundLimit(policy) - pool!.Dispatched);
-                    int ReachableDemand(FormationFront front)
-                    {
-                        var demand = Remaining(front);
-                        var assigned = pool!.Away(front.RegionId);
-                        var local = pool.Local(front.RegionId);
-                        var room = DeploymentLogistics.RegionalRoom(front, policy, traffic.SupplyCapacity(front.RegionId), assigned, force);
-                        return (int)Math.Min(demand, (long)local + room);
-                    }
+                    int RegionalRoom(FormationFront front) => DeploymentLogistics.RegionalRoom(front, policy,
+                        traffic.SupplyCapacity(front.RegionId), pool.Away(front.RegionId), force);
                     timer.Next("deploy.demand");
                     var movements = AllocateGround(force, groups, joint, threatened, traffic, Access(false).Allowed,
-                        transport, date, ReachableDemand, ordersByFront.Count == orders.Length ? ordersByFront : null, room, pool);
+                        transport, date, Remaining, ordersByFront.Count == orders.Length ? ordersByFront : null, room, pool, RegionalRoom);
                     timer.Next("deploy.ground");
                     pendingWeight -= ground;
                     foreach (var f in joint) pending.Remove((f.BattleId, MilitaryBranch.Land));

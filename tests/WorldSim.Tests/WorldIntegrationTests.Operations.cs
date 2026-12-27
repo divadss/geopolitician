@@ -302,6 +302,52 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal((437, 30), March(690, 2000, 30));
     }
 
+    [Theory]
+    [InlineData("IRQ", "IQ-BG", "IQ-BA")]
+    [InlineData("IND", "IN-PB", "IN-RJ")]
+    public void OverlappingFrontsShareTheirGarrisonAndTheSameSupplyCorridor(string country, string region, string origin)
+    {
+        var world = February.Value;
+        var state = world.Security!;
+        var network = new FormationNetwork([new(origin, region)]);
+        var deployment = new FormationDeployments(Scenario, network);
+        var a = new FormationFront("first", region, country, .5, false, true);
+        var b = new FormationFront("second", region, country, .5, false, true);
+        var force = state.Defense.Single(d => d.CountryId == country) with
+        {
+            ActivePersonnel = 1400,
+            ApprovedMonthlyBudget = 500,
+            Deployment = null,
+            DeploymentSupply = null,
+            Operations = new(world.Date, .25, [
+                new(a.BattleId, region, true, 90, 50, 50, "Deploy", false, false, .5, null),
+                new(b.BattleId, region, false, 70, 50, 50, "Deploy", false, false, .5, null)])
+        };
+        var groups = ImmutableArray.CreateBuilder<ArmyFormation>();
+        groups.Add(new("local-b", region, MilitaryBranch.Land, 101));
+        groups.Add(new("local-a", region, MilitaryBranch.Land, 299));
+        groups.Add(new("remote", origin, MilitaryBranch.Land, 1000));
+
+        (int LocalA, int LocalB, int MarchA, int MarchB) Dispatch(int room, int needA = 500, int needB = 500)
+        {
+            var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+            var orders = deployment.AllocateGround(force, groups, [a, b], [region], day, _ => false,
+                1000, world.Date, f => f == a ? needA : needB, regionalRoom: _ => room);
+            foreach (var group in orders.GroupBy(o => o.Index))
+                Assert.InRange(group.Sum(o => o.People), 1, groups[group.Key].Personnel);
+            Assert.Distinct(orders.Select(o => (o.Index, o.Front.BattleId)));
+            int Count(FormationFront front, bool local) =>
+                orders.Where(o => o.Front == front && (o.Route.Days == 0) == local).Sum(o => o.People);
+            return (Count(a, true), Count(b, true), Count(a, false), Count(b, false));
+        }
+        Assert.Equal((200, 200, 150, 150), Dispatch(300));
+        Assert.Equal((200, 200, 300, 300), Dispatch(1000));
+        Assert.Equal((100, 300, 0, 0), Dispatch(0, 250, 750));
+        Assert.Equal((0, 400, 0, 100), Dispatch(300, 0));
+        groups[1] = groups[1] with { RestUntil = world.Date.AddDays(1) };
+        Assert.Equal((51, 50, 150, 150), Dispatch(300));
+    }
+
     [Fact]
     public void OperationPlannerWithdrawalRequiresAnExitAndProtectsTheHomeFront()
     {

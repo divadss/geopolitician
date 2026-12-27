@@ -158,7 +158,7 @@ internal sealed partial class FormationDeployments
         FormationFront[] fronts, HashSet<string> threatened, MovementDay day, Func<string, bool> transit,
         double transport, DateOnly date, Func<FormationFront, int> remaining,
         Dictionary<string, FrontOrder>? byBattle = null, double support = double.PositiveInfinity,
-        DispatchRoster? roster = null)
+        DispatchRoster? roster = null, Func<FormationFront, int>? regionalRoom = null)
     {
         // The flow is measured in soldiers. A shortage of people or supplies
         // must not reduce the number of available trucks a second time.
@@ -184,13 +184,19 @@ internal sealed partial class FormationDeployments
             var result = string.CompareOrdinal(a.Item.Id, b.Item.Id);
             return result == 0 ? a.Index.CompareTo(b.Index) : result;
         });
+        var moves = new List<DispatchOrder>();
         const int baseNode = 1;
         var frontNode = baseNode + countAvailable;
-        var sink = frontNode + fronts.Length;
+        var sectorNode = frontNode + fronts.Length;
+        var (demandByFront, shared, needsMarch) = AllocateLocalDefenders(force.CountryId, available.AsSpan(0, countAvailable),
+            fronts, orders, day, remaining, regionalRoom, limit, sectorNode, moves);
+        // Covered sectors affect the first tranche only if another sector
+        // needs reinforcements. No route search can change an all-local plan.
+        if (!needsMarch || limit < 1) return moves;
+
+        var sink = sectorNode + (shared?.Count ?? 0);
         MinCostFlow? network = null;
         var choices = new List<(MinCostFlow.Arc Arc, int Index, int Front, FormationRoute Route, MarchRouter Router)>();
-        var moves = new List<DispatchOrder>();
-        var demandByFront = new int[fronts.Length];
         var supply = new long[countAvailable];
         var traits = new (bool Reservist, bool Replacement, bool Mechanized, int Penalty)[countAvailable];
         // A single destination already has its own reverse search. Building a
@@ -225,28 +231,15 @@ internal sealed partial class FormationDeployments
         }
         foreach (var (j, f) in fronts.Index())
         {
-            var order = orders[f.BattleId];
-            if (order.Phase == "Withdraw" || order.Phase == "Resupply" && f.Condition is { Committed: > 0 } && f.Urgency < .42 ||
-                day.Blocked(f.RegionId)) continue;
+            var demand = demandByFront[j];
+            if (demand < 0) continue;
             var key = (f.RegionId, f.MayEnter);
             var allowed = force.ApprovedMonthlyBudget is > 0 && DeploymentLogistics.CanDeploy(force, f.RegionId, date);
-            var demand = remaining(f);
-            if (demand == 0) day.BlockDispatch(force.CountryId, f.BattleId, "Regional supply limit");
-            else if (limit < 1) day.BlockDispatch(force.CountryId, f.BattleId, "No funded supply slots");
-            // Account for local defenders even if all transport slots are used.
-            foreach (var pair in available.AsSpan(0, countAvailable))
-                if (pair.Item.Home == f.RegionId) demand = Math.Max(0, demand - pair.Item.Personnel);
             for (int i = 0; i < countAvailable; i++)
             {
                 var pair = available[i];
                 var g = pair.Item;
-                if (g.Home == f.RegionId)
-                {
-                    // Local defenders already participate and use no marching capacity.
-                    moves.Add(new(pair.Index, f, g.Personnel, new(0, [g.Home])));
-                    continue;
-                }
-                if (supply[i] <= 0 || limit < 1 || !allowed ||
+                if (supply[i] <= 0 || !allowed || g.Home == f.RegionId ||
                     roster.Sent(g.Id, f.BattleId, f.Reinforce)) continue;
                 ref var check = ref reach[origin[i]];
                 if (check.Stamp != j + 1)
@@ -285,12 +278,11 @@ internal sealed partial class FormationDeployments
                 var arc = network.Add(baseNode + i, frontNode + j, g.Personnel, cost);
                 choices.Add((arc, pair.Index, j, path, router));
             }
-            if (demand > 0 && limit >= 1 && !reachable.Contains(f.BattleId))
+            if (demand > 0 && !reachable.Contains(f.BattleId))
                 day.BlockDispatch(force.CountryId, f.BattleId, "No eligible ground route");
-            demandByFront[j] = demand;
         }
         // Count each reachable source only once, excluding local garrisons and reserves.
-        if (network == null) return moves.Count <= 1 || fronts.Length == 1 ? moves : moves.DistinctBy(m => m.Index).ToList();
+        if (network == null) return moves;
         long supplied = 0;
         for (var i = 0; i < countAvailable; i++)
         {
@@ -300,6 +292,16 @@ internal sealed partial class FormationDeployments
         }
         var requested = reachable.Sum(b => orders[b].Share);
         limit = Math.Floor(Math.Min(limit, supplied));
+        // A better-established supply line can expand the common ceiling.
+        // Overlapping orders cannot each spend that entire ceiling.
+        if (shared != null)
+            foreach (var sector in shared.Values)
+            {
+                network.Add(sector.Node, sink, sector.Capacity);
+                foreach (var j in sector.Fronts)
+                    if (demandByFront[j] > 0 && reachable.Contains(fronts[j].BattleId))
+                        sector.Weight += orders[fronts[j].BattleId].Share;
+            }
         foreach (var (j, f) in fronts.Index())
         {
             if (!reachable.Contains(f.BattleId)) continue;
@@ -307,8 +309,11 @@ internal sealed partial class FormationDeployments
             var demand = demandByFront[j];
             // Prefer a first tranche for each front, then release spare capacity.
             var tranche = Math.Min(demand, Math.Floor(limit * order.Share / Math.Max(.001, requested)));
-            network.Add(frontNode + j, sink, tranche, 100 - order.Priority);
-            network.Add(frontNode + j, sink, demand - tranche, 800 - order.Priority);
+            var sector = shared?.GetValueOrDefault(f.RegionId);
+            if (sector != null)
+                tranche = Math.Min(tranche, Math.Floor(sector.Capacity * order.Share / Math.Max(.001, sector.Weight)));
+            network.Add(frontNode + j, sector?.Node ?? sink, tranche, 100 - order.Priority);
+            network.Add(frontNode + j, sector?.Node ?? sink, demand - tranche, 800 - order.Priority);
         }
         network.Solve(0, sink, Math.Floor(limit));
         choices.RemoveAll(static c => c.Arc.Sent < 1);
@@ -361,7 +366,6 @@ internal sealed partial class FormationDeployments
                     g.Id, Route: route.Regions, LegArrivalDays: route.LegArrivalDays), Repair);
             }
         }
-        if (moves.Count <= 1 || fronts.Length == 1) return moves;
-        return moves.DistinctBy(m => (m.Index, m.Route.Days == 0 ? "" : m.Front.BattleId)).ToList();
+        return moves;
     }
 }

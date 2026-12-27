@@ -14,7 +14,7 @@ internal sealed partial class FormationDeployments
         private readonly HashSet<(MilitaryBranch, string)> missions = [];
         private readonly Dictionary<(string Parent, string Battle), bool> sent = [];
         private readonly Dictionary<string, long> attached = [];
-        private readonly Dictionary<string, int> land = [], away = [], local = [];
+        private readonly Dictionary<string, int> land = [], away = [];
         private readonly DateOnly date;
         private double dispatched;
         internal int Revision { get; private set; }
@@ -28,7 +28,6 @@ internal sealed partial class FormationDeployments
         internal long Detached(string parent) => attached.GetValueOrDefault(parent);
         internal int Assigned(string battle) => land.GetValueOrDefault(battle);
         internal int Away(string region) => away.GetValueOrDefault(region);
-        internal int Local(string region) => local.GetValueOrDefault(region);
         internal IReadOnlyList<int> Reserves(MilitaryBranch branch) =>
             reserves.TryGetValue(branch, out var units) ? units : Array.Empty<int>();
 
@@ -42,12 +41,10 @@ internal sealed partial class FormationDeployments
                 if (unit.Movement != null || unit.Mission != null) continue;
                 if (!reserves.TryGetValue(unit.Branch, out var units)) reserves[unit.Branch] = units = [];
                 units.Add(i);
-                if (unit.Branch == MilitaryBranch.Land && unit.Home == unit.RegionId)
-                    local[unit.RegionId] = checked(Local(unit.RegionId) + unit.Personnel);
             }
         }
 
-        // Local and reserve membership describe the opening pool. Consumers
+        // Reserve membership describes the opening pool. Consumers
         // recheck current orders before selecting any remaining reserve.
         internal void Add(ArmyFormation unit, int index)
         {
