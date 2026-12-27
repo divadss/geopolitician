@@ -500,10 +500,10 @@ public sealed partial class WorldIntegrationTests
                 var tomorrow = new MovementDay(scenario, active, governments, day.Date.AddDays(1), null, null);
                 tomorrow.BeginMarches(world.Regions);
                 var stopped = column with { SuppressedUntil = tomorrow.Date };
-                var before = force with { Composition = force.Composition! with { Formations = roster.Replace(column, stopped) } };
-                var after = calendar.Move(before, [], tomorrow, policy, true, tomorrow.Date,
+                var suppressed = force with { Composition = force.Composition! with { Formations = roster.Replace(column, stopped) } };
+                var regrouped = calendar.Move(suppressed, [], tomorrow, policy, true, tomorrow.Date,
                     ImmutableArray.CreateBuilder<WorldEvent>(), [request]);
-                var held = ArmyFormations.For(after.Composition!).Single(g => g.Id == column.Id).Mission!.Lift!;
+                var held = ArmyFormations.For(regrouped.Composition!).Single(g => g.Id == column.Id).Mission!.Lift!;
                 Assert.False(held.Returning);
                 Assert.Equal(flight.Remaining, held.Remaining);
                 Assert.Equal(flight.RoadProgress, held.RoadProgress);
