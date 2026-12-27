@@ -276,19 +276,23 @@ internal sealed partial class PoliticalMonth
         Func<string, double>? draw = null)
     {
         var incumbent = IncumbentId(government);
-        var lead = parties.FindIndex(p => p.Id == incumbent);
-        if (lead < 0 || !parties[lead].Admitted)
-            lead = Enumerable.Range(0, parties.Count).MaxBy(i => parties[i].Admitted ? votes[i] : -1);
+        var lead = -1;
+        if (incumbent != null)
+            for (var i = 0; i < parties.Count; i++)
+                if (parties[i].Id == incumbent && parties[i].Admitted)
+                {
+                    lead = i;
+                    break;
+                }
+        var effect = lead < 0 ? default : ElectionIntegrity.For(government, power, incumbent);
         var official = new double[votes.Length];
         var polls = new double[votes.Length];
-        var bias = Math.Min(1, power.MediaControl * (100 - power.Competition) / 10000 +
-            (government.Institutions?.Government?.ElectoralBias ?? 0) / 100);
         for (int i = 0; i < votes.Length; i++)
         {
             polls[i] = draw == null ? parties[i].Poll :
-                Math.Max(.001, votes[i] * (1 + (i == lead ? bias : -bias * .38)) +
+                Math.Max(.001, votes[i] * (1 + (i == lead ? effect.Reporting : -effect.Reporting * .38)) +
                     (draw(parties[i].Id) - .5) * Math.Sqrt(votes[i]) * .72);
-            official[i] = parties[i].Admitted ? votes[i] * (i == lead ? 1 + bias * 2 : 1 - bias * .5) : 0;
+            official[i] = parties[i].Admitted ? votes[i] * (i == lead ? 1 + effect.Certification * 2 : 1 - effect.Certification * .5) : 0;
         }
         Normalize(polls);
         if (official.Sum() > 0) Normalize(official);
