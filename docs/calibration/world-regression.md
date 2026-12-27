@@ -56,3 +56,31 @@ Příkladem je uzavření soutěže o vedení v KLDR, kde původní model počí
 * Dluh, měnový kurz, inflace, zahraniční obchod a rezervy zůstávají na úrovni daného správce. Při změnách hranic se u nich mohou měnit i definice. Zaniklé země bez území zůstávají v seznamu upozornění. Při vrácení území se po dvanácti nezměněných měsících zvláštní součet přestane vykazovat.
 
 V diagnostickém běhu ze základu `ff7d44e` s novým počítáním území se v roce 2003 oddělila Gaza. Srovnání správy bez Gazy s oběma územími v roce 2004 dávalo absolutní odchylku 35,21 % u populace, 43,49 procentního bodu u růstu a 37,13 % u výroby elektřiny. Na stejném území vyšly hodnoty 0,58 %, 6,17 procentního bodu a 6,73 %. Jde o demonstraci chyby měření v konkrétním běhu, nikoliv o předepsaný výsledek odtržení.
+
+Dlouhý kontrolní běh `bcbffad` se semenem 2000 vyvolal dvě upozornění v roce 2017, obě v Sieře Leone. Na území spravovaném původním státem klesla populace z 2 280 966 na 713 546 a index reálné produkce z 0,339 na 0,155. Na stálém území roku 2000 počet obyvatel vzrostl z 6 663 643 na 6 779 572 a index produkce se změnil z 1,136 na 1,130. Oba výkyvy zachycuje `warnings.csv`. Rozdíl mezi územími lze ověřit v `reference-areas.csv`. Pro demografickou kontrolu je důležité srovnat shodné území, protože lidé v odtržených regionech dál žijí v simulaci.
+
+## Historický běh do konce roku 2025
+
+V režimu `historical` prošla verze `e819a72` od ledna 2000 do konce roku 2025 se semenem 2000 celkem 9 497 dny bez porušení účetních a stavových kontrol enginu. Na začátku měla 198 správ, na konci 209. Historický režim je určen pro srovnání s daty. [Pět běhů s běžnými politickými událostmi](world-regimes.md#pět-plných-běhů-od-roku-2000) se vyhodnocuje zvlášť.
+
+Následující hodnoty jsou mediány absolutních odchylek zemí s dostupným údajem v roce 2025. Obě verze mají pro každý řádek stejnou množinu zemí. Přepočet na počáteční hranice je součástí závěrečné verze. Výsledky tak zahrnují i změnu způsobu porovnání u rozdělených zemí.
+
+| Ukazatel v roce 2025 | Zemí | Výchozí běh | Závěrečný běh |
+| --- | ---: | ---: | ---: |
+| Změna reálného HDP od roku 2000 v procentních bodech | 179 | 51,58 | 47,76 |
+| Produktivita v % | 165 | 23,54 | 23,15 |
+| Příjem domácností v % | 28 | 16,58 | 15,21 |
+| Dovoz v % | 134 | 44,21 | 42,91 |
+| Vývoz v % | 134 | 47,85 | 46,47 |
+| Kurz v % | 160 | 18,94 | 17,48 |
+| Rezervy v % | 128 | 56,33 | 57,59 |
+| Výroba elektřiny v % | 89 | 22,53 | 20,29 |
+| Inflace v procentních bodech | 166 | 1,50 | 1,51 |
+| Nezaměstnanost v procentních bodech | 173 | 2,73 | 2,76 |
+| Populace v % | 193 | 7,04 | 7,91 |
+
+Při použití stejných mezí jako v `world-validation.py` na všech 335 dvojic roku a ukazatele z výchozího běhu překročila toleranci jediná hodnota. U změny reálného HDP od roku 2000 stoupl v roce 2019 medián absolutní odchylky z 31,73 na 36,42 procentního bodu při mezi 35,15. Ze 192 zemí se 103 zlepšilo. Obě prostřední hodnoty nového pořadí patří Albánii a Palestině. Ani jedna z těchto zemí v daném roce nepotřebovala přepočet hranic. V letech 2018 i 2020 se ukazatel do mezí vešel.
+
+Při samostatném porovnání s 258 řádky starší tabulky `world-results-2025.csv` zůstalo mimo meze 32 hodnot proti 33 už ve výchozím běhu. Tři překročení přibyla a čtyři zmizela. Kontrolní meze i starší řada zůstaly při tomto porovnání beze změny.
+
+Čtyři upozornění na velkou meziroční změnu v závěrečném běhu souvisejí se změnami spravovaného území. U Sierry Leone v roce 2016 klesl aktuální počet obyvatel z 2,25 milionu na 0,71 milionu. Ve výchozích hranicích vzrostl z 6,58 na 6,69 milionu a index reálné produkce z 1,092 na 1,197. V Tádžikistánu v roce 2025 klesl aktuální počet obyvatel z 9,82 milionu na 3,48 milionu. Ve výchozích hranicích se zvýšil z 9,82 na 9,98 milionu, ale index produkce i po přepočtu klesl z 1,875 na 1,691.

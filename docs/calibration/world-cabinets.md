@@ -14,6 +14,29 @@ Země musí mít ve výchozím roce 2000 výkonnou moc závislou na důvěře pa
 
 Volba `--by-country` přidá výpis za každou zemi v panelu. Sloupec `longestRun` uvádí nejdelší sled intervalů mezi dvěma volbami kratších než 913 dní. Běh přeruší interval dlouhý alespoň 913 dní. Počítají se i volby bez sestavené vlády. V historickém panelu byly nejdelší čtyři takové intervaly za sebou v Izraeli a tři v Bulharsku. Tato kontrola odhalí i soustředění většiny krátkých období do jedné země při zdánlivě správném součtu.
 
+## Výsledky pěti běhů
+
+Ve všech případech se počítá tentýž panel 35 zemí v letech 2000–2022. První měření při zavedení evidence vlád obsahovalo pouze semeno 2000. Pro srovnání uvádíme běh se stejným semenem v závěrečné verzi `e819a72` samostatně. Poslední sloupec shrnuje všech pět [běhů World 2000](world-regimes.md#pět-plných-běhů-od-roku-2000) včetně semene 2000. Obsahuje medián a v závorce rozpětí. U dob jde o medián hodnot vypočítaných za jednotlivé běhy.
+
+| Ukazatel | ParlGov | První měření, semeno 2000 | Závěrečné, semeno 2000 | Závěrečné, pět běhů |
+| --- | ---: | ---: | ---: | ---: |
+| Parlamentní volby | 228 | 197 | 219 | 215 (212–219) |
+| Intervaly kratší než 913 dní | 34 | 0 | 28 | 24 (16–29) |
+| Řádné vlády | 368 | 210 | 331 | 330 (314–342) |
+| Úřednické vlády | 50 | 3 | 44 | 44 (43–45) |
+| Výměny mezi volbami | 150 | 13 | 113 | 114 (99–128) |
+| Koaliční vlády | 292 | 129 | 245 | 245 (230–260) |
+| Menšinové vlády | 111 | 19 | 81 | 72 (68–81) |
+| Vlády přiřazené k volbám | 218 | 197 | 218 | 214 (207–218) |
+| Jednání o vládě, medián dní | 31 | 15 | 27 | 27 (26–28) |
+| Jednání o vládě, 90. percentil dní | 76,6 | 33,4 | 78,3 | 78,3 (65–85) |
+| Dokončená období | 334 | 175 | 296 | 295 (279–307) |
+| Délka vlády, medián dní | 609 | 1 460 | 730,5 | 731 (679–801) |
+
+V běhu se stejným semenem se medián délky vlády zkrátil z 1 460 na 730,5 dne. Medián vyjednávání se prodloužil z 15 na 27 dní. Ve všech pěti bězích je doba jednání kratší než historických 31 dní a délka kabinetu delší než historických 609 dní. Scházejí zejména menšinové vlády, v mediánu 72 proti 111. Při výkladu je nutné počítat s rozdílným zachycením změn uvnitř jedné strany.
+
+Srovnání po zemích ukazuje, kde se rozdíly navzájem ruší. V Bulharsku se v každém z pěti běhů konalo šest voleb bez jediného intervalu pod 913 dní. V referenci má deset voleb a pět krátkých intervalů. Rumunsko má mezi volbami v mediánu tři výměny vlád proti pozorovaným čtrnácti. V Nizozemsku jich je sedm proti nule. V Dánsku vzniklo v mediánu pět menšinových vlád proti deseti skutečným. Tyto výsledky slouží ke kontrole společných pravidel hlasování, důvěry a výměny vlády.
+
 ## Vláda v demisi a jednání o podpoře
 
 Dosavadní vláda v demisi si ponechává příslušnost ministrů ke stranám a nemá pravomoc běžně schvalovat reformy nebo vysílat novou vojenskou výpravu. Jmenovaná úřednická vláda má samostatný mandát. Když parlamentní zvyklosti nevyžadují nové hlasování a stejné vládní strany se znovu dohodnou na stejném předsednictví, mohou ve funkci pokračovat. Při konstruktivním vyjádření nedůvěry nastává výměna až při volbě nástupce.

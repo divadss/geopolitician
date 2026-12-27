@@ -78,26 +78,39 @@ U posledních tří ukazatelů je lepší nižší hodnota. Řádek `pooled` pro
 
 ## Kalibrace
 
-V první dvojici běhů vyšlo 220 a 211 změn mezi čtyřmi kategoriemi, ale pouze 74 a 61 přechodů mezi demokracií a autokracií. Po zvýšení pravděpodobnosti zvratu nedávných reforem jich naopak bylo 155 a 120. Mediány dokončených přechodných správ se po zkrácení prodlevy před novou ústavou snížily z 38 a 30 měsíců na 17 a 22. První dva běhy také obsahovaly jen 21 a 24 úspěšných převratů a 17 a 14 neúspěšných. Další úprava proto oddělila vliv dřívějších pokusů o převrat od obecné nestability, zvýšila četnost pokusů a snížila šanci na úspěch každého z nich. U nedávných reforem se naopak zmírnil tlak na jejich zvrácení.
+### Pět plných běhů od roku 2000
 
-### Dřívější kontrolní dvojice běhů za roky 2000–2025
+Simulace World 2000 běžela s běžnými událostmi a semeny 2000, 2001, 42, 2026 a 2025. Pro srovnání s historií končí měření v prosinci 2025. Verze `f3b692c` předchází rozšíření politického systému. Průběžná verze `bcbffad` a závěrečná `e819a72` pokračovaly do konce roku 2026. Mezi posledními dvěma verzemi se změnily i volební kalendáře, přechodné správy a některá pravidla válčení. Rozdíly v celé simulaci nelze připsat jedinému pravidlu.
 
-| Ukazatel | Historická řada | Semeno 2000 | Semeno 2001 |
-| --- | ---: | ---: | ---: |
-| Změny mezi čtyřmi kategoriemi | 231 | 259 | 224 |
-| Země s alespoň jednou změnou | 98 | 113 | 113 |
-| Posun k otevřenějšímu režimu | 112 | 134 | 118 |
-| Posun k uzavřenějšímu režimu | 119 | 125 | 106 |
-| Přechod k demokracii | 53 | 69 | 56 |
-| Přechod k autokracii | 53 | 63 | 43 |
-| Země, které překročily hranici demokracie | 51 | 63 | 57 |
-| Úspěšné převraty včetně převzetí moci jinými důstojníky | 36 | 32 | 30 |
-| Potlačené pokusy o převrat | 36 | 30 | 22 |
-| Medián délky dokončené junty v měsících | — | 26 | 28 |
-| Medián délky dokončené přechodné správy v měsících | — | 18 | 16 |
-| Mimořádné správy trvající k poslednímu pozorování | — | 8 | 10 |
+Na společném panelu 170 zemí uvádíme pro každou verzi simulace medián pěti běhů. V závorce je rozpětí od minima po maximum. Mediány jednotlivých řádků se nemusejí sčítat.
 
-Průměr 241,5 změny je o 4,5 % nad historickou četností. Události se také rozprostírají mezi více zemí. Přechodů mezi demokracií a autokracií bylo v průměru 115,5 proti 106. Úspěšných převratů bylo o 14 % méně a potlačených pokusů o 28 % méně. Část rozdílu může souviset se zahrnutím nevojenských elit v historické řadě. Dvě semena stačí ke kontrole průchodnosti a řádu četností, ale nestačí k určení pravděpodobnosti převratu v jedné konkrétní zemi.
+| Prosinec 2000 až prosinec 2025 | Historie | Výchozí verze | Průběžná verze | Závěrečná verze |
+| --- | ---: | ---: | ---: | ---: |
+| Změny kategorie | 231 | 281 | 258 | 189 (178–197) |
+| Země se změnou | 98 | 116 | 113 | 105 (101–109) |
+| Posuny k otevřenějšímu režimu | 112 | 131 | 121 | 86 (81–91) |
+| Posuny k uzavřenějšímu režimu | 119 | 139 | 129 | 103 (95–111) |
+| Přechody k demokracii | 53 | 58 | 58 | 41 (37–46) |
+| Přechody k autokracii | 53 | 60 | 65 | 50 (41–54) |
+| Země se změnou mezi demokracií a autokracií | 51 | 60 | 62 | 50 (45–52) |
+
+V prvních pěti letech se medián počtu změn mezi průběžnou a závěrečnou verzí posunul z 38 na 31 při 30 pozorovaných změnách. V prvním desetiletí klesl z 94 na 69 při 72 pozorovaných změnách. Za celých 26 let se odchylka naopak zvětšila. Průběžná verze měla o 27 změn více, závěrečná o 42 méně, tedy o 18,2 % méně než historická řada. Scházejí především posuny k otevřenějšímu režimu. V součtu za všech 170 zemí připadá na uzavřené autokracie v mediánu 987 let proti historickým 637. Alespoň dvakrát se změnil režim ve 48 zemích proti skutečným 63. Návrat k předchozí kategorii po jediném roce se objevil pětkrát proti skutečným 28 případům.
+
+| Shoda v letech 2001–2025 | Přesná kategorie | Průměrná vzdálenost | Skóre přes tři hranice | Brierovo skóre demokracie |
+| --- | ---: | ---: | ---: | ---: |
+| Zachování stavu z prosince 2000 | 75,48 % | 0,2751 | 0,0917 | 0,1318 |
+| Průběžná verze | 59,21 % | 0,4761 | 0,0961 | 0,1367 |
+| Závěrečná verze | 60,15 % | 0,4557 | 0,0953 | 0,1322 |
+
+Shoda se skutečnými kategoriemi je v závěrečné verzi 81,22 % v letech 2001–2005, 61,49 % v letech 2006–2015 a 48,27 % v letech 2016–2025. Za celé období je pro určení konkrétní kategorie dané země přesnější jednoduché zachování stavu z roku 2000. Pro pravděpodobnost demokracie v posledním desetiletí naopak dosahuje lepšího výsledku soubor běhů se skóre 0,1662 oproti 0,1859.
+
+**Převraty.** Na 52 870 srovnatelných měsících jednotlivých zemí připadá historicky 71 pokusů, z toho 36 úspěšných a 35 potlačených. Mediány závěrečných běhů jsou 88 pokusů, 35 úspěšných a 53 potlačených. Pokusy se dotkly 36 zemí proti skutečným 35. Rozdíl je největší u potlačených pokusů. Leden 2000 včetně pokusu v Ekvádoru je mimo společné období.
+
+**Ústavy a mimořádné správy.** Následující počty jsou součty všech pěti běhů do konce roku 2025 včetně států vzniklých během hry. Z 236 přijatých ústav jedna navazovala na demokratickou vládu. U zbývajících 235 nevznikla demokracie pouhým schválením ústavy ani jednou. Potvrzený první mandát mělo 233 případů, z nich 224 splnilo podmínky soutěže. Dvě otevření čekala na výsledek. Medián délky čekání byl ve všech pěti bězích 92 dní.
+
+Od 143 revolucí uplynuly alespoň tři roky. Po této době mělo 26 případů demokratickou a 37 autokratickou správu, 67 prozatímní vládu a 13 vojenskou juntu. Další dvě revoluce ještě nedosáhly tří let sledování. Vznik a trvání kabinetů v užším panelu hodnotí [srovnání s ParlGov](world-cabinets.md#výsledky-pěti-běhů).
+
+**Rok 2026.** V tomto roce přibylo na panelu 170 zemí celkem 39 změn, v jednotlivých bězích 4 až 11 s mediánem 7. Hranici demokracie překročilo šest případů směrem k demokracii a pět opačně. V celosvětové evidenci do konce roku 2026 bylo po 241 otevřeních potvrzeno 240 prvních mandátů, z nich 231 se soutěží. Jeden případ zůstal otevřený. Rok 2026 se neúčastní hodnocení shody s historií.
 
 ## Civilní bezpečnost a stálá armáda v lednu 2000
 
@@ -237,6 +250,12 @@ V režimu `--institutions` se každá schválená ústava započítá právě je
 | `founding.days.*` | Dny od ratifikace do první měsíční uzávěrky s potvrzeným mandátem, pouze u dokončených případů. |
 
 Součet potvrzených, přerušených a nedokončených případů musí odpovídat počtu nových otevření. Nejsou-li potvrzené případy, kvantily zůstávají prázdné. Starší výstup bez měření zůstane bez příslušných ukazatelů.
+
+#### Kontrola prvního mandátu
+
+V podrobném měsíčním záznamu verze `bcbffad` se semenem 2000 bylo do konce roku 2012 schváleno 31 ústav. Třicet z nich otevíralo volební uspořádání po nedemokratické vládě. Ve 28 případech ve 24 zemích následoval už v měsíci ratifikace přechod k volební demokracii se shodným indexem 64. V Kuvajtu a KLDR k tomu došlo dvakrát, v Izraeli třikrát.
+
+Za stejné období a se stejným semenem schválil běh `e819a72` 33 ústav. Jedna navazovala na demokratickou vládu a z 32 nových otevření nezměnilo samotné schválení kategorii na demokracii ani jednou. První vládní mandát následoval ve 31 případech, z toho 30 splnilo i podmínky soutěže. Jedno uspořádání ještě čekalo na potvrzení. Medián čekání u dokončených případů byl 92 dní, 10. a 90. percentil činily 90 a 183 dní. Zde se výrazně projevuje tříměsíční lhůta pro první hlasování. Jde o kontrolu posloupnosti rozhodnutí. Změny v obou bězích se týkají rozdílných skupin zemí.
 
 ### Obnova ústřední správy po rozpadu
 

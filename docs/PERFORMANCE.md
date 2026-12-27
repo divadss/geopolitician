@@ -527,3 +527,31 @@ the order of the two implementations, warmed up for five pairs, then measured
 Each pair saved 830,480 bytes (31.4%). The new implementation took less elapsed
 time in 20 of 24 pairs. Shared CPU load makes the timing less repeatable than
 the allocation count.
+
+## Monthly regime review
+
+The comparison used the simulation assemblies from `465ebb2` and `15fcbb2`
+on .NET 11 in Release. Each engine advanced World 2000 to 1 February 2000.
+The fixture then evaluated all 198 countries for 1 March with default
+`PoliticalSignals` and the scenario seed. The SHA-256 digests of the serialized
+classifications, country states and three events matched in both processes.
+The comparison covers 3,470 regions and excludes serialization time.
+
+| Managed bytes per pass over all countries, median | Before | After |
+| --- | ---: | ---: |
+| `RegimeCalendar.Classify` alone | 98,800 | 0 |
+| `RegimeCalendar.Review`, including classification | 1,181,912 | 1,083,656 |
+
+A stable classification can reuse the existing record when there is no
+pending change to clear. The first process warmed up for six pairs and
+measured 16 pairs of four reviews each. A second process reversed the
+starting order, warmed up for 12 pairs and measured 32 pairs of 12 reviews
+each. Both alternated execution order within pairs of successive rounds
+and ran 64 passes per classification batch. Each allocation count uses
+`GC.GetAllocatedBytesForCurrentThread` on the calling thread.
+
+Every pair of monthly reviews saved memory. The median saving was 98,256
+bytes (8.3%). The revised review took less elapsed time in 26 of 48 pairs
+on the shared runner. That timing result is inconclusive. The fixture
+exercises a stable opening month. Contested votes, changes of authority
+and new constitutions can require additional records.
