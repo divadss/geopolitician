@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -187,24 +188,25 @@ internal sealed partial class AirCampaignCalendar
         {
             var identity = Identity(contact);
             if (war != null) identity.War = war;
-            if (keys.TryGetValue(identity, out var slot))
+            ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(keys, identity, out var existing);
+            Slot slot;
+            if (existing)
             {
+                slot = known!;
                 if (slot.Score >= score) return;
                 ranking.Remove(slot);
             }
-            else
+            else if (ranking.Count == Limit)
             {
-                if (ranking.Count == Limit)
-                {
-                    slot = ranking[^1];
-                    var key = Identity(slot.Report.Contact);
-                    key.War = slot.Report.War;
-                    keys.Remove(key);
-                    ranking.RemoveAt(Limit - 1);
-                }
-                else slot = spare.TryPop(out var free) ? free : new();
-                keys.Add(identity, slot);
+                slot = ranking[^1];
+                var key = Identity(slot.Report.Contact);
+                key.War = slot.Report.War;
+                // Assign the new key before mutating the dictionary again.
+                known = slot;
+                keys.Remove(key);
+                ranking.RemoveAt(Limit - 1);
             }
+            else known = slot = spare.TryPop(out var free) ? free : new();
             slot.Report = new(contact, identity.War, quality, source, falseReport);
             slot.Score = score;
             // Insert after equal scores, including when a stronger report

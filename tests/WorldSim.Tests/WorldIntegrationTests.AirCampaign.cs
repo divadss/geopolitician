@@ -59,6 +59,31 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReplacingTheWeakestReportKeepsTheSameTargetInAnotherWarDistinct()
+    {
+        var date = new DateOnly(2000, 3, 5);
+        var selection = new AirCampaignCalendar.ContactSelection();
+        var source = new AirContact("original", "target", StrikeTarget.Port, "port", null, date, .1, "wing");
+        selection.Offer(source, date, war: "allied");
+        for (var i = 1; i < AirCampaignCalendar.ContactSelection.Limit; i++)
+            selection.Offer(source with { Region = $"port-{i}", Quality = .8 }, date);
+        var earlier = selection.Snapshot();
+        var domestic = source with { Quality = .4 };
+        selection.Offer(domestic, date);
+        Assert.Equal(domestic, selection.Snapshot()[^1]);
+        var shared = source with { Quality = .95 };
+        selection.Offer(shared, date, war: "allied");
+        selection.Remove(domestic);
+        Assert.True(selection.Full);
+        var first = selection.Snapshot()[0];
+        Assert.Equal(shared with { War = "allied" }, first);
+        selection.Remove(first);
+        Assert.False(selection.Full);
+        Assert.DoesNotContain(selection.Snapshot(), c => c.Region == source.Region);
+        Assert.Equal(source with { War = "allied" }, earlier[^1]);
+    }
+
+    [Fact]
     public void AFullAirPictureKeepsActionableFrontReportsAtTheirActualConfidence()
     {
         var date = new DateOnly(2000, 3, 5);
