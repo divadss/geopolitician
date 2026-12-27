@@ -356,7 +356,7 @@ internal static class AssemblyCalendar
         }
         if (state.Politics == null && state.Assembly?.Election == profile.Opening.Date &&
             profile.Results.Count == 0 && recordedWinner == null &&
-            country.PoliticalBaseline?.Landscape?.Campaign is { Replace: true } launch)
+            ElectionField.Campaign(country, state, date) is { Replace: true } launch)
         {
             // A vote can precede the first monthly survey. Use the actual
             // campaign field and the enacted district plan, never the party

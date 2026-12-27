@@ -54,7 +54,6 @@ internal sealed partial class PoliticalMonth
                 Liberties = estimate.Liberties ?? program.Liberties,
                 Secularism = estimate.Secularism ?? program.Secularism
             };
-            if (state.Assembly?.Election == country.Assembly?.Opening.Date) share = estimate.Votes ?? share;
         }
         var holder = Incumbent == id ? state.ParliamentaryOffices?.HeadOfGovernment.Name ??
             state.NationalOffice?.Name ?? state.ExecutiveCycle?.Officeholder.Name : null;
@@ -71,7 +70,7 @@ internal sealed partial class PoliticalMonth
             chamber.Election > country.Assembly?.Opening.Date ? OpeningContest.DomesticVotes(returns) : null;
         if (chamber != null && country.Assembly is { } catalog)
         {
-            var launch = chamber.Election == catalog.Opening.Date ? landscape?.Campaign : null;
+            var launch = ElectionField.Campaign(country, state, date);
             if (observed is { Count: > 0 })
             {
                 var valid = observed.Values.Sum();
@@ -84,7 +83,13 @@ internal sealed partial class PoliticalMonth
                 var total = Math.Max(1, PoliticalBallots.Occupied(chamber));
                 foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                     if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
-                        list.Add(CreateParty(id, p, seats * 100d / total));
+                    {
+                        // Only the fallback from sitting seats needs the old vote
+                        // share. A newer survey or a certified return takes priority.
+                        var last = chamber.Election == catalog.Opening.Date ?
+                            country.PoliticalBaseline?.Parties.GetValueOrDefault(id)?.Votes : null;
+                        list.Add(CreateParty(id, p, last ?? seats * 100d / total));
+                    }
             }
             if (launch != null && prior == null)
             {
@@ -153,7 +158,7 @@ internal sealed partial class PoliticalMonth
         }
         // A plurality seat lead overstates the underlying popular vote. Apply
         // a tempered inverse seat bonus only without any pre-start vote records.
-        if (prior == null && observed is not { Count: > 0 } && landscape?.Campaign?.Replace != true &&
+        if (prior == null && observed is not { Count: > 0 } && ElectionField.Campaign(country, state, date)?.Replace != true &&
             system.Method == "Plurality" && list.Count > 2 &&
             country.PoliticalBaseline?.Parties.Values.Any(p => p.Votes.HasValue) != true)
         {

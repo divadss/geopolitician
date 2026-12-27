@@ -53,6 +53,36 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void OpeningPartiesSeparateTheLastReturnFromANewerCampaignAndTheSittingMandate()
+    {
+        var state = RegimeCountry("LTU");
+        var def = Scenario.Countries.Single(d => d.Id == state.Id);
+        var landscape = def.PoliticalBaseline!.Landscape!;
+        var start = landscape.Campaign!;
+        Assert.Equal(new DateOnly(1999, 10, 9), start.AsOf);
+        Assert.Equal(100, start.Support.Values.Sum(), 6);
+        Assert.Equal(70, def.Assembly!.Opening.Seats["LT5"]);
+        Assert.Equal(67, state.Assembly!.Seats["LT5"]);
+        Assert.Equal(31.34, def.PoliticalBaseline.Parties["LT5"].Votes);
+        Assert.Equal(12.01, start.Support["LT5"]);
+        Assert.Equal(12.01, state.Politics!.Parties.Single(p => p.Id == "LT5").Base, 6);
+        Assert.Equal(26.9, state.Politics.Parties.Single(p => p.Id == "LT3").Base, 6);
+        Assert.Contains(state.Politics.Parties, p => p.Id == "LT9" && p.Admitted && p.Base == 4.91);
+        Assert.DoesNotContain("LT9", state.Assembly.Seats.Keys);
+        Assert.DoesNotContain(state.Politics.Parties, p => p.Id == "LT650");
+        Assert.Same(start, ElectionField.Campaign(def, state, Scenario.Start));
+        Assert.Null(ElectionField.Campaign(def, state, start.AsOf!.Value.AddDays(-1)));
+        Assert.Null(ElectionField.Campaign(def, state with
+        {
+            Assembly = state.Assembly with { Election = Scenario.Start }
+        }, Scenario.Start.AddYears(2)));
+        var future = landscape with { Campaign = start with { AsOf = Scenario.Start.AddDays(1) } };
+        Assert.Throws<InvalidDataException>(() => future.Validate(def, Scenario.Start));
+        var superseded = landscape with { Campaign = start with { AsOf = def.Assembly.Opening.Date.AddDays(-1) } };
+        Assert.Throws<InvalidDataException>(() => superseded.Validate(def, Scenario.Start));
+    }
+
+    [Fact]
     public void OpeningPartiesAllowNoDuplicateEndorsementAndRequireARealConstituency()
     {
         var def = Scenario.Countries.Single(d => d.Id == "IND");
