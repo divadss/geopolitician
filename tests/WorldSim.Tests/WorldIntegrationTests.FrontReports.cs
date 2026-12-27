@@ -62,6 +62,69 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void DiversionOrdersUseKnownOpponentsAndReportsWithinTheSameWar()
+    {
+        var date = new DateOnly(2000, 7, 1);
+        var axis = new FormationFront("axis", "a", "A", .5, false, true, SuppliedLine(), Opponent: "B");
+        var second = axis with { BattleId = "second", RegionId = "b", Opponent = "D" };
+        var third = axis with { BattleId = "third", RegionId = "c" };
+        var battle = new BattleState("second", "b", "D", date.AddDays(-1), 0, 1, 0, 0, [0]);
+        var war = new DisputeState("war", "war", "A", "B", "", "", 0, 0, date.AddDays(-3), null, null, "",
+            [battle, battle with { Id = "third", RegionId = "c" }]);
+        var warning = new AirContact(war.Id, "B", StrikeTarget.Column, "b", "unit", date, .8, "Observation");
+        FormationFront[] ranked = [axis, third with { BattleId = "another-war" }, second, third];
+        Assert.Equal("third", CampaignCommand.SelectDiversion(war, axis, ranked, [], date));
+        Assert.Equal("second", CampaignCommand.SelectDiversion(war, axis, ranked, [warning], date));
+        Assert.Null(CampaignCommand.SelectDiversion(war, axis with { Principal = false }, ranked, [warning], date));
+        foreach (var unreliable in new[]
+        {
+            warning with { War = "elsewhere" }, warning with { Enemy = "D" }, warning with { Region = "a" },
+            warning with { Target = StrikeTarget.Port }, warning with { Seen = date.AddDays(-5) },
+            warning with { Seen = date.AddDays(1) }
+        })
+            Assert.Equal("third", CampaignCommand.SelectDiversion(war, axis, ranked, [unreliable], date));
+        foreach (var inactive in new[]
+        {
+            battle with { Suspended = true }, battle with { ClosedOn = date }, battle with { CeasefireUntil = date }
+        })
+            Assert.Null(CampaignCommand.SelectDiversion(war with { Battles = [inactive] }, axis, [second], [warning], date));
+    }
+
+    [Fact]
+    public void AFeintRequiresBothArmiesInTheFieldEvenWhenOtherAlliesLeadTheDiversion()
+    {
+        var date = new DateOnly(2000, 7, 1);
+        FieldForce Present(string country, int people = 500) => SuppliedLine() with
+        {
+            Report = Kit([]) with { Units = [new(country, "unit", people, 500 - people, 0, "land", 1, 8)] }
+        };
+        var a = Present("A");
+        var b = Present("B");
+        var line = new FieldFront(date.AddDays(-1), "Holding", 0, 20, .1, 1, 0, .5, a, b,
+            [new ContactSector(.4, .45, 0, 0) { Hours = 1 }], 0, 0, 0);
+        var axis = new BattleState("axis", "a", "B", date.AddDays(-8), 0, 1, 0, 0, [0]) { LocalParties = new("A", "B") };
+        var second = axis with { Id = "second", RegionId = "b", LocalParties = new("C", "D"), Line = line };
+        var war = new DisputeState("war", "war", "C", "D", "", "", 0, 0, axis.OpenedOn, null, null, "", [axis, second]);
+        var plan = new CommandCycle(axis.OpenedOn, date.AddDays(10), date, axis.Id, second.Id, "", 1, 1, 0, 0, true);
+        double Effect(BattleState other) =>
+            CampaignCommand.Feint(plan, war with { Battles = [axis, other] }, axis, a, b, date);
+        Assert.Equal(3, Effect(second));
+        Assert.Equal(3, Effect(second with { Line = line with { On = date.AddDays(-3) } }));
+        Assert.Equal(0, CampaignCommand.Feint(plan with { Diversion = axis.Id }, war, axis, a, b, date));
+        Assert.Equal(0, CampaignCommand.Feint(plan, war, axis, a, Present("D"), date));
+        Assert.Equal(0, CampaignCommand.Feint(plan with { From = date }, war, axis, a, b, date));
+        Assert.Equal(0, CampaignCommand.Feint(plan with { Execute = date.AddDays(1) }, war, axis, a, b, date));
+        foreach (var unavailable in new[]
+        {
+            second with { ClosedOn = date }, second with { Suspended = true }, second with { CeasefireUntil = date },
+            second with { Line = line with { On = date } }, second with { Line = line with { On = date.AddDays(-4) } },
+            second with { Line = line with { Left = Present("C") } }, second with { Line = line with { Right = Present("B", 0) } },
+            second with { Line = line with { Left = b, Right = a } }, second with { Line = line with { Phase = "Unopposed" } }
+        })
+            Assert.Equal(0, Effect(unavailable));
+    }
+
+    [Fact]
     public void BattleTimelineKeepsIncidentsAndSumsOnlyTheDaysArrivalsByCountry()
     {
         var lot = new FieldLot("A", "first", "MainBattleTanks", 1, 21, 4, 3, 5, 1, 0, 0);

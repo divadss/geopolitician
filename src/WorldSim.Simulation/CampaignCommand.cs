@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -112,11 +113,41 @@ internal static class CampaignCommand
         // Allies work toward the same fortnightly window. A missed window costs time.
         if (joint && war?.WarSince is { } began)
             execute = execute.AddDays((14 - (execute.DayNumber - began.DayNumber) % 14) % 14);
-        var diversion = staff >= .55 && ordered.Length > 1 && axis.Effort >= .45
-            ? ordered.Skip(1).FirstOrDefault(f => !f.Objective && f.Condition?.Delivery > .5).BattleId : null;
+        var diversion = staff >= .55 && ordered.Length > 1 && axis.Effort >= .45 && war != null
+            ? SelectDiversion(war, axis, ordered.AsSpan(1), force.AirCampaign?.Contacts ?? [], date) : null;
         return new(date, date.AddDays(75 + (int)(45 * staff)), execute, axis.BattleId, diversion, doctrine,
             staff, command, Risk(axis), .25 + .10 * Risk(axis) + .05 * (1 - command), joint)
         { DoctrineSince = since };
+    }
+
+    // Staff may target a known opponent or a reported contingent on an
+    // allied front. Do not give the planner access to the enemy roster.
+    internal static string? SelectDiversion(DisputeState war, FormationFront axis, ReadOnlySpan<FormationFront> candidates,
+        ImmutableArray<AirContact> contacts, DateOnly date)
+    {
+        if (!axis.Principal) return null;
+        foreach (ref readonly var front in candidates)
+        {
+            if (front.Objective || front.BattleId == axis.BattleId || front.Flank != axis.Flank ||
+                front.Condition is not { Delivery: > .5 }) continue;
+            if (front.Opponent != axis.Opponent)
+            {
+                var reported = false;
+                foreach (var contact in contacts)
+                    if (contact.War == war.Id && contact.Region == front.RegionId && contact.Enemy == axis.Opponent &&
+                        contact.Target is StrikeTarget.FieldArmy or StrikeTarget.Column or StrikeTarget.Assembly or StrikeTarget.Landing &&
+                        AirCapabilities.Freshness(contact, date) >= .16)
+                    {
+                        reported = true;
+                        break;
+                    }
+                if (!reported) continue;
+            }
+            foreach (var battle in war.Battles)
+                if (battle.Id == front.BattleId && battle.ClosedOn == null && battle.CeasefireUntil == null &&
+                    !battle.Suspended) return front.BattleId;
+        }
+        return null;
     }
 
     internal static double Coordination(CommandCycle plan, string battle, DateOnly day)
@@ -124,5 +155,37 @@ internal static class CampaignCommand
         if (battle != plan.Axis || day < plan.Execute || day > plan.Until) return 0;
         var since = day.DayNumber - plan.Execute.DayNumber;
         return (since % 28 < 7 ? 1 : .25) * plan.Headquarters * plan.LocalCommand * (plan.Joint ? 1 : .65);
+    }
+
+    // A report may induce an order, but it takes real contact to draw
+    // troops away. Either army can be an auxiliary on the second front.
+    internal static double Feint(CommandCycle? plan, DisputeState war, BattleState axis, FieldForce left, FieldForce right,
+        DateOnly date)
+    {
+        if (plan?.Diversion is not { } diversion || diversion == axis.Id) return 0;
+        var strength = Coordination(plan, axis.Id, date);
+        if (strength == 0) return 0;
+        var a = axis.LocalParties?.SideA ?? war.SideA;
+        var b = axis.LocalParties?.SideB ?? war.SideB;
+        if (!Present(left, a, a) || !Present(right, b, b)) return 0;
+        foreach (var battle in war.Battles)
+        {
+            if (battle.Id != diversion) continue;
+            if (battle.ClosedOn != null || battle.CeasefireUntil != null || battle.Suspended ||
+                battle.Line is not { } line || line.On < plan.From || date.DayNumber - line.On.DayNumber is < 1 or > 3 ||
+                !line.FoughtOn(line.On)) return 0;
+            return Present(line.Left, a, battle.LocalParties?.SideA ?? war.SideA) &&
+                Present(line.Right, b, battle.LocalParties?.SideB ?? war.SideB) ? 3 * strength : 0;
+        }
+        return 0;
+
+        static bool Present(FieldForce side, string country, string principal)
+        {
+            if (side.Engaged == 0) return false;
+            if (side.Report == null) return country == principal;
+            foreach (var unit in side.Report.Units)
+                if (unit.Country == country && unit.Present > 0) return true;
+            return false;
+        }
     }
 }

@@ -705,14 +705,9 @@ internal sealed partial class FieldOperations
             (5 + 6 * offensive.Recon + 5 * offensive.Fuel) * Unit(offensive.Engaged / (width * 24));
         if (push) initiative += (homeA ? -1 : 1) * (4 + 8 * offensive.Recon) * offensive.Ammunition;
         if (campaign) initiative += 6 * (a.Air - b.Air);
-        double Feint(string id)
-        {
-            if (forces.GetValueOrDefault(id)?.Command is not { Diversion: not null } plan ||
-                battle.Id != plan.Axis || !war.Battles.Any(x => x.Id == plan.Diversion && x.ClosedOn == null &&
-                    !x.Suspended && x.Line?.On >= date.AddDays(-3))) return 0;
-            return 3 * CampaignCommand.Coordination(plan, battle.Id, date);
-        }
-        if (opposed) initiative += Feint(localA) * (1 - b.Recon) - Feint(localB) * (1 - a.Recon);
+        if (opposed)
+            initiative += CampaignCommand.Feint(forces.GetValueOrDefault(localA)?.Command, war, battle, a, b, date) * (1 - b.Recon) -
+                CampaignCommand.Feint(forces.GetValueOrDefault(localB)?.Command, war, battle, a, b, date) * (1 - a.Recon);
         var relief = 6 * (Unit((a.Committed - a.Engaged) / (width * 120)) -
             Unit((b.Committed - b.Engaged) / (width * 120)));
         relief += NeighbourPressure(war.Battles, land[region.Id], date);
