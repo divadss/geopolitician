@@ -11,6 +11,45 @@ internal sealed partial class SecuritySimulation
         .Where(l => !l.FleetOnly && !l.SeaCrossing)
         .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(x => x.Item1, x => x.Item2);
 
+    private static bool ApproachingFront(DefenseState force, BattleState battle, OverseasCampaign? campaign)
+    {
+        foreach (var unit in force.Composition?.Formations ?? [])
+        {
+            if (unit.Branch != MilitaryBranch.Land || unit.Personnel <= 0 ||
+                DeploymentLogistics.CommittedMission(unit) is not { } mission) continue;
+            if ((mission.Lift?.LandingBattle ?? mission.BattleId) == battle.Id &&
+                (DeploymentLogistics.PresentAt(unit, battle.Id, battle.RegionId) ||
+                    DeploymentLogistics.Approaching(unit.Movement, battle.RegionId) ||
+                    mission.Lift is { Arrived: false })) return true;
+            // Until disembarkation, the lift carries the dispatch key.
+            // A convoy for another coast cannot keep this one active.
+            if (mission.Lift is { LandingBattle: null } && campaign?.Owns(mission.BattleId) == true &&
+                campaign.Operations(force.CountryId).Any(c => c.Id == mission.BattleId && c.LandingBattle == battle.Id)) return true;
+        }
+        return false;
+    }
+
+    // Keep the sovereign's guard but wait for an approaching opponent or
+    // a recent warning before calling in partners. The local attacker can
+    // belong to either side of the original declaration.
+    internal static bool AwaitingThreat(DisputeState war, BattleState battle, string control,
+        ReadOnlySpan<ParticipationRequest> participants, IReadOnlyDictionary<string, DefenseState> forces, DateOnly date)
+    {
+        if (battle.ActiveDays != 0 || war.Initiator == null || war.DomesticOpposition != null) return false;
+        if (battle.LocalParties is { } local)
+        {
+            if (!war.Opposes(control, local.SideA, date) && !war.Opposes(control, local.SideB, date)) return false;
+        }
+        else if (!war.Opposes(control, war.Initiator, date)) return false;
+        foreach (ref readonly var p in participants)
+            if (war.Opposes(p.CountryId, control, date) && forces.TryGetValue(p.CountryId, out var force) &&
+                ApproachingFront(force, battle, war.Campaign)) return false;
+        foreach (var c in forces.GetValueOrDefault(control)?.AirCampaign?.Contacts ?? [])
+            if (c.Region == battle.RegionId && c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing &&
+                AirCapabilities.Warns(war, control, c, date)) return false;
+        return true;
+    }
+
     // Allow four weekly reviews for a rotation, as for a renewed landing.
     // A defender holding the coast alone cannot keep an invasion open forever.
     internal static bool VacatedLanding(DisputeState war, BattleState battle, string? sovereign,
@@ -25,22 +64,7 @@ internal sealed partial class SecuritySimulation
             ArmyFormations.Controllers(state).GetValueOrDefault(battle.RegionId, sovereign) != sovereign ||
             (state.ContestedControl ?? []).Any(c => c.RegionId == battle.RegionId)) return false;
         foreach (var country in campaign.Initiators)
-        {
-            if (!forces.TryGetValue(country, out var force)) continue;
-            foreach (var unit in force.Composition?.Formations ?? [])
-            {
-                if (unit.Branch != MilitaryBranch.Land || unit.Personnel <= 0 ||
-                    DeploymentLogistics.CommittedMission(unit) is not { } mission) continue;
-                if ((mission.Lift?.LandingBattle ?? mission.BattleId) == battle.Id &&
-                    (DeploymentLogistics.PresentAt(unit, battle.Id, battle.RegionId) ||
-                        DeploymentLogistics.Approaching(unit.Movement, battle.RegionId) ||
-                        mission.Lift is { Arrived: false })) return false;
-                // Until disembarkation, the lift carries the dispatch key.
-                // A convoy for a different coast must not hold this one open.
-                if (mission.Lift is { LandingBattle: null } && campaign.Owns(mission.BattleId) &&
-                    campaign.Operations(country).Any(c => c.Id == mission.BattleId && c.LandingBattle == battle.Id)) return false;
-            }
-        }
+            if (forces.TryGetValue(country, out var force) && ApproachingFront(force, battle, campaign)) return false;
         return true;
     }
 

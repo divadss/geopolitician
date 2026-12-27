@@ -825,18 +825,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 // stays at home. An approved front waiting only for contact
                 // still has an active plan, even if yesterday was quiet.
                 var pendingMandate = !item.Active && item.Battle is { LocalParties: not null, ActiveDays: 0 };
-                // Keep the sovereign's own guard. A dormant front label alone is
-                // insufficient to draw every treaty partner across the ocean.
-                var waiting = item.Battle.ActiveDays == 0 && plan.State.Initiator != null &&
-                    plan.State.DomesticOpposition == null && plan.State.Opposes(control, plan.State.Initiator) &&
-                    !participants.Any(p => plan.State.Opposes(p.CountryId, control) &&
-                        defense.GetValueOrDefault(p.CountryId)?.Composition?.Formations?.Any(g =>
-                            g.Branch == MilitaryBranch.Land && g.Mission is { } mission &&
-                            (mission.Lift?.LandingBattle ?? mission.BattleId) == item.Battle.Id &&
-                            mission.Lift?.Returning != true) == true) &&
-                    defense.GetValueOrDefault(control)?.AirCampaign?.Contacts.Any(c => c.Region == item.Battle.RegionId &&
-                        c.Target is StrikeTarget.Transport or StrikeTarget.Column or StrikeTarget.Landing &&
-                        AirCapabilities.Warns(plan.State, control, c, date)) != true;
+                var waiting = AwaitingThreat(plan.State, item.Battle, control, participants, defense, date);
                 // Control and the first opponent depend on the complete
                 // roster, including participants filtered out of dispatch.
                 var firstA = participants.FirstOrDefault(p => p.Side == ConflictSide.A).CountryId;
@@ -870,7 +859,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 foreach (var p in participants)
                 {
                     if (defense.GetValueOrDefault(p.CountryId)?.Governance?.CanContinue == false ||
-                        p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control))) continue;
+                        p.CountryId != control && (pendingMandate || waiting && !plan.State.Opposes(p.CountryId, control, date))) continue;
                     if (count == 0) momentum = report?.Sectors.Average(s => s.Momentum) ?? 0;
                     var left = p.Side == ConflictSide.A;
                     var principal = p.CountryId == (left
