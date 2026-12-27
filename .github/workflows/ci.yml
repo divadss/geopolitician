@@ -17,6 +17,8 @@ jobs:
           python3 scripts/test-world-autonomy.py
           python3 scripts/test-world-conflicts.py
           python3 scripts/world-autonomy.py --base "$BASE"
+      - name: Test paired simulation comparisons
+        run: python3 scripts/test-check-performance.py
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
