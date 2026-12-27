@@ -177,7 +177,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 if (crewed < 4) yield break;
                 screenUsed.Add(country);
                 var level = (int)Math.Round(escorts.Sum(g => (g.ReadyCount ?? g.Count) * (double)g.TechPower) / count);
-                yield return new(region, InterceptionSource.AirDefense, level, Math.Min(3, crewed / 4));
+                yield return new(region, InterceptionSource.AirDefense, level, Math.Min(3, crewed / 4), Shipborne: true);
             }
 
             foreach (var actor in attackers.Append(campaign.Defender))

@@ -283,7 +283,11 @@ public sealed record StrategicIncidentRecord(StrategicIncident Incident, string 
 public enum InterceptionSource { AirDefense, Fighters, MissileDefense }
 
 public sealed record InterceptionEngagement(string RegionId, InterceptionSource Source, int DefenseTechPower, int TargetTechPower,
-    double Chance, int Attempts, int ShotDown);
+    double Chance, int Attempts, int ShotDown)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Shipborne { get; init; }
+}
 
 public sealed record AircraftLoss(DateOnly On, string RegionId, EquipmentType Type, int TechPower, string? Model, bool Purchased, int Count)
 {

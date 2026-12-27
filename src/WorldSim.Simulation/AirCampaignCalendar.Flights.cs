@@ -266,7 +266,8 @@ internal sealed partial class AirCampaignCalendar
                 (stealth ? .46 : 1) / (1 + escort * .25), 0, .8);
             var hits = (int)Math.Floor(attempts * chance + Roll(source.ToString() + engagements.Count));
             lost += hits;
-            engagements.Add(new(task.Region, source, power, level, chance, attempts, hits));
+            engagements.Add(new(task.Region, source, power, level, chance, attempts, hits)
+            { Shipborne = naval && source != InterceptionSource.Fighters });
         }
         Engage(response, cover?.Group.TechPower ?? 0, InterceptionSource.Fighters);
         var shield = naval ? (int)(defender.Fleet.Ships.Sensors * 100) : ground?.Level ?? 0;

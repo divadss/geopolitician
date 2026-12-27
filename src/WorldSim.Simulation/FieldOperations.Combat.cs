@@ -105,9 +105,44 @@ internal sealed partial class FieldOperations
         return false;
     }
 
+    // Raids follow ground combat. Count each battery's fire on the next report,
+    // even if a ceasefire intervened or the attacking ally has no troops here.
+    internal static (int Left, int Right) DefensiveFire(DisputeState war, BattleState battle, DateOnly date,
+        ImmutableArray<StrategicIncidentRecord> history)
+    {
+        if (battle.Line is not { } line || line.Left.AirDefenceSystems == 0 && line.Right.AirDefenceSystems == 0)
+            return default;
+
+        int left = 0, right = 0;
+        for (var i = history.Length - 1; i >= 0; i--)
+        {
+            var record = history[i];
+            var incident = record.Incident;
+            if (incident.On < line.On) break;
+            if (incident.On >= date || incident.DisputeId != war.Id || incident.RegionId != battle.RegionId ||
+                (record.AirRaid ?? record.MissileFlight)?.Engagements is not { Length: > 0 } engagements) continue;
+
+            var contact = record.Mission?.Contact;
+            // Older saves also use the destination region for a ship's own screen.
+            if (contact != null && AirCampaignCalendar.Maritime(contact.Target)) continue;
+            var defender = contact == null ? null : war.SideOf(contact.Enemy);
+            if (defender == null && war.SideOf(incident.CountryId) is { } attacker)
+                defender = attacker == war.SideA ? war.SideB : war.SideA;
+            if (defender == null) continue;
+
+            foreach (var shot in engagements)
+            {
+                if (shot.Source != InterceptionSource.AirDefense || shot.Shipborne || shot.RegionId != battle.RegionId) continue;
+                if (defender == war.SideA && line.Left.AirDefenceSystems > 0) left = checked(left + shot.Attempts);
+                if (defender == war.SideB && line.Right.AirDefenceSystems > 0) right = checked(right + shot.Attempts);
+            }
+        }
+        return (left, right);
+    }
+
     private FieldForce Force(DisputeState war, BattleState battle, ConflictSide flank, FieldForce? old, BattleParticipation[] side,
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, SecurityState security, DateOnly date,
-        double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground)
+        double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground, int attempts)
     {
         var contributions = ImmutableArray.CreateBuilder<(string, int, int, int)>();
         var lots = new List<FieldLot>(old?.Report?.Lots.Length ?? 0);
@@ -443,21 +478,6 @@ internal sealed partial class FieldOperations
                 interceptors = checked(interceptors + site.Systems);
                 level = Math.Max(level, site.Level);
             }
-        // The raid is resolved after ground contact. Debit actual local engagements
-        // once, on the next report, including an intervening ceasefire.
-        var attempts = 0;
-        if (interceptors != 0 && battle.Line != null && security.StrategicHistory is { } history)
-            for (int i = history.Length - 1; i >= 0; i--)
-            {
-                var record = history[i];
-                var incident = record.Incident;
-                if (incident.On < battle.Line.On) break;
-                if (incident.DisputeId != war.Id || incident.RegionId != battle.RegionId || incident.On >= date ||
-                    Participates(side, incident.CountryId)) continue;
-                foreach (var engagement in record.AirRaid?.Engagements ?? [])
-                    if (engagement.Source == InterceptionSource.AirDefense && engagement.RegionId == battle.RegionId)
-                        attempts = checked(attempts + engagement.Attempts);
-            }
         var hostile = flank == ConflictSide.A ? battle.Line?.Right : battle.Line?.Left;
         var airDefence = interceptors == 0 ? 0 : Stock(old is { AirDefenceSystems: > 0 } ? old.AirDefence : .8, supplyRatio,
             (hostile?.Sorties ?? 0) * .06 + attempts / (double)interceptors, 8);
@@ -667,6 +687,7 @@ internal sealed partial class FieldOperations
             defending is { Isolation: 0, Rest: 0, Engaged: > 0, Fatigue: < .7, Delivery: >= .4 };
         var counterPush = counter && WarEffort.Offensive(defending, battle.ActiveDays, false);
         if (counterPush) intensity = Math.Max(intensity, .55 + .3 * defending!.Delivery);
+        var batteries = DefensiveFire(war, battle, date, security.StrategicHistory ?? []);
         FieldForce Build(ConflictSide side)
         {
             var members = participants.Where(p => p.Side == side).ToArray();
@@ -678,7 +699,7 @@ internal sealed partial class FieldOperations
             if (left == homeA && counter && !cutOff)
                 posture = counterPush ? "Prepared offensive" : "Offensive preparation";
             return Force(war, battle, side, prior?.Side(side), members, forces, day, security, date, width, intensity,
-                weather, domestic, coast, posture, ground);
+                weather, domestic, coast, posture, ground, left ? batteries.Left : batteries.Right);
         }
         var a = Build(ConflictSide.A);
         var b = Build(ConflictSide.B);
