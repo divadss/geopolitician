@@ -1,9 +1,60 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 internal sealed partial class FormationDeployments
 {
+    // Called only after today's detour search also failed. A column between
+    // two domestic posts may be cut off even though its home remains open.
+    // The last confirmed region can itself be a battlefield.
+    private static ArmyFormation CutOffReturn(string country, ArmyFormation unit, FormationMovement movement,
+        MovementDay day, HashSet<string> stations, Dictionary<string, FormationFront> fronts,
+        Dictionary<string, FrontOrder> orders, ImmutableArray<WorldEvent>.Builder events)
+    {
+        var here = unit.RegionId;
+        if (unit.Mission != null || unit.Branch is not (MilitaryBranch.Land or MilitaryBranch.Joint) ||
+            movement.Mode is "Sea" or "Air" || movement.DestinationRegionId != unit.Home ||
+            !day.Domestic(country, here) || !day.Domestic(country, unit.Home) ||
+            !stations.Contains(here) || !stations.Contains(unit.Home) || day.Blocked(here) || day.Contested.Contains(here))
+            return unit;
+
+        var date = day.Date;
+        var fighting = false;
+        FrontOrder? defense = null;
+        foreach (var war in day.Security.Disputes)
+        {
+            if (war.WarSince == null || war.WarSince > date || war.PeaceOn != null) continue;
+            foreach (var battle in war.Battles)
+            {
+                if (battle.ClosedOn != null || battle.RegionId != here) continue;
+                fighting = true;
+                if (battle.Administrator != country || battle.Suspended || battle.CeasefireUntil != null ||
+                    !fronts.TryGetValue(battle.Id, out var front) || !front.Principal || front.CountryId != country ||
+                    !orders.TryGetValue(battle.Id, out var order) || order.Phase != "Defend" || order.Share <= 0 ||
+                    !war.Involves(country, date) || CeasefireNegotiations.General(war, day.Security.CeasefireOffers, date)) continue;
+                if (defense == null || order.Priority > defense.Priority ||
+                    order.Priority == defense.Priority && order.Main && !defense.Main) defense = order;
+            }
+        }
+        if (fighting)
+        {
+            if (defense == null || !StrikeOperations.OnDuty(unit, date)) return unit;
+            return ArmyFormationOperations.Complete(country, unit, movement, false, date, events,
+                "The road home is cut. The column joins the defence of its current position.") with
+            {
+                Mission = new(defense.Battle, here, true)
+            };
+        }
+        if (day.Severed(country).Contains(here)) return unit;
+        return ArmyFormationOperations.Complete(country, unit, movement, false, date, events,
+            "The return corridor has been closed for a week. The column joins the local reserve.") with
+        {
+            HomeRegionId = here,
+            RestUntil = ArmyFormationOperations.RecoveryUntil(unit, date)
+        };
+    }
+
     // Keep an intact column when a split would create a patrol or a return
     // party smaller than a squad. An already small unit can still hold ground.
     internal static int OccupationDetail(int personnel, int vacancies)

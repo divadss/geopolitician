@@ -436,6 +436,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 group = _travel.Advance(force.CountryId, group, movement, forward, Bases(group.Branch),
                     Access(movement.Purpose == MarchPurpose.Return, movement), traffic, date, budget * group.Personnel / moving,
                     unitCost, events, out var spent, corridors ??= _travel.Begin(force.CountryId, traffic, accessible));
+                if (group.Movement is { Purpose: MarchPurpose.Return, WaitingDays: >= DeploymentLogistics.ReinforcementHorizon } stalled &&
+                    !FormationTravel.HasPassage(stalled))
+                    group = CutOffReturn(force.CountryId, group, stalled, traffic, accessible, byBattle, ordersByFront, events);
                 // Keep the addition order, including all earlier accruals.
                 // Nothing in the march loop reads the updated account.
                 if (spent.Total > 0) accrued = (accrued ?? force.Travel?.Accrued ?? new MovementCosts()).Add(spent);

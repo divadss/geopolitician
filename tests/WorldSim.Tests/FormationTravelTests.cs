@@ -769,7 +769,7 @@ public sealed class FormationTravelTests
     [InlineData(MarchPurpose.Deployment)]
     [InlineData(MarchPurpose.Transfer)]
     [InlineData(MarchPurpose.Return)]
-    public void OnlyAnAutomaticDeploymentIsReleasedAfterAWeekWithoutALegalRoute(MarchPurpose purpose)
+    public void OnlyAnAutomaticDeploymentIsReleasedWhenTheForeignDestinationIsUnavailable(MarchPurpose purpose)
     {
         var world = new WorldEngine(_scenario).Create();
         var owners = ArmyFormations.RegionOwners(_scenario);
@@ -808,6 +808,71 @@ public sealed class FormationTravelTests
             Assert.Single(events, e => e.Type == "army_move_cancelled");
         }
         else Assert.DoesNotContain(events, e => e.Type == "army_move_cancelled");
+    }
+
+    [Fact]
+    public void CutOffReturnColumnsCanStandDownAtHomeButNotAtAForeignStop()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var original = world.Security!.Defense.Single(d => d.CountryId == "ARV");
+        const string home = "ARV-01", local = "ARV-02", foreign = "VES-01", middle = "LYD-01";
+        var deployments = new FormationDeployments(_scenario, new FormationNetwork(
+            [new(local, middle), new(foreign, middle), new(middle, home)]));
+        var horizon = DeploymentLogistics.ReinforcementHorizon;
+        var date = world.Date.AddDays(horizon);
+        ArmyFormation Return(string origin, int priorDays, bool open, string? phase = null, bool truce = false)
+        {
+            var movement = new FormationMovement(home, date.AddDays(3), "return", MarchPurpose.Return,
+                [origin, middle, home], StartedOn: world.Date, LegProgress: .4, WaitingDays: priorDays,
+                Waiting: "No open route with transit permission");
+            var unit = new ArmyFormation("returning", origin, MilitaryBranch.Land, 60, movement, home);
+            var battle = new BattleState("sector", local, "ARV", world.Date, 0, 0, 0, 0, [0],
+                CeasefireUntil: truce ? date.AddDays(1) : null);
+            var war = new DisputeState("war", "War", "ARV", "LYD", "", "", 0, 0, world.Date, null, null, "", [battle]);
+            var force = original with
+            {
+                ActivePersonnel = unit.Personnel,
+                ApprovedMonthlyBudget = 500,
+                Composition = original.Composition! with { Formations = [unit] },
+                Operations = phase == null ? null : new(date, 0, [new(battle.Id, local, true, 80, 80, 50, phase, false, false, 1, null)])
+            };
+            var security = world.Security with
+            {
+                Defense = [force],
+                Disputes = phase == null ? [] : [war],
+                BufferRegions = open ? [] : [middle],
+                Stations = new([], [new("ARV", "LYD", middle, world.Date, date.AddYears(1), "access", null, 65, 0),
+                    new("ARV", "VES", foreign, world.Date, date.AddYears(1), "access", null, 65, 0)], [])
+            };
+            var day = new MovementDay(_scenario, security, countries, date, null, null);
+            var events = ImmutableArray.CreateBuilder<WorldEvent>();
+            var updated = deployments.Advance(force, security, phase == null ? [] :
+                [new(battle.Id, local, "ARV", 1, false, true)], true, date, events, day, null);
+            var result = Assert.Single(ArmyFormations.For(updated.Composition!));
+            Assert.Equal(60, result.Personnel);
+            if (!open) Assert.Equal(0, updated.Travel?.Accrued.Total ?? 0);
+            Assert.Equal(!open && origin == local && priorDays + 1 == horizon && !truce && phase != "Withdraw",
+                events.Any(e => e.Type == "army_move_cancelled"));
+            return result;
+        }
+
+        Assert.Equal(horizon - 1, Return(local, horizon - 2, false).Movement!.WaitingDays);
+        Assert.Equal(horizon, Return(foreign, horizon - 1, false).Movement!.WaitingDays);
+        var rested = Return(local, horizon - 1, false);
+        Assert.Null(rested.Movement);
+        Assert.Equal(local, rested.RegionId);
+        Assert.Equal(local, rested.Home);
+        Assert.Equal(date.AddDays(2), rested.RestUntil);
+        var resumed = Return(local, horizon - 1, true);
+        Assert.Equal(home, resumed.Home);
+        Assert.True(resumed.RegionId != local || resumed.Movement!.LegProgress > .4);
+        var defending = Return(local, horizon - 1, false, "Defend");
+        Assert.Null(defending.Movement);
+        Assert.Equal(home, defending.Home);
+        Assert.Equal(new FormationMission("sector", local, true), defending.Mission);
+        Assert.Null(Return(local, horizon - 1, false, "Withdraw").Mission);
+        Assert.Null(Return(local, horizon - 1, false, "Defend", truce: true).Mission);
     }
 
     [Fact]
