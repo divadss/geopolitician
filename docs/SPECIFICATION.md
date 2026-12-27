@@ -639,6 +639,8 @@ V záložce **Armáda** ukaž vedle celkového počtu osob oddělené přehledy 
 
 **Míra detailu.** Součet regionální přítomnosti, přítomnosti mimo území státu a nerozděleného zbytku musí odpovídat státnímu počtu aktivních osob. U zahraniční přítomnosti započítej osoby do státu, kterému náleží, a v hostitelském regionu je ukaž zvlášť. Pokud je k dispozici pouze státní údaj, použij státní značku. Vojenské přístavy a letiště zobrazuj jako symbolické body scénáře na úrovni regionu s označením „Přibližné zobrazení“. Nepřiřazuj jim samostatnou ekonomiku ani přesné údaje o poloze skutečných jednotek. U námořních značek použij vhodnou pobřežní kotvu. U území bez pobřeží nevytvářej fiktivní mořský přístav.
 
+**Kontrola bojiště.** Od přiblížení 5 odliš státní hranici od linie kontaktu a vyznač směr přesunu vojsk. Obsazené části bojiště zobraz šrafováním podle strany, která je drží. Pás bez kontroly vykresli zvlášť. Podíly vztáhni k bojišti dané bitvy a při otevření úseku k jeho hloubce. Umožni přiblížit i malý zábor bez zvětšování jeho podílu. Zachovej svrchovanost i historický stav k datu hlášení.
+
 **Jednotky na frontě.** Od úrovně přiblížení 7 lze ve vrstvě bitev rozbalit [rozmístění pozemních útvarů](calibration/front-deployment.md). Značky rozepisují přítomné síly na frontě a nezvyšují regionální ani národní součty. Poloha je schematická a vychází z denního přiřazení k úsekům. Zvlášť ukaž vojáky na linii, účastníky přímého boje, zálohy, podporu a začleňované posily. Při chybějícím rozpisu zachovej souhrn příslušné strany.
 
 #### Jaderné zbraně jako politický faktor

@@ -12,6 +12,14 @@
 
 Souřadnice, odstupy, číslování a symboly jsou schematické herní údaje. Symbol vychází z mobility a provozuschopné techniky útvaru na začátku dne. Pro převahu tanků, transportérů nebo děl se vyžaduje alespoň jeden příslušný kus na sto přítomných osob. Stav zásobování platí pro celou stranu v této bitvě. U skupin se připravenost a únava váží počtem přítomných osob. Neznámá připravenost zůstává neznámá.
 
+## Hranice, zábor a pás bez kontroly
+
+Denní hlášení přiděluje v každém úseku stranám podíly `A` a `B`. Mezi nimi zůstává pás o šířce `max(0, 1 − A − B)`. Linie kontaktu prochází jeho středem. Legenda pro celé bojiště uvádí aritmetický průměr stejně širokých úseků. Při zvětšení jednotlivého úseku se jmenovatel v legendě nemění. Z velikosti šrafované plochy na obrazovce nelze odvozovat výměru v km².
+
+Zábor určuje příslušnost místních stran vůči svrchovanému státu ke dni hlášení. Při protiútoku může být okupantem i dosavadní správce. U domácího konfliktu se ukazuje kontrola opozice. Pokud nelze svrchovaný stát přiřadit k místním stranám nebo v regionu probíhá více bitev najednou, společná mapa neurčuje okupanta. Historie pracuje vždy s vybranou bitvou a datem.
+
+Atlas od přiblížení 5 používá celý obrys regionu v orientaci fronty. Každý příčný řez odečte jezera, vnitřní otvory a moře. Úseky se dělí rovnoměrně po dostupné souši v šířce fronty. Mezi středy úseků se poloha obou držených okrajů interpoluje. Je-li pás užší než ve středu úseku, přepočte se odstup útvaru poměrně k dostupné hloubce. Pokud jedna strana drží celou hloubku ve všech úsecích, uvnitř regionu se čára nekreslí. U omezeného bojiště zůstává zábor i tehdy omezen na pás fronty.
+
 ## Kdy dochází ke střetu
 
 Obě strany musí obsadit úsek a tempo musí být kladné. Hlavní směr, případný druhý směr soustředění sil, obklíčené úseky a omezené střety drží kontakt při splnění těchto podmínek. Jinde se porovnává stabilní denní los pro bitvu a úsek s pravděpodobností
@@ -42,7 +50,9 @@ V novém běhu se součty shodovaly ve všech úsecích. Kontrola vůči polygon
 
 Delší kontrola se stejnými třemi hodnotami `EventSeed` zahrnovala 366 kroků na běh. V 2 083 hlášeních souhlasily součty ve všech 24 170 úsecích. Z 20 025 poloh bylo 19 401 přiřazených útvarům a 624 souhrnných. Všech 18 194 návazných dvojic poloh stejného útvaru mělo stejné označení a přesný odkaz na předchozí bod. Během kontroly došlo třikrát ke změně počtu úseků a 41krát k přechodu mezi vnitřní linií a okrajem regionu.
 
-Samostatná zkouška v `web/verify-tiles.mjs` prověřuje i regiony, kde během těchto běhů nevznikla fronta. Pro každý region ověří 20 zkušebních bodů při různých směrech a šířkách fronty. Kontroluje příslušnost k regionu i vyloučení vodní plochy včetně ostrovů uvnitř jezer.
+Při promítnutí 2 083 hlášení na mapu leželo všech 20 025 poloh na souši. V 7 345 případech bylo možné ověřit, že bod leží na vlastní straně vnitřní linie mimo pás bez kontroly. V dalších 6 156 případech byla linie na okraji regionu a v 6 524 případech daná strana v úseku nedržela žádnou hloubku. Ve všech 1 201 hlášeních se záborem bylo možné přiblížit úsek s největším záborem.
+
+Samostatná zkouška v `web/verify-tiles.mjs` prověřuje i regiony, kde během těchto běhů nevznikla fronta. Pro každý region ověří 20 zkušebních bodů při různých směrech a šířkách fronty, 16 středů úseků i vnitřní bod každého dílu záboru a pásu bez kontroly. Kontroluje příslušnost k regionu i vyloučení vodní plochy včetně ostrovů uvnitř jezer.
 
 Pro samostatnou kontrolu souběžných front slouží uměle zahájené zátěžové scénáře. Po sestavení v režimu Release je lze zopakovat z kořene repozitáře.
 

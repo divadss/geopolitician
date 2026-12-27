@@ -38,6 +38,17 @@ U prvního střetu může být více druhů boje, například při odpálení ra
 
 Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velkém přiblížení**. Z nabídky **Přiblížit na frontu** vyberte region. Stejný pohled otevře tlačítko **Zobrazit jednotky na mapě** v denním hlášení bitvy. Nabídka se objeví po prvním hlášení s rozpisem sil.
 
+**Jak číst mapu**
+
+- Tenká tmavá čára se světlým lemem vyznačuje hranici státu. Silnější červená až oranžová čára ukazuje frontu. Pokud se kryjí, zůstává uprostřed vidět hranice.
+- Fialové šipky ukazují, kudy míří vojska k frontě. Plná čára značí uraženou cestu, přerušovaná zbývající trasu. Krátké šipky v barvách útvarů ukazují jejich pohyb od včerejšího hlášení.
+- Vrstva **Obsazené území u fronty** šrafuje zábor v barvě postupující strany. V domácím konfliktu označuje území pod kontrolou opozice. Žlutý pás s tečkami nedrží ani jedna strana. Státní hranice se záborem nemění.
+- U jediné zobrazené fronty uvádí legenda procenta z celého bojiště. Kliknutím na **Obsazeno** přiblížíte úsek s největším podílem záboru. Další kliknutí obnoví původní výřez. Podíly v konkrétním úseku najdete pod jeho číslem. Na telefonu rozbalte **Značky mapy**.
+
+Zábor uvidíte i při vypnutých značkách útvarů. Ve vrstvě ohrožení civilistů má přednost příslušné zbarvení. Pokud se v regionu současně odehrává více bitev, zobrazíte zábor jednotlivé bitvy v její historii.
+
+**Jednotky a úseky**
+
 - Barevný obdélník označuje útvar. Uvnitř je počet přítomných vojáků. Tenká spojnice vede ke schematické poloze útvaru. Značka s násobkem otevře seznam jednotek ve skupině. Symbol Σ označuje souhrn sil.
 - Čísla na frontě označují úseky. Světlé úseky byly bez přímého střetu. Kliknutím na číslo zjistíte délku bojů, síly obou stran a stav opevnění. Výběrem útvaru zvýrazníte úseky, které drží. Pokud jedna strana ovládá všechny úseky v celé hloubce, mapa ukáže **Úseky na okraji regionu** a vynechá vnitřní dělicí čáru.
 - Proužek pod počtem vojáků ukazuje podíl v přímém boji. V legendě jej můžete přepnout na připravenost, únavu nebo zásobování celé strany. Vykřičník upozorňuje na odříznutí pozemního spojení nebo obklíčení části útvaru.
