@@ -47,20 +47,27 @@ internal sealed partial class AirCampaignCalendar
         return assigned;
     }
 
-    private StrategicIncidentRecord? Fly(Wing wing, Wing defender, DisputeState war, AirContact task, bool accurate, DateOnly date, TargetIndex targets)
+    private readonly record struct FlightOrder(string Id, uint Channel, bool Night, double Platform);
+
+    private FlightOrder PlanFlight(Wing wing, string war, DateOnly date)
+    {
+        var id = FormattableString.Invariant($"mission-{war}-{wing.Id}-{date:yyyyMMdd}-{wing.Missions}");
+        var channel = RandomEventCalendar.Hash(id);
+        var night = RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash("night"));
+        var platform = RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash("platform"));
+        return new(id, channel, night < .12 + .45 * wing.Tech.Electronic, platform);
+    }
+
+    private StrategicIncidentRecord? Fly(Wing wing, Wing defender, DisputeState war, AirContact task, bool accurate, DateOnly date,
+        TargetIndex targets, FlightOrder order, double effort, FieldFront? line)
     {
         var force = wing.Force;
         var tempo = wing.Account;
-        var effort = WarEffort.Pressure(war);
-        var line = war.Battles.FirstOrDefault(b => b.RegionId == task.Region && b.ClosedOn == null)?.Line;
         var weather = line?.Weather ?? 1;
         var naval = Maritime(task.Target);
-        var key = FormattableString.Invariant($"mission-{war.Id}-{wing.Id}-{date:yyyyMMdd}-{wing.Missions}");
-        var channel = RandomEventCalendar.Hash(key);
+        var (key, channel, night, standard) = order;
         double Roll(string label) => RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash(label));
-        var night = Roll("night") < .12 + .45 * wing.Tech.Electronic;
         var level = (int)Math.Clamp(force.Readiness, 1, 100);
-        var standard = Roll("platform");
         var drone = !naval && standard < .25 * wing.Tech.Armed;
         var expendable = !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);

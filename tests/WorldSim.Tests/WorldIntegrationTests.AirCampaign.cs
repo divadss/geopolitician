@@ -8,6 +8,23 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void FlightPrioritiesKeepTheOriginalDatedTargetKey()
+    {
+        const string observer = "Z/1";
+        var prefix = RandomEventCalendar.Hash($"{observer}/");
+        string?[] formations = [null, "", "přízemní/2 + 3"];
+        foreach (var target in Enum.GetValues<StrikeTarget>().Append((StrikeTarget)999))
+        {
+            foreach (var formation in formations)
+            {
+                var contact = new AirContact("war", "B", target, "oblast/1", formation, new(2000, 3, 5), .6, observer);
+                var expected = RandomEventCalendar.Hash($"{observer}/{contact.Enemy}/{contact.Region}/{target}/{formation}");
+                Assert.Equal(expected, AirCampaignCalendar.TargetKey(prefix, contact));
+            }
+        }
+    }
+
+    [Fact]
     public void AirReportsShareOneActiveRegionAndWaitForShipsToReachIt()
     {
         var date = new DateOnly(2000, 3, 5);

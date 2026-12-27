@@ -344,6 +344,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             var reality = new Dictionary<(string War, string Enemy, StrikeTarget Target, string Key), AirContact>();
             var byEnemy = new Dictionary<string, List<Signal>>(actors.Length);
             var areas = new BattleAreas(war);
+            var warChannel = RandomEventCalendar.Hash(war.Id);
             foreach (var actor in actors)
             {
                 var signals = byEnemy[actor] = [];
@@ -463,6 +464,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 candidates.Clear();
                 var mandate = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true);
                 var goal = mandate?.Primary;
+                var observer = RandomEventCalendar.Append(RandomEventCalendar.Hash(id), "/");
                 foreach (var c in known)
                 {
                     if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
@@ -470,7 +472,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
                     var score = Priority(c, war, goal) + .4 * freshness +
-                        Draw(date, war.Id, $"{id}/{c.Enemy}/{c.Region}/{c.Target}/{c.Formation}");
+                        RandomEventCalendar.Roll(scenario.EventSeed, date, warChannel, TargetKey(observer, c));
                     candidates.Add((c, (-score, candidates.Count)));
                 }
                 // Heapify once. Ties keep the original contact order, including
@@ -478,6 +480,9 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 tasks.Clear();
                 tasks.EnqueueRange(candidates);
                 var fixedTargets = 0;
+                // Failed range or capacity checks do not consume a sortie.
+                // All candidate targets for this slot share its random channel.
+                FlightOrder? order = null;
                 while (wing.Missions < missionLimit && tasks.TryDequeue(out var task, out _))
                 {
                     var identity = Identity(task);
@@ -492,8 +497,11 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     Load(defender, date, controllers, state);
                     var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
-                    var report = Fly(wing, defender, war, task, accurate, date, targets);
+                    order ??= PlanFlight(wing, war.Id, date);
+                    var report = Fly(wing, defender, war, task, accurate, date, targets, order.Value, pressure,
+                        areas.Lines.GetValueOrDefault(task.Region));
                     if (report == null) continue;
+                    order = null;
                     reports.Add(report);
                     if (installation) fixedTargets++;
                     claimed.Add(key);

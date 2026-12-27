@@ -50,6 +50,7 @@ internal sealed partial class AirCampaignCalendar
     {
         internal readonly HashSet<string> Fronts = [];
         internal readonly Dictionary<string, int> Regions = [];
+        internal readonly Dictionary<string, FieldFront?> Lines = [];
         private readonly HashSet<string>? ceasefires;
 
         internal BattleAreas(DisputeState war)
@@ -57,6 +58,7 @@ internal sealed partial class AirCampaignCalendar
             foreach (var b in war.Battles)
             {
                 if (b.ClosedOn != null) continue;
+                Lines.TryAdd(b.RegionId, b.Line);
                 if (b.CeasefireUntil != null) (ceasefires ??= []).Add(b.RegionId);
                 else
                 {
@@ -171,6 +173,17 @@ internal sealed partial class AirCampaignCalendar
 
     private double Draw(DateOnly date, string id, string purpose) =>
         RandomEventCalendar.Sample(scenario.EventSeed, date, id, purpose);
+
+    // Retain the original observer/enemy/region/target/formation draw,
+    // including the trailing separator when no formation was identified.
+    internal static uint TargetKey(uint observer, AirContact contact)
+    {
+        var key = RandomEventCalendar.Append(observer, contact.Enemy);
+        key = RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), contact.Region);
+        var name = (uint)contact.Target < TargetNames.Length ? TargetNames[(int)contact.Target] : contact.Target.ToString();
+        key = RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), name);
+        return RandomEventCalendar.Append(RandomEventCalendar.Append(key, "/"), contact.Formation);
+    }
 
     private static readonly uint ContactRoll = RandomEventCalendar.Hash("contact");
     private static readonly uint FalseRoll = RandomEventCalendar.Hash("misidentification");
