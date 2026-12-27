@@ -849,9 +849,11 @@ async function loadDay(date: string, continuous = false) {
           </li>
         </ul>
       </template>
-      <IncidentHistory v-if="profile.strategicHistory.length"
+      <IncidentHistory
+        v-if="profile.strategicHistory.length"
         :url="path('/security', { territory: territoryId, view: 'incidents' })"
-        :items="profile.strategicHistory" :more="profile.hasOlderIncidents" :date="currentDate" />
+        :items="profile.strategicHistory" :more="profile.hasOlderIncidents" :date="currentDate"
+      />
       <template v-if="profile.civilianImpacts.length">
         <h3>Civilian disruption</h3>
         <dl>
