@@ -65,11 +65,6 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
         var results = ballots?.ToDictionary(b => b.RegionId);
         var rules = PoliticalViews.Rules(country, definition);
         string Party(string id) => PoliticalViews.Party(country, definition, id);
-        PartyOrganization? Organization(PoliticalParty p) => p.Organization is not { } org ? null : org with
-        {
-            Wings = [.. org.Wings.Select(wing => wing with { Candidate = Party(p.Id) })],
-            Congress = org.Congress is { } congress ? congress with { Chair = Party(p.Id) } : null
-        };
         var detail = life.PartiesDetail is not { } model ? null : model with
         {
             Cabinets = [.. model.Cabinets.Select(c => c with
@@ -92,10 +87,7 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
         };
         var system = order?.Suspended == true ? new PoliticalSystem("Internal appointment", 0, 0, false) : life.System;
         return new(life.AsOf, power.Leader.Name, rules is { Neutrality: not NeutralityRule.None } ? life.DefenseMandate : null,
-            system, power, [.. life.Parties.Select(p =>
-            new PartyReport(p.Id, PoliticalViews.PartyLabel(p.Name), p.Program, p.Leader with { Name = Party(p.Id) }, p.Support, p.Poll,
-                p.Campaign, p.Credibility, p.Cohesion, p.ReformWing, p.Loyalty, p.Admitted,
-                ballots?.Sum(b => b.Votes.GetValueOrDefault(p.Id)), Organization(p)))],
+            system, power, DescribeParties(life, ballots),
             [.. life.Regions.Select(r => new RegionalOpinion(r.Id, r.Name, r.Eligible, r.Authority, r.Support,
                 r.Council == null ? null : PoliticalViews.PartyLabel(r.Council), r.Mayor == null ? null : PoliticalViews.PartyLabel(r.Mayor), r.Undecided,
                 r.Branches, results?.GetValueOrDefault(r.Id)?.Votes, results?.GetValueOrDefault(r.Id)?.Seats,
@@ -118,5 +110,38 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
                 g.SuppressedParty is { } id ? Party(id) : null, g.UnlimitedTerms, g.ElectoralBias, g.History)
             { Settlement = GovernmentReport.ExplainTransition(country, g) } : null
         };
+    }
+
+    private static PartyReport[] DescribeParties(PoliticalLife life, IReadOnlyList<RegionalBallot>? ballots)
+    {
+        // Every role in one organisation uses the same public label. Avoid
+        // searching the full party list again for each faction and office.
+        var parties = new PartyReport[life.Parties.Length];
+        for (var i = 0; i < parties.Length; i++)
+        {
+            var p = life.Parties[i];
+            var label = PoliticalViews.PartyLabel(p.Name);
+            PartyOrganization? organization = null;
+            if (p.Organization is { } org)
+            {
+                var wings = new PartyWing[org.Wings.Count];
+                for (var j = 0; j < wings.Length; j++) wings[j] = org.Wings[j] with { Candidate = label };
+                organization = org with
+                {
+                    Wings = wings,
+                    Congress = org.Congress is { } congress ? congress with { Chair = label } : null
+                };
+            }
+            long? votes = null;
+            if (ballots != null)
+            {
+                long sum = 0;
+                for (var j = 0; j < ballots.Count; j++) sum = checked(sum + ballots[j].Votes.GetValueOrDefault(p.Id));
+                votes = sum;
+            }
+            parties[i] = new(p.Id, label, p.Program, p.Leader with { Name = label }, p.Support, p.Poll,
+                p.Campaign, p.Credibility, p.Cohesion, p.ReformWing, p.Loyalty, p.Admitted, votes, organization);
+        }
+        return parties;
     }
 }
