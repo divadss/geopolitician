@@ -1814,6 +1814,8 @@ export interface SecurityProfile {
   intelligence?: IntelligenceService | null
   defensePacts?: DefensePact[]
   overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean; equipped?: boolean
+    status?: { stage: 'return' | 'approach' | 'loading' | 'inland' | 'landing' | 'transit' | 'staged' | 'deployed'
+      regionId: string | null; destination: string | null } | null
     returning: boolean; defending: boolean; campaign: { defender: string; initiators: string[] } | null }[]
   stations?:Site[]
   stationAgreements?:{host:string; guest:string; region:string; from:string; until:string; basis:string; support:number; feeUsd:number; ended?:string; reason?:string}[]

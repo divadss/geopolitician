@@ -11,6 +11,7 @@ import { InlineIntervention, type InlineStatistic, type InterventionContext } fr
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
+import ExpeditionList from './ExpeditionList.vue'
 import IncidentHistory from './IncidentHistory.vue'
 import CarrierAircraft from './CarrierAircraft.vue'
 import type { Journey, BattleTimelineEntry, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
@@ -617,20 +618,7 @@ async function loadDay(date: string, continuous = false) {
       </template>
       <template v-if="national">
         <JourneyList :items="journeys.filter(item => item.countryId === profile?.countryId)" @follow="emit('follow', $event)" />
-        <section v-if="profile.overseas?.length" aria-label="Overseas transport">
-          <h3>Overseas transport</h3>
-          <p>These detachments are included in active personnel and excluded from local garrisons.</p>
-          <section v-for="group in profile.overseas" :key="group.id" class="notice">
-            <strong>{{ group.mode === 'airport' ? 'Airlift' : 'Sea transport' }}</strong> ·
-            <span>{{ group.returning ? 'Returning home' : group.arrived ? 'Arrived' : 'In transit' }}</span>
-            <p v-if="group.arrived && !group.returning && group.equipped === false">Equipment in transit</p>
-            <p v-if="group.campaign">{{ group.campaign.initiators.map(localCountry).join(' + ') }} · {{ localCountry(group.campaign.defender) }}</p>
-            <dl>
-              <div><dt>Personnel</dt><dd>{{ count(group.personnel) }}</dd></div>
-              <div v-if="group.cargo"><dt>Equipment load units</dt><dd>{{ count(group.cargo) }}</dd></div>
-            </dl>
-          </section>
-        </section>
+        <ExpeditionList v-if="profile.overseas?.length" :key="profile.countryId" :items="profile.overseas" :location="location" />
         <section v-if="profile.defense?.travel" aria-label="Travel costs">
           <h3>Travel costs</h3>
           <dl>

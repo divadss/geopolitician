@@ -527,7 +527,7 @@ internal static class SecurityViews
                 Units(EquipmentCategory.Submarines), EvidenceStatus.Estimated, "Scenario estimate", AircraftCarriers: carriers)];
         }
         var transportActions = (security.Transport?.Actions ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
-        var terminals = (runner.Scenario.CivilTransport?.Terminals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var terminals = ScenarioIndex.For(runner.Scenario).Terminals;
         var canNegotiate = date is null;
         return Results.Ok(new
         {
@@ -536,19 +536,8 @@ internal static class SecurityViews
             CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
-            Overseas = (defense?.Composition?.Formations ?? []).Where(g => g.Mission?.Lift != null)
-                .Select(g => new
-                {
-                    g.Id,
-                    g.Personnel,
-                    g.Mission!.Lift!.Mode,
-                    g.Mission.Lift.Cargo,
-                    g.Mission.Lift.Equipped,
-                    g.Mission.Lift.Arrived,
-                    g.Mission.Lift.Returning,
-                    g.Mission.Defending,
-                    Campaign = security.Disputes.FirstOrDefault(d => d.Campaign?.Id == g.Mission.BattleId)?.Campaign
-                }),
+            Overseas = view == "diplomacy" || (view == "military" && !national) ? [] :
+                Expeditions(defense?.Composition?.Formations ?? [], security.Disputes, country.Id, view == "military", terminals),
             Intelligence = security.Intelligence?.FirstOrDefault(s => s.CountryId == country.Id) is { } service
                 ? new
                 {
@@ -1079,22 +1068,61 @@ internal static class SecurityViews
         }
     }
 
+    private static IEnumerable<object> Expeditions(ImmutableArray<ArmyFormation> formations,
+        ImmutableArray<DisputeState> disputes, string country, bool compact, IReadOnlyDictionary<string, CivilTerminal> terminals)
+    {
+        Dictionary<string, OverseasCampaign>? operations = null;
+        foreach (var group in formations)
+        {
+            if (group.Mission is not { Lift: { } lift } mission) continue;
+            if (operations == null)
+            {
+                operations = new(StringComparer.Ordinal);
+                foreach (var dispute in disputes)
+                {
+                    if (dispute.Campaign is not { } campaign) continue;
+                    if (!compact) operations.TryAdd(campaign.Id, campaign);
+                    else
+                    {
+                        foreach (var order in campaign.Operations(country)) operations.TryAdd(order.Id, order);
+                    }
+                }
+            }
+            var operation = operations.GetValueOrDefault(mission.BattleId);
+            object? report = operation;
+            if (compact && operation != null) report = new { operation.Defender, operation.Initiators };
+            yield return new
+            {
+                group.Id,
+                group.Personnel,
+                lift.Mode,
+                lift.Cargo,
+                lift.Equipped,
+                lift.Arrived,
+                lift.Returning,
+                mission.Defending,
+                Campaign = report,
+                Status = compact ? ExpeditionStatus.For(group, operation, terminals) : null
+            };
+        }
+    }
+
     private static object IncidentView(StrategicIncidentRecord item, Dictionary<string, string> names,
         IReadOnlyDictionary<string, RegionDefinition> regions) => new
-    {
-        item.Incident.Id,
-        item.Incident.Kind,
-        item.Incident.On,
-        item.Incident.RegionId,
-        Region = regions[item.Incident.RegionId].Name,
-        Country = names[item.Incident.CountryId],
-        TargetCountryId = item.Mission?.Contact.Enemy,
-        Underway = item.Mission?.Contact.Underway == true,
-        Hits = item.Mission?.Hits,
-        AirRaid = InterceptionView(item.AirRaid, regions),
-        NavalMissile = item.MissileFlight != null && item.Incident.Flight == null,
-        MissileFlight = InterceptionView(item.MissileFlight, regions)
-    };
+        {
+            item.Incident.Id,
+            item.Incident.Kind,
+            item.Incident.On,
+            item.Incident.RegionId,
+            Region = regions[item.Incident.RegionId].Name,
+            Country = names[item.Incident.CountryId],
+            TargetCountryId = item.Mission?.Contact.Enemy,
+            Underway = item.Mission?.Contact.Underway == true,
+            Hits = item.Mission?.Hits,
+            AirRaid = InterceptionView(item.AirRaid, regions),
+            NavalMissile = item.MissileFlight != null && item.Incident.Flight == null,
+            MissileFlight = InterceptionView(item.MissileFlight, regions)
+        };
 
     private static object? InterceptionView(AirRaidOutcome? outcome, IReadOnlyDictionary<string, RegionDefinition> regions) => outcome is null ? null : new
     {

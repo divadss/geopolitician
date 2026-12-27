@@ -12,6 +12,39 @@ public sealed partial class WorldIntegrationTests
         new(4000, 2500, .68, .87, .8, .8, .2, .5, 0, 0, .5, .5, 0, 0, 0, 0, 2, 50, .5, 0, 0, 0, 0, 0, 0);
 
     [Fact]
+    public void ExpeditionReportsSeparateTheSeaReserveFromTheFrontAndTrackBothRoadLegs()
+    {
+        var terminals = new Dictionary<string, CivilTerminal>
+        {
+            ["dock"] = new("dock", "Dock", "port", "harbour", 0, 0, new(100, 0, 0))
+        };
+        var campaign = new OverseasCampaign("main", "B", ["A", "C"], [], [])
+        {
+            Theatre = new("coast"),
+            Commands = [new("A", new("beach"), new("beach", false, null), null, 0) { Dispatch = "flank" }]
+        };
+        var operation = campaign.Operations("A").Single(o => o.Id == "flank");
+        var voyage = new OverseasLift("port", "dock", 20, 120, 3);
+        ExpeditionStatus Report(OverseasLift leg)
+        {
+            var mission = new FormationMission("flank", leg.LandingBattle == null ? "base" : "beach", false, leg);
+            return ExpeditionStatus.For(new("unit", "base", MilitaryBranch.Land, 100, Mission: mission), operation, terminals);
+        }
+
+        Assert.Equal(new ExpeditionStatus("approach", "road", "beach"), Report(voyage with { Loaded = 0, Approach = ["road"] }));
+        Assert.Equal(new ExpeditionStatus("loading", "harbour", "beach"), Report(voyage with { Loaded = 100 }));
+        Assert.Equal(new ExpeditionStatus("transit", null, "beach"), Report(voyage));
+        Assert.Equal(new ExpeditionStatus("inland", "hill", "beach"), Report(voyage with { Remaining = 1, Onward = ["hub", "hill"] }));
+        Assert.Equal("landing", Report(voyage with { Remaining = 1, Unloaded = 35 }).Stage);
+        var reserve = voyage with { Remaining = 0 };
+        Assert.True(reserve.Arrived);
+        Assert.Equal(new ExpeditionStatus("staged", null, "beach"), Report(reserve));
+        Assert.Equal(new ExpeditionStatus("deployed", "beach", "beach"), Report(reserve with { LandingBattle = "line" }));
+        Assert.Equal(new ExpeditionStatus("return", null, "base"), Report(voyage with { Returning = true }));
+        Assert.DoesNotContain(campaign.Operations("C"), o => o.Id == "flank");
+    }
+
+    [Fact]
     public void OffshoreAttacksStayWithTheParticipantsAndMissesDoNotMarkThePort()
     {
         var day = new DateOnly(2000, 1, 4);
