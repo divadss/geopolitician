@@ -1352,12 +1352,18 @@ internal static class SecurityViews
         var runner = worlds.Find(id);
         var (run, cutoff) = BattleView(runner, date);
         if (runner is null || run?.World.Security is not { } security) return Results.NotFound();
-        var regions = runner.Scenario.Countries.SelectMany(country => country.Regions).ToDictionary(row => row.Id, StringComparer.Ordinal);
+        var regions = ScenarioIndex.For(runner.Scenario).Regions;
+        var snapshot = cutoff == run.World.Date;
         return Results.Ok(security.Disputes.SelectMany(dispute =>
             Battles(dispute).Where(item => (war is null || war == dispute.Id || war == item.WarId) &&
                 (region is null || region == item.Battle.RegionId) && item.Battle.OpenedOn <= cutoff)
-            .Select(item => new { item.Battle, State = BattleAt(runner, run, item.Battle, cutoff), item.WarId })
-            .Where(item => status is null || status.Equals(item.State.Status, StringComparison.OrdinalIgnoreCase))
+            .Select(item => new
+            {
+                item.Battle,
+                Status = snapshot ? item.Battle.Status : BattleAt(runner, run, item.Battle, cutoff).Status,
+                item.WarId
+            })
+            .Where(item => status is null || status.Equals(item.Status, StringComparison.OrdinalIgnoreCase))
             .Select(item => new
             {
                 item.Battle.Id,
@@ -1367,7 +1373,7 @@ internal static class SecurityViews
                 War = dispute.Name,
                 regions[item.Battle.RegionId].Longitude,
                 regions[item.Battle.RegionId].Latitude,
-                item.State.Status,
+                item.Status,
                 item.Battle.Administrator
             })));
     }
@@ -1381,8 +1387,10 @@ internal static class SecurityViews
         {
             var (warId, battle) = Battles(dispute).FirstOrDefault(item => item.Battle.Id == battleId && item.Battle.OpenedOn <= cutoff);
             if (battle is null) continue;
-            var countries = runner.Scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
-            var region = runner.Scenario.Countries.SelectMany(country => country.Regions).First(row => row.Id == battle.RegionId);
+            var index = ScenarioIndex.For(runner.Scenario);
+            var countries = index.Countries;
+            var region = index.Regions[battle.RegionId];
+            var snapshot = cutoff == run.World.Date;
             var selected = BattleAt(runner, run, battle, cutoff);
             var first = battle.LocalParties?.SideA ?? dispute.SideA;
             var second = battle.LocalParties?.SideB ?? dispute.SideB;
@@ -1394,15 +1402,19 @@ internal static class SecurityViews
                     .OrderBy(x => x.Battle.RegionId, StringComparer.Ordinal).ThenBy(x => x.Battle.OpenedOn)
                     .Select(x =>
                     {
-                        var summary = x.Battle.Id == selected.Id ? selected : BattleAt(runner, run, x.Battle, cutoff);
-                        var line = summary.Latest?.Line;
+                        // The snapshot already contains the line saved with the daily
+                        // report. Only the selected battle needs its full calculation.
+                        // Between checkpoints, reconstruct each front at the cutoff.
+                        var summary = x.Battle.Id == selected.Id ? selected :
+                            BattleAt(runner, run, x.Battle, cutoff, includeReport: false);
+                        var line = snapshot ? x.Battle.Line : summary.Latest?.Line;
                         return new
                         {
                             summary.Id,
                             summary.Status,
                             summary.Score,
                             summary.ClosedOn,
-                            Region = countries.Values.SelectMany(c => c.Regions).First(r => r.Id == x.Battle.RegionId).Name,
+                            Region = index.Regions[x.Battle.RegionId].Name,
                             Phase = line?.Phase,
                             On = line?.On,
                             Disputed = line?.Disputed,
@@ -1495,11 +1507,11 @@ internal static class SecurityViews
         return (runner.Checkpoint(cutoff) ?? live, cutoff);
     }
 
-    private static BattleSummary BattleAt(WorldRunner runner, RunState run, BattleState battle, DateOnly cutoff)
+    private static BattleSummary BattleAt(WorldRunner runner, RunState run, BattleState battle, DateOnly cutoff,
+        bool includeReport = true)
     {
-        var days = runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1);
-        var latest = days.Count == 0 ? null : days[0];
         var snapshot = cutoff == run.World.Date;
+        var latest = includeReport || !snapshot ? runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1).FirstOrDefault() : null;
         var closed = battle.ClosedOn <= cutoff ? battle.ClosedOn : null;
         var status = snapshot ? battle.Status : latest?.Status ?? "Active";
         var score = snapshot ? battle.Score : latest?.Score ?? 0;

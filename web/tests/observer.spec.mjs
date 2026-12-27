@@ -2241,6 +2241,14 @@ test('opens the historical conflict and defense accounts without leaking later b
   expect(mapSnapshot.battleMarkers.flatMap(m => m.battles).some(b => b.line)).toBe(false)
   expect(early.civilianEffects).toBeNull()
   const liveBattle = await (await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI')).json()
+  for (const detail of [early, liveBattle]) {
+    const same = detail.theatre.find(item => item.id === detail.battle.id)
+    expect(same.status).toBe(detail.battle.status)
+    expect(same.score).toBe(detail.battle.score)
+    expect(same.on ?? null).toBe(detail.battle.latest?.line?.on ?? null)
+    expect(same.disputed ?? null).toBe(detail.battle.latest?.line?.disputed ?? null)
+    expect(detail.theatre.every(item => !item.on || item.on <= detail.date)).toBe(true)
+  }
   expect(liveBattle.civilianEffects.linkedBattles).toBeGreaterThan(0)
   expect(liveBattle.civilianEffects.deaths).toBeNull()
   const diplomacy = await (await request.get(world + '/security?territory=ETH')).json()
