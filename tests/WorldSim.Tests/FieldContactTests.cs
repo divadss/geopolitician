@@ -7,6 +7,49 @@ namespace WorldSim.Tests;
 
 public sealed class FieldContactTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OpeningStoresAreSharedOnlyBySuppliedFrontsAgainstThePreparedOpponent(bool reverse)
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+        var world = new WorldEngine(scenario).Create();
+        var date = world.Date.AddDays(1);
+        var network = scenario.Security!.FormationNetwork!;
+        var field = new FieldOperations(scenario, network with { Links = [new("ARV-02", "LYD-01")] });
+        var home = new BattleState("defence", "ARV-02", "ARV", date, 0, 0, 0, 0, []);
+        var border = home with { Id = "border", RegionId = "LYD-01", Administrator = "LYD" };
+        var war = new DisputeState("war", "war", "ARV", "LYD", "", "", 0, 0, date, null, null, "", [home, border],
+            Initiator: "LYD", Partners: [new("VES", "LYD", "LYD", date, "Joint declaration", true)]);
+        var state = world.Security! with { Disputes = [war] };
+        var force = state.Defense.Single(d => d.CountryId == "ARV") with
+        {
+            Assembly = new("LYD", world.Date, ["ARV-02"], 600, 300, 200)
+        };
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        var day = new MovementDay(scenario, state, countries, date, null, null);
+        var blocked = new MovementDay(scenario, state with { BufferRegions = ["ARV-02"] }, countries, date, null, null);
+        field.ReserveOpening(force, war, border, ConflictSide.A, 600, blocked, []);
+        Assert.Null(blocked.OpeningStores);
+        field.ReserveOpening(force, war, home with { ActiveDays = 1 }, ConflictSide.A, 500, day, []);
+        field.ReserveOpening(force, war, home with { LocalParties = new("ARV", "VES") }, ConflictSide.A, 500, day, []);
+        field.ReserveOpening(force, war, border with { RegionId = "VES-01" }, ConflictSide.A, 500, day, []);
+        Assert.Null(day.OpeningStores);
+        foreach (var b in reverse ? war.Battles.Reverse() : war.Battles)
+            field.ReserveOpening(force, war, b, ConflictSide.A, b == home ? 900 : 600, day, []);
+        var issue = Assert.Single(day.OpeningStores!).Value;
+        issue.Divide();
+        Assert.Equal(360, issue.For(home.Id));
+        Assert.Equal(240, issue.For(border.Id));
+        var updates = ImmutableArray.CreateBuilder<BattleDay>();
+        updates.Add(new(home.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 1, 0)));
+        updates.Add(new(border.Id, date, "Suspended", 0, 0, 0, null, ""));
+        var part = Assert.Single(FieldOperations.SettleOpening([force], day.OpeningStores!, updates));
+        Assert.Equal(force.Assembly with { Stores = 240, Equipment = 120, Ammunition = 80 }, part.Assembly);
+        updates[1] = updates[1] with { Calculation = updates[0].Calculation };
+        Assert.Null(Assert.Single(FieldOperations.SettleOpening([force], day.OpeningStores!, updates)).Assembly);
+    }
+
     [Fact]
     public void AlliedSupportRespectsCommandRangeWithoutAbandoningExistingPositions()
     {

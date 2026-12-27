@@ -305,9 +305,11 @@ internal sealed partial class FieldOperations
             if (entry.Data.Incoming.TryGetValue(battle.Id, out var arrivals)) units.AddRange(arrivals);
         }
         var n = Math.Max(1, committed);
-        var prepared = side.Select(m => forces.GetValueOrDefault(m.CountryId)?.Assembly)
-            .Where(a => a != null && war.Opposes(a.Opponent, flank == ConflictSide.A ? war.SideA : war.SideB))
-            .Sum(a => Math.Min(a!.Ammunition * 3, a.Equipment * 2));
+        var prepared = 0;
+        if (old == null && day.OpeningStores is { } stocks)
+            foreach (var member in side)
+                if (member.ActorName == null && stocks.TryGetValue(member.CountryId, out var issue))
+                    prepared += issue.For(battle.Id);
         var openingStock = Unit(prepared / (double)n);
         // A truce does not consume combat stocks. Credit rest only on resumption
         // and replenish at the lower of the last and current delivery rates.

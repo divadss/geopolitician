@@ -96,6 +96,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal readonly Dictionary<string, (HashSet<string> Access, TransitAccess Transit, HashSet<string> Bases, HashSet<string> Separated)> Rear = [];
     internal readonly Dictionary<(string Country, string Battle, string Region), (DefenseState Force, ArmyFormation[] Units)> Present = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
+    internal Dictionary<string, FieldOperations.OpeningSupply>? OpeningStores { get; set; }
     internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
     internal readonly Dictionary<string, (DefenseState Force, DateOnly On, FieldOperations.Reinforcements Data)> Reinforcements = [];
     // Strategic submarine reserves are debited locally in each comparison.

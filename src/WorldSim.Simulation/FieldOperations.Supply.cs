@@ -98,8 +98,9 @@ internal sealed partial class FieldOperations
                 var (coverage, fatigue) = Readiness(force, battle, day);
                 var supply = LandAccess(id, battle.RegionId, day, paths) with { Coverage = coverage, Fatigue = fatigue };
                 day.Supplies.Add((battle.Id, id), supply with { Route = paths.FirstOrDefault() });
-                if (paths.Count == 0) continue;
                 var count = member.DeployedPersonnel ?? Math.Max(1, (int)(25000 * member.AllocatedShare));
+                if (force.Assembly != null) ReserveOpening(force, war, battle, member.Side, count, day, paths);
+                if (paths.Count == 0) continue;
                 var previous = battle.Line?.Side(member.Side);
                 var load = LoadFactor(intensity, previous);
                 if (preparing && previous is { Ammunition: < 1 } or { Fuel: < 1 }) load = Math.Max(load, .75);
@@ -116,6 +117,8 @@ internal sealed partial class FieldOperations
                     force.Operations?.Orders.FirstOrDefault(o => o.Battle == battle.Id)?.Priority ?? 0));
             }
         }
+        if (day.OpeningStores != null)
+            foreach (var stock in day.OpeningStores.Values) stock.Divide();
         Dispatch(day, columns, observations);
     }
 

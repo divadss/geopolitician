@@ -1074,6 +1074,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         for (var index = 0; index < prepared.Length; index++) calculations.Add(engagements[index], prepared[index]);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
+        if (traffic?.OpeningStores is { } stocks) forces = FieldOperations.SettleOpening(forces, stocks, updates);
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
