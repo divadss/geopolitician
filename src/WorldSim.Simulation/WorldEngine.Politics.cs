@@ -227,8 +227,9 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         if (callEarly)
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id), "early_election_called", date,
                 country.Id, null, "Early legislative election called",
+                assembly?.EarlyVote is { Approved: true } ? "Parliament voted to shorten its term." :
                 assembly?.ConfidenceLostOn != null ? "The cabinet lost a confidence vote." : "The cabinet sought a new mandate.",
-                failure));
+                failure ?? earlyMotionId));
         if (assembly?.Cabinet != state.Assembly?.Cabinet)
             cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];
@@ -282,8 +283,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
-            NextElection = callEarly ? Representation?.Premier is { } law
-                ? PremierCalendar.SpecialDate(date, law) : date.AddDays(60) : state.NextElection
+            NextElection = callEarly ? LegislativeConsent.ElectionDate(date, charter) : state.NextElection
         };
         if (Charter.Council)
             result = result with { NationalOffice = new(null, new DateOnly(date.Year, 1, 1), power.Leader.Name) };

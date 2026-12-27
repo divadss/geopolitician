@@ -1,15 +1,12 @@
 using System.Collections.Immutable;
 using WorldSim.Core;
-using WorldSim.Data;
 using WorldSim.Simulation;
 
 namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
-    private static readonly Lazy<Scenario> Source = new(() =>
-        ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json")));
-    private static Scenario Scenario => Source.Value;
+    private static Scenario Scenario => WorldTestData.Opening;
     private static readonly Lazy<WorldState> February = new(() =>
     {
         var engine = new WorldEngine(Scenario);

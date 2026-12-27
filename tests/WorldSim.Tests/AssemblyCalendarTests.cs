@@ -1,6 +1,5 @@
 using System.Text.Json;
 using WorldSim.Core;
-using WorldSim.Data;
 using WorldSim.Simulation;
 
 namespace WorldSim.Tests;
@@ -385,6 +384,5 @@ public sealed class AssemblyCalendarTests
         Countries = [.. state.Countries.Select(item => item.Id == country.Id ? country : item)],
     };
 
-    private static Scenario LoadScenario() =>
-        ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+    private static Scenario LoadScenario() => WorldTestData.Opening;
 }

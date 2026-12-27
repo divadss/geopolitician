@@ -16,6 +16,7 @@ const p = computed(() => props.report.procedure)
 const e = computed(() => props.report.emergency)
 const l = computed(() => props.report.legislature)
 const ballot = computed(() => props.report.investiture)
+const early = computed(() => props.report.earlyVote)
 const r = computed(() => props.report.ratification)
 const crown = computed(() => props.report.crown)
 const committee = computed(() => props.report.committee)
@@ -159,7 +160,30 @@ const issues = computed(() => !!(l.value?.dispute || l.value?.case && !l.value.c
           <div v-if="college.rotationMonths"><dt>{{ t('Rotation interval') }}</dt><dd>{{ months(college.rotationMonths) }}</dd></div>
         </template>
         <div><dt>{{ t('Assent to laws') }}</dt><dd>{{ translated(p.assent, law.assent) }}</dd></div>
-        <div><dt>{{ t('Dissolution of parliament') }}</dt><dd>{{ translated(p.dissolution, law.dissolution) }}</dd></div>
+        <div>
+          <dt>{{ t(p.earlyVote ? 'Dissolution by the executive' : 'Dissolution of parliament') }}</dt>
+          <dd>{{ translated(p.dissolution, law.dissolution) }}</dd>
+        </div>
+        <div v-if="p.earlyVote">
+          <dt>{{ t('Parliamentary vote on early elections') }}</dt><dd>{{ translated(p.earlyVote, law.earlyVote) }}</dd>
+        </div>
+        <div v-if="p.electionDays">
+          <dt>{{ t('Time to early elections') }}</dt><dd>{{ durationLabel(p.electionDays, 'day') }}</dd>
+        </div>
+        <div v-if="early">
+          <dt>{{ t('Vote on early elections') }} · {{ t(early.on) }}</dt>
+          <dd>
+            {{ t(early.approved ? 'Approved' : 'Rejected') }}
+            <br>{{ t('Votes and threshold') }} {{ early.votes.yes }} / {{ early.required }}
+            <template v-if="early.quorum">
+              <br>{{ t(early.votes.total - early.votes.absent < early.quorum ? 'Quorum not met' : 'Attendance') }}
+              {{ early.votes.total - early.votes.absent }} / {{ early.quorum }}
+            </template>
+            <br>{{ t('Against') }} {{ early.votes.no }}
+            <template v-if="early.votes.abstain"> · {{ t('Abstained') }} {{ early.votes.abstain }}</template>
+            <template v-if="early.votes.absent"> · {{ t('Absent') }} {{ early.votes.absent }}</template>
+          </dd>
+        </div>
         <div v-if="p.dissolution !== 'Fixed' && p.dissolutionInterval">
           <dt>{{ t('Minimum interval') }}</dt><dd>{{ months(p.dissolutionInterval) }}</dd>
         </div>

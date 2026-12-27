@@ -10,8 +10,8 @@ public sealed partial class WorldIntegrationTests
     {
         var day = Scenario.Start;
         var party = RegimeCountry("BRA").Politics!.Parties[0];
-        PoliticalParty[] roster = [party with { Id = "A" }, party with { Id = "B" }, party with { Id = "C" },
-            party with { Id = "D" }, party with { Id = "E" }];
+        PoliticalParty Party(string id) => party with { Id = id };
+        PoliticalParty[] roster = [Party("A"), Party("B"), Party("C"), Party("D"), Party("E")];
         var previous = new OpinionSample(day, new Dictionary<string, double>
         {
             ["B"] = 30,

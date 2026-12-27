@@ -42,6 +42,7 @@ export interface ConstitutionalReport {
   summary: ConstitutionalSummary
   procedure: {
     assent: string; dissolution: string; dissolutionInterval: number; constructive: boolean
+    earlyVote?: string | null; electionDays?: number | null
     impeachment: boolean; appropriationMonths: number | null; indirectYears: number
     emergencyTerm: number; renewals: number; deployment: string; reviewMonths: number
     guardianReview: boolean; negativeConfidence: boolean; investiture: string
@@ -64,6 +65,10 @@ export interface ConstitutionalReport {
       terms: number; confidenceDissolves: boolean; nominees: string[]
       result?: { date: string; votes: number; total: number; candidates: number } | null
     }
+  } | null
+  earlyVote?: {
+    on: string; rule: string; approved: boolean; required: number; quorum: number
+    votes: { total: number; yes: number; no: number; abstain: number; absent: number }
   } | null
   legislature?: {
     stalledMonths: number; budgetMonths: number; appropriations: string; dissolved?: string | null

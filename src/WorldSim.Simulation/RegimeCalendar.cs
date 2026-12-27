@@ -835,12 +835,10 @@ internal static partial class RegimeCalendar
             }
             if (g.Democracy && g.Resilience > 58 && !defection && result.ElectionCycle != null)
             {
-                if (result.NextElection > date.AddMonths(3) && g.StrikeMonths >= 2 &&
-                    LegislativeConsent.MayDissolve(result, date, result.Assembly?.ConfidenceLostOn != null))
-                {
-                    CallElection(3);
+                if (g.StrikeMonths >= 2 &&
+                    LegislativeConsent.MayDissolve(result, date, result.Assembly?.ConfidenceLostOn != null) &&
+                    CallElection(3))
                     Record("Early elections after protests");
-                }
                 return;
             }
             var pressure = (g.Protest + g.Organization + 8 * Math.Min(3, g.StrikeMonths) -

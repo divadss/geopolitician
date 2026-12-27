@@ -84,9 +84,15 @@ public sealed partial class WorldIntegrationTests
         var prior = MilitaryIntervention.Networks(second, date);
         var current = MilitaryIntervention.Networks(third, date);
         var extra = MilitaryIntervention.Networks(new(date), date);
-        Assert.InRange(current, .0082, .0083);
-        Assert.True(current < prior + extra);
-        Assert.Equal(prior * prior + extra * extra, current * current, 12);
+        Assert.InRange(current, .0068, .0069);
+        Assert.True(current > extra && current < prior + extra);
+        Assert.Equal(.25 * prior * prior + extra * extra, current * current, 12);
+        var concentrated = new InterventionHistory(date, date.AddDays(-1), date.AddDays(-2));
+        var clustered = MilitaryIntervention.Networks(concentrated, date);
+        Assert.InRange(clustered / extra, 1.14, 1.15);
+        Assert.True(clustered > current);
+        Assert.Equal(MilitaryIntervention.Networks(new(date), date.AddYears(8)),
+            MilitaryIntervention.Networks(third, date.AddYears(8)), 12);
     }
 
     [Theory]

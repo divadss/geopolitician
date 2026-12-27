@@ -20,6 +20,22 @@ Podle [metodiky ParlGov](https://parlgov.org/data/codebook.pdf#page=4) se pouhé
 
 Při sestavení vlády rozhodují volební výsledky, rozdíly v programu, vzájemná důvěra, předchozí spolupráce a ústavní podmínky. Pro délku konzultací je důležitý efektivní počet parlamentních stran, tedy převrácená hodnota součtu čtverců jejich podílů na křeslech, a těsný souboj o vedení. Při jednání o rozpočtu může část opozice tolerovat jednotlivý návrh bez účasti ve vládě. Vzory představují [negativní parlamentarismus v Dánsku](https://www.ft.dk/-/media/sites/ft/pdf/publikationer/folketinget_the-danish-parliament-at-christiansborg_oktober_2025.pdf#page=5) a [dohody o podpoře na Novém Zélandu](https://gg.govt.nz/publications/institute-policy-studies-seminar). Národní zvyklosti a výjimky pro jednotlivé druhy rozpočtových zákonů zastupuje obecné pravidlo o typu hlasování.
 
+## Zkrácení mandátu sněmovny
+
+Kabinet může zvažovat předčasné volby při růstu podpory. Návrh kabinetu a rozhodnutí hlavy státu mají odlišné podmínky. Vycházejí například z [irské ústavy, čl. 13.2](https://www.irishstatutebook.ie/eli/cons/en/html) a [britské praxe před rokem 2011](https://publications.parliament.uk/pa/cm201011/cmbills/064/en/2011064en.pdf#page=2). Ve Španělsku je podle [čl. 115](https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229&p=20260520&tn=0) obvyklý nejkratší odstup rok a podle [čl. 42 volebního zákona](https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672&p=20240802&tn=1) následují volby 54. den. Na Islandu se používá nejzazší [ústavní lhůta 45 dnů](https://www.government.is/library/01-Ministries/Prime-Ministrers-Office/constitution_of_iceland.pdf#page=4). Žádná pozdější historická změna se těmito údaji automaticky nespouští.
+
+Sněmovna může mít ještě vlastní cestu. Hra při hlasování rozlišuje tyto případy.
+
+| Výchozí pravidlo | Požadavek na zkrácení mandátu |
+| --- | --- |
+| [Rakousko, čl. 29 odst. 2](https://ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Anlage=&Artikel=29&FassungVom=1998-01-30&Gesetzesnummer=10000138&Paragraf=&Uebergangsrecht=) a [čl. 31](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Artikel=31&Gesetzesnummer=10000138) | Většina odevzdaných hlasů za účasti alespoň třetiny poslanců |
+| [Maďarsko, čl. 24 a 28](https://static.valasztas.hu/ujweb/alk_en.htm) | Většina přítomných za účasti nadpoloviční většiny poslanců |
+| [Chorvatsko, čl. 78](https://www.servat.unibe.ch/icl/hr01000_.html) a [Izrael, § 34](https://main.knesset.gov.il/EN/activity/Documents/BasicLawsPDF/BasicLawTheKnesset.pdf#page=12) | Více než polovina všech mandátů |
+| [Litva, čl. 58](https://www.lrs.lt/home/Konstitucija/Constitution.htm) | Alespoň tři pětiny všech mandátů |
+| [Polsko, čl. 98 odst. 3](https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm) | Alespoň dvě třetiny všech mandátů |
+
+Při politické krizi se mohou poslanci na zkrácení mandátu dohodnout i bez nedůvěry vládě. Zisk proti minulému výsledku, soudržnost, riziko nezvolení a postavení ve vládě ovlivňují podporu klubů. Účast, ochota hlasovat, podpora pětiny obsazených míst pro zařazení návrhu a tříměsíční prodleva před dalším pokusem jsou modelová zjednodušení. Dohoda o toleranci kabinetu nepřidává hlasy pro zkrácení mandátu. Po schválení zůstane do voleb omezená správa. Ve zrušeném či prozatímním parlamentu se takové hlasování nekoná.
+
 ## Opoziční smlouvy a podpora při hlasování
 
 Složení kabinetu, závazek kladně hlasovat o důvěře a rozpočtu a závazek nehlasovat pro pád vlády mají rozdílné důsledky. Tolerující strana zůstává v opozici. Na jednotlivých zákonech a rozpočtu musí kabinet teprve získat podporu. Dohoda sama nezajistí souhlas s vojenskou výpravou ani s dodatečnými výdaji na obranu. Hlasování o přítomných rozlišuje člena, který se zdržel, od člena, který opustil sál.

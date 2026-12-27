@@ -121,6 +121,10 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        if (Articles is { EarlyVote: not null } or { Dissolution: DissolutionRule.CabinetAdvice } &&
+            (Executive is not (ExecutiveModel.Parliamentary or ExecutiveModel.Dual) ||
+                Articles.Dissolution == DissolutionRule.Fixed))
+            throw new InvalidDataException($"Invalid early parliamentary election in {id}.");
         if (Articles is { WarChamber: not WarChamber.Assembly } && Representation is not { Upper: > 0 })
             throw new InvalidDataException($"Missing upper chamber for war approval in {id}.");
         Representation?.Validate(id, this);

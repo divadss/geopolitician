@@ -31,6 +31,8 @@ Každá zastoupená připuštěná strana může zkusit sestavit kabinet. Mezi m
 
 Hlasy nezávislých při jmenování nezaručují pozdější podporu rozpočtu. U dohody o vnější podpoře zůstává klub mimo vládu. Při negativním parlamentarismu se zvlášť posuzuje, jestli by se našla nadpoloviční většina **proti** návrhu. Zdržení hlasování nepřidává vládě mandáty. Na konstruktivní vyslovení nedůvěry je vždy třeba většina pro nástupce. Při neúspěšném jednání trvá prozatímní správa. Další pokus může uspět při změně důvěry nebo složení klubů. Předčasné volby vyžadují splnění ústavních podmínek.
 
+Při ohrožení státu může kabinet přizvat další klub. Při výběru se zohlední dostupné mandáty, důvěra, ochota spolupracovat a rozchod v posledních šesti měsících. U každého partnera se počítá délka jeho vlastní nepřetržité účasti v kabinetu. Změny jiné strany mu ji nevynulují.
+
 Srovnání délky jednání, obsazení vlád a délky mandátů popisuje [kontrola vlád](calibration/world-cabinets.md). Časové prodlevy a ochota podpořit další kabinet jsou modelové.
 
 ### Přímo volený předseda vlády
@@ -52,7 +54,7 @@ Při soužití prezidenta a vlády různých stran má kabinet vlastní domácí
 ## Rozhodování a odpovědnost
 
 - Zákon potřebuje většinu v příslušných komorách. Podle ústavy lze návrh vrátit, vyžádat ústavní kontrolu či uplatnit konečné veto. Při novém projednání se počítá nová podpora. Požadavek prosté, třípětinové či dvoutřetinové většiny se ověřuje v každé oprávněné komoře zvlášť. Samostatný federální model hodnotí obě komory jednou. Náboženská rada zasahuje jen při platné pravomoci.
-- Pevné volební období chrání parlament před rozpuštěním. Jinde lze vypsat předčasné volby až po ztrátě důvěry nebo po překonání čekací doby. Konstruktivní nedůvěra vyžaduje současnou volbu nástupce většinou hlasů. Vážná fiskální krize může umožnit dočasné pověření vlády odborníků. Po 180 dnech její reformní pověření vyprší.
+- Pevné volební období chrání parlament před rozpuštěním. Jinde může být podmínkou ztráta důvěry, návrh vlády nebo rozhodnutí hlavy státu po uplynutí ochranné lhůty. Sněmovna může dostat samostatné právo zkrátit vlastní mandát. Hra rozlišuje většinu odevzdaných hlasů, přítomných a všech mandátů včetně neobsazených míst a kontroluje také usnášeníschopnost. Konstruktivní nedůvěra vyžaduje současnou volbu nástupce většinou hlasů. Vážná fiskální krize může umožnit dočasné pověření vlády odborníků. Po 180 dnech její reformní pověření vyprší.
 - Neúspěšný rozpočet omezuje disponibilní výdaje a veřejné investice. Má-li provizorium časový limit, po jeho vypršení se část služeb pozastaví. Schválení financování tyto překážky odstraňuje. Rozpočtová omezení specializovaného federálního kalendáře se nepřičítají podruhé.
 - Při ústavních deliktech lze nejdřív podat návrh, následně hlasovat o obžalobě a poté rozhodnout o odvolání. Rozhoduje skutečná většina, závažnost případu i nezávislost soudů. Změna držitele úřadu během řízení je důvodem k jeho zastavení. Odvolání zachovává parlament i politickou stranu, předání pravomocí je dočasné.
 - U nepřímé volby rozhoduje hlasování parlamentních klubů. Pozice v kabinetu, programy a důvěra ovlivňují podporu kandidujících stran. Při chybějící většině se konají další kola. Nestranický parlament může zvolit nestraníka.
