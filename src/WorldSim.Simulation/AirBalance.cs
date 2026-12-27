@@ -11,7 +11,7 @@ internal static class AirBalance
     internal static AirDistrict? At(DefenseState force, AirContact contact) =>
         AirCampaignCalendar.Underway(contact) ? null : At(force, contact.Region);
 
-    internal static ImmutableArray<AirDistrict>? Review(DefenseState force, StrategicIncidentRecord[] raids, DateOnly date)
+    internal static ImmutableArray<AirDistrict>? Review(DefenseState force, ReadOnlySpan<StrategicIncidentRecord> raids, DateOnly date)
     {
         var id = force.CountryId;
         if (force.AirDistricts == null && raids.Length == 0) return null;
