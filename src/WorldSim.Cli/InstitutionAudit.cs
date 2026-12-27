@@ -20,6 +20,9 @@ internal sealed class InstitutionAudit
     private readonly Dictionary<string, int> interventionMonths = new();
     private readonly Dictionary<string, int> attempts = new();
     private readonly Dictionary<string, int> takeovers = new();
+    private readonly Dictionary<string, int> priorMonths = new();
+    private readonly Dictionary<string, int> priorAttempts = new();
+    private readonly Dictionary<string, int> priorTakeovers = new();
     private readonly Dictionary<string, int> postRevolution = new();
     private readonly Dictionary<string, int> regimeMoves = new();
     private readonly Dictionary<string, int> levelChanges = new();
@@ -124,12 +127,21 @@ internal sealed class InstitutionAudit
             <= 120 => "distant",
             _ => "none"
         };
+        var earlier = active ? memory?.Earlier : memory?.Previous;
+        var cutoff = on.AddYears(-18);
+        var count = prior < cutoff || prior == null ? "zero" : earlier >= cutoff ? "multiple" : "one";
         Increment(interventionMonths, interval);
-        if (active) Increment(attempts, interval);
+        Increment(priorMonths, count);
+        if (active)
+        {
+            Increment(attempts, interval);
+            Increment(priorAttempts, count);
+        }
         if (g.LastCoup == on)
         {
             if (!active) throw new InvalidDataException($"Missing intervention ledger for {c.Id} on {on}");
             Increment(takeovers, interval);
+            Increment(priorTakeovers, count);
         }
         if (g.Suspended) Increment(exposures, "suspended");
         if (g.Democracy && !g.Suspended) Increment(exposures, "democracy");
@@ -194,6 +206,7 @@ internal sealed class InstitutionAudit
             cabinetYear = ledger.Report(),
             exposures,
             interventions = new { months = interventionMonths, attempts, transfers = takeovers },
+            priorAttempts = new { months = priorMonths, attempts = priorAttempts, transfers = priorTakeovers },
             transitions = regimeMoves,
             recurring = levelChanges.Where(kv => kv.Value >= 3).ToDictionary(),
             terms = new

@@ -53,6 +53,29 @@ class RegimeAudit(unittest.TestCase):
         self.assertNotIn("2000", generated)
         self.assertEqual({"successful": 1}, measured)
 
+    def test_history_includes_the_whole_network_window_and_not_unrelated_predecessors(self):
+        heading = "date,year,country,outcome\n"
+        self.file.write_text(heading + "1982-03-24,1982,Bangladesh,successful\n"
+                             "1981-12-31,1981,Ghana,successful\n"
+                             "1986-01-13,1986,Yemen People's Republic; S. Yemen,successful\n", encoding="utf-8")
+        generated, measured = audit.coups(self.file)
+        self.assertIn('"BGD" => (new(1982, 3, 24), new(new(1982, 3, 24)))', generated)
+        self.assertNotIn('"YEM"', generated)
+        self.assertNotIn('"GHA"', generated)
+        self.assertFalse(measured)
+        self.file.write_text(heading + "1986-01-13,1986,unknown,failed\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Unknown country"):
+            audit.coups(self.file)
+
+    def test_repeated_attempts_share_the_same_exposure_and_leave_it_individually(self):
+        month = 2000 * 12
+        events = {"AAA": {month - 216: [True], month - 213: [False], month + 5: [False, True]}}
+        counts = audit.recurrence(events, {"AAA": {1999}}, 2000, 2000, by_count=True)
+        self.assertEqual({"multiple": 7, "one": 3, "zero": 2}, counts["months"])
+        self.assertEqual({"zero": 2}, counts["attempts"])
+        self.assertEqual({"zero": 1}, counts["transfers"])
+        audit.check_recurrence(counts, (12, 2, 1), audit.PRIOR_ATTEMPTS)
+
     def test_coup_dates_must_be_unique_and_not_cross_the_cutoff(self):
         heading = "date,year,country,outcome\n"
         self.file.write_text(heading + "2000-01-01,1999,Qatar,successful\n", encoding="utf-8")

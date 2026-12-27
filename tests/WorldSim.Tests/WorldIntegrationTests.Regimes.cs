@@ -78,9 +78,20 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(loaded, ElectionCalendar.Restore(loaded, def, date, null));
         Assert.Same(loaded, ElectionCalendar.Advance(loaded, def, date, ImmutableArray.CreateBuilder<WorldEvent>()));
         Assert.False(ReviewOrder(vulnerable, new(Army: false), victory).Institutions!.Government!.Military);
-        var rival = WithOrder(result, g with { Cooldown = 0, Reviewed = original.Reviewed, OfficerAmbition = 94, ArmyLoyalty = 12 });
-        Assert.Contains(ReviewOrder(rival, new(), victory).Institutions!.Government!.History,
+        // A replay of this review must not credit a separate takeover.
+        var replay = WithOrder(loaded, g with { Cooldown = 0, Reviewed = original.Reviewed });
+        Assert.DoesNotContain(ReviewOrder(replay, new(), victory).Institutions!.Government!.History,
             h => h.Reason == "Rival officers seized power");
+        var next = date.AddMonths(1);
+        var challenge = Enumerable.Range(1, 200000).First(seed =>
+            RandomEventCalendar.Sample(seed, next, "constitution/putsch", host.Id) < .002 &&
+            RandomEventCalendar.Sample(seed, next, "constitution/garrison", host.Id) < .035);
+        Assert.True(g.Cooldown > 1);
+        var rival = WithOrder(loaded, loaded.Institutions!.Government! with { OfficerAmbition = 94, ArmyLoyalty = 12 });
+        var second = ReviewOrder(rival, new(), challenge).Institutions!.Government!;
+        Assert.Contains(second.History, h => h.Date == next && h.Reason == "Rival officers seized power");
+        Assert.Equal(next, second.LastCoup);
+        Assert.Equal(date, second.InterventionAttempts?.Previous);
     }
 
     [Fact]
@@ -239,7 +250,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(new DateOnly(1999, 4, 9), CoupHistory.Opening("NER").Takeover);
         Assert.Equal(new DateOnly(1996, 1, 27), CoupHistory.Opening("NER").Attempts?.Previous);
         Assert.Null(CoupHistory.Opening("USA").Attempts);
-        Assert.Null(CoupHistory.Opening("BGD").Takeover);
+        Assert.Equal(new DateOnly(1982, 3, 24), CoupHistory.Opening("BGD").Takeover);
+        Assert.Equal(new DateOnly(1987, 5, 14), CoupHistory.Opening("FJI").Takeover);
+        Assert.Null(CoupHistory.Opening("GHA").Takeover);
+        Assert.Null(CoupHistory.Opening("YEM").Attempts);
         var prior = RegimeCountry("QAT").Institutions!.Government!;
         Assert.Equal(new DateOnly(1995, 6, 27), prior.LastCoup);
         Assert.Equal(new DateOnly(1996, 2, 20), prior.InterventionAttempts?.Latest);
@@ -250,7 +264,7 @@ public sealed partial class WorldIntegrationTests
             if (takeover.HasValue) Assert.True(takeover <= attempts?.Latest);
             if (attempts is { } history)
             {
-                Assert.InRange(history.Latest.Year, 1990, 1999);
+                Assert.InRange(history.Latest.Year, 1982, 1999);
                 if (history.Previous is { } previous) Assert.True(previous < history.Latest);
                 if (history.Earlier is { } earlier) Assert.True(earlier < history.Previous);
             }

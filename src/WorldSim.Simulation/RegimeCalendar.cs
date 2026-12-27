@@ -522,7 +522,7 @@ internal static partial class RegimeCalendar
                 CandidateMonths = 0,
                 Programme = null,
                 ReformMonths = 0,
-                Cooldown = 10,
+                Cooldown = MilitaryIntervention.AfterTransfer,
                 PartyTerms = 0,
                 GoverningParty = null,
                 Presidency = null,
@@ -738,7 +738,7 @@ internal static partial class RegimeCalendar
 
         private void Intervention()
         {
-            if (g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
+            if (MilitaryIntervention.Blocked(g, date) || g.Authority is Collapse or Occupation) return;
             var internalVictory = MilitaryIntervention.CoerciveSuccession(power.Contest) &&
                 country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
             var priorRisk = MilitaryIntervention.Networks(g.InterventionAttempts, date);
@@ -753,7 +753,7 @@ internal static partial class RegimeCalendar
                 g = g with { InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
                 if (defeated)
                 {
-                    g = g with { Cooldown = 6, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
+                    g = g with { Cooldown = MilitaryIntervention.AfterDefeat, SecurityLoyalty = Clamp(g.SecurityLoyalty + 12) };
                     Shift(-2, -3, -2);
                     Record(SecurityIntervention.Defeat, "failed_coup");
                     return;
@@ -771,7 +771,7 @@ internal static partial class RegimeCalendar
             var cohesion = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers")?.Cohesion ?? 50;
             var access = MilitaryIntervention.Access(def, input, date);
             var success = MilitaryIntervention.Success(g, input, strain, parameters.CoupSuccess, cohesion, access);
-            g = g with { Cooldown = 6, InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
+            g = g with { Cooldown = MilitaryIntervention.AfterDefeat, InterventionAttempts = MilitaryIntervention.Include(g.InterventionAttempts, date) };
             if (!internalVictory && Draw("garrison") >= success)
             {
                 g = g with { ArmyLoyalty = Clamp(g.ArmyLoyalty + 12), OfficerAmbition = Clamp(g.OfficerAmbition - 10) };
