@@ -7,6 +7,47 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("IRQ", "IQ-WA", "IQ-BG", "IQ-BA")]
+    [InlineData("IND", "IN-HR", "IN-PB", "IN-RJ")]
+    public void StagingAreasShareTheTransportOfTheDayBeforeAWar(string id, string home, string first, string second)
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var state = world.Security! with { Disputes = [] };
+        var source = state.Defense.Single(d => d.CountryId == id);
+        var force = source with
+        {
+            ActivePersonnel = 8000,
+            ApprovedMonthlyBudget = 500,
+            Deployment = null,
+            DeploymentSupply = null,
+            Composition = ArmyFormations.Apply(source.Composition!,
+                [new("motor", home, MilitaryBranch.Land, 360, Mobility: GroundMobility.Mechanized)], date)
+        };
+        var network = new FormationNetwork([new(home, first), new(home, second)]);
+        var planner = new FormationDeployments(Scenario, network);
+        var day = new MovementDay(Scenario, state, world.Countries.ToDictionary(c => c.Id), date, null, null);
+        var order = new StagingOrder("opponent", first, false) { Additional = [second] };
+        var policy = Scenario.Security!.Defense.Single(d => d.CountryId == id).Logistics!;
+        var funded = DeploymentLogistics.FundedCapacity(force, policy, date, double.PositiveInfinity);
+        ArmyFormation[] Stage(double ceiling)
+        {
+            var limited = policy with { DailyCostMillionsPerThousand = policy.DailyCostMillionsPerThousand * funded / ceiling };
+            Assert.Equal((int)ceiling, DeploymentLogistics.MovementLimit(force, limited, date));
+            var after = planner.Advance(force, state, [], true, date, ImmutableArray.CreateBuilder<WorldEvent>(), day, limited, order);
+            var groups = ArmyFormations.For(after.Composition!);
+            Assert.Equal(360, groups.Sum(g => g.Personnel));
+            Assert.True(DeploymentLogistics.Dispatched(groups, date) <= (int)ceiling);
+            return [.. groups.Where(FormationDeployments.Staged)];
+        }
+        Assert.Empty(Stage(1.25));
+        Assert.Collection(Stage(150.25),
+            g => Assert.Equal((first, 90), (g.Mission!.RegionId, g.Personnel)),
+            g => Assert.Equal((second, 10), (g.Mission!.RegionId, g.Personnel)));
+        Assert.Collection(Stage(300.25), g => Assert.Equal(90, g.Personnel), g => Assert.Equal(67, g.Personnel));
+    }
+
     [Fact]
     public void CampaignStagingMovesRealTroopsOnlyInsideHomeAndRecallsThemAfterDeescalation()
     {

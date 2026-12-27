@@ -74,14 +74,17 @@ internal sealed partial class FormationDeployments
         g.Mission is { Lift: null } m && m.BattleId.StartsWith("staging/", StringComparison.Ordinal);
 
     private bool Assemble(DefenseState force, StagingOrder order, ImmutableArray<ArmyFormation>.Builder groups,
-        HashSet<string> accessible, MovementDay day, DeploymentLogisticsPolicy policy,
+        HashSet<string> accessible, MovementDay day, DeploymentLogisticsPolicy policy, int movement,
         Func<ArmyFormation, string, FormationRoute, MarchPurpose, ArmyFormation> schedule)
     {
         if (!accessible.Contains(order.Region) || groups.Any(g => Staged(g) && g.Mission!.RegionId == order.Region &&
             (g.Movement != null || day.Date.DayNumber % 14 != 0)) || force.Governance?.CanAuthorize == false ||
             !DeploymentLogistics.CanDeploy(force, order.Region, day.Date)) return false;
-        var room = DeploymentLogistics.FundedCapacity(force, policy, day.Date) -
-            groups.Where(DeploymentLogistics.IsAway).Sum(g => (double)g.Personnel);
+        // Even before hostilities, all assembly areas use the same day's
+        // transport. Supplies for existing deployments are already spoken for.
+        var slots = movement - DeploymentLogistics.Dispatched(groups, day.Date);
+        if (slots < 1) return false;
+        var room = DeploymentLogistics.Remaining(force, policy, day.Date, groups, [], 1).People();
         var stock = groups.Where(Staged).Sum(g => g.Personnel);
         var age = force.Assembly == null ? 0 : day.Date.DayNumber - force.Assembly.Since.DayNumber;
         var limit = (int)Math.Min(Math.Min(room, policy.DailyTransportCapacity * .35 / (1 + order.Additional.Length)),
@@ -97,8 +100,9 @@ internal sealed partial class FormationDeployments
             !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && !(g.RestUntil > day.Date))
             .OrderBy(g => routes.Distance(g.Home, order.Region)).ThenBy(g => g.Id, StringComparer.Ordinal))
         {
-            if (find(g) is not { Days: > 0 } path || path.Days > DateOnly.MaxValue.DayNumber - day.Date.DayNumber) continue;
-            var count = Math.Min(limit, g.Personnel / 4);
+            var load = DeploymentLogistics.Load(g);
+            var count = Math.Min(Math.Min(limit, g.Personnel / 4), (int)Math.Floor((slots + 1e-7) / load));
+            if (count < 1 || find(g) is not { Days: > 0 } path || path.Days > DateOnly.MaxValue.DayNumber - day.Date.DayNumber) continue;
             var attached = groups.Where(x => x.DetachmentOf == g.Id).Sum(x => x.Personnel);
             count = Math.Min(count, g.Personnel - (g.Personnel + attached + 3) / 4);
             if (count < 1) continue;

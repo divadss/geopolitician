@@ -474,7 +474,8 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 }
             if (staging != null && policy != null && fronts.Length == 0 && budget > 0)
                 foreach (var site in staging.Additional.Prepend(staging.Region))
-                    changed |= Assemble(force, staging with { Region = site }, groups, accessible, traffic, policy, Schedule);
+                    changed |= Assemble(force, staging with { Region = site }, groups, accessible, traffic, policy,
+                        GroundLimit(policy), Schedule);
             if (voyage && moving == 0 && budget > 0)
             {
                 var ready = groups.Where(g => g.Branch == MilitaryBranch.Navy && g.RegionId == g.Home &&
