@@ -51,7 +51,16 @@ public sealed record FieldPosition(FieldPoint Point, int First, ImmutableArray<i
     public int Number { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FieldPoint? Previous { get; init; }
-    [JsonIgnore] public int Forward => Strength.Sum();
+    [JsonIgnore]
+    public int Forward
+    {
+        get
+        {
+            var total = 0;
+            foreach (var n in Strength) total = checked(total + n);
+            return total;
+        }
+    }
     [JsonIgnore] public int Present => Forward + Support + Forming + Reserve;
 
     public int InContact(ImmutableArray<ContactSector> sectors)

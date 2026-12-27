@@ -50,15 +50,17 @@ internal sealed partial class FieldOperations
 
     internal static int[] Distribute(int troops, int count, int focus, int secondary, double concentration)
     {
-        var weights = Enumerable.Range(0, count).Select(i =>
-            1 + (i == focus ? concentration : i == secondary ? .6 * concentration : 0)).ToArray();
-        var total = weights.Sum();
+        double Weight(int i) => 1 + (i == focus ? concentration : i == secondary ? .6 * concentration : 0);
+        // Preserve the summation order at rounding boundaries without keeping
+        // a second array for every force on every day.
+        var total = 0d;
+        for (int i = 0; i < count; i++) total += Weight(i);
         double cumulative = 0;
         var previous = 0;
         var result = new int[count];
         for (int i = 0; i < count; i++)
         {
-            cumulative += weights[i];
+            cumulative += Weight(i);
             var end = i == count - 1 ? troops : (int)Math.Round(troops * cumulative / total);
             result[i] = end - previous;
             previous = end;
@@ -76,32 +78,40 @@ internal sealed partial class FieldOperations
     // Holding ground does not imply firing all day. Away from the main
     // effort, thin screens and poor visibility make contact intermittent.
     // An existing clash is more likely to persist than a fresh one to start.
-    internal static bool InContact(ContactSector prior, int left, int right, double km, double tempo,
-        double weather, double rough, bool main, double draw)
+    internal static double ContactChance(ContactSector prior, int left, int right, double km, double tempo,
+        double weather, double rough, bool main)
     {
-        if (left <= 0 || right <= 0 || tempo <= 0) return false;
-        if (main || prior.PocketA > 0 || prior.PocketB > 0) return true;
+        if (left <= 0 || right <= 0 || tempo <= 0) return 0;
+        if (main || prior.PocketA > 0 || prior.PocketB > 0) return 1;
         var density = Unit(Math.Min(left, right) / Math.Max(1, 65 * km));
         var continuity = prior.Hours > 0 ? .12 : 0;
         var chance = .18 + .49 * tempo + .24 * density + continuity + .08 * Math.Abs(prior.Momentum) -
             .12 * rough - .1 * (1 - weather);
-        return draw < Math.Clamp(chance, .05, .97);
+        return Math.Clamp(chance, .05, .97);
     }
 
     // Hours and intensity are distinct. Daily losses include a small persistent
     // component during contact, with an additional risk for prolonged fighting.
-    internal static double ContactRisk(FieldFront line, ConflictSide side, int[]? assigned = null)
+    internal static double ContactRisk(FieldFront line, ConflictSide side, ReadOnlySpan<int> assigned = default)
     {
         var forces = line.Side(side);
         var risk = 0d;
         var allocated = 0;
         // A quiet stretch reduces total exposure. It must not increase the
         // intensity of every other sector through the normalizing average.
-        var mean = Math.Max(.001, line.Sectors.Sum(x => x.Intensity) / Math.Max(1, line.Sectors.Count(x => x.Hours > 0)));
-        foreach (var (index, sector) in line.Sectors.Index())
+        var intensity = 0d;
+        var active = 0;
+        foreach (var sector in line.Sectors)
         {
+            intensity += sector.Intensity;
+            if (sector.Hours > 0) active++;
+        }
+        var mean = Math.Max(.001, intensity / Math.Max(1, active));
+        for (int index = 0; index < line.Sectors.Length; index++)
+        {
+            var sector = line.Sectors[index];
             var total = side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
-            var people = assigned?[index] ?? total;
+            var people = assigned.IsEmpty ? total : assigned[index];
             allocated += people;
             if (sector.Hours == 0 || people == 0) continue;
             var pace = Math.Clamp(line.Intensity * sector.Intensity / mean, 0, 1);
@@ -111,6 +121,6 @@ internal sealed partial class FieldOperations
                 Math.Clamp(.8 + .2 * density, .8, 1.5) * (retreat ? 1.22 : 1);
         }
         if (allocated > 0) return risk / allocated;
-        return assigned == null ? line.Intensity : 0;
+        return assigned.IsEmpty ? line.Intensity : 0;
     }
 }

@@ -23,17 +23,30 @@ internal sealed partial class ConflictRecoveryCalendar
         var force = line.Side(member.Side);
         if (line.Unopposed || line.LimitedTheatre || force.Engaged == 0 || force.Committed == 0 ||
             member.DeployedPersonnel is not > 0) return 0;
-        var posted = FieldOperations.Posted(line, member);
-        var engaged = posted?.Sum() ?? force.Engaged;
+        var whole = WholeLineCollapses(force);
+        var first = 0;
+        if (!whole)
+        {
+            // Most days have no surrender. Check the pocket clock before
+            // looking up the units assigned to this partner's sectors.
+            while (first < line.Sectors.Length && !Collapsing(force, member.Side, line.Sectors[first])) first++;
+            if (first == line.Sectors.Length) return 0;
+        }
+        Span<int> sectors = line.Sectors.Length <= 64 ? stackalloc int[line.Sectors.Length] : new int[line.Sectors.Length];
+        var posted = FieldOperations.Posted(line, member, sectors);
+        var engaged = posted ?? force.Engaged;
         // A whole-front isolation is also recorded by legacy saves without
         // any sector headcounts. Use that ledger directly for a total collapse.
         var trapped = engaged;
-        if (!WholeLineCollapses(force))
+        if (!whole)
         {
             trapped = 0;
-            foreach (var (index, sector) in line.Sectors.Index())
+            for (var index = first; index < line.Sectors.Length; index++)
+            {
+                var sector = line.Sectors[index];
                 if (Collapsing(force, member.Side, sector))
-                    trapped += posted?[index] ?? (member.Side == ConflictSide.A ? sector.EngagedA : sector.EngagedB);
+                    trapped += posted != null ? sectors[index] : member.Side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
+            }
         }
         var share = posted == null ? Math.Min(1, member.DeployedPersonnel.Value / (double)force.Committed) : 1;
         var collapse = Math.Clamp(.25 + .45 * force.Stress + .20 * (1 - force.Ammunition) -

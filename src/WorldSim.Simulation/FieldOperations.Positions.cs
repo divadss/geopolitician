@@ -7,21 +7,25 @@ internal sealed partial class FieldOperations
 {
     // A coalition partner can be holding a quiet sector while another is
     // fighting. For older saves without a complete roster use the old share.
-    internal static int[]? Posted(FieldFront line, BattleParticipation member)
+    internal static int? Posted(FieldFront line, BattleParticipation member, Span<int> sectors)
     {
         if (member.ActorName != null || line.Side(member.Side).Report is not { } report) return null;
-        int[]? result = null;
+        sectors.Clear();
         var present = 0;
+        var engaged = 0;
         foreach (var unit in report.Units)
         {
             if (unit.Country != member.CountryId || unit.Present <= 0) continue;
             if (unit.Position is not { } position) return null;
-            result ??= new int[line.Sectors.Length];
             present += unit.Present;
             for (int i = 0; i < position.Strength.Length; i++)
-                result[position.First + i] += position.Strength[i];
+            {
+                var count = position.Strength[i];
+                sectors[position.First + i] += count;
+                engaged += count;
+            }
         }
-        return member.DeployedPersonnel is { } count && present != count ? null : result;
+        return present == 0 || member.DeployedPersonnel is { } expected && present != expected ? null : engaged;
     }
 
     // Carry only the strain of people who can still be in this formation.
@@ -46,12 +50,26 @@ internal sealed partial class FieldOperations
         internal readonly double Strain = RetainedStrain(last, people, arrived);
     }
 
+    private const int SmallRoster = 8;
+
     // The equipment ledger is keyed by country and formation. Coalesce any
     // split contributions to that key before attaching gear or reusing an
     // earlier position. Reinforcements still in transit stay separate.
     private static ImmutableArray<UnitArrival> Consolidate(ImmutableArray<UnitArrival> rows)
     {
-        if (rows.Length < 2) return rows;
+        static bool HasSplit(ImmutableArray<UnitArrival> rows)
+        {
+            for (int i = 1; i < rows.Length; i++)
+            {
+                var row = rows[i];
+                if (row.Present <= 0) continue;
+                for (int j = 0; j < i; j++)
+                    if (rows[j].Present > 0 && rows[j].Formation == row.Formation && rows[j].Country == row.Country)
+                        return true;
+            }
+            return false;
+        }
+        if (rows.Length <= SmallRoster && !HasSplit(rows)) return rows;
         var seen = new Dictionary<(string, string), int>(rows.Length);
         ImmutableArray<UnitArrival>.Builder? result = null;
         for (var i = 0; i < rows.Length; i++)
@@ -90,7 +108,20 @@ internal sealed partial class FieldOperations
         if (force.Committed == 0)
             return number == 0 ? force : force with { Report = report with { LastUnitNumber = number } };
         var prior = previous != null && previous.On.DayNumber + 1 == date.DayNumber ? previous.Side(side).Report : null;
-        var old = prior?.Units.Where(u => u.Position != null).ToDictionary(u => (u.Country, u.Formation), u => u.Position);
+        var previousUnits = prior?.Units ?? [];
+        // Most reports have only a handful of units. Avoid building a hash
+        // table on every small front, but keep long coalition rosters linear.
+        var old = previousUnits.Length > SmallRoster ? new Dictionary<(string, string), FieldPosition>(previousUnits.Length) : null;
+        if (old != null)
+            foreach (var u in previousUnits)
+                if (u.Position != null) old[(u.Country, u.Formation)] = u.Position;
+        FieldPosition? PreviousPosition(UnitArrival unit)
+        {
+            if (old != null) return old.GetValueOrDefault((unit.Country, unit.Formation));
+            foreach (var u in previousUnits)
+                if (u.Country == unit.Country && u.Formation == unit.Formation && u.Position != null) return u.Position;
+            return null;
+        }
         var roster = Consolidate(report.Units);
         var postings = new List<Posting>(roster.Length + 1);
         var remaining = force.Committed;
@@ -100,7 +131,7 @@ internal sealed partial class FieldOperations
         {
             var unit = roster[i];
             if (unit.Present <= 0) continue;
-            var last = old?.GetValueOrDefault((unit.Country, unit.Formation));
+            var last = PreviousPosition(unit);
             integrating += unit.Integrating;
             var total = (int)(.32 * integrating);
             postings.Add(new(i, unit.Present, last, unit.Readiness ?? 0, unit.Arrived) { Forming = total - forming });
@@ -174,7 +205,12 @@ internal sealed partial class FieldOperations
         FieldPosition? unassigned = null;
         var lane = 0;
         var used = 0;
-        var reserves = postings.Count(p => p.Forward == 0 && p.Last == null);
+        var reserves = 0;
+        foreach (var p in postings)
+            if (p.Forward == 0 && p.Last == null) reserves++;
+        // Reuse temporary slots across formations. Only the occupied interval
+        // of a unit is copied to the durable, immutable daily report.
+        Span<int> strength = sectors.Length <= 64 ? stackalloc int[sectors.Length] : new int[sectors.Length];
         var placed = 0;
         foreach (var posting in postings)
         {
@@ -185,14 +221,14 @@ internal sealed partial class FieldOperations
             var first = -1;
             var hours = 0d;
             var quiet = 0;
-            var strength = ImmutableArray.CreateBuilder<int>();
+            var length = 0;
             while (left > 0)
             {
                 var sector = sectors[lane];
                 var total = side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
                 var take = Math.Min(left, total - used);
                 if (take > 0 && first < 0) first = lane;
-                if (first >= 0) strength.Add(take);
+                if (first >= 0) strength[length++] = take;
                 // Use the centre of one actual soldier's slot. Exactly
                 // half-way can coincide with the edge of an empty sector.
                 var median = left - posting.Forward / 2;
@@ -219,7 +255,7 @@ internal sealed partial class FieldOperations
             var rest = (posting.People - posting.Forward + .5 * quiet) / posting.People;
             var strain = Unit(posting.Strain + .005 * hours / posting.People - (.012 + .04 * force.Delivery) * rest);
             var point = new FieldPoint(centre, side == ConflictSide.A ? depth : 1 - depth);
-            var position = new FieldPosition(point, first < 0 ? index : first, strength.DrainToImmutable(),
+            var position = new FieldPosition(point, first < 0 ? index : first, ImmutableArray.Create(strength[..length]),
                 posting.Support, posting.Forming, posting.Available - posting.Forward, Math.Round(strain, 4))
             {
                 Number = posting.Index < 0 ? 0 : posting.Last is { Number: > 0 } known ? known.Number : ++number,

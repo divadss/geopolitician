@@ -804,6 +804,10 @@ internal sealed partial class FieldOperations
         var breach = false;
         var siege = false;
         var empty = 0;
+        var start = 0;
+        var end = axes > 1 ? 0 : count;
+        var axisTempo = 1d;
+        var axisBalance = 0d;
         for (int i = 0; i < count; i++)
         {
             var s = prior?.Sectors[i] ?? initial;
@@ -815,6 +819,41 @@ internal sealed partial class FieldOperations
                 lanes.Add(new(s.A, s.B, s.WorksA, s.WorksB) { Momentum = Math.Round(.55 * s.Momentum, 4) });
                 continue;
             }
+            // A contiguous axis has the same timetable and balance in every
+            // sector. Count all troops once, including those on quiet watch.
+            if (i >= end)
+            {
+                var axis = i * axes / count;
+                start = (axis * count + axes - 1) / axes;
+                end = ((axis + 1) * count + axes - 1) / axes;
+                axisTempo = .65 + .7 * Draw(battle.Id, week, $"tempo-{axis}");
+                double strengthA = 1, strengthB = 1;
+                for (int j = start; j < end; j++)
+                {
+                    strengthA += left[j];
+                    strengthB += right[j];
+                }
+                var ratio = strengthA / strengthB;
+                axisBalance = Math.Clamp(7 * Math.Log(ratio), -12, 12) + 18 * (Draw(battle.Id, week, $"axis-{axis}") - .5);
+            }
+            var both = left[i] > 0 && right[i] > 0;
+            var chance = ContactChance(s, left[i], right[i], width / count, axisTempo * intensity, weather, rough,
+                limited || i == focus || multiAxis && i == second);
+            var contact = chance == 1 || chance > 0 && Draw(battle.Id, date, $"patrol-{i}") < chance;
+            double BuildWorks(FieldForce force, int people) => people == 0 ? 0 :
+                (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
+            if (both && !contact)
+            {
+                // Preserve both held edges, including any disputed strip.
+                // Running Shift with zero movement would still resize it.
+                lanes.Add(new(s.A, s.B, Unit(s.WorksA + BuildWorks(a, left[i])), Unit(s.WorksB + BuildWorks(b, right[i])))
+                {
+                    EngagedA = left[i],
+                    EngagedB = right[i],
+                    Momentum = Math.Round(.55 * s.Momentum, 4)
+                });
+                continue;
+            }
             var centre = (1 + s.A - s.B) / 2;
             var district = .35 + .30 * Draw(region.Id, scenario.Start, $"district-{i}");
             var town = Math.Abs(centre - district) < .19;
@@ -824,22 +863,8 @@ internal sealed partial class FieldOperations
             if (opposed && !limited)
                 resistance += TheatreEngineering.Obstruction(engineering, signal >= 0,
                     Math.Abs(centre - obstacle) < .08);
-            var axis = i * axes / count;
-            var start = (axis * count + axes - 1) / axes;
-            var end = ((axis + 1) * count + axes - 1) / axes;
-            var axisTempo = axes == 1 ? 1 : .65 + .7 * Draw(battle.Id, week, $"tempo-{axis}");
             var local = signal + (counterPush ? (homeA ? 9 : -9) : 0) + (Draw(battle.Id, week, $"sector-{i}") - .5) * 24;
-            if (axes > 1)
-            {
-                double strengthA = 1, strengthB = 1;
-                for (int j = start; j < end; j++)
-                {
-                    strengthA += left[j];
-                    strengthB += right[j];
-                }
-                var ratio = strengthA / strengthB;
-                local += Math.Clamp(7 * Math.Log(ratio), -12, 12) + 18 * (Draw(battle.Id, week, $"axis-{axis}") - .5);
-            }
+            local += axisBalance;
             if (opposed)
             {
                 local += multiAxis ? i == focus ? .65 * concentration : i == second ? .35 * concentration :
@@ -873,28 +898,11 @@ internal sealed partial class FieldOperations
             if (pressure > 0 && left[i] == 0 || pressure < 0 && right[i] == 0) pressure = 0;
             var attacker = pressure > 0 ? a : b;
             var defender = pressure > 0 ? b : a;
-            var both = left[i] > 0 && right[i] > 0;
-            var contact = InContact(s, left[i], right[i], width / count, axisTempo * intensity, weather, rough,
-                limited || i == focus || multiAxis && i == second, Draw(battle.Id, date, $"patrol-{i}"));
-            double BuildWorks(FieldForce force, int people) => people == 0 ? 0 :
-                (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
-            if (both && !contact)
-            {
-                // Preserve both held edges, including any disputed strip.
-                // Running Shift with zero movement would still resize it.
-                lanes.Add(new(s.A, s.B, Unit(s.WorksA + BuildWorks(a, left[i])), Unit(s.WorksB + BuildWorks(b, right[i])))
-                {
-                    EngagedA = left[i],
-                    EngagedB = right[i],
-                    Momentum = Math.Round(.55 * s.Momentum, 4)
-                });
-                continue;
-            }
             var broken = contact && Math.Abs(pressure) > 24 && (works < .2 || defender.Isolation > 6);
             breach |= broken && (pressure > 0 ? s.A < 1 : s.B < 1);
             siege |= town && urban > .55 && both && (works > .35 || defender.Isolation >= 5);
             var densityFactor = Math.Min(2, (left[i] + right[i]) * count / Math.Max(1d, a.Engaged + b.Engaged));
-            var random = Draw(battle.Id, date, $"contact-{i}");
+            var random = contact ? Draw(battle.Id, date, $"contact-{i}") : 0;
             var sectorIntensity = !contact ? 0 : Unit(axisTempo * intensity * (.55 + .3 * densityFactor + .3 * random) +
                 (broken ? .09 : 0));
             var hours = both && sectorIntensity > 0 ? (int)Math.Ceiling(2 + 12 * sectorIntensity + 6 * random) : 0;

@@ -41,12 +41,22 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var other = member.Side == ConflictSide.A ? front.Right : front.Left;
         if (other.Engaged == 0 || self.Engaged == 0 || front.Intensity <= 0 ||
             front.Sectors.IsEmpty || self.Committed <= 0) return 0;
-        var indirectOnly = front.Sectors.All(s => s.Hours == 0);
+        var hours = 0;
+        var works = 0d;
+        var momentum = 0d;
+        foreach (var s in front.Sectors)
+        {
+            hours += s.Hours;
+            works += member.Side == ConflictSide.A ? s.WorksA : s.WorksB;
+            momentum += member.Side == ConflictSide.A ? s.Momentum : -s.Momentum;
+        }
+        works /= front.Sectors.Length;
+        var indirectOnly = hours == 0;
         if (indirectOnly && (front.LimitedTheatre || other.Guns <= 0 || other.Ammunition < .25 ||
             other.Rest > 0 || other.Posture is not ("Prepared offensive" or "Push forward" or "Offensive preparation"))) return 0;
         var atRisk = self.Engaged * Math.Min(1, (member.DeployedPersonnel ?? self.Committed) / (double)self.Committed);
-        var posted = FieldOperations.Posted(front, member);
-        var works = front.Sectors.Average(s => member.Side == ConflictSide.A ? s.WorksA : s.WorksB);
+        Span<int> sectors = front.Sectors.Length <= 64 ? stackalloc int[front.Sectors.Length] : new int[front.Sectors.Length];
+        var posted = FieldOperations.Posted(front, member, sectors);
         var opposition = Math.Clamp(Math.Sqrt(other.Engaged / (double)self.Engaged), .25, 2);
         var exposure = (.75 + .35 * other.Equipment + .3 * other.Air + .2 * other.Sea + .2 * other.Recon) *
             (1 + self.Fatigue * .45 + self.Stress * .3) * (1 - .5 * works) * (1 - .25 * self.Experience);
@@ -63,7 +73,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             _ => 1
         };
         var risk = front.LimitedTheatre ? front.Intensity * front.Intensity :
-            FieldOperations.ContactRisk(front, member.Side, posted) * (self.Rest > 0 ? .65 : posture);
+            FieldOperations.ContactRisk(front, member.Side, posted == null ? default : sectors) * (self.Rest > 0 ? .65 : posture);
         // The sustained-contact coefficient is calibrated separately from short
         // incidents and microstates. Scale smoothly with the smaller force.
         var scale = front.LimitedTheatre ? 0 : Math.Clamp((Math.Min(self.Engaged, other.Engaged) - 1000) / 9000d, 0, 1);
@@ -76,13 +86,12 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var increment = .003 * sustained * (.82 + .18 * density * Math.Clamp(front.Intensity, 0, 1));
         // Indirect fire can still reach reserves, while direct losses depend
         // on this contingent's own assignments and their hours of contact.
-        var daily = (posted?.Sum() ?? atRisk) * (.003 + (.0018 + increment) * scale) * opposition * risk * exposure;
+        var daily = (posted ?? atRisk) * (.003 + (.0018 + increment) * scale) * opposition * risk * exposure;
         if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
         var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) *
             (other.Report is { } battery ? .75 * battery.Ammunition[2].Balance + .25 * battery.Ammunition[3].Balance : other.Ammunition)
             * (1 - .42 * (self.Report?.CounterBattery ?? 0));
-        var stalled = self.Posture == "Prepared offensive" && (other.Engaged >= self.Engaged ||
-            front.Sectors.Average(s => member.Side == ConflictSide.A ? s.Momentum : -s.Momentum) <= 0);
+        var stalled = self.Posture == "Prepared offensive" && (other.Engaged >= self.Engaged || momentum <= 0);
         var urban = front.Urban * front.Disputed;
         var support = Math.Min(self.SupportPersonnel, Math.Max(0, self.Committed - self.Engaged));
         var rear = Math.Max(0, self.Committed - self.Engaged - support);
@@ -96,7 +105,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         shelling = attrition * multiplier * severity * (indirectOnly ? .35 * front.Intensity : 1);
         var share = atRisk / self.Engaged;
         shelling += CampaignModel.ConcentratedFire(other, self, front.BattleDay, front.Intensity,
-            works, front.Sectors.Average(s => s.Hours)) * share;
+            works, hours / (double)front.Sectors.Length) * share;
         // A shallow, opposed perimeter offers fewer covered routes for rotation.
         if (front.IslandFront && !indirectOnly)
             daily *= 1 + (1 - works) * (1 + Math.Max(0, 1 - self.Delivery));

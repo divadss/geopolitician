@@ -154,7 +154,8 @@ public sealed partial class WorldIntegrationTests
         FieldFront? last = null;
         for (var day = 0; day < 120; day++)
         {
-            var count = random.Next(3, 25);
+            // Exercise both the typical few lanes and very wide saved fronts.
+            var count = day % 13 == 0 ? 96 : random.Next(3, 25);
             var focus = random.Next(count);
             var units = Enumerable.Range(1, random.Next(2, 15)).Select(i =>
             {
@@ -181,6 +182,13 @@ public sealed partial class WorldIntegrationTests
             var deployed = FieldOperations.Deploy(force, flank, sectors, last, date, focus);
             last = new FieldFront(date, "Holding", 0, 50, .1, 1, .2, .8, deployed, deployed, sectors, 0, 0, 0);
             CheckPositions(last, flank);
+            var member = new BattleParticipation("Y", flank, 1, 70, 70, DeployedPersonnel: total);
+            var posted = Enumerable.Repeat(-1, count).ToArray();
+            Assert.Equal(active, FieldOperations.Posted(last, member, posted));
+            Assert.Equal(people, posted);
+            Assert.Null(FieldOperations.Posted(last, member with { DeployedPersonnel = total + 1 }, posted));
+            Assert.Null(FieldOperations.Posted(last, member with { CountryId = "absent" }, posted));
+            Assert.True(ConflictRecoveryCalendar.Exposure(last, member) >= 0);
             var numbers = deployed.Report!.Units.Select(u => u.Position!.Number).ToArray();
             Assert.Distinct(numbers);
         }
@@ -400,13 +408,14 @@ public sealed partial class WorldIntegrationTests
     public void FieldPatrolsCanHoldWithoutContactAndRespectTheMandate()
     {
         var lane = new ContactSector(.5, .45, .2, 0);
-        bool Fight(int count, double tempo, bool main, double draw) =>
-            FieldOperations.InContact(lane, 2000, count, 10, tempo, 1, 0, main, draw);
-        Assert.False(Fight(0, .8, true, 0));
-        Assert.False(Fight(20, 0, true, 0));
-        Assert.True(Fight(20, .5, true, 1));
-        Assert.False(Fight(20, .5, false, .6));
-        Assert.True(Fight(1000, .5, false, .6));
+        double Chance(int count, double tempo, bool main) =>
+            FieldOperations.ContactChance(lane, 2000, count, 10, tempo, 1, 0, main);
+        Assert.Equal(0, Chance(0, .8, true));
+        Assert.Equal(0, Chance(20, 0, true));
+        Assert.Equal(1, Chance(20, .5, true));
+        Assert.True(Chance(20, .5, false) < .6);
+        Assert.True(Chance(1000, .5, false) > .6);
+        Assert.Equal(1, FieldOperations.ContactChance(lane with { PocketB = 1 }, 2000, 20, 10, .5, 1, 0, false));
         Assert.Equal(1, FieldOperations.Distribute(1, 15, 2, -1, 1)[2]);
     }
 
