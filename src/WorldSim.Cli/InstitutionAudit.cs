@@ -54,6 +54,12 @@ internal sealed class InstitutionAudit
         {
             switch (e.Type)
             {
+                case "political_change" when e.Title == "No-confidence motion carried":
+                    Increment(ballots, "censureCarried");
+                    break;
+                case "political_change" when e.Title == "No-confidence motion rejected":
+                    Increment(ballots, "censureRejected");
+                    break;
                 case "general_election":
                 case "constitutional_poll":
                 case "constitutional_presidency":

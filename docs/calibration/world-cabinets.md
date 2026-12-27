@@ -12,6 +12,8 @@ Země musí mít ve výchozím roce 2000 výkonnou moc závislou na důvěře pa
 - Délka se měří od začátku jedné řádné vlády do začátku další řádné či úřednické vlády. Vlády před prvními pozorovanými volbami a období bez známého následníka se do mediánu nezahrnují. Medián 334 dokončených intervalů je 609 dní. Při dlouhém přerušení ústavního pořádku může tato míra dobu skutečného výkonu úřadu nadhodnotit.
 - Skutečné vlády v ParlGov se mohou změnit například po demisi premiéra. Hra sleduje jmenování kabinetu, přímou volbu premiéra a změnu složení vládních stran. Výměna ministra uvnitř jedné strany sama o sobě novou vládou není. Volební jednání, která skončí zrušením prozatímního výsledku, nepřidají druhé volby. Události ve stejný den se pro jeden kabinet započtou jen jednou.
 
+Volba `--by-country` přidá výpis za každou zemi v panelu. Sloupec `longestRun` uvádí nejdelší sled intervalů mezi dvěma volbami kratších než 913 dní. Běh přeruší interval dlouhý alespoň 913 dní. Počítají se i volby bez sestavené vlády. V historickém panelu byly nejdelší čtyři takové intervaly za sebou v Izraeli a tři v Bulharsku. Tato kontrola odhalí i soustředění většiny krátkých období do jedné země při zdánlivě správném součtu.
+
 ## Vláda v demisi a jednání o podpoře
 
 Dosavadní vláda v demisi si ponechává příslušnost ministrů ke stranám a nemá pravomoc běžně schvalovat reformy nebo vysílat novou vojenskou výpravu. Jmenovaná úřednická vláda má samostatný mandát. Když parlamentní zvyklosti nevyžadují nové hlasování a stejné vládní strany se znovu dohodnou na stejném předsednictví, mohou ve funkci pokračovat. Při konstruktivním vyjádření nedůvěry nastává výměna až při volbě nástupce.
@@ -34,7 +36,7 @@ Sněmovna může mít ještě vlastní cestu. Hra při hlasování rozlišuje ty
 | [Litva, čl. 58](https://www.lrs.lt/home/Konstitucija/Constitution.htm) | Alespoň tři pětiny všech mandátů |
 | [Polsko, čl. 98 odst. 3](https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm) | Alespoň dvě třetiny všech mandátů |
 
-Při politické krizi se mohou poslanci na zkrácení mandátu dohodnout i bez nedůvěry vládě. Zisk proti minulému výsledku, soudržnost, riziko nezvolení a postavení ve vládě ovlivňují podporu klubů. Účast, ochota hlasovat, podpora pětiny obsazených míst pro zařazení návrhu a tříměsíční prodleva před dalším pokusem jsou modelová zjednodušení. Dohoda o toleranci kabinetu nepřidává hlasy pro zkrácení mandátu. Po schválení zůstane do voleb omezená správa. Ve zrušeném či prozatímním parlamentu se takové hlasování nekoná.
+Při politické krizi se mohou poslanci na zkrácení mandátu dohodnout i bez nedůvěry vládě. Zisk proti minulému výsledku, soudržnost, riziko nezvolení a postavení ve vládě ovlivňují podporu klubů. Účast, ochota hlasovat, podpora pětiny obsazených míst pro zařazení návrhu a tříměsíční prodleva před dalším pokusem jsou modelová zjednodušení. Po předčasných volbách snižuje náklad opakované kampaně ochotu vyvolat další hlasování. Tento vliv postupně mizí během dvou let, při čtyřech měsících rozpočtového provizoria vyprchá dříve. Nemění právní podmínky rozpuštění ani povinné volby. Dohoda o toleranci kabinetu nepřidává hlasy pro zkrácení mandátu. Po schválení zůstane do voleb omezená správa. Ve zrušeném či prozatímním parlamentu se takové hlasování nekoná.
 
 ## Neúspěšné sestavování vlády
 
@@ -93,6 +95,12 @@ Modelové jsou délka konzultací uvnitř zákonných lhůt, disciplína členů
 - **Bělorusko.** [Tabulka 6 pro sněmovnu z let 1996–2000](https://palityka.org/wp-content/uploads/journal/15-2010-nezalezhnasts-ideya-i-instytuty/15-2010_02_Parliament.pdf#page=19) uvádí ze 110 členů 42,7 % straníků, z toho 21,8 % sněmovny u komunistů, 10,9 % u agrárníků a 10 % u dalších stran. V přepočtu jde o 24, 12 a 11 poslanců. Těchto posledních 11 hlasuje jednotlivě podobně jako 63 nestraníků. Vliv pozdějších změn příslušnosti je neznámý. Přesné složení jmenované části horní komory se nepředpokládá.
 
 Programové osy těchto organizací jsou aproximace. Změny podkladů v `data/research/party-adjustments-2000.json` se promítnou příkazem `python3 scripts/political-baselines.py`. Převod výsledků na stranickou podporu se u doložené samostatné předvolební kampaně již nepoužije.
+
+## Rozpočet a nedůvěra
+
+V soustavách bez úvodního hlasování o důvěře oddělujeme běžné usnesení o rozpočtu od návrhu na vyslovení nedůvěry. Při většině odevzdaných hlasů neprojde návrh při rovnosti. Vláda tak může zůstat ve funkci i po porážce v rozpočtovém hlasování. Tam, kde je k odvolání nutná většina všech poslanců, se zdržení započte do jmenovatele jen u návrhu na nedůvěru. Jednorázové hlasy pro rozpočet se do podpory vlády při hlasování o důvěře nepřenášejí. Výměna kabinetu sama neukončí rozpočtové provizorium. Přetrvávající provizorium snižuje při další nominaci přitažlivost dohody bez zajištěné podpory pro rozpočet. Kompatibilní strany proto častěji vstoupí do koalice nebo nabídnou dohodu o podpoře. Při neslučitelných programech může jednání stále selhat.
+
+Příklady právních podkladů pro tento model jsou rakouské [čl. 31](<https://ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Anlage=&Artikel=31&FassungVom=1998-01-30&Gesetzesnummer=10000138&Paragraf=&Uebergangsrecht=>) a [čl. 74](<https://www.bundeskanzleramt.gv.at/dam/jcr%3Ab1e8e939-7849-4932-8a50-90b5206725cb/verfassung_teile_in_3_sprachen_2000.pdf#page=45>), nizozemský [čl. 67](<https://denederlandsegrondwet.nl/artikel/2017/67-quorum-stemming>) a [vztah kabinetu a parlamentu](<https://www.government.nl/themes/government-and-democracy/parliament/relationship-between-government-and-parliament>) a lucemburský [čl. 62](<https://legilux.public.lu/eli/etat/leg/constitution/1868/10/17/n1/consolide/19881225>). U rozpočtu a návrhu na nedůvěru pracujeme s obsazenými místy při plné docházce. Samostatnou absenci jednotlivých poslanců sledujeme při investituře a při usnesení o předčasných volbách. Model zjednodušuje lhůty opakovaného předložení rozpočtu na měsíce.
 
 ## Opoziční smlouvy a podpora při hlasování
 
@@ -167,7 +175,7 @@ Z kořene repozitáře lze bez připojení ověřit souhrn referenčních údaj�
 ```sh
 python3 scripts/test-cabinet-calibration.py
 python3 scripts/cabinet-calibration.py
-python3 scripts/cabinet-calibration.py .local/regime-audit-*.jsonl
+python3 scripts/cabinet-calibration.py --by-country .local/regime-audit-*.jsonl
 ```
 
 Soubor `cabinetYear` uvnitř každého ročního záznamu obsahuje události daného roku. Obecné čítače `ballots` a `terms` jsou naproti tomu kumulativní za všechny země. K výběru kratšího období slouží například přepínač `--until 2004`.

@@ -15,6 +15,7 @@ from statistics import median, quantiles
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / 'docs/calibration/cabinet-benchmark.csv'
 FIRST, LAST = 2000, 2022
+SHORT_TERM = 913
 FIELDS = ('country', 'poll', 'start', 'parties', 'seats', 'total', 'caretaker')
 
 
@@ -149,7 +150,7 @@ def simulated(paths, countries, until):
     return by_seed
 
 
-def summarize(panel, until=LAST):
+def summarize(panel, until=LAST, *, allow_empty=False):
     """Keep polls without a permanent cabinet. Censor uncompleted spells at the end."""
     last_vote = {}
     cabinets = defaultdict(list)
@@ -162,7 +163,7 @@ def summarize(panel, until=LAST):
         if cabinets[country] and day < cabinets[country][-1][0]:
             raise ValueError(f'Appointment after subsequent election in {country} on {day}')
         if country in last_vote:
-            short += (day - last_vote[country]).days < 913
+            short += (day - last_vote[country]).days < SHORT_TERM
         last_vote[country] = day
         first = True
         for start, count, seats, total, temporary in sorted(terms):
@@ -188,13 +189,43 @@ def summarize(panel, until=LAST):
                 changes += 1
             coalitions += count > 1
             minorities += 2 * seats <= total
-    if not polls or not delays:
+    if not allow_empty and (not polls or not delays):
         raise ValueError('A comparison requires elections and governments')
     return dict(countries=len(last_vote), polls=polls, intervals=polls - len(last_vote), short=short,
                 regular=len(delays) + changes, caretaker=caretaker, changes=changes, coalitions=coalitions,
-                minorities=minorities, linked=len(delays), medianWait=median(delays),
+                minorities=minorities, linked=len(delays), medianWait=median(delays) if delays else None,
                 p90Wait=round(quantiles(delays, n=10, method='inclusive')[8], 1) if len(delays) > 1 else None,
                 completed=len(tenures), medianDays=median(tenures) if tenures else None)
+
+
+def by_country(panel, countries, until=LAST):
+    """Distinguish isolated short terms from repeated dissolutions, including empty polls."""
+    groups = defaultdict(dict)
+    for (code, day), terms in panel.items():
+        if day.year <= until:
+            groups[code][code, day] = terms
+    results = {}
+    for code in sorted(countries):
+        series = groups[code]
+        result = summarize(series, until, allow_empty=True)
+        dates = sorted(day for _, day in series)
+        longest = run = 0
+        for start, end in zip(dates, dates[1:]):
+            run = run + 1 if (end - start).days < SHORT_TERM else 0
+            longest = max(longest, run)
+        results[code] = dict(polls=result['polls'], short=result['short'], longestRun=longest,
+                             regular=result['regular'], caretaker=result['caretaker'], changes=result['changes'],
+                             coalitions=result['coalitions'], minorities=result['minorities'])
+    return results
+
+
+def breakdown(panels, countries, until):
+    for sample, panel in panels.items():
+        rows = by_country(panel, countries, until)
+        if sample == 'ParlGov':
+            print('series country', *next(iter(rows.values())))
+        for country, values in rows.items():
+            print(sample, country, *values.values())
 
 
 def main():
@@ -203,6 +234,8 @@ def main():
     parser.add_argument('--extract', type=Path, nargs=2, metavar=('ELECTIONS', 'CABINETS'))
     parser.add_argument('--reference', type=Path, default=REFERENCE)
     parser.add_argument('--until', type=int, default=LAST)
+    parser.add_argument('--by-country', action='store_true',
+                        help='Include elections, consecutive short terms and cabinets for every country and seed')
     args = parser.parse_args()
     if not FIRST <= args.until <= LAST:
         parser.error('Comparison year outside the observation period')
@@ -214,13 +247,16 @@ def main():
     print('sample', *summary)
     print('ParlGov', *summary.values())
     samples = []
-    for seed, panel in simulated(args.paths, countries, args.until).items():
+    panels = simulated(args.paths, countries, args.until)
+    for seed, panel in panels.items():
         result = summarize(panel, args.until)
         samples.append(result)
         print(seed, *result.values())
     if samples:
         print('median', *(median(sorted(s[k] for s in samples)) if all(s[k] is not None for s in samples)
                           else None for k in summary))
+    if args.by_country:
+        breakdown({'ParlGov': reference, **panels}, countries, args.until)
 
 
 if __name__ == '__main__':

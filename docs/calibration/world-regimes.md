@@ -147,3 +147,14 @@ Příkladem překryvu starých sítí a nových služeb je [začleňování prop
 Měření rozlišuje samostatné události pro zásah vojska a bezpečnostního aparátu. Pro porovnání s historickým panelem se sčítají úspěšné zásahy obou druhů do `coups` a odvrácené pokusy do `failedCoups`. Starší klíč `militaryTakeovers` v kontrolním bodu dál označuje součet úspěšných zásahů. Palácové výměny se vykazují odděleně.
 
 O mocenském souboji se rozhoduje podle podpory a pokračování krize. Po odvrácení výzvy zůstává stejný držitel funkce i datum jeho nástupu. Zaniklá frakce, dvorská stráž bez pravidelné armády ani bezpečnostní aparát bez personálu nemohou moc vynutit. Pokud se funkce během sporu uvolní ze zdravotních důvodů či odchodem do penze, následuje řádný výběr nástupce. Vnitřní hlasování bez násilného zásahu se nezapočítává jako pokus o převrat.
+
+### Dílčí kontrola pravomocí koruny
+
+Pro sledování jednostranného růstu pravomocí porovnáváme dvě události `Royal powers expanded` a `Royal powers curtailed`. Všech 47 výchozích ústav s korunou prošlo po prvním měsíci World 2000 samostatným denním volebním kalendářem a měsíční politickou uzávěrkou do konce roku 2026. Regionální vstupy zůstaly na úrovni 1. února 2000, vojenské zásahy byly vypnuty. Semena byla 42, 2000, 2001, 2025 a 2026.
+
+| Varianta | Všechny změny za běh | Z toho posílení | Počet dotčených zemí |
+| --- | ---: | ---: | ---: |
+| Před omezením dostupnými pravomocemi | 43 (36–59) | 40 (32–54) | 20 (18–25) |
+| Po opravě | 7 (6–14) | 5 (4–11) | 6 (4–8) |
+
+Tabulka uvádí medián a rozpětí pěti běhů po jednotlivých sloupcích. Sleduje dílčí změny za trvání ústavy. Úplná výměna ústavy, vznik republiky nebo výměna držitele úřadu se sem nezapočítávají. Test zachycuje chování mechanismu při stabilních vnějších podmínkách. Četnosti ústavních změn jsou parametry modelu a vyžadují oddělené hodnocení v plném světě.
