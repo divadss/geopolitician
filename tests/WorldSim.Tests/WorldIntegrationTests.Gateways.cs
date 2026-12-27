@@ -158,7 +158,8 @@ public sealed partial class WorldIntegrationTests
             var pending = ImmutableArray.CreateBuilder<FreightShipment>();
             var previous = new FreightShipment(day.Date.AddDays(3), new(1, 0, 0, 0))
             {
-                Sea = true, Leg = new(origin, closed, day.Date.AddDays(-1), 3, null)
+                Sea = true,
+                Leg = new(origin, closed, day.Date.AddDays(-1), 3, null)
             };
             pending.Add(previous);
             var voyage = CampaignFreight.Voyage([unit], unit.Personnel, capacity);
