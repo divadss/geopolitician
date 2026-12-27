@@ -174,6 +174,36 @@ class RegimeAudit(unittest.TestCase):
         self.assertEqual(scores["events.Royal_powers_curtailed"], 4)
         self.assertEqual(scores["events.crownTransfer"], 8)
 
+    def mandate_row(self):
+        row = self.institution_row()
+        row["institutions"]["afterThreeYears"]["suspended"] = 1
+        row["institutions"]["participation"] = {
+            "suspended": {"protests": 3, "junta": 4}, "afterRevolution": {"Provisional government": 1},
+            "outsideContest": 23,
+            "competitive": {"months": 90, "changed": 2, "aboveFive": 3, "mean": 1.52, "max": 7.03},
+            "restricted": {"months": 0, "changed": 0, "aboveFive": 0, "mean": None, "max": None}}
+        return row
+
+    def test_mandate_audit_keeps_months_apart_from_three_year_outcomes(self):
+        scores = audit.institution_metrics(self.mandate_row())
+        self.assertEqual(scores["stage.protests"], 3)
+        self.assertEqual(scores["afterThreeYears.provisional"], 1)
+        self.assertEqual(scores["afterThreeYears.junta"], 0)
+        self.assertEqual(scores["certification.competitive.changed"], 2)
+        self.assertIsNone(scores["certification.restricted.mean"])
+        self.assertNotIn("stage.protests", audit.institution_metrics(self.institution_row()))
+
+    def test_mandate_ledger_rejects_lost_months_or_impossible_gains(self):
+        for section, key, wrong in (("competitive", "changed", 91), ("competitive", "months", 89),
+                                    ("competitive", "max", 1.0), ("restricted", "mean", 0.0),
+                                    ("suspended", "protests", -1), ("suspended", "unknown", 0),
+                                    ("afterRevolution", "Provisional government", 0)):
+            with self.subTest(section=section, key=key, wrong=wrong):
+                row = self.mandate_row()
+                row["institutions"]["participation"][section][key] = wrong
+                with self.assertRaises(ValueError):
+                    audit.institution_metrics(row)
+
     def test_institution_metrics_distinguish_zeros_censoring_and_missing_observations(self):
         scores = audit.institution_metrics(self.institution_row())
         self.assertEqual(scores["events.general_election"], 0)

@@ -7,6 +7,66 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void CivilMandateAuditSeparatesExclusionsFromGainsAndTiedLeaders()
+    {
+        var c = RegimeCountry("CZE");
+        var office = c.Institutions!.Government!;
+        var p = c.Politics!;
+        var a = p.Parties[0] with { Support = 20, Official = 40, Admitted = true };
+        var b = p.Parties[1] with { Support = 30, Official = 60, Admitted = true };
+        var banned = p.Parties[2] with { Support = 50, Official = 0, Admitted = false };
+        CountryState Contest(double first) => c with
+        {
+            Politics = p with { Parties = [a with { Official = first }, b with { Official = 100 - first }, banned] }
+        };
+        var audit = new CivilMandateAudit();
+        audit.Observe(Contest(40), office);
+        audit.Observe(Contest(50), office);
+        audit.Observe(Contest(60), office);
+        audit.Observe(c with { Politics = p with { Parties = [a, banned] } }, office);
+        var report = JsonSerializer.SerializeToElement(audit.Report());
+        Assert.Equal(1, report.GetProperty("outsideContest").GetInt32());
+        var count = report.GetProperty("competitive");
+        Assert.Equal(3, count.GetProperty("months").GetInt32());
+        Assert.Equal(1, count.GetProperty("changed").GetInt32());
+        Assert.Equal(2, count.GetProperty("aboveFive").GetInt32());
+        Assert.Equal(10, count.GetProperty("mean").GetDouble(), 7);
+        Assert.Equal(20, count.GetProperty("max").GetDouble(), 7);
+        Assert.Equal(JsonValueKind.Null, report.GetProperty("restricted").GetProperty("mean").ValueKind);
+    }
+
+    [Fact]
+    public void CivilMandateAuditCountsEverySuspendedMonthAndEachMatureRevolutionOnce()
+    {
+        var c = RegimeCountry("CZE");
+        var office = c.Institutions!.Government! with
+        {
+            Authority = RegimeState.Interim,
+            Cooldown = 0,
+            EmergencyMonths = 12,
+            CalmMonths = 5,
+            Protest = 10
+        };
+        var audit = new CivilMandateAudit();
+        audit.Observe(c, office);
+        audit.Observe(c, office with { CalmMonths = 0, Protest = 65 });
+        audit.Observe(c, office with { Authority = RegimeState.Junta });
+        audit.Observe(c with { Assembly = null }, office);
+        audit.ThreeYears(office);
+        audit.ThreeYears(c.Institutions.Government!);
+        var report = JsonSerializer.SerializeToElement(audit.Report());
+        var buckets = report.GetProperty("suspended");
+        Assert.Equal(4, buckets.EnumerateObject().Sum(n => n.Value.GetInt32()));
+        Assert.Equal(1, buckets.GetProperty("junta").GetInt32());
+        Assert.Equal(1, buckets.GetProperty("protests").GetInt32());
+        Assert.Equal(1, buckets.GetProperty("sittingChamber").GetInt32());
+        Assert.Equal(1, buckets.GetProperty("noDelegates").GetInt32());
+        var pending = Assert.Single(report.GetProperty("afterRevolution").EnumerateObject());
+        Assert.Equal(RegimeState.Interim, pending.Name);
+        Assert.Equal(1, pending.Value.GetInt32());
+    }
+
+    [Fact]
     public void AuthorityPeriodsAverageTheMiddlePairAndKeepUnfinishedMandatesOutOfTheMedian()
     {
         var terms = new AuthorityPeriods();

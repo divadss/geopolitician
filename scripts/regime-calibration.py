@@ -366,6 +366,40 @@ def summaries(paths, reference):
         yield seed, measures
 
 
+def participation_metrics(record, months, after, where):
+    stages = ("junta", "collapse", "occupation", "waiting", "protests", "insecure",
+              "sittingChamber", "capacity", "noDelegates", "draft")
+    regimes = {"Military junta": "junta", "Provisional government": "provisional",
+               "Occupation administration": "occupation", "Fragmented authority": "collapse"}
+    status = Counter(record["suspended"])
+    authority = Counter(record["afterRevolution"])
+    outside = record["outsideContest"]
+    if (status.keys() - set(stages) or authority.keys() - regimes.keys()
+            or any(type(n) is not int or n < 0 for n in (*status.values(), *authority.values(), outside))
+            or sum(status.values()) != months["suspended"] or sum(authority.values()) != after["suspended"]):
+        raise ValueError(f"Inconsistent suspension ledger for {where}")
+    values = {f"stage.{k}": status[k] for k in stages}
+    values.update({f"afterThreeYears.{name}": authority[k] for k, name in regimes.items()})
+    values["certification.outsideContest"] = outside
+    total = months["suspended"] + outside
+    for group in ("competitive", "restricted"):
+        block = record[group]
+        count, changed, gains = (block[k] for k in ("months", "changed", "aboveFive"))
+        mean, maximum = block["mean"], block["max"]
+        if (any(type(n) is not int or n < 0 for n in (count, changed, gains))
+                or max(changed, gains) > count
+                or (count == 0 and (mean is not None or maximum is not None))
+                or (count and (not isinstance(mean, (float, int)) or not isinstance(maximum, (float, int))
+                               or not 0 <= mean <= maximum <= 100))):
+            raise ValueError(f"Inconsistent certification ledger for {group} in {where}")
+        total += count
+        for key in ("months", "changed", "aboveFive", "mean", "max"):
+            values[f"certification.{group}.{key}"] = block[key]
+    if total != months["total"]:
+        raise ValueError(f"Inconsistent participation for {where}")
+    return values
+
+
 def institution_metrics(row):
     """Check stock/flow identities before comparing institutional diagnostics."""
     report = row.get("institutions")
@@ -397,6 +431,8 @@ def institution_metrics(row):
         raise ValueError(f"Inconsistent government count for {where}")
 
     values = {"end": row["year"]}
+    if "participation" in report:
+        values.update(participation_metrics(report["participation"], months, after, where))
     for key in ("total", "democracy", "suspended", "cohabitation", "monarchy", "regency", "committee",
                 "leaderVacant", "emergency", "strike", "prolongedStrike", "contested", "caretaker",
                 "constituent", "nonresident", "unclassified"):
@@ -437,8 +473,8 @@ def show_institutions(paths, panel_size):
     if len({scores["end"] for scores in rows.values()}) != 1:
         raise ValueError("Institutional comparison requires a common end year")
     print("institution", *rows, "min", "median", "max")
-    for key in next(iter(rows.values())):
-        values = [scores[key] for scores in rows.values()]
+    for key in dict.fromkeys(k for row in rows.values() for k in row):
+        values = [scores.get(key) for scores in rows.values()]
         summary = (min(values), median(values), max(values)) if None not in values else ("-", "-", "-")
         print(key, *(v if v is not None else "-" for v in values), *summary)
 

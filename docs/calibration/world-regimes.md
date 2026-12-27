@@ -158,3 +158,12 @@ Pro sledování jednostranného růstu pravomocí porovnáváme dvě události `
 | Po opravě | 7 (6–14) | 5 (4–11) | 6 (4–8) |
 
 Tabulka uvádí medián a rozpětí pěti běhů po jednotlivých sloupcích. Sleduje dílčí změny za trvání ústavy. Úplná výměna ústavy, vznik republiky nebo výměna držitele úřadu se sem nezapočítávají. Test zachycuje chování mechanismu při stabilních vnějších podmínkách. Četnosti ústavních změn jsou parametry modelu a vyžadují oddělené hodnocení v plném světě.
+
+### Přístup k volbám a vyhodnocení přechodných vlád
+
+Přepínač `--institutions` přidává u nových běhů následující rozklad. Starší soubory bez oddílu `participation` zůstanou čitelné, jejich chybějící hodnoty se nezapočítají jako nuly.
+
+- `stage.*` počítá země v každém měsíci pozastavení řádných institucí. Každý takový měsíc patří do jedné fáze. U provizoria se nejprve posuzuje čekací doba, poté zklidnění situace, dostupnost sněmovny nebo způsobilost správy svolat delegáty a nakonec příprava návrhu ústavy. Několik překážek může platit současně.
+- `afterThreeYears.*` sleduje jednotlivé revoluce. Z případů s pozastavenými institucemi tři roky poté může část připadat i na novou juntu nebo ztrátu územní kontroly. Stejná země může mít více revolucí.
+- `certification.*` měří měsíční odchylku mezi politickou podporou a váhami pro úřední přepočet. V obou součtech jsou pouze připuštěné strany. Soutěž je otevřená, pokud všechny tři osy praxe dosáhly 70 ze 100. V ostatních hodnocených měsících je omezená. Samostatnou skupinu `outsideContest` tvoří případy bez soutěže nebo bez dvou připuštěných stran s měřitelnými celkovými vahami.
+- `mean` a `max` popisují největší zisk jedné strany v procentních bodech za zemi a měsíc. `aboveFive` počítá překročení pěti bodů, `changed` jiné prvenství i po zohlednění shod na prvním místě. Skutečné volby se konají jen v části měsíců. Tato diagnostika nehodnotí mediální zkreslení průzkumů, dopad zákazu kandidatury ani přepočet hlasů na mandáty.
