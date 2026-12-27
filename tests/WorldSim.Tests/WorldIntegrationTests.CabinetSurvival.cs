@@ -109,6 +109,43 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Theory]
+    [InlineData(1, 200)]
+    [InlineData(6, 20)]
+    public void CabinetSurvivalDoesNotGrantPhantomSeatsDuringAProtectedPeriod(int months, int untilPoll)
+    {
+        var c = RegimeCountry("CZE");
+        var def = Scenario.Countries.Single(d => d.Id == c.Id);
+        var on = new DateOnly(2000, 4, 1);
+        var pact = c.Politics!.PartiesDetail!;
+        var sponsor = c.Assembly!.Cabinet![0];
+        var junior = c.Politics.Parties.First(p => p.Admitted && p.Id != sponsor).Id;
+        var state = c with
+        {
+            NextElection = on.AddDays(untilPoll),
+            Assembly = c.Assembly with
+            {
+                Seats = new Dictionary<string, int> { [sponsor] = 200, [junior] = 0 },
+                Confidence = null,
+                Cabinet = [sponsor, junior]
+            },
+            Politics = c.Politics with
+            {
+                PartiesDetail = pact with
+                {
+                    Pact = pact.Pact with { Term = c.GovernmentTerm, Months = months - 1, Partners = [sponsor, junior] }
+                }
+            }
+        };
+        var regions = February.Value.Regions.ToDictionary(r => r.Id);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = new PoliticalMonth(def, state, on, 77, events)
+            .Close(def.Regions.Select(r => (r, regions[r.Id], r.Population)).ToArray());
+        Assert.Equal(sponsor, Assert.Single(next.Assembly!.Cabinet!));
+        Assert.Equal(state.NextElection, next.NextElection);
+        Assert.Single(events, e => e.Title == "Coalition exit");
+    }
+
+    [Theory]
     [InlineData("CZE")]
     [InlineData("JPN")]
     [InlineData("GBR")]

@@ -153,8 +153,7 @@ internal sealed partial class PoliticalMonth
         var needsConfidence = replacement ? state.Institutions!.Government!.Charter?.Confidence ??
             state.Institutions.Government.System == RegimeState.Parliamentary : country.ElectionLaw?.FormsGovernment == true;
         if (!needsConfidence || a.Cabinet is not { Count: > 0 } members ||
-            state.ElectionCycle is not { EarlyElectionCalledOn: null } || state.NextElection.DayNumber - date.DayNumber < 96 ||
-            pact.Months < 4 || a.ConfidenceLostOn != null) return a;
+            state.ElectionCycle is not { EarlyElectionCalledOn: null } || a.ConfidenceLostOn != null) return a;
 
         var occupied = PoliticalBallots.Occupied(a);
         var majority = occupied / 2 + 1;
@@ -173,7 +172,11 @@ internal sealed partial class PoliticalMonth
             }
             seatsHeld += held;
         }
-        if (unrest == null && danger > .48 && seatsHeld < majority * 1.35 && Draw("unity") < danger * .4)
+        // The grace period deters voluntary exits. It cannot confer seats,
+        // authorize a prohibited party or extend the appropriation year.
+        var protectedPeriod = pact.Months < 4 || state.NextElection.DayNumber - date.DayNumber < 96;
+        if (protectedPeriod && unrest == null && date.Month != 12 && pact.Budget != "Provisional") return a;
+        if (!protectedPeriod && unrest == null && danger > .48 && seatsHeld < majority * 1.35 && Draw("unity") < danger * .4)
         {
             var ally = CabinetSurvival.UnityPartner(a, parties, Previous, pact.Term, date, suppressed, danger);
             if (ally != null)
@@ -184,9 +187,22 @@ internal sealed partial class PoliticalMonth
                 return a with { Cabinet = joint, Confidence = a.Confidence?.Without(ally.Id) };
             }
         }
+        if (!protectedPeriod && unrest == null && LegislativeConsent.MayVoteOnTerm(state, date) &&
+            TermVote(a, parties, members, occupied, seatsHeld) is { } motion)
+        {
+            Record("Vote on early elections", motion.Approved
+                ? "Parliament voted to shorten its term." : "Parliament rejected early elections.", true);
+            a = a with { EarlyVote = motion };
+            if (motion.Approved)
+            {
+                callEarly = true;
+                earlyMotionId = events[^1].Id;
+                return a;
+            }
+        }
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
-        if (unrest == null && pact.Months >= 14 && LegislativeConsent.MayDissolve(state, date, false) &&
+        if (!protectedPeriod && unrest == null && a.EarlyVote?.On != date && pact.Months >= 14 && LegislativeConsent.MayDissolve(state, date, false, cabinet: true) &&
             state.NextElection > date.AddMonths(5) && a.Election.AddMonths(14) < date &&
             (a.Election.Month == date.Month || date.Month == (Representation?.SecondWindow ?? (a.Election.Month + 5) % 12 + 1) ||
                 pact.Disputes >= 2 && date.Month is 3 or 9))
@@ -217,7 +233,7 @@ internal sealed partial class PoliticalMonth
         var sponsor = members[0];
         var friction = 8 * pact.Disputes + 6 * broken + 25 * stress + 42 - state.GovernmentSupport;
         var largestExcess = 0d;
-        if (unrest == null && members.Count > 1 && CabinetSurvival.Member(parties, sponsor) is { } sponsorParty)
+        if (!protectedPeriod && unrest == null && members.Count > 1 && CabinetSurvival.Member(parties, sponsor) is { } sponsorParty)
         {
             for (var i = 1; i < members.Count; i++)
             {
@@ -325,7 +341,8 @@ internal sealed partial class PoliticalMonth
         {
             // A no-confidence majority or expiry of the supply period ends
             // both mandates. MPs cannot substitute their own premier.
-            callEarly = true;
+            // The expiry of supply does not postpone an imminent regular poll.
+            callEarly = LegislativeConsent.ElectionDate(date, charter) < state.NextElection;
             return CaretakerMandate.Continue(a, date) with { ConfidenceLostOn = date };
         }
         var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor &&
@@ -363,6 +380,8 @@ internal sealed partial class PoliticalMonth
         var mandate = (economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4 || economy.AnnualGrowth < -.025) &&
             backing.Sum(id => a.Seats[id]) >= majority && state.NextElection > date.AddMonths(6);
         callEarly = !mandate && LegislativeConsent.MayDissolve(state, date, true);
+        if (state.NextElection <= date.AddDays(7))
+            return CaretakerMandate.Continue(a, date) with { ConfidenceLostOn = date, Confidence = null };
         var supportPact = mandate ? new ConfidenceAgreement(backing, "Temporary reform mandate", date.AddDays(7)) : null;
         if (mandate) Record("Confidence vote", "A parliamentary majority supports a temporary government of experts.", true);
         return CaretakerMandate.Continue(a, date) with
@@ -373,5 +392,6 @@ internal sealed partial class PoliticalMonth
         };
     }
 
+    private string? earlyMotionId;
     private bool callEarly;
 }

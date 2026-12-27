@@ -128,6 +128,9 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public InvestitureResult? Investiture { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EarlyElectionVote? EarlyVote { get; init; }
+
     public static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
 }
 

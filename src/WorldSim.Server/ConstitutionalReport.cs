@@ -136,6 +136,7 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
     public HeadTerm? Mandate { get; init; }
     public PremierView? Premier { get; init; }
     public InvestitureResult? Investiture { get; init; }
+    public EarlyElectionVote? EarlyVote { get; init; }
     public LegislativeCrisis? Legislature { get; init; }
     public EmergencyDeclaration? Emergency { get; init; }
     public CharterDecision? Ratification { get; init; }
@@ -183,6 +184,8 @@ internal sealed record ConstitutionalReport(ConstitutionalSummary Summary, Const
                 : null,
             Investiture = c.Assembly?.Investiture is { } recorded && recorded.On <= world.Date &&
                 !summary.Suspended && rule.Confidence ? recorded : null,
+            EarlyVote = c.Assembly?.EarlyVote is { } vote && vote.On <= world.Date &&
+                !summary.Suspended && rule.Articles?.EarlyVote != null ? vote : null,
             Legislature = chamber,
             Emergency = g?.Emergency,
             Ratification = g?.LastRatification,

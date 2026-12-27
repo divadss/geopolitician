@@ -21,21 +21,49 @@ internal static class LegislativeConsent
             ? "Veto overridden" : "Vetoed";
     }
 
-    internal static bool MayDissolve(CountryState c, DateOnly on, bool failed, bool emergency = false)
+    internal static DateOnly ElectionDate(DateOnly on, ConstitutionalRules? rules, int months = 0)
+    {
+        if (rules?.Representation?.Premier is { } direct) return PremierCalendar.SpecialDate(on, direct);
+        if (rules?.Articles?.ElectionDays is not { } days)
+        {
+            if (months > 0) return on.Year == 9999 && on.Month + months > 12 ? DateOnly.MaxValue : on.AddMonths(months);
+            days = 60;
+        }
+        return on.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - on.DayNumber));
+    }
+
+    private static bool Open(CountryState c, DateOnly on)
     {
         var g = c.Institutions?.Government;
-        if (g is { Suspended: true } || emergency || g?.Emergency?.Applies(on) == true ||
+        if (c.Institutions?.HasState == false || g is { Suspended: true } or { Level: RegimeState.Closed } ||
+            g?.Emergency?.Applies(on) == true ||
             c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||
-            c.NextElection.DayNumber - on.DayNumber <= 60 ||
-            c.Assembly is not { Constituent: false, Provisional: false, Pending: null } chamber) return false;
+            c.Assembly is not { Constituent: false, Provisional: false, Pending: null, Premier: null, Nomination: null } chamber ||
+            ElectionDate(on, g?.Charter) >= c.NextElection) return false;
         if (g?.Charter == null) return true;
         var procedure = g.Charter.Procedure;
-        if (procedure.Dissolution == DissolutionRule.Fixed ||
-            procedure.Dissolution == DissolutionRule.FailedConfidence && !failed) return false;
+        if (procedure.Dissolution == DissolutionRule.Fixed) return false;
         // A regular election alone does not count as a previous dissolution.
         return g.Legislature?.Dissolved is not { } last ||
-            (chamber.Election >= last ? chamber.Election : last).AddMonths(procedure.DissolutionInterval) <= on;
+            (chamber.Election >= last ? chamber.Election : last) <= on.AddMonths(-procedure.DissolutionInterval);
     }
+
+    internal static bool MayDissolve(CountryState c, DateOnly on, bool failed, bool emergency = false,
+        bool cabinet = false)
+    {
+        if (emergency || c.Assembly?.EarlyVote?.On == on || !Open(c, on)) return false;
+        return c.Institutions?.Government?.Charter?.Procedure.Dissolution switch
+        {
+            DissolutionRule.FailedConfidence => failed,
+            DissolutionRule.CabinetAdvice => cabinet || failed,
+            _ => true
+        };
+    }
+
+    internal static bool MayVoteOnTerm(CountryState c, DateOnly on) =>
+        c.Institutions?.Government?.Charter?.Articles?.EarlyVote != null &&
+        c.Assembly is { Caretaker: false } chamber &&
+        (chamber.EarlyVote == null || chamber.EarlyVote.On <= on.AddMonths(-3)) && Open(c, on);
 
     internal static bool CanReplace(ConstitutionalRules? rules, bool majority, bool tolerated) =>
         majority || tolerated && rules?.Procedure.Constructive != true;

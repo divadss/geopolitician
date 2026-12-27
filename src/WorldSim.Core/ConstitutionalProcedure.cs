@@ -6,7 +6,35 @@ namespace WorldSim.Core;
 public enum AssentRule { Formal, Return, Majority, ThreeFifths, TwoThirds, Absolute, Judicial }
 
 [JsonConverter(typeof(JsonStringEnumConverter<DissolutionRule>))]
-public enum DissolutionRule { Fixed, FailedConfidence, Discretionary }
+public enum DissolutionRule { Fixed, FailedConfidence, Discretionary, CabinetAdvice }
+
+// The power of a chamber to end its term exists independently of
+// the circumstances under which the executive may call a new election.
+[JsonConverter(typeof(JsonStringEnumConverter<EarlyVoteRule>))]
+public enum EarlyVoteRule { Cast, Present, Absolute, ThreeFifths, TwoThirds }
+
+public sealed record EarlyElectionVote(DateOnly On, EarlyVoteRule Rule, ConfidenceDivision Votes)
+{
+    public int Required => Rule switch
+    {
+        EarlyVoteRule.Cast => (Votes.Present - Votes.Abstain) / 2 + 1,
+        EarlyVoteRule.Present => Votes.Present / 2 + 1,
+        EarlyVoteRule.Absolute => Votes.Total / 2 + 1,
+        EarlyVoteRule.ThreeFifths => (3 * Votes.Total + 4) / 5,
+        EarlyVoteRule.TwoThirds => (2 * Votes.Total + 2) / 3,
+        _ => int.MaxValue
+    };
+
+    public int Quorum => Rule switch
+    {
+        EarlyVoteRule.Cast => (Votes.Total + 2) / 3,
+        EarlyVoteRule.Present => Votes.Total / 2 + 1,
+        _ => 0
+    };
+
+    public bool Approved => Votes is { Total: > 0, Yes: > 0, Abstain: >= 0, Absent: >= 0, No: >= 0 } &&
+        Votes.Yes >= Required && Votes.Present >= Quorum;
+}
 
 [JsonConverter(typeof(JsonStringEnumConverter<WarApproval>))]
 public enum WarApproval { Executive, Review, Prior, Council }
@@ -23,9 +51,16 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public InvestitureRule? Investiture { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EarlyVoteRule? EarlyVote { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? ElectionDays { get; init; }
+
     internal void Validate(string id)
     {
         if (Investiture is { } rule && !Enum.IsDefined(rule) ||
+            EarlyVote is { } early && !Enum.IsDefined(early) || ElectionDays is < 1 or > 180 ||
             Assent is { } veto && !Enum.IsDefined(veto) ||
             Dissolution is { } poll && !Enum.IsDefined(poll) ||
             Deployment is { } war && !Enum.IsDefined(war) ||
@@ -43,6 +78,10 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
     bool GuardianReview, bool NegativeConfidence)
 {
     public InvestitureRule Investiture { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EarlyVoteRule? EarlyVote { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? ElectionDays { get; init; }
 
     public static ConstitutionalProcedure For(ConstitutionalRules rules)
     {
@@ -66,6 +105,8 @@ public readonly record struct ConstitutionalProcedure(AssentRule Assent, Dissolu
                 royal ? WarApproval.Executive : rules.Confidence ? WarApproval.Prior : WarApproval.Review),
             overrides?.ReviewMonths ?? 6, overrides?.GuardianReview ?? false, overrides?.NegativeConfidence == true)
         {
+            EarlyVote = overrides?.EarlyVote,
+            ElectionDays = overrides?.ElectionDays,
             Investiture = overrides?.Investiture ?? (overrides?.NegativeConfidence == true
                 ? InvestitureRule.NoMajorityAgainst : InvestitureRule.Absolute)
         };

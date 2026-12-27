@@ -133,7 +133,13 @@ internal static class CharterDraft
                 GuardianReview: religious, NegativeConfidence: investiture == InvestitureRule.NoMajorityAgainst,
                 Deployment: model == ExecutiveModel.Directory || religious ? WarApproval.Council :
                     effectiveChecks > 62 ? WarApproval.Prior : effectiveChecks < 25 ? WarApproval.Executive : WarApproval.Review)
-            { Investiture = investiture }
+            {
+                Investiture = investiture,
+                EarlyVote = !parliamentary ? null : previous?.Articles?.EarlyVote ??
+                    (effectiveChecks > 55 && draw("parliamentary dissolution vote") < .22
+                        ? effectiveChecks > 75 ? EarlyVoteRule.TwoThirds : EarlyVoteRule.ThreeFifths
+                        : (EarlyVoteRule?)null)
+            }
         };
     }
 

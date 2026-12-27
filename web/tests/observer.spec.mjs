@@ -4451,6 +4451,33 @@ test('shows adopted strategy and reconciles monthly changes on mobile', async ({
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
+test('distinguishes a chamber vote from executive dissolution at narrow widths', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await useBasemapOnly(page)
+  await page.goto('/')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  await country.selectOption('POL')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Political profile' })
+  const rules = panel.getByText('Succession and constitutional rules')
+  await rules.press('Enter')
+  await expect(panel.getByText('Only after loss of confidence')).toBeVisible()
+  await expect(panel.getByText('Two thirds of all members', { exact: true })).toBeVisible()
+  await expectNoDataSources(panel)
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Close details', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Territory details' })).toBeHidden()
+  await country.selectOption('ESP')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const advice = panel.getByText('On the advice of the government')
+  await expect(advice).toHaveCount(1)
+  if (!await advice.isVisible()) await rules.press('Enter')
+  await expect(advice).toBeVisible()
+  await expect(panel.getByText('Time to early elections')).toBeVisible()
+  await expect(panel.getByText('Parliamentary vote on early elections')).toHaveCount(0)
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('reports the two legislative routes to the presidency without naming a person', async ({ request }) => {
   const panel = async id => {
     const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&layers=0&territory=' + id + '&panel=politics')

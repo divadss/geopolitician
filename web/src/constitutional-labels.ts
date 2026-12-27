@@ -16,6 +16,14 @@ export const investiture: Record<string, string> = {
 export const dissolution: Record<string, string> = {
   Fixed: 'Fixed parliamentary term', FailedConfidence: 'Only after loss of confidence',
   Discretionary: 'At the discretion of the head of state',
+  CabinetAdvice: 'On the advice of the government',
+}
+export const earlyVote: Record<string, string> = {
+  Cast: 'Majority of votes cast, one third of members present',
+  Present: 'Majority present, over half of members in attendance',
+  Absolute: 'Majority of all members',
+  ThreeFifths: 'Three fifths of all members',
+  TwoThirds: 'Two thirds of all members',
 }
 export const succession: Record<string, string> = {
   Equal: 'Equal primogeniture', MalePreference: 'Male preference', MaleLine: 'Male line',

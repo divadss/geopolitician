@@ -62,16 +62,13 @@ internal static partial class RegimeCalendar
                 result.Assembly.Pending != null || result.Assembly.Premier != null || result.Assembly.Nomination != null || result.ElectionCycle?.EarlyElectionCalledOn != null ||
                 !LegislativeConsent.MayDissolve(result, date, result.Assembly.ConfidenceLostOn != null) ||
                 Draw("dissolution") >= Math.Min(.45, .05 * (current.StalledMonths - 5))) return;
-            if (result.NextElection <= date.AddMonths(2)) return;
-            CallElection(2);
-            Record("Chamber dissolved after deadlock", "constitutional_change");
+            if (CallElection(2)) Record("Chamber dissolved after deadlock", "constitutional_change");
         }
 
-        private void CallElection(int months)
+        private bool CallElection(int months)
         {
-            var poll = g.Charter?.Representation?.Premier is { } law
-                ? PremierCalendar.SpecialDate(date, law) : date.AddMonths(months);
-            if (poll >= result.NextElection) return;
+            var poll = LegislativeConsent.ElectionDate(date, g.Charter, months);
+            if (poll >= result.NextElection) return false;
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id),
                 "early_election_called", date, country.Id, null, "Early legislative election called",
                 FormattableString.Invariant($"The chamber set a poll for {poll:yyyy-MM-dd}."), null));
@@ -87,6 +84,7 @@ internal static partial class RegimeCalendar
                 Legislature = (g.Legislature ?? new(0, 0, "Funded")) with { Dissolved = date },
                 Cooldown = Math.Max(9, g.Cooldown)
             };
+            return true;
         }
 
         private void ReviewCharges(LegislativeCrisis current)

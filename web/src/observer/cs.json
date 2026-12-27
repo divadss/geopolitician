@@ -5506,5 +5506,16 @@
   "Ballot": "Hlasování",
   "District winners keep their seats. List votes determine national representation.": "Vítězům obvodů mandát zůstává. O celostátním zastoupení rozhodují hlasy pro strany.",
   "Fixed seats are shown here. Adjustment seats are allocated nationally.": "Tabulka uvádí přímé mandáty v regionu. Vyrovnávací mandáty se rozdělují celostátně.",
-  "The regional list fills the gap between each party’s entitlement and its district seats.": "Z regionální kandidátky se doplňují mandáty, které straně chybějí do jejího poměrného zastoupení."
+  "The regional list fills the gap between each party’s entitlement and its district seats.": "Z regionální kandidátky se doplňují mandáty, které straně chybějí do jejího poměrného zastoupení.",
+  "Dissolution by the executive": "Rozpuštění parlamentu výkonnou mocí",
+  "Majority of votes cast, one third of members present": "Většina odevzdaných hlasů za účasti alespoň třetiny členů",
+  "Majority present, over half of members in attendance": "Většina přítomných za účasti nadpoloviční většiny členů",
+  "On the advice of the government": "Na návrh vlády",
+  "Parliament rejected early elections.": "Parlament zamítl předčasné volby.",
+  "Parliament voted to shorten its term.": "Parlament odhlasoval zkrácení svého volebního období.",
+  "Parliamentary vote on early elections": "Zkrácení volebního období parlamentem",
+  "Three fifths of all members": "Tři pětiny všech členů",
+  "Time to early elections": "Doba do předčasných voleb",
+  "Two thirds of all members": "Dvě třetiny všech členů",
+  "Vote on early elections": "Hlasování o předčasných volbách"
 }

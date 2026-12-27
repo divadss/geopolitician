@@ -34,7 +34,7 @@ internal static class ExtraordinaryCalendar
         if (!hasMajorityAgainst) return state;
         var cause = Add(events, date, "government_lost_confidence", definition.Id, "Government loses confidence",
             "The simulated parliamentary majority withdrew confidence during a review.", null);
-        var poll = date.AddDays(60);
+        var poll = LegislativeConsent.ElectionDate(date, state.Institutions?.Government?.Charter ?? definition.Charter);
         Add(events, date, "early_election_called", definition.Id, "Early legislative election called",
             FormattableString.Invariant($"The chamber set a poll for {poll:yyyy-MM-dd}."), cause);
         return state with
