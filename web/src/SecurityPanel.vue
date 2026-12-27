@@ -6,7 +6,8 @@ import CreditButton from './CreditButton.vue'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { request } from './api'
+import { request, type StrategicSituation } from './api'
+import type { StrategicLocation } from './strategic-map'
 import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
@@ -31,6 +32,8 @@ import FleetAccounts from './FleetAccounts.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
+import NuclearDoctrinePanel from './NuclearDoctrinePanel.vue'
+import AmmunitionPanel from './AmmunitionPanel.vue'
 import CivilConflictPanel from './CivilConflictPanel.vue'
 
 const relationshipColumns = [
@@ -57,12 +60,16 @@ const props = defineProps<{
   returnMode?: 'diplomacy' | 'military'
   restore?: SecurityFilters
   canLocateFront?: boolean
+  strategic?: StrategicSituation | null
 }>()
 const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: string, regionId?: string, filters?: SecurityFilters]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; military: [id: string, name: string]; locateFront: [id: string];
+  locateStrategic: [target: StrategicLocation]
   reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
+const canLocateDoctrine = computed(() => props.strategic?.countries.some(c => c.countryId === profile.value?.countryId))
+const canLocateLoss = computed(() => props.strategic?.losses.some(loss => loss.countryId === profile.value?.countryId))
 const fieldInventory = computed(() => {
   const defense = profile.value?.defense
   const totals = new Map<string, FieldInventory>()
@@ -146,6 +153,10 @@ watch(profile, (current, previous) => {
 const equipment = computed(() => visibleEquipment(profile.value?.equipment ?? []))
 const airDefenses = computed(() => profile.value?.airDefenses.filter(hasAirDefense) ?? [])
 const reserves = computed(() => profile.value?.nuclearReserves.filter(item => item.available > 0) ?? [])
+const strategicPriority = computed(() => {
+  const view = profile.value?.nuclearAffairs
+  return !!(view?.doctrine || view?.emergencies.length || view?.reports?.length || view?.councils?.length)
+})
 const navy = computed(() => profile.value?.defense?.composition?.services.find(service => service.plan.branch === 'Navy'))
 const fleet = computed(() => {
   const historical = profile.value?.navalInventory.at(-1)
@@ -595,6 +606,24 @@ async function loadDay(date: string, continuous = false) {
       <button v-if="national && profile.intelligence" class="overview-link" @click="emit('diplomat',profile.countryId,countryName)">
         Intelligence service · {{ profile.intelligence.reports.length }} →
       </button>
+      <template v-if="national && profile.nuclearAffairs?.doctrine">
+        <h3>{{ t('Nuclear doctrine') }}</h3>
+        <NuclearDoctrinePanel
+          :doctrine="profile.nuclearAffairs.doctrine" :can-locate="canLocateDoctrine"
+          @locate="emit('locateStrategic', { kind: 'status', id: profile.countryId })"
+        />
+        <button type="button" class="overview-link" @click="emit('diplomat',profile.countryId,countryName)">
+          {{ t('Nuclear diplomacy') }} →
+        </button>
+      </template>
+      <details v-if="national && profile.ammunition?.estimated">
+        <summary>{{ t('Ammunition stocks') }} · {{ t('Peacetime estimate') }}</summary>
+        <AmmunitionPanel :balance="profile.ammunition" />
+      </details>
+      <AmmunitionPanel
+        v-else-if="national && profile.ammunition" :balance="profile.ammunition" :can-locate="canLocateLoss"
+        @locate="emit('locateStrategic', { kind: 'loss', id: profile.countryId })"
+      />
       <StationsPanel
         v-if="profile.stations || profile.episodes?.length || profile.burden || profile.sheltered || profile.fledAbroad"
         :profile="profile" :location="location" :territory-id="territoryId" :restore="restore?.stations" @inspect="inspectBattle"
@@ -902,6 +931,11 @@ async function loadDay(date: string, continuous = false) {
       </template>
     </template>
     <template v-else>
+      <NuclearAffairsPanel
+        v-if="profile.nuclearAffairs && national && strategicPriority" :affairs="profile.nuclearAffairs"
+        :strategic="strategic" :currency="profile.currencyId" :rate="profile.unitsPerDollar"
+        @locate="emit('locateStrategic', $event)"
+      />
       <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
       <slot name="treaties" />
       <details v-if="national && profile.geopolitics" class="security-relation">
@@ -1301,7 +1335,7 @@ async function loadDay(date: string, continuous = false) {
         </details>
       </template>
       <NuclearAffairsPanel
-        v-if="profile.nuclearAffairs && national" :affairs="profile.nuclearAffairs"
+        v-if="profile.nuclearAffairs && national && !strategicPriority" :affairs="profile.nuclearAffairs"
         :currency="profile.currencyId" :rate="profile.unitsPerDollar"
       />
       <template v-if="national && memberships.length">

@@ -1,0 +1,288 @@
+import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { locateReport, positionBadges, situationPoints } from '../src/strategic-map.ts'
+import { overlaps } from '../src/front-layout.ts'
+import startServer from './start-server.mjs'
+import { mergeView } from '../src/live-view.ts'
+
+const north = { id: 'B', longitude: 130, latitude: 38 }
+const south = { id: 'A', longitude: 137, latitude: 26 }
+const atlas = new Map([
+  ['A', { country: south }],
+  ['B', { country: north }],
+  ['a1', { country: south, region: { id: 'a1', longitude: 139, latitude: 28 } }],
+  ['b1', { country: north, region: { id: 'b1', longitude: 128, latitude: 35 } }],
+])
+const status = { countryId: 'B', alert: 2, available: true, pledged: true }
+const supply = { countryId: 'A', regionId: 'b1', tons: 5, incidents: 1, on: '2000-01-03' }
+const atSea = { from: 'a1', to: 'b1', progress: .4 }
+const hit = { eventId: 'hit', actor: 'A', other: 'B', regionId: 'b1', intercepted: false }
+const situation = {
+  countries: [status],
+  reports: [hit, { ...hit, eventId: 'stopped', intercepted: true }],
+  areas: [{ countryId: 'B', regionId: 'b1', contamination: .4 }],
+  losses: [supply, { ...supply, regionId: null, atSea, shipment: true }],
+}
+
+test('national interceptions stay separate from the recovery region and from ships at sea', () => {
+  const points = situationPoints(situation, atlas, true, true)
+  expect(points).toHaveLength(3)
+  const country = points.find(p => p.status)
+  expect(country.position).toEqual([130, 38])
+  expect(country.reports.map(r => r.eventId)).toEqual(['stopped'])
+  expect(country.area).toBeUndefined()
+  const region = points.find(p => p.area)
+  expect(region.position).toEqual([128, 35])
+  expect(region.reports).toEqual([hit])
+  expect(region.losses).toEqual([supply])
+  const ship = points.find(p => p.sea)
+  expect(ship.position[0]).toBeGreaterThan(128)
+  expect(ship.position[0]).toBeLessThan(139)
+  expect(ship.region).toBeUndefined()
+  const losses = situationPoints(situation, atlas, false, true)
+  expect(losses.every(p => !p.status && !p.area && !p.reports.length)).toBe(true)
+  expect(situationPoints(situation, atlas, true, false).every(p => !p.losses.length)).toBe(true)
+  expect(situationPoints(situation, atlas, false, false)).toEqual([])
+})
+
+test('links from profiles locate the latest loss of the cargo owner and the specific incident', () => {
+  const points = situationPoints({ ...situation, losses: [
+    { ...supply, countryId: 'B', tons: 20, on: '2000-01-07' }, supply,
+    { ...supply, on: '2000-01-04', regionId: null, atSea, shipment: true },
+  ] }, atlas, true, true)
+  expect(locateReport(points, { kind: 'loss', id: 'B' }).key).toBe('b1')
+  expect(locateReport(points, { kind: 'loss', id: 'A' }).sea).toBe(true)
+  expect(locateReport(points, { kind: 'status', id: 'B' }).key).toBe('B')
+  expect(locateReport(points, { kind: 'report', id: 'hit' }).key).toBe('b1')
+  expect(locateReport(points, { kind: 'report', id: 'stopped' }).key).toBe('B')
+  expect(locateReport(points, { kind: 'report', id: 'missing' })).toBeUndefined()
+})
+
+test('incomplete positions never put a loss at the destination or an impact on the national centre', () => {
+  const data = { countries: [], areas: [], reports: [{ ...hit, regionId: null }, { ...hit, regionId: '?' }],
+    losses: [{ ...supply, atSea: { ...atSea, from: '?' } }, { ...supply, regionId: '?' }, { ...supply, regionId: null }] }
+  expect(situationPoints(data, atlas, true, true)).toEqual([])
+})
+
+test('crowded markers respect army strengths and keep fixed geography in both levels of detail', () => {
+  const points = situationPoints(situation, atlas, true, true)
+  const project = () => ({ x: 200, y: 170 })
+  const army = { ...project(), width: 82, height: 22 }
+  const compact = positionBadges(points, project, 440, 350, [army], 3)
+  expect(compact).toHaveLength(3)
+  for (const badge of compact) {
+    expect(badge.origin).toEqual(project())
+    expect(badge.leader).toBe(false)
+    expect(overlaps(army, badge, 3)).toBe(false)
+    expect(compact.some(other => other !== badge && overlaps(other, badge))).toBe(false)
+    expect(badge.compact).toBe(badge.entry.sea)
+  }
+  expect(positionBadges(points, project, 440, 350, [army], 5).every(b => !b.compact)).toBe(true)
+  expect(positionBadges(points, project, 50, 50, [], 5)).toEqual([])
+  expect(positionBadges(points, project, 440, 350, [], 5, 'b1')[0].entry.key).toBe('b1')
+  const labels = positionBadges(points, project, 440, 350, [], 5, undefined, (_, y) => y < 170)
+  expect(labels).toHaveLength(3)
+  expect(labels.every(b => b.y >= 170)).toBe(true)
+  expect(positionBadges(points, project, 440, 350, [], 5, undefined, () => true)).toHaveLength(3)
+  const national = points.filter(p => p.status)
+  const [offset] = positionBadges(national, project, 440, 350, [], 5, undefined, (_, y) => Math.abs(y - 170) < 40)
+  expect(offset.y).toBe(127)
+  expect(offset.leader).toBe(false)
+})
+
+test.describe('strategic atlas', () => {
+  const use = { baseURL: 'http://127.0.0.1:5075', storageState: join(tmpdir(), 'strategy-' + randomUUID() + '.json') }
+  let stop
+  test.use(use)
+  test.beforeAll(async () => {
+    test.setTimeout(90000)
+    stop = await startServer({ projects: [{ use }] })
+  })
+  test.afterAll(async () => { await stop?.() })
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'en', theme: 'light', reduced: true, tourDone: true }))
+    })
+  })
+
+  test('public pledges, diplomacy and standing stocks are accessible on the map and on a narrow phone', async ({ page, request }) => {
+    test.setTimeout(90000)
+    const world = '/api/v1/worlds/world-2000'
+    const { strategic } = await (await request.get(world)).json()
+    expect(strategic.countries.filter(c => c.pledged).map(c => c.countryId).sort()).toEqual(['CHN', 'IND'])
+    expect(strategic.reports).toEqual([])
+    for (const id of ['IND', 'CHN']) {
+      const view = await (await request.get(world + '/security?territory=' + id)).json()
+      expect(view.nuclearAffairs.doctrine.posture).toBe('No first use')
+      expect(view.nuclearAffairs.doctrine.credibility).toBeLessThan(1)
+      expect(strategic.countries.find(c => c.countryId === id).credibility).toBe(view.nuclearAffairs.doctrine.credibility)
+      expect(view.nuclearAffairs.doctrine).not.toHaveProperty('regime')
+      expect(view.nuclearAffairs.position.doctrine).toBeFalsy()
+      expect(view.nuclearAffairs.decisions).toEqual([])
+      const historical = await (await request.get(world + '/profile?territory=' + id + '&date=2000-01-01')).json()
+      expect(historical.nuclearPolicy.openingPledge.on).toBe(view.nuclearAffairs.doctrine.pledgeOn)
+      expect(new URL(historical.nuclearPolicy.openingPledge.url).hostname).toBe('digitallibrary.un.org')
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const layers = page.locator('.map-layers > summary')
+    await layers.click()
+    await page.getByLabel('Nuclear situation', { exact: true }).check()
+    await page.getByLabel(/Ammunition losses/).check()
+    await expect(page.getByText('No losses reported in the last seven days.')).toBeVisible()
+    await layers.click()
+    const india = page.locator('.strategic-marker.pledged').filter({ hasText: 'IND' })
+    await expect(india).toHaveAccessibleName(/India.*No first use/)
+    await expect(page.locator('.strategic-marker.pledged')).toHaveCount(2)
+    await india.press('Enter')
+    const report = page.getByRole('dialog', { name: 'Strategic reports' })
+    await expect(report).toContainText('No first use')
+    await expect(report).toContainText('Pledge credibility')
+    await expect(report).toContainText('92 / 100')
+    await expect(report).toContainText('A new regime may revise it.')
+    await expect.poll(() => report.evaluate(panel => {
+      const box = panel.getBoundingClientRect()
+      return [...document.querySelectorAll('.strategic-marker')].some(marker => {
+        const bounds = marker.getBoundingClientRect()
+        return bounds.left < box.right && bounds.right > box.left && bounds.top < box.bottom && bounds.bottom > box.top
+      })
+    })).toBe(false)
+    await page.keyboard.press('Escape')
+    await expect(report).toBeHidden()
+    await expect(india).toBeFocused()
+    await india.click()
+    await report.getByRole('button', { name: /Diplomacy.*India/ }).click()
+    await expect(page.locator('.nuclear-affairs .doctrine')).toContainText('Pledge credibility')
+    await page.getByRole('button', { name: 'Military', exact: true }).click()
+    await expect(page.locator('.doctrine')).toContainText('Available reserve')
+    await page.getByText(/Ammunition stocks.*Peacetime estimate/).first().click()
+    const stores = page.getByRole('region', { name: 'Ammunition stocks' })
+    await expect(stores).toContainText('Based on current forces and readiness.')
+    await expect(stores.locator('.magazine')).toHaveCount(5)
+    await expect(stores).not.toContainText('Destroyed today')
+    await page.setViewportSize({ width: 360, height: 740 })
+    await stores.locator('summary').first().click()
+    await expect(stores.locator('details[open]')).toContainText('In transit')
+    expect(await stores.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: /Show nuclear situation on the map/ }).click()
+    await expect(report.getByRole('heading', { name: 'India' })).toBeVisible()
+    await expect(report).toBeFocused()
+    await report.getByRole('button', { name: 'Close' }).click()
+    await page.locator('.strategic-key button').first().click()
+    await report.getByRole('button', { name: /China.*No first use/ }).click()
+    await expect(report.getByRole('heading', { name: 'China' })).toBeVisible()
+    expect(await report.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await report.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Hide strategic layers' }).click()
+    await expect(page.locator('.strategic-marker')).toHaveCount(0)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CHN')
+    await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+    await page.getByRole('button', { name: /Show nuclear situation on the map/ }).click()
+    await expect(report.getByRole('heading', { name: 'China' })).toBeVisible()
+  })
+
+  test('mobile reports distinguish review from withdrawal and identify the owner of losses abroad', async ({ page }) => {
+    test.setTimeout(90000)
+    // Exercise rare public states without creating a war or a regime change
+    // in the shared test world. Simulation tests exercise the transitions.
+    const rounds = { smallArms: 2.5, tank: .25, tube: .5, rocket: .3, aviation: .04 }
+    // The undisturbed country would otherwise only expose a peacetime estimate.
+    await page.route(url => url.pathname === '/api/v1/worlds/world-2000/security' &&
+      url.searchParams.get('territory') === 'ERI' && url.searchParams.get('view') === 'military', async route => {
+      const response = await route.fetch()
+      const profile = await response.json()
+      Object.assign(profile.ammunition, { estimated: false, lostToday: rounds, totalLost: rounds })
+      await route.fulfill({ response, json: profile })
+    })
+    await page.addInitScript(() => {
+      localStorage.setItem('worldsim.map.world-2000', JSON.stringify({ showStrategic: true, showAmmunition: true }))
+    })
+    await page.route(url => url.pathname === '/api/v1/worlds/world-2000', async route => {
+      const url = new URL(route.request().url())
+      url.searchParams.delete('fromView')
+      url.searchParams.delete('since')
+      const response = await route.fetch({ url: url.href })
+      const snapshot = await response.json()
+      const { countries, losses } = snapshot.strategic
+      const on = snapshot.date
+      Object.assign(countries.find(c => c.countryId === 'CHN'), { regimeChangedOn: on, reviewStarted: on, credibility: .48 })
+      Object.assign(countries.find(c => c.countryId === 'IND'), { regimeChangedOn: on, pledged: false,
+        credibility: null, statement: { on, decision: 'Pledge withdrawn' } })
+      losses.push({ countryId: 'ERI', regionId: 'ET-TI', on, tons: 3.59, incidents: 2, shipment: false, rounds })
+      await route.fulfill({ response, json: snapshot })
+    })
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/')
+    await page.locator('.strategic-key button').first().click()
+    const report = page.getByRole('dialog', { name: 'Strategic reports' })
+    await report.getByRole('button', { name: /China.*Pledge under review/ }).click()
+    await expect(report).toContainText('48 / 100')
+    await expect(report).toContainText('No first use')
+    await expect(report).toContainText('Change of regime')
+    await expect(page.locator('.strategic-marker.pledged.pending')).toHaveAccessibleName(/China/)
+    await report.getByRole('button', { name: /All reports/ }).click()
+    await report.getByRole('button', { name: /India.*Pledge withdrawn/ }).click()
+    await expect(report).toContainText('Pledge withdrawn')
+    await expect(report).not.toContainText('No recorded pledge')
+    await expect(report).not.toContainText('Pledge credibility')
+    await report.getByRole('button', { name: /All reports/ }).click()
+    await report.getByRole('button', { name: /Tigray.*Destroyed ammunition/ }).click()
+    await expect(report).toContainText(/3\.59\s*t/)
+    await expect(report.locator('.loss-mix dd')).toHaveCount(5)
+    await expect(report.locator('.loss-mix dd').last()).toHaveText(/40\s*kg/)
+    expect(await report.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await report.getByRole('button', { name: /Ammunition stocks.*Eritrea/ }).click()
+    await expect(page.getByRole('combobox', { name: 'Explore country' })).toHaveValue('ERI')
+    const stocks = page.getByRole('region', { name: 'Ammunition stocks' })
+    await expect(stocks).toContainText(/Destroyed today\s*3\.59\s*t/)
+    await stocks.getByRole('button', { name: /Show latest loss on the map/ }).click()
+    await expect(report).toContainText(/Tigray/)
+    await expect(report).toContainText(/3\.59\s*t/)
+  })
+
+  test('a live update and a dated recovery view agree with the confirmed fictional impact', async ({ page, request }) => {
+    test.setTimeout(90000)
+    const lab = '/api/v1/worlds/m4-laboratory'
+    const projection = lab + '?layers=0'
+    const before = await request.get(projection)
+    const start = await before.json()
+    expect(start.strategic).toBeFalsy()
+    const { csrfToken } = await (await request.get('/api/v1/session')).json()
+    const month = await request.post(lab + '/commands', { data: { id: randomUUID(), kind: 'month' },
+      headers: { 'X-WorldSim-CSRF': csrfToken } })
+    expect(month.ok()).toBe(true)
+    const update = await (await request.get(projection + '&since=' + before.headers()['x-view'],
+      { headers: { 'X-Country-Fields': '1', 'X-Nested-Fields': '1' } })).json()
+    expect(update.patch).toBe(before.headers()['x-view'])
+    const snapshot = await (await request.get(lab)).json()
+    expect(start.settledMonth).toBeFalsy()
+    expect(snapshot.settledMonth).toBe('2000-01-01')
+    expect(mergeView(start, update).settledMonth).toBe(snapshot.settledMonth)
+    expect(mergeView(start, update).strategic).toEqual(snapshot.strategic)
+    expect(snapshot.strategic.reports[0]).toMatchObject({ actor: 'ARV', other: 'LYD', intercepted: false, on: '2000-01-05' })
+    expect(snapshot.strategic.areas).toHaveLength(1)
+    expect((await (await request.get(lab + '?date=2000-01-01')).json()).strategic).toBeFalsy()
+
+    await page.goto('/')
+    await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+    await expect(page.getByTestId('simulation-date')).toHaveText('1 February 2000')
+    const layers = page.locator('.map-layers > summary')
+    await layers.click()
+    await page.getByLabel('Nuclear situation', { exact: true }).check()
+    await layers.click()
+    const impact = page.locator('.strategic-marker[data-kind="impact"]')
+    await expect(impact).toHaveAccessibleName(/Industrial Valley.*Nuclear use confirmed/)
+    await impact.click()
+    const report = page.getByRole('dialog', { name: 'Strategic reports' })
+    await expect(report).toContainText('Arvenia → Lydia')
+    await expect(report).toContainText('Contamination index')
+    await expect(report).toContainText('Recovery progress')
+    await report.getByRole('button', { name: 'Show both countries' }).click()
+    await expect(page.locator('.strategic-plane .guides path[stroke-dasharray]')).toHaveCount(1)
+    await report.getByRole('button', { name: /Diplomacy.*Lydia/ }).click()
+    await expect(page.locator('.nuclear-affairs')).toContainText('Humanitarian emergency')
+  })
+})

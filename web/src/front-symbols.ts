@@ -4,6 +4,14 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 // The two directions of hatching also distinguish the sides without hue.
 export function addControlPatterns(map: MapLibreMap) {
   const size = 32
+  if (!map.hasImage('recovery-weave')) {
+    const pixels = new ImageData(size, size)
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const cross = (x + y) % size < 2 || (size + y - x) % size < 2
+      pixels.data.set(cross ? [90, 38, 108, 205] : [188, 130, 170, 82], (y * size + x) * 4)
+    }
+    map.addImage('recovery-weave', pixels, { pixelRatio: 1.5 })
+  }
   for (const kind of ['A', 'B', 'gap'] as const) {
     const name = 'control-' + kind
     if (map.hasImage(name)) continue

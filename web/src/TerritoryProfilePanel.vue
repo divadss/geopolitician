@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { credibilityScore } from './strategic'
 import { t } from './observer/locale'
 import { localCountry } from './observer/place-names'
 import TerritoryIcon from './TerritoryIcon.vue'
@@ -198,7 +199,24 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       </MembershipTable>
       <h3 v-if="profile.nuclearPolicy">Nuclear policy and treaties</h3>
       <dl v-if="profile.nuclearPolicy">
-        <div><dt>Public status</dt><dd>{{ profile.nuclearPolicy.publicStatus }}</dd></div>
+        <div><dt>{{ t('Public status at opening') }}</dt><dd>{{ t(profile.nuclearPolicy.publicStatus) }}</dd></div>
+        <div v-if="profile.nuclearPolicy.openingPledge">
+          <dt>{{ t('No-first-use pledge at opening') }}</dt>
+          <dd>
+            <a :href="profile.nuclearPolicy.openingPledge.url" :title="t(profile.nuclearPolicy.openingPledge.name)" target="_blank" rel="noopener noreferrer">
+              {{ t('Source') }} · {{ t(profile.nuclearPolicy.openingPledge.on) }}
+            </a>
+          </dd>
+        </div>
+        <template v-if="profile.nuclearPolicy.doctrine">
+          <div><dt>{{ t('Current doctrine') }}</dt><dd>{{ t(profile.nuclearPolicy.doctrine.posture) }} · {{ t(profile.nuclearPolicy.doctrine.since) }}</dd></div>
+          <div v-if="profile.nuclearPolicy.doctrine.pledgeOn"><dt>{{ t('Pledge credibility') }}</dt><dd>{{ credibilityScore(profile.nuclearPolicy.doctrine.credibility) }}</dd></div>
+          <div v-if="profile.nuclearPolicy.doctrine.statement && !profile.nuclearPolicy.doctrine.reviewStarted">
+            <dt>{{ t(profile.nuclearPolicy.doctrine.statement.decision) }}</dt><dd>{{ t(profile.nuclearPolicy.doctrine.statement.on) }}</dd>
+          </div>
+          <div v-if="profile.nuclearPolicy.doctrine.reviewStarted"><dt>{{ t('Pledge under review') }}</dt><dd>{{ t(profile.nuclearPolicy.doctrine.reviewStarted) }}</dd></div>
+          <div v-if="profile.nuclearPolicy.doctrine.breachOn"><dt>{{ t('Last breach') }}</dt><dd>{{ t(profile.nuclearPolicy.doctrine.breachOn) }}</dd></div>
+        </template>
         <div><dt>Non-Proliferation Treaty</dt><dd>{{ treatyStatus('npt', profile.nuclearPolicy.nptStatus) }}</dd></div>
         <div v-if="profile.nuclearPolicy.ctbtStatus"><dt>Comprehensive Nuclear-Test-Ban Treaty</dt><dd>{{ treatyStatus('ctbt', profile.nuclearPolicy.ctbtStatus) }}</dd></div>
         <div v-for="treaty in profile.nuclearPolicy.regionalTreaties" :key="treaty.id"><dt>{{ treaty.name }}</dt><dd>{{ treatyStatus(treaty.id, treaty.status) }}</dd></div>

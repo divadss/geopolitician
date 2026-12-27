@@ -114,6 +114,8 @@ export interface TerritoryProfile {
   }
   religion?: Record<string, number> | null
   nuclearPolicy?: {
+    openingPledge?: { on: string; name: string; url: string } | null
+    doctrine?: Pick<NuclearDoctrine, 'posture' | 'since' | 'pledgeOn' | 'breachOn' | 'reviewStarted' | 'credibility' | 'statement'> | null
     publicStatus: string
     nptStatus: string
     simulatedChanges: Record<string, string> | null
@@ -1533,6 +1535,8 @@ export interface World {
   contestedControl: { regionId: string; since: string; claimants: string[] }[]
   oppositionRegions?: string[]
   nuclearReserves: NuclearReserveMarker[]
+  strategic?: StrategicSituation | null
+  settledMonth?: string | null
   date: string
   revision: number
   historical: boolean
@@ -1728,17 +1732,59 @@ export interface ServiceMonth {
   reserveStatus: string; spendingShare: number; activeDays: number; deaths: number; displaced: number; extraCost: number
 }
 
+export interface AmmunitionLoad {
+  smallArms: number; tank: number; tube: number; rocket: number; aviation: number
+}
+
+export interface AmmunitionBalance {
+  estimated: boolean
+  on: string; stock: AmmunitionLoad; target: AmmunitionLoad; stocked: AmmunitionLoad; inTransit: AmmunitionLoad
+  free: AmmunitionLoad; produced: AmmunitionLoad; used: AmmunitionLoad; lostToday: AmmunitionLoad; totalLost: AmmunitionLoad
+}
+
+export interface NuclearDoctrine {
+  reviewStarted: string | null
+  regimeChangedOn: string | null
+  statement?: { on: string; decision: string } | null
+  posture: string; since: string; pledgeOn: string | null; breachOn: string | null; credibility: number
+  reserve: number; available: number; sealed: number; retired: number; lost: number; inspectionMonths: number; alert: number
+}
+
+export interface NuclearAction {
+  actor: string; delivery: 'Bomber' | 'Ballistic missile' | 'Submarine'; committed: number; stopped: number
+  magnitude: number; scope: string; regionId: string | null; answerTo: string | null; breach: boolean
+}
+
+export interface StrategicSituation {
+  countries: { countryId: string; alert: number; pledged: boolean; inSession: boolean; available: boolean
+    credibility: number | null; reviewStarted: string | null; breachOn: string | null
+    regimeChangedOn?: string | null; statement?: NuclearDoctrine['statement'] }[]
+  reports: { eventId: string; on: string; actor: string; other: string; regionId: string | null
+    intercepted: boolean; action: NuclearAction | null }[]
+  areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number }[]
+  losses: { countryId: string; regionId: string | null; atSea: { from: string; to: string; progress: number } | null
+    on: string; tons: number; rounds: AmmunitionLoad; incidents: number; shipment: boolean }[]
+}
+
 export interface NuclearAffairs {
-  reports?: { eventId: string; diplomaticAlert?: boolean; usedBy?: string | null; on: string; partner: string | null; carePressure: number }[]
+  doctrine?: NuclearDoctrine | null
+  councils?: { eventId: string; since: string; partner: string; level: number; decided: boolean; reason: string }[]
+  decisions?: { eventId: string; on: string; decision: string; reason: string; partner: string | null }[]
+  reports?: { eventId: string; diplomaticAlert?: boolean; usedBy?: string | null; on: string; partner: string | null
+    carePressure: number; action?: NuclearAction | null; region?: string | null; actor?: string | null }[]
+  climateStress?: number
+  harvestLoss?: number
   settledMonth: string | null
   marketShock: number
   position: {
-    posture: string; concern: number; disarmamentSupport: number; assuranceConfidence: number
+    countryId: string; posture: string; concern: number; disarmamentSupport: number; assuranceConfidence: number
     approvalChange: number; demonstrations: boolean; policySpending: number; reliefContribution: number; lastDecision: string | null
     treaties: { id: string; name: string; status: string; changedOn: string | null }[]
   }
   crises: { name: string; response: string; openedOn: string; resolvedOn: string | null; eventId: string }[]
-  emergencies: { region: string; on: string; burden: number; displaced: number; awaitingCare: number; lastMonthReliefTreatments: number; causeId: string }[]
+  emergencies: { region: string; regionId: string; on: string; burden: number; displaced: number; awaitingCare: number
+    lastMonthReliefTreatments: number; causeId: string
+    aftermath?: { contamination: number; damage: number; initialBurden: number; lastReview: string; recovery: number } | null }[]
 }
 
 export interface DefenseIndustryMonth {
@@ -1883,6 +1929,7 @@ export interface SecurityProfile {
   burden?:{trauma:number; protests:number; informality:number; recovery:number; missing:number; captive:number; disabled:number
     indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number} | null
   nuclearAffairs: NuclearAffairs | null
+  ammunition?: AmmunitionBalance | null
   civilConflicts?: {
     warId: string; country: string; phase: string; objective: string; opposition: string
     since: string; asOf: string; transferOn?: string; restorationOn?: string; resolvedOn?: string
@@ -1966,6 +2013,7 @@ export interface SecurityProfile {
   civilBulletins?: { eventId: string; on: string; source: string; region: string | null }[]
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
     targetCountryId?: string | null; underway?: boolean; hits?: number | null
+    suppliesLost?: { ammunition: number; rounds?: AmmunitionLoad } | null
     airRaid: InterceptionOutcome | null; navalMissile?: boolean; missileFlight: InterceptionOutcome | null }[]
   hasOlderIncidents?: boolean
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;

@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { request, type SecurityProfile } from './api'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
+import { lossBreakdown, tons } from './strategic'
 import { localCountry, localPlace } from './observer/place-names'
 
 type Page = Pick<SecurityProfile, 'strategicHistory' | 'hasOlderIncidents'>
@@ -76,6 +77,10 @@ function newer() {
           · {{ item.airRaid.reached }} {{ t(item.underway ? 'passed air defenses' : 'reached the region') }}
         </template>
         <template v-if="item.hits != null"> · {{ t('Confirmed hits') }} {{ item.hits }}</template>
+        <div v-if="item.suppliesLost" class="ammo-loss">
+          <strong>{{ t('Destroyed ammunition') }} · {{ tons(item.suppliesLost.ammunition) }}</strong>
+          <div v-if="item.suppliesLost.rounds">{{ lossBreakdown(item.suppliesLost.rounds) }}</div>
+        </div>
         <template v-if="!item.navalMissile && item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
         <details v-if="(item.airRaid?.engagements ?? item.missileFlight?.engagements)?.length">
           <summary>Interception results</summary>

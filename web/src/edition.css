@@ -265,6 +265,16 @@
   .shell .masthead .scenario-picker {flex:0 1 152px}
   .shell .masthead .country-picker {max-width:230px}
 }
+@media(min-width:1461px) {
+  .shell .masthead .scenario-picker {flex:0 0 165px;color:#ced9d7}
+}
+.shell .masthead .scenario-picker select {text-overflow:ellipsis}
+@supports (field-sizing:content) {
+  @media(min-width:1351px) {
+    .shell .masthead .scenario-picker {flex:0 0 auto;max-width:43%}
+    .shell .masthead .scenario-picker select {field-sizing:content;width:auto}
+  }
+}
 @media(max-width:1100px) {
   :root .shell .top-controls {gap:4px;padding-inline:8px}
   .shell .masthead {flex:1;min-width:0}

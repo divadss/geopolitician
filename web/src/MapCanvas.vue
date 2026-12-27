@@ -7,6 +7,7 @@ import { frontSurface } from './front-surface'
 import { addChevron, addControlPatterns } from './front-symbols'
 import FrontMapKey from './FrontMapKey.vue'
 import type { World } from './api'
+import type { StrategicLocation } from './strategic-map'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
 import { numberFormat } from './format'
@@ -96,6 +97,9 @@ const props = defineProps<{
   cessions: import('./state-borders').Transfer[]
   constitution?: Constitution | null
   nuclearReserves: NuclearReserveMarker[]
+  strategic?: World['strategic']
+  showStrategic: boolean
+  showAmmunition: boolean
   infrastructureSites: HistoricalTransportSite[]
   focusedInfrastructure: HistoricalTransportSite | undefined
   animateTraffic: boolean
@@ -112,6 +116,8 @@ const emit = defineEmits<{
   battle: [id: string, regionId: string, name: string]
   reviewFront: [id: string, openedOn: string, date: string]
   military: [id: string, name: string]
+  diplomacy: [id: string, name: string]
+  closeStrategic: []
   fleet: [marker: MilitaryMarker]
   journey: [item: Journey]
   army: [countryId: string, regionId: string, regionName: string]
@@ -149,6 +155,16 @@ const profile = computed(()=>{
 })
 let map: MapLibreMap | undefined
 const FrontUnits = defineAsyncComponent(() => import('./FrontUnits.vue'))
+const StrategicOverlay = defineAsyncComponent(() => import('./StrategicOverlay.vue'))
+const strategicOverlay = ref<{ refreshLayout(): void; locate(target: StrategicLocation): void }>()
+const pendingLocation = shallowRef<StrategicLocation>()
+// A jump from a profile may be the first time this optional layer is loaded.
+watch([strategicOverlay, pendingLocation], ([overlay, target]) => {
+  if (overlay && target) {
+    pendingLocation.value = undefined
+    overlay.locate(target)
+  }
+}, { flush: 'post' })
 const unitIndicator = ref<Indicator>('fighting')
 const frontMap = shallowRef<MapLibreMap>()
 const mapFooter = computed(() => frontMap.value?.getContainer().parentElement?.querySelector<HTMLElement>('.map-footer'))
@@ -417,6 +433,7 @@ function filterLayer(layer: string, filter: FilterSpecification) {
 let sovereignKey = ''
 const labelSources = new Map<string, { url: string; ready: boolean }>()
 let coversName: ReturnType<typeof visibleNames> = () => false
+const coversMapLabel = (x: number, y: number, w: number, h: number) => coversName(x, y, w, h)
 let namesChanged = true
 // Country totals stay within the country even when a label displaces them.
 // The polygons only need to be queried once per candidate in a settled view.
@@ -1795,6 +1812,7 @@ function drawMilitary() {
   }
   for (const [key, marker] of militaryMapMarkers) if (!next.has(key)) marker.remove()
   militaryMapMarkers = next
+  strategicOverlay.value?.refreshLayout()
 }
 
 const militaryCount = numberFormat()
@@ -2209,7 +2227,11 @@ function place(x:number,y:number) { map?.easeTo({ center:[x,y],zoom:8,duration:r
 function zoomToSites() {
   if (map) map.easeTo({ zoom: Math.max(4.5, map.getZoom()), duration: reducedMotion() ? 0 : 400 })
 }
-defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney, focusFront })
+function focusStrategic(target: StrategicLocation) {
+  closeUp.value = undefined
+  pendingLocation.value = target
+}
+defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney, focusFront, focusStrategic })
 
 const useTiles = tiled && props.scenario.map === 'earth'
 const vectorLayer = useTiles ? { 'source-layer': 'atlas' } : {}
@@ -2389,6 +2411,8 @@ onMounted(() => {
             paint: { 'fill-color': '#f2d189', 'fill-opacity': 0.2 } },
           { id: 'cession-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
           { id: 'occupation-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
+          { id: 'recovery-area', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
+            filter: ['==', ['get', 'id'], ''], paint: { 'fill-pattern': 'recovery-weave', 'fill-antialias': false } },
           { id: 'front-control', type: 'fill', source: 'front-lines', minzoom: detailZoom, filter: ['has', 'control'],
             layout: { visibility: 'none' }, paint: { 'fill-antialias': false,
               'fill-pattern': ['image', ['match', ['get', 'control'], 'A', 'control-A', 'B', 'control-B', 'control-gap']] } },
@@ -2603,7 +2627,7 @@ onMounted(() => {
     // A symbol tile may finish placement one render after isSourceLoaded.
     // Reconcile once at idle as well, without re-reading geometry on each frame.
     map.on('idle', () => {
-      if (!map || !ready || !props.showMilitary || !reconcileSymbols || !labelsVisible) return
+      if (!map || !ready || (!props.showMilitary && !strategicOverlay.value) || !reconcileSymbols || !labelsVisible) return
       reconcileSymbols = false
       coversName = visibleNames(map, localPlace)
       drawMilitary()
@@ -2723,6 +2747,17 @@ watch(() => props.infrastructureSites, deferred(drawInfrastructure))
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], deferred(drawCivic))
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
 watch([() => props.impacts, () => props.showBattles, visibleBattles, () => prefs.language], deferred(drawImpacts))
+watch([frontMap, () => props.showStrategic, () => props.strategic?.areas], ([view, enabled, areas]) => {
+  if (!view) return
+  const visible = enabled && areas?.length
+  if (visible) {
+    const ids = areas.map(area => area.regionId)
+    filterLayer('recovery-area', ['in', ['get', 'id'], ['literal', ids]])
+    const opacity = Object.fromEntries(areas.map(area => [area.regionId, Math.min(1, .32 + area.contamination)]))
+    paint('recovery-area', 'fill-opacity', ['number', ['get', ['get', 'id'], ['literal', opacity]], 0])
+  }
+  layout('recovery-area', 'visibility', visible ? 'visible' : 'none')
+})
 watch([activeLines, frontShapes, () => props.frontLayer, () => props.showFrontControl,
   () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
   publishedFullShapes = false
@@ -2777,6 +2812,14 @@ onBeforeUnmount(() => {
     :motion="!reducedMotion()" :replay="frontFrame?.deployment" @retry-land="terrainRetry++"
     @review="(id, opened, on) => emit('reviewFront', id, opened, on)"
     @battle="(id, region, name) => emit('battle', id, region, name)"
+  />
+  <StrategicOverlay
+    v-if="frontMap && strategic && (showStrategic || (showAmmunition && strategic.losses.length))"
+    ref="strategicOverlay"
+    :map="frontMap" :atlas="atlasIndex" :situation="strategic" :footer="mapFooter"
+    :nuclear="showStrategic" :ammunition="showAmmunition" :covers-name="coversMapLabel"
+    @close="emit('closeStrategic')" @military="(id, name) => emit('military', id, name)"
+    @diplomacy="(id, name) => emit('diplomacy', id, name)"
   />
   <dialog ref="groupDialog" class="unit-group" aria-labelledby="nearby-heading" @close="activeGroup = undefined">
     <header>

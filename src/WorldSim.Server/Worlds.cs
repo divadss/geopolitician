@@ -286,7 +286,8 @@ internal sealed record WorldView(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null,
     IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrategicSituation? Strategic = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrategicSituation? Strategic = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SettledMonth = null);
 
 internal static class WorldViews
 {
@@ -856,6 +857,9 @@ internal static class WorldViews
         var referenceRates = atlas.Rates;
         var migration = world.Migration;
         var workforceByCountry = common == null ? new double[scenario.Countries.Length] : null;
+        // WorldEngine settles the preceding month on day one, including
+        // scenarios without economic reports and map views with no selection.
+        var currentMonth = new DateOnly(world.Date.Year, world.Date.Month, 1);
         var stateIndex = 0;
         var selection = territoryId == null ? null : ScenarioIndex.For(scenario).Owners.GetValueOrDefault(territoryId, territoryId);
         CountryDefinition? inspectedCountry = null;
@@ -1248,6 +1252,7 @@ internal static class WorldViews
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
                     item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? PublicConstitution(world), world.Records,
             Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date) : common.Strategic,
+            SettledMonth: currentMonth > scenario.Start ? currentMonth.AddMonths(-1) : null,
             FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));

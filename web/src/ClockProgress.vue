@@ -6,6 +6,7 @@ import { prefs } from './observer/preferences'
 
 const props = defineProps<{ world: World; loadedAt: number; published?: string }>()
 const lastPeriod = computed(() => {
+  if (props.world.settledMonth) return props.world.settledMonth
   const account = props.world.countries.find(c => c.economyReport)?.economyReport
   if (account) return account.month
   if (!props.published) return
