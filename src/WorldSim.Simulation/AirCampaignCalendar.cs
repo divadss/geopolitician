@@ -25,6 +25,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         IntelligenceService? intelligence, int strength)
     {
         internal DefenseState Force = force;
+        internal required IReadOnlyList<EquipmentInventoryEntry> OpeningInventory;
         internal string Id => Force.CountryId;
         internal AirCampaignState Account = account;
         internal readonly AirCapabilities Tech = tech;
@@ -140,10 +141,13 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var era = date.AddYears(tuning?.Invoke(date).AirTechnologyYearOffset ?? 0);
         var profile = EquipmentTechnology.Opening(force.CountryId, estimate?.TechBaseline ?? (int)force.Readiness);
         var tech = AirCapabilities.For(force, era, profile.Air / 100d);
-        var inventory = EquipmentRoster.DetailedAt(rules, force.CountryId, date, force)
-            .Concat(EquipmentRoster.PurchasesAt(force, date));
+        // The wing loads its assets before it can take aircraft losses. Keep
+        // the standing inventory separate from delivered wings at each base.
+        var national = EquipmentRoster.DetailedAt(rules, force.CountryId, date, force);
+        IReadOnlyList<EquipmentInventoryEntry> inventory = force.EquipmentPurchases is { IsEmpty: false }
+            ? [.. national, .. EquipmentRoster.PurchasesAt(force, date)] : national;
         var air = AirSupport.From(force, era, profile.Air, inventory, estimate?.Airframes != null);
-        var fleet = NavalCapabilities.Read(rules, force, date);
+        var fleet = NavalCapabilities.FromInventory(rules, force, date, inventory);
         var ships = OverseasCalendar.Fleet(force);
         var magazines = ships * (1 + fleet.Ships.Weapons) + Math.Sqrt(fleet.Shore);
         var stores = Math.Max(1 + 16 * (tech.Armed + tech.Loitering), planes * 1.8);
@@ -157,6 +161,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var wing = new Wing(force, account, tech, state.Intelligence?.FirstOrDefault(s => s.CountryId == force.CountryId),
             Math.Max(1, planes))
         {
+            OpeningInventory = national,
             Surface = ships,
             Support = air,
             Fleet = fleet,
@@ -219,7 +224,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         wing.AssetsLoaded = true;
         var force = wing.Force;
         var roster = force.Composition!;
-        var national = EquipmentRoster.DetailedAt(rules, wing.Id, date, force);
+        var national = wing.OpeningInventory;
         var aircraft = EquipmentRoster.ByRegion(national,
             roster, EquipmentCategory.Aircraft);
         var groups = wing.Groups.Values.Where(g => StrikeOperations.ReadyAircrew(g, date) &&
@@ -232,15 +237,22 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             var usable = StrikeOperations.Availability(force, id, date);
             var terminal = _airports[id].Sum(t => (double)t.MonthlyCapacity.Passengers);
             wing.Runway[id] = (int)(Math.Min(120, Math.Min(crews / 2d, 6 + Math.Sqrt(terminal) / 18 + Math.Sqrt(crews) / 3)) * usable);
-            foreach (var item in aircraft(id)
-                .Concat(EquipmentRoster.PurchasesAt(force, date, id)).Where(x => x.Category == EquipmentCategory.Aircraft))
-                foreach (var group in EquipmentRoster.AircraftGroups(item))
+            IEnumerable<EquipmentInventoryEntry> inventory = aircraft(id);
+            if (force.EquipmentPurchases is { IsEmpty: false })
+                inventory = inventory.Concat(EquipmentRoster.PurchasesAt(force, date, id));
+            foreach (var item in inventory)
+            {
+                if (item.Category != EquipmentCategory.Aircraft) continue;
+                var models = EquipmentRoster.AircraftGroups(item);
+                for (var i = 0; i < models.Count; i++)
                 {
+                    var group = models[i];
                     if (group.Type is not (EquipmentType.Fighters or EquipmentType.Bombers)) continue;
                     var capability = ServiceTechnology.For(force, item.Category, group.TechPower, date, item.Purchased);
                     var count = (int)Math.Ceiling(EquipmentRoster.Serviceable(group) * capability.Availability);
                     if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
                 }
+            }
         }
         // Deck aircraft are reserved by EquipmentRoster.ByRegion. Retain the
         // real fighter type for losses instead of inventing a second fleet.
