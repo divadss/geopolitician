@@ -339,7 +339,8 @@ internal sealed partial class FieldOperations
             requests += assignment.AidRequested;
             var id = assignment.CountryId;
             if (!forces.TryGetValue(id, out var participant)) continue;
-            if (day.Freight.TryGetValue((battle.Id, id), out var inbound)) lots.AddRange(inbound);
+            if (day.Freight.TryGetValue((battle.Id, id), out var inbound))
+                inbound.Append(id, old?.Report, priorLots, lots);
             if (!day.Reinforcements.TryGetValue(id, out var entry) ||
                 !ReferenceEquals(entry.Force, participant) || entry.On != date)
                 day.Reinforcements[id] = entry = (participant, date, new(id, participant, date));

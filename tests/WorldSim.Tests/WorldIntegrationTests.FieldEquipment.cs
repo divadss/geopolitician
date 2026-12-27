@@ -187,10 +187,39 @@ public sealed partial class WorldIntegrationTests
         var expected = EquipmentRoster.DetailedAt(Scenario.Security!, country, FieldDate, force)
             .Where(e => e.Category == EquipmentCategory.Tanks).SelectMany(e => e.Groups ?? [])
             .GroupBy(g => (g.Type, g.TechPower)).Select(g => g.Sum(u => u.ReadyCount ?? u.Count) / 4).Sum();
-        var cargo = day.Freight[("front", country)];
+        List<FieldLot> cargo = [];
+        day.Freight[("front", country)].Append(country, null, null, cargo);
         Assert.True(expected > 0);
         Assert.Equal(expected, cargo.Where(l => l.Category == EquipmentCategory.Tanks).Sum(l => l.Transit));
         Assert.All(cargo, lot => Assert.Equal("column", lot.Formation));
+    }
+
+    [Fact]
+    public void FieldFreightKeepsNationalRoundingAndReusesOnlyUnchangedTransitBalances()
+    {
+        List<(string, int, int, int)> stock = [("MainBattleTanks", 60, 3, 5), ("TowedArtillery", 50, 6, 2)];
+        var first = new FieldOperations.FreightPlan(10, stock);
+        var second = new FieldOperations.FreightPlan(10, stock);
+        first.Include("a", 0, 3);
+        second.Include("b", 3, 7);
+        first.Include("c", 7, 10);
+        List<FieldLot> issued = [];
+        first.Append("A", null, null, issued);
+        second.Append("A", null, null, issued);
+        Assert.Equal(new[] { ("a", 60, 1), ("c", 60, 2), ("c", 50, 1), ("b", 60, 2), ("b", 50, 1) },
+            issued.Select(l => (l.Formation, l.Grade, l.Transit)));
+        var prior = Kit([issued[0], issued[1] with { Transit = 1 }, issued[2] with { Ready = 1 },
+            issued[3] with { Country = "B" }, issued[4] with { Stored = 1 }]);
+        foreach (var index in new FieldOperations.PriorLots?[] { null, new(prior) })
+        {
+            List<FieldLot> next = [];
+            second.Append("A", prior, index, next);
+            first.Append("A", prior, index, next);
+            Assert.Equal(issued.Skip(3).Concat(issued.Take(3)), next);
+            Assert.Same(issued[0], next[2]);
+            Assert.Equal(1, prior.Lots[1].Transit);
+            Assert.Equal(1, prior.Lots[2].Ready);
+        }
     }
 
     [Fact]

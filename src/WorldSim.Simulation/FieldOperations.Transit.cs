@@ -12,6 +12,33 @@ internal sealed partial class FieldOperations
         force?.EquipmentPurchases is not { IsEmpty: false } && stock is EquipmentInventoryEntry[] entries
             ? entries : [.. stock, .. EquipmentRoster.PurchasesAt(force, date)];
 
+    // Keep each column's interval in the national roster. Even columns headed
+    // elsewhere count towards the running total and its integer remainders.
+    // Materialize only reports that are actually read, in cohort/column order.
+    internal sealed class FreightPlan(int people, List<(string Role, int Grade, int Crew, int Count)> cargo)
+    {
+        private readonly List<(string Formation, int Before, int After)> columns = [];
+
+        internal void Include(string formation, int before, int after) => columns.Add((formation, before, after));
+
+        internal void Append(string country, FieldReport? prior, PriorLots? index, List<FieldLot> lots)
+        {
+            foreach (var (role, grade, crew, count) in cargo)
+                foreach (var (formation, before, after) in columns)
+                {
+                    var pieces = (int)(((long)count * after / people) - ((long)count * before / people));
+                    if (pieces == 0) continue;
+                    var head = index?.First(country, formation) ?? 0;
+                    var old = PriorLot(prior, index, head, country, formation, role, grade, null);
+                    if (old is { Ready: 0, Reserve: 0, Power: 0, Age: 0, ImportShare: 0, Arrived: 0,
+                        Stored: 0, Unserviceable: 0 } && old.Transit == pieces && old.Crew == crew)
+                        lots.Add(old);
+                    else
+                        lots.Add(new(country, formation, role, grade, 0, pieces, 0, crew, 0, 0, 0));
+                }
+        }
+    }
+
     // Allocate only the national remainder after all stationary participants have
     // reserved their shares. A march cannot use the equipment at either endpoint.
     internal static void PlanFreight(SecurityDefinition rules, ILookup<string, BattleParticipation> allocation,
@@ -51,22 +78,22 @@ internal sealed partial class FieldOperations
                     ready[key] = checked(ready.GetValueOrDefault(key) + (group.ReadyCount ?? group.Count));
                 }
             }
+            var cargo = new List<(string, int, int, int)>(ready.Count);
             foreach (var ((type, grade), available) in ready)
             {
                 var count = (int)Math.Floor(share * available);
                 if (count < 1) continue;
-                var assigned = 0;
-                long cumulative = 0;
-                foreach (var g in marching)
-                {
-                    cumulative += g.Personnel;
-                    var pieces = (int)(count * cumulative / people) - assigned;
-                    assigned += pieces;
-                    if (pieces == 0) continue;
-                    var key = (g.Mission!.Lift?.LandingBattle ?? g.Mission.BattleId, country);
-                    if (!day.Freight.TryGetValue(key, out var lots)) day.Freight[key] = lots = [];
-                    lots.Add(new(country, g.Id, type.ToString(), grade, 0, pieces, 0, Crews[type], 0, 0, 0));
-                }
+                var (role, crew) = EquipmentRoles[type];
+                cargo.Add((role, grade, crew, count));
+            }
+            if (cargo.Count == 0) continue;
+            var cumulative = 0;
+            foreach (var g in marching)
+            {
+                var key = (g.Mission!.Lift?.LandingBattle ?? g.Mission.BattleId, country);
+                if (!day.Freight.TryGetValue(key, out var plan)) day.Freight[key] = plan = new(people, cargo);
+                plan.Include(g.Id, cumulative, cumulative + g.Personnel);
+                cumulative += g.Personnel;
             }
         }
     }

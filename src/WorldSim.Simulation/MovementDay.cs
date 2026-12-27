@@ -97,7 +97,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal readonly Dictionary<(string Country, string Battle, string Region), (DefenseState Force, ArmyFormation[] Units)> Present = [];
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
     internal Dictionary<string, FieldOperations.OpeningSupply>? OpeningStores { get; set; }
-    internal Dictionary<(string Battle, string Country), List<FieldLot>> Freight { get; } = [];
+    internal Dictionary<(string Battle, string Country), FieldOperations.FreightPlan> Freight { get; } = [];
     internal readonly Dictionary<string, (DefenseState Force, DateOnly On, FieldOperations.Reinforcements Data)> Reinforcements = [];
     // Strategic submarine reserves are debited locally in each comparison.
     // Only the opening capabilities for the exact force snapshot are shared.
@@ -289,7 +289,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     private Dictionary<string, string>? battleScopes;
     private readonly ILookup<string, DefenseState> roster = state.Defense.ToLookup(f => f.CountryId);
     private IReadOnlyDictionary<string, string>? regionOwners;
-    private HashSet<(string, string)>? edges;
+    private FormationRoutes.Graph? connections;
     internal bool Domestic(string country, string region) =>
         (regionOwners ??= ArmyFormations.RegionOwners(scenario)).GetValueOrDefault(region) == country &&
         Controllers.GetValueOrDefault(region, country) == country;
@@ -297,9 +297,13 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     {
         if (!Domestic(id, a) || !Domestic(id, b) || Severed(id).Contains(a) || Severed(id).Contains(b) ||
             Contested.Contains(a) || Contested.Contains(b)) return false;
-        edges ??= (scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing && !l.FleetOnly)
-            .Select(l => (l.From, l.To)).ToHashSet();
-        return edges.Contains((a, b)) || edges.Contains((b, a));
+        if (scenario.Security?.FormationNetwork is not { } network) return false;
+        // The shared graph indexes both directions, including parallel links.
+        // Only geography is static. Recheck control and isolation above.
+        connections ??= FormationRoutes.Graph.For(scenario, network);
+        foreach (var link in connections[a])
+            if (link.To == b && !link.SeaCrossing && !link.FleetOnly) return true;
+        return false;
     }
     internal double Surface(string region) => Marches?.Transport(region) is { } t
         ? .45 + .30 * TransportMonth.Road(t) + .25 * TransportMonth.Rail(t) : .8;

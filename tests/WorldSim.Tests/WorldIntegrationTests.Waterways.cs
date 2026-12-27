@@ -169,6 +169,43 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void DomesticSupplyChecksBothDirectionsAndRechecksAccessOnTheSharedMap()
+    {
+        foreach (var country in Scenario.Countries.Where(c => c.Regions.Length >= 4).Take(2))
+        {
+            var id = country.Id;
+            var regions = country.Regions;
+            var a = regions[0].Id;
+            var b = regions[1].Id;
+            var sea = regions[2].Id;
+            var fleet = regions[3].Id;
+            var map = Scenario with
+            {
+                Security = Scenario.Security! with
+                {
+                    FormationNetwork = new([new(a, b, SeaCrossing: true), new(b, a),
+                        new(a, sea, SeaCrossing: true), new(fleet, a, FleetOnly: true)])
+                }
+            };
+            MovementDay Day(int index) => new(map, new([], []), new Dictionary<string, CountryState>(),
+                map.Start.AddDays(index), null, null);
+            var open = Day(0);
+            Assert.True(open.Connects(id, a, b));
+            Assert.True(open.Connects(id, b, a));
+            Assert.False(open.Connects(id, a, sea));
+            Assert.False(open.Connects(id, a, fleet));
+            Assert.False(open.Connects(id, b, sea));
+            var closed = Day(1);
+            closed.Contested.Add(b);
+            Assert.False(closed.Connects(id, a, b));
+            closed.Contested.Clear();
+            closed.Severed(id).Add(a);
+            Assert.False(closed.Connects(id, b, a));
+            Assert.True(Day(2).Connects(id, a, b));
+        }
+    }
+
+    [Fact]
     public void DeploymentConnectivityKeepsHostileDestinationsOutOfTransit()
     {
         var world = February.Value;

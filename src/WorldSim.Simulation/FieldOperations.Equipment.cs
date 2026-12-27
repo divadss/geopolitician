@@ -13,8 +13,8 @@ internal sealed partial class FieldOperations
         internal double Wear => Unit(.35 * Desert + .45 * Winter + .65 * Mud + .22 * Damage);
     }
 
-    private static readonly Dictionary<EquipmentType, int> Crews =
-        EquipmentMarket.Offers.ToDictionary(x => x.Type, x => x.CrewPerUnit);
+    private static readonly Dictionary<EquipmentType, (string Role, int Crew)> EquipmentRoles =
+        EquipmentMarket.Offers.ToDictionary(x => x.Type, x => (x.Type.ToString(), x.CrewPerUnit));
 
     // Every front of a country draws on the same opening roster and inventory.
     // Only the unallocated cohorts can be shared. Ties in grade retain the
@@ -56,7 +56,8 @@ internal sealed partial class FieldOperations
             foreach (var ((type, grade), (ready, sequence)) in totals)
             {
                 var category = EquipmentRoster.CategoryOf(type)!.Value;
-                Cohorts[slot++] = new(type.ToString(), grade, ready, Crews[type],
+                var (role, crew) = EquipmentRoles[type];
+                Cohorts[slot++] = new(role, grade, ready, crew,
                     ServiceTechnology.For(force, category, grade, date), category == EquipmentCategory.Aircraft, sequence);
             }
             Array.Sort(Cohorts, static (a, b) => a.Grade != b.Grade
@@ -101,6 +102,16 @@ internal sealed partial class FieldOperations
             }
             return null;
         }
+    }
+
+    private static FieldLot? PriorLot(FieldReport? prior, PriorLots? index, int head, string country,
+        string formation, string role, int grade, Guid? order)
+    {
+        if (index != null) return index.Find(head, role, grade, order);
+        foreach (var lot in prior?.Lots ?? [])
+            if (lot.Grade == grade && lot.Country == country && lot.Formation == formation &&
+                lot.Role == role && lot.Order == order) return lot;
+        return null;
     }
 
     private record struct LocalUnit(ArmyFormation Unit, int Index)
@@ -269,14 +280,7 @@ internal sealed partial class FieldOperations
                 // Cargo lost on the crossing is already settled by the transport model.
                 if (lift is { Equipped: true }) amount = delivered;
                 if (amount == 0) continue;
-                var previous = priorLots?.Find(g.Previous, role, grade, order);
-                if (priorLots == null)
-                    foreach (var lot in prior?.Lots ?? [])
-                        if (lot.Grade == grade && lot.Country == id && lot.Formation == u.Id && lot.Role == role && lot.Order == order)
-                        {
-                            previous = lot;
-                            break;
-                        }
+                var previous = PriorLot(prior, priorLots, g.Previous, id, u.Id, role, grade, order);
                 if (previous != null && previous.Power > 0 && delivered > previous.Assigned - previous.Transit)
                 {
                     var daily = supply <= 0 ? 0 : (int)Math.Ceiling(amount * supply / (heavy ? 6 : 3));
