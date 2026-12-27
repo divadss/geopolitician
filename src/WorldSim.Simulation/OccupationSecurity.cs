@@ -18,7 +18,7 @@ internal static class OccupationSecurity
 
     internal static double Coverage(DefenseState force, RegionalOccupation zone, RegionDefinition region)
     {
-        var supply = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == region.Id)?.Coverage ??
+        var supply = force.DeploymentSupply?.At(region.Id)?.Coverage ??
             (force.DeploymentSupply == null ? 1 : .25);
         return Math.Min(1, (double)Present(force, region.Id) / Required(region, zone.Resistance)) *
             Math.Clamp(supply, 0, 1) * (zone.Disrupted ? .65 : 1);

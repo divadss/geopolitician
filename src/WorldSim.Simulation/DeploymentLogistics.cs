@@ -76,7 +76,7 @@ internal static class DeploymentLogistics
     public static double EffectivePersonnel(ArmyFormation formation, DefenseState? force)
     {
         var supply = IsAway(formation)
-            ? force?.DeploymentSupply?.Regions.FirstOrDefault(item => item.RegionId == formation.Mission!.RegionId)
+            ? force?.DeploymentSupply?.At(formation.Mission!.RegionId)
             : null;
         return formation.Personnel * (supply?.Coverage ?? 1) * (1 - formation.Fatigue / 250);
     }

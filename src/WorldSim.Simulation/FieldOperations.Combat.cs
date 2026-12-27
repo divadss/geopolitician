@@ -44,7 +44,7 @@ internal sealed partial class FieldOperations
         var away = awayCount / (double)people;
         // Regional transport losses already limit the funded deployment coverage.
         var local = day.SupplyCapacity(battle.RegionId);
-        var deployed = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == battle.RegionId)?.Coverage ?? local;
+        var deployed = force.DeploymentSupply?.At(battle.RegionId)?.Coverage ?? local;
         var flow = local <= 0 ? 0 : (1 - away) * local + away * deployed;
         return (flow, tired);
     }
@@ -241,7 +241,7 @@ internal sealed partial class FieldOperations
             distance += supply.Km * count;
             var (flow, tired) = domestic ? Readiness(force, battle, day, here) : (supply.Coverage, supply.Fatigue);
             var industrial = force.Stores?.Availability ?? 1;
-            var depot = force.DeploymentSupply?.Regions.FirstOrDefault(r => r.RegionId == battle.RegionId)?.Warehouse;
+            var depot = force.DeploymentSupply?.At(battle.RegionId)?.Warehouse;
             var engineers = old?.Report?.Engineers ?? 0;
             var overload = Unit(supply.Congestion) * Unit(count / 30000d) * (1 - .6 * engineers);
             var delivered = Unit(supply.Capacity + support) * flow * industrial * (1 - .22 * overload);

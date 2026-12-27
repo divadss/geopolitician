@@ -293,7 +293,7 @@ internal sealed partial class ConflictRecoveryCalendar
                     report = report with { Disruption = severity };
                 }
                 if (force.DeploymentSupply is { } supply &&
-                    supply.Regions.FirstOrDefault(r => r.RegionId == (contact.Warehouse ?? region)) is { Warehouse: { } warehouse } row)
+                    supply.At(contact.Warehouse ?? region) is { Warehouse: { } warehouse } row)
                 {
                     var (depot, lost) = RaidStores(warehouse, contact.Target, region, date, severity, contact.Shipment);
                     force = force with

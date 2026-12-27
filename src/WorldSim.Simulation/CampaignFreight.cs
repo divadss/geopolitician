@@ -181,9 +181,9 @@ internal static class CampaignFreight
     internal static DeploymentSupply? Land(DeploymentSupply? supply, string origin, string destination, int people)
     {
         if (supply == null || origin == destination || people <= 0) return supply;
-        var source = supply.Regions.FirstOrDefault(r => r.RegionId == origin);
+        var source = supply.At(origin);
         if (source is not { Warehouse: { } depot, Personnel: > 0 }) return supply;
-        var target = supply.Regions.FirstOrDefault(r => r.RegionId == destination);
+        var target = supply.At(destination);
         var share = Math.Min(1, people / (double)source.Personnel);
         var carried = depot.Stock.Scale(share);
         var beach = target?.Warehouse ?? new(default, default, default, default, default, default, 1, 0);
