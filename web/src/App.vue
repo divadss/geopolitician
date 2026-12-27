@@ -1580,6 +1580,8 @@ onUnmounted(() => {
                         frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
                         'Dashed lines show the earlier positions where a report is available. Solid lines show the selected day.') }}
                     </p>
+                  </template>
+                  <template v-if="showBattles && battlesOnMap.length">
                     <label><input v-model="showFrontUnits" type="checkbox"> {{ t('Units at high zoom') }}</label>
                     <template v-if="showFrontUnits && mappedFronts.length">
                       <p v-if="mapZoom < unitZoom" class="map-layer-hint">{{ t('Zoom in on a front to see its units and sectors.') }}</p>
@@ -1588,6 +1590,7 @@ onUnmounted(() => {
                         <option v-for="front in mappedFronts" :key="front.id" :value="front.id">{{ localPlace(front.region) }} · {{ front.war }}</option>
                       </select>
                     </template>
+                    <p v-else-if="showFrontUnits" class="map-layer-hint">{{ t('Unit positions appear once a front reports its deployment for the day.') }}</p>
                   </template>
                   <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
                   <p v-if="showMilitary && world?.journeys.length" class="map-layer-hint">

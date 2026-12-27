@@ -2,10 +2,10 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { frontDeployments, type AtlasCountry, type AtlasRegion, type BattleMarker, type FrontDeployment, type Scenario } from './api'
-import { clipFront, frontAxis, onLand, unitZoom, type LngLat, type Shape } from './map-overlays'
+import { atRegionEdge, clipFront, frontAxis, onLand, unitZoom, type LngLat, type Shape } from './map-overlays'
 import { frontLand } from './front-land'
-import { counterReading, counterSize, describeUnit, indicators, overlaps, placeCounters, symbolNames,
-  type Box, type Indicator, type Spot, type UnitDescription } from './front-layout'
+import { counterReading, counterSize, describeUnit, indicators, overlaps, placeCounters, sideTotals, symbolNames,
+  type Box, type Flank, type Indicator, type SideTotals, type Spot, type UnitDescription } from './front-layout'
 import { numberFormat } from './format'
 import { localCountry, localPlace } from './observer/place-names'
 import { t } from './observer/locale'
@@ -32,7 +32,7 @@ const detail = ref<HTMLElement>()
 const footer = shallowRef<HTMLElement>()
 const numbers = numberFormat({ maximumFractionDigits: 0 })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format
-const indicator = ref<Indicator>('fighting')
+const indicator = defineModel<Indicator>('indicator', { required: true })
 const shortLabels = { fighting: 'In combat', readiness: 'Readiness', fatigue: 'Fatigue', supply: 'Side supply' }
 const reports = shallowRef<FrontDeployment[]>([])
 const land = shallowRef<Shape[]>([])
@@ -116,17 +116,27 @@ const locations = computed(() => reports.value.flatMap(report => {
   const area = land.value.find(s => s.properties.id === marker?.territory.id)
   if (!marker || !line || !area || line.on !== report.on || line.lanes.length !== report.sectors.length) return []
   const point = frontAxis(marker.territory, line)
-  const sectors = line.lanes.flatMap((depth, index) => {
-    const at = onLand(area, point, { along: (index + .5) / line.lanes.length, depth })
-    return at ? [{ at, index, hours: report.sectors[index]?.hours ?? 0 }] : []
-  })
   const units = (['left', 'right'] as const).flatMap(side => report[side].units.map(unit => {
     const at = onLand(area, point, unit.position.point)
     const before = unit.position.previous && onLand(area, point, unit.position.previous)
     const trail = before && at ? clipFront(area, before, at) : []
     return { ...describeUnit(unit, side, report), at, trail }
   }))
-  return [{ marker, report, sectors, units, point }]
+  const totals = (side: Flank) => sideTotals(units, side, id =>
+    localCountry(id ? props.atlas.get(id)?.country.name ?? id : t(report[side].name)))
+  const sides = { left: totals('left'), right: totals('right') }
+  const edge = atRegionEdge(line.lanes)
+  const sectors = line.lanes.flatMap((depth, index) => {
+    const at = onLand(area, point, { along: (index + .5) / line.lanes.length, depth })
+    if (!at) return []
+    const lane = report.sectors[index]!
+    const hours = lane.hours ?? 0
+    const label = [t('Front sector') + ' ' + (index + 1), hours ? hours + ' h' : t('No direct fighting'),
+      sides.left.label + ' ' + numbers.format(lane.engagedA ?? 0), sides.right.label + ' ' + numbers.format(lane.engagedB ?? 0)]
+    if (edge) label.push(t('Sectors at the region’s edge'))
+    return [{ at, index, hours, label: label.join(' · ') }]
+  })
+  return [{ marker, report, sectors, units, point, sides, edge }]
 }))
 
 const exclusions = shallowRef<Box[]>([])
@@ -147,14 +157,14 @@ function measure() {
 type Projected = UnitDescription & Spot & {
   battle: string; normal: Spot; trail: { a: Spot; b: Spot; head: boolean }[]; cut: boolean
 }
-type SectorBadge = Box & { index: number; hours: number; battle: string }
+type SectorBadge = Box & { index: number; hours: number; battle: string; label: string }
 const layout = computed(() => {
   const { width, height } = camera.value
   const items: Projected[] = []
   const badges: SectorBadge[] = []
-  const keys: FrontDeployment[] = []
+  const keys: { report: FrontDeployment; sides: Record<Flank, SideTotals>; edge: boolean }[] = []
   const blocked: Box[] = [...controls.value, ...exclusions.value]
-  for (const { marker, point, report, units, sectors } of locations.value) {
+  for (const { marker, point, report, units, sectors, sides, edge } of locations.value) {
     const battle = report.id
     const centre = project([marker.territory.longitude, marker.territory.latitude])
     let seen = inside(centre)
@@ -167,7 +177,7 @@ const layout = computed(() => {
       seen = true
       const box = { ...spot, width: 24, height: 24 }
       if (blocked.some(b => overlaps(b, box, 2))) continue
-      badges.push({ ...box, index: sector.index, hours: sector.hours, battle })
+      badges.push({ ...box, index: sector.index, hours: sector.hours, label: sector.label, battle })
       blocked.push(box)
     }
     for (const item of units) {
@@ -183,7 +193,7 @@ const layout = computed(() => {
       }).filter(({ a, b }) => Math.hypot(a.x - b.x, a.y - b.y) >= 15)
       items.push({ ...item, ...spot, battle, normal, trail, cut: report[item.side].cutOffDays > 0 || item.trapped > 0 })
     }
-    if (seen) keys.push(report)
+    if (seen) keys.push({ report, sides, edge })
   }
   const counters = placeCounters(items, width, height, blocked).map(box => {
     const first = box.members[0]!
@@ -221,11 +231,17 @@ function relevant(member: Projected) {
 }
 const onRight = ref(false)
 const onTop = ref(false)
+const clearance = ref('100%')
+function placeDetail(anchor: HTMLElement) {
+  const r = anchor.getBoundingClientRect()
+  const map = props.map.getCanvas().getBoundingClientRect()
+  onRight.value = r.x + r.width / 2 < map.left + map.width / 2
+  onTop.value = r.y + r.height / 2 > map.top + map.height * .57
+  clearance.value = (onTop.value ? r.top - map.top : map.bottom - r.bottom) - 10 + 'px'
+}
 function open(event: Event, battle: string, target?: { unit?: string; stack?: string[]; sector?: number }) {
   trigger = event.currentTarget as HTMLElement
-  const r = trigger.getBoundingClientRect()
-  onRight.value = r.x + r.width / 2 < props.map.getCanvas().getBoundingClientRect().x + camera.value.width / 2
-  onTop.value = r.y + r.height / 2 > camera.value.height * .57
+  placeDetail(trigger)
   if (target?.sector === undefined) selection.value = { battle, unit: target?.unit, stack: target?.stack }
   else selectSector(battle, target.sector)
 }
@@ -252,6 +268,9 @@ function outside(event: Event) {
 function move() { camera.value = viewport() }
 function start() { exclusions.value = []; animate.value = false }
 function end() { move(); settled.value = camera.value; measure() }
+watch([() => camera.value.width, () => camera.value.height], () => {
+  if (selection.value && trigger?.isConnected) placeDetail(trigger)
+}, { flush: 'post' })
 let resize: ResizeObserver | undefined
 watch(() => props.branch, () => { selection.value = undefined })
 watch(regions, ids => { if (!ids) selection.value = undefined })
@@ -326,8 +345,7 @@ function travel(m: Projected) {
       :class="{ quiet: !s.hours, hot: s.hours >= 10, linked: selection?.battle === s.battle && occupied(s.index) }"
       :aria-pressed="selection?.battle === s.battle && sector === s.index"
       :style="{ transform: translate(s), '--side': tint(selected?.side ?? '') }"
-      :title="t('Front sector') + ' ' + (s.index + 1) + ' · ' + (s.hours ? s.hours + ' h' : t('No direct fighting'))"
-      :aria-label="t('Front sector') + ' ' + (s.index + 1) + ' · ' + (s.hours ? s.hours + ' h' : t('No direct fighting'))"
+      :title="s.label" :aria-label="s.label"
       @click="open($event, s.battle, { sector: s.index })"
     >{{ s.index + 1 }}</button>
     <button
@@ -359,13 +377,16 @@ function travel(m: Projected) {
     </button>
     <Teleport v-if="footer && layout.keys.length" :to="footer">
       <div class="legend front-key">
-        <div v-for="r of layout.keys" :key="r.id" class="key-buttons">
+        <div v-for="{ report: r, sides } of layout.keys" :key="r.id" class="key-buttons">
           <button
             type="button" class="unit-list"
-            :title="t('Front deployment')" :aria-label="t('Front deployment') + ' · ' + localCountry(r.left.name) + ' / ' + localCountry(r.right.name)"
+            :title="sides.left.label + ' / ' + sides.right.label"
+            :aria-label="t('Front deployment') + ' · ' + sides.left.label + ' / ' + sides.right.label"
             @click="open($event, r.id)"
           >
-            <span v-for="s of (['left', 'right'] as const)" :key="s" :style="{ '--side': tint(s) }">{{ localCountry(r[s].name) }}</span>
+            <span v-for="s of (['left', 'right'] as const)" :key="s" :style="{ '--side': tint(s) }">
+              {{ camera.width <= 720 && sides[s].label.length > 10 ? sides[s].compact : sides[s].label }}
+            </span>
             <span aria-hidden="true">›</span>
           </button>
           <button
@@ -374,6 +395,7 @@ function travel(m: Projected) {
           >{{ t('Front history') }}</button>
         </div>
         <span class="clash">{{ t('Fighting') }}</span><span class="still">{{ t('Quiet sector') }}</span>
+        <span v-if="layout.keys.length === 1 && layout.keys[0]?.edge">{{ t('Sectors at the region’s edge') }}</span>
         <label class="strip-key" :title="t(indicators[indicator])">
           <select v-model="indicator" :aria-label="t('Indicator on unit counters')">
             <option v-for="(label, value) in shortLabels" :key="value" :value="value">{{ t(label) }}</option>
@@ -384,7 +406,7 @@ function travel(m: Projected) {
     </Teleport>
     <aside
       v-if="current" ref="detail" class="front-popover" :class="{ right: onRight, top: onTop }"
-      tabindex="-1" :aria-label="t('Front deployment')"
+      tabindex="-1" :aria-label="t('Front deployment')" :style="{ '--clearance': clearance }"
     >
       <header>
         <button
@@ -397,7 +419,7 @@ function travel(m: Projected) {
         <button type="button" :aria-label="t('Close')" @click="close">×</button>
       </header>
       <FrontUnitDetail
-        :report="current.report" :units="current.units" :selected="selected" :sector="sector" :stack="stack" :atlas="atlas"
+        :report="current.report" :units="current.units" :sides="current.sides" :selected="selected" :sector="sector" :stack="stack" :atlas="atlas"
         @unit="selection = { battle: current!.report.id, unit: $event, stack: selection?.stack?.includes($event) ? selection.stack : undefined }"
         @sector="selectSector(current!.report.id, $event)"
       />
@@ -452,7 +474,7 @@ html[data-theme] .front-popover header button:hover { background: var(--hover); 
 html[data-theme] .front-popover header button.full-report { font-size: 12px; color: var(--mint); white-space: nowrap; padding-inline: 4px; }
 .retry-front { position: absolute; top: calc(var(--toolbar-top) + 50px); left: 50%; transform: translateX(-50%); }
 .shell .front-key { align-items: center; padding: 0 8px; gap: 4px 12px; font-variant-numeric: tabular-nums; }
-.key-buttons { min-width: 0; display: flex; gap: 6px; align-items: center; }
+.key-buttons { min-width: 0; max-width: 100%; display: flex; gap: 6px; align-items: center; }
 html[data-theme] .front-key button.review-front { font-size: 12px; color: var(--mint); white-space: nowrap; border: 0;
   padding: 6px 2px; min-height: 28px; pointer-events: auto; background: none; }
 html[data-theme] .front-key button.review-front:hover { text-decoration: underline; }
@@ -460,6 +482,7 @@ html[data-theme] .front-key button.unit-list { pointer-events: auto; border: 0; 
   display: flex; align-items: center; font-size: 12px; font-weight: 600; min-width: 0; padding: 6px 2px; min-height: 28px; gap: 10px; }
 html[data-theme] .front-key button.unit-list:hover { text-decoration: underline; }
 .front-key span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.unit-list span:last-child { flex: none; }
 .front-key span::before { display: inline-block; vertical-align: middle; margin-right: 4px; }
 .unit-list span:not(:last-child)::before { content: ''; width: 13px; height: 10px; background: var(--side); box-shadow: 0 0 0 1px #fff9eb55; }
 .clash::before, .still::before { content: ''; width: 11px; height: 11px; border-radius: 50%; }
@@ -474,8 +497,14 @@ html[data-theme] .front-key button.unit-list:hover { text-decoration: underline;
   .front-key .key-buttons { flex-basis: 100%; justify-content: space-between; }
 }
 @media (max-width: 720px) {
-  .front-popover, .front-popover.right { inset: auto 8px calc(var(--lower-height, 52px) + 10px); width: auto; max-height: min(43%, calc(100% - var(--toolbar-top) - var(--lower-height, 52px) - 54px)); }
-  .front-popover.top { top: calc(var(--toolbar-top) + 50px); bottom: auto; }
+  .front-popover, .front-popover.right {
+    --above: calc(var(--toolbar-top) + 50px);
+    --below: calc(var(--lower-height, 52px) + 10px);
+    --edge: var(--below);
+    inset: auto 8px var(--below); width: auto;
+    max-height: min(48%, calc(100% - var(--above) - var(--below)), max(130px, calc(var(--clearance) - var(--edge))));
+  }
+  .front-popover.top { --edge: var(--above); top: var(--above); bottom: auto; }
   .front-popover header button { min-width: 40px; min-height: 40px; }
   .shell .front-key { font-size: 11px; }
   .strip-key::before { width: 15px; }
@@ -483,6 +512,10 @@ html[data-theme] .front-key button.unit-list:hover { text-decoration: underline;
   .front-units .sector-spot::after { content: ''; position: absolute; inset: -4px; }
 }
 @media (max-width: 650px) {
-  .shell:has(.front-history) .front-popover.top { top: calc(var(--toolbar-top) + 80px); }
+  .shell:has(.front-history) .front-popover { --above: calc(var(--toolbar-top) + 80px); }
+}
+@media (max-width: 380px) {
+  html[data-theme] .front-key button.unit-list { gap: 5px; font-size: 11px; }
+  .unit-list span:not(:last-child)::before { width: 9px; margin-right: 3px; }
 }
 </style>

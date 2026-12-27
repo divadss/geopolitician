@@ -186,6 +186,10 @@ export function onLand(area: Shape, point: ReturnType<typeof frontAxis>, locatio
   return best
 }
 
+export function atRegionEdge(lanes: number[]) {
+  return lanes.length > 0 && (lanes.every(v => v === 0) || lanes.every(v => v === 1))
+}
+
 export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: FrontLayer = 'current'): FeatureCollection {
   const regions = new Map(battles.map(b => [b.territory.id, b]))
   const features: FeatureCollection['features'] = []
@@ -199,7 +203,7 @@ export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: Fron
     for (const { line: report } of battle.battles) {
       if (!report) continue
       const line = layer === 'week' ? report.weekLine : layer === 'month' ? report.monthLine : report
-      if (!line?.lanes.length || line.lanes.every(v => v === 0) || line.lanes.every(v => v === 1)) continue
+      if (!line?.lanes.length || atRegionEdge(line.lanes)) continue
       const point = frontAxis(battle.territory, { bearing: report.bearing, widthKm: line.widthKm })
       const past = line !== report
       const groups = new Map<number, Position[][]>()

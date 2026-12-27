@@ -3,13 +3,14 @@ import { computed } from 'vue'
 import type { AtlasCountry, AtlasRegion, FrontDeployment } from './api'
 import { fieldEquipmentName } from './equipment'
 import { numberFormat } from './format'
-import { symbolNames, type UnitDescription } from './front-layout'
+import { symbolNames, type Flank, type SideTotals, type UnitDescription } from './front-layout'
 import { localCountry, localRegion } from './observer/place-names'
 import { t } from './observer/locale'
 
 const props = defineProps<{
   report: FrontDeployment
   units: UnitDescription[]
+  sides: Record<Flank, SideTotals>
   selected?: UnitDescription
   stack?: UnitDescription[]
   sector?: number
@@ -29,7 +30,7 @@ const side = computed(() => props.selected && props.report[props.selected.side])
 const home = computed(() => props.selected?.unit.home && props.atlas.get(props.selected.unit.home)?.region)
 const country = computed(() => {
   const id = props.selected?.unit.country
-  return localCountry(id ? props.atlas.get(id)?.country.name ?? id : side.value?.name ?? '')
+  return localCountry(id ? props.atlas.get(id)?.country.name ?? id : t(side.value?.name ?? ''))
 })
 const lane = computed(() => props.sector === undefined ? undefined : props.report.sectors[props.sector])
 const roles = computed(() => Object.entries(props.selected?.unit.equipment ?? {}).sort((a, b) => b[1] - a[1]))
@@ -52,13 +53,6 @@ const people = computed(() => {
   ].filter(r => r.amount)
 })
 const flanks = ['left', 'right'] as const
-const totals = computed(() => flanks.map(flank => {
-  const rows = props.units.filter(u => u.side === flank)
-  return {
-    flank, name: props.report[flank].name, present: rows.reduce((a, u) => a + u.unit.present, 0),
-    forward: rows.reduce((a, u) => a + u.forward, 0), fighting: rows.reduce((a, u) => a + u.fighting, 0),
-  }
-}))
 </script>
 
 <template>
@@ -119,7 +113,7 @@ const totals = computed(() => flanks.map(flank => {
     <h3>{{ t('Front sector') }} {{ sector + 1 }} · {{ lane.hours ? lane.hours + ' h' : t('No direct fighting') }}</h3>
     <div v-if="lane.hours" class="minor">{{ t('Intensity') }} · {{ percent(lane.intensity ?? 0) }}</div>
     <div v-for="flank in flanks" :key="flank" :data-side="flank">
-      <h4 class="flank">{{ localCountry(report[flank].name) }}</h4>
+      <h4 class="flank">{{ sides[flank].label }}</h4>
       <dl>
         <div><dt>{{ t('Holding the line') }}</dt><dd>{{ n((flank === 'left' ? lane.engagedA : lane.engagedB) ?? 0) }}</dd></div>
         <div><dt>{{ t('Territorial control') }}</dt><dd>{{ control(flank === 'left' ? lane.a : lane.b) }}</dd></div>
@@ -136,9 +130,22 @@ const totals = computed(() => flanks.map(flank => {
   </div>
   <div v-else class="posting">
     <h3>{{ t('Front deployment') }}</h3>
-    <div v-for="s of totals" :key="s.flank" :data-side="s.flank">
-      <h4 class="flank">{{ localCountry(s.name) }}</h4>
-      <dl>
+    <div v-for="(s, flank) of sides" :key="flank" :data-side="flank">
+      <h4 class="flank">{{ s.label }}</h4>
+      <table v-if="s.members.length > 1" class="partners" :aria-label="s.label">
+        <thead>
+          <tr><th>{{ t('Force') }}</th><th>{{ t('Present') }}</th><th>{{ t('On the line') }}</th><th>{{ t('In combat') }}</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(actor, i) of s.members" :key="i">
+            <th scope="row">{{ actor.name }}</th><td>{{ n(actor.present) }}</td><td>{{ n(actor.forward) }}</td><td>{{ n(actor.fighting) }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">{{ t('Total') }}</th><td>{{ n(s.present) }}</td><td>{{ n(s.forward) }}</td><td>{{ n(s.fighting) }}</td></tr>
+        </tfoot>
+      </table>
+      <dl v-else>
         <div><dt>{{ t('Personnel present') }}</dt><dd>{{ n(s.present) }}</dd></div>
         <div><dt>{{ t('Holding the line') }}</dt><dd>{{ n(s.forward) }}</dd></div>
         <div><dt>{{ t('In direct combat') }}</dt><dd>{{ n(s.fighting) }}</dd></div>
@@ -182,6 +189,11 @@ p { margin: 8px 0 0; }
 dl { margin: 0; }
 dl div { padding: 0; line-height: 1.35; }
 dd { font-weight: 600; margin: 0; white-space: nowrap; }
+.partners { width: 100%; font-size: 12px; border-collapse: collapse; }
+.partners :is(td, th) { text-align: right; padding: 3px; white-space: nowrap; }
+.partners th:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.partners thead th { color: var(--muted); font-weight: 500; white-space: normal; }
+.partners tfoot { border-top: 1px solid var(--line); font-weight: bold; }
 .gauge { flex-wrap: wrap; margin-block: 8px 4px; }
 .gauge span { height: 4px; display: block; flex: 0 0 100%; background: var(--line); margin-top: 3px; }
 .gauge i { display: block; height: 100%; background: var(--ok); }

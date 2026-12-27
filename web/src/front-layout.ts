@@ -27,6 +27,9 @@ export const indicators = {
 } as const
 export type Indicator = keyof typeof indicators
 
+// Use an explicit abbreviation from the report when one is available.
+const shortForce = (name: string) => name.match(/\(([A-Z][A-Z0-9.-]{1,6})\)$/)?.[1] ?? name
+
 export function describeUnit(unit: DeployedUnit, side: Flank, report: FrontDeployment) {
   const { position: p } = unit
   let forward = 0, fighting = 0, trapped = 0, days = 0
@@ -54,7 +57,7 @@ export function describeUnit(unit: DeployedUnit, side: Flank, report: FrontDeplo
     guns > armour + carriers && substantial(guns) ? 'artillery' :
     armour > carriers && substantial(armour) ? 'armour' :
     unit.mobility === 'Mechanized' || substantial(carriers) ? 'mechanized' : 'infantry'
-  const name = report[side].name
+  const name = shortForce(report[side].name)
   const code = unit.country ? unit.country + ' ' + String(p.number ?? 1).padStart(2, '0') :
     name.length <= 8 ? name : side === 'left' ? 'Σ A' : 'Σ B'
   const id = JSON.stringify([report.id, side, unit.country, unit.formation])
@@ -62,6 +65,32 @@ export function describeUnit(unit: DeployedUnit, side: Flank, report: FrontDeplo
 }
 
 export type UnitDescription = ReturnType<typeof describeUnit>
+
+// Coalition totals belong to the formations actually present today. The
+// political leader may have no troops on this front, or only part of them.
+export function sideTotals(units: UnitDescription[], flank: Flank, name: (country: string | null) => string) {
+  const actors = new Map<string | null, { name: string; present: number; forward: number; fighting: number }>()
+  let present = 0, forward = 0, fighting = 0
+  for (const row of units) {
+    if (row.side !== flank) continue
+    const id = row.unit.country ?? null
+    const actor = actors.get(id) ?? { name: name(id), present: 0, forward: 0, fighting: 0 }
+    actors.set(id, actor)
+    actor.present += row.unit.present
+    actor.forward += row.forward
+    actor.fighting += row.fighting
+    present += row.unit.present
+    forward += row.forward
+    fighting += row.fighting
+  }
+  const members = [...actors.values()]
+  const label = members.map(actor => actor.name).join(' + ') || name(null)
+  const codes = Array.from(actors.keys(), id => id ?? (actors.size === 1 ? shortForce(label) : 'Σ'))
+  const compact = codes.length > 2 ? codes[0] + '+' + (codes.length - 1) : codes.join('+') || label
+  return { label, compact, members, present, forward, fighting }
+}
+export type SideTotals = ReturnType<typeof sideTotals>
+
 // A stack belongs to a single side. Average unit values by actual strength
 // and leave missing information blank. Supplies belong to the side as a whole.
 export function counterReading(members: UnitDescription[], indicator: Indicator) {

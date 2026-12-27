@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { clipFront, contactLines, fieldPaths, frontAxis, groupArmies, intensity, onLand, sectorLines } from '../src/map-overlays.ts'
-import { counterReading, describeUnit, overlaps, placeCounters } from '../src/front-layout.ts'
+import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, groupArmies, intensity, onLand, sectorLines } from '../src/map-overlays.ts'
+import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 
 test('fronts follow only shared land edges between opposing administrations', () => {
   function box(id, x) {
@@ -89,6 +89,11 @@ test('the atlas opens a group by keyboard and hides combat overlays with their l
 })
 
 test('sector lines clip to their own region and skip holes and fully held areas', () => {
+  expect(atRegionEdge([0, 0])).toBe(true)
+  expect(atRegionEdge([1, 1])).toBe(true)
+  expect(atRegionEdge([1, .99999])).toBe(false)
+  expect(atRegionEdge([1, 0])).toBe(false)
+  expect(atRegionEdge([])).toBe(false)
   const box = r => [[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]]
   const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon', coordinates: [box(1),box(.2)] } }
   const lines = lanes => sectorLines([area], [{ territory: { id: 'plain', longitude: 0, latitude: 0 },
@@ -188,6 +193,30 @@ test('only the committed part of an identified unit is in contact or encircled',
   expect(left.id).not.toBe(right.id)
   const combined = describeUnit({ present: 220, position: { first: 0, strength: [] } }, 'right', report)
   expect(combined).toMatchObject({ code: 'other', forward: 0, fighting: 0, echelon: 'In reserve', symbol: 'aggregate' })
+  report.right.name = 'Fictional group (FG)'
+  expect(describeUnit(combined.unit, 'right', report).code).toBe('FG')
+  report.right.name = 'Unidentified force'
+  expect(describeUnit(combined.unit, 'right', report).code).toBe('Σ B')
+})
+
+test('front totals belong to the countries with troops present, including partners on quiet sectors', () => {
+  const rows = [
+    { side: 'left', unit: { country: 'A', present: 140 }, forward: 120, fighting: 100 },
+    { side: 'left', unit: { country: 'B', present: 120 }, forward: 60, fighting: 0 },
+    { side: 'left', unit: { country: 'A', present: 60 }, forward: 30, fighting: 20 },
+    { side: 'right', unit: { country: null, present: 240 }, forward: 70, fighting: 20 },
+  ]
+  const name = id => id ? 'Country ' + id : 'Irregulars'
+  expect(sideTotals(rows, 'left', name)).toEqual({
+    label: 'Country A + Country B', compact: 'A+B', present: 320, forward: 210, fighting: 120,
+    members: [
+      { name: 'Country A', present: 200, forward: 150, fighting: 120 },
+      { name: 'Country B', present: 120, forward: 60, fighting: 0 },
+    ],
+  })
+  expect(sideTotals(rows, 'right', name)).toMatchObject({ label: 'Irregulars', present: 240 })
+  expect(sideTotals(rows.slice(1, 2), 'left', name)).toMatchObject({ label: 'Country B', fighting: 0 })
+  expect(sideTotals([], 'right', name)).toMatchObject({ label: 'Irregulars', members: [], present: 0 })
 })
 
 test('stack indicators weight by headcount and keep unknown readiness separate from zero', () => {

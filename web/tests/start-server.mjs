@@ -54,7 +54,9 @@ export default async function startServer(config, prepareDatabase) {
       if (output.includes('Now listening on: ' + address)) {
         const response = await fetch(address + '/api/v1/worlds').catch(() => undefined)
         if (response?.ok) {
-          const admin = await request.newContext({ baseURL: address })
+          // A test starting its own isolated game can inherit the path to
+          // the storage state it is about to create. Sign in from scratch.
+          const admin = await request.newContext({ baseURL: address, storageState: { cookies: [], origins: [] } })
           try {
             await fixtureSignIn(admin)
             const signedIn = await (await admin.get('/api/v1/session')).json()

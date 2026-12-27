@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { contactLines, fieldPaths, frontAxis, groupArmies, intensity, sectorLines, unitZoom, type FrontLayer, type Shape } from './map-overlays'
-import { defineAsyncComponent } from 'vue'
+import type { Indicator } from './front-layout'
 import type { World } from './api'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
@@ -12,7 +12,7 @@ import { t } from './observer/locale'
 import { formatValue } from './rankings'
 import { accessible, regionOnly } from './map-metrics'
 import { supplyLayer } from './campaignReview'
-import { inject, computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { inject, computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
@@ -143,6 +143,7 @@ const profile = computed(()=>{
 })
 let map: MapLibreMap | undefined
 const FrontUnits = defineAsyncComponent(() => import('./FrontUnits.vue'))
+const unitIndicator = ref<Indicator>('fighting')
 const frontMap = shallowRef<MapLibreMap>()
 const frontShapes = shallowRef<Shape[]>([])
 let fictionalBounds: LngLatBounds | undefined
@@ -2497,6 +2498,7 @@ onBeforeUnmount(() => {
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
   <FrontUnits
     v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && branchId && viewDate"
+    v-model:indicator="unitIndicator"
     :map="frontMap" :atlas="atlasIndex" :battles="activeLines" :tiled="useTiles" :scenario="scenario"
     :branch="branchId" :day="viewDate" :motion="!reducedMotion()" :replay="frontFrame?.deployment" @land="frontShapes = $event"
     @review="(id, opened, on) => emit('reviewFront', id, opened, on)"

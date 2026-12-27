@@ -85,7 +85,7 @@ onBeforeUnmount(() => { pause(); pending?.abort() })
     ref="bar" class="front-history" tabindex="-1" :aria-label="t('Front history')"
     :aria-busy="state === 'loading'" :title="t('Only this front is shown for the selected date.')" @keydown.esc.stop="emit('close')"
   >
-    <strong>{{ t('Front history') }} · {{ localPlace(review.region.name) }}</strong>
+    <strong><span>{{ t('Front history') }} · </span>{{ localPlace(review.region.name) }}</strong>
     <div>
       <button type="button" :aria-label="t('Previous day')" :disabled="!selected" @click="show(selected - 1)">‹</button>
       <button
@@ -131,9 +131,10 @@ button { min-width: 34px; font-size: 19px; line-height: 1; }
 button[aria-pressed] { font-size: 13px; }
 .date { position: relative; display: flex; width: 156px; }
 input[type=date] { flex: 1; min-width: 0; width: 100%; }
+input[type=date]:not(:focus)::-webkit-datetime-edit { visibility: hidden; }
 time { position: absolute; inset: 2px 27px 2px 2px; padding-left: 6px; display: flex; align-items: center;
   white-space: nowrap; background: var(--panel); font-variant-numeric: tabular-nums; pointer-events: none; }
-.date:focus-within time { display: none; }
+input[type=date]:focus + time { display: none; }
 time span:last-child { display: none; }
 input[type=range] { width: clamp(90px,18vw,305px); cursor: ew-resize; padding: 0; min-width: 60px; accent-color: var(--mint); }
 [role=status] { position: absolute; left: 50%; top: calc(100% + 6px); background: var(--panel); padding: 4px 8px; box-shadow: var(--shadow); }
@@ -151,6 +152,7 @@ input[type=range] { width: clamp(90px,18vw,305px); cursor: ew-resize; padding: 0
   [role=status] { left: 0; }
 }
 @media (max-width: 380px) {
+  strong span { display: none; }
   time { padding-left: 3px; font-size: 11px; }
   time span:first-child { display: none; }
   time span:last-child { display: inline; }

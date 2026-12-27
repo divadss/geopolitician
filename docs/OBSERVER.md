@@ -39,8 +39,9 @@ U prvního střetu může být více druhů boje, například při odpálení ra
 Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velkém přiblížení**. Z nabídky **Přiblížit na frontu** vyberte region. Stejný pohled otevře tlačítko **Zobrazit jednotky na mapě** v denním hlášení bitvy. Nabídka se objeví po prvním hlášení s rozpisem sil.
 
 - Barevný obdélník označuje útvar. Uvnitř je počet přítomných vojáků. Tenká spojnice vede ke schematické poloze útvaru. Značka s násobkem otevře seznam jednotek ve skupině. Symbol Σ označuje souhrn sil.
-- Čísla na frontě označují úseky. Světlé úseky byly bez přímého střetu. Kliknutím na číslo zjistíte délku bojů, síly obou stran a stav opevnění. Výběrem útvaru zvýrazníte úseky, které drží.
+- Čísla na frontě označují úseky. Světlé úseky byly bez přímého střetu. Kliknutím na číslo zjistíte délku bojů, síly obou stran a stav opevnění. Výběrem útvaru zvýrazníte úseky, které drží. Pokud jedna strana ovládá všechny úseky v celé hloubce, mapa ukáže **Úseky na okraji regionu** a vynechá vnitřní dělicí čáru.
 - Proužek pod počtem vojáků ukazuje podíl v přímém boji. V legendě jej můžete přepnout na připravenost, únavu nebo zásobování celé strany. Vykřičník upozorňuje na odříznutí pozemního spojení nebo obklíčení části útvaru.
+- Kliknutím na názvy stran v legendě otevřete přehled celé fronty. U spojenců ukazuje počty přítomných, na linii a v přímém boji za každý stát zvlášť. Započítávají se pouze síly, které na frontu skutečně dorazily.
 - **Historie fronty** přehraje potvrzená hlášení až ke dni otevření. Vyberte útvar a pomocí šipek sledujte jeho změny. Jestliže hlášení chybí, zobrazí se mezera. Přehrávání neovládá hodiny světa.
 
 Údaje o poloze vycházejí z [rozmístění v simulaci](calibration/front-deployment.md). Počty u jednotek jsou už zahrnuté v celkových stavech. Při oddálení značky útvarů zmizí.

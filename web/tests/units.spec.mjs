@@ -1,6 +1,21 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { frontFrame } from '../src/front-layout.ts'
+import startServer from './start-server.mjs'
+
+// A live atlas includes traffic, air raids and nearby armies in addition to
+// a day's field report. Start a separate game so that all of those layers
+// describe the same date even when the shared suite is years ahead.
+const use = { baseURL: 'http://127.0.0.1:5074', storageState: join(tmpdir(), 'front-' + randomUUID() + '.json') }
+let stop
+test.use(use)
+test.beforeAll(async () => {
+  test.setTimeout(90000)
+  stop = await startServer({ projects: [{ use }] })
+})
+test.afterAll(async () => { await stop?.() })
 
 const world = '/api/v1/worlds/world-2000'
 const date = '2000-02-01'
@@ -67,36 +82,25 @@ test('deployment API returns the selected day and sides, with no future or forei
     .toEqual(same.position.previous)
 })
 
+async function prepareFront(page, request, region) {
+  const snapshot = await advance(request)
+  expect(snapshot.date).toBe(date)
+  const marker = snapshot.battleMarkers.find(m => m.territory.id === region)
+  const id = marker.battles.find(b => b.line?.hasPositions).id
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'en', theme: 'light', reduced: true, tourDone: true }))
+  })
+  return id
+}
+
 test('the atlas loads units at high zoom, drills down by keyboard and replays the front without advancing the clock', async ({ page, request }) => {
   test.setTimeout(180000)
-  const snapshot = await advance(request)
-  const opening = await (await request.get(world, { params: { date: '2000-01-01' } })).json()
-  const marker = opening.battleMarkers.find(m => m.territory.id === region)
-  const id = marker.battles[0].id
-  // The shared observer suite may already be months ahead. Only annual
-  // snapshots exist, so pin the map to a real daily report for this test.
-  if (snapshot.date !== date) {
-    const rows = await (await request.get(world + '/front-deployments', {
-      params: { date, branch: snapshot.branchId, regions: region },
-    })).json()
-    const frame = frontFrame({ id, region: marker.territory, openedOn: rows[0].openedOn, through: date }, date, rows)
-    await page.route(url => url.pathname === world, async route => {
-      const url = new URL(route.request().url())
-      url.searchParams.delete('fromView')
-      url.searchParams.delete('since')
-      const response = await route.fetch({ url: url.href })
-      const data = await response.json()
-      await route.fulfill({ response, json: { ...data, date, battleMarkers: [frame.marker] } })
-    })
-  }
+  const id = await prepareFront(page, request, region)
   const calls = [], errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('request', r => {
     const url = new URL(r.url())
     if (url.pathname.endsWith('/commands') || url.pathname.endsWith('/front-deployments')) calls.push(url)
-  })
-  await page.addInitScript(() => {
-    localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'en', theme: 'light', reduced: true, tourDone: true }))
   })
   await page.goto('/')
   await page.locator('.map-layers > summary').click()
@@ -116,7 +120,7 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await expect(chosen).toHaveAttribute('title', /Unit readiness \d+%/)
   await metric.selectOption('supply')
   await expect(chosen).toHaveAttribute('title', /Supply coverage for this side \d+%/)
-  await metric.selectOption('fighting')
+  await metric.selectOption('readiness')
   await chosen.press('Enter')
   const popover = page.locator('.front-popover')
   await expect(popover).toBeFocused()
@@ -135,6 +139,7 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await history.getByRole('button', { name: 'Previous day' }).click()
   await expect(history.locator('input[type=date]')).toHaveValue('2000-01-31')
   await expect(history.getByRole('status')).toHaveCount(0)
+  await expect(metric).toHaveValue('readiness')
   await expect(page.locator('.military-marker,.journey-marker,.impact-marker')).toHaveCount(0)
   await chosen.click()
   await expect(popover.locator('header')).toContainText('2000-01-31')
@@ -151,6 +156,15 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await history.getByRole('button', { name: 'Next day' }).click()
   await expect(popover.locator('header')).toContainText(date)
   await expect(popover.locator('h3')).toContainText('Front sector')
+  await history.locator('input[type=date]').fill('2000-01-01')
+  await expect(history.getByRole('status')).toContainText('No deployment report for this day.')
+  await expect(units).toHaveCount(0)
+  await expect(popover).toHaveCount(0)
+  await history.getByRole('button', { name: 'Next day' }).click()
+  await expect(units.first()).toBeVisible()
+  await expect(history.locator('time')).toBeVisible()
+  await expect(history.locator('time')).toHaveAttribute('datetime', '2000-01-02')
+  await expect(metric).toHaveValue('readiness')
   await history.getByRole('button', { name: 'Exit front history' }).click()
   await expect(history).toHaveCount(0)
   await expect(chosen).toBeVisible()
@@ -174,6 +188,8 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   const members = Number((await grouped.locator('.unit-code span').innerText()).split('×').at(-1))
   await grouped.click()
   await expect(popover.locator('.stack button')).toHaveCount(members)
+  const badge = await grouped.boundingBox(), sheet = await popover.boundingBox()
+  expect(sheet.y + sheet.height <= badge.y || badge.y + badge.height <= sheet.y).toBe(true)
   const first = popover.locator('.stack button').first()
   const code = await first.locator('b').first().innerText()
   await first.click()
@@ -191,4 +207,47 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await expect(page.locator('.front-key')).toHaveCount(0)
   expect(calls.some(url => url.pathname.endsWith('/commands'))).toBe(false)
   expect(errors).toEqual([])
+})
+
+test('the atlas attributes coalition forces to their countries even on a narrow phone', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const id = await prepareFront(page, request, 'CD-NK')
+  await page.goto('/')
+  await page.locator('.map-layers > summary').click()
+  await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
+  const key = page.locator('.front-key .unit-list')
+  await expect(key).toContainText('Uganda', { timeout: 30000 })
+  await expect(key).toContainText('Rwanda')
+  await key.click()
+  const table = page.locator('.front-popover .partners')
+  const rows = table.locator('tbody tr')
+  await expect(rows).toHaveCount(2)
+  expect((await rows.locator('th').allTextContents()).sort()).toEqual(['Rwanda', 'Uganda'])
+  const counts = async row => (await row.locator('td').allTextContents()).map(s => Number(s.replace(/\D/g, '')))
+  const a = await counts(rows.first()), b = await counts(rows.last())
+  expect(a[0]).toBeGreaterThan(0)
+  expect(b[0]).toBeGreaterThan(0)
+  expect(await counts(table.locator('tfoot tr'))).toEqual(a.map((value, i) => value + b[i]))
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect(table).toBeVisible()
+  await expect(key).toContainText('UGA+RWA')
+  await expect(key).toHaveAccessibleName(/Uganda \+ Rwanda/)
+  await expect.poll(() => page.locator('.front-popover').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
+
+test('a force without formation records stays aggregated at the edge of a region', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const id = await prepareFront(page, request, 'AO-HUA')
+  await page.goto('/')
+  await page.locator('.map-layers > summary').click()
+  await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
+  const unit = page.locator('.unit-counter').filter({ hasText: 'UNITA' })
+  await expect(unit).toHaveCount(1, { timeout: 30000 })
+  await page.getByRole('button', { name: 'Show front history' }).first().click()
+  await expect(page.locator('.front-key')).toContainText('Sectors at the region’s edge')
+  await expect(page.locator('.sector-spot').first()).toHaveAccessibleName(/Angola .+UNITA/)
+  await unit.click()
+  const detail = page.locator('.front-popover')
+  await expect(detail).toContainText('Only the combined strength of this force is known.')
+  await expect(detail).not.toContainText('Unit readiness')
 })
