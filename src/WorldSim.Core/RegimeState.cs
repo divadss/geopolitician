@@ -73,6 +73,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public DateOnly? LastStrikeEnd { get; init; }
     public int MobilizedMonths { get; init; }
     public int CalmMonths { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int NegotiationMonths { get; init; }
     public double RivalControl { get; init; }
     public double Recognition { get; init; }
     public string? Rival { get; init; }

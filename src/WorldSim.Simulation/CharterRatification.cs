@@ -40,12 +40,18 @@ internal static class CharterRatification
     internal static bool RequiresVote(CivicRules? civic, StateStructure current, StateStructure target) =>
         civic?.MandatoryCharter == true || current != target && (Federal(current) || Federal(target));
 
+    // A suspended outgoing house cannot ratify the charter. The text
+    // must go to the electorate unless a constituent body can decide.
+    internal static bool RequiresElectorate(CountryState country) =>
+        country.Institutions?.Government?.Suspended == true &&
+        (country.Assembly is not { Constituent: true } delegates || PoliticalBallots.Occupied(delegates) <= 0);
+
     internal static CharterDecision Count(CountryState country, StateStructure current, StateStructure target,
         CivicRules? civic, bool referendum, double support, DateOnly date, Func<string, double> draw, Bill? amendment = null)
     {
         var life = country.Politics!;
         var regional = civic?.DoubleMajority == true || current != target && (Federal(current) || Federal(target));
-        referendum |= RequiresVote(civic, current, target);
+        referendum |= RequiresVote(civic, current, target) || amendment == null && RequiresElectorate(country);
         var delegateCount = amendment?.Total ?? (country.Assembly is { } chamber &&
             (chamber.Constituent || country.Institutions?.Government?.Suspended != true)
             ? PoliticalBallots.Occupied(chamber) : 0);

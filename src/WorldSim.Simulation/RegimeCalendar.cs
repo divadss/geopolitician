@@ -569,6 +569,7 @@ internal static partial class RegimeCalendar
                 RivalControl = vacant ? g.RivalControl : g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
                 Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
                 CalmMonths = 0,
+                NegotiationMonths = 0,
                 Protest = g.Protest * .55,
                 MobilizedMonths = 0,
                 StrikeMonths = 0,
@@ -902,7 +903,20 @@ internal static partial class RegimeCalendar
 
         private void Transition()
         {
-            g = g with { CalmMonths = Quiet ? g.CalmMonths + 1 : 0 };
+            var contested = input.Conflict is { TransferOn: not null, ResolvedOn: null, RestorationOn: null } &&
+                g.EmergencyMonths < 36;
+            // Deliberation does not require the streets to be empty. It does
+            // require sustained access, an organized constituency and a
+            // working administration. Armed conflict breaks that continuity.
+            var access = g.Authority == Interim && !contested && input.Occupied < .1 && !input.Fighting &&
+                !input.Divided && !input.Rebellion && g.RivalControl < 35 &&
+                (g.Protest < 50 || g.Organization >= 36) &&
+                (country.Society?.Administration ?? 50) >= CivilSettlement.Capacity;
+            g = g with
+            {
+                CalmMonths = Quiet && !contested ? g.CalmMonths + 1 : 0,
+                NegotiationMonths = access ? Math.Min(CivilSettlement.AccessMonths, g.NegotiationMonths + 1) : 0
+            };
             if (g.Authority == Collapse)
             {
                 if (g.CalmMonths >= 6 && (country.Society?.Administration ?? 50) >= 25)
@@ -917,8 +931,7 @@ internal static partial class RegimeCalendar
                 else Replace(Interim, Restricted, "Occupation ended", false);
                 return;
             }
-            if (input.Conflict is { TransferOn: not null, ResolvedOn: null, RestorationOn: null } && g.EmergencyMonths < 36)
-                return;
+            if (contested) return;
             if (g.Authority == Junta)
             {
                 // Civilian pressure shortens military rule. A divided officer corps
@@ -928,15 +941,18 @@ internal static partial class RegimeCalendar
                     Replace(Interim, Restricted, "Army relinquished power", false);
                 return;
             }
-            if (g.Cooldown > 0 || g.CalmMonths < 4 || g.EmergencyMonths < 6) return;
-            if (g.Authority == Interim && country.Assembly is null or { Constituent: true })
+            var stage = CivilSettlement.Stage(country, g);
+            if (stage is ProvisionalStage.Waiting or ProvisionalStage.Protests or ProvisionalStage.Insecure or
+                ProvisionalStage.Capacity or ProvisionalStage.Strike) return;
+            var mediation = stage == ProvisionalStage.Negotiating;
+            var chance = mediation ? .03 + .0008 * g.Organization + .0006 * power.Legitimacy : .20;
+            if (country.Assembly is null or { Constituent: true })
             {
                 // In the absence of a parliament, negotiate a conference first.
                 // Do not import a later assembly from the historical calendar.
-                if (g.RivalControl >= 65 || (country.Society?.Administration ?? 50) < 25) return;
                 if (country.Assembly == null)
                 {
-                    if (Draw("convention") >= .20) return;
+                    if (Draw("convention") >= chance) return;
                     var size = CharterDraft.Delegates(country.Politics!);
                     if (size == 0) return;
                     result = result with
@@ -952,9 +968,9 @@ internal static partial class RegimeCalendar
                 // the vote. After a rejection the blocs must agree to try again.
                 var opening = country.Assembly.Election;
                 if (opening > date.AddMonths(-3) ||
-                    g.LastConvention >= opening && Draw("convention") >= .20) return;
+                    (mediation || g.LastConvention >= opening) && Draw("convention") >= chance) return;
             }
-            else if (Draw("convention") >= .20) return;
+            else if (Draw("convention") >= chance) return;
             Convention();
         }
 
@@ -965,10 +981,15 @@ internal static partial class RegimeCalendar
             var current = g.Charter?.Structure ?? StateStructure.Unitary;
             var target = CharterRatification.Proposal(current, country.Politics!, a.Decentralization);
             var civic = Franchise(g.Charter);
-            var referendum = CharterRatification.RequiresVote(civic, current, target) ||
+            var mediated = g.Suspended && g.CalmMonths < 4;
+            var referendum = mediated || CharterRatification.RequiresElectorate(country) ||
+                CharterRatification.RequiresVote(civic, current, target) ||
                 a.DirectParticipation > 45 || Draw("ratification") < .45;
             var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
                 .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
+            // Demands for a new settlement need not imply agreement with
+            // the text. An organized protest cannot ratify it for the voters.
+            if (mediated) support -= .18 * Math.Max(0, g.Protest - 50);
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
             if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
                 support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);

@@ -59,7 +59,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(4, buckets.EnumerateObject().Sum(n => n.Value.GetInt32()));
         Assert.Equal(1, buckets.GetProperty("junta").GetInt32());
         Assert.Equal(1, buckets.GetProperty("protests").GetInt32());
-        Assert.Equal(1, buckets.GetProperty("sittingChamber").GetInt32());
+        Assert.Equal(1, buckets.GetProperty("publicVote").GetInt32());
         Assert.Equal(1, buckets.GetProperty("noDelegates").GetInt32());
         var pending = Assert.Single(report.GetProperty("afterRevolution").EnumerateObject());
         Assert.Equal(RegimeState.Interim, pending.Name);
