@@ -8,16 +8,18 @@ public enum InvestitureRule
     Absolute, Present, Cast, NoMajorityAgainst, NoInitialVote, SecondBallot, TwoFifths, Convention
 }
 
-// A recorded division has four disjoint groups. A member leaving the chamber
-// reduces the members present, while abstaining only reduces votes cast.
+// Vacancies can count towards a statutory threshold but never attend
+// or cast a vote. Abstention reduces votes cast, absence reduces attendance.
 public readonly record struct ConfidenceDivision(int Total, int Yes, int Abstain = 0, int Absent = 0)
 {
-    [JsonIgnore] public int Present => Total - Absent;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Vacancies { get; init; }
+    [JsonIgnore] public int Present => Total - Absent - Vacancies;
     public int No => Present - Yes - Abstain;
 
     public bool Approves(InvestitureRule rule, bool second = false)
     {
-        if (Total <= 0 || Yes <= 0 || Abstain < 0 || Absent < 0 || No < 0) return false;
+        if (Total <= 0 || Yes <= 0 || Abstain < 0 || Absent < 0 || Vacancies < 0 || No < 0) return false;
         return rule switch
         {
             InvestitureRule.NoInitialVote or InvestitureRule.NoMajorityAgainst => 2 * No <= Total,

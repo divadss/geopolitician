@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 // Confidence and supply are separate divisions. A deputy promising to
 // abstain on censure can vote either way on the annual appropriation.
 internal readonly record struct ParliamentarySupport(int Seats, int Loyal, int Tolerate,
-    int BudgetSupport, int BudgetAbstain)
+    int BudgetSupport, int BudgetAbstain, int StatutoryVacancies = 0)
 {
     internal int FundingVotes => Loyal + BudgetSupport;
     internal int CensureVotes => Seats - Loyal - Tolerate;
@@ -16,7 +16,7 @@ internal readonly record struct ParliamentarySupport(int Seats, int Loyal, int T
 
     internal bool Funds(bool cast) => cast
         ? FundingVotes > Seats - FundingVotes - BudgetAbstain
-        : 2 * FundingVotes > Seats;
+        : 2 * FundingVotes > Seats + StatutoryVacancies;
 
     internal bool NeedsCensure(ConstitutionalProcedure? rules) =>
         rules?.Investiture is InvestitureRule.NoInitialVote or InvestitureRule.NoMajorityAgainst ||
@@ -27,5 +27,5 @@ internal readonly record struct ParliamentarySupport(int Seats, int Loyal, int T
     internal bool Survives(ConstitutionalProcedure? rules) =>
         rules is { Investiture: InvestitureRule.NoInitialVote, NegativeConfidence: false }
             ? CensureVotes <= Loyal
-            : 2 * CensureVotes <= Seats;
+            : 2 * CensureVotes <= Seats + StatutoryVacancies;
 }

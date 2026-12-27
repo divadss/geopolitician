@@ -32,7 +32,7 @@ public sealed record EarlyElectionVote(DateOnly On, EarlyVoteRule Rule, Confiden
         _ => 0
     };
 
-    public bool Approved => Votes is { Total: > 0, Yes: > 0, Abstain: >= 0, Absent: >= 0, No: >= 0 } &&
+    public bool Approved => Votes is { Total: > 0, Yes: > 0, Abstain: >= 0, Absent: >= 0, Vacancies: >= 0, No: >= 0 } &&
         Votes.Yes >= Required && Votes.Present >= Quorum;
 }
 

@@ -156,7 +156,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(137, PoliticalBallots.Occupied(state.Assembly));
         Assert.Equal(67, state.Assembly.Seats["LT5"]);
         Assert.Equal(70, def.Assembly.Opening.Seats["LT5"]);
-        Assert.True(plan.Runoff!.Decisive(51, 100, 40));
+        Assert.True(plan.Runoff!.Decisive(51, 100, 40.01));
+        Assert.False(plan.Runoff.Decisive(51, 100, 40));
         Assert.False(plan.Runoff.Decisive(51, 100, 39));
         Assert.False(plan.Runoff.Decisive(50, 100, 70));
         var pact = new Dictionary<string, string> { ["a"] = "b" };

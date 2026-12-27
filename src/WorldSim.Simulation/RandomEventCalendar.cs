@@ -290,7 +290,7 @@ internal sealed class RandomEventCalendar
                 "coalition" => country.Assembly?.Cabinet is { Count: > 1 } ? 1 : 0,
                 "government" => country.Institutions?.HasState == false || country.Assembly?.Caretaker == true ? 0 : 1,
                 "minorityCabinet" => country.Assembly is { Caretaker: false, Cabinet: { Count: > 0 } cabinet } assembly &&
-                    cabinet.Sum(id => assembly.Seats.GetValueOrDefault(id)) * 2 <= assembly.Seats.Values.Sum() ? 1 : 0,
+                    cabinet.Sum(id => assembly.Seats.GetValueOrDefault(id)) < assembly.Majority() ? 1 : 0,
                 "state" => country.Institutions?.HasState == false ? 0 : 1,
                 "civicIssue" => country.Safety?.Issues.Any(issue => (target.Region < 0 || issue.RegionId == _regions[target.Region].Id)
                     && issue.Status != "Resolved") == true ? 1 : 0,

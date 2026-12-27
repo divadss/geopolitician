@@ -41,7 +41,7 @@ internal static class InstitutionalReview
         {
             var backing = c.Politics?.PresidentialPact is { } pact && pact.President == head
                 ? pact.Seats : assembly.Seats.GetValueOrDefault(head);
-            if (backing * 2 <= PoliticalBallots.Occupied(assembly)) return ExecutiveRelationship.DividedLegislature;
+            if (backing < assembly.Majority()) return ExecutiveRelationship.DividedLegislature;
         }
         if (assembly?.Cabinet?.Count > 1 || c.Politics?.PresidentialPact?.Partners.Length > 1)
             return ExecutiveRelationship.Coalition;

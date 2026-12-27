@@ -156,6 +156,34 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       <p v-if="country.assembly.correctiveSeats" class="assembly-summary">
         {{ t('Extra seats for this term') }} {{ country.assembly.correctiveSeats }}
       </p>
+      <dl v-if="country.assembly.supplementary">
+        <div>
+          <dt>{{ t('Next supplementary election') }}</dt>
+          <dd>{{ displayDate(country.assembly.supplementary.due) }}</dd>
+        </div>
+        <div v-if="country.assembly.supplementary.districtSeats">
+          <dt>{{ t('District seats to fill') }}</dt>
+          <dd>{{ country.assembly.supplementary.districtSeats }}</dd>
+        </div>
+        <div v-if="country.assembly.supplementary.listSeats">
+          <dt>{{ t('List seats to fill') }}</dt>
+          <dd>{{ country.assembly.supplementary.listSeats }}</dd>
+        </div>
+      </dl>
+      <dl v-if="country.assembly.lastSupplementary">
+        <div>
+          <dt>{{ t('Last supplementary election') }}</dt>
+          <dd>{{ displayDate(country.assembly.lastSupplementary.on) }}</dd>
+        </div>
+        <div v-for="(gain, i) of country.assembly.lastSupplementary.gains" :key="i">
+          <dt>{{ t(gain.party) }}</dt>
+          <dd>+{{ gain.seats }}</dd>
+        </div>
+        <div v-if="country.assembly.lastSupplementary.unfilled">
+          <dt>{{ t('Still vacant after the vote') }}</dt>
+          <dd>{{ country.assembly.lastSupplementary.unfilled }}</dd>
+        </div>
+      </dl>
       <dl v-if="country.assembly.nonresident">
         <div>
           <dt>{{ t('Votes from abroad') }}</dt>
@@ -209,7 +237,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         <tbody>
           <tr v-for="group in country.assembly.groups" :key="group.id">
             <th scope="row">
-              {{ group.name }}
+              {{ t(group.name) }}
               <small v-if="group.governing">Government</small>
               <small v-else-if="group.supportsGovernment">Confidence support</small>
               <small v-else-if="group.toleratesGovernment">Tolerance agreement</small>

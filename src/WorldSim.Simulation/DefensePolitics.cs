@@ -81,7 +81,7 @@ internal static class DefensePolitics
             return p.Program.Defence + discipline + pressure - .12 * (p.Program.Welfare - 50) >= 50;
         }
         var coalition = parties.Where(Supports).Select(p => p.Id).ToHashSet();
-        var seats = PoliticalBallots.Occupied(assembly);
+        var seats = assembly.VotingSize();
         var yes = coalition.Sum(id => assembly.Seats.GetValueOrDefault(id));
         var senate = politics?.Senate;
         var upperTotal = senate?.Values.Sum();

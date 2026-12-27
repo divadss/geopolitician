@@ -45,7 +45,7 @@ internal static partial class PresidentialMinistry
 
     private static AssemblyState ApprovingChamber(AssemblyState chamber, PoliticalLife life, MinistryLaw law) =>
         law.Chambers == MinistryChambers.Upper && life.Senate != null
-            ? chamber with { Seats = life.Senate } : chamber;
+            ? chamber with { Seats = life.Senate, StatutoryMajority = false } : chamber;
 
     private static bool Eligible(CountryState c, CountryDefinition definition, AssemblyState seats,
         PoliticalParty party) => party.Admitted && party.Id != c.Institutions?.Government?.SuppressedParty &&
@@ -90,12 +90,12 @@ internal static partial class PresidentialMinistry
         var sponsor = InstitutionalReview.President(c, c.Institutions!.Government);
         var candidate = successor ?? Candidate(c, definition, life, chamber, law, sponsor, prior, false);
         if (refusals > 0 && candidate != null && law.Chambers != MinistryChambers.Upper && successor == null &&
-            !(law.MajorityNominee && 2 * chamber.Seats[candidate.Id] > PoliticalBallots.Occupied(chamber)))
+            !(law.MajorityNominee && chamber.Seats[candidate.Id] >= chamber.Majority()))
         {
             // Search the current chamber for a credible counterproposal. The
             // parties still have to secure its votes on the day of appointment.
             var rules = c.Institutions.Government!.Charter!;
-            var majority = PoliticalBallots.Occupied(chamber) / 2 + 1;
+            var majority = chamber.Majority();
             var alternative = PoliticalBallots.Negotiate(life, chamber, Ranked(c, definition, life, chamber),
                 majority, rules.Procedure.Investiture, PoliticalBallots.IndependentSeats(definition.Assembly, chamber));
             if (alternative.Supported(majority, rules) && alternative.Cabinet[0] != prior)
@@ -157,7 +157,7 @@ internal static partial class PresidentialMinistry
             };
         if (nomination.Substitute || !requirement.RequiresVote())
             return Install(c, definition, on, proposal, events);
-        var majority = PoliticalBallots.Occupied(voting) / 2 + 1;
+        var majority = voting.Majority();
         var offer = PoliticalBallots.Negotiate(life, voting, Ranked(c, definition, life, voting),
             majority, requirement, PoliticalBallots.IndependentSeats(definition.Assembly, voting), leader.Id);
         var lower = offer.Supported(majority, rules);

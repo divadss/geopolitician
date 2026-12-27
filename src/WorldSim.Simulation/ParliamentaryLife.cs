@@ -164,7 +164,8 @@ internal sealed partial class PoliticalMonth
             state.ElectionCycle is not { EarlyElectionCalledOn: null } || a.ConfidenceLostOn != null) return a;
 
         var occupied = PoliticalBallots.Occupied(a);
-        var majority = occupied / 2 + 1;
+        var votingSize = a.StatutoryMajority ? a.VotingSize() : occupied;
+        var majority = votingSize / 2 + 1;
         var danger = state.Society?.Civic?.Risk ?? 0;
         var suppressed = state.Institutions?.Government?.SuppressedParty;
         var seatsHeld = 0;
@@ -313,7 +314,7 @@ internal sealed partial class PoliticalMonth
         var independents = PoliticalBallots.IndependentSeats(country.Assembly, a);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
-        var support = new ParliamentarySupport(occupied, votes, tolerance, budgetVotes, abstentions);
+        var support = new ParliamentarySupport(occupied, votes, tolerance, budgetVotes, abstentions, votingSize - occupied);
         var funded = support.Funds(supplyByVotesCast);
         var budgetExpired = !funded && pact.Budget == "Provisional" &&
             (direct == null || date.Month == direct.BudgetMonths);

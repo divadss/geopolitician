@@ -97,7 +97,7 @@ internal static class EmergencyProtocol
             return ((int)Math.Round(bureau.Seats * Math.Clamp(.56 * value + .44 * power.Loyalty, 0, 100) / 100), bureau.Seats);
         if (c.Assembly is not { Provisional: false } chamber)
             return g.Charter!.SovereignExecutive && power.Loyalty > 40 ? (1, 1) : (0, 0);
-        var seats = PoliticalBallots.Occupied(chamber);
+        var seats = chamber.VotingSize();
         var yes = 0;
         foreach (var (id, number) in chamber.Seats)
         {

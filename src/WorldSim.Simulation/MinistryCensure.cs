@@ -66,6 +66,7 @@ internal static partial class PresidentialMinistry
         var executive = InstitutionalReview.President(c, g);
         var incumbent = InstitutionalReview.Cabinet(c, g);
         var (total, yes) = Votes(c, chamber, life, chamber.Seats, executive, incumbent);
+        if (chamber.StatutoryMajority) total = chamber.VotingSize();
         var result = new MinistryDivision(on, law.Censure, total, yes, law.Required(total), MinistryOutcome.Defeated);
         if (law.Chambers == MinistryChambers.Assembly) return result;
         var upper = life.Senate != null ? Votes(c, chamber, life, life.Senate, executive, incumbent) : default;

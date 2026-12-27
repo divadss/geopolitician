@@ -77,7 +77,7 @@ internal static class CabinetFormation
                 chamber.Seats.GetValueOrDefault(p.Id) > 0 && !AssemblyState.Vacant(p.Id) &&
                 definition.Assembly?.Parties.GetValueOrDefault(p.Id)?.Unaffiliated != true)
             .OrderByDescending(p => chamber.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
-        var majority = PoliticalBallots.Occupied(chamber) / 2 + 1;
+        var majority = chamber.Majority();
         var ids = Array.ConvertAll(ranked, p => p.Id);
         var available = law.Ranked ? ranked.FirstOrDefault(p => !round.Tries.Contains(p.Id)) : null;
         var complete = round.Rejections >= law.Attempts;

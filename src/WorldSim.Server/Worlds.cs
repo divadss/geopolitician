@@ -166,7 +166,12 @@ internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Constituent = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? OutgoingSince = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int CorrectiveSeats = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NonresidentTally? Nonresident = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NonresidentTally? Nonresident = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SupplementaryVoteView? Supplementary = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SupplementaryReturnView? LastSupplementary = null);
+internal sealed record SupplementaryVoteView(DateOnly Due, int DistrictSeats, int ListSeats);
+internal sealed record SupplementaryAward(string Party, int Seats);
+internal sealed record SupplementaryReturnView(DateOnly On, int Unfilled, IReadOnlyList<SupplementaryAward> Gains);
 internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ToleratesGovernment = false);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
@@ -397,12 +402,20 @@ internal static class WorldViews
                 state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true,
                 active && agreement!.Backs(pair.Key, date),
                 active && agreement!.AbstainOnly && agreement.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
+        SupplementaryVoteView? poll = state.Supplementary is { } next && next.Due > date &&
+            next.Due < country.NextElection && !state.Provisional && !state.Constituent &&
+            country.Institutions?.Government is not ({ Suspended: true } or { NewConstitution: true }) &&
+            country.ElectionCycle is { SuspendedOn: null, ReviewOn: null, RerunOrderedOn: null }
+                ? new(next.Due, next.Districts.Values.Sum(), next.ListSeats) : null;
+        SupplementaryReturnView? last = state.LastSupplementary is { } result && result.On <= date
+            ? new(result.On, result.Unfilled, result.Gains.OrderByDescending(g => g.Value)
+                .ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => new SupplementaryAward(Party(g.Key), g.Value)).ToArray()) : null;
         var formed = state.Election == profile?.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
-        return new(state.Chamber ?? profile?.Chamber ?? definition.ElectionLaw?.Chamber ?? "National Assembly", formed, seats, seats / 2 + 1,
+        return new(state.Chamber ?? profile?.Chamber ?? definition.ElectionLaw?.Chamber ?? "National Assembly", formed, seats, state.Majority(),
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
                 state.Pending?.Parties.Select(Party).ToArray(),
-            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince, state.CorrectiveSeats, state.Nonresident);
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince, state.CorrectiveSeats, state.Nonresident, poll, last);
     }
 
     private static string[] GoverningParties(CountryDefinition definition, CountryState state,

@@ -8,7 +8,7 @@ public sealed record NationalTier(int Districts, int ListSeats, string? Independ
     int? DistrictExemption = null, double? EntrySeat = null, int? SeatLimit = null,
     double? SeatPremium = null, bool RoundQuotaUp = false,
     IReadOnlyDictionary<string, TerritorialPool>? Pools = null, int MinimumDistricts = 0,
-    IReadOnlyDictionary<string, string>? Within = null)
+    IReadOnlyDictionary<string, string>? Within = null, RepeatBallotLaw? Repeat = null)
 {
     internal bool Valid(AssemblyDefinition assembly) =>
         Districts is > 0 and <= 10000 && ListSeats is > 0 and <= 10000 &&
@@ -25,12 +25,15 @@ public sealed record NationalTier(int Districts, int ListSeats, string? Independ
         EntrySeat is null or (> 0 and <= 100) &&
         (SeatLimit == null || SeatLimit >= Districts && SeatLimit <= Districts + ListSeats) &&
         SeatPremium is null or (>= 0 and <= 100) &&
+        (Repeat == null || Repeat.Valid(assembly, this)) &&
         MinimumDistricts >= 0 && MinimumDistricts <= Districts &&
         (Pools == null || Within == null && MinimumDistricts == 0 && !SingleVote && Runoff != null && Coverage == null && MinimumLists == 0 &&
             DistrictExemption == null && EntrySeat == null && SeatLimit == null && SeatPremium == null && !RoundQuotaUp);
 
     internal bool Covers(HashSet<string> territories)
     {
+        if (Repeat?.Opening is { } areas && areas.Keys.Any(id => !territories.Contains(id) ||
+            Within?.ContainsKey(id) == true)) return false;
         if (Pools == null)
         {
             if (Within != null)

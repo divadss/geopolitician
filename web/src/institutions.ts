@@ -40,7 +40,7 @@ export interface ConstitutionalComparison {
 
 interface Investiture {
   on: string; rule: string; secondBallot: boolean
-  votes: { total: number; yes: number; no: number; abstain: number; absent: number }
+  votes: { total: number; yes: number; no: number; abstain: number; absent: number; vacancies?: number }
 }
 
 export interface ConstitutionalReport {
@@ -95,7 +95,7 @@ export interface ConstitutionalReport {
   } | null
   earlyVote?: {
     on: string; rule: string; approved: boolean; required: number; quorum: number
-    votes: { total: number; yes: number; no: number; abstain: number; absent: number }
+    votes: { total: number; yes: number; no: number; abstain: number; absent: number; vacancies?: number }
   } | null
   legislature?: {
     stalledMonths: number; budgetMonths: number; appropriations: string; dissolved?: string | null

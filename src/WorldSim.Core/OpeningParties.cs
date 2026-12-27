@@ -4,7 +4,7 @@ namespace WorldSim.Core;
 
 // Historical parliamentary groups and political support can diverge after
 // a party splits, joins an alliance or forms between two general elections.
-public sealed record ParliamentaryGroups(DateOnly Since, IReadOnlyDictionary<string, int> Seats, string[] Cabinet);
+public sealed record ParliamentaryGroups(DateOnly Since, IReadOnlyDictionary<string, int> Seats, string[]? Cabinet = null);
 public sealed record OpeningCampaign(IReadOnlyDictionary<string, double> Support, bool Replace = false);
 public sealed record ExecutiveCampaign(DateOnly AsOf, IReadOnlyDictionary<string, double> Support,
     string? IncumbentTicket = null, bool RegisteredOnly = false);

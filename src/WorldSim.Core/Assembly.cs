@@ -13,6 +13,9 @@ public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyPart
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DistrictPlan? Map { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StatutoryMajority { get; init; }
+
     // A conference of delegates may meet under a transitional charter even
     // while elections are suspended. It cannot confer a governing mandate.
     public bool CanConstitute(CountryState state) =>
@@ -112,6 +115,12 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public NonresidentTally? Nonresident { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupplementaryPoll? Supplementary { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupplementaryResult? LastSupplementary { get; init; }
+
     public int OrdinarySize(ElectoralAct? act) => act?.Seats ?? Math.Max(0,
         Seats.Values.Sum() - CorrectiveSeats - (Nonresident is { ByTurnout: true } external ? external.Seats : 0));
 
@@ -152,6 +161,30 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool PriorCensure { get; init; }
+
+    // An absolute majority can be fixed by the constitution even while
+    // individual seats are vacant. No vacancy may cast a vote.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StatutoryMajority { get; init; }
+
+    public int Occupied()
+    {
+        var occupied = 0;
+        foreach (var (id, seats) in Seats)
+            if (!Vacant(id)) occupied += seats;
+        return occupied;
+    }
+
+    public int VotingSize() => StatutoryMajority ? Seats.Values.Sum() : Occupied();
+
+    public int Majority() => VotingSize() / 2 + 1;
+
+    public ConfidenceDivision Division(int yes, int abstentions = 0, int absent = 0)
+    {
+        var members = Occupied();
+        var total = StatutoryMajority ? Seats.Values.Sum() : members;
+        return new(total, yes, abstentions, absent) { Vacancies = total - members };
+    }
 
     public static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
 }

@@ -51,7 +51,7 @@ internal static class PremierCalendar
         foreach (var (id, count) in a.Seats)
             if (a.Cabinet.Contains(id) || a.Confidence?.Backs(id, date) == true) backing += count;
         if (!vacancy && (c.GovernmentSupport >= 35 || stress < 2 ||
-            backing * 2 > PoliticalBallots.Occupied(a) ||
+            backing >= a.Majority() ||
             draw >= Math.Min(.45, .012 * (35 - c.GovernmentSupport) + .022 * stress))) return c;
         return Call(c, date, events, law, vacancy ? "Vacancy in the premiership" : "Prime minister resigns");
     }
@@ -181,7 +181,7 @@ internal static class PremierCalendar
         var nominee = new ElectionCandidate(fresh ? null : winner.Leader.Name, winner.Id, winner.Name);
         events?.Add(new(elected, "premier_election", date, c.Id, null, "Direct election of the prime minister",
             FormattableString.Invariant($"{winner.Name} · {percent:F1}%"), race.Cause, nominee));
-        var majority = PoliticalBallots.Occupied(house) / 2 + 1;
+        var majority = house.Majority();
         var ranked = qualified.OrderByDescending(p => house.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal);
         var charter = c.Institutions?.Government?.Charter ?? definition.Charter;
         var proposal = PoliticalBallots.Negotiate(life, house, [.. ranked.Select(p => p.Id)], majority,
@@ -222,7 +222,7 @@ internal static class PremierCalendar
             g.Emergency?.Applies(date) == true || c.Assembly is not { } a || c.Politics is not { } life) return null;
         var yes = life.Parties.Where(p => p.Admitted && p.Id != a.Premier?.First &&
             p.Program.Liberties >= 42 && p.Cohesion >= 45).Sum(p => a.Seats.GetValueOrDefault(p.Id));
-        if (yes * 2 <= PoliticalBallots.Occupied(a)) return null;
+        if (yes < a.Majority()) return null;
         var amended = rules with { Representation = rules.Representation with { Premier = null } };
         events?.Add(new(ElectionCalendar.EventId(date, "premier_law_changed", c.Id), "premier_law_changed", date, c.Id, null,
             "Parliament restores indirect cabinet selection", "A majority repealed direct election after repeated failed formations.", cause));

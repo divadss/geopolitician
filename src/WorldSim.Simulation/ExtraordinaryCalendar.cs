@@ -21,7 +21,7 @@ internal static class ExtraordinaryCalendar
     {
         var assembly = state.Assembly!;
         var occupied = PoliticalBallots.Occupied(assembly);
-        var majority = occupied / 2 + 1;
+        var majority = assembly.StatutoryMajority ? assembly.Majority() : occupied / 2 + 1;
         // A confidence motion also needs votes against. Both pledged
         // supporters and members bound to abstain reduce that maximum.
         var support = 0;
@@ -124,8 +124,9 @@ internal static class ExtraordinaryCalendar
             assembly.Election != motion.AssemblyElectedOn || assembly.Cabinet is not { Count: > 0 } cabinet ||
             cabinet[0] != motion.GoverningParty) return state;
 
-        var votes = motion.VotesByParty.Sum(pair => Math.Min(pair.Value ?? int.MaxValue, assembly.Seats.GetValueOrDefault(pair.Key)));
-        var majority = assembly.Seats.Values.Sum() / 2 + 1;
+        var votes = motion.VotesByParty.Sum(pair => AssemblyState.Vacant(pair.Key) ? 0 :
+            Math.Min(pair.Value ?? int.MaxValue, assembly.Seats.GetValueOrDefault(pair.Key)));
+        var majority = assembly.Majority();
         var approved = votes >= majority;
         var voteId = Add(events, date, approved ? "government_lost_confidence" : "no_confidence_rejected",
             country.Id, approved ? "Government loses confidence" : "No-confidence motion fails",
