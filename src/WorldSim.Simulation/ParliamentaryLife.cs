@@ -221,7 +221,7 @@ internal sealed partial class PoliticalMonth
             // Compare like with like. Party polls exclude the nonpartisan
             // mandates that the ballot model reserves (11 of 20 on Niue).
             var contested = competing - PoliticalBallots.IndependentSeats(country.Assembly, a);
-            var advantage = CabinetSurvival.PollingGain(a, members, parties, contested, held);
+            var advantage = CabinetSurvival.PollingGain(a, members, parties, contested, held, country.Assembly);
             // The cabinet needs a plausible seat benefit. Party support
             // outside government is a reason to wait, not a binding veto.
             var fragile = held < majority || held - majority < .08 * majority || pact.Disputes > 0;

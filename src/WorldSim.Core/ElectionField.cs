@@ -58,6 +58,11 @@ public static class ElectionField
         return true;
     }
 
+    internal static OpeningCampaign? Campaign(CountryDefinition country, CountryState state, DateOnly on) =>
+        state.Institutions?.Government?.NewConstitution != true && state.Assembly is { } current &&
+        current.Election == country.Assembly?.Opening.Date &&
+        country.PoliticalBaseline?.Landscape?.Campaign is { } launch && !(launch.AsOf > on) ? launch : null;
+
     public static ExecutiveCampaign? Presidency(CountryDefinition country, CountryState state, DateOnly on) =>
         state.Institutions?.Government?.NewConstitution != true &&
         country.ExecutiveElectionLaw is { } law && state.ExecutiveCycle?.NextElection == law.FirstElection &&
@@ -82,7 +87,7 @@ public static class ElectionField
         }
         else if (country.Assembly is { } house && state.Assembly is { } current)
         {
-            var start = current.Election == house.Opening.Date ? country.PoliticalBaseline?.Landscape?.Campaign : null;
+            var start = Campaign(country, state, on);
             foreach (var (id, group) in house.Parties)
             {
                 if (group.Unaffiliated || group.Appointed || !Open(id)) continue;

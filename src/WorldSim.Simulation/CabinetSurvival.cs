@@ -127,7 +127,7 @@ internal static class CabinetSurvival
     // Compare opinion polls with ballots cast, not the seat bonus of a
     // plurality system. Opening chambers can predate our regional returns.
     internal static double PollingGain(AssemblyState chamber, IReadOnlyList<string> caucus,
-        ImmutableArray<PoliticalParty> parties, int contested, int seats)
+        ImmutableArray<PoliticalParty> parties, int contested, int seats, AssemblyDefinition? profile = null)
     {
         double support = 0;
         double baseline = 0;
@@ -147,6 +147,10 @@ internal static class CabinetSurvival
             var votes = district.ListVotes is { Count: > 0 } list ? list : district.Votes;
             foreach (var (party, count) in votes)
             {
+                // Polls cover party lists. Independents in the recorded
+                // local first preferences are outside that denominator.
+                // Keep votes for real parties that have since dissolved.
+                if (profile?.Parties.GetValueOrDefault(party)?.Unaffiliated == true) continue;
                 cast += count;
                 if (caucus.Contains(party)) won += count;
             }

@@ -5,7 +5,11 @@ namespace WorldSim.Core;
 // Historical parliamentary groups and political support can diverge after
 // a party splits, joins an alliance or forms between two general elections.
 public sealed record ParliamentaryGroups(DateOnly Since, IReadOnlyDictionary<string, int> Seats, string[]? Cabinet = null);
-public sealed record OpeningCampaign(IReadOnlyDictionary<string, double> Support, bool Replace = false);
+public sealed record OpeningCampaign(IReadOnlyDictionary<string, double> Support, bool Replace = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? AsOf { get; init; }
+}
 public sealed record ExecutiveCampaign(DateOnly AsOf, IReadOnlyDictionary<string, double> Support,
     string? IncumbentTicket = null, bool RegisteredOnly = false);
 public sealed record PartyBase(IReadOnlyDictionary<string, double> Regions, double Elsewhere = 1, double Legacy = 0);
@@ -30,7 +34,8 @@ public sealed record ElectoralLandscape(OpeningCampaign? Campaign = null, Electo
         if (Campaign is { } launch)
         {
             var shares = launch.Support;
-            if (shares is not { Count: > 0 } || shares.Any(e => !Active(e.Key) ||
+            if (launch.AsOf is { } known && (known == default || known > start || known < country.Assembly?.Opening.Date) ||
+                shares is not { Count: > 0 } || shares.Any(e => !Active(e.Key) ||
                     e.Value is <= 0 or > 100 || !double.IsFinite(e.Value)) ||
                 (launch.Replace ? Math.Abs(shares.Values.Sum() - 100) > .001 :
                     shares.Values.Sum() >= 100 || shares.Keys.Any(country.Assembly!.Opening.Seats.ContainsKey)))

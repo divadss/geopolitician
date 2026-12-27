@@ -25,6 +25,25 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void CabinetSurvivalDoesNotReadIndependentVotesAsASurgeInPartySupport()
+    {
+        var c = RegimeCountry("IRL");
+        var profile = Scenario.Countries.Single(d => d.Id == c.Id).Assembly!;
+        var id = profile.Map!.Transferable!.Independent!;
+        var party = c.Politics!.Parties[0] with { Poll = 50, Base = 50 };
+        var chamber = c.Assembly! with
+        {
+            Ballots = [new("district", 2000, 1000, new Dictionary<string, long>
+            {
+                [party.Id] = 450, ["a-former-opponent"] = 450, [id] = 100
+            })]
+        };
+        Assert.Equal(0, CabinetSurvival.PollingGain(chamber, [party.Id], [party], 90, 45, profile), 8);
+        var stronger = party with { Poll = 55 };
+        Assert.Equal(5, CabinetSurvival.PollingGain(chamber, [party.Id], [stronger], 90, 45, profile), 8);
+    }
+
+    [Fact]
     public void CabinetSurvivalDatesCoalitionMembershipFromTheLastAccession()
     {
         var c = RegimeCountry("CZE");
