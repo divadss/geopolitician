@@ -212,7 +212,29 @@ public sealed class FormationTravelTests
         Assert.Equal(2300, routes.SailingDistance("sea-a", "sea-c"));
     }
 
+    [Fact]
+    public void ShortSeaPassagesUseNavigableLegsAndPortApproachesButNearbyShoresStayLocal()
+    {
+        var network = new FormationNetwork([
+            new("ARV-01", "sea-a", true, true, SeaDistanceKm: 120),
+            new("sea-a", "sea-b", true, true, SeaDistanceKm: 520),
+            new("sea-b", "ARV-02", true, true, SeaDistanceKm: 160)],
+            DistanceScale: .25, SeaRegions: [new("sea-a", -27, 43, -28, 42, -26, 44),
+                new("sea-b", -23, 35, -24, 34, -22, 36)]);
+        var routes = new FormationRoutes(_scenario, network);
+        Assert.True(routes.Distance("ARV-01", "ARV-02") < 450);
+        Assert.Equal(routes.Distance("ARV-01", "ARV-02"), routes.SailingDistance("ARV-01", "ARV-02"));
+        Assert.Equal(120, routes.SailingDistance("ARV-01", "sea-a"));
+        Assert.Equal(160, routes.SailingDistance("sea-b", "ARV-02"));
+        Assert.Equal(520, routes.SailingDistance("sea-a", "sea-b"));
+        Assert.Equal(640, routes.SailingDistance("ARV-01", "sea-b"));
+        Assert.Equal(0, routes.Distance("sea-a", new SeaPosition("ARV-01", "sea-b", 120d / 640)));
+        Assert.Equal(0, routes.Distance("sea-b", new SeaPosition("sea-a", "ARV-02", 520d / 680)));
+        Assert.Equal(680, routes.SailingDistance("sea-a", "ARV-02"));
+    }
+
     [Theory]
+    [InlineData(2)]
     [InlineData(12)]
     [InlineData(160)]
     public void ConcurrentSailingPositionsAndDistancesUseTheSameCourse(int legs)

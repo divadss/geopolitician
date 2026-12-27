@@ -80,7 +80,13 @@ public sealed partial class FormationRoutes
         var destination = Anchorage(to);
         var start = origin.Cell;
         var end = destination.Cell;
-        if (start == end || !_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local(Distance(from, to));
+        if (start == end)
+        {
+            if (from == start) return Local(destination.Inbound);
+            if (to == end) return Local(origin.Outbound);
+            return Local(Distance(from, to));
+        }
+        if (!_seaRegions.Contains(start) || !_seaRegions.Contains(end)) return Local(Distance(from, to));
 
         var source = _links.Ids[start];
         var target = _links.Ids[end];
@@ -90,8 +96,8 @@ public sealed partial class FormationRoutes
         var count = 1 + (from == start ? 0 : 1) + (to == end ? 0 : 1);
         for (var node = target; node != source; node = legs[previous[node]].Source) count++;
         // Nearby coasts in adjoining cells should not require a detour to
-        // both cell centres. Longer voyages follow each ocean segment.
-        if (count <= 4)
+        // both cell centres. A fleet already at sea follows the charted legs.
+        if (from != start && to != end && count == 4)
         {
             var direct = Distance(from, to);
             if (direct < 450) return Local(direct);
