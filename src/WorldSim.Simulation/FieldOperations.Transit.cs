@@ -30,8 +30,11 @@ internal sealed partial class FieldOperations
                     if (pieces == 0) continue;
                     var head = index?.First(country, formation) ?? 0;
                     var old = PriorLot(prior, index, head, country, formation, role, grade, null);
-                    if (old is { Ready: 0, Reserve: 0, Power: 0, Age: 0, ImportShare: 0, Arrived: 0,
-                        Stored: 0, Unserviceable: 0 } && old.Transit == pieces && old.Crew == crew)
+                    if (old is
+                        {
+                            Ready: 0, Reserve: 0, Power: 0, Age: 0, ImportShare: 0, Arrived: 0,
+                            Stored: 0, Unserviceable: 0
+                        } && old.Transit == pieces && old.Crew == crew)
                         lots.Add(old);
                     else
                         lots.Add(new(country, formation, role, grade, 0, pieces, 0, crew, 0, 0, 0));
