@@ -77,11 +77,19 @@ internal sealed class CivilMandateAudit
         if (g.Authority == RegimeState.Junta) return "junta";
         if (g.Authority == RegimeState.Collapse) return "collapse";
         if (g.Authority == RegimeState.Occupation) return "occupation";
-        if (g.Cooldown > 0 || g.EmergencyMonths < 6) return "waiting";
-        if (g.CalmMonths < 4) return g.Protest >= 50 ? "protests" : "insecure";
-        if (country.Assembly is { Constituent: false }) return "sittingChamber";
-        if (g.RivalControl >= 65 || (country.Society?.Administration ?? 50) < 25) return "capacity";
-        return country.Assembly == null ? "noDelegates" : "draft";
+        return CivilSettlement.Stage(country, g) switch
+        {
+            ProvisionalStage.Waiting => "waiting",
+            ProvisionalStage.Protests => "protests",
+            ProvisionalStage.Insecure => "insecure",
+            ProvisionalStage.Capacity => "capacity",
+            ProvisionalStage.Strike => "strike",
+            ProvisionalStage.Negotiating => "negotiating",
+            ProvisionalStage.PublicVote => "publicVote",
+            ProvisionalStage.NoDelegates => "noDelegates",
+            ProvisionalStage.Draft => "draft",
+            _ => throw new InvalidDataException("Unknown provisional stage")
+        };
     }
 
     internal object Report() => new

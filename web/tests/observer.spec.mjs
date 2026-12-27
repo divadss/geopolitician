@@ -218,6 +218,26 @@ function fullView(route) {
   return route.fetch({ url: url.href })
 }
 
+test('explains the provisional government before regular elections resume', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const view = await (await request.get(world + '?territory=COG&layers=0')).json()
+  const { order } = view.countries.find(c => c.id === 'COG').politics
+  expect(order).toMatchObject({ suspended: true, settlement: 'Preparations for constitutional talks' })
+  await useBasemapOnly(page)
+  await page.goto('/')
+  const countries = page.getByLabel('Explore country', { exact: true })
+  await countries.selectOption('COG')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Political life' })
+  await expect(panel.getByText(order.settlement, { exact: true })).toBeVisible()
+  await expect(panel.getByText('Constitution and elections suspended', { exact: true })).toBeVisible()
+  await expectNoDataSources(panel)
+  await countries.selectOption('CZE')
+  await expect(panel.getByText(order.settlement)).toHaveCount(0)
+})
+
 test('territory overview follows the current state name and individual recognition', async ({ page }) => {
   await useBasemapOnly(page)
   await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {

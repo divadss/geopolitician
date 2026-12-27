@@ -944,6 +944,7 @@ export interface PoliticalReport {
     suppressedParty?: string | null
     unlimitedTerms: boolean
     electoralBias: number
+    settlement?: string
     history: { date: string; reason: string; level: string; form: string; authority: string }[]
   } | null
   officeParty: string

@@ -19,7 +19,29 @@ internal sealed record GroupReport(string Name, double Share, double Approval, s
 internal sealed record GovernmentReport(string Level, string Form, string System, string Authority, bool Suspended,
     DateOnly Since, double ArmyLoyalty, double OfficerAmbition, double SecurityLoyalty, double Resilience,
     double Protest, double Organization, int StrikeMonths, double RivalControl, double Recognition, bool Exile,
-    string? SuppressedParty, bool UnlimitedTerms, double ElectoralBias, IReadOnlyList<RegimeChange> History);
+    string? SuppressedParty, bool UnlimitedTerms, double ElectoralBias, IReadOnlyList<RegimeChange> History)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Settlement { get; init; }
+
+    internal static string? ExplainTransition(CountryState country, RegimeState order)
+    {
+        if (order.Authority != RegimeState.Interim) return null;
+        return CivilSettlement.Stage(country, order) switch
+        {
+            ProvisionalStage.Waiting => "Preparations for constitutional talks",
+            ProvisionalStage.Protests => "Public protests during the transition",
+            ProvisionalStage.Insecure => "Waiting for a stable security situation",
+            ProvisionalStage.Capacity => "Insufficient access to the electorate",
+            ProvisionalStage.Strike => "Voting postponed during a general strike",
+            ProvisionalStage.Negotiating => "Constitutional talks amid protests",
+            ProvisionalStage.PublicVote => "The constitution requires a public vote",
+            ProvisionalStage.NoDelegates => "Negotiations to convene delegates",
+            ProvisionalStage.Draft => "Constituent assembly drafting a charter",
+            _ => null
+        };
+    }
+}
 
 internal sealed record MandateReport(double Polarization, double Resistance, double Militias, bool Veto,
     bool? Draft, int CrisisMonths);
@@ -93,7 +115,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
             Order = order is { } g ? new(g.Level, g.Form, g.System, g.Authority, g.Suspended, g.Since,
                 g.ArmyLoyalty, g.OfficerAmbition, g.SecurityLoyalty, g.Resilience, g.Protest, g.Organization,
                 g.StrikeMonths, g.RivalControl, g.Recognition, g.Exile != null,
-                g.SuppressedParty is { } id ? Party(id) : null, g.UnlimitedTerms, g.ElectoralBias, g.History) : null
+                g.SuppressedParty is { } id ? Party(id) : null, g.UnlimitedTerms, g.ElectoralBias, g.History)
+            { Settlement = GovernmentReport.ExplainTransition(country, g) } : null
         };
     }
 }
