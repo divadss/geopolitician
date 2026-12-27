@@ -4056,7 +4056,59 @@
       "source": "https://data.ipu.org/election-summary/HTML/2163_97.htm"
     },
     "results": {},
-    "chamber": "House of Representatives"
+    "chamber": "House of Representatives",
+    "map": {
+      "singleChoice": {
+        "nominationsPerSeat": 6.55,
+        "magnitudes": {
+          "JO-AM": [
+            5,
+            3,
+            5,
+            2,
+            5,
+            2
+          ],
+          "JO-IR": [
+            8,
+            3,
+            2
+          ],
+          "JO-KA": [
+            9
+          ],
+          "JO-AZ": [
+            6
+          ],
+          "JO-BA": [
+            7
+          ],
+          "JO-MA": [
+            3,
+            2
+          ],
+          "JO-AT": [
+            3
+          ],
+          "JO-MD": [
+            3
+          ],
+          "JO-MN": [
+            3,
+            2
+          ],
+          "JO-AJ": [
+            3
+          ],
+          "JO-JA": [
+            2
+          ],
+          "JO-AQ": [
+            2
+          ]
+        }
+      }
+    }
   },
   "KAZ": {
     "parties": {
@@ -5070,6 +5122,12 @@
       },
       "basotho-national-party": {
         "name": "Basotho National Party"
+      },
+      "basutoland-congress-party": {
+        "name": "Basutoland Congress Party"
+      },
+      "marematlou-freedom-party": {
+        "name": "Marematlou Freedom Party"
       }
     },
     "opening": {
@@ -5112,6 +5170,9 @@
       },
       "democratic-party-for-independence": {
         "name": "Democratic Party for Independence"
+      },
+      "movement-for-democracy": {
+        "name": "Movement for Democracy"
       }
     },
     "opening": {
@@ -7018,6 +7079,27 @@
       "paramount-chiefs": {
         "name": "Paramount chiefs",
         "unaffiliated": true
+      },
+      "peoples-progressive-party": {
+        "name": "People's Progressive Party"
+      },
+      "national-democratic-alliance": {
+        "name": "National Democratic Alliance"
+      },
+      "peoples-national-convention": {
+        "name": "People's National Convention"
+      },
+      "social-democratic-party": {
+        "name": "Social Democratic Party"
+      },
+      "national-unity-movement": {
+        "name": "National Unity Movement"
+      },
+      "national-alliance-democratic-party": {
+        "name": "National Alliance Democratic Party"
+      },
+      "national-peoples-party": {
+        "name": "National People's Party"
       }
     },
     "opening": {

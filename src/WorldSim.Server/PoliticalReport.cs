@@ -56,6 +56,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
     public GovernmentReport? Order { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DistrictThreshold { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RoundedThreshold { get; init; }
 
     internal static PoliticalReport? Describe(CountryState country, CountryDefinition? definition = null)
     {
@@ -99,6 +101,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
             ballots is null ? null : country.Assembly?.Election,
             eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, order is { NewConstitution: true } or { Suspended: true } ? null : federal, presidential)
         {
+            RoundedThreshold = order?.NewConstitution != true && power.CharterAdopted == null &&
+                rules?.Representation?.RoundsThreshold(system) == true,
             DistrictThreshold = system.Threshold > 0 && order?.NewConstitution != true && power.CharterAdopted == null &&
                 definition?.Assembly?.Map?.ClosedLists is { } plan && country.Assembly is { } house &&
                 plan.Applies(system, life.Regions, house.OrdinarySize(system.Act)),

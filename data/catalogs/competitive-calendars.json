@@ -755,6 +755,14 @@
       "termSource": "https://data.ipu.org/parliament/JM/JM-LC01/",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
     },
+    "JOR": {
+      "schedule": "legislative-4",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-11-04",
+      "firstPoll": "2003-06-17",
+      "termSource": "https://www.senate.jo/En/Pages/About_the_Council",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2163_03.htm"
+    },
     "KAZ": {
       "schedule": "legislative-5",
       "chamber": "Mazhilis",
@@ -871,6 +879,20 @@
       "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
       "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
     },
+    "LSO": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-05-23",
+      "firstPoll": "2002-05-25",
+      "termSource": "https://www.rightofassembly.info/assets/downloads/1993_Constitution_of_Lesotho_%28as_amended_through_1998%29.pdf#page=53",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2181_02.htm",
+      "notice": {
+        "knownBy": "1998-11-16",
+        "vote": "2000-05-13",
+        "source": "https://achpr.au.int/sites/default/files/files/2022-08/achpr31statereplesotho2002eng.pdf#page=22",
+        "provisional": true
+      }
+    },
     "LTU": {
       "schedule": "cabinet-4-estimate",
       "chamber": "Seimas",
@@ -894,6 +916,14 @@
       "firstPoll": "2002-10-05",
       "termSource": "https://www.saeima.lv/LapasEnglish/Constitution_Visa.htm",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "MAR": {
+      "schedule": "legislative-5",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-11-14",
+      "firstPoll": "2002-09-27",
+      "termSource": "https://mjp.univ-perp.fr/constit/ma1996.htm",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2221_02.htm"
     },
     "MDA": {
       "schedule": "cabinet-4-estimate",
@@ -1210,6 +1240,14 @@
       "previousPoll": "1997-08-06",
       "firstPoll": "2001-12-05",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2289_97.htm"
+    },
+    "SLE": {
+      "schedule": "legislative-5",
+      "chamber": "Parliament",
+      "previousPoll": "1996-02-26",
+      "firstPoll": "2002-05-14",
+      "termSource": "https://oagmoj.gov.sl/wp-content/uploads/2025/02/constitution1991.pdf#page=42",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2281_02.htm"
     },
     "SLV": {
       "schedule": "legislative-3-estimate",

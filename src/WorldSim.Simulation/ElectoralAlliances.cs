@@ -68,7 +68,7 @@ internal static class ElectoralAlliances
         if (system.Act?.Districts is { } districts) return Math.Clamp(districts, 0, seats);
         return system.Method switch
         {
-            "Plurality" or "Two rounds" or "Alternative vote" or "Transferable vote" => seats,
+            "Plurality" or "Two rounds" or "Alternative vote" or "Transferable vote" or CandidateDistricts.SingleChoiceMethod => seats,
             "Parallel" or "Mixed compensatory" => seats / 2,
             _ => 0
         };

@@ -3,15 +3,17 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal static class TransferableVoting
+internal static class CandidateVoting
 {
     internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(PoliticalLife life,
-        PoliticalParty[] parties, AssemblyState previous, TransferableDistricts plan, bool correct, DateOnly poll)
+        PoliticalParty[] parties, AssemblyState previous, CandidateDistricts plan, bool correct, DateOnly poll)
     {
-        var preferences = new DistrictPreferences(parties, false, null, plan.Independent);
+        var single = life.System.Method == CandidateDistricts.SingleChoiceMethod;
+        var preferences = new DistrictPreferences(parties, false, null, plan.Independent,
+            singleChoice: single, nominationsPerSeat: plan.NominationsPerSeat ?? 1);
         var pools = new Dictionary<string, JointDistrict>(plan.Magnitudes.Count, StringComparer.Ordinal);
         foreach (var id in plan.Magnitudes.Keys) pools.Add(id, new(id));
-        var national = correct ? new Dictionary<string, double>(parties.Length, StringComparer.Ordinal) : null;
+        var national = correct && !single ? new Dictionary<string, double>(parties.Length, StringComparer.Ordinal) : null;
         var ballots = new List<RegionalBallot>(life.Regions.Length);
         var seats = new Dictionary<string, int>(parties.Length, StringComparer.Ordinal);
         var prior = plan.Independent != null && previous.Ballots is { Count: > 0 } rolls
@@ -42,7 +44,7 @@ internal static class TransferableVoting
             {
                 DistrictRegion = id == pool.Main ? null : pool.Main,
                 DistrictSizes = plan.Magnitudes[pool.Main],
-                Tier = SeatTier.Transferable
+                Tier = single ? SeatTier.SingleChoice : SeatTier.Transferable
             });
         }
         foreach (var (id, pool) in pools)
