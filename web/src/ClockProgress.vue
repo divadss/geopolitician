@@ -33,8 +33,19 @@ onUnmounted(() => {
 })
 watchEffect(cleanup => {
   if (!onScreen.value || !visible.value || props.world.paused || props.world.historical) return
-  now.value = performance.now()
-  const timer = setInterval(() => { now.value = performance.now() }, prefs.saver ? 500 : 100)
+  const at = performance.now()
+  now.value = at
+  const { speed, dayProgress } = props.world
+  if (speed <= 0) return
+  // At the day boundary the server must confirm the next date. Nothing
+  // changes locally until a new timestamp arrives or the panel reappears.
+  const boundary = props.loadedAt + (1 - dayProgress) * 60000 / speed
+  if (at >= boundary) return
+  const timer = setInterval(() => {
+    const current = performance.now()
+    now.value = current
+    if (current >= boundary) clearInterval(timer)
+  }, prefs.saver ? 500 : 100)
   cleanup(() => clearInterval(timer))
 })
 const progress = computed(() => {

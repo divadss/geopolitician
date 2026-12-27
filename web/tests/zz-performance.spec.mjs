@@ -293,6 +293,26 @@ test('moves, duplicates and replaces markers while rejecting corrupt spans', () 
   expect(() => apply([[0, 0, 3], [3, 0, 1]])).toThrow()
 })
 
+test('the live clock overrides a cached body and advances on a 304 response', async () => {
+  const url = '/world-2000?layers=0'
+  const original = globalThis.fetch
+  const body = { paused: false, historical: false, dayProgress: 0, speed: 1 }
+  const signal = new AbortController().signal
+  try {
+    globalThis.fetch = async () => Response.json(body, { headers: { 'X-View': 'one', 'X-Clock': '0.98,1' } })
+    const base = await readView(url, undefined, signal)
+    expect(base.world.dayProgress).toBe(0.98)
+    globalThis.fetch = async () => new Response(null, { status: 304, headers: { 'X-Clock': '0.99,0.75' } })
+    const next = await readView(url, base, signal)
+    expect(next.world.dayProgress).toBe(0.99)
+    expect(next.world.achievedSpeed).toBe(0.75)
+    expect(next.token).toBe('one')
+    expect(base.world.dayProgress).toBe(0.98)
+  } finally {
+    globalThis.fetch = original
+  }
+})
+
 test('a bad marker reference retries once without a baseline', async () => {
   const url = '/world-2000?layers=16'
   const original = globalThis.fetch
@@ -687,9 +707,16 @@ test('the live countdown does not update country options on every tick', async (
   await page.route(/\/worlds\/world-2000\?/, async route => {
     const url = new URL(route.request().url())
     url.searchParams.delete('since')
+    url.searchParams.delete('fromView')
     const result = await route.fetch({ url: url.href })
     const world = await result.json()
-    await route.fulfill({ response: result, json: { ...world, speed: 1, paused: false, dayProgress: 0 } })
+    // readView uses X-Clock ahead of the cached body. A paused server can be
+    // just short of midnight. Let the test tab start its own full minute.
+    await route.fulfill({
+      response: result,
+      headers: { ...result.headers(), 'x-clock': '0,1' },
+      json: { ...world, speed: 1, paused: false, dayProgress: 0 },
+    })
   })
   await page.goto('/')
   const progress = page.locator('.clock-secondary progress')
@@ -712,6 +739,7 @@ test('the live countdown does not update country options on every tick', async (
   await page.waitForTimeout(800)
   expect(await page.evaluate(() => window.ticks)).toBe(hidden)
   await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(progress).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.ticks)).toBeGreaterThan(hidden)
   await page.unrouteAll({ behavior: 'wait' })
 })
