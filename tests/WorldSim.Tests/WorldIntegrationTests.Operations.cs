@@ -294,6 +294,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(original, requests);
         Assert.Same(ordered, field.Plan(ordered, [a, b], state, day));
         Assert.NotSame(ordered, field.Plan(ordered, [a with { Urgency = .9 }, b], state, day));
+        var demobilized = field.Plan(ordered with { ActivePersonnel = 0 }, [a, b], state, day);
+        Assert.Null(demobilized.Operations);
+        Assert.Null(demobilized.Command);
+        Assert.Same(demobilized, field.Plan(demobilized, [a, b], state, day));
         var saved = JsonSerializer.Deserialize<OperationPlan>(JsonSerializer.Serialize(plan));
         Assert.Equal(plan.Orders.ToArray(), saved!.Orders.ToArray());
         var units = ImmutableArray.CreateBuilder<ArmyFormation>();

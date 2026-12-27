@@ -125,6 +125,8 @@ internal sealed partial class FieldOperations
     {
         bool Blocked(string region) => closed?.Contains(region) ?? day.Blocked(region);
         var previous = force.Operations;
+        if (force.ActivePersonnel == 0)
+            return previous == null && force.Command == null ? force : force with { Operations = null, Command = null };
         var fronts = PlanningFronts(requests);
         if (fronts.Length == 0 || force.Composition == null)
             return previous == null ? force : force with { Operations = null };

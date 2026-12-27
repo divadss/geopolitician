@@ -354,6 +354,30 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ADisarmedMemberCanRequestReliefButCannotSupplyIt()
+    {
+        var lead = new FormationFront("battle", "region", "A", .1, false, true,
+            SuppliedLine() with { Committed = 0, Engaged = 0, Routes = 1 }, true, Contact: 20000);
+        var ally = lead with { CountryId = "B", Principal = false };
+        var observer = ally with { CountryId = "C" };
+        var forces = new Dictionary<string, DefenseState>
+        {
+            ["A"] = new("A", 0, 0, 0, 0),
+            ["B"] = new("B", 30000, 0, 15, 60),
+            ["C"] = new("C", 0, 0, 0, 0)
+        };
+        var roster = new[] { lead, observer, ally };
+        var plans = ReliefPlanning.Request([roster], forces, new([], []), FieldDate);
+        Assert.True(Assert.Single(plans["A"]).Principal);
+        Assert.True(Assert.Single(plans["B"]).AidRequested > 0);
+        Assert.False(plans.ContainsKey("C"));
+        Assert.Equal(observer, roster[1]);
+        forces["C"] = forces["C"] with { ActivePersonnel = 5000 };
+        plans = ReliefPlanning.Request([roster], forces, new([], []), FieldDate);
+        Assert.True(Assert.Single(plans["C"]).AidRequested > 0);
+    }
+
+    [Fact]
     public void ReliefOnlyCountsReinforcementsThatCanArriveWithinThePlanningWeek()
     {
         var forces = new Dictionary<string, DefenseState> { ["B"] = new("B", 30000, 0, 15, 60) };

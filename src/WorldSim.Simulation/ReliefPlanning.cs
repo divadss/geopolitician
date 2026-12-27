@@ -25,6 +25,9 @@ internal static class ReliefPlanning
             for (var slot = 0; slot < requests[row].Count; slot++)
             {
                 ref readonly var front = ref requests[row].AsSpan()[slot];
+                // A disarmed principal can still request help. Keep its
+                // diplomatic seat, but never task an ally with no troops.
+                if (!front.Principal && forces.GetValueOrDefault(front.CountryId)?.ActivePersonnel == 0) continue;
                 var key = (front.BattleId, front.Flank);
                 if (!sides.TryGetValue(key, out var positions)) sides[key] = positions = [];
                 positions.Add((row, slot));
