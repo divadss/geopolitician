@@ -38,6 +38,7 @@ internal static class PoliticalCatalogLoader
         if (authority != null)
             foreach (var (id, profile) in authority)
                 if (!ids.Contains(id) || string.IsNullOrWhiteSpace(profile.Regime) || string.IsNullOrWhiteSpace(profile.Pillar) || AuthorityBloc.Invalid(profile.Groups) ||
+                    profile.Transition is { } mandate && (profile.Regime != RegimeState.Interim || !mandate.ValidOn(scenario.Start)) ||
                     profile.Opposition is { } rival &&
                     (string.IsNullOrWhiteSpace(rival.Movement) || string.IsNullOrWhiteSpace(rival.Incumbent) ||
                      rival.Incumbent == rival.Movement || rival.Control is <= 0 or > 100 || rival.Recognition is < 0 or > 100))

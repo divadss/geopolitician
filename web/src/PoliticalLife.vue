@@ -56,6 +56,10 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <p v-if="order && order.authority !== order.level">{{ t(order.level) }}</p>
     <p v-if="order?.suspended" class="warning">{{ t('Constitution and elections suspended') }}</p>
     <p v-if="order?.settlement">{{ t(order.settlement) }}</p>
+    <p v-if="order?.transitionTerm">
+      {{ t(order.transitionTerm.flexible ? 'Transition timetable' : 'End of agreed interim term') }}
+      · {{ periodLabel(order.transitionTerm.review) }}
+    </p>
     <div class="metrics">
       <div v-for="[title, value] in [['Stability', power.stability], ['Legitimacy', power.legitimacy], ['Trust', life.trust]] as const" :key="title">
         <small>{{ title }}</small><strong>{{ n(value) }}<CreditButton v-if="title !== 'Trust'" :metric="title === 'Stability' ? 'stability' : 'legitimacy'" /></strong>

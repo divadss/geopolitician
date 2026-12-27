@@ -20,6 +20,26 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RegimeClassificationReusesStableOrdersAndClearsInterruptedChangesOnlyOnce()
+    {
+        foreach (var state in February.Value.Countries)
+        {
+            var g = state.Institutions!.Government!;
+            var axes = state.Institutions.Practice.Axes;
+            var date = g.Reviewed.AddMonths(1);
+            var active = RegimeCalendar.Classify(g, axes, date, state);
+            if (active.Candidate != null || active.Level != g.Level || g.Candidate != null) continue;
+            Assert.Same(g, active);
+            if (g.Suspended || g.Level is not (Closed or Restricted or Electoral or Liberal)) continue;
+            var interrupted = g with { Candidate = g.Level == Liberal ? Electoral : Liberal, CandidateMonths = 3 };
+            var cleared = RegimeCalendar.Classify(interrupted, axes, date, state);
+            Assert.Equal(g, cleared);
+            Assert.NotSame(interrupted, cleared);
+            Assert.Same(cleared, RegimeCalendar.Classify(cleared, axes, date.AddMonths(1), state));
+        }
+    }
+
+    [Fact]
     public void RegimeClassificationPreservesTheHistoricalBaselineAndRequiresPersistentMovement()
     {
         foreach (var c in February.Value.Countries)
@@ -124,7 +144,12 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("opposition", g.GoverningParty);
         var broken = WithOrder(c, g with { Authority = Collapse, CalmMonths = 5, Cooldown = 0 });
         Assert.True(RegimeCalendar.WorkCapacity(broken) < 1);
-        Assert.Equal(Interim, ReviewOrder(broken, new()).Institutions!.Government!.Authority);
+        var on = g.Reviewed.AddMonths(1);
+        var agreed = Enumerable.Range(1, 3000)
+            .Where(s => RandomEventCalendar.Sample(s, on, "constitution/regional conference", c.Id) < .04)
+            .Select(s => ReviewOrder(broken, new(Army: false), s))
+            .First(candidate => candidate.Institutions!.Government!.Authority == Interim);
+        Assert.Contains(agreed.Institutions!.Government!.History, change => change.CouncilVote?.Passed == true);
         Assert.Equal(Collapse, ReviewOrder(broken, new(Fighting: true)).Institutions!.Government!.Authority);
     }
 

@@ -23,10 +23,10 @@ public static class ElectionField
         return true;
     }
 
-    private static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
+    internal static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
         out string? list)
     {
-        var review = law?.Procedure.GuardianReview == true ? order?.Vetting : null;
+        var review = order?.Vetting is { } vetting && law?.Procedure.GuardianReview == true ? vetting : null;
         list = Alliance(law, ticket);
         return (order?.SuppressedParty is not { } blocked || blocked != ticket && blocked != list) &&
             review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);

@@ -11,6 +11,14 @@ public enum LocalRule { Council, Rival, Foreign }
 public sealed record LocalGovernment(string Region, LocalRule Rule, string Authority, DateOnly Since,
     double Control, double Capacity, double Recognition);
 
+// Endorsements by councils represent their constituencies. These are not
+// votes cast by the inhabitants in a national referendum.
+public sealed record CouncilAgreement(int Regions, int Approving, long Eligible, long Represented)
+{
+    [JsonIgnore]
+    public bool Passed => Approving > Regions / 2 && Represented > Eligible / 2;
+}
+
 /// <summary>Services paid from local tax collections within the consolidated budget.
 /// Monetary values use the reporting country's currency, including in transferred regions.</summary>
 public sealed record LocalAppropriation(string Region, LocalRule Rule, string Authority,

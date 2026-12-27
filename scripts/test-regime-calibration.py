@@ -293,6 +293,17 @@ class RegimeAudit(unittest.TestCase):
         self.assertIsNone(scores["certification.restricted.mean"])
         self.assertNotIn("stage.protests", audit.institution_metrics(self.institution_row()))
 
+    def test_transition_mandate_separates_legal_waiting_from_protests(self):
+        row = self.mandate_row()
+        stages = row["institutions"]["participation"]["suspended"]
+        stages.update(protests=1, mandate=2)
+        scores = audit.institution_metrics(row)
+        self.assertEqual(scores["stage.mandate"], 2)
+        self.assertEqual(scores["stage.protests"], 1)
+        stages["mandate"] += 1
+        with self.assertRaises(ValueError):
+            audit.institution_metrics(row)
+
     def test_mandate_ledger_rejects_lost_months_or_impossible_gains(self):
         for section, key, wrong in (("competitive", "changed", 91), ("competitive", "months", 89),
                                     ("competitive", "max", 1.0), ("restricted", "mean", 0.0),
@@ -303,6 +314,63 @@ class RegimeAudit(unittest.TestCase):
                 row["institutions"]["participation"][section][key] = wrong
                 with self.assertRaises(ValueError):
                     audit.institution_metrics(row)
+
+    def test_founding_mandates_account_for_each_charter_and_incomplete_terms(self):
+        row = self.institution_row()
+        self.assertNotIn("founding.openings", audit.institution_metrics(row))
+        report = row["institutions"]
+        report["ballots"]["charterApproved"] = 6
+        report["founding"] = {
+            "noSettlement": 1, "continuing": 1, "openings": 4, "immediate": 0,
+            "confirmed": 2, "contested": 1, "interrupted": 1, "pending": 1,
+            "untilConfirmed": {"n": 2, "p10": 110, "median": 120, "p90": 130}}
+        scores = audit.institution_metrics(row)
+        self.assertEqual(scores["founding.openings"], 4)
+        self.assertEqual(scores["founding.days.median"], 120)
+        record = report["founding"]
+        for key, wrong in (("continuing", 2), ("pending", -1), ("immediate", 5),
+                           ("contested", 3), ("confirmed", True), ("interrupted", 2)):
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError):
+                    audit.founding_metrics({**record, key: wrong}, 6, "test")
+        for bad in (None, float("nan"), -1, 150):
+            with self.assertRaises(ValueError):
+                audit.founding_metrics({**record, "untilConfirmed": {
+                    **record["untilConfirmed"], "median": bad}}, 6, "test")
+        record.update(confirmed=0, contested=0, pending=3,
+                      untilConfirmed={"n": 0, "p10": None, "median": None, "p90": None})
+        self.assertIsNone(audit.institution_metrics(row)["founding.days.median"])
+        record["untilConfirmed"]["median"] = 0
+        with self.assertRaises(ValueError):
+            audit.institution_metrics(row)
+
+    def test_agreement_separates_average_seed_distance_from_pooled_probabilities(self):
+        actual = {"AAA": {2001: 0}, "BBB": {2001: 2}}
+        other = {"AAA": {2001: 3}, "BBB": {2001: 1}}
+        self.assertEqual(audit.agreement(actual, [actual], last=2001), (2, 1, 0, 0, 0))
+        single = audit.agreement(actual, [other], last=2001)
+        self.assertEqual(single, (2, 0, 2, 2 / 3, 1))
+        pooled = audit.agreement(actual, [actual, other], last=2001)
+        self.assertEqual(pooled, (2, .5, 1, 1 / 6, .25))
+        self.assertEqual(pooled, audit.agreement(actual, [other, actual], last=2001))
+        for bad in ([], [other, {}], [{"AAA": {}, "BBB": {2001: 2}}],
+                    [{"AAA": {2001: True}, "BBB": {2001: 4}}]):
+            with self.assertRaises(ValueError):
+                audit.agreement(actual, bad, last=2001)
+
+    def test_agreement_excludes_opening_year_and_unobserved_future(self):
+        historical = {"AAA": {y: 1 for y in range(2000, 2026)}}
+        trial = {"AAA": {**historical["AAA"], 2000: 0, 2026: 3}}
+        self.assertEqual(audit.agreement(historical, [trial]), (25, 1, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            audit.agreement(historical, [trial], first=2000)
+        with self.assertRaises(ValueError):
+            audit.agreement(historical, [trial], last=2026)
+        output = StringIO()
+        with redirect_stdout(output):
+            audit.show_agreement({"reference": historical, 42: trial})
+        self.assertIn("agreement fixed2000 2001-2025 1 25 1.0", output.getvalue())
+        self.assertIn("agreement pooled 2016-2025 1 10 1.0", output.getvalue())
 
     def test_institution_metrics_distinguish_zeros_censoring_and_missing_observations(self):
         scores = audit.institution_metrics(self.institution_row())

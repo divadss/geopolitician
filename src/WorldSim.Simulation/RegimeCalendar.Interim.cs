@@ -12,7 +12,7 @@ internal static partial class RegimeCalendar
             // Do not let the fallback for a direct, periodic presidency
             // schedule a separate ballot in an interim administration.
             if (g.Indirect != null) g = g with { Indirect = null };
-            var access = Quiet && !input.Rebellion && !decision && g.RivalControl < 35 &&
+            var access = Quiet && !decision &&
                 result.Society is { Administration: >= 25 } &&
                 chamber is { Constituent: false, Provisional: false, Pending: null };
             g = g with { CalmMonths = access ? g.CalmMonths + 1 : 0 };

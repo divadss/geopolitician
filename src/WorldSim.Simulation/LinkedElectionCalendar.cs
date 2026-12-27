@@ -266,7 +266,7 @@ internal static class LinkedElectionCalendar
     {
         if (g.Charter?.Representation?.Presidency is not { ConfidenceDissolves: true } ||
             g.Indirect is not { Acting: false } office || g.Suspended || g.NewConstitution ||
-            g.Emergency?.Applies(on) == true || g.Level == RegimeState.Closed ||
+            g.Emergency?.Applies(on) == true || !g.PermitsElections(c) ||
             c.Politics is not { } life ||
             c.Assembly is not { Nomination: null, Provisional: false, Pending: null, Constituent: false } house ||
             c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||

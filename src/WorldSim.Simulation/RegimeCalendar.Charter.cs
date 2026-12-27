@@ -34,7 +34,8 @@ internal static partial class RegimeCalendar
         {
             if (g.Charter is not { } charter || g.Suspended || g.Programme != null ||
                 institutions.Transition != null || g.NewConstitution && g.PartyTerms == 0 ||
-                country.Assembly is not { Caretaker: false, Constituent: false } ||
+                country.Assembly is not { Caretaker: false, Constituent: false, Provisional: false } ||
+                country.ElectionCycle?.SuspendedOn != null ||
                 country.Politics!.Regions.Length < 2) return;
             var bills = country.Politics.Bills;
             for (var i = bills.Length - 1; i >= 0; i--)

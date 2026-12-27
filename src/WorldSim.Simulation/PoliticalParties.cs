@@ -221,12 +221,12 @@ internal sealed partial class PoliticalMonth
                 admitted = false;
             if (state.Institutions?.Government is { } order)
             {
-                if (order.NewConstitution && !order.Suspended && order.Level != RegimeState.Closed)
+                if (order.NewConstitution && order.PermitsElections())
                     admitted = order.Democracy || p == lead || p.Program.Liberties < axes.CivilLiberties + 24;
                 if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
                     admitted = p == lead;
                 if (order.SuppressedParty == p.Id ||
-                    order.Charter?.Procedure.GuardianReview == true && order.Vetting?.Bars(p.Id, date) == true)
+                    order.Vetting is { } review && order.Charter?.Procedure.GuardianReview == true && review.Bars(p.Id, date))
                     admitted = false;
             }
             list[i] = p with

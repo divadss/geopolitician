@@ -12,6 +12,7 @@
     <Compile Include="../../src/WorldSim.Cli/AuthorityPeriods.cs" Link="Cli/AuthorityPeriods.cs" />
     <Compile Include="../../src/WorldSim.Cli/CabinetLedger.cs" Link="Cli/CabinetLedger.cs" />
     <Compile Include="../../src/WorldSim.Cli/CivilMandateAudit.cs" Link="Cli/CivilMandateAudit.cs" />
+    <Compile Include="../../src/WorldSim.Cli/FoundingMandates.cs" Link="Cli/FoundingMandates.cs" />
     <Compile Include="../../src/WorldSim.Cli/InstitutionAudit.cs" Link="Cli/InstitutionAudit.cs" />
     <Compile Include="../../src/WorldSim.Cli/DomainAudit.cs" Link="Cli/DomainAudit.cs" />
     <Compile Include="../../src/WorldSim.Cli/ReferenceGeography.cs" Link="Cli/ReferenceGeography.cs" />

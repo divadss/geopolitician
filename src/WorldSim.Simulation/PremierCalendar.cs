@@ -10,8 +10,7 @@ internal static class PremierCalendar
     internal static DirectPremierLaw? Law(CountryState country, CountryDefinition definition)
     {
         var g = country.Institutions?.Government;
-        if (g is { Suspended: true } or { Level: RegimeState.Closed } ||
-            country.ElectionCycle?.SuspendedOn != null) return null;
+        if (g?.PermitsElections(country) == false || country.ElectionCycle?.SuspendedOn != null) return null;
         var charter = g?.Charter ?? (g?.NewConstitution == true ? null : definition.Charter);
         return charter?.Executive == ExecutiveModel.Parliamentary ? charter.Representation?.Premier : null;
     }

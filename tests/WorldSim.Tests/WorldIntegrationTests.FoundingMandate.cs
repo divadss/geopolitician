@@ -1,68 +1,195 @@
-using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Cli;
 using WorldSim.Core;
 using WorldSim.Simulation;
+using static WorldSim.Core.RegimeState;
 
 namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
-    [Fact]
-    public void FoundingMandateCountsLocalVotersAndSeparatesPublicFromMilitaryBacking()
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("IRL")]
+    public void FoundingMandateSeparatesNewConstitutionFromEffectiveRightsAndTheFirstElection(string id)
     {
-        ImmutableArray<Constituency> districts = [
-            new("West", "West", 900, 80, 52, [], null, null),
-            new("East", "East", 100, 50, 52, [], null, null)];
-        Mandate west = new("West", 80, 80, true);
-        Mandate east = new("East", 30, 50, true);
-        var expected = 52 + .75 * (.72 * (80 - 52) + .05 * (30 - 52));
-        var vote = FoundingMandate.From([west, east], districts, 60, null, 25, 100);
-        Assert.Equal(expected, vote.Approval, 9);
-        Assert.Equal(.25, vote.Alignment);
-        Assert.Equal(vote, FoundingMandate.From([east, west], districts, 60, null, 25, 100));
-        Assert.Equal(52, FoundingMandate.From([west with { Turnout = 0 }], districts, 60, null, 125, 0).Approval);
-        var movement = new RegionalMovement("local", "P", "R", "Home", 0, 0, 0, 0, 0, 85, 0, 40,
-            1, "Insurgency", null, 0, 0, 0);
-        var rebellion = FoundingMandate.From([], districts, 60, movement, 0, 0);
-        Assert.Equal(0, rebellion.Alignment);
-        Assert.True(vote.Approval > rebellion.Approval);
-        Assert.Equal(rebellion, FoundingMandate.From([], districts, 60, movement with { Control = 100 }, 0, 0));
-        Assert.True(FoundingMandate.From([], districts, 60, movement with { Support = 20 }, 0, 0).Approval < 52);
+        var initial = NegotiatingAuthority(id);
+        var institutions = initial.Institutions!;
+        var order = institutions.Government!;
+        var day = order.Reviewed.AddMonths(1);
+        var seed = Enumerable.Range(1, 2000).First(s =>
+            RandomEventCalendar.Sample(s, day, "constitution/convention", id) < .02 &&
+            RandomEventCalendar.Sample(s, day, "constitution/charter support", id) > .65);
+        var practice = institutions.Practice with
+        {
+            Axes = institutions.Practice.Axes with
+            {
+                Competition = 18,
+                CivilLiberties = 20,
+                ExecutiveChecks = 24,
+                CivilianControl = 37
+            }
+        };
+        var state = initial with
+        {
+            Institutions = institutions with
+            {
+                Practice = practice,
+                Transition = new("other", order.Reviewed, 36, null, institutions.Laws, practice, .2)
+            }
+        };
+        var changed = ReviewOrder(state, new(Army: false), seed);
+        var rules = changed.Institutions!;
+        var elected = rules.Government!;
+        Assert.True(elected.LastRatification!.Passed);
+        Assert.True(elected.NewConstitution);
+        Assert.Equal(Restricted, elected.Level);
+        Assert.Equal(0, elected.PartyTerms);
+        Assert.NotNull(elected.Elections);
+        Assert.False(RegimeCalendar.ContestedMandate(changed, elected, day));
+        Assert.False(elected.Democracy);
+        Assert.Equal(0, elected.Offset);
+        Assert.InRange(rules.Practice.Axes.Competition, 18.01, rules.Laws.Axes.Competition - .01);
+        Assert.True(rules.Practice.Axes.CivilLiberties < rules.Laws.Axes.CivilLiberties);
+        Assert.True(rules.Practice.Axes.ExecutiveChecks < rules.Laws.Axes.ExecutiveChecks);
+        var reform = Assert.IsType<InstitutionalTransition>(rules.Transition);
+        Assert.Equal("other", reform.ReformId);
+        Assert.Equal(.2, reform.Progress);
+        Assert.Equal(rules.Practice.Axes.Competition, reform.StartingPractice.Axes.Competition);
+        Assert.NotNull(reform.PracticeTarget);
+        var restored = JsonSerializer.Deserialize<InstitutionState>(JsonSerializer.Serialize(rules))!;
+        Assert.Equal(rules.Practice.Axes, restored.Practice.Axes);
+        Assert.Equal(reform.PracticeTarget, restored.Transition!.PracticeTarget);
+        var open = practice.Axes with { Competition = 70, CivilLiberties = 60, ExecutiveChecks = 60 };
+        for (var month = 1; month <= 12; month++)
+            elected = RegimeCalendar.Classify(elected, open, day.AddMonths(month), changed);
+        Assert.False(elected.Democracy);
+        Assert.Null(elected.Candidate);
     }
 
     [Fact]
-    public void FoundingMandateExpiresAndDoesNotInheritTheParentsOfficerLoyaltyOrApproval()
+    public void FoundingMandateRequiresCompetitionAndCompletedGovernmentFormationBeforeClassification()
     {
-        var since = new DateOnly(2250, 8, 2);
-        var host = RegimeCountry("FRA");
-        var c = WithOrder(host, host.Institutions!.Government! with { ArmyLoyalty = 4, OfficerAmbition = 85 });
-        var independent = CharterDraft.Founding(c, since, 1, new(73, .7));
-        var transferred = CharterDraft.Founding(c, since, 1, new(73, 0));
-        var disputed = CharterDraft.Founding(c, since, 1, new(23, 0));
-        Assert.True(independent.ArmyLoyalty > transferred.ArmyLoyalty && transferred.ArmyLoyalty > disputed.ArmyLoyalty);
-        Assert.True(independent.OfficerAmbition > transferred.OfficerAmbition);
-        Assert.True(transferred.SecurityLoyalty > disputed.SecurityLoyalty);
-        Assert.Equal(73, independent.FoundingApproval);
-        Assert.Equal(independent.ArmyLoyalty, CharterDraft.Founding(c with { GovernmentSupport = 0 }, since, 1, new(73, .7)).ArmyLoyalty);
-        var early = FoundingMandate.ApprovalTarget(30, 73, since, since.AddMonths(1));
-        var later = FoundingMandate.ApprovalTarget(30, 73, since, since.AddMonths(13));
-        Assert.True(early > later && later > 30);
-        Assert.Equal(30, FoundingMandate.ApprovalTarget(30, 73, since, since.AddYears(2)));
+        var c = RegimeCountry("CZE");
+        var def = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == c.Id), Scenario.Start);
+        var vote = ElectionCalendar.Advance(c, def, c.NextElection, seed: Scenario.EventSeed);
+        var poll = vote.Assembly!.Election;
+        var order = vote.Institutions!.Government! with
+        {
+            Level = Restricted,
+            Authority = Civil,
+            Since = poll.AddYears(-1),
+            Offset = 0,
+            NewConstitution = true,
+            Elections = new(4, 5, 2, new("Largest remainder", 200)),
+            PartyTerms = 0,
+            Candidate = null,
+            CandidateMonths = 0
+        };
+        var rights = vote.Institutions.Practice.Axes with
+        {
+            Competition = 67,
+            ExecutiveChecks = 60,
+            CivilLiberties = 62
+        };
+        Assert.True(RegimeCalendar.ContestedMandate(vote, order, poll));
+        RegimeState Review(RegimeState g, CountryState state, PoliticalAxes axes)
+        {
+            for (var month = 0; month < 4; month++)
+                g = RegimeCalendar.Classify(g, axes, poll.AddMonths(month), state);
+            return g;
+        }
+        Assert.Equal(Restricted, Review(order, vote, rights).Level);
+        var seated = order with { PartyTerms = 1 };
+        Assert.Equal(Restricted, Review(seated, vote with { Assembly = null }, rights).Level);
+        Assert.Equal(Restricted, Review(seated, vote, rights with { Competition = 30 }).Level);
+        Assert.Equal(Electoral, Review(seated, vote, rights).Level);
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("GHA")]
+    public void FoundingMandateDependsOnInstitutionsAndAccessToTheTerritory(string id)
+    {
+        var c = RegimeCountry(id);
+        var g = c.Institutions!.Government! with { RivalControl = 0, Resilience = 78 };
+        var active = c with { Society = c.Society! with { Administration = 80 } };
+        var capacity = CharterDraft.Implementation(active, g);
+        Assert.InRange(capacity, .50, 1);
+        Assert.True(capacity > CharterDraft.Implementation(active, g with { RivalControl = 42 }));
+        Assert.True(capacity > CharterDraft.Implementation(active, g with { Resilience = 20 }));
+        Assert.True(capacity > CharterDraft.Implementation(active with
+        {
+            Society = active.Society! with { Administration = 40 }
+        }, g));
+        var life = c.Politics!;
+        var controlled = active with
+        {
+            Politics = life with { Power = life.Power with { MediaControl = 100 } }
+        };
+        Assert.True(capacity > CharterDraft.Implementation(controlled, g));
     }
 
     [Fact]
-    public void FoundingMandateCanOnlyCountTroopsActuallyTransferredToTheNewState()
+    public void FoundingMandateAuditCountsOnlyDatedConfirmedMandatesAndSeparatesInterruptedOnes()
     {
-        var world = February.Value;
-        var def = Scenario.Countries.Single(d => d.Id == "FRA");
-        var independence = new Independence("TMP", "Test", "tmp", def.Id, [def.Regions[0].Id], world.Date);
-        var security = world.Security!;
-        var force = security.Defense.Single(d => d.CountryId == def.Id);
-        var original = MilitarySuccession.Divide(security, Scenario.Security!, def, independence, .1, 0, out var zero);
-        var split = MilitarySuccession.Divide(security, Scenario.Security!, def, independence, .1, int.MaxValue, out var joined);
-        var transferred = split.Defense.Single(d => d.CountryId == independence.Id).ActivePersonnel!.Value;
-        Assert.Equal(0, zero);
-        Assert.InRange(joined, 1, transferred);
-        Assert.Equal(joined, transferred - original.Defense.Single(d => d.CountryId == independence.Id).ActivePersonnel);
-        Assert.Equal(force.ActivePersonnel, transferred + split.Defense.Single(d => d.CountryId == def.Id).ActivePersonnel);
+        var c = RegimeCountry("CZE");
+        var def = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == c.Id), Scenario.Start);
+        var vote = ElectionCalendar.Advance(c, def, c.NextElection, seed: Scenario.EventSeed);
+        var poll = vote.Assembly!.Election;
+        var adopted = poll.AddDays(-30);
+        var order = vote.Institutions!.Government! with
+        {
+            Level = Restricted,
+            Authority = Civil,
+            Since = adopted,
+            NewConstitution = true,
+            Elections = new(4, 5, 2, new("Largest remainder", 200)),
+            PartyTerms = 1,
+            LastRatification = new(adopted, StateStructure.Unitary, StateStructure.Unitary,
+                false, 70, 100, true, null, null, null, null, null)
+        };
+        var before = February.Value with { Countries = [WithOrder(c, order with { NewConstitution = false })] };
+        var tracker = new FoundingMandates();
+        JsonElement Report() => JsonSerializer.SerializeToElement(tracker.Report());
+        int Count(string name) => Report().GetProperty(name).GetInt32();
+
+        // A stored result dated after the observation is not yet a mandate.
+        tracker.Observe(before, vote, order, adopted);
+        Assert.Equal(1, Count("pending"));
+        Assert.Equal(0, Count("confirmed"));
+        tracker.Observe(before, vote, order with { PartyTerms = 0 }, poll);
+        Assert.Equal(1, Count("pending"));
+        tracker.Observe(before, vote, order, poll.AddDays(1));
+        tracker.Observe(before, vote, order, poll.AddDays(2));
+        Assert.Equal(1, Count("openings"));
+        Assert.Equal(1, Count("confirmed"));
+        Assert.Equal(1, Count("contested"));
+        Assert.Equal(0, Count("pending"));
+        Assert.Equal(31, Report().GetProperty("untilConfirmed").GetProperty("median").GetDouble());
+
+        tracker = new FoundingMandates();
+        tracker.Observe(before, vote, order, adopted);
+        tracker.CloseMonth([]);
+        Assert.Equal(1, Count("interrupted"));
+        Assert.Equal(0, Count("confirmed"));
+        Assert.Equal(0, Count("pending"));
+        Assert.Equal(JsonValueKind.Null, Report().GetProperty("untilConfirmed").GetProperty("median").ValueKind);
+    }
+
+    [Fact]
+    public void FoundingMandateMilitaryWithdrawalAloneDoesNotEstablishCompetition()
+    {
+        var state = RegimeCountry("CIV");
+        var order = state.Institutions!.Government! with { Level = Closed, Cooldown = 0, EmergencyMonths = 22 };
+        var on = order.Reviewed.AddMonths(1);
+        var seed = Enumerable.Range(1, 2000).First(s =>
+            RandomEventCalendar.Sample(s, on, "constitution/barracks", state.Id) < .01);
+        var interim = ReviewOrder(WithOrder(state, order), new(Army: false), seed);
+        var civil = interim.Institutions!.Government!;
+        Assert.Equal(Interim, civil.Authority);
+        Assert.Equal(Closed, civil.Level);
+        Assert.True(civil.Suspended);
+        Assert.False(civil.PermitsElections(interim));
     }
 }

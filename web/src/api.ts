@@ -945,7 +945,15 @@ export interface PoliticalReport {
     unlimitedTerms: boolean
     electoralBias: number
     settlement?: string
-    history: { date: string; reason: string; level: string; form: string; authority: string }[]
+    transitionTerm?: { review: string; flexible: boolean }
+    history: {
+      date: string
+      reason: string
+      level: string
+      form: string
+      authority: string
+      councilVote?: { regions: number; approving: number; eligible: number; represented: number }
+    }[]
   } | null
   officeParty: string
   defenseMandate: boolean | null

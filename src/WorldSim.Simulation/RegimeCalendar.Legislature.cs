@@ -91,7 +91,7 @@ internal static partial class RegimeCalendar
         {
             var proc = g.Charter!.Procedure;
             var prior = current.Case;
-            if (!proc.Impeachment || g.Level == RegimeState.Closed ||
+            if (!proc.Impeachment || !g.PermitsElections(result) ||
                 prior?.Decided >= date.AddMonths(-18)) return;
             var election = result.ExecutiveCycle;
             var incumbent = g.Presidency?.Since ?? election?.Officeholder.TermStarted ?? g.Indirect?.Since;

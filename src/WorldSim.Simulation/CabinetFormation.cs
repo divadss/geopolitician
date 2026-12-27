@@ -68,7 +68,7 @@ internal static class CabinetFormation
         var order = c.Institutions?.Government;
         var rules = order?.Charter ?? (order?.NewConstitution == true ? null : definition.Charter);
         if (rules is not { Confidence: true, Articles.Formation: { } law } ||
-            c.Politics is not { } life || order is { Suspended: true } or { Level: RegimeState.Closed } ||
+            c.Politics is not { } life || order?.PermitsElections(c) == false ||
             chamber is { Provisional: true } or { Constituent: true } or { Pending: not null } ||
             c.ElectionCycle is not { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null, EarlyElectionCalledOn: null })
             return c with { Assembly = chamber with { Formation = null } };

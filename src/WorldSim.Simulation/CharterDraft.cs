@@ -59,6 +59,16 @@ internal static class CharterDraft
             Crown: government.Monarchy ? new(SuccessionLaw.FamilyCouncil, 50) : null);
     }
 
+    // Half the initial opening comes from the safeguards in the text.
+    // The rest depends on the means of implementing them. Keep constitutional
+    // and practical rights separate even during an unrelated reform.
+    internal static double Implementation(CountryState country, RegimeState government)
+    {
+        var administration = country.Society?.Administration ?? government.Resilience;
+        var reach = .5 * administration + .25 * government.Resilience + .25 * (100 - country.Politics!.Power.MediaControl);
+        return .5 + .5 * Math.Clamp(reach / 100, 0, 1) * Math.Clamp(1 - government.RivalControl / 100, 0, 1);
+    }
+
     internal static ConstitutionalRules Negotiate(CountryState country, RegimeState government,
         PoliticalAxes axes, bool preserveCrown, bool religious, Func<string, double> draw)
     {

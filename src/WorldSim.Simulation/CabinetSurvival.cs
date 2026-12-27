@@ -7,8 +7,8 @@ internal static class CabinetSurvival
 {
     internal static bool ParliamentChooses(CountryState c, ConstitutionalRules? rules) =>
         rules is { Executive: ExecutiveModel.Parliamentary or ExecutiveModel.Dual } &&
-        rules.Representation?.Premier == null && c.Institutions?.Government is not
-            ({ Suspended: true } or { Level: RegimeState.Closed } or { NewConstitution: true, PartyTerms: 0 }) &&
+        rules.Representation?.Premier == null && c.Institutions?.Government?.PermitsElections(c) != false &&
+        c.Institutions?.Government is not { NewConstitution: true, PartyTerms: 0 } &&
         c.Assembly is
         {
             Caretaker: false, Constituent: false, Provisional: false, Pending: null,

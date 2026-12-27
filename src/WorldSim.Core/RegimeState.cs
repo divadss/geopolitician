@@ -27,7 +27,11 @@ public sealed record CharterDecision(DateOnly Date, StateStructure Previous, Sta
 {
     public string? Objection { get; init; }
 }
-public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority);
+public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CouncilAgreement? CouncilVote { get; init; }
+}
 public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level, string Form, string System,
     string Authority, double Offset, double ArmyLoyalty, double OfficerAmbition, double Resilience)
 {
@@ -72,6 +76,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? LastStrikeEnd { get; init; }
     public int MobilizedMonths { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProvisionalTerm? TransitionTerm { get; init; }
     public int CalmMonths { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int NegotiationMonths { get; init; }
@@ -113,6 +119,12 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
         country.Institutions?.Government?.LastCoup == on;
 
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
+    // Rights measure how competitive the vote is. An enacted voting law
+    // survives a downgrade unless a new authority actually suspends it.
+    public bool PermitsElections(CountryState? country = null) =>
+        !Suspended && (Level != Closed || (NewConstitution ? Elections != null :
+            country?.ElectionCycle != null || country?.ExecutiveCycle != null));
+
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;
     public bool Monarchy => Charter != null ? Charter.Crown != null :

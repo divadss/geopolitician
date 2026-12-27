@@ -92,6 +92,7 @@ internal sealed class CivilMandateAudit
         return CivilSettlement.Stage(country, g) switch
         {
             ProvisionalStage.Waiting => "waiting",
+            ProvisionalStage.Mandate => "mandate",
             ProvisionalStage.Protests => "protests",
             ProvisionalStage.Insecure => "insecure",
             ProvisionalStage.Capacity => "capacity",

@@ -28,6 +28,33 @@ internal static class RegionalAuthority
         return null;
     }
 
+    // A conference requires a majority of populated districts and a
+    // majority of their combined electorate. Local rivals and foreign
+    // administrations cannot sign on behalf of an absent civilian council.
+    internal static CouncilAgreement? Reassemble(CountryState country, RegimeState government,
+        ImmutableArray<LocalGovernment> districts, Func<string, double> draw)
+    {
+        if (districts.IsDefaultOrEmpty || country.Politics is not { } life) return null;
+        long eligible = 0, represented = 0;
+        var regions = 0;
+        var approving = 0;
+        foreach (var region in life.Regions)
+        {
+            if (region.Eligible <= 0) continue;
+            regions++;
+            eligible += region.Eligible;
+            if (Find(districts, region.Id) is not { Rule: LocalRule.Council, Control: > .5 } council ||
+                100 * council.Capacity < CivilSettlement.Capacity) continue;
+            var support = region.LocalSupport ?? country.GovernmentSupport;
+            var consent = .30 * support + .25 * region.Authority + 20 * council.Capacity +
+                .15 * life.Power.Legitimacy + .10 * government.Organization;
+            if (draw("local assent/" + region.Id) * 100 >= consent) continue;
+            approving++;
+            represented += (long)Math.Round(region.Eligible * council.Control);
+        }
+        return regions == 0 ? null : new(regions, approving, eligible, represented);
+    }
+
     internal static double Operations(LocalGovernment local)
     {
         var service = .65 + .35 * local.Capacity;

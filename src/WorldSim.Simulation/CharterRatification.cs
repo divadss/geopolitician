@@ -40,23 +40,27 @@ internal static class CharterRatification
     internal static bool RequiresVote(CivicRules? civic, StateStructure current, StateStructure target) =>
         civic?.MandatoryCharter == true || current != target && (Federal(current) || Federal(target));
 
-    // A suspended outgoing house cannot ratify the charter. The text
-    // must go to the electorate unless a constituent body can decide.
-    internal static bool RequiresElectorate(CountryState country) =>
-        country.Institutions?.Government?.Suspended == true &&
-        (country.Assembly is not { Constituent: true } delegates || PoliticalBallots.Occupied(delegates) <= 0);
+    // An outgoing house under suspension and a provisional result
+    // confer no votes. A separately convened constituent body can vote.
+    private static int Delegates(CountryState country)
+    {
+        if (country.Assembly is not { Provisional: false } house ||
+            !house.Constituent && (country.Institutions?.Government?.Suspended == true ||
+                country.ElectionCycle?.SuspendedOn != null)) return 0;
+        return PoliticalBallots.Occupied(house);
+    }
+
+    internal static bool RequiresElectorate(CountryState country) => Delegates(country) == 0;
 
     internal static CharterDecision Count(CountryState country, StateStructure current, StateStructure target,
         CivicRules? civic, bool referendum, double support, DateOnly date, Func<string, double> draw, Bill? amendment = null)
     {
         var life = country.Politics!;
         var regional = civic?.DoubleMajority == true || current != target && (Federal(current) || Federal(target));
-        referendum |= RequiresVote(civic, current, target) || amendment == null && RequiresElectorate(country);
-        var delegateCount = amendment?.Total ?? (country.Assembly is { } chamber &&
-            (chamber.Constituent || country.Institutions?.Government?.Suspended != true)
-            ? PoliticalBallots.Occupied(chamber) : 0);
-        // Where neither a sitting legislature nor delegates are present,
-        // require majority support without inventing a roll call.
+        var delegateCount = amendment?.Total ?? Delegates(country);
+        referendum |= RequiresVote(civic, current, target) || amendment == null && delegateCount == 0;
+        // A proposal can trail in national support but win on regional
+        // turnout. Without delegates, the ballot itself decides.
         var delegateYes = amendment?.Yes ?? (int)Math.Round(delegateCount * Math.Clamp(support / 100, 0, 1));
         var direction = Math.Sign((int)target - (int)current);
         string? objection = null;
@@ -83,7 +87,7 @@ internal static class CharterRatification
                     new Bill("Constitution", date, date, delegateYes, delegateCount, "Proposed", 0), votesByList);
         }
         var authorized = amendment != null ? delegateCount > 0 && 3L * delegateYes >= 2L * delegateCount :
-            delegateCount > 0 ? 2L * delegateYes > delegateCount : support > 50;
+            delegateCount == 0 || 2L * delegateYes > delegateCount;
         var decision = new CharterDecision(date, current, target, amendment != null, delegateYes,
             delegateCount, authorized && objection == null, null, null, null, null, null)
         { Objection = objection };
