@@ -11,7 +11,7 @@ internal sealed partial class PoliticalMonth
     {
         var order = state.Institutions?.Government;
         if ((order?.Charter ?? country.Charter)?.Executive != ExecutiveModel.Presidential ||
-            state.Assembly is not { Provisional: false } chamber || power.Competition < 32 ||
+            state.Assembly is not { Provisional: false, IndependentCaretaker: false } chamber || power.Competition < 32 ||
             order is { NewConstitution: true, PartyTerms: 0 }) return null;
         // A two-party separation of powers does not imply a coalition cabinet.
         var incumbent = InstitutionalReview.President(state, order);

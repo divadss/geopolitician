@@ -11,16 +11,19 @@ internal static class InstitutionalReview
 
     internal static string? President(CountryState c, RegimeState? g) =>
         g?.Presidency is { Acting: true } || c.ExecutiveCycle?.Officeholder.Acting == true ? null :
-        g?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId ?? g?.Indirect?.Party;
+        g?.Presidency?.Party ?? c.ExecutiveCycle?.Officeholder.PartyId ??
+        (g?.Indirect is { Acting: false } office ? office.Party : null);
 
     internal static string? Cabinet(CountryState c, RegimeState? g)
     {
         if (g?.Suspended == true) return null;
         if (g?.Charter?.Executive == ExecutiveModel.Party) return g.Committee?.Party ?? g.GoverningParty;
         if (g?.Charter?.Executive == ExecutiveModel.AssemblyPresident && g.Indirect is { } office)
-            return office.Party;
+            return office.Acting ? null : office.Party;
         if (g?.Charter?.Executive == ExecutiveModel.Presidential)
-            return President(c, g) ?? g.GoverningParty;
+            return g.Presidency?.Acting == true || c.ExecutiveCycle?.Officeholder.Acting == true
+                ? null : President(c, g) ?? g.GoverningParty;
+        if (c.Assembly?.IndependentCaretaker == true) return null;
         if (c.Assembly?.Cabinet is { Count: > 0 } cabinet) return cabinet[0];
         if (g?.Charter?.Confidence == true && c.Assembly is { Caretaker: true }) return null;
         return g?.GoverningParty ?? c.ExecutiveCycle?.Officeholder.PartyId ?? c.LegislativeWinner?.PartyId;

@@ -59,10 +59,11 @@ internal static class PoliticalViews
 
     internal static string OfficeParty(CountryState state, CountryDefinition? definition)
     {
+        if (state.Assembly?.IndependentCaretaker == true || state.Institutions?.Government?.Suspended == true)
+            return Nonpartisan;
         if (state.Institutions?.Government is { NewConstitution: true } regime)
-            return !regime.Suspended && state.Politics?.Parties.FirstOrDefault(p => p.Id == regime.GoverningParty) is { } party
+            return state.Politics?.Parties.FirstOrDefault(p => p.Id == regime.GoverningParty) is { } party
                 ? PartyLabel(party.Name) : Nonpartisan;
-        if (state.Assembly?.IndependentCaretaker == true) return Nonpartisan;
         if (Rules(state, definition)?.Representation?.Presidency is { } linked)
         {
             var mandate = state.Institutions?.Government?.Indirect;

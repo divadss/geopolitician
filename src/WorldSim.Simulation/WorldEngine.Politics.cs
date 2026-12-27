@@ -250,7 +250,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 ? pactOn.AbstainOnly ? "Tolerance agreement" : "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
         if (appointed) agreement = "Single-party government";
-        if (Charter.Council)
+        if (suspended) agreement = state.Institutions!.Government!.Authority;
+        else if (Charter.Council && assembly?.IndependentCaretaker != true)
         {
             agreement = "Federal Council";
             var chair = Charter.Rotation ? SwissInstitutions.Chair(cabinet, date.Year) : cabinet[0].Party;
@@ -294,7 +295,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             ElectionCycle = callEarly ? state.ElectionCycle!.Call(date, state.NextElection, charter) : state.ElectionCycle,
             NextElection = callEarly ? LegislativeConsent.ElectionDate(date, charter) : state.NextElection
         };
-        if (Charter.Council)
+        if (!suspended && Charter.Council && assembly?.IndependentCaretaker != true)
             result = result with { NationalOffice = new(null, new DateOnly(date.Year, 1, 1), power.Leader.Name) };
         else if (succession)
         {

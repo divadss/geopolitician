@@ -91,6 +91,19 @@ internal sealed partial class PoliticalMonth
         next[retained] = item;
         return next;
     }
+    // Regime review follows the political close. End the old ministry
+    // immediately, including its privileges, while retaining the historical
+    // record and the enacted budget until a successor can amend it.
+    internal static PartySystem? TerminateCabinet(PartySystem? records, DateOnly on, int term, string authority)
+    {
+        if (records == null) return null;
+        return records with
+        {
+            Pact = new(term, 0, 0, records.Pact.Budget, null, [], []),
+            Cabinets = AppendRecent(records.Cabinets, new(on, term, authority, [], null), 40)
+        };
+    }
+
     private PartySystem Report(ImmutableArray<PoliticalParty> parties, string agreement, ImmutableArray<Bill> bills)
     {
         var current = new OpinionSample(date, parties.ToDictionary(p => p.Id, p => p.Support), deciding);

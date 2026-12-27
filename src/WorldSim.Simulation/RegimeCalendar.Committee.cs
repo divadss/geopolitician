@@ -14,9 +14,7 @@ internal static partial class RegimeCalendar
             var balance = life.Power;
             var office = g.Committee;
             var governing = office?.Party ?? InstitutionalReview.Cabinet(result, g);
-            var party = life.Parties.FirstOrDefault(p => p.Id == governing) ??
-                life.Parties.Where(p => p.Admitted).MaxBy(p => p.Support) ??
-                life.Parties.MaxBy(p => p.Base);
+            var party = PoliticalMonth.StrongestOrganization(life.Parties, result.Assembly, governing, current: true);
             if (g.Level == RegimeState.Closed && !replaced && !decision && g.Cooldown == 0 &&
                 ExecutiveCommittee.CanMonopolize(g, Axes, party, balance, Draw("party monopoly")))
             {

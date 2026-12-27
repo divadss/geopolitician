@@ -13,7 +13,21 @@ internal sealed partial class PoliticalMonth
     internal static double CivicSupport(PowerBalance power) =>
         Math.Clamp(.66 * power.Approval + .24 * power.Legitimacy + .10 * power.Loyalty, 3, 97);
 
-    private static PoliticalParty StrongestOrganization(IReadOnlyList<PoliticalParty> parties, bool current = false)
+    // Only a ministry actually in office carries the record of government.
+    // The survey's civic bloc tracks approval in a non-party system, without
+    // acquiring ministers or being registered as a parliamentary party.
+    private bool Accountable(string id)
+    {
+        if (state.Institutions?.Government?.Suspended == true) return false;
+        if (id == Incumbent) return true;
+        if (state.Assembly?.IndependentCaretaker == true) return false;
+        return state.Assembly?.Cabinet?.Contains(id) == true ||
+            prior?.PresidentialPact is { } pact && pact.President == Incumbent && pact.Partners.Contains(id) ||
+            id == "civic-bloc" && Incumbent == null;
+    }
+
+    internal static PoliticalParty? StrongestOrganization(IReadOnlyList<PoliticalParty> parties,
+        AssemblyState? chamber, string? holder, bool current = false)
     {
         // Unregistered public dissent can outpoll the governing bloc. That
         // alone cannot give it the executive before it has contested a vote.
@@ -21,11 +35,12 @@ internal sealed partial class PoliticalMonth
         for (var i = 0; i < parties.Count; i++)
         {
             var party = parties[i];
-            if (party is { Id: "civic-forum", Admitted: false } ||
-                party.Id == "civic-forum" && parties.Count == 2 && parties[0].Id == "civic-bloc") continue;
-            if (best == null || (current ? party.Support > best.Support : party.Base > best.Base)) best = party;
+            if (party.Id == "civic-forum" && chamber?.Seats.GetValueOrDefault(party.Id) is not > 0) continue;
+            if (party.Id == holder) return party;
+            if (best == null || (current && party.Admitted != best.Admitted
+                ? party.Admitted : current ? party.Support > best.Support : party.Base > best.Base)) best = party;
         }
-        return best ?? parties[0];
+        return best;
     }
 
     private PoliticalParty CreateParty(string id, AssemblyParty party, double share)
@@ -167,14 +182,13 @@ internal sealed partial class PoliticalMonth
             for (var i = 0; i < list.Count; i++)
                 list[i] = list[i] with { Base = shares[i], Support = shares[i], Poll = shares[i] };
         }
-        var lead = list.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(list);
+        var lead = StrongestOrganization(list, chamber, Incumbent);
         var days = Math.Min(state.NextElection.DayNumber, state.ExecutiveCycle?.NextElection.DayNumber ?? int.MaxValue) - date.DayNumber;
         var campaign = days is >= 0 and <= 120;
         for (int i = 0; i < list.Count; i++)
         {
             var p = list[i];
-            var government = p == lead || chamber?.Cabinet?.Contains(p.Id) == true ||
-                prior?.PresidentialPact?.Partners.Contains(p.Id) == true;
+            var government = Accountable(p.Id);
             var wing = Adjust(p.ReformWing, power.ReformPressure + (government ? 50 - memory : 0), .06);
             var unity = Adjust(p.Cohesion, 92 - .55 * Math.Abs(wing - p.Program.Progress) -
                 (government ? Math.Max(0, 52 - memory) : 0) - .24 * p.Leader.Ambition, .09);
@@ -228,7 +242,7 @@ internal sealed partial class PoliticalMonth
                 ReformWing = wing,
                 Credibility = credibility,
                 Campaign = campaign && admitted ?
-                    Score(.35 * leader.Appeal + .3 * unity + 26 * Draw("campaign" + p.Id) + (government ? power.MediaControl * .22 : 0)) : 0,
+                    Score(.35 * leader.Appeal + .3 * unity + 26 * Draw("campaign" + p.Id) + (government && chamber?.Caretaker != true ? power.MediaControl * .22 : 0)) : 0,
                 // A short campaign peak does not turn undecided voters into
                 // lifelong supporters. Outside a campaign identification
                 // adjusts over a generation in competitive elections.
@@ -238,7 +252,7 @@ internal sealed partial class PoliticalMonth
         if (date.Month == 1 && chamber != null && power.Competition >= 32 && list.Any(p => p.Admitted))
             Movements(list, chamber, power, issue, memory);
         for (int i = 0; i < list.Count; i++)
-            list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
+            list[i] = OrganizeMembers(list[i], power, Accountable(list[i].Id), memory);
         if (landscape?.Blocs is { Length: > 0 } alliances) ElectoralAlliances.Endorse(list, Previous, alliances);
         else
         {

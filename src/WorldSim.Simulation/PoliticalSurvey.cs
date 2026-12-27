@@ -43,7 +43,7 @@ internal sealed partial class PoliticalMonth
         var participationLaw = state.Institutions?.Government?.Suspended == true ? null : Representation;
         var presidentialYear = Representation?.ConcurrentTurnout == true && state.ExecutiveCycle is { } polls &&
             (date.Year == polls.NextElection.Year || date.Year == polls.LastElection.Year);
-        var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? StrongestOrganization(parties);
+        var incumbent = Incumbent == null ? null : parties.FirstOrDefault(p => p.Id == Incumbent);
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
         var old = prior?.Regions.ToDictionary(r => r.Id);
         var federal = state.Institutions?.Government is { NewConstitution: true } or { Suspended: true }
@@ -51,7 +51,8 @@ internal sealed partial class PoliticalMonth
         var firstParty = federal == null ? -1 : parties.FindIndex(p => p.Id == federal.First && p.Admitted);
         var secondParty = federal == null ? -1 : parties.FindIndex(p => p.Id == federal.Second && p.Admitted);
         var legacy = federal == null ? 0 : Math.Pow(.5, Math.Max(0, date.Year - federal.ReferenceYear - 4) / 22d);
-        var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
+        var governing = parties.Select(p => Accountable(p.Id)).ToArray();
+        var opposition = Array.IndexOf(governing, true) < 0 ? 0 : -.5;
         var issue = LeadingIssue();
         var intensity = parties.Max(p => p.Campaign);
         var regionalBases = country.PoliticalBaseline?.Landscape?.Bases is { } profile
@@ -163,8 +164,10 @@ internal sealed partial class PoliticalMonth
             Array.Clear(support);
             Array.Clear(programmeEffects);
             var satisfaction = Score(.42 * memory + .36 * region.Satisfaction + .12 * (state.Society?.LivingStandard ?? region.Satisfaction) + .1 * power.Approval - 20 * (1 - region.Employment));
+            var alliedCouncil = incumbent != null && last?.Council == incumbent.Name;
+            var alliedMayor = incumbent != null && last?.Mayor == incumbent.Name;
             var authority = Adjust(last?.Authority ?? 75, 35 + satisfaction * .45 + power.Loyalty * .24
-                - (society.Pressure?.Severity ?? 0) * 28 - local.Disagreement * .2 + (last?.Council == incumbent.Name ? 5 : last?.Mayor == incumbent.Name ? 2 : 0), .13);
+                - (society.Pressure?.Severity ?? 0) * 28 - local.Disagreement * .2 + (alliedCouncil ? 5 : alliedMayor ? 2 : 0), .13);
             var administration = RegionalAuthority.Find(state.Institutions?.Government, region.Id);
             if (administration is { } district)
             {
@@ -185,7 +188,7 @@ internal sealed partial class PoliticalMonth
             var branches = new double[parties.Count];
             var grant = region.Community is { LocalBudget: > 0 } community ?
                 Math.Clamp(community.FederalTransfer / community.LocalBudget, -.5, .5) : 0;
-            var cooperation = last?.Council == incumbent.Name ? 1 : .55;
+            var cooperation = alliedCouncil ? 1 : .55;
             var identity = (region.District?.Identity ?? 50) - 50;
             for (var i = 0; i < parties.Count; i++)
             {
@@ -256,7 +259,7 @@ internal sealed partial class PoliticalMonth
                 {
                     var p = parties[i];
                     var a = p.Organization!;
-                    var performance = (governing[i] ? 1 : -.5) * change + .15 * (a.Reputation - 50);
+                    var performance = (governing[i] ? 1 : opposition) * change + .15 * (a.Reputation - 50);
                     var (localBase, home, share) = pressure[i];
                     var influence = localBase + (a.Character == "Protest" ? protest : 0) + home;
                     var priority = issue switch
