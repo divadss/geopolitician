@@ -7,6 +7,7 @@ namespace WorldSim.Cli;
 internal sealed class InstitutionAudit
 {
     private readonly CabinetLedger ledger = new();
+    internal AuthorityPeriods Periods { get; } = new();
     private readonly Dictionary<string, int> ballots = new();
     private readonly Dictionary<string, int> delays = new();
     private readonly Dictionary<string, int> appointments = new();
@@ -90,8 +91,10 @@ internal sealed class InstitutionAudit
             else
             {
                 if (chamber.Cabinet?.Count > 1) Increment(ballots, "coalition");
-                if (e.CauseId?.EndsWith("/general_election/" + e.CountryId, StringComparison.Ordinal) == true &&
-                    e.Date >= chamber.Election) negotiations.Add(e.Date.DayNumber - chamber.Election.DayNumber);
+                if (e.CauseId is { } cause && e.Date >= chamber.Election &&
+                    (cause.EndsWith("/general_election/" + e.CountryId, StringComparison.Ordinal) ||
+                     cause.EndsWith("/constitutional_poll/" + e.CountryId, StringComparison.Ordinal)))
+                    negotiations.Add(e.Date.DayNumber - chamber.Election.DayNumber);
             }
         }
         if (world.Date.Day != 1) return;
@@ -100,6 +103,7 @@ internal sealed class InstitutionAudit
         {
             if (c.Institutions?.Government is not { } g || !c.Institutions.HasState) continue;
             previous.Add(c.Id);
+            Periods.Observe(c.Id, g.Suspended ? g.Authority : null);
             if (!g.Suspended && g.Level != RegimeState.Closed && c.Assembly is { Caretaker: true } outgoing)
             {
                 if (!caretakerSince.TryGetValue(c.Id, out var interim))
@@ -117,6 +121,7 @@ internal sealed class InstitutionAudit
             }
             Observe(c, g, world.Date);
         }
+        Periods.CloseMonth(previous);
         foreach (var id in caretakerSince.Keys.Where(id => !previous.Contains(id)).ToArray()) caretakerSince.Remove(id);
         foreach (var id in formed.Keys.Where(id => !previous.Contains(id)).ToArray())
         {

@@ -45,8 +45,6 @@ internal static class RegimeAudit
             var sampled = 0;
             var through = new DateOnly(end, 12, 31);
             var events = new Dictionary<string, int>();
-            var periods = new Dictionary<string, (string Authority, int Months)>();
-            var completed = new Dictionary<string, List<int>>();
             var up = 0;
             var down = 0;
             var gains = 0;
@@ -68,13 +66,6 @@ internal static class RegimeAudit
                         throw new InvalidDataException($"Election during suspension: {c.Id} {world.Date}");
                     foreach (var h in g.History.Reverse().TakeWhile(h => h.Date == world.Date))
                         events[h.Reason] = events.GetValueOrDefault(h.Reason) + 1;
-                    if (periods.TryGetValue(c.Id, out var prior) && prior.Authority != g.Authority)
-                    {
-                        if (!completed.ContainsKey(prior.Authority)) completed.Add(prior.Authority, []);
-                        completed[prior.Authority].Add(prior.Months);
-                        periods.Remove(c.Id);
-                    }
-                    if (g.Suspended) periods[c.Id] = (g.Authority, periods.GetValueOrDefault(c.Id).Months + 1);
                     if (world.Date.Month != 12 || !rows.ContainsKey(c.Id)) continue;
                     sampled++;
                     var level = g.Level switch
@@ -118,13 +109,9 @@ internal static class RegimeAudit
                     // between observation and the year-end ledger close.
                     levels = last,
                     events,
-                    durations = completed.ToDictionary(x => x.Key, x => new
-                    {
-                        n = x.Value.Count,
-                        meanMonths = Math.Round(x.Value.Average(), 1),
-                        medianMonths = x.Value.Order().ElementAt(x.Value.Count / 2)
-                    }),
-                    unfinished = periods.Count,
+                    durations = metrics.Periods.Report(),
+                    unfinished = metrics.Periods.Unfinished,
+                    lost = metrics.Periods.Lost,
                     institutions = metrics.Report(world)
                 }));
             }

@@ -44,13 +44,18 @@ curl -fsSL https://raw.githubusercontent.com/datasets/coups/main/data/coups.csv 
 python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv
 dotnet build src/WorldSim.Cli -c Release
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll regime-audit \
-  data/scenarios/00-world.json docs/calibration/regime-benchmark.csv 2025 2000 2001 > /tmp/regime-audit.jsonl
-python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl
+  data/scenarios/00-world.json docs/calibration/regime-benchmark.csv 2026 2000 2001 42 2026 2025 > /tmp/regime-audit.jsonl
+python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl \
+  --institutions --recurrence --turnover
 ```
 
 Skript ověřuje obě tabulky minulosti a nezávislou referenci. Přepínač `--write` slouží k jejich záměrné aktualizaci po kontrole nového vydání. Pro toto měření měl soubor OWID SHA-256 `a7e5f6e29c406c19efece3e1764dee257bd5942b6a5858bfbed193093d9c922e` a soubor převratů `cb41293d2462904f34f8ade02439a6cc17f3ea5ca56b0152adf644606d45c1e2`. Při změně vydání je třeba přezkoumat odlišné řádky.
 
 Příkaz `regime-audit` prochází běžné dny se zapnutými událostmi. Roční řádky obsahují kumulativní počty od začátku běhu. Audit končí chybou při chybějícím úvodním panelu, neočekávané třídě v panelu nebo aktivním volebním kalendáři během pozastavení ústavy. Souhrnný skript odmítne neúplnou časovou řadu.
+
+Přepínač `--institutions` kontroluje každý roční výkaz a porovnává poslední společný rok všech běhů. Řádky `months.*` vyjadřují počty zemí za jednotlivé měsíce od první uzávěrky v únoru 2000. Souběžné jevy jako regentství a monarchie se překrývají. `events.*` udává počty událostí. Ústavní volby po změně režimu se vykazují odděleně od řádných parlamentních i prezidentských voleb. `completedDays` zahrnuje i dočasné kabinety. `negotiationDays` počítá pouze doložené vazby řádného kabinetu na volby. Pro srovnání s ParlGov použijte [užší panel](world-cabinets.md). Pomlčka označuje chybějící pozorování.
+
+Délka mimořádné správy počítá měsíce od prvního pozorování do posledního měsíce s danou autoritou. Medián hotových období průměruje obě prostřední hodnoty při sudém počtu. Přerušení pozorování při zániku státní správy (`exceptional.lost`) i neukončená období na konci běhu (`exceptional.unfinished`) jsou uvedena mimo medián. Po návratu se počítá nové období. Výsledky tři roky po revoluci rozlišují demokracii, autokracii, pozastavení řádné správy, chybějící stát a neuplynulou čekací dobu.
 
 ## Kalibrace
 
