@@ -288,6 +288,12 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("first", Assert.Single(plan.Orders, o => o.Main).Battle);
         Assert.Equal(1, plan.Orders.Sum(o => o.Share), 8);
         Assert.Equal(JsonSerializer.Serialize(plan), JsonSerializer.Serialize(field.Plan(force, [b, a], state, day).Operations));
+        FormationFront[] requests = [b with { Limited = true }, a with { Commitment = 0 }, b, a, b with { Urgency = .9 }];
+        var original = requests.ToArray();
+        Assert.Equal(JsonSerializer.Serialize(plan), JsonSerializer.Serialize(field.Plan(force, requests, state, day).Operations));
+        Assert.Equal(original, requests);
+        Assert.Same(ordered, field.Plan(ordered, [a, b], state, day));
+        Assert.NotSame(ordered, field.Plan(ordered, [a with { Urgency = .9 }, b], state, day));
         var saved = JsonSerializer.Deserialize<OperationPlan>(JsonSerializer.Serialize(plan));
         Assert.Equal(plan.Orders.ToArray(), saved!.Orders.ToArray());
         var units = ImmutableArray.CreateBuilder<ArmyFormation>();
