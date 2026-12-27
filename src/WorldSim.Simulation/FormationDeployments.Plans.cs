@@ -63,48 +63,58 @@ internal sealed partial class FormationDeployments
     // refill a depleted detachment. Keep the receiving unit's chain of command.
     internal static bool Refill(ImmutableArray<ArmyFormation>.Builder groups)
     {
-        var changed = false;
-        static bool Replacement(ArmyFormation g) => g.DetachmentOf?.StartsWith("replacement/", StringComparison.Ordinal) == true;
-        static (bool, GroundMobility, string, FormationMission?) Key(ArmyFormation g) =>
-            (MilitaryAccounting.Reservist(g), g.Mobility.GetValueOrDefault(), g.RegionId, g.Mission);
-        if (!groups.Any(Replacement)) return false;
-        var receivers = new Dictionary<(bool, GroundMobility, string, FormationMission?), PriorityQueue<int, (int, int)>>();
-        var columns = new List<int>();
-        HashSet<int>? removed = null;
+        static bool Ready(ArmyFormation g) => g is
+        {
+            Branch: MilitaryBranch.Land, DetachmentOf: not null, Movement: null, EquipmentPurchaseId: null,
+            Personnel: > 0, Mission: { Lift: null } mission
+        } && g.RegionId == mission.RegionId;
+        static bool Replacement(ArmyFormation g) => g.DetachmentOf!.StartsWith("replacement/", StringComparison.Ordinal);
+        // Older rosters without an establishment retain the original field target.
+        static int Vacancies(ArmyFormation g) => (g.Establishment > 0 ? g.Establishment : 3000) - g.Personnel;
+        static (string?, GroundMobility, FormationMission) Key(ArmyFormation g) =>
+            (g.ServiceType, g.Mobility.GetValueOrDefault(), g.Mission!);
+
+        List<int>? columns = null;
+        for (int i = 0; i < groups.Count; i++)
+            if (Ready(groups[i]) && Replacement(groups[i])) (columns ??= []).Add(i);
+        if (columns == null) return false;
+
+        // Only index assignments that have received a compatible column.
+        // Mixing service types would silently grant the incoming soldiers
+        // the training and mobilization status of their destination.
+        var receivers = new Dictionary<(string?, GroundMobility, FormationMission), PriorityQueue<int, (int, int)>?>();
+        foreach (var i in columns) receivers.TryAdd(Key(groups[i]), null);
         for (int i = 0; i < groups.Count; i++)
         {
             var g = groups[i];
-            if (g.DetachmentOf == null || g.Movement != null || g.Branch != MilitaryBranch.Land ||
-                g.EquipmentPurchaseId != null) continue;
-            if (Replacement(g))
-            {
-                if (g.Mission is { Lift: null } m && g.RegionId == m.RegionId) columns.Add(i);
-                continue;
-            }
-            if (g.Personnel >= 3000) continue;
+            if (!Ready(g) || Replacement(g) || Vacancies(g) <= 0) continue;
             var key = Key(g);
-            if (!receivers.TryGetValue(key, out var queue)) receivers[key] = queue = new();
+            if (!receivers.TryGetValue(key, out var queue)) continue;
+            if (queue == null) receivers[key] = queue = new();
             queue.Enqueue(i, (g.Personnel, i));
         }
+        HashSet<int>? removed = null;
+        var changed = false;
         foreach (var i in columns)
         {
             var column = groups[i];
-            if (!receivers.TryGetValue(Key(column), out var queue) || !queue.TryDequeue(out var target, out _)) continue;
-            var receiver = groups[target];
-            var count = Math.Min(3000 - receiver.Personnel, column.Personnel);
-            var total = receiver.Personnel + count;
-            groups[target] = receiver with
+            if (receivers[Key(column)] is not { } queue) continue;
+            var remaining = column.Personnel;
+            while (remaining > 0 && queue.TryDequeue(out var target, out _))
             {
-                Personnel = total,
-                Experience = (receiver.Personnel * receiver.Experience + count * column.Experience) / total,
-                Fatigue = (receiver.Personnel * receiver.Fatigue + count * column.Fatigue) / total
-            };
-            if (total < 3000) queue.Enqueue(target, (total, target));
-            if (count == column.Personnel) (removed ??= []).Add(i);
+                var receiver = groups[target];
+                var count = Math.Min(Vacancies(receiver), remaining);
+                var updated = ArmyFormationOperations.Reinforce(receiver, column, count);
+                groups[target] = updated;
+                if (Vacancies(updated) > 0) queue.Enqueue(target, (updated.Personnel, target));
+                remaining -= count;
+            }
+            if (remaining == column.Personnel) continue;
+            if (remaining == 0) (removed ??= []).Add(i);
             else groups[i] = column with
             {
-                Personnel = column.Personnel - count,
-                Establishment = column.Establishment - CampaignModel.Establishment(column, count)
+                Personnel = remaining,
+                Establishment = column.Establishment - CampaignModel.Establishment(column, column.Personnel - remaining)
             };
             changed = true;
         }

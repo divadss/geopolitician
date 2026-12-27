@@ -76,15 +76,26 @@ internal static class ArmyFormationOperations
 
     internal static ArmyFormation Combine(ArmyFormation first, ArmyFormation second)
     {
-        var total = checked(first.Personnel + second.Personnel);
         // Zero is the legacy representation of a fully staffed formation.
         static int Posts(ArmyFormation g) => g.Establishment == 0 ? g.Personnel : g.Establishment;
-        double Average(double a, double b) => a == b || total == 0 ? a : (a * first.Personnel + b * second.Personnel) / total;
+        var establishment = first.Establishment == 0 && second.Establishment == 0 ? 0 : checked(Posts(first) + Posts(second));
+        return Join(first, second, second.Personnel, establishment);
+    }
+
+    // Replacements occupy vacant posts in the receiving unit. Their arrival
+    // does not expand that unit's establishment as a merger would.
+    internal static ArmyFormation Reinforce(ArmyFormation unit, ArmyFormation column, int count) =>
+        Join(unit, column, count, unit.Establishment);
+
+    private static ArmyFormation Join(ArmyFormation first, ArmyFormation second, int count, int establishment)
+    {
+        var total = checked(first.Personnel + count);
+        double Average(double a, double b) => a == b || total == 0 ? a : (a * first.Personnel + b * count) / total;
         static DateOnly? Later(DateOnly? a, DateOnly? b) => a == null || b > a ? b : a;
         return first with
         {
             Personnel = total,
-            Establishment = first.Establishment == 0 && second.Establishment == 0 ? 0 : checked(Posts(first) + Posts(second)),
+            Establishment = establishment,
             Experience = Average(first.Experience, second.Experience),
             Fatigue = Average(first.Fatigue, second.Fatigue),
             RestUntil = Later(first.RestUntil, second.RestUntil),
