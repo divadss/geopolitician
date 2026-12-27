@@ -553,6 +553,25 @@ internal sealed partial class FieldOperations
             line.Right.Engaged > 0 && CanAdvanceAlone(war, battle, ConflictSide.B);
     }
 
+    // All fronts resolve against the same completed day. A suspended front
+    // retains its last report and score, sometimes for months.
+    internal static double NeighbourPressure(ImmutableArray<BattleState> battles, IEnumerable<string> adjacent,
+        DateOnly date)
+    {
+        if (date == DateOnly.MinValue) return 0;
+        var previous = date.AddDays(-1);
+        var sum = 0d;
+        var count = 0;
+        foreach (var other in battles)
+        {
+            if (other.ClosedOn != null || other.CeasefireUntil != null || other.Suspended ||
+                other.Line is not { } line || !adjacent.Contains(other.RegionId) || !line.FoughtOn(previous)) continue;
+            sum += other.Score / 100d;
+            count++;
+        }
+        return count == 0 ? 0 : 3 * (sum / count);
+    }
+
     internal (FieldFront Line, BattleCalculation Calculation) Advance(DisputeState war, BattleState battle,
         ImmutableArray<BattleParticipation> participants, IReadOnlyDictionary<string, DefenseState> forces,
         MovementDay day, SecurityState security, DateOnly date, BattleCalculation basic)
@@ -696,9 +715,7 @@ internal sealed partial class FieldOperations
         if (opposed) initiative += Feint(localA) * (1 - b.Recon) - Feint(localB) * (1 - a.Recon);
         var relief = 6 * (Unit((a.Committed - a.Engaged) / (width * 120)) -
             Unit((b.Committed - b.Engaged) / (width * 120)));
-        var neighboursInContact = war.Battles.Where(x => x.ClosedOn == null && x.CeasefireUntil == null &&
-            x.Line is { Left.Engaged: > 0, Right.Engaged: > 0 } && land[region.Id].Contains(x.RegionId));
-        relief += 3 * neighboursInContact.Select(x => x.Score / 100d).DefaultIfEmpty().Average();
+        relief += NeighbourPressure(war.Battles, land[region.Id], date);
         var powerA = Math.Sqrt(a.Engaged);
         var powerB = Math.Sqrt(b.Engaged);
         var calc = basic with

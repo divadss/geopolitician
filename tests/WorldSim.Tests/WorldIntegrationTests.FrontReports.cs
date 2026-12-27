@@ -28,6 +28,40 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void OnlyNeighbouringFrontsThatFoughtYesterdayExertPressure()
+    {
+        var date = new DateOnly(2000, 7, 1);
+        var yesterday = date.AddDays(-1);
+        var force = SuppliedLine();
+        var sector = new ContactSector(.3, .4, 0, 0) { Hours = 3 };
+        var line = new FieldFront(yesterday, "Holding", 0, 20, .1, 1, 0, .5, force, force, [sector], 0, 0, 0);
+        var front = new BattleState("front", "a", "A", yesterday, 50, 1, 0, 0, [50]) { Line = line };
+        var reverse = front with { Id = "other", RegionId = "b", Score = -25 };
+        string[] adjacent = ["a", "b"];
+        Assert.Equal(1.5, FieldOperations.NeighbourPressure([front], adjacent, date));
+        Assert.Equal(-.75, FieldOperations.NeighbourPressure([reverse], adjacent, date));
+        Assert.Equal(.375, FieldOperations.NeighbourPressure([front, reverse], adjacent, date));
+        Assert.Equal(0, FieldOperations.NeighbourPressure([front], adjacent, DateOnly.MinValue));
+        foreach (var inactive in new[]
+        {
+            front with { Line = null },
+            front with { Line = line with { On = yesterday.AddDays(-1) } },
+            front with { Line = line with { On = date } },
+            front with { Line = line with { Sectors = [sector with { Hours = 0 }] } },
+            front with { Line = line with { Left = force with { Engaged = 0 } } },
+            front with { Line = line with { Phase = "Consolidation" } },
+            front with { Suspended = true },
+            front with { CeasefireUntil = date },
+            front with { ClosedOn = yesterday },
+            front with { RegionId = "elsewhere" }
+        })
+        {
+            Assert.Equal(0, FieldOperations.NeighbourPressure([inactive], adjacent, date));
+            Assert.Equal(-.75, FieldOperations.NeighbourPressure([inactive, reverse], adjacent, date));
+        }
+    }
+
+    [Fact]
     public void BattleTimelineKeepsIncidentsAndSumsOnlyTheDaysArrivalsByCountry()
     {
         var lot = new FieldLot("A", "first", "MainBattleTanks", 1, 21, 4, 3, 5, 1, 0, 0);
