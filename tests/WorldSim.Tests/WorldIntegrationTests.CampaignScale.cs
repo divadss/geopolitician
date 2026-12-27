@@ -7,6 +7,37 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("USA", "US-CA", "US-NY")]
+    [InlineData("IND", "IN-PB", "IN-RJ")]
+    public void GraduatesFillVacantPostsBeforeExpandingTheGarrison(string id, string home, string other)
+    {
+        var source = February.Value.Security!.Defense.Single(f => f.CountryId == id).Composition!;
+        var date = February.Value.Date;
+        var first = new ArmyFormation("first", home, MilitaryBranch.Land, 1000) { Establishment = 1000 };
+        var veterans = new ArmyFormation("second", other, MilitaryBranch.Land, 80, Fatigue: 50)
+        { Establishment = 100, Experience = .75 };
+        var deployed = veterans with { Id = "deployed", Mission = new("battle", other, true) };
+        var reserve = veterans with { Id = "reserve", ServiceType = "Reserve" };
+        var crew = veterans with { Id = "crew", EquipmentPurchaseId = Guid.Empty };
+        var land = source.Services.Single(s => s.Plan.Branch == MilitaryBranch.Land);
+        var roster = ArmyFormations.Apply(source, [first, deployed, reserve, crew, veterans], date) with
+        {
+            Services = [land with { Plan = land.Plan with { Personnel = 8000 } }],
+            UnassignedPersonnel = 135
+        };
+        var state = MilitaryAccounting.Replenish(roster, date, 100, 240);
+        var groups = ArmyFormations.For(state);
+        Assert.Equal(100, state.UnassignedPersonnel);
+        Assert.Equal(first with { Personnel = 1015, Establishment = 1015 }, groups[0]);
+        Assert.Equal(deployed, groups[1]);
+        Assert.Equal(reserve, groups[2]);
+        Assert.Equal(crew, groups[3]);
+        Assert.Equal(veterans with { Personnel = 100, Experience = .6, Fatigue = 40 }, groups[4]);
+        var rotation = MilitaryAccounting.RotateHome(veterans, 20, 20);
+        Assert.Equal(veterans with { Experience = .5625, Fatigue = 37.5 }, rotation);
+    }
+
     [Fact]
     public void CampaignScaleNeverUsesAFallbackCrewQuotaToGeneratePrisoners()
     {
