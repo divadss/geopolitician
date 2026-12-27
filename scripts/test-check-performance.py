@@ -92,6 +92,18 @@ class OperationsTests(unittest.TestCase):
 
 
 class PairedTests(unittest.TestCase):
+    def test_coalition_diagnostics_do_not_mask_timing_or_allocation_regressions(self):
+        baseline = dict(ms=100, allocated=200, peak=100, day_median_ms=20, day_allocated_median=300,
+                        day_p95_ms=40, month_ms=200, operations={"peak_budget_sectors": 471}, gc_ms=1)
+        at_limit = dict(baseline, ms=120, allocated=240, peak=120, day_median_ms=24,
+                        day_allocated_median=360, day_p95_ms=48, month_ms=240, gc_ms=20)
+        self.assertEqual([], profiles.performance_regressions(at_limit, baseline, .2))
+        for field in ("ms", "allocated", "peak", "day_median_ms", "day_allocated_median", "day_p95_ms", "month_ms"):
+            with self.subTest(field=field):
+                over = {**at_limit, field: at_limit[field] + 1}
+                self.assertEqual([field], profiles.performance_regressions(over, baseline, .2))
+        self.assertEqual([], profiles.performance_regressions({"ms": 100}, baseline, .2))
+
     def test_two_uninterrupted_worlds_alternate_in_blocks_of_four(self):
         with TemporaryDirectory() as directory:
             folder = Path(directory)

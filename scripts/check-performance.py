@@ -18,6 +18,14 @@ OPERATION_COLUMNS = ["date", "budget_sectors", "land_contingents", "under_50", "
                      "past_due", "local_parties", "reports_on_opponent", "reports_in_region"]
 
 
+def performance_regressions(report, baseline, tolerance):
+    # Compare timings and memory only. Counts of military operations and
+    # other structured diagnostics have separate exact daily checks.
+    metrics = ("ms", "allocated", "peak", "day_median_ms", "day_allocated_median", "day_p95_ms", "month_ms")
+    return [field for field in metrics if field in report and field in baseline
+            and report[field] > baseline[field] * (1 + tolerance)]
+
+
 def coalition_summary(key, coverage, strength, contact_pairs=1):
     """Track actual contact across different borders during the same large war."""
     if any(len(row) != 8 for row in coverage) or [r[0] for r in coverage] != [r[0] for r in strength]:
@@ -310,9 +318,8 @@ def profile(case, args, baseline, failures):
                             if r["operation"] in ("day", "month")]
             if expected != [(r["date"], r["operation"]) for r in steps]:
                 failures.append(key + " simulation calendar mismatch")
-        for field in (report.keys() & old.keys()) - {"sha256", "gc_ms", "workers", "checkpoints", "hit_percent", "largest_war", "coalition", "reload"}:
-            if report[field] > old[field] * (1 + args.tolerance):
-                failures.append(key + " regression in " + field)
+        for field in performance_regressions(report, old, args.tolerance):
+            failures.append(key + " regression in " + field)
 
 
 def main():
