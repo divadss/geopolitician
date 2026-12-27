@@ -27,6 +27,25 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void DesertionsAndCasualtiesDrawOnTheSameReportedContingent()
+    {
+        ArmyFormation Unit(string id, int personnel) =>
+            new(id, "front", MilitaryBranch.Land, personnel, Mission: new("fight", "front", false));
+        var units = ImmutableArray.Create(Unit("large", 900), Unit("replacement", 100),
+            Unit("reserve", 1000) with { Mission = null }, Unit("other", 100) with { Mission = new("elsewhere", "front", false) },
+            Unit("moving", 100) with { Movement = new("front", Scenario.Start.AddDays(1), "move") }).ToBuilder();
+        Dictionary<string, int> committed = new() { ["large"] = 100, ["replacement"] = 100, ["other"] = 100, ["moving"] = 100 };
+        int Remove(int count, bool crews) => ConflictRecoveryCalendar.RemovePersonnel(units, MilitaryBranch.Land,
+            "front", count, includeMoving: false, includeEquipmentCrews: crews, fieldBattle: "fight", committed: committed);
+        Assert.Equal(100, Remove(100, false));
+        Assert.Equal([850, 50, 1000, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal([900, 100, 0, 0, 0], units.Select(g => g.Establishment).ToArray());
+        Assert.Equal(100, Remove(1200, true));
+        Assert.Equal([800, 1000, 100, 100], units.Select(g => g.Personnel).ToArray());
+        Assert.Equal(0, Remove(1, true));
+    }
+
+    [Fact]
     public void FieldSupplyCanReduceAnOverloadWithoutEmptyingTheFront()
     {
         var date = Scenario.Start;

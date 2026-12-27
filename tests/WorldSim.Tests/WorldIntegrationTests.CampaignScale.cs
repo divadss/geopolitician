@@ -177,15 +177,24 @@ public sealed partial class WorldIntegrationTests
         var war = CampaignAfterBattle(date, false, 0);
         var cut = SuppliedLine() with { Engaged = 6000, Committed = 6000, CutOffDays = 14, Ammunition = .1, Delivery = .1 };
         var line = new FieldFront(date, "Encirclement", 0, 100, .4, 1, .2, .55, cut, cut, [new(.3, .7, .1, .1)], 0, 0, 0);
-        var front = war.Battles.Single() with { ClosedOn = null, Line = line };
+        var report = Kit([]) with
+        {
+            Units = [new(country, "trapped", 6000, 0, 0, "land", 0, 0),
+                new(country, "reserve", 0, 6000, 0, "land", 2, 0),
+                new("ally", "reserve", 6000, 0, 0, "land", 0, 0)]
+        };
+        var reported = cut with { Report = report };
+        var main = line with { Left = reported, Right = reported };
+        var front = war.Battles.Single() with { ClosedOn = null, Line = main };
         var other = front with { Id = "other-front" };
         var army = world.Security!.Defense.Single(f => f.CountryId == country);
         var trapped = new ArmyFormation("trapped", front.RegionId, MilitaryBranch.Land, 6000,
             Mission: new(front.Id, front.RegionId, false));
+        var reserve = trapped with { Id = "reserve" };
         var guard = trapped with { Id = "guard", Mission = new(other.Id, other.RegionId, false) };
         var day = new BattleDay(front.Id, date, "Active", 0, 0, 1, null, "", Calculation: new(0, 0, 0, 0, 0, 0, 0, 0),
             RegionId: front.RegionId, Participation: [new(country, side, 1, 50, 50, DeployedPersonnel: 6000)])
-        { Line = line };
+        { Line = main };
         var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
         foreach (var both in new[] { false, true })
         {
@@ -194,8 +203,8 @@ public sealed partial class WorldIntegrationTests
             {
                 Defense = [army with
                 {
-                    ActivePersonnel = 12000,
-                    Composition = ArmyFormations.Apply(army.Composition!, [guard, trapped], date)
+                    ActivePersonnel = 18000,
+                    Composition = ArmyFormations.Apply(army.Composition!, [guard, trapped, reserve], date)
                 }],
                 Disputes = [war with { Id = "second", Battles = [adjacent] }, war with { Battles = [front] }],
                 BattleUpdates = [day with { BattleId = other.Id, Line = adjacent.Line }, day],
@@ -210,12 +219,13 @@ public sealed partial class WorldIntegrationTests
             var units = ArmyFormations.For(survivors.Composition!);
             Assert.Equal(units.Sum(g => g.Personnel), survivors.ActivePersonnel);
             Assert.True(units.Single(g => g.Id == trapped.Id).Personnel < trapped.Personnel);
+            Assert.Equal(reserve.Personnel, units.Single(g => g.Id == reserve.Id).Personnel);
             Assert.Equal(both, units.Single(g => g.Id == guard.Id).Personnel < guard.Personnel);
             var prisoners = after.ServiceRecovery!.Value.Where(r => r.Status == "captive").ToArray();
             Assert.Equal(war.Id, Assert.Single(prisoners, r => r.Battle == front.Id).WarId);
             Assert.Equal(both, prisoners.Any(r => r.Battle == other.Id && r.WarId == "second"));
             Assert.Equal(prisoners.Sum(r => r.Personnel), changes.Sum(r => r.Captured));
-            Assert.Equal(12000 - units.Sum(g => g.Personnel), changes.Sum(r => r.Captured + r.Missing + r.Dead + r.Injured));
+            Assert.Equal(18000 - units.Sum(g => g.Personnel), changes.Sum(r => r.Captured + r.Missing + r.Dead + r.Injured));
             Assert.Equal(events.Count, events.Select(e => e.Id).Distinct().Count());
         }
     }

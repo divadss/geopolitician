@@ -147,6 +147,23 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     private readonly record struct LossTarget(ServiceLossPolicy Rule, CrewClaim? Claim, FieldMember[] Members,
         string? SeparateBattle = null);
 
+    // A formation can have a reserve in the same province as the fight.
+    // Charge only the soldiers who appeared on that country's field report.
+    // Older reports without a unit roster retain the regional allocation.
+    private static Dictionary<string, int>? CommittedUnits(FieldMember[] members)
+    {
+        Dictionary<string, int>? present = null;
+        foreach (var (update, member) in members)
+        {
+            if (update.Line?.Side(member.Side).Report is not { Units.IsDefaultOrEmpty: false } report) continue;
+            present ??= new(StringComparer.Ordinal);
+            foreach (var unit in report.Units)
+                if (unit.Country == member.CountryId && unit.Present > 0)
+                    present[unit.Formation] = checked(present.GetValueOrDefault(unit.Formation) + unit.Present);
+        }
+        return present;
+    }
+
     private IEnumerable<LossTarget> LossTargets(SecurityState state, List<CrewClaim> claims, Dictionary<string, int> roster)
     {
         static bool SeveralBattles(FieldMember[] members)
@@ -309,6 +326,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 expected = estimate;
                 limit = (int)Math.Floor(estimate + RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample));
             }
+            Dictionary<string, int>? committed = null;
+            var deserted = 0;
             if (claim == null && firstField != null && rule.Branch == MilitaryBranch.Land)
             {
                 double exposed = 0;
@@ -317,14 +336,16 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                         exposed += (x.Member.DeployedPersonnel ?? 0) * front.Side(x.Member.Side).Desertion;
                 var deserting = (int)Math.Floor(exposed * .04 + RandomEventCalendar.Sample(scenario.EventSeed, date,
                     rule.RegionId, sample + "/desertion"));
+                if (deserting > 0 || limit + surrender > 0) committed = CommittedUnits(members);
                 if (deserting > 0)
                 {
                     var left = RemovePersonnel(groups, rule.Branch, rule.RegionId, deserting, includeMoving: false,
-                        includeEquipmentCrews: false, fieldBattles: fronts, fieldBattle: separateBattle ?? firstField,
+                        includeEquipmentCrews: false, fieldBattles: fronts, fieldBattle: separateBattle ?? firstField, committed: committed,
                         offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample + "/desertion-share"));
                     if (left > 0)
                     {
                         active -= left;
+                        deserted = left;
                         rosterToday.Charge(rule.Branch, left);
                         var ledger = losses.GetValueOrDefault((rule.CountryId, rule.Branch)) ?? new(rule.CountryId, rule.Branch, 0, date);
                         losses[(rule.CountryId, rule.Branch)] = ledger with
@@ -341,9 +362,11 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 }
             }
             var eligibleLosses = !remote && deployed is { } personnel
-                ? Math.Min(limit + surrender, personnel) : limit + surrender;
-            var lost = claim != null ? RemoveCrew(groups, claim) : RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false,
-                fieldBattles: fronts, fieldBattle: separateBattle ?? firstField, offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample + "/casualty-share"));
+                ? Math.Min(limit + surrender, Math.Max(0, personnel - deserted)) : limit + surrender;
+            var lost = claim != null ? RemoveCrew(groups, claim) :
+                RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false,
+                    fieldBattles: fronts, fieldBattle: separateBattle ?? firstField, committed: committed,
+                    offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, sample + "/casualty-share"));
             if (lost == 0) continue;
             rosterToday.Charge(rule.Branch, lost);
             var key = (rule.CountryId, rule.Branch);
@@ -639,7 +662,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
 
     internal static int RemovePersonnel(ImmutableArray<ArmyFormation>.Builder groups, MilitaryBranch branch, string region, int requested,
         bool includeMoving = true, bool includeEquipmentCrews = true, string? campaign = null, HashSet<string>? fieldBattles = null, double offset = .5,
-        string? fieldBattle = null)
+        string? fieldBattle = null, Dictionary<string, int>? committed = null)
     {
         if (requested <= 0) return 0;
         if (branch == MilitaryBranch.Land && !includeMoving && campaign == null && (fieldBattle != null || fieldBattles != null))
@@ -653,8 +676,10 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     lift.LandingBattle != null && Listed(lift.LandingBattle) :
                     g.RegionId == region && (g.Mission == null || Listed(g.Mission.BattleId)));
             var total = 0;
+            int Exposed(ArmyFormation group) => committed == null ? group.Personnel :
+                Math.Min(group.Personnel, committed.GetValueOrDefault(group.Id));
             for (var i = 0; i < groups.Count; i++)
-                if (Present(groups[i])) total = checked(total + groups[i].Personnel);
+                if (Present(groups[i])) total = checked(total + Exposed(groups[i]));
             if (total == 0) return 0;
             var target = Math.Min(requested, total);
             long cumulative = 0;
@@ -663,9 +688,12 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             {
                 var group = groups[i];
                 if (!Present(group)) continue;
-                cumulative += group.Personnel;
+                var exposed = Exposed(group);
+                if (exposed <= 0) continue;
+                cumulative += exposed;
                 var due = cumulative == total ? target : (int)Math.Floor(cumulative * target / (double)total + offset);
                 var loss = due - charged;
+                if (loss != 0 && committed != null) committed[group.Id] = exposed - loss;
                 if (loss == group.Personnel) groups.RemoveAt(i);
                 else if (loss > 0) groups[i] = group with
                 {
