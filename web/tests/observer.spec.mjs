@@ -2672,8 +2672,14 @@ test('fixed map sites share the layer key artwork and keep transparent hit areas
   await page.keyboard.press('Tab')
   await expect(marker).toBeFocused()
   await expect(marker).toHaveCSS('outline-style', 'solid')
-  await page.locator('.maplibregl-ctrl-zoom-in').click()
-  await expect.poll(() => icon.evaluate(img => img.width)).toBeGreaterThan(initialSize)
+  // Zoom around this base. Zooming around the map centre can take every
+  // site out of view, and collision placement can reorder the buttons.
+  const name = await marker.getAttribute('aria-label')
+  const sameSite = page.getByRole('button', { name, exact: true })
+  await sameSite.hover()
+  await page.mouse.wheel(0, -900)
+  await expect.poll(() => sameSite.locator('img').first().evaluate(img => img.width)).toBeGreaterThan(initialSize)
+  await expect(sameSite).toBeInViewport({ ratio: 1 })
 })
 
 test('map overlay presets preserve the indicator and the chosen visibility', async ({ page }) => {
