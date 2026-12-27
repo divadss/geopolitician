@@ -51,6 +51,9 @@ public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictiona
 // imply a coalition, a majority, or confidence from other members.
 public sealed record ExecutiveCaucus(string List, string? Ticket = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Allies { get; init; }
+
     internal static string? Current(CountryState c, RegimeState? g)
     {
         if (c.Assembly is not
@@ -68,10 +71,12 @@ public sealed record ExecutiveCaucus(string List, string? Ticket = null)
 
     public void Validate(CountryDefinition country, AssemblyDefinition assembly)
     {
+        bool Seated(string id) => !string.IsNullOrWhiteSpace(id) && assembly.Opening.Seats.GetValueOrDefault(id) > 0 &&
+            assembly.Parties.GetValueOrDefault(id) is { Unaffiliated: false } &&
+            (assembly.Caucuses == null || assembly.Caucuses.Seats.GetValueOrDefault(id) > 0);
         if (assembly.ConvenesOn != null || assembly.Opening.Cabinet != null || assembly.Caucuses?.Cabinet != null ||
-            string.IsNullOrWhiteSpace(List) || assembly.Opening.Seats.GetValueOrDefault(List) <= 0 ||
-            assembly.Parties.GetValueOrDefault(List) is not { Unaffiliated: false } ||
-            assembly.Caucuses is { } current && current.Seats.GetValueOrDefault(List) <= 0 ||
+            !Seated(List) || Allies != null && (Allies.Count == 0 || Allies.Contains(List) ||
+                Allies.Distinct(StringComparer.Ordinal).Count() != Allies.Count || !Allies.All(Seated)) ||
             Ticket != (country.ExecutiveElectionLaw?.OpeningOfficeholder.PartyId ??
                 country.CompetitiveElections?.Presidency?.OpeningPartyId) ||
             country.ExecutiveElectionLaw?.OpeningOfficeholder.Acting == true)

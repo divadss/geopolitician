@@ -503,7 +503,15 @@ public sealed class ElectionCalendarTests
             catalog.Remove("constitutionsFile");
             catalog.Remove("authorityFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
-            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
+            // The stripped fixture needs the scheduled convenings for later
+            // chambers. Only omit caucus bindings to the missing presidency data.
+            var extra = catalog["additionalAssembliesFile"]!.GetValue<string>();
+            using var input = File.OpenRead(Path.Combine(Path.GetDirectoryName(catalogPath)!, extra));
+            var chambers = System.Text.Json.Nodes.JsonNode.Parse(input)!.AsObject();
+            foreach (var (_, chamber) in chambers)
+                chamber!["opening"]!.AsObject().Remove("executiveCaucus");
+            File.WriteAllText(Path.Combine(catalogs.FullName, extra), chambers.ToJsonString());
+            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json",
                 "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
                 "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
                 "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",
@@ -514,6 +522,8 @@ public sealed class ElectionCalendarTests
 
             var scenario = ScenarioLoader.Load(scenarioFile);
             Assert.Null(scenario.Civil);
+            Assert.NotNull(scenario.Countries.Single(c => c.Id == "BFA").Assembly);
+            Assert.Null(scenario.Countries.Single(c => c.Id == "CAN").Assembly);
             var burkina = scenario.Countries.Single(country => country.Id == "BFA").ElectionLaw!;
             var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
             Assert.Same(burkina.SharedSchedule, canada.SharedSchedule);

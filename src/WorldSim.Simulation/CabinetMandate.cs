@@ -57,6 +57,7 @@ internal readonly struct CabinetMandate
         foreach (var party in country.Politics?.Parties ?? [])
         {
             if (!Includes(party.Id)) continue;
+            if (pact == null && parties is not { Count: > 0 }) return score(party.Program);
             var seats = Math.Max(1, country.Assembly?.Seats.GetValueOrDefault(party.Id) ?? 0);
             total += seats;
             weighted += seats * score(party.Program);

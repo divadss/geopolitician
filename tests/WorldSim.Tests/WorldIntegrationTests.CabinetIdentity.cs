@@ -29,7 +29,11 @@ public sealed partial class WorldIntegrationTests
         var life = revised.Politics!;
         Assert.Null(life.PresidentialPact);
         Assert.NotEmpty(life.Ministers);
-        Assert.All(life.Ministers, m => Assert.Equal("Independent", m.Party));
+        Assert.All(life.Ministers, m =>
+        {
+            Assert.Equal("Independent", m.Party);
+            Assert.Empty(m.Name);
+        });
         var detail = life.PartiesDetail!;
         Assert.Empty(detail.Pact.Partners);
         Assert.Empty(detail.Pact.Priorities);

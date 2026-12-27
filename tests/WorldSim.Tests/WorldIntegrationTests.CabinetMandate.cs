@@ -21,7 +21,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(seats, roster.Sum(p => chamber.Seats[p]));
         Assert.Equal(roster, c.Politics!.PartiesDetail!.Pact.Partners);
         var parties = c.Politics.Parties.Where(p => roster.Contains(p.Id)).Select(p => p.Name).ToHashSet();
-        Assert.All(c.Politics.Ministers, m => Assert.Contains(m.Party, parties));
+        Assert.All(c.Politics.Ministers, m =>
+        {
+            Assert.Contains(m.Party, parties);
+            Assert.Empty(m.Name);
+        });
         if (id == "VUT")
         {
             Assert.Equal(2, chamber.Seats["independents"]);
@@ -46,7 +50,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(list, PoliticalMonth.IncumbentId(c));
         Assert.Equal(list, g.Influence!.CabinetParty);
         Assert.Equal(list, c.Politics!.PartiesDetail!.Pact.Partners[0]);
-        Assert.Equal(caucus, JsonSerializer.Deserialize<AssemblyState>(JsonSerializer.Serialize(chamber))!.OpeningExecutive);
+        var restored = JsonSerializer.Deserialize<AssemblyState>(JsonSerializer.Serialize(chamber))!.OpeningExecutive!;
+        Assert.Equal(list, restored.List);
+        Assert.Equal(ticket, restored.Ticket);
+        Assert.Equal(caucus.Allies, restored.Allies);
         var unlinked = c with { Assembly = chamber with { OpeningExecutive = null } };
         Assert.Equal(ticket, PoliticalMonth.IncumbentId(unlinked));
         Assert.Equal(ticket, PoliticalMonth.IncumbentId(c with { GovernmentTerm = c.GovernmentTerm + 1 }));
@@ -57,6 +64,50 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("other", PoliticalMonth.IncumbentId(c with { ExecutiveCycle = cycle with { Officeholder = successor } }));
         Assert.Throws<InvalidDataException>(() => (caucus with { List = "absent" }).Validate(definition, definition.Assembly!));
         Assert.Throws<InvalidDataException>(() => (caucus with { Ticket = "unknown" }).Validate(definition, definition.Assembly!));
+        Assert.Throws<InvalidDataException>(() => (caucus with { Allies = [list] }).Validate(definition, definition.Assembly!));
+        var blocked = WithOrder(c, g with { SuppressedParty = list });
+        Assert.False(ElectionField.Admitted(definition, blocked, ticket, g.Reviewed.AddDays(1)));
+        Assert.True(ElectionField.Admitted(definition, c, ticket, g.Reviewed.AddDays(1)));
+    }
+
+    [Fact]
+    public void CabinetMandateKeepsAnInstalledPresidentialMinorityUntilACauseForRenegotiation()
+    {
+        var c = RegimeCountry("CYP");
+        var definition = Scenario.Countries.Single(d => d.Id == c.Id);
+        var life = c.Politics!;
+        var arrangement = life.PresidentialPact!;
+        Assert.Collection(arrangement.Partners, p => Assert.Equal("CY610", p), p => Assert.Equal("CY9", p));
+        Assert.Equal(22, arrangement.Seats);
+        Assert.True(arrangement.Seats < arrangement.Majority);
+        var next = ClosePoliticalMonth(c, definition, life.AsOf.AddMonths(1));
+        Assert.Equal(arrangement.Partners, next.Politics!.PresidentialPact!.Partners);
+        var seats = c.Assembly!.Seats.ToDictionary();
+        seats["CY1"] += seats["CY9"];
+        seats.Remove("CY9");
+        var broken = c with { Assembly = c.Assembly with { Seats = seats } };
+        var changed = ClosePoliticalMonth(broken, definition, life.AsOf.AddMonths(1));
+        Assert.DoesNotContain("CY9", changed.Politics!.PresidentialPact!.Partners);
+        Assert.Equal(22, arrangement.Seats);
+    }
+
+    [Fact]
+    public void CabinetMandateDoesNotAwardTheActingPresidentsPartyACoalition()
+    {
+        var c = RegimeCountry("GNB");
+        Assert.True(c.ExecutiveCycle!.Officeholder.Acting);
+        Assert.Null(PoliticalMonth.IncumbentId(c));
+        Assert.Null(c.Politics!.PresidentialPact);
+        Assert.Empty(c.Politics.PartiesDetail!.Pact.Partners);
+        var law = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == c.Id), Scenario.Start);
+        var transition = Assert.IsType<ExecutiveTransition>(c.ExecutiveCycle.PendingTransition);
+        Assert.Equal(new DateOnly(2000, 2, 17), transition.Inauguration);
+        Assert.Equal(new DateOnly(2000, 1, 16), c.ExecutiveCycle.LastElection);
+        Assert.True(c.ExecutiveCycle.NextElection > transition.Inauguration);
+        var installed = ExecutiveCalendar.Advance(c, law, transition.Inauguration);
+        Assert.False(installed.ExecutiveCycle!.Officeholder.Acting);
+        Assert.Null(installed.ExecutiveCycle.PendingTransition);
+        Assert.Equal(transition.Winner!.PartyId, PoliticalMonth.IncumbentId(installed));
     }
 
     [Theory]

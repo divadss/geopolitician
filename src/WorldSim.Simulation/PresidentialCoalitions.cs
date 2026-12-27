@@ -27,6 +27,37 @@ internal sealed partial class PoliticalMonth
             - .55 * Math.Abs(p.Program.Welfare - president.Program.Welfare)
             + .35 * ((prior?.PartiesDetail?.Trust(president.Id, p.Id) ?? 50) - 50)
             + (last?.Partners.Contains(p.Id) == true && last.President == president.Id ? 8 : 0);
+        PresidentialPact Agreement(ImmutableArray<string> roster, int seats)
+        {
+            var stalled = seats < mandate ? 1 + (last?.President == president.Id ? last.MinorityMonths : 0) : 0;
+            return new(president.Id, roster, seats, mandate, stalled, pressure, stalled >= 3 && pressure >= 55);
+        }
+        // An established minority can govern without taking the largest
+        // opposition party into the ministry. Reopen talks after a ballot,
+        // loss of representation, a coalition rupture or a prolonged crisis.
+        var opening = prior == null && chamber.OpeningExecutive?.Allies != null &&
+            ExecutiveCaucus.Current(state, order) == president.Id;
+        ImmutableArray<string> agreed = opening ? [president.Id, .. chamber.OpeningExecutive!.Allies!] :
+            last is { Crisis: false, Partners.Length: > 1 } && last.President == president.Id &&
+            prior!.Term == state.GovernmentTerm && chamber.Election <= prior.AsOf ? last.Partners : [];
+        if (agreed.Length > 0)
+        {
+            var seats = 0;
+            var valid = true;
+            foreach (var id in agreed)
+            {
+                var count = chamber.Seats.GetValueOrDefault(id);
+                var member = parties.FirstOrDefault(p => p.Id == id && p.Admitted);
+                if (member == null || id != president.Id && (count == 0 || !opening &&
+                    (PoliticalDirection.Incompatible(president, member) || Affinity(member) < pressure * .85)))
+                {
+                    valid = false;
+                    break;
+                }
+                seats += count;
+            }
+            if (valid) return Agreement(agreed, seats);
+        }
         var partners = new List<string> { president.Id };
         var votes = chamber.Seats.GetValueOrDefault(president.Id);
         foreach (var party in parties.Where(p => p.Admitted && p.Id != president.Id && chamber.Seats.GetValueOrDefault(p.Id) > 0 &&
@@ -38,7 +69,6 @@ internal sealed partial class PoliticalMonth
             partners.Add(party.Id);
             votes += chamber.Seats[party.Id];
         }
-        var stalled = votes < mandate ? 1 + (last?.President == president.Id ? last.MinorityMonths : 0) : 0;
-        return new(president.Id, [.. partners], votes, mandate, stalled, pressure, stalled >= 3 && pressure >= 55);
+        return Agreement([.. partners], votes);
     }
 }
