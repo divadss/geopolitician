@@ -173,35 +173,51 @@ internal static class DeploymentLogistics
         IReadOnlyDictionary<string, double>? regionalLosses, DateOnly date, ImmutableArray<WorldEvent>.Builder events, IEnumerable<FormationFront>? fronts = null, MovementDay? traffic = null)
     {
         if (force.Composition is not { } composition) return force;
-        var demand = ArmyFormations.For(composition).Where(IsAway)
-            .GroupBy(item => item.Mission!.RegionId, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.Sum(item => item.Personnel), StringComparer.Ordinal);
+        var loads = ArmyFormations.For(composition).Where(IsAway).ToLookup(g => g.Mission!.RegionId, StringComparer.Ordinal);
         var old = force.DeploymentSupply;
-        if (demand.Count == 0 && old is null) return force;
+        if (loads.Count == 0 && old is null) return force;
+        var demand = new Dictionary<string, int>(loads.Count, StringComparer.Ordinal);
+        Dictionary<string, double>? seaAndAir = null;
+        foreach (var group in loads)
+        {
+            var personnel = 0;
+            double? sustainment = null;
+            foreach (var unit in group)
+            {
+                personnel = checked(personnel + unit.Personnel);
+                if (unit.Mission?.Lift is { Arrived: true } lift)
+                    sustainment = Math.Max(sustainment ?? double.NegativeInfinity, lift.Sustainment);
+            }
+            demand.Add(group.Key, personnel);
+            if (sustainment is { } level) (seaAndAir ??= new(StringComparer.Ordinal)).Add(group.Key, level);
+        }
         var prior = (old?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
         // Supplying troops already in theatre requires less space than moving an entire formation.
         // The operations budget and daily embarkation limit still apply.
-        var seaAndAir = ArmyFormations.For(composition).Where(g => g.Mission?.Lift is { Arrived: true })
-            .GroupBy(g => g.Mission!.RegionId).ToDictionary(g => g.Key, g => g.Max(u => u.Mission!.Lift!.Sustainment));
-
         var established = GroundFactors(fronts ?? []);
         var available = FundedCapacity(force, policy, date, double.PositiveInfinity);
-        double Efficiency(string region) => Math.Max(seaAndAir.GetValueOrDefault(region, 1),
+        double Efficiency(string region) => Math.Max(seaAndAir?.GetValueOrDefault(region, 1) ?? 1,
             established?.GetValueOrDefault(region, 1) ?? 1) * (1 + .35 * (prior.GetValueOrDefault(region)?.Depot ?? 0));
-        var reachable = demand.ToDictionary(pair => pair.Key,
-            pair => Math.Min(pair.Value, policy.DailyTransportCapacity * Efficiency(pair.Key) * (1 - (regionalLosses?.GetValueOrDefault(pair.Key) ?? 0))),
-            StringComparer.Ordinal);
-        var requested = reachable.Values.Sum();
-        // Each corridor pays its own daily transport cost. A mature bridge cannot
-        // subsidise an unrelated front which has no working supply route.
-        var freight = reachable.Sum(p => p.Value / Efficiency(p.Key));
-        var fundingRatio = requested > 0 ? Math.Min(1, Math.Min(available / requested, policy.DailyTransportCapacity / freight)) : 0;
         var regions = ImmutableArray.CreateBuilder<RegionalDeploymentSupply>();
         double delivered = 0;
-        var warehouses = force.Deployment != null && traffic != null
-            ? CampaignFreight.Supply(force, demand, prior, fronts ?? [], traffic, available, Efficiency, out delivered) : null;
-        foreach (var region in demand.Keys.Concat(prior.Keys).Distinct(StringComparer.Ordinal))
+        Dictionary<string, RegionalWarehouse>? warehouses = null;
+        Dictionary<string, double>? reachable = null;
+        double fundingRatio = 0;
+        if (force.Deployment != null && traffic != null)
+            warehouses = CampaignFreight.Supply(force, demand, loads, prior, fronts ?? [], traffic, available, Efficiency, out delivered);
+        else
+        {
+            // Only the aggregate model needs a personnel coverage estimate.
+            // Physical warehouses already account for deliveries and cost.
+            reachable = demand.ToDictionary(pair => pair.Key,
+                pair => Math.Min(pair.Value, policy.DailyTransportCapacity * Efficiency(pair.Key) * (1 - (regionalLosses?.GetValueOrDefault(pair.Key) ?? 0))),
+                StringComparer.Ordinal);
+            var requested = reachable.Values.Sum();
+            var freight = reachable.Sum(p => p.Value / Efficiency(p.Key));
+            fundingRatio = requested > 0 ? Math.Min(1, Math.Min(available / requested, policy.DailyTransportCapacity / freight)) : 0;
+        }
+        foreach (var region in demand.Keys.Union(prior.Keys, StringComparer.Ordinal))
         {
             var personnel = demand.GetValueOrDefault(region);
             var previous = prior.GetValueOrDefault(region);
@@ -220,8 +236,8 @@ internal static class DeploymentLogistics
                     regions.Add(previous with { Personnel = 0, Depot = Math.Max(0, previous.Depot - .02), Warehouse = idle });
                 continue;
             }
-            var supplied = reachable[region] * fundingRatio;
-            var warehouse = warehouses?.GetValueOrDefault(region);
+            var supplied = reachable == null ? 0 : reachable[region] * fundingRatio;
+            var warehouse = warehouses?[region];
             var coverage = warehouse?.Coverage ?? supplied / personnel;
             var shortfallDays = coverage < policy.MinimumCoverage ? (previous?.ConsecutiveShortfallDays ?? 0) + 1 : 0;
             DateOnly? withdrawUntil = previous?.WithdrawUntil > date ? previous.WithdrawUntil : null;
