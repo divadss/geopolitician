@@ -13,15 +13,15 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
     public ImmutableArray<string>? Recipients { get; init; }
     public ImmutableArray<string>? Regions { get; init; }
     public ImmutableArray<string>? ExcludedRegions { get; init; }
+    internal bool CoversRegion(string id) => Regions?.Contains(id) != false && ExcludedRegions?.Contains(id) != true;
     public bool AppliesTo(DisputeState war)
     {
         if (Regions == null && ExcludedRegions == null) return true;
-        bool Covered(string id) => Regions?.Contains(id) != false && ExcludedRegions?.Contains(id) != true;
         var active = war.Battles.Where(b => b.ClosedOn == null).ToArray();
-        if (active.Length > 0) return active.Any(b => Covered(b.RegionId));
+        if (active.Length > 0) return active.Any(b => CoversRegion(b.RegionId));
         var target = war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.Primary.Region ??
             war.Campaign?.Theatre?.Coast;
-        return target == null ? Regions == null : Covered(target);
+        return target == null ? Regions == null : CoversRegion(target);
     }
     public bool Protects(string member) => DissolvedOn == null && Members.Contains(member) &&
         (Recipients == null || Recipients.Value.Contains(member));

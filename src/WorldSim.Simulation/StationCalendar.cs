@@ -276,7 +276,7 @@ internal sealed class StationCalendar(Scenario scenario)
                     var site = previous.Sites.Where(s => s.Host == host && s.Country == host && s.Condition >= .7 &&
                         s.Status is "Active" or "Reserve" && controlling.GetValueOrDefault(s.Region, host) == host &&
                         !contested.Contains(s.Region) && !accords.Any(a => a.Region == s.Region && a.Ended == null) &&
-                        s.Capacity - s.Permanent - s.Temporary >= 200 && (pact.Regions?.Contains(s.Region) ?? true))
+                        s.Capacity - s.Permanent - s.Temporary >= 200 && pact.CoversRegion(s.Region))
                         .MaxBy(s => s.Capacity - s.Permanent - s.Temporary);
                     if (site == null) continue;
                     var guest = pact.Members.FirstOrDefault(g => pact.Owes(g, host) && countries.GetValueOrDefault(g)?.GovernmentSupport >= 45 &&
@@ -315,7 +315,7 @@ internal sealed class StationCalendar(Scenario scenario)
             var power = host.NationalOffice?.Name;
             var change = power != p.Government;
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
-            var reason = p.Treaty != null && !(state.DefensePacts ?? []).Any(t => t.Id == p.Treaty && t.Owes(p.Guest, p.Host)) ||
+            var reason = !p.HasAuthority(state, date) ||
                 controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
                 guest.Institutions?.HasState == false || state.AtWar(p.Host, p.Guest, date)
                 ? "Authority withdrawn" :
@@ -360,6 +360,16 @@ internal sealed class StationCalendar(Scenario scenario)
                 Reason = reason,
                 Until = reason == null && date >= p.Until ? date.AddYears(5) : p.Until
             };
+        }
+        // The register keeps expired leases for the posting history. Only a
+        // current agreement with this host can supply support for a new stay.
+        var consent = new Dictionary<(string Guest, string Host, string Region), StationAgreement>();
+        foreach (var agreement in accords)
+        {
+            if (agreement.Ended != null || agreement.From > date || date >= agreement.Until) continue;
+            var key = (agreement.Guest, agreement.Host, agreement.Region);
+            if (!consent.TryGetValue(key, out var current) || agreement.From > current.From)
+                consent[key] = agreement;
         }
         var sites = ImmutableArray.CreateBuilder<Station>();
         var oldSites = previous.Sites.ToDictionary(s => s.Id);
@@ -433,7 +443,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 sites.Add(new(id, f.CountryId, region, _owners[region], branch, capacity, staff, visitors, condition, status,
                     _terminals[region].Contains(branch == MilitaryBranch.Air ? "airport" : branch == MilitaryBranch.Navy ? "port" : "-"),
                     costs * .045, work, (int)((staff + visitors) * .055 * condition),
-                    accords.FirstOrDefault(x => x.Region == region && x.Guest == f.CountryId)?.Support ?? countries[f.CountryId].GovernmentSupport,
+                    consent.GetValueOrDefault((f.CountryId, _owners[region], region))?.Support ?? countries[f.CountryId].GovernmentSupport,
                     history.Length > 60 ? history.RemoveAt(0) : history));
             }
         }

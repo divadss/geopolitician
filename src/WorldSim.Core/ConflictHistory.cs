@@ -20,10 +20,21 @@ public sealed record StationAgreement(string Guest, string Host, string Region, 
         From <= date && date < Until && Ended == null && Support >= 30 && personnel <= Capacity &&
         (branch == MilitaryBranch.Air ? Air : branch == MilitaryBranch.Navy ? Naval : Land);
 
+    // Independent leases need no pact. A posting granted under one loses
+    // access on the day coverage ends, even before the next monthly review.
+    internal bool HasAuthority(SecurityState? security, DateOnly date)
+    {
+        if (Treaty == null) return true;
+        foreach (var pact in security?.DefensePacts ?? [])
+            if (pact.Id == Treaty && pact.Since <= date && pact.Owes(Guest, Host) && pact.CoversRegion(Region))
+                return true;
+        return false;
+    }
+
     internal bool Usable(MilitaryBranch branch, DateOnly date, SecurityState security,
         IReadOnlyDictionary<string, string> controllers) =>
         Allows(branch, date) && (branch != MilitaryBranch.Air || Support >= 50) &&
-        controllers.GetValueOrDefault(Region, Host) == Host &&
+        controllers.GetValueOrDefault(Region, Host) == Host && HasAuthority(security, date) &&
         ArmyFormations.HostAvailable(security, Guest, Host, Region, date);
 }
 public sealed record Posting(string Formation, string Region, DateOnly Since, int Personnel);

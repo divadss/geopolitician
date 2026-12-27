@@ -64,7 +64,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     {
         var permits = new HashSet<(string Guest, string Host, string Region)>();
         foreach (var agreement in register.Agreements)
-            if (agreement.Allows(MilitaryBranch.Navy, on))
+            if (agreement.Allows(MilitaryBranch.Navy, on) && agreement.HasAuthority(security, on))
                 permits.Add((agreement.Guest, agreement.Host, agreement.Region));
         WarOpposition? opposition = null;
         bool Friendly(Station site) => site.Host == site.Country ||
