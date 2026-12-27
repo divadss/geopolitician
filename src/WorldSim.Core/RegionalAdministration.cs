@@ -6,6 +6,28 @@ namespace WorldSim.Core;
 public sealed record AdministrationAgreement(string Id, string RegionId, string From, string To,
     DateOnly EffectiveOn, string Basis, string? DisputeId = null, bool TransferAccounts = true);
 
+public sealed record SovereigntyPeriod(string RegionId, string Sovereign, DateOnly Since, DateOnly UntilExclusive);
+
+public sealed partial record SecurityState
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<SovereigntyPeriod>? FormerSovereignty { get; init; }
+
+    public string? SovereignAt(string regionId, DateOnly day)
+    {
+        foreach (var item in Administration ?? [])
+            if (item.RegionId == regionId && item.EffectiveOn <= day) return item.Sovereign;
+        if (FormerSovereignty is { } history)
+            for (var i = history.Length - 1; i >= 0; i--)
+            {
+                var period = history[i];
+                if (period.RegionId == regionId && period.Since <= day && day < period.UntilExclusive)
+                    return period.Sovereign;
+            }
+        return null;
+    }
+}
+
 public sealed record RegionalAdministration(string RegionId, string RecognizedTerritory, string Administrator,
     string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis, string? Sovereign = null)
 {

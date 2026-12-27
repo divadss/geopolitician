@@ -136,4 +136,4 @@ Při 40 cyklech přiblížení přes prahy vrstev se pro tentýž den a region s
 
 ## Změny hranic
 
-Při sestavení atlasu se navazující hrany mezi stejnými regiony spojí do úseků a uloží po státech. Prohlížeč je vyžádá až při skutečné změně státní příslušnosti regionu. Běžný postup vojsk další soubory nevyžaduje. Při přehrávání se v paměti drží nejvýše 12 naposledy použitých souborů. Kontrola při sestavení porovnává hranice 198 výchozích států a 109 699 hran regionů s původní geometrií. Test přehrávání ověřuje, že při přechodu přes datum převodu a zpět se každý z obou dotčených souborů stáhne právě jednou.
+Při sestavení atlasu se navazující hrany mezi stejnými regiony spojí do úseků a uloží po státech. Prohlížeč je vyžádá až při skutečné změně státní příslušnosti regionu. Běžný postup vojsk další soubory nevyžaduje. Při přehrávání se v paměti drží nejvýše 12 naposledy použitých souborů. Kontrola při sestavení porovnává hranice 198 výchozích států a 109 699 hran regionů s původní geometrií. Test přehrávání zahrnuje dva po sobě jdoucí převody regionu. Při přechodu přes obě data a zpět se každý ze tří dotčených souborů stáhne právě jednou.

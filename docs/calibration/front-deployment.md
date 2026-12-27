@@ -18,6 +18,8 @@ Denní hlášení přiděluje v každém úseku stranám podíly `A` a `B`. Mezi
 
 Zábor určuje příslušnost místních stran vůči svrchovanému státu ke dni hlášení. Při protiútoku může být okupantem i dosavadní správce. U domácího konfliktu se ukazuje kontrola opozice. Pokud nelze svrchovaný stát přiřadit k místním stranám nebo v regionu probíhá více bitev najednou, společná mapa neurčuje okupanta. Historie pracuje vždy s vybranou bitvou a datem.
 
+Převod státní příslušnosti má účinek od prvního dne platnosti dohody. Po změně zůstane u regionu uložená předchozí příslušnost včetně doby její platnosti až do dne před změnou. Čtení historie tak zohlední i opakované převody, pozdější navrácení regionu a změny civilního správce. Okupační posádka sama o sobě hranice neposune. Starší uložené stavy bez tohoto záznamu umožňují rozlišit pouze změny, které jsou v nich ještě doložené.
+
 Atlas od přiblížení 5 používá celý obrys regionu v orientaci fronty. Každý příčný řez odečte jezera, vnitřní otvory a moře. Úseky se dělí rovnoměrně po dostupné souši v šířce fronty. Mezi středy úseků se poloha obou držených okrajů interpoluje. Je-li pás užší než ve středu úseku, přepočte se odstup útvaru poměrně k dostupné hloubce. Pokud jedna strana drží celou hloubku ve všech úsecích, uvnitř regionu se čára nekreslí. U omezeného bojiště zůstává zábor i tehdy omezen na pás fronty.
 
 ## Kdy dochází ke střetu

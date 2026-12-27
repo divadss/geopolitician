@@ -133,8 +133,10 @@ test('only a dated transfer changes state outlines, including a replay day with 
     const send = Worker.prototype.postMessage
     Worker.prototype.postMessage = function (message, ...options) {
       const payload = message?.data
-      if (payload?.source === 'revised-borders' && payload.data?.features)
+      if (payload?.source === 'revised-borders' && payload.data?.features) {
         window.outlines = payload.data.features.reduce((n, f) => n + f.geometry.coordinates.length, 0)
+        window.formerBorder = payload.data.features.some(f => f.properties.left === 'ITA' || f.properties.right === 'ITA')
+      }
       if (payload?.source === 'sovereign-labels' && payload.data?.features)
         window.renamed = payload.data.features.some(f => f.properties.name === 'Changed name')
       return send.call(this, message, ...options)
@@ -150,6 +152,7 @@ test('only a dated transfer changes state outlines, including a replay day with 
     // and occupation in Tigray do not require new national borders.
     snapshot.administration = [{ regionId: 'CZ-72', recognizedTerritory: 'CZE', administrator: 'SVK',
       sovereign: 'SVK', accountingAuthority: 'SVK', effectiveOn: date, basis: 'Cede', agreementId: 'example' }]
+    snapshot.formerSovereignty = [{ regionId: 'CZ-72', sovereign: 'ITA', since: '2000-01-30', untilExclusive: date }]
     snapshot.constitution ??= { states: [], federations: [], processes: [] }
     snapshot.constitution.order = { zones: [], movements: [], governments: [
       { id: 'CZE', name: 'Changed name', flag: 'CZE', status: 'Recognized', since: date, lost: false },
@@ -159,23 +162,31 @@ test('only a dated transfer changes state outlines, including a replay day with 
   await page.goto('/')
   const count = () => page.evaluate(() => window.outlines)
   const renamed = () => page.evaluate(() => window.renamed)
+  const former = () => page.evaluate(() => window.formerBorder)
   await expect.poll(count, { timeout: 30000 }).toBeGreaterThan(0)
   await expect.poll(renamed).toBe(true)
+  expect(await former()).toBe(false)
   const transferred = await count()
   await page.locator('.map-layers > summary').click()
   await page.getByLabel('Zoom to front', { exact: true }).selectOption(id)
   await page.getByRole('button', { name: 'Show front history' }).click()
   const history = page.locator('.front-history')
   await history.getByRole('button', { name: 'Previous day' }).click()
-  await expect.poll(count).toBe(0)
+  await expect.poll(former).toBe(true)
+  expect(await count()).toBeGreaterThan(0)
   await expect.poll(renamed).toBe(false)
+  await history.locator('input[type=date]').fill('2000-01-29')
+  await expect.poll(count).toBe(0)
+  await history.locator('input[type=date]').fill('2000-01-30')
+  await expect.poll(former).toBe(true)
   await history.locator('input[type=date]').fill('2000-01-01')
   await expect(history.getByRole('status')).toContainText('No deployment report for this day.')
   await expect.poll(count).toBe(0)
   await history.getByRole('button', { name: 'Exit front history' }).click()
   await expect.poll(count).toBe(transferred)
   await expect.poll(renamed).toBe(true)
-  expect(files.sort()).toEqual(['CZE.json', 'SVK.json'])
+  expect(await former()).toBe(false)
+  expect(files.sort()).toEqual(['CZE.json', 'ITA.json', 'SVK.json'])
   expect(errors).toEqual([])
 })
 

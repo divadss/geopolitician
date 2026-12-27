@@ -1528,6 +1528,7 @@ export interface World {
   militaryMarkers: MilitaryMarker[]
   journeys: Journey[]
   administration: RegionalAdministration[]
+  formerSovereignty?: { regionId: string; sovereign: string; since: string; untilExclusive: string }[]
   occupations: RegionalOccupation[]
   contestedControl: { regionId: string; since: string; claimants: string[] }[]
   oppositionRegions?: string[]

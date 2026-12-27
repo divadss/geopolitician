@@ -7,6 +7,30 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     IReadOnlyDictionary<string, DisputeDefinition> definitions,
     IReadOnlyDictionary<string, RegionDefinition>? geography = null)
 {
+    // The administrative ledger holds just the current settlement. Archive
+    // a displaced title once at day close so even a second transfer or a
+    // restoration cannot recolour the intervening battle reports.
+    internal static WorldState PreserveTitles(WorldState previous, WorldState next)
+    {
+        if (previous.Security?.Administration is not { IsEmpty: false } old ||
+            next.Security is not { } security || old == security.Administration) return next;
+        var current = security.Administration ?? [];
+        Dictionary<string, RegionalAdministration>? index = null;
+        ImmutableArray<SovereigntyPeriod>.Builder? changes = null;
+        for (int i = 0; i < old.Length; i++)
+        {
+            var title = old[i];
+            if (title.Sovereign is not { } sovereign || title.EffectiveOn >= next.Date ||
+                i < current.Length && ReferenceEquals(current[i], title)) continue;
+            index ??= current.ToDictionary(r => r.RegionId, StringComparer.Ordinal);
+            var replacement = index.GetValueOrDefault(title.RegionId);
+            if (replacement?.Sovereign == sovereign && replacement.EffectiveOn == title.EffectiveOn) continue;
+            changes ??= (security.FormerSovereignty ?? []).ToBuilder();
+            changes.Add(new(title.RegionId, sovereign, title.EffectiveOn, next.Date));
+        }
+        return changes == null ? next : next with { Security = security with { FormerSovereignty = changes.ToImmutable() } };
+    }
+
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var closingDate = date.AddDays(-1);

@@ -284,7 +284,8 @@ internal sealed record WorldView(
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
     object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null,
-    IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null);
+    IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null);
 
 internal static class WorldViews
 {
@@ -1241,6 +1242,7 @@ internal static class WorldViews
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
                     item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? PublicConstitution(world), world.Records,
+            FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));
     }

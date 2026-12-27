@@ -420,6 +420,56 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RepeatedTransfersAndRestorationKeepTheTitleOfEachBattleDay()
+    {
+        var first = new RegionalAdministration("east", "home", "A", "A", "first", FieldDate, "", "A");
+        var other = first with { RegionId = "west", Sovereign = "C" };
+        var second = first with { EffectiveOn = FieldDate.AddDays(4), AgreementId = "second", Sovereign = "B" };
+        var opening = February.Value with
+        {
+            Date = FieldDate,
+            Security = new([], [], Administration: [first, other]),
+            Constitution = null
+        };
+        WorldState Close(WorldState world, int offset, params RegionalAdministration[] regions)
+        {
+            var next = world with
+            {
+                Date = FieldDate.AddDays(offset),
+                Security = world.Security! with { Administration = [.. regions] }
+            };
+            return TerritorialControl.PreserveTitles(world, next);
+        }
+
+        var unchanged = Close(opening, 1, other, first with { Administrator = "C" });
+        Assert.Null(unchanged.Security!.FormerSovereignty);
+        var ceded = Close(unchanged, 4, second, other);
+        var restored = Close(ceded, 8, other);
+        var saved = JsonSerializer.Serialize(restored.Security);
+        var ledger = JsonSerializer.Deserialize<SecurityState>(saved)!;
+        Assert.Null(opening.Security!.FormerSovereignty);
+        Assert.Single(ceded.Security!.FormerSovereignty!.Value);
+        Assert.Equal(2, ledger.FormerSovereignty!.Value.Length);
+        Assert.Null(ledger.SovereignAt("east", FieldDate.AddDays(-1)));
+        Assert.Equal("A", ledger.SovereignAt("east", FieldDate));
+        Assert.Equal("A", ledger.SovereignAt("east", FieldDate.AddDays(3)));
+        Assert.Equal("B", ledger.SovereignAt("east", FieldDate.AddDays(4)));
+        Assert.Equal("B", ledger.SovereignAt("east", FieldDate.AddDays(7)));
+        Assert.Null(ledger.SovereignAt("east", FieldDate.AddDays(8)));
+        Assert.Equal("C", ledger.SovereignAt("west", FieldDate.AddDays(8)));
+
+        var side = SuppliedLine();
+        var line = new FieldFront(FieldDate, "Holding", 0, 100, .1, 1, .2, .8, side, side, [new(.5, .4, 0, 0)], 0, 0, 0);
+        var battle = new BattleState("sector", "east", "B", FieldDate, 0, 1, 0, 0, [0]);
+        var war = new DisputeState("war", "", "A", "B", "", "", 0, 0, FieldDate, null, null, "", [battle]);
+        ConflictSide? Occupant(int offset) => FrontControl.From(restored, "home", war, battle,
+            line with { On = FieldDate.AddDays(offset) }).NonSovereign;
+        Assert.Equal(ConflictSide.B, Occupant(3));
+        Assert.Equal(ConflictSide.A, Occupant(4));
+        Assert.Null(Occupant(8));
+    }
+
+    [Fact]
     public void FieldControlFollowsDatedSovereigntyAndTheLocalPartiesDuringALiberation()
     {
         var side = SuppliedLine();

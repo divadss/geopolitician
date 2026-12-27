@@ -45,7 +45,7 @@ public sealed record FrontControl(ConflictSide? NonSovereign, bool Domestic, boo
     {
         if (dispute.DomesticOpposition != null) return new(ConflictSide.B, true, line.LimitedTheatre);
         var id = battle.RegionId;
-        var owner = world.Security?.Administration?.FirstOrDefault(r => r.RegionId == id && r.EffectiveOn <= line.On)?.Sovereign
+        var owner = world.Security?.SovereignAt(id, line.On)
             ?? world.Security?.Occupations?.FirstOrDefault(r => r.RegionId == id && r.Since <= line.On)?.Sovereign
             ?? world.Constitution?.States.LastOrDefault(s => s.Since <= line.On && s.Regions.Contains(id))?.Id
             ?? openingOwner;

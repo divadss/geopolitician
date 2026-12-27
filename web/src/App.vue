@@ -392,6 +392,8 @@ const sovereignty = computed(() => {
   const transfers = new Map<string, string>()
   for (const state of mapConstitution.value?.states ?? [])
     for (const region of state.regions) transfers.set(region, state.id)
+  if (day) for (const period of world.value?.formerSovereignty ?? [])
+    if (period.since <= day && day < period.untilExclusive) transfers.set(period.regionId, period.sovereign)
   for (const item of world.value?.administration ?? [])
     if (item.sovereign && item.sovereign !== item.recognizedTerritory && (!day || item.effectiveOn <= day))
       transfers.set(item.regionId, item.sovereign)
