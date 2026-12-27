@@ -8,6 +8,22 @@ namespace WorldSim.Tests;
 public sealed class FieldContactTests
 {
     [Theory]
+    [InlineData(1, 100, 1, .32)]
+    [InlineData(3, 0, 1, .32)]
+    [InlineData(3, 100, 0, .4)]
+    [InlineData(3, 100, 1, .25)]
+    public void WeeklyReserveChoicesRetainTheSeededPlanAcrossOtherCommands(int count, int confidence,
+        double supply, double expected)
+    {
+        var date = new DateOnly(2000, 1, 1);
+        var orders = Enumerable.Range(0, count).Select(i =>
+            new FrontOrder($"b{i}", "region", i == 0, 1, confidence, 45, "Advance", true, false, 1d / count, null)).ToArray();
+        Assert.Equal(expected, ReserveSearch.Choose(42, date, "A", orders, supply));
+        ReserveSearch.Choose(5, date.AddDays(1), "B", orders, 1 - supply);
+        Assert.Equal(expected, ReserveSearch.Choose(42, date, "A", orders, supply));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void OpeningStoresAreSharedOnlyBySuppliedFrontsAgainstThePreparedOpponent(bool reverse)

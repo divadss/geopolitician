@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -179,13 +180,15 @@ internal sealed partial class FieldOperations
         // buffers are needed for countries with hundreds of assignments.
         orders.Sort(static (a, b) => a.Priority != b.Priority
             ? b.Priority.CompareTo(a.Priority) : string.CompareOrdinal(a.Battle, b.Battle));
-        var sorted = orders.ToArray();
-        double Weight(FrontOrder o) => o.Priority * (ReferenceEquals(o, sorted[0]) ? 1.45 : 1);
-        var total = Math.Max(1, sorted.Sum(Weight));
+        var sorted = CollectionsMarshal.AsSpan(orders);
+        static double Weight(FrontOrder order, int index) => order.Priority * (index == 0 ? 1.45 : 1);
+        double total = 0;
+        for (int i = 0; i < sorted.Length; i++) total += Weight(sorted[i], i);
+        total = Math.Max(1, total);
         var reserve = ReserveSearch.Choose(scenario.EventSeed, date, id, sorted, force.Stores?.Availability ?? 1);
         var approved = ImmutableArray.CreateBuilder<FrontOrder>(sorted.Length);
         for (int i = 0; i < sorted.Length; i++)
-            approved.Add(sorted[i] with { Main = i == 0, Share = Weight(sorted[i]) / total });
+            approved.Add(sorted[i] with { Main = i == 0, Share = Weight(sorted[i], i) / total });
         return force with
         {
             Command = cycle,
