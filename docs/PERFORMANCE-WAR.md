@@ -1,5 +1,7 @@
 # Výkon běžícího světa a válečných scénářů
 
+[Jednotky na frontách](PERFORMANCE-WAR-FRONTS.md) sledují výpočet boje po úsecích, načítání hlášení více hráči a práci mapy při pohybu a přehrávání.
+
 [Válka 198 států](PERFORMANCE-WAR-COALITIONS.md) měří dvě koalice v jediném konfliktu a kontroluje účast států každý den.
 
 [Měření přesunů, zásobování a letectva](PERFORMANCE-WAR-CORRIDORS.md) zahrnuje kontrolní otisky během roku a porovnání počtu pracovníků.
@@ -27,7 +29,7 @@ dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll profile-war data/sc
 
 Každý scénář začíná vytvořením světa se všemi zeměmi. Po počátečních vyhlášeních války běží standardní denní krok včetně událostí a případného míru. Kontrolní scénář ponechává i přirozeně vzniklé konflikty. SHA-256 pokrývá celý serializovaný konečný WorldState. Pro tento výpočet se klíče slovníků řadí ordinálně. Pořadí polí, událostí, jednotek a číselné hodnoty se zachovávají.
 
-Skript selže při jiné kontrolní hodnotě, chybějících dnech nebo překročení tolerance. Výchozí relativní tolerance 20 % platí pro celkový čas, alokace, špičku rezidentní paměti, P95 denních kroků po prvním týdnu a průměr měsíčních uzávěrek. Změnit ji lze pomocí `--tolerance`. Pro porovnání použij stejný stroj a stejné zatížení. Čas GC je diagnostický. Řádky `detail.*` rozkládají vojenské fáze a do celkového času se podruhé nepřičítají.
+Skript selže při jiné kontrolní hodnotě, chybějících dnech nebo překročení tolerance. Výchozí relativní tolerance 20 % platí pro celkový čas, alokace, špičku rezidentní paměti, medián času i alokací běžných dnů po prvním týdnu, P95 času těchto dnů a průměr měsíčních uzávěrek. Změnit ji lze pomocí `--tolerance`. Počty vojenských operací se srovnávají přesně pro každý den. Pro porovnání použij stejný stroj a stejné zatížení. Čas GC je diagnostický. Řádky `detail.*` rozkládají vojenské fáze a do celkového času se podruhé nepřičítají.
 
 ## Rozsah úprav v pořadí implementace
 
