@@ -52,7 +52,7 @@ dotnet build src/WorldSim.Cli -c Release
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll regime-audit \
   data/scenarios/00-world.json docs/calibration/regime-benchmark.csv 2026 2000 2001 42 2026 2025 > /tmp/regime-audit.jsonl
 python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl \
-  --institutions --recurrence --turnover --by-country --through 2025
+  --institutions --recurrence --turnover --by-country --agreement --through 2025
 ```
 
 Skript ověřuje obě tabulky minulosti a nezávislou referenci. Přepínač `--write` slouží k jejich záměrné aktualizaci po kontrole nového vydání. Pro toto měření měl soubor OWID SHA-256 `a7e5f6e29c406c19efece3e1764dee257bd5942b6a5858bfbed193093d9c922e` a soubor převratů `cb41293d2462904f34f8ade02439a6cc17f3ea5ca56b0152adf644606d45c1e2`. Při změně vydání je třeba přezkoumat odlišné řádky.
@@ -62,6 +62,19 @@ Příkaz `regime-audit` prochází běžné dny se zapnutými událostmi. Ročn�
 Přepínač `--institutions` kontroluje každý roční výkaz do konce vybraného období. Při různých koncích běhů zvolte společný poslední rok pomocí `--through 2025`. Tak lze i u delšího běhu vyhodnotit stavy institucí k 31. prosinci 2025. Přechody mezi kategoriemi a srovnání s historickými převraty vždy končí v roce 2025. Řádky `months.*` vyjadřují počty zemí za jednotlivé měsíce od první uzávěrky v únoru 2000. Souběžné jevy jako regentství a monarchie se překrývají. `events.*` udává počty událostí. Ústavní volby po změně režimu se vykazují odděleně od řádných parlamentních i prezidentských voleb. `completedDays` zahrnuje i dočasné kabinety. `negotiationDays` počítá pouze doložené vazby řádného kabinetu na volby. Pro srovnání s ParlGov použijte [užší panel](world-cabinets.md). Pomlčka označuje chybějící pozorování.
 
 Délka mimořádné správy počítá měsíce od prvního pozorování do posledního měsíce s danou autoritou. Medián hotových období průměruje obě prostřední hodnoty při sudém počtu. Přerušení pozorování při zániku státní správy (`exceptional.lost`) i neukončená období na konci běhu (`exceptional.unfinished`) jsou uvedena mimo medián. Po návratu se počítá nové období. Výsledky tři roky po revoluci rozlišují demokracii, autokracii, pozastavení řádné správy, chybějící stát a neuplynulou čekací dobu.
+
+### Shoda s historickým vývojem
+
+Volba `--agreement` porovnává stejné země a roky. Od prosince 2001 do prosince 2025 jde o 4 250 pozorování za 170 zemí. Stejnou váhu má každá země v každém roce a každý náhodný běh. Zvlášť se vyhodnocují období 2001–2005, 2006–2015 a 2016–2025. Rok 2000 slouží jako výchozí pozorování. Jednoduchá srovnávací řada `fixed2000` přidělí každé zemi ve všech dalších letech její skutečnou kategorii z prosince 2000. Toto srovnání měří vliv setrvačnosti, hra k němu nemá přístup.
+
+| Ukazatel | Význam |
+| --- | --- |
+| `meanExactShare` | Podíl případů se shodnou kategorií. Vyšší hodnota je lepší. |
+| `meanDistance` | Průměrná absolutní vzdálenost na stupnici od 0 do 3. |
+| `rankedProbabilityScore` | Průměr čtverců chyb kumulativních pravděpodobností na třech hranicích mezi kategoriemi. |
+| `democracyBrier` | Průměr čtverců chyb pravděpodobnosti na hranici mezi demokracií a autokracií. |
+
+U posledních tří ukazatelů je lepší nižší hodnota. Řádek `pooled` pro obě pravděpodobnostní skóre nejprve určí podíly ze všech běhů za konkrétní zemi a rok. Průměr skóre samostatných běhů by společný rozptyl výsledků nezachytil. Pět běhů rozliší pravděpodobnosti pouze po 20 procentních bodech. Shoda četnosti změn na celém světě proto sama o sobě neověřuje načasování ani výsledek pro jednotlivé země.
 
 ## Kalibrace
 
@@ -202,3 +215,33 @@ Pokud měla přechodná vláda při startu dohodnutý časový rámec, katalog o
 Délka přípravy šesti měsíců a rychlost jednání jsou modelové předpoklady. V posledních šesti měsících dohody se při splnění bezpečnostních a správních podmínek šance na předložení návrhu násobí 1,25. Při klidu a existenci sněmovny tak běžných 20 % za měsíc vzroste na 25 %. Po vypršení platí opět původní šance. O výsledku rozhoduje hlasování. Stávka, válka či nedostatečná kapacita mohou odsunout i jednání po uplynutí lhůty. Měsíce čekání na otevření závěrečné fáze pevného mandátu se v kalibraci vykazují odděleně jako `stage.mandate`.
 
 Je-li sněmovna pozastavená, složení po volbách dosud nepotvrzené nebo chybějí delegáti, o ústavě rozhodují sami voliči. Hra nejprve sečte regionální hlasy podle skutečné účasti. Návrh může zvítězit i se slabší výchozí podporou a může prohrát i při původní převaze. U ústavodárného shromáždění dál platí jeho vlastní hlasování a případné povinné referendum. Změnu územního zřízení běžným ústavním dodatkem nemůže schválit pozastavená nebo nepotvrzená sněmovna.
+
+### První mandát po změně ústavy
+
+Vláda může přijmout široké ústavní záruky i v zemi, kde je dosud nedokáže plně prosadit. Při prvním otevření po nedemokratické vládě proto podpora návrhu a právní pravidla určují rozsah přijatých změn. Hodnocení demokracie čeká na potvrzené soutěžní volby, obsazení vlády a udržení potřebného skóre práv. Zůstává i čtyřměsíční podmínka a minimální délka předchozí kategorie. Střídání stran u moci není podmínkou. Země s fungující demokracií mohou revidovat svou ústavu bez automatického snížení kategorie. Předání moci z uzavřeného režimu do provizorní civilní správy samo volební soutěž neobnovuje.
+
+U první ústavy se širokými zárukami získává praktická soutěž, ochrana svobod, civilní kontrola a omezení výkonné moci ihned polovinu příslušného právního posunu. Ze zbývající poloviny se uplatní část podle územní kontroly a schopnosti pravidla vymáhat. Schopnost se skládá z výkonu správy (50 %), odolnosti institucí (25 %) a prostoru pro nezávislá média (25 %). Jde o předpoklady modelu. Počáteční index se odvozuje ze změněné praxe. Změny již probíhajících reforem dál rozlišují právní a praktický cíl.
+
+V režimu `--institutions` se každá schválená ústava započítá právě jednou. Dodatky, které samy nezakládají nový režim, se sem neřadí.
+
+| Ukazatel | Co měří |
+| --- | --- |
+| `founding.noSettlement` | Nový řád bez platného volebního uspořádání. |
+| `founding.continuing` | Ústavy s volbami v dosud demokratické zemi. |
+| `founding.openings` | Nová volební uspořádání po jiném typu vlády. |
+| `founding.immediate` | Kolikrát mezi nimi kategorie postoupila k demokracii hned při schválení. |
+| `founding.confirmed` | První potvrzené hlasování s obsazenou výkonnou mocí, včetně nesoutěžních voleb. |
+| `founding.contested` | Podmnožina potvrzených mandátů se soutěží i přístupem k výkonné moci. |
+| `founding.interrupted` | Ústava ztratila platnost, správa byla pozastavena nebo stát zanikl před potvrzením. |
+| `founding.pending` | Na konci běhu zatím chybí první potvrzený mandát. |
+| `founding.days.*` | Dny od ratifikace do první měsíční uzávěrky s potvrzeným mandátem, pouze u dokončených případů. |
+
+Součet potvrzených, přerušených a nedokončených případů musí odpovídat počtu nových otevření. Nejsou-li potvrzené případy, kvantily zůstávají prázdné. Starší výstup bez měření zůstane bez příslušných ukazatelů.
+
+### Obnova ústřední správy po rozpadu
+
+Po rozpadu ústřední moci spravují území místní rady, soupeřící správy a okupační úřady. Obnovu společné vlády mohou projednat rady po šesti po sobě jdoucích klidných měsících a po uplynutí ochranné lhůty od změny režimu. Boje, povstání, rozdělená vláda, nejméně desetiprocentní okupace, kontrola soupeřů alespoň 35 % nebo protesty na úrovni 50 a výše přeruší dobu klidu. Během stávky či při kapacitě státní správy pod 25 body se jednání nekoná.
+
+Pravděpodobnost konference za měsíc je 4 % plus 0,15 procentního bodu za každý bod kapacity správy a organizovanosti. Po odmítnutí dohody mohou rady znovu jednat nejdříve za 90 dní. Každá místní rada zvažuje vlastní podporu, autoritu, schopnost poskytovat služby, legitimitu a organizovanost. Území pod soupeřící nebo zahraniční správou se do souhlasu nezapočtou. Stejně se postupuje u rady s kontrolou nejvýše poloviny regionu nebo s kapacitou pod 25 %. Tyto parametry jsou předpoklady simulace.
+
+Dohodu musí přijmout více než polovina regionů s oprávněnými voliči. Rady, které vyslovily souhlas, musí současně zastupovat více než polovinu všech oprávněných voličů. U každé souhlasící rady se počítá pouze část voličů odpovídající její kontrole v regionu. Nedostupné regiony zůstávají v obou jmenovatelích. Podíly 2 ze 3 regionů a 38 % voličů proto nestačí, stejně jako 1 ze 3 regionů s 62 % voličů. Oba údaje se ukládají do historie při přijetí i odmítnutí. Dohoda zakládá prozatímní správu. Ústava a první volební mandát vyžadují další samostatná rozhodnutí.

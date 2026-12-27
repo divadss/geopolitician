@@ -135,13 +135,15 @@ internal static partial class RegimeCalendar
         {
             Closed when value >= 27 || ContestedMandate(country, g, date) => Restricted,
             Restricted when value <= 23 && !ContestedMandate(country, g, date) => Closed,
-            Restricted when value >= 52 => Electoral,
+            Restricted when value >= 52 && (!g.NewConstitution ||
+                g.PartyTerms > 0 && ContestedMandate(country, g, date)) => Electoral,
             Electoral when value <= 48 => Restricted,
             Electoral when value >= 77 => Liberal,
             Liberal when value <= 73 => Electoral,
             _ => g.Level
         };
-        if (target == g.Level) return g with { Candidate = null, CandidateMonths = 0 };
+        if (target == g.Level)
+            return g is { Candidate: null, CandidateMonths: 0 } ? g : g with { Candidate = null, CandidateMonths = 0 };
         var months = target == g.Candidate ? g.CandidateMonths + 1 : 1;
         if (months < 4 || date.DayNumber - g.Since.DayNumber < 180)
             return g with { Candidate = target, CandidateMonths = months };
@@ -173,9 +175,9 @@ internal static partial class RegimeCalendar
         private static double Clamp(double x) => Math.Clamp(x, 0, 100);
         private static double Move(double x, double y, double rate) => Clamp(x + rate * (y - x));
 
-        private void Record(string reason, string type = "political_crisis")
+        private void Record(string reason, string type = "political_crisis", CouncilAgreement? agreement = null)
         {
-            var change = new RegimeChange(date, reason, g.Level, g.Form, g.Authority);
+            var change = new RegimeChange(date, reason, g.Level, g.Form, g.Authority) { CouncilVote = agreement };
             var history = g.History.Add(change);
             if (history.Length > 120) history = history.RemoveAt(0);
             g = g with { History = history };
@@ -185,18 +187,19 @@ internal static partial class RegimeCalendar
 
         // Political measures must not be erased by a concurrent fiscal or
         // decentralisation reform. Preserve its other targets and elapsed time.
-        private void Amend(Func<PoliticalAxes, PoliticalAxes> adjust)
+        private void Amend(Func<PoliticalAxes, PoliticalAxes> adjust, Func<PoliticalAxes, PoliticalAxes>? practice = null)
         {
             InstitutionRules Apply(InstitutionRules r) => r with { Axes = adjust(r.Axes) };
+            InstitutionRules Implement(InstitutionRules r) => r with { Axes = (practice ?? adjust)(r.Axes) };
             institutions = institutions with
             {
-                Practice = Apply(institutions.Practice),
+                Practice = Implement(institutions.Practice),
                 Laws = Apply(institutions.Laws),
                 Transition = institutions.Transition is { } t ? t with
                 {
-                    StartingPractice = Apply(t.StartingPractice),
+                    StartingPractice = Implement(t.StartingPractice),
                     Target = Apply(t.Target),
-                    PracticeTarget = t.PracticeTarget == null ? null : Apply(t.PracticeTarget)
+                    PracticeTarget = t.PracticeTarget == null && practice == null ? null : Implement(t.PracticeTarget ?? t.Target)
                 } : null
             };
         }
@@ -296,7 +299,11 @@ internal static partial class RegimeCalendar
                         g = g with { Authority = Civil, SuppressedParty = null };
                     }
                     else if (!g.Democracy && g.Authority is Liberal or Electoral or Civil or Restricted)
-                        g = g with { Authority = g.Level == Closed ? "Personalist rule" : Restricted };
+                        g = g with
+                        {
+                            Authority = g.Level != Closed ? Restricted :
+                                g.PermitsElections(result) ? Civil : "Personalist rule"
+                        };
                     if (old == Closed && g.Level == Restricted && result.NextElection == DateOnly.MaxValue &&
                         result.ExecutiveCycle == null) LaunchElections();
                     if (g.NewConstitution && !g.PermitsElections())
@@ -566,7 +573,8 @@ internal static partial class RegimeCalendar
             };
         }
 
-        private void Replace(string authority, string level, string reason, bool exile, bool transferred = false)
+        private void Replace(string authority, string level, string reason, bool exile, bool transferred = false,
+            bool firstMandate = false, CouncilAgreement? agreement = null)
         {
             var former = g.Authority;
             if (exile && !g.Suspended)
@@ -582,18 +590,29 @@ internal static partial class RegimeCalendar
             var interim = authority == Interim || authority == Occupation;
             var election = !junta && !vacant && !interim;
             var target = junta ? 12 : vacant ? 4 : interim ? 35 : level == Liberal ? 86 : level == Electoral ? 64 : level == Closed ? 16 : 39;
-            Amend(a => a with
+            // Lifting a ban takes effect in law immediately. A former
+            // caretaker needs functioning agencies, access to the territory
+            // and independent channels to make new rights effective.
+            var implementation = firstMandate ? CharterDraft.Implementation(country, g) : 1;
+            PoliticalAxes Change(PoliticalAxes a, double share) => a with
             {
-                Competition = target,
-                CivilLiberties = Move(a.CivilLiberties, target, .72),
-                ExecutiveChecks = Move(a.ExecutiveChecks, target, .75),
-                CivilianControl = junta ? 12 : vacant ? 4 : election ? Math.Max(55, a.CivilianControl) : 38
-            });
+                Competition = share == 1 ? target : Move(a.Competition, target, share),
+                CivilLiberties = Move(a.CivilLiberties, target, .72 * share),
+                ExecutiveChecks = Move(a.ExecutiveChecks, target, .75 * share),
+                CivilianControl = junta ? 12 : vacant ? 4 : !election ? 38 :
+                    Move(a.CivilianControl, Math.Max(55, a.CivilianControl), share)
+            };
+            Amend(a => Change(a, 1), firstMandate ? a => Change(a, implementation) : null);
+            // Restoration of a civil administration is not itself a
+            // multiparty election. A new democratic charter still needs
+            // a confirmed competitive mandate under the new law.
+            if (authority == Interim && g.Level == Closed) level = Closed;
+            else if (firstMandate) level = Restricted;
             g = g with
             {
                 Authority = authority,
                 Level = level,
-                Offset = target - Index(Axes),
+                Offset = firstMandate ? 0 : target - Index(Axes),
                 Since = date,
                 PriorYears = 0,
                 NewConstitution = true,
@@ -679,7 +698,7 @@ internal static partial class RegimeCalendar
                 }
             };
             if (election && level != Closed) LaunchElections();
-            Record(reason, "regime_transition");
+            Record(reason, "regime_transition", agreement);
         }
 
         private void LaunchElections()
@@ -942,15 +961,15 @@ internal static partial class RegimeCalendar
             Record("Revolutionary government formed", "revolution");
         }
 
-        private bool Quiet => input.Occupied < .1 && !input.Fighting &&
-            (!input.Rebellion || g.RivalControl < 35) && g.Protest < 50;
+        private bool SecureAccess => input.Occupied < .1 && !input.Fighting && !input.Divided &&
+            !input.Rebellion && g.RivalControl < 35;
+        private bool Quiet => SecureAccess && g.Protest < 50;
 
         private void LocalMandate()
         {
             // An appointed advisory council cannot ratify a settlement on
             // behalf of the electorate. A local convention still has to meet.
-            var calm = Quiet && g.RivalControl < 35;
-            g = g with { CalmMonths = calm ? g.CalmMonths + 1 : 0 };
+            g = g with { CalmMonths = Quiet ? g.CalmMonths + 1 : 0 };
             if (g.CalmMonths < 6 || g.Cooldown > 0 || institutions.Transition != null ||
                 country.Society is not { Administration: >= 25 } civil || CharterDraft.Delegates(country.Politics!) == 0)
                 return;
@@ -961,6 +980,25 @@ internal static partial class RegimeCalendar
             result = result with { Assembly = null };
         }
 
+        private void RebuildAdministration()
+        {
+            if (g.CalmMonths < 6 || g.Cooldown > 0 || g.StrikeMonths > 0 ||
+                country.Society is not { Administration: >= CivilSettlement.Capacity } civil) return;
+            for (var i = g.History.Length - 1; i >= 0; i--)
+            {
+                var prior = g.History[i];
+                if (prior.Date < g.Since || date.DayNumber - prior.Date.DayNumber >= 90) break;
+                if (prior.CouncilVote != null) return;
+            }
+            if (Draw("regional conference") >= .04 + .0015 * (civil.Administration + g.Organization)) return;
+            if (distribution.IsDefault) distribution = RegionalAuthority.Allocate(country, g, input, date);
+            var agreement = RegionalAuthority.Reassemble(country, g, distribution, Draw);
+            if (agreement == null) return;
+            if (agreement.Passed)
+                Replace(Interim, Restricted, "Central administration restored", false, agreement: agreement);
+            else Record("Regional councils withheld consent", "civil_authority", agreement);
+        }
+
         private void Transition()
         {
             var contested = input.Conflict is { TransferOn: not null, ResolvedOn: null, RestorationOn: null } &&
@@ -968,8 +1006,7 @@ internal static partial class RegimeCalendar
             // Deliberation does not require the streets to be empty. It does
             // require sustained access, an organized constituency and a
             // working administration. Armed conflict breaks that continuity.
-            var access = g.Authority == Interim && !contested && input.Occupied < .1 && !input.Fighting &&
-                !input.Divided && !input.Rebellion && g.RivalControl < 35 &&
+            var access = g.Authority == Interim && !contested && SecureAccess &&
                 (g.Protest < 50 || g.Organization >= 36) &&
                 (country.Society?.Administration ?? 50) >= CivilSettlement.Capacity;
             g = g with
@@ -979,8 +1016,7 @@ internal static partial class RegimeCalendar
             };
             if (g.Authority == Collapse)
             {
-                if (g.CalmMonths >= 6 && (country.Society?.Administration ?? 50) >= 25)
-                    Replace(Interim, Restricted, "Central administration restored", false);
+                RebuildAdministration();
                 return;
             }
             if (g.Authority == Occupation)
@@ -1099,7 +1135,7 @@ internal static partial class RegimeCalendar
             g = g with { Form = rules.Form, System = rules.System, Charter = rules };
             Replace(religious ? "Theocracy" : rules.Crown != null ? "Constitutional monarchy" : Civil,
                 religious ? Closed : g.Level == Liberal ? Liberal : democratic ? Electoral : Restricted,
-                "Constitution adopted", false);
+                "Constitution adopted", false, firstMandate: democratic && !g.Democracy);
             g = g with { Exile = null, ExileHost = null, FormerLevel = null, FormerAuthority = null, LastConvention = date };
             Record(referendum ? "Constitutional referendum passed" : "Constituent assembly ratified charter",
                 "constitutional_change");

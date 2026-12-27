@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { t } from './observer/locale'
+import { percentLabel } from './format'
 import type { PoliticalReport } from './api'
 
 const props = defineProps<{ history: NonNullable<PoliticalReport['order']>['history'] }>()
@@ -32,6 +33,10 @@ const events = computed(() => {
         <li v-for="change in events.slice(0, limit)" :key="change.date + change.index">
           <time :datetime="change.date">{{ t(change.date) }}</time>
           <div>{{ t(change.reason) }}</div>
+          <div v-if="change.councilVote && change.councilVote.eligible > 0" class="council-vote">
+            <span>{{ t('Regions supporting the agreement') }} {{ change.councilVote.approving }}/{{ change.councilVote.regions }}</span>
+            <span>{{ t('Electorate represented by those councils') }} {{ percentLabel(change.councilVote.represented / change.councilVote.eligible) }}</span>
+          </div>
           <small>
             <span :class="{changed: change.formChange}">{{ t(change.form) }}</span>
             · <span :class="{changed: change.levelChange}">{{ t(change.level) }}</span>
@@ -51,5 +56,6 @@ ol { list-style: none; padding: 0; margin: .55rem 0 0 .4rem; }
 li { border-inline-start: 1px solid var(--line); padding: 0 .75rem 1rem; position: relative; overflow-wrap: anywhere; }
 li::before { content: ''; position: absolute; background: var(--mint); width: 7px; height: 7px; border-radius: 50%; left: -4px; top: .36rem; }
 time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .77rem; }
+.council-vote { display: grid; gap: .15rem; margin-block: .3rem; font-size: .82rem; font-variant-numeric: tabular-nums; }
 .changed { color: var(--gold); font-weight: 650; }
 </style>

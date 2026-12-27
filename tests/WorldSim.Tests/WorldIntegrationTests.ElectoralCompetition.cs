@@ -16,7 +16,11 @@ public sealed partial class WorldIntegrationTests
         var def = PoliticalOpening.Prepare(Scenario.Countries.Single(d => d.Id == id), Scenario.Start);
         var g = c.Institutions!.Government! with
         {
-            Level = Closed, Since = Scenario.Start, Candidate = null, CandidateMonths = 0, Offset = -100
+            Level = Closed,
+            Since = Scenario.Start,
+            Candidate = null,
+            CandidateMonths = 0,
+            Offset = -100
         };
         var vote = ElectionCalendar.Advance(c, def, c.NextElection, seed: Scenario.EventSeed);
         if (vote.ExecutiveCycle?.Runoff is { } runoff)

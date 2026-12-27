@@ -226,7 +226,7 @@ internal sealed partial class PoliticalMonth
                 if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
                     admitted = p == lead;
                 if (order.SuppressedParty == p.Id ||
-                    order.Charter?.Procedure.GuardianReview == true && order.Vetting?.Bars(p.Id, date) == true)
+                    order.Vetting is { } review && order.Charter?.Procedure.GuardianReview == true && review.Bars(p.Id, date))
                     admitted = false;
             }
             list[i] = p with

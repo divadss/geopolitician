@@ -233,6 +233,43 @@ test('shows restricted legislative voting rules in Czech on a phone', async ({ r
   }
 })
 
+test('shows local council votes and their share of the electorate in the Czech timeline', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-03-01')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const order = snapshot.countries?.find(c => c.id === 'SOM')?.politics?.order
+    if (order) {
+      const current = { date: snapshot.date, level: order.level, form: order.form, authority: order.authority }
+      order.history = [
+        { ...current, reason: 'Regional councils withheld consent',
+          councilVote: { regions: 3, approving: 2, eligible: 1000, represented: 340 } },
+        { ...current, reason: 'Central administration restored', authority: 'Provisional government',
+          councilVote: { regions: 3, approving: 2, eligible: 1000, represented: 660 } },
+      ]
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('SOM')
+  await page.locator('.territory-navigation').getByRole('button', { name: 'Politika', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Politický život' })
+  await panel.locator('summary').filter({ hasText: 'Vývoj ústavy a režimu' }).click()
+  const votes = panel.locator('.council-vote')
+  await expect(votes).toHaveCount(2)
+  await expect(votes.first()).toContainText('Regiony pro dohodu 2/3')
+  await expect(votes.first()).toContainText(/Podíl voličů zastoupených těmito radami 66\s*%/)
+  await expect(votes.last()).toContainText(/34\s*%/)
+  await expect.poll(() => votes.first().evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  await panel.getByLabel('Jen změny státní formy, práv nebo držitele moci').check()
+  await expect(votes).toHaveCount(1)
+  await expect(votes.first()).toContainText(/66\s*%/)
+})
+
 test('explains the provisional government before regular elections resume', async ({ request, page }) => {
   test.setTimeout(120_000)
   const world = '/api/v1/worlds/world-2000'

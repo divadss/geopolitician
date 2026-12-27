@@ -27,7 +27,11 @@ public sealed record CharterDecision(DateOnly Date, StateStructure Previous, Sta
 {
     public string? Objection { get; init; }
 }
-public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority);
+public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CouncilAgreement? CouncilVote { get; init; }
+}
 public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level, string Form, string System,
     string Authority, double Offset, double ArmyLoyalty, double OfficerAmbition, double Resilience)
 {

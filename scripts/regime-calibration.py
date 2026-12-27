@@ -9,6 +9,7 @@ import csv
 import io
 import json
 from datetime import date
+from math import isfinite
 from statistics import median
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -390,6 +391,62 @@ def comparison_panels(prior, observed, audits, reference):
                      for code in panel}
 
 
+class Agreement(NamedTuple):
+    observations: int
+    exact: float
+    absolute: float
+    ranked: float
+    democratic: float
+
+
+def agreement(reference, runs, first=2001, last=2025):
+    """Equal country-years, equal seeds. Compare categories only after the opening December."""
+    n = len(runs)
+    if not reference or not n or not 2001 <= first <= last <= 2025 or any(run.keys() != reference.keys() for run in runs):
+        raise ValueError("Incomplete regime panel or invalid comparison years")
+    exact = distance = ranked = democratic = 0
+    for code in sorted(reference):
+        truth = reference[code]
+        sample = [run[code] for run in runs]
+        for year in range(first, last + 1):
+            actual = truth.get(year)
+            counts = [0] * len(LEVELS)
+            if type(actual) is not int or actual not in range(len(LEVELS)):
+                raise ValueError(f"Missing historical category for {code} in {year}")
+            for series in sample:
+                level = series.get(year)
+                if type(level) is not int or level not in range(len(LEVELS)):
+                    raise ValueError(f"Missing simulated category for {code} in {year}")
+                counts[level] += 1
+                distance += abs(level - actual)
+            exact += counts[actual]
+            # Squared cumulative probability errors across the three boundaries.
+            # The middle boundary separates democracies from autocracies.
+            cumulative = 0
+            for cut in range(len(LEVELS) - 1):
+                cumulative += counts[cut]
+                error = (cumulative - n * (actual <= cut)) ** 2
+                ranked += error
+                if cut == 1:
+                    democratic += error
+    size = len(reference) * (last - first + 1)
+    return Agreement(size, exact / (size * n), distance / (size * n),
+                     ranked / (size * n * n * (len(LEVELS) - 1)), democratic / (size * n * n))
+
+
+def show_agreement(panels):
+    reference = panels["reference"]
+    runs = {label: series for label, series in panels.items() if label != "reference"}
+    frozen = {code: dict.fromkeys(range(2001, 2026), series[2000]) for code, series in reference.items()}
+    print("agreement sample years seeds observations meanExactShare meanDistance rankedProbabilityScore democracyBrier")
+    for start, end in ((2001, 2025), (2001, 2005), (2006, 2015), (2016, 2025)):
+        for label, rows in [("fixed2000", [frozen]), *((k, [v]) for k, v in runs.items()),
+                            ("pooled", list(runs.values()))]:
+            result = agreement(reference, rows, start, end)
+            print("agreement", label, f"{start}-{end}", len(rows), result.observations,
+                  *(round(value, 6) for value in result[1:]))
+
+
 def show_turnover(label, levels):
     if label == "reference":
         print("sample from age years closed restricted electoral liberal changesPer100CountryYears")
@@ -521,6 +578,25 @@ def certification_metrics(record, expected, unit, prefix, where):
     return values
 
 
+def founding_metrics(record, approved, where):
+    names = ("noSettlement", "continuing", "openings", "immediate", "confirmed",
+             "contested", "interrupted", "pending")
+    days = record["untilConfirmed"]
+    quantiles = [days[key] for key in ("p10", "median", "p90")]
+    if (any(type(record[k]) is not int or record[k] < 0 for k in names)
+            or record["noSettlement"] + record["continuing"] + record["openings"] != approved
+            or record["confirmed"] + record["interrupted"] + record["pending"] != record["openings"]
+            or record["immediate"] > record["openings"] or record["contested"] > record["confirmed"]
+            or type(days["n"]) is not int or days["n"] != record["confirmed"]
+            or not days["n"] and any(q is not None for q in quantiles)
+            or days["n"] and (any(type(q) not in (int, float) or not isfinite(q) or q < 0 for q in quantiles)
+                              or quantiles != sorted(quantiles))):
+        raise ValueError(f"Inconsistent founding mandates for {where}")
+    values = {f"founding.{k}": record[k] for k in names}
+    values.update({f"founding.days.{k}": days[k] for k in ("p10", "median", "p90")})
+    return values
+
+
 def institution_metrics(row):
     """Check stock/flow identities before comparing institutional diagnostics."""
     report = row.get("institutions")
@@ -552,6 +628,8 @@ def institution_metrics(row):
         raise ValueError(f"Inconsistent government count for {where}")
 
     values = {"end": row["year"]}
+    if "founding" in report:
+        values.update(founding_metrics(report["founding"], elections["charterApproved"], where))
     if "participation" in report:
         values.update(participation_metrics(report["participation"], months, after, elections, where))
     for key in ("total", "democracy", "suspended", "cohabitation", "monarchy", "regency", "committee",
@@ -629,11 +707,12 @@ def main():
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
     parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
     parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
+    parser.add_argument("--agreement", action="store_true", help="Compare December panels with history and a fixed 2000 reference")
     parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
     parser.add_argument("--through", type=int, help="Common last year of the institutional summary (2025 or later)")
     args = parser.parse_args()
-    if (args.institutions or args.through is not None) and not args.audits:
-        parser.error("--institutions and --through require at least one regime-audit file")
+    if (args.institutions or args.agreement or args.through is not None) and not args.audits:
+        parser.error("--agreement, --institutions and --through require at least one regime-audit file")
     prior, observed = defaultdict(dict), defaultdict(dict)
     with args.csv.open(encoding="utf-8-sig", newline="") as stream:
         for record in csv.DictReader(stream):
@@ -658,12 +737,17 @@ def main():
         summarize(args.audits, reference, attempts, args.through)
     if args.institutions:
         show_institutions(args.audits, len(reference.splitlines()) - 1, args.through)
-    if args.turnover or args.by_country:
+    if args.turnover or args.by_country or args.agreement:
+        panels = {}
         for label, levels in comparison_panels(prior, observed, args.audits, reference):
+            if args.agreement:
+                panels[label] = levels
             if args.turnover:
                 show_turnover(label, levels)
             if args.by_country:
                 show_countries(label, levels)
+        if args.agreement:
+            show_agreement(panels)
     if args.recurrence:
         panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
         show_recurrence(args.coups, prior, observed, args.audits, panel)

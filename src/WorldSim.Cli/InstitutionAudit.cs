@@ -8,6 +8,7 @@ internal sealed class InstitutionAudit
 {
     private readonly CabinetLedger ledger = new();
     private readonly CivilMandateAudit civil = new();
+    private readonly FoundingMandates founding = new();
     private readonly InterventionPanel panel = new();
     internal AuthorityPeriods Periods { get; } = new();
     private readonly Dictionary<string, int> ballots = new();
@@ -115,7 +116,7 @@ internal sealed class InstitutionAudit
             if (c.Institutions?.Government is not { } g || !c.Institutions.HasState) continue;
             previous.Add(c.Id);
             Periods.Observe(c.Id, g.Suspended ? g.Authority : null);
-            if (!g.Suspended && g.Level != RegimeState.Closed && c.Assembly is { Caretaker: true } outgoing)
+            if (g.PermitsElections(c) && c.Assembly is { Caretaker: true } outgoing)
             {
                 if (!caretakerSince.TryGetValue(c.Id, out var interim))
                     caretakerSince[c.Id] = interim = outgoing.OutgoingSince ?? outgoing.ConfidenceLostOn ?? world.Date;
@@ -131,8 +132,10 @@ internal sealed class InstitutionAudit
                 formed.Remove(c.Id);
             }
             Observe(c, g, world.Date);
+            founding.Observe(before, c, g, world.Date);
         }
         Periods.CloseMonth(previous);
+        founding.CloseMonth(previous);
         foreach (var id in caretakerSince.Keys.Where(id => !previous.Contains(id)).ToArray()) caretakerSince.Remove(id);
         foreach (var id in formed.Keys.Where(id => !previous.Contains(id)).ToArray())
         {
@@ -239,7 +242,7 @@ internal sealed class InstitutionAudit
         if (c.Assembly?.Caretaker == true) Increment(exposures, "caretaker");
     }
 
-    private static object Distribution(IEnumerable<double> observations)
+    internal static object Distribution(IEnumerable<double> observations)
     {
         var series = observations.Order().ToArray();
         double? Quantile(double fraction)
@@ -282,6 +285,7 @@ internal sealed class InstitutionAudit
             },
             afterThreeYears = postRevolution,
             participation = civil.Report(),
+            founding = founding.Report(),
             pending = revolutions.Count,
             regimes = governments.CountBy(g => g.Level).ToDictionary(),
             forms = governments.CountBy(g => g.Form).ToDictionary(),

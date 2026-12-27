@@ -23,15 +23,25 @@ public sealed partial class WorldIntegrationTests
         var settlement = new ElectionSettlement(4, 5, 2, new("Largest remainder", 120));
         var order = g with
         {
-            Since = on.AddYears(-2), Level = Restricted, Offset = -100, Cooldown = 12,
-            Candidate = Closed, CandidateMonths = 3, Authority = Restricted, PartyTerms = 1,
-            NewConstitution = true, Elections = settlement, System = Presidential,
+            Since = on.AddYears(-2),
+            Level = Restricted,
+            Offset = -100,
+            Cooldown = 12,
+            Candidate = Closed,
+            CandidateMonths = 3,
+            Authority = Restricted,
+            PartyTerms = 1,
+            NewConstitution = true,
+            Elections = settlement,
+            System = Presidential,
             Charter = new(ExecutiveModel.Presidential, HeadSelection.Popular, 65),
             Presidency = new(leader, presidential.AddYears(-5), presidential, 1)
         };
         var state = WithOrder(c, order) with
         {
-            ExecutiveCycle = null, NextElection = due, ElectionCycle = new(due.AddYears(-4), 4)
+            ExecutiveCycle = null,
+            NextElection = due,
+            ElectionCycle = new(due.AddYears(-4), 4)
         };
         var after = ReviewOrder(state, new());
         var lowered = after.Institutions!.Government!;
@@ -76,13 +86,19 @@ public sealed partial class WorldIntegrationTests
         var law = new ElectionSettlement(4, 5, 2, new("Largest remainder", 120));
         var order = c.Institutions!.Government! with
         {
-            Level = Closed, Authority = "Personalist rule", NewConstitution = true,
-            System = Presidential, PartyTerms = 1, Elections = law
+            Level = Closed,
+            Authority = "Personalist rule",
+            NewConstitution = true,
+            System = Presidential,
+            PartyTerms = 1,
+            Elections = law
         };
         var last = c.Assembly!.Election;
         var legacy = WithOrder(c, order) with
         {
-            NextElection = DateOnly.MaxValue, ElectionCycle = null, ExecutiveCycle = null,
+            NextElection = DateOnly.MaxValue,
+            ElectionCycle = null,
+            ExecutiveCycle = null,
             Politics = c.Politics! with { System = new("Internal appointment", 0, 0, false) }
         };
         var snapshot = JsonSerializer.Deserialize<CountryState>(JsonSerializer.Serialize(legacy))!;
