@@ -43,8 +43,10 @@ internal static class PoliticalOpening
             ExecutiveElectionLaw = executive == null ? null : Presidency(executive, start),
             CompetitiveElections = country.CompetitiveElections is { } candidates ? new(
                 Opening(candidates.Legislature), Opening(candidates.Presidency)) : null,
-            Leadership = country.Leadership is { Appointments: not null } office
-                ? office with { Appointments = null } : country.Leadership,
+            // The archival name pool is finite. Reusing an identity can
+            // reinstate a deceased holder or consume a successor's term.
+            Leadership = country.Leadership is { } office && (office.Appointments != null || office.FictionalNames.Count != 0)
+                ? office with { Appointments = null, FictionalNames = [] } : country.Leadership,
             ParliamentaryProfile = country.ParliamentaryProfile is { Successions: not null } parliament
                 ? parliament with { Successions = null } : country.ParliamentaryProfile
         };

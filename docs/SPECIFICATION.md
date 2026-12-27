@@ -2032,7 +2032,7 @@ The simulation applies executive amendments from their effective dates, preserve
 
 ### 2026-12-07 · Electoral autocracies, leaders and global infrastructure
 
-Added legislative calendars for all 57 opening electoral autocracies and separate presidential elections in Russia, Belarus, Iran and Ukraine. Added opening leadership to all 195 countries and persistent country-specific fictional successors when a named candidate is unavailable. Expanded the atlas to 500 airports, 500 ports, 500 rail sites and 96 canals with historical input records. Energy and transport layers are available in a single map disclosure. Infrastructure markers appear at regional zoom and preserve the map view at world scale. The observer displays site names, locations and available call counts. Saved games keep their established run and archive.
+Added legislative calendars for all 57 opening electoral autocracies and separate presidential elections in Russia, Belarus, Iran and Ukraine. Added opening leadership profiles. The autonomous world now uses internal identifiers for later appointments and displays only political affiliations. Expanded the atlas to 500 airports, 500 ports, 500 rail sites and 96 canals with historical input records. Energy and transport layers are available in a single map disclosure. Infrastructure markers appear at regional zoom and preserve the map view at world scale. The observer displays site names, locations and available call counts. Saved games keep their established run and archive.
 
 
 ### 2026-12-08 · Lower-house seats and cabinet formation

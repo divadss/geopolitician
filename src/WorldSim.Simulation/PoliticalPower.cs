@@ -268,12 +268,13 @@ internal sealed partial class PoliticalMonth
             if (contest != null) contest = contest with { Winner = winner };
             var nominee = wings.Where(w => w.Rank >= 2 && w.Candidate != leader.Name)
                 .MaxBy(w => w.Share + .25 * w.Loyalty + (w.Patron == winner ? 12 : 0));
-            var family = regime == "Dynastic personalism" && winner == pillar ? country.Access?.Family : null;
-            var heir = family == null ? null : country.Leadership?.FictionalNames
-                .Where(n => n.StartsWith(family + " ", StringComparison.Ordinal) && n != leader.Name)
-                .MaxBy(n => Draw("succession " + n));
-            var incoming = Person(winner, heir ?? (regime == "Single-party state" ? nominee?.Candidate : null), leader.Name);
-            stability = Score(stability - cult * (heir == null ? 16 : 7));
+            // A committee has its own investiture vote. Outside a committee
+            // the ruling family needs the continued backing of its patronage
+            // network. The spelling of a nominee's name carries no authority.
+            var heir = regime == "Dynastic personalism" && winner == pillar && government?.Suspended != true &&
+                ExecutiveCommittee.SupportsRelative((incumbent.Loyalty + patronage) / 2);
+            var incoming = Person(winner, regime == "Single-party state" ? nominee?.Candidate : null, leader.Name);
+            stability = Score(stability - cult * (heir ? 7 : 16));
             Record("Succession", winner, true);
             leader = incoming;
             if (winner != pillar)

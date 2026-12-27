@@ -181,7 +181,7 @@ internal static partial class RegimeCalendar
             var handover = emergency || vacated || mustRetire || removed;
             if (handover)
             {
-                var relative = dynasty && !palace && committee.FamilySupport >= 43;
+                var relative = dynasty && !palace && ExecutiveCommittee.SupportsRelative(committee.FamilySupport);
                 var mandate = .43 * party.Cohesion + .28 * balance.Loyalty + .19 * g.SecurityLoyalty +
                     .10 * (relative ? committee.FamilySupport : 56) + 7 * committee.Vacancy -
                     (emergency && !vacated ? 10 : 0);

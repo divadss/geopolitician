@@ -124,7 +124,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private double Experience(string role) => 20 + 60 * Draw(role + "experience");
 
     private Politician Person(string role, string? holder = null, string? outgoing = null) =>
-        new(holder ?? country.Leadership?.NameFor(date, role, outgoing) ?? role, 37 + (int)(Draw(role) * 29),
+        new(holder ?? country.Leadership?.NameFor(date, role, outgoing) ?? LeadershipProfile.OfficeKey(date, role, outgoing),
+            37 + (int)(Draw(role) * 29),
             72 + 28 * Draw(role + "health"), Experience(role), 25 + 70 * Draw(role + "ambition"),
             30 + 50 * Draw(role + "appeal"));
 
