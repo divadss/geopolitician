@@ -687,9 +687,16 @@ test('the live countdown does not update country options on every tick', async (
   await page.route(/\/worlds\/world-2000\?/, async route => {
     const url = new URL(route.request().url())
     url.searchParams.delete('since')
+    url.searchParams.delete('fromView')
     const result = await route.fetch({ url: url.href })
     const world = await result.json()
-    await route.fulfill({ response: result, json: { ...world, speed: 1, paused: false, dayProgress: 0 } })
+    // readView takes the live clock from the header even on a full response.
+    // A real clock near midnight would hit 100% while the bar is hidden.
+    await route.fulfill({
+      response: result,
+      headers: { ...result.headers(), 'x-clock': '0,1' },
+      json: { ...world, speed: 1, paused: false, dayProgress: 0 },
+    })
   })
   await page.goto('/')
   const progress = page.locator('.clock-secondary progress')
@@ -712,6 +719,7 @@ test('the live countdown does not update country options on every tick', async (
   await page.waitForTimeout(800)
   expect(await page.evaluate(() => window.ticks)).toBe(hidden)
   await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(progress).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.ticks)).toBeGreaterThan(hidden)
   await page.unrouteAll({ behavior: 'wait' })
 })
