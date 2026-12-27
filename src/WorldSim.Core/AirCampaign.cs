@@ -17,6 +17,9 @@ public sealed record AirContact(string War, string Enemy, StrikeTarget Target, s
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SeaPosition? Position { get; init; }
+    // Ships use their destination as a display region throughout the voyage.
+    // They enter its airspace only when the current leg actually reaches it.
+    [JsonIgnore] public bool Underway => Position is { Progress: < 1 };
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FreightLeg? Shipment { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

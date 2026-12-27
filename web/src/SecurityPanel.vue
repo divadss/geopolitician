@@ -11,6 +11,7 @@ import { InlineIntervention, type InlineStatistic, type InterventionContext } fr
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
+import IncidentHistory from './IncidentHistory.vue'
 import CarrierAircraft from './CarrierAircraft.vue'
 import type { Journey, BattleTimelineEntry, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
@@ -188,7 +189,6 @@ const noNavy = computed(() => {
   return plan?.personnel === 0 && surfaceFleet.value === 0 && submarines.value === 0 && !inventory?.aircraftCarriers &&
     !profile.value?.defense?.navy?.fleets.length && (profile.value?.navalInventory.length ?? 0) <= 1
 })
-const interceptorLabels = { AirDefense: 'Air defense', Fighters: 'Fighters', MissileDefense: 'Missile defense' } as const
 const battle = shallowRef<BattleDetail>()
 const history = shallowRef<BattleTimelineEntry[]>([])
 const replayDate = ref('')
@@ -262,7 +262,7 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
     const options = { signal: controller.signal }
     try {
       if (props.mode !== 'battle') {
-        profile.value = await request<SecurityProfile>(path('/security', { territory: props.territoryId }), options)
+        profile.value = await request<SecurityProfile>(path('/security', { territory: props.territoryId, view: props.mode }), options)
         return
       }
       const base = '/battles/' + encodeURIComponent(props.battleId)
@@ -861,31 +861,9 @@ async function loadDay(date: string, continuous = false) {
           </li>
         </ul>
       </template>
-      <template v-if="profile.strategicHistory.length">
-        <h3>Strategic incidents</h3>
-        <ul>
-          <li v-for="item in profile.strategicHistory" :key="item.id">
-            {{ item.on }} · {{ item.navalMissile ? (item.missileFlight?.intercepted ? 'Naval missile intercepted' : 'Conventional naval strike') :
-              item.missileFlight?.intercepted ? 'Intercontinental missile intercepted' :
-              item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
-            {{ localCountry(item.country) }} · {{ localPlace(item.region) }}
-            <template v-if="item.airRaid">
-              · {{ item.airRaid.intercepted }} of {{ item.airRaid.committed }} aircraft {{ item.airRaid.engagements ? 'shot down' : 'intercepted' }}
-              · {{ item.airRaid.reached }} reached the region
-            </template>
-            <template v-if="!item.navalMissile && item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
-            <details v-if="(item.airRaid?.engagements ?? item.missileFlight?.engagements)?.length">
-              <summary>Interception results</summary>
-              <ul>
-                <li v-for="(row, index) in item.airRaid?.engagements ?? item.missileFlight?.engagements" :key="index">
-                  {{ localPlace(row.region) }} · {{ interceptorLabels[row.source] }} · Tech power {{ row.defenseTechPower }} / {{ row.targetTechPower }}
-                  · {{ percent.format(row.chance) }} chance per attempt · {{ row.shotDown }} of {{ row.attempts }} shot down
-                </li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </template>
+      <IncidentHistory v-if="profile.strategicHistory.length"
+        :url="path('/security', { territory: territoryId, view: 'incidents' })"
+        :items="profile.strategicHistory" :more="profile.hasOlderIncidents" :date="currentDate" />
       <template v-if="profile.civilianImpacts.length">
         <h3>Civilian disruption</h3>
         <dl>

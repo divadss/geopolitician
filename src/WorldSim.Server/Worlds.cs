@@ -289,12 +289,14 @@ internal static class WorldViews
         if (world.Security is not { } security) return [];
         bool Recent(DateOnly day) => world.Date.DayNumber - day.DayNumber is >= 0 and < 3;
         var results = new HashSet<ImpactMarker>();
-        foreach (var record in security.StrategicHistory ?? [])
+        var history = security.StrategicHistory ?? [];
+        for (var i = history.Length - 1; i >= 0; i--)
         {
+            var record = history[i];
             var incident = record.Incident;
-            if (!Recent(incident.On) || record.AirRaid is { Reached: <= 0 } || record.MissileFlight is { Reached: <= 0 }) continue;
-            results.Add(new(incident.RegionId, incident.On, incident.Kind == StrategicIncidentKind.NuclearUse ? "nuclear" :
-                incident.Flight != null ? "missile" : "air"));
+            if (world.Date.DayNumber - incident.On.DayNumber >= 3) break;
+            if (Recent(incident.On) && IncidentTimeline.ImpactKind(record) is { } kind)
+                results.Add(new(incident.RegionId, incident.On, kind));
         }
         // Bulletins retain the reporting scope and survive monthly settlement.
         // National reports would otherwise appear once per regional ledger.

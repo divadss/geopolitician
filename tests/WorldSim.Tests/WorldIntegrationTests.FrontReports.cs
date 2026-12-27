@@ -12,6 +12,52 @@ public sealed partial class WorldIntegrationTests
         new(4000, 2500, .68, .87, .8, .8, .2, .5, 0, 0, .5, .5, 0, 0, 0, 0, 2, 50, .5, 0, 0, 0, 0, 0, 0);
 
     [Fact]
+    public void OffshoreAttacksStayWithTheParticipantsAndMissesDoNotMarkThePort()
+    {
+        var day = new DateOnly(2000, 1, 4);
+        var contact = new AirContact("war", "fleet", StrikeTarget.Convoy, "port", null, day, 1, "wing")
+        { Position = new("origin", "port", .25) };
+        var mission = new MissionReport(contact, StrikePlatform.Fighter, "base", 0, false, false, 1, 1);
+        var incident = new StrategicIncident("raid", day, "war", "wing", "port", StrategicIncidentKind.Bombardment);
+        var raid = new StrategicIncidentRecord(incident, incident.Id, new(3, 1, 50)) { Mission = mission };
+        var port = new HashSet<string> { "port" };
+        Assert.Null(IncidentTimeline.ImpactKind(raid));
+        Assert.True(IncidentTimeline.Concerns(raid, "fleet", new HashSet<string>()));
+        Assert.True(IncidentTimeline.Concerns(raid, "wing", new HashSet<string>()));
+        Assert.False(IncidentTimeline.Concerns(raid, "port", null));
+        Assert.False(IncidentTimeline.Concerns(raid, "host", port));
+        var arrived = mission with { Contact = contact with { Position = new("origin", "port", 1) } };
+        var missed = raid with { Mission = arrived with { Hits = 0 } };
+        Assert.True(IncidentTimeline.Concerns(missed, "host", port));
+        Assert.True(IncidentTimeline.Concerns(missed, "port", null));
+        Assert.Null(IncidentTimeline.ImpactKind(missed));
+        Assert.Equal("air", IncidentTimeline.ImpactKind(raid with { Mission = arrived }));
+        var intercepted = new AirRaidOutcome(1, 1, 50, [new("route", InterceptionSource.MissileDefense, 70, 50, .5, 1, 1)]);
+        var missile = new StrategicIncidentRecord(incident, "missile", MissileFlight: intercepted);
+        Assert.True(IncidentTimeline.Concerns(missile, "route", null));
+        Assert.Null(IncidentTimeline.ImpactKind(missile));
+    }
+
+    [Fact]
+    public void IncidentPagesKeepSameDayRaidsDistinctAcrossAppendsAndArchivedViews()
+    {
+        var date = new DateOnly(2000, 1, 4);
+        StrategicIncidentRecord Raid(int id) => new(new($"raid-{id}", id > 30 ? date.AddDays(1) : date,
+            "war", "wing", id % 4 == 0 ? "other" : "port", StrategicIncidentKind.Bombardment), $"event-{id}");
+        var records = Enumerable.Range(1, 32).Select(Raid).ToImmutableArray();
+        var page = IncidentTimeline.Page(records, date, "port", null, limit: 6);
+        Assert.True(page.HasOlder);
+        Assert.Equal(6, page.Items.Length);
+        Assert.Equal("raid-30", page.Items[0].Incident.Id);
+        var earlier = IncidentTimeline.Page(records.Add(Raid(33)), date.AddDays(1), "port", null, page.Items[^1].Incident.Id);
+        Assert.False(earlier.HasOlder);
+        var all = records.Take(30).Where(r => r.Incident.RegionId == "port").Reverse();
+        Assert.Equal(all, page.Items.Concat(earlier.Items));
+        Assert.Empty(IncidentTimeline.Page(records, date.AddDays(-1), "port", null).Items);
+        Assert.Empty(IncidentTimeline.Page(records, date, "port", null, "absent").Items);
+    }
+
+    [Fact]
     public void FrontCensusRequiresOpposingTroopsAndActualContactOnTheViewedDay()
     {
         var date = new DateOnly(2000, 6, 30);

@@ -8,10 +8,6 @@ internal sealed partial class AirCampaignCalendar
     internal static bool Maritime(StrikeTarget target) =>
         target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy;
 
-    // Ships use their destination as a display region throughout the voyage.
-    // They enter its airspace only when the current leg actually reaches it.
-    internal static bool Underway(AirContact contact) => contact.Position is { Progress: < 1 };
-
     private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals = ScenarioIndex.For(scenario).Terminals;
 
     internal double DistanceTo(string site, AirContact task) => task.Position is { } position ?
@@ -72,11 +68,11 @@ internal sealed partial class AirCampaignCalendar
         }
 
         internal bool UnderCeasefire(AirContact contact) => ceasefires != null &&
-            !Underway(contact) && ceasefires.Contains(contact.Region);
+            !contact.Underway && ceasefires.Contains(contact.Region);
 
-        internal int FrontRegion(AirContact contact) => Underway(contact) ? 0 : Regions.GetValueOrDefault(contact.Region);
+        internal int FrontRegion(AirContact contact) => contact.Underway ? 0 : Regions.GetValueOrDefault(contact.Region);
 
-        internal FieldFront? Line(AirContact contact) => Underway(contact) ? null : lines.GetValueOrDefault(contact.Region);
+        internal FieldFront? Line(AirContact contact) => contact.Underway ? null : lines.GetValueOrDefault(contact.Region);
     }
 
     private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
