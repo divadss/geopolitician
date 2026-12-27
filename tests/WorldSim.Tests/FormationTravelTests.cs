@@ -389,8 +389,9 @@ public sealed class FormationTravelTests
     [InlineData(8, 1, 0, .25)]
     [InlineData(8, 0, .5, .25)]
     [InlineData(8, 2, 0, 0)]
+    [InlineData(8, 0, 0, .325, 1)]
     public void WarshipsShareBerthTimeWithoutEmbarkingTheirOwnCrewAsPassengers(
-        int passengers, int alreadyLoaded, double damage, double expected)
+        int passengers, int alreadyLoaded, double damage, double expected, double interdiction = 0)
     {
         var world = new WorldEngine(_scenario).Create();
         var date = world.Date;
@@ -402,7 +403,14 @@ public sealed class FormationTravelTests
             GlobalCalibration = true,
             CivilTransport = _scenario.CivilTransport! with { Terminals = [origin, destination] }
         };
-        var defender = world.Security!.Defense[0] with { Disruptions = [new(origin.RegionId, date, damage, 0)] };
+        var defender = world.Security!.Defense[0] with
+        {
+            Disruptions = [new(origin.RegionId, date, damage, 0)],
+            Approaches = new MaritimePressure(date, 0, interdiction)
+            {
+                Ports = [new(origin.Id, origin.RegionId, 0, interdiction, 0, 0, 0, 0)]
+            }
+        };
         var day = new MovementDay(scenario, world.Security with { Defense = [defender] },
             world.Countries.ToDictionary(c => c.Id), date, null, null);
         var travel = new FormationTravel(scenario, new(scenario, new FormationNetwork(
