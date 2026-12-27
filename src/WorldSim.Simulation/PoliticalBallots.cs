@@ -74,8 +74,14 @@ internal static partial class PoliticalBallots
     }
 
     internal static (System.Collections.Frozen.FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
-        CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial)
+        CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial) =>
+        Count(definition, chamber, life, poll, partial, 0, out _);
+
+    internal static (FrozenDictionary<string, int>, IReadOnlyList<RegionalBallot>) Count(
+        CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial,
+        long residentsAbroad, out NonresidentTally? external)
     {
+        external = null;
         var system = life.System;
         if (system.Method is "Internal appointment" or "Non-competitive selection")
             return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
@@ -94,6 +100,10 @@ internal static partial class PoliticalBallots
             life.Power.CharterAdopted == null)
         {
             var regions = life.Regions;
+            if (map.Nonresident is { } nonresident && nonresident.Applies(system, regions, size,
+                chamber.Election == definition.Assembly?.Opening.Date))
+                return NonresidentVoting.Count(definition, nonresident, poll, NonresidentVoting.Ballots(life),
+                    system.Threshold, RegionalLists.Partners(life), residentsAbroad, out external);
             if (map.Mixed is { } mixed && mixed.Applies(system, regions, size))
                 return MixedMemberVoting.Count(life, poll, mixed);
             if (map.Adjustment is { } proportional && proportional.Applies(system, regions, size))

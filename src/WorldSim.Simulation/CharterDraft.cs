@@ -171,17 +171,25 @@ internal static class CharterDraft
         };
     }
 
+    // A provisional conference has no mandate to decide the size of
+    // the next legislature. Both draw separately on the current electorate.
+    internal static int Delegates(PoliticalLife life)
+    {
+        var electorate = life.Regions.Sum(r => (double)r.Eligible);
+        if (electorate <= 0) return 0;
+        return (int)Math.Min(electorate, Math.Clamp(Math.Round(Math.Cbrt(electorate)), 15, 750));
+    }
+
     internal static ElectionSettlement Elections(CountryState country, ConstitutionalRules charter,
         PoliticalAxes axes, Func<string, double> draw)
     {
         var life = country.Politics!;
-        var electorate = life.Regions.Sum(r => (double)r.Eligible);
         // When a former commission comprised just a few appointees, use the
         // cube root rule for the first popular chamber instead of copying it.
-        var oldSize = country.Assembly?.Seats.Values.Sum() ?? 0;
+        var oldSize = country.Assembly?.OrdinarySize(null) ?? 0;
         var representative = country.Assembly?.Constituent != true && oldSize >= 10 && life.System.Method is not ("Internal appointment" or
             "Non-competitive selection" or "Appointed commission");
-        var size = representative ? oldSize : (int)Math.Clamp(Math.Round(Math.Cbrt(electorate)), 15, 750);
+        var size = representative ? oldSize : Math.Max(1, Delegates(life));
         var leading = life.Parties.Length == 0 ? 0 : life.Parties.Max(p => p.Support);
         var coalition = life.Parties.Count(p => p.Support >= 8);
         var concentration = .63 * leading + .37 * (100 - axes.ExecutiveChecks);

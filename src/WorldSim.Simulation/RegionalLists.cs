@@ -57,14 +57,7 @@ internal static class RegionalLists
     {
         var result = new Dictionary<string, int>(StringComparer.Ordinal);
         var ballots = new List<RegionalBallot>(life.Regions.Length);
-        // Resolve reciprocal pacts once for the whole election. The partner
-        // must still win votes in the same constituency.
-        var parties = life.Parties.Where(p => p.Admitted).ToDictionary(p => p.Id, StringComparer.Ordinal);
-        var partners = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (id, p) in parties)
-            if (p.Organization?.ListPartner is { } partner && string.CompareOrdinal(partner, id) < 0 &&
-                parties.GetValueOrDefault(partner)?.Organization?.ListPartner == id)
-                partners[id] = partner;
+        var partners = Partners(life);
         foreach (var region in life.Regions)
         {
             var turnout = (long)Math.Round(region.Eligible * region.Turnout / 100);
@@ -76,6 +69,19 @@ internal static class RegionalLists
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, won.ToFrozenDictionary()));
         }
         return (result.ToFrozenDictionary(), ballots);
+    }
+
+    internal static Dictionary<string, string> Partners(PoliticalLife life)
+    {
+        // Resolve reciprocal pacts once for the whole election. The partner
+        // must still win votes in the same constituency.
+        var parties = life.Parties.Where(p => p.Admitted).ToDictionary(p => p.Id, StringComparer.Ordinal);
+        var partners = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (id, p) in parties)
+            if (p.Organization?.ListPartner is { } partner && string.CompareOrdinal(partner, id) < 0 &&
+                parties.GetValueOrDefault(partner)?.Organization?.ListPartner == id)
+                partners[id] = partner;
+        return partners;
     }
 
     internal static Dictionary<string, int> Allocate(Dictionary<string, long> votes, int size,

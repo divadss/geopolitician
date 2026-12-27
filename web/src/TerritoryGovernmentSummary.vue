@@ -40,6 +40,7 @@ function pollLabel(office: NonNullable<Country['executive']>) {
 
 defineProps<{ country: Country }>()
 const emit = defineEmits<{ politics: [] }>()
+const integer = numberFormat({ maximumFractionDigits: 0 })
 const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const firstRoundShare = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
@@ -155,6 +156,24 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       <p v-if="country.assembly.correctiveSeats" class="assembly-summary">
         {{ t('Extra seats for this term') }} {{ country.assembly.correctiveSeats }}
       </p>
+      <dl v-if="country.assembly.nonresident">
+        <div>
+          <dt>{{ t('Votes from abroad') }}</dt>
+          <dd>{{ integer.format(country.assembly.nonresident.votes) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Registered abroad') }}</dt>
+          <dd>{{ integer.format(country.assembly.nonresident.registered) }}</dd>
+        </div>
+        <div>
+          <dt>{{ country.assembly.nonresident.byTurnout ? t('External seats by turnout') : t('External seats') }}</dt>
+          <dd>{{ country.assembly.nonresident.seats }}</dd>
+        </div>
+        <div v-if="country.assembly.nonresident.reserved">
+          <dt>{{ t('Reserved minority seats') }}</dt>
+          <dd>{{ country.assembly.nonresident.reserved }}</dd>
+        </div>
+      </dl>
       <p v-if="country.assembly.constituent" class="assembly-summary">{{ t('Constituent assembly without a governing mandate') }}</p>
       <p v-else-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
       <p v-else-if="country.assembly.outgoingSince" class="assembly-summary">

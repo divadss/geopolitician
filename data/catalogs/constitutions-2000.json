@@ -73,7 +73,7 @@
   "GTM": {"executive":"Presidential","head":"Popular","headPower":76,"articles":{"indirectYears":4}},
   "GUY": {"executive":"Presidential","head":"Popular","headPower":68,"representation":{"presidency":{"mode":"PresidentialList","openingParty":"peoples-progressive-party-ppp-civic","openingPoll":"1997-12-15"}}},
   "HND": {"executive":"Presidential","head":"Popular","headPower":76,"articles":{"indirectYears":4}},
-  "HRV": {"executive":"Dual","head":"Popular","headPower":64,"articles":{"earlyVote":"Absolute","dissolution":"FailedConfidence"}},
+  "HRV": {"executive":"Dual","head":"Popular","headPower":64,"representation":{"threshold":5},"articles":{"earlyVote":"Absolute","dissolution":"FailedConfidence"}},
   "HTI": {"executive":"Dual","head":"Popular","headPower":57,"articles":{"investiture":"Absolute","ministry":{"censure":"Majority","nominationDays":21,"majorityNominee":true,"onLegislature":true,"eitherMayCensure":true,"dismissible":false,"chambers":"Both","annualCensure":true},"dissolution":"Fixed"},"representation":{"upper":27,"renewal":{"years":2,"portion":3,"month":5,"firstYear":2000,"regional":true}}},
   "HUN": {"executive":"Parliamentary","head":"Parliament","headPower":10,"articles":{"constructive":true,"dissolution":"FailedConfidence","assent":"Return","earlyVote":"Present"},"representation":{"method":"Parallel","threshold":5,"local":{"regional":{"ordinary":{"year":1998,"month":10,"years":4}},"municipal":{"ordinary":{"year":1998,"month":10,"years":4}}}}},
   "IDN": {"executive":"AssemblyPresident","head":"Parliament","headPower":66,"structure":"Devolved"},

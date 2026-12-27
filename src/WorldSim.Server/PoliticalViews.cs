@@ -19,6 +19,7 @@ internal static class PoliticalViews
     internal static string Party(CountryState country, CountryDefinition? definition, string id)
     {
         if (AssemblyState.Vacant(id)) return "Vacant seats";
+        if (id == "delegates" && country.Assembly?.Constituent == true) return "Regional delegates";
         return PartyLabel(country.Politics?.Parties.FirstOrDefault(p => p.Id == id)?.Name ??
             country.Politics?.PartiesDetail?.Archive.FirstOrDefault(p => p.Id == id)?.Name ??
             definition?.Assembly?.Parties.GetValueOrDefault(id)?.Name ?? Nonpartisan);

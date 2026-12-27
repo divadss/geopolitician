@@ -1120,28 +1120,39 @@ internal static class SecurityViews
         if (scenario.Security is not { } definition) return null;
         var cases = (definition.TradeCases ?? []).AddRange(security.ModeledTradeCases ?? []);
         var archive = definition.TradeArchive ?? [];
-        if (cases.IsEmpty && archive.IsEmpty) return null;
+        // An autonomous world starts without future trade disputes. The
+        // standing forum still exists before the first consultation is opened.
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
+        if (scenario.GlobalCalibration) ids.Add(ModeledTradeCase.Forum);
+        if (ids.Count == 0 && archive.IsEmpty) return null;
         var bodies = (definition.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
             .Select(body => OrganizationPolicy.OpeningSeats(scenario, body))
             .ToDictionary(body => body.Id, StringComparer.Ordinal);
+        if (cases.IsEmpty && archive.IsEmpty && bodies.Count == 0) return null;
+        var eligible = live && scenario.GlobalCalibration && bodies.GetValueOrDefault(ModeledTradeCase.Forum) is { } wto &&
+            world.Countries.Any(item => item.Id == country && item.Institutions?.HasState != false)
+            ? wto.EligibleSeats(world.Date, security.Memberships ?? []).ToArray() : null;
+        var memberSeat = eligible?.FirstOrDefault(seat => seat.CountryId == country);
+        var existing = memberSeat != null && !cases.IsEmpty
+            ? cases.Where(item => item.Complainant == country &&
+                item.Id == ModeledTradeCase.Id(country, item.Respondent))
+                .Select(item => item.Respondent).ToHashSet(StringComparer.Ordinal) : null;
         string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel",
             "trade-appeal", "trade-implement", "trade-review"];
         return new
         {
-            ConsultationPartners = live && scenario.GlobalCalibration && bodies.GetValueOrDefault(ModeledTradeCase.Forum) is { } wto &&
-                world.Countries.Any(item => item.Id == country && item.Institutions?.HasState != false) &&
-                wto.EligibleSeats(world.Date, security.Memberships ?? []).Any(seat => seat.CountryId == country)
-                    ? wto.EligibleSeats(world.Date, security.Memberships ?? [])
-                        .Where(seat => seat.CountryId != country && countries.ContainsKey(seat.CountryId) &&
-                            !cases.Any(item => item.Id == ModeledTradeCase.Id(country, seat.CountryId)))
+            ConsultationPartners = memberSeat != null
+                    ? eligible!.Where(seat => seat.CountryId != country && countries.ContainsKey(seat.CountryId) &&
+                            existing?.Contains(seat.CountryId) != true)
                         .Select(seat => new { Id = seat.CountryId, Name = countries[seat.CountryId] })
                         .OrderBy(item => item.Name, StringComparer.Ordinal).ToArray()
                     : [],
-            Forums = bodies.Values.Where(body => body.UseHistoricalMembership || cases.Any(item => item.BodyId == body.Id &&
+            Forums = bodies.Values.Where(body => body.UseHistoricalMembership ||
+                scenario.GlobalCalibration && body.Id == ModeledTradeCase.Forum || cases.Any(item => item.BodyId == body.Id &&
                 item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))).Select(body =>
             {
-                var member = body.EligibleSeats(world.Date, security.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == country);
+                var member = eligible != null && body.Id == ModeledTradeCase.Forum ? memberSeat :
+                    body.EligibleSeats(world.Date, security.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == country);
                 return new
                 {
                     body.Id,
