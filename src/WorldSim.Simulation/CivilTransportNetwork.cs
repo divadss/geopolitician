@@ -24,9 +24,36 @@ internal sealed class CivilTransportNetwork
         _countryIds = [.. _definition.Terminals.Select(terminal => owners[terminal.RegionId])];
         _disruptedTerminal = definition.Disruption is { } disruption ? terminalIndex.GetValueOrDefault(disruption.TerminalId, -1) : -1;
         var groups = new[] { new List<Binding>(), new List<Binding>(), new List<Binding>() };
-        var passengerRoutes = (scenario.Tourism?.Links ?? []).Index().ToLookup(item =>
-            (item.Item.Mode, item.Item.DepartureRegionId ?? item.Item.FromRegionId,
+        var passengerRoutes = (scenario.Tourism?.Links ?? []).Index()
+            .Where(item => item.Item.Mode is "air" or "sea")
+            .ToLookup(item => (item.Item.Mode, item.Item.DepartureRegionId ?? item.Item.FromRegionId,
                 item.Item.GatewayRegionId ?? item.Item.ToRegionId));
+
+        // Most market links have no terminal connection. Only collect
+        // routes that can actually bind to this part of the network.
+        Dictionary<(string, string), int> Routes<T>(string traffic, ImmutableArray<T> links,
+            Func<T, (string From, string To)> endpoints)
+        {
+            var routes = new Dictionary<(string, string), int>();
+            foreach (var connection in definition.Connections)
+            {
+                if (connection.Traffic != traffic ||
+                    !terminalIndex.TryGetValue(connection.FromTerminalId, out var from) ||
+                    !terminalIndex.TryGetValue(connection.ToTerminalId, out var to)) continue;
+                routes[(_definition.Terminals[from].RegionId, _definition.Terminals[to].RegionId)] = -1;
+            }
+            for (var index = 0; index < links.Length; index++)
+            {
+                var pair = endpoints(links[index]);
+                if (!routes.TryGetValue(pair, out var prior)) continue;
+                if (prior >= 0)
+                    throw new InvalidOperationException($"Ambiguous {traffic} route from {pair.From} to {pair.To}.");
+                routes[pair] = index;
+            }
+            return routes;
+        }
+
+        Dictionary<(string, string), int>? energyRoutes = null, foodRoutes = null;
         foreach (var connection in definition.Connections)
         {
             if (!terminalIndex.TryGetValue(connection.FromTerminalId, out var from) ||
@@ -48,7 +75,10 @@ internal sealed class CivilTransportNetwork
                         link.DepartureRegionId != null || link.GatewayRegionId != null ? link.ToRegionId : null));
                 continue;
             }
-            var route = FindRoute(scenario, traffic, origin.RegionId, destination.RegionId);
+            var routes = traffic == TerminalTraffic.Energy
+                ? energyRoutes ??= Routes(connection.Traffic, scenario.EnergyLinks, static x => (x.FromRegionId, x.ToRegionId))
+                : foodRoutes ??= Routes(connection.Traffic, scenario.FoodMarket!.Links, static x => (x.FromRegionId, x.ToRegionId));
+            var route = routes[(origin.RegionId, destination.RegionId)];
             if (route < 0) continue;
             var price = traffic switch
             {
@@ -85,18 +115,6 @@ internal sealed class CivilTransportNetwork
         PublicInvestmentModel.Month? investment = null, ImmutableDictionary<string, RegionalEffect>? effects = null) =>
         new(this, month, disruptionEnabled && _disruptedTerminal >= 0 && _definition.Disruption?.Month == month
             ? _definition.Disruption : null, conflict, investment, effects);
-
-    private static int FindRoute(Scenario scenario, TerminalTraffic traffic, string from, string to)
-    {
-        IEnumerable<(string From, string To)> routes = traffic switch
-        {
-            TerminalTraffic.Energy => scenario.EnergyLinks.Select(link => (link.FromRegionId, link.ToRegionId)),
-            TerminalTraffic.Food => scenario.FoodMarket!.Links.Select(link => (link.FromRegionId, link.ToRegionId)),
-            _ => throw new ArgumentOutOfRangeException(nameof(traffic))
-        };
-        return routes.Select((route, index) => (route, index)).Where(item => item.route == (from, to))
-            .Select(item => item.index).DefaultIfEmpty(-1).Single();
-    }
 
     private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection,
         double ReferencePriceMillionsUsd, double ContractedEnergy, string? InlandBuyer = null);
