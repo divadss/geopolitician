@@ -65,6 +65,7 @@
       "previousElection": "1994-08-21",
       "firstElection": "2000-07-02",
       "firstInauguration": "2000-12-01",
+      "pollingMonth": 7,
       "pollingWeekday": 0,
       "pollingWeek": 1,
       "openingOfficeholder": {

@@ -7,7 +7,8 @@ namespace WorldSim.Data;
 internal sealed record PresidentialMandate(DateOnly PreviousPoll, DateOnly Since, int Terms, int Years,
     DateOnly FirstPoll, DateOnly Inauguration, int Limit = int.MaxValue, bool Lifetime = false, int Interval = 1,
     string? Party = null, int? RunoffDays = null, bool Acting = false, bool Nonpartisan = false,
-    PresidentialRule? Voting = null, MandateTransfer? Transfer = null, MandateRunoff? Runoff = null)
+    PresidentialRule? Voting = null, MandateTransfer? Transfer = null, MandateRunoff? Runoff = null,
+    OpeningPoll? Notice = null, PollingWindow? Window = null)
 {
     internal ExecutiveElectionLaw Expand(string id, LeadershipProfile leadership, AssemblyDefinition? assembly)
     {
@@ -33,6 +34,8 @@ internal sealed record PresidentialMandate(DateOnly PreviousPoll, DateOnly Since
             law, polls, polls, opening.Source, ProjectByAnniversary: true, LifetimeLimit: Lifetime,
             RunoffDelayDays: RunoffDays, Estimated: true)
         {
+            Notice = Notice,
+            Window = Window,
             Voting = Voting,
             Interval = Interval,
             Nonpartisan = Nonpartisan,

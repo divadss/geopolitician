@@ -178,7 +178,7 @@ internal static class ExecutiveCalendar
         else if (definition.Assembly?.Map?.Federal is { } plan &&
             (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors &&
             state.Institutions?.Government?.NewConstitution != true && state.Politics is { Congress: not null } federalLife &&
-            Candidates(definition, state, date, roster, law.Estimated).Where(Qualified)
+            Candidates(definition, state, date, roster).Where(Qualified)
                 .DistinctBy(c => c.PartyId).ToArray() is { Length: > 0 } slate)
         {
             result = FederalElections.President(federalLife, date, slate, plan);
@@ -216,7 +216,7 @@ internal static class ExecutiveCalendar
             voting.Method == PresidentialVote.Preference)
         {
             var choices = (individual ? ExecutiveCampaigns.Independents(state, date, canRun) :
-                Candidates(definition, state, date, roster, law.Estimated)).Where(Qualified);
+                Candidates(definition, state, date, roster)).Where(Qualified);
             var ranked = PresidentialBallots.Rank(choices, cycle, state.GovernmentSupport);
             var total = ranked.Sum(item => item.Votes);
             if (ranked.Length == 0 || total <= 0)
@@ -299,7 +299,7 @@ internal static class ExecutiveCalendar
     }
 
     private static IEnumerable<ElectionCandidate> Candidates(CountryDefinition definition, CountryState state, DateOnly date,
-        ElectionRoster? roster, bool estimated)
+        ElectionRoster? roster)
     {
         if (definition.Assembly?.Map?.Federal != null && date == definition.ExecutiveElectionLaw!.FirstElection &&
             (state.Institutions?.Government?.Charter ?? definition.Charter)?.Head == HeadSelection.Electors &&
@@ -363,7 +363,7 @@ internal static class ExecutiveCalendar
         }
         if (state.Politics != null && definition.Assembly != null) return [];
         var recorded = roster?.Candidates(date.Year) ?? [];
-        if (recorded.Length > 0 || !estimated || definition.Assembly is not { } assembly)
+        if (recorded.Length > 0 || definition.Assembly is not { } assembly)
             return recorded;
         return (state.Assembly?.Seats ?? assembly.Opening.Seats).Where(seat => seat.Value > 0 &&
                 assembly.Parties.TryGetValue(seat.Key, out var party) && !party.Unaffiliated)
@@ -489,9 +489,10 @@ internal static class ExecutiveCalendar
     internal static DateOnly NextChange(ExecutiveCycle cycle) =>
         cycle.PendingTransition?.Inauguration ?? cycle.Delegation?.Next ?? cycle.NextElection;
 
-    private static DateOnly ProjectElection(ExecutiveElectionLaw law, DateOnly election, int years) =>
+    internal static DateOnly ProjectElection(ExecutiveElectionLaw law, DateOnly election, int years) =>
+        law.Window is { } window ? ElectionCalendar.FromExpiry(election, years, window) :
         law.ProjectByAnniversary ? ElectionCalendar.AddYears(election, years) :
-            ElectionCalendar.ProjectPolling(election.Year + years, law.FirstElection.Month,
+            ElectionCalendar.ProjectPolling(election.Year + years, law.PollingMonth ?? law.FirstElection.Month,
                 law.PollingWeekday, law.PollingWeek, law.PollingStartDay);
 
     private static DateOnly ProjectInauguration(ExecutiveElectionLaw law, ExecutiveInauguration rule, DateOnly election)

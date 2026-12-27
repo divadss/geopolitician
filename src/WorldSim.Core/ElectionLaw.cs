@@ -1,5 +1,15 @@
 namespace WorldSim.Core;
 
+// A published call or an operative deadline is distinct from a later
+// observation. KnownBy records the evidence cutoff, not necessarily enactment.
+public sealed record OpeningPoll(DateOnly KnownBy, DateOnly Vote, string Source, bool Provisional = false,
+    DateOnly? Inauguration = null);
+
+// The first specified weekday in a seven-day interval relative to term expiry.
+// A fixed month/day, where present, anchors expiry independently of a snap vote.
+public sealed record PollingWindow(DayOfWeek Weekday, int OffsetDays, int? Month = null, int? Day = null,
+    string? Source = null);
+
 public sealed record ElectionLaw(string Chamber, int TermYears, DateOnly PreviousElection, DateOnly FirstElection,
     DayOfWeek PollingWeekday, int PollingWeek, string? LawSource, string? ElectionSource,
     IReadOnlyList<ElectionLawAmendment>? Amendments = null, int PollingStartDay = 1, bool FormsGovernment = true,
@@ -7,6 +17,9 @@ public sealed record ElectionLaw(string Chamber, int TermYears, DateOnly Previou
     ElectionSchedule? SharedSchedule = null, bool HasObservedFirstPoll = true,
     IReadOnlyList<DateOnly>? ObservedFollowingPolls = null)
 {
+    public OpeningPoll? Notice { get; init; }
+    public PollingWindow? Window { get; init; }
+
     public DateOnly? NextObservedPoll(DateOnly lastPoll)
     {
         var previous = FirstElection;

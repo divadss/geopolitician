@@ -26,25 +26,8 @@ public static class InstitutionProfiles
                     : ("Separate executive", "Appointment or internal succession");
         if (country.Charter is { } charter)
             (form, succession) = (charter.Form, charter.Succession);
-        (form, succession) = country.Id switch
-        {
-            "MCO" => ("Principality", "Dynastic succession"),
-            "TON" => ("Constitutional monarchy", "Royal appointment of the prime minister"),
-            "FSM" => ("Federal republic", "Presidential election by Congress"),
-            "AND" => ("Co-principality", "Election by the General Council and appointment by the co-princes"),
-            "ATG" or "BHS" or "LCA" or "VCT" or "KNA" =>
-                ("Constitutional monarchy", "Prime minister appointed by the Governor-General with parliamentary confidence"),
-            "MHL" => ("Republic", "Presidential election by a majority of all members of the Nitijela"),
-            "NRU" => ("Republic", "Presidential election by Parliament"),
-            "KIR" => ("Republic", "Popular presidential election after nomination by the Maneaba"),
-            "TUV" => ("Constitutional monarchy", "Prime minister elected by Parliament"),
-            "VAT" => ("Elective monarchy", "Papal conclave"),
-            "PSX" => ("Interim self-government", "Election under interim arrangements"),
-            _ => (form, succession)
-        };
-        var competitionLaw = country.ElectionLaw?.SharedSchedule?.TermIsEstimated == false ||
-            country.ElectionLaw?.HasObservedFirstPoll == true ? Math.Max(competition, 60) : competition;
-        if (country.Id == "TON") competitionLaw = competition;
+        // A known calendar is evidence of a date, not of open competition.
+        // The charter or the starting regime supplies the legal baseline.
         var income = country.Opening?.PurchasingPower ?? OpeningStatistics.Default.PurchasingPower;
         var access = country.Access;
         var market = access is not null ? 100d - access.Planning : Math.Clamp(62 + Math.Log(Math.Max(1, income) / 100) * 4, 38, 84);
@@ -66,7 +49,11 @@ public static class InstitutionProfiles
         var practice = new InstitutionRules(InstitutionRules.State, axes,
             new(Shares(access?.PrivateIndustry, privateIndustry), Shares(access?.PrivateServices, privateServices)),
             new(publicFinance, 0.93 - publicFinance, 0.05, 0.02), market);
-        if (access?.Family != null) succession = "Dynastic succession";
+        // The practical route to leadership can differ from the legal one.
+        // A family-led committee still elects its head through the party.
+        if (country.Charter is { Head: HeadSelection.PartyCongress, Leadership.Basis: LeadershipBasis.Family } ||
+            country.Charter == null && access?.Family != null)
+            succession = "Dynastic succession";
         return new(form, succession, country.Assembly?.Chamber ?? country.ElectionLaw?.Chamber ?? "Legislative or advisory body",
             country.ExecutiveElectionLaw?.Office ?? country.ParliamentaryProfile?.HeadOfGovernment.Title ??
             country.Leadership?.Opening.Title ?? "Executive authority", (0.50 + checks / 200.0),
@@ -74,7 +61,6 @@ public static class InstitutionProfiles
             {
                 Axes = axes with
                 {
-                    Competition = competitionLaw,
                     ExecutiveChecks = Math.Min(100, checks + 8),
                     CivilLiberties = Math.Min(100, liberties + 8)
                 }

@@ -2576,7 +2576,7 @@ test('shows independent legislative and presidential schedules in country profil
   await expect(field('Political regime')).toHaveText('Electoral autocracy')
   await expect(field('Acting president')).toHaveText('Independent (national-conservative)')
   await expect(field('Next presidential election')).toHaveText('26 March 2000')
-  await expect(field('Next legislative election')).toHaveText('7 December 2003')
+  await expect(field('Next legislative election')).toHaveText('21 December 2003')
 
   await country.selectOption('CHN')
   await expect(field('President')).toHaveText('Communist Party of China')
@@ -2620,7 +2620,7 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   await expect(field('Prime Minister')).toContainText('Labour Party')
   await expect(field('Monarch')).toContainText('Independent (nonpartisan)')
   await expect(field('House of Commons term')).toHaveText('Up to 5 years')
-  await expect(field('Next legislative election')).toHaveText('7 June 2001')
+  await expect(field('Regular legislative election')).toHaveText('2 May 2002')
 
   await country.selectOption('SWE')
   await page.getByText('Elections and mandates', { exact: true }).click()
@@ -2728,7 +2728,7 @@ test('shows ballot affiliations for the selected year without personal names', a
   await country.selectOption('CAN')
   await page.getByText('Elections and mandates', { exact: true }).click()
   await expect(field('House of Commons term')).toHaveText('Up to 5 years')
-  await expect(field('Next legislative election')).toHaveText('27 November 2000')
+  await expect(field('Regular legislative election')).toHaveText('27 May 2002')
 
   await country.selectOption('USA')
   await page.getByText('Presidential ballot', { exact: true }).click()

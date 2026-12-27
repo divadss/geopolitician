@@ -302,14 +302,26 @@
       "previousPoll": "1998-09-12",
       "firstPoll": "2000-11-11",
       "termSource": "https://data.ipu.org/parliament/BA/BA-LC01/",
-      "electionSource": "https://data.ipu.org/election-summary/HTML/2039_00.htm"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2039_00.htm",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-09-09",
+        "source": "https://data.ipu.org/election-summary/HTML/2039_98.htm",
+        "provisional": true
+      }
     },
     "BLR": {
       "schedule": "legislative-4-estimate",
       "chamber": "House of Representatives",
       "previousPoll": "1995-05-14",
       "firstPoll": "2000-10-15",
-      "electionSource": "https://odihr.osce.org/odihr/elections/14377"
+      "electionSource": "https://odihr.osce.org/odihr/elections/14377",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-10-22",
+        "source": "https://data.ipu.org/election-summary/HTML/2027_00.htm",
+        "provisional": true
+      }
     },
     "BLZ": {
       "schedule": "cabinet-5-maximum-estimate",
@@ -460,7 +472,13 @@
       "previousPoll": "1998-05-31",
       "firstPoll": "2002-10-22",
       "termSource": "https://data.ipu.org/parliament/EC/EC-LC01/",
-      "electionSource": "https://data.ipu.org/election-summary/HTML/2095_02.htm"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2095_02.htm",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2002-10-20",
+        "source": "https://www.oas.org/sap/publications/1998/moe/ecuador/pbl_17_1998_spa.pdf#page=16",
+        "provisional": true
+      }
     },
     "EGY": {
       "schedule": "legislative-5",
@@ -602,7 +620,13 @@
       "previousPoll": "1997-12-15",
       "firstPoll": "2001-03-19",
       "termSource": "https://data.ipu.org/parliament/GY/GY-LC01/",
-      "electionSource": "https://data.ipu.org/election-summary/HTML/2135_01.htm"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2135_01.htm",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2001-01-17",
+        "source": "https://data.ipu.org/election-summary/HTML/2135_01.htm",
+        "provisional": true
+      }
     },
     "HND": {
       "schedule": "legislative-4-estimate",
@@ -618,7 +642,12 @@
       "previousPoll": "1995-10-29",
       "firstPoll": "2000-01-03",
       "termSource": "https://data.ipu.org/parliament/HR/HR-LC01/",
-      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-01-03",
+        "source": "https://cdn.osce.org/sites/default/files/f/documents/e/5/15667.pdf#page=10"
+      }
     },
     "HTI": {
       "schedule": "legislative-4",
@@ -626,7 +655,12 @@
       "previousPoll": "1995-06-25",
       "firstPoll": "2000-05-21",
       "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
-      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-03-19",
+        "source": "https://archive.ipu.org/parline-e/reports/arc/2137_00.htm"
+      }
     },
     "HUN": {
       "schedule": "cabinet-4-estimate",
@@ -682,7 +716,12 @@
       "previousPoll": "1996-03-08",
       "firstPoll": "2000-02-18",
       "termSource": "https://www.constituteproject.org/constitution/Iran_1989",
-      "electionSource": "https://irandataportal.syr.edu/parliamentary-elections/"
+      "electionSource": "https://irandataportal.syr.edu/parliamentary-elections/",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-02-18",
+        "source": "https://digitallibrary.un.org/record/299552/files/A_54_365-EN.pdf#page=11"
+      }
     },
     "ISL": {
       "schedule": "cabinet-4-maximum-estimate",
@@ -738,7 +777,12 @@
       "previousPoll": "1995-02-05",
       "firstPoll": "2000-02-20",
       "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
-      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-02-20",
+        "source": "https://data.ipu.org/election-summary/HTML/2174_00.htm"
+      }
     },
     "KHM": {
       "schedule": "cabinet-5",
@@ -770,7 +814,14 @@
       "previousPoll": "1996-04-11",
       "firstPoll": "2000-04-13",
       "termSource": "https://data.ipu.org/parliament/KR/KR-LC01/",
-      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "window": {
+        "weekday": 4,
+        "offsetDays": -49,
+        "month": 5,
+        "day": 29,
+        "source": "https://elaw.klri.re.kr/kor_service/lawViewMultiContent.do?hseq=256"
+      }
     },
     "KWT": {
       "schedule": "legislative-4",
@@ -1039,7 +1090,12 @@
       "previousPoll": "1995-04-09",
       "firstPoll": "2000-04-09",
       "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
-      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "notice": {
+        "knownBy": "1999-11-22",
+        "vote": "2000-04-09",
+        "source": "https://cidh.oas.org/countryrep/peru2000sp/capitulo4.htm"
+      }
     },
     "PHL": {
       "schedule": "legislative-3",
@@ -1117,7 +1173,12 @@
           "pollingMonth": 9,
           "pollingWeek": 3
         }
-      ]
+      ],
+      "window": {
+        "weekday": 0,
+        "offsetDays": 1,
+        "source": "https://base.garant.ru/180611/"
+      }
     },
     "SDN": {
       "schedule": "legislative-4",
@@ -1156,7 +1217,12 @@
       "previousPoll": "1997-03-16",
       "firstPoll": "2000-03-12",
       "termSource": "https://data.ipu.org/parliament/SV/SV-LC01/",
-      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-03-12",
+        "source": "https://revistas.uca.edu.sv/index.php/eca/article/download/5763/5710/17992#page=1"
+      }
     },
     "SMR": {
       "schedule": "cabinet-5-estimate",
@@ -1188,7 +1254,12 @@
       "previousPoll": "1996-05-23",
       "firstPoll": "2000-05-25",
       "termSource": "https://data.ipu.org/parliament/SR/SR-LC01/",
-      "electionSource": "https://data.ipu.org/election-summary/HTML/2299_00.htm"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2299_00.htm",
+      "notice": {
+        "knownBy": "1999-07-16",
+        "vote": "2000-05-25",
+        "source": "https://retro.nrc.nl/W2/Nieuws/1999/07/16/Vp/kort.html"
+      }
     },
     "SVK": {
       "schedule": "cabinet-4-estimate",
@@ -1251,7 +1322,12 @@
       "previousPoll": "1995-02-26",
       "firstPoll": "2000-02-27",
       "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
-      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "notice": {
+        "knownBy": "1999-12-11",
+        "vote": "2000-02-27",
+        "source": "https://cdn.osce.org/sites/default/files/f/documents/7/4/68215.pdf#page=2"
+      }
     },
     "TTO": {
       "schedule": "cabinet-5-maximum-estimate",
@@ -1339,7 +1415,13 @@
       "previousPoll": "1998-11-08",
       "firstPoll": "2000-07-30",
       "termSource": "https://data.ipu.org/parliament/VE/VE-LC01/",
-      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "notice": {
+        "knownBy": "1999-12-22",
+        "vote": "2000-06-25",
+        "source": "https://www.oas.org/sap/publications/2000/moe/venezuela/pbl_30_2000_spa.pdf#page=36",
+        "provisional": true
+      }
     },
     "VUT": {
       "schedule": "cabinet-4-estimate",
@@ -1469,7 +1551,14 @@
           "source": "https://constituteproject.org/constitution/Belarus_2004",
           "description": "The two-term limit for the presidency was lifted."
         }
-      ]
+      ],
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2001-09-23",
+        "source": "https://www.venice.coe.int/webforms/documents/default.aspx?pdffile=CDL%281996%29090-e#page=15",
+        "provisional": true,
+        "inauguration": "2001-11-27"
+      }
     },
     "COL": {
       "office": "President",
@@ -1820,7 +1909,14 @@
           "source": "https://www.wipo.int/wipolex/en/legislation/details/6774",
           "description": "The next elected presidential term will last six years. The sitting four-year term continues to its scheduled end."
         }
-      ]
+      ],
+      "notice": {
+        "knownBy": "1999-12-31",
+        "vote": "2000-03-26",
+        "source": "https://www.democracy.ru/english/library/comments/presidential_el_calendar_2000.html",
+        "provisional": true,
+        "inauguration": "2000-04-30"
+      }
     },
     "SVK": {
       "office": "President",

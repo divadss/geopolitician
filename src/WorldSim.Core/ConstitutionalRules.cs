@@ -23,11 +23,18 @@ public enum StateStructure { Unitary, Devolved, Federal, Confederation }
 [JsonConverter(typeof(JsonStringEnumConverter<SuccessionLaw>))]
 public enum SuccessionLaw { Equal, MalePreference, MaleLine, FamilyCouncil, Elective, ExOfficio }
 
+[JsonConverter(typeof(JsonStringEnumConverter<RoyalOffice>))]
+public enum RoyalOffice { Unspecified, Prince, GrandDuke, Pontiff }
+
 // SharedHouse identifies a personal union, never a shared government or treasury.
 public sealed record CrownLaw(SuccessionLaw Rule, int Age, string? SharedHouse = null,
     int? HeirAge = null, int TermYears = 0, int ServedMonths = 0,
     bool Female = false, bool HeirFemale = false, bool Rotating = false,
-    DateOnly? Acceded = null, string? LinkedOffice = null);
+    DateOnly? Acceded = null, string? LinkedOffice = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public RoyalOffice Office { get; init; }
+}
 
 public sealed record OpeningRights(double Competition, double Checks, double Liberties);
 
@@ -88,8 +95,11 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     {
         HeadSelection.JointPrinces => "Co-principality",
         HeadSelection.RoyalElection => "Elective monarchy",
+        HeadSelection.Hereditary when Crown?.Office == RoyalOffice.Prince => "Principality",
+        HeadSelection.Hereditary when Crown?.Office == RoyalOffice.GrandDuke => "Grand duchy",
         HeadSelection.Hereditary when Executive == ExecutiveModel.Royal && HeadPower >= 85 => "Monarchy",
         HeadSelection.Hereditary => "Constitutional monarchy",
+        HeadSelection.Popular when Executive == ExecutiveModel.Transitional => "Interim self-government",
         _ when Executive == ExecutiveModel.Transitional => "Transitional administration",
         _ when Structure == StateStructure.Federal => "Federal republic",
         _ when Structure == StateStructure.Confederation => "Confederation",
@@ -101,6 +111,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     {
         HeadSelection.Hereditary => "Dynastic succession",
         HeadSelection.JointPrinces => "Joint heads of state by office",
+        HeadSelection.RoyalElection when Crown?.Office == RoyalOffice.Pontiff => "Papal conclave",
         HeadSelection.RoyalElection when Crown?.TermYears > 0 => "Election by ruling houses",
         HeadSelection.RoyalElection => "Election by council for life",
         HeadSelection.Popular when Representation?.Presidency?.Mode == LinkedSelection.PresidentialList =>
@@ -145,7 +156,10 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
                 (ExecutiveModel.Party or ExecutiveModel.Council or ExecutiveModel.Presidential)) ||
             Restoration is { } memory && (Crown != null || !Enum.IsDefined(memory.Law) ||
                 memory.Law == SuccessionLaw.ExOfficio || memory.Support is < 0 or > 100 || memory.Since == default) ||
-            Crown is { } crown && (!Enum.IsDefined(crown.Rule) || crown.Age is < 0 or > 115 ||
+            Crown is { } crown && (!Enum.IsDefined(crown.Rule) || !Enum.IsDefined(crown.Office) ||
+                crown.Office == RoyalOffice.Pontiff && (Head != HeadSelection.RoyalElection || crown.TermYears != 0) ||
+                crown.Office is RoyalOffice.Prince or RoyalOffice.GrandDuke && Head != HeadSelection.Hereditary ||
+                crown.Age is < 0 or > 115 ||
                 crown.HeirAge is < 0 or > 110 || crown.TermYears is < 0 or > 25 ||
                 crown.HeirFemale && (crown.HeirAge == null || crown.Rule == SuccessionLaw.MaleLine) ||
                 crown.Rotating && crown.TermYears == 0 || crown.TermYears > 0 && crown.Rule != SuccessionLaw.Elective ||

@@ -7,6 +7,9 @@ public sealed record ExecutiveElectionLaw(string Office, int TermYears, int Maxi
     bool ProjectByAnniversary = false, bool LifetimeLimit = false, IReadOnlyList<ExecutiveElectionAmendment>? Amendments = null,
     int? RunoffDelayDays = null, bool Estimated = false)
 {
+    public OpeningPoll? Notice { get; init; }
+    public int? PollingMonth { get; init; }
+    public PollingWindow? Window { get; init; }
     public PresidentialRule? Voting { get; init; }
     public int Interval { get; init; } = 1;
     public bool Nonpartisan { get; init; }
