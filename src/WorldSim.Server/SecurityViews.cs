@@ -1511,7 +1511,8 @@ internal static class SecurityViews
         bool includeReport = true)
     {
         var snapshot = cutoff == run.World.Date;
-        var latest = includeReport || !snapshot ? runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1).FirstOrDefault() : null;
+        var days = includeReport || !snapshot ? runner.BattleHistory(run.BranchId, battle.Id, cutoff, 1) : null;
+        var latest = days is { Count: > 0 } ? days[0] : null;
         var closed = battle.ClosedOn <= cutoff ? battle.ClosedOn : null;
         var status = snapshot ? battle.Status : latest?.Status ?? "Active";
         var score = snapshot ? battle.Score : latest?.Score ?? 0;
