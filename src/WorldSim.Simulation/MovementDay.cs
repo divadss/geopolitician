@@ -570,6 +570,18 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         if (!availability.TryGetValue(site.Id, out var value)) availability[site.Id] = value = Free(site, null);
         return value;
     }
+
+    // A formation's leg records fractional progress. At a small terminal its
+    // entire daily military allowance can be less than one passenger. Let
+    // loading span several days, while manifests still require whole seats.
+    internal double MarchSeats(CivilTerminal site)
+    {
+        var seats = Available(site);
+        if (seats > 0) return seats;
+        var daily = Handling(site);
+        return .25 * SupplyCapacity(site.RegionId) * daily < 1 ? Share(site) * daily : 0;
+    }
+
     private int Free(CivilTerminal site, string? job)
     {
         var free = Remaining(site);

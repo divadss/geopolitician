@@ -383,6 +383,50 @@ public sealed class FormationTravelTests
     }
 
     [Fact]
+    public void SmallAirfieldAccumulatesLoadingTimeWithoutSellingTheSameSeatTwice()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var first = world.Date;
+        var days = DateTime.DaysInMonth(first.Year, first.Month);
+        var origin = new CivilTerminal("small", "Small", "airport", "ARV-02", 0, 0, new(2 * days, 0, 0));
+        var destination = origin with { Id = "large", RegionId = "ARV-01", MonthlyCapacity = new(100 * days, 0, 0) };
+        var scenario = _scenario with
+        {
+            GlobalCalibration = true,
+            CivilTransport = _scenario.CivilTransport! with { Terminals = [origin, destination] }
+        };
+        var travel = new FormationTravel(scenario, new(scenario, new FormationNetwork([],
+            Airfields: [origin.RegionId, destination.RegionId], DistanceScale: .025)));
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var stations = owners.Keys.ToHashSet();
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var order = new FormationMovement(destination.RegionId, first, "trip", Route: [origin.RegionId, destination.RegionId]);
+        var unit = new ArmyFormation("crew", origin.RegionId, MilitaryBranch.Air, 2, order);
+        for (var i = 0; i < 4; i++)
+        {
+            var date = first.AddDays(i);
+            var day = new MovementDay(scenario, world.Security!, governments, date, null, null);
+            var transit = new TransitAccess(day, "ARV", stations, owners, day.Controllers, [], false);
+            Assert.Equal(0, day.Available(origin));
+            Assert.Equal(.5, day.MarchSeats(origin));
+            unit = travel.Advance("ARV", unit, unit.Movement!, false, stations, transit, day,
+                date, 1, .000001, events, out _);
+            Assert.Equal(.25, day.Reservations[origin.Id].Share, 10);
+            Assert.Equal(0, day.MarchSeats(origin));
+            Assert.Equal(0, day.Load(origin, 1, "other"));
+            if (i == 3) break;
+            Assert.Equal((i + 1) * .25, unit.Movement!.LegProgress, 10);
+            Assert.Equal(first.AddDays(3), unit.Movement.ArrivesOn);
+            Assert.Equal(origin.RegionId, unit.RegionId);
+        }
+        Assert.Null(unit.Movement);
+        Assert.Equal(destination.RegionId, unit.RegionId);
+        Assert.Equal(2, unit.Personnel);
+        Assert.Single(events, e => e.Type == "army_arrived");
+    }
+
+    [Fact]
     public void FullTerminalClosureStopsTravelAndReopeningResumesIt()
     {
         var world = new WorldEngine(_scenario).Create();

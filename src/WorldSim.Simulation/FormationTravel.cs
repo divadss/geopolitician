@@ -59,9 +59,9 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
     // Missing passenger data represents an unmodelled facility. Explicitly
     // closed sites still block access. A small working port can take over
     // when the main one is closed or has exhausted today's capacity.
-    private int Seats(CivilTerminal? site, MovementDay day) =>
+    private double Seats(CivilTerminal? site, MovementDay day) =>
         site == null || !scenario.GlobalCalibration || site.Mode != "port" && site.MonthlyCapacity.Passengers <= 0
-            ? int.MaxValue : day.Available(site);
+            ? int.MaxValue : day.MarchSeats(site);
 
     private CivilTerminal? Terminal(string region, string mode, MovementDay day, bool boarding = false)
     {
