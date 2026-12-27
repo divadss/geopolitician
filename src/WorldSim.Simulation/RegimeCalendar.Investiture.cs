@@ -11,6 +11,13 @@ internal static partial class RegimeCalendar
             var rules = g.Charter;
             if (rules == null || g.Suspended || g.Level == RegimeState.Closed ||
                 g.NewConstitution && g.PartyTerms == 0) return;
+            if (rules.Representation?.ByAgreement == true && !g.NewConstitution &&
+                def.ElectionLaw == null && def.ExecutiveElectionLaw == null && result.ElectionCycle == null &&
+                result.ExecutiveCycle == null)
+            {
+                InterimElections();
+                return;
+            }
             if (rules.Representation?.Presidency is { } joint && !g.NewConstitution)
             {
                 // Both elections are settled by the daily calendar. Monthly

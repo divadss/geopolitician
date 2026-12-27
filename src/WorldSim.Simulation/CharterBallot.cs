@@ -15,14 +15,14 @@ internal static class CharterBallot
         return PoliticalBallots.Apply(original, statute, date);
     }
 
-    internal static PoliticalParty ElectPresident(PoliticalParty[] parties)
+    internal static PoliticalParty ElectPresident(PoliticalParty[] parties, bool plurality = false)
     {
         // Candidate appeal can tip a close race. A runoff transfers the other
         // lists by platform proximity, independently of the legislative vote.
         double Score(PoliticalParty party) => Math.Max(.001, party.Official) *
             (.8 + party.Leader.Appeal * .0025 + party.Credibility * .0015);
         var ranked = parties.OrderByDescending(Score).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
-        if (ranked.Length == 1) return ranked[0];
+        if (plurality || ranked.Length == 1) return ranked[0];
         var first = Score(ranked[0]);
         var second = Score(ranked[1]);
         if (first * 2 > ranked.Sum(Score)) return ranked[0];
@@ -36,6 +36,21 @@ internal static class CharterBallot
         return first >= second ? ranked[0] : ranked[1];
     }
 
+    internal static PoliticalLife Field(CountryState state, RegimeState order, PoliticalSystem rules, DateOnly date)
+    {
+        // Legalization can precede the next survey. An organization that
+        // was ineligible had no official share, but its supporters still exist.
+        var life = ElectionField.AtPoll(state.Politics!, order, null, date);
+        if (!ReferenceEquals(life, state.Politics) || life.Parties.Any(p => p.Admitted && p.Official <= 0 && p.Support > 0))
+        {
+            var registered = life.Parties.ToList();
+            var weights = PoliticalMonth.BallotWeights(state, registered, registered.Select(p => p.Support).ToArray(),
+                life.Power, rules);
+            life = life with { Parties = weights };
+        }
+        return life;
+    }
+
     internal static CountryState Hold(CountryState state, RegimeState order, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events, bool provisional = false)
     {
@@ -46,16 +61,7 @@ internal static class CharterBallot
         var head = direct && (order.Presidency == null ? legislature : order.Presidency.Next == date);
         if (!legislature && !head) return state;
         var rules = Rules(order, state.Institutions!, date);
-        // Legalization can precede the next survey. An organization that
-        // was ineligible had no official share, but its supporters still exist.
-        life = ElectionField.AtPoll(life, order, null, date);
-        if (!ReferenceEquals(life, state.Politics) || life.Parties.Any(p => p.Admitted && p.Official <= 0 && p.Support > 0))
-        {
-            var registered = life.Parties.ToList();
-            var weights = PoliticalMonth.BallotWeights(state, registered, registered.Select(p => p.Support).ToArray(),
-                life.Power, rules);
-            life = life with { Parties = weights };
-        }
+        life = Field(state, order, rules, date);
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (parties.Length == 0 || !life.Regions.Any(r => Math.Round(r.Eligible * r.Turnout / 100) > 0))
         {

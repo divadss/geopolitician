@@ -48,6 +48,11 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? DistrictSize { get; init; }
 
+    // Separate direct votes on one negotiated date. Authorizing one
+    // election does not establish a regular legislature or presidency cycle.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ByAgreement { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MajorityCorrection { get; init; }
 
@@ -64,6 +69,8 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
         if (Method != null && string.IsNullOrWhiteSpace(Method) ||
             Threshold is < 0 or > 100 || Upper is < 0 or > 5000 ||
             Reform is { Seats: < 2 or > 10000 } or { PreviousUpper: < 0 or > 5000 } ||
+            ByAgreement && (charter.Executive != ExecutiveModel.Transitional ||
+                charter.Head != HeadSelection.Popular || Method != "Plurality" || Presidency != null || Premier != null) ||
             MajorityCorrection && Method != "Transferable vote" ||
             DistrictSize != null && (Method != "Transferable vote" || DistrictSize is < 2 or > 99) ||
             Runoff is { } runoff && (Method != "Two rounds" ||

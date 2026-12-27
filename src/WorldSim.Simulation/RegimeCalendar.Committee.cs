@@ -235,10 +235,27 @@ internal static partial class RegimeCalendar
                 }
             }
 
-            // The state presidency is renewed independently of the congress.
-            // A term-limited head can retain the leadership of the party.
+            // A party congress may also determine the state office. Other
+            // constitutions permit the outgoing head to retain party leadership.
             var due = date >= committee.StateElection || !partyRule && !rules.Separate && handover;
-            if (due && committee.Vacancy == 0 && result.ExecutiveCycle == null)
+            if (rules.ExOfficio && (handover || committee.Vacancy > 0))
+            {
+                if (committee.Vacancy > 0)
+                {
+                    if (!vacated)
+                    {
+                        result = result with { NationalOffice = new(null, date) };
+                        Record("Council chair assumed interim authority", "executive_appointed");
+                    }
+                }
+                else
+                {
+                    committee = committee with { JointOffice = true, StateSince = date, StateTerms = 1 };
+                    result = result with { NationalOffice = new(null, date, party.Name) };
+                    Record("State office transferred", "executive_appointed");
+                }
+            }
+            else if (!rules.ExOfficio && due && committee.Vacancy == 0 && result.ExecutiveCycle == null)
             {
                 var eligible = rules.StateLimit == 0 || committee.StateTerms < rules.StateLimit || g.UnlimitedTerms;
                 var renew = !handover && eligible &&
@@ -280,6 +297,29 @@ internal static partial class RegimeCalendar
             {
                 Politics = life with { Parties = members, Power = balance with { Leader = leader, Contest = null } }
             };
+            if (rules.CouncilMonths > 0 && committee.Vacancy == 0 && result.ElectionCycle == null &&
+                result.Assembly is { Constituent: false, Provisional: false } chamber &&
+                (chamber.Election <= date.AddMonths(-rules.CouncilMonths) || chamber.Election < committee.Congress))
+                RenewCouncil(chamber, party);
+        }
+
+        private void RenewCouncil(AssemblyState chamber, PoliticalParty governing)
+        {
+            // Under a single-movement franchise only the aggregate list is
+            // modelled. The council election cannot replace the executive.
+            var size = chamber.OrdinarySize(null);
+            var life = result.Politics!;
+            if (size == 0 || input.Fighting || input.Occupied >= .1 || g.RivalControl >= 35 ||
+                life.Regions.All(r => Math.Round(r.Eligible * r.Turnout / 100) <= 0))
+                return;
+            var electorate = life with { System = new("Plurality", 0, 0, false) };
+            var (seats, ballots) = PoliticalBallots.Contest(electorate, [governing], size, date);
+            if (seats.GetValueOrDefault(governing.Id) == 0) return;
+            result = result with
+            {
+                Assembly = new(date, seats, chamber.Cabinet, Ballots: ballots, Chamber: chamber.Chamber ?? def.Assembly?.Chamber)
+            };
+            Record("Legislative council renewed", "constitutional_poll");
         }
 
         private void Monopoly(PoliticalParty party)

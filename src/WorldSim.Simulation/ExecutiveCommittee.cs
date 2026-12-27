@@ -35,8 +35,8 @@ internal static class ExecutiveCommittee
         DateOnly date, PowerBalance power, double reform)
     {
         var congress = rules.LastCongress ?? date;
-        var stateSince = rules.StateSince ?? since;
-        var election = rules.Lifetime ? DateOnly.MaxValue : stateSince.AddYears(rules.StateYears * rules.StateTerms);
+        var stateSince = rules.ExOfficio ? rules.LeadershipSince ?? since : rules.StateSince ?? since;
+        var election = rules.Lifetime || rules.ExOfficio ? DateOnly.MaxValue : stateSince.AddYears(rules.StateYears * rules.StateTerms);
         var next = congress.AddYears(rules.CongressYears);
         // Old snapshots may lack committee state years after opening. Do
         // not simulate missed elections or assign their results to today.

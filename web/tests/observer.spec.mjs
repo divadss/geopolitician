@@ -2786,9 +2786,15 @@ test('separates nonresident votes and reserved seats from domestic figures', asy
   await expect(value('Registered abroad')).toHaveText(tally.registered.toLocaleString('en-US'))
   await expect(value('Votes from abroad')).toHaveText(tally.votes.toLocaleString('en-US'))
   await expect(value('External seats by turnout')).toHaveText(String(tally.seats))
-  await page.setViewportSize({ width: 360, height: 800 })
-  await expect(value('Reserved minority seats')).toHaveText('5')
-  expect(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(value('Reserved minority seats')).toBeVisible()
+    await expect(value('Reserved minority seats')).toHaveText('5')
+    await expect.poll(() => body.evaluate(el => {
+      const boxes = [el, ...el.querySelectorAll('table, th, td, dt, dd, p')]
+      return Math.max(...boxes.map(box => box.scrollWidth - box.clientWidth))
+    })).toBeLessThanOrEqual(1)
+  }
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   await expect(page.getByText('Votes from abroad', { exact: true })).toHaveCount(0)
@@ -4610,6 +4616,14 @@ test('reports the two legislative routes to the presidency without naming a pers
     const c = (await response.json()).countries.find(item => item.id === id)
     return c.institutions.constitution
   }
+  const temporary = await panel('PSX')
+  expect(temporary.summary.succession).toBe('Concurrent elections by agreement')
+  expect(temporary.mandate.years ?? null).toBeNull()
+  expect(temporary.mandate.next ?? null).toBeNull()
+  expect(temporary.mandate.limit ?? null).toBeNull()
+  const linked = await panel('SAH')
+  expect(linked.summary.succession).toBe('Head of state by party office')
+  expect(linked.mandate ?? null).toBeNull()
   const lists = await panel('GUY')
   expect(lists.summary.succession).toBe('Presidency decided by list votes')
   expect(lists.head).toContain('Progressive Party')
