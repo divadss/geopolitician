@@ -117,7 +117,7 @@ public sealed record ChamberTransition(DateOnly SuspendedOn, DateOnly ConvenesOn
 public sealed record ConstituencyRule(string Allocation, double Threshold = 0, int MinimumSeats = 1);
 
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeatTier>))]
-public enum SeatTier { Standard, NationalList, RegionalList, Adjustment, ParallelNational, SingleVote, TerritorialCompensation, Transferable }
+public enum SeatTier { Standard, NationalList, RegionalList, Adjustment, ParallelNational, SingleVote, TerritorialCompensation, Transferable, SingleChoice }
 
 public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout, IReadOnlyDictionary<string, long> Votes,
     IReadOnlyDictionary<string, int>? Seats = null)

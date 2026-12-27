@@ -983,6 +983,7 @@ export interface PoliticalReport {
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
   districtThreshold?: boolean
+  roundedThreshold?: boolean
   presidentialPact?: {
     president: string; partners: string[]; seats: number; majority: number; minorityMonths: number; pressure: number; crisis: boolean
   }

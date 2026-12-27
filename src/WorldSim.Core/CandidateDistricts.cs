@@ -3,13 +3,21 @@ using System.Collections.Immutable;
 namespace WorldSim.Core;
 
 // Several map regions may vote together. A large region can also contain
-// several constituencies, each with a separate quota and elimination count.
-public sealed record TransferableDistricts(IReadOnlyDictionary<string, int[]> Magnitudes,
+// several constituencies with separate candidate counts.
+public sealed record CandidateDistricts(IReadOnlyDictionary<string, int[]> Magnitudes,
     IReadOnlyDictionary<string, string>? Within = null, string? Independent = null, double IndependentPercent = 0)
 {
-    internal bool Valid(HashSet<string> territories, AssemblyDefinition assembly)
+    public const string SingleChoiceMethod = "Single non-transferable vote";
+
+    // Previous nominations per seat measure the degree of vote splitting
+    // inside a group of candidates with no transfer or list allocation.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? NominationsPerSeat { get; init; }
+
+    internal bool Valid(HashSet<string> territories, AssemblyDefinition assembly, bool singleChoice = false)
     {
-        if (Magnitudes is not { Count: > 0 } || Magnitudes.Count + (Within?.Count ?? 0) != territories.Count ||
+        if (NominationsPerSeat is { } ratio && (!singleChoice || !double.IsFinite(ratio) || ratio is < 1 or > 100) ||
+            Magnitudes is not { Count: > 0 } || Magnitudes.Count + (Within?.Count ?? 0) != territories.Count ||
             !double.IsFinite(IndependentPercent) || IndependentPercent is < 0 or >= 100 ||
             (Independent == null) != (IndependentPercent == 0) ||
             Independent != null && (assembly.Parties.GetValueOrDefault(Independent)?.Unaffiliated != true ||
@@ -33,7 +41,8 @@ public sealed record TransferableDistricts(IReadOnlyDictionary<string, int[]> Ma
 
     internal bool Applies(PoliticalSystem system, ImmutableArray<Constituency> regions, int size)
     {
-        if (system.Method != "Transferable vote" || system.Act is { Method: not null } or { Districts: not null } ||
+        if (system.Method is not ("Transferable vote" or SingleChoiceMethod) ||
+            system.Act is { Method: not null } or { Districts: not null } ||
             regions.Length != Magnitudes.Count + (Within?.Count ?? 0)) return false;
         foreach (var region in regions)
         {

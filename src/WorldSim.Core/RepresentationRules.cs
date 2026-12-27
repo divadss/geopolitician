@@ -77,6 +77,13 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MajorityCorrection { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RoundThreshold { get; init; }
+
+    public bool RoundsThreshold(PoliticalSystem system) => RoundThreshold &&
+        system is { Method: "Largest remainder", Threshold: > 0 } &&
+        system.Act is not ({ Method: not null } or { Threshold: not null } or { Allocation: not null } or { ReservedParty: not null });
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChamberReform? Reform { get; init; }
 
@@ -93,7 +100,10 @@ public sealed record RepresentationRules(string? Method = null, double? Threshol
             ByAgreement && (charter.Executive != ExecutiveModel.Transitional ||
                 charter.Head != HeadSelection.Popular || Method != "Plurality" || Presidency != null || Premier != null) ||
             MajorityCorrection && Method != "Transferable vote" ||
-            DistrictSize != null && (Method != "Transferable vote" || DistrictSize is < 2 or > 99) ||
+            RoundThreshold && (Method != "Largest remainder" || Threshold is not (>= 1 and <= 100) ||
+                Threshold != Math.Truncate(Threshold.Value)) ||
+            DistrictSize != null && (Method is not ("Transferable vote" or CandidateDistricts.SingleChoiceMethod) ||
+                DistrictSize is < 2 or > 99) ||
             Runoff is { } runoff && (Method != "Two rounds" || !runoff.Valid) ||
             Renewal is { } renewal && (Upper == 0 || renewal.Years is < 1 or > 12 ||
                 renewal.Month is < 1 or > 12 || renewal.Portion < 1 || renewal.Portion > Upper ||

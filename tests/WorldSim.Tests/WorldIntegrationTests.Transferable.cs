@@ -83,7 +83,7 @@ public sealed partial class WorldIntegrationTests
             Assert.NotEqual(SeatTier.Transferable, b.Tier);
             Assert.Null(b.DistrictSizes);
         });
-        void Invalid(TransferableDistricts invalid) =>
+        void Invalid(CandidateDistricts invalid) =>
             Assert.Throws<InvalidDataException>(() => (map with { Transferable = invalid }).Validate(country));
         Invalid(plan with { Within = null });
         Invalid(plan with { Independent = "IE10" });

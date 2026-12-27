@@ -85,7 +85,7 @@ public sealed partial class WorldIntegrationTests
         var (seats, ballots) = PoliticalBallots.Count(country, chamber, state.Politics, new(2001, 1, 6), false);
         Assert.Equal(500, seats.Values.Sum());
         Assert.Equal(400, ballots.Sum(r => r.Seats?.Values.Sum() ?? 0));
-        var list = PoliticalBallots.ThaiLists(new() { ["A"] = 91, ["B"] = 5, ["C"] = 4 }, 100);
+        var list = PoliticalBallots.LargestRemainder(new() { ["A"] = 91, ["B"] = 5, ["C"] = 4 }, 100, 5);
         Assert.Equal(100, list.Values.Sum());
         Assert.True(list["B"] > 0);
         Assert.False(list.ContainsKey("C"));

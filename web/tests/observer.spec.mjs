@@ -207,6 +207,29 @@ function fullView(route) {
   return route.fetch({ url: url.href })
 }
 
+test('shows restricted legislative voting rules in Czech on a phone', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-03-01')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  for (const [id, label] of [['JOR', 'Jediný nepřenosný hlas'], ['SLE', 'Metoda největších zbytků']]) {
+    await page.getByLabel('Vybrat stát', { exact: true }).selectOption(id)
+    await page.locator('.territory-navigation').getByRole('button', { name: 'Politika', exact: true }).click()
+    const politics = page.getByRole('region', { name: 'Politický život' })
+    const trigger = politics.getByText('Strany, mandáty a průzkumy', { exact: true })
+    const chamber = politics.locator('details.assembly').filter({ hasText: 'Strany, mandáty a průzkumy' })
+    await expect(trigger).toBeVisible()
+    if (!await chamber.evaluate(node => node.open)) await trigger.click()
+    await expect(chamber.getByText(label, { exact: false })).toBeVisible()
+    if (id === 'SLE') await expect(chamber).toContainText('podíly hlasů se zaokrouhlují na celá procenta')
+    await expect.poll(() => chamber.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+    await expectNoDataSources(chamber)
+    await page.getByRole('button', { name: 'Zavřít podrobnosti' }).click()
+  }
+})
+
 test('explains the provisional government before regular elections resume', async ({ request, page }) => {
   test.setTimeout(120_000)
   const world = '/api/v1/worlds/world-2000'

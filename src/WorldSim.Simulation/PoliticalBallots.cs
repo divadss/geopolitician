@@ -98,9 +98,9 @@ internal static partial class PoliticalBallots
                 chamber.Election == definition.Assembly?.Opening.Date))
                 return NonresidentVoting.Count(definition, nonresident, poll, NonresidentVoting.Ballots(life),
                     system.Threshold, RegionalLists.Partners(life), residentsAbroad, out external);
-            if (map.Transferable is { } preference &&
+            if (map.Candidates(system.Method) is { } preference &&
                 PreferenceBoundaries.For(definition, life, preference, size) is { } districts)
-                return TransferableVoting.Count(life, parties, chamber, districts,
+                return CandidateVoting.Count(life, parties, chamber, districts,
                     definition.Charter?.Representation?.MajorityCorrection == true, poll);
             if (map.National is { } national && national.Applies(system, size))
                 return NationalTickets.Count(definition.Assembly!, chamber, life, parties, national, poll);
@@ -168,12 +168,15 @@ internal static partial class PoliticalBallots
         var act = system.Act;
         var vacant = Math.Max(0, size - result.Values.Sum());
         var districts = ElectoralAlliances.DistrictCount(system, vacant);
-        var preferences = districts > 0 && system.Method is "Alternative vote" or "Two rounds" or "Transferable vote"
-            ? new DistrictPreferences(parties, joint, system.Method == "Two rounds" ? rules?.Runoff ?? new() : null)
+        var singleChoice = system.Method == CandidateDistricts.SingleChoiceMethod;
+        var multiple = singleChoice || system.Method == "Transferable vote";
+        var preferences = districts > 0 && (multiple || system.Method is "Alternative vote" or "Two rounds")
+            ? new DistrictPreferences(parties, joint, system.Method == "Two rounds" ? rules?.Runoff ?? new() : null,
+                singleChoice: singleChoice)
             : null;
         var jointList = act?.Allocation is "Offset" or "Coalition lists";
         var nominations = jointList || joint && preferences == null ? new ElectoralAlliances.Nominations(parties) : null;
-        var magnitude = system.Method == "Transferable vote" ? rules?.DistrictSize ?? 4 : (int?)null;
+        var magnitude = multiple ? rules?.DistrictSize ?? 4 : (int?)null;
         var allocations = districts > 0 ? RegionalVoting.Apportion(
             life.Regions.ToDictionary(r => r.Id, r => (double)r.Eligible), districts) : null;
         Dictionary<string, double> national = new(parties.Length, StringComparer.Ordinal);
@@ -192,12 +195,20 @@ internal static partial class PoliticalBallots
                 continue;
             }
             var candidates = jointList ? nominations!.Candidates(weights, region.Id, poll) : weights;
+            if (singleChoice && !jointList)
+            {
+                // Use the rounded regional ballot for anonymous nominees too.
+                foreach (var id in candidates.Keys) candidates[id] = votes.GetValueOrDefault(id);
+            }
             var winners = turnout == 0 || votes.Count == 0
                 ? new Dictionary<string, int> { ["vacant"] = countHere }
                 : preferences?.Count(candidates, countHere, region.Id, poll, region.Turnout, turnout, magnitude)
                     ?? Districts(system.Method, candidates, countHere, region.Id, poll, joint ? nominations : null);
             foreach (var (id, count) in winners) local[id] = local.GetValueOrDefault(id) + count;
-            ballots.Add(new(region.Id, region.Eligible, turnout, votes, winners));
+            ballots.Add(new(region.Id, region.Eligible, turnout, votes, winners)
+            {
+                Tier = singleChoice && !jointList ? SeatTier.SingleChoice : SeatTier.Standard
+            });
         }
         if (national.Count == 0 || !national.Values.Any(v => v > 0))
         {
@@ -217,9 +228,10 @@ internal static partial class PoliticalBallots
         var combined = alliances.Count == 0 ? national : new Dictionary<string, double>(national);
         foreach (var (a, b) in alliances)
             if (combined.Remove(b, out var partner)) combined[a] = combined.GetValueOrDefault(a) + partner;
-        // In the Thai parallel system the national list is independent of
-        // district mandates. Apply the 5% threshold before largest remainders.
-        var list = system.Method == "Largest remainder" || act?.Allocation == "Separate lists" ? ThaiLists(national, vacant - local.Values.Sum(), system.Threshold) :
+        // Separate national lists use the vote threshold before distributing
+        // the remaining seats, independently of any constituency victories.
+        var list = system.Method == "Largest remainder" || act?.Allocation == "Separate lists" ?
+            LargestRemainder(national, vacant - local.Values.Sum(), system.Threshold, rules?.RoundsThreshold(system) == true) :
             act?.Allocation is "Offset" or "Coalition lists" or "Majority bonus" ?
             ElectoralAlliances.ItalianLists(national, parties, local, vacant - local.Values.Sum(), act.Allocation, system.Threshold) :
             Divide(combined, vacant - local.Values.Sum(), system.Threshold,
@@ -266,9 +278,11 @@ internal static partial class PoliticalBallots
         return weights;
     }
 
-    internal static Dictionary<string, int> ThaiLists(Dictionary<string, double> votes, int seats, double threshold = 5)
+    internal static Dictionary<string, int> LargestRemainder(Dictionary<string, double> votes, int seats, double threshold,
+        bool roundThreshold = false)
     {
-        var cutoff = votes.Values.Sum() * threshold / 100;
+        // Half a percentage point below an integer threshold rounds up.
+        var cutoff = votes.Values.Sum() * (roundThreshold ? threshold - .5 : threshold) / 100;
         var eligible = votes.Where(p => p.Value >= cutoff).ToDictionary();
         return RegionalVoting.Apportion(eligible.Count == 0 ? votes : eligible, seats)
             .ToDictionary(p => p.Key, p => (int)p.Value);

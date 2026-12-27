@@ -13,14 +13,23 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public NationalTier? National { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public TransferableDistricts? Transferable { get; init; }
+    public CandidateDistricts? Transferable { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CandidateDistricts? SingleChoice { get; init; }
+
+    internal CandidateDistricts? Candidates(string method) => method switch
+    {
+        "Transferable vote" => Transferable,
+        CandidateDistricts.SingleChoiceMethod => SingleChoice,
+        _ => null
+    };
 
     public void Validate(CountryDefinition country)
     {
         if ((OpenLists != null ? 1 : 0) + (ClosedLists != null ? 1 : 0) + (Parallel != null ? 1 : 0) +
             (Compensation != null ? 1 : 0) + (JointNominations ? 1 : 0) + (Federal != null ? 1 : 0) +
             (Mixed != null ? 1 : 0) + (Adjustment != null ? 1 : 0) + (Nonresident != null ? 1 : 0) +
-            (National != null ? 1 : 0) + (Transferable != null ? 1 : 0) != 1)
+            (National != null ? 1 : 0) + (Transferable != null ? 1 : 0) + (SingleChoice != null ? 1 : 0) != 1)
             throw Invalid();
         Federal?.Validate(country);
         var known = country.Assembly!.Parties;
@@ -30,6 +39,7 @@ public sealed record DistrictPlan(IReadOnlyDictionary<string, int>? OpenLists = 
         InvalidDataException Invalid() => new($"Invalid constituency map for {country.Id}.");
         if (Nonresident?.Valid(ids, country.Assembly) == false || National?.Valid(country.Assembly) == false ||
             National?.Covers(ids) == false || Transferable?.Valid(ids, country.Assembly) == false ||
+            SingleChoice?.Valid(ids, country.Assembly, singleChoice: true) == false ||
             Mixed?.Valid(ids, country.Assembly.Opening.Size) == false ||
             Adjustment?.Valid(ids, country.Assembly.Opening.Size) == false)
             throw Invalid();

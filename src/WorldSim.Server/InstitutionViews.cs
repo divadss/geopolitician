@@ -116,6 +116,7 @@ internal static class InstitutionViews
             SeatTier.RegionalList => "The regional list fills the gap between each party’s entitlement and its district seats.",
             SeatTier.ParallelNational => "Local candidates compete for district seats. Separate list votes determine national list seats.",
             SeatTier.TerritorialCompensation => "Regional lists earn seats locally. Unused votes for candidates and lists determine national compensation.",
+            SeatTier.SingleChoice => "Each voter chooses one candidate. The candidates with the most votes in each district win its seats.",
             SeatTier.Transferable => "First preferences are shown here. Each district transfers surplus votes and preferences from eliminated candidates.",
             SeatTier.SingleVote => "One vote elects local candidates and counts towards party seats nationally.",
             SeatTier.Adjustment => "Fixed seats are shown here. Adjustment seats are allocated nationally.",

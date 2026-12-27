@@ -7,10 +7,10 @@ internal static class PreferenceBoundaries
     // A transfer of territory changes the electorate, not the voting
     // statute. Preserve the set of legal district magnitudes. Newly
     // acquired regions can vote even when they are smaller than a district.
-    internal static TransferableDistricts? For(CountryDefinition country, PoliticalLife life,
-        TransferableDistricts plan, int size)
+    internal static CandidateDistricts? For(CountryDefinition country, PoliticalLife life,
+        CandidateDistricts plan, int size)
     {
-        if (life.Regions.IsDefaultOrEmpty || life.System.Method != "Transferable vote" ||
+        if (life.Regions.IsDefaultOrEmpty || country.Assembly?.Map?.Candidates(life.System.Method) != plan ||
             life.System.Act is { Method: not null } or { Districts: not null }) return null;
         if (plan.Applies(life.System, life.Regions, size)) return plan;
 

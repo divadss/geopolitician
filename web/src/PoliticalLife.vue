@@ -128,6 +128,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <p v-if="closed || life.parties.some(p => p.admitted)">
         {{ t(life.system.method) }}<template v-if="life.system.threshold">
           · {{ pct(life.system.threshold) }} {{ t(life.districtThreshold ? 'threshold in each constituency' : 'threshold') }}
+          <template v-if="life.roundedThreshold"> ({{ t('vote shares rounded to whole percentages') }})</template>
         </template>
         <template v-if="life.system.preferential"> · Preferential</template>
       </p>

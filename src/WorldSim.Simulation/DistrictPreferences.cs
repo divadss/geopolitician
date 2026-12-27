@@ -16,20 +16,28 @@ internal sealed class DistrictPreferences
     private readonly double[] destination;
     private readonly bool[] qualified;
     private readonly int[] seats;
-    private TransferableCount? transferable;
+    private CandidateCount? candidatesByDistrict;
 
     internal DistrictPreferences(PoliticalParty[] parties, bool joint, DistrictRunoff? runoff,
-        string? independent = null)
+        string? independent = null, bool singleChoice = false, double nominationsPerSeat = 1)
     {
         this.parties = parties;
         this.runoff = runoff;
         this.independent = independent;
         var count = parties.Length + (independent == null ? 0 : 1);
         first = new double[count];
+        seats = new int[count];
+        if (singleChoice)
+        {
+            // Ranking candidates directly needs no cross-party preferences.
+            shares = destination = affinity = [];
+            qualified = [];
+            candidatesByDistrict = new(null, parties, independent, nominationsPerSeat);
+            return;
+        }
         shares = new double[count];
         destination = new double[count];
         qualified = new bool[count];
-        seats = new int[count];
         if (joint) nominations = new(parties);
         // Estimate next preferences once per pair. Shared endorsements
         // increase transfers without forcing voters to obey a party whip.
@@ -69,8 +77,8 @@ internal sealed class DistrictPreferences
         {
             for (var i = 0; i < first.Length; i++)
                 first[i] = Math.Max(0, weights.GetValueOrDefault(Nominee(i)));
-            transferable ??= new(affinity, parties, independent);
-            return Result(transferable.Count(first, seats, magnitude, region, date, ballots, typical, sizes), tally);
+            candidatesByDistrict ??= new(affinity, parties, independent);
+            return Result(candidatesByDistrict.Count(first, seats, magnitude, region, date, ballots, typical, sizes), tally);
         }
         for (var number = 0; number < magnitude; number++)
         {
