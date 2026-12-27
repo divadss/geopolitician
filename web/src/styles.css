@@ -393,6 +393,9 @@ dd { margin: 0; text-align: right; }
 .ballot li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .ballot strong { text-align: right; }
 .assembly-summary { margin: 4px 0; color: var(--muted); }
+.assembly { min-width: 0; overflow-wrap: anywhere; }
+.assembly table { table-layout: fixed; }
+.assembly thead th:last-child { width: 6.5em; }
 .assembly th[scope="row"] { font-weight: 400; }
 .assembly th small { display: block; color: var(--mint); }
 .office-date { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
