@@ -830,7 +830,9 @@ internal sealed partial class FieldOperations
             var sectorIntensity = !both || intensity <= 0 ? 0 : Unit(axisTempo * intensity * (.55 + .3 * densityFactor + .3 * random) +
                 (broken ? .09 : 0));
             var hours = both && sectorIntensity > 0 ? (int)Math.Ceiling(2 + 12 * sectorIntensity + 6 * random) : 0;
-            var pace = opposed ? (limited ? intensity : sectorIntensity) * (broken ? 1.8 : 1) : 1.4;
+            // An uncovered sector can be occupied at the pace of the wider
+            // operation. Only opposing troops here generate hours of combat.
+            var pace = opposed ? (limited || !both ? intensity : sectorIntensity) * (broken ? 1.8 : 1) : 1.4;
             if (homeA ? pressure < 0 : pressure > 0) pace *= 1 - protection * (opposed ? .24 : 1);
             if (war.Initiator != null && !domestic)
             {

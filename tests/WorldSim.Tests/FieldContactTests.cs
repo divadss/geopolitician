@@ -96,7 +96,9 @@ public sealed class FieldContactTests
     [InlineData(0, 3)]
     [InlineData(3, 1)]
     [InlineData(1, 3)]
-    public void EmptySectorsCannotAdvanceOrBuildDefences(int left, int right)
+    [InlineData(3, 1000)]
+    [InlineData(1000, 3)]
+    public void OnlyPresentTroopsMoveAndOnlyOpposedSectorsReportCombat(int left, int right)
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
         var world = new WorldEngine(scenario).Create();
@@ -143,6 +145,15 @@ public sealed class FieldContactTests
 
         Assert.Equal(line.Left.Engaged, line.Sectors.Sum(s => s.EngagedA));
         Assert.Equal(line.Right.Engaged, line.Sectors.Sum(s => s.EngagedB));
+        if (left >= 1000 || right >= 1000)
+        {
+            Assert.Contains(line.Sectors, s => s.Hours > 0 && s.EngagedA > 0 && s.EngagedB > 0);
+            var free = Assert.Single(line.Sectors, s => s.EngagedA == 0 || s.EngagedB == 0);
+            Assert.Equal(0, free.Hours);
+            Assert.Equal(0, free.Intensity);
+            Assert.True((free.EngagedA - free.EngagedB) * (free.A - free.B - (sector.A - sector.B)) > 0);
+            return;
+        }
         Assert.All(line.Sectors, s => Assert.Equal(0, s.Hours));
         var empty = line.Sectors.Where(s => s.EngagedA + s.EngagedB == 0).ToArray();
         Assert.NotEmpty(empty);
