@@ -83,11 +83,15 @@ internal static class DeploymentLogistics
 
     public static double FundedCapacity(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date, double sustainment = 1)
     {
+        // Callers can request the funding ceiling with unlimited sustainment.
+        // A force with no freight capacity cannot ship anything in that case either.
+        var capacity = CampaignFreight.People(force, policy);
+        if (capacity <= 0) return 0;
         var days = DateTime.DaysInMonth(date.Year, date.Month);
         var operations = force.Composition!.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
         var budget = force.ApprovedMonthlyBudget.GetValueOrDefault() * 0.75 * operations * policy.OperationsBudgetShare / days;
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
-        return Math.Min(CampaignFreight.People(force, policy) * sustainment, budget / unitCost);
+        return Math.Min(capacity * sustainment, budget / unitCost);
     }
 
     internal static double FundedStrength(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date) =>

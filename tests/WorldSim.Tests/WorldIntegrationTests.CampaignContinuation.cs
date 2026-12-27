@@ -77,6 +77,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(50, DeploymentLogistics.GroundRoom(force, policy, Scenario.Start, 1,
             [group with { Mission = group.Mission! with { Lift = ship with { Remaining = 2 } } }]));
         Assert.Equal(0, DeploymentLogistics.GroundRoom(force with { ApprovedMonthlyBudget = .001 }, policy, Scenario.Start, 1, [group]));
+        var demobilized = force with { ActivePersonnel = 0, Deployment = new(0, 0, 0, 0, []) };
+        Assert.Equal(0, DeploymentLogistics.FundedStrength(demobilized, policy, Scenario.Start));
+        Assert.Equal(0, DeploymentLogistics.MovementLimit(demobilized, policy, Scenario.Start));
+        Assert.Equal(0, DeploymentLogistics.GroundRoom(demobilized, policy, Scenario.Start, 1, []));
     }
 
     [Fact]
