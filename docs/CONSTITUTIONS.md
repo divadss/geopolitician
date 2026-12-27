@@ -91,6 +91,7 @@ Vláda jedné strany, převaha jednoho člověka a rodinná kontrola jsou různ�
 
 - Při soustředění moci, dlouhém působení a podpoře rodiny lze prosadit rodinné nástupnictví. Rodina může převahu ztratit. Republika zůstává republikou.
 - Úspěšnost dohledu závisí na kapacitě zpravodajské služby, loajalitě aparátu a občanských právech. Při ztrátě podpory může vedení napadnout skupina uvnitř režimu. Takový převrat nevyžaduje armádu a vede se odděleně od vojenských převratů. Čistky poškozují soudržnost, odolnost institucí a kvalitu informací.
+- Pokud funkce hlavy státu vyplývá přímo ze stranické funkce, změna vedení současně předá státní mandát. Při uprázdnění úřadu zastupuje hlavu státu vedení rady. Nevzniká samostatná řada prezidentských voleb. Zákonodárná rada může mít vlastní kratší volební období. Sjezd vyvolá obnovu starší rady. Boje nebo ztráta kontroly volby odloží. Sledovat lze účast a souhrnné zastoupení hnutí. Vnitřní soutěž jednotlivců o křesla se v tomto modelu nerozlišuje.
 - Po úmrtí či vynuceném odchodu musí výbor schválit nástupce. Dokud hlasování vázne, dočasně přebírá pravomoci. Při rozpadu většiny může být zapotřebí prozatímní vláda.
 - Výrazná převaha soudržné strany může ve společnosti s omezenými právy, kontrolou médií a slabou soudní ochranou vyústit v monopol. Při obnovení soutěže zaniká výhradní přístup k mandátům i výbor. Pravomoc připravovat hospodářské plány se ověřuje podle aktuálního zřízení. Výchozí hodnoty cílů vyjadřují modelovou ambici, výsledek závisí na ekonomice.
 

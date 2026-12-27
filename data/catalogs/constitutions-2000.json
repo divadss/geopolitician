@@ -151,7 +151,7 @@
   "ROU": {"executive":"Dual","head":"Popular","headPower":29,"articles":{"limits":{"lastMonths":6,"oncePerYear":true},"dissolutionInterval":0,"dissolution":"FailedFormation","formation":{"attempts":2,"intervalDays":10,"minimumDays":60}}},
   "RUS": {"executive":"Dual","head":"Popular","headPower":64,"structure":"Federal","articles":{"assent":"TwoThirds","dissolution":"FailedConfidence","dissolutionInterval":0,"deployment":"Prior","warChamber":"Upper","investiture":"Absolute","ministry":{"censure":"Repeat","nominationDays":7,"onPresidency":true,"refusals":3,"appointOnRefusal":true,"retryMonths":3},"electionDays":90,"limits":{"firstMonths":12,"lastMonths":6,"formationException":true}},"representation":{"method":"Parallel","threshold":5,"upper":178}},
   "RWA": {"executive":"Presidential","head":"Parliament","headPower":68},
-  "SAH": {"executive":"Transitional","head":"Appointment","headPower":35},
+  "SAH": {"executive":"Party","head":"PartyCongress","headPower":60,"articles":{"deployment":"Council"},"leadership":{"seats":29,"congressYears":3,"lastCongress":"1999-09-04","exOfficio":true,"councilMonths":18}},
   "SAU": {"executive":"Royal","head":"Hereditary","headPower":93,"crown":{"rule":"FamilyCouncil","age":78,"heirAge":75}},
   "SDN": {"executive":"Presidential","head":"Popular","headPower":83},
   "SDS": {"executive":"Transitional","head":"Appointment","headPower":45},

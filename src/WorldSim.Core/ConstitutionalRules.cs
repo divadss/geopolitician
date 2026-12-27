@@ -126,6 +126,7 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
         HeadSelection.Popular => "Direct presidential election",
         HeadSelection.Electors => "Electoral college",
         HeadSelection.Collective => "Collective presidency",
+        HeadSelection.PartyCongress when Leadership?.ExOfficio == true => "Head of state by party office",
         HeadSelection.PartyCongress => "Party leadership election",
         HeadSelection.ReligiousCouncil => "Selection by religious council",
         HeadSelection.Officers => "Officer council",
@@ -158,6 +159,8 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
             DelegationMandate && (Executive != ExecutiveModel.Transitional || Head != HeadSelection.Appointment || Fragmented) ||
             HeadPower is < 0 or > 100 || Rights is { Competition: < 0 or > 100 } or { Checks: < 0 or > 100 } or { Liberties: < 0 or > 100 } ||
             (Head is HeadSelection.Hereditary or HeadSelection.RoyalElection or HeadSelection.JointPrinces) != (Crown != null) ||
+            Leadership is { ExOfficio: true } or { CouncilMonths: > 0 } &&
+                (Executive != ExecutiveModel.Party || Head != HeadSelection.PartyCongress) ||
             Leadership != null && (Crown != null || Executive is not
                 (ExecutiveModel.Party or ExecutiveModel.Council or ExecutiveModel.Presidential)) ||
             Restoration is { } memory && (Crown != null || !Enum.IsDefined(memory.Law) ||

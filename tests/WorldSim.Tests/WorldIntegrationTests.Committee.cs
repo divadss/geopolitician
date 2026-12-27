@@ -30,6 +30,67 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(g.Crown);
     }
 
+    [Theory]
+    [InlineData("SAH")]
+    [InlineData("CZE")]
+    public void PartyOfficeCanConferTheStateMandateWhileTheCouncilHasItsOwnTerm(string id)
+    {
+        var definition = Scenario.Countries.Single(d => d.Id == "SAH") with { Id = id };
+        var current = RegimeCountry("SAH") with { Id = id };
+        var g = current.Institutions!.Government!;
+        var office = Assert.IsType<ExecutiveCouncil>(g.Committee);
+        Assert.True(g.Charter!.Leadership!.ExOfficio);
+        Assert.Equal(29, office.Seats);
+        Assert.Equal(18, g.Charter.Leadership.CouncilMonths);
+        Assert.Equal(office.Congress.AddYears(3), office.NextCongress);
+        Assert.Equal(DateOnly.MaxValue, office.StateElection);
+        Assert.Equal(office.LeadershipSince, office.StateSince);
+        Assert.True(office.JointOffice);
+        var date = g.Reviewed.AddMonths(1);
+        var initial = current.Assembly! with { Election = date.AddMonths(-18) };
+        var government = g with { Cooldown = 4, Committee = office with { Congress = initial.Election } };
+        var before = WithOrder(current with { Assembly = initial }, government);
+        var events = System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>();
+        CountryState Step(CountryState state, int seed = 2000, bool war = false) =>
+            RegimeCalendar.Review(definition, state, new(Army: false, Fighting: war), date, seed, events);
+        Assert.Equal(initial.Election, Step(before, war: true).Assembly!.Election);
+        var quiet = Step(before);
+        Assert.Equal(date, quiet.Assembly!.Election);
+        Assert.Equal(51, quiet.Assembly.Seats[office.Party]);
+        Assert.All(quiet.Assembly.Ballots!, b => Assert.Equal(b.Turnout, b.Votes.Values.Sum()));
+        Assert.Equal(current.GovernmentTerm, quiet.GovernmentTerm);
+        Assert.Equal(office.StateSince, quiet.Institutions!.Government!.Committee!.StateSince);
+        Assert.Single(events, e => e.Type == "constitutional_poll");
+        var withdrawn = WithOrder(before, government with
+        {
+            Charter = g.Charter with { Leadership = g.Charter.Leadership with { CouncilMonths = 0 } }
+        });
+        Assert.Equal(initial.Election, Step(withdrawn).Assembly!.Election);
+        var life = current.Politics!;
+        var dying = current with { Politics = life with { Power = life.Power with { Leader = life.Power.Leader with { Health = 0 } } } };
+        var succession = Enumerable.Range(1, 200).Select(i => Step(WithOrder(dying, government), i))
+            .First(s => s.Institutions!.Government!.Committee?.LeadershipSince == date);
+        var next = succession.Institutions!.Government!.Committee!;
+        Assert.True(next.JointOffice);
+        Assert.Equal(date, next.StateSince);
+        Assert.Equal(DateOnly.MaxValue, next.StateElection);
+        Assert.Equal(date, succession.NationalOffice!.InOfficeSince);
+        Assert.Equal(current.GovernmentTerm + 1, succession.GovernmentTerm);
+        Assert.Null(succession.NationalOffice.Name);
+    }
+
+    [Fact]
+    public void PartyOfficeCannotRequireTwoIncompatibleMandates()
+    {
+        var rules = new LeadershipRules { ExOfficio = true };
+        var charter = new ConstitutionalRules(ExecutiveModel.Party, HeadSelection.PartyCongress, 60) { Leadership = rules };
+        charter.Validate("XYZ");
+        Assert.Throws<InvalidDataException>(() => (rules with { Separate = true }).Validate("XYZ"));
+        Assert.Throws<InvalidDataException>(() => (rules with { StateLimit = 1 }).Validate("XYZ"));
+        Assert.Throws<InvalidDataException>(() => (rules with { CouncilMonths = 2 }).Validate("XYZ"));
+        Assert.Throws<InvalidDataException>(() => (charter with { Executive = ExecutiveModel.Presidential }).Validate("XYZ"));
+    }
+
     [Fact]
     public void CommitteeTermLimitTransfersTheStatePostWithoutCallingAPartyCongress()
     {
