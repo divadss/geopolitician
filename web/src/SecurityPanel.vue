@@ -452,8 +452,10 @@ async function loadDay(date: string, continuous = false) {
               </tbody>
             </table>
           </details>
-          <BattleFronts v-if="view.theatre && view.theatre.length > 1" :view="view" :replaying="!!replayDate"
-            @inspect="(id, region) => emit('battle', id, region)" />
+          <BattleFronts
+            v-if="view.theatre && view.theatre.length > 1" :view="view" :replaying="!!replayDate"
+            @inspect="(id, region) => emit('battle', id, region)"
+          />
           <FieldReport
             v-if="view.battle.latest?.line" :line="view.battle.latest.line"
             :a="localCountry(view.sideA)" :b="localCountry(view.sideB)" :history="history"

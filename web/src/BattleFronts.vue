@@ -34,22 +34,30 @@ watch([filter, search], () => { limit.value = page })
   <details class="security-relation battle-fronts" open>
     <summary>{{ t('All fronts') }} · {{ t(view.date) }}</summary>
     <div class="front-filter">
-      <button v-for="option of filters" :key="option.id" type="button"
-        :aria-pressed="filter === option.id" @click="filter = option.id">
+      <button
+        v-for="option of filters" :key="option.id" type="button"
+        :aria-pressed="filter === option.id" @click="filter = option.id"
+      >
         {{ t(option.label) }} · {{ option.count }}
       </button>
     </div>
-    <input v-if="fronts.length > page || search" v-model="search" type="search"
-      :aria-label="t('Filter fronts by region or country')" :placeholder="t('Filter fronts by region or country')" />
+    <input
+      v-if="fronts.length > page || search" v-model="search" type="search"
+      :aria-label="t('Filter fronts by region or country')" :placeholder="t('Filter fronts by region or country')"
+    >
     <p v-if="!matches.length" role="status">{{ t('No matching fronts.') }}</p>
     <table v-else :aria-label="t('All fronts')">
       <thead><tr><th>{{ t('Region') }}</th><th>{{ t('Status') }}</th><th>{{ t('Disputed') }}</th></tr></thead>
       <tbody>
-        <tr v-for="front in matches.slice(0, limit)" :key="front.id"
-          :aria-current="front.id === view.battle.id ? 'true' : undefined">
+        <tr
+          v-for="front in matches.slice(0, limit)" :key="front.id"
+          :aria-current="front.id === view.battle.id ? 'true' : undefined"
+        >
           <th scope="row">
-            <button v-if="!replaying && front.id !== view.battle.id" type="button" class="text-button"
-              @click="emit('inspect', front.id, front.regionId)">{{ localPlace(front.region) }}</button>
+            <button
+              v-if="!replaying && front.id !== view.battle.id" type="button" class="text-button"
+              @click="emit('inspect', front.id, front.regionId)"
+            >{{ localPlace(front.region) }}</button>
             <template v-else>{{ localPlace(front.region) }}</template>
             <small>{{ localCountry(front.sideA) }} · {{ localCountry(front.sideB) }}</small>
           </th>
