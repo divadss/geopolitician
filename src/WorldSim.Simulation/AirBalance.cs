@@ -8,6 +8,9 @@ internal static class AirBalance
     internal static AirDistrict? At(DefenseState force, string region) =>
         force.AirDistricts?.FirstOrDefault(d => d.Region == region);
 
+    internal static AirDistrict? At(DefenseState force, AirContact contact) =>
+        AirCampaignCalendar.Underway(contact) ? null : At(force, contact.Region);
+
     internal static ImmutableArray<AirDistrict>? Review(DefenseState force, StrategicIncidentRecord[] raids, DateOnly date)
     {
         var id = force.CountryId;
@@ -27,6 +30,7 @@ internal static class AirBalance
         foreach (var raid in raids)
         {
             var mission = raid.Mission!;
+            if (AirCampaignCalendar.Underway(mission.Contact)) continue;
             var own = raid.Incident.CountryId == id;
             if (!own && mission.Contact.Enemy != id) continue;
             var region = mission.Contact.Region;

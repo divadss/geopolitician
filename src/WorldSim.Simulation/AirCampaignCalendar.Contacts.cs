@@ -8,6 +8,10 @@ internal sealed partial class AirCampaignCalendar
     internal static bool Maritime(StrikeTarget target) =>
         target is StrikeTarget.Fleet or StrikeTarget.Transport or StrikeTarget.Convoy;
 
+    // Ships use their destination as a display region throughout the voyage.
+    // They enter its airspace only when the current leg actually reaches it.
+    internal static bool Underway(AirContact contact) => contact.Position is { Progress: < 1 };
+
     private readonly Dictionary<string, string> _terminals =
         (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, t => t.RegionId);
 
@@ -50,7 +54,7 @@ internal sealed partial class AirCampaignCalendar
     {
         internal readonly HashSet<string> Fronts = [];
         internal readonly Dictionary<string, int> Regions = [];
-        internal readonly Dictionary<string, FieldFront?> Lines = [];
+        private readonly Dictionary<string, FieldFront?> lines = [];
         private readonly HashSet<string>? ceasefires;
 
         internal BattleAreas(DisputeState war)
@@ -58,7 +62,7 @@ internal sealed partial class AirCampaignCalendar
             foreach (var b in war.Battles)
             {
                 if (b.ClosedOn != null) continue;
-                Lines.TryAdd(b.RegionId, b.Line);
+                lines.TryAdd(b.RegionId, b.Line);
                 if (b.CeasefireUntil != null) (ceasefires ??= []).Add(b.RegionId);
                 else
                 {
@@ -69,12 +73,11 @@ internal sealed partial class AirCampaignCalendar
         }
 
         internal bool UnderCeasefire(AirContact contact) => ceasefires != null &&
-            contact.Position is not { Progress: < 1 } && ceasefires.Contains(contact.Region);
+            !Underway(contact) && ceasefires.Contains(contact.Region);
 
-        // Zero means outside every active front. A ship's display region is
-        // its destination even when the ship is still far out at sea.
-        internal int FrontRegion(AirContact contact) => contact.Position is { Progress: < 1 } ?
-            0 : Regions.GetValueOrDefault(contact.Region);
+        internal int FrontRegion(AirContact contact) => Underway(contact) ? 0 : Regions.GetValueOrDefault(contact.Region);
+
+        internal FieldFront? Line(AirContact contact) => Underway(contact) ? null : lines.GetValueOrDefault(contact.Region);
     }
 
     private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
@@ -119,7 +122,7 @@ internal sealed partial class AirCampaignCalendar
                 continue;
             }
             if (!assigned && !InArea(g.RegionId) &&
-                !(FormationDeployments.Staged(g) && mission?.BattleId == "staging/" + (id == war.SideA ? war.SideB : war.SideA))) continue;
+                !(FormationDeployments.StagingOpponent(g) is { } other && war.Opposes(id, other, date))) continue;
             yield return At(g.Movement != null ? StrikeTarget.Column :
                 InArea(g.RegionId) ? StrikeTarget.FieldArmy : StrikeTarget.Assembly, g.RegionId, g.Id);
             if (g.Movement?.Mode is "Rail" or "Road" or "River") yield return At(StrikeTarget.TransportLink, g.RegionId);

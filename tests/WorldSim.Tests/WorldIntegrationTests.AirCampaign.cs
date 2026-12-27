@@ -128,6 +128,60 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void StagingContactsFollowBothCoalitionsAndTheDateOfEntry()
+    {
+        var date = Scenario.Start;
+        var calendar = new AirCampaignCalendar(Scenario, Scenario.Security!);
+        var source = February.Value.Security!.Defense.First(f => f.Composition != null);
+        var war = new DisputeState("war", "", "a", "b", "", "", 0, 0, date, null, null, "", [],
+            Partners: [new("left", "a", "a", date, "Joint declaration", true),
+                new("right", "b", "b", date.AddDays(1), "Joint declaration", true)]);
+        bool Seen(string owner, string target, int days, DisputeState conflict)
+        {
+            var group = new ArmyFormation("troops", "base", MilitaryBranch.Land, 50,
+                Mission: new("staging/" + target, "base", false));
+            var force = source with { CountryId = owner, Composition = source.Composition! with { Formations = [group] } };
+            return calendar.Observe(conflict, force, date.AddDays(days))
+                .Any(c => c.Formation == group.Id && c.Target == StrikeTarget.Assembly);
+        }
+
+        Assert.True(Seen("left", "b", 0, war));
+        Assert.False(Seen("left", "a", 0, war));
+        Assert.False(Seen("left", "right", 0, war));
+        Assert.True(Seen("left", "right", 1, war));
+        Assert.True(Seen("right", "left", 1, war));
+        Assert.False(Seen("right", "b", 1, war));
+        Assert.False(Seen("a", "right", 2, war with { PeaceOn = date.AddDays(2) }));
+    }
+
+    [Fact]
+    public void AnOffshoreRaidCannotUseOrDisruptTheDestinationAirDistrict()
+    {
+        var date = Scenario.Start;
+        var source = February.Value.Security!.Defense[0] with { AirDistricts = null };
+        var defender = source with { CountryId = "defender", AirDistricts = [new("port", date, .5, .2, .4)] };
+        var contact = new AirContact("war", defender.CountryId, StrikeTarget.Transport, "port", "ship", date, .9, "wing")
+        { Position = new("departure", "port", .99) };
+        var raid = new StrategicIncidentRecord(new("action", date, "war", source.CountryId, "port",
+            StrategicIncidentKind.Bombardment), "event", new(10, 0, 40))
+        {
+            Mission = new(contact, StrikePlatform.Fighter, "base", 2, false, false, .9, 4)
+            { ElectronicEscort = true }
+        };
+        Assert.Null(AirBalance.At(defender, contact));
+        Assert.Null(AirBalance.Review(source, [raid], date));
+        var quiet = Assert.Single(AirBalance.Review(defender, [], date)!.Value);
+        Assert.Equal(quiet, Assert.Single(AirBalance.Review(defender, [raid], date)!.Value));
+
+        var docked = contact with { Position = new("departure", "port", 1) };
+        var arrival = raid with { Mission = raid.Mission with { Contact = docked } };
+        Assert.NotNull(AirBalance.At(defender, docked));
+        Assert.True(Assert.Single(AirBalance.Review(source, [arrival], date)!.Value).Control > 0);
+        var hit = Assert.Single(AirBalance.Review(defender, [arrival], date)!.Value);
+        Assert.True(hit.Control < quiet.Control && hit.Interference > quiet.Interference);
+    }
+
+    [Fact]
     public void ReusedAirPictureForgetsThePreviousWingWithoutChangingItsReports()
     {
         var date = new DateOnly(2000, 3, 5);

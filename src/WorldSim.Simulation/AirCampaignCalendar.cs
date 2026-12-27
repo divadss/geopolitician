@@ -503,8 +503,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     var accurate = !task.FalseReport && reality.TryGetValue(identity, out var now) && now.Region == task.Region &&
                         now.Position == task.Position;
                     order ??= PlanFlight(wing, war.Id, date);
-                    var report = Fly(wing, defender, war, task, accurate, date, targets, order.Value, pressure,
-                        areas.Lines.GetValueOrDefault(task.Region));
+                    var report = Fly(wing, defender, war, task, accurate, date, targets, order.Value, pressure, areas.Line(task));
                     if (report == null) continue;
                     order = null;
                     reports.Add(report);

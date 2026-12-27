@@ -317,11 +317,10 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             if (group.Mission?.Lift != null || group.Movement is { Purpose: MarchPurpose.Deployment } dispatched &&
                 dispatched.StartedOn == date) continue;
             var holding = false;
-            if (Staged(group) && hasGovernment && group.Mission is { } stage &&
+            if (hasGovernment && group.Mission is { } stage && StagingOpponent(group) is { } other &&
                 accessible.Contains(stage.RegionId) && !traffic.Blocked(stage.RegionId) &&
                 !traffic.Severed(force.CountryId).Contains(stage.RegionId))
             {
-                var other = stage.BattleId["staging/".Length..];
                 var next = fronts.FirstOrDefault(f => f.Opponent == other && f.MayEnter && !f.Limited &&
                     Order(f)?.Phase != "Withdraw" && !traffic.Blocked(f.RegionId) &&
                     DeploymentLogistics.CanDeploy(force, f.RegionId, date));

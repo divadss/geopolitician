@@ -6,7 +6,8 @@ namespace WorldSim.Simulation;
 internal sealed record StagingOrder(string Opponent, string Region, bool Defensive)
 {
     internal ImmutableArray<string> Additional { get; init; } = [];
-    internal string Key => "staging/" + Opponent;
+    internal const string Prefix = "staging/";
+    internal string Key => Prefix + Opponent;
 }
 
 internal sealed partial class SecuritySimulation
@@ -71,7 +72,10 @@ internal sealed partial class SecuritySimulation
 internal sealed partial class FormationDeployments
 {
     internal static bool Staged(ArmyFormation g) =>
-        g.Mission is { Lift: null } m && m.BattleId.StartsWith("staging/", StringComparison.Ordinal);
+        g.Mission is { Lift: null } m && m.BattleId.StartsWith(StagingOrder.Prefix, StringComparison.Ordinal);
+
+    internal static string? StagingOpponent(ArmyFormation g) =>
+        Staged(g) ? g.Mission!.BattleId[StagingOrder.Prefix.Length..] : null;
 
     private bool Assemble(DefenseState force, StagingOrder order, ImmutableArray<ArmyFormation>.Builder groups,
         HashSet<string> accessible, MovementDay day, DeploymentLogisticsPolicy policy, int movement,

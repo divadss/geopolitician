@@ -162,8 +162,8 @@ internal sealed partial class AirCampaignCalendar
             maximum = (int)Math.Min(budget, Math.Min(usable, Math.Ceiling(pool.Free * allocation)));
             maximum = Math.Min(maximum, AirCapabilities.StrikeAllowance(wing.Strength, effort, readiness) - wing.Committed);
         }
-        var airspace = AirBalance.At(wing.Force, task.Region);
-        var local = AirBalance.At(defender.Force, task.Region);
+        var airspace = AirBalance.At(wing.Force, task);
+        var local = AirBalance.At(defender.Force, task);
         if (crewed && wing.Force.Sustainment is { } resources)
             maximum = (int)Math.Ceiling(maximum * resources.Pilots * resources.FuelCoverage * resources.AirCoverage);
         if (staging != null) maximum = Math.Min(maximum, Math.Min(wing.Refuelling, wing.Staging[staging].Free));
