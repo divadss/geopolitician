@@ -1452,45 +1452,20 @@ internal static class SecurityViews
         var runner = worlds.Find(id);
         if (runner == null) return Results.NotFound();
         var live = runner.Current;
+        if (branch != live.BranchId || date > live.World.Date) return Results.NotFound();
         var run = date == live.World.Date ? live : BattleView(runner, date).Run;
         if (run == null || branch != run.BranchId || run.World.Security is not { } security) return Results.NotFound();
         var visible = regions.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
-        var countries = ScenarioIndex.For(runner.Scenario).Countries;
-        string Name(string country) => countries.TryGetValue(country, out var item) ? item.Name : country;
+        var cache = DeploymentReports.For(runner);
         var reports = new List<FrontDeployment>();
+        var snapshot = date == run.World.Date;
         foreach (var dispute in security.Disputes)
         {
-            var snapshot = date == run.World.Date;
             var battles = snapshot ? dispute.Battles : Battles(dispute).Select(x => x.Battle);
             foreach (var battle in battles)
             {
                 if (!visible.Contains(battle.RegionId) || battle.OpenedOn > date || battle.ClosedOn <= date) continue;
-                FieldFront? line;
-                string? opposition;
-                string status;
-                if (snapshot)
-                {
-                    if (battle.CeasefireUntil != null || battle.Suspended) continue;
-                    line = battle.Line;
-                    status = battle.Status;
-                    opposition = dispute.DomesticOpposition?.Name;
-                }
-                else
-                {
-                    var history = runner.BattleHistory(branch, battle.Id, date, 1);
-                    if (history.Count == 0) continue;
-                    var day = history[0];
-                    if (day.Date != date || day.Status is not ("Active" or "Stalemate")) continue;
-                    line = day.Line;
-                    status = day.Status;
-                    opposition = day.Participation?.FirstOrDefault(p => p.Side == ConflictSide.B && p.ActorName != null)?.ActorName;
-                }
-                if (line == null || line.On != date) continue;
-                var a = battle.LocalParties?.SideA ?? dispute.SideA;
-                var b = battle.LocalParties?.SideB ?? dispute.SideB;
-                reports.Add(new(battle.Id, date, battle.OpenedOn, status, line.Phase, line.Bearing, line.WidthKm, line.Intensity,
-                    DeployedSide.From(Name(a), line.Left),
-                    DeployedSide.From(opposition ?? Name(b), line.Right), line.Sectors));
+                if (cache.Read(run, date, dispute, battle) is { } report) reports.Add(report);
             }
         }
         return Results.Ok(reports);

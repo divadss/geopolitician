@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -462,6 +463,38 @@ public sealed class WorldTests : IDisposable
         Assert.All(restored.BattleHistory(branch, battle, undone.Date, 60), item => Assert.True(item.Date <= prior.Date));
         Assert.Equal(undone, restored.Execute(second));
         Assert.Contains(restored.BattleHistory(branch, battle, undone.Date, 60), item => item.Date > prior.Date);
+    }
+
+    [Fact]
+    public void FrontReplaysShareAnArchiveMissOnlyWithinTheSamePublishedRevision()
+    {
+        using var store = Store();
+        var runner = new WorldRunner(Scenario(), store, new ManualClock());
+        var opening = runner.Current.World.Date;
+        var day = opening.AddDays(1);
+        var thread = Environment.CurrentManagedThreadId;
+        var probes = 0;
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, source) =>
+        {
+            if (instrument.Meter.Name == "WorldSim.Application" && instrument.Name == "worldsim.duration")
+                source.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<double>((_, _, tags, _) =>
+        {
+            if (Environment.CurrentManagedThreadId == thread && tags[0].Value is "archive") probes++;
+        });
+        listener.Start();
+        Assert.Null(runner.Checkpoint(day));
+        Assert.Null(runner.Checkpoint(day));
+        Assert.Equal(2, probes);
+        Run(runner, "month");
+        for (var i = 0; i < 20; i++) Assert.Null(runner.Checkpoint(day));
+        Assert.Equal(3, probes);
+        Run(runner, "step");
+        Assert.Null(runner.Checkpoint(day));
+        Assert.Equal(4, probes);
+        Assert.Equal(opening, runner.Checkpoint(opening)!.World.Date);
     }
 
     [Fact]

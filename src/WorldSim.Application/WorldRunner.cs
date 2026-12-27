@@ -115,14 +115,21 @@ public sealed partial class WorldRunner
 
     private readonly Lock _archiveGate = new();
     private readonly LinkedList<RunState> _archives = new();
+    private (Guid Branch, long Revision, DateOnly Day)? _lastArchiveMiss;
 
     public RunState? Checkpoint(DateOnly date)
     {
         // At most two restored worlds per scenario. An archive is independent
         // of subsequent live interventions on the same calendar day.
-        var branch = Current.BranchId;
+        var live = Current;
+        var branch = live.BranchId;
         lock (_archiveGate)
         {
+            // Front replays often request the same ordinary day from many
+            // observers. Avoid reopening the store for each of them. Never
+            // remember a future date or assume old saves are annual only.
+            var lookup = (branch, live.World.Revision, date);
+            if (_lastArchiveMiss == lookup) return null;
             for (var node = _archives.First; node != null; node = node.Next)
             {
                 if (node.Value.BranchId != branch || node.Value.World.Date != date) continue;
@@ -131,7 +138,11 @@ public sealed partial class WorldRunner
                 return node.Value;
             }
             using var timing = new RuntimeTiming("archive");
-            if (_store.Checkpoint(branch, date) is not { } stored) return null;
+            if (_store.Checkpoint(branch, date) is not { } stored)
+            {
+                if (date < live.World.Date) _lastArchiveMiss = lookup;
+                return null;
+            }
             var restored = RestoreArchive(stored);
             _archives.AddFirst(restored);
             if (_archives.Count > 2) _archives.RemoveLast();
