@@ -475,6 +475,16 @@ test.describe('strategic atlas', () => {
     await expect(dialog.locator('.warehouse')).toContainText(/Munice na cestě\s*1,5\s*t/)
     await expect(page.locator('.cargo-route circle')).toBeInViewport()
     await expect(dialog.locator('.shipment button')).toBeInViewport()
+    // Resizing an open route must not leave the arrow under the bottom sheet.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const arrow = page.locator('.cargo-route circle')
+    await expect.poll(async () => (await arrow.boundingBox())?.x ?? 0).toBeGreaterThan(400)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect.poll(async () => {
+      const box = await arrow.boundingBox()
+      return !!box && box.x >= 0 && box.x + box.width <= 390 && box.y > 0 &&
+        box.y + box.height < (await dialog.boundingBox()).y
+    }).toBe(true)
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
   })

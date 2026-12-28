@@ -42,6 +42,7 @@ const locations = computed(() => new Set(points.value.filter(p => p.warehouses.l
 const transfers = computed(() => props.logistics ? props.situation.logistics?.transfers ?? [] : [])
 const shipment = ref<string>()
 const visibleTransfers = computed(() => leadingTransfers(transfers.value, shipment.value))
+const focusedTransfers = computed(() => shipment.value ? visibleTransfers.value.filter(t => t.id === shipment.value) : [])
 const routes = shallowRef<ReturnType<typeof transferRoutes>>([])
 const showReports = computed(() => props.nuclear || props.ammunition && hasAmmunitionReports(props.situation))
 const directory = ref(false)
@@ -228,37 +229,38 @@ function show(p: SituationPoint | undefined, event?: Event, locate = false, even
   opposite.value = !!p && !locate && (badges.value.find(b => b.entry.key === p.key)?.x ?? width) < width / 2
   list.value = !p
   selection.value = p?.key
-  if (locate && p) {
-    const mobile = width <= 720
-    const minZoom = p.stores.length || p.region && p.warehouses.length ? storageZoom + .4 : p.region ? 5 : 3
-    const position = p.position
-    const trip = tripId && p.links.find(t => t.id === tripId)
-    const other = trip && props.atlas.get(trip.from === p.key ? trip.to : trip.from)?.region
-    // Both endpoints and the moving arrow must fit outside the open panel.
-    // Keep longitude continuous when the link crosses the date line.
-    if (other) {
-      const [x, y] = p.position
-      const tx = other.longitude + 360 * Math.round((x - other.longitude) / 360)
-      const left = mobile ? 0 : (detail.value?.offsetWidth ?? 328) + 66
-      const pad = Math.max(12, Math.round((width - left) * .27))
-      const camera = props.map.cameraForBounds([[Math.min(x, tx), Math.min(y, other.latitude)],
-        [Math.max(x, tx), Math.max(y, other.latitude)]], {
-        padding: { left: left + pad, right: pad, top: height * .2, bottom: height * (mobile ? .5 : .2) },
-        maxZoom: 7.8,
-      })
-      if (camera?.zoom != null && camera.zoom >= transferZoom)
-        props.map.easeTo({ ...camera, duration: reduced() ? 0 : 360 })
-      else focusDepot()
-    } else focusDepot()
-    function focusDepot() {
-      props.map.easeTo({ center: position, zoom: Math.max(props.map.getZoom(), minZoom),
-        offset: mobile ? [0, -Math.min(104, height / 5)] : [145, 0], duration: reduced() ? 0 : 360 })
-    }
-  }
+  if (locate && p) focusLocation(p, tripId, reduced() ? 0 : 360)
   void nextTick(() => {
     detail.value?.focus({ preventScroll: true })
     detail.value?.scrollTo(0, 0)
   })
+}
+function focusLocation(p: SituationPoint, tripId: string | undefined, duration: number) {
+  const mobile = width <= 720
+  const minZoom = p.stores.length || p.region && p.warehouses.length ? storageZoom + .4 : p.region ? 5 : 3
+  const position = p.position
+  const trip = tripId && p.links.find(t => t.id === tripId)
+  const other = trip && props.atlas.get(trip.from === p.key ? trip.to : trip.from)?.region
+  // Both endpoints and the moving arrow must fit outside the open panel.
+  // Keep longitude continuous when the link crosses the date line.
+  if (other) {
+    const [x, y] = p.position
+    const tx = other.longitude + 360 * Math.round((x - other.longitude) / 360)
+    const left = mobile ? 0 : (detail.value?.offsetWidth ?? 328) + 66
+    const pad = Math.max(12, Math.round((width - left) * .27))
+    const camera = props.map.cameraForBounds([[Math.min(x, tx), Math.min(y, other.latitude)],
+      [Math.max(x, tx), Math.max(y, other.latitude)]], {
+      padding: { left: left + pad, right: pad, top: height * (mobile ? .15 : .2), bottom: height * (mobile ? .6 : .2) },
+      maxZoom: 7.8,
+    })
+    if (camera?.zoom != null)
+      props.map.easeTo({ ...camera, duration })
+    else focusDepot()
+  } else focusDepot()
+  function focusDepot() {
+    props.map.easeTo({ center: position, zoom: Math.max(props.map.getZoom(), minZoom),
+      offset: mobile ? [0, -Math.min(104, height / 5)] : [145, 0], duration })
+  }
 }
 function reduced() {
   return prefs.reduced || prefs.saver || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -345,13 +347,18 @@ function locate(target: StrategicLocation) {
 defineExpose({ refreshLayout, locate })
 function repaint() {
   frame = 0
+  const previousWidth = width, previousHeight = height
   if (dirty) measure()
+  if (shipment.value && selected.value && width && height && (width !== previousWidth || height !== previousHeight))
+    focusLocation(selected.value, shipment.value, 0)
   const map = props.map
   const centre = map.getCenter().lng
   const project = ([x, y]: [number, number]) => map.project([x + 360 * Math.round((centre - x) / 360), y])
   const zoom = map.getZoom()
-  if (zoom >= transferZoom && transfers.value.length)
-    routes.value = transferRoutes(visibleTransfers.value, props.atlas, pos => map.project(pos), centre, width, height, selection.value)
+  // Large regions may only fit together at overview zoom. Keep just the selected route there.
+  const trips = zoom >= transferZoom ? visibleTransfers.value : focusedTransfers.value
+  if (trips.length)
+    routes.value = transferRoutes(trips, props.atlas, pos => map.project(pos), centre, width, height, selection.value)
   else if (routes.value.length) routes.value = []
   // The legend changes the map's available space. Keep its visibility
   // independent of whether the last badge happened to fit on this frame.
@@ -372,7 +379,7 @@ function outside(event: Event) {
   if (open.value && event.target instanceof Node && !layer.value?.contains(event.target) &&
     !(event.target instanceof Element && event.target.closest('.strategic-key'))) close(false)
 }
-watch([points, selection], () => {
+watch([points, selection, shipment], () => {
   if (selection.value && !selected.value) close(false)
   schedule()
 })

@@ -117,6 +117,45 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void DepotFreightExhaustingCapacityAtOneDonorCannotUnclassifyTheNextDonorsStock()
+    {
+        var world = February.Value;
+        const string owner = "CZE";
+        var areas = Scenario.Countries.Single(c => c.Id == owner).Regions.Select(r => r.Id)
+            .Order(StringComparer.Ordinal).Take(3).ToArray();
+        var to = areas[2];
+        var scenario = Scenario with
+        {
+            Security = Scenario.Security! with { FormationNetwork = new([new(areas[0], to), new(areas[1], to)]) }
+        };
+        var state = world.Security!;
+        var day = new MovementDay(scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        var force = state.Defense.Single(f => f.CountryId == owner);
+        var stock = default(FieldCargo).WithRounds(new(7, 0, 0, 0, 0));
+        var prior = areas.Take(2).ToDictionary(id => id, id => new RegionalDeploymentSupply(id, 0, 1, 0, null)
+        {
+            Warehouse = CampaignModel.Consume(stock, default, default, default, default, default, 0)
+        });
+        var active = force with
+        {
+            Sustainment = WarProduction.Start(force, scenario.Security!, world.Date),
+            DeploymentSupply = new([.. prior.Values], 0)
+        };
+        // The surface factor leaves 0.03 t. In double precision 7 * (0.03 / 7) slightly exceeds it.
+        var transfers = ImmutableArray.CreateBuilder<DepotTransfer>();
+        var result = CampaignFreight.Supply(active, new() { [to] = 100000 },
+            Array.Empty<ArmyFormation>().ToLookup(g => g.Mission!.RegionId), prior, [], day,
+            1, _ => 2, out var spent, transfers, freightLimit: .0375);
+        var batch = Assert.Single(transfers);
+        Assert.Equal(areas[0], batch.From);
+        Assert.Equal(.03, batch.Rounds.SmallArms, 12);
+        Assert.Equal(.03, spent * CampaignFreight.StandardLoad, 12);
+        Assert.Equal(default, result[areas[1]].Forwarded);
+        Assert.Equal(stock, result[areas[1]].Stock);
+        Assert.Equal(default, result[to].Received);
+    }
+
+    [Fact]
     public void DepotFacilitiesDispatchToANeighbourWithoutCreditingItAtDeparture()
     {
         var world = February.Value;

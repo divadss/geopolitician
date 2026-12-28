@@ -331,6 +331,10 @@ internal static class CampaignFreight
             if (budget[region] <= 0 || destination.Voyage.Aboard >= 1) continue;
             foreach (var donor in depots)
             {
+                // Scaling to the last available tonne can overshoot by one ULP.
+                // A negative shipment would invalidate the entire ammunition mix.
+                var room = Math.Min(available, budget[region]);
+                if (room <= 1e-10) break;
                 if (donor.Region == region || !donor.Open || donor.Stock.Tons <= donor.Consumption.Tons ||
                     !day.Connects(id, donor.Region, region)) continue;
                 var land = 1 - donor.Voyage.Aboard;
@@ -347,7 +351,7 @@ internal static class CampaignFreight
                     transfer = transfer.WithRounds(transfer.Rounds.Limit(needed));
                 }
                 if (transfer.Tons <= 0) continue;
-                transfer = transfer.Scale(Math.Min(1, Math.Min(available, budget[region]) / transfer.Tons));
+                transfer = transfer.Scale(Math.Min(1, room / transfer.Tons));
                 donor.Forwarded = donor.Forwarded.Plus(transfer);
                 if (transfer.Rounds.Tons > 0 && transfers != null)
                 {
@@ -359,8 +363,8 @@ internal static class CampaignFreight
                     dispatched += cargo.Tons;
                 }
                 else destination.Received = destination.Received.Plus(transfer);
-                available -= transfer.Tons;
-                budget[region] -= transfer.Tons;
+                available = Math.Max(0, available - transfer.Tons);
+                budget[region] = Math.Max(0, budget[region] - transfer.Tons);
             }
         }
         RegionalOperations.Ration(budget, available, force.Deployment?.Theatres.SelectMany(t => t.Commands ?? []) ?? []);
