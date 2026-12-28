@@ -8,6 +8,11 @@ namespace WorldSim.Core;
 public sealed record RevenueMix(double Earnings, double Insurance, double Sales, double Profits,
     double Property, double Customs, double NonTax, double Grants);
 
+// Fractions of existing principal. Concessional is part of Official.
+// Unsettled claims are disjoint and continue to count in gross debt.
+public sealed record OpeningIssues(double Official, double Concessional, double Unsettled,
+    double Amortization, double? Interest);
+
 public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spending, RevenueMix Income,
     double Excise, double Education, double Health, double Security, double Civil, double Protection,
     double Capital, double Interest, double PublicPay, double Imports, double Assistance,
@@ -15,6 +20,7 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
     double Visitors, double Inflation)
 {
     public EarningsScale? PersonalScale { get; init; }
+    public OpeningIssues? Issues { get; init; }
     public BudgetCompact? Compact { get; init; }
     public ReservePolicy? Reserve { get; init; }
     public double PortfolioUsd { get; init; }

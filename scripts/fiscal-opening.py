@@ -385,6 +385,11 @@ def extract(folder):
     # Grants voted for the fiscal year straddling the opening date.
     # These are budget support, distinct from net lending and refinancing.
     record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
+    # The 2000 DPRK appropriation reports 38.2% social policy, 7.4%
+    # administration, 14.3% military. Estimate their payroll with the
+    # standard staffing shares used by the opening service and defence books.
+    record('PRK', 2000, 'payPct', (38.2 + 7.4) * .60 + 14.3 * .42)
+    record('PRK', 2000, 'social', 57.1 * .382)
     for code, values in STATEMENTS.items():
         revenue, spending = values['revenue'], values['spending']
         minerals = values.get('minerals', 0)
@@ -726,6 +731,69 @@ RESERVES = reserve_profiles()
 COMPACTS = compact_profiles()
 
 
+PUBLIC_DEBT = ROOT / 'data/research/official-debt-1999.tsv'
+
+
+def extract_issues(folder):
+    # General government only. Exclude central bank and guaranteed private
+    # claims. The concessional series is a subset of official credit.
+    codes = {f'DT.{item}.GG.CD': label for item, label in [
+        ('DOD.OFFT','official'), ('DOD.BLTC','bilateral'), ('DOD.MLTC','multilateral'),
+        ('INT.OFFT','interest'), ('AMT.OFFT','principal')]}
+    profiles = defaultdict(dict)
+    with zipfile.ZipFile(folder / 'ids.zip') as archive, archive.open('IDS_ALLCountries_Data.csv') as source:
+        for row in csv.DictReader(io.TextIOWrapper(source, encoding='utf-8-sig')):
+            item = codes.get(row['Series Code'].strip())
+            if not item or row['Counterpart-Area Code'].strip() != 'WLD' or not row['1999']:
+                continue
+            code = ALIASES.get(row['Country Code'].strip(), row['Country Code'].strip())
+            if code in NATIONS:
+                profiles[code][item] = round(float(row['1999'])/1e6, 8)
+    with PUBLIC_DEBT.open('w', encoding='utf-8', newline='') as out:
+        fields = ['id', *codes.values()]
+        writer = csv.DictWriter(out, fields, delimiter='\t', lineterminator='\n', restval='-')
+        writer.writeheader()
+        for code, amounts in sorted(profiles.items()):
+            if amounts.get('official', 0) > 0:
+                writer.writerow(dict(id=code, **amounts))
+
+
+def opening_issues():
+    with PUBLIC_DEBT.open(encoding='utf-8') as file:
+        data = {r['id']: {k:float(v) for k,v in r.items() if k != 'id' and v != '-'}
+                for r in csv.DictReader(file, delimiter='\t')}
+    with (ROOT / 'data/research/unsettled-debt-2000.tsv').open(encoding='utf-8') as file:
+        for row in csv.DictReader(file, delimiter='\t'):
+            data.setdefault(row['id'], {})['unsettled'] = float(row['usdMillions'])
+    result = {}
+    quotes = {x['id']:x['unitsPerDollar'] for x in SCENARIO['currencies']}
+    territories = json.loads((ROOT / 'data/catalogs/world-2000-profile.json').read_text())['territories']
+    debts = defaultdict(float)
+    for key, nation in NATIONS.items():
+        territory = territories.get(key, {})
+        issuer = territory['sovereign'] if territory.get('status') == 'Constituent territory' else key
+        debts[issuer] += nation['openingDebtMillions'] / quotes[nation['currencyId']]
+    for code, v in data.items():
+        debt = debts[code]
+        if min(v.values()) < 0:
+            raise ValueError(f'Negative external stock or payment in {code}')
+        if debt <= 0:
+            continue
+        official = v.get('official', 0)
+        # Disputed claims can overlap official claims. Give them priority
+        # rather than treating two overlapping estimates as distinct debts.
+        standstill = min(1, v.get('unsettled',0) / debt)
+        public = max(0, min(1, official / debt) - standstill)
+        soft = min(official, v.get('bilateral', 0) + v.get('multilateral', 0))
+        long = min(public, soft / debt)
+        rate = v.get('interest', 0)/official if official and v.get('interest', 0) > 0 else None
+        repayment = v.get('principal', 0)/official if official else 0
+        result[code] = dict(official=round(public,8), concessional=round(long,8),
+                            unsettled=round(standstill,8), amortization=round(min(.50, repayment),8),
+                            interest=None if rate is None else round(min(.2, rate),8))
+    return result
+
+
 def profile(row, public_research, pensions):
     # Input values are in percentage points. Keep the two sides of the measured
     # balance intact while estimating a recurring mix on the same perimeter.
@@ -858,6 +926,7 @@ def profile(row, public_research, pensions):
             raise ValueError(f'Invalid tax scale: {row["id"]}')
         scale = dict(pay=pay, exemption=allowance, credit=credit, bands=bands)
     return dict(firstMonth=int(row['start']), revenue=round(income/100,12), spending=round(spending/100,12),
+                **({'issues': ISSUES[row['id']]} if row['id'] in ISSUES else {}),
                 income=dict(zip(['earnings','insurance','sales','profits','property','customs','nonTax','grants'], mix)),
                 excise=round(excise,6), education=round(schools/100,6), health=round(health/100,6),
                 security=round(policing/100,6), civil=round(civil/100,6),
@@ -905,4 +974,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.extract:
         extract(args.extract)
+        extract_issues(args.extract)
+
+ISSUES = opening_issues()
+
+if __name__ == '__main__':
     build(args.check)

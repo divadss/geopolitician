@@ -119,7 +119,8 @@ internal static partial class BudgetProcess
         var needs = AdjustServices(c, prior.Needs, rows);
         // Reallocate within the envelope, taking care not to cut entitlements.
         var donor = priority == Administration ? BudgetChapter.Economy : Administration;
-        Transfer(rows, donor, priority, Math.Min(rows[(int)donor].Total * .08, .003 * plan.Spending * scale));
+        var capacity = .08 * rows[(int)priority].Total + .00015 * plan.Spending * scale;
+        Transfer(rows, donor, priority, Math.Min(capacity, Math.Min(rows[(int)donor].Total * .08, .003 * plan.Spending * scale)));
         var amendments = Amend(c, talks, rows, plan.Spending * scale, crisis);
         var vote = Vote(c, date, talks, amendments, false);
         var ceiling = Legislation.Current(c.Institutions).DeficitLimit;

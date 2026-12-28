@@ -448,7 +448,8 @@ public sealed partial class WorldEngine
                 priorOutput = EconomicFinance.AnnualNominal(old.History, _openingOutput[index]) / 12;
             var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
                 ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
-                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal, imf.Contains(country.Id))
+                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal, imf.Contains(country.Id),
+                month == _scenario.Start ? _scenario.Countries[index].Fiscal?.Treasury?.Issues : null)
                 with
             { ObservedMonths = Math.Min(12, comparable.Length + 1) };
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
@@ -647,14 +648,14 @@ public sealed partial class WorldEngine
             var inherited = old == null && country.InheritedReservesUsd.HasValue ? country.Maturities : null;
             var openingDebt = old != null ? old.Treasury.ShortBonds + old.Treasury.MediumBonds + old.Treasury.LongBonds :
                 inherited == null ? 0 : inherited.ShortTerm.Sum() + inherited.MediumTerm.Sum() + inherited.LongTerm.Sum();
-            var retainedDebt = openingDebt <= 0 ? 0 : Math.Max(0, openingDebt - (country.Budget?.PrincipalRepaid ?? 0)
-                - (country.Budget?.DebtRelief ?? 0) + (country.ForeignPrincipal?.Revaluation ?? 0)) / openingDebt;
+            var calendar = inherited ?? BondMaturities.Reconcile(country.Maturities, old?.Treasury);
+            var retainedDebt = EconomicFinance.CarryFactor(country, openingDebt, calendar, out _);
             countries[index] = country with
             {
                 GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
                     - (old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
-                    ? BondMaturities.Close(inherited ?? BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
+                    ? BondMaturities.Close(calendar, treasury, retainedDebt) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with

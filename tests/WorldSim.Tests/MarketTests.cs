@@ -438,6 +438,49 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void ConcessionalAndDeferredClaimsStayInsideOpeningDebtAndHaveNoEffectOnceRepaid()
+    {
+        var soft = new OpeningIssues(.75, .50, .10, .20, .02);
+        var ordinary = soft with { Concessional = 0, Unsettled = 0 };
+        Assert.Equal((25d, 60d), EconomicFinance.OpeningLoans(soft, 100));
+        Assert.Equal((75d, 0d), EconomicFinance.OpeningLoans(ordinary, 100));
+        Assert.Equal((0d, 75d), EconomicFinance.OpeningLoans(ordinary with { Amortization = .04 }, 100));
+        Assert.Equal((0d, 0d), EconomicFinance.OpeningLoans(soft, 0));
+        Assert.Equal((0d, 0d), EconomicFinance.OpeningLoans(null, 100));
+    }
+
+    [Fact]
+    public void SurplusCannotRetireLaterBondsOrUseRestrictedSavings()
+    {
+        var credit = new SovereignCredit(.03, .04, 0, 0);
+        var first = Economy.SettleBudget(90, 20, 0, 0, 180, 0, 0, credit, 0, reserveSaving: 31, principalDue: 10);
+        Close(10, first.PrincipalRepaid);
+        Close(60, first.Cash);
+        var second = Economy.SettleBudget(8, 10, 0, 0, 170, first.Cash, 0, credit, 0, reserveSaving: 31, principalDue: 40);
+        Close(27, second.PrincipalRepaid);
+        Close(31, second.Cash);
+        Close(0, second.NewBorrowing);
+        var bills = Economy.SettleBudget(30, 20, 0, 0, 170, 0, 0, credit with { OpeningArrears = 8 }, 0, principalDue: 10);
+        Close(2, bills.PrincipalRepaid);
+        Close(0, bills.PaymentArrears);
+        Close(0, bills.Cash);
+    }
+
+    [Fact]
+    public void OrdersReachSmallerSuppliersWithoutReopeningBlockedLinksOrOverbooking()
+    {
+        double[] orders = [0, 98, 2, 0, 0, 0, 0, 0, 0];
+        WorldEngine.MatchOrders(orders, [100, 0, 0], [0, 55, 45], new double[3], 1);
+        Assert.InRange(orders.Sum(), 98, 100);
+        Assert.InRange(orders[1], 54.5, 55.000001);
+        Assert.InRange(orders[2], 43, 45.000001);
+        orders[2] = 0;
+        WorldEngine.MatchOrders(orders, [100, 0, 0], [0, 55, 45], new double[3], 1);
+        Close(55, orders.Sum());
+        Close(0, orders[2]);
+    }
+
+    [Fact]
     public void FailedRefinancingExtendsPrincipalOnlyWhenCashAndCreditAreInsufficient()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
@@ -471,6 +514,22 @@ public sealed class MarketTests
             Budget = full.Budget! with { PrincipalRepaid = 60 }
         });
         Close(7.4 * .9, afterRepayment.ForcedExtension);
+        var calendar = BondMaturities.Close(null, prior, 1);
+        var onTime = full with
+        {
+            Maturities = calendar,
+            Debt = 600 - calendar.Due,
+            Budget = full.Budget! with { PrincipalRepaid = calendar.Due }
+        };
+        var current = CloseTreasury(onTime);
+        Close(0, current.Refinanced);
+        Close(0, current.ForcedExtension);
+        var retained = EconomicFinance.CarryFactor(onTime, 600, calendar, out var paid);
+        Close(calendar.Due, paid);
+        var next = BondMaturities.Close(calendar, current, retained);
+        Close(calendar.ShortTerm[1], next.ShortTerm[0]);
+        Close(calendar.MediumTerm[1], next.MediumTerm[0]);
+        Close(calendar.LongTerm[1], next.LongTerm[0]);
         Assert.Equal("D", excluded.Rating);
         Close(600, excluded.ShortBonds + excluded.MediumBonds + excluded.LongBonds);
         foreach (var funded in new[] { full.Budget! with { Cash = 8 }, full.Budget! with { BorrowingLimit = 8 } })

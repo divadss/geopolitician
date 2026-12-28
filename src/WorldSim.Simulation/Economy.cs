@@ -35,7 +35,8 @@ public static class Economy
     }
 
     internal static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
-        double openingDebt, double openingCash, double publicInvestment, SovereignCredit credit, double earmarkedBorrowing, double reserveSaving = 0)
+        double openingDebt, double openingCash, double publicInvestment, SovereignCredit credit, double earmarkedBorrowing, double reserveSaving = 0,
+        double? principalDue = null)
     {
         var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
         var cashBeforeFinancing = openingCash + balance;
@@ -49,7 +50,11 @@ public static class Economy
         var cashAfterBorrowing = cashBeforeFinancing + borrowing;
         var repaidArrears = Math.Min(credit.OpeningArrears, Math.Max(0, cashAfterBorrowing));
         var remainingCash = cashAfterBorrowing - repaidArrears;
-        var principal = Math.Min(openingDebt, Math.Min(Math.Max(0, balance - repaidArrears - reserveSaving), Math.Max(0, remainingCash)));
+        // A surplus is not a right to call a bond before maturity.
+        // Leave the unspent balance liquid for later deficits or maturities.
+        var redemption = Math.Clamp(principalDue ?? openingDebt, 0, openingDebt);
+        var available = principalDue.HasValue ? remainingCash : Math.Min(remainingCash, balance - repaidArrears);
+        var principal = Math.Min(redemption, Math.Max(0, available - reserveSaving));
         var arrears = credit.OpeningArrears - repaidArrears + Math.Max(0, -remainingCash);
         var newDebt = borrowing + earmarkedBorrowing;
         var lastingPrincipal = openingDebt - principal;

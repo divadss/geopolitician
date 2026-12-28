@@ -8,6 +8,26 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void OpeningOfficialLoansUseTheSameStockAndMaturityBookAsTheTreasury()
+    {
+        var world = February.Value;
+        foreach (var id in new[] { "TCD", "BEN", "VUT", "SRB", "SYR" })
+        {
+            var country = world.Countries.Single(c => c.Id == id);
+            var profile = Scenario.Countries.Single(c => c.Id == id).Fiscal!.Treasury!.Issues!;
+            var report = country.EconomyReport!.Treasury;
+            var older = Math.Max(0, country.Debt - country.Budget!.NewBorrowing);
+            var loans = EconomicFinance.OpeningLoans(profile, older);
+            Assert.True(loans.Long > 0);
+            Assert.True(report.LongBonds + .000001 >= loans.Long, id);
+            Assert.Equal(country.Debt, report.ShortBonds + report.MediumBonds + report.LongBonds,
+                1e-8 * Math.Max(1, country.Debt));
+            Assert.Equal(report.LongBonds, country.Maturities!.LongTerm.Sum(),
+                1e-8 * Math.Max(1, country.Debt));
+        }
+    }
+
+    [Fact]
     public void EveryOpeningTreasuryHasACompleteBudgetAndReconcilesItsFirstMonthlyStatement()
     {
         var world = February.Value;

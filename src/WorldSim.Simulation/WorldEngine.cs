@@ -1075,9 +1075,12 @@ public sealed partial class WorldEngine
             }
             var portfolio = ResourceFinance.Liquidate(initialPortfolio, draw, shortfall, currency.UnitsPerDollar, fundYield);
             availableCash += portfolio.Sale;
+            var redemptions = previous.EconomyReport is { } issuer
+                ? BondMaturities.Reconcile(previous.Maturities, issuer.Treasury) : previous.Maturities;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
-                    availableCash, publicInvestment, creditTerms, earmarkedCredit, saving + targetCash - retained)
+                    availableCash, publicInvestment, creditTerms, earmarkedCredit,
+                    saving + targetCash - retained + (redemptions != null ? previous.Budget?.StabilizationFund ?? 0 : 0), redemptions?.Due)
                 : Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {

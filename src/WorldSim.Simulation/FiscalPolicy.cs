@@ -82,6 +82,11 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             var measured = baseline.Treasury?.InterestObserved == true;
             legacyCoupon = measured ? Math.Clamp(implied, .0001, .40)
                 : Math.Min(legacyCoupon, Math.Max(.004, implied));
+            if (!measured && baseline.Treasury?.Issues is { } stock)
+            {
+                var official = stock.Interest ?? legacyCoupon;
+                legacyCoupon = Math.Max(0, 1 - stock.Official - stock.Unsettled) * legacyCoupon + stock.Official * official;
+            }
         }
         // Captive domestic funding is repriced administratively. Keep already
         // issued coupons and the market component of the debt intact.

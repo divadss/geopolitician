@@ -57,6 +57,10 @@ internal static partial class BudgetProcess
             var seats = (double)chamber.Seats.GetValueOrDefault(id) / total;
             var difference = lead == null ? 0 : junior.Program.Distance(lead.Program);
             var amount = Math.Min(.12 * rows[(int)donor].Total, limit * (.0015 + .012 * seats));
+            // A small team cannot staff a new laboratory at the rate
+            // of a mature ministry. Limit the amendment to this year's
+            // hiring and equipment capacity, with room for new programmes.
+            amount = Math.Min(amount, .08 * rows[(int)target].Total + .00015 * limit);
             var accepted = trust + 80 * seats + Math.Min(12, 3 * talks.Rounds) > 46 + .25 * difference;
             if (amount <= 0) continue;
             if (accepted) Transfer(rows, donor, target, amount);

@@ -91,8 +91,32 @@ internal static class EconomicFinance
         return settled with { Debt = Math.Max(0, settled.Debt + delta), ForeignPrincipal = account };
     }
 
+    // Cash redemption settles this month's maturities first. A separate
+    // buyback larger than that instalment or a payment without a schedule
+    // (legacy saves) is shared across the outstanding stock as before.
+    internal static double CarryFactor(CountryState country, double openingDebt, BondMaturities? calendar, out double scheduled)
+    {
+        var retired = Math.Min(openingDebt, country.Budget?.PrincipalRepaid ?? 0);
+        scheduled = calendar != null && calendar == country.Maturities && retired <= calendar.Due ? retired : 0;
+        var basis = openingDebt - scheduled;
+        return basis <= 0 ? 0 : Math.Max(0, openingDebt - retired - (country.Budget?.DebtRelief ?? 0)
+            + (country.ForeignPrincipal?.Revaluation ?? 0)) / basis;
+    }
+
+    // Do not put official instalment loans on the same renewal cycle
+    // as short tradable paper. Amortization approximates annual turnover
+    // between five and fifteen years. Arrears are still outstanding.
+    internal static (double Medium, double Long) OpeningLoans(OpeningIssues? profile, double stock)
+    {
+        if (profile == null || stock <= 0) return default;
+        var longShare = Math.Clamp((.20 - profile.Amortization) / (.20 - 1d / 15), 0, 1);
+        var longer = Math.Max(profile.Concessional, profile.Official * longShare);
+        return (stock * Math.Max(0, profile.Official - longer), stock * (longer + profile.Unsettled));
+    }
+
     public static TreasuryReport Treasury(CountryState country, TaxReceipts receipts, double output, double openingOutput,
-        double education, double health, double research, double defense, double? annualNominal = null, bool member = true)
+        double education, double health, double research, double defense, double? annualNominal = null, bool member = true,
+        OpeningIssues? opening = null)
     {
         var prior = country.EconomyReport?.Treasury;
         var b = country.Budget;
@@ -111,13 +135,11 @@ internal static class EconomicFinance
         var mediumOpening = prior?.MediumBonds ?? inherited?.MediumTerm.Sum() ?? 0;
         var longOpening = prior?.LongBonds ?? inherited?.LongTerm.Sum() ?? 0;
         var previousDebt = shortOpening + mediumOpening + longOpening;
-        var retired = Math.Min(previousDebt, b?.PrincipalRepaid ?? 0);
-        var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired - (b?.DebtRelief ?? 0) +
-            (country.ForeignPrincipal?.Revaluation ?? 0)) / previousDebt : 0;
         var maturities = inherited ?? BondMaturities.Reconcile(country.Maturities, prior);
-        var shortDue = (maturities?.ShortTerm[0] ?? (prior?.ShortBonds ?? 0) / 12) * retained;
-        var mediumDue = (maturities?.MediumTerm[0] ?? (prior?.MediumBonds ?? 0) / 60) * retained;
-        var longDue = (maturities?.LongTerm[0] ?? (prior?.LongBonds ?? 0) / 180) * retained;
+        var due = maturities?.Due ?? 0;
+        var retained = CarryFactor(country, previousDebt, maturities, out var scheduled);
+        var rolling = Math.Max(0, due - scheduled) * retained;
+        var shortDue = due > 0 ? rolling * maturities!.ShortTerm[0] / due : 0;
         // Foreign holders and a small share of domestic creditors may refuse renewal.
         // Official stabilization loans are outside this market.
         var foreignShare = previousDebt > 0 && prior != null ? (prior.ForeignHeld - prior.FundBalance) / previousDebt : 0;
@@ -168,13 +190,18 @@ internal static class EconomicFinance
             : Math.Min(debt, Math.Max(0, (prior?.FundBalance ?? 0) - (b?.PrincipalRepaid ?? 0)) + draw);
         var eligible = country.Assembly?.Caretaker != true && country.Institutions?.HasState != false;
         var program = !member ? 0 : eligible && months == 3 && prior?.ProgramMonths is not > 0 ? 12 : Math.Max(0, (prior?.ProgramMonths ?? 0) - 1);
-        var shortTerm = shortOpening * retained;
-        var medium = mediumOpening * retained;
-        var longTerm = longOpening * retained;
-        var refinancing = shortDue + mediumDue + longDue - forced;
-        var issued = Math.Max(0, debt - shortTerm - medium - longTerm + refinancing);
-        shortTerm = shortTerm - shortDue + issued * Math.Clamp(.15 + score * .14, .15, .55);
-        medium = medium - mediumDue + issued * .36;
+        var shortTerm = (shortOpening - (maturities?.ShortTerm[0] ?? 0)) * retained + forced;
+        var medium = (mediumOpening - (maturities?.MediumTerm[0] ?? 0)) * retained;
+        var refinancing = Math.Max(0, rolling - forced);
+        var issued = Math.Max(0, debt - (previousDebt - due) * retained - forced);
+        if (previousDebt == 0 && prior == null && inherited == null && opening != null)
+        {
+            var loans = OpeningLoans(opening, Math.Max(0, debt - newDebt));
+            issued = Math.Max(0, issued - loans.Medium - loans.Long);
+            medium += loans.Medium;
+        }
+        shortTerm += issued * Math.Clamp(.15 + score * .14, .15, .55);
+        medium += issued * .36;
         var extended = months == 3 || b?.DebtRelief > 0 ? .55 * shortTerm : 0;
         shortTerm = Math.Clamp(shortTerm - extended, 0, debt);
         medium = Math.Clamp(medium, 0, debt - shortTerm);

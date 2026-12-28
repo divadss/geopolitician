@@ -153,6 +153,39 @@ public sealed partial class WorldEngine
             }
     }
 
+    // When the book is almost balanced a fixed small number of rounds
+    // can strand viable orders with the largest sellers, even when small
+    // suppliers have stock. Stop at convergence or on a disconnected market.
+    internal static void MatchOrders(double[] weights, double[] demand, double[] supply, double[] requested, double fill)
+    {
+        var count = demand.Length;
+        var target = demand.Sum() * fill;
+        var last = 0d;
+        for (var step = 0; step < 16; step++)
+        {
+            Array.Clear(requested);
+            for (var i = 0; i < count; i++)
+            {
+                if (demand[i] <= 0) continue;
+                var sum = 0d;
+                for (var j = 0; j < count; j++) sum += weights[i * count + j];
+                if (sum <= 0) continue;
+                var scale = demand[i] * fill / sum;
+                NumericBatch.ScaleOrders(weights.AsSpan(i * count, count), scale, requested);
+            }
+            var delivered = 0d;
+            for (var j = 0; j < count; j++)
+            {
+                delivered += Math.Min(requested[j], supply[j]);
+                if (requested[j] <= supply[j]) continue;
+                var scale = supply[j] / requested[j];
+                for (var i = 0; i < count; i++) weights[i * count + j] *= scale;
+            }
+            if (step >= 5 && delivered >= target * .98 || delivered - last <= .0001 * target) break;
+            last = delivered;
+        }
+    }
+
     // Match residual trade after subtracting the separately modelled baskets at
     // calibration. A missing cargo must never trigger a replacement invoice.
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
@@ -413,25 +446,7 @@ public sealed partial class WorldEngine
                 weights[i * count + partner] = Math.Max(weights[i * count + partner], rest * plan.ImportShare / (1 - plan.ImportShare));
             }
         });
-        for (var step = 0; step < 6; step++)
-        {
-            Array.Clear(requested);
-            for (var i = 0; i < count; i++)
-            {
-                if (demand[i] <= 0) continue;
-                var sum = 0d;
-                for (var j = 0; j < count; j++) sum += weights[i * count + j];
-                if (sum <= 0) continue;
-                var scale = demand[i] * fill / sum;
-                NumericBatch.ScaleOrders(weights.AsSpan(i * count, count), scale, requested);
-            }
-            for (var j = 0; j < count; j++)
-            {
-                if (requested[j] <= supply[j]) continue;
-                var scale = supply[j] / requested[j];
-                for (var i = 0; i < count; i++) weights[i * count + j] *= scale;
-            }
-        }
+        MatchOrders(weights, demand, supply, requested, fill);
         foreach (var (i, buyer) in world.Countries.Index())
         {
             if (demand[i] <= 0) continue;

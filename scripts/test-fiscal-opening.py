@@ -37,6 +37,18 @@ class OpeningFinance(unittest.TestCase):
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
 
+    def test_official_loans_are_part_of_gross_debt_even_when_perimeters_differ(self):
+        portfolios = [p['issues'] for p in self.plans.values() if 'issues' in p]
+        self.assertEqual(113, len(portfolios))
+        for p in portfolios:
+            self.assertGreaterEqual(p['official'], p['concessional']-1e-8)
+            self.assertLessEqual(p['official'] + p['unsettled'], 1.00000001)
+            self.assertGreaterEqual(min(p['concessional'],p['unsettled']), 0)
+        self.assertEqual(1, self.plans['TCD']['issues']['official'])
+        self.assertAlmostEqual(.61732, self.plans['SRB']['issues']['unsettled'], places=5)
+        self.assertAlmostEqual(.46523, self.plans['SYR']['issues']['unsettled'], places=5)
+        self.assertAlmostEqual(19.7778173 / 1259.6894565, self.plans['BEN']['issues']['interest'])
+
     def test_mineral_statements_preserve_the_cash_total_without_duplicate_taxes(self):
         plan = self.plans['BWA']
         receipts = plan['income']
