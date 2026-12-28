@@ -94,3 +94,50 @@ python3 scripts/world-validation.py --years 5 --seed 2000 --out .local/nuclear-a
 Při kontrole spotřeby je důležité porovnat i délku bojů. Pokud by se celý příděl odepisoval už při přesunu, zásoby by se vyčerpaly předčasně a změnil by se průběh konfliktu. Uvedené počty úmrtí jsou výsledkem jednoho běhu. Neurčují cílovou výši ztrát.
 
 V obou bězích zůstala kontrola velkých meziročních změn bez nálezu. Mezi dílčími upozorněními v `domain-warnings.csv` přibyl rok 2002 pro regionální rozdíly ve vzdělání v Guineji-Bissau. Variační koeficient dosáhl 1,0012 při hranici 1. V letech 2003 a 2004 klesl na 0,8741 a 0,8865.
+
+## Výkon a opakovatelnost
+
+### Kontrola optimalizace zásobování
+
+Sestavení `25b166d` už obsahovalo nové účtování munice. Sestavení `ad59fce` navíc vytváří sklad a frontu jeho zásilek v jediném kroku. K porovnání obou sestavení slouží následující příkaz. Proměnná `prior` odkazuje na `WorldSim.Cli.dll` sestavenou v režimu Release z `25b166d`.
+
+```bash
+python3 scripts/check-performance.py .local/check-depots \
+  --cli src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll \
+  --reference-cli "$prior" --cases control:100 coalition:100 \
+  --workers 4 --checkpoint-every 1
+```
+
+V každém scénáři se shodlo 99 průběžných otisků a konečný stav. Souhlasily denní počty sil, záznamy tras i hlášení o frontách a operacích koalic. Při zátěži klesl celkový objem alokací za 100 dní o 58,1 MB. Menší objem alokací byl naměřen v 99 dnech ze 100. Špička rezidentní paměti se změnila o méně než 0,2 %. V samostatné kontrole sestavení `25b166d` se u obou scénářů shodovaly výsledky při jednom i čtyřech vláknech a po načtení hry ze 40. dne.
+
+### Náklady celé změny
+
+Ve čtyřech dvojicích běhů porovnáváme původní `bc09f03` a nové `ad59fce`. Do tohoto porovnání patří také změna průběhu bojů při nedostatku munice. Nová pravidla proto mohou vést k jinému stavu světa než u původního sestavení. V rámci každého sestavení se všechny čtyři konečné otisky pro stejný scénář shodovaly.
+
+Každý průchod používá `profile-war data/scenarios/00-world.json`, režim `control` nebo `coalition`, hodnotu generátoru náhody 42 a 100 kroků. Funkce `paired_profiles` z [kontroly výkonu](../../scripts/check-performance.py) nechává dva procesy střídat se po jednotlivých krocích na čtyřech logických procesorech. V prvních dvou dvojicích startuje jako první původní sestavení, v dalších dvou nové. Celkový čas a alokace zahrnují všech 100 kroků včetně tří měsíčních uzávěrek. Denní medián vynechává uzávěrky a prvních sedm kroků. Časy pocházejí ze sdíleného cloudového počítače.
+
+| Scénář | Pokus | Celkem (s) | Medián dne (ms) | Alokace (MB) |
+|---|---:|---:|---:|---:|
+| Běžný svět | 1 | 14,61 → 16,79 | 22,5 → 28,7 | 963,6 → 960,0 |
+| Běžný svět | 2 | 12,70 → 12,85 | 20,8 → 24,5 | 964,3 → 963,8 |
+| Běžný svět | 3 | 16,72 → 18,94 | 29,8 → 30,0 | 961,7 → 964,5 |
+| Běžný svět | 4 | 15,07 → 15,63 | 27,2 → 23,3 | 963,4 → 964,4 |
+| Běžný svět | Medián | 14,84 → 16,21 | 24,8 → 26,6 | 963,5 → 964,1 |
+| Dvě koalice | 1 | 77,84 → 75,66 | 600,3 → 623,5 | 7 237,0 → 7 370,0 |
+| Dvě koalice | 2 | 73,60 → 74,96 | 576,1 → 571,6 | 7 235,9 → 7 369,3 |
+| Dvě koalice | 3 | 74,41 → 79,96 | 608,5 → 579,9 | 7 237,8 → 7 369,8 |
+| Dvě koalice | 4 | 79,36 → 85,12 | 643,3 → 685,9 | 7 235,6 → 7 370,1 |
+| Dvě koalice | Medián | 76,12 → 77,81 | 604,4 → 601,7 | 7 236,5 → 7 369,9 |
+
+Medián celkového času za 100 dní vzrostl u běžného světa o 9,25 % a u koalic o 2,22 %. Medián celkového objemu alokací se změnil o +0,06 % a +1,84 %. Alokace zahrnují i později uvolněnou paměť. Medián špičky rezidentní paměti se změnil o −1,63 % a +0,09 %. Během pokusů kolísaly zejména časy jednotlivých uzávěrek. Z těchto měření nelze vyvozovat stejné rozdíly na jiných počítačích.
+
+### Běžný svět po celý rok
+
+Krátký běh zahrnuje jen tři měsíční uzávěrky. Pro srovnání s delší hrou jsme stejným postupem vystřídali pořadí spouštění v dalších dvou dvojicích po 366 krocích. Oba roční běhy každého sestavení skončily se shodným otiskem. Sloupec P95 udává dobu, do které skončilo 95 % běžných denních kroků. Stejně jako medián dne vynechává prvních sedm kroků a měsíční uzávěrky.
+
+| Pokus | Celkem (s) | Medián dne (ms) | P95 dne (ms) | Alokace (MB) |
+|---|---:|---:|---:|---:|
+| 1 | 33,37 → 31,52 | 13,5 → 12,5 | 78,0 → 109,6 | 3 505,1 → 3 518,0 |
+| 2 | 30,89 → 31,25 | 13,8 → 14,1 | 100,8 → 73,0 | 3 509,9 → 3 517,0 |
+
+Celý rok trval při prvním pokusu o 5,53 % kratší dobu, při druhém o 1,20 % delší. Oba pokusy zaznamenaly mírně vyšší alokace, o 0,37 % a 0,20 %. Rozdíly v časech jednotlivých dní měly při opakování opačný směr.
