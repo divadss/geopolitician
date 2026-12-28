@@ -36,6 +36,8 @@ export const indicators = {
   satisfaction: ['Satisfaction', 'population-weighted score · 0–100', 'number'],
   businessConfidence: ['Business confidence', 'score · 0–100', 'number'],
   support: ['Government support', 'approval · %', 'points'],
+  warCount: ['Active conflicts', 'wars involving this country, including coalitions', 'count'],
+  borderPressure: ['Fighting near the border', 'highest pressure from neighboring fronts · 0–100', 'number'],
   crisisPressure: ['Crisis pressure', 'highest pressure · 0–100', 'number'],
   stability: ['Political stability', 'score · 0–100', 'number'],
   administration: ['Administration', 'capacity · 0–100', 'number'],

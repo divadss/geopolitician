@@ -98,11 +98,20 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var recurrent = dispute.PeaceOn.HasValue;
         var regional = issues.Incident(a.Id, b.Id);
         var localThreat = regional?.Pressure >= 12;
+        var frontier = domestic ? null : issues.Frontier(a.Id, b.Id);
         var unstable = a.Politics?.Power is { Stability: < 38 } or { Legitimacy: < 32 };
         var breakdown = a.Politics?.Direction?.Breakdown ?? 0;
         var tension = domestic ? breakdown > .12 || (fragile || divided) && (unstable || unrest || divided && safety < 45 || localThreat) :
             localThreat || hostility >= (recurrent ? 48 : 40) || grievance >= 22 && hostility >= 20;
         var chance = recurrent ? .004 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? .0025 : .0065;
+        // A near miss is a diplomatic incident. A repeated incursion
+        // amid hostility may open a crisis, still subject to the normal
+        // consultation, authorization, deterrence and access checks.
+        if (frontier is { Incidents: >= 2 } && hostility >= 15)
+        {
+            tension = true;
+            chance += Math.Min(.07, frontier.Pressure * .001);
+        }
         if (localThreat) chance += Math.Min(.15, regional!.Pressure * .0017);
         var mutualDeterrent = !domestic && NuclearDiplomacy.HoldsReserve(security.NuclearAffairs, a.Id, _nuclear.Contains(a.Id)) &&
             NuclearDiplomacy.HoldsReserve(security.NuclearAffairs, b.Id, _nuclear.Contains(b.Id));
@@ -151,6 +160,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             cause = (divided, domestic, grievance, recurrent) switch
             {
                 (_, _, _, _) when localThreat => regional!.Cause,
+                (_, _, _, _) when frontier is { Incidents: >= 2 } => "Repeated cross-border fighting",
                 (true, _, _, _) => "Regional disparities prompt demands for autonomy",
                 (_, true, _, _) => "Domestic dispute amid weak public confidence",
                 (_, _, _, _) when rivalry is { Pressure: >= 12 } => rivalry switch

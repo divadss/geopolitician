@@ -29,6 +29,10 @@ public sealed class JournalTopicsTests
         Assert.Equal(priority, JournalViews.Priority(entry));
         Assert.Equal("International", JournalViews.Section(entry with { Type = "war_started" }));
         Assert.Equal("Economy", JournalViews.Section(entry with { Type = "currency_float" }));
+        Assert.Equal("Diplomacy", JournalViews.Section(entry with { Type = "joint_negotiation" }));
+        Assert.Equal("Diplomacy", JournalViews.Section(entry with { Type = "regional_trade" }));
+        Assert.Equal("International", JournalViews.Section(entry with { Type = "frontier_pressure" }));
+        Assert.Equal("Economy", JournalViews.Section(entry with { Type = "budget_shutdown" }));
         Assert.Equal("Other", JournalViews.Section(entry with { Type = "other" }));
     }
 }

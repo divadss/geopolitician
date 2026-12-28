@@ -186,7 +186,8 @@ public sealed partial class WorldEngine
             war.Partners == null ? reason : $"{string.Join(" + ", signatories)} → {b}", cause, PartnerCountryId: b));
         return world with
         {
-            Security = IntelligenceCalendar.OnDeclaration(state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date),
+            Security = _security.RefreshConnections(IntelligenceCalendar.OnDeclaration(
+                state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date), world.Date, events),
             Events = events.ToImmutable()
         };
     }

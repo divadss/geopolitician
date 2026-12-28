@@ -11,12 +11,32 @@ internal sealed class BilateralIssues
     public RegionalRivalry? Rivalry(string a, string b) =>
         _rivalries.Count == 0 ? null : _rivalries.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
 
+    private readonly Dictionary<string, FrontierExposure> _frontiers = [];
+
+    public FrontierExposure? Frontier(string a, string b) =>
+        _frontiers.Count == 0 ? null : _frontiers.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
+
     private readonly Dictionary<string, RegionalIncident> _incidents = [];
     public RegionalIncident? Incident(string a, string b) => _incidents.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
-    public string? Focus(string a, string b) => Incident(a, b)?.Region ?? Rivalry(a, b)?.Region;
+    public string? Focus(string a, string b) => Incident(a, b)?.Region ?? Frontier(a, b)?.Region ?? Rivalry(a, b)?.Region;
 
     public BilateralIssues(SecurityDefinition definition, SecurityState state, DateOnly date)
     {
+        foreach (var f in state.Network?.Exposures ?? [])
+        {
+            if (f.Incidents == 0 || !state.Disputes.Any(f.War.Matches)) continue;
+            var key = BilateralDiplomacy.Key(f.Country, f.Belligerent);
+            if (f.Pressure > (_frontiers.GetValueOrDefault(key)?.Pressure ?? 0)) _frontiers[key] = f;
+        }
+        foreach (var f in _frontiers.Values) Add(f.Country, f.Belligerent, .48 * f.Pressure);
+        foreach (var mission in state.WarRelations?.Missions ?? [])
+        {
+            if (!mission.Delivered || !mission.Proxy || date >= mission.Release) continue;
+            var war = state.Disputes.FirstOrDefault(d => (d.ActiveWarId ?? d.Id) == mission.War && d.PeaceOn == null);
+            if (war is not { DomesticOpposition: null }) continue;
+            var rival = mission.Recipient == war.SideA ? war.SideB : war.SideA;
+            Add(rival, mission.Donor, 12);
+        }
         foreach (var i in state.Geopolitics?.Incidents ?? [])
         {
             var key = BilateralDiplomacy.Key(i.First, i.Second);

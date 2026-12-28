@@ -192,7 +192,8 @@ public sealed partial class WorldRunner
                 or "trade-implement" or "trade-review" =>
                 command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
                 !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
-            "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
+            "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" or
+                "conference-propose" or "conference-accept" or "conference-decline" => ValidCeasefireOrder(command),
             "army-split" or "army-merge" => ValidArmyOrder(command),
             "equipment-buy" => command is
             {
@@ -216,7 +217,8 @@ public sealed partial class WorldRunner
     private static bool ValidCeasefireOrder(WorldCommand command) =>
         command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: { ExpectedRevision: >= 0 } order } &&
         !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.DisputeId) &&
-        (command.Kind == "ceasefire-propose"
+        (command.Kind == "conference-propose" ? order is { Days: null, RegionId: null, OfferId: null } :
+            command.Kind == "ceasefire-propose"
             ? CeasefireOrder.IsDuration(order.Days) && order.OfferId is null &&
                 (order.RegionId is null || !string.IsNullOrWhiteSpace(order.RegionId))
             : order.Days is null && order.RegionId is null && order.OfferId is { } id && id != Guid.Empty);

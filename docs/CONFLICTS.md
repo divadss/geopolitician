@@ -8,6 +8,15 @@ Přehled zámořních operací, okupací a jejich kalibrace je v [rozboru světo
 
 V mapových vrstvách lze zapnout základny. Po přiblížení se seskupují v regionu. Odznak armády ukazuje aktuální počet lidí, zatímco symbol základny otevírá přehled regionu. V záložce Armáda jsou měsíční stavy, dohody, historie přesunů, světové konflikty a společenské dopady. Historické pohledy čtou uložený stav ke zvolenému dni. Staré snímky bez registru nemají zpětně dopočítanou historii.
 
+## Propojené konflikty
+
+V záložce Diplomacie je pro vybranou zemi společný přehled válek, dodávek, incidentů a jednání. Jméno fronty otevírá detail bitvy. Ukazatel Probíhající konflikty počítá samostatné aktivní konflikty včetně účasti přes koalice. Boje u hranic ukazují nejvyšší zaznamenanou zátěž sousedních úseků na stupnici 0–100.
+
+- Propojení vzniká při účasti téhož státu, společném dodavateli nebo při styku front na souši. Jedna země může mít několik rolí. Boje u hranice zatěžují souseda podle intenzity a evidovaných incidentů z posledních 180 dnů. K diplomatické reakci jsou potřeba skutečné incidenty. Hra dál kontroluje vládu, vztahy a schopnost zasáhnout.
+- Dárce nejdřív řeší obranu vlastního území příjemce, souběh válek a nedostatek zásob. Každý měsíc může vyslat jednu novou misi. Vyhrazené zásoby už nejsou volné. Při válce mezi dárcem a příjemcem se mise odvolá a dárce získá zpět pouze nedoručený náklad.
+- Stát se dvěma mezistátními válkami s otevřenými frontami může svolat mírovou konferenci. Souhlas dávají oba hlavní účastníci každé války a partneři vázaní společným vyhlášením či mírem. Sousedství ani zásobování samy hlasovací právo nezakládají. Konzultace trvá nejvýše 21 dní. Po posledním podpisu se od následujícího dne uplatní třicetidenní příměří na všech zahrnutých frontách.
+- Vládní mandáty se ověřují ještě před účinností. Místní závazky mají přednost. Prodloužení vyžaduje další souhlas, celkem nejvýše na 90 dnů. Mír vyžaduje nejméně 28 klidných dnů a znovu podléhá jednotlivým politickým, územním a koaličním podmínkám. Separátní mír ponechává zbývající příměří v platnosti. Podpisy se při opakování války nepřenášejí.
+
 ## Regionální model
 
 - Počáteční rozdělení zachovává počet lidí v jednotlivých složkách. Počet regionů závisí na velikosti složky, populaci a dostupnosti civilní infrastruktury. Umístění představuje odhad za celý region. Několik zařízení stejné země a složky v regionu tvoří jeden záznam.

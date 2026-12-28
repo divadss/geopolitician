@@ -93,12 +93,14 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
             {
                 var ally = side.Key;
                 var opponent = ally == war.SideA ? war.SideB : war.SideA;
-                var incident = security.WarRelations?.Incidents.FirstOrDefault(x => x.Country == id && x.Belligerent == opponent);
+                var incidents = 0;
+                foreach (var clash in security.WarRelations?.Incidents ?? [])
+                    if (clash.Country == id && clash.Belligerent == opponent && clash.Applies(war, date)) incidents += clash.Count;
                 var assurance = security.WarRelations?.Assurances.FirstOrDefault(a => a.Sponsor == id && a.Protected == ally &&
                     a.Against == opponent && a.From <= war.WarSince && a.From <= date && a.Until >= date && war.Initiator == opponent);
                 var guarantee = assurance == null ? 0 :
                     DiplomaticHistory.Guarantee(assurance.Credibility, countries[ally], countries[id]);
-                var spill = Math.Min(80, 30 * (incident?.Count ?? 0));
+                var spill = Math.Min(80, 30 * incidents);
                 var hostility = -Relations(id, opponent).FromFirst + spill + 80 * guarantee;
                 var defending = !opening && war.Initiator == opponent && war.Chronicle?.FirstContact != null;
                 var pledged = defending && guarantee > 0;

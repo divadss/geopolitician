@@ -58,7 +58,18 @@ public sealed record SupportMission(string War, string Donor, string Recipient, 
 }
 public sealed record PeaceAssurance(string Sponsor, string Protected, string Against, DateOnly From, DateOnly Until,
     double Credibility);
-public sealed record BorderIncident(string Country, string Belligerent, DateOnly On, int Count);
+public sealed record BorderIncident(string Country, string Belligerent, DateOnly On, int Count)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarEpisode? War { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Region { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Across { get; init; }
+
+    public bool Applies(DisputeState war, DateOnly date) =>
+        On <= date && date.DayNumber - On.DayNumber <= 180 && On >= war.WarSince && War?.Matches(war) != false;
+}
 public sealed record WarRelations(ImmutableArray<SupportMission> Missions, ImmutableArray<PeaceAssurance> Assurances,
     ImmutableArray<BorderIncident> Incidents);
 

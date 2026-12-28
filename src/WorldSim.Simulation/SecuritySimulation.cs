@@ -12,6 +12,10 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
 
 internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
+    private readonly ConflictConnections? _links = scenario.GlobalCalibration ? new(scenario) : null;
+    internal SecurityState RefreshConnections(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events) =>
+        _links == null ? state : state with { Network = _links.Review(state, date, events) };
+
     private readonly CampaignViability? _viability = scenario.GlobalCalibration ? new(scenario) : null;
     private readonly WarStrategyCalendar? _strategy = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly CarrierAviation _carriers = new(scenario, definition);
@@ -127,6 +131,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 Geopolitics = _geopolitics.Review(state, governments, defense, scenario.Start,
                 null, null, ImmutableArray.CreateBuilder<WorldEvent>())
             };
+        if (_links != null) state = state with { Network = _links.Review(state, scenario.Start) };
         return _carriers.Update(_transport?.Advance(state, governments, scenario.Start) ?? state, scenario.Start);
     }
 
@@ -682,7 +687,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         state = state with { InternationalDecisions = decisions };
         if (scenario.Id == "world-2000")
         {
-            state = WarProduction.Open(scenario, state with { Defense = forces, Disputes = disputes }, date, events);
+            state = WarProduction.Open(scenario, state with { Defense = forces, Disputes = disputes }, date, events, _links);
             forces = state.Defense;
             disputes = state.Disputes;
         }
@@ -701,6 +706,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 governments, defense, date, constitution, regions, events)
             };
         var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
+        if (_links != null && (state.Network == null || date.Day == 1 && state.Network.Reviewed < date))
+        {
+            state = state with { Disputes = disputes };
+            state = state with { Network = _links.Review(state, date, events) };
+        }
         var bilateralIssues = scenario.GlobalCalibration && (date.Day == 1 || review) ? new BilateralIssues(definition, state, date) : null;
         if (_calendar is not null && date.Day == 1)
         {
@@ -728,6 +738,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             return renewed.WarSince == date && renewed.PeaceOn == null && dispute.PeaceOn != null && coalitions != null
                 ? coalitions.Negotiate(renewed, opening: true) : renewed;
         })];
+        if (state.Network is { } talks &&
+            (date.Day == 1 && (!talks.Agendas.IsEmpty || !talks.Conferences.IsEmpty) || talks.Conferences.Any(c => c.Active)))
+            state = RegionalConferences.Advance(state with { Disputes = disputes }, date, review, governments, _disputes, events);
         (disputes, var ceasefireOffers) = CeasefireNegotiations.Advance(disputes, state.CeasefireOffers, governments, date, events);
         state = state with { CeasefireOffers = ceasefireOffers };
         if (_overseas != null)
@@ -1194,11 +1207,22 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_stations != null) current = _stations.Reconcile(current, date);
             detail.Next("stations");
             var finished = _carriers.Update(_transport?.Advance(current, governments, date, events, traffic) ?? current, date, advance: true);
+            if (_links != null && (review || finished.Disputes.Any(w => w.WarSince == date || w.PeaceOn == date) ||
+                    finished.Network?.Conferences.Any(c => c.Changed == date) == true))
+            {
+                finished = RefreshConnections(finished, date, events);
+                finished = RegionalConferences.Resolve(finished, date, events);
+            }
             clock.Next("accounts");
             detail.Next("other");
             return finished;
         }
     }
+
+    internal static int Stabilization(DisputeState dispute) =>
+        21 + Math.Min(28, 2 * dispute.Members().Count() +
+            3 * dispute.Battles.Count(b => b.ClosedOn == null && b.ActiveDays > 0) +
+            (dispute.Chronicle?.Strategy?.Disagreement >= 20 ? 7 : 0));
 
     private sealed record BattlePlan(BattleState Battle, FrontDefinition Front, bool Active, string? Reason);
     internal const string ExpiredMandate = "War mandate expired after prolonged inactivity";
@@ -1391,9 +1415,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var bloodless = process is { FirstContact: null, ServiceDeaths: 0, CivilDeaths: 0, Operation: not null } &&
                 !input.OngoingAtOpening && input.WarSince == null && !dispute.Battles.Any(b => b.ActiveDays > 0) &&
                 !(security.Occupations ?? []).Any(o => dispute.Opposes(o.Controller, o.Sovereign));
-            var stabilization = bloodless ? 7 : 21 + Math.Min(28, 2 * dispute.Members().Count() +
-                3 * dispute.Battles.Count(b => b.ClosedOn == null && b.ActiveDays > 0) +
-                (process!.Strategy?.Disagreement >= 20 ? 7 : 0));
+            var stabilization = bloodless ? 7 : Stabilization(dispute);
             if (process!.Operation is { } current)
             {
                 var barrier = !stateAuthority ? "No state authority" : !historic ? "Existing commitments" :
@@ -1419,6 +1441,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 dispute.Battles.IsEmpty || dispute.Campaign != null && dispute.Battles.All(FinishedOrPaused) ? process!.QuietDays >= (dispute.Campaign?.Theatre != null ? 21 : 2) :
                     process!.QuietDays >= (input.Modeled ? ConflictEvolution.QuietPeriod : 30) &&
                     (wantsPeace || process.QuietDays >= 150));
+            if (stateAuthority && historic && cleared && process.QuietDays >= stabilization &&
+                (process.Strategy?.AcceptedOn is not { } assent || date.DayNumber - assent.DayNumber >= stabilization) &&
+                RegionalConferences.Ratified(security, dispute))
+                wantsPeace = true;
         }
         // An unsuccessful mandate can lapse independently of another signatory.
         // Never time out an inherited war, an occupation or a progressing convoy.

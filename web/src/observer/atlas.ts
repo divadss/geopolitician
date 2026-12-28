@@ -175,6 +175,12 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       return { values, display, label: indicators[key][0], bounds: [1e-10, .01, .05, .2],
         legend: ['0 %', '< 1 %', '1 – 5 %', '5 – 20 %', '≥ 20 %'] }
     }
+    if (key === 'warCount' || key === 'borderPressure') {
+      const colors = ['#d4dfdc', '#f4d18c', '#df9156', '#bd4d37', '#782b45']
+      const bounds = key === 'warCount' ? [1, 2, 3, 5] : [.01, 10, 30, 60]
+      const legend = key === 'warCount' ? ['0', '1', '2', '3–4', '≥ 5'] : ['0', '< 10', '10–30', '30–60', '60–100']
+      return { values, display, label: indicators[key][0], colors, bounds, legend }
+    }
     if (key === 'crisisPressure') {
       return { values, display, label: indicators[key][0], bounds: [10, 25, 45, 70],
         legend: ['< 10', '10–25', '25–45', '45–70', '70–100'] }

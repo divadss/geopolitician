@@ -51,6 +51,8 @@ internal static class CeasefireNegotiations
         if (world.Revision != order.ExpectedRevision)
             throw new InvalidOperationException("The world has changed. Review the current ceasefire proposal.");
 
+        if (command.Kind is "conference-propose" or "conference-accept" or "conference-decline")
+            return RegionalConferences.Order(world, command);
         var dispute = security.Disputes.FirstOrDefault(item => item.Id == order.DisputeId);
         if (dispute is null || (order.CountryId != dispute.SideA && order.CountryId != dispute.SideB) ||
             !CeasefireAccords.CanNegotiate(dispute, world.Countries))

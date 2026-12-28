@@ -34,6 +34,10 @@ internal static partial class JournalViews
             or "nuclear_diplomatic_response" => "Diplomacy",
         "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss"
             or "depot_evacuated" or "depot_overrun" or "depot_transfer" or "depot_recovery" => "International",
+        "joint_negotiation" or "regional_trade" or "bloc_change" or "mission_recalled" or "ceasefire-propose"
+            or "ceasefire-accept" or "ceasefire-decline" or "ceasefire_effective" or "ceasefire_term_ended" => "Diplomacy",
+        "frontier_pressure" or "border_incident" or "arms_delivery" => "International",
+        "budget_shutdown" or "budget_enacted" or "budget_supplement" => "Economy",
         "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation"
             or "strategic_interest" or "tariff_dispute" or "claim_challenged" or "agreement_disclosed" or "diplomatic_demand" => "Diplomacy",
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
@@ -70,6 +74,9 @@ internal static partial class JournalViews
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
         "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,
+        "joint_negotiation" or "budget_shutdown" or "ceasefire_effective" or "frontier_pressure" => 4,
+        "arms_delivery" or "mission_recalled" or "regional_trade" or "bloc_change" or "border_incident" => 3,
+        "budget_enacted" or "budget_supplement" => 2,
         "war_entry" or "war_withdrawal" or "separate_armistice" or "defense_requested" => 4,
         "allied_refusal" or "defense_membership" or "defense_council" or "peace_guarantee" or "guarantee_response" => 4,
         "debt_distress" or "financial_stress" or "currency_float" => 5,

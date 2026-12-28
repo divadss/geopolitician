@@ -62,7 +62,7 @@ internal static class WarProduction
     }
 
     internal static SecurityState Open(Scenario scenario, SecurityState state, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, ConflictConnections? topology = null)
     {
         var wars = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null && w.Surrender?.SignedOn == null).ToArray();
         if (wars.Length == 0 && state.WarRelations == null && !state.Defense.Any(f => f.Sustainment != null)) return state;
@@ -114,7 +114,7 @@ internal static class WarProduction
             updated[i] = force with { Sustainment = book, DeploymentSupply = supply, Command = active ? force.Command : null };
         }
         if (updated != null) state = state with { Defense = updated.MoveToImmutable() };
-        return WartimeDiplomacy.Advance(scenario, state, wars, date, events);
+        return WartimeDiplomacy.Advance(scenario, state, wars, date, events, topology);
     }
 
     internal static SecurityState Close(Scenario scenario, SecurityState state, DateOnly date,

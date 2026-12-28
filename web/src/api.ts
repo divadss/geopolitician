@@ -1768,6 +1768,30 @@ export interface TradeDocket {
 
 export type TerritorialTerm = 'ReturnControl' | 'Cede' | 'CivilAdministration'
 
+export interface LinkedFront {
+  id: string; sideA: string; sideB: string; internal: boolean
+  battleId?: string; regionId?: string; region?: string
+}
+
+export interface ConflictNetwork {
+  reviewed: string
+  invite?: { dispute: string; count: number; parties: string[] }
+  connections: {
+    first: LinkedFront; second: LinkedFront; since: string; belligerents: string[]; suppliers: string[]; adjacent: boolean
+  }[]
+  borders: {
+    country: string; belligerent: string; incidents: number; pressure: number; since: string; region: string; front: LinkedFront
+  }[]
+  missions: {
+    donor: string; recipient: string; departure: string; delivered: boolean; kits: number; volunteers: number; trainees: number
+    defenceOnly: boolean; proxy: boolean; front: LinkedFront
+  }[]
+  conferences: {
+    id: string; convenor: string; parties: string[]; opened: string; changed: string; phase: string; objection?: string
+    dispute: string; count: number; effective?: string; until?: string; signed: string[]; canVote: boolean
+  }[]
+}
+
 export interface CeasefireCase {
   id: string
   name: string
@@ -2162,6 +2186,7 @@ export interface SecurityProfile {
     branch: string; personnelUnavailable: number; lastRecordedOn: string; deaths: number | null;
     injuries: number | null; recovering: number | null; returnedToService: number | null; returnedToCivilianLife: number | null }[]
   trade: TradeDocket | null
+  network?: ConflictNetwork
   ceasefires: CeasefireCase[]
   populationBalance: PopulationBalance | null
   vitalBalances: { region: string; record: { regionId: string; lastMonthBirths: number; lastMonthDeaths: number; month: string } }[]

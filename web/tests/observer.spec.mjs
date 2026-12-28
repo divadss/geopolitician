@@ -2017,6 +2017,50 @@ test('diplomacy distinguishes a deferred decision, a mandate and a combined firs
   await expect(contact.getByText('1999-12-27 · Naval · Missile')).toBeVisible()
 })
 
+test('linked conflicts distinguish fronts, support and signatures in diplomacy', async ({ page }) => {
+  await useBasemapOnly(page)
+  const conferenceId = 'c65cb263-ca9b-451f-9f75-5997ac972fe6'
+  const first = { id: 'one', sideA: 'CZE', sideB: 'DEU', battleId: 'west', regionId: 'DE-BY', region: 'Bavaria' }
+  const second = { id: 'two', sideA: 'POL', sideB: 'CZE', battleId: 'east', regionId: 'CZ-OL', region: 'Olomouc' }
+  let command
+  await page.route('**/security?*', async route => {
+    const response = await route.fetch()
+    const profile = await response.json()
+    profile.network = {
+      reviewed: profile.date,
+      connections: [{ first, second, belligerents: ['CZE'], suppliers: ['FRA'], adjacent: false }],
+      borders: [{ country: 'CZE', belligerent: 'POL', incidents: 2, pressure: 41, since: '2000-01-01', region: 'Olomouc', front: second }],
+      missions: [{ donor: 'FRA', recipient: 'CZE', kits: 10, trainees: 25, delivered: true, departure: '2000-01-01', front: first }],
+      conferences: [{ id: conferenceId, convenor: 'DEU', changed: '2000-01-01', parties: ['CZE', 'DEU', 'POL'],
+        dispute: 'one', count: 2, signed: ['DEU', 'POL'], phase: 'Consulting', canVote: true }],
+    }
+    await route.fulfill({ response, json: profile })
+  })
+  await page.route('**/world-2000/commands', async route => {
+    command = route.request().postDataJSON()
+    await route.fulfill({ status: 409, json: { error: 'Conference closed' } })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Diplomacy')
+  const panel = page.getByRole('region', { name: 'Linked conflicts' })
+  await expect(panel).toBeVisible()
+  await expect(panel).toContainText('2/3')
+  await expect(panel.getByText('Fighting on both fronts').locator('..')).toContainText('Czechia')
+  await expect(panel.getByText('Shared suppliers').locator('..')).toContainText('France')
+  await expect(panel.getByText('Pressure').locator('..')).toContainText('41/100')
+  await expect(panel.getByRole('button', { name: /Bavaria/ })).toHaveAttribute('data-battle', 'west')
+  await panel.getByText('Military support missions').click()
+  await expect(panel.getByText('Equipment kits').locator('..')).toContainText('10')
+  await expectNoDataSources(panel)
+  await page.setViewportSize({ width: 350, height: 750 })
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await panel.getByRole('button', { name: 'Sign joint ceasefire' }).click()
+  await expect.poll(() => command?.kind).toBe('conference-accept')
+  expect(command.ceasefire).toMatchObject({ countryId: 'CZE', disputeId: 'one', offerId: conferenceId })
+  await expect(panel.getByRole('alert')).toBeVisible()
+})
+
 test('a later ally can inspect both sides and dates of a joint war in diplomacy', async ({ page }) => {
   await useBasemapOnly(page)
   await page.route('**/security?*', async route => {

@@ -153,7 +153,7 @@ public static class WarCoalition
     public static bool Involves(this DisputeState war, string country) =>
         war.WarSince != null && war.PeaceOn == null && war.SideOf(country) != null;
 
-    internal static bool Involves(this DisputeState war, string country, DateOnly on) =>
+    public static bool Involves(this DisputeState war, string country, DateOnly on) =>
         war.WarSince <= on && war.PeaceOn == null &&
         Membership(war, country) is { Ally: not null } member && member.Joined <= on;
 

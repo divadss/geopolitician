@@ -562,7 +562,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var operationalCost = 9 * attrition + 7 * (sustain?.TransportLoad ?? 0) + 4 * (1 - (sustain?.Officers ?? 1));
             var escalation = Math.Max(0, (rival?.Sustainment?.Alert ?? 0) - 1) * (attack ? 2 : 1);
             var resourcesStrained = sustain != null && (attrition >= .45 || sustain.Officers < .4);
-            var pressureToSettle = operationalCost + escalation + fatigue * .72 + Math.Max(0, 50 - support) * (.28 + competition * .55) +
+            var parallel = RegionalConferences.Pressure(state.Network, war, id, coverage);
+            var pressureToSettle = parallel + operationalCost + escalation + fatigue * .72 + Math.Max(0, 50 - support) * (.28 + competition * .55) +
                 (governmentChanged ? 12 : 0) + (inCrisis ? 25 : 0) + Math.Min(18, lostAllies * 6) +
                 (blocked ? 8 + Math.Min(24, stalled * .8) : 0);
             // A stalled offensive still needs a reason to concede. Quiet days alone are insufficient.

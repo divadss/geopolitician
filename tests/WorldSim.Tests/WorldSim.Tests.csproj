@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/WorldSim.Data/WorldSim.Data.csproj" />
+    <Compile Include="../../src/WorldSim.Server/ConflictViews.cs" Link="Server/ConflictViews.cs" />
     <Compile Include="../../src/WorldSim.Server/DiplomaticViews.cs" Link="Server/DiplomaticViews.cs" />
     <Compile Include="../../src/WorldSim.Server/JournalTopics.cs" Link="Server/JournalTopics.cs" />
     <Compile Include="../../src/WorldSim.Server/HistoricalViews.cs" Link="Server/HistoricalViews.cs" />

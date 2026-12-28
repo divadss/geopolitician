@@ -31,6 +31,7 @@ import TradePanel from './TradePanel.vue'
 import DefenseIndustry from './DefenseIndustry.vue'
 import FleetAccounts from './FleetAccounts.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
+import LinkedConflicts from './LinkedConflicts.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 import NuclearDoctrinePanel from './NuclearDoctrinePanel.vue'
@@ -1092,6 +1093,12 @@ async function loadDay(date: string, continuous = false) {
           </details>
         </details>
       </template>
+      <LinkedConflicts
+        v-if="national && profile.network" :key="'network-' + profile.countryId"
+        :network="profile.network" :country-id="profile.countryId" :world-id="worldId" :location="location"
+        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
+        @updated="emit('updated')" @inspect="inspectBattle"
+      />
       <section v-if="national && coalitionWars.length" aria-label="War coalitions">
         <h3>War coalitions</h3>
         <WarCoalitions v-for="episode in coalitionWars" :key="episode.id" :episode="episode" :location="location" />
@@ -1100,7 +1107,7 @@ async function loadDay(date: string, continuous = false) {
       <h3 v-if="relations.length">Disputes and conflicts</h3>
       <p v-if="national && profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
       <p v-if="!national && !hasLocalRecords" class="comparison-note">No diplomatic records for this region.</p>
-      <p v-if="national && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
+      <p v-if="national && !profile.network && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
         <summary>{{ localCountry(relation.partner) }} · {{ relationStatus(relation, 'Relations') }}</summary>
         <p>{{ relation.name }}</p>

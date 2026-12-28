@@ -94,6 +94,7 @@ internal static class RankingViews
         var byId = world.Countries.ToDictionary(c => c.Id);
         var domesticRates = scenario.Countries.ToDictionary(c => c.Id, c => currencies[c.CurrencyId].UnitsPerDollar);
         var military = map ? null : (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
+        var conflicts = map ? null : ConflictViews.Indicators(world);
         DateOnly? published = null;
         var rows = new List<object>(world.Countries.Length);
         for (var index = 0; index < world.Countries.Length; index++)
@@ -150,6 +151,7 @@ internal static class RankingViews
             }
 
             var budget = FiscalIndicators(members, byId, domesticRates, since, month);
+            var (warCount, borderPressure) = conflicts?.For(members) ?? default;
             var air = members.Select(member =>
             {
                 var force = military!.GetValueOrDefault(member);
@@ -248,6 +250,8 @@ internal static class RankingViews
                     Satisfaction = Mean(r => r.Satisfaction),
                     Support = Average(m => m.GovernmentSupport),
                     Stability = stability,
+                    WarCount = warCount,
+                    BorderPressure = borderPressure,
                     CrisisPressure = joint.Max(m => m.Progress?.Review?.Affairs?.History.LastOrDefault()?.Score),
                     PressureKind = joint.Select(m => m.Progress?.Review?.Affairs?.History.LastOrDefault())
                         .OfType<PressureReport>().MaxBy(p => p.Score)?.Kind,
@@ -322,6 +326,8 @@ internal static class RankingViews
                 Satisfaction = Mean(r => r.Satisfaction),
                 Support = state ? (double?)c.GovernmentSupport : null,
                 Stability = stability,
+                WarCount = warCount,
+                BorderPressure = borderPressure,
                 CrisisPressure = c.Progress?.Review?.Affairs?.History.LastOrDefault()?.Score,
                 PressureKind = c.Progress?.Review?.Affairs?.History.LastOrDefault()?.Kind,
                 Corruption = support?.Corruption,

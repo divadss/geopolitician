@@ -850,6 +850,7 @@ internal static class SecurityViews
                         runner.Scenario.History?.Organizations.FirstOrDefault(body => body.Id == item.BodyId)?.Name ?? item.BodyId
                 }),
             Trade = TradeCases(scenario, run.World, security, country.Id, names, date is null),
+            Network = national ? ConflictViews.Network(run.World, country.Id, canNegotiate, regionNames) : null,
             Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, regionNames, canNegotiate) : [],
             FoodAid = FoodAid(runner.Scenario, run.World.Date, country.Id, security, names),
             Sanctions = Sanctions(scenario, country.Id, security, names),
