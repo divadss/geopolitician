@@ -575,8 +575,9 @@ public sealed partial class WorldEngine
         var inflation = new Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)>(StringComparer.Ordinal);
         var fiscal = PlanFiscalPolicies(state, month, movedRegions, reviews, out var civilFunding);
         timer.Next("opening");
+        var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
         var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled,
-            conflict.Pressure, presence, investment, civilFunding, randomEvents);
+            conflict.Pressure, presence, investment, civilFunding, randomEvents, accountingOwners);
         if (serviceSettlement is { } publishedServices)
         {
             events.AddRange(publishedServices.Events);
@@ -611,7 +612,6 @@ public sealed partial class WorldEngine
         if (_scenario.GlobalCalibration)
             seasonalLosses = NuclearAftermath.Harvest(nuclear, _regions.Length, _regionIndex, seasonalLosses);
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
-        var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
             harvestAdjustments: seasonalLosses, populationChanges: presence, owners: accountingOwners);
         if (food != null && state.Regions.Any(r => r.Accounts?.Food?.Nutrition?.ExportBan == true))
@@ -649,6 +649,7 @@ public sealed partial class WorldEngine
                 var pensionPerResident = previousCountry.Institutions?.HasState != false && previousCountry.Institutions?.UsesMoney != false
                     ? _pensions[countryIndex].MonthlyPerResident * (previousCountry.PublicAccounts?.Law.PensionFactor ?? 1) : 0;
                 var pensionCurrency = state.Currencies[_countryCurrencies[countryIndex]].UnitsPerDollar;
+                var eligible = RetirementRules.Eligible(previousCountry);
                 foreach (var index in movedRegions?[countryIndex] ?? _countryRegions[countryIndex].RegionIndexes)
                 {
                     var previous = state.Regions[index];
@@ -657,7 +658,8 @@ public sealed partial class WorldEngine
                     var (populationChange, retirementBase) = PopulationBases(previousCountry.Development, _regions[index].Population,
                         presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id), state.Migration, previous.Id);
                     var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
-                    var pensions = pensionPerResident * retirementBase * localRate / pensionCurrency;
+                    populationChange += (long)Math.Round(retirementBase * _pensions[countryIndex].BeneficiariesPerResident * (1 - eligible));
+                    var pensions = pensionPerResident * retirementBase * eligible * localRate / pensionCurrency;
                     var constraints = RegimeCalendar.ProductionConstraints(previousCountry, previous.Id,
                         conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0);
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, month, allottedEnergy[index],
@@ -728,6 +730,7 @@ public sealed partial class WorldEngine
             var hasState = previous.Institutions?.HasState != false;
             var usesMoney = previous.Institutions?.UsesMoney != false;
             var pension = _pensions[index];
+            var eligible = RetirementRules.Eligible(previous);
             var pensionPerResident = hasState && usesMoney ? pension.MonthlyPerResident * (previous.PublicAccounts?.Law.PensionFactor ?? 1) : 0;
             var incomeTaxRate = hasState ? previous.IncomeTaxRate : 0;
             var salesTaxRate = previous.SalesRate(definition.SalesTaxRate);
@@ -779,7 +782,7 @@ public sealed partial class WorldEngine
 
                 if (previous.EconomyReport is { } prior)
                 {
-                    var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (prior.Labour.RetirementAge - RetirementRules.Mean(previous.Id, _scenario.Start.Year)) / 20);
+                    var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (1 - eligible));
                     workingAgeChange += delayed;
                     if (MatureEconomy.Applies(previous.Id) && previous.Development is { } demographic)
                     {
@@ -787,9 +790,8 @@ public sealed partial class WorldEngine
                         var demand = Math.Clamp(10 * prior.Labour.Vacancies / Math.Max(1, prior.Labour.Workforce), 0, .35);
                         workingAgeChange += (long)Math.Round(pensionBasis * MatureEconomy.SeniorPressure(demographic) * demand);
                     }
-                    pensionBasis -= delayed;
                 }
-                var pensions = pensionPerResident * pensionBasis / fiscalRate;
+                var pensions = pensionPerResident * pensionBasis * eligible / fiscalRate;
                 pensionPopulation += pensionBasis;
                 var constraints = RegimeCalendar.ProductionConstraints(previous, region.Id, pressure.ProductionLoss);
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
@@ -1050,7 +1052,7 @@ public sealed partial class WorldEngine
                 BankEquityPurchase = equityPurchase,
                 PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase,
                 Pensions = pensionPerResident > 0
-                    ? new(pensionPayments, (long)Math.Round(pensionPopulation * pension.BeneficiariesPerResident)) : null,
+                    ? new(pensionPayments, (long)Math.Round(pensionPopulation * pension.BeneficiariesPerResident * eligible)) : null,
                 PublicMaintenance = publicMaintenance,
                 PayrollContributions = payrollContributions
             };

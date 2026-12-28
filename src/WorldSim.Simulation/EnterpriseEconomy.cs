@@ -317,17 +317,10 @@ internal static class EnterpriseEconomy
         }
         var automation = Math.Max(0, tech - 1) * workforce * .0003;
         var longTerm = Math.Min(unemployed, (old?.LongTerm ?? .25 * unemployed) * (.93 - .07 * flex) + unemployed * .023);
-        var published = d.Observation.Published;
-        var ages = RetirementRules.Ages(country.Id, published.Year - (published.Month == 1 ? 1 : 0));
-        var extension = 0d;
-        if (country.Id is "JPN" or "KOR" && old != null)
-        {
-            var statutory = (ages.Men + ages.Women) / 2;
-            var consent = Math.Clamp((country.GovernmentSupport - 35) / 30, 0, 1);
-            var proposed = Math.Min(2, 15 * MatureEconomy.SeniorPressure(d)) * consent;
-            extension = Math.Max(0, Math.Max(old.RetirementAge - statutory,
-                Math.Min(proposed, old.RetirementAge - statutory + 1d / 72)));
-        }
+        var ages = country.PublicAccounts?.Law.Retirement is { } rule
+            ? RetirementRules.Ages(rule, d.Observation.Published.AddMonths(-1))
+            : (Men: old?.RetirementMen ?? old?.RetirementAge ?? 65,
+                Women: old?.RetirementWomen ?? old?.RetirementAge ?? 65);
         var rate = unemployed / Math.Max(1, workforce);
         var youth = Math.Min(1, 1.75 * rate);
         double discouraged = 0, mismatch = 0;
@@ -351,12 +344,12 @@ internal static class EnterpriseEconomy
         }
         return new(workforce, unemployed, vacancies, skilled, missing, retrained, longTerm,
             youth, commuters, migration, automation,
-            (ages.Men + ages.Women) / 2 + extension, hiring)
+            (ages.Men + ages.Women) / 2, hiring)
         {
             Discouraged = discouraged,
             Mismatch = mismatch,
-            RetirementMen = ages.Men == ages.Women ? null : ages.Men + extension,
-            RetirementWomen = ages.Men == ages.Women ? null : ages.Women + extension
+            RetirementMen = ages.Men == ages.Women ? null : ages.Men,
+            RetirementWomen = ages.Men == ages.Women ? null : ages.Women
         };
     }
 

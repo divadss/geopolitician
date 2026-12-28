@@ -126,6 +126,12 @@ internal sealed partial class WorldCalibration
                 p.MineralShare < 0 || p.MineralShare + (p.ResourceShare ?? 0) > m.NonTax + .000001 ||
                 p.Company is < 0 or > 1 || p.Standard is < 0 or > 1 || p.Reduced is < 0 or > 1 ||
                 p.Reduced > p.Standard || p.Imports is < 0 or > 3 || p.Assistance is < 0 or > .2 ||
+                p.Retirement is { } ages && !ValidRetirement(ages) ||
+                p.BeneficiaryShare is < 0 or > 1 || p.PensionShare is < 0 or > 1 ||
+                p.BeneficiaryShare.HasValue != p.PensionShare.HasValue ||
+                (p.BeneficiaryShare == 0) != (p.PensionShare == 0) ||
+                p.IndependentPensions is < 0 or > 1 || p.InsuredHealth < 0 ||
+                p.InsuredHealth + p.IndependentPensions * (p.PensionShare ?? 0) > p.LocalRoom + .000001 ||
                 p.LocalRoom is < 0 or > .3 || p.BroadMoney is < 0 or > 4 || p.Inflation is < -.1 or > .4 ||
                 p.Civil is < 0 or > 2 || p.PublicResearchShare is < 0 or > 1 ||
                 new[] { p.Visitors, p.Excise, p.Education, p.Health, p.Security, p.Protection,
@@ -135,6 +141,20 @@ internal sealed partial class WorldCalibration
                 throw new InvalidDataException($"Invalid public finance accounts for {country.Id}.");
         }
         return rows;
+    }
+
+    private static bool ValidRetirement(PensionAge ages)
+    {
+        static bool Valid(double age) => age is >= 40 and <= 80;
+        if (!Valid(ages.Men) || !Valid(ages.Women) || ages.AddedMonths != 0 ||
+            ages.LastReform != null || ages.PhasedMonths != 0) return false;
+        var last = 2000;
+        foreach (var phase in ages.Schedule ?? [])
+        {
+            if (phase.Year <= last || phase.Year > 2100 || !Valid(phase.Men) || !Valid(phase.Women)) return false;
+            last = phase.Year;
+        }
+        return true;
     }
 
     private static bool ValidScale(EarningsScale scale)
@@ -152,6 +172,9 @@ internal sealed partial class WorldCalibration
 
     private PensionDefinition Pension(Nation nation)
     {
+        if (_treasuries.GetValueOrDefault(nation.Id) is { PensionShare: { } outlay, BeneficiaryShare: { } share })
+            return new(nation.Id, nation.MonthlyOutput * 12 * outlay,
+                share > 0 ? Math.Max(1L, (long)Math.Round(nation.Population * share)) : 0L, PensionSource);
         var beneficiaries = (long)Math.Round(nation.Population * (0.025 + 0.125 * nation.Prosperity));
         return new(nation.Id, nation.MonthlyOutput * 12 * (0.009 + 0.045 * nation.Prosperity), beneficiaries, PensionSource);
     }

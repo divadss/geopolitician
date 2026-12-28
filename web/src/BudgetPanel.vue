@@ -3,10 +3,11 @@ import { computed, ref, watch } from 'vue'
 import type { BudgetVote, FiscalPeriod, PublicAccounts } from './api'
 import { cashFlow, chapters, fiscalYear, incomeLines, outlayKinds, statement } from './budget'
 import { dateFormat, durationLabel, numberFormat, periodLabel } from './format'
-import { formatMoney, shortMoney } from './money'
+import { formatMoney, localUnits, shortMoney } from './money'
 import { t } from './observer/locale'
 
 const props = defineProps<{ ledger: PublicAccounts; currency: string; rate: number; full?: boolean }>()
+const count = numberFormat({ maximumFractionDigits: 0 }).format
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).format
 const shortDate = dateFormat({ month:'short', year:'numeric', timeZone:'UTC' })
 const month = (d: string) => shortDate.format(new Date(d.slice(0, 7) + '-01T00:00:00Z'))
@@ -23,6 +24,14 @@ const annual = computed(() => !monthly.value && choice.value !== 'trailing')
 const law = computed(() => closed.value?.law ?? props.ledger.law)
 const result = computed(() => choice.value === 'trailing' ? props.ledger.trailing
   : monthly.value ?? closed.value?.accounts ?? props.ledger.toDate)
+const outside = computed(() => {
+  const p = result.value
+  const health = p?.insuredHealth ?? 0
+  const pensions = p?.insuredPensions ?? 0
+  const services = p?.localServices ?? 0
+  return { health, pensions, local: Math.max(0, services - health), total: services + pensions }
+})
+const roll = computed(() => result.value?.pensionRoll)
 const coverage = (p: FiscalPeriod) => p.months === 1 ? periodLabel(p.first)
   : month(p.first) + ' – ' + month(p.last)
 const previous = computed(() => years.value.find(y => y.law.start < law.value.start && y.accounts.months === 12))
@@ -35,6 +44,7 @@ const basis = computed(() => {
 })
 const reference = computed(() => basis.value ? statement(basis.value) : null)
 const actual = computed(() => result.value ? statement(result.value.charges) : null)
+const awards = computed(() => (actual.value?.costs[chapters.indexOf('Pensions')] ?? 0) + outside.value.pensions)
 const flow = computed(() => result.value ? cashFlow(result.value) : null)
 const referenceLabel = computed(() => {
   if (comparison.value === 'last' && comparable.value) return fiscalYear(previous.value!.law.start)
@@ -127,9 +137,14 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </template>
       <span v-if="result.nominalOutput > 0">Balance / GDP · {{ percent(actual.balance / result.nominalOutput) }}</span>
     </div>
-    <details v-if="result && result.localServices > 0" class="regional">
-      <summary>Separate local budgets · {{ money(result.localServices) }}</summary>
-      <p>Local taxes and fees pay for services outside the state budget. Transfers from the state are already included above.</p>
+    <details v-if="outside.total > 0" class="regional">
+      <summary>Outside the state budget · {{ money(outside.total) }}</summary>
+      <dl>
+        <div v-if="outside.local"><dt>Local taxes and fees spent on services</dt><dd>{{ money(outside.local) }}</dd></div>
+        <div v-if="outside.health"><dt>Care paid by health insurance</dt><dd>{{ money(outside.health) }}</dd></div>
+        <div v-if="outside.pensions"><dt>Pensions paid by social insurance</dt><dd>{{ money(outside.pensions) }}</dd></div>
+      </dl>
+      <p>Only payments from own revenue are listed here. State transfers are already included above.</p>
     </details>
     <p v-if="flow && flow.overdue > 0" class="alert">Overdue payments · {{ money(flow.overdue) }}
       <template v-if="choice === 'current' && ledger.monthsLate"> · {{ durationLabel(ledger.monthsLate, 'month') }}</template>
@@ -140,6 +155,19 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </template>
     </div>
     <div v-if="tab === 0" class="statement" :class="{ wide: full }">
+      <details v-if="roll && roll.recipientMonths > 0" class="beneficiaries">
+        <summary>Pension payments · {{ money(roll.paid) }}</summary>
+        <dl>
+          <div><dt>Recipients at period end</dt><dd>{{ count(roll.recipients) }}</dd></div>
+          <div><dt>Average monthly pension</dt><dd>{{ localUnits(awards * 1_000_000 / roll.recipientMonths, currency) }}</dd></div>
+          <div><dt>Due from the state</dt><dd>{{ money(awards - outside.pensions) }}</dd></div>
+          <div v-if="outside.pensions"><dt>Paid directly by social insurance</dt><dd>{{ money(outside.pensions) }}</dd></div>
+          <div v-if="Math.abs(awards - roll.paid) > 1e-8">
+            <dt>{{ awards > roll.paid ? 'Increase in unpaid pensions' : 'Pension arrears repaid' }}</dt>
+            <dd :class="{ warn: awards > roll.paid }">{{ money(Math.abs(awards - roll.paid)) }}</dd>
+          </div>
+        </dl>
+      </details>
       <details v-for="g in groups" :key="g.key">
         <summary>{{ g.title }}</summary>
         <div class="row heading" :class="{single: !reference}">
@@ -194,6 +222,11 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <div v-if="law.debtLimit != null"><dt>Borrowing ceiling</dt><dd>{{ money(law.debtLimit) }}</dd></div>
         <div><dt>Inflation weight in pension indexation</dt><dd>{{ percent(law.taxes.pensionIndex) }}</dd></div>
         <div><dt>Pension adjustment since opening</dt><dd>{{ percent(law.pensionFactor - 1) }}</dd></div>
+        <div v-if="law.insurance?.premium"><dt>Separate pension premium on wages</dt><dd>{{ percent(law.insurance.premium) }}</dd></div>
+        <div v-if="law.retirement?.lastReform">
+          <dt>Last pension age reform · {{ month(law.retirement.lastReform) }}</dt>
+          <dd>+{{ durationLabel(law.retirement.phasedMonths, 'month') }}</dd>
+        </div>
         <template v-if="law.needs && law.status === 'Enacted'">
           <div><dt>Schools · shift for pupil needs</dt><dd>{{ money(law.needs.schoolChange) }}</dd></div>
           <div><dt>Healthcare · shift for age structure</dt><dd>{{ money(law.needs.careChange) }}</dd></div>
@@ -256,6 +289,9 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
 .tabs button[aria-pressed=true] { box-shadow:inset 0 -2px var(--mint); color:var(--text); font-weight:600 }
 .treasury details.regional { color:var(--muted); font-size:12px }
 .treasury details.regional summary { font-weight:normal }
+.treasury :is(.regional,.beneficiaries) dl { font-size:13px; margin:0 0 6px; color:var(--text); font-variant-numeric:tabular-nums }
+.treasury :is(.regional,.beneficiaries) dl div { display:flex; flex-wrap:wrap; gap:2px 8px; padding:3px 0 }
+.treasury :is(.regional,.beneficiaries) dd { margin-inline-start:auto; text-align:right }
 .treasury details { padding:0; margin:0; border:none; border-bottom:1px solid var(--line); background:none; border-radius:0 }
 .treasury summary { padding:9px 0; cursor:pointer; font-weight:600; color:var(--text) }
 .treasury summary::marker { color:var(--muted) }

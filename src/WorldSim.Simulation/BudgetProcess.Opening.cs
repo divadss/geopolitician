@@ -44,6 +44,19 @@ internal static partial class BudgetProcess
         return authority.PublicAccounts.Law.LocalServiceShare * baseValue * (1 - contracts) * Math.Max(0, control);
     }
 
+    // The fund pays pensions from this district's collected premiums.
+    // The central guarantee covers only the residual, including any
+    // shortfall caused by lost payroll or loss of territorial control.
+    internal static double InsuredPensions(CountryState? government, double payroll, double pensions,
+        double contracted, double controlLoss)
+    {
+        if (government?.PublicAccounts?.Law.Insurance is not { PensionCover: > 0 } fund ||
+            government.Institutions is { HasState: false } or { UsesMoney: false } ||
+            payroll <= 0 || pensions <= 0) return 0;
+        var rate = fund.Premium * Math.Clamp(1 - contracted, 0, 1) * Math.Clamp(1 - controlLoss, 0, 1);
+        return Math.Min(pensions * fund.PensionCover, payroll * rate);
+    }
+
     internal static double Civil(Appropriation plan)
     {
         double amount = 0;
@@ -57,18 +70,19 @@ internal static partial class BudgetProcess
         var p = country.Fiscal!.Treasury!;
         var start = YearStart(month, p.FirstMonth);
         pensions = p.PensionShare * output ?? pensions;
+        var outside = Math.Min(pensions * p.IndependentPensions, p.LocalRoom * output);
         var spending = output * p.Spending;
         // Entitlements and the armed forces have separate physical ledgers.
         // Leave minimum room for administration when the scope of the accounts
         // is narrower than all the services in the scenario.
         var interest = spending * p.Interest;
         var flexible = Math.Max(0, spending - interest);
-        var scale = Math.Min(1, .84 * flexible / Math.Max(1e-10, pensions + defense));
-        var retirement = pensions * scale;
+        var scale = Math.Min(1, .84 * flexible / Math.Max(1e-10, pensions - outside + defense));
+        var retirement = (pensions - outside) * scale;
         var military = defense * scale;
         var rest = flexible - retirement - military;
         var capital = Math.Min(.30 * rest, output * p.Capital);
-        var assistance = Math.Clamp(.70 * (p.Protection * output - retirement), .035 * rest, .34 * rest);
+        var assistance = Math.Clamp(.70 * (p.Protection * output - retirement - outside), .035 * rest, .34 * rest);
         var maintenance = Math.Min(.045 * rest, .1 * capital + .001 * output);
         var civil = rest - capital - assistance - maintenance;
         var wages = Math.Clamp((spending * p.PublicPay - .42 * military) / Math.Max(1e-10, civil), .25, .75);
@@ -92,7 +106,7 @@ internal static partial class BudgetProcess
         var m = p.Income;
         var yield = output * p.Revenue / (m.Earnings + m.Insurance + m.Sales + m.Profits +
             m.Property + m.Customs + m.NonTax + m.Grants);
-        var health = Math.Clamp(p.Health / Math.Max(.005, p.Health + p.Protection), .15, .48);
+        var health = p.InsuredHealth > 0 ? 0 : Math.Clamp(p.Health / Math.Max(.005, p.Health + p.Protection), .15, .48);
         // One public claim on the gross value at opening prices. Only
         // physical production supports royalties, never the sale of reserves.
         var gross = extractionValue / yield;
@@ -108,8 +122,13 @@ internal static partial class BudgetProcess
         // WDI government consumption includes local authorities. The
         // difference can only be supplied up to the independently observed
         // fiscal room outside the national budget, net of overlapping grants.
-        var local = Math.Clamp(p.Civil - (civil + maintenance + military) / output, 0, Math.Min(.15, p.LocalRoom));
+        var localRoom = Math.Clamp(p.LocalRoom - outside / output, 0, .15);
+        var insuredCare = Math.Min(localRoom, p.InsuredHealth);
+        var local = Math.Clamp(p.Civil - (civil + maintenance + military) / output, insuredCare, localRoom);
         var payroll = .77 * .71 * output + wages * civil + .42 * military + .68 * local * output;
+        var scheme = outside > 0 || insuredCare > 0
+            ? new SocialInsurance(pensions > 0 ? outside / pensions : 0, Math.Min(.30, outside / payroll),
+                local > 0 ? insuredCare / local : 0) : null;
         var schedule = PublicRevenue.Open(country, government, proceeds, payroll, output);
         if (p.ResourceShare != null && gross > 0) schedule = schedule with { ResourceRate = resources / gross };
         // An integrated producer remits both royalties and dividends from
@@ -127,7 +146,10 @@ internal static partial class BudgetProcess
             constitution.DeficitLimit, constitution.DeficitLimit != null && !Legislation.Ceiling(government),
             DebtLimit: BorrowingCeiling(government, output, constitution.DeficitLimit),
             ReferenceOutput: output, WageShare: wages, BenefitShare: assistance / output,
-            ServiceShare: civil / output, CapitalShare: capital / output) { LocalServiceShare = local };
+            ServiceShare: civil / output, CapitalShare: capital / output)
+        {
+            LocalServiceShare = local, Insurance = scheme, Retirement = p.Retirement
+        };
         return new(law, null, [], []);
     }
 }

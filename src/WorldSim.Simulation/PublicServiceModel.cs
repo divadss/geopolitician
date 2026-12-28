@@ -59,7 +59,8 @@ internal sealed class PublicServiceModel
 
     public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
         IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null,
-        PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null, RandomEventMonth? randomEvents = null)
+        PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null, RandomEventMonth? randomEvents = null,
+        int[]? accountingOwners = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
@@ -77,25 +78,33 @@ internal sealed class PublicServiceModel
             .GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.MaxBy(x => x.report.CarePressure(date)).report);
         var vital = (world.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId);
 
-        var governments = world.Countries.ToDictionary(c => c.Id);
+        // Budget powers follow the same effective boundaries as payroll,
+        // grants and operating costs, including after a change of government.
+        // Energy restrictions and relief remain tied to the physical network.
+        var governments = accountingOwners == null ? world.Countries.ToDictionary(c => c.Id) : null;
+        CountryState? Authority(int i) => accountingOwners != null
+            ? world.Countries[accountingOwners[i]] : governments!.GetValueOrDefault(_countryIds[i]);
         foreach (var (index, settings) in _profiles)
         {
             var previous = world.Regions[index];
+            var payer = Authority(index);
+            var administration = payer?.Id ?? _countryIds[index];
             var player = world.Security?.PlayerEffects?.GetValueOrDefault(previous.Id);
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
             // The census already includes newcomers. Only additional language and intake work is added.
-            var agePressure = _modeled && MatureEconomy.Applies(_countryIds[index]) &&
-                governments.GetValueOrDefault(_countryIds[index])?.Development is { } demographic
+            var agePressure = _modeled && MatureEconomy.Applies(administration) &&
+                payer?.Development is { } demographic
                 ? MatureEconomy.SeniorPressure(demographic) : 0;
-            var onboarding = governments.GetValueOrDefault(_countryIds[index])?.Society?.Civic?.IntegrationLoad ?? 0;
+            var onboarding = payer?.Society?.Civic?.IntegrationLoad ?? 0;
             var nominal = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
             var appropriation = nominal * (fiscalFunding?[index] ?? _referenceFunding[index]);
-            var contracted = ContractReforms.Share(governments.GetValueOrDefault(_countryIds[index]), previous.Id);
+            var contracted = ContractReforms.Share(payer, previous.Id);
             // Capacity responds to actual fee collections in the last closed month.
             if (contracted > 0) appropriation *= ServiceCoverage(contracted, previous.Accounts);
-            appropriation += BudgetProcess.LocalServices(governments.GetValueOrDefault(_countryIds[index]), _regions[index], previous);
+            var localPurchases = BudgetProcess.LocalServices(payer, _regions[index], previous);
+            appropriation += localPurchases;
             var operation = 1d;
-            var ledger = governments.GetValueOrDefault(_countryIds[index])?.PublicAccounts;
+            var ledger = payer?.PublicAccounts;
             var first = ledger?.Archive is { Length: > 0 } years ? years[0].Law : ledger?.Law;
             if (_modeled && fiscalFunding != null)
             {
@@ -108,7 +117,7 @@ internal sealed class PublicServiceModel
             var transfer = 0d;
             var schoolShare = settings.Education?.PublicBudgetShare ?? 0;
             var careShare = settings.Healthcare?.PublicBudgetShare ?? 0;
-            if (_modeled && governments.TryGetValue(_countryIds[index], out var treasury))
+            if (_modeled && payer is { } treasury)
                 transfer = (1 - contracted) * .08 * Math.Min(schoolShare, careShare) * (treasury.Effect("Education") - treasury.Effect("Healthcare"));
             var school = schoolShare > 0 ? 1 + transfer / schoolShare : 1;
             var clinic = careShare > 0 ? 1 - transfer / careShare : 1;
@@ -135,6 +144,15 @@ internal sealed class PublicServiceModel
                     school /= used;
                     clinic /= used;
                 }
+                // Health funds purchase care directly. They cannot finance
+                // another chapter or be frozen by central payment arrears.
+                if (ledger.Law.Insurance is { HealthShare: > 0 } fund && appropriation > 0 && careShare > 0)
+                {
+                    var protectedShare = Math.Clamp(localPurchases * fund.HealthShare / appropriation, 0, 1);
+                    clinic = Math.Max(clinic, protectedShare / careShare);
+                    if (schoolShare > 0)
+                        school = Math.Min(school, Math.Max(0, 1 - clinic * careShare) / schoolShare);
+                }
                 teachers -= .24 * ledger.WageDelay(BudgetChapter.Education);
                 clinicians -= .28 * ledger.WageDelay(BudgetChapter.Healthcare);
             }
@@ -157,7 +175,7 @@ internal sealed class PublicServiceModel
                 if (lostFte > 0)
                 {
                     cause = EventId(date, "teacher_shortage", settings.RegionId);
-                    events.Add(new(cause, "teacher_shortage", date, _countryIds[index], settings.RegionId,
+                    events.Add(new(cause, "teacher_shortage", date, administration, settings.RegionId,
                         "Teacher shortage at school intake",
                         FormattableString.Invariant($"The intake could use {places.UsableUnits:N0} places with the staff available. The funded and physical ceilings at intake were {places.FundedUnits:N0} and {places.PhysicalUnits:N0}."), null));
                 }
@@ -166,13 +184,13 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var insurance = _modeled ? HealthPlan(_countryIds[index], month, operation,
+                var insurance = _modeled ? HealthPlan(administration, month, operation,
                     _regions[index].OpeningUrban ?? .5) : null;
                 if (insurance != null) enrolment[index] = insurance.Value.Share;
                 // Reassign part of the uncommitted service appropriation to
                 // contracted care. Capacity, staff and funding remain binding.
                 var room = Math.Max(0, 1 - school * schoolShare - clinic * careShare);
-                var chronicCare = governments.GetValueOrDefault(_countryIds[index])?.Progress?.Care;
+                var chronicCare = payer?.Progress?.Care;
                 var critical = world.Power?.Countries.GetValueOrDefault(_countryIds[index])?.Restrictions?.Essential ?? 0;
                 var chronic = chronicCare == null ? 0 : .36 * chronicCare.Burden + .04 * chronicCare.Treatment;
                 var extension = Math.Min(room / Math.Max(.001, careShare), insurance?.Capacity ?? 0);
@@ -180,7 +198,7 @@ internal sealed class PublicServiceModel
                     PublicCapacityKind.Healthcare, investment, operation * (clinic + extension),
                     staffingFactor: (player?.MedicalStaff ?? 1) * clinicians * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
-                if (governments.GetValueOrDefault(_countryIds[index])?.EconomyReport?.Petroleum is { } petroleum)
+                if (payer?.EconomyReport?.Petroleum is { } petroleum)
                     care = AdjustCapacity(care, .4 + .6 * petroleum.Medicine);
                 care = care with
                 {
@@ -217,7 +235,7 @@ internal sealed class PublicServiceModel
                 if (causes.ContainsKey(route.To)) continue;
                 var cause = EventId(date, "healthcare_connection_restricted", residence);
                 causes.Add(route.To, cause);
-                events.Add(new(cause, "healthcare_connection_restricted", date, _countryIds[route.To], residence,
+                events.Add(new(cause, "healthcare_connection_restricted", date, Authority(route.To)?.Id ?? _countryIds[route.To], residence,
                     "Connection to healthcare restricted",
                     FormattableString.Invariant($"The connection's monthly care referral capacity fell from {route.Capacity:N0} to {routes[i].Capacity:N0}."),
                     null));
@@ -255,7 +273,7 @@ internal sealed class PublicServiceModel
                 if (causes.TryGetValue(index, out var routeCause) && normalAway[index] > treatedAway[index])
                 {
                     cause = EventId(date, "healthcare_referrals_lost", settings.RegionId);
-                    events.Add(new(cause, "healthcare_referrals_lost", date, _countryIds[index], settings.RegionId,
+                    events.Add(new(cause, "healthcare_referrals_lost", date, Authority(index)?.Id ?? _countryIds[index], settings.RegionId,
                         "Fewer referrals completed",
                         FormattableString.Invariant($"Residents received {normalAway[index] - treatedAway[index]:N0} fewer treatments outside their region. Local staffing and funded capacity stayed the same."),
                         routeCause));
@@ -263,7 +281,7 @@ internal sealed class PublicServiceModel
                 care = new(month, health, local[index], treatedAway[index], incoming[index], cause)
                 {
                     InsuredShare = enrolment.TryGetValue(index, out var share) ? share : null,
-                    CareQuality = EconomicHistory.OpenMarket(_countryIds[index]) ?
+                    CareQuality = EconomicHistory.OpenMarket(Authority(index)?.Id ?? _countryIds[index]) ?
                         Math.Clamp(.36 + .28 * _regions[index].OpeningTechnology +
                             .19 * Math.Min(1, health.StaffedUnits / Math.Max(1d, health.Demand)) +
                             .17 * Math.Min(1, health.FundedUnits / Math.Max(1d, health.Demand)), 0, 1) : null

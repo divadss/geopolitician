@@ -32,6 +32,7 @@ internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDat
             v with { Amendments = [.. v.Amendments.Select(a => a with { Sponsor = Party(a.Sponsor) })] };
         FiscalMandate Law(FiscalMandate law) => law with
         {
+            Retirement = law.Retirement is { Schedule: not null } age ? age with { Schedule = null } : law.Retirement,
             Vote = law.Vote == null ? null : Division(law.Vote),
             Supplement = law.Supplement == null ? null : Division(law.Supplement),
             Rejections = law.Rejections is { } history ? [.. history.Select(Division)] : null

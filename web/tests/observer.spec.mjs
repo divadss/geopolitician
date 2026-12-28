@@ -1863,6 +1863,43 @@ test('the enacted budget and tax brackets remain available before the first paym
   }
 })
 
+test('pension roll and health insurance reconcile on the mobile budget in Czech', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const view = await (await request.get(world + '?layers=0&territory=ESP&panel=economy')).json()
+  const data = view.countries.find(c => c.id === 'ESP').publicAccounts
+  const p = data.months.at(-1)
+  expect(p.pensionRoll.recipientMonths).toBe(p.pensionRoll.recipients)
+  expect(p.insuredHealth).toBeGreaterThan(0)
+  expect(p.insuredHealth).toBeLessThanOrEqual(p.localServices)
+  expect(p.insuredPensions).toBeGreaterThan(0)
+  expect(p.pensionRoll.paid).toBeCloseTo(p.insuredPensions + p.charges.chapters[9].other
+    + (p.openingOverdue?.[9] ?? 0) - (p.overdue?.[9] ?? 0), 6)
+  expect(data.law.retirement.schedule ?? null).toBeNull()
+
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  const country = page.getByRole('combobox', { name: 'Vybrat stát' })
+  await country.selectOption('ESP')
+  await page.getByRole('button', { name: 'Ekonomika', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
+  const period = panel.getByRole('combobox', { name: 'Účetní období' })
+  await period.selectOption('m' + p.first)
+  await panel.getByText(/^Mimo státní rozpočet/).click()
+  await expect(panel.getByText('Péče ze zdravotního pojištění')).toBeVisible()
+  await expect(panel.getByText('Důchody ze sociálního pojištění')).toBeVisible()
+  await panel.getByText(/^Vyplacené důchody/).click()
+  await expect(panel.getByText('Průměrný měsíční důchod')).toBeVisible()
+  await expect(panel.getByText('Hrazeno přímo ze sociálního pojištění')).toBeVisible()
+  await expect(panel.locator('.beneficiaries dd').first()).toHaveText(
+    new Intl.NumberFormat('cs-CZ').format(p.pensionRoll.recipients))
+  await expectNoDataSources(panel)
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('research shows settled public bills and previous sector gains without pending results', async ({ page, request }) => {
   await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-02-01')
   await useBasemapOnly(page)

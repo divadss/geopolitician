@@ -87,6 +87,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (assessment != null)
             incomeTax = WageTax(incomeTax, payroll, assessment).Paid;
         payrollContributionRate *= 1 - contracted;
+        pensionPayments -= BudgetProcess.InsuredPensions(authority, payroll, pensionPayments, contracted,
+            old.District?.Movement?.ControlLoss ?? 0);
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
         var available = savings + payroll - local - incomeTax - payroll * payrollContributionRate - (old.Accounts?.UnpaidPurchases ?? 0) +
@@ -233,6 +235,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // distinguish citizens from other residents, without reducing pension obligations.
         var eligibility = authority?.EconomyReport?.Labour.Residents is { } groups
             ? .55 + .45 * ResidentWorkforce.CitizenShare(groups) : 1;
+        var insuredPensions = hasState && usesMoney
+            ? BudgetProcess.InsuredPensions(authority, payroll, pensionPayments, contracted,
+                old.District?.Movement?.ControlLoss ?? 0) : 0;
+        // The separate levy and benefit offset one another for the
+        // district's households. Only the residual reaches the treasury.
+        pensionPayments -= insuredPensions;
         var transfers = Math.Max(resources * 0.03 * flexibleTransfers * eligibility, pensionPayments)
             + resources * (extraTransfers + shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
         if (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } funded)
@@ -753,6 +761,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes)
         {
             PendingCapital = pending,
+            InsuredPensions = insuredPensions,
             CapitalRenewal = publicEquipment,
             InstalledInvestment = publicInvestment - publicEquipment + readyValue,
             ReducedTax = retailRevenue * reducedRate,

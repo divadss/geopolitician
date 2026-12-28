@@ -217,8 +217,73 @@ def matching_center(key, year, cash, main):
     return None
 
 
+# Historical eligibility for a representative worker. Use the ILO's
+# standard pension age in preference to the full-career OECD proxy.
+# Each later point is a transition enacted before 2000, not a series
+# of subsequent observations. Interpolate within each legal phase.
+ILO_AGES = """DZA:60:55 ARM:62:57 AUS:65:61.5 AUT:65:60 BEL:65:61 BRA:65:60 BGR:60:55
+CHL:65:60 CHN:60:55 COL:60:55 CUB:60:55 HUN:60:57 IRN:60:55 IRQ:60:55 ISR:65:60
+ITA:64:59 PAK:60:55 POL:65:60 ROU:60:55 RUS:60:55 SVK:60:55 SVN:63:58 ZAF:65:60
+SDN:60:55 CHE:65:62 TUR:55:50 UKR:60:55 GBR:65:60 URY:60:56 VEN:60:55 VNM:60:55"""
+PAG_AGES = """CAN:65:65 DNK:67:67 FIN:65:65 FRA:60:60 DEU:63:60 GRC:57:57 ISL:67:67
+IRL:65:65 JPN:60:60 KOR:60:60 LUX:60:60 MEX:65:65 NLD:65:65 NOR:67:67 PRT:65:62
+ESP:65:65 SWE:65:65 USA:65:65"""
+ACTS = """BLR:60:55 UZB:60:55 KAZ:62:57 CZE:60.66666667:56.33333333 NZL:64.25:64.25"""
+POINTS = dict(AUS='2013,65,65', BEL='2009,65,65', CHE='2005,65,64', HUN='2009,62,62',
+              URY='2003,60,60', GBR='2010,65,60,2020,65,65', KAZ='2001,63,58',
+              CZE='2008,62,59', USA='2002,65,65,2008,66,66,2020,66,66,2026,67,67',
+              NZL='2001,65,65')
+
+def pension_observations(folder, main):
+    result = defaultdict(dict)
+    def put(key, field, amount, year=2000):
+        if amount is not None:
+            result[key][field] = f'{round(amount,8)}@{year}'
+    for value in (ILO_AGES+' '+PAG_AGES+' '+ACTS).split():
+        key, men, women = value.split(':')
+        for field, age in [('men',men), ('women',women)]:
+            put(key, field, float(age), 2000 if value in ACTS.split() else 1999)
+    for key, points in POINTS.items():
+        result[key]['phases'] = points
+    with (folder/'ilo-coverage.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if (r['indicator']=='SDG_0131_SEX_SOC_RT' and r['classif1']=='SOC_CONTIG_PENSION' and
+                    r['time']=='2000' and r['sex']=='SEX_T' and r['obs_value']):
+                key = ALIASES.get(r['ref_area'],r['ref_area'])
+                put(key, 'coverage', float(r['obs_value']))
+    cash = defaultdict(dict)
+    with (folder/'socx-age.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if (r['TIME_PERIOD']=='2000' and r['FREQ']=='A' and r['MEASURE']=='SOCX' and
+                    r['UNIT_MEASURE']=='PT_B1GQ' and r['EXPEND_SOURCE']=='ES10' and
+                    r['SPENDING_TYPE']=='C' and r['OBS_VALUE']):
+                cash[r['REF_AREA']][r["PROGRAMME_TYPE"]] = float(r["OBS_VALUE"])
+    for key, d in cash.items():
+        if 'TP111' in d:
+            put(key, 'pensionCash', d['TP111']+d.get('TP112',0))
+    functions = defaultdict(dict)
+    for r, value in eurostat(folder/'eu-functions.json'):
+        functions[r['geo'], r['sector'], r['cofog99']][r['na_item']] = value
+    for key in IDS:
+        flag = geography(key)
+        for sector, prefix in [('S13','public'), ('S1314','fund')]:
+            put(key, prefix+'OldAge', functions[flag,sector,'GF1002'].get('D62'))
+            put(key, prefix+'Benefits', main[flag,sector].get('D62PAY'))
+        fund = main[flag,'S1314']
+        if 'TE' in fund and 'D61REC' in fund:
+            put(key, 'fundReceipts', fund['D61REC'])
+            put(key, 'fundOutlays', fund['TE'])
+            put(key, 'fundHealth', functions[flag,'S1314','GF07'].get('P3'))
+    return result
+
+
+PENSION_FIELDS = ['coverage', 'men', 'women', 'phases', 'pensionCash', 'publicOldAge', 'publicBenefits',
+                  'fundOldAge', 'fundBenefits', 'fundReceipts', 'fundOutlays', 'fundHealth']
+
+
 def extract(folder):
     cash, main = central_accounts(folder)
+    pensions = pension_observations(folder, main)
     scales = personal_tax(folder)
     statistics = revenue_statistics(folder)
     observations = defaultdict(lambda: defaultdict(dict))
@@ -324,7 +389,7 @@ def extract(folder):
     series = ['own','consumption','schools','health','contribPct','goodsPct','directPct',
               'interestPct','transfersPct','payPct','netCapital',*WORLD.values(),*COFOG.values(),
               'importsPct', 'donationsPct', 'receivedPct', 'statutory', 'vat', 'lower', 'visitorsPct', 'inflation', 'netInterestPct', 'moneyPct', 'localRoom', 'energyPct', 'wageRate', 'budgetInsurance', 'budgetOther', 'orePct', 'localTax',
-              'uisGovRd', 'mstiGovRd', 'mstiGerd', 'center', 'budgetGrants']
+              'uisGovRd', 'mstiGovRd', 'mstiGerd', 'center', 'budgetGrants', *PENSION_FIELDS]
     rows = []
     for key in IDS:
         history = observations[key]
@@ -389,6 +454,7 @@ def extract(folder):
                 room = None
             if room is not None:
                 row['localRoom'] = f'{round(max(0, room), 6)}@{year}'
+        row.update(pensions[key])
         rows.append(row)
     with OBS.open('w', encoding='utf-8', newline='') as out:
         writer = csv.DictWriter(out, fields+series, delimiter='\t', lineterminator='\n')
@@ -459,7 +525,99 @@ def research_funding(rows, check=False):
             methods['neighbours'](code, 'researchOutputShare', sample, profiles)[0] for code in IDS}
 
 
-def profile(row, public_research):
+def retirement(row):
+    # The upper band (85+) lies entirely above the supported thresholds.
+    men = float(row['men'].split('@')[0]) if row['men'] != '-' else 65
+    women = float(row['women'].split('@')[0]) if row['women'] != '-' else 65
+    policy = dict(men=men, women=women)
+    if row['phases'] != '-':
+        phases = row['phases'].split(',')
+        policy['schedule'] = [dict(year=int(y), men=float(m), women=float(w))
+                              for y,m,w in zip(phases[::3], phases[1::3], phases[2::3], strict=True)]
+    return policy
+
+
+def pension_profiles(rows, check=False):
+    age = json.loads((ROOT/'data/catalogs/age-profiles-2000.json').read_text())
+    methods = runpy.run_path(str(ROOT/'scripts/complete-opening-economy.py'))
+    profiles = methods['features']({code: NATIONS[code] for code in IDS}, {})
+    currencies = {v['id']:v['unitsPerDollar'] for v in SCENARIO['currencies']}
+    coverage, cost, eligible, prior = {}, {}, {}, {}
+    for r in rows:
+        k = r['id']
+        bands = age[k]
+        profiles[k]['seniors'] = sum(bands[13:])/sum(bands)
+        profiles[k]['insurance'] = float(r['insurance'].split('@')[0]) if r['insurance'] != '-' else None
+        policy = retirement(r)
+        # Interpolate within each age group, using equal weights when
+        # sex-specific municipal cohorts are unavailable.
+        eligible[k] = sum(v*clamp(i+1-limit/5,0,1) for i,v in enumerate(bands)
+                          for limit in [policy['men'],policy['women']]) / (2*sum(bands))
+        if r['coverage'] != '-':
+            coverage[k] = float(r['coverage'].split('@')[0])/100
+        for field in ('pensionCash','publicOldAge'):
+            if r[field] != '-':
+                cost[k] = float(r[field].split('@')[0])/100
+                break
+        if check:
+            c = NATIONS[k]
+            per_capita = sum(r['monthlyOutputMillions'] for r in c['regions'])*12e6 / (
+                currencies[c['currencyId']] * sum(r['population'] for r in c['regions']))
+            prior[k] = .009 + .045*clamp(math.log10(1+per_capita/500)/2,0,1)
+    if check:
+        methods['evaluate']('pensionCoverage', coverage, profiles)
+    # Estimate access separately from the value of an award. Use a robust
+    # per-beneficiary ratio only from economies with both observations.
+    people = {k: eligible[k]*(coverage[k] if k in coverage else
+              methods['neighbours'](k, 'pensionCoverage', coverage, profiles)[0]) for k in IDS}
+    values = {k:v/people[k] for k,v in cost.items() if k in coverage and people[k] > 0}
+    if check:
+        errors = [abs(cost[k]-people[k]*statistics.median(v for j,v in values.items() if j!=k)) for k in cost]
+        print('Pension expenditure', len(cost), len(values), round(statistics.median(values.values()),6),
+              'old/new median absolute error', round(statistics.median(abs(v-prior[k]) for k,v in cost.items()),6),
+              round(statistics.median(errors),6))
+    typical = statistics.median(values.values())
+    # A directly observed national count and appropriation take precedence
+    # over all international aggregates and estimated rates.
+    for p in SCENARIO.get('pensions', []):
+        k = p['countryId']
+        areas = NATIONS[k]['regions']
+        people[k] = p['openingBeneficiaries']/sum(r['population'] for r in areas)
+        cost[k] = p['annualSpendingMillions']/(12*sum(r['monthlyOutputMillions'] for r in areas))
+    result = {}
+    for r in rows:
+        k = r['id']
+        ratio = cost.get(k, min(.45*float(r['spending'])/100, people[k]*typical))
+        if not (0 <= ratio < 1 and 0 <= people[k] <= 1 and (people[k] == 0) == (ratio == 0)):
+            raise ValueError(f'Invalid pension observations for {k}')
+        plan = dict(retirement=retirement(r), beneficiaryShare=round(people[k],9), pensionShare=round(ratio,9))
+        # The WDI central-government series can already include social
+        # insurance. Only use a known separate perimeter and positive net
+        # room after all transfers have been consolidated.
+        if r['base']=='budget' or r['center']=='esa-S1311':
+            def amount(name):
+                return None if r[name]=='-' else float(r[name].split('@')[0])/100
+            room = (amount('localRoom') or 0)
+            levy = min(room,amount('fundReceipts') or 0)
+            if levy > 0 and amount('fundOutlays'):
+                cash = 0
+                for field in ('OldAge','Benefits'):
+                    total, fund = amount('public'+field), amount('fund'+field)
+                    if total and fund is not None:
+                        cash = min(1,fund/total)
+                        break
+                own = min(1,levy/amount('fundOutlays'))
+                pension = min(levy, cash*ratio*own)
+                health = min(levy-pension,(amount('fundHealth') or 0)*own)
+                if pension > 0:
+                    plan['independentPensions'] = round(pension/ratio,8)
+                if health > 0:
+                    plan['insuredHealth'] = round(health,8)
+        result[k] = plan
+    return result
+
+
+def profile(row, public_research, pensions):
     # Input values are in percentage points. Keep the two sides of the measured
     # balance intact while estimating a recurring mix on the same perimeter.
     def value(key, fallback):
@@ -588,7 +746,7 @@ def profile(row, public_research):
                 publicPay=round(clamp(value("payPct",19), 0, 85)/100,6),
                 imports=round(clamp(value("importsPct",35),5,270)/100,6),
                 assistance=round(clamp(value("donationsPct",0),0,1.5)/100,7),
-                publicResearchShare=round(public_research, 8),
+                publicResearchShare=round(public_research, 8), **pensions,
                 personalScale=scale, localTax=round(max(0,value('localTax',0))/100,7),
                 mineralShare=round(mineral,7),
                 resourceShare=round(resource,7) if resource else None,
@@ -609,10 +767,11 @@ def build(check=False):
     if [r['id'] for r in rows]!=IDS or any(int(r["year"])>2000 for r in rows):
         raise ValueError("Incomplete, unordered or out-of-period opening accounts")
     funding = research_funding(rows, check)
+    pensions = pension_profiles(rows, check)
     with CAT.open('w',encoding='utf-8') as out:
         out.write('{\n')
         for i, r in enumerate(rows):
-            out.write('  "' + r['id'] + '": ' + json.dumps(profile(r, funding[r['id']]), allow_nan=False, separators=(',',':')))
+            out.write('  "' + r['id'] + '": ' + json.dumps(profile(r, funding[r['id']], pensions[r['id']]), allow_nan=False, separators=(',',':')))
             out.write(',\n' if i < len(rows)-1 else '\n')
         out.write('}\n')
     print(len(rows), Counter(r['base'] for r in rows), Counter(r['start'] for r in rows))
@@ -621,7 +780,7 @@ def build(check=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--extract', type=Path)
-    parser.add_argument('--check', action='store_true', help='Cross-validate public research funding shares')
+    parser.add_argument('--check', action='store_true', help='Cross-validate estimates of research funding and pension coverage')
     args = parser.parse_args()
     if args.extract:
         extract(args.extract)

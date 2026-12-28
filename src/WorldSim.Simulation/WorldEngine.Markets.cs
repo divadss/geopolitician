@@ -648,7 +648,7 @@ public sealed partial class WorldEngine
             countries[index] = country with
             {
                 GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
-                    - (country.Id is "JPN" or "KOR" && old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
+                    - (old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
                     ? BondMaturities.Close(BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
                 EconomyReport = report,

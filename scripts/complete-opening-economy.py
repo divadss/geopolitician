@@ -135,6 +135,8 @@ def neighbours(code, key, sample, profiles):
         scales = dict(income=1.2, participation=30, self_employed=28)
     if key == "incomeShares":
         scales.update(employed=.08, farm=.20)
+    if key == "pensionCoverage":
+        scales.update(seniors=.04, insurance=3, farm=.2)
     if key == "researchOutputShare":
         scales.update(education=.11, income=.50)
     proximity = {"incomeShares": .65, "monthlyHours": .5}.get(key, .25)

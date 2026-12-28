@@ -19,13 +19,14 @@ class OpeningFinance(unittest.TestCase):
         self.assertEqual(m.IDS, list(self.rows))
         self.assertEqual(m.IDS, list(self.plans))
         funding = m.research_funding(list(self.rows.values()))
+        pensions = m.pension_profiles(list(self.rows.values()))
         for key, row in self.rows.items():
             with self.subTest(key=key):
                 self.assertLessEqual(int(row["year"]), 2000)
                 for value in row.values():
                     if "@" in value:
                         self.assertLessEqual(int(value.split("@")[1]), 2000)
-                p = m.profile(row, funding[key])
+                p = m.profile(row, funding[key], pensions[key])
                 self.assertEqual(self.plans[key], p)
                 self.assertAlmostEqual(1, sum(p["income"].values()), places=6)
                 self.assertGreaterEqual(min(p["income"].values()), 0)
@@ -35,6 +36,26 @@ class OpeningFinance(unittest.TestCase):
                 if row["budgetGrants"] != "-":
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
+
+    def test_social_insurance_fits_inside_the_noncentral_envelope(self):
+        for key, plan in self.plans.items():
+            with self.subTest(key=key):
+                outside = plan.get('independentPensions', 0)*plan['pensionShare'] + plan.get('insuredHealth', 0)
+                self.assertGreaterEqual(outside, 0)
+                self.assertLessEqual(outside, plan['localRoom'] + 1e-7)
+                if self.rows[key]['base'] == 'general':
+                    self.assertEqual(0, outside)
+                self.assertEqual(plan['pensionShare'] == 0, plan['beneficiaryShare'] == 0)
+                self.assertGreaterEqual(plan['beneficiaryShare'], 0)
+                self.assertLessEqual(plan['beneficiaryShare'], 1)
+        self.assertEqual(0, self.plans['LBN']['pensionShare'])
+        self.assertEqual(0, self.plans['LBN']['beneficiaryShare'])
+        self.assertNotIn('independentPensions', self.plans['CZE'])
+        self.assertGreater(self.plans['CZE']['insuredHealth'], 0)
+        self.assertNotIn('independentPensions', self.plans['DEU'])
+        self.assertGreater(self.plans['SVN']['independentPensions'], 0)
+        self.assertEqual(.06127, self.plans['ESP']['pensionShare'])
+        self.assertEqual(.0528, self.plans['SVK']['pensionShare'])
 
     def test_central_accounts_require_both_sides_in_one_sector_and_year(self):
         cash = {("KEN", 1999, "S1311B"): {"G1": 10, "G2M": 14},

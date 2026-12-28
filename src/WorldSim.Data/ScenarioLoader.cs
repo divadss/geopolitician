@@ -213,8 +213,10 @@ public static class ScenarioLoader
         var pensionCountries = new HashSet<string>(StringComparer.Ordinal);
         if ((scenario.Pensions ?? []).Any(pension => string.IsNullOrWhiteSpace(pension.CountryId) ||
             !countries.TryGetValue(pension.CountryId, out var country) || !pensionCountries.Add(pension.CountryId) ||
-            !double.IsFinite(pension.AnnualSpendingMillions) || pension.AnnualSpendingMillions <= 0 ||
-            pension.OpeningBeneficiaries <= 0 || pension.OpeningBeneficiaries > country.Regions.Sum(region => region.Population) ||
+            !double.IsFinite(pension.AnnualSpendingMillions) || pension.AnnualSpendingMillions < 0 ||
+            pension.OpeningBeneficiaries < 0 || pension.OpeningBeneficiaries > country.Regions.Sum(region => region.Population) ||
+            (pension.AnnualSpendingMillions == 0) != (pension.OpeningBeneficiaries == 0) ||
+            pension.OpeningBeneficiaries == 0 && country.Fiscal?.Treasury?.BeneficiaryShare != 0 ||
             !IsHistoricalSource(pension.Source)))
             throw new InvalidDataException("Invalid pension calibration.");
         if (scenario.Tourism is { } tourism)

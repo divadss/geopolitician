@@ -422,14 +422,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             IReadOnlyList<RegionDefinition> accountable = accountingRegions is null ? country.Regions : accountingRegions[item.CountryId];
             var pensionShare = (openingPensions.GetValueOrDefault(item.CountryId)?.OpeningBeneficiaries ?? 0) /
                 (double)Math.Max(1L, country.Regions.Sum(r => r.Population));
+            var eligible = RetirementRules.Eligible(governments[item.CountryId]);
             var workers = accountable.Select(region =>
             {
                 var delta = presence.GetValueOrDefault(region.Id);
                 var govt = governments[item.CountryId];
                 var (working, pension) = WorldEngine.PopulationBases(govt.Development, region.Population, delta,
                     children.GetValueOrDefault(region.Id), world.Migration, region.Id);
-                var delayed = Math.Round(pension * pensionShare * (govt.EconomyReport is { } report ?
-                    report.Labour.RetirementAge - RetirementRules.Mean(govt.Id, scenario.Start.Year) : 0) / 20);
+                var delayed = Math.Round(pension * pensionShare * (1 - eligible));
                 var share = (region.Opening ?? _countries[_administrators[region.Id]].Opening ?? OpeningStatistics.Default).LaborForceShare;
                 return Math.Max(0, (region.Population + working + delayed) * share - recovering.GetValueOrDefault(region.Id));
             }).ToArray();

@@ -183,7 +183,11 @@ const fiscal = computed(() => {
         <div v-if="accounts.payrollContributions != null"><dt>Payroll contributions</dt><dd>{{ money(accounts.payrollContributions) }}</dd></div>
         <div v-if="accounts.serviceEqualization"><dt>Net regional funding adjustment</dt><dd>{{ money(accounts.serviceEqualization) }}</dd></div>
         <div v-if="accounts.dominantIndustry"><dt>Dominant local industry</dt><dd>{{ accounts.dominantIndustry }}</dd></div>
-        <div v-if="accounts.pensionPayments != null"><dt>Pensions received by households</dt><dd>{{ money(accounts.pensionPayments) }}</dd></div>
+        <div v-if="accounts.pensionPayments != null || accounts.insuredPensions || accounts.pensionArrearsChange">
+          <dt>Pensions received by households</dt>
+          <dd>{{ money((accounts.pensionPayments ?? 0) + (accounts.insuredPensions ?? 0) - (accounts.pensionArrearsChange ?? 0)) }}</dd>
+        </div>
+        <div v-if="accounts.insuredPensions"><dt>Paid directly by social insurance</dt><dd>{{ money(accounts.insuredPensions) }}</dd></div>
         <div v-if="accounts.publicMaintenance != null"><dt>Public maintenance spending</dt><dd>{{ money(accounts.publicMaintenance) }}</dd></div>
         <div><dt>Productive capital</dt><dd>{{ money(accounts.productiveCapital, referenceUnitsPerDollar) }}</dd></div>
         <div v-if="accounts.conflictCapitalLoss > 0"><dt>Capital lost to conflict</dt><dd>{{ money(accounts.conflictCapitalLoss, referenceUnitsPerDollar) }}</dd></div>

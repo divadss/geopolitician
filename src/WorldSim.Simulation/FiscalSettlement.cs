@@ -8,13 +8,14 @@ namespace WorldSim.Simulation;
 // transaction exchange rate, including activity in occupied districts.
 internal struct FiscalEntries
 {
-    private double _local, _defense, _militaryPay, _civilPay, _reduced, _excise, _company, _property;
+    private double _local, _insuredPensions, _defense, _militaryPay, _civilPay, _reduced, _excise, _company, _property;
     private double _customs, _extraction, _dividends, _fees, _relief, _production;
     private TaxClaim _unpaid, _recovered;
 
     internal void Record(MonthlyAccounts a, DefenseAllocation force, double rate)
     {
         _local += a.Expenditure.LocalServices * rate;
+        _insuredPensions += a.InsuredPensions * rate;
         _defense += force.Spending * rate;
         _militaryPay += force.Payroll * rate;
         _civilPay += a.PublicServiceWages * rate;
@@ -94,7 +95,14 @@ internal struct FiscalEntries
             _relief, _unpaid, _recovered);
         var period = new FiscalPeriod(month, month.AddMonths(1).AddDays(-1), 1, new(revenue, due),
             before.Budget?.Cash ?? 0, b.Cash, before.Debt, c.Debt, b.NewBorrowing, b.PrincipalRepaid,
-            b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal, Total(claims), Total(overdue)) { LocalServices = _local };
+            b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal, Total(claims), Total(overdue))
+        {
+            LocalServices = _local, InsuredPensions = _insuredPensions,
+            PensionRoll = b.Pensions is { } p
+                ? new(p.Beneficiaries, p.Beneficiaries, Math.Max(0, p.Payments - gaps.PensionsDue) + _insuredPensions)
+                : null,
+            InsuredHealth = _local * (accounts.Law.Insurance?.HealthShare ?? 0)
+        };
         var months = accounts.Months;
         return accounts with
         {
@@ -202,8 +210,8 @@ internal readonly record struct PaymentGaps(double Wages, double PensionsDue, do
     internal RegionState Pay(RegionState region, double salary, double rest, double weight)
     {
         var a = region.Accounts!;
-        var families = Wages * Part(a.PublicServiceWages + salary, WageBase, weight) +
-            PensionsDue * Part(a.PensionPayments, PensionBase, weight) +
+        var pensionGap = PensionsDue * Part(a.PensionPayments, PensionBase, weight);
+        var families = Wages * Part(a.PublicServiceWages + salary, WageBase, weight) + pensionGap +
             Welfare * Part(a.Transfers - a.PensionPayments, WelfareBase, weight);
         var firms = Suppliers * Part(rest, SupplyBase, weight);
         var liquid = a.HouseholdSavings - families;
@@ -221,7 +229,8 @@ internal readonly record struct PaymentGaps(double Wages, double PensionsDue, do
                 HouseholdIncome = income, HouseholdSavings = Math.Max(0, liquid),
                 UnpaidPurchases = a.UnpaidPurchases + Math.Max(0, -liquid),
                 BusinessCash = Math.Max(0, working), SupplierCredit = Math.Max(0, -working),
-                HouseholdArrearsChange = families, SupplierArrearsChange = firms
+                HouseholdArrearsChange = families, SupplierArrearsChange = firms,
+                PensionArrearsChange = pensionGap
             }
         };
 

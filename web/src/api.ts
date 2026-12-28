@@ -365,6 +365,8 @@ export interface MonthlyAccounts {
   energyHouseholdUse: number
   domesticEnergyNet?: number
   pensionPayments?: number
+  insuredPensions?: number
+  pensionArrearsChange?: number
   serviceEqualization?: number
   dominantIndustry?: string
   payrollContributions?: number
@@ -418,6 +420,8 @@ export interface BudgetVote {
   amendments: { sponsor: string; from: number; to: number; amount: number; adopted: boolean }[]
 }
 export interface FiscalMandate {
+  retirement?: { lastReform?: string | null; phasedMonths: number; addedMonths: number } | null
+  insurance?: { pensionCover: number; premium: number; healthShare: number } | null
   needs?: { schoolFactor: number; careFactor: number; schoolChange: number; careChange: number } | null
   start: string; decided: string; status: string; priority: string; original: Appropriation
   revised?: Appropriation | null; reason?: string | null; revisedOn?: string | null; provisionalMonths: number
@@ -438,6 +442,8 @@ export interface FiscalPeriod {
   first: string; last: string; months: number; charges: Appropriation; openingCash: number; cash: number
   openingDebt: number; debt: number; borrowing: number; redemption: number; assetPurchases: number
   revaluation: number; relief: number; nominalOutput: number; openingOverdue?: number[] | null; overdue?: number[] | null
+  insuredPensions?: number; insuredHealth?: number
+  pensionRoll?: { recipients: number; recipientMonths: number; paid: number } | null
   localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number
 }
 export interface PublicAccounts {

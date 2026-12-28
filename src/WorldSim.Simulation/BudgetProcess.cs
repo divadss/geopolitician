@@ -170,7 +170,10 @@ internal static partial class BudgetProcess
             DebtLimit: cap, ReferenceOutput: annual, WageShare: prior.WageShare,
             BenefitShare: original.Amount(Benefits) / annual, ServiceShare: Civil(original) / annual,
             CapitalShare: original.Amount(Construction) / annual, Rejections: failures)
-        { LocalServiceShare = prior.LocalServiceShare, Needs = needs };
+        {
+            LocalServiceShare = prior.LocalServiceShare, Needs = needs, Insurance = prior.Insurance,
+            Retirement = RetirementRules.Review(c, prior.Retirement, last, date, crisis)
+        };
     }
 
     private static FiscalMandate EmergencyReview(CountryState c, PublicAccounts book, DateOnly date, string? emergency)
@@ -231,6 +234,9 @@ internal static partial class BudgetProcess
                 Publish("income_tax_reform", "Income tax reform",
                     FormattableString.Invariant($"The enacted budget changes the income tax rate from {previous:P1} to {c.IncomeTaxRate:P1}."));
             }
+            if (law.Retirement?.LastReform == date && prior.Retirement?.LastReform != date)
+                Publish("pension_age_reform", "Pension reform passed",
+                    "The approved budget introduces a gradual rise in the pension age. Existing awards remain in force.");
             if (law.Status == "Shutdown" && prior.Status != "Shutdown")
                 Publish("budget_shutdown", "Funding interrupted", "Temporary budget authority expired. Essential services have priority.");
             if (!newYear && law.ProvisionalMonths == 0)

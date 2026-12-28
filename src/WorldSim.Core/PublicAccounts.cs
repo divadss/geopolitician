@@ -20,6 +20,10 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
     public double? ResourceShare { get; init; }
     public double? WageRate { get; init; }
     public double? PensionShare { get; init; }
+    public double? BeneficiaryShare { get; init; }
+    public double IndependentPensions { get; init; }
+    public double InsuredHealth { get; init; }
+    public PensionAge? Retirement { get; init; }
     public double LocalRoom { get; init; }
     public double BroadMoney { get; init; }
     public double? PublicResearchShare { get; init; }
@@ -119,6 +123,20 @@ public sealed record ServiceNeeds(double SchoolFactor, double CareFactor, double
     public ServiceNeeds Portion(double share) => this with { SchoolChange = SchoolChange * share, CareChange = CareChange * share };
 }
 
+// Only transitions enacted at the start of the scenario are supplied by
+// the catalog. Subsequent changes require a new, approved mandate.
+public readonly record struct PensionStage(int Year, double Men, double Women);
+public sealed record PensionAge(double Men, double Women, ImmutableArray<PensionStage>? Schedule = null,
+    int AddedMonths = 0, DateOnly? LastReform = null, int PhasedMonths = 0)
+{
+    [JsonIgnore]
+    public double OpeningMean => (Men + Women) / 2;
+}
+
+// PensionCover is the fraction of entitlements payable by a separate
+// insurance scheme. HealthShare is part of outside service purchases.
+public sealed record SocialInsurance(double PensionCover, double Premium, double HealthShare);
+
 public sealed record BudgetAmendment(string Sponsor, BudgetChapter From, BudgetChapter To, double Amount, bool Adopted);
 public sealed record BudgetVote(DateOnly Date, string Procedure, int InFavor, int Required,
     int Seats, ImmutableArray<BudgetAmendment> Amendments, bool Passed, int? UpperVotes = null,
@@ -135,6 +153,10 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
     // instalment can still be spent during an emergency window.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ServiceNeeds? Needs { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PensionAge? Retirement { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SocialInsurance? Insurance { get; init; }
     public double LocalServiceShare { get; init; }
     public double MonthlyRelease { get; init; }
     public double MonthlyDiversion { get; init; }
@@ -149,6 +171,10 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
 public sealed record BudgetTalks(DateOnly Opened, string Phase, int Term, string Lead,
     ImmutableArray<string> Partners, string Dispute, int Rounds);
 
+// A recipient appears once per monthly award. The denominator for the
+// mean benefit is person-months, never the closing headcount times twelve.
+public sealed record PensionRoll(long Recipients, long RecipientMonths, double Paid);
+
 // Flow totals are additive. Debt, cash and unpaid obligations only have
 // opening and closing values. Keeping the two avoids counting arrears twice.
 public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, Appropriation Charges,
@@ -160,6 +186,12 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     // Own-source local purchases are balanced separately. They do not
     // change the central budget, its financing requirement or its deficit.
     public double LocalServices { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double InsuredPensions { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PensionRoll? PensionRoll { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double InsuredHealth { get; init; }
     [JsonIgnore]
     public double Balance => Charges.Revenue.Total - Charges.Spending;
     [JsonIgnore]
@@ -172,6 +204,10 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         Redemption = Redemption + next.Redemption, AssetPurchases = AssetPurchases + next.AssetPurchases,
         Revaluation = Revaluation + next.Revaluation, Relief = Relief + next.Relief,
         LocalServices = LocalServices + next.LocalServices,
+        InsuredPensions = InsuredPensions + next.InsuredPensions,
+        InsuredHealth = InsuredHealth + next.InsuredHealth,
+        PensionRoll = PensionRoll is { } a && next.PensionRoll is { } b
+            ? new(b.Recipients, a.RecipientMonths + b.RecipientMonths, a.Paid + b.Paid) : null,
         NominalOutput = NominalOutput + next.NominalOutput, Overdue = next.Overdue,
         CashTransferred = CashTransferred + next.CashTransferred + Cash - next.OpeningCash,
         DebtTransferred = DebtTransferred + next.DebtTransferred + Debt - next.OpeningDebt,

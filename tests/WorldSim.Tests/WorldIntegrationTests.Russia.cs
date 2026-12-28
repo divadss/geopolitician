@@ -78,13 +78,14 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void RussianPensionAndEmploymentRespondToYearAndLocalOrders()
+    public void RussianPensionNeedsLegislationAndEmploymentRespondsToLocalOrders()
     {
         var report = February.Value.Countries.Single(c => c.Id == "RUS").EconomyReport!;
         Assert.Equal(60, report.Labour.RetirementMen);
         Assert.Equal(55, report.Labour.RetirementWomen);
         Assert.Equal(57.5, report.Labour.RetirementAge);
-        Assert.Equal((65d, 60d), RetirementRules.Ages("RUS", 2028));
+        var law = February.Value.Countries.Single(c => c.Id == "RUS").PublicAccounts!.Law.Retirement!;
+        Assert.Equal((60d, 55d), RetirementRules.Ages(law, new DateOnly(2028, 1, 1)));
         Assert.Equal("Mining", February.Value.Regions.Single(r => r.Id == "RU-KEM").Accounts!.DominantIndustry);
         var slump = report with { Industries = [.. report.Industries.Select(i => i with { Demand = 0 })] };
         Assert.True(RegionalBalance.EmployerShock("RU-KEM", slump) < 0);

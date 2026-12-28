@@ -139,7 +139,8 @@ public sealed class EconomicAccountsTests
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
                 var residents = definition.Population + presence.GetValueOrDefault(definition.Id);
-                var development = beforeSettlement.Countries.First(c => c.Id == owner).Development;
+                var government = beforeSettlement.Countries.First(c => c.Id == owner);
+                var development = government.Development;
                 var equivalent = development is null ? residents - (children?.GetValueOrDefault(definition.Id) ?? 0)
                     : Math.Round(residents * Math.Clamp(development.Ages.WorkingAge /
                         (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
@@ -151,8 +152,9 @@ public sealed class EconomicAccountsTests
                     var net = Math.Max(0, moves.TotalArrivals - moves.TotalDepartures);
                     equivalent += Math.Round(Math.Min(.32 * equivalent, contracts.ContractShare * net));
                 }
-                if (development is not null && beforeSettlement.Countries.First(c => c.Id == owner).EconomyReport is { } report &&
-                    (report.Labour.RetirementAge != RetirementRules.Mean(owner, scenario.Start.Year) || MatureEconomy.Applies(owner)))
+                if (development is not null && government.EconomyReport is { } report &&
+                    (government.PublicAccounts?.Law.Retirement is { } age && report.Labour.RetirementAge != age.OpeningMean ||
+                        MatureEconomy.Applies(owner)))
                 {
                     var baseline = scenario.Countries.First(c => c.Id == owner).Regions.Sum(r => r.Population);
                     var pensionShare = (double)scenario.Pensions!.Value.First(p => p.CountryId == owner).OpeningBeneficiaries / baseline;
@@ -165,7 +167,7 @@ public sealed class EconomicAccountsTests
                         var participation = Math.Clamp(10 * report.Labour.Vacancies / Math.Max(1, report.Labour.Workforce), 0, .35);
                         equivalent += Math.Round(pensionBasis * additionalSeniors * participation);
                     }
-                    equivalent += Math.Round(pensionBasis * pensionShare * (report.Labour.RetirementAge - RetirementRules.Mean(owner, scenario.Start.Year)) / 20);
+                    equivalent += Math.Round(pensionBasis * pensionShare * (1 - RetirementRules.Eligible(government)));
                 }
                 var workforce = equivalent * laborForceShare - accounts.RecoveringServicePersonnel;
                 CloseEnough(workforce, accounts.LaborForce!.Value);
