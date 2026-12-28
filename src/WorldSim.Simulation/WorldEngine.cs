@@ -1402,9 +1402,16 @@ public sealed partial class WorldEngine
                 plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
             if (state.Countries[index] is { PublicAccounts: { } accounts, Institutions: { HasState: true, UsesMoney: true } } issuer)
             {
-                var weights = accountingRegions == null ? _openingOutput[index] :
-                    regions.Sum(i => _regions[i].MonthlyOutputMillions * currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar);
-                plan = BudgetProcess.Execute(plan, issuer, accounts, month) with
+                double weights = 0, indexed = 0;
+                foreach (var i in regions)
+                {
+                    var weight = _regions[i].MonthlyOutputMillions;
+                    if (accountingRegions != null)
+                        weight *= currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar;
+                    weights += weight;
+                    indexed += weight * Economy.ProcurementIndex(state.Regions[i].PriceIndex);
+                }
+                plan = BudgetProcess.Execute(plan, issuer, accounts, month, weights, indexed) with
                 {
                     Taxes = PublicRevenue.Assess(country, issuer, accounts, weights, currency)
                 };

@@ -482,7 +482,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // satisfying contracts already issued for named works in this region.
         var namedWorks = publicConstructionBudget;
         publicConstructionBudget = Math.Max(namedWorks, Math.Min(plannedInvestment * .32,
-            renewalShare * resources * Math.Pow(old.PriceIndex, .60)));
+            renewalShare * resources * Economy.ProcurementIndex(old.PriceIndex)));
         // District investment grants are restricted deposits. Delivery, not
         // a signed contract, pays for equipment. Stage a large backlog so
         // resumed funding cannot claim an entire industry's output at once.

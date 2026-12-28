@@ -22,12 +22,19 @@ internal static partial class BudgetProcess
         return Math.Clamp((missed - .8 * shock) / Math.Max(1e-8, target.Spending), 0, 1);
     }
 
-    internal static FiscalPolicy Execute(FiscalPolicy policy, CountryState government, PublicAccounts accounts, DateOnly month)
+    internal static FiscalPolicy Execute(FiscalPolicy policy, CountryState government, PublicAccounts accounts, DateOnly month,
+        double regionalOutput, double indexedOutput)
     {
         var law = accounts.Law;
         var services = policy.CivilFunding;
-        var transfers = policy.ExtraTransfers;
-        var construction = policy.Renewal;
+        // The adopted budget is nominal. Regional settlement applies shares
+        // to opening output, with price indexation for purchases only. Convert
+        // once, using the territory and currency held by this month's payer.
+        var cashBase = regionalOutput > 0 ? regionalOutput : double.PositiveInfinity;
+        var orderBase = indexedOutput > 0 ? indexedOutput : double.PositiveInfinity;
+        var monthly = law.ReferenceOutput / 12;
+        var transfers = policy.ExtraTransfers - policy.VotedBenefits + policy.VotedBenefits * monthly / cashBase;
+        var construction = policy.Renewal * monthly / orderBase;
         var credit = policy.Credit;
         if (law.ProvisionalMonths > 0)
         {
@@ -39,10 +46,9 @@ internal static partial class BudgetProcess
         }
         if (law.Revised != null && law.EmergencyUntil > month && law.Supplement?.Passed == true)
         {
-            var baseMonth = Math.Max(1e-10, law.ReferenceOutput / 12);
-            services += law.Authorized(month, "Health") / (.20 * baseMonth);
-            transfers += law.Authorized(month, "Recession") / baseMonth;
-            construction = Math.Max(0, construction - law.MonthlyDiversion / baseMonth);
+            services += law.Authorized(month, "Health") / (.20 * orderBase);
+            transfers += law.Authorized(month, "Recession") / cashBase;
+            construction = Math.Max(0, construction - law.MonthlyDiversion / orderBase);
         }
         if (law.DebtLimit is { } limit && !law.Suspended && credit is { } market)
         {
@@ -61,10 +67,9 @@ internal static partial class BudgetProcess
         if (government.Budget is { PaymentArrears: > 0 } previous)
         {
             transfers *= 1 - .48 * late;
-            var output = law.ReferenceOutput / 12;
             var room = FiscalPolicy.OperatingRoom(previous, law) + (credit?.Limit ?? 0) -
                 previous.Interest - previous.Transfers - (accounts.Months.IsEmpty ? 0 : accounts.Months[^1].Charges.Amount(Defence));
-            services = Math.Min(services, Math.Max(.25 * services, room / Math.Max(1e-9, output * .20)));
+            services = Math.Min(services, Math.Max(.25 * services, room / (.20 * orderBase)));
         }
         return policy with { Credit = credit, CivilFunding = services, ExtraTransfers = transfers, Renewal = construction };
     }

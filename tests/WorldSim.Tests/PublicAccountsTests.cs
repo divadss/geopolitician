@@ -583,6 +583,44 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, LicenceIncome.ResortRent(world.Countries[index["KIR"]], 1e5));
     }
 
+    [Theory]
+    [InlineData("CZE", 1, 1)]
+    [InlineData("VUT", 1.7, .4)]
+    [InlineData("HRV", .8, .75)]
+    public void NominalAppropriationsSurvivePriceChangesAndTerritorialDivision(string id, double price, double fraction)
+    {
+        var c = February.Value.Countries.Single(country => country.Id == id);
+        var book = c.PublicAccounts!;
+        var month = book.Law.Start;
+        var law = book.Law with
+        {
+            ReferenceOutput = 2400 * fraction,
+            Supplement = new(month, "test", 51, 51, 100, [], true),
+            Revised = book.Law.Original.Scale(fraction),
+            RevisedOn = month,
+            Reason = "Health",
+            MonthlyRelease = 5 * fraction,
+            MonthlyDiversion = 2 * fraction,
+            EmergencyUntil = month.AddMonths(1)
+        };
+        var policy = new FiscalPolicy(0, .3, 0, ExtraTransfers: .08, Renewal: .04) { VotedBenefits = .06 };
+        var raw = 100 * fraction;
+        var indexed = raw * WorldSim.Simulation.Economy.ProcurementIndex(price);
+        var accounts = book with { Law = law, MonthsLate = 0, Invoices = null };
+        FiscalPolicy Orders(FiscalMandate mandate, DateOnly at) =>
+            BudgetProcess.Execute(policy, c with { Budget = null }, accounts with { Law = mandate }, at, raw, indexed);
+        var normal = Orders(law, month.AddMonths(1));
+        Assert.Equal(8 * fraction, indexed * normal.Renewal, 8);
+        Assert.Equal(14 * fraction, raw * normal.ExtraTransfers, 8);
+        var health = Orders(law, month);
+        Assert.Equal(6 * fraction, indexed * health.Renewal, 8);
+        Assert.Equal(5 * fraction, .20 * indexed * (health.CivilFunding - normal.CivilFunding), 8);
+        Assert.Equal(normal.ExtraTransfers, health.ExtraTransfers);
+        var relief = Orders(law with { Reason = "Recession" }, month);
+        Assert.Equal(5 * fraction, raw * (relief.ExtraTransfers - normal.ExtraTransfers), 8);
+        Assert.Equal(normal.CivilFunding, relief.CivilFunding);
+    }
+
     [Fact]
     public void BudgetAdjustmentRequiresACompletedExerciseAndStopsDuringEmergency()
     {

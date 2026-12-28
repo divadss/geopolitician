@@ -11,8 +11,10 @@ public static class Economy
 {
     internal const double PublicWageShare = 0.60;
 
+    internal static double ProcurementIndex(double priceIndex) => Math.Pow(priceIndex, .60);
+
     internal static double PublicServiceBudget(double referenceOutput, double priceIndex) =>
-        referenceOutput * 0.20 * Math.Pow(priceIndex, 0.60);
+        referenceOutput * .20 * ProcurementIndex(priceIndex);
 
     internal static double ReferenceHouseholdIncome(double output, double referenceIncomeTaxRate, double payrollContributionRate,
         double wageMultiplier = 1, double? civilPurchasesShare = null)

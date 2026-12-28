@@ -95,6 +95,8 @@ V prvním období integrace může 60 % rozšíření dodavatelské sítě prob�
 
 ## Účetní a politické vazby
 
+U schválených peněžních dávek, obnovy vybavení a dočasných změn rozpočtu vychází objednávka z nominální částky v aktuálním zákoně. Jmenovatelem regionálního rozdělení je součet přes území právě spravované plátcem po přepočtu do jeho měny. Při nákupu se zohlední stejný cenový index jako při vyúčtování. Dávky v hotovosti ho nepoužívají. Součet alokací tak odpovídá měsíční obálce i po změně cen nebo hranic. Krácení kvůli nedoplatkům, možnosti místního trhu a dříve objednané stavby dál ovlivňují skutečné plnění.
+
 Po prvním celém roce vláda může použít pětinu přebytku nad 1,5 % produktu, pokud má volnou hotovost mimo účelový fond. Při schodku nad 2,5 % produktu a úrocích přes 4 % příjmů navrhuje postupné omezení pružných výdajů. Tato korekce činí nejvýše 8,5 % směrem dolů a 4 % nahoru. Při mimořádném rozpočtu se neuplatní. Jde o odhad politické reakce, který nemění uzavřené účty ani stávající dluh.
 
 Měsíční účet odděluje zdanitelné základy, předepsanou a zaplacenou daň, odpis a inkaso starých pohledávek. Pohledávky se umořují od nejstarších odděleně u firem a domácností. Správa, korupce, platební schopnost a šedá ekonomika mění výběr. Pouze odhalená část mezery se stává vymahatelným dluhem. Rozpočtová pomoc je párována v jediné měně do výše nabídky, potřeby a dostupného financování.

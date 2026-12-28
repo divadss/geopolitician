@@ -7,6 +7,10 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
 {
     private static readonly int[] ReviewHorizons = [3, 12, 36];
 
+    // Only the voted benefit is a share of the new annual base. Family
+    // allowances and supplementary transfers already use regional units.
+    internal double VotedBenefits { get; init; }
+
     // Bridge the next payroll with funds the treasury can use. Project aid,
     // regional transfers, restricted deposits and in-kind deliveries are not
     // interchangeable with operating grants. A windfall cannot enlarge the
@@ -135,9 +139,10 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         // allowance at different rates even with the same legal ceiling.
         var renewal = government.Assembly?.Caretaker == true ? 0 :
             (law?.CapitalShare ?? 0) * flexibility * taxFinancing * Math.Clamp(1.02 - .0015 * marketPreference, .82, 1);
+        var voted = benefits * flexibility * taxFinancing;
         return new(payrollRate, funding, floor * flexibility, credit,
-            ExtraTransfers: .10 * family + benefits * flexibility * taxFinancing,
-            Renewal: renewal);
+            ExtraTransfers: .10 * family + voted, Renewal: renewal)
+        { VotedBenefits = voted };
     }
 
     // Update the appropriation from the last settled balance. Additional services
