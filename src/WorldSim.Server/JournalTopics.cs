@@ -30,7 +30,8 @@ internal static partial class JournalViews
 
     internal static string Section(WorldEvent e) => e.Type switch
     {
-        "nuclear_policy" or "nuclear_council" or "nuclear_breach" or "nuclear_accord" or "nuclear_diplomatic_response" => "Diplomacy",
+        "nuclear_policy" or "nuclear_council" or "nuclear_breach" or "nuclear_accord" or "nuclear_treaty_changed"
+            or "nuclear_diplomatic_response" => "Diplomacy",
         "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss" => "International",
         "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
@@ -62,7 +63,7 @@ internal static partial class JournalViews
         "war_opened" or "war_renewed" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" => 6,
         "nuclear_use" or "fictional_nuclear_use" or "nuclear_interception" or "nuclear_breach" => 6,
         "nuclear_crisis_report" or "strategic_crisis_report" or "nuclear_custody" => 5,
-        "nuclear_policy" or "nuclear_council" or "nuclear_accord" => 4,
+        "nuclear_policy" or "nuclear_council" or "nuclear_accord" or "nuclear_treaty_changed" => 4,
         "nuclear_alert" or "ammunition_loss" => 3,
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,

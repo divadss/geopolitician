@@ -15,6 +15,17 @@ export function localCountry(name: string) {
   return id ? displayCountry({ id, name }) : name
 }
 
+// A country name can itself include " and ". Only split a bilateral title
+// where both full names resolve in the current atlas.
+export function countryPair(names: string) {
+  const join = ' and '
+  for (let i = names.indexOf(join); i > 0; i = names.indexOf(join, i + join.length)) {
+    const first = names.slice(0, i), second = names.slice(i + join.length)
+    if (countryIds.value.has(first) && countryIds.value.has(second))
+      return [localCountry(first), localCountry(second)]
+  }
+}
+
 export function localPlace(name:string): string {
   if (prefs.language !== 'cs') return name
   if (Object.hasOwn(czechPlaces, name)) return czechPlaces[name]!

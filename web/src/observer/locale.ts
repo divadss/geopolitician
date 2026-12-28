@@ -1,5 +1,6 @@
 import { dateFormat } from '../format'
 import { prefs } from './preferences'
+import { countryPair } from './place-names'
 import { shallowRef, watch } from 'vue'
 
 const labels = shallowRef<Record<string, string>>({})
@@ -25,5 +26,11 @@ export function t(text:string) {
     if (Number.isFinite(day)) return calendar.format(day)
   }
   const key = text.replace(/\s+/g,' ')
-  return Object.hasOwn(labels.value,key) ? labels.value[key]! : text
+  if (Object.hasOwn(labels.value,key)) return labels.value[key]!
+  const agreement = 'Arms limitation · '
+  if (key.startsWith(agreement)) {
+    const parties = countryPair(key.slice(agreement.length))
+    if (parties) return 'Omezení výzbroje · ' + parties.join(' a ')
+  }
+  return text
 }

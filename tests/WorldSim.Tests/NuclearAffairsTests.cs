@@ -158,6 +158,16 @@ public sealed class NuclearAffairsTests
             Assert.Equal(pair.First(), pair.Last());
         }
         Assert.Contains(events, e => e.Type == "nuclear_treaty_changed");
+        var notices = events.Where(e => e.Type is "nuclear_accord" or "nuclear_treaty_changed").ToArray();
+        Assert.All(notices, e => Assert.Equal("Diplomacy", Server.JournalViews.Section(e)));
+        Assert.Contains(notices, e => e.Type == "nuclear_accord");
+        foreach (var notice in notices.Where(e => e.Type == "nuclear_accord"))
+        {
+            Assert.NotNull(notice.PartnerCountryId);
+            Assert.NotEqual(notice.CountryId, notice.PartnerCountryId);
+            var parties = current.Where(p => p.Treaties.Any(t => t.Name == notice.Title)).Select(p => p.CountryId);
+            Assert.Equal(new[] { notice.CountryId, notice.PartnerCountryId }.Order(StringComparer.Ordinal), parties.Order(StringComparer.Ordinal));
+        }
         Assert.All(opening.Countries.Values.SelectMany(item => item.Treaties), t => Assert.Null(t.ChangedOn));
         Assert.All(current.Where(item => scenario.History.NuclearPolicies[item.CountryId].PublicStatus == "No separate public policy"),
             item => Assert.All(item.Treaties, t => Assert.Null(t.ChangedOn)));

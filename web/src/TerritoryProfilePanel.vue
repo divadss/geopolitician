@@ -2,6 +2,7 @@
 import { credibilityScore } from './strategic'
 import { t } from './observer/locale'
 import { localCountry } from './observer/place-names'
+import { agreementStatus } from './observer/reports'
 import TerritoryIcon from './TerritoryIcon.vue'
 import { numberFormat } from './format'
 import { computed } from 'vue'
@@ -50,7 +51,7 @@ function countries(ids: string[]) {
 }
 function treatyStatus(id: string, status: string) {
   const date = props.profile.nuclearPolicy?.simulatedChanges?.[id]
-  return date ? status + ' · Simulated decision on ' + date : status
+  return date ? agreementStatus(status) + ' · ' + t('Simulated decision on') + ' ' + t(date) : agreementStatus(status)
 }
 const labels = { place: 'Territory profile', currency: 'Currency and monetary policy', diplomacy: 'International status' }
 const numbers = numberFormat({ maximumFractionDigits: 1 })

@@ -101,14 +101,15 @@ test.describe('strategic atlas', () => {
     stop = await startServer({ projects: [{ use }] })
   })
   test.afterAll(async () => { await stop?.() })
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'en', theme: 'light', reduced: true, tourDone: true }))
-    })
-  })
+  async function setupAtlas(page, language = 'en') {
+    test.setTimeout(90000)
+    await page.addInitScript(language => {
+      localStorage.setItem('geo.atlas.v1', JSON.stringify({ language, theme: 'light', reduced: true, tourDone: true }))
+    }, language)
+  }
 
   test('public pledges, diplomacy and standing stocks are accessible on the map and on a narrow phone', async ({ page, request }) => {
-    test.setTimeout(90000)
+    await setupAtlas(page)
     const world = '/api/v1/worlds/world-2000'
     const { strategic } = await (await request.get(world)).json()
     expect(strategic.countries.filter(c => c.pledged).map(c => c.countryId).sort()).toEqual(['CHN', 'IND'])
@@ -185,7 +186,7 @@ test.describe('strategic atlas', () => {
   })
 
   test('mobile reports distinguish review from withdrawal and identify the owner of losses abroad', async ({ page }) => {
-    test.setTimeout(90000)
+    await setupAtlas(page)
     // Exercise rare public states without creating a war or a regime change
     // in the shared test world. Simulation tests exercise the transitions.
     const rounds = { smallArms: 2.5, tank: .25, tube: .5, rocket: .3, aviation: .04 }
@@ -243,8 +244,55 @@ test.describe('strategic atlas', () => {
     await expect(report).toContainText(/3\.59\s*t/)
   })
 
+  test('Czech reports distinguish a reciprocal agreement from a first-use pledge and translate international relief', async ({ page }) => {
+    await setupAtlas(page, 'cs')
+    const world = '/api/v1/worlds/world-2000'
+    const title = "Arms limitation · People's Republic of China and India"
+    await page.route(url => url.pathname === world, async route => {
+      const url = new URL(route.request().url())
+      url.searchParams.delete('fromView')
+      url.searchParams.delete('since')
+      const response = await route.fetch({ url: url.href })
+      const snapshot = await response.json()
+      const base = { countryId: 'CHN', regionId: null, causeId: null, date: snapshot.date }
+      snapshot.events = [
+        { ...base, id: 'accord', type: 'nuclear_accord', title, partnerCountryId: 'IND',
+          explanation: 'Bilateral agreement · In force (simulated decision).' },
+        { ...base, id: 'relief', type: 'emergency_relief', title: 'International medical relief delivered',
+          explanation: 'International assistance funded 1,200 treatments.' },
+      ]
+      await route.fulfill({ response, json: snapshot })
+    })
+    await page.route(url => url.pathname === world + '/security' && url.searchParams.get('territory') === 'CHN', async route => {
+      const response = await route.fetch()
+      const profile = await response.json()
+      profile.nuclearAffairs.position.treaties.push({
+        id: 'accord-fixture', name: title, status: 'In force', changedOn: '2000-01-01',
+      })
+      await route.fulfill({ response, json: profile })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.locator('button[aria-controls="world-dispatches"]').click()
+    const news = page.locator('#world-dispatches')
+    const search = news.getByRole('searchbox')
+    await search.fill('podařilo uhradit')
+    await expect(news.locator('.dispatch-list button')).toContainText('Mezinárodní zdravotnická pomoc doručena')
+    await search.fill('rozhodnutí v simulaci')
+    await news.locator('.dispatch-filters select').first().selectOption('IND')
+    const accord = news.locator('.dispatch-list button')
+    await expect(accord).toContainText('Omezení výzbroje · Čína a Indie')
+    await accord.click()
+    await expect(page.locator('.cause p')).toHaveText('Dvoustranná dohoda · V platnosti (rozhodnutí v simulaci).')
+    await page.getByRole('button', { name: 'Diplomacie', exact: true }).click()
+    const affairs = page.locator('.nuclear-affairs')
+    await expect(affairs.locator('.doctrine')).toContainText('Nepoužít jaderné zbraně jako první')
+    await affairs.locator('summary').filter({ hasText: 'Rozhodnutí o smlouvách v simulaci' }).click()
+    await expect(affairs).toContainText('Omezení výzbroje · Čína a Indie · V platnosti · 1. ledna 2000')
+  })
+
   test('a live update and a dated recovery view agree with the confirmed fictional impact', async ({ page, request }) => {
-    test.setTimeout(90000)
+    await setupAtlas(page)
     const lab = '/api/v1/worlds/m4-laboratory'
     const projection = lab + '?layers=0'
     const before = await request.get(projection)

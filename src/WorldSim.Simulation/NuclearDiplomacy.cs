@@ -431,7 +431,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
                     positions[party] = policy with { Treaties = policy.Treaties.RemoveAll(entry => entry.Id == id).Add(treaty) };
                 }
                 events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{id}"), "nuclear_accord", date, a, null,
-                    treaty.Name, $"Bilateral agreement · {status} (simulated decision).", null));
+                    treaty.Name, $"Bilateral agreement · {status} (simulated decision).", null, PartnerCountryId: b));
             }
     }
 

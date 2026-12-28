@@ -5,6 +5,7 @@ import type { NuclearAffairs, StrategicSituation } from './api'
 import type { StrategicLocation } from './strategic-map'
 import { formatMoney } from './money'
 import { localCountry, localPlace } from './observer/place-names'
+import { agreementStatus } from './observer/reports'
 import { t } from './observer/locale'
 import { delivery, outcome, scope, severity } from './strategic'
 import NuclearDoctrinePanel from './NuclearDoctrinePanel.vue'
@@ -117,7 +118,7 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
     </dl>
     <details v-if="changes.length">
       <summary>{{ t('Simulated treaty decisions') }} · {{ changes.length }}</summary>
-      <p v-for="item in changes" :key="item.id">{{ t(item.name) }} · {{ t(item.status) }} · {{ t(item.changedOn ?? '') }}</p>
+      <p v-for="item in changes" :key="item.id">{{ t(item.name) }} · {{ agreementStatus(item.status) }} · {{ t(item.changedOn ?? '') }}</p>
     </details>
   </section>
 </template>

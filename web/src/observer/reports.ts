@@ -7,6 +7,15 @@ import { prefs } from './preferences'
 const decimal = (n: string) => n.replaceAll(',', '\u00a0').replace('.', ',')
 const date = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' })
 
+export function agreementStatus(status: string) {
+  if (prefs.language === 'cs') {
+    if (status === 'In force') return 'V platnosti'
+    if (status === 'Withdrawn') return 'Odstoupení od smlouvy'
+    if (status === 'Acceded') return 'Přistoupení ke smlouvě'
+  }
+  return t(status)
+}
+
 export function reportText(text: string) {
   if (prefs.language !== 'cs') return text
   const label = t(text)
@@ -53,5 +62,9 @@ export function reportText(text: string) {
   if (match) return 'Model počítá s poklesem sklizně o ' + decimal(match[1]!) + ' %.'
   match = /^Consultations offered after reviewing the political cost of escalation \(([\d,]+) \/ ([\d,]+)\)$/.exec(text)
   if (match) return 'Po vyhodnocení politických nákladů eskalace byla nabídnuta jednání (' + decimal(match[1]!) + ' / ' + decimal(match[2]!) + ')'
+  match = /^International assistance funded ([\d,]+) treatments\.$/.exec(text)
+  if (match) return 'Z mezinárodní pomoci se podařilo uhradit ' + decimal(match[1]!) + ' ošetření.'
+  match = /^(.+) · (Negotiations|Signed|Ratified|In force|Suspended|Withdrawn|Acceded) \(simulated decision\)\.$/.exec(text)
+  if (match && t(match[1]!) !== match[1]) return t(match[1]!) + ' · ' + agreementStatus(match[2]!) + ' (rozhodnutí v simulaci).'
   return text
 }
