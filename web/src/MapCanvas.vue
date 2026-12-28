@@ -129,6 +129,8 @@ const container = ref<HTMLDivElement>()
 const error = ref('')
 const zoom = ref(2)
 const hover = ref<{ id:string; x:number; y:number }>()
+const regionsVisible = computed(() => props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5))
+const detailedTheme = computed(() => regionsVisible.value ? props.theme?.regional : undefined)
 const hoverId = computed(() => hover.value?.id)
 watch(hoverId, id => emit('preview', id && props.atlasIndex.get(id)?.country.id === id ? id : undefined))
 let hoverFrame = 0
@@ -151,6 +153,10 @@ const profile = computed(()=>{
   if (props.metric === 'regime' || props.metric === 'form') {
     const title = props.metric === 'form' ? c.form : c.regime
     return { c, r, value: t(title ?? '—'), label: metrics[props.metric].label }
+  }
+  if (detailedTheme.value) {
+    const display = detailedTheme.value.display
+    return { c, r, value: display.get(hoverId.value) ?? display.get(id) ?? '—', label: props.theme!.label }
   }
   return { c, r, value:props.theme?.display.get(id) ?? (value==null?'—':Number(value.toFixed(3))),
     label:props.theme?.label ?? metrics[props.metric].label }
@@ -312,7 +318,7 @@ const countryShades = computed(() => {
       result.set(item.id, observerColor)
       continue
     }
-    result.set(item.id, shade(props.theme ? props.theme.values.get(item.id) ?? null : metric.value(item)))
+    result.set(item.id, shade(props.theme ? (detailedTheme.value ?? props.theme).values.get(item.id) ?? null : metric.value(item)))
   }
   for (const item of props.atlasCountries) {
     if (result.has(item.id)) continue
@@ -323,6 +329,13 @@ const countryShades = computed(() => {
 })
 const regionShades = computed(() => {
   const result = new Map<string, string>()
+  if (detailedTheme.value) {
+    const shade = colorScale()
+    for (const [id, value] of detailedTheme.value.values) {
+      if (props.atlasIndex.get(id)?.region) result.set(id, shade(value))
+    }
+    return result
+  }
   if (props.metric === 'none' || nationalMetric(props.metric) || !props.regionValues) return result
   const shade = colorScale()
   for (const [id, value] of Object.entries(props.regionValues)) result.set(id, shade(value))
@@ -533,7 +546,7 @@ function styleMap() {
   paint('regions-border', 'line-color', paper ? '#705f4d' : '#edede3')
   const outline = paper ? '#903617' : '#ffcb65'
   for (const layer of ['regions-selected', 'neutral-selected']) paint(layer, 'line-color', outline)
-  const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
+  const regionVisible = regionsVisible.value
   const owner = ownerId(props.selected)
   const regionSelected = !!owner && owner !== props.selected
   for (const [layer, show] of [

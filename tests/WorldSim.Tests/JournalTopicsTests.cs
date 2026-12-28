@@ -19,6 +19,8 @@ public sealed class JournalTopicsTests
     [InlineData("cabinet_formed", 2)]
     [InlineData("executive_first_round", 2)]
     [InlineData("candidate_review", 2)]
+    [InlineData("territorial_vote", 3)]
+    [InlineData("regional_status", 2)]
     [InlineData("confidence_agreement", 2)]
     [InlineData("general_election", 2)]
     [InlineData("cabinet_review", 0)]

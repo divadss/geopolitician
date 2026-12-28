@@ -17,6 +17,7 @@ export const themes: Partial<Record<Mode, Lens>> = { crises: 'crisisPressure', r
 export type Theme = {
   label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string>
   observer?: string; actual?: boolean; colors?: string[]
+  regional?: { values: Map<string, number>; display: Map<string, string> }
 }
 export interface RankingSnapshot { date: string; branchId?: string; rows: RankedCountry[]; summary: AtlasSummary }
 export interface Pulse {
@@ -32,7 +33,8 @@ export const rankingKey: InjectionKey<{
 
 export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>,
   selected: Ref<string | undefined>, lens: Ref<Lens>, thematic: Ref<boolean> = shallowRef(true),
-  translate = (text: string) => text, countryName = (country: { id: string; name: string }) => country.name, contrast: Ref<boolean> = shallowRef(false)) {
+  translate = (text: string) => text, countryName = (country: { id: string; name: string }) => country.name, contrast: Ref<boolean> = shallowRef(false),
+  regionName = (region: { id: string; name: string }) => region.name) {
   const snapshot = shallowRef<RankingSnapshot>()
   const overview = shallowRef<MapSnapshot>()
   const pulse = shallowRef<Pulse>()
@@ -179,16 +181,43 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       return { values, display, label: country ? translate('Relations') + ' · ' + countryName(country) : 'Select a country', bounds:[-50,-10,10,50], legend:['Hostile','Cool','Neutral','Friendly','Close relations'] }
     }
     if (key === 'borders') {
-      const legend = ['Monitoring','Negotiations','Ratified','Settled']
-      for (const p of world.value?.constitution?.processes ?? []) {
-        const value = p.stage === 'Rejected' ? -1 : p.stage === 'Monitoring' ? 0 : p.stage === 'Negotiations' ? 1 : ['Ratified','Recognition'].includes(p.stage) ? 2 : 3
-        for (const id of [...p.members,p.id]) {
-          if (value <= (values.get(id) ?? -1)) continue
-          values.set(id,value)
-          display.set(id,countryName(p) + ' · ' + translate(p.stage))
+      // Distant view shows the most important live process per state. Close up,
+      // only a region affected by the proposal should get the corresponding tint.
+      const regional = { values: new Map<string, number>(), display: new Map<string, string>() }
+      const legend = ['Monitoring', 'Settled', 'Negotiations', 'Regional ballot', 'Certified vote', 'Ratified', 'Process suspended']
+      const stage = new Map([
+        ['Monitoring', 0], ['Independent', 1], ['Federation', 1], ['Reunified', 1], ['Enacted', 1],
+        ['Declared', 1], ['Transferred', 1], ['Renewed talks', 2], ['Peace agreement', 2], ['Consultation', 4],
+        ['Negotiations', 2], ['Petition', 2], ['Authorized', 3], ['Recount', 3],
+        ['Certified', 4], ['Recognition', 5], ['Ratified', 5], ['Suspended', 6],
+      ])
+      const sovereigns = new Set(world.value?.countries.map(c => c.id))
+      function add(ids: string[], regions: string[], state: string, label: string) {
+        const value = stage.get(state)
+        if (value == null) return
+        for (const id of ids) {
+          if (!sovereigns.has(id) || value <= (values.get(id) ?? -1)) continue
+          values.set(id, value)
+          display.set(id, label)
+        }
+        for (const id of regions.length ? regions : ids) {
+          if (value <= (regional.values.get(id) ?? -1)) continue
+          regional.values.set(id, value)
+          regional.display.set(id, label)
         }
       }
-      return { values, display, label:'Territorial changes', bounds:[1,2,3], legend }
+      const constitution = world.value?.constitution
+      for (const p of constitution?.processes ?? [])
+        add([...p.members, p.id], p.regions, p.stage, countryName(p) + ' · ' + translate(p.stage))
+      for (const b of constitution?.order?.ballots ?? []) {
+        const ids = b.recipient ? [b.parent, b.recipient] : b.stage === 'Enacted' ? [b.parent, b.movement] : [b.parent]
+        add(ids, [b.region], b.interrupted ? 'Suspended' : b.stage,
+          regionName({ id: b.region, name: b.name }) + ' · ' + translate(b.reason || b.stage))
+      }
+      const colors = contrast.value
+        ? ['#668296', '#3cc6be', '#f0933f', '#fff099', '#86acff', '#be80d4', '#ff526e']
+        : ['#6c838d', '#4bb28e', '#dfa062', '#f4df91', '#79a7da', '#ba91c8', '#d46965']
+      return { values, display, regional, colors, label: 'Territorial changes', bounds: [.5, 1.5, 2.5, 3.5, 4.5, 5.5], legend }
     }
     const numbers: number[] = []
     for (const r of rows.value) {

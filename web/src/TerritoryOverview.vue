@@ -7,7 +7,7 @@ import TerritoryIcon from './TerritoryIcon.vue'
 import type { Pulse } from './observer/atlas'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
-import type { WorldEvent } from './api'
+import type { StatusBallot, WorldEvent } from './api'
 import { localPlace, localRegion } from './observer/place-names'
 import { currency, prefs, displayCountry } from './observer/preferences'
 import { computed, ref, watch } from 'vue'
@@ -32,7 +32,7 @@ const props = defineProps<{
 const unit = computed(() => currencyUnits.value[props.country.currency])
 const currencyCode = computed(() => unit.value?.code ?? props.country.currency)
 const localAmount = (value: number) => number.format(value / (unit.value?.divisor ?? 1))
-const emit = defineEmits<{ applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+const emit = defineEmits<{ map: [mode: 'borders']; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const number = numberFormat({ maximumFractionDigits: 1 })
 const council = computed(() => props.region ? undefined : props.country.progress?.council)
@@ -60,6 +60,12 @@ const initiatives = computed(() => props.constitution?.processes.filter(p =>
   (p.members.includes(props.country.id) || p.id === props.country.id) &&
   (!props.region || !p.regions.length || p.regions.includes(props.region.id))) ?? [])
 const order = computed(() => props.constitution?.order)
+const ballots = computed(() => order.value?.ballots?.filter(b => props.region ? b.region === props.region.id :
+  b.parent === props.country.id || b.recipient === props.country.id || b.movement === props.country.id) ?? [])
+const voteFormat = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
+function votesShare(count: number, vote: NonNullable<StatusBallot['vote']>) {
+  return vote.yes + vote.no ? voteFormat.format(count / (vote.yes + vote.no)) : '—'
+}
 const status = computed(() => order.value?.governments.find(g => g.id === props.country.id))
 const terms = computed(() => props.constitution?.states.find(s => s.id === props.country.id)?.terms)
 const movements = computed(() => order.value?.movements.filter(m =>
@@ -153,8 +159,48 @@ const indicators = computed(() => {
     </section>
 
     <CountryPulse v-if="!prefs.briefOverview && !region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
-    <section v-if="initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
-      <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
+    <section v-if="ballots.length || initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
+      <div class="overview-section-header">
+        <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
+        <button type="button" class="overview-link" @click="emit('map', 'borders')">{{ t('Map of territorial changes') }}</button>
+      </div>
+      <details
+        v-for="b in ballots" :key="b.region + b.opened" class="overview-disclosure territorial-ballot"
+        :open="!!region || ballots.length === 1"
+      >
+        <summary>{{ localRegion({ id: b.region, name: b.name }) }} · {{ t(b.interrupted ? 'Process suspended' : b.stage) }}</summary>
+        <h4>{{ t(b.recipient ? 'Accession' : 'Independence') }} · {{ memberName(b.parent) }}<template v-if="b.recipient"> → {{ memberName(b.recipient) }}</template></h4>
+        <p v-if="b.reason"><strong>{{ t(b.reason) }}</strong></p>
+        <dl class="overview-facts">
+          <div><dt>{{ t(b.peaceSettlement ? 'Peace referendum' : 'Petition') }}</dt><dd>{{ displayDate(b.opened) }}</dd></div>
+          <div><dt>{{ t(b.stage) }}</dt><dd>{{ displayDate(b.changed) }}</dd></div>
+        </dl>
+        <template v-if="b.vote">
+          <div class="vote-shares">
+            <span>{{ t('Yes') }} <strong>{{ votesShare(b.vote.yes, b.vote) }}</strong></span>
+            <span>{{ t('No') }} <strong>{{ votesShare(b.vote.no, b.vote) }}</strong></span>
+          </div>
+          <div v-if="b.vote.yes + b.vote.no" class="vote-split" aria-hidden="true">
+            <span :style="{ width: 100 * b.vote.yes / (b.vote.yes + b.vote.no) + '%' }" />
+          </div>
+          <dl class="overview-facts">
+            <div><dt>{{ t('Vote held') }}</dt><dd>{{ displayDate(b.vote.on) }}</dd></div>
+            <div><dt>{{ t('Yes') }} / {{ t('No') }}</dt><dd>{{ population.format(b.vote.yes) }} / {{ population.format(b.vote.no) }}</dd></div>
+            <div><dt>{{ t('Invalid ballots') }}</dt><dd>{{ population.format(b.vote.invalid) }}</dd></div>
+            <div><dt>{{ t('Turnout') }}</dt><dd>{{ percentage.format(b.vote.cast / Math.max(1, b.vote.electorate)) }} · {{ population.format(b.vote.cast) }} / {{ population.format(b.vote.electorate) }}</dd></div>
+            <div v-if="b.vote.displaced"><dt>{{ t('Displaced voters') }}</dt><dd>{{ population.format(b.vote.displaced) }}</dd></div>
+            <div v-if="b.vote.inaccessible"><dt>{{ t('Without access to a ballot') }}</dt><dd>{{ population.format(b.vote.inaccessible) }}</dd></div>
+          </dl>
+          <p>{{ t('A majority of valid votes and 40% turnout are required.') }}</p>
+        </template>
+        <dl v-if="b.decisions.length" class="overview-facts">
+          <div v-for="d in b.decisions" :key="d.country">
+            <dt>{{ memberName(d.country) }}</dt>
+            <dd>{{ t(d.approved ? 'Approved' : 'Declined') }}<template v-if="d.seats"> · {{ d.votes }} / {{ d.seats }} {{ t('seats') }}</template></dd>
+          </div>
+        </dl>
+        <p v-if="b.observers.length">{{ t('Independent observers') }} · {{ b.observers.map(memberName).join(' · ') }}</p>
+      </details>
       <div v-if="status" class="overview-subsection">
         <h4>{{ t(status.status) }} · {{ displayDate(status.since) }}</h4>
         <dl class="overview-facts">
@@ -422,3 +468,12 @@ const indicators = computed(() => {
 
   </div>
 </template>
+
+<style scoped>
+.territorial-ballot :is(h4, p) { margin: 5px 0 8px; line-height: 1.4; }
+.territorial-ballot p { color: var(--muted); font-size: .92em; }
+.territorial-ballot p strong { color: var(--gold); }
+.vote-shares { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.vote-split { margin-block: 4px 8px; height: 7px; background: var(--gold); }
+.vote-split span { display: block; height: 100%; background: var(--mint); }
+</style>

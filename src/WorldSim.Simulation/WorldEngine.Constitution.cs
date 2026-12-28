@@ -42,6 +42,7 @@ public sealed partial class WorldEngine
 
     internal WorldState ReviewConstitution(WorldState world, int? probeSeed = null, Initiative[]? probes = null)
     {
+        if (probes == null) world = ReviewStatusBallots(world);
         int seed = probeSeed ?? _scenario.EventSeed;
         var date = world.Date;
         var old = world.Constitution ?? new([], [], []);

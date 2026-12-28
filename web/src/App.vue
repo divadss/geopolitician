@@ -487,7 +487,7 @@ function inspectOnMap(id: string, name: string, click?: { x: number }) {
 }
 const { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens,
-    computed(() => metric.value === 'thematic'), t, displayCountry, computed(() => prefs.contrast))
+    computed(() => metric.value === 'thematic'), t, displayCountry, computed(() => prefs.contrast), localRegion)
 provide(rankingKey, rankings)
 provide(supplyLayer, shallowRef(null))
 const indicatorLabel = computed(() => metric.value === 'thematic' ? theme.value.label : t(metrics[metric.value].label))
@@ -505,7 +505,7 @@ const mapPalette = computed(() => metric.value === 'thematic' && theme.value.col
 function setLens(key:Lens) {
   powerCarrier.value = null
   lens.value=key
-  level.value='country'
+  level.value=key === 'borders' ? 'auto' : 'country'
   if (basemap.value === 'physical') chooseBasemap('combined')
   metric.value='thematic'
 }
@@ -2055,7 +2055,7 @@ onUnmounted(() => {
                   :displacement-routes="world?.displacementRoutes ?? []"
                   :rows="detailRows"
                   :comparisons="comparisons"
-                  :world="world" :constitution="world?.constitution" :control="regionalControl" @applied="interventionApplied" @budget="showBudget" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
+                  :world="world" :constitution="world?.constitution" :control="regionalControl" @map="preset" @applied="interventionApplied" @budget="showBudget" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">
                   <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" section="place" />

@@ -21,7 +21,7 @@ internal static class TreatyBallots
             if (group?.Admitted == false) continue;
             var line = group?.Program;
             var preferences = line == null ? stance : (line.Openness + line.Integration +
-                (motion switch { "Mobility" => line.Migration, "Defense" => line.Defence, _ => line.Market })) / 3;
+                (motion switch { "Mobility" => line.Migration, "Defense" => line.Defence, "Autonomy" => line.Devolution, _ => line.Market })) / 3;
             var cabinet = chamber.Cabinet?.Contains(party) == true || chamber.Confidence?.Backs(party, date) == true;
             var vote = .46 * (benefit - 50) + .54 * (preferences - 50) + (cabinet ? 9 : -3);
             yes += (int)Math.Round(held * Math.Clamp(.5 + vote / 50, 0, 1));

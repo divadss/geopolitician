@@ -33,7 +33,7 @@ internal static class TerritorialSettlement
             !home.Regions.Any(r => r.Id == m.Region) || home.Regions.MaxBy(r => r.Population)?.Id == m.Region ||
             !home.Regions.Any(r => r.Id != m.Region && !(security.Administration ?? []).Any(a => a.RegionId == r.Id) &&
                 !(security.Occupations ?? []).Any(o => o.RegionId == r.Id) &&
-                !world.Constitution.States.Any(s => s.Regions.Contains(r.Id)))) return false;
+                !world.Constitution.States.Any(s => s.Parent == m.Parent && s.Regions.Contains(r.Id)))) return false;
         var tie = HistoricalInterest.World2000.Any(h => h.Actor == actor && h.Region == m.Region &&
             (h.Claim > 0 || h.Memory >= .5));
         if (!tie && m.Partner != actor && (m.FundingUsd <= 0 || m.Memory < .5)) return false;
@@ -95,7 +95,7 @@ internal static class TerritorialSettlement
                     administrators.ContainsKey(m.Region) || occupied.ContainsKey(m.Region) ||
                     (security.ContestedControl ?? []).Any(c => c.RegionId == m.Region) ||
                     previousBuffers.Contains(m.Region) || previous.GetValueOrDefault(m.Region)?.Demilitarized == true ||
-                    world.Constitution.States.Any(s => s.Regions.Contains(m.Region))) offer = null;
+                    world.Constitution.States.Any(s => s.Parent == m.Parent && s.Regions.Contains(m.Region))) offer = null;
                 movements[i] = m = m with { Sponsor = offer?.Actor };
             }
             if (offer != null && !transferred.Contains(m.Parent) && CanAnnex(scenario, world, m, offer))

@@ -14,13 +14,13 @@ internal static partial class JournalViews
         "cabinet_dismissal" or "cabinet_resignation" or "political_crisis" or "legislature_replaced"
             or "royal_succession" or "head_of_state_succeeded" or "acting_president" or "authority_restored"
             or "constitutional_presidency" or "constitutional_poll" or "civil_conflict_phase" or "civil_accord"
-            or "early_election_called" or "military_authority_changed" => 4,
+            or "early_election_called" or "military_authority_changed" or "territorial_vote" => 4,
         "cabinet_censure" or "cabinet_formed" or "cabinet_formation_failed" or "civil_authority"
             or "confidence_withdrawn" or "emergency_review" or "executive_appointed" or "executive_delegations"
             or "executive_first_round" or "executive_inauguration" or "executive_repeat" or "head_of_state_term_started"
             or "leadership_council" or "legislature_convened" or "political_change" or "premier_formation_failed"
             or "premier_law_changed" or "premier_runoff" or "presidential_repoll" => 3,
-        "budget_decision" or "cabinet_nomination" or "candidate_review" or "confidence_agreement" or "legislature_confirmed"
+        "regional_status" or "budget_decision" or "cabinet_nomination" or "candidate_review" or "confidence_agreement" or "legislature_confirmed"
             or "no_confidence_rejected" or "poll_confirmed" or "presidential_nomination" or "early_election_motion_rejected" => 2,
         "cabinet_review" or "national_priority" => 1,
         _ when type.Contains("reform", StringComparison.Ordinal) => 2,

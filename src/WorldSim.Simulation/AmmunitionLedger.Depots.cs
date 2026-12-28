@@ -95,7 +95,7 @@ internal static partial class AmmunitionLedger
             // A later occupation, transfer of power or liberation takes priority.
             var handover = lot.Surrendered && !(administration?.EffectiveOn > lot.On);
             var holder = control?.Controller ?? (handover ? lot.Enemy : administration?.Administrator ??
-                scenario.Successions.FirstOrDefault(x => x.Since <= date && x.Regions.Contains(lot.RegionId))?.Id ??
+                scenario.Successions.LastOrDefault(x => x.Since <= date && x.Regions.Contains(lot.RegionId))?.Id ??
                 state.SovereignAt(lot.RegionId, date) ?? ScenarioIndex.For(scenario).Owners.GetValueOrDefault(lot.RegionId) ?? lot.Owner);
             var reclaim = holder == lot.Owner;
             var i = Index(state, holder);

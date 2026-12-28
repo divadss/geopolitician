@@ -292,6 +292,70 @@ public sealed class ConstitutionTests
         Assert.True(original.Primary(a, b, false) > 0);
     }
 
+    [Fact]
+    public void ANewStateCanHoldARegionalVoteOnItsOwnCurrentTerritory()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var opening = Until(engine, engine.Create(), new(2000, 2, 1));
+        var review = engine.Advance(opening, true);
+        var plan = review.Constitution!.Processes.Single(p => p.Id == "CAT");
+        var consent = plan with
+        {
+            Updated = opening.Date.AddYears(-1), Stage = "Ratified", Years = 3,
+            Mandates = [.. plan.Mandates.Select(v => v with { Support = 95, Consent = true, Turnout = 78 })]
+        };
+        var first = engine.Advance(opening with
+        {
+            Constitution = new([consent], [], []),
+            Countries = [.. opening.Countries.Select(c => c.Id == "ESP" ? Approve(c) : c)]
+        }, true);
+        Assert.Single(first.Constitution!.States, s => s.Id == "CAT");
+        var map = scenario.At(first);
+        var child = new WorldEngine(map);
+        var area = "ES-GI";
+        var date = first.Date.AddYears(5);
+        var movement = new RegionalMovement("REG-" + area, "CAT", area, "Girona", .7, .8, .7, .6, .5,
+            90, .05, 0, 6, "Petition", null, 0, 0, 5, Transit: true);
+        var ballot = new StatusBallot(area, "CAT", movement.Name, movement.Id, null, date.AddMonths(-12),
+            date.AddMonths(-3), "Ratified", null, false, ["IRL", "AUT", "CHE"], [new("CAT", 1, true, 0, 0)],
+            new(date.AddMonths(-6), 500_000, 0, 0, 300_000, 90_000, 6_000));
+        var politics = first.Countries.Single(c => c.Id == "ESP").Politics!;
+        var independent = first with
+        {
+            Date = date, Security = first.Security! with { Disputes = [], Occupations = [], Administration = [] },
+            Constitution = first.Constitution with
+            {
+                Order = first.Constitution.Order! with { Movements = [movement], Ballots = [ballot] }
+            },
+            Countries = [.. first.Countries.Select(c => c.Id != "CAT" ? c : c with
+            {
+                Politics = politics with { Power = politics.Power with { Competition = 80, Stability = 70, Legitimacy = 70 } },
+                Assembly = null
+            })]
+        };
+        var provisional = child.ReviewStatusBallots(independent);
+        Assert.Equal("Civil authorities unavailable", Assert.Single(provisional.Constitution!.Order!.Ballots!.Value).Reason);
+        var civil = independent with
+        {
+            Countries = [.. independent.Countries.Select(c => c.Id != "CAT" ? c : c with
+            {
+                Institutions = c.Institutions! with
+                {
+                    Government = c.Institutions.Government! with { Authority = RegimeState.Civil, Level = RegimeState.Electoral }
+                }
+            })]
+        };
+        var second = child.ReviewConstitution(civil);
+        Assert.Equal("Enacted", Assert.Single(second.Constitution!.Order!.Ballots!.Value).Stage);
+        Assert.Equal("CAT", second.Constitution.States.Single(s => s.Id == "REG-" + area).Parent);
+        var updated = scenario.At(second);
+        Assert.Equal("REG-" + area, updated.Countries.Single(c => c.Regions.Any(r => r.Id == area)).Id);
+        Assert.Equal(opening.Countries.Sum(c => c.Development?.Observation.Population),
+            second.Countries.Sum(c => c.Development?.Observation.Population));
+        Assert.Equal(opening.Regions.Length, updated.Countries.Sum(c => c.Regions.Length));
+    }
+
     private static CountryState Approve(CountryState c) => c with
     {
         Institutions = c.Institutions! with

@@ -29,6 +29,8 @@ public sealed partial class WorldEngine
         var constitution = world.Constitution!;
         var order = constitution.Order!;
         var old = order.Movements.ToDictionary(m => m.Region);
+        var ballots = (order.Ballots ?? []).Where(b => b.Active || b.Stage == "Enacted" ||
+            b.Changed.AddYears(5) > date).ToDictionary(b => b.Region, StringComparer.Ordinal);
         var movements = new List<RegionalMovement>();
         var governments = order.Governments.ToBuilder();
         var states = constitution.States.ToBuilder();
@@ -41,7 +43,9 @@ public sealed partial class WorldEngine
             .SelectMany(c => c.Regions).ToLookup(r => r.RegionId);
         var links = (_scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
             .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(p => p.Item1, p => p.Item2);
-        var settledRegions = states.SelectMany(s => s.Regions).ToHashSet();
+        // Skip transfers made in this review. A region can take part again under
+        // a successor's own institutions after the map has been repartitioned.
+        var settledRegions = states.Where(s => s.Since == date).SelectMany(s => s.Regions).ToHashSet();
         var interests = HistoricalInterest.World2000.Where(h => h.Community > 0).ToDictionary(h => h.Region);
         var pressures = (security.Geopolitics?.Rivalries ?? []).Where(r => r.Region != null)
             .ToLookup(r => r.Region);
@@ -51,7 +55,11 @@ public sealed partial class WorldEngine
             var id = country.Id;
             var c = world.Countries[_countryIndex[id]];
             if (country.Regions.Length < 2 || c.Politics is not { } politics || c.Development == null ||
-                c.Institutions?.HasState != true || order.Status(id)?.Lost == true) continue;
+                c.Institutions?.HasState != true || order.Status(id)?.Lost == true)
+            {
+                movements.AddRange(order.Movements.Where(m => m.Parent == id && ballots.GetValueOrDefault(m.Region)?.Active == true));
+                continue;
+            }
             var stability = politics.Power.Stability;
             var crisis = stability < 34 || politics.Power.Legitimacy < 28;
             var autonomy = c.Institutions.Practice.Axes.Decentralization / 100;
@@ -63,10 +71,17 @@ public sealed partial class WorldEngine
             var departures = new HashSet<string>();
             foreach (var r in country.Regions.OrderBy(r => r.Id, StringComparer.Ordinal))
             {
-                if (settledRegions.Contains(r.Id) || blocked.Contains(r.Id)) continue;
-                var row = world.Regions[_regionIndex[r.Id]];
+                if (settledRegions.Contains(r.Id)) continue;
+                var previousVote = ballots.GetValueOrDefault(r.Id);
                 var former = old.GetValueOrDefault(r.Id);
-                var existing = candidates[r.Id].FirstOrDefault();
+                if (former?.Parent != id) former = null;
+                if (blocked.Contains(r.Id))
+                {
+                    if (former != null && previousVote?.Active == true) movements.Add(former);
+                    continue;
+                }
+                var row = world.Regions[_regionIndex[r.Id]];
+                var existing = candidates[r.Id].FirstOrDefault(p => p.Members.Contains(id));
                 var opposition = fighters[r.Id].FirstOrDefault();
                 var party = localParties[r.Id].Sum(p => p.Support);
                 bool enclaved = r.Id is "SOL" or "GE-AB" or "CYN";
@@ -86,7 +101,7 @@ public sealed partial class WorldEngine
                 var m = former ?? new RegionalMovement(code, id, r.Id, existing?.Name ?? r.Name, identity, language,
                     ethnic, memory, enclaved ? .88 : autonomy, enclaved ? 72 : 30 + 24 * identity, 0,
                     enclaved ? 89 : rebel, 0, enclaved ? "Frozen" : "Petition", null, 0, 0, 0);
-                if (m.Phase == "Reintegrated" && !crisis && rebel < 10)
+                if (m.Phase == "Reintegrated" && previousVote?.Active != true && !crisis && rebel < 10)
                 {
                     if (enclaved) movements.Add(m);
                     continue;
@@ -129,8 +144,10 @@ public sealed partial class WorldEngine
                 var receipt = retained?.GetValueOrDefault(r.Id);
                 var resources = Math.Clamp(.2 + .4 * (account?.Resources ?? 0) + .2 * local, 0, .85);
                 var partner = links[r.Id].Where(_regionIndex.ContainsKey)
-                    .Select(k => _scenario.Countries[_regionCountries[_regionIndex[k]]].Id).Distinct()
-                    .Where(x => x != id && AccessModel.Affinity(_scenario, world, x, id) > 40).Order(StringComparer.Ordinal).FirstOrDefault();
+                    .Select(k => BorderSovereign(world, k)).Distinct()
+                    .Where(x => x != id && _countryIndex.ContainsKey(x) && order.Status(x)?.Lost != true && AccessModel.Affinity(_scenario, world, x, id) > 40)
+                    .OrderByDescending(x => Math.Min(AccessModel.Affinity(_scenario, world, id, x),
+                        AccessModel.Affinity(_scenario, world, x, id))).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
                 bool transit = partner != null || _scenario.Security?.FormationNetwork?.Ports?.Contains(r.Id) == true;
                 var next = m with
                 {
@@ -152,36 +169,73 @@ public sealed partial class WorldEngine
                     LocalRevenueUsd = receipt?.Authority == m.Id ? receipt.Retained / quote :
                         income * control / 100 * resources * .12
                 };
-                bool civilVote = ballot > 0 && date.Year >= ballot && !uprising && support >= 55;
+                bool due = ballot > 0 && date.Year >= ballot && !uprising && support >= 50;
                 bool unilateral = control >= 78 && support >= 65 && (phase == "Frozen" ? Draw(r.Id, "declaration") < .002 :
                     crisis && uprising && next.Years >= 4);
                 bool petition = !freeze && !enclaved && existing == null && support >= 58 && !uprising && quiet >= 3 &&
                     politics.Power.Competition > 45 && Draw(r.Id, "referendum") < .065;
                 bool breakup = crisis && stability < 18 && politics.Power.Legitimacy < 20 && control >= 60;
-                if ((civilVote || unilateral || petition || breakup) && (!busy.Contains(id) || breakup && remaining < country.Regions.Length)
-                    && remaining > 1 && !world.Countries.Any(a => a.Id == code)
-                    && !constitution.Federations.Any(f => f.Members.Contains(id))
-                    && !security.Disputes.Any(d => d.WarSince != null && d.PeaceOn == null && d.Involves(id)))
+                var free = (!busy.Contains(id) || breakup && remaining < country.Regions.Length) &&
+                    remaining > 1 && !world.Countries.Any(a => a.Id == code) &&
+                    !constitution.Federations.Any(f => f.Members.Contains(id)) &&
+                    !security.Disputes.Any(d => d.WarSince != null && d.PeaceOn == null && d.Involves(id));
+                if (free && previousVote == null && (due || petition) && !unilateral && !breakup &&
+                    !ballots.Values.Any(b => b.Active && (b.Parent == id || b.Recipient == id)) &&
+                    !constitution.Processes.Any(p => p.Regions.Contains(r.Id) && p.Stage is "Negotiations" or "Ratified"))
+                {
+                    // A petition for accession names one stable, consenting neighbour.
+                    // Voters cannot be transferred to a different partner after the poll.
+                    var destination = !due && partner != null && partner == former?.Partner &&
+                        !busy.Contains(partner) && !ballots.Values.Any(b => b.Active && (b.Parent == partner || b.Recipient == partner)) &&
+                        AccessModel.Affinity(_scenario, world, id, partner) >= 55 &&
+                        AccessModel.Affinity(_scenario, world, partner, id) >= 55 &&
+                        CivilRelations.Link(c, partner)?.Recognized != false ? partner : null;
+                    var petitioned = new StatusBallot(r.Id, id, m.Name, code, destination, date, date,
+                        "Petition", null, due, [], []);
+                    ballots[r.Id] = petitioned;
+                    PublishBallot(petitioned, events);
+                    next = next with { PeaceYear = 0 };
+                }
+                var approved = previousVote is { Stage: "Ratified", Interrupted: null } &&
+                    previousVote.Movement == code && previousVote.Vote is { } count && count.Yes > count.No &&
+                    count.Cast * 5 >= count.Electorate * 2 && !uprising && control < 10 &&
+                    (previousVote.Recipient == null || !busy.Contains(previousVote.Recipient));
+                if (free && (approved || unilateral || breakup))
                 {
                     busy.Add(id);
                     remaining--;
                     departures.Add(r.Id);
-                    if (petition && partner != null && Draw(r.Id, "accession") < .25)
+                    if (approved && previousVote?.Recipient is { } recipient)
                     {
-                        authorities.Add(new(r.Id, id, partner, partner, "accession-" + code, date,
-                            "The two governments and local voters approved accession.", partner));
+                        busy.Add(recipient);
+                        authorities.Add(new(r.Id, id, recipient, recipient, "accession-" + code, date,
+                            "The two governments and local voters approved accession.", recipient));
                         next = next with { Phase = "Accession" };
                     }
                     else
                     {
                         var state = new Independence(code, m.Name, existing?.Flag ?? "sim-regional", id, [r.Id], date);
                         state = Settlement(world, state, next);
+                        ImmutableArray<Mandate> mandate = approved && previousVote?.Vote is { } result
+                            ? [new(r.Id, 100d * result.Yes / Math.Max(1, result.Yes + result.No),
+                                100d * result.Cast / Math.Max(1, result.Electorate), true)]
+                            : default;
                         world = Separate(world with { Constitution = constitution with { States = states.ToImmutable() } },
-                            state, movement: next);
+                            state, mandate, next);
                         states.Add(state);
                         governments.Add(new(code, m.Name, state.Flag, unilateral || breakup ? "Unrecognized" : "Independent",
                             date, unilateral || breakup ? id : null, sponsor, [], Predecessor: id));
                         next = next with { Phase = "Self-government" };
+                    }
+                    if (previousVote is { Active: true })
+                    {
+                        var decision = previousVote with
+                        {
+                            Stage = approved ? "Enacted" : "Cancelled", Changed = date,
+                            Reason = approved ? null : "Territorial jurisdiction changed", Interrupted = null, QuietSince = null
+                        };
+                        ballots[r.Id] = decision;
+                        PublishBallot(decision, events);
                     }
                 }
                 if (next.Phase != former?.Phase)
@@ -208,7 +262,10 @@ public sealed partial class WorldEngine
             {
                 States = states.ToImmutable(),
                 Order = order with
-                { Movements = [.. movements], Governments = governments.ToImmutable() }
+                {
+                    Movements = [.. movements], Governments = governments.ToImmutable(),
+                    Ballots = ballots.Count == 0 ? null : [.. ballots.Values.OrderBy(b => b.Region, StringComparer.Ordinal)]
+                }
             }
         };
     }

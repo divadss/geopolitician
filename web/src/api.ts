@@ -1543,7 +1543,16 @@ export interface PopulationBalance {
     birthsPerThousand: number; deathsPerThousand: number }[]
 }
 
+export interface StatusBallot {
+  region: string; parent: string; name: string; movement: string; recipient?: string | null
+  opened: string; changed: string; stage: string; reason?: string | null; peaceSettlement: boolean
+  observers: string[]; decisions: { country: string; term: number; approved: boolean; votes: number; seats: number }[]
+  vote?: { on: string; electorate: number; displaced: number; inaccessible: number; yes: number; no: number
+    invalid: number; cast: number } | null
+  interrupted?: string | null; quietSince?: string | null
+}
 export interface TerritorialOrder {
+  ballots?: StatusBallot[] | null
   governments: {
     id: string; name: string; flag: string; status: string; since: string; claimant?: string; guarantor?: string
     recognition: string[]; unitedNations: boolean; host?: string; predecessor?: string; lost: boolean

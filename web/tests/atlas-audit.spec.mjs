@@ -102,3 +102,44 @@ test('trade and defense overlay distinguishes bilateral protection and joint mem
     globalThis.fetch = original
   }
 })
+
+test('territorial changes distinguish a suspended district from countrywide negotiation', async () => {
+  const scope = effectScope()
+  const original = globalThis.fetch
+  const countries = ['CZE', 'POL', 'SVK', 'DEU'].map(id => ({ id, name: id }))
+  const world = ref({ branchId: 'live', date: '2000-02-01', revision: 31, historical: false, countries,
+    constitution: {
+      states: [], federations: [],
+      processes: [
+        { id: 'TEST', name: 'Initiative', members: ['CZE', 'SVK'], regions: [], stage: 'Negotiations' },
+        { id: 'TEST2', name: 'Other', members: ['DEU'], regions: ['DE-HE'], stage: 'Rejected' },
+      ],
+      order: { governments: [], ballots: [{ region: 'CZ-71', name: 'Olomouc', parent: 'CZE', recipient: 'POL', stage: 'Certified',
+        interrupted: '2000-02-01', reason: 'Fighting continues' }] },
+    },
+  })
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ date: world.value.date, rows: [] }) })
+  try {
+    const atlas = scope.run(() => useAtlas(world, ref('world-2000'), ref(''), ref('CZE'), ref('borders')))
+    const result = () => atlas.theme.value
+    expect(result().values.size).toBe(3)
+    expect(result().values.get('CZE')).toBe(6)
+    expect(result().regional.values.get('CZE')).toBe(2)
+    expect(result().regional.values.has('POL')).toBe(false)
+    expect(result().regional.values.get('CZ-71')).toBe(6)
+    expect(result().regional.display.get('CZ-71')).toContain('Fighting continues')
+    expect(result().regional.values.has('DE-HE')).toBe(false)
+    const ballot = world.value.constitution.order.ballots[0]
+    ballot.interrupted = null
+    ballot.reason = null
+    expect(result().regional.values.get('CZ-71')).toBe(4)
+    ballot.stage = 'Rejected'
+    expect(result().regional.values.has('CZ-71')).toBe(false)
+    expect(result().values.get('CZE')).toBe(2)
+    expect(result().values.has('POL')).toBe(false)
+    expect(new Set(result().colors).size).toBe(result().legend.length)
+  } finally {
+    scope.stop()
+    globalThis.fetch = original
+  }
+})

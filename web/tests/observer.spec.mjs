@@ -358,6 +358,45 @@ test('explains the provisional government before regular elections resume', asyn
   await expect(panel.getByText(order.settlement)).toHaveCount(0)
 })
 
+test('regional ballot shows the district result and two separate government decisions', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const { date } = snapshot
+    snapshot.constitution = {
+      processes: [], states: [], federations: [],
+      order: { zones: [], movements: [], governments: [], ballots: [
+        { region: 'CZ-71', parent: 'CZE', recipient: 'POL', name: 'Olomouc', opened: date, changed: date,
+          stage: 'Ratified', peaceSettlement: true, observers: ['IRL', 'AUT', 'CHE'], movement: 'REG-CZ-71',
+          decisions: [{ country: 'CZE', approved: true, term: 1, votes: 106, seats: 200 },
+            { country: 'POL', approved: true, term: 1, votes: 279, seats: 460 }],
+          vote: { on: date, electorate: 500000, displaced: 5000, inaccessible: 1200, yes: 187500,
+            no: 112500, invalid: 1000, cast: 301000 } },
+      ] },
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  await countries.selectOption('CZE')
+  const panel = page.getByLabel('Statehood and borders')
+  const vote = panel.locator('.territorial-ballot')
+  await expect(vote).toContainText('Ratified')
+  await expect(vote.getByText('62.5%', { exact: true })).toBeVisible()
+  await expect(vote.getByText('Turnout', { exact: true }).locator('..')).toContainText('60.2%')
+  await expect(vote).toContainText('106 / 200')
+  await expect(vote).toContainText('279 / 460')
+  await expect(vote).toContainText('Switzerland')
+  await expectNoDataSources(vote)
+  await panel.getByRole('button', { name: 'Map of territorial changes' }).click()
+  await expect(page.locator('.map-footer .legend').filter({ hasText: 'Process suspended' })).toBeVisible()
+  await countries.selectOption('POL')
+  await expect(vote).toContainText('Olomouc')
+  await page.setViewportSize({ width: 350, height: 750 })
+  await expect.poll(() => vote.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
 test('territory overview follows the current state name and individual recognition', async ({ page }) => {
   await useBasemapOnly(page)
   await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {

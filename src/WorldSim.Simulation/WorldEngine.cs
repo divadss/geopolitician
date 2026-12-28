@@ -435,8 +435,13 @@ public sealed partial class WorldEngine
                 Events = electionEvents?.ToImmutable() ?? [],
                 Security = security,
             };
-            return date is { Day: 2, Month: 2 } && _scenario is { Id: "world-2000", GlobalCalibration: true }
-                ? ReviewConstitution(daily) : daily;
+            if (date.Day != 2 || _scenario is not { Id: "world-2000", GlobalCalibration: true }) return daily;
+            return date.Month switch
+            {
+                2 => ReviewConstitution(daily),
+                5 or 8 or 11 => ReviewStatusBallots(daily),
+                _ => daily
+            };
         }
 
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
