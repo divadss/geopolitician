@@ -126,10 +126,12 @@ public sealed partial class WorldEngine
                     return EndTenure(world, player, "deceased", "death", null);
                 var reputation = player.Diplomacy?.Positions is { Length: > 0 } peers ?
                     100d * peers.Count(p => p.Recognition) / peers.Length : 40;
+                var services = player.InOffice ? LanguageServices(player, country) : null;
                 leader = leader with
                 {
                     Popularity = Math.Clamp(.81 * leader.Popularity + .19 * (player.InOffice ?
-                        country.GovernmentSupport : 100 - country.GovernmentSupport) + (leader.Campaigning ? .5 : 0), 0, 100),
+                        country.GovernmentSupport + (services?.Reception ?? 0) : 100 - country.GovernmentSupport) +
+                        (leader.Campaigning ? .5 : 0), 0, 100),
                     Standing = Math.Clamp(.9 * leader.Standing + .1 * reputation, 0, 100),
                     Health = health,
                     Capital = Math.Min(100, leader.Capital + (leader.Popularity > 55 ? 2 : 1))

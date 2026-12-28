@@ -84,6 +84,8 @@ internal static class GovernmentView
             Templates = FoundingCatalog.Forms.Select(f => new { f.Id, f.Name, f.Role, f.Powers, f.Crown }),
             People = new
             {
+                LanguageServices = player.InOffice && WorldEngine.LanguageServices(player, c) is { } languages ?
+                    new { languages.On, languages.Status } : null,
                 Party = office.Party == null ? null : PoliticalViews.Party(c, null, office.Party),
                 NextElection = c.NextElection == DateOnly.MaxValue ? (DateOnly?)null : c.NextElection,
                 Election = board?.Election,

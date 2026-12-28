@@ -170,6 +170,7 @@ public sealed partial class WorldEngine
         {
             Status = "Founded",
             Partition = ledger,
+            LanguageDemand = ServiceDemand(state.Region, movement),
             Milestone = 2,
             PreviousEvent = id,
             Monetary = new(ledger.Currency, state.Charter.Money switch

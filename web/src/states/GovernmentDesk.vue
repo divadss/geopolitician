@@ -27,6 +27,12 @@ const compare = computed(() => current.value.on !== office.value.checkpoint.on)
 const currency = computed(() => props.cabinet.state.monetary?.code ?? props.cabinet.state.partition.currency)
 const leader = computed(() => office.value.leader)
 const people = computed(() => props.cabinet.people)
+const languageReview = {
+  single: 'One official language. Local offices can help where they have authority.',
+  unfunded: 'The administration lacks funds for multilingual services.',
+  partial: 'The administration can only partly fund multilingual services.',
+  funded: 'The administration has funds for multilingual services.',
+}
 const budget = computed(() => props.cabinet.finances)
 const active = computed(() => leader.value.status === 'office')
 const messages = computed(() => [...office.value.agenda].sort((a,b) => a.review.localeCompare(b.review)))
@@ -167,6 +173,9 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <span>Reputation abroad<b>{{ decimal(leader.standing) }} / 100</b></span>
             <span>Next election<b>{{ dated(people.nextElection) }}</b></span>
           </div>
+          <p v-if="people.languageServices">
+            {{ dated(people.languageServices.on) }} · {{ languageReview[people.languageServices.status] }}
+          </p>
           <p v-if="people.regency && people.regency !== 'None'">Regency · {{ term(people.regency) }}</p>
           <p v-if="people.acceded">Crown held since · {{ dated(people.acceded) }}</p>
           <p v-if="people.heirAge != null">Heir · {{ people.heirAge }} {{ 'years' }}

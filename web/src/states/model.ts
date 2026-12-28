@@ -114,6 +114,7 @@ export type Cabinet = {
   state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
   people: {
+    languageServices?: { on: string; status: 'single' | 'unfunded' | 'partial' | 'funded' } | null
     party: string | null; nextElection: string | null; election: string | null; caretaker: boolean; coalition: string[] | null
     seats: number; upper: number; regime: string; regency: string | null; heir: boolean; heirAge: number | null; heirSupport: number | null; acceded: string | null; army: number
     parties: { id: string; name: string; eligible: boolean; poll: number; support: number; seats: number; upper: number }[] | null

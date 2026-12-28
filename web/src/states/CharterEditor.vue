@@ -83,6 +83,7 @@ const veto = computed(() => !appointed.value && !(props.model.crown && props.mod
       <select v-model="charter.languages">
         <option value="retain">Retain existing rules</option><option value="single">One language</option><option value="multiple">Multilingual</option>
       </select>
+      <small v-if="charter.languages !== 'retain'">Where there is demand, public support depends on local access and funding for language services.</small>
     </label>
     <label>Religion
       <select v-model="charter.religion" :disabled="model.id === 'clerics'">

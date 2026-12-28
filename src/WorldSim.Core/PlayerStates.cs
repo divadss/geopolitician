@@ -40,6 +40,10 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
     // Until the first amendment the founding and operative charters are identical.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StateCharter? OriginalCharter { get; init; }
+    // A recorded local movement or the opening regional profile can
+    // indicate demand for public services in more than one language.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LanguageDemand { get; init; }
     public string? FederalPartner { get; init; }
     public string Status { get; init; } = "Preparing";
     public string? Cancellation { get; init; }
