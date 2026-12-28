@@ -11,6 +11,10 @@ public static partial class PlayerAuthority
     internal static readonly string[] Chapters = ["Education", "Healthcare", "PublicOrder", "Administration", "Research",
         "Economy", "Maintenance", "Construction", "Defence", "Benefits", "Emergency"];
 
+    public static bool OppositionParty(CountryState country, PoliticalParty party) => party.Admitted &&
+        country.Institutions?.Government?.GoverningParty != party.Id &&
+        country.Assembly?.Cabinet?.Contains(party.Id) != true;
+
     internal static void Validate(Delegation? policy)
     {
         if (policy == null || policy.Reserve is < 0 or > 20 || policy.Borrowing is < 0 or > 25 ||
@@ -64,10 +68,11 @@ public static partial class PlayerAuthority
 
         if (succession)
         {
-            if (regime?.Monarchy == true && model.Executive == ExecutiveModel.Royal)
+            if (regime?.Monarchy == true && model.Executive == ExecutiveModel.Royal && leader.Cause == "crown")
                 Add("inherit", Power.Decide, "court",
-                    regime.Crown?.Acceded <= leader.Dead || regime.Crown is not { Regency: Regency.None } ?
-                        "Nástupce zatím nepřevzal korunu." : null);
+                    status?.Lost == true || crisis || regime.Crown is not { Regency: Regency.None, Acceded: { } since } ||
+                    since <= leader.Acceded || since < leader.Dead || since > world.Date ||
+                    regime.Charter?.SovereignExecutive != true ? "Nástupce zatím nepřevzal korunu." : null);
             Add("career", Power.Decide, "citizens");
             return list.ToImmutable();
         }
@@ -77,9 +82,21 @@ public static partial class PlayerAuthority
                 Add("restore", Power.Negotiate, "foreign", office.NextPetition > world.Date ? "Obnovovací jednání už probíhá." : null);
             else
             {
-                Add("campaign", Power.Decide, "citizens", !regime!.PermitsElections(country) ?
-                    "Ústava neumožňuje volby." : leader.Campaigning ? "Kampaň už probíhá." : null);
-                if (model.Executive == ExecutiveModel.Parliamentary)
+                var electoral = regime?.PermitsElections(country) == true && !regime.Military && status?.Lost != true;
+                var member = country.Politics?.Parties.Any(p => p.Admitted && p.Id == office.Party) == true;
+                var spent = state.Charter.Terms > 0 && leader.Elected >= state.Charter.Terms;
+                if (electoral && !leader.Campaigning && !spent)
+                {
+                    if (!member && country.Politics?.Parties.Any(p => OppositionParty(country, p)) == true)
+                        Add("join", Power.Decide, "citizens");
+                    if (office.Movement == null && country.Politics is { Parties.Length: < 30 })
+                        Add("party", Power.Decide, "citizens", leader.Capital < 15 ?
+                            "Založení strany vyžaduje patnáct bodů politického kapitálu." : null);
+                }
+                Add("campaign", Power.Decide, "citizens", !electoral ? "Ústava neumožňuje volby." :
+                    spent ? "Byl vyčerpán limit mandátů." : leader.Campaigning ? "Kampaň už probíhá." :
+                    !member ? "Nejprve vstupte do strany nebo založte vlastní." : null);
+                if (!spent && electoral && member && regime?.Charter?.Executive == ExecutiveModel.Parliamentary)
                     Add("coalition", Power.Propose, "parties", chamber, "chamber");
             }
             return list.ToImmutable();

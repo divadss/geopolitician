@@ -103,6 +103,8 @@ public sealed partial class WorldEngine
             "intelligence" => blank && value is 0 or 10 or 25 or 50,
             "minister" => country.Politics is { } life && life.Ministers.Any(m => m.Office == target) &&
                 life.Parties.Any(p => p.Admitted && p.Id == choice),
+            "join" => target != null && choice == null && country.Politics?.Parties.Any(p =>
+                p.Id == target && PlayerAuthority.OppositionParty(country, p)) == true,
             "party" => target == null && choice is "social" or "liberal" or "conservative" or "regional" &&
                 country.Politics is { Parties.Length: < 30 },
             "coalition" => choice == null && target != player.Office!.Party && target != null &&

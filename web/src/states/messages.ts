@@ -4,6 +4,9 @@ import { t } from '../observer/locale'
 // The simulation returns the reason attached to the live condition. Keep
 // unfamiliar messages readable if a newer server adds another condition.
 const english: Record<string, string> = {
+  'Založení strany vyžaduje patnáct bodů politického kapitálu.': 'Registration requires 15 points of political capital.',
+  'Byl vyčerpán limit mandátů.': 'The term limit has been reached.',
+  'Nejprve vstupte do strany nebo založte vlastní.': 'Join or register a party first.',
   'Neplatné hlášení.': 'Invalid report.',
   'Stát už není v této větvi dostupný.': 'The state is no longer available on this branch.',
   'Neplatné rozhodnutí.': 'Invalid decision.',

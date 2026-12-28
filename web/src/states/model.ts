@@ -107,8 +107,8 @@ export type Cabinet = {
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
   people: {
     party: string | null; nextElection: string | null; election: string | null; caretaker: boolean; coalition: string[] | null
-    seats: number; upper: number; regime: string; regency: string | null; heir: boolean; army: number
-    parties: { id: string; name: string; poll: number; support: number; seats: number; upper: number }[] | null
+    seats: number; upper: number; regime: string; regency: string | null; heir: boolean; heirAge: number | null; heirSupport: number | null; acceded: string | null; army: number
+    parties: { id: string; name: string; eligible: boolean; poll: number; support: number; seats: number; upper: number }[] | null
     ministries: { office: string; party: string; name: string; skill: number | null; integrity: number | null }[] | null
   }
   finances: {

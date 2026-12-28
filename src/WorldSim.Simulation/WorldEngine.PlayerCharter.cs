@@ -73,6 +73,7 @@ public sealed partial class WorldEngine
         var government = interim with
         {
             Charter = rules,
+            Crown = rules.Crown == null ? null : CrownCalendar.Opening(rules.Crown, on),
             Level = level,
             Authority = authority,
             Form = rules.Form,

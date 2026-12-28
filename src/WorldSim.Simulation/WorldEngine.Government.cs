@@ -107,6 +107,9 @@ public sealed partial class WorldEngine
                     cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
                 country = country with { Politics = life with { Ministers = life.Ministers.Replace(minister, post) } };
                 break;
+            case "join":
+                cabinet = cabinet with { Party = target, Coalition = null, PlatformSigned = null };
+                break;
             case "party":
                 if (leader.Capital < 15 || life == null || cabinet.Movement != null) return Denied("capital");
                 var registered = AddMovement(country, cabinet, choice!, date);
@@ -148,6 +151,25 @@ public sealed partial class WorldEngine
             case "succession":
                 if (choice == "family" && country.Institutions?.Government?.Crown?.Heir == null && leader.Form != "personal")
                     return Denied("heir");
+                if (cabinet.AppointedHeir == null && country.Institutions?.Government is { Crown.Heir: { } heir } royal && choice == "family")
+                {
+                    // Endorsement affects a later challenge, never the line
+                    // of succession or the age at which a regent steps down.
+                    var endorsement = .5 * leader.Popularity + .3 * leader.Standing + .2 * royal.ArmyLoyalty;
+                    country = country with
+                    {
+                        Institutions = country.Institutions with
+                        {
+                            Government = royal with
+                            {
+                                Crown = royal.Crown with
+                                {
+                                    Heir = heir with { Support = Math.Clamp(heir.Support + .2 * (endorsement - 40), 0, 100) }
+                                }
+                            }
+                        }
+                    };
+                }
                 cabinet = cabinet with { AppointedHeir = choice };
                 break;
             case "reform":
@@ -169,6 +191,22 @@ public sealed partial class WorldEngine
             case "peace":
                 return SeekPeace(world, player, motion, division);
             case "campaign":
+                var nominee = life?.Parties.FirstOrDefault(p => p.Id == cabinet.Party && p.Admitted);
+                if (nominee == null || life == null) return Denied("candidate");
+                var backing = .38 * leader.Popularity + .25 * leader.Standing +
+                    .2 * nominee.Credibility + .17 * nominee.Cohesion + (cabinet.Movement == nominee.Id ? 12 : 0);
+                if (backing < 38) return Denied("nomination");
+                var endorsed = nominee with
+                {
+                    Leader = nominee.Leader with
+                    {
+                        Name = nominee.Name,
+                        Appeal = leader.Popularity,
+                        Health = leader.Health,
+                        Age = leader.Age(date)
+                    }
+                };
+                country = country with { Politics = life with { Parties = life.Parties.Replace(nominee, endorsed) } };
                 cabinet = cabinet with { Leader = leader with { Campaigning = true } };
                 break;
             case "resign":
@@ -188,6 +226,9 @@ public sealed partial class WorldEngine
                     Popularity = 32,
                     Standing = 35,
                     Campaigning = false,
+                    LeaveUntil = null,
+                    LastElection = country.Assembly?.Election,
+                    LastCoup = country.Institutions?.Government?.LastCoup,
                     Elected = 0,
                     Dead = null,
                     Cause = "career",
@@ -195,7 +236,18 @@ public sealed partial class WorldEngine
                     Acceded = null,
                     Host = null
                 };
-                cabinet = cabinet with { Leader = fresh, Party = null, Movement = null, Coalition = null, Policy = new() };
+                cabinet = cabinet with
+                {
+                    Leader = fresh,
+                    Party = null,
+                    Movement = null,
+                    Coalition = null,
+                    Policy = new(),
+                    AppointedHeir = null,
+                    PlatformSigned = null,
+                    Interests = [],
+                    Checkpoint = MeasureOffice(world, player.Id)
+                };
                 break;
             case "restore":
                 return RestoreMandate(world, player, motion, division);

@@ -111,7 +111,7 @@ public sealed partial class WorldEngine
         {
             var fresh = after with
             {
-                Crown = rules.Crown == null ? null : government.Crown,
+                Crown = rules.Crown == null ? null : government.Crown ?? after.Crown,
                 Presidency = null,
                 Committee = null,
                 College = null,

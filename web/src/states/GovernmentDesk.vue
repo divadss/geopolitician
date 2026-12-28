@@ -160,7 +160,11 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <span>Reputation abroad<b>{{ decimal(leader.standing) }} / 100</b></span>
             <span>Next election<b>{{ dated(people.nextElection) }}</b></span>
           </div>
-          <p v-if="people.regency && people.regency !== 'None'">Regency · {{ people.regency }}</p>
+          <p v-if="people.regency && people.regency !== 'None'">Regency · {{ term(people.regency) }}</p>
+          <p v-if="people.acceded">Crown held since · {{ dated(people.acceded) }}</p>
+          <p v-if="people.heirAge != null">Heir · {{ people.heirAge }} {{ 'years' }}
+            <template v-if="people.heirSupport != null"> · {{ 'Support' }} {{ decimal(people.heirSupport) }} %</template>
+          </p>
           <p v-if="office.coalition">Coalition partner · {{ label(office.coalition) }} · {{ dated(office.platformSigned) }}</p>
           <p v-if="office.appointedHeir">Preferred successor · {{ term(office.appointedHeir) }}</p>
           <p v-if="office.auditDue">Audit in progress · {{ dated(office.auditDue) }}</p>

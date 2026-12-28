@@ -7,7 +7,7 @@ const topics: Record<string, string> = {
   armistice: 'Discuss a ceasefire', protection: 'Seek a defence guarantee', joint: 'Form a federation', court: 'Join two crowns',
   tax: 'Change income tax', budget: 'Reallocate spending', prioritize: 'Set budget priority', emergency: 'Emergency relief',
   minister: 'Replace a minister', audit: 'Audit public contracts', intelligence: 'Intelligence service',
-  party: 'Register a party', coalition: 'Form a coalition', reform: 'Constitutional reform', succession: 'Plan succession',
+  join: 'Join a party', party: 'Register a party', coalition: 'Form a coalition', reform: 'Constitutional reform', succession: 'Plan succession',
   treaty: 'Diplomatic agreement', admission: 'Apply to the UN', peace: 'Peace talks', war: 'Declare war',
   delegation: 'Cabinet instructions', campaign: 'Run for office', resign: 'Resign', inherit: 'Assume the crown',
   career: 'Start a new career', restore: 'Seek restoration', term: 'Change of leadership', leave: 'Acting government',
@@ -48,6 +48,8 @@ const labels: Record<string, string> = {
   staff: 'Insufficient staff', seats: 'Insufficient seats', caretaker: 'Caretaker government', president: 'Presidential veto',
   treasury: 'Treasury unavailable', appropriation: 'No spending authority', authorized: 'Authorised', sunset: 'Authority expired',
   unfunded: 'Insufficient funds', unlawful: 'No legal authority', alternative: 'Different policy', referendum: 'Referendum',
+  candidate: 'No eligible party', nomination: 'Party nomination denied', join: 'Join a party',
+  Minority: 'Minority of the sovereign', Incapacity: 'Incapacity', Disputed: 'Disputed succession', Interregnum: 'Interregnum',
   constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
 }
 export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)

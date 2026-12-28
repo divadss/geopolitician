@@ -36,6 +36,7 @@ const choices = computed(() => {
     'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
   ].filter((kind): kind is string => !!kind && !active(kind))
 })
+const openParties = computed(() => c.value.people.parties?.filter(p => p.eligible) ?? [])
 const allies = computed(() => c.value.people.parties?.filter(p => p.id !== c.value.office.party && p.seats > 0) ?? [])
 const eligible = computed(() => c.value.templates.filter(g => g.id !== c.value.model.id &&
   (g.id !== 'rotating' || c.value.state.charter.structure === 'federal')))
@@ -69,6 +70,7 @@ const descriptions: Record<string, string> = {
   emergency: 'Request two instalments for urgent support. Available cash and market access limit payment.',
   intelligence: 'Authorise posts within the administration budget. Unpaid services lose access to new reports.',
   audit: 'Review public contracts. An investigation can clear the cabinet or reveal a conflict of interest.',
+  join: 'Join an opposition party. A nomination still requires support from its members.',
   party: 'Register a new party and commit 15 points of political capital.',
   coalition: 'A new cabinet needs both an agreement and a majority of seats.',
   reform: 'Review may include a second chamber, a court, regional consent or a binding referendum.',
@@ -106,6 +108,7 @@ function choose(id: string) {
       target.value = state.people.ministries?.[0]?.office ?? ''
       option.value = state.people.parties?.[0]?.id ?? ''
       break
+    case 'join': target.value = openParties.value[0]?.id ?? ''; break
     case 'party': option.value = 'social'; break
     case 'coalition': target.value = allies.value[0]?.id ?? ''; break
     case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
@@ -196,6 +199,11 @@ function submit() {
             </select>
           </label>
         </template>
+        <label v-else-if="action === 'join'">Opposition party
+          <select v-model="target" required>
+            <option v-for="p in openParties" :key="p.id" :value="p.id">{{ p.name }} · {{ decimal(p.support) }} %</option>
+          </select>
+        </label>
         <label v-else-if="action === 'party'">Party programme
           <select v-model="option"><option v-for="p in ['social','liberal','conservative','regional']" :key="p" :value="p">{{ term(p) }}</option></select>
         </label>

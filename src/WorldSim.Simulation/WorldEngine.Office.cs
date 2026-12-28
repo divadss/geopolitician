@@ -131,7 +131,7 @@ public sealed partial class WorldEngine
             var outcome = "open";
             if (due)
             {
-                if (value >= g.Target && interrupted <= 1) { outcome = "kept"; success++; }
+                if (value + 1e-8 >= g.Target && interrupted <= 1) { outcome = "kept"; success++; }
                 else { outcome = "missed"; failed++; }
             }
             goals[index] = g with

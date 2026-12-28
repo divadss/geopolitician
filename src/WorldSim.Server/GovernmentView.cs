@@ -70,7 +70,7 @@ internal static class GovernmentView
                 IntelligenceSpending = 0,
                 IntelligenceSince = null,
                 Minutes = [.. office.Minutes.Where(m => m.On <= leader.Since || m.Action is "term" or "leave" or
-                    "inherit" or "restore" or "career" or "campaign" or "coalition" or "party" || m.Result == "implemented")]
+                    "inherit" or "restore" or "career" or "campaign" or "coalition" or "party" or "join" or "succession" || m.Result == "implemented")]
             },
             Powers = powers,
             Model = PlayerAuthority.Model(player),
@@ -88,6 +88,7 @@ internal static class GovernmentView
                 {
                     p.Id,
                     Name = PoliticalViews.PartyLabel(p.Name),
+                    Eligible = PlayerAuthority.OppositionParty(c, p),
                     p.Poll,
                     p.Support,
                     Seats = board?.Seats.GetValueOrDefault(p.Id) ?? 0,
@@ -104,6 +105,9 @@ internal static class GovernmentView
                 Regime = regime?.Authority,
                 Regency = regime?.Crown?.Regency.ToString(),
                 Heir = regime?.Crown?.Heir != null,
+                HeirAge = regime?.Crown?.Heir?.Age,
+                HeirSupport = player.InOffice ? regime?.Crown?.Heir?.Support : null,
+                Acceded = regime?.Crown?.Acceded,
                 Army = force?.ActivePersonnel
             },
             Finances = new

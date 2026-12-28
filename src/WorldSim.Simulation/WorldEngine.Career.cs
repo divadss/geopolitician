@@ -22,7 +22,8 @@ public sealed partial class WorldEngine
         var term = country.GovernmentTerm != leader.GovernmentTerm;
         var coup = regime?.LastCoup != null && regime.LastCoup != leader.LastCoup && regime.LastCoup >= leader.Since;
         var crown = regime?.Charter?.SovereignExecutive == true ? regime.Crown : null;
-        var succession = leader.Acceded != null && crown?.Acceded > leader.Acceded;
+        var succession = leader.Acceded != null && (crown?.Acceded > leader.Acceded ||
+            crown?.Regency is Regency.Disputed or Regency.Interregnum);
         var leaderChanged = regime?.Committee?.LeadershipSince > leader.Since;
         var absent = leader.Status == "leave";
         var ousted = status?.Lost == true || regime is { Authority: RegimeState.Occupation or RegimeState.Collapse } ||
@@ -86,14 +87,14 @@ public sealed partial class WorldEngine
 
                 leader = leader with { LastElection = country.Assembly?.Election, GovernmentTerm = country.GovernmentTerm };
             }
-            if (leader.Status == "exile" && !ousted && status?.Status == "Restored" && !regime!.Suspended)
+            if (leader.Status == "exile" && !ousted && status?.Status == "Restored" && regime?.Suspended == false)
             {
                 if (winner == office.Party && winner != null)
                     return EnterOffice(world, player, "restored", false);
-                leader = leader with { Status = "opposition", Host = null, Mandate = leader.Mandate + 1, Cause = "restored" };
+                leader = leader with { Status = "opposition", Since = date, Host = null, Mandate = leader.Mandate + 1, Cause = "restored" };
             }
             if (leader.Status == "opposition" && ousted)
-                leader = leader with { Status = "exile", Host = status?.Host ?? Sanctuary(player, world), Mandate = leader.Mandate + 1 };
+                leader = leader with { Status = "exile", Since = date, Host = status?.Host ?? Sanctuary(player, world), Mandate = leader.Mandate + 1, Campaigning = false };
             if (monthly)
             {
                 var age = leader.Age(date);
@@ -151,13 +152,24 @@ public sealed partial class WorldEngine
     {
         var office = player.Office!;
         var old = office.Leader;
-        var position = world.Countries[_countryIndex[player.Id]];
+        var index = _countryIndex[player.Id];
+        var position = world.Countries[index];
+        if (reason is "death" or "resignation" && old.Status is "office" or "leave")
+        {
+            var (successor, basis) = FillVacancy(position, office, world.Date);
+            position = successor;
+            world = world with { Countries = world.Countries.SetItem(index, position) };
+            office = Minuted(office, new(world.Date, "succession", "acting", basis, "constitution", "cabinet"));
+        }
         var terms = office.Terms;
         if (terms is [.., { Closing: null } current])
             terms = terms.SetItem(terms.Length - 1, current with { Departure = reason, Closing = MeasureOffice(world, player.Id) });
         var holder = old with
         {
             Status = status,
+            Since = world.Date,
+            LeaveUntil = null,
+            LastElection = position.Assembly?.Election,
             Host = host,
             Cause = reason,
             Mandate = old.Mandate + 1,
@@ -186,6 +198,49 @@ public sealed partial class WorldEngine
                 _ => "Dosavadní vedení předalo pravomoci."
             }, player.PreviousEvent);
         return RecordState(world, world.PlayerStates!.Find(player.Id)!, player with { Office = office, PreviousEvent = notice.Id }, notice);
+    }
+
+    // The vacant office belongs to the constitution. A caretaker preserves
+    // enacted laws and the treasury, and has no access to the former player's mandate.
+    private static (CountryState Country, string Basis) FillVacancy(CountryState country, GovernmentOffice office, DateOnly on)
+    {
+        if (country.Institutions?.Government is not { } regime || regime.Charter?.SovereignExecutive == true)
+            return (country, "crown");
+        var parliamentary = regime.Charter?.Executive is ExecutiveModel.Parliamentary or ExecutiveModel.Dual;
+        var assembly = country.Assembly;
+        var head = regime.Presidency;
+        var elected = regime.PermitsElections(country);
+        var next = country.NextElection;
+        var urgent = LimitDate(on, 90);
+        var authority = parliamentary ? "cabinet" : regime.Committee != null || regime.Military ? "council" : "deputy";
+        if (parliamentary && assembly != null)
+            assembly = assembly with { Caretaker = true, Confidence = null };
+        if (elected && !parliamentary)
+        {
+            if (head != null) head = head with { Since = on, Acting = true, Terms = 0, Next = head.Next < urgent ? head.Next : urgent };
+            else if (regime.Indirect is { } indirect)
+                regime = regime with { Indirect = indirect with { Acting = true, Since = on, Next = LimitDate(on, 30), Terms = 0 } };
+            else if (urgent < next) next = urgent;
+        }
+        if (!elected && office.AppointedHeir is { } appointed)
+        {
+            var support = .4 * regime.ArmyLoyalty + .35 * regime.Resilience + .25 * office.Leader.Popularity;
+            var backed = appointed == "family" ? support >= 62 : support >= 43;
+            authority = backed ? appointed : "council";
+            regime = regime with
+            {
+                Resilience = Math.Clamp(regime.Resilience + (backed ? 3 : -12), 0, 100),
+                OfficerAmbition = Math.Clamp(regime.OfficerAmbition + (backed ? -3 : 8), 0, 100)
+            };
+        }
+        return (country with
+        {
+            GovernmentTerm = country.GovernmentTerm + 1,
+            NationalOffice = new(null, on),
+            Assembly = assembly,
+            NextElection = next,
+            Institutions = country.Institutions with { Government = regime with { Presidency = head } }
+        }, authority);
     }
 
     private WorldState EnterOffice(WorldState world, PlayerState player, string cause, bool nextGeneration)
@@ -223,6 +278,7 @@ public sealed partial class WorldEngine
         office = Minuted(office with
         {
             Leader = holder,
+            AppointedHeir = null,
             Interests = PlayerAuthority.Groups(world, player, country, holder, []),
             Terms = office.Terms.Add(term),
             Checkpoint = facts
