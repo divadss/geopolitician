@@ -200,7 +200,8 @@ def check(code, d, v):
         maximum = {"fraction": 1, "score": 100}.get(UNITS.get(k), math.inf)
         if k in ("urban", "electricityAccess", "drinkingWater", "cleanPower", "inequality"):
             maximum = 100
-        signed = {"powerNet", "migrationRate", "migration", "populationGrowth", "skilledBalance", "foodNetImportShare"}
+        signed = {"powerNet", "migrationRate", "migration", "populationGrowth", "skilledBalance", "foodNetImportShare",
+                  "monthlyBalance", "fiscalBalance"}
         if not math.isfinite(x) or x > maximum + 1e-6 or (x < -1e-6 and k not in signed):
             raise ValueError(f"{code}: invalid {k} {x}")
     for left, right in (("treaties", "completedWars"), ("airIntercepted", "airCommitted"), ("admitted", "parties")):

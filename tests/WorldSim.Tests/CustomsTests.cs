@@ -91,9 +91,19 @@ public sealed class CustomsTests
         Assert.Equal(20 * .0513 * 1.45, month.Reports[scenario.Countries.IndexOf(us)].FoodDutyUsd, 7);
         Assert.True(reports.Sum(r => r.Customs!.EnergyDutyUsd) > 0);
         Assert.True(reports.Sum(r => r.Treasury.Receipts.Customs) > 0);
-        foreach (var r in reports)
+        Assert.True(reports.Sum(r => r.Customs!.OtherDutyUsd) > 0);
+        foreach (var (index, r) in reports.Index())
         {
             var customs = r.Customs!;
+            var prior = first.Countries[index];
+            var quote = first.Currencies.First(x => x.Id == scenario.Countries[index].CurrencyId).UnitsPerDollar;
+            var assessed = customs.IndustrialDutyUsd + customs.EnergyDutyUsd + customs.FoodDutyUsd + customs.OtherDutyUsd;
+            Assert.InRange(r.Treasury.Receipts.Customs / quote, 0, assessed + 1e-6);
+            if (prior.EconomyReport?.External.Other is { } orders && prior.PublicAccounts is { } accounts)
+            {
+                var baseUsd = orders.Equipment + orders.Inputs + orders.ConsumerGoods;
+                Assert.Equal(baseUsd * accounts.Law.Taxes.ImportLevy, customs.OtherDutyUsd, 6);
+            }
             Assert.Equal(r.Suppliers.Sum(s => s.DeliveredUsd * s.Tariff), customs.IndustrialDutyUsd, 7);
             Assert.Equal(.15 * customs.IndustrialDutyUsd, r.Suppliers.Sum(s => s.ExportDiscountUsd), 7);
             Assert.All(r.Suppliers, s => Assert.InRange(s.RedirectedUsd, 0, s.DeliveredUsd + 1e-8));

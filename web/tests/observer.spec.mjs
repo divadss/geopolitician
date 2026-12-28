@@ -1538,6 +1538,7 @@ test('explores a Czech region, checks autonomous energy deliveries and reads a s
   await dashboard.getByText(/Customs and trade disputes/).click()
   await expect(dashboard.getByText('Manufactures · 2000')).toBeVisible()
   await expectNoDataSources(dashboard)
+  await expect(dashboard.getByText('Other goods · assessed')).toBeVisible()
   await expect(dashboard.getByText('Customs collected')).toBeVisible()
   await dashboard.getByText('Currency and financial stability', { exact: true }).click()
   await expect(dashboard.getByText('Funding stress · domestic')).toBeVisible()

@@ -747,7 +747,7 @@ public sealed partial class WorldEngine
                 ? ResourceFinance.Assessment(power!, powerBook, definition.Id, previous.EconomyReport?.Petroleum,
                     previous.PublicAccounts?.Law.Taxes.ResourceRate) + ResourceFinance.Mining(previous) : (double?)null;
             var levyWeight = levy > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
-            double resourceReceipts = 0;
+            double resourceReceipts = 0, otherDutyUsd = 0;
             var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
             var projectFunds = previous.Progress?.Finance.ProjectFundingUsd ?? 0;
             var (bank, nationalSurplus) = PrepareBanking(index, regionalIndexes, regionalSurpluses, state, month, currency,
@@ -956,7 +956,11 @@ public sealed partial class WorldEngine
                         RegionalAuthority.Settle(localRule, taxes * fiscalRate,
                             (accounts.Production.PublicServices - accounts.Expenditure.LocalServices) * fiscalRate));
                 }
-                if (policy.Taxes != null) entries.Record(accounts, defense.Regions?.GetValueOrDefault(region.Id) ?? default, fiscalRate);
+                if (policy.Taxes != null)
+                {
+                    entries.Record(accounts, defense.Regions?.GetValueOrDefault(region.Id) ?? default, fiscalRate);
+                    otherDutyUsd += policy.Taxes.ImportDuty * region.MonthlyOutputMillions / localCurrency.UnitsPerDollar;
+                }
                 incomeTax += accounts.IncomeTax * fiscalRate;
                 companyReceipts += (accounts.BusinessTaxes?.Total ?? 0) * fiscalRate;
                 if (accounts.BusinessTaxes is { } receipt)
@@ -978,6 +982,9 @@ public sealed partial class WorldEngine
                 weightedSatisfaction += next.Satisfaction * present;
                 purchasingPower += next.PurchasingPower * present;
             }
+
+            if (customs != null && otherDutyUsd > 0)
+                customs.Reports[index] = customs.Reports[index] with { OtherDutyUsd = otherDutyUsd };
 
             var satisfaction = people > 0 ? weightedSatisfaction / people : openingSatisfaction;
             var approvalTarget = definition.Opening is { } opening

@@ -85,6 +85,10 @@ class DomainTests(unittest.TestCase):
                  warDuration=180, foodShortfall=.2, foodUnavailable=.15, foodUnaffordable=.05)
         d = dict(powerDemand=5, powerUsed=4, powerUnserved=1)
         m.check("CZE", d, v)
+        m.check("CZE", d, dict(v, monthlyBalance=-7.3, fiscalBalance=-1.2))
+        for key in ("publicRevenue", "overdueBills"):
+            with self.assertRaisesRegex(ValueError, key):
+                m.check("CZE", d, {**v, key: -1})
         for k in ("treaties", "airIntercepted", "admitted", "foodShortfall"):
             with self.assertRaises(ValueError):
                 m.check("CZE", d, {**v, k: 7})

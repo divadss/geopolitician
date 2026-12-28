@@ -263,6 +263,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Industry · assessed</dt><dd>{{ usd(customs.industrialDutyUsd) }}</dd></div>
         <div><dt>Food · assessed</dt><dd>{{ usd(customs.foodDutyUsd) }}</dd></div>
         <div><dt>Energy · assessed</dt><dd>{{ usd(customs.energyDutyUsd) }}</dd></div>
+        <div v-if="customs.otherDutyUsd"><dt>Other goods · assessed</dt><dd>{{ usd(customs.otherDutyUsd) }}</dd></div>
         <div><dt>Customs collected</dt><dd>{{ money(tax.receipts.customs) }}</dd></div>
         <div><dt>Redirected industrial imports</dt><dd>{{ usd(customs.redirectedUsd) }}</dd></div>
       </dl>

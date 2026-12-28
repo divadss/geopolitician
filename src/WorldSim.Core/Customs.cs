@@ -23,4 +23,9 @@ public sealed record TariffDispute(string Initiator, string Respondent, string S
 
 public sealed record CustomsReport(string Authority, double Manufactures, double Primary, int? ManufacturesYear,
     int? PrimaryYear, double PolicyAdjustment, ImmutableArray<TariffDispute> Disputes,
-    double IndustrialDutyUsd = 0, double FoodDutyUsd = 0, double EnergyDutyUsd = 0, double RedirectedUsd = 0);
+    double IndustrialDutyUsd = 0, double FoodDutyUsd = 0, double EnergyDutyUsd = 0, double RedirectedUsd = 0)
+{
+    // Equipment, components and consumer goods cleared at the following close.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double OtherDutyUsd { get; init; }
+}

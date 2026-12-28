@@ -582,6 +582,7 @@ export interface EconomicReport {
     industrialDutyUsd: number
     foodDutyUsd: number
     energyDutyUsd: number
+    otherDutyUsd?: number
     redirectedUsd: number
     disputes: {
       initiator: string; respondent: string; sector: string; counterSector: string; stage: string

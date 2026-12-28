@@ -288,7 +288,8 @@ internal static class SimulationAudit
                 if (before.Accounts is { } earlier && (earlier.PendingCapital != null || accounts.PendingCapital != null))
                 {
                     var spending = accounts.Expenditure;
-                    var delivered = (spending.PrivateInvestment - spending.PrivateInvestmentServices) / earlier.NextPrices.Industry
+                    var delivered = (spending.PrivateInvestment - spending.PrivateInvestmentServices +
+                        accounts.CapitalRenewal) / earlier.NextPrices.Industry
                         + spending.PrivateInvestmentServices / earlier.NextPrices.Services;
                     Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0) + accounts.Depreciation +
@@ -542,8 +543,8 @@ internal static class SimulationAudit
                     if (report.Customs is { } customs)
                     {
                         var collected = fiscal.Receipts.Customs / previous.Currencies[currencyIndexes[scenario.Countries[index].CurrencyId]].UnitsPerDollar;
-                        var assessed = customs.IndustrialDutyUsd + customs.EnergyDutyUsd + customs.FoodDutyUsd;
-                        Check(collected >= 0 && collected <= assessed + .000001 &&
+                        var assessed = customs.IndustrialDutyUsd + customs.EnergyDutyUsd + customs.FoodDutyUsd + customs.OtherDutyUsd;
+                        Check(double.IsFinite(customs.OtherDutyUsd) && customs.OtherDutyUsd >= 0 && collected >= 0 && collected <= assessed + .000001 &&
                             Balanced(customs.IndustrialDutyUsd, report.Suppliers.Sum(s => s.DeliveredUsd * s.Tariff)) &&
                             report.Suppliers.All(s => s.Tariff is >= 0 and <= 1 && s.RedirectedUsd >= 0 &&
                                 s.RedirectedUsd <= s.DeliveredUsd + 1e-8 && s.Duties?.Average == s.Tariff) &&
@@ -625,13 +626,29 @@ internal static class SimulationAudit
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
                 if (country.Budget is { } budget && prior.Institutions?.HasState != false)
                 {
-                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CustomsSettlement + budget.CompactGrants + budget.CompactProjects + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
-                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.ExternalGrantsPaid + budget.EuropeanContribution + budget.Transfers + budget.Interest +
-                        budget.BankEquityPurchase + budget.PrincipalRepaid + budget.ForeignFundPurchase + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
+                    // Development aid is signed. Regional and in-kind grants never enter national cash.
+                    // Yesterday's cash and debt already reflect any transfer of sovereignty.
+                    // The statement below starts before the transfer and reconciles it separately.
+                    var period = country.PublicAccounts?.Months.LastOrDefault();
+                    if (period?.Last != world.Date.AddDays(-1)) period = null;
+                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CustomsSettlement + budget.CompactGrants +
+                        budget.CompactProjects + budget.DevelopmentAid + budget.EuropeanGrants + budget.NewBorrowing +
+                        budget.PaymentArrears;
+                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.ExternalGrantsPaid +
+                        budget.EuropeanContribution + budget.Transfers + budget.Interest + budget.BankEquityPurchase + budget.PrincipalRepaid +
+                        budget.ForeignFundPurchase + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(budget.ForeignFundUsd >= 0 && budget.StabilizationFund >= 0 && budget.StabilizationFund <= budget.Cash, country.Id, "stabilization fund");
-                    Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +
-                        (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt + budget.PrincipalRepaid + budget.DebtRelief),
-                        country.Id, "treasury cash or debt");
+                    Check(Balanced(sources, uses), country.Id, "treasury cash");
+                    Check(Balanced(prior.Debt + budget.NewBorrowing + (country.ForeignPrincipal?.Revaluation ?? 0),
+                        country.Debt + budget.PrincipalRepaid + budget.DebtRelief),
+                        country.Id, "treasury debt");
+                    if (period != null)
+                    {
+                        Check(Balanced(period.Balance, budget.Balance) && Balanced(period.Cash, budget.Cash) &&
+                            Balanced(period.Debt, country.Debt) && Reconciles(period), country.Id, "monthly statement");
+                        if (country.PublicAccounts!.Archive.LastOrDefault()?.Accounts is { } year && year.Last == period.Last)
+                            Check(Reconciles(year), country.Id, "annual statement");
+                    }
                 }
             }
 
@@ -935,6 +952,14 @@ internal static class SimulationAudit
             }
         }
     }
+
+    private static bool Reconciles(FiscalPeriod period) =>
+        Balanced(period.Paid + period.AssetPurchases + period.Redemption + period.Cash + period.CashTransferred,
+            period.OpeningCash + period.Charges.Revenue.Total + period.Borrowing) &&
+        Balanced(period.OpeningDebt + period.Borrowing + period.Revaluation,
+            period.Debt + period.Redemption + period.Relief + period.DebtTransferred) &&
+        (period.Fund is not { } fund || Balanced(fund.ClosingUsd + fund.TransferredUsd,
+            fund.OpeningUsd + fund.InvestmentUsd + fund.ReturnUsd));
 
     private static bool Balanced(double left, double right) => double.IsFinite(left) && double.IsFinite(right) &&
         Math.Abs(left - right) <= 1e-8 * Math.Max(1, Math.Max(Math.Abs(left), Math.Abs(right)));
