@@ -620,11 +620,13 @@ async function loadDay(date: string, continuous = false) {
         <summary>{{ t('Ammunition stocks') }} · {{ t('Peacetime estimate') }}</summary>
         <AmmunitionPanel
           :balance="profile.ammunition" :country-id="profile.countryId" :reports="strategic?.depotReports"
+          :depots="strategic?.logistics?.depots"
           @locate="emit('locateStrategic', $event)"
         />
       </details>
       <AmmunitionPanel
         v-else-if="national && profile.ammunition" :balance="profile.ammunition" :can-locate="canLocateLoss"
+        :depots="strategic?.logistics?.depots"
         :country-id="profile.countryId" :reports="strategic?.depotReports" @locate="emit('locateStrategic', $event)"
       />
       <StationsPanel

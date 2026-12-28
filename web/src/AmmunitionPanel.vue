@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import type { AmmunitionBalance, AmmunitionLoad, DepotReport } from './api'
+import type { AmmunitionBalance, AmmunitionLoad, DepotReport, LogisticsDepot } from './api'
+import { routineReport, shipmentLabel } from './logistics'
 import { warheadReport, type StrategicLocation } from './strategic-map'
 import { ammunitionTotal, ammunitionTypes, tons } from './strategic'
 import { t } from './observer/locale'
 import { numberFormat } from './format'
 import { computed } from 'vue'
 
-const props = defineProps<{ balance: AmmunitionBalance; countryId: string; reports?: DepotReport[]; canLocate?: boolean }>()
+const props = defineProps<{ balance: AmmunitionBalance; countryId: string; reports?: DepotReport[]
+  depots?: LogisticsDepot[]; canLocate?: boolean }>()
 const emit = defineEmits<{ locate: [target: StrategicLocation] }>()
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 })
 const lost = computed(() => ammunitionTotal(props.balance.lostToday))
 const record = computed(() => ammunitionTotal(props.balance.totalLost))
+const reserve = computed(() => props.depots?.find(d => d.owner === props.countryId && d.role === 'National'))
 const fields = computed(() => ([
   ['free', 'Unassigned'], ['stocked', 'Field depots'], ['inTransit', 'In transit'],
   ['produced', 'Produced today'], ['used', 'Used today'], ['lostToday', 'Lost today'],
@@ -20,7 +23,8 @@ const rows = computed(() => ammunitionTypes.filter(([key]) =>
   props.balance.target[key] > 0 || props.balance.stock[key] > 0 || props.balance.totalLost[key] > 0))
 const depotTotals = computed(() => {
   const totals = new Map<string, { amount: number; latest: DepotReport }>()
-  function add(label: string, load: AmmunitionLoad, item: DepotReport) {
+  function add(label: string, load: AmmunitionLoad | undefined, item: DepotReport) {
+    if (!load || !item.regionId) return
     const amount = ammunitionTotal(load)
     if (!amount) return
     const prev = totals.get(label)
@@ -29,13 +33,20 @@ const depotTotals = computed(() => {
   for (const item of props.reports ?? []) {
     if (warheadReport(item)) continue
     if (item.owner === props.countryId) {
-      add('Ammunition evacuated', item.evacuated, item)
-      add('Destroyed by defenders', item.destroyed, item)
+      add(shipmentLabel(item), item.evacuated, item)
+      add(item.stage === 'Expired' ? 'Obsolete stock retired' : 'Destroyed by defenders', item.destroyed, item)
       add('Captured by the enemy', item.captured, item)
       add('Abandoned', item.abandoned, item)
-    } else if (item.enemy === props.countryId) add('Captured ammunition', item.captured, item)
+      add('Stock recovered', item.recovered, item)
+    } else if (item.enemy === props.countryId) {
+      add('Sent for inspection', item.pending, item)
+      add(item.stage === 'Released' ? 'Cleared for use' : 'Captured ammunition', item.captured, item)
+    }
   }
-  return [...totals]
+  return [...totals].map(([label, row]) => ({
+    label, ...row, warehouse: routineReport(row.latest),
+    mapped: !routineReport(row.latest) || props.depots?.some(d => d.regionId === row.latest.regionId),
+  }))
 })
 function width(key: keyof AmmunitionLoad, amount: number) {
   return (amount * 100 / Math.max(.000001, props.balance.target[key], props.balance.stock[key])) + '%'
@@ -60,10 +71,10 @@ function width(key: keyof AmmunitionLoad, amount: number) {
     <div v-if="depotTotals.length" class="depot-totals">
       <strong>{{ t('Depot reports') }} · {{ t('7 days') }}</strong>
       <button
-        v-for="[label, { amount, latest }] in depotTotals" :key="label" type="button" class="text-button"
-        :title="t('Show latest report on the map') + ' · ' + t(latest.on)"
-        @click="emit('locate', { kind: 'depot', id: latest.eventId })"
-      ><span>{{ t(label) }}</span><b>{{ tons(amount) }} →</b></button>
+        v-for="{ label, amount, latest, warehouse, mapped } in depotTotals" :key="label" type="button" class="text-button"
+        :title="mapped ? t('Show latest report on the map') + ' · ' + t(latest.on) : undefined" :disabled="!mapped"
+        @click="emit('locate', warehouse ? { kind: 'warehouse', id: latest.regionId } : { kind: 'depot', id: latest.eventId })"
+      ><span>{{ t(label) }}</span><b>{{ tons(amount) }}{{ mapped ? ' →' : '' }}</b></button>
     </div>
     <div v-if="rows.length" class="key">
       <span class="free">{{ t('Unassigned') }}</span>
@@ -93,6 +104,9 @@ function width(key: keyof AmmunitionLoad, amount: number) {
     <footer>
       <span v-if="rows.length">{{ t('Share of stock objective') }}</span>
       <span v-if="record">{{ t('Cumulative losses') }} · <b>{{ tons(record) }}</b></span>
+      <button v-if="reserve" type="button" class="text-button" @click="emit('locate', { kind: 'warehouse', id: countryId })">
+        {{ t('Military logistics') }} →
+      </button>
       <button v-if="canLocate" type="button" class="text-button" @click="emit('locate', { kind: 'loss', id: countryId })">
         {{ t(depotTotals.length ? 'Show latest air strike loss on the map' : 'Show latest loss on the map') }} →
       </button>

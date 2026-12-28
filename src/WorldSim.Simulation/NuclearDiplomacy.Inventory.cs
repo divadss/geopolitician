@@ -69,7 +69,7 @@ internal sealed partial class NuclearDiplomacy
     {
         var next = prior with
         {
-            Reserve = inventory.Stores.Sum(s => s.Available + s.Sealed),
+            Reserve = inventory.Stores.Sum(s => s.Available + s.Sealed) + inventory.InTransit,
             Sealed = inventory.Stores.Sum(s => s.Sealed),
             Lost = inventory.LegacyLost + inventory.Stores.Sum(s => s.Destroyed),
             Inventory = inventory
@@ -96,11 +96,16 @@ internal sealed partial class NuclearDiplomacy
             for (var i = 0; i < stores.Count && remaining > 0; i++)
             {
                 var store = stores[i];
-                if (store.Blocked) continue;
+                if (store.Blocked || secured && store.Custody != null) continue;
                 var take = Math.Min(remaining, secured ? store.Sealed : store.Available);
                 if (take == 0) continue;
                 stores[i] = secured
-                    ? store with { Sealed = store.Sealed - take, SecuredOn = take == store.Sealed ? null : store.SecuredOn }
+                    ? store with
+                    {
+                        Sealed = store.Sealed - take,
+                        SecuredOn = take == store.Sealed ? null : store.SecuredOn,
+                        Custody = take == store.Sealed ? null : store.Custody
+                    }
                     : store with { Available = store.Available - take };
                 remaining -= take;
             }
@@ -117,7 +122,7 @@ internal sealed partial class NuclearDiplomacy
             if (row.Blocked || row.Sealed == 0 || row.SecuredOn is not { } since ||
                 date.DayNumber - since.DayNumber < 90) continue;
             stores ??= inventory.Stores.ToBuilder();
-            stores[i] = row with { Available = row.Available + row.Sealed, Sealed = 0, SecuredOn = null };
+            stores[i] = row with { Available = row.Available + row.Sealed, Sealed = 0, SecuredOn = null, Custody = null };
         }
         return stores == null ? policy : SetInventory(policy with { SafetyReview = date },
             inventory with { AsOf = date, Stores = stores.MoveToImmutable() });

@@ -6,13 +6,14 @@ namespace WorldSim.Application;
 public sealed record StrategicStatus(string CountryId, int Alert, bool Pledged, bool InSession, bool Available,
     double? Credibility, DateOnly? ReviewStarted, DateOnly? BreachOn,
     DateOnly? RegimeChangedOn = null, PledgeStatement? Statement = null,
-    int Warheads = 0, int Accessible = 0, int Destroyed = 0);
+    int Warheads = 0, int Accessible = 0, int Destroyed = 0, int InTransit = 0);
 public sealed record StrategicStore(string CountryId, string RegionId, int Available, int Sealed, int Destroyed,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? LastHit,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int LastDestroyed,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int LastSealed,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SecuredOn,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Blocked);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Blocked,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WarheadCustody? Custody = null);
 public sealed record StrategicReport(string EventId, DateOnly On, string Actor, string Other, string? RegionId,
     bool Intercepted, NuclearAction? Action);
 public sealed record CrisisArea(string CountryId, string RegionId, string EventId, DateOnly On,
@@ -28,7 +29,10 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
     public IReadOnlyList<StrategicStore> Stores { get; init; } = [];
     public IReadOnlyList<DepotReport> DepotReports { get; init; } = [];
 
-    public static StrategicSituation? Read(SecurityState? state, DateOnly on)
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LogisticsSituation? Logistics { get; init; }
+
+    public static StrategicSituation? Read(SecurityState? state, DateOnly on, SecurityDefinition? rules = null)
     {
         if (state == null) return null;
         var affairs = state.NuclearAffairs;
@@ -50,12 +54,13 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
                     policy.BreachOn <= on ? policy.BreachOn : null,
                     policy.RegimeChangedOn <= on ? policy.RegimeChangedOn : null,
                     policy.Statement?.On <= on ? policy.Statement : null, policy.Reserve, policy.Available,
-                    policy.Lost - (policy.Inventory?.LegacyLost ?? 0)));
+                    policy.Lost - (policy.Inventory?.LegacyLost ?? 0), policy.InTransit));
                 if (policy.Inventory is not { } inventory) continue;
                 foreach (var store in inventory.Stores)
                     if (store.Available + store.Sealed + store.Destroyed > 0 && !(store.LastHit > on) && !(store.SecuredOn > on))
                         stores.Add(new(country, store.RegionId, store.Available, store.Sealed, store.Destroyed,
-                            store.LastHit, store.LastDestroyed, store.LastSealed, store.SecuredOn, store.Blocked));
+                            store.LastHit, store.LastDestroyed, store.LastSealed, store.SecuredOn, store.Blocked,
+                            store.Custody?.ReviewedOn <= on ? store.Custody : null));
             }
             foreach (var notice in affairs.Emergencies)
                 if (notice.On <= on && notice.Aftermath is { } area)
@@ -111,7 +116,9 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
         }
 
         var depots = state.DepotReports?.Where(report => report.VisibleOn(on)).ToArray() ?? [];
-        if (countries.Count + reports.Count + areas.Count + depots.Length == 0 && losses == null) return null;
-        return new(countries, reports, areas, losses?.Values.ToArray() ?? []) { Stores = stores, DepotReports = depots };
+        var logistics = LogisticsSituation.Read(state, on, rules);
+        if (countries.Count + reports.Count + areas.Count + depots.Length == 0 && losses == null && logistics == null) return null;
+        return new(countries, reports, areas, losses?.Values.ToArray() ?? [])
+        { Stores = stores, DepotReports = depots, Logistics = logistics };
     }
 }

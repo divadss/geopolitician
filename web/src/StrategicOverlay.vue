@@ -7,8 +7,13 @@ import { compact, displayCountry, prefs } from './observer/preferences'
 import { localRegion } from './observer/place-names'
 import { numberFormat } from './format'
 import { alertLabel, ammunitionTotal, ammunitionTypes, credibilityScore, delivery, lossBreakdown, outcome, scope, severity, tons } from './strategic'
-import { hasAmmunitionReports, locateReport, positionBadges, situationPoints, storageZoom, storeOnly, warheadReport,
+import { hasAmmunitionReports, hasReports, locateReport, positionBadges, situationPoints, storageZoom, warheadReport,
   type LabelCollision, type SituationBadge, type SituationPoint, type StrategicLocation } from './strategic-map'
+import { depotFields, depotRoles, depotStage, depotStatus, leadingTransfers, transferRoutes, transferZoom } from './logistics'
+import DepotIcon from './DepotIcon.vue'
+import DepotDetail from './DepotDetail.vue'
+import DepotTransfers from './DepotTransfers.vue'
+import LogisticsIndex from './LogisticsIndex.vue'
 import type { Box } from './front-layout'
 
 const props = defineProps<{
@@ -18,6 +23,8 @@ const props = defineProps<{
   footer?: HTMLElement | null
   nuclear: boolean
   ammunition: boolean
+  logistics: boolean
+  motion: boolean
   coversName: LabelCollision
 }>()
 const emit = defineEmits<{
@@ -27,10 +34,18 @@ const emit = defineEmits<{
 }>()
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format
 const count = numberFormat({ maximumFractionDigits: 0 }).format
-const points = computed(() => situationPoints(props.situation, props.atlas, props.nuclear, props.ammunition))
+const points = computed(() => situationPoints(props.situation, props.atlas, props.nuclear, props.ammunition, props.logistics))
 // Keep the report index short. The individual stocks are accessible under
 // their owner even when high-zoom markers have to yield to other labels.
-const overview = computed(() => points.value.filter(p => !storeOnly(p)))
+const overview = computed(() => points.value.filter(hasReports))
+const locations = computed(() => new Set(points.value.filter(p => p.warehouses.length || p.links.length).map(p => p.key)))
+const transfers = computed(() => props.logistics ? props.situation.logistics?.transfers ?? [] : [])
+const visibleTransfers = computed(() => leadingTransfers(transfers.value))
+const routes = shallowRef<ReturnType<typeof transferRoutes>>([])
+const showReports = computed(() => props.nuclear || props.ammunition && hasAmmunitionReports(props.situation))
+const directory = ref(false)
+const logisticsView = computed(() => !!locations.value.size && (directory.value || !showReports.value))
+const panelTitle = computed(() => t(logisticsView.value ? 'Military logistics' : 'Strategic reports'))
 const badges = shallowRef<SituationBadge[]>([])
 const storageVisible = ref(false)
 const selection = ref<string>()
@@ -59,8 +74,14 @@ const selectedDepots = computed(() => {
   // Combine the two inventories only for the same change of control or
   // evacuation. The destination can differ even on the same day.
   const grouped = new Map<string, { event: DepotReport; warheads?: DepotReport; rounds?: DepotReport }>()
-  for (const event of selected.value?.depots ?? []) {
-    const key = JSON.stringify([event.on, event.owner, event.enemy, event.destination])
+  const entry = selected.value
+  if (!entry) return []
+  const history = entry.warehouses.length || entry.links.length ? (props.situation.depotReports ?? [])
+    .filter(r => r.regionId === entry.key || r.destination === entry.key)
+    .sort((a, b) => b.on.localeCompare(a.on)) : entry.depots
+  for (const event of history) {
+    const key = !event.stage || event.stage === 'Evacuation' || event.stage === 'Overrun'
+      ? JSON.stringify([event.on, event.regionId, event.owner, event.enemy, event.destination]) : event.eventId
     if (!grouped.has(key)) grouped.set(key, { event })
     grouped.get(key)![warheadReport(event) ? 'warheads' : 'rounds'] = event
   }
@@ -68,16 +89,16 @@ const selectedDepots = computed(() => {
   const selectedId = selectedEvent.value
   if (selectedId) items.sort((a, b) => Number(b.rounds?.eventId === selectedId) - Number(a.rounds?.eventId === selectedId))
   return items.map(item => ({
-    ...item, target: item.warheads?.destination
-      ? locateReport(points.value, { kind: 'store', id: item.warheads.destination }) : undefined,
+    ...item, incoming: item.event.destination === entry.key,
+    target: item.event.destination && item.event.destination !== item.event.regionId ? points.value.find(p => p.key ===
+      (item.event.destination === entry.key ? item.event.regionId : item.event.destination)) : undefined,
+    fields: item.rounds ? depotFields(item.rounds).flatMap(([label, load]) => load && ammunitionTotal(load) ?
+      [{ label, amount: tons(ammunitionTotal(load)), breakdown: lossBreakdown(load) }] : []) : [],
   }))
 })
 const depotCountries = computed(() => new Set(selectedDepots.value.flatMap(({ event }) =>
-  event.destination ? [event.owner] : [event.owner, event.enemy])))
-const depotFields = [
-  ['evacuated', 'Ammunition evacuated'], ['captured', 'Captured ammunition'],
-  ['destroyed', 'Destroyed by defenders'], ['abandoned', 'Abandoned'],
-] as const
+  event.destination ? [event.owner] : [event.owner, event.enemy])
+  .filter(id => id && !selected.value?.warehouses.some(d => d.owner === id))))
 const layer = ref<HTMLElement>()
 let trigger: HTMLElement | null = null
 let frame = 0
@@ -93,9 +114,6 @@ function country(id: string) {
 function name(entry: SituationPoint) {
   return entry.sea ? t('At sea') : entry.region ? localRegion(entry.region) : country(entry.countryId)
 }
-function depotName(event: DepotReport) {
-  return t(event.destination ? 'Depot evacuation' : 'Depot overrun')
-}
 function destination(id: string) {
   const region = props.atlas.get(id)?.region
   return region ? localRegion(region) : t('Region unknown')
@@ -105,6 +123,8 @@ function type(entry: SituationPoint) {
   if (entry.area) return 'area'
   if (entry.depots.length) return entry.depots[0]?.destination ? 'evacuation' : 'overrun'
   if (entry.losses.length) return 'loss'
+  if (entry.warehouses.length && !entry.status) return 'warehouse'
+  if (entry.links.length && !entry.status && !entry.stores.length) return 'transfer'
   if (entry.stores.length) return 'store'
   return 'status'
 }
@@ -132,8 +152,13 @@ function label(entry: SituationPoint) {
   }
   if (entry.reports.length) parts.push(t(entry.reports[0]?.intercepted ? 'Nuclear attack intercepted' : 'Nuclear use confirmed'))
   if (entry.area) parts.push(t('Contamination index') + ' ' + percent(entry.area.contamination))
+  for (const node of entry.warehouses)
+    parts.push(t(depotRoles[node.role]), country(node.owner), t(depotStatus[node.status].label),
+      t(node.role === 'National' ? 'Unassigned' : 'Stock') + ' ' + tons(ammunitionTotal(node.stock)),
+      t(node.role === 'National' ? 'Share of stock objective' : 'Supply coverage') + ' ' + percent(node.coverage))
+  if (entry.links.length) parts.push(t('Shipments in transit') + ' ' + count(entry.links.length))
   const depot = entry.depots[0]
-  if (depot) parts.push(depotName(depot), country(depot.owner) + ' → ' +
+  if (depot) parts.push(t(depotStage(depot)), country(depot.owner) + ' → ' +
     (depot.destination ? destination(depot.destination) : country(depot.enemy)))
   if (entry.losses.length) parts.push(t('Destroyed ammunition') + ' ' + tons(quantity(entry)))
   for (const store of entry.stores) {
@@ -151,6 +176,13 @@ function badgeText(entry: SituationPoint) {
   const depot = entry.depots[0]
   if (depot) return depot.destination ? depot.owner : depot.owner + '›' + depot.enemy
   if (entry.losses.length) return quantity(entry) < 1000 ? tons(quantity(entry)) : compact(quantity(entry)) + ' t'
+  const node = entry.warehouses[0]
+  if (node && !entry.status) {
+    const total = ammunitionTotal(node.stock)
+    if (!total && (node.pending || node.abandoned)) return node.owner
+    return node.role === 'National' ? node.owner : total < 1000 ? tons(total) : compact(total) + ' t'
+  }
+  if (entry.links.length && !entry.status) return count(entry.links.length)
   return entry.countryId
 }
 function showProfile(id: string, military = false) {
@@ -167,6 +199,20 @@ function close(restore = true) {
     target?.focus({ preventScroll: true })
   })
 }
+function toggleIndex(logistics: boolean, event: Event) {
+  if (open.value && logisticsView.value === logistics) return close()
+  directory.value = logistics
+  show(undefined, event)
+}
+function openMarker(point: SituationPoint, event: Event) {
+  if (selection.value === point.key) return close()
+  directory.value = !!(point.warehouses.length || point.links.length)
+  show(point, event)
+}
+function openWarehouse(key: string) {
+  const entry = locateReport(points.value, { kind: 'warehouse', id: key })
+  if (entry) show(entry, undefined, true)
+}
 function show(p: SituationPoint | undefined, event?: Event, locate = false, eventId?: string) {
   const target = event?.currentTarget as HTMLElement | undefined
   if (!target || !detail.value?.contains(target)) trigger = target ?? null
@@ -176,7 +222,7 @@ function show(p: SituationPoint | undefined, event?: Event, locate = false, even
   selection.value = p?.key
   if (locate && p) {
     const mobile = width <= 720
-    const minZoom = p.stores.length ? storageZoom + .4 : p.region ? 5 : 3
+    const minZoom = p.stores.length || p.region && p.warehouses.length ? storageZoom + .4 : p.region ? 5 : 3
     props.map.easeTo({ center: p.position, zoom: Math.max(props.map.getZoom(), minZoom),
       offset: mobile ? [0, -Math.min(104, height / 5)] : [145, 0], duration: reduced() ? 0 : 360 })
   }
@@ -235,6 +281,7 @@ function connection() {
   return 'M' + a.x + ',' + a.y + ' Q' + mx + ',' + my + ' ' + b.x + ',' + b.y
 }
 
+const panelRoom = ref<string>()
 function measure() {
   const root = props.map.getContainer()
   const bounds = root.getBoundingClientRect()
@@ -244,12 +291,17 @@ function measure() {
     '.map-toolbar,.front-history,.top-controls,.timeline,.map-tools,.map-footer,.rail,.maplibregl-ctrl-group,' +
     '.inspector,.strategic-detail,.unit-counter,.sector-spot,.battle-marker,.military-marker,.army-cluster,.impact-marker,.journey-marker,.map-site')
   obstacles = []
+  const panel = detail.value?.getBoundingClientRect()
+  let room: string | undefined
   for (const element of controls ?? []) {
     const box = element.getBoundingClientRect()
     if (!box.width || !box.height || box.width >= width && box.height >= height) continue
+    if (panel && element.classList.contains('map-footer') && box.right > panel.left && box.left < panel.right)
+      room = Math.max(130, Math.floor(box.top - panel.top - 10)) + 'px'
     obstacles.push({ x: box.left + box.width / 2 - bounds.left, y: box.top + box.height / 2 - bounds.top,
       width: box.width, height: box.height })
   }
+  panelRoom.value = room
   dirty = false
 }
 function refreshLayout() {
@@ -258,6 +310,7 @@ function refreshLayout() {
 }
 function locate(target: StrategicLocation) {
   measure()
+  directory.value = target.kind === 'warehouse'
   show(locateReport(points.value, target), undefined, true, target.kind === 'report' || target.kind === 'depot' ? target.id : undefined)
 }
 defineExpose({ refreshLayout, locate })
@@ -268,6 +321,9 @@ function repaint() {
   const centre = map.getCenter().lng
   const project = ([x, y]: [number, number]) => map.project([x + 360 * Math.round((centre - x) / 360), y])
   const zoom = map.getZoom()
+  if (zoom >= transferZoom && transfers.value.length)
+    routes.value = transferRoutes(visibleTransfers.value, props.atlas, pos => map.project(pos), centre, width, height, selection.value)
+  else if (routes.value.length) routes.value = []
   // The legend changes the map's available space. Keep its visibility
   // independent of whether the last badge happened to fit on this frame.
   storageVisible.value = props.nuclear && !!props.situation.stores?.length && zoom >= storageZoom
@@ -327,6 +383,21 @@ onBeforeUnmount(() => {
           <path d="M10 5v9M5.5 9.5h9M4 17v2m12-2v2" />
         </g>
       </defs>
+      <g
+        v-for="{ transfer, from, to, at, angle } in routes" :key="transfer.id"
+        class="cargo-route" :data-state="transfer.status"
+        :class="{ flowing: motion && transfer.status !== 'Waiting', evacuation: transfer.kind === 'Evacuation',
+                  dim: selection && transfer.from !== selection && transfer.to !== selection }"
+      >
+        <path class="casing" :d="'M'+from.x+','+from.y+' L'+at.x+','+at.y+' L'+to.x+','+to.y" />
+        <path class="travelled" :d="'M'+from.x+','+from.y+' L'+at.x+','+at.y" />
+        <path class="remaining" :d="'M'+at.x+','+at.y+' L'+to.x+','+to.y" />
+        <g :transform="'translate(' + at.x + ' ' + at.y + ')'">
+          <circle r="6.8" fill="currentColor" stroke="white" stroke-width="1.5" />
+          <path v-if="transfer.status === 'Waiting'" d="M-2 -3v6M2 -3v6" stroke="white" stroke-width="2" />
+          <path v-else d="M-2 -3L3 0-2 3Z" fill="white" :transform="'rotate('+angle+')'" />
+        </g>
+      </g>
       <g v-if="link" fill="none" stroke-linecap="round">
         <path :d="link" stroke="#fff9ee" stroke-width="4" />
         <path :d="link" stroke="#6b3168" stroke-width="2.4" stroke-dasharray="6 5" />
@@ -337,14 +408,15 @@ onBeforeUnmount(() => {
       </g>
     </svg>
     <button
-      v-for="{ entry, x, y, width: size, compact: tiny, storage } in badges" :key="entry.key"
+      v-for="{ entry, x, y, width: size, compact: tiny, storage, depot } in badges" :key="entry.key"
       type="button" class="strategic-marker" :data-kind="type(entry)" :data-alert="entry.status?.available ? entry.status.alert : undefined"
-      :data-store="storage ? condition(entry) : undefined"
+      :data-store="storage ? condition(entry) : undefined" :data-depot="depot?.status"
       :data-review="entry.status?.inSession" :class="{ pledged: entry.status?.pledged, pending: entry.status?.reviewStarted, tiny }"
       :style="{ width: size + 'px', transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)' }"
       :aria-label="label(entry)" :title="label(entry)" :aria-pressed="selection === entry.key"
-      @click.stop="selection === entry.key ? close() : show(entry, $event)"
+      @click.stop="openMarker(entry, $event)"
     >
+      <DepotIcon v-if="depot" :status="depot.status" />
       <svg v-if="type(entry) === 'loss'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M2 5h16v11H2zM2 8h16M6 5v11m8-11v11M8 3h4" />
         <path v-if="entry.sea" d="M1 18l3-1 3 1 3-1 3 1 3-1 3 1" />
@@ -352,7 +424,7 @@ onBeforeUnmount(() => {
       <svg v-else-if="type(entry) === 'overrun'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M4 19V2M4 3c5-3 8 3 14 0v8c-6 3-9-3-14 0" />
       </svg>
-      <svg v-else-if="type(entry) === 'evacuation'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <svg v-else-if="type(entry) === 'evacuation' || type(entry) === 'transfer'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M3 14H1V4h11v10H7m5-7h4l3 4v3h-2M3 9h6M6 6l3 3-3 3" />
         <circle cx="5" cy="15" r="2" /><circle cx="15" cy="15" r="2" />
       </svg>
@@ -364,7 +436,7 @@ onBeforeUnmount(() => {
         <path v-for="angle in [0,120,240]" :key="angle" d="M-1.6-2.8l-3-5.2a9.2 9.2 0 0 1 9.2 0l-3 5.2a3.3 3.3 0 0 0-3.2 0" :transform="'rotate('+angle+')'" />
       </svg>
       <span v-else-if="entry.status" class="level">{{ entry.status.available ? entry.status.alert : '–' }}</span>
-      <span v-if="!tiny && !storeOnly(entry)">{{ badgeText(entry) }}</span>
+      <span v-if="!tiny && (!storage || hasReports(entry))">{{ badgeText(entry) }}</span>
       <span v-if="storage" class="store-count">
         <svg class="vault" viewBox="0 0 20 20" aria-hidden="true"><use href="#regional-stock" /></svg>
         {{ count(stock(entry)) }}
@@ -372,16 +444,23 @@ onBeforeUnmount(() => {
       <span v-if="entry.status?.inSession" class="session" aria-hidden="true">!</span>
     </button>
     <section
-      v-if="open" ref="detail" class="strategic-detail" :class="{ opposite }"
-      role="dialog" :aria-label="t('Strategic reports')" tabindex="-1"
+      v-if="open" ref="detail" class="strategic-detail" :class="{ opposite }" :style="{ '--panel-room': panelRoom }"
+      role="dialog" :aria-label="panelTitle" tabindex="-1"
     >
       <header>
-        <button v-if="selected" type="button" class="back" @click="show(undefined, $event)">‹ {{ t('All reports') }}</button>
-        <strong v-else>{{ t('Strategic reports') }}</strong>
+        <button v-if="selected" type="button" class="back" @click="show(undefined, $event)">‹ {{ t(logisticsView ? 'All depots' : 'All reports') }}</button>
+        <strong v-else>{{ panelTitle }}</strong>
         <button type="button" class="dismiss" :aria-label="t('Close')" @click="close()">×</button>
       </header>
       <template v-if="selected">
         <h3>{{ name(selected) }}</h3>
+        <DepotDetail
+          v-for="warehouse in selected.warehouses" :key="warehouse.owner" :depot="warehouse" @military="showProfile($event, true)"
+        />
+        <template v-if="selected.links.length">
+          <h4>{{ t('Shipments in transit') }} · {{ selected.links.length }}</h4>
+          <DepotTransfers :key="selected.key" :transfers="selected.links" :locations="locations" :selected="selected.key" @locate="openWarehouse" />
+        </template>
         <template v-if="selected.status">
           <div v-if="selected.status.available" class="stat"><span>{{ t('Nuclear readiness') }}</span><b>{{ alertLabel(selected.status.alert) }}</b></div>
           <div v-else>{{ t('No available reserve') }}</div>
@@ -399,8 +478,9 @@ onBeforeUnmount(() => {
             <div class="stat"><strong>{{ t('Nuclear warheads') }}</strong><b>{{ count(selected.status.warheads) }}</b></div>
             <template v-if="selected.status.accessible != null">
               <div class="stat"><span>{{ t('Available') }}</span><b>{{ count(selected.status.accessible) }}</b></div>
-              <div v-if="selected.status.warheads > selected.status.accessible" class="stat">
-                <span>{{ t('Secured') }}</span><b>{{ count(selected.status.warheads - selected.status.accessible) }}</b>
+              <div v-if="selected.status.inTransit" class="stat"><span>{{ t('In transit') }}</span><b>{{ count(selected.status.inTransit) }}</b></div>
+              <div v-if="selected.status.warheads > selected.status.accessible + (selected.status.inTransit ?? 0)" class="stat">
+                <span>{{ t('Secured') }}</span><b>{{ count(selected.status.warheads - selected.status.accessible - (selected.status.inTransit ?? 0)) }}</b>
               </div>
             </template>
             <div v-if="selected.status.destroyed" class="stat"><span>{{ t('Destroyed') }}</span><b class="breach">{{ count(selected.status.destroyed) }}</b></div>
@@ -418,27 +498,25 @@ onBeforeUnmount(() => {
             </details>
           </article>
         </template>
-        <article v-for="({ event, warheads, rounds, target }, index) in selectedDepots" :key="event.eventId" class="depot-change">
+        <h4 v-if="selected.warehouses.length && selectedDepots.length">{{ t('Depot reports') }} · {{ t('7 days') }}</h4>
+        <article v-for="({ event, warheads, fields, target, incoming }, index) in selectedDepots" :key="event.eventId" class="depot-change">
           <time :datetime="event.on">{{ t(event.on) }}</time>
-          <h4>{{ depotName(event) }}</h4>
+          <h4>{{ t(depotStage(event)) }}</h4>
           <p v-if="event.destination">
-            {{ country(event.owner) }} · {{ t('Destination') }} →
-            <button v-if="target" type="button" class="text-button" @click="show(target, $event, true)">{{ destination(event.destination) }}</button>
-            <template v-else>{{ destination(event.destination) }}</template>
+            {{ country(event.owner) }} · {{ incoming ? '←' : t('Destination') + ' →' }}
+            <button v-if="target" type="button" class="text-button" @click="show(target, $event, true)">{{ name(target) }}</button>
+            <template v-else>{{ destination(incoming ? event.regionId : event.destination) }}</template>
           </p>
-          <p v-else>{{ country(event.owner) }} → {{ country(event.enemy) }}</p>
-          <template v-if="rounds">
-            <template v-for="[field, title] in depotFields" :key="field">
-              <details v-if="ammunitionTotal(rounds[field])">
-                <summary><span>{{ t(title) }}</span><b>{{ tons(ammunitionTotal(rounds[field])) }}</b></summary>
-                <small>{{ lossBreakdown(rounds[field]) }}</small>
-              </details>
-            </template>
-          </template>
-          <div v-if="warheads?.moved" class="stat"><span>{{ t('Warheads evacuated') }}</span><b>{{ count(warheads.moved) }}</b></div>
+          <p v-else-if="event.stage === 'Recovered'">{{ country(event.owner) }}</p>
+          <p v-else-if="event.enemy && event.stage !== 'Expired'">{{ country(event.owner) }} → {{ country(event.enemy) }}</p>
+          <details v-for="field in fields" :key="field.label">
+            <summary><span>{{ t(field.label) }}</span><b>{{ field.amount }}</b></summary>
+            <small>{{ field.breakdown }}</small>
+          </details>
+          <div v-if="warheads?.moved" class="stat"><span>{{ t(event.stage ? 'Warheads' : 'Warheads evacuated') }}</span><b>{{ count(warheads.moved) }}</b></div>
           <div v-if="warheads?.disabled" class="stat"><span>{{ t('Warheads disabled') }}</span><b class="breach">{{ count(warheads.disabled) }}</b></div>
           <div v-if="warheads?.blocked" class="stat"><span>{{ t('Warheads inaccessible to both sides') }}</span><b>{{ count(warheads.blocked) }}</b></div>
-          <div v-if="index === 0" class="depot-links">
+          <div v-if="index === 0 && depotCountries.size" class="depot-links">
             <button v-for="id in depotCountries" :key="id" type="button" class="link" @click="showProfile(id, true)">
               {{ t('Military') }} · {{ country(id) }} →
             </button>
@@ -450,6 +528,9 @@ onBeforeUnmount(() => {
           <div class="stat"><span>{{ t('Available') }}</span><b>{{ count(store.available) }}</b></div>
           <div class="stat"><span>{{ t('Secured') }}</span><b>{{ count(store.sealed) }}</b></div>
           <small v-if="store.blocked && store.sealed" class="blocked">{{ t('Loss of territorial control') }}</small>
+          <small v-if="store.custody">{{ t(store.custody.status) }} · {{ t(store.custody.since) }}
+            <template v-if="store.custody.controller"> · {{ country(store.custody.controller) }}</template>
+          </small>
           <small v-if="store.sealed && store.securedOn">{{ t('Secured since') }} · {{ t(store.securedOn) }}</small>
           <div class="stat"><span>{{ t('Destroyed') }}</span><b :class="{ breach: store.destroyed }">{{ count(store.destroyed) }}</b></div>
           <template v-if="store.lastHit">
@@ -457,7 +538,7 @@ onBeforeUnmount(() => {
             <div v-if="store.lastDestroyed" class="stat"><span>{{ t('Warheads destroyed') }}</span><b class="breach">{{ count(store.lastDestroyed) }}</b></div>
             <div v-if="store.lastSealed" class="stat"><span>{{ t('Warheads isolated') }}</span><b>{{ count(store.lastSealed) }}</b></div>
           </template>
-          <button v-if="!depotCountries.has(store.countryId)" type="button" class="link" @click="showProfile(store.countryId, true)">
+          <button v-if="!depotCountries.has(store.countryId) && !selected.warehouses.some(w => w.owner === store.countryId)" type="button" class="link" @click="showProfile(store.countryId, true)">
             {{ t('Military') }} · {{ country(store.countryId) }} →
           </button>
         </article>
@@ -511,6 +592,15 @@ onBeforeUnmount(() => {
           </button>
         </article>
       </template>
+      <template v-else-if="logisticsView">
+        <small>{{ t('Zoom in for field depots and shipments in transit.') }}</small>
+        <details v-if="transfers.length" :open="!situation.logistics?.depots.length" class="shipment-index">
+          <summary>{{ t('Shipments in transit') }} · {{ transfers.length }}</summary>
+          <small>{{ t('Lines connect regions. Arrows mark shipment progress.') }}</small>
+          <DepotTransfers :transfers="transfers" :locations="locations" @locate="openWarehouse" />
+        </details>
+        <LogisticsIndex v-if="situation.logistics?.depots.length" :points="points" @locate="show($event, undefined, true)" />
+      </template>
       <template v-else>
         <p v-if="nuclear && situation.countries.length">{{ t('Readiness ranges from 0 to 3. Underlined badges indicate a no-first-use pledge.') }}</p>
         <p v-if="nuclear && situation.countries.some(c => c.reviewStarted)">{{ t('A dashed underline marks a pledge under review.') }}</p>
@@ -527,9 +617,15 @@ onBeforeUnmount(() => {
   </div>
   <Teleport v-if="footer" :to="footer">
     <div class="legend strategic-key">
-      <button ref="indexButton" type="button" :aria-expanded="open" @click="open ? close() : show(undefined, $event)">
-        {{ t('Strategic reports') }} · {{ overview.length }} {{ open ? '−' : '+' }}
+      <button v-if="showReports" ref="indexButton" type="button" :aria-expanded="open && !logisticsView" @click="toggleIndex(false, $event)">
+        {{ t('Strategic reports') }} · {{ overview.length }} {{ open && !logisticsView ? '−' : '+' }}
       </button>
+      <button v-if="locations.size" type="button" :aria-expanded="open && logisticsView" @click="toggleIndex(true, $event)">
+        {{ t('Military logistics') }} · {{ locations.size }} {{ open && logisticsView ? '−' : '+' }}
+      </button>
+      <span v-if="locations.size" class="logistics-key">
+        <DepotIcon v-for="(item, key) in depotStatus" :key="key" :status="key" :title="t(item.label)" />
+      </span>
       <span v-if="nuclear && situation.countries.length"><b>0–3</b> {{ t('Nuclear readiness') }}</span>
       <span v-if="storageVisible">
         <svg class="vault" viewBox="0 0 20 20" aria-hidden="true"><use href="#regional-stock" /></svg>
@@ -546,6 +642,17 @@ onBeforeUnmount(() => {
 .strategic-plane { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; font-variant-numeric: tabular-nums; }
 .strategic-plane button, .strategic-detail, .strategic-key { pointer-events: auto; }
 .guides { position: absolute; inset: 0; }
+.cargo-route { color:#12634e; fill:none; }
+.cargo-route.evacuation { color:#15599d; }
+.cargo-route[data-state=Waiting] { color:#944314; }
+.cargo-route.dim { opacity:.32; }
+.cargo-route .casing { stroke:#fff8e9; stroke-width:4; opacity:.9; }
+.cargo-route .travelled,.cargo-route .remaining { stroke:currentColor; stroke-width:2.4; }
+.cargo-route .remaining { stroke-dasharray:6 5; }
+@keyframes forward { to { stroke-dashoffset:-22 } }
+@media(prefers-reduced-motion:no-preference) {
+  .cargo-route.flowing .remaining { animation:forward 1.8s linear infinite; }
+}
 html[data-theme] .strategic-plane button.strategic-marker {
   --marker: #154e5c;
   position: absolute; inset: 0 auto auto 0; box-sizing: border-box;
@@ -560,6 +667,7 @@ html[data-theme] .strategic-plane button[data-alert="3"] { --marker: #a73221; }
 html[data-theme] .strategic-plane button[data-kind=loss] { --marker: #813908; }
 html[data-theme] .strategic-plane button[data-kind=overrun] { --marker: #912d22; background: #ffeae1; }
 html[data-theme] .strategic-plane button[data-kind=evacuation] { --marker: #126154; background: #edfff6; }
+html[data-theme] .strategic-plane button[data-kind=transfer] { --marker: #195997; background:#ecf6ff; }
 html[data-theme] .strategic-plane button[data-kind=area] { --marker: #61286f; }
 html[data-theme] .strategic-plane button[data-kind=impact] { --marker: #572452; background: var(--marker); color: #fff5d4; }
 html[data-theme] .strategic-plane button[data-kind=stopped] { --marker: #134d78; }
@@ -568,6 +676,9 @@ html[data-theme] .strategic-plane button[data-kind=store][data-store=blocked] { 
 html[data-theme] .strategic-plane button[data-kind=store][data-store=damaged] { --marker:#984016; }
 html[data-theme] .strategic-plane button[data-kind=store][data-store=depleted] { --marker:#863025; background:#ffdfcd; }
 .strategic-marker svg { width: 17px; height: 17px; flex-shrink: 0; }
+.strategic-marker .depot-icon { width:20px; height:20px; }
+.logistics-key .depot-icon { width:16px; height:16px; margin-right:2px; }
+.strategic-detail:has(.warehouse) .depot-change { margin-top:.28rem; padding-top:.1rem; }
 .strategic-key .vault { width:15px; height:15px; vertical-align:middle; }
 .store-count { display:flex; align-items:center; gap:4px; }
 .strategic-marker:not([data-kind=store]) .store-count { border-left:1px solid; padding-left:4px; }
@@ -581,7 +692,7 @@ html[data-theme] .strategic-plane button.strategic-marker:is(:focus-visible,:hov
 }
 .strategic-detail {
   position: absolute; z-index: 3; left: 66px; top: calc(var(--toolbar-top, 10px) + 52px); width: min(328px, calc(100% - 78px));
-  max-height: calc(100% - var(--toolbar-top, 10px) - var(--lower-height, 52px) - 105px);
+  max-height: min(var(--panel-room, 100%), calc(100% - var(--toolbar-top, 10px) - var(--lower-height, 52px) - 105px));
   padding: 0 14px 12px; font-size: 13px; line-height: 1.4; overflow:auto; overscroll-behavior:contain;
   background: var(--panel); color: var(--text); box-shadow: 0 3px 14px #18242e3b; border: 1px solid var(--line); outline: none;
 }
@@ -618,7 +729,7 @@ html[data-theme] .strategic-detail .row { display: grid; width: 100%; padding: .
 .strategic-detail .row span { color:var(--muted); font-size:.75rem; }
 html[data-theme] .strategic-detail button:hover { color:var(--text); text-decoration:underline; }
 html[data-theme] .strategic-detail .row:hover { background:var(--raised); text-decoration:none; }
-.warhead-total summary { color:var(--gold); padding-block:.45rem; cursor:pointer; }
+.warhead-total summary,.shipment-index summary { color:var(--gold); padding-block:.45rem; cursor:pointer; }
 html[data-theme] .strategic-detail button.stock-link {
   display:flex; gap:.3rem; align-items:baseline; width:100%; border-top:1px solid var(--line); color:var(--text);
 }

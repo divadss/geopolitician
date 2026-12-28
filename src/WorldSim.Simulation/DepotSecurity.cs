@@ -6,6 +6,7 @@ namespace WorldSim.Simulation;
 internal sealed record DepotThreat(string Owner, string RegionId, string Enemy, string DisputeId,
     bool Overrun, double Pressure, double Readiness, ImmutableArray<string> Destinations)
 {
+    internal bool Surrendered { get; init; }
     internal ImmutableArray<string> WarheadDestinations { get; init; } = Destinations;
 
     internal string Id(DateOnly date, bool nuclear) =>
@@ -19,6 +20,26 @@ internal static class DepotSecurity
     // Game thresholds. The upper bound matches the supply cutoff in MovementDay.
     internal const double Warning = .45;
     private const double Cutoff = .8;
+
+    // A rapid breakthrough or several days of pressure give earlier warning
+    // than one isolated skirmish. Never use projections or a future sample.
+    internal static bool Warned(BattleState battle, bool ownerA, double pressure, DateOnly on)
+    {
+        if (pressure >= Warning) return true;
+        if (pressure < .30 || battle.Track is not { IsEmpty: false } track) return false;
+        var days = 0;
+        for (var i = track.Length - 1; i >= 0; i--)
+        {
+            var sample = track[i];
+            var age = on.DayNumber - sample.On.DayNumber;
+            if (age <= 0) continue;
+            if (age > 3) break;
+            var prior = ownerA ? sample.B : sample.A;
+            if (age == 1 && pressure - prior >= .12) return true;
+            if (prior >= .30) days++;
+        }
+        return days == 3;
+    }
 
     internal static ImmutableArray<DepotThreat> Assess(Scenario scenario, SecurityState state, DateOnly date, MovementDay? day)
     {
@@ -42,10 +63,32 @@ internal static class DepotSecurity
             var warningDays = 0;
             foreach (var sample in battle.Track ?? [])
                 if (closed.DayNumber - sample.On.DayNumber is >= 1 and <= 3 &&
-                    (enemyA ? sample.A : sample.B) >= Warning) warningDays++;
+                    Warned(battle, !enemyA, enemyA ? sample.A : sample.B, sample.On)) warningDays++;
             var response = closed == date.AddDays(-1) ? Readiness(force) * Math.Min(1, warningDays / 3d) : 0;
             (threats ??= new(StringComparer.Ordinal))[occupation.RegionId] =
                 new(owner, occupation.RegionId, occupation.Controller, war.Id, true, 1, response, []);
+        }
+
+        // A signed capitulation can hand over intact conventional field stores
+        // on a front actually held by the victor. It grants no national reserve,
+        // new territory or access to warheads. A normal peace never does this.
+        foreach (var war in state.Disputes)
+        {
+            if (war.Surrender is not { SignedOn: { } signed } surrender || signed != date ||
+                war.DomesticOpposition != null) continue;
+            var owner = surrender.Country;
+            var enemy = owner == war.SideA ? war.SideB : war.SideA;
+            foreach (var battle in war.Battles)
+            {
+                if (battle.Administrator != owner || battle.LocalParties != null ||
+                    battle.ClosedOn < date.AddDays(-1) || battle.Line is not { LimitedTheatre: false, Sectors.Length: > 0 } line ||
+                    line.On < date.AddDays(-2) || line.On > date || Unsettled(battle.RegionId) || AlreadyReported(battle.RegionId) ||
+                    (owner == war.SideA ? line.ControlB : line.ControlA) < Warning ||
+                    (owner == war.SideA ? line.Right : line.Left).Committed <= 0 ||
+                    state.Occupations?.Any(o => o.RegionId == battle.RegionId && o.Controller != enemy) == true) continue;
+                (threats ??= new(StringComparer.Ordinal)).TryAdd(battle.RegionId,
+                    new DepotThreat(owner, battle.RegionId, enemy, war.Id, true, 1, 0, []) { Surrendered = true });
+            }
         }
 
         // A live regional front can trigger evacuation. A battle score alone, a
@@ -66,7 +109,7 @@ internal static class DepotSecurity
                     if (owner != a && owner != b) continue;
                     var pressure = owner == a ? line.ControlB : line.ControlA;
                     var enemy = owner == a ? b : a;
-                    if (pressure < Warning || pressure >= Cutoff || !war.Opposes(owner, enemy, date) ||
+                    if (pressure >= Cutoff || !Warned(battle, owner == a, pressure, date) || !war.Opposes(owner, enemy, date) ||
                         (owner == a ? line.Left : line.Right).Isolation > 0) continue;
                     var force = state.Defense.FirstOrDefault(f => f.CountryId == owner);
                     if (force == null || Readiness(force) <= 0) continue;
@@ -89,22 +132,14 @@ internal static class DepotSecurity
         return threats == null ? [] : [.. threats.Values];
 
         bool AlreadyReported(string region) =>
-            state.DepotReports?.Any(r => r.On == date && r.RegionId == region) == true;
+            state.DepotReports?.Any(r => r.On == date && r.RegionId == region &&
+                r.Stage is null or "Overrun" or "Evacuation") == true;
 
         bool Unsettled(string region) =>
             state.ContestedControl?.Any(c => c.RegionId == region && c.Since <= date) == true;
 
-        bool Controlled(string owner, string region)
-        {
-            if (day!.Blocked(region) || day.Severed(owner).Contains(region) || Unsettled(region) ||
-                state.Occupations?.Any(o => o.RegionId == region && o.Since <= date) == true) return false;
-            foreach (var area in state.Administration ?? [])
-                if (area.RegionId == region && area.EffectiveOn <= date)
-                    return area.Administrator == owner && (area.Sovereign == null || area.Sovereign == owner);
-            foreach (var succession in scenario.Successions)
-                if (succession.Since <= date && succession.Regions.Contains(region)) return succession.Id == owner;
-            return ArmyFormations.RegionOwners(scenario).GetValueOrDefault(region) == owner;
-        }
+        bool Controlled(string owner, string region) =>
+            DepotTransport.Controlled(scenario, state, day, owner, region, date);
 
         // Ordinary freight moves to the adjacent rear. Dedicated warhead stores
         // are sparse, so search up to three connected regions, nearest first.
@@ -138,8 +173,18 @@ internal static class DepotSecurity
         }
     }
 
-    private static double Readiness(DefenseState force) => force.Governance?.CanAuthorize == false
-        ? 0 : Math.Clamp(force.Readiness / 100, 0, 1);
+    private static double Readiness(DefenseState force)
+    {
+        if (force.Governance?.CanAuthorize == false) return 0;
+        var command = force.Governance?.Authority switch
+        {
+            MilitaryAuthority.NoAuthority => 0,
+            MilitaryAuthority.Transition => .55,
+            MilitaryAuthority.Caretaker => .8,
+            _ => 1d
+        };
+        return command * Math.Clamp(force.Readiness / 100, 0, 1);
+    }
 
     internal static SecurityState Record(SecurityState state, DateOnly date, ImmutableArray<DepotReport>.Builder? reports,
         ImmutableArray<WorldEvent>.Builder events)
@@ -153,24 +198,41 @@ internal static class DepotSecurity
             foreach (var report in reports)
             {
                 recent.Add(report);
+                // Individual replenishment and retirement rows stay in the
+                // logistics view. Only exceptional movements enter the journal.
+                if (report.Stage is "Supply" or "Supplied" or "Expired") continue;
                 var (title, explanation) = Describe(report);
-                var overrun = report.Destination == null;
-                var cause = overrun ? events.LastOrDefault(e => e.Type == "region_occupied" && e.Date == date &&
+                var type = report.Stage switch
+                {
+                    "Released" or "Recovered" => "depot_recovery",
+                    "Diverted" or "Delivered" or "Returned" => "depot_transfer",
+                    _ => report.Destination == null ? "depot_overrun" : "depot_evacuated"
+                };
+                var cause = type == "depot_overrun" ? events.LastOrDefault(e => e.Type == "region_occupied" && e.Date == date &&
                     e.RegionId == report.RegionId && e.CountryId == report.Enemy)?.Id : null;
-                events.Add(new(report.EventId, overrun ? "depot_overrun" : "depot_evacuated", date, report.Owner,
-                    report.RegionId, title, explanation, cause, PartnerCountryId: overrun ? report.Enemy : null));
+                var actor = report.Stage == "Released" ? report.Enemy : report.Owner;
+                events.Add(new(report.EventId, type, date, actor, report.RegionId, title, explanation, cause,
+                    PartnerCountryId: type == "depot_overrun" ? report.Enemy : report.Stage == "Released" ? report.Owner : null));
             }
         return state with { DepotReports = recent.Count == 0 ? null : recent.DrainToImmutable() };
     }
 
     private static (string Title, string Explanation) Describe(DepotReport report)
     {
+        if (report.Stage == "Released")
+            return ("Captured ammunition released", FormattableString.Invariant($"{report.Enemy} cleared {report.Captured.Tons:0.###} t of captured ammunition for use."));
+        if (report.Stage == "Recovered")
+            return ("Abandoned ammunition recovered", FormattableString.Invariant($"{report.Owner} recovered {report.Recovered.Tons:0.###} t of ammunition."));
+        if (report.Stage == "Diverted") return ("Transfer diverted", $"New destination · {report.Destination}");
+        var delivered = report.Stage is "Delivered" or "Returned";
         if (report.Moved > 0)
-            return ("Warheads moved to safety", FormattableString.Invariant($"{report.Moved} warheads moved to {report.Destination}."));
+            return delivered ? ("Warheads moved to safety", FormattableString.Invariant($"{report.Moved} warheads moved to {report.Destination}."))
+                : ("Warhead evacuation started", FormattableString.Invariant($"{report.Moved} warheads dispatched to {report.Destination}."));
         if (report.Disabled + report.Blocked > 0)
             return ("Warhead store overrun", FormattableString.Invariant($"{report.Disabled} warheads disabled. {report.Blocked} remain inaccessible to both sides."));
         if (report.Destination != null)
-            return ("Ammunition evacuated", FormattableString.Invariant($"{report.Evacuated.Tons:0.###} t of ammunition moved to {report.Destination}."));
-        return ("Ammunition depot overrun", FormattableString.Invariant($"Defenders destroyed {report.Destroyed.Tons:0.###} t. {report.Enemy} recovered {report.Captured.Tons:0.###} t. {report.Abandoned.Tons:0.###} t were abandoned."));
+            return delivered ? ("Ammunition evacuated", FormattableString.Invariant($"{report.Evacuated.Tons:0.###} t of ammunition moved to {report.Destination}."))
+                : ("Ammunition evacuation started", FormattableString.Invariant($"{report.Evacuated.Tons:0.###} t of ammunition dispatched to {report.Destination}."));
+        return ("Ammunition depot overrun", FormattableString.Invariant($"Defenders destroyed {report.Destroyed.Tons:0.###} t. {report.Enemy} is inspecting {report.Pending.Tons:0.###} t. {report.Abandoned.Tons:0.###} t were abandoned."));
     }
 }

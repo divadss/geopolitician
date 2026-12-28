@@ -12,11 +12,25 @@ public sealed record PledgeStatement(DateOnly On, string Decision);
 // Counts are whole warheads. A store is a regional balance rather than a point on the map.
 public sealed record WarheadStore(string RegionId, int Available, int Sealed = 0, int Destroyed = 0,
     DateOnly? LastHit = null, int LastDestroyed = 0, int LastSealed = 0, DateOnly? SecuredOn = null,
-    bool Blocked = false);
+    bool Blocked = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarheadCustody? Custody { get; init; }
+}
+
+public sealed record WarheadCustody(string? Controller, DateOnly Since, DateOnly ReviewedOn, string Status);
+
+public sealed record WarheadTransfer(string EventId, DateOnly Departed, string Origin, string Destination,
+    string Enemy, int Count, DateOnly Updated, int RemainingDays, int DurationDays, bool Paused = false,
+    bool Supervised = false, bool Diverted = false, bool Returning = false);
 
 public sealed record WarheadInventory(int Opening, ImmutableArray<WarheadStore> Stores, int Used = 0,
     bool Migrated = false, int LegacyLost = 0, int LegacyUsed = 0, DateOnly AsOf = default)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<WarheadTransfer>? Transfers { get; init; }
+    [JsonIgnore] public int InTransit => Transfers?.Sum(t => t.Count) ?? 0;
+
     public bool Balances(NuclearDoctrine policy) =>
         Opening > 0 && LegacyLost >= 0 && LegacyUsed >= 0 && Used >= LegacyUsed && policy.Retired >= 0 &&
         !Stores.IsDefault && Stores.All(s => s.Available >= 0 && s.Sealed >= 0 && s.Destroyed >= 0 &&
@@ -24,7 +38,10 @@ public sealed record WarheadInventory(int Opening, ImmutableArray<WarheadStore> 
         Stores.Sum(s => (long)s.Available) == policy.Available &&
         Stores.Sum(s => (long)s.Sealed) == policy.Sealed &&
         Stores.Sum(s => (long)s.Destroyed) + LegacyLost == policy.Lost &&
-        policy.Reserve == policy.Available + policy.Sealed &&
+        (Transfers == null || Transfers.Value.All(t => t.Count > 0 && t.RemainingDays > 0 &&
+            t.RemainingDays <= t.DurationDays && t.Departed <= t.Updated && t.Updated <= AsOf &&
+            Stores.Any(s => s.RegionId == t.Origin) && Stores.Any(s => s.RegionId == t.Destination))) &&
+        policy.Reserve == policy.Available + policy.Sealed + InTransit &&
         Opening == (long)policy.Reserve + policy.Lost + policy.Retired + Used;
 }
 
@@ -38,7 +55,8 @@ public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve
     public PledgeStatement? Statement { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WarheadInventory? Inventory { get; init; }
-    [JsonIgnore] public int Available => Math.Max(0, Reserve - Sealed);
+    [JsonIgnore] public int InTransit => Inventory?.InTransit ?? 0;
+    [JsonIgnore] public int Available => Math.Max(0, Reserve - Sealed - InTransit);
     [JsonIgnore] public bool Pledged => PledgeOn.HasValue;
 }
 
@@ -46,6 +64,8 @@ public sealed record NuclearPosition(string CountryId, string Posture, double Co
     double AssuranceConfidence, double ApprovalChange, bool Demonstrations, ImmutableArray<TreatyParticipation> Treaties,
     int GovernmentTerm, double PolicySpending = 0, DateOnly? LastDecision = null, double ReliefContribution = 0)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CustodyPressure { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NuclearDoctrine? Doctrine { get; init; }
 }

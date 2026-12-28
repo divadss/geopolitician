@@ -25,37 +25,10 @@ internal sealed partial class NuclearDiplomacy
             {
                 var store = inventory.Stores[i];
                 if (store.Available + store.Sealed == 0) continue;
-                var blocked = false;
-                foreach (var claim in occupations)
-                    if (claim.RegionId == store.RegionId && claim.Controller != id && claim.Since <= date &&
-                        !(claim.WithdrawalOn <= date))
-                    {
-                        blocked = true;
-                        break;
-                    }
-                if (!blocked)
-                    foreach (var dispute in contested)
-                        if (dispute.RegionId == store.RegionId && dispute.Since <= date)
-                        {
-                            blocked = true;
-                            break;
-                        }
-                var administered = false;
-                if (!blocked)
-                    foreach (var area in administration)
-                        if (area.RegionId == store.RegionId && area.EffectiveOn <= date)
-                        {
-                            administered = true;
-                            blocked = area.Administrator != id || area.Sovereign != null && area.Sovereign != id;
-                            break;
-                        }
-                if (!blocked && !administered)
-                    foreach (var transfer in transfers)
-                        if (transfer.Parent == id && transfer.Since <= date && transfer.Regions.Contains(store.RegionId))
-                        {
-                            blocked = true;
-                            break;
-                        }
+                var blocked = StoreController(state, id, store.RegionId, date, transfers) != id;
+                // Only a live review can end a domestic crisis. Loading a saved
+                // checkpoint must not reopen an area under fragmented authority.
+                if (!blocked && store.Blocked && store.Custody is { Controller: null }) continue;
                 if (store.Blocked == blocked) continue;
                 stores ??= inventory.Stores.ToBuilder();
                 stores[i] = store with
@@ -81,6 +54,22 @@ internal sealed partial class NuclearDiplomacy
             affairs = affairs with { Countries = affairs.Countries.SetItem(id, position with { Doctrine = next }) };
         }
         return ReferenceEquals(state.NuclearAffairs, affairs) ? state : state with { NuclearAffairs = affairs };
+    }
+
+    private static string? StoreController(SecurityState state, string owner, string region, DateOnly date,
+        ImmutableArray<Independence> transfers)
+    {
+        foreach (var dispute in state.ContestedControl ?? [])
+            if (dispute.RegionId == region && dispute.Since <= date) return null;
+        foreach (var claim in state.Occupations ?? [])
+            if (claim.RegionId == region && claim.Controller != owner && claim.Since <= date &&
+                !(claim.WithdrawalOn <= date)) return claim.Controller;
+        foreach (var area in state.Administration ?? [])
+            if (area.RegionId == region && area.EffectiveOn <= date)
+                return area.Administrator != owner ? area.Administrator : area.Sovereign ?? owner;
+        foreach (var transfer in transfers)
+            if (transfer.Parent == owner && transfer.Since <= date && transfer.Regions.Contains(region)) return transfer.Id;
+        return owner;
     }
 
     // Only the affected regional account can be debited, once per date. Sealing
@@ -112,7 +101,8 @@ internal sealed partial class NuclearDiplomacy
             LastHit = date,
             LastDestroyed = destroyed,
             LastSealed = secured,
-            SecuredOn = held == 0 ? null : date
+            SecuredOn = held == 0 ? null : date,
+            Custody = held == 0 ? null : store.Custody
         };
         return SetInventory(prior with { SafetyReview = date }, inventory with { AsOf = date, Stores = inventory.Stores.SetItem(index, next) });
     }

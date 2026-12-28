@@ -141,8 +141,9 @@ public sealed partial class WorldIntegrationTests
         var reports = (next.DepotReports ?? []).Where(r => r.RegionId == region).ToArray();
         Assert.Equal(2, reports.Length);
         var conventional = Assert.Single(reports, r => r.Destroyed.Tons > 0);
-        Assert.Equal(20, conventional.Destroyed.Tons + conventional.Captured.Tons + conventional.Abandoned.Tons, 6);
-        Assert.True(conventional.Captured.Tons > 0);
+        Assert.Equal(20, conventional.Destroyed.Tons + conventional.Pending.Tons + conventional.Abandoned.Tons, 6);
+        Assert.True(conventional.Pending.Tons > 0);
+        Assert.Equal(0, conventional.Captured.Tons);
         var nuclear = Assert.Single(reports, r => r.Disabled > 0);
         Assert.Equal(8, nuclear.Disabled + nuclear.Blocked);
         Assert.True(nuclear.Blocked > 0);

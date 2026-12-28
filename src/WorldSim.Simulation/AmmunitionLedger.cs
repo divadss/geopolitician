@@ -53,6 +53,7 @@ internal static partial class AmmunitionLedger
     internal static AmmunitionLoad Reserved(DeploymentSupply? supply)
     {
         var held = default(AmmunitionLoad);
+        foreach (var transfer in supply?.Transfers ?? []) held = held.Add(transfer.Rounds);
         foreach (var row in supply?.Regions ?? [])
         {
             if (row.Warehouse is not { } depot) continue;
@@ -116,6 +117,7 @@ internal static partial class AmmunitionLedger
             Count(depot.Stock);
             foreach (var batch in depot.OnRoute) Count(batch.Cargo);
         }
+        foreach (var transfer in supply.Transfers ?? []) stock = stock.Minus(transfer.Rounds);
         var scale = Shares(stock, typed);
         if (untyped == 0 && scale is { SmallArms: 1, Tank: 1, Tube: 1, Rocket: 1, Aviation: 1 }) return supply;
         var spare = stock.Minus(typed);

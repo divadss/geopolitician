@@ -11,8 +11,13 @@ internal sealed partial class ConflictRecoveryCalendar
         severity = Math.Clamp(severity, 0, 1);
         if (target == StrikeTarget.Depot)
         {
-            var lost = depot.Stock.Scale(severity);
-            return (depot with { Stock = lost.ShortOf(depot.Stock) }, lost);
+            var fraction = severity * (1 - depot.Aboard);
+            var lost = depot.Stock.Scale(fraction);
+            return (depot with
+            {
+                Stock = lost.ShortOf(depot.Stock),
+                Aboard = fraction >= 1 ? 0 : Math.Min(1, depot.Aboard / (1 - fraction))
+            }, lost);
         }
         var pending = depot.OnRoute.ToBuilder();
         var destroyed = default(FieldCargo);

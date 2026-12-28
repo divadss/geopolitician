@@ -138,14 +138,15 @@ internal sealed partial class NuclearDiplomacy
         // A reciprocal agreement and a sustained domestic mandate are required.
         // An election does not sign it or remove a single reserve unit on its own.
         var inspecting = !atWar && !caretaker && next.Reserve > 0 && next.Inventory is { } stock &&
-            stock.Stores.Any(s => !s.Blocked && s.Available + s.Sealed > 0) && next.Pledged && next.ReviewStarted == null &&
+            stock.Stores.Any(s => !s.Blocked && (s.Available > 0 || s.Sealed > 0 && s.Custody == null)) &&
+            next.Pledged && next.ReviewStarted == null &&
             position.Posture == "Seek agreements" && position.DisarmamentSupport >= 65 &&
             position.Treaties.Any(t => t.Id.StartsWith("accord-", StringComparison.Ordinal) && t.Status == "In force");
         var months = inspecting ? prior.InspectionMonths + 1 : 0;
         if (months >= 36)
         {
             var inventory = next.Inventory!;
-            var accessible = inventory.Stores.Sum(s => s.Blocked ? 0 : s.Available + s.Sealed);
+            var accessible = inventory.Stores.Sum(s => s.Blocked ? 0 : s.Available + (s.Custody == null ? s.Sealed : 0));
             var reduction = Math.Min(accessible, (int)Math.Ceiling(inventory.Opening * .05));
             next = Withdraw(next, reduction, date, dismantle: true);
             if (next.Reserve == 0) next = next with { Posture = "Disarmed", Since = date };

@@ -8,6 +8,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
     internal SecurityState Security => state;
+    internal IReadOnlyDictionary<string, double>? EvacuationDemand { get; init; }
+    internal Scenario Scenario => scenario;
     internal EquipmentEstimate? Equipment(string country) => scenario.Security?.EquipmentEstimates?.GetValueOrDefault(country);
 
     // A formation may still be on the battlefield on the first morning
@@ -71,7 +73,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
                 if (!requireWarning) return true;
                 if (battle.Line is not { Sectors.Length: > 0 } line || line.On.DayNumber < date.DayNumber - 1) continue;
                 var pressure = (battle.LocalParties?.SideA ?? war.SideA) == owner ? line.ControlB : line.ControlA;
-                if (pressure >= DepotSecurity.Warning) return true;
+                if (DepotSecurity.Warned(battle, owner == (battle.LocalParties?.SideA ?? war.SideA), pressure, line.On)) return true;
             }
         }
         return false;
@@ -80,7 +82,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     internal bool EvacuatingDepot(string owner, string region)
     {
         foreach (var report in state.DepotReports ?? [])
-            if (report.Owner == owner && report.RegionId == region && report.Evacuated.Tons > 0 &&
+            if (report.Stage is null or "Evacuation" && report.Owner == owner && report.RegionId == region && report.Evacuated.Tons > 0 &&
                 report.On.DayNumber == date.DayNumber - 1) return DefendingDepot(owner, region, requireWarning: true);
         return false;
     }

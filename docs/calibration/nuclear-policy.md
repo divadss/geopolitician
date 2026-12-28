@@ -68,19 +68,39 @@ Ráno sklad vydá dostupný příděl. Při denní uzávěrce se pro každý st�
 
 Starší uložení rozdělí dřívější souhrnnou zásobu konvenční munice mezi druhy v mezích národního zůstatku. Původní hlášení bez podrobností o zásahu si ponechávají historickou podobu. Obnovení hry nepřepisuje odvolaný závazek, neúčtuje zpětně ztráty a neopakuje uzavřené jednání.
 
-## Evakuace a obsazení skladů
+## Vojenská logistika
 
-Rozhoduje skutečný postup nepřítele v regionu. Pro přesun musí mít obránce funkční velení, spojení do vlastního zázemí a bezpečný cílový sklad. Hra vyloučí oblasti s další probíhající bitvou, spornou kontrolou nebo okupací. Při přerušení spojení zásoby zůstanou na místě. Níže uvedené prahy a podíly jsou parametry hry.
+### Sklady a doprava
 
-- Při kontrole 45 až necelých 80 % oblasti nepřítelem se stát pokusí přesunout část zásob. Při vyšším podílu je spojení odříznuté podle stejného pravidla jako pro pozemní zásobování. Rozhoduje dnešní fronta v celém regionu. Střet v omezeném prostoru ani staré hlášení nestačí.
-- Po běžných dodávkách může volná přepravní kapacita převézt přebytek munice do sousedního skladu. Obránce ponechá zásobu pro další den podle dnešní spotřeby. Tentýž náklad se v jednom dni nepřekládá dál. Přesun se započítá do nákladů na přepravu.
-- Dostupné hlavice lze přesouvat po celých kusech mezi existujícími sklady. Hra prohledá nejvýše tři navazující pevninské regiony. Cílový sklad smí po přesunu obsahovat nejvýše dvojnásobek výchozího průměru na sklad zaokrouhlený nahoru. Dočasně zajištěné hlavice zůstávají na místě. Přesun nemění celostátní počet.
-- Po potvrzení vojenské okupace rozhoduje připravenost obránce a délka varování. Ze tří dní před porážkou přispěje každý den s doloženým ohrožením třetinou hodnoty připravenosti. Při překvapení nebo výpadku velení se znehodnocení nezdaří. Znehodnocené hlavice se počítají mezi trvalé ztráty bez výbuchu. K ostatním nemá přístup ani jedna strana.
-- U běžné munice se zůstatek po bojích a náletech rozdělí na množství zničené obráncem, kořist a opuštěný zbytek. Vítězi se připíše jen použitelná část podle slučitelnosti techniky a volné kapacity pro příslušný druh munice. Součet všech tří položek se rovná úbytku obránce. Zásilky na cestě do kořisti nepatří.
+Národní rezerva udává volné množství podle druhu munice. Na mapě je to souhrn státu bez přiřazení konkrétnímu skladu. Regionální a polní sklady naproti tomu vedou vlastní fyzický zůstatek. Celková zásoba se rovná součtu volné rezervy, skladů a nákladu na cestě. Převoz mezi sklady po vydání zmizí z původního skladu a do převzetí je pro jednotky nedostupný. Při částečné vykládce zůstane zbytek v přepravě.
 
-Hlášení za posledních sedm dní obsahují skutečně přesunuté nebo odepsané množství. V deníku zůstane výsledek i po zmizení značky z mapy. Při pozdějším načtení se staré okupace znovu nevypořádávají.
+Delší cesta, horší stav dopravní sítě a její poškození prodlužují převoz. Část společné přepravní kapacity má přednostně k dispozici civilní obyvatelstvo podle nedávného vysídlení a návratů. Při ztrátě příjemce se simuluje hledání bezpečného náhradního skladu s volnou kapacitou, návrat nebo čekání. Systém každou zásilku znovu posuzuje při denní uzávěrce. Při přesměrování zůstává totožnost zásilky zachována.
+
+Při společném účtu pro přístav a přepravované jednotky se jejich podíl odhaduje podle počtu lidí na cestě. Tato munice se počítá do přepravy. Do ztrát při náletu nebo pádu skladu na souši vstupuje jen místní zásoba. Při vylodění přechází odpovídající díl s jednotkou.
+
+Po zaplacení dopravy se ze zbývajícího rozpočtu hradí údržba, opravy a rozšiřování skladů. Nálet omezí využitelnou kapacitu. Nadlimitní zásoba zůstává fyzicky přítomná. Stáří se počítá váženým průměrem podle hmotnosti včetně stáří dopravené zásilky. Špatný stav a stáří zpomalují výdej a při pravidelné kontrole mohou vést k odpisu části zásob. Dlouhé výpadky zásobování se projeví v boji, únavě i zotavení. Při obnově dodávek se zpoždění postupně snižuje.
+
+### Evakuace a obsazení skladů
+
+Pro evakuaci musí mít obránce funkční velení, spojení do vlastního zázemí a bezpečný cílový sklad. Hra vyloučí oblasti s další probíhající bitvou, spornou kontrolou nebo okupací. Číselné prahy a doby níže jsou parametry simulace.
+
+- Obránce reaguje při nepřátelské kontrole 45 až necelých 80 % oblasti. Již od 30 % může rozhodnout průlom o 12 procentních bodů za den nebo tlak v předchozích třech dnech. Od 80 % je spojení odříznuté. Střet v omezeném prostoru ani staré hlášení nestačí.
+- Po běžných dodávkách může volná přepravní kapacita převézt přebytek munice do sousedního skladu. Obránce ponechá zásobu pro další den podle dnešní spotřeby. Tentýž náklad se v jednom dni nepřekládá dál. Při trvající evakuaci sklad žádá jen doplnění aktuální spotřeby.
+- Po potvrzení vojenské okupace rozhoduje připravenost obránce a délka varování. Ze tří dní před porážkou přispěje každý den s doloženým ohrožením třetinou hodnoty připravenosti. Při překvapení nebo výpadku velení se znehodnocení nezdaří.
+- Zůstatek po bojích a náletech se rozdělí na množství zničené obráncem, kořist ke kontrole a opuštěný zbytek. Součet všech tří položek se rovná úbytku obránce. Zásilky na cestě do kořisti nepatří. Při podepsané kapitulaci mohou přejít místní zásoby na prohraném úseku fronty. Běžné uzavření míru takový převod nezpůsobí.
+- Kontrola vyžaduje souvislé držení a funkční velení. Délka závisí na slučitelnosti a poškození skladu. Vítězi se připíše jen použitelná část podle volné kapacity pro příslušný druh munice. Po osvobození do 30 dnů může původní vlastník získat zpět dosud nepřevzaté zásoby. Zbylý materiál po uplynutí lhůty zmizí z evidence bez druhého odpisu.
+
+### Kontrola nad hlavicemi
+
+Hlavice se přepravují po celých kusech mezi existujícími sklady. Během cesty nejsou dostupné. Znehodnocení znamená trvalou ztrátu bez výbuchu. Obsazení skladu nedává vítězi přístup k hlavicím. O jejich zajištění rozhoduje také stav vlády a občanský konflikt v regionu. Ztráta kontroly zvyšuje mezinárodní napětí a může vyvolat krizi. Za příznivých diplomatických podmínek mohou následovat jednání, mezinárodní dohled a dohodnutý návrat. Po obnovení kontroly či převzetí zásilky se uplatní bezpečnostní přezkum po 90 dnech.
+
+### Mapová vrstva
+
+Při oddálení mají přednost souhrny a ohrožená místa. Přiblížení přidá regionální a polní sklady a spojnice zásilek s vyznačením průběhu cesty. Spojnice znázorňuje vztah mezi regiony. Detail rozlišuje fyzický stav, čekající zásoby a potvrzené změny za posledních sedm dní. Deník uchová závažné události i po zmizení značky z mapy.
 
 ## Jak ověřit chování
+
+[Testy přepravy](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotTransport.cs) ověřují přerušení cesty, přesměrování, návrat, vykládku po částech, uložení a mapovou bilanci. Další sady pokrývají [provoz skladů](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotFacilities.cs), [kontrolu kořisti a osvobození](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotSalvage.cs) a [mezinárodní dohled](../../tests/WorldSim.Tests/WorldIntegrationTests.WarheadControl.cs). Příkaz `war-series` denně porovnává pohyb zásob s příjmem a výdejem po zemích a druzích munice.
 
 [Test převzetí regionu](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotSecurity.cs) kontroluje oba druhy zásob při denní uzávěrce, výpadek spojení, překvapení, sporné území a trvání hlášení. Další testy ověřují [bilanci hlavic](../../tests/WorldSim.Tests/WorldIntegrationTests.NuclearEvacuation.cs) a [účtování běžné munice](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotAmmunition.cs).
 

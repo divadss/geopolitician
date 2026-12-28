@@ -40,7 +40,9 @@ public sealed partial class WorldIntegrationTests
         var moved = actual.DeploymentSupply!;
         Assert.Equal(AmmunitionLedger.Reserved(supply), AmmunitionLedger.Reserved(moved));
         Assert.Equal(front.Stock.Rounds.Minus(report.Evacuated), moved.At("front")!.Warehouse!.Stock.Rounds);
-        Assert.Equal(report.Evacuated, moved.At("rear")!.Warehouse!.Stock.Rounds);
+        Assert.Equal(default, moved.At("rear")!.Warehouse!.Stock.Rounds);
+        Assert.Equal(report.Evacuated, Assert.Single(moved.Transfers!.Value).Rounds);
+        Assert.Equal(report.Evacuated, AmmunitionBalance.Read(Scenario.Security, actual, date)!.InTransit);
         Assert.Same(rear, moved.At("paused")!.Warehouse);
         Assert.True(moved.AccruedCost > 0);
         Assert.Equal(0, moved.SpareFreightTons);
@@ -86,8 +88,9 @@ public sealed partial class WorldIntegrationTests
         var report = Assert.Single(reports);
         var remainder = goods.Rounds.Minus(lost.Rounds);
         Assert.Equal(remainder.Scale(readiness), report.Destroyed);
-        Assert.Equal(readiness < 1 && !full, report.Captured.Tons > 1e-8);
-        Assert.Equal(remainder.Tons, report.Destroyed.Tons + report.Captured.Tons + report.Abandoned.Tons, 8);
+        Assert.Equal(default, report.Captured);
+        Assert.Equal(readiness < 1, report.Pending.Tons > 1e-8);
+        Assert.Equal(remainder.Tons, report.Destroyed.Tons + report.Pending.Tons + report.Abandoned.Tons, 8);
         var after = next.Defense[0];
         Assert.Equal(goods.Rounds, after.Sustainment!.LostToday);
         Assert.Equal(goods.Rounds, after.Sustainment.TotalLost);
@@ -96,10 +99,16 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(queue, Assert.Single(after.DeploymentSupply!.At("area")!.Warehouse!.OnRoute));
         var plan = CampaignCapacityModel.Requirements(rules.EquipmentEstimates!["FRA"]);
         var before = AmmunitionLedger.National(settled.Defense[1].Sustainment!, plan);
-        var credit = AmmunitionLedger.National(next.Defense[1].Sustainment!, plan).Minus(before);
-        Assert.True(credit.Minus(report.Captured).Tons + report.Captured.Minus(credit).Tons < 1e-8);
+        Assert.Equal(before, AmmunitionLedger.National(next.Defense[1].Sustainment!, plan));
         Assert.Same(next, AmmunitionLedger.EvacuateStores(Scenario, next, [threat], day, reports));
         Assert.Single(reports);
+        var inspected = next with { Occupations = [new("area", "IND", "FRA", "war", "war", "battle", day)] };
+        for (var n = 1; n <= 6; n++)
+            inspected = AmmunitionLedger.Inspect(Scenario, inspected, day.AddDays(n), reports);
+        var credit = AmmunitionLedger.National(inspected.Defense[1].Sustainment!, plan).Minus(before);
+        Assert.Equal(readiness < 1 && !full, credit.Tons > 1e-8);
+        Assert.Equal(credit.Tons, reports.Sum(x => x.Captured.Tons), 8);
+        if (credit.Tons > 1e-8) Assert.Equal("Released", Assert.Single(reports, r => r.Captured.Tons > 0).Stage);
         var tomorrow = WarProduction.Close(Scenario, next, day.AddDays(1), events);
         Assert.Equal(default, tomorrow.Defense[0].Sustainment!.LostToday);
         Assert.Equal(goods.Rounds, tomorrow.Defense[0].Sustainment!.TotalLost);

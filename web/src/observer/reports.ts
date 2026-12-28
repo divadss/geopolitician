@@ -18,23 +18,35 @@ export function agreementStatus(status: string) {
 
 export function reportText(text: string) {
   // The permanent journal keeps stable IDs even after the map report expires.
-  if (text.includes(' moved to ')) {
-    const move = /^([\d.]+) (warheads|t of ammunition) moved to (\S+)\.$/.exec(text)
+  if (text.includes(' moved to ') || text.includes(' dispatched to ')) {
+    const move = /^([\d.]+) (warheads|t of ammunition) (moved|dispatched) to (\S+)\.$/.exec(text)
     if (move) {
-      const target = localTerritory(move[3]!)
+      const target = localTerritory(move[4]!)
       const single = move[2] === 'warheads' && move[1] === '1'
-      if (prefs.language !== 'cs') return move[1] + ' ' + (single ? 'warhead' : move[2]) + ' moved to ' + target + '.'
-      const what = move[2] === 'warheads' ? 'Přesunuté hlavice' : 'Přesunutá munice'
+      if (prefs.language !== 'cs') return move[1] + ' ' + (single ? 'warhead' : move[2]) + ' ' + move[3] + ' to ' + target + '.'
+      const sent = move[3] === 'dispatched'
+      const what = move[2] === 'warheads' ? (sent ? 'Odeslané hlavice' : 'Přesunuté hlavice') :
+        (sent ? 'Odeslaná munice' : 'Přesunutá munice')
       return what + ' · ' + decimal(move[1]!) + (move[2] === 'warheads' ? '' : ' t') + ' · Cíl přesunu → ' + target
     }
   }
   if (text.startsWith('Defenders destroyed ')) {
-    const stock = /^Defenders destroyed ([\d.]+) t\. (\S+) recovered ([\d.]+) t\. ([\d.]+) t were abandoned\.$/.exec(text)
+    const stock = /^Defenders destroyed ([\d.]+) t\. (\S+) (recovered|is inspecting) ([\d.]+) t\. ([\d.]+) t were abandoned\.$/.exec(text)
     if (stock) {
       const recipient = localTerritory(stock[2]!)
-      if (prefs.language !== 'cs') return text.replace(' ' + stock[2] + ' recovered', ' ' + recipient + ' recovered')
-      return 'Obránci zničili ' + decimal(stock[1]!) + ' t munice. Ukořistěná munice (' + recipient + ') · ' +
-        decimal(stock[3]!) + ' t. Bez využití zůstalo ' + decimal(stock[4]!) + ' t.'
+      if (prefs.language !== 'cs') return text.replace(' ' + stock[2] + ' ', ' ' + recipient + ' ')
+      const what = stock[3] === 'recovered' ? 'Ukořistěná munice' : 'Munice předaná ke kontrole'
+      return 'Obránci zničili ' + decimal(stock[1]!) + ' t munice. ' + what + ' (' + recipient + ') · ' +
+        decimal(stock[4]!) + ' t. Bez využití zůstalo ' + decimal(stock[5]!) + ' t.'
+    }
+  }
+  if (text.startsWith('New destination · ')) return t('New destination') + ' · ' + localTerritory(text.slice('New destination · '.length))
+  if (text.endsWith(' of captured ammunition for use.') || text.endsWith(' t of ammunition.')) {
+    const change = /^(\S+) (cleared|recovered) ([\d.]+) t of (?:captured ammunition for use|ammunition)\.$/.exec(text)
+    if (change) {
+      const owner = localTerritory(change[1]!)
+      if (prefs.language !== 'cs') return owner + text.slice(change[1]!.length)
+      return owner + ' · ' + t(change[2] === 'cleared' ? 'Cleared for use' : 'Stock recovered') + ' · ' + decimal(change[3]!) + ' t'
     }
   }
   if (prefs.language !== 'cs') return text

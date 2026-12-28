@@ -12,6 +12,8 @@ public sealed record RegionalDeploymentSupply(string RegionId, int Personnel, do
     public double Depot { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RegionalWarehouse? Warehouse { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DepotFacility? Facility { get; init; }
 }
 
 public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> Regions, double AccruedCost,
@@ -19,6 +21,17 @@ public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> R
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? IssuedOn { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<DepotTransfer>? Transfers { get; init; }
+
+    public AmmunitionLoad Incoming(string region)
+    {
+        var amount = default(AmmunitionLoad);
+        foreach (var transfer in Transfers ?? [])
+            if (transfer.To == region) amount = amount.Add(transfer.Rounds);
+        return amount;
+    }
 
     // Same-day remainder after regular deliveries. Emergency transfers settle
     // before the next save and never borrow unused capacity from yesterday.
@@ -113,6 +126,15 @@ public readonly record struct FieldCargo(double Fuel, double Ammunition, double 
 public sealed record RegionalWarehouse(FieldCargo Stock, FieldCargo Demand, FieldCargo Incoming,
     FieldCargo Local, FieldCargo Forwarded, FieldCargo Received, double Coverage, double Repairs)
 {
+    // The deployment account also follows embarked formations. Their share
+    // is carried between ports and cannot be issued by the shore depot.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Aboard { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AmmunitionLoad OnLand => Aboard > 0 ? Stock.Rounds.Scale(1 - Aboard) : Stock.Rounds;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AmmunitionLoad Embarked => Aboard > 0 ? Stock.Rounds.Scale(Aboard) : default;
+
     public FieldCargo Used { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double ShoreTons { get; init; }

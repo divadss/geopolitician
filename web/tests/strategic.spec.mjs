@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { hasAmmunitionReports, locateReport, positionBadges, situationPoints } from '../src/strategic-map.ts'
+import { leadingTransfers, transferRoutes, warehouseVisible } from '../src/logistics.ts'
 import { overlaps } from '../src/front-layout.ts'
 import startServer from './start-server.mjs'
 import { mergeView } from '../src/live-view.ts'
@@ -71,6 +72,44 @@ test('depot changes share one regional marker, with separate conventional and nu
   expect(situationPoints(data, atlas, true, false)[0].depots).toEqual([sealed, transfer])
   expect(situationPoints(data, atlas, false, false)).toEqual([])
   expect(situationPoints({ ...data, depotReports: [{ ...rounds, regionId: '?' }] }, atlas, true, true)).toEqual([])
+})
+
+test('military logistics preserves off-map reserves, shared anchors and zoom-dependent alerts', () => {
+  const field = { owner: 'A', role: 'Field', regionId: 'a1', status: 'Operational' }
+  const national = { ...field, role: 'National', regionId: '' }
+  const cut = { ...field, owner: 'B', status: 'CutOff' }
+  const routine = { ...depot, stage: 'Expired', destroyed: { ...empty, tube: 3 } }
+  const data = { countries: [], losses: [], areas: [], reports: [], depotReports: [routine],
+    logistics: { depots: [field, cut, national, { ...field, regionId: '' }], transfers: [] } }
+  expect(hasAmmunitionReports(data)).toBe(false)
+  expect(situationPoints(data, atlas, true, true)).toEqual([])
+  const points = situationPoints(data, atlas, false, false, true)
+  expect(points).toHaveLength(2)
+  expect(locateReport(points, { kind: 'warehouse', id: 'a1' }).warehouses).toEqual([cut, field])
+  expect(locateReport(points, { kind: 'warehouse', id: 'A' }).region).toBeUndefined()
+  expect(warehouseVisible(field, 3)).toBe(false)
+  expect(warehouseVisible(field, 5)).toBe(true)
+  const badges = positionBadges(points, () => ({ x: 200, y: 170 }), 480, 360, [], 2)
+  expect(badges.map(m => m.depot)).toEqual([cut, national])
+  expect(overlaps(badges[0], badges[1])).toBe(false)
+})
+
+test('logistics shipments cross the date line in one world copy and require known regional endpoints', () => {
+  const places = new Map([
+    ['west', { region: { longitude: 179, latitude: 10 } }],
+    ['east', { region: { longitude: -179, latitude: 10 } }],
+  ])
+  const trip = { id: 'in-transit', from: 'west', to: 'east', progress: .25 }
+  const transfers = [trip, { ...trip, from: '' }, { ...trip, to: 'missing' }, { ...trip, progress: 5 }]
+  const routes = transferRoutes(transfers, places, ([lng, lat]) => ({ x: (lng + 182) * 40, y: lat }), -180, 400, 200)
+  expect(routes).toHaveLength(1)
+  expect(routes[0]).toMatchObject({ transfer: trip, from: { x: 40 }, to: { x: 120 }, at: { x: 60 } })
+  const evacuation = { ...trip, kind: 'Evacuation', id: 'evacuation' }
+  const reverse = { ...trip, from: 'east', to: 'west', id: 'reverse', progress: .75 }
+  const visible = leadingTransfers([...transfers, evacuation, reverse].filter(t => places.has(t.to)))
+  expect(visible).toEqual([evacuation, reverse])
+  const lanes = transferRoutes(visible, places, ([lng, lat]) => ({ x: (lng + 182) * 40, y: lat }), -180, 400, 200)
+  expect(Math.abs(lanes[0].at.y - lanes[1].at.y)).toBeGreaterThan(10)
 })
 
 test('links from profiles locate the latest loss of the cargo owner and the specific incident', () => {
@@ -198,11 +237,13 @@ test.describe('strategic atlas', () => {
       const { doctrine, decisions } = profile.nuclearAffairs
       const { regionId, region } = doctrine.inventory.stores[0]
       const lastHit = '2000-01-01'
-      Object.assign(doctrine, { available: 207, sealed: 7, reserve: 214, lost: 11, retired: 2 })
+      const destination = doctrine.inventory.stores[1].regionId
+      Object.assign(doctrine, { available: 205, sealed: 7, inTransit: 2, reserve: 214, lost: 11, retired: 2 })
       doctrine.inventory = { migrated: true, opening: 232, used: 5, legacyLost: 1, legacyUsed: 3, stores: [
         { regionId, region, available: 0, sealed: 7, blocked: true, securedOn: lastHit, destroyed: 10, lastHit, lastDestroyed: 4, lastSealed: 2 },
-        { regionId: null, region: null, available: 207, sealed: 0, destroyed: 0, lastHit: null, lastDestroyed: 0, lastSealed: 0 },
-      ] }
+        { regionId: null, region: null, available: 205, sealed: 0, destroyed: 0, lastHit: null, lastDestroyed: 0, lastSealed: 0 },
+      ], transfers: [{ eventId: 'trip', departed: lastHit, origin: regionId, destination, count: 2, updated: lastHit,
+        paused: true, supervised: true, diverted: false, returning: true }] }
       decisions.push({ eventId: 'incident', on: lastHit, regionId, decision: 'Warheads destroyed',
         reason: 'Damage to a storage region', destroyed: 4, sealed: 2 })
       await route.fulfill({ response, json: profile })
@@ -213,13 +254,15 @@ test.describe('strategic atlas', () => {
     await page.getByRole('button', { name: 'Diplomacie', exact: true }).click()
     const panel = page.getByRole('region', { name: 'Jaderné hlavice', exact: true })
     await expect(panel.locator('header b')).toHaveText('214')
-    await expect(panel.locator('.stock b')).toHaveText(['207', '7', '11'])
+    await expect(panel.locator('.stock b')).toHaveText(['205', '7', '11'])
     await expect(panel.locator('.stock')).toContainText('Ztraceno')
     await expect(panel.locator(':scope > .changes b')).toHaveText(['5', '2'])
     await expect(panel).toContainText('Z toho před převodem · Použito 3 · Ztraceno 1')
     await page.setViewportSize({ width: 320, height: 660 })
-    await panel.locator('summary').click()
-    const first = panel.locator('.store').first()
+    await panel.locator('summary').filter({ hasText: 'Na cestě · 2' }).click()
+    await expect(panel.locator('details[open]')).toContainText('Čeká na průjezd · Mezinárodní dohled')
+    await panel.locator('summary').filter({ hasText: 'Zásoby podle regionů' }).click()
+    const first = panel.locator('details').last().locator('.store').first()
     await expect(first).toContainText('Zničeno 10')
     await expect(first).toContainText('Ztráta kontroly nad územím')
     await expect(first).toContainText('Zajištěno od 1. ledna 2000')
@@ -370,6 +413,69 @@ test.describe('strategic atlas', () => {
     await expect(report).toContainText(/3\.59\s*t/)
   })
 
+  test('Czech military logistics links a mobile depot to its transfers, inspections and released stock', async ({ page }) => {
+    await setupAtlas(page, 'cs')
+    await page.addInitScript(() => {
+      localStorage.setItem('worldsim.map.world-2000', JSON.stringify({
+        showMilitary: false, showMilitaryAirfields: false, showMilitaryPorts: false, showBattles: false,
+        showStrategic: false, showAmmunition: false, showLogistics: false,
+      }))
+    })
+    await page.route(url => url.pathname === '/api/v1/worlds/world-2000', async route => {
+      const url = new URL(route.request().url())
+      url.searchParams.delete('fromView')
+      url.searchParams.delete('since')
+      const response = await route.fetch({ url: url.href })
+      const snapshot = await response.json()
+      const owner = 'ETH', from = 'ET-TI', to = 'ET-AM'
+      const stock = { ...empty, tank: 2, smallArms: 5.5 }
+      const rounds = { ...empty, rocket: 1.5 }
+      const node = { owner, role: 'Regional', regionId: to, status: 'Shortage', stock, capacity: 24,
+        condition: .8, coverage: .48, shortageDays: 2, incoming: 1.5, pending: 0, abandoned: 0, building: false }
+      snapshot.strategic.logistics = {
+        depots: [node, { ...node, role: 'Field', regionId: from, incoming: 0, status: 'Evacuating' },
+          { ...node, role: 'National', regionId: '', status: 'Operational', shortageDays: 0, incoming: 0 }],
+        transfers: [{ owner, from, to, id: 'shipment', departed: snapshot.date, kind: 'Evacuation',
+          progress: .4, rounds, warheads: 0, status: 'Diverted' }],
+      }
+      const overrun = { ...depot, owner: 'ERI', enemy: owner, regionId: from, on: snapshot.date }
+      snapshot.strategic.depotReports = [
+        { ...overrun, eventId: 'review', stage: 'Overrun', pending: rounds },
+        { ...overrun, eventId: 'credit', stage: 'Released', captured: { ...empty, rocket: .7 } },
+      ]
+      await route.fulfill({ response, json: snapshot })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const layers = page.locator('.map-layers > summary')
+    await layers.click()
+    await page.getByLabel('Vojenská logistika', { exact: true }).check()
+    await layers.click()
+    const toggle = page.locator('.strategic-key button').filter({ hasText: 'Vojenská logistika' })
+    await toggle.click()
+    const dialog = page.getByRole('dialog', { name: 'Vojenská logistika' })
+    await expect(dialog.locator('.depot-row')).toHaveCount(3)
+    await dialog.locator('.selectors select').last().selectOption('Evacuating')
+    await expect(dialog.locator('.depot-row')).toHaveCount(1)
+    await dialog.locator('.depot-row').click()
+    await expect(dialog.locator('.warehouse')).toContainText(/7,5\s*t\s*\/\s*24\s*t/)
+    await expect(dialog.locator('.warehouse')).toContainText(/Pokrytí zásobování\s*48\s*%/)
+    await expect(dialog.locator('.shipment')).toContainText(/Přesměrováno.*40\s*%/)
+    await expect(dialog).toContainText(/Předáno ke kontrole\s*1,5\s*t/)
+    await expect(dialog).toContainText(/Uvolněno k použití\s*0,7\s*t/)
+    const marker = page.locator('.strategic-marker[data-depot=Evacuating][aria-pressed=true]')
+    await expect(marker).toHaveAccessibleName(/Polní sklad.*Evakuace/)
+    await expect(page.locator('.cargo-route[data-state=Diverted]')).toHaveCount(1)
+    await expect(page.locator('.cargo-route.flowing')).toHaveCount(0)
+    await page.setViewportSize({ width: 360, height: 740 })
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await dialog.locator('.shipment button').click()
+    await expect(dialog.locator('.warehouse')).toContainText('Regionální sklad')
+    await expect(dialog.locator('.warehouse')).toContainText(/Munice na cestě\s*1,5\s*t/)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  })
+
   test('Czech depot reports distinguish evacuation, destruction, capture and blocked warheads on mobile', async ({ page }) => {
     await setupAtlas(page, 'cs')
     await page.addInitScript(() => {
@@ -461,6 +567,10 @@ test.describe('strategic atlas', () => {
           explanation: 'Defenders destroyed 2 t. IND recovered 1.5 t. 0.04 t were abandoned.' },
         { ...base, id: 'secured', type: 'depot_overrun', title: 'Warhead store overrun', partnerCountryId: 'IND',
           explanation: '3 warheads disabled. 2 remain inaccessible to both sides.' },
+        { ...base, id: 'inspection', type: 'depot_overrun', title: 'Ammunition depot overrun', partnerCountryId: 'IND',
+          explanation: 'Defenders destroyed 2 t. IND is inspecting 1.5 t. 0.04 t were abandoned.' },
+        { ...base, id: 'ready', type: 'depot_recovery', title: 'Captured ammunition released', partnerCountryId: 'IND',
+          explanation: 'IND cleared 1.5 t of captured ammunition for use.' },
       ]
       await route.fulfill({ response, json: snapshot })
     })
@@ -483,6 +593,10 @@ test.describe('strategic atlas', () => {
     await expect(news.locator('.dispatch-list button')).toContainText('Obsazení muničního skladu')
     await search.fill('nedostupné oběma stranám')
     await expect(news.locator('.dispatch-list button')).toContainText('Obsazení skladu jaderných hlavic')
+    await search.fill('předaná ke kontrole 1,5')
+    await expect(news.locator('.dispatch-list button')).toContainText('Obsazení muničního skladu')
+    await search.fill('uvolněno k použití 1,5')
+    await expect(news.locator('.dispatch-list button')).toContainText('Ukořistěná munice uvolněna k použití')
     await search.fill('rozhodnutí v simulaci')
     await news.locator('.dispatch-filters select').first().selectOption('IND')
     const accord = news.locator('.dispatch-list button')

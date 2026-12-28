@@ -100,6 +100,7 @@ const props = defineProps<{
   strategic?: World['strategic']
   showStrategic: boolean
   showAmmunition: boolean
+  showLogistics: boolean
   infrastructureSites: HistoricalTransportSite[]
   focusedInfrastructure: HistoricalTransportSite | undefined
   animateTraffic: boolean
@@ -2814,10 +2815,12 @@ onBeforeUnmount(() => {
     @battle="(id, region, name) => emit('battle', id, region, name)"
   />
   <StrategicOverlay
-    v-if="frontMap && strategic && (showStrategic || (showAmmunition && hasAmmunitionReports(strategic)))"
+    v-if="frontMap && strategic && (showStrategic || (showAmmunition && hasAmmunitionReports(strategic)) ||
+      (showLogistics && strategic.logistics && (strategic.logistics.depots.length || strategic.logistics.transfers.length)))"
     ref="strategicOverlay"
     :map="frontMap" :atlas="atlasIndex" :situation="strategic" :footer="mapFooter"
     :nuclear="showStrategic" :ammunition="showAmmunition" :covers-name="coversMapLabel"
+    :logistics="showLogistics" :motion="animateTraffic"
     @close="emit('closeStrategic')" @military="(id, name) => emit('military', id, name)"
     @diplomacy="(id, name) => emit('diplomacy', id, name)"
   />

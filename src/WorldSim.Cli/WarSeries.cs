@@ -96,6 +96,7 @@ internal static class WarSeries
         var prior = new Dictionary<string, int>();
         var units = new Dictionary<string, List<ArmyFormation>>();
         var quiet = new Dictionary<string, int>();
+        var inTransit = new Dictionary<string, AmmunitionLoad>(StringComparer.Ordinal);
         for (var day = 0; day <= c.Days; day++)
         {
             if (day > 0) world = engine.Advance(world, true);
@@ -110,7 +111,7 @@ internal static class WarSeries
             var campaigns = wars.Select(w => w.Campaign).OfType<OverseasCampaign>().DistinctBy(x => x.Id).ToArray();
             var blocks = new Dictionary<string, int>();
             var flags = new List<string>();
-            AuditReserves(scenario.Security!, s, world.Date, flags);
+            AuditReserves(scenario.Security!, s, world.Date, flags, inTransit);
             var drops = new List<string>();
             var transitions = new Dictionary<string, Dictionary<string, int>>();
             var arrived = new List<string>();
@@ -226,11 +227,22 @@ internal static class WarSeries
                 nuclearPartial = outcomes.Count(x => x.Confirmed && x.Stopped > 0),
                 nuclearBreaches = outcomes.Count(x => x.Breach),
                 ammunitionLost = s.Defense.Sum(f => f.Sustainment?.LostToday.Tons ?? 0),
-                ammunitionEvacuated = depots.Sum(r => r.Evacuated.Tons),
+                ammunitionEvacuated = depots.Sum(r => r.Stage is null or "Evacuation" ? r.Evacuated.Tons : 0),
+                ammunitionDispatched = depots.Sum(r => r.Stage == "Supply" ? r.Evacuated.Tons : 0),
+                ammunitionDelivered = depots.Sum(r => r.Stage is "Delivered" or "Supplied" or "Returned" ? r.Evacuated.Tons : 0),
+                ammunitionInTransit = s.Defense.Sum(f => f.DeploymentSupply?.Transfers?.Sum(t => t.Rounds.Tons) ?? 0),
+                ammunitionPending = s.Salvage?.Sum(x => x.Pending.Tons) ?? 0,
+                ammunitionRecovered = depots.Sum(r => r.Recovered.Tons),
+                ammunitionExpired = depots.Sum(r => r.Stage == "Expired" ? r.Destroyed.Tons : 0),
                 ammunitionCaptured = depots.Sum(r => r.Captured.Tons),
-                ammunitionDestroyedAtDepot = depots.Sum(r => r.Destroyed.Tons),
+                ammunitionDestroyedAtDepot = depots.Sum(r => r.Stage == "Expired" ? 0 : r.Destroyed.Tons),
                 ammunitionAbandoned = depots.Sum(r => r.Abandoned.Tons),
-                warheadsEvacuated = depots.Sum(r => r.Moved),
+                warheadsEvacuated = depots.Sum(r => r.Stage is null or "Evacuation" ? r.Moved : 0),
+                warheadsInTransit = s.NuclearAffairs?.Countries.Values.Sum(c => c.Doctrine?.InTransit ?? 0) ?? 0,
+                warheadsReturnDispatched = s.NuclearAffairs?.Countries.Values.Sum(c =>
+                    c.Doctrine?.Inventory?.Transfers?.Sum(t => t.Supervised && t.Departed == world.Date ? t.Count : 0) ?? 0) ?? 0,
+                warheadsDiverted = depots.Sum(r => r.Stage == "Diverted" ? r.Moved : 0),
+                warheadsReceived = depots.Sum(r => r.Stage is "Returned" or "Delivered" ? r.Moved : 0),
                 warheadsDisabled = depots.Sum(r => r.Disabled),
                 warheadsBlockedAtDepot = depots.Sum(r => r.Blocked),
                 times = day == c.Days ? times : null
@@ -239,7 +251,8 @@ internal static class WarSeries
         return 0;
     }
 
-    private static void AuditReserves(SecurityDefinition rules, SecurityState state, DateOnly day, List<string> flags)
+    private static void AuditReserves(SecurityDefinition rules, SecurityState state, DateOnly day, List<string> flags,
+        Dictionary<string, AmmunitionLoad> inTransit)
     {
         static bool Valid(AmmunitionLoad x) => double.IsFinite(x.Tons) && x is
         { SmallArms: >= -1e-8, Tank: >= -1e-8, Tube: >= -1e-8, Rocket: >= -1e-8, Aviation: >= -1e-8 };
@@ -254,10 +267,18 @@ internal static class WarSeries
         foreach (var report in state.DepotReports ?? [])
         {
             if (report.On != day) continue;
-            if (!Valid(report.Evacuated) || !Valid(report.Destroyed) || !Valid(report.Captured) || !Valid(report.Abandoned))
+            if (!Valid(report.Evacuated) || !Valid(report.Destroyed) || !Valid(report.Captured) || !Valid(report.Abandoned) ||
+                !Valid(report.Pending) || !Valid(report.Recovered))
                 flags.Add("ammunition-report/" + report.EventId);
-            var taken = report.Destroyed.Add(report.Captured).Add(report.Abandoned);
+            var taken = report.Destroyed.Add(report.Pending).Add(report.Abandoned);
+            if (report.Stage == null) taken = taken.Add(report.Captured);
             if (taken.Tons > 0) lost[report.Owner] = lost.GetValueOrDefault(report.Owner).Add(taken);
+            if (report.Evacuated.Tons <= 0) continue;
+            var balance = inTransit.GetValueOrDefault(report.Owner);
+            if (report.Stage is "Supply" or "Evacuation") balance = balance.Add(report.Evacuated);
+            if (report.Stage is "Delivered" or "Supplied" or "Returned")
+                balance = balance.Add(report.Evacuated.Scale(-1));
+            inTransit[report.Owner] = balance;
         }
         foreach (var force in state.Defense)
         {
@@ -267,6 +288,18 @@ internal static class WarSeries
                     !double.IsFinite(policy.Credibility) || policy.Credibility is < 0 or > 1 ||
                     policy.Inventory?.Balances(policy) != true))
                 flags.Add("reserve/" + id);
+            var cargo = default(AmmunitionLoad);
+            foreach (var transfer in force.DeploymentSupply?.Transfers ?? [])
+            {
+                cargo = cargo.Add(transfer.Rounds);
+                if (!Valid(transfer.Rounds) || transfer.Rounds.Tons <= 0 || transfer.DurationDays < 1 ||
+                    transfer.RemainingDays < (transfer.Status == "Waiting" ? 0 : 1) || transfer.RemainingDays > transfer.DurationDays ||
+                    transfer.Departed > transfer.Updated || transfer.Updated > day)
+                    flags.Add("ammunition-transfer/" + transfer.Id);
+            }
+            inTransit.Remove(id, out var expected);
+            if (expected.Minus(cargo).Tons + cargo.Minus(expected).Tons > 1e-6) flags.Add("freight-balance/" + id);
+            if (cargo.Tons > 0) inTransit[id] = cargo;
             if (force.Sustainment is not { } book) continue;
             var plan = CampaignCapacityModel.Requirements(rules.EquipmentEstimates?.GetValueOrDefault(id));
             var stock = AmmunitionLedger.National(book, plan);

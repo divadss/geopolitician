@@ -1,4 +1,5 @@
-import type { AtlasCountry, AtlasRegion, DepotReport, StrategicSituation } from './api'
+import type { AtlasCountry, AtlasRegion, DepotReport, LogisticsDepot, LogisticsTransfer, StrategicSituation } from './api'
+import { depotStatus, routineReport, warehouseVisible } from './logistics'
 import { routePosition } from './map-routes'
 import { overlaps, type Box, type Spot } from './front-layout'
 
@@ -7,11 +8,11 @@ type Report = StrategicSituation['reports'][number]
 type Loss = StrategicSituation['losses'][number]
 type Store = NonNullable<StrategicSituation['stores']>[number]
 export const storageZoom = 5
-export type StrategicLocation = { kind: 'status' | 'loss' | 'report' | 'store' | 'depot'; id: string }
+export type StrategicLocation = { kind: 'status' | 'loss' | 'report' | 'store' | 'depot' | 'warehouse'; id: string }
 export type SituationPoint = {
   key: string; countryId: string; position: [number, number]; region?: AtlasRegion
   status?: StrategicSituation['countries'][number]; area?: StrategicSituation['areas'][number]
-  reports: Report[]; losses: Loss[]; stores: Store[]; depots: DepotReport[]; sea: boolean
+  reports: Report[]; losses: Loss[]; stores: Store[]; depots: DepotReport[]; warehouses: LogisticsDepot[]; links: LogisticsTransfer[]; sea: boolean
 }
 
 export function warheadReport(report: DepotReport) {
@@ -19,14 +20,18 @@ export function warheadReport(report: DepotReport) {
 }
 
 export function hasAmmunitionReports(data?: StrategicSituation | null) {
-  return !!data?.losses.length || !!data?.depotReports?.some(r => !warheadReport(r))
+  return !!data?.losses.length || !!data?.depotReports?.some(r => !warheadReport(r) && !routineReport(r))
 }
 
 export function storeOnly(p: SituationPoint) {
-  return p.stores.length > 0 && !p.status && !p.area && !p.reports.length && !p.losses.length && !p.depots.length
+  return p.stores.length > 0 && !hasReports(p)
 }
 
-export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear: boolean, ammunition: boolean) {
+export function hasReports(p: SituationPoint) {
+  return !!(p.status || p.area || p.reports.length || p.losses.length || p.depots.length)
+}
+
+export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear: boolean, ammunition: boolean, logistics = false) {
   const anchors = new Map<string, SituationPoint>()
   function point(countryId: string, regionId?: string | null, sea?: Loss['atSea']) {
     const key = sea ? JSON.stringify([countryId, sea.from, sea.to, sea.progress]) : regionId ?? countryId
@@ -44,7 +49,7 @@ export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear:
       if (!centre || (regionId && !region)) return
       position = [centre.longitude, centre.latitude]
     }
-    const created: SituationPoint = { key, countryId, position, region, reports: [], losses: [], stores: [], depots: [], sea: !!sea }
+    const created: SituationPoint = { key, countryId, position, region, reports: [], losses: [], stores: [], depots: [], warehouses: [], links: [], sea: !!sea }
     anchors.set(key, created)
     return created
   }
@@ -70,7 +75,7 @@ export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear:
   // A transfer is reported once at the departing depot. Never mistake its
   // destination for the site of a loss or show the other layer's inventory.
   for (const report of data.depotReports ?? []) {
-    if (!report.regionId || !(warheadReport(report) ? nuclear : ammunition)) continue
+    if (!report.regionId || routineReport(report) || !(warheadReport(report) ? nuclear : ammunition)) continue
     point(report.owner, report.regionId)?.depots.push(report)
   }
   for (const entry of anchors.values()) if (entry.depots.length > 1)
@@ -81,9 +86,22 @@ export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear:
     if (!store.regionId || !(store.available || store.sealed || store.destroyed || store.lastHit)) continue
     point(store.countryId, store.regionId)?.stores.push(store)
   }
+  if (logistics) for (const depot of data.logistics?.depots ?? []) {
+    if (!depot.regionId && depot.role !== 'National') continue
+    const node = point(depot.owner, depot.role === 'National' ? undefined : depot.regionId)
+    if (!node) continue
+    node.warehouses.push(depot)
+    if (node.warehouses.length > 1)
+      node.warehouses.sort((a, b) => depotStatus[b.status].rank - depotStatus[a.status].rank || a.owner.localeCompare(b.owner))
+  }
+  if (logistics) for (const move of data.logistics?.transfers ?? []) {
+    if (move.from) point(move.owner, move.from)?.links.push(move)
+    if (move.to && move.to !== move.from) point(move.owner, move.to)?.links.push(move)
+  }
+  const rank = (p: SituationPoint) => p.warehouses[0] ? depotStatus[p.warehouses[0].status].rank : -1
   const priority = (p: SituationPoint) => p.reports.length ? 5 : p.area ? 4 : p.status?.inSession ? 3 :
-    p.losses.length || p.depots.length ? 2 : p.status?.alert ? 1 : p.status ? 0 : -1
-  return [...anchors.values()].sort((a, b) => priority(b) - priority(a) || a.key.localeCompare(b.key))
+    p.losses.length || p.depots.length || rank(p) >= 3 ? 2 : p.status?.alert ? 1 : p.status ? 0 : -1
+  return [...anchors.values()].sort((a, b) => priority(b) - priority(a) || rank(b) - rank(a) || a.key.localeCompare(b.key))
 }
 
 export function locateReport(points: SituationPoint[], { kind, id }: StrategicLocation) {
@@ -91,6 +109,7 @@ export function locateReport(points: SituationPoint[], { kind, id }: StrategicLo
   if (kind === 'report') return points.find(p => p.area?.eventId === id || p.reports.some(r => r.eventId === id))
   if (kind === 'store') return points.find(p => p.region?.id === id && (p.stores.length || p.depots.some(warheadReport)))
   if (kind === 'depot') return points.find(p => p.depots.some(r => r.eventId === id))
+  if (kind === 'warehouse') return points.find(p => p.key === id && (p.warehouses.length || p.links.length))
   // Several countries may have lost supplies in one region. Match the owner
   // of the cargo, independently of the current owner of the reporting area.
   let latest: Loss | undefined, target: SituationPoint | undefined
@@ -106,6 +125,7 @@ const offsets = [[0, -29], [0, 29], [0, -43], [0, 43], [45, 0], [-45, 0], [42, -
   [-42, 32], [0, -60], [0, 60], [85, 0], [-85, 0], [85, -33], [-85, -33], [85, 33], [-85, 33]] as const
 export type SituationBadge = Box & {
   entry: SituationPoint; origin: Spot; compact: boolean; leader: boolean; order: number; storage: boolean
+  depot?: LogisticsDepot
 }
 export type LabelCollision = (x: number, y: number, halfWidth: number, halfHeight: number) => boolean
 
@@ -131,14 +151,20 @@ export function positionBadges(points: SituationPoint[], project: (p: [number, n
     const order = i < 0 ? active : i
     const entry = points[order]!
     const storage = zoom >= storageZoom && entry.stores.length > 0
-    if (!storage && storeOnly(entry)) continue
+    const main = entry.warehouses[0]
+    const depot = main && (i < 0 || warehouseVisible(main, zoom)) ? main : undefined
+    const reports = hasReports(entry)
+    const shipment = !storage && !reports && !depot && entry.links.length > 0 && zoom >= storageZoom
+    if (!storage && !reports && !depot && !shipment) continue
     const origin = project(entry.position)
     if (origin.x < 0 || origin.y < 0 || origin.x > width || origin.y > height) continue
-    const compact = zoom < 4 && !!(entry.losses.length || entry.depots.length) && !entry.area && !entry.reports.length
+    const compact = reports ? zoom < 4 && !!(entry.losses.length || entry.depots.length) && !entry.area && !entry.reports.length :
+      zoom < storageZoom
     // At a shared anchor, keep the warhead count beside its own icon so a
     // simultaneous loss in tonnes cannot be read as a warhead count.
-    const simple = storeOnly(entry) || entry.status && !entry.reports.length
-    const size = { width: compact ? 28 : simple ? 61 : storage ? 136 : 78, height: 26 }
+    const simple = entry.status && !entry.reports.length
+    const primary = !reports ? (storage || shipment ? 61 : 0) : compact ? 28 : simple ? 61 : storage ? 136 : 78
+    const size = { width: primary + (depot ? primary ? 24 : compact ? 27 : 84 : 0), height: 26 }
     let place: Box | undefined
     for (const [dx, dy] of offsets) {
       const box = { ...size, x: Math.round(origin.x + dx), y: Math.round(origin.y + dy) }
@@ -153,7 +179,7 @@ export function positionBadges(points: SituationPoint[], project: (p: [number, n
       place = box
       break
     }
-    if (place) badges.push({ ...place, origin, entry, compact, leader: false, order, storage })
+    if (place) badges.push({ ...place, origin, entry, compact, leader: false, order, storage, depot })
     if (badges.length >= 100) break
   }
   for (const badge of badges)

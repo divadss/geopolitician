@@ -230,7 +230,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             {
                 if (episode.WarSince is not { } since || since >= date || episode.PeaceOn != null ||
                     episode.DomesticOpposition != null ||
-                    crises.GetValueOrDefault(episode.Id) is not { ResolvedOn: null } crisis ||
+                    crises.GetValueOrDefault(episode.Id) is not { ResolvedOn: null } crisis || crisis.Response == Disputed ||
                     reports?.Any(r => r.DisputeId == episode.Id && r.WarSince == since) == true ||
                     RandomEventCalendar.Sample(scenario.EventSeed, date, "diplomatic-bulletin", episode.Id) >= .01) continue;
                 var id = $"{date:yyyyMMdd}/strategic_crisis_report/{episode.Id}";
@@ -306,7 +306,15 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
         var positions = old.Countries.ToBuilder();
         foreach (var (id, definition) in _countries)
         {
-            var previous = old.Countries[id] with { ReliefContribution = 0, PolicySpending = 0 };
+            // Loss of custody has a political cost even after safe return. A
+            // monthly decay avoids charging the original shock on every step.
+            var pressure = old.Countries[id].CustodyPressure * .97;
+            var previous = old.Countries[id] with
+            {
+                ReliefContribution = 0,
+                PolicySpending = 0,
+                CustodyPressure = pressure < .001 ? 0 : pressure
+            };
             var government = governments[id];
             if (government.Institutions?.HasState == false)
             {
@@ -325,6 +333,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             var openness = axes?.InternationalOpenness ?? 50;
             var platform = PartyPlatform.ForGovernment(definition, government, date)?.SocialProgress ?? axes?.SocialProgress ?? 50;
             var burden = emergencies.Where(item => item.CountryId == id).Sum(item => item.Burden);
+            burden += previous.CustodyPressure;
             if (report?.Concerns(id) == true) burden += .1;
             var breach = (reports ?? []).Any(r => r.On >= month && r.On < date &&
                 r.Action is { Breach: true } action && action.Actor == id);

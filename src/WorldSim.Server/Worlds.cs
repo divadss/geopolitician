@@ -1251,7 +1251,7 @@ internal static class WorldViews
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
                     item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? PublicConstitution(world), world.Records,
-            Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date) : common.Strategic,
+            Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date, scenario.Security) : common.Strategic,
             SettledMonth: currentMonth > scenario.Start ? currentMonth.AddMonths(-1) : null,
             FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))

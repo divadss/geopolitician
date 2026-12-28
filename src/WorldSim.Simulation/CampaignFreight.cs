@@ -17,6 +17,9 @@ internal static class CampaignFreight
     internal static double People(DefenseState force, DeploymentLogisticsPolicy policy) =>
         force.Deployment == null ? policy.DailyTransportCapacity : Capacity(force) / StandardLoad;
 
+    internal static double FreightLimit(DefenseState force, MovementDay day, double paid) =>
+        Math.Min(paid * StandardLoad, Capacity(force)) * DepotTransport.FreightShare(day, force.CountryId);
+
     private const int CarriedDays = 14;
 
     // Once a long voyage has actually left for an assigned landing, feed
@@ -138,12 +141,12 @@ internal static class CampaignFreight
     }
 
     internal static FieldCargo Receive(MovementDay day, string country, ImmutableArray<FreightShipment>.Builder pending,
-        out double shoreTons)
+        out double shoreTons, double ammunitionRoom = double.PositiveInfinity)
     {
         shoreTons = 0;
         var received = default(FieldCargo);
         if (pending.Count == 0) return received;
-        if (!pending.Any(p => p.Shore != null))
+        if (double.IsPositiveInfinity(ammunitionRoom) && !pending.Any(p => p.Shore != null))
         {
             for (var i = pending.Count - 1; i >= 0; i--)
             {
@@ -165,16 +168,15 @@ internal static class CampaignFreight
                 continue;
             }
             var cargo = batch.Cargo;
-            if (batch.Shore is { } shore)
+            if (cargo.Rounds.Tons > 0)
+                cargo = cargo.WithRounds(DepotFacilities.Fit(cargo.Rounds, ammunitionRoom - received.Ammunition));
+            if (batch.Shore is { } shore && cargo.Tons > 0)
             {
                 var landed = day.UnloadSupplies(country, shore, cargo.Tons);
                 shoreTons += landed;
-                if (landed < cargo.Tons)
-                {
-                    cargo = cargo.Scale(landed / cargo.Tons);
-                    pending.Add(batch with { Cargo = cargo.ShortOf(batch.Cargo) });
-                }
+                if (landed < cargo.Tons) cargo = cargo.Scale(landed / cargo.Tons);
             }
+            if (cargo.Tons < batch.Cargo.Tons) pending.Add(batch with { Cargo = cargo.ShortOf(batch.Cargo) });
             received = received.Plus(cargo);
         }
         return received;
@@ -192,13 +194,21 @@ internal static class CampaignFreight
         // Keep outstanding voyages bound to their original receiving site.
         var next = (target ?? new(destination, 0, 1, 0, null)) with
         {
-            Warehouse = beach with { Stock = beach.Stock.Plus(carried) },
+            Warehouse = beach with
+            {
+                Stock = beach.Stock.Plus(carried),
+                Aboard = beach.Aboard * (beach.Stock.Ammunition / Math.Max(1e-12, beach.Stock.Ammunition + carried.Ammunition))
+            },
             Personnel = (target?.Personnel ?? 0) + people
         };
         var rows = supply.Regions.Replace(source, source with
         {
             Personnel = Math.Max(0, source.Personnel - people),
-            Warehouse = depot with { Stock = carried.ShortOf(depot.Stock) }
+            Warehouse = depot with
+            {
+                Stock = carried.ShortOf(depot.Stock),
+                Aboard = share >= 1 ? 0 : Math.Max(0, depot.Aboard - share) / (1 - share)
+            }
         });
         return supply with { Regions = target == null ? rows.Add(next) : rows.Replace(target, next) };
     }
@@ -223,9 +233,11 @@ internal static class CampaignFreight
 
     internal static Dictionary<string, RegionalWarehouse> Supply(DefenseState force, Dictionary<string, int> demand,
         ILookup<string, ArmyFormation> loads, Dictionary<string, RegionalDeploymentSupply> prior, IEnumerable<FormationFront> fronts,
-        MovementDay day, double paid, Func<string, double> efficiency, out double spent)
+        MovementDay day, double paid, Func<string, double> efficiency, out double spent,
+        ImmutableArray<DepotTransfer>.Builder? transfers = null, double? freightLimit = null)
     {
-        var available = Math.Min(paid * StandardLoad, Capacity(force));
+        var available = freightLimit ?? FreightLimit(force, day, paid);
+        double dispatched = 0;
         var pattern = default(AmmunitionLoad);
         var unassigned = default(AmmunitionLoad);
         if (force.Sustainment is { } book)
@@ -239,7 +251,8 @@ internal static class CampaignFreight
         var regions = new List<string>(demand.Keys);
         foreach (var row in prior.Values)
             if (!demand.ContainsKey(row.RegionId) && row.Warehouse is { } w &&
-                (!w.OnRoute.IsEmpty || w.Stock.Tons > .01 && row.Depot > 0) && day.Domestic(id, row.RegionId))
+                (!w.OnRoute.IsEmpty || w.Stock.Tons > .01 && row.Depot > 0 || w.Stock.Rounds.Tons > 0) &&
+                day.Domestic(id, row.RegionId))
                 regions.Add(row.RegionId);
         regions.Sort(StringComparer.Ordinal);
         var depots = new List<Depot>(regions.Count);
@@ -278,7 +291,7 @@ internal static class CampaignFreight
             var access = day.SupplyCapacity(region);
             var voyage = lifted ? Voyage(troops, people, bridge) : default;
             var closed = day.Blocked(region) || force.Sustainment != null && day.DepotCutOff(id, region) ||
-                front.Condition == null && previous?.WithdrawUntil > day.Date ||
+                (people == 0 || front.Condition == null) && previous?.WithdrawUntil > day.Date ||
                 front.Condition is { Isolation: > 0, Routes: 0 } && voyage.Days == 0;
             var home = !lifted && day.Domestic(id, region) && !day.Contested.Contains(region) && !day.Severed(id).Contains(region);
             var development = previous?.Depot ?? 0;
@@ -296,6 +309,17 @@ internal static class CampaignFreight
             var pipeline = default(FieldCargo);
             foreach (var batch in depot?.OnRoute ?? []) pipeline = pipeline.Plus(batch.Cargo);
             var request = stock.Plus(local).Plus(pipeline).ShortOf(target);
+            if (request.Rounds.Tons > 0 && force.DeploymentSupply is { } supply)
+            {
+                var inbound = supply.Incoming(region);
+                var need = request.Rounds.Minus(inbound);
+                // Cargo still aboard a landing force travels with the formation.
+                // A damaged shore depot can be over capacity. Let it run down
+                // without discarding stock or cancelling paid shipments.
+                if (voyage.Aboard == 0 && previous?.Facility is { } facility)
+                    need = DepotFacilities.Fit(need, facility.CapacityTons - stock.Ammunition - pipeline.Ammunition - inbound.Tons);
+                request = request.WithRounds(need);
+            }
             depots.Add(new(region, stock, consumption, local, request, repairs, !closed, lifted, voyage));
             budget[region] = Math.Min(request.Tons, available * flow * Math.Min(1, .6 * efficiency(region)));
         }
@@ -304,18 +328,37 @@ internal static class CampaignFreight
         foreach (var destination in depots)
         {
             var region = destination.Region;
-            if (budget[region] <= 0) continue;
+            if (budget[region] <= 0 || destination.Voyage.Aboard >= 1) continue;
             foreach (var donor in depots)
             {
                 if (donor.Region == region || !donor.Open || donor.Stock.Tons <= donor.Consumption.Tons ||
                     !day.Connects(id, donor.Region, region)) continue;
-                var surplus = donor.Consumption.Plus(donor.Forwarded).ShortOf(donor.Stock);
+                var land = 1 - donor.Voyage.Aboard;
+                if (land <= 0) continue;
+                var surplus = donor.Consumption.Scale(land).Plus(donor.Forwarded).ShortOf(donor.Stock.Scale(land));
                 var missing = destination.Received.ShortOf(destination.Request);
                 var transfer = missing.Minimum(surplus);
+                if (destination.Voyage.Aboard > 0 && transfer.Rounds.Tons > 0)
+                {
+                    // Carried reserves and follow-up voyages are supplied by
+                    // the lift. Overland donors cover immediate shore needs only.
+                    var needed = destination.Consumption.Rounds.Scale(1 - destination.Voyage.Aboard)
+                        .Minus(destination.Stock.Rounds).Minus(force.DeploymentSupply?.Incoming(region) ?? default);
+                    transfer = transfer.WithRounds(transfer.Rounds.Limit(needed));
+                }
                 if (transfer.Tons <= 0) continue;
                 transfer = transfer.Scale(Math.Min(1, Math.Min(available, budget[region]) / transfer.Tons));
                 donor.Forwarded = donor.Forwarded.Plus(transfer);
-                destination.Received = destination.Received.Plus(transfer);
+                if (transfer.Rounds.Tons > 0 && transfers != null)
+                {
+                    var cargo = transfer.Rounds;
+                    var age = prior[donor.Region].Facility?.AgeDays ?? 0;
+                    transfers.Add(DepotTransport.Dispatch(day, id, donor.Region, region, cargo) with { AgeDays = age });
+                    destination.Request = destination.Request.WithRounds(destination.Request.Rounds.Minus(cargo));
+                    destination.Received = destination.Received.Plus(transfer.WithRounds(default));
+                    dispatched += cargo.Tons;
+                }
+                else destination.Received = destination.Received.Plus(transfer);
                 available -= transfer.Tons;
                 budget[region] -= transfer.Tons;
             }
@@ -336,7 +379,7 @@ internal static class CampaignFreight
         // Draining hands each warehouse an immutable queue and leaves the
         // builder empty for the next depot, including on days with no freight.
         var pending = ImmutableArray.CreateBuilder<FreightShipment>(0);
-        spent = 0;
+        spent = dispatched / StandardLoad;
         foreach (var depot in depots)
         {
             var region = depot.Region;
@@ -354,9 +397,19 @@ internal static class CampaignFreight
                 if (bridge != null) spent -= (bridge.Unshipped - unshipped) / StandardLoad;
             }
             double shoreTons = 0;
-            if (depot.Open && pending.Count > 0) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
-            result[region] = CampaignModel.Consume(depot.Stock, incoming, depot.Local, depot.Consumption,
+            var facility = prior.GetValueOrDefault(region)?.Facility;
+            if (depot.Open && pending.Count > 0)
+            {
+                var room = facility == null || depot.Voyage.Aboard > 0 ? double.PositiveInfinity :
+                    facility.CapacityTons - depot.Stock.Ammunition + depot.Forwarded.Ammunition -
+                    incoming.Ammunition - fromDepot.Ammunition - (force.DeploymentSupply?.Incoming(region).Tons ?? 0);
+                incoming = incoming.Plus(Receive(day, id, pending, out shoreTons, room));
+            }
+            var served = CampaignModel.Consume(depot.Stock, incoming, depot.Local, depot.Consumption,
                 depot.Forwarded, fromDepot, depot.Repairs, pending.DrainToImmutable(), shoreTons);
+            if (depot.Voyage.Aboard > 0 && force.Sustainment != null)
+                served = served with { Aboard = depot.Voyage.Aboard };
+            result[region] = DepotFacilities.InspectIssue(served, facility);
         }
         return result;
     }

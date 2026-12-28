@@ -4,7 +4,8 @@ import type { NuclearDoctrine, StrategicSituation } from './api'
 import { warheadReport, type StrategicLocation } from './strategic-map'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
-import { localRegion } from './observer/place-names'
+import { localRegion, localTerritory } from './observer/place-names'
+import { depotDispatch } from './logistics'
 
 const props = defineProps<{
   doctrine: NuclearDoctrine; countryId: string; strategic?: StrategicSituation | null; regionId?: string
@@ -12,12 +13,15 @@ const props = defineProps<{
 const emit = defineEmits<{ locate: [target: StrategicLocation] }>()
 const count = numberFormat().format
 const inventory = computed(() => props.doctrine.inventory)
+const inTransit = computed(() => props.regionId ? 0 : props.doctrine.inTransit ?? 0)
+const transfers = computed(() => (inventory.value?.transfers ?? []).filter(move =>
+  !props.regionId || props.regionId === move.origin || props.regionId === move.destination))
 const changes = computed(() => {
   const recent = new Map<string, { moved: number; disabled: number; blocked: number }>()
   for (const event of props.strategic?.depotReports ?? []) {
     if (event.owner !== props.countryId || !warheadReport(event)) continue
     const total = recent.get(event.regionId) ?? { moved: 0, disabled: 0, blocked: 0 }
-    total.moved += event.moved
+    if (depotDispatch(event)) total.moved += event.moved
     total.disabled += event.disabled
     total.blocked += event.blocked
     recent.set(event.regionId, total)
@@ -41,7 +45,7 @@ const balance = computed(() => {
 <template>
   <section v-if="inventory && balance" class="warheads" :aria-label="t('Nuclear warheads')">
     <header>
-      <strong>{{ t('Nuclear warheads') }} <b>{{ count(balance.available + balance.sealed) }}</b></strong>
+      <strong>{{ t('Nuclear warheads') }} <b>{{ count(balance.available + balance.sealed + inTransit) }}</b></strong>
       <span v-if="!regionId">{{ t('Opening estimate') }} {{ count(inventory.opening) }}</span>
     </header>
     <div class="stock">
@@ -51,6 +55,20 @@ const balance = computed(() => {
         {{ t(!regionId && inventory.legacyLost ? 'Lost' : 'Destroyed') }}<b>{{ count(balance.destroyed) }}</b>
       </span>
     </div>
+    <details v-if="transfers.length" class="warhead-stores">
+      <summary>{{ t('In transit') }} · {{ count(transfers.reduce((sum, move) => sum + move.count, 0)) }}</summary>
+      <div v-for="move in transfers" :key="move.eventId" class="store">
+        <div class="region">
+          <span>{{ localTerritory(move.origin) }} → {{ localTerritory(move.destination) }}</span>
+          <b>{{ count(move.count) }}</b>
+        </div>
+        <small>
+          {{ t(move.departed) }} · {{ t(move.paused ? 'Awaiting passage' : move.returning ? 'Returning' : move.diverted ? 'Diverted' : 'In transit') }}
+          <template v-if="move.supervised"> · {{ t('International supervision') }}</template>
+        </small>
+      </div>
+    </details>
+    <small v-else-if="inTransit">{{ t('In transit') }} · {{ count(inTransit) }}</small>
     <div v-if="!regionId && (inventory.used || doctrine.retired)" class="changes">
       <span>{{ t('Used') }} <b>{{ count(inventory.used) }}</b></span>
       <span>{{ t('Dismantled') }} <b>{{ count(doctrine.retired) }}</b></span>
@@ -79,11 +97,15 @@ const balance = computed(() => {
           <span v-if="store.sealed" class="secured">{{ t('Secured') }} {{ count(store.sealed) }}</span>
           <span v-if="store.destroyed" class="damaged">{{ t('Destroyed') }} {{ count(store.destroyed) }}</span>
         </div>
-        <small v-if="store.sealed && store.blocked" class="blocked">{{ t('Loss of territorial control') }}</small>
+        <small v-if="store.custody">
+          {{ t(store.custody.status) }} · {{ t(store.custody.since) }}
+          <template v-if="store.custody.controller"> · {{ localTerritory(store.custody.controller) }}</template>
+        </small>
+        <small v-else-if="store.sealed && store.blocked" class="blocked">{{ t('Loss of territorial control') }}</small>
         <small v-if="store.sealed && store.securedOn">
           {{ t('Secured since') }} <time :datetime="store.securedOn">{{ t(store.securedOn) }}</time>
         </small>
-        <small v-if="store.recent">
+        <small v-if="store.recent && (store.recent.moved || store.recent.disabled || store.recent.blocked)">
           {{ t('7 days') }}
           <template v-if="store.recent.moved"> · {{ t('Warheads evacuated') }} {{ count(store.recent.moved) }}</template>
           <template v-if="store.recent.disabled"> · {{ t('Warheads disabled') }} {{ count(store.recent.disabled) }}</template>

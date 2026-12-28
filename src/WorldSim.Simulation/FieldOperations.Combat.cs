@@ -140,9 +140,19 @@ internal sealed partial class FieldOperations
         return (left, right);
     }
 
+    // A missed convoy does not immediately exhaust a formation's carried
+    // rounds. Prolonged rationing and low remaining fire stocks compound it.
+    internal static double AmmunitionStrain(int shortageDays, double fill, double reserve)
+    {
+        var duration = Unit((shortageDays - 1) / 7d);
+        var scarcity = Unit(1 - fill);
+        return duration * (.25 + .75 * scarcity) * (.2 + .8 * Unit(1 - reserve / .65));
+    }
+
     private FieldForce Force(DisputeState war, BattleState battle, ConflictSide flank, FieldForce? old, BattleParticipation[] side,
         IReadOnlyDictionary<string, DefenseState> forces, MovementDay day, SecurityState security, DateOnly date,
-        double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground, int attempts)
+        double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground, int attempts,
+        out double strain)
     {
         var contributions = ImmutableArray.CreateBuilder<(string, int, int, int)>();
         var lots = new List<FieldLot>(old?.Report?.Lots.Length ?? 0);
@@ -159,7 +169,7 @@ internal sealed partial class FieldOperations
         double coordination = 0, airControl = 0, commandLoss = 0, rifleShortage = 0, assistance = 0;
         var shortages = new HeavyRounds();
         var missingRounds = default(AmmunitionLoad);
-        double missingFuel = 0, missingAmmo = 0, missingParts = 0;
+        double missingFuel = 0, missingAmmo = 0, missingParts = 0, rationing = 0;
         double delivery = 0, training = 0, intel = 0, health = 0, distance = 0, resupply = 0;
         int paths = 0, cut = 0, delay = 0, largest = 0;
         string[]? route = null;
@@ -286,7 +296,8 @@ internal sealed partial class FieldOperations
             distance += supply.Km * count;
             var (flow, tired) = domestic ? Readiness(force, battle, day, here) : (supply.Coverage, supply.Fatigue);
             var industrial = force.Stores?.Availability ?? 1;
-            var depot = force.DeploymentSupply?.At(battle.RegionId)?.Warehouse;
+            var district = force.DeploymentSupply?.At(battle.RegionId);
+            var depot = district?.Warehouse;
             var engineers = old?.Report?.Engineers ?? 0;
             var overload = Unit(supply.Congestion) * Unit(count / 30000d) * (1 - .6 * engineers);
             var delivered = Unit(supply.Capacity + support) * flow * industrial * (1 - .22 * overload);
@@ -304,6 +315,9 @@ internal sealed partial class FieldOperations
                     {
                         var ratio = AmmunitionLedger.Shares(depot.Used.Rounds, depot.Demand.Rounds);
                         missingRounds = missingRounds.Add(new AmmunitionLoad(1, 1, 1, 1, 1).Minus(ratio).Scale(deployed));
+                        if (district?.Facility is { ShortageDays: > 1 } facility)
+                            rationing += deployed * AmmunitionStrain(facility.ShortageDays,
+                                depot.Used.Ammunition / depot.Demand.Ammunition, old?.Ammunition ?? 1);
                     }
                     else missingAmmo += Shortage(depot.Used.Ammunition, depot.Demand.Ammunition);
                     missingParts += Shortage(depot.Used.Parts, depot.Demand.Parts);
@@ -382,7 +396,10 @@ internal sealed partial class FieldOperations
             ? Unit((old?.LogisticsDevelopment ?? 0) + .012 * effort * delivery / n)
             : 0;
         var supplyRatio = Unit(delivery / n * (.7 + .3 * weather) * (1 + .24 * development));
-        var isolation = presence && supplyRatio < .2 ? (old?.Isolation ?? 0) + 1 : 0;
+        strain = Unit(rationing / n);
+        var isolation = presence && supplyRatio < .2 + (paths == 0 ? .12 * strain : 0) ? (old?.Isolation ?? 0) + 1 : 0;
+        if (strain > .35 && posture is "Prepared offensive" or "Offensive preparation" or "Push forward")
+            posture = "Resupply";
         var rotated = Unit(units.Sum(g => g.Arrived) / (double)n);
         var experience = Unit((1 - rotated) * (old?.Experience ?? training / n * .5 + veterans / n * .35) + rotated * training / n * .4 +
             intensity * .0018 - .0003);
@@ -413,9 +430,10 @@ internal sealed partial class FieldOperations
         if (presence && isolation == 0 && old?.Fatigue > .45 && supplyRatio > .5)
             rotated = Math.Max(rotated, Math.Min(.18, reserve * effort * supplyRatio));
         var rest = old is { Rest: > 0 } ? old.Rest - 1 : old?.Fatigue >= .85 && isolation == 0 ? 4 : 0;
-        var fatigue = Unit((old?.Fatigue ?? 0) * (1 - rotated) + (rest > 0 ? -.11 :
+        var fatigue = Unit((old?.Fatigue ?? 0) * (1 - rotated) + strain * (.006 + .006 * intensity) + (rest > 0 ? -.11 :
             .014 * intensity + .009 * (1 - supplyRatio) - .009 * reserve - .003 * supplyRatio));
-        var stress = Unit(.06 * suppressed / n + .97 * (old?.Stress ?? 0) + .022 * fatigue + .012 * Math.Min(1, isolation / 10d));
+        var stress = Unit(.06 * suppressed / n + .97 * (old?.Stress ?? 0) + .022 * fatigue +
+            .012 * Math.Min(1, isolation / 10d) + .013 * strain);
         var mutiny = presence && stress > .78 && isolation >= 7 && (old?.Ammunition ?? 1) < .3 &&
             Draw(battle.Id, date, "refusal-" + flank) < .04 * (1 - experience);
         if (mutiny) engaged /= 3;
@@ -696,7 +714,7 @@ internal sealed partial class FieldOperations
         var counterPush = counter && WarEffort.Offensive(defending, battle.ActiveDays, false);
         if (counterPush) intensity = Math.Max(intensity, .55 + .3 * defending!.Delivery);
         var batteries = DefensiveFire(war, battle, date, security.StrategicHistory ?? []);
-        FieldForce Build(ConflictSide side)
+        FieldForce Build(ConflictSide side, out double strain)
         {
             var members = participants.Where(p => p.Side == side).ToArray();
             var left = side == ConflictSide.A;
@@ -707,10 +725,10 @@ internal sealed partial class FieldOperations
             if (left == homeA && counter && !cutOff)
                 posture = counterPush ? "Prepared offensive" : "Offensive preparation";
             return Force(war, battle, side, prior?.Side(side), members, forces, day, security, date, width, intensity,
-                weather, domestic, coast, posture, ground, left ? batteries.Left : batteries.Right);
+                weather, domestic, coast, posture, ground, left ? batteries.Left : batteries.Right, out strain);
         }
-        var a = Build(ConflictSide.A);
-        var b = Build(ConflictSide.B);
+        var a = Build(ConflictSide.A, out var strainA);
+        var b = Build(ConflictSide.B, out var strainB);
         (a, b) = Coordinate(a, b);
         // A small contingent can be entirely in support or still forming.
         // Its orders remain in force, but it cannot contest the line yet.
@@ -744,7 +762,8 @@ internal sealed partial class FieldOperations
         var offensive = homeA ? b : a;
         var initiative = (homeA ? -1 : 1) * Math.Max(0, 1 - battle.ActiveDays / 28d) *
             (5 + 6 * offensive.Recon + 5 * offensive.Fuel) * Unit(offensive.Engaged / (width * 24));
-        if (push) initiative += (homeA ? -1 : 1) * (4 + 8 * offensive.Recon) * offensive.Ammunition;
+        if (push && offensive.Posture != "Resupply")
+            initiative += (homeA ? -1 : 1) * (4 + 8 * offensive.Recon) * offensive.Ammunition;
         if (campaign) initiative += 6 * (a.Air - b.Air);
         if (opposed)
             initiative += CampaignCommand.Feint(forces.GetValueOrDefault(localA)?.Command, war, battle, a, b, date) * (1 - b.Recon) -
@@ -757,6 +776,7 @@ internal sealed partial class FieldOperations
         var calc = basic with
         {
             Equipment = LocalComparison(a, b, basic),
+            Morale = basic.Morale + 3 * (strainB - strainA),
             Participation = 52 * (powerA - powerB) / Math.Max(1, powerA + powerB),
             FieldAdjustment = Effect(a, b) - Effect(b, a) + JointEffect(a, b, urban) - JointEffect(b, a, urban) + defence + initiative + relief +
                 DoctrineEffect(a, rough, urban, homeA) - DoctrineEffect(b, rough, urban, !homeA)
@@ -917,6 +937,7 @@ internal sealed partial class FieldOperations
             // An uncovered sector can be occupied at the pace of the wider
             // operation. Only opposing troops here generate hours of combat.
             var pace = opposed ? (limited || !both ? intensity : sectorIntensity) * (broken ? 1.8 : 1) : 1.4;
+            if (opposed) pace *= 1 - .35 * (pressure > 0 ? strainA : strainB);
             if (homeA ? pressure < 0 : pressure > 0) pace *= 1 - protection * (opposed ? .24 : 1);
             if (war.Initiator != null && !domestic)
             {

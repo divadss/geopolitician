@@ -126,6 +126,7 @@ const showFrontUnits = ref(true)
 const showFrontControl = ref(true)
 const showStrategic = ref(false)
 const showAmmunition = ref(false)
+const showLogistics = ref(false)
 const impactRows = computed(() => world.value?.impacts)
 const reports = computed(() => showStrategic.value ? world.value?.strategic?.reports : undefined)
 const impactStars = computed(() => {
@@ -240,7 +241,7 @@ const siteReturn = ref<{ site: string; label: string; territory: string; name: s
 const resetMapSettings = mapSettings(scenario, {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
   showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showStrategic, showAmmunition, showInfrastructure,
-  showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration,
+  showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration, showLogistics,
 })
 const visibleCivic = ref(0)
 const stationKinds = [showStations, showMilitaryPorts, showMilitaryAirfields]
@@ -969,6 +970,7 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
   showBattles.value = showMilitary.value
   showStrategic.value = preset === 'all'
   showAmmunition.value = showMilitary.value
+  showLogistics.value = showMilitary.value
   showStations.value = showMilitary.value
   showMilitaryPorts.value = showMilitary.value
   showMilitaryAirfields.value = showMilitary.value
@@ -1045,6 +1047,7 @@ function chooseFront(event: Event) {
 function locateStrategic(target: StrategicLocation) {
   exitFrontReview()
   if (target.kind === 'loss' || target.kind === 'depot') showAmmunition.value = true
+  else if (target.kind === 'warehouse') showLogistics.value = true
   else showStrategic.value = true
   closeLayers()
   mapOptions.value = false
@@ -1515,6 +1518,7 @@ onUnmounted(() => {
             :show-front-units="showFrontUnits" :show-front-control="showFrontControl" :front-source="frontSource"
             :front-frame="frontFrame" :strategic="frontReview ? null : world?.strategic"
             :show-strategic="showStrategic && !frontReview" :show-ammunition="showAmmunition && !frontReview"
+            :show-logistics="showLogistics && !frontReview"
             :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
             :show-stations="showStations && !frontReview" :show-military="showMilitary && !frontReview" :show-military-ports="showMilitaryPorts && !frontReview"
             :show-military-airfields="showMilitaryAirfields && !frontReview" :show-sea-regions="showSeaRegions"
@@ -1525,7 +1529,7 @@ onUnmounted(() => {
             :opposition-regions="administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
             :nuclear-reserves="showMilitary && !frontReview ? reservesOnMap : emptyLayer"
-            @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false"
+            @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="(id, name, click) => select(id, name, false, click)" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
@@ -1628,6 +1632,10 @@ onUnmounted(() => {
                     </p>
                     <label><input v-model="showAmmunition" type="checkbox"> {{ t('Ammunition losses and transfers') }} · {{ t('7 days') }}</label>
                     <p v-if="showAmmunition && !hasAmmunitionReports(world?.strategic)" class="map-layer-hint">{{ t('No ammunition reports in the last seven days.') }}</p>
+                    <label><input v-model="showLogistics" type="checkbox"> {{ t('Military logistics') }}</label>
+                    <p v-if="showLogistics" class="map-layer-hint">
+                      {{ t(world?.strategic?.logistics ? 'Zoom in for field depots and shipments in transit.' : 'No depot data for this date.') }}
+                    </p>
                   </template>
                   <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles
                     <span class="event-key"><img :src="eventImage('battle')" alt=""></span>

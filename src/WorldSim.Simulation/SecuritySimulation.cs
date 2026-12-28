@@ -77,7 +77,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     {
         if (_nuclear == null || !scenario.GlobalCalibration || state.NuclearAffairs is not { } affairs) return state;
         var current = _nuclear.ReviewPolicies(affairs, state, date, countries, events, changeOnly: true);
-        return ReferenceEquals(current, affairs) ? state : state with { NuclearAffairs = current };
+        if (!ReferenceEquals(current, affairs)) state = state with { NuclearAffairs = current };
+        return _nuclear.ReviewWarheadControl(state, countries.ToDictionary(c => c.Id, StringComparer.Ordinal),
+            date, events, changeOnly: true);
     }
 
     public SecurityState Open(ImmutableArray<CountryState> countries)
@@ -908,7 +910,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 if (requestWorkers > 1)
                     Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = requestWorkers }, Prepare);
                 else for (int i = 0; i < jobs.Length; i++) Prepare(i);
-                traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+                traffic = new(scenario, planned, governments, date, civil, regionalLosses)
+                { EvacuationDemand = DepotTransport.CivilDemand(scenario, planned, date) };
                 _field?.ConcentrateSupport(requests, row =>
                 {
                     var (plan, item) = jobs[row];
@@ -1122,11 +1125,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
             var threats = DepotSecurity.Assess(scenario, current, date, traffic);
-            var depotReports = threats.IsEmpty ? null : ImmutableArray.CreateBuilder<DepotReport>();
+            var depotReports = ImmutableArray.CreateBuilder<DepotReport>();
             if (_nuclear != null)
             {
-                if (depotReports != null) current = _nuclear.EvacuateStores(current, threats, date, depotReports);
+                current = _nuclear.EvacuateStores(current, threats, date, depotReports, traffic);
                 current = _nuclear.SecureStores(current, date, events);
+                current = _nuclear.ReviewWarheadControl(current, governments, date, events, traffic);
             }
             detail.Next("control");
             if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
@@ -1175,7 +1179,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             detail.Next("evolution");
             if (scenario.Id == "world-2000") current = WarProduction.Close(scenario, current, date, events, governments);
             // Close today's combat issues and air losses before dividing the remaining stock.
-            if (depotReports != null) current = AmmunitionLedger.EvacuateStores(scenario, current, threats, date, depotReports);
+            current = AmmunitionLedger.Retire(scenario, current, date, depotReports);
+            current = AmmunitionLedger.EvacuateStores(scenario, current, threats, date, depotReports, traffic);
+            current = AmmunitionLedger.Inspect(scenario, current, date, depotReports);
+            current = DepotTransport.Advance(scenario, current, traffic, date, depotReports);
             current = DepotSecurity.Record(current, date, depotReports, events);
             detail.Next("production");
             if (_stations != null) current = _stations.Reconcile(current, date);

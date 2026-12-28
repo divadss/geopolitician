@@ -11,7 +11,16 @@ public sealed partial class WorldIntegrationTests
     // and a sealed batch. Only the regional identifiers depend on the scenario.
     private static SecurityState WarheadDepots(string owner)
     {
-        var state = NuclearWar(owner, "PAK") with { Occupations = [], Administration = [], ContestedControl = [] };
+        var wartime = NuclearWar(owner, "PAK");
+        var state = wartime with
+        {
+            Occupations = [],
+            Administration = [],
+            ContestedControl = [],
+            CivilConflicts = [],
+            BufferRegions = [],
+            Defense = [.. wartime.Defense.Select(f => f.CountryId == owner ? f with { Governance = null } : f)]
+        };
         var affairs = state.NuclearAffairs!;
         var position = affairs.Countries[owner];
         var policy = position.Doctrine!;
@@ -46,17 +55,45 @@ public sealed partial class WorldIntegrationTests
             [stores[0].RegionId, stores[1].RegionId]);
         var moved = model.EvacuateStores(state, [threat], date, reports);
         var report = Assert.Single(reports);
+        Assert.Equal("Evacuation", report.Stage);
         Assert.Equal((stores[1].RegionId, 2, 0, 0), (report.Destination, report.Moved, report.Disabled, report.Blocked));
         var next = moved.NuclearAffairs!.Countries[owner].Doctrine!;
         Assert.True(next.Inventory!.Balances(next));
-        Assert.Equal((policy.Available, policy.Sealed, policy.Lost), (next.Available, next.Sealed, next.Lost));
+        Assert.Equal((policy.Available - 2, policy.Sealed, policy.Lost, 2), (next.Available, next.Sealed, next.Lost, next.InTransit));
         Assert.Equal(stores[0] with { Available = 4 }, next.Inventory.Stores[0]);
-        Assert.Equal(stores[1] with { Available = 4 }, next.Inventory.Stores[1]);
+        Assert.Equal(stores[1], next.Inventory.Stores[1]);
+        Assert.Same(moved, model.EvacuateStores(moved, [threat], date, reports));
+        Assert.Throws<InvalidOperationException>(() => NuclearDiplomacy.Withdraw(next, next.Available + 1, date));
+        Assert.Throws<InvalidOperationException>(() => NuclearDiplomacy.Withdraw(next, next.Reserve, date, dismantle: true));
         Assert.Equal(report.EventId, Assert.Single(moved.NuclearAffairs.Minutes!.Value).EventId);
         Assert.Same(state, model.EvacuateStores(state, [threat with { Readiness = 0 }], date, reports));
         var cutOff = new DepotThreat(owner, stores[0].RegionId, "PAK", "survival", false, .9, 1, []);
         Assert.Same(state, model.EvacuateStores(state, [cutOff], date, reports));
         Assert.Single(reports);
+        var resumed = moved with
+        {
+            NuclearAffairs = JsonSerializer.Deserialize<NuclearAffairs>(JsonSerializer.Serialize(moved.NuclearAffairs))
+        };
+        var trip = Assert.Single(next.Inventory.Transfers!.Value);
+        Assert.True(trip.DurationDays >= 2);
+        for (var i = 1; i <= trip.DurationDays; i++)
+        {
+            var today = date.AddDays(i);
+            resumed = model.EvacuateStores(resumed, [], today, reports);
+            Assert.Same(resumed, model.EvacuateStores(resumed, [], today, reports));
+            var current = resumed.NuclearAffairs!.Countries[owner].Doctrine!;
+            Assert.True(current.Inventory!.Balances(current));
+            Assert.Equal(next.Available, current.Available);
+            Assert.Equal(i == trip.DurationDays ? 0 : 2, current.InTransit);
+        }
+        Assert.Equal("Delivered", reports[1].Stage);
+        var arrived = resumed.NuclearAffairs!.Countries[owner].Doctrine!;
+        Assert.Equal(2, arrived.Inventory!.Stores[1].Sealed);
+        Assert.Equal(2, NuclearDiplomacy.ReleaseChecked(arrived, date.AddDays(trip.DurationDays + 89))
+            .Inventory!.Stores[1].Sealed);
+        var released = NuclearDiplomacy.ReleaseChecked(arrived, date.AddDays(trip.DurationDays + 90));
+        Assert.Equal(4, released.Inventory!.Stores[1].Available);
+        Assert.True(released.Inventory.Balances(released));
     }
 
     [Fact]
@@ -89,7 +126,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(stores[3].RegionId, Assert.Single(reports).Destination);
         var next = moved.NuclearAffairs!.Countries["IND"].Doctrine!;
         Assert.True(next.Inventory!.Balances(next));
-        Assert.Equal(1, next.Inventory.Stores[3].Available);
+        Assert.Equal(0, next.Inventory.Stores[3].Available);
+        Assert.Equal(1, next.InTransit);
         Assert.True(next.Inventory.Stores[2].Blocked);
     }
 
@@ -112,6 +150,7 @@ public sealed partial class WorldIntegrationTests
         var fall = warning with { Overrun = true, Pressure = 1, Readiness = readiness };
         var occupied = model.EvacuateStores(state, [fall], day, reports);
         Assert.Equal(2, reports.Count);
+        Assert.Equal("Overrun", reports[1].Stage);
         Assert.Equal((0, disabled, 6 - disabled), (reports[1].Moved, reports[1].Disabled, reports[1].Blocked));
         Assert.Same(state.NuclearAffairs!.Countries["PAK"], occupied.NuclearAffairs!.Countries["PAK"]);
         Assert.Equal(state.NuclearAffairs.Emergencies, occupied.NuclearAffairs.Emergencies);
@@ -126,11 +165,13 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal((0, 6 - disabled, 1 + disabled), (depot.Available, depot.Sealed, depot.Destroyed));
         Assert.Equal(stores[0].LastHit, depot.LastHit);
         Assert.Equal(1, depot.LastDestroyed);
-        Assert.Equal(4, policy.Inventory.Stores[1].Available);
+        Assert.Equal(2, policy.Inventory.Stores[1].Available);
+        Assert.Equal(2, policy.InTransit);
         Assert.Same(policy, NuclearDiplomacy.ReleaseChecked(policy, day.AddYears(1)));
         var returned = model.SecureStores(occupied with { NuclearAffairs = saved, Occupations = [] }, day.AddDays(1), null);
         var restored = NuclearDiplomacy.ReleaseChecked(returned.NuclearAffairs!.Countries["IND"].Doctrine!, day.AddDays(91));
-        Assert.Equal(11 - disabled, restored.Available);
+        Assert.Equal(9 - disabled, restored.Available);
+        Assert.Equal(11 - disabled, restored.Reserve);
         Assert.True(restored.Inventory!.Balances(restored));
     }
 }

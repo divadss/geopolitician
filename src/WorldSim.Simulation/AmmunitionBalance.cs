@@ -29,10 +29,13 @@ public sealed record AmmunitionBalance(DateOnly On, AmmunitionLoad Stock, Ammuni
         var stocked = default(AmmunitionLoad);
         var transit = default(AmmunitionLoad);
         var supply = AmmunitionLedger.Restore(force.DeploymentSupply, stock);
+        foreach (var transfer in supply?.Transfers ?? [])
+            if (transfer.Departed <= on) transit = transit.Add(transfer.Rounds);
         foreach (var row in supply?.Regions ?? [])
         {
             if (row.Warehouse is not { } depot) continue;
-            stocked = stocked.Add(depot.Stock.Rounds);
+            stocked = stocked.Add(depot.OnLand);
+            transit = transit.Add(depot.Embarked);
             foreach (var shipment in depot.OnRoute) transit = transit.Add(shipment.Cargo.Rounds);
         }
         var production = CampaignCapacityModel.Reconcile(book.Capacity?.Produced ?? default, plan, book.Production.Shells);

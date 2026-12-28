@@ -1746,14 +1746,18 @@ export interface WarheadStore {
   regionId: string | null; available: number; sealed: number; destroyed: number
   lastHit?: string | null; lastDestroyed?: number; lastSealed?: number
   blocked?: boolean; securedOn?: string | null
+  custody?: { controller: string | null; since: string; reviewedOn: string; status: string } | null
 }
 
 export interface WarheadInventory {
   opening: number; used: number; migrated: boolean; legacyLost?: number; legacyUsed?: number
   stores: (WarheadStore & { region: string | null })[]
+  transfers?: { eventId: string; departed: string; origin: string; destination: string; count: number
+    updated: string; paused: boolean; supervised: boolean; diverted: boolean; returning: boolean }[]
 }
 
 export interface NuclearDoctrine {
+  inTransit?: number
   reviewStarted: string | null
   regimeChangedOn: string | null
   statement?: { on: string; decision: string } | null
@@ -1770,16 +1774,32 @@ export interface NuclearAction {
 export interface DepotReport {
   eventId: string; on: string; owner: string; regionId: string; enemy: string; destination?: string | null
   moved: number; disabled: number; blocked: number
-  evacuated: AmmunitionLoad; destroyed: AmmunitionLoad; captured: AmmunitionLoad; abandoned: AmmunitionLoad
+  evacuated?: AmmunitionLoad; destroyed?: AmmunitionLoad; captured?: AmmunitionLoad; abandoned?: AmmunitionLoad
+  stage?: 'Evacuation' | 'Overrun' | 'Delivered' | 'Diverted' | 'Returned' | 'Released' | 'Recovered' | 'Expired' | 'Supply' | 'Supplied' | 'Waiting' | null
+  pending?: AmmunitionLoad; recovered?: AmmunitionLoad
+}
+
+export interface LogisticsDepot {
+  owner: string; regionId: string; role: 'National' | 'Regional' | 'Field'
+  status: 'Operational' | 'Shortage' | 'Threatened' | 'Evacuating' | 'CutOff' | 'Occupied' | 'Ruined'
+  stock: AmmunitionLoad; capacity: number; condition: number; coverage: number; shortageDays: number
+  incoming: number; pending: number; abandoned: number; building: boolean; carried?: number
+}
+
+export interface LogisticsTransfer {
+  id: string; owner: string; from: string; to: string; departed: string; progress: number
+  rounds: AmmunitionLoad; warheads: number; kind: 'Supply' | 'Evacuation'
+  status: 'Moving' | 'Waiting' | 'Diverted' | 'Returning'
 }
 
 export interface StrategicSituation {
   countries: { countryId: string; alert: number; pledged: boolean; inSession: boolean; available: boolean
-    warheads?: number; accessible?: number; destroyed?: number
+    warheads?: number; accessible?: number; destroyed?: number; inTransit?: number
     credibility: number | null; reviewStarted: string | null; breachOn: string | null
     regimeChangedOn?: string | null; statement?: NuclearDoctrine['statement'] }[]
   stores?: (WarheadStore & { countryId: string; regionId: string })[]
   depotReports?: DepotReport[]
+  logistics?: { depots: LogisticsDepot[]; transfers: LogisticsTransfer[] } | null
   reports: { eventId: string; on: string; actor: string; other: string; regionId: string | null
     intercepted: boolean; action: NuclearAction | null }[]
   areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number }[]

@@ -511,6 +511,12 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        // The map exposes progress as observed today. Keep internal travel
+        // schedules out of the profile while counting their reserved stock.
+        var ammunition = national ? WorldSim.Simulation.AmmunitionBalance.Read(rules, defense, run.World.Date,
+            scenario.GlobalCalibration) : null;
+        if (defense?.DeploymentSupply is { Transfers: not null } supply)
+            defense = defense with { DeploymentSupply = supply with { Transfers = null } };
         if (defense is { PendingBudget: not null } or { BudgetAuthority: not null })
             defense = defense with
             {
@@ -636,6 +642,7 @@ internal static class SecurityViews
                             policy.Reserve,
                             policy.Available,
                             policy.Sealed,
+                            policy.InTransit,
                             policy.Lost,
                             policy.Retired,
                             Inventory = policy.Inventory is { } warheads ? new
@@ -645,6 +652,20 @@ internal static class SecurityViews
                                 warheads.Migrated,
                                 warheads.LegacyLost,
                                 warheads.LegacyUsed,
+                                Transfers = (warheads.Transfers ?? []).Where(t => t.Updated <= run.World.Date)
+                                    .Select(t => new
+                                    {
+                                        t.EventId,
+                                        t.Departed,
+                                        t.Origin,
+                                        t.Destination,
+                                        t.Count,
+                                        t.Updated,
+                                        t.Paused,
+                                        t.Supervised,
+                                        t.Diverted,
+                                        t.Returning
+                                    }),
                                 Stores = warheads.Stores.Where(s => s.Available + s.Sealed + s.Destroyed > 0)
                                 .Select(s => new
                                 {
@@ -657,7 +678,8 @@ internal static class SecurityViews
                                     s.LastDestroyed,
                                     s.LastSealed,
                                     s.SecuredOn,
-                                    s.Blocked
+                                    s.Blocked,
+                                    Custody = s.Custody?.ReviewedOn <= run.World.Date ? s.Custody : null
                                 })
                             } : null,
                             policy.InspectionMonths,
@@ -731,8 +753,7 @@ internal static class SecurityViews
                             AwaitingCare = security.CivilianCasualties?.FirstOrDefault(row => row.RegionId == item.RegionId)?.AwaitingCare ?? 0
                         })
                 } : null,
-            Ammunition = national ? WorldSim.Simulation.AmmunitionBalance.Read(rules, defense, run.World.Date,
-                scenario.GlobalCalibration) : null,
+            Ammunition = ammunition,
             Defense = defense?.Composition is { } units ? defense with
             {
                 Composition = units with
