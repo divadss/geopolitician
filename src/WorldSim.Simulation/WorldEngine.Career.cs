@@ -104,8 +104,12 @@ public sealed partial class WorldEngine
             if (leader.Status == "opposition" && ousted)
                 leader = leader with
                 {
-                    Status = "exile", Since = date, Host = status?.Host ?? Sanctuary(player, world),
-                    Mandate = leader.Mandate + 1, Campaigning = false, Cause = "displaced"
+                    Status = "exile",
+                    Since = date,
+                    Host = status?.Host ?? Sanctuary(player, world),
+                    Mandate = leader.Mandate + 1,
+                    Campaigning = false,
+                    Cause = "displaced"
                 };
             if (monthly)
             {
