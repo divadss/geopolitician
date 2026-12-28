@@ -552,7 +552,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(fees.Sum(x => x.InwardUsd), fees.Sum(x => x.OutwardUsd), 8);
         var paid = world.Countries.Sum(c => c.Budget!.FleetPaymentsUsd);
         var received = 0d;
-        foreach (var id in new[] { "KIR", "TUV" })
+        foreach (var id in new[] { "KIR", "MRT", "TUV" })
         {
             var c = world.Countries[index[id]];
             var monthly = c.PublicAccounts!.Months.Single();

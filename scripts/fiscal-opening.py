@@ -403,7 +403,8 @@ def extract(folder):
         minerals = values.get('minerals', 0)
         if minerals:
             record(code, 2000, 'orePct', 100*minerals/revenue)
-        for field, amount in dict(budgetInsurance=0, budgetGrants=100*values['grants']/revenue,
+        for field, amount in dict(budgetInsurance=100*values.get('insurance', 0)/revenue,
+                                  budgetGrants=100*values['grants']/revenue,
                                   budgetOther=100*(values['nontax'] + minerals)/revenue).items():
             record(code, 2000, field, str(amount))
         for source, field in (('interest','interestPct'), ('wages','payPct')):
@@ -540,7 +541,7 @@ def central_statements():
             if code in rows or code in DIRECT or record.pop('currency') != CURRENCIES[code]['historicalCode']:
                 raise ValueError(f'Invalid fiscal statement for {code}')
             v = {field: float(value) for field, value in record.items() if value != '-'}
-            total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits'))
+            total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits','insurance'))
             total += v.get('minerals', 0) + v.get('property', 0)
             if min(v.values()) < 0 or total > v['revenue']+.01:
                 raise ValueError(f'Inconsistent revenue in {code}')

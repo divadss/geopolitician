@@ -129,7 +129,7 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(31.7, self.plans['FSM']['localRoom'] * 10000 / m.local('FSM',100,0)[2], places=4)
 
     def test_concessions_use_recurring_receipts_and_keep_grants_separate(self):
-        for key, amount in [('KIR',31.2), ('MDV',426.5), ('TUV',9.480076)]:
+        for key, amount in [('KIR',31.2), ('MDV',426.5), ('MRT',11455.114093), ('TUV',9.480076)]:
             p = self.plans[key]
             self.assertLessEqual(p['concession']['share'], p['income']['nonTax'])
             self.assertAlmostEqual(amount / m.STATEMENTS[key]['revenue'], p['concession']['share'])
@@ -140,6 +140,17 @@ class OpeningFinance(unittest.TestCase):
         self.assertEqual(0, self.plans['TUV']['capital'])
         self.assertFalse(self.plans['MDV']['concession']['fleets'])
         self.assertEqual(3, len(self.plans['TUV']['concession']['fleets']))
+
+    def test_federal_contributions_are_included_once_and_not_imputed_to_ordinary_taxes(self):
+        plan = self.plans['BRA']
+        self.assertAlmostEqual(plan['income']['insurance'], 55717 / 236516, places=7)
+        self.assertAlmostEqual(plan['income']['nonTax'], 19864 / 236516, places=7)
+        self.assertAlmostEqual(plan['interest'], 45447 / (214904 + 477 + 45447), places=6)
+        self.assertEqual(self.plans['MWI']['income']['insurance'], 0)
+        self.assertEqual(self.plans['MWI']['firstMonth'], 7)
+        self.assertAlmostEqual(self.plans['MWI']['income']['grants'], 6296 / 22104, places=7)
+        self.assertEqual(self.plans['MRT']['income']['grants'], 0)
+        self.assertLess(self.plans['MRT']['concession']['share'], 16400 / 57900)
 
     def test_only_approved_budget_partnerships_are_active_at_opening(self):
         agreements = {key: p['compact'] for key, p in self.plans.items() if 'compact' in p}
