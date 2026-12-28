@@ -33,7 +33,12 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PartitionReport? Partition { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MonetaryTransition? Monetary { get; init; }
 }
+
+public sealed record MonetaryTransition(string Code, string Stage, DateOnly Reviewed, double BackingUsd = 0,
+    double RequiredUsd = 0, int Settlements = 0, string? Partner = null);
 
 public sealed record FoundingMandateTerms(double Support, double Turnout, string? Partner, double Split,
     double Compensation, int Volunteers, int Risk, bool Relocate, bool Isolated, string Port);

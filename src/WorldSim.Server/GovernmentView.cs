@@ -25,6 +25,7 @@ internal static class GovernmentView
             player.Route,
             player.Charter,
             player.Partition,
+            player.Monetary,
             player.Paid,
             player.Late,
             FoundingForm = player.Form,

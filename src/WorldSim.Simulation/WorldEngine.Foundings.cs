@@ -16,6 +16,7 @@ public sealed partial class WorldEngine
                 var current = For(world);
                 world = current.SettleCompensation(world, state);
                 world = current.ReviewRelations(world, world.PlayerStates!.Find(state.Id)!);
+                world = current.ReviewMoney(world, world.PlayerStates!.Find(state.Id)!);
             }
             if (state.Status != "Preparing") continue;
             if (world.Date >= state.Effective)
@@ -105,6 +106,7 @@ public sealed partial class WorldEngine
             separation = separation with { Terms = terms with { TransitPartner = state.Parent } };
         else if (!route.Consensual && terms.TransitPartner == state.Parent)
             separation = separation with { Terms = terms with { TransitPartner = null } };
+        separation = separation with { Terms = separation.Terms! with { ExternalMoney = true } };
         var status = new PoliticalStatus(state.Id, state.Name, separation.Flag, "Independent", date,
             route.Consensual ? null : parent.Id, route.Id == "guarantee" ? state.Terms.Partner : null,
             route.Consensual ? [parent.Id] : [], Predecessor: parent.Id);
@@ -144,7 +146,19 @@ public sealed partial class WorldEngine
             volunteers, security.Stations?.Sites.Count(s => s.Country == child.Id) ?? 0, world.Regions[ri].FoodStock,
             world.Regions[ri].EnergyStock, terms.GridCapacity, separation.Terms!.TransitPartner, seat,
             firstPayment, state.Terms.Compensation - firstPayment);
-        var settled = state with { Status = "Founded", Partition = ledger, Milestone = 2, PreviousEvent = id };
+        var settled = state with
+        {
+            Status = "Founded",
+            Partition = ledger,
+            Milestone = 2,
+            PreviousEvent = id,
+            Monetary = new(ledger.Currency, state.Charter.Money switch
+            {
+                "own" => "organizing",
+                "union" => "negotiating",
+                _ => "external"
+            }, date)
+        };
         var notice = new WorldEvent(id, "state_founded", date, child.Id, state.Region, state.Name + " · Vyhlášení nezávislosti",
             route.Proclamation, state.PreviousEvent, PartnerCountryId: parent.Id);
         var ballots = order.Ballots;

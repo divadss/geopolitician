@@ -21,6 +21,7 @@ const requested = ref('')
 const partner = ref('')
 const office = computed(() => props.cabinet.office)
 const current = computed(() => props.cabinet.today)
+const currency = computed(() => props.cabinet.state.monetary?.code ?? props.cabinet.state.partition.currency)
 const leader = computed(() => office.value.leader)
 const people = computed(() => props.cabinet.people)
 const budget = computed(() => props.cabinet.finances)
@@ -106,7 +107,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <time :datetime="m.review">{{ dated(m.review) }}</time>
             </div>
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
-              {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + cabinet.state.partition.currency : 'No direct cost' }}</small>
+              {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
             <template v-if="m.stage === 'request' && active">
               <p>{{ defaultAction(cabinet, m) }}</p>
               <small v-if="procedure(cabinet,m)?.obstacle">{{ explain(procedure(cabinet,m)?.obstacle) }}</small>
@@ -133,7 +134,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <h3>Since your last review</h3>
             <button type="button" :disabled="busy || current.on === office.checkpoint.on" @click="emit('submit', { action: 'acknowledge' })">Mark as reviewed</button>
           </div>
-          <small>Cash and debt in millions of {{ cabinet.state.partition.currency }}</small>
+          <small>Cash and debt in millions of {{ currency }}</small>
           <table>
             <thead><tr><th>Indicator</th><th>{{ dated(office.checkpoint.on) }}</th><th>{{ dated(current.on) }}</th><th>Change</th></tr></thead>
             <tbody><tr v-for="[key, title] in numbers" :key="key">
@@ -216,7 +217,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <h4>Budget limits</h4>
             <button v-if="active" type="button" class="state-text" @click="decide('delegation')">Edit instructions</button>
           </div>
-          <small>{{ 'Amounts in millions' }} · {{ cabinet.state.partition.currency }}</small>
+          <small>{{ 'Amounts in millions' }} · {{ currency }}</small>
           <dl class="state-facts">
             <div><dt>Spending priority</dt><dd>{{ chapter(policy.priority) }}</dd></div>
             <div><dt>Minimum cash reserve</dt><dd>{{ decimal(held) }} · {{ policy.reserve }} %</dd></div>
@@ -245,7 +246,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           <template v-else>
             <div class="state-meters">
               <span>Staff<b>{{ amount(office.intelligenceStaff) }}</b></span>
-              <span>Monthly allocation<b>{{ decimal(office.intelligenceSpending) }} {{ 'million' }} {{ cabinet.state.partition.currency }}</b></span>
+              <span>Monthly allocation<b>{{ decimal(office.intelligenceSpending) }} {{ 'million' }} {{ currency }}</b></span>
               <span>Capability<b>{{ intel?.quality ?? '—' }}</b></span>
               <span>Last reviewed<b>{{ dated(intel?.reviewedOn) }}</b></span>
             </div>
@@ -284,7 +285,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             </small>
             <p>{{ 'Fulfilled' }} {{ a.kept }} · {{ 'Missed' }} {{ a.broken }} · {{ 'Crises' }} {{ a.crises }}</p>
             <p v-if="a.closing">{{ 'Approval' }} {{ decimal(a.opening.approval) }} → {{ decimal(a.closing.approval) }} %
-              · {{ 'Public debt' }} {{ change(a.closing.debt - a.opening.debt) }} {{ 'million' }} {{ cabinet.state.partition.currency }}</p>
+              · {{ 'Public debt' }} {{ change(a.closing.debt - a.opening.debt) }} {{ 'million' }} {{ currency }}</p>
           </article>
           <h4>Recent decisions</h4>
           <p v-if="!notes.length">No decisions recorded.</p>
@@ -296,7 +297,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
                 <td>{{ term(n.authority) }}<small>{{ term(n.sponsor) }}</small></td>
                 <td>{{ term(n.result) }}<small>{{ term(n.reason) }}</small>
                   <span v-if="n.votes != null">{{ n.votes }} / {{ n.required }}</span>
-                  <span v-if="n.cost">{{ decimal(n.cost) }} {{ 'million' }} {{ cabinet.state.partition.currency }}</span>
+                  <span v-if="n.cost">{{ decimal(n.cost) }} {{ 'million' }} {{ currency }}</span>
                 </td>
               </tr>
             </tbody>

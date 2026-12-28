@@ -519,7 +519,7 @@ public sealed partial class WorldEngine
             var band = _scenario.Id == "world-2000" && quote > 0 && _euro >= 0 &&
                 _scenario.Mandate(opening.Currencies[currency].Id)?.EuroParity > 0 && old?.External.FloatingAfterCrisis != true;
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
-            var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
+            var commonCurrency = _externalMoney?[index] == true || _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
                 _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,

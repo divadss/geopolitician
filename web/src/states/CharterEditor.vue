@@ -108,8 +108,9 @@ const veto = computed(() => !appointed.value && !(props.model.crown && props.mod
         <option value="voluntary">Voluntary</option><option value="compulsory">Conscription</option><option value="mixed">Mixed service</option>
       </select>
     </label>
-    <small v-if="charter.money !== 'retain' || charter.alignment === 'alliance'" class="span">
-      A currency change requires financial arrangements. An alliance requires consent.
-    </small>
+    <small v-if="charter.money === 'own'" class="span">The new monetary authority needs three funded monthly closes and liquid reserves for one month of imports plus 5% of deposits. Domestic accounts convert at par.</small>
+    <small v-else-if="charter.money === 'union'" class="span">Each member must approve entry. Until then the original currency remains in use without a policy vote.</small>
+    <small v-else class="span">The issuing authority keeps control of interest rates.</small>
+    <small v-if="charter.alignment === 'alliance'" class="span">An alliance needs the consent of its members.</small>
   </div>
 </template>

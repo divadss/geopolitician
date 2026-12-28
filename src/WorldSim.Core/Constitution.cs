@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -15,7 +16,14 @@ public sealed record SettlementTerms(double ResourceShare, string? TransitPartne
     // Monthly capacity of the domestic lines that now cross a border.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double GridCapacity { get; init; }
+
+    // A unilateral user of the predecessor's money has no vote on its policy.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ExternalMoney { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CurrencyIssue? Issue { get; init; }
 }
+public sealed record CurrencyIssue(string Code, int Slot, DateOnly On, double ReferenceRate, double BaseUnitsPerDollar);
 public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since)
 {
     public SettlementTerms? Terms { get; init; }
@@ -56,8 +64,20 @@ public static class ConstitutionalMap
                     }
                 };
         }
-        foreach (var state in world.Constitution?.States ?? [])
-            if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
+        if (world.Constitution?.States is { Length: > 0 } states)
+        {
+            foreach (var state in states)
+            {
+                if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
+                else if (scenario.Successions.FirstOrDefault(x => x.Id == state.Id) is { } known && known.Terms != state.Terms)
+                    scenario = scenario with { Successions = scenario.Successions.Replace(known, state) };
+            }
+            // States can issue money in a different order than they became independent.
+            // Preserve slot indexes when loading a snapshot or replaying several changes.
+            if (states.Any(s => s.Terms?.Issue != null))
+                foreach (var state in states.Where(s => s.Terms?.Issue != null).OrderBy(s => s.Terms!.Issue!.Slot))
+                    scenario = WithIssue(scenario, state);
+        }
         if (world.Constitution?.Order is { Governments.Length: > 0 } order)
         {
             var identities = order.Governments.ToDictionary(g => g.Id);
@@ -75,6 +95,23 @@ public static class ConstitutionalMap
             if (changed) scenario = scenario with { Countries = revised.ToImmutable() };
         }
         return scenario;
+    }
+
+    private static Scenario WithIssue(Scenario scenario, Independence state)
+    {
+        var issue = state.Terms!.Issue!;
+        if (issue.Slot == scenario.Currencies.Length)
+            scenario = scenario with
+            {
+                Currencies = scenario.Currencies.Add(new(issue.Code, issue.Code, issue.ReferenceRate, issue.BaseUnitsPerDollar))
+            };
+        if ((uint)issue.Slot >= (uint)scenario.Currencies.Length || scenario.Currencies[issue.Slot].Id != issue.Code)
+            throw new InvalidDataException("A currency issue does not match the recorded monetary accounts.");
+        var country = scenario.Countries.First(c => c.Id == state.Id);
+        return country.CurrencyId == issue.Code ? scenario : scenario with
+        {
+            Countries = scenario.Countries.Replace(country, country with { CurrencyId = issue.Code })
+        };
     }
 
     public static BankingBalance Share(this BankingBalance b, double f) =>

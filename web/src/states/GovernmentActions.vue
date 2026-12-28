@@ -264,7 +264,7 @@ function submit() {
         </template>
         <div v-if="cost > 0" class="state-row">
           <span>{{ action === 'budget' ? 'Appropriation transfer' : action === 'intelligence' ? 'Monthly allocation' : 'Estimated cost' }}</span>
-          <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.state.partition.currency }}</b>
+          <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.state.monetary?.code ?? cabinet.state.partition.currency }}</b>
         </div>
         <label v-if="law.power !== 'Decide' && option !== 'override'" class="state-check">
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">

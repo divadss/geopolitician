@@ -12,6 +12,7 @@ const find = ref('')
 const restrict = ref('')
 const view = ref('recognition')
 const p = computed(() => props.state.partition)
+const monetary = computed(() => props.state.monetary)
 const d = computed(() => props.state.diplomacy)
 const vote = computed(() => d.value.unitedNations)
 const total = computed(() => d.value.positions.filter(c => c.recognition).length)
@@ -39,7 +40,7 @@ const finance = computed(() => [
     <div class="state-row">
       <div class="state-signature">
         <StateFlag :flag="state.flag" />
-        <div><h3>{{ state.name }}</h3>
+        <div><h3 v-text="state.name" />
           <small>{{ routeName(state.route) }} · {{ dated(state.effective) }} · {{ formName(state.form ?? state.foundingForm) }}</small>
         </div>
       </div>
@@ -90,6 +91,23 @@ const finance = computed(() => [
         <div><dt>Territorial claim</dt><dd>{{ place(state.claimant) }}</dd></div>
         <div><dt>Host government</dt><dd>{{ place(state.host) }}</dd></div>
       </dl>
+      <template v-if="monetary">
+        <h4>{{ 'Currency policy' }} · {{ monetary.code }}</h4>
+        <dl class="state-facts">
+          <div><dt>{{ dated(monetary.reviewed) }}</dt><dd>{{ term(monetary.stage) }}</dd></div>
+          <div v-if="monetary.partner"><dt>Partner</dt><dd>{{ place(monetary.partner) }}</dd></div>
+          <div v-if="state.charter.money === 'own' && monetary.stage !== 'issued'">
+            <dt>Funded administrative periods</dt><dd>{{ monetary.settlements }} / 3</dd>
+          </div>
+          <div v-if="monetary.requiredUsd > 0">
+            <dt>Available / required reserves</dt>
+            <dd>{{ decimal(monetary.backingUsd) }} / {{ decimal(monetary.requiredUsd) }} {{ 'million' }} USD</dd>
+          </div>
+        </dl>
+        <small v-if="monetary.stage === 'issued'">
+          {{ p.currency }} → {{ monetary.code }} · {{ 'Domestic accounts converted at par. External contracts keep their agreed currency.' }}
+        </small>
+      </template>
       <h4>United Nations</h4>
       <p v-if="!vote">No admission vote recorded.</p>
       <dl v-else class="state-facts">

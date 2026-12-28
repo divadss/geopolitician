@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     private readonly HashSet<string>? _capitalRegions;
     private readonly Dictionary<string, long>? _housingCapacity;
     private readonly HashSet<int> _sharedCurrencies;
+    private readonly bool[]? _externalMoney;
     private readonly IReadOnlyDictionary<string, CivilTerminal> _terminals;
     private static readonly ParallelOptions RegionalWorkers = new() { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) };
     private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
@@ -88,7 +89,14 @@ public sealed partial class WorldEngine
             .ToDictionary(item => item.Id, item => item.index, StringComparer.Ordinal);
         _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _housingCapacity = scenario.Migration?.Regions.ToDictionary(r => r.RegionId, r => r.HousingCapacity, StringComparer.Ordinal);
-        _sharedCurrencies = _countryCurrencies.GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        foreach (var successor in scenario.Successions)
+        {
+            if (successor.Terms?.ExternalMoney != true) continue;
+            _externalMoney ??= new bool[scenario.Countries.Length];
+            _externalMoney[_countryIndex[successor.Id]] = true;
+        }
+        _sharedCurrencies = _countryCurrencies.Where((_, i) => _externalMoney?[i] != true)
+            .GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         _terminals = ScenarioIndex.For(scenario).Terminals;
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
@@ -1206,7 +1214,7 @@ public sealed partial class WorldEngine
         {
             events.AddRange(reports[index]);
             var previous = state.Countries[index];
-            if (previous.Institutions?.HasState == false) continue;
+            if (previous.Institutions?.HasState == false || _externalMoney?[index] == true) continue;
             var openness = EconomicFinance.FinancialOpenness(previous);
             foreach (var regionIndex in movedRegions?[index] ?? _countryRegions[index].RegionIndexes)
             {
@@ -1603,6 +1611,7 @@ public sealed partial class WorldEngine
         var currencies = state.Currencies.ToBuilder();
         // One authority per currency. Common currency areas retain their joint price target.
         var mandates = state.Countries.Select((country, i) => (currency: _countryCurrencies[i], country.EconomyReport))
+            .Where((_, i) => _externalMoney?[i] != true)
             .GroupBy(row => row.currency).Where(group => group.Count() == 1 && group.First().EconomyReport is not null)
             .ToDictionary(group => group.Key, group => group.First().EconomyReport!);
         // A second CHF user has no independent mandate on the Swiss National Bank.
@@ -1614,7 +1623,7 @@ public sealed partial class WorldEngine
         for (var j = 0; j < state.Countries.Length; j++)
         {
             var member = state.Countries[j];
-            if (member.Development is not { } economy || member.EconomyReport is not { } report) continue;
+            if (_externalMoney?[j] == true || member.Development is not { } economy || member.EconomyReport is not { } report) continue;
             var id = _countryCurrencies[j];
             if (state.Currencies[id].Id == "CHF" && member.Id != "CHE") continue;
             var weight = economy.Observation.NominalOutputUsd;
