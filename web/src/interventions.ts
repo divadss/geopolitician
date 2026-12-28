@@ -30,6 +30,7 @@ export const panelActions: Record<string, MetricId[]> = {
 }
 
 export type InterventionContext = {
+  protected?: boolean
   country: string
   name: string
   region?: { id: string; name: string }

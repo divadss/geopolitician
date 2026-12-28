@@ -1,3 +1,5 @@
+import { flagSymbol } from './states/flags'
+
 declare const __TILED__: boolean
 declare const __ATLAS_REVISION__: string
 declare const __TERRITORY_ANCHORS__: Record<string, [number, number, number, number]>
@@ -27,6 +29,7 @@ export function mapAsset(name: string) {
 }
 
 export function flagAsset(id: string, sprite: 'catalog' | 'territorial' | 'successors' = 'catalog') {
+  if (id.startsWith('civic-1-')) return flagSymbol(id)
   if (['ca-qc', 'au-wa', 'ca-ab', 'us-hi'].includes(id)) sprite = 'territorial'
   if (id.startsWith('sim-') || ['cat', 'bas', 'tib', 'cor', 'fla', 'ace', 'krd', 'arvenia', 'lydia', 'vesper'].includes(id))
     sprite = 'successors'

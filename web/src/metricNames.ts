@@ -83,6 +83,7 @@ const names = {
 }
 export type MetricId = keyof typeof names
 export function metricName(id: string) {
+  if (id === 'foundState') return t('State founding')
   const name = Object.hasOwn(names, id) ? names[id as MetricId] : undefined
   return name ? name[prefs.language === 'cs' ? 1 : 0]! : t(extra[id] ?? id)
 }

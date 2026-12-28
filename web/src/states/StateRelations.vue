@@ -1,0 +1,147 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { fold } from '../observer/preferences'
+import { t } from '../observer/locale'
+import { term } from './actions'
+import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
+import type { State, Position } from './model'
+import StateFlag from './StateFlag.vue'
+const props = defineProps<{ state: State; authorised?: boolean; archive?: boolean }>()
+const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
+const find = ref('')
+const restrict = ref('')
+const view = ref('recognition')
+const p = computed(() => props.state.partition)
+const d = computed(() => props.state.diplomacy)
+const vote = computed(() => d.value.unitedNations)
+const total = computed(() => d.value.positions.filter(c => c.recognition).length)
+const status = computed(() => total.value === 0 ? 'Unrecognised' :
+  total.value * 3 >= 2 * d.value.positions.length ? 'Widely recognised' : 'Partially recognised')
+const list = computed(() => d.value.positions.filter(x => (!find.value || fold(place(x.country)).includes(fold(find.value))) &&
+  (!restrict.value || (restrict.value === 'no' ? !x.recognition : x[restrict.value as keyof Position])))
+  .sort((a,b) => Number(b.country === props.state.parent) - Number(a.country === props.state.parent) ||
+    place(a.country).localeCompare(place(b.country))))
+const modes = { recognition: 'Recognition', no: 'No recognition', transit: 'Transit', embassy: 'Embassy',
+  settlement: 'Banking access', credit: 'Loan' }
+function contacts(x: Position) {
+  return [x.transit && t('Transit'), x.embassy && t('Embassy'), x.settlement && t('Banking access'), x.credit && t('Loan')]
+    .filter(Boolean).join(' · ') || '—'
+}
+const finance = computed(() => [
+  ['Treasury cash', p.value.cash], ['Of which in stabilisation fund', p.value.stabilization],
+  ['Public debt', p.value.debt], ['Payment arrears', p.value.arrears],
+  ['Bank deposits', p.value.deposits], ['Bank loans', p.value.loans],
+] as const)
+</script>
+
+<template>
+  <div class="state-relations">
+    <div class="state-row">
+      <div class="state-signature">
+        <StateFlag :flag="state.flag" />
+        <div><h3>{{ state.name }}</h3>
+          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }} · {{ formName(state.form ?? state.foundingForm) }}</small>
+        </div>
+      </div>
+      <div class="state-actions">
+        <button type="button" @click="emit('locate', state.id)">Show on map</button>
+        <button type="button" @click="emit('map')">Recognition map</button>
+      </div>
+    </div>
+    <div class="state-meters">
+      <span>{{ status }}<b>{{ total }} / {{ d.positions.length }}</b></span>
+      <span>United Nations<b>{{ state.member ? 'Member' : 'Not a member' }}</b></span>
+      <span>{{ place(state.parent) }}<b>{{ term(d.response) }}</b></span>
+      <span>Last reviewed<b>{{ dated(d.reviewed) }}</b></span>
+    </div>
+    <nav class="state-tabs state-sublinks" aria-label="State records">
+      <button type="button" :aria-pressed="view === 'recognition'" @click="view = 'recognition'">Recognition</button>
+      <button type="button" :aria-pressed="view === 'agreements'" @click="view = 'agreements'">Agreements</button>
+      <button type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
+      <button v-if="!archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
+    </nav>
+    <template v-if="view === 'recognition'">
+      <div class="state-row">
+        <input v-model="find" type="search" placeholder="Find a partner" aria-label="Find a partner">
+        <select v-model="restrict" aria-label="Filter partners">
+          <option value="">All countries</option>
+          <option v-for="(label, key) in modes" :key="key" :value="key">{{ label }}</option>
+        </select>
+      </div>
+      <small>Available talks reflect current relations. A treaty needs ratification.</small>
+      <table class="state-contacts">
+        <thead><tr><th>Country</th><th>Recognition</th><th>Available talks</th></tr></thead>
+        <tbody>
+          <tr v-for="x in list" :key="x.country">
+            <th scope="row"><button type="button" class="state-text" @click="emit('locate', x.country)">{{ place(x.country) }}</button></th>
+            <td><b :class="x.recognition ? 'state-positive' : 'state-negative'">{{ x.recognition ? 'Yes' : 'No' }}</b>
+              <small>{{ term(x.basis) }}</small>
+            </td>
+            <td><button v-if="authorised" type="button" class="state-text" @click="emit('treaty', x.country)">{{ contacts(x) === '—' ? 'Diplomacy' : contacts(x) }}</button>
+              <span v-else>{{ contacts(x) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-if="!list.length" class="state-empty">No matching countries.</p>
+    </template>
+    <template v-else-if="view === 'agreements'">
+      <dl class="state-facts">
+        <div><dt>Territorial claim</dt><dd>{{ place(state.claimant) }}</dd></div>
+        <div><dt>Host government</dt><dd>{{ place(state.host) }}</dd></div>
+      </dl>
+      <h4>United Nations</h4>
+      <p v-if="!vote">No admission vote recorded.</p>
+      <dl v-else class="state-facts">
+        <div><dt>{{ dated(vote.on) }}</dt><dd>{{ vote.admitted ? 'Admitted' : 'Not admitted' }}</dd></div>
+        <div><dt>Security Council · {{ 'For / against' }}</dt><dd>{{ vote.councilYes }} / {{ vote.councilNo }}</dd></div>
+        <div v-if="vote.vetoes.length"><dt>Veto</dt><dd>{{ vote.vetoes.map(place).join(', ') }}</dd></div>
+        <div v-if="vote.assemblyYes + vote.assemblyNo"><dt>General Assembly · {{ 'For / against' }}</dt><dd>{{ vote.assemblyYes }} / {{ vote.assemblyNo }}</dd></div>
+        <div v-if="vote.assemblyYes + vote.assemblyNo"><dt>Abstentions</dt><dd>{{ vote.abstentions }}</dd></div>
+      </dl>
+      <h4>Bilateral agreements</h4>
+      <p v-if="!d.treaties.length">No agreements recorded.</p>
+      <table v-else>
+        <thead><tr><th>Partner</th><th>Agreement</th><th>Signed</th><th>End date</th></tr></thead>
+        <tbody>
+          <tr v-for="(agreement, i) in d.treaties" :key="i">
+            <th>{{ place(agreement.partner) }}</th>
+            <td>{{ term(agreement.kind) }}<small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small></td>
+            <td>{{ dated(agreement.on) }}</td><td>{{ dated(agreement.ended ?? agreement.expires) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </template>
+    <template v-else>
+      <h4>{{ dated(p.on) }} · {{ place(state.parent) }} → {{ state.name }}</h4>
+      <p>Residents and local facilities follow the territory. Financial stocks follow the agreed population share unless settled separately.</p>
+      <div class="state-columns">
+        <div>
+          <h4>Public and bank accounts · {{ p.currency }} {{ 'million' }}</h4>
+          <dl class="state-facts">
+            <div v-for="[label, value] in finance" :key="label"><dt>{{ label }}</dt><dd>{{ decimal(value) }}</dd></div>
+            <div><dt>Foreign reserves · {{ 'million USD' }}</dt><dd>{{ decimal(p.reservesUsd) }}</dd></div>
+            <div><dt>Foreign fund · {{ 'million USD' }}</dt><dd>{{ decimal(p.fundUsd) }}</dd></div>
+            <div v-if="p.outstanding || p.firstInstalment"><dt>Compensation paid</dt><dd>{{ decimal(state.paid) }}</dd></div>
+            <div v-if="p.outstanding"><dt>Remaining compensation</dt><dd>{{ decimal(Math.max(0, p.firstInstalment + p.outstanding - state.paid)) }}</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h4>Territory and services</h4>
+          <dl class="state-facts">
+            <div><dt>Region</dt><dd>{{ place(state.region) }}</dd></div>
+            <div><dt>Residents</dt><dd>{{ amount(p.residents) }} · {{ ratio(p.share) }}</dd></div>
+            <div><dt>Food stock</dt><dd>{{ decimal(p.foodStock) }}</dd></div>
+            <div><dt>Energy stock</dt><dd>{{ decimal(p.energyStock) }}</dd></div>
+            <div><dt>Transit</dt><dd>{{ place(p.transit) }}</dd></div>
+            <div v-if="p.replacementSeat"><dt>New seat of former government</dt><dd>{{ place(p.replacementSeat) }}</dd></div>
+            <div><dt>Troops in service</dt><dd>{{ amount(p.army) }}</dd></div>
+            <div><dt>Of which defected</dt><dd>{{ amount(p.defectors) }}</dd></div>
+            <div><dt>Military bases</dt><dd>{{ amount(p.bases) }}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <small>Foreign forces keep their chain of command. Strategic weapons remain in separate custody.</small>
+    </template>
+  </div>
+</template>

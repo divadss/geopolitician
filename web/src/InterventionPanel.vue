@@ -12,7 +12,7 @@ import { metricName as label } from './metricNames'
 type Place = { id: string; name: string }
 type Metric = { id: string; group: string; label: string; mode: 'factor' | 'pp' | 'points'; price: number; regional: boolean }
 type Policy = { enabled: boolean; version: number; prices: Record<string, number> }
-type Catalog = { accountId: string; branchId: string; policy: Policy; regionalPrices?: Record<string, number>; metrics: Metric[]
+type Catalog = { protected: boolean; accountId: string; branchId: string; policy: Policy; regionalPrices?: Record<string, number>; metrics: Metric[]
   partners: Place[]; parties: (Place & { members: number })[]; targets: (Place & { metric: string; region: string })[] }
 type Order = {
   id: string; branch: string; version: number; direction: number; credits: number; country: string
@@ -91,7 +91,8 @@ const missing = computed(() => {
   if (partisan.value) return !parties.value.some(p => p.id === party.value) || metric.value === 'party' && parties.value.length < 2
   return bilateral.value && !catalog.value?.partners.some(p => p.id === partner.value)
 })
-const canEdit = computed(() => !props.date && props.balance != null)
+const restricted = computed(() => props.protected || catalog.value?.protected)
+const canEdit = computed(() => !props.date && props.balance != null && !restricted.value)
 const unitPrice = computed(() => catalog.value?.policy.prices[metric.value] ?? selected.value?.price ?? 0)
 const unit = computed(() => selected.value?.mode === 'pp' ? '1 percentage point' : selected.value?.mode === 'factor' ? '+10 %' : '1 point')
 const cost = computed(() => (rate.value ?? 0) * (selected.value?.mode === 'factor' ? 10 : 1))
@@ -174,6 +175,7 @@ async function show(section: Tab, start = 0, shortcut?: Shortcut) {
       if (!partner.value) partner.value = data.partners[0]?.id ?? ''
       if (section === 'edit') retry.value = pending(data)
       catalog.value = data
+      if (section === 'edit' && data.protected) { await show('history'); return }
       if (shortcut && !selected.value?.regional) local.value = false
       if (!party.value) party.value = parties.value[0]?.id ?? ''
       if (!target.value) target.value = targets.value[0]?.id ?? ''
@@ -412,6 +414,7 @@ function typeValue(event: Event) {
       <button v-if="admin && !date" :aria-pressed="tab === 'admin'" :disabled="busy" @click="show('admin')">Administration</button>
     </nav>
     <div class="body">
+      <p v-if="restricted && tab==='history'" class="scope-note">This territory is protected from credit interventions.</p>
       <p v-if="paused && canEdit && tab==='history'" class="scope-note">Changes are available when the world is running.</p>
       <p v-if="loading" role="status">Loading…</p>
       <template v-else-if="tab === 'history' || tab === 'mine'">
@@ -427,10 +430,10 @@ function typeValue(event: Event) {
           <article v-for="r in mine" :key="r.eventId">
             <small>{{ r.date }} · {{ r.order.country }} {{ r.order.region }} {{ r.order.partner }} {{ r.partyName ?? r.order.party }} {{ r.targetName }}</small>
             <h3>{{ label(r.order.metric) }} · −{{ credits(r.order.credits) }}</h3>
-            <details><summary>Result of change</summary>
+            <details v-if="r.changes.length"><summary>Result of change</summary>
               <p v-for="c in r.changes" :key="c.metric">{{ label(c.metric) }} · {{ display(c,c.before) }} → {{ display(c,c.after) }}</p>
             </details>
-            <InterventionOutcome :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
+            <InterventionOutcome v-if="r.order.metric !== 'foundState'" :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
           </article>
           <p v-if="!mine.length">No payments on this page.</p>
         </template>

@@ -1,0 +1,80 @@
+import { t } from '../observer/locale'
+import { chapter, place } from './catalog'
+import type { Cabinet, Motion } from './model'
+
+const topics: Record<string, string> = {
+  supplies: 'Secure essential supplies', inspection: 'Review public procurement', corridor: 'Open a transit corridor',
+  armistice: 'Discuss a ceasefire', protection: 'Seek a defence guarantee', joint: 'Form a federation', court: 'Join two crowns',
+  tax: 'Change income tax', budget: 'Reallocate spending', prioritize: 'Set budget priority', emergency: 'Emergency relief',
+  minister: 'Replace a minister', audit: 'Audit public contracts', intelligence: 'Intelligence service',
+  party: 'Register a party', coalition: 'Form a coalition', reform: 'Constitutional reform', succession: 'Plan succession',
+  treaty: 'Diplomatic agreement', admission: 'Apply to the UN', peace: 'Peace talks', war: 'Declare war',
+  delegation: 'Cabinet instructions', campaign: 'Run for office', resign: 'Resign', inherit: 'Assume the crown',
+  career: 'Start a new career', restore: 'Seek restoration', term: 'Change of leadership', leave: 'Acting government',
+  programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
+}
+const labels: Record<string, string> = {
+  executive: 'Executive', chamber: 'Parliament', upper: 'Upper chamber', military: 'Armed forces', committee: 'Party committee',
+  family: 'Royal family', clerics: 'Religious council', electors: 'Electors', directory: 'Executive council', diplomacy: 'Negotiation',
+  constitution: 'Constitution', cabinet: 'Cabinet', foreign: 'Foreign affairs', finance: 'Finance', interior: 'Interior',
+  defence: 'Defence', parties: 'Party groups', citizens: 'Citizens', court: 'Court', courts: 'Courts', council: 'Council',
+  business: 'Business interests', security: 'Security services', labour: 'Trade unions', religion: 'Religious institutions',
+  media: 'Media', regions: 'Regional governments', wages: 'Pay wages', readiness: 'Combat readiness', budget: 'Budget oversight',
+  oversight: 'Independent oversight', competition: 'Market competition', secrecy: 'Confidentiality', succession: 'Succession',
+  schools: 'Education policy', transparency: 'Public disclosure', local: 'Local autonomy', procurement: 'Procurement',
+  office: 'In office', leave: 'On medical leave', opposition: 'Opposition', exile: 'In exile', deceased: 'Deceased',
+  term: 'Term of office', health: 'Health', approval: 'Government support', economy: 'Economy', food: 'Food', power: 'Power',
+  services: 'Public services', deputy: 'Constitutional deputy', social: 'Social', liberal: 'Liberal', conservative: 'Conservative',
+  regional: 'Regional', law: 'Passed law', override: 'Bypass parliament', funds: 'Insufficient funds', capital: 'Political capital',
+  protection: 'Security', truce: 'Ceasefire', conference: 'Peace conference', vote: 'Vote', veto: 'Veto',
+  transit: 'Transit', embassy: 'Embassy', banking: 'Banking access', loan: 'Loan', guarantee: 'Defence guarantee',
+  federation: 'Federation', union: 'Personal union', settlement: 'Border settlement', sanctions: 'Financial sanctions',
+  embargo: 'Trade embargo', lift: 'Lift restrictions', mandate: 'Political mandate', commerce: 'Trade ties',
+  claim: 'Territorial claim', agreement: 'Signed agreement', control: 'Territorial control', response: 'Response',
+  pressure: 'Diplomatic pressure', stability: 'Stability', legitimacy: 'Legitimacy', war: 'At war',
+  intervention: 'Military intervention', blockade: 'Blockade', accepted: 'Accepted', negotiations: 'Negotiations',
+  request: 'Awaiting your decision', filed: 'Submitted', enacted: 'Passed, awaiting effect', rejected: 'Rejected',
+  expired: 'Expired', implemented: 'Implemented', cancelled: 'Cancelled', delegated: 'Submitted by cabinet',
+  declined: 'Declined', failed: 'Failed', approved: 'Approved', suspended: 'Suspended', completed: 'Completed',
+  acting: 'Acting deputy', recovery: 'Recovery', retained: 'Mandate renewed', returned: 'Returned to office',
+  illness: 'Illness', government: 'Government', dismissal: 'Dismissal', confidence: 'Lost confidence',
+  death: 'Death', transition: 'Political transition', occupation: 'Occupation', coup: 'Coup', crown: 'Royal succession',
+  limit: 'Term limit', election: 'Election', resignation: 'Resignation', restoration: 'Restoration', restored: 'Restored',
+  heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
+  recognition: 'No diplomatic channel', otherGovernment: 'Partner must authorise this agreement', deployment: 'Deployment authority',
+  talks: 'Negotiations', routine: 'Routine business', signature: 'Signature required', emergency: 'Emergency authority',
+  open: 'In progress', kept: 'Fulfilled', missed: 'Missed', review: 'Review', delivery: 'Delivered services',
+  investigation: 'Investigation opened', cleared: 'Cleared', conflict: 'Conflict of interest', transfer: 'Budget transfer',
+  staff: 'Insufficient staff', seats: 'Insufficient seats', caretaker: 'Caretaker government', president: 'Presidential veto',
+  treasury: 'Treasury unavailable', appropriation: 'No spending authority', authorized: 'Authorised', sunset: 'Authority expired',
+  unfunded: 'Insufficient funds', unlawful: 'No legal authority', alternative: 'Different policy', referendum: 'Referendum',
+  constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
+}
+export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)
+export const term = (key?: string | null) => key ? t(labels[key] ?? key) : '—'
+export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career'].includes(action)
+export function subject(cabinet: Cabinet, target?: string | null) {
+  if (!target) return ''
+  const party = cabinet.people.parties?.find(p => p.id === target)
+  const war = cabinet.wars.find(w => w.id === target)
+  if (war) return [place(war.sideA), place(war.sideB)].join(' / ')
+  if (party) return party.name
+  if (labels[target]) return term(target)
+  if (cabinet.finances.chapters?.some(c => c.id === target)) return chapter(target)
+  return place(target)
+}
+export function defaultAction(c: Cabinet, item: Motion) {
+  const policy = c.office.policy
+  if (policy.scope !== 'advice') {
+    if (item.action === 'supplies') return policy.scope === 'emergency' ?
+      'Cabinet may request emergency funds within the limit.' : 'Cabinet may prioritise relief in the next budget.'
+    if (item.action === 'inspection') return 'Cabinet may open an audit.'
+    if (item.action === 'corridor' && policy.diplomacy === 'trade') return 'Cabinet may propose a transit treaty.'
+    if (item.action === 'armistice' && policy.peace === 'ceasefire') return 'Cabinet may seek a ceasefire.'
+  }
+  return 'The request expires without your signature.'
+}
+export function procedure(c: Cabinet, item: Motion) {
+  const action = ({ supplies: 'prioritize', inspection: 'audit', armistice: 'peace' } as Record<string, string>)[item.action] ?? 'treaty'
+  return c.powers.find(a => a.id === action)
+}

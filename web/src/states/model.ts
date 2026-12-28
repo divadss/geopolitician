@@ -1,0 +1,131 @@
+import type { Flag } from './flags'
+import { request, ApiError } from '../api'
+
+export function stateApi<T>(world: string, endpoint: string, body?: unknown, signal?: AbortSignal) {
+  return request<T>('/' + encodeURIComponent(world) + '/states/' + endpoint, {
+    signal, cache: 'no-store', ...(body === undefined ? {} :
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  })
+}
+export function problem(error: unknown) {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.status === 403) return 'Sign in again to continue.'
+    if (error.status === 409) return error.message
+  }
+  return 'Could not verify the current state. Refresh before trying again.'
+}
+
+export type Policy = { reserve: number; borrowing: number; priority: string; defence: string; peace: string; diplomacy: string; scope: string }
+export function defaultPolicy(): Policy {
+  return { reserve: 2, borrowing: 8, priority: 'Healthcare', defence: 'territorial', peace: 'talks', diplomacy: 'trade', scope: 'routine' }
+}
+export const chapters = ['Education', 'Healthcare', 'PublicOrder', 'Administration', 'Research',
+  'Economy', 'Maintenance', 'Construction', 'Defence', 'Benefits', 'Emergency']
+export type Charter = {
+  structure: string; chambers: number; years: number; terms: number; assent: string; succession: string; autonomy: string
+  ballots: string; economy: string; money: string; languages: string; religion: string; capital: string | null
+  alignment: string; service: string
+}
+export type Power = 'Decide' | 'Consent' | 'Propose' | 'Negotiate' | 'Excluded'
+export type Form = {
+  id: string; name: string; role: string; executive: string; head: string; competition: number; checks: number; liberties: number
+  headPower: number; crown: string; authority: string; limit: string; mandate: string; powers: Record<string, Power>
+}
+export type Government = { model: Form; defaults: Charter; premium: number; distance: number; obstacle: string | null }
+export type Route = {
+  id: string; name: string; premium: number; risk: number; summary: string; requirement: string; effect: string
+  obstacle: string | null; partner: string | null
+}
+export type Price = {
+  id: string; credits: number; outputPoints: number; populationPoints: number; areaPoints: number; factors: Record<string, number>
+  residents: number; outputUsd: number; areaKm2: number; coastKm: number; port: string; neighbours: number; externalNeighbours: number
+  airport: boolean; harvestCover: number | null; energyCover: number | null; foodMonths: number | null
+}
+export type Offer = {
+  parent: string; country: string; region: string; regionName: string; date: string; effective: string; obstacle: string | null
+  price: Price; currency: string; share: number; outputShare: number; support: number; turnout: number; garrison: number
+  capital: boolean; isolated: boolean; federalPartner: string | null; routes: Route[]; forms: Government[]
+}
+export type Options = { branchId: string; paused: boolean; enabled: boolean; version: number; cities: string[]; offer: Offer }
+export type Region = { id: string; name: string; parent: string; country: string; credits: number }
+export type Draft = {
+  parent: string; region: string; route: string; form: string; name: string; flag: Flag; charter: Charter; policy: Policy | null
+}
+export type Order = { id: string; branch: string; draft: Draft; credits: number; version: number; effective: string; settlement: string }
+export type Quote = Omit<Order, 'id' | 'branch'> & {
+  basePrice: number; routePrice: number; charterPrice: number; role: string; risk: number; partner: string | null; compensation: number
+}
+export type Confirmation = { branchId: string; paused: boolean; enabled: boolean; date: string; quote: Quote }
+export type Claim = {
+  world: string; order: Order; stateId: string; confirmed: string; status: 'Preparing' | 'Founded' | 'Cancelled'; reason: string | null
+}
+export type Position = { country: string; basis: string; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
+export type Relations = {
+  reviewed: string; response: string; positions: Position[]
+  treaties: { kind: string; partner: string; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string }[]
+  unitedNations: { on: string; councilYes: number; councilNo: number; vetoes: string[]; assemblyYes: number; assemblyNo: number; abstentions: number; admitted: boolean } | null
+}
+export type Partition = {
+  on: string; currency: string; share: number; residents: number; output: number; debt: number; cash: number; stabilization: number
+  reservesUsd: number; fundUsd: number; arrears: number; deposits: number; loans: number; army: number; defectors: number
+  bases: number; foodStock: number; energyStock: number; gridCapacity: number; transit: string | null; replacementSeat: string | null
+  firstInstalment: number; outstanding: number
+}
+export type State = {
+  nameHidden: boolean; flagHidden: boolean
+  date: string; id: string; parent: string; name: string; region: string; flag: Flag; effective: string; route: string
+  charter: Charter; partition: Partition; paid: number; late: number; foundingForm: string; form: string | null
+  role: string | null; party: string; status: string; claimant: string | null; host: string | null; member: boolean; diplomacy: Relations
+}
+export type Checkpoint = {
+  on: string; cash: number; debt: number; residents: number; output: number; personnel: number; losses: number
+  fronts: number; approval: number; food: number; power: number
+}
+export type Motion = { id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+  filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string }
+export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+  target: string | null; cost: number; votes: number | null; required: number | null }
+export type Office = {
+  leader: {
+    mandate: number; generation: number; born: string; since: string; status: string; form: string; health: number
+    popularity: number; standing: number; capital: number; host: string | null; cause: string | null; campaigning: boolean
+    leaveUntil: string | null; elected: number
+  }
+  policy: Policy; interests: { id: string; influence: number; trust: number; demand: string }[]
+  agenda: Motion[]; minutes: Note[]
+  terms: { generation: number; form: string; party: string | null; entry: string; opening: Checkpoint
+    departure: string | null; closing: Checkpoint | null; kept: number; broken: number; crises: number }[]
+  goals: { metric: string; office: string; funding: string; opening: number; target: number; current: number; started: string
+    deadline: string; status: string; interruptions: number; delivered: number; paid: number; routes: number }[]
+  auditDue: string | null; procurementCases: number; intelligenceStaff: number; intelligenceSpending: number
+  appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
+  checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
+}
+export type Legal = { id: string; power: Power; authority: string; sponsor: string; days: number; obstacle: string | null }
+export type Cabinet = {
+  state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
+  templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
+  people: {
+    party: string | null; nextElection: string | null; election: string | null; caretaker: boolean; coalition: string[] | null
+    seats: number; upper: number; regime: string; regency: string | null; heir: boolean; army: number
+    parties: { id: string; name: string; poll: number; support: number; seats: number; upper: number }[] | null
+    ministries: { office: string; party: string; name: string; skill: number | null; integrity: number | null }[] | null
+  }
+  finances: {
+    incomeTaxRate: number; status: string; total: number; output: number; chapters: { id: string; total: number }[] | null
+    cash: number; held: number; arrears: number; limit: number | null; issued: number; debtLimit: number | null
+  }
+  wars: { id: string; sideA: string; sideB: string; warSince: string }[]
+  intelligence: {
+    reviewedOn: string; quality: number
+    reports: { subject: string; concerned: string; kind: string; on: string; confidence: number; verified: boolean; age: number }[]
+    assessments: { subject: string; on: string; confidence: number; personnel: number | null; readiness: number | null
+      stability: number | null; conflicting: boolean; signal: string; age: number }[]
+  } | null
+}
+export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
+  available: boolean; claim: Claim | null; cabinet: Cabinet | null }
+export type Decision = { action: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
+export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
+export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }

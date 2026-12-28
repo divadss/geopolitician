@@ -1,0 +1,274 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { t } from '../observer/locale'
+import { chapter, decimal, formName, place, powerName, ratio } from './catalog'
+import { danger, term, topic } from './actions'
+import { chapters, type Cabinet, type Decision } from './model'
+import { explain } from './messages'
+import PolicyEditor from './PolicyEditor.vue'
+
+const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
+const emit = defineEmits<{ submit: [decision: Decision] }>()
+const action = ref('')
+const target = ref('')
+const option = ref('')
+const value = ref(0)
+const lobby = ref(false)
+const confirm = ref(false)
+const policy = ref({ ...props.cabinet.office.policy })
+const c = computed(() => props.cabinet)
+const law = computed(() => c.value.powers.find(a => a.id === action.value))
+const available = computed(() => c.value.powers.filter(a => !a.obstacle))
+const partners = computed(() => c.value.state.diplomacy.positions.map(p => ({ ...p, label: place(p.country) }))
+  .sort((a,b) => a.label.localeCompare(b.label)))
+const selected = computed(() => partners.value.find(p => p.country === target.value))
+const choices = computed(() => {
+  const x = selected.value
+  if (!x) return []
+  const active = (kind: string) => c.value.state.diplomacy.treaties.some(a => a.partner === x.country && a.kind === kind &&
+    !a.ended && (!a.expires || a.expires > c.value.state.date))
+  const ownCrown = !!c.value.model.crown
+  return [
+    x.transit && 'transit', x.embassy && 'embassy', x.settlement && 'banking', x.credit && active('banking') && 'loan',
+    x.recognition && x.transit && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
+    x.recognition && x.transit && 'federation', x.recognition && ownCrown && 'union',
+    x.country === c.value.state.parent && c.value.state.claimant && 'settlement',
+    'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
+  ].filter((kind): kind is string => !!kind && !active(kind))
+})
+const allies = computed(() => c.value.people.parties?.filter(p => p.id !== c.value.office.party && p.seats > 0) ?? [])
+const eligible = computed(() => c.value.templates.filter(g => g.id !== c.value.model.id &&
+  (g.id !== 'rotating' || c.value.state.charter.structure === 'federal')))
+const chaptersToCut = computed(() => c.value.finances.chapters?.filter(l => chapters.includes(l.id) && l.total > 0) ?? [])
+const cost = computed(() => {
+  const base = (c.value.finances.total ?? 0) / 12
+  if (action.value === 'budget') return (chaptersToCut.value.find(x => x.id === option.value)?.total ?? 0) * value.value / 100
+  if (action.value === 'intelligence') return base * value.value / 10000
+  if (action.value === 'emergency') return base * value.value / 100
+  if (action.value === 'audit') return base / 10000
+  return 0
+})
+const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign', 'career', 'inherit', 'restore',
+  'delegation', 'intelligence'].includes(action.value))
+const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
+  ((danger(action.value) || wantsTreatyConfirmation.value) && !confirm.value) ||
+  (!noInput.value && !target.value && !option.value) ||
+  (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
+  (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
+const wantsTreatyConfirmation = computed(() => action.value === 'treaty' &&
+  ['guarantee', 'federation', 'union', 'loan', 'settlement'].includes(option.value))
+const votes = computed(() => {
+  if (law.value?.power === 'Decide' || !c.value.people.seats) return ''
+  const seats = c.value.people.seats
+  return (action.value === 'reform' ? Math.ceil(2 * seats / 3) : Math.floor(seats / 2) + 1) + ' / ' + seats
+})
+const descriptions: Record<string, string> = {
+  tax: 'The new rate applies after enactment and review.',
+  budget: 'Reallocate an existing appropriation. The total spending envelope stays the same.',
+  prioritize: 'Give this chapter priority in the next budget negotiations.',
+  emergency: 'Request two instalments for urgent support. Available cash and market access limit payment.',
+  intelligence: 'Authorise posts within the administration budget. Unpaid services lose access to new reports.',
+  audit: 'Review public contracts. An investigation can clear the cabinet or reveal a conflict of interest.',
+  party: 'Register a new party and commit 15 points of political capital.',
+  coalition: 'A new cabinet needs both an agreement and a majority of seats.',
+  reform: 'Review may include a second chamber, a court, regional consent or a binding referendum.',
+  war: 'This can open an armed conflict. Deployment still requires legal authority and forces.',
+  peace: 'A proposal alone does not end the fighting.',
+  treaty: 'The partner reviews the proposal. Obligations and active agreements survive a change of government.',
+  admission: 'Admission needs nine Security Council votes without a permanent veto, then two thirds of votes cast in the General Assembly.',
+  resign: 'Resignation ends this mandate. Unsigned motions are withdrawn.',
+  restore: 'Seek a host and recognition for a negotiated return. An occupation may require withdrawal first.',
+  career: 'Continue in the same country as a new individual in opposition. The founding right remains used.',
+  inherit: 'Take office only after a lawful succession. The state and its obligations continue.',
+  campaign: 'Contest the next election. Forming a government still depends on the result.',
+  succession: 'Record a preferred successor subject to the succession law.',
+}
+function choose(id: string) {
+  action.value = id
+  target.value = ''
+  value.value = 0
+  option.value = ''
+  confirm.value = false
+  lobby.value = false
+  policy.value = { ...c.value.office.policy }
+  const state = c.value
+  switch (id) {
+    case 'tax': value.value = Math.max(0, Math.min(65, Math.round(100 * state.finances.incomeTaxRate))); break
+    case 'budget':
+      option.value = chaptersToCut.value[0]?.id ?? ''
+      target.value = chapters.find(k => k !== option.value) ?? ''
+      value.value = 5
+      break
+    case 'prioritize': target.value = state.office.policy.priority; break
+    case 'emergency': option.value = 'food'; value.value = 1; break
+    case 'intelligence': value.value = 10; break
+    case 'minister':
+      target.value = state.people.ministries?.[0]?.office ?? ''
+      option.value = state.people.parties?.[0]?.id ?? ''
+      break
+    case 'party': option.value = 'social'; break
+    case 'coalition': target.value = allies.value[0]?.id ?? ''; break
+    case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
+    case 'succession': option.value = 'deputy'; break
+    case 'peace': target.value = state.wars[0]?.id ?? ''; option.value = 'truce'; break
+    case 'treaty': target.value = props.partner ?? state.state.parent; option.value = choices.value[0] ?? ''; break
+  }
+}
+watch(() => [props.cabinet.office.leader.mandate, props.requested, props.partner].join('/'), () => {
+  const initial = props.requested && c.value.powers.some(p => p.id === props.requested) ? props.requested :
+    available.value[0]?.id ?? c.value.powers[0]?.id
+  choose(initial ?? '')
+}, { immediate: true })
+watch([target, option, value], () => { confirm.value = false })
+function changeSubject() {
+  if (action.value === 'treaty') option.value = choices.value[0] ?? ''
+}
+function submit() {
+  if (disable.value) return
+  const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
+  emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
+    option: option.value || undefined, value: value.value, lobby: lobby.value,
+    confirm: confirm.value, policy: action.value === 'delegation' ? policy.value : undefined })
+}
+</script>
+
+<template>
+  <div v-if="!cabinet.powers.length" class="state-empty">No executive authority is available during this transition.</div>
+  <div v-else class="state-columns state-choice state-decision">
+    <div class="state-list-side">
+      <h3>Official powers</h3>
+      <div class="state-options">
+        <button
+          v-for="a in cabinet.powers" :key="a.id" type="button" class="state-option" :aria-pressed="action === a.id"
+          :data-action="a.id" :disabled="busy" @click="choose(a.id)"
+        ><span><b>{{ topic(a.id) }}</b><small>{{ a.obstacle ? explain(a.obstacle) : term(a.sponsor) }}</small></span>
+          <small>{{ powerName(a.power) }}</small>
+        </button>
+      </div>
+    </div>
+    <form v-if="law" class="state-detail" @submit.prevent="submit">
+      <h3>{{ topic(action) }}</h3>
+      <div class="state-row">
+        <small>{{ term(law.authority) }} · {{ law.days }} {{ 'game days' }}</small>
+        <small v-if="votes">{{ 'Votes required' }} · {{ votes }}</small>
+      </div>
+      <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
+      <p v-if="law.obstacle" class="state-error">{{ explain(law.obstacle) }}</p>
+      <fieldset v-else :disabled="busy">
+        <PolicyEditor v-if="action === 'delegation'" v-model="policy" />
+        <label v-else-if="action === 'tax'">Personal income tax rate (%)
+          <input v-model.number="value" type="number" min="0" max="65" step="1" required>
+        </label>
+        <template v-else-if="action === 'budget'">
+          <label>From chapter
+            <select v-model="option" required><option v-for="a in chaptersToCut" :key="a.id" :value="a.id">{{ chapter(a.id) }} · {{ decimal(a.total) }}</option></select>
+          </label>
+          <label>To chapter
+            <select v-model="target" required><option v-for="key in chapters" :key="key" :value="key" :disabled="key === option">{{ chapter(key) }}</option></select>
+          </label>
+          <label>Share of source chapter (%)<input v-model.number="value" type="number" min="1" max="20" required></label>
+        </template>
+        <label v-else-if="action === 'prioritize'">Spending priority
+          <select v-model="target"><option v-for="key in chapters" :key="key" :value="key">{{ chapter(key) }}</option></select>
+        </label>
+        <template v-else-if="action === 'emergency'">
+          <label>Emergency programme
+            <select v-model="option">
+              <option value="food">Food purchasing support</option>
+              <option value="power">Power infrastructure</option>
+              <option value="services">Public services</option>
+            </select>
+          </label>
+          <label>Share of monthly spending (%)<input v-model.number="value" type="number" min="1" max="5" required></label>
+        </template>
+        <label v-else-if="action === 'intelligence'">Share of monthly spending
+          <select v-model="value"><option v-for="points in [0,10,25,50]" :key="points" :value="points">{{ ratio(points / 10000) }}</option></select>
+        </label>
+        <template v-else-if="action === 'minister'">
+          <label>Ministry
+            <select v-model="target" required>
+              <option v-for="m in cabinet.people.ministries" :key="m.office" :value="m.office">{{ m.office }} · {{ m.name }}</option>
+            </select>
+          </label>
+          <label>Nominating party
+            <select v-model="option" required>
+              <option v-for="a in cabinet.people.parties" :key="a.id" :value="a.id">{{ a.name }}</option>
+            </select>
+          </label>
+        </template>
+        <label v-else-if="action === 'party'">Party programme
+          <select v-model="option"><option v-for="p in ['social','liberal','conservative','regional']" :key="p" :value="p">{{ term(p) }}</option></select>
+        </label>
+        <label v-else-if="action === 'coalition'">Coalition partner
+          <select v-if="allies.length" v-model="target" required>
+            <option v-for="a in allies" :key="a.id" :value="a.id">{{ a.name }} · {{ a.seats }}</option>
+          </select>
+          <span v-else>No other party holds seats.</span>
+        </label>
+        <template v-else-if="action === 'reform'">
+          <label>Reform procedure
+            <select v-model="option">
+              <option value="law">Change form of government</option>
+              <option v-if="cabinet.state.charter.chambers" value="override">Bypass parliament</option>
+              <option value="regional">Regional autonomy</option>
+              <option value="proportional">Proportional representation</option>
+              <option value="market">Market economy</option>
+              <option value="social">Social market economy</option>
+              <option value="planned">Central planning</option>
+            </select>
+          </label>
+          <label v-if="['law','override'].includes(option)">New form of government
+            <select v-model="target" required>
+              <option v-for="g in eligible" :key="g.id" :value="g.id">{{ formName(g.id,g.name) }}</option>
+            </select>
+          </label>
+          <p v-if="option === 'override'" class="state-error">Bypassing the legislature can provoke a constitutional crisis and a coup.</p>
+          <p v-else-if="cabinet.state.charter.ballots === 'binding'">Requires a binding referendum.</p>
+        </template>
+        <label v-else-if="action === 'succession'">Preferred successor
+          <select v-model="option">
+            <option v-if="cabinet.people.heir || cabinet.model.id === 'personal'" value="family">Royal family or dynasty</option>
+            <option value="deputy">Constitutional deputy</option>
+            <option value="council">Council</option>
+          </select>
+        </label>
+        <template v-else-if="action === 'war' || action === 'treaty'">
+          <label>Country
+            <select v-model="target" required @change="changeSubject">
+              <option value="" disabled>Choose a country</option>
+              <option v-for="item in partners" :key="item.country" :value="item.country" :disabled="action === 'war' && item.basis === 'war'">
+                {{ item.label }}
+              </option>
+            </select>
+          </label>
+          <small v-if="selected">{{ selected.recognition ? 'Recognised' : 'No recognition' }} · {{ term(selected.basis) }}</small>
+          <label v-if="action === 'treaty'">Proposal
+            <select v-model="option" required><option v-for="kind in choices" :key="kind" :value="kind">{{ term(kind) }}</option></select>
+          </label>
+        </template>
+        <template v-else-if="action === 'peace'">
+          <label>Conflict
+            <select v-model="target" required><option v-for="w in cabinet.wars" :key="w.id" :value="w.id">{{ place(w.sideA) }} / {{ place(w.sideB) }}</option></select>
+          </label>
+          <label>Proposal
+            <select v-model="option"><option value="truce">30-day ceasefire</option><option value="conference">Peace conference</option></select>
+          </label>
+        </template>
+        <div v-if="cost > 0" class="state-row">
+          <span>{{ action === 'budget' ? 'Appropriation transfer' : action === 'intelligence' ? 'Monthly allocation' : 'Estimated cost' }}</span>
+          <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.state.partition.currency }}</b>
+        </div>
+        <label v-if="law.power !== 'Decide' && option !== 'override'" class="state-check">
+          <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
+          Negotiate with undecided members · 10 {{ 'political capital' }}
+        </label>
+        <label v-if="danger(action) || wantsTreatyConfirmation" class="state-check">
+          <input v-model="confirm" type="checkbox" required> I confirm this decision and its consequences.
+        </label>
+        <div class="state-actions">
+          <button type="submit" class="primary" :disabled="disable">{{ law.power === 'Decide' ? 'Issue instruction' : 'Submit proposal' }}</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</template>

@@ -1,0 +1,343 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { creditUnit, t } from '../observer/locale'
+import { localPlace } from '../observer/place-names'
+import { amount, dated, days, decimal, difficulty, formName, place, powerName, powersOf, risk, role, routeName, routeText } from './catalog'
+import { defaultPolicy, problem, stateApi, type Charter, type Claim, type Confirmation, type Draft, type Mine,
+  type Options, type Order, type Region } from './model'
+import { explain } from './messages'
+import type { Flag } from './flags'
+import RegionPicker from './RegionPicker.vue'
+import FlagEditor from './FlagEditor.vue'
+import StateFlag from './StateFlag.vue'
+import PolicyEditor from './PolicyEditor.vue'
+import CharterEditor from './CharterEditor.vue'
+
+const props = defineProps<{ world: string; initial: string; country: string; mine: Mine; paused: boolean }>()
+const emit = defineEmits<{ reserved: [claim: Claim]; refresh: []; dirty: [value: boolean] }>()
+const steps = ['Territory', 'Independence', 'Government', 'Name and flag', 'Review']
+const step = ref(0)
+const history = ref(0)
+const body = ref<HTMLElement>()
+const nameInput = ref<HTMLInputElement>()
+const failure = ref('')
+const regions = shallowRef<Region[]>([])
+const region = ref('')
+const loading = ref(false)
+const busy = ref(false)
+const terms = shallowRef<Options>()
+const current = computed(() => terms.value?.offer)
+const route = ref('')
+const form = ref('')
+const signature = shallowRef<Confirmation>()
+const retry = shallowRef<Order>()
+const name = ref('')
+const flag = ref<Flag>({ pattern: 'wedge', first: '183A4B', second: 'E9B249', third: 'FFF9E5' })
+const charter = ref<Charter>()
+const policy = ref(defaultPolicy())
+const pinned = ref('')
+const variant = computed(() => current.value?.forms.find(f => f.model.id === form.value))
+const compare = computed(() => current.value?.forms.find(f => f.model.id === pinned.value && f.model.id !== form.value))
+const path = computed(() => current.value?.routes.find(r => r.id === route.value))
+const government = computed(() => variant.value?.model)
+const price = computed(() => (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0))
+const gap = computed(() => price.value - props.mine.credits)
+const date = computed(() => signature.value?.quote.effective ?? current.value?.effective)
+const risks = computed(() => current.value && path.value && variant.value ? difficulty(current.value, path.value, variant.value) : [])
+const disabled = computed(() => busy.value || loading.value || !current.value || !!current.value.obstacle ||
+  (step.value >= 1 && (!path.value || !!path.value.obstacle)) ||
+  (step.value >= 2 && (!variant.value || !!variant.value.obstacle)) ||
+  (step.value === 4 && (!signature.value || gap.value > 0 || !props.mine.enabled || props.paused || !signature.value.enabled)))
+let reading: AbortController | undefined
+const lifetime = new AbortController()
+function move(index: number) {
+  if (busy.value) return
+  step.value = index
+  history.value = Math.max(history.value, index)
+  failure.value = ''
+  if (index < 4) signature.value = undefined
+  void nextTick(() => {
+    body.value?.scrollTo(0, 0)
+    if (index === 3 && !name.value) nameInput.value?.focus({ preventScroll: true })
+  })
+}
+async function pick(id: string) {
+  reading?.abort()
+  const controller = reading = new AbortController()
+  loading.value = true
+  const keep = region.value === id
+  region.value = id
+  failure.value = ''
+  terms.value = undefined
+  signature.value = undefined
+  try {
+    const data = await stateApi<Options>(props.world, 'offer?region=' + encodeURIComponent(id), undefined, controller.signal)
+    if (controller.signal.aborted) return
+    const o = data.offer
+    terms.value = data
+    if (o.obstacle) {
+      regions.value = regions.value.filter(r => r.id !== id)
+      move(0)
+      return
+    }
+    if (!keep || !o.routes.some(r => r.id === route.value && !r.obstacle))
+      route.value = o.routes.find(r => !r.obstacle)?.id ?? ''
+    if (!keep || !o.forms.some(f => f.model.id === form.value && !f.obstacle)) {
+      form.value = o.forms.filter(f => !f.obstacle).sort((a, b) => a.premium - b.premium)[0]?.model.id ?? ''
+      resetCharter()
+      pinned.value = ''
+    }
+    if (!keep) history.value = 0
+  } catch (reason) {
+    if (!controller.signal.aborted) failure.value = problem(reason)
+  } finally { if (!controller.signal.aborted) loading.value = false }
+}
+function resetCharter() {
+  charter.value = variant.value ? { ...variant.value.defaults } : undefined
+  signature.value = undefined
+}
+async function load() {
+  loading.value = true
+  failure.value = ''
+  try {
+    const list = await stateApi<{ regions: Region[] }>(props.world, 'regions', undefined, lifetime.signal)
+    if (lifetime.signal.aborted) return
+    regions.value = list.regions
+    const wanted = region.value || props.initial
+    const focus = list.regions.find(r => r.id === wanted)
+    const first = focus ?? list.regions.find(r => r.parent === props.country)
+    if (first && (!wanted || focus)) await pick(first.id)
+    else if (wanted && !focus) failure.value = 'This region is unavailable. Select another territory.'
+  } catch (reason) { if (!lifetime.signal.aborted) failure.value = problem(reason) }
+  finally { if (!lifetime.signal.aborted) loading.value = false }
+}
+async function check() {
+  if (!current.value || !charter.value || busy.value) return
+  busy.value = true
+  failure.value = ''
+  const draft: Draft = { parent: current.value.parent, region: region.value, route: route.value, form: form.value,
+    name: name.value.trim(), flag: flag.value, charter: charter.value, policy: policy.value }
+  try {
+    const data = await stateApi<Confirmation>(props.world, 'quote', draft, lifetime.signal)
+    if (lifetime.signal.aborted) return
+    signature.value = data
+    busy.value = false
+    move(4)
+    if (price.value !== data.quote.credits) {
+      await pick(region.value)
+      move(0)
+      failure.value = 'The price has changed. Check the latest terms.'
+    }
+  } catch (reason) {
+    if (!lifetime.signal.aborted) failure.value = problem(reason)
+  } finally { busy.value = false }
+}
+async function reserve() {
+  if (!signature.value || busy.value || disabled.value) return
+  const { quote, branchId } = signature.value
+  const order = retry.value ?? { id: crypto.randomUUID(), branch: branchId, draft: quote.draft, credits: quote.credits,
+    version: quote.version, effective: quote.effective, settlement: quote.settlement }
+  busy.value = true
+  emit('dirty', true)
+  failure.value = ''
+  try {
+    const receipt = await stateApi<Claim>(props.world, 'reserve', order)
+    retry.value = undefined
+    emit('reserved', receipt)
+  } catch (reason) {
+    retry.value = order
+    failure.value = problem(reason)
+    emit('refresh')
+  } finally {
+    busy.value = false
+    emit('dirty', false)
+  }
+}
+function advance() {
+  if (disabled.value) return
+  if (step.value === 4) void reserve()
+  else if (step.value === 3) void check()
+  else move(step.value + 1)
+}
+function back(index: number) {
+  retry.value = undefined
+  move(index)
+}
+onMounted(load)
+onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
+</script>
+
+<template>
+  <form class="state-main" @submit.prevent="advance">
+    <nav class="state-tabs state-steps" aria-label="Founding steps">
+      <button
+        v-for="(label, i) in steps" :key="label" type="button" :aria-current="step === i ? 'step' : undefined"
+        :aria-label="t(label)" :disabled="busy || loading || i > history || i === 4 && !signature" @click="back(i)"
+      ><span>{{ i + 1 }}</span>{{ label }}</button>
+    </nav>
+    <div ref="body" class="state-scroll">
+      <RegionPicker
+        v-if="step === 0" :regions="regions" :region="region" :selected-country="country" :offer="current"
+        :credits="mine.credits" :pending="loading" @pick="pick"
+      />
+      <div v-if="step === 0 && !loading && (!regions.length || failure || current?.obstacle)" class="state-row">
+        <button type="button" @click="load">Refresh regions</button>
+      </div>
+      <div v-if="step === 1 && current" class="state-columns state-choice">
+        <div class="state-list-side">
+          <div class="state-row"><h3>Path to independence</h3><small>{{ current.routes.length }} {{ 'routes' }}</small></div>
+          <div class="state-options">
+            <button
+              v-for="r in current.routes" :key="r.id" type="button" class="state-option" :aria-pressed="route === r.id"
+              :data-route="r.id" :disabled="!!r.obstacle" @click="route = r.id; resetCharter()"
+            >
+              <span><b>{{ routeName(r.id) }}</b><small>{{ r.obstacle ? explain(r.obstacle) : routeText(r, 'summary') }}</small></span>
+              <strong>+{{ amount(r.premium) }}</strong>
+            </button>
+          </div>
+        </div>
+        <div v-if="path" class="state-detail">
+          <small>{{ place(current.region) }} · {{ place(current.parent) }}</small>
+          <h3>{{ routeName(path.id) }}</h3>
+          <p>{{ routeText(path, 'effect') }}</p>
+          <dl class="state-facts">
+            <div><dt>Intervention risk</dt><dd :class="{ 'state-negative': path.risk >= 3 }">{{ risk(path.risk) }}</dd></div>
+            <div><dt>Domestic garrison</dt><dd>{{ amount(current.garrison) }}</dd></div>
+            <div><dt>Support for independence</dt><dd>{{ decimal(current.support) }} %</dd></div>
+            <div><dt>Turnout</dt><dd>{{ decimal(current.turnout) }} %</dd></div>
+            <div v-if="path.partner"><dt>Partner</dt><dd>{{ place(path.partner) }}</dd></div>
+          </dl>
+          <h4>Conditions</h4>
+          <p>{{ routeText(path, 'requirement') }}</p>
+          <p v-if="current.capital" class="state-note">The former government must move its seat.</p>
+          <small>Conditions are checked again at confirmation. Signatures do not guarantee international recognition.</small>
+        </div>
+        <p v-else class="state-empty">No route is currently available. Choose another region.</p>
+      </div>
+      <div v-if="step === 2 && current && variant && government" class="state-columns state-choice">
+        <div class="state-list-side">
+          <div class="state-row"><h3>Form of government</h3><small>{{ current.forms.length }} {{ 'forms' }}</small></div>
+          <div class="state-options">
+            <button
+              v-for="f in current.forms" :key="f.model.id" type="button" class="state-option"
+              :aria-pressed="form === f.model.id" :data-form="f.model.id" :disabled="!!f.obstacle"
+              @click="form = f.model.id; resetCharter()"
+            >
+              <span><b>{{ formName(f.model.id, f.model.name) }}</b><small>{{ f.obstacle ? explain(f.obstacle) : role(f.model) }}</small></span>
+              <strong>+{{ amount(f.premium) }}</strong>
+            </button>
+          </div>
+        </div>
+        <div class="state-detail">
+          <div class="state-row">
+            <small>Your office</small>
+            <button type="button" class="state-text" @click="pinned = pinned ? '' : form">{{ pinned ? 'Clear comparison' : 'Pin for comparison' }}</button>
+          </div>
+          <h3>{{ role(government) }}</h3>
+          <p v-for="line in powersOf(government)" :key="line">{{ line }}</p>
+          <small v-if="pinned && !compare">Select a second government to compare powers.</small>
+          <table>
+            <thead>
+              <tr><th>Authority</th><th>{{ compare ? role(government) : 'Your powers' }}</th><th v-if="compare">{{ role(compare.model) }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(power, key) in government.powers" :key="key">
+                <th scope="row">{{ powerName(key) }}</th>
+                <td :class="{ 'state-positive': power === 'Decide' }">{{ powerName(power) }}</td>
+                <td v-if="compare">{{ powerName(compare.model.powers[key]!) }}</td>
+              </tr>
+              <tr><th scope="row">Institutional distance</th><td>{{ decimal(variant.distance) }} / 100</td><td v-if="compare">{{ decimal(compare.distance) }} / 100</td></tr>
+              <tr><th scope="row">Extra credits</th><td>{{ amount(variant.premium) }}</td><td v-if="compare">{{ amount(compare.premium) }}</td></tr>
+            </tbody>
+          </table>
+          <small>Changing the region, route or government resets the optional charter.</small>
+        </div>
+      </div>
+      <fieldset v-if="step === 3 && current && charter && terms && government" :disabled="busy" class="state-identity">
+        <div class="state-columns">
+          <div class="state-detail">
+            <label>State name
+              <input ref="nameInput" v-model="name" name="state-name" type="text" required minlength="3" maxlength="64" autocomplete="off" placeholder="Choose a name">
+            </label>
+            <small>3 to 32 visible characters. Use letters, spaces, apostrophes or hyphens.</small>
+            <h4>National flag</h4>
+            <FlagEditor v-model="flag" />
+          </div>
+          <div class="state-detail">
+            <h3>Founding charter</h3>
+            <p>{{ place(current.region) }} · {{ routeName(route) }}</p>
+            <p>{{ formName(form, government.name) }} · {{ role(government) }}</p>
+            <p>These choices take effect together. You can leave the remaining rules at their defaults.</p>
+            <small>Hold office as one individual. The country can outlast your mandate.</small>
+          </div>
+        </div>
+        <details>
+          <summary>Constitution, economy and administration</summary>
+          <CharterEditor v-model="charter" :model="government" :cities="terms.cities" :federal-partner="current.federalPartner" :currency="current.currency" />
+          <button type="button" class="state-text" @click="resetCharter">Restore charter defaults</button>
+        </details>
+        <details>
+          <summary>Instructions for the cabinet</summary>
+          <PolicyEditor v-model="policy" />
+        </details>
+      </fieldset>
+      <div v-if="step === 4 && signature && current && path && government" class="state-columns">
+        <div class="state-detail">
+          <div class="state-signature">
+            <StateFlag :flag="signature.quote.draft.flag" />
+            <div><h3>{{ signature.quote.draft.name }}</h3><p>{{ place(region) }} · {{ place(current.parent) }}</p></div>
+          </div>
+          <dl class="state-facts">
+            <div><dt>Independence</dt><dd>{{ routeName(route) }}</dd></div>
+            <div><dt>Government</dt><dd>{{ formName(form, government.name) }}</dd></div>
+            <div><dt>Your office</dt><dd>{{ role(government) }}</dd></div>
+            <div v-if="charter?.capital"><dt>Seat of government</dt><dd>{{ localPlace(charter.capital) }}</dd></div>
+            <div><dt>Effective date</dt><dd>{{ dated(date) }}</dd></div>
+            <div><dt>Intervention risk</dt><dd>{{ risk(signature.quote.risk) }}</dd></div>
+            <div v-if="signature.quote.compensation > 0"><dt>Compensation</dt><dd>{{ decimal(signature.quote.compensation) }} {{ 'million' }} {{ current.currency }}</dd></div>
+          </dl>
+          <h4>Starting conditions</h4>
+          <div class="state-meters">
+            <span v-for="r in risks" :key="r.label">{{ r.label }}<b :class="{ 'state-negative': r.score > 1 }">{{ r.level }}</b></span>
+          </div>
+          <small>Difficulty is separate from the price.</small>
+        </div>
+        <div class="state-detail">
+          <h3>Confirm founding</h3>
+          <dl class="state-facts">
+            <div><dt>Region</dt><dd>{{ amount(signature.quote.basePrice) }}</dd></div>
+            <div><dt>Path to independence</dt><dd>+{{ amount(signature.quote.routePrice) }}</dd></div>
+            <div><dt>Change of government</dt><dd>+{{ amount(signature.quote.charterPrice) }}</dd></div>
+            <div><dt>Total</dt><dd><strong>{{ amount(price) }} {{ creditUnit(price) }}</strong></dd></div>
+            <div><dt>Available after reservation</dt><dd>{{ amount(Math.max(0, -gap)) }}</dd></div>
+          </dl>
+          <p>Credits are reserved now and charged at independence. If the territory cannot be handed over, the reservation is released.</p>
+          <p class="state-note"><b>One state per account.</b> Losing office, annexation or a new world does not restore this right.</p>
+          <small>Paid interventions cannot target this state. Trade, elections and wars remain active.</small>
+          <button type="button" class="state-text" :disabled="busy" @click="retry = undefined; check()">Refresh terms</button>
+        </div>
+      </div>
+    </div>
+    <div v-if="failure || step === 4 && (gap > 0 || paused || !mine.enabled)" class="state-error" role="alert">
+      <template v-if="failure">{{ explain(failure) }}</template>
+      <template v-else-if="!mine.enabled">Credit purchases are disabled.</template>
+      <template v-else-if="gap > 0">Additional credits needed · {{ amount(gap) }}</template>
+      <template v-else>The world must be running to confirm independence.</template>
+    </div>
+    <footer class="state-foot">
+      <div v-if="current" class="state-total">
+        <b>{{ amount(price) }} {{ creditUnit(price) }}</b>
+        <span>{{ place(current.region) }}</span>
+        <small v-if="date">{{ dated(date) }} · {{ days(signature?.date ?? current.date, date) }} {{ 'game days' }}</small>
+        <small v-if="step < 4">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}</small>
+      </div>
+      <div class="state-actions">
+        <button v-if="step" type="button" :disabled="busy" @click="back(step - 1)">Back</button>
+        <button type="submit" class="primary" :disabled="disabled" data-testid="state-advance">
+          {{ busy ? 'Checking…' : step === 4 ? (retry ? 'Retry reservation' : t('Reserve') + ' ' + amount(price) + ' ' + creditUnit(price)) :
+            step === 3 ? 'Review terms' : 'Continue' }}
+        </button>
+      </div>
+    </footer>
+  </form>
+</template>

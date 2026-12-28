@@ -11,7 +11,7 @@ const resetTime = dateFormat({ dateStyle: 'short', timeStyle: 'short' }, 'en')
 const props = defineProps<{ world?:string; country?:string; archive?:boolean; revision?:number; scenarios?:{id:string; name:string}[] }>()
 const Tools = defineAsyncComponent(() => import('./InterventionPanel.vue'))
 const accountTool = ref<'mine'|'admin'>()
-const emit = defineEmits<{ administrator: [allowed: boolean]; balance: [value: number | null] }>()
+const emit = defineEmits<{ government: []; administrator: [allowed: boolean]; balance: [value: number | null] }>()
 const session = shallowRef<AccountSession>()
 const dialog = ref<HTMLDialogElement>()
 const panel = ref<'directory' | 'performance' | null>(null)
@@ -67,7 +67,7 @@ function accessLost() {
   void refreshSession()
 }
 
-defineExpose({ refreshSession })
+defineExpose({ refreshSession, open })
 
 async function logout() {
   signingOut.value = true
@@ -129,6 +129,7 @@ onUnmounted(() => {
         <dl><div><dt>Provider account ID</dt><dd><code>{{ session.account.providerSubject }}</code></dd></div></dl>
       </details>
       <div class="account-actions">
+        <button v-if="world==='world-2000' && !archive" @click="dialog?.close(); emit('government')">My state</button>
         <button v-if="world==='world-2000' && !archive" @click="accountTool='mine'">My spending</button>
         <button v-if="world==='world-2000' && !archive && session.isAdministrator && country" @click="accountTool='admin'">Intervention rules</button>
         <button v-if="session.isAdministrator" type="button" @click="panel = 'directory'">Manage accounts</button>

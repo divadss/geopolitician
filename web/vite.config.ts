@@ -9,6 +9,7 @@ import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
 import { buildFlags } from './flags.mjs'
 import { buildTiles } from './tiles.mjs'
+import { buildInsets } from './region-insets.mjs'
 import { inlandExits, portAnchors } from './port-anchors.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 
@@ -45,13 +46,14 @@ export default defineConfig(({command})=>({
     }
   } }, {name:'atlas-vector-tiles', apply:'build', writeBundle(options){
     buildFlags(join(options.dir!, 'flags'))
+    buildInsets(join(options.dir!, 'maps'))
     buildTiles(join(options.dir!, 'maps'))
   }}],
   define: {
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6').digest('hex').slice(0, 16)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6-insets-v1').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

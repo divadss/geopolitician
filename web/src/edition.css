@@ -458,3 +458,13 @@
 }
 @keyframes battle-breath {50% {filter:drop-shadow(0 0 3px #be441f);opacity:.74}}
 @keyframes impact-ring {from {transform:scale(.8);opacity:.85} 75%,to {transform:scale(1.9);opacity:0}}
+
+:root .shell button.recognition-pin {
+  width: 32px; height: 25px; padding: 2px; min-height: 0;
+  background: #f2bf57; border: 1px solid #152e37; box-shadow: var(--shadow);
+}
+.recognition-pin svg { display: block; width: 100%; height: 100% }
+.recognition-pin::after {
+  content: ''; position: absolute; top: 100%; left: calc(50% - 5px);
+  border: 5px solid transparent; border-top-color: #152e37;
+}

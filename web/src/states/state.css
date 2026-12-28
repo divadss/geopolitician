@@ -1,0 +1,281 @@
+/* Government records share the atlas palette and reading scale. Keep the
+   signature and navigation visible while either column scrolls independently. */
+:root dialog.state-panel {
+  --state-pad: clamp(14px, 2vw, 24px);
+  --state-space: clamp(10px, 1.6dvh, 18px);
+  margin: auto;
+  width: min(1050px, 96vw);
+  height: min(810px, 94dvh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+  font-size: calc(14px * var(--reading-scale, 1));
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.state-panel[open], .state-main, .state-list-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.state-main, .state-scroll, .state-options, .state-office-content { flex: 1 }
+.state-scroll, .state-options, .state-choice .state-detail, .state-tabs {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+.state-scroll { padding: var(--state-space) var(--state-pad) }
+.state-panel :where(p, h3, h4, dl, fieldset, table) { margin: 0 }
+.state-panel p { margin-block: 9px }
+.state-panel h3 { margin: 0 0 6px }
+.state-panel h4 { margin: 15px 0 6px; font-size: 1em }
+.state-panel fieldset { border: 0; min-width: 0; padding: 0; margin: 0 }
+.state-panel :is(table, dl) { font-size: .94em; margin: 10px 0 }
+.state-panel :is(td, th) { padding: 7px 4px; vertical-align: top }
+.state-panel :is(td, th):first-child { padding-left: 0 }
+.state-panel :is(td, th):last-child { padding-right: 0 }
+.state-panel th[scope=row] { text-align: left }
+.state-panel dt { min-width: 30% }
+.state-panel dd { font-weight: 550; max-width: 68% }
+.state-panel strong, .state-panel .state-text { color: var(--gold) }
+.state-panel small, .state-help { display: block; font-size: .88em; color: var(--muted); line-height: 1.4 }
+.state-panel small + small { margin-top: 2px }
+.state-panel label { display: grid; min-width: 0; align-content: end; gap: 4px; font-size: .94em; color: var(--muted) }
+.state-panel :is(input:not([type=checkbox],[type=radio]),select,.state-static) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 1em;
+}
+.state-panel input::placeholder { color: var(--muted) }
+.state-panel label.state-check { display: flex; align-items: center; gap: 7px; color: var(--text); cursor: pointer }
+.state-panel input[type=checkbox] { width: 16px; height: 16px; margin: 0; flex: none }
+.state-panel button { font: inherit; padding: 7px 12px; min-height: 34px; line-height: 1.28 }
+.state-panel button.primary { font-weight: 650 }
+:root .state-panel button.state-text { background: transparent; padding: 2px 0; min-height: 26px; border: 0; color: var(--gold); text-align: left }
+.state-panel button.state-text:hover { text-decoration: underline; text-underline-offset: 3px }
+.state-panel details { border-top: 1px solid var(--line); margin-top: 12px }
+.state-panel summary { cursor: pointer; color: var(--gold); padding-block: 10px; font-weight: 600 }
+.state-panel summary:hover { background: var(--raised) }
+.state-panel .state-negative { color: var(--bad) }
+.state-panel .state-positive { color: var(--ok) }
+.state-heading, .state-foot, .state-actions, .state-row, .state-signature, .state-office-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.state-heading, .state-foot, .state-office-banner {
+  padding: var(--state-space) var(--state-pad);
+  border-bottom: 1px solid var(--line);
+}
+.state-heading { gap: 14px; padding-block: 10px }
+.state-heading h2 { font-size: 1.6em; margin: 0 auto 0 0 }
+.state-heading time { color: var(--muted) }
+.state-heading > span { color: var(--gold); font-weight: 600 }
+.state-panel .state-heading button { background: transparent; padding: 4px; display: grid; place-items: center; width: 34px; flex: none }
+.state-heading .state-close { font-size: 24px; line-height: 1 }
+.state-panel .state-heading button:hover { background: var(--raised) }
+.state-heading .state-reload { margin-right: -7px }
+.state-row, .state-actions { flex-wrap: wrap; margin-block: 8px }
+.state-row, .state-foot { justify-content: space-between }
+.state-row > :is(input, select) { flex: 1 1 135px; max-width: 60% }
+.state-row > h3 { margin: 0 }
+.state-actions { gap: 8px }
+.state-foot { border: 0; border-top: 1px solid var(--line); padding-block: 11px }
+.state-foot .state-actions { justify-content: flex-end; margin: 0 }
+.state-foot button { min-height: 40px; padding-inline: 18px }
+.state-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px }
+.state-total b { font-size: 1.15em; color: var(--gold) }
+.state-total small + small { margin: 0 }
+.state-tabs { display: flex; border-bottom: 1px solid var(--line); flex: none }
+:root .state-panel .state-tabs button {
+  position: relative;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+:root .state-panel .state-tabs button:is([aria-current],[aria-pressed=true]) {
+  color: var(--gold);
+  background: var(--raised);
+  box-shadow: inset 0 -3px var(--mint);
+  font-weight: 650;
+}
+:root .state-panel .state-tabs button:enabled:hover { background: var(--hover); color: var(--text) }
+.state-steps button { flex: 1 }
+.state-steps span { font-family: var(--serif); margin-right: 8px; font-size: 1.2em; font-weight: 700 }
+.state-sublinks { margin: 10px 0 }
+.state-sublinks .state-text { margin-left: auto }
+.state-columns, .region-filters, .state-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--state-space) var(--state-pad);
+}
+.state-fields { grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr)); margin-block: 8px }
+.state-fields .span { grid-column: 1/-1; margin: 0 }
+.state-unit { position: relative }
+.state-unit span { position: absolute; top: 50%; right: 28px; transform: translateY(-50%) }
+.state-detail { min-width: 0 }
+.state-detail > :first-child { margin-top: 0 }
+.state-detail > :last-child { margin-bottom: 0 }
+.state-detail fieldset > label { margin-bottom: 12px }
+.state-choice { height: 100%; grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr) }
+.state-choice .state-detail { padding-right: 4px }
+.state-choice .state-list-side { padding-right: var(--state-pad); border-right: 1px solid var(--line) }
+.state-list-side > :first-child { margin-top: 0 }
+.state-list-side > small { margin-top: 8px }
+.region-filters { gap: 8px }
+.state-options { border-block: 1px solid var(--line) }
+:root .state-panel .state-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 10px 12px;
+  width: 100%;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+:root .state-panel .state-option:disabled { opacity: .68 }
+:root .state-panel .state-option:enabled:hover { background: var(--hover) }
+:root .state-panel .state-option[aria-pressed=true] {
+  box-shadow: inset 4px 0 var(--mint);
+  background: var(--raised);
+}
+.state-option span { display: grid; gap: 3px }
+.state-option b { font-weight: 600 }
+.state-option > small { text-align: right; max-width: 40% }
+.state-option strong { white-space: nowrap }
+.state-more { width: 100% }
+.state-panel .state-note, .state-panel .state-error { margin: 10px 0; padding: 8px 11px; border-left: 3px solid var(--gold); background: var(--raised) }
+.state-panel .state-error { border-color: var(--bad); color: var(--bad) }
+.state-panel > :is(.state-note, .state-error), .state-main > .state-error { margin: 0; padding-inline: var(--state-pad) }
+.state-error button { margin-left: 6px }
+.state-panel .state-empty { align-self: center; text-align: center; margin: auto; padding: 18px; color: var(--muted) }
+.state-emblem { display: grid; grid-template-columns: minmax(66px, 1fr) 2fr; align-items: start; gap: 12px; margin: 8px 0 10px }
+.state-flag { width: 100%; aspect-ratio: 4/3; display: block; outline: 1px solid var(--line); outline-offset: -1px }
+.flag-schemes, .flag-colours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px }
+.state-emblem .flag-schemes button { min-height: 0; padding: 3px }
+:root .state-emblem .flag-schemes [aria-pressed=true] { border-color: var(--mint); background: var(--panel) }
+.flag-colours { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 9px }
+.flag-colours label { display: flex; flex-direction: column; align-items: center; gap: 2px }
+.state-panel .flag-colours input[type=color] { padding: 0; cursor: pointer; min-height: 29px; height: 29px }
+.flag-colours code { font-size: .88em }
+.state-signature { gap: 14px; flex-wrap: wrap; margin-bottom: 14px }
+.state-signature .state-actions { margin-left: auto }
+.state-signature .state-flag, .state-office-banner .state-flag { width: 68px; flex: none }
+.state-signature h3, .state-signature p, .state-office-banner h3 { margin: 0 }
+.state-office-banner { gap: 18px }
+.state-office-banner > div:nth-child(2) { flex: 1 }
+.state-office-banner > div:nth-child(n+3) { border-left: 1px solid var(--line); padding-left: 18px }
+.state-office-banner b { display: block }
+.state-office-banner .state-text { font-size: .93em }
+.state-office-content { display: flex; min-height: 0 }
+.state-desk-tabs { flex-direction: column; border-right: 1px solid var(--line); border-bottom: 0; width: 180px }
+:root .state-panel .state-desk-tabs button { white-space: normal; padding: 13px 15px }
+:root .state-panel .state-desk-tabs button[aria-current] { box-shadow: inset 3px 0 var(--mint) }
+.state-desk-tabs b { margin-left: 5px; color: var(--gold) }
+.state-decision { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) }
+.state-decision .state-option { font-size: .91em }
+.state-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); margin-block: 12px; gap: 1px; border: 1px solid var(--line); background: var(--line) }
+.state-meters > span { background: var(--raised); padding: 8px 11px; font-size: .87em; color: var(--muted) }
+.state-meters b { display: block; margin-top: 4px; color: var(--text); font-size: 1.17em }
+.state-file { border-top: 1px solid var(--line); padding-block: 11px }
+.state-file h4 { margin-top: 0 }
+.state-contacts { table-layout: fixed }
+.state-contacts :is(th,td) { text-align: left; vertical-align: middle; padding-block: 9px }
+.state-contacts .state-text { font-size: 1em }
+.state-contacts td small { margin-top: 3px }
+
+@media (max-width: 880px) {
+  .state-office-content { flex-direction: column }
+  .state-desk-tabs { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line) }
+  :root .state-panel .state-desk-tabs button { white-space: nowrap; padding: 10px 12px }
+  :root .state-panel .state-desk-tabs button[aria-current] { box-shadow: inset 0 -3px var(--mint) }
+  .state-office-banner { gap: 10px }
+  .state-office-banner > div:nth-child(n+3) { padding-left: 10px }
+  :root .state-panel .state-tabs button { padding: 10px }
+  .state-steps span { margin-right: 5px }
+}
+@media (max-width: 700px), (max-height: 490px) {
+  :root dialog.state-panel { width: 100vw; height: 100dvh; border: 0; border-radius: 0; --state-pad: 12px; --state-space: 10px }
+  .state-panel .state-heading { padding-block: 6px; gap: 7px }
+  .state-heading h2 { font-size: 1.28em }
+  .state-heading .state-reload { margin: 0 }
+  .state-heading :is(time,span) { font-size: .9em }
+  .state-office-banner, .state-foot { padding-block: 7px }
+  .state-foot { padding-bottom: max(7px, env(safe-area-inset-bottom)) }
+  .state-total { display: grid; gap: 0; line-height: 1.2 }
+  .state-total small + small, .state-total span { display: none }
+  .state-foot button { padding-inline: 10px }
+}
+@media (max-width: 700px) {
+  .state-columns { grid-template-columns: minmax(0, 1fr) }
+  .state-choice { height: auto; gap: 16px }
+  .state-choice .state-list-side { padding: 0; border: 0 }
+  .state-choice .state-detail { padding-right: 0; overflow: visible }
+  .state-options { flex: auto; height: clamp(130px, 30dvh, 280px); overscroll-behavior-y: auto }
+  .region-options { height: clamp(110px, 22dvh, 230px) }
+  .state-emblem { max-width: 420px }
+  .state-steps { scroll-snap-type: x proximity }
+  .state-steps button { scroll-snap-align: center }
+  :root .state-panel .state-option { padding-block: 8px }
+  .state-office-banner { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 10px }
+  .state-office-banner .state-flag { width: 46px }
+  .state-office-banner > div:nth-child(3) { max-width: 40vw; font-size: .88em }
+  .state-office-banner > div:nth-child(n+4) { display: flex; padding: 0; gap: 5px; align-items: baseline; border: 0; font-size: .89em }
+  .state-office-banner > div:nth-child(4) { grid-column: span 2 }
+  .state-office-banner h3 { font-size: 1em }
+  .state-office-banner .state-text { font-size: .86em; min-height: 0 }
+  .state-signature .state-actions { margin: 0 }
+  .state-signature > div:not(.state-actions) { flex: 1 1 180px }
+  .state-file .state-actions button { min-height: 40px }
+  .state-contacts :is(th,td) { font-size: .94em }
+}
+@media (max-width: 510px) {
+  .state-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto }
+  .state-heading h2 { grid-column: 1 / 3 }
+  .state-heading time { grid-row: 2; grid-column: 1 }
+  .state-heading > span { grid-row: 2; grid-column: 2; text-align: right }
+  .state-heading:has(.state-queue) { grid-template-columns: minmax(0, 1fr) auto auto auto auto }
+  .state-heading .state-queue { grid-row: 1 / 3; grid-column: -4 }
+  .state-heading .state-close { grid-row: 1 / 3; grid-column: -2 }
+  .state-heading .state-reload { grid-row: 1 / 3; grid-column: -3 }
+  .state-panel .state-heading { row-gap: 0 }
+  :root .state-panel .state-steps button { padding: 9px 10px; text-align: center }
+  .state-steps button:not([aria-current]) { font-size: 0; flex: none; width: 40px }
+  .state-steps button:not([aria-current]) span { font-size: 17px; margin: 0 }
+  .state-steps button[aria-current] { flex: auto; white-space: normal }
+  :root .state-panel .state-desk-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 23dvh }
+  :root .state-panel .state-desk-tabs button { white-space: normal; font-size: .88em; text-align:center; padding: 6px 3px }
+  :root .state-panel .state-desk-tabs button:last-child { grid-column: span 2 }
+  :root .state-panel .state-sublinks { flex-wrap: wrap }
+  :root .state-panel .state-sublinks button { padding: 8px; white-space: normal }
+  .state-panel .state-foot { gap: 6px }
+  .state-foot .state-actions { gap: 5px; flex-wrap: nowrap; max-width: 65% }
+  .state-foot .state-actions button { padding: 7px 8px; font-size: .92em }
+  .state-total small { font-size: .78em }
+  .state-sublinks .state-text { margin: 0 }
+}
+@media (max-height: 490px) {
+  .state-heading time, .state-office-banner > div:nth-child(n+4) { display: none }
+  .state-office-banner .state-flag { width: 44px }
+  :root .state-panel .state-tabs button { padding-block: 7px }
+}

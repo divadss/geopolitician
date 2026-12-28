@@ -47,6 +47,7 @@ import { observerColor, unknownColor } from './observer/perspective'
 
 const props = defineProps<{
   theme?: Theme
+  recognition?: string
   rows: MapRow[]
   scenario: Scenario
   countries: Country[]
@@ -1478,6 +1479,23 @@ function flagIcon(id: string) {
   svg.append(use)
   return svg
 }
+
+// A city state may occupy less than a pixel at world scale. Keep one flag
+// anchored to the territory during a diplomatic review, including after a pan.
+watch([frontMap, () => props.recognition, () => props.atlasIndex, () => prefs.language], ([view, id], _, cleanup) => {
+  const country = id ? props.atlasIndex.get(id)?.country : undefined
+  if (!view || !id || !country?.flag) return
+  const badge = document.createElement('button')
+  badge.type = 'button'
+  badge.className = 'recognition-pin'
+  badge.title = displayCountry(country)
+  badge.setAttribute('aria-label', badge.title)
+  badge.append(flagIcon(country.flag))
+  badge.addEventListener('click', event => { event.stopPropagation(); focus(id) })
+  const pin = new Marker({ element: badge, anchor: 'bottom' })
+    .setLngLat([country.longitude, country.latitude]).addTo(view)
+  cleanup(() => pin.remove())
+})
 
 function unitIcon(navy: boolean) {
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg')

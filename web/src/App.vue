@@ -13,7 +13,8 @@ import AtlasDesk from './observer/AtlasDesk.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
 import { t } from './observer/locale'
-import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
+import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens, type Theme } from './observer/atlas'
+import type { RecognitionMap } from './states/model'
 import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
@@ -46,6 +47,7 @@ import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
 
+const StatePanel = defineAsyncComponent(() => import('./states/StatePanel.vue'))
 const AirportDetail = defineAsyncComponent(() => import('./AirportDetail.vue'))
 const JourneyList = defineAsyncComponent(() => import('./JourneyList.vue'))
 const DispatchPanel = defineAsyncComponent(() => import('./DispatchPanel.vue'))
@@ -340,11 +342,60 @@ const speeds = [[1, '1 day / min'], [6, '1 day / 10 s'], [60, '1 day / s'], [420
 const country = computed(() => world.value?.countries.find(item =>
   item.id === selected.value || item.regions.some(region => region.id === selected.value)))
 const region = computed(() => country.value?.regions.find(item => item.id === selected.value && item.id !== country.value?.id))
+const stateWindow = shallowRef<{ polity?: string; initial: string; country: string }>()
+const recognitionMap = shallowRef<RecognitionMap>()
+const playerCountries = computed(() => new Set(world.value?.constitution?.states.filter(c =>
+  c.flag.startsWith('civic-1-')).map(c => c.id)))
+const playerCountry = computed(() => country.value && (playerCountries.value.has(country.value.id) ||
+  country.value.flag?.startsWith('civic-1-')))
+const playerRegion = computed(() => {
+  if (playerCountry.value) return true
+  const w = world.value, id = region.value?.id, states = playerCountries.value
+  if (!w || !states.size || !id) return false
+  return w.administration.some(x => x.regionId === id && (states.has(x.administrator) ||
+      states.has(x.accountingAuthority) || (x.sovereign && states.has(x.sovereign)))) ||
+    w.occupations.some(x => x.regionId === id && (states.has(x.controller) || states.has(x.sovereign))) ||
+    w.contestedControl.some(x => x.regionId === id && x.claimants.some(c => states.has(c)))
+})
+function openState(polity?: string) {
+  stateWindow.value = { polity, initial: region.value?.id ?? '', country: country.value?.id ?? '' }
+}
+function goToState(id: string) {
+  const entry = atlasIndex.value.get(id)
+  if (entry) {
+    tab.value = 'overview'
+    select(id, entry.region ? localRegion(entry.region) : displayCountry(entry.country), true)
+  }
+}
+function showRecognition(view: RecognitionMap) {
+  closeDetails()
+  closeLayers()
+  recognitionMap.value = view
+}
+watch([() => scenario.value?.id, () => world.value?.branchId, date], () => {
+  stateWindow.value = undefined
+  recognitionMap.value = undefined
+})
+watch(balance, n => { if (n == null && !stateWindow.value?.polity) stateWindow.value = undefined })
+const recognitionTheme = computed<Theme | undefined>(() => {
+  const view = recognitionMap.value
+  if (!view) return
+  const values = new Map<string, number>([[view.stateId, 2]])
+  const display = new Map<string, string>([[view.stateId, view.name]])
+  const legend = [t('No recognition'), t('Recognised'), view.name]
+  for (const p of view.positions) {
+    const status = p.recognition ? 1 : 0
+    values.set(p.country, status)
+    display.set(p.country, legend[status] + ' · ' + p.basis)
+  }
+  return { label: t('Recognition'), legend, values, display, bounds: [1, 2],
+    colors: prefs.contrast ? ['#a35137','#2376c7','#ffcf33'] : ['#985e58','#3f8977','#f1b94c'] }
+})
 const interventionContext = computed(() => country.value && scenario.value?.id === 'world-2000' && world.value ? {
   country: country.value.id, name: displayCountry(country.value), region: region.value, world: scenario.value.id,
-  date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused,
+  date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused, protected: playerRegion.value,
 } : undefined)
-const inlineContext = computed(() => balance.value != null && !date.value ? interventionContext.value : undefined)
+const inlineContext = computed(() => balance.value != null && !date.value && !playerRegion.value ? interventionContext.value : undefined)
 provide(creditEditor, { available: computed(() => !!inlineContext.value), open: intervene })
 // Keep the directory and its region index stable across revisions. Only the
 // fields used to build the directory participate, including live breakaway states.
@@ -452,6 +503,7 @@ function locateSubject(id: string) {
     if (id && observer.value && subject.value === id) map.value?.focus(id, 0, 0, perspectivePanel.value?.inset())
   })
 }
+const focusLayer = computed(() => !!observer.value || !!recognitionTheme.value)
 const observers = computed(() => {
   const states = new Set(world.value?.countries.filter(c => c.isState).map(c => c.id))
   return atlasCountries.value.filter(c => states.has(c.id))
@@ -634,7 +686,8 @@ const territoryTabs = computed<TerritoryTab[]>(previous => {
   const tabs = availableTabs.value
   return previous && previous.length === tabs.length && tabs.every((t, i) => previous[i] === t) ? previous : tabs
 })
-const historyOnly = computed(() => balance.value == null || !!date.value || world.value?.paused)
+watch([metric, lens, basemap, level, observer, frontReview], () => { recognitionMap.value = undefined })
+const historyOnly = computed(() => playerRegion.value || balance.value == null || !!date.value || world.value?.paused)
 const interventionLabel = computed(() => t(historyOnly.value ? 'Intervention history' : 'Change for credits'))
 const regionalControl = computed(() => {
   const id = region.value?.id
@@ -1546,7 +1599,7 @@ onUnmounted(() => {
         <ClockProgress v-if="world" :world="world" :loaded-at="loadedAt" :published="published" />
         <AccountPanel
           ref="accountPanel" :scenarios="scenarios" :world="scenario?.id" :revision="world?.revision"
-          :country="country?.id ?? world?.countries[0]?.id" :archive="!!date" @balance="balance = $event" @administrator="canControl = $event"
+          :country="country?.id ?? world?.countries[0]?.id" :archive="!!date" @balance="balance = $event" @administrator="canControl = $event" @government="openState()"
         />
       </section>
     </div>
@@ -1572,31 +1625,31 @@ onUnmounted(() => {
           />
           <MapCanvas
             v-if="scenario" :key="scenario.id"
-            ref="map" :theme="observer ? chart : metric==='thematic' ? theme : undefined" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
-            :countries="world?.countries ?? emptyLayer" :region-values="!observer && loadedIndicator === regionMetric ? world?.regionValues : undefined"
-            :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="observer ? 'political' : basemap" :physical-layer="observer ? '' : physicalLayer"
-            :metric="observer ? 'thematic' : metric" :level="observer ? 'country' : level" :selected="observer ? subject || observer : mapSelection" :opacity="opacity"
-            :power-routes="observer ? emptyLayer : powerRoutes" :passenger-routes="observer ? emptyLayer : world?.passengerRoutes ?? emptyLayer"
-            :show-passengers="!observer && passengers" :civil-transport="observer ? null : world?.civilTransport ?? null" :show-terminals="!observer && terminals"
-            :infrastructure-sites="observer ? emptyLayer : infrastructureSites" :focused-infrastructure="observer ? undefined : selectedInfrastructure"
-            :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="!observer && showPlaces"
-            :political-borders="!!observer || politicalBorders" :political-names="!!observer || politicalNames"
-            :animate-traffic="!observer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
-            :civic-markers="observer ? emptyLayer : civicOnMap" :show-civic="!observer && showCivic"
-            :front-layer="frontLayer" :battle-markers="observer ? emptyLayer : battlesOnMap" :show-battles="!observer && showBattles && !frontReview" :impacts="observer ? emptyLayer : impactStars ?? emptyLayer"
-            :show-front-units="!observer && showFrontUnits" :show-front-control="!observer && showFrontControl" :front-source="observer ? undefined : frontSource"
-            :front-frame="frontFrame" :strategic="observer || frontReview ? null : world?.strategic"
-            :show-strategic="!observer && showStrategic && !frontReview" :show-ammunition="!observer && showAmmunition && !frontReview"
-            :show-logistics="!observer && showLogistics && !frontReview"
-            :journeys="observer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="observer ? emptyLayer : militaryOnMap"
-            :show-stations="!observer && showStations && !frontReview" :show-military="!observer && showMilitary && !frontReview"
-            :show-military-ports="!observer && showMilitaryPorts && !frontReview" :show-military-airfields="!observer && showMilitaryAirfields && !frontReview" :show-sea-regions="!observer && showSeaRegions"
-            :show-administration="!observer && administrationVisible" :administration-regions="observer ? emptyLayer : administrationRegions"
-            :occupations="!observer && administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
-            :contested-regions="observer ? emptyLayer : contestedRegions"
-            :opposition-regions="!observer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
+            ref="map" :recognition="recognitionMap?.stateId" :theme="observer ? chart : recognitionTheme ?? (metric==='thematic' ? theme : undefined)" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
+            :countries="world?.countries ?? emptyLayer" :region-values="!focusLayer && loadedIndicator === regionMetric ? world?.regionValues : undefined"
+            :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="focusLayer ? 'political' : basemap" :physical-layer="focusLayer ? '' : physicalLayer"
+            :metric="focusLayer ? 'thematic' : metric" :level="focusLayer ? 'country' : level" :selected="observer ? subject || observer : mapSelection" :opacity="opacity"
+            :power-routes="focusLayer ? emptyLayer : powerRoutes" :passenger-routes="focusLayer ? emptyLayer : world?.passengerRoutes ?? emptyLayer"
+            :show-passengers="!focusLayer && passengers" :civil-transport="focusLayer ? null : world?.civilTransport ?? null" :show-terminals="!focusLayer && terminals"
+            :infrastructure-sites="focusLayer ? emptyLayer : infrastructureSites" :focused-infrastructure="focusLayer ? undefined : selectedInfrastructure"
+            :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="!focusLayer && showPlaces"
+            :political-borders="focusLayer || politicalBorders" :political-names="focusLayer || politicalNames"
+            :animate-traffic="!focusLayer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
+            :civic-markers="focusLayer ? emptyLayer : civicOnMap" :show-civic="!focusLayer && showCivic"
+            :front-layer="frontLayer" :battle-markers="focusLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && showBattles && !frontReview" :impacts="focusLayer ? emptyLayer : impactStars ?? emptyLayer"
+            :show-front-units="!focusLayer && showFrontUnits" :show-front-control="!focusLayer && showFrontControl" :front-source="focusLayer ? undefined : frontSource"
+            :front-frame="frontFrame" :strategic="focusLayer || frontReview ? null : world?.strategic"
+            :show-strategic="!focusLayer && showStrategic && !frontReview" :show-ammunition="!focusLayer && showAmmunition && !frontReview"
+            :show-logistics="!focusLayer && showLogistics && !frontReview"
+            :journeys="focusLayer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="focusLayer ? emptyLayer : militaryOnMap"
+            :show-stations="!focusLayer && showStations && !frontReview" :show-military="!focusLayer && showMilitary && !frontReview"
+            :show-military-ports="!focusLayer && showMilitaryPorts && !frontReview" :show-military-airfields="!focusLayer && showMilitaryAirfields && !frontReview" :show-sea-regions="!focusLayer && showSeaRegions"
+            :show-administration="!focusLayer && administrationVisible" :administration-regions="focusLayer ? emptyLayer : administrationRegions"
+            :occupations="!focusLayer && administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
+            :contested-regions="focusLayer ? emptyLayer : contestedRegions"
+            :opposition-regions="!focusLayer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
-            :nuclear-reserves="!observer && showMilitary && !frontReview ? reservesOnMap : emptyLayer"
+            :nuclear-reserves="!focusLayer && showMilitary && !frontReview ? reservesOnMap : emptyLayer"
             @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
@@ -1606,7 +1659,13 @@ onUnmounted(() => {
             v-if="frontReview && frontSource" :key="frontReview.id" :review="frontReview" :source="frontSource"
             @frame="setFrontDay" @close="exitFrontReview"
           />
-          <div v-show="!frontReview && !observer" class="map-toolbar" :class="{ 'options-open': mapOptions }">
+          <div v-if="recognitionMap" class="map-toolbar recognition-tools">
+            <button type="button" class="recognition-locate" @click="map?.focus(recognitionMap.stateId)">
+              <TerritoryIcon name="locate" />{{ recognitionMap.name }}
+            </button>
+            <button type="button" @click="openState(recognitionMap.stateId)">State profile</button>
+          </div>
+          <div v-show="!frontReview && !focusLayer" class="map-toolbar" :class="{ 'options-open': mapOptions }">
             <button ref="optionsButton" type="button" class="map-options" :aria-expanded="mapOptions" @click="mapOptions = !mapOptions; closeLayers()">
               {{ mapOptions ? 'Close' : 'Map settings' }}
             </button>
@@ -1822,25 +1881,32 @@ onUnmounted(() => {
             </button>
           </div>
           <div v-show="!observer" class="map-footer">
-            <label v-if="basemap === 'combined'" class="opacity">Overlay opacity
+            <label v-if="!recognitionTheme && basemap === 'combined'" class="opacity">Overlay opacity
               <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
             </label>
-            <span v-if="showSeaRegions && selectedSea">{{ localPlace(selectedSea.name) }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
-            <div v-if="cargoVisible" class="legend">Blue dashes · industrial cargo at selected ports</div>
-            <div v-if="powerRoutes.length || foodVisible || cargoVisible" class="legend">Line width shows delivered volume within each layer</div>
-            <div v-if="showBattles && !frontReview && impactStars?.length" class="legend">✶ Strikes reported in the last three days</div>
-            <div v-if="administrationVisible && mapZoom >= 3 && (world?.occupations?.length || world?.constitution?.order?.zones.some(z => z.status === 'Front'))" class="legend">Red lines mark contact along regional boundaries</div>
-            <div v-if="administrationVisible && (world?.occupations?.length || hasControlZones)" class="legend occupation-key">Striped regions indicate military occupation or partial control</div>
-            <div v-if="administrationVisible && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
-            <div v-if="administrationVisible && world?.oppositionRegions?.length" class="legend">Purple borders indicate majority control by the domestic opposition</div>
-            <div v-if="physicalLayer" class="legend" :aria-label="t(physicalLayers[physicalLayer].label)">
+            <template v-if="!recognitionTheme">
+              <span v-if="showSeaRegions && selectedSea">{{ localPlace(selectedSea.name) }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
+              <div v-if="cargoVisible" class="legend">Blue dashes · industrial cargo at selected ports</div>
+              <div v-if="powerRoutes.length || foodVisible || cargoVisible" class="legend">Line width shows delivered volume within each layer</div>
+              <div v-if="showBattles && !frontReview && impactStars?.length" class="legend">✶ Strikes reported in the last three days</div>
+              <div v-if="administrationVisible && mapZoom >= 3 && (world?.occupations?.length || world?.constitution?.order?.zones.some(z => z.status === 'Front'))" class="legend">Red lines mark contact along regional boundaries</div>
+              <div v-if="administrationVisible && (world?.occupations?.length || hasControlZones)" class="legend occupation-key">Striped regions indicate military occupation or partial control</div>
+              <div v-if="administrationVisible && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
+              <div v-if="administrationVisible && world?.oppositionRegions?.length" class="legend">Purple borders indicate majority control by the domestic opposition</div>
+            </template>
+            <div v-if="physicalLayer && !recognitionTheme" class="legend" :aria-label="t(physicalLayers[physicalLayer].label)">
               <div v-for="(color, label) in physicalLayers[physicalLayer].colors" :key="label"><i :style="{ background: color }" />{{ label }}</div>
             </div>
-            <div v-if="basemap !== 'political' && (rivers || lakes)" class="legend" aria-label="Water">
+            <div v-if="!recognitionTheme && basemap !== 'political' && (rivers || lakes)" class="legend" aria-label="Water">
               <div v-if="rivers"><i :style="{ background: waterColors.rivers }" />Rivers</div>
               <div v-if="lakes"><i :style="{ background: waterColors.lakes }" />Lakes</div>
             </div>
-            <div v-if="metric !== 'none'" class="legend">
+            <div v-if="recognitionMap && recognitionTheme" class="legend recognition-legend">
+              <strong>{{ recognitionTheme.label }} · {{ displayDate(recognitionMap.reviewed) }}</strong>
+              <div v-for="(label, i) in recognitionTheme.legend" :key="i"><i :style="{ background: recognitionTheme.colors?.[i] }" />{{ label }}</div>
+              <button type="button" aria-label="Close recognition map" @click="recognitionMap = undefined">×</button>
+            </div>
+            <div v-else-if="metric !== 'none'" class="legend">
               <strong v-if="compactMap && !mapOptions" class="legend-indicator">{{ indicatorLabel }}</strong>
               <div class="scope-label">
                 <span>{{ relative ? (locked ? 'Locked scale' : 'Relative rank') : 'Fixed scale' }}</span>
@@ -2047,6 +2113,11 @@ onUnmounted(() => {
                 <h3 v-if="tab !== 'battle' && !primary.includes(tab)" class="territory-topic-title">
                   <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
                 </h3>
+                <div v-if="tab === 'overview' && scenario?.id === 'world-2000' && (playerCountry || (!date && region && balance != null))" class="state-launch">
+                  <button v-if="playerCountry" type="button" @click="openState(country.id)">State profile</button>
+                  <button v-if="!date && balance != null" type="button" @click="openState()">My state</button>
+                  <span v-if="playerRegion">Protected from credit interventions</span>
+                </div>
                 <details v-if="inlineContext && panelActions[tab]" :key="tab" class="country-credits">
                   <summary>{{ t('Change for credits') }}</summary>
                   <div>
@@ -2269,10 +2340,24 @@ onUnmounted(() => {
         </KeepAlive>
       </div>
     </main>
+    <StatePanel
+      v-if="stateWindow && scenario && world" v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date"
+      :paused="world.paused" :signed-in="balance != null" :administrator="canControl" :revision="world.revision"
+      @close="stateWindow = undefined" @locate="goToState" @map="showRecognition" @updated="interventionApplied"
+      @login="stateWindow = undefined; accountPanel?.open()" @credit="balance = $event"
+    />
   </div>
 </template>
 
 <style scoped>
+.state-launch { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; font-size:13px }
+.state-launch button { color:var(--gold); padding:6px 10px }
+.state-launch span { color:var(--muted); font-size:12px }
+.shell .map-toolbar.recognition-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.recognition-locate { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow-wrap: anywhere }
+.recognition-locate svg { width: 16px; height: 16px; flex: none }
+.map-footer .recognition-legend { pointer-events:auto; align-items:center; gap:8px }
+.recognition-legend button { font-size:18px; padding:2px 8px; line-height:1.2 }
 .country-credits { margin-block: 4px 10px; font-size: 13px }
 .country-credits summary { color: var(--gold); cursor: pointer; padding: 6px 0 }
 .country-credits > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px }

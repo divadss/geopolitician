@@ -1,0 +1,140 @@
+import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { fixtureSignIn } from './identity-fixture.mjs'
+import startServer from './start-server.mjs'
+
+const world = '/api/v1/worlds/world-2000'
+const states = world + '/states'
+const use = { baseURL: 'http://127.0.0.1:5187', storageState: join(tmpdir(), 'office-' + randomUUID() + '.json') }
+let stop, database
+
+test.use(use)
+test.beforeAll(async () => {
+  test.setTimeout(120_000)
+  stop = await startServer({ projects: [{ use }] }, (_, file) => { database = file })
+})
+test.afterAll(async () => { await stop?.() })
+
+async function credentials(api) {
+  const { csrfToken } = await (await api.get('/api/v1/session')).json()
+  return { 'X-WorldSim-CSRF': csrfToken }
+}
+
+test('founding, exclusive territory, office and public recognition share a single live world', async ({ browser, page }) => {
+  test.setTimeout(200_000)
+  const guest = await browser.newContext({ baseURL: use.baseURL, storageState: { cookies: [], origins: [] } })
+  const error = []
+  page.on('pageerror', e => error.push(e.message))
+  try {
+    const other = guest.request
+    expect((await other.get(states + '/mine')).status()).toBe(401)
+    await fixtureSignIn(other, 'reader')
+    const db = new DatabaseSync(database)
+    try {
+      // Give both accounts the same history on this run's disposable database.
+      db.exec('INSERT INTO credit_daily_grants SELECT id, 100000, 3000 FROM account_users')
+    } finally { db.close() }
+    const reader = await credentials(other)
+    const headers = await credentials(page.request)
+    const command = async kind => {
+      const result = await page.request.post(world + '/commands', { data: { id: randomUUID(), kind }, headers, timeout: 60_000 })
+      expect(result.ok()).toBe(true)
+    }
+    await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({
+      language: 'cs', tourDone: true, reduced: true, saver: true,
+    })))
+    await page.goto('/')
+    await page.locator('.account-trigger').click()
+    await page.getByRole('button', { name: 'Můj stát', exact: true }).click()
+    const panel = page.locator('dialog.state-panel')
+    const next = panel.getByTestId('state-advance')
+    await panel.locator('.region-filters select').selectOption('CZE')
+    await panel.locator('[data-region="CZ-10"]').click()
+    await expect(panel.locator('.state-cutout .local .chosen')).toBeVisible()
+    await expect(panel.locator('.state-total b')).toHaveText('1 000 kreditů')
+    await next.click()
+    await expect(panel.locator('[data-route]')).toHaveCount(12)
+    await panel.locator('[data-route=coup]').click()
+    await next.click()
+    await expect(panel.locator('[data-form]')).toHaveCount(16)
+    await panel.locator('[data-form=personal]').click()
+    await expect(panel.locator('.state-total b')).toHaveText('1 750 kreditů')
+    await panel.locator('.state-steps button').nth(1).click()
+    await panel.locator('[data-route=vote]').click()
+    await next.click()
+    await panel.locator('[data-form=parliament]').click()
+    await next.click()
+    await panel.locator('[name=state-name]').fill('Vltavská země')
+    await panel.locator('.flag-schemes button').nth(2).click()
+    const offer = page.waitForResponse(r => r.url().endsWith(states + '/quote'))
+    await next.click()
+    const terms = await (await offer).json()
+    expect(terms.quote.credits).toBe(1000)
+    await expect(next).toBeDisabled()
+    await command('play')
+    const reservation = page.waitForResponse(r => r.url().endsWith(states + '/reserve'))
+    await next.click()
+    const receipt = await (await reservation).json()
+    expect(receipt.status).toBe('Preparing')
+    const stolen = { ...receipt.order, id: randomUUID(), draft: { ...receipt.order.draft, name: 'Druhá republika' } }
+    expect((await other.post(states + '/reserve', { data: stolen, headers: reader })).status()).toBe(409)
+    await command('pause')
+    const selectable = async () => (await (await other.get(states + '/regions')).json()).regions.some(r => r.id === 'CZ-10')
+    expect(await selectable()).toBe(false)
+    await command('month')
+    await command('step')
+    await panel.locator('.state-reload').click()
+    await expect(panel.locator('.state-office-banner h3')).toHaveText('Vltavská země')
+    const mine = await (await page.request.get(states + '/mine')).json()
+    expect(mine.credits).toBe(2100)
+    expect(mine.claim.status).toBe('Founded')
+    expect(await selectable()).toBe(false)
+    const stranger = await (await other.get(states + '/mine')).json()
+    expect(stranger.cabinet).toBeNull()
+    expect(stranger.credits).toBe(3100)
+    const order = { id: randomUUID(), stateId: receipt.stateId, branch: mine.branchId, mandate: mine.cabinet.office.leader.mandate,
+      action: 'answer', target: 'supplies', option: 'accept' }
+    expect((await other.post(states + '/orders', { headers: reader, data: order })).status()).toBe(409)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(panel.locator('.state-office-content')).toBeVisible()
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await panel.locator('.state-file button.primary:enabled').first().click()
+    await expect(panel.locator('.state-note[role=status]')).toBeVisible()
+    await panel.locator('[data-section=diplomacy]').click()
+    await panel.getByRole('button', { name: 'Mapa uznání' }).click()
+    await expect(page.locator('.recognition-legend')).toContainText('Vltavská země')
+    await expect(page.locator('.recognition-pin svg use')).toHaveAttribute('href', /^#/)
+    await page.locator('.recognition-pin').click()
+    await page.locator('.recognition-tools').getByRole('button', { name: 'Profil státu' }).click()
+    await expect(panel.locator('.state-signature h3')).toHaveText('Vltavská země')
+    await expect(panel.locator('.state-office-banner')).toHaveCount(0)
+    expect((await other.get(states + '/reports')).status()).toBe(403)
+    await panel.getByRole('button', { name: 'Nahlásit název nebo vlajku' }).click()
+    const review = panel.locator('.state-reports')
+    await review.getByRole('button', { name: 'Odeslat k posouzení' }).click()
+    await expect(review.getByRole('status')).toBeVisible()
+    await review.locator('.state-close').click()
+    await panel.locator('.state-heading .state-close').click()
+    await page.locator('.recognition-legend button').click()
+    await page.locator('.account-trigger').click()
+    await page.getByRole('button', { name: 'Můj stát', exact: true }).click()
+    await panel.locator('.state-queue').click()
+    await review.getByRole('button', { name: 'Použít neutrální náhradu' }).click()
+    await expect(review.getByText('Žádná nevyřízená hlášení.')).toBeVisible()
+    await review.locator('.state-close').click()
+    await expect(panel.locator('.state-office-banner h3')).toHaveText(receipt.stateId)
+    await panel.getByRole('button', { name: 'Požádat o přezkum' }).click()
+    await review.getByRole('button', { name: 'Odeslat k posouzení' }).click()
+    await expect(review.getByRole('status')).toBeVisible()
+    await review.locator('.state-close').click()
+    await panel.locator('.state-queue').click()
+    await review.getByRole('button', { name: 'Obnovit původní podobu' }).click()
+    await expect(review.getByText('Žádná nevyřízená hlášení.')).toBeVisible()
+    await review.locator('.state-close').click()
+    await expect(panel.locator('.state-office-banner h3')).toHaveText('Vltavská země')
+    expect(error).toEqual([])
+  } finally { await guest.close() }
+})
