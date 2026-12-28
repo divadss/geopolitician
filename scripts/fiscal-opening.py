@@ -221,6 +221,9 @@ def extract(folder):
     # insurance funds. Annex 1 consolidates ministerial and general receipts.
     for field, amount in dict(budgetInsurance=100*221599.881/592156, budgetOther=100*23056.119/592156).items():
         record('CZE', 2000, field, str(amount))
+    # Grants voted for the fiscal year straddling the opening date.
+    # These are budget support, distinct from net lending and refinancing.
+    record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
     for history in observations.values():
         for period in history.values():
             if 'tourism' in period and period.get('gdpUsd'):
@@ -310,6 +313,7 @@ def local(code, amount, outlays):
 DIRECT = {
     'CZE': local('CZE',592156,627336), 'SVK': local('SVK',183808.761,201808.761),
     'POL': local('POL',140909.815,156309.815), 'USA': local('USA',2025060,1788441),
+    'BTN': local('BTN',3869.791+800+1430.249+1386.333,3570.150+4424.273),
     'PSX': ('authority',1999,20.8,26.2),
     'TLS': ('transitional',1999,100*107/366.92,100*107/366.92),
     'PRK': ('plan',2000,57.1,57.1),

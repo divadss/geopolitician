@@ -144,7 +144,14 @@ public sealed partial class WorldIntegrationTests
         var item = Assert.Single(ledger.Regions);
         var accounts = world.Regions.Single(r => r.Id == region.Id).Accounts!;
         Assert.True(item.Retained > 0);
-        Assert.Equal(.8 * accounts.Production.PublicServices, item.Services, 7);
+        // A rival can divert centrally funded services, but municipal
+        // levies already pay for local services outside the state budget.
+        var localServices = accounts.Expenditure.LocalServices;
+        Assert.True(localServices > 0);
+        Assert.Equal(.8 * (accounts.Production.PublicServices - localServices), item.Services, 7);
+        var allLocal = world.Regions.Where(r => Scenario.Countries[at].Regions.Any(d => d.Id == r.Id))
+            .Sum(r => r.Accounts!.Expenditure.LocalServices);
+        Assert.Equal(allLocal, world.Countries[at].PublicAccounts!.Months[^1].LocalServices, 7);
         Assert.Equal(budget.Revenue, budget.CentralRevenue + ledger.Revenue, 7);
         Assert.Equal(budget.PublicConsumption, budget.CentralConsumption + ledger.Services, 7);
         Assert.True(budget.CentralRevenue >= 0);

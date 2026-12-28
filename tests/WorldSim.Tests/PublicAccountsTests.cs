@@ -53,6 +53,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(627336, czech.Original.Spending, .001);
         Assert.Equal(.22, czech.Taxes.Standard);
         Assert.Equal(.05, czech.Taxes.Reduced);
+        var himalayan = world.Countries.Single(c => c.Id == "BTN").PublicAccounts!.Law;
+        Assert.Equal(new DateOnly(1999, 7, 1), himalayan.Start);
+        Assert.Equal(7486.373, himalayan.Original.Revenue.Total, .001);
+        Assert.Equal(3616.582, himalayan.Original.Revenue.Grants, .002);
+        Assert.Equal(7994.423, himalayan.Original.Spending, .001);
         Assert.Equal(new DateOnly(1999, 10, 1), world.Countries.Single(c => c.Id == "USA").PublicAccounts!.Law.Start);
         foreach (var id in new[] { "JPN", "IND", "GBR" })
             Assert.Equal(new DateOnly(1999, 4, 1), world.Countries.Single(c => c.Id == id).PublicAccounts!.Law.Start);
