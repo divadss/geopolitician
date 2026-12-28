@@ -145,8 +145,40 @@ const fiscal = computed(() => {
       </div>
     </details>
   </section>
-  <div v-if="ledger && !regional" ref="budgetSection" class="budget-accounts">
-    <BudgetPanel :key="countryId" :partner-label="partnerLabel" :ledger="ledger" :currency="currency" :rate="unitsPerDollar" :full="fullFigures" />
+  <div v-if="(ledger || budget) && !regional" ref="budgetSection" class="budget-accounts">
+    <BudgetPanel v-if="ledger" :key="countryId" :partner-label="partnerLabel" :ledger="ledger" :currency="currency" :rate="unitsPerDollar" :full="fullFigures" />
+    <section v-if="budget" aria-label="National budget accounts">
+      <h3 tabindex="-1"><TerritoryIcon name="perCapita" />Monthly budget accounts</h3>
+      <p v-if="month" class="comparison-note">{{ periodLabel(month) }}</p>
+      <dl>
+        <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
+        <div v-if="budget.payrollContributions != null"><dt>Payroll contributions within revenue</dt><dd>{{ money(budget.payrollContributions) }}</dd></div>
+        <div v-if="budget.debtCoupon != null"><dt>Average interest rate on outstanding debt</dt><dd>{{ percent.format(budget.debtCoupon) }}</dd></div>
+        <div v-if="budget.borrowingLimit != null"><dt>Access to new borrowing</dt><dd>{{ budget.borrowingLimit > 0 ? money(budget.borrowingLimit) : 'Market closed' }}</dd></div>
+        <div v-if="budget.newBorrowingRate != null && budget.borrowingLimit"><dt>Rate on new borrowing</dt><dd>{{ percent.format(budget.newBorrowingRate) }}</dd></div>
+        <div v-if="budget.paymentArrears"><dt>Overdue payments</dt><dd>{{ money(budget.paymentArrears) }}</dd></div>
+        <template v-if="budget.pensions">
+          <div><dt>Old-age pensions within transfers</dt><dd>{{ money(budget.pensions.payments) }}</dd></div>
+          <div><dt>Pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
+        </template>
+        <div v-if="budget.publicMaintenance != null"><dt>Maintenance within public-service purchases</dt><dd>{{ money(budget.publicMaintenance) }}</dd></div>
+        <div v-if="budget.bankEquityPurchase > 0"><dt>Bank equity purchased this month</dt><dd>{{ money(budget.bankEquityPurchase) }}</dd></div>
+        <div v-if="budget.publicBankEquityCost > 0"><dt>Public bank equity at cost</dt><dd>{{ money(budget.publicBankEquityCost) }}</dd></div>
+      </dl>
+      <details v-if="europe?.funds && europe.month">
+        <summary>EU payments · {{ europe.month.slice(0, 7) }}</summary>
+        <dl>
+          <div><dt>Eligible funding</dt><dd>{{ formatMoney(europe.funds.eligible, 'USD', 1) }}</dd></div>
+          <div v-if="europe.funds.preAccession"><dt>Pre-accession assistance</dt><dd>{{ formatMoney(europe.funds.preAccession, 'USD', 1) }}</dd></div>
+          <div v-if="europe.funds.agriculture"><dt>Agricultural support</dt><dd>{{ formatMoney(europe.funds.agriculture, 'USD', 1) }}</dd></div>
+          <div v-if="europe.funds.regional"><dt>Regional investment</dt><dd>{{ formatMoney(europe.funds.regional, 'USD', 1) }}</dd></div>
+          <div v-if="europe.funds.research"><dt>Research and innovation</dt><dd>{{ formatMoney(europe.funds.research, 'USD', 1) }}</dd></div>
+          <div v-if="europe.funds.disaster"><dt>Disaster assistance</dt><dd>{{ formatMoney(europe.funds.disaster, 'USD', 1) }}</dd></div>
+          <div><dt>Net EU transfers</dt><dd>{{ formatMoney(europe.funds.net, 'USD', 1) }}</dd></div>
+          <div v-if="europe.totalPaid != null"><dt>Total paid across the EU budget</dt><dd>{{ formatMoney(europe.totalPaid, 'USD', 1) }}</dd></div>
+        </dl>
+      </details>
+    </section>
   </div>
   <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
@@ -203,39 +235,7 @@ const fiscal = computed(() => {
       </dl>
     </details>
   </section>
-  <section v-else-if="budget && !regional" :ref="ledger ? undefined : 'budgetSection'" class="budget-accounts" aria-label="National budget accounts">
-    <h3 tabindex="-1"><TerritoryIcon name="perCapita" />Monthly budget accounts</h3>
-    <p v-if="month" class="comparison-note">{{ periodLabel(month) }}</p>
-    <dl>
-      <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
-      <div v-if="budget.payrollContributions != null"><dt>Payroll contributions within revenue</dt><dd>{{ money(budget.payrollContributions) }}</dd></div>
-      <div v-if="budget.debtCoupon != null"><dt>Average interest rate on outstanding debt</dt><dd>{{ percent.format(budget.debtCoupon) }}</dd></div>
-      <div v-if="budget.borrowingLimit != null"><dt>Access to new borrowing</dt><dd>{{ budget.borrowingLimit > 0 ? money(budget.borrowingLimit) : 'Market closed' }}</dd></div>
-      <div v-if="budget.newBorrowingRate != null && budget.borrowingLimit"><dt>Rate on new borrowing</dt><dd>{{ percent.format(budget.newBorrowingRate) }}</dd></div>
-      <div v-if="budget.paymentArrears"><dt>Overdue payments</dt><dd>{{ money(budget.paymentArrears) }}</dd></div>
-      <template v-if="budget.pensions">
-        <div><dt>Old-age pensions within transfers</dt><dd>{{ money(budget.pensions.payments) }}</dd></div>
-        <div><dt>Pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
-      </template>
-      <div v-if="budget.publicMaintenance != null"><dt>Maintenance within public-service purchases</dt><dd>{{ money(budget.publicMaintenance) }}</dd></div>
-      <div v-if="budget.bankEquityPurchase > 0"><dt>Bank equity purchased this month</dt><dd>{{ money(budget.bankEquityPurchase) }}</dd></div>
-      <div v-if="budget.publicBankEquityCost > 0"><dt>Public bank equity at cost</dt><dd>{{ money(budget.publicBankEquityCost) }}</dd></div>
-    </dl>
-    <details v-if="europe?.funds && europe.month">
-      <summary>EU payments · {{ europe.month.slice(0, 7) }}</summary>
-      <dl>
-        <div><dt>Eligible funding</dt><dd>{{ formatMoney(europe.funds.eligible, 'USD', 1) }}</dd></div>
-        <div v-if="europe.funds.preAccession"><dt>Pre-accession assistance</dt><dd>{{ formatMoney(europe.funds.preAccession, 'USD', 1) }}</dd></div>
-        <div v-if="europe.funds.agriculture"><dt>Agricultural support</dt><dd>{{ formatMoney(europe.funds.agriculture, 'USD', 1) }}</dd></div>
-        <div v-if="europe.funds.regional"><dt>Regional investment</dt><dd>{{ formatMoney(europe.funds.regional, 'USD', 1) }}</dd></div>
-        <div v-if="europe.funds.research"><dt>Research and innovation</dt><dd>{{ formatMoney(europe.funds.research, 'USD', 1) }}</dd></div>
-        <div v-if="europe.funds.disaster"><dt>Disaster assistance</dt><dd>{{ formatMoney(europe.funds.disaster, 'USD', 1) }}</dd></div>
-        <div><dt>Net EU transfers</dt><dd>{{ formatMoney(europe.funds.net, 'USD', 1) }}</dd></div>
-        <div v-if="europe.totalPaid != null"><dt>Total paid across the EU budget</dt><dd>{{ formatMoney(europe.totalPaid, 'USD', 1) }}</dd></div>
-      </dl>
-    </details>
-  </section>
-  <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
+  <p v-else-if="regional || (!budget && !banking)" class="comparison-note">Detailed accounts become available after the first month.</p>
   <slot name="jurisdiction" />
   <slot name="currency" />
   <section v-if="publicProjects?.length" aria-label="Public construction">
