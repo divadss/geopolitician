@@ -13,6 +13,12 @@ public sealed record RevenueMix(double Earnings, double Insurance, double Sales,
 public sealed record OpeningIssues(double Official, double Concessional, double Unsettled,
     double Amortization, double? Interest);
 
+public sealed record OpeningConcession(double Share, ImmutableArray<string> Fleets);
+public sealed record Concession(double MonthlyUsd, ImmutableArray<string> Fleets)
+{
+    public Concession Portion(double fraction) => this with { MonthlyUsd = MonthlyUsd * fraction };
+}
+
 public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spending, RevenueMix Income,
     double Excise, double Education, double Health, double Security, double Civil, double Protection,
     double Capital, double Interest, double PublicPay, double Imports, double Assistance,
@@ -21,6 +27,7 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
 {
     public EarningsScale? PersonalScale { get; init; }
     public OpeningIssues? Issues { get; init; }
+    public OpeningConcession? Concession { get; init; }
     public BudgetCompact? Compact { get; init; }
     public ReservePolicy? Reserve { get; init; }
     public double PortfolioUsd { get; init; }
@@ -121,6 +128,8 @@ public sealed record TaxSchedule(double Allowance, double Progression, double So
     double UpperSurcharge, double ProductionRate, double ImportLevy, double TaxableProfit)
 {
     public EarningsScale? PersonalScale { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Concession? Concession { get; init; }
     public double PublicMargin { get; init; }
     public double MineralTake { get; init; }
     public double? ResourceRate { get; init; }
@@ -317,6 +326,10 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     public double InsuredPensions { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ResourceDividends { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FishingFees { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ResortRent { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FundStatement? Fund { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -348,6 +361,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         ClaimsTransferred = ClaimsTransferred + next.ClaimsTransferred,
         InvoicesTransferred = Difference(InvoicesTransferred, next.InvoicesTransferred, 1),
         ResourceDividends = ResourceDividends + next.ResourceDividends,
+        FishingFees = FishingFees + next.FishingFees,
+        ResortRent = ResortRent + next.ResortRent,
         Fund = FundStatement.Combine(Fund, next.Fund),
         Support = BudgetSupport.Add(Support, next.Support),
         InsuredPensions = InsuredPensions + next.InsuredPensions,

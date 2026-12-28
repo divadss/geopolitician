@@ -112,11 +112,12 @@ internal static partial class BudgetProcess
         var gross = extractionValue / yield;
         var other = Math.Max(0, m.NonTax - p.MineralShare);
         var resources = Math.Min(.82 * gross, p.ResourceShare ?? Math.Min(.09 * gross, .20 * other));
-        var regular = Math.Max(0, other - resources);
+        var lease = p.Concession?.Share ?? 0;
+        var regular = Math.Max(0, other - resources - lease);
         var distributionShare = .35 + .56 * PublicRevenue.StateProduction(government);
         var proceeds = new PublicReceipts(m.Earnings, m.Insurance * (1 - health), m.Insurance * health,
             m.Sales * (1 - p.Excise) * .85, m.Sales * (1 - p.Excise) * .15, m.Sales * p.Excise,
-            m.Profits, m.Property, m.Customs, resources + p.MineralShare, regular * distributionShare, regular * (1 - distributionShare),
+            m.Profits, m.Property, m.Customs, resources + p.MineralShare, regular * distributionShare, lease + regular * (1 - distributionShare),
             m.Grants, 0).Scale(yield);
 
         // WDI government consumption includes local authorities. The
@@ -131,6 +132,8 @@ internal static partial class BudgetProcess
             ? new SocialInsurance(pensions > 0 ? outside / pensions : 0, Math.Min(.30, outside / payroll),
                 local > 0 ? insuredCare / local : 0) : null;
         var schedule = PublicRevenue.Open(country, government, proceeds, payroll, output);
+        if (p.Concession is { } rights)
+            schedule = schedule with { Concession = new(lease * yield / (12 * grantQuote), rights.Fleets) };
         if (p.ResourceShare != null && gross > 0) schedule = schedule with { ResourceRate = resources / gross };
         if (p.MineralShare > 0)
         {

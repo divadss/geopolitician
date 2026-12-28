@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 // assessed debt once per jurisdiction, before assessing regional cash flow.
 internal sealed record RevenuePlan(double Liability, double Relief, double Collection, double StandardRate,
     double ReducedRate, double Excise, double RecoveryBase, TaxClaim Recovery, ImmutableArray<double> Fifths,
-    double ImportDuty, bool UpperBandsOnly = false, double PublicMargin = 0, double ExportMargin = 0, MiningClaim Minerals = default)
+    double ImportDuty, bool UpperBandsOnly = false, double PublicMargin = 0, double ExportMargin = 0, MiningClaim Minerals = default, double RentUsd = 0)
 {
     // The trade account also settles exports outside the industrial, primary
     // and visitor ledgers. Only their operating margin can pay local bills.
@@ -93,7 +93,8 @@ internal static class PublicRevenue
         var profit = company > 0 ? Math.Clamp(effective / company, 0, 1) : 0;
         var duty = Math.Clamp(receipts.Customs / (output * Math.Max(.035, profile.Imports * .66)), 0, .42);
         var property = Math.Clamp(receipts.Property / (capital * .81), 0, .002);
-        var fees = Math.Clamp(receipts.Fees / (.81 * output), 0, .045);
+        var rights = (profile.Concession?.Share ?? 0) * receipts.Total;
+        var fees = Math.Clamp((receipts.Fees - rights) / (.81 * output), 0, .045);
         // In predominantly public industry part of the production margin
         // goes directly to the owner. Only the remainder can be a dividend
         // on profits after expenses and debt service.
@@ -232,11 +233,12 @@ internal static class PublicRevenue
         var levy = weight <= 0 ? 0 : s.ImportLevy * Math.Max(0, imports) / weight;
         var mines = ResourceFinance.Mining(c);
         var sales = (c.EconomyReport?.External.Other?.Sales ?? 0) - mines.ExportSales;
-        var margin = sales > 0 && weight > 0 ? sales * exchangeRate * MarginShare / weight : 0;
+        var rent = LicenceIncome.ResortRent(c, sales);
+        var margin = sales > 0 && weight > 0 ? (sales - rent) * exchangeRate * MarginShare / weight : 0;
         return new(due * s.TaxablePay, relief * s.TaxablePay, collection,
             standard * (1 - s.ConcessionShare - s.ExemptShare) * collection,
             reduced * s.ConcessionShare * collection, s.Excise * collection,
-            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c), margin, mines);
+            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c), margin, mines, rent);
     }
 
     internal static double Capacity(CountryState c, TaxSchedule s) =>

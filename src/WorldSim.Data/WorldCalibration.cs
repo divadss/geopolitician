@@ -121,6 +121,10 @@ internal sealed partial class WorldCalibration
         {
             if (!rows.TryGetValue(country.Id, out var p) || p?.Income is not { } m ||
                 p.FirstMonth is < 1 or > 12 || p.Revenue is <= 0 or > 1 || p.Spending is <= 0 or > 1 ||
+                p.Concession is { } concession && (concession.Share <= 0 ||
+                    concession.Share + p.MineralShare + (p.ResourceShare ?? 0) > m.NonTax + .000001 ||
+                    concession.Fleets.IsDefault || concession.Fleets.Any(id => !rows.ContainsKey(id) || id == country.Id) ||
+                    concession.Fleets.Distinct().Count() != concession.Fleets.Length) ||
                 p.Issues is { } issues && (issues.Unsettled < 0 || issues.Official < 0 ||
                     issues.Concessional < 0 || issues.Concessional > issues.Official + 1e-8 ||
                     issues.Official + issues.Unsettled > 1.00000001 ||

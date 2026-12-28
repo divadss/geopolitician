@@ -177,6 +177,12 @@ public sealed record BudgetAccounts(
     public double CompactNet => CompactGrants + CompactProjects - CompactContribution;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DevelopmentAid { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FishingFees { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ResortRent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FleetPaymentsUsd { get; init; }
     // A subset of Cash. Deposits and withdrawals are financing operations.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double StabilizationFund { get; init; }

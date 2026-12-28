@@ -85,6 +85,22 @@ internal static partial class BudgetProcess
         return c.Debt + output * (limit + .5 * slack);
     }
 
+    // A previous full year's deficit raises the cost of servicing debt.
+    // Review only discretionary lines and suspend consolidation in crisis.
+    // Cash-rich governments can restore part of a persistent service gap.
+    internal static double Adjustment(FiscalPeriod? prior, bool crisis)
+    {
+        if (prior is not { Months: 12, NominalOutput: > 0 } year || crisis) return 0;
+        var burden = year.Charges.Amount(Interest) / Math.Max(.001, year.Charges.Revenue.Total);
+        var flexible = Civil(year.Charges) + year.Charges.Amount(Construction) + year.Charges.Amount(Benefits);
+        if (flexible <= 0) return 0;
+        var pressure = Math.Clamp((burden - .04) / .12, 0, 1);
+        var deficit = Math.Max(0, -year.Balance - .025 * year.NominalOutput);
+        var room = Math.Min(Math.Max(0, year.Balance - .015 * year.NominalOutput),
+            Math.Max(0, year.Cash - (year.Fund?.Cash ?? 0)));
+        return Math.Clamp((.20 * room - .45 * deficit * pressure) / flexible, -.085, .04);
+    }
+
     private static FiscalMandate Authorize(CountryState c, PublicAccounts book, DateOnly date,
         bool newYear, bool crisis)
     {
@@ -104,7 +120,8 @@ internal static partial class BudgetProcess
         var origin = c.Politics?.Parties.FirstOrDefault(p => p.Id == talks.Lead)?.Program;
         var preference = c.Politics?.Direction?.Platform ?? origin;
         var priority = c.CabinetPriority ?? Priority(preference, c.Development?.Policy.Priority);
-        var expansion = Math.Clamp(.001 * ((preference?.Welfare ?? 50) - 50) - .08 * pressure, -.12, .05);
+        var expansion = Math.Clamp(.001 * ((preference?.Welfare ?? 50) - 50) - .08 * pressure
+            + Adjustment(last, crisis), -.12, .05);
         var revenue = known ? plan.Revenue.Scale(.45 * scale) + last!.Charges.Revenue.Scale(.55) : plan.Revenue.Scale(scale);
         var rows = new Ministry[Appropriation.Count];
         for (var i = 0; i < rows.Length; i++)

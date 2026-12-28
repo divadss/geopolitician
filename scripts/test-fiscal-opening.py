@@ -76,6 +76,19 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(79.3, 11.7 + sum(pact['regional'].values()))
         self.assertAlmostEqual(31.7, self.plans['FSM']['localRoom'] * 10000 / m.local('FSM',100,0)[2], places=4)
 
+    def test_concessions_use_recurring_receipts_and_keep_grants_separate(self):
+        for key, amount in [('KIR',31.2), ('MDV',426.5), ('TUV',9.480076)]:
+            p = self.plans[key]
+            self.assertLessEqual(p['concession']['share'], p['income']['nonTax'])
+            self.assertAlmostEqual(amount / m.STATEMENTS[key]['revenue'], p['concession']['share'])
+            self.assertEqual('budget', self.rows[key]['base'])
+            self.assertEqual('2000', self.rows[key]['year'])
+        self.assertAlmostEqual(47.949286-24.864175-4.2, m.STATEMENTS['TUV']['revenue'], places=5)
+        self.assertEqual(0, self.plans['TUV']['interest'])
+        self.assertEqual(0, self.plans['TUV']['capital'])
+        self.assertFalse(self.plans['MDV']['concession']['fleets'])
+        self.assertEqual(3, len(self.plans['TUV']['concession']['fleets']))
+
     def test_only_approved_budget_partnerships_are_active_at_opening(self):
         agreements = {key: p['compact'] for key, p in self.plans.items() if 'compact' in p}
         self.assertEqual({'BTN', 'PLW', 'MHL', 'FSM'}, set(agreements))

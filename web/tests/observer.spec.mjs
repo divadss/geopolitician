@@ -3590,6 +3590,34 @@ test('shows settled Compact grants in the Palau budget', async ({ page, request 
   await expectNoDataSources(annual)
 })
 
+test('coastal rights stay inside fee revenue in a narrow Czech statement', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const path = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, path, '2000-03-01')
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
+  for (const [id, key, label] of [['TUV', 'fishingFees', 'Z poplatků za rybolovné licence'],
+    ['MDV', 'resortRent', 'Z poplatků za pronájem rekreačních areálů']]) {
+    const data = await (await request.get(path + '?layers=0&territory=' + id + '&panel=economy')).json()
+    const ledger = data.countries.find(c => c.id === id).publicAccounts
+    const month = ledger.months.find(m => m[key] > 0)
+    expect(month[key]).toBeLessThanOrEqual(month.charges.revenue.fees + 1e-6)
+    if (ledger.trailing) {
+      expect(ledger.trailing[key]).toBeCloseTo(ledger.months.reduce((sum, m) => sum + (m[key] ?? 0), 0), 6)
+    }
+    await page.getByRole('combobox', { name: 'Vybrat stát' }).selectOption(id)
+    await page.getByRole('button', { name: 'Ekonomika', exact: true }).click()
+    await panel.getByRole('combobox', { name: 'Účetní období' }).selectOption('m' + month.first)
+    await expect(panel.getByText(label, { exact: true })).toBeVisible()
+    await expectNoDataSources(panel)
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Zavřít podrobnosti' }).click()
+  }
+})
+
 test('separates direct regional support from federal receipts and unspent grants', async ({ request, page }) => {
   test.setTimeout(150_000)
   const path = '/api/v1/worlds/world-2000'

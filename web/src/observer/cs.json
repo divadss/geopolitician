@@ -6570,5 +6570,7 @@
   "Reserved for outstanding orders ·": "Zbývá na objednávky ·",
   "Only completed purchases count toward spending. Direct grants bypass the state treasury.": "Výdaje zahrnují jen uskutečněné nákupy. Přímé granty dostávají regiony mimo státní pokladnu.",
   "Paid to regions for services": "Regionům na služby",
-  "Paid to regions for investment": "Regionům na investice"
+  "Paid to regions for investment": "Regionům na investice",
+  "Fishing licences within fees": "Z poplatků za rybolovné licence",
+  "Resort leases within fees": "Z poplatků za pronájem rekreačních areálů"
 }

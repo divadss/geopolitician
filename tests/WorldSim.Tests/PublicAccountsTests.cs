@@ -217,6 +217,56 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void OffshoreRentIsPaidOnceByParticipatingFleetsAndCannotOutliveAccess()
+    {
+        var world = February.Value;
+        var index = world.Countries.Index().ToDictionary(x => x.Item.Id, x => x.Index);
+        var fees = LicenceIncome.Settle(world, index)!;
+        Assert.Equal(fees.Sum(x => x.InwardUsd), fees.Sum(x => x.OutwardUsd), 8);
+        var paid = world.Countries.Sum(c => c.Budget!.FleetPaymentsUsd);
+        var received = 0d;
+        foreach (var id in new[] { "KIR", "TUV" })
+        {
+            var c = world.Countries[index[id]];
+            var monthly = c.PublicAccounts!.Months.Single();
+            var contract = c.PublicAccounts.Law.Taxes.Concession!;
+            var rate = Scenario.Currencies.Single(x => x.Id == Scenario.Countries[index[id]].CurrencyId).UnitsPerDollar;
+            Assert.True(monthly.FishingFees > 0);
+            Assert.True(monthly.FishingFees <= monthly.Charges.Revenue.Fees + .000001);
+            Assert.Equal(monthly.FishingFees, c.Budget!.FishingFees, 8);
+            received += monthly.FishingFees / rate;
+            var smaller = contract.Portion(.3);
+            Assert.Equal(contract.MonthlyUsd, smaller.MonthlyUsd + contract.Portion(.7).MonthlyUsd, 9);
+            var closed = c with { PublicAccounts = c.PublicAccounts with
+            {
+                Law = c.PublicAccounts.Law with { Taxes = c.PublicAccounts.Law.Taxes with { Concession = null } }
+            } };
+            var reduced = LicenceIncome.Settle(world with { Countries = world.Countries.SetItem(index[id], closed) }, index)!;
+            Assert.Equal(0, reduced[index[id]].InwardUsd);
+            Assert.True(reduced.Sum(x => x.OutwardUsd) < fees.Sum(x => x.OutwardUsd));
+        }
+        Assert.Equal(received, paid, 8);
+        var landlord = world.Countries[index["MDV"]];
+        Assert.Equal(0, LicenceIncome.ResortRent(landlord, 0));
+        Assert.Equal(.2, LicenceIncome.ResortRent(landlord, 1), 8);
+        Assert.Equal(landlord.PublicAccounts!.Law.Taxes.Concession!.MonthlyUsd, LicenceIncome.ResortRent(landlord, 1e5), 8);
+        Assert.Equal(0, LicenceIncome.ResortRent(world.Countries[index["KIR"]], 1e5));
+    }
+
+    [Fact]
+    public void BudgetAdjustmentRequiresACompletedExerciseAndStopsDuringEmergency()
+    {
+        var report = February.Value.Countries.Single(c => c.Id == "CZE").PublicAccounts!.Months.Single();
+        var stress = report with { Months = 12, Charges = report.Charges with { Revenue = report.Charges.Revenue.Scale(.10) } };
+        Assert.InRange(BudgetProcess.Adjustment(stress, false), -.085, -.001);
+        Assert.Equal(0, BudgetProcess.Adjustment(stress with { Months = 11 }, false));
+        Assert.Equal(0, BudgetProcess.Adjustment(stress, true));
+        var boom = report with { Months = 12, Charges = report.Charges with { Revenue = report.Charges.Revenue.Scale(2) }, Cash = 100000 };
+        Assert.InRange(BudgetProcess.Adjustment(boom, false), .001, .04);
+        Assert.Equal(0, BudgetProcess.Adjustment(boom with { Cash = 0 }, false));
+    }
+
+    [Fact]
     public void WorkingCapitalIsNotTaxRevenueAndLateCashGrantsAreBookedExactlyOnce()
     {
         var c = February.Value.Countries.Single(c => c.Id == "CZE");

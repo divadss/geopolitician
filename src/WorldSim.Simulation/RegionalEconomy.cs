@@ -111,7 +111,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
         CountryState? authority = null, double materialCost = 1, PowerAccount? power = null, double wageFactor = 1, long? residents = null,
         double? extractionLevy = null, double projectFunding = 0, double extraTransfers = 0,
-        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default, MiningClaim mining = default)
+        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default, MiningClaim mining = default,
+        double licenceFees = 0)
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
@@ -286,6 +287,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 earnings -= garnished;
                 taxes = taxes with { Recovered = garnished };
             }
+            // Withheld from the leaseholder's separate settlement. Never
+            // debit a second time from the general domestic payroll or cash.
+            if (licenceFees > 0) taxes = taxes with { Fees = taxes.Fees + licenceFees };
             if (distribution > 0) taxes = taxes with { StateDividends = taxes.StateDividends + distribution };
             if (entitlement + remitted > 0)
             {

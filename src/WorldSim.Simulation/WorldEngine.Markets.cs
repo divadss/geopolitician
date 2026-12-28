@@ -94,7 +94,10 @@ public sealed partial class WorldEngine
             }
         foreach (var (index, country) in world.Countries.Index())
             if (country.Budget is { } settled)
+            {
                 accounts[index].Transfers += (settled.CustomsSettlement + settled.DevelopmentAid) / Rate(index);
+                accounts[index].Income += settled.FishingFees / Rate(index) - settled.FleetPaymentsUsd;
+            }
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
                 accounts[_countryIndex[id]].Transfers += account.Net;

@@ -127,6 +127,8 @@ internal struct FiscalEntries
             LocalInvestment = _localInvestment,
             LocalGrantBalance = _localBalance,
             ResourceDividends = _resourceDividends,
+            FishingFees = b.FishingFees,
+            ResortRent = b.ResortRent,
             Fund = portfolio,
             Support = b.CompactSponsor == null && b.CompactContribution == 0 ? null
                 : new(b.CompactSponsor, b.CompactGrants, b.CompactProjects, b.CompactMaterials, b.CompactContribution,

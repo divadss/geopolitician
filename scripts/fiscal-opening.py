@@ -396,9 +396,13 @@ def extract(folder):
         if minerals:
             record(code, 2000, 'orePct', 100*minerals/revenue)
         for field, amount in dict(budgetInsurance=0, budgetGrants=100*values['grants']/revenue,
-                                  budgetOther=100*(values['nontax'] + minerals)/revenue, payPct=100*values['wages']/spending,
-                                  interestPct=100*values['interest']/spending, netCapital=local(code, values['capital'], 0)[2]).items():
+                                  budgetOther=100*(values['nontax'] + minerals)/revenue).items():
             record(code, 2000, field, str(amount))
+        for source, field in (('interest','interestPct'), ('wages','payPct')):
+            if source in values:
+                record(code, 2000, field, str(100*values[source]/spending))
+        if 'capital' in values:
+            record(code, 2000, 'netCapital', str(local(code, values['capital'], 0)[2]))
         if 'goodsAndServices' in values:
             record(code, 2000, 'consumption', local(code, values['goodsAndServices'], 0)[2])
     for history in observations.values():
@@ -510,7 +514,6 @@ DIRECT = {
     'KWT': ('central',2000,71.0-19.9,40.8),
     'NIU': ('aid',1999,100*9.146804/16.73,100*9.146804/16.73),
     'COK': ('factbook',2000,100*25/99.98,100*23/99.98),
-    'TUV': ('factbook',1998,100*6.2/14.88,100*6.1/14.88),
     'AFG': ('fragmented',1999,100*100/3521.42,100*100/3521.42),
     'SOM': ('fragmented',2000,2.1,2.1*135602/127011),
     'SAH': ('relief',1999,100*3.217004/25,100*3.217004/25),
@@ -529,11 +532,11 @@ def central_statements():
             if code in rows or code in DIRECT or record.pop('currency') != CURRENCIES[code]['historicalCode']:
                 raise ValueError(f'Invalid fiscal statement for {code}')
             v = {field: float(value) for field, value in record.items() if value != '-'}
-            total = sum(v[k] for k in ('income','turnover','customs','grants','nontax'))
+            total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits'))
             total += v.get('minerals', 0) + v.get('property', 0)
             if min(v.values()) < 0 or total > v['revenue']+.01:
                 raise ValueError(f'Inconsistent revenue in {code}')
-            if sum(v[k] for k in ('wages','interest','capital')) > v['spending']:
+            if sum(v.get(k, 0) for k in ('wages','interest','capital')) > v['spending']:
                 raise ValueError(f'Inconsistent outlays in {code}')
             rows[code] = v
         return rows
@@ -758,6 +761,20 @@ def extract_issues(folder):
                 writer.writerow(dict(id=code, **amounts))
 
 
+def concessions():
+    terms = {}
+    with (ROOT / 'data/research/concessions-2000.tsv').open(encoding='utf-8') as file:
+        for record in csv.DictReader(file, delimiter='\t'):
+            key = record['id']
+            payments = float(record['amount'])
+            fleets = [] if record['fleets'] == '-' else record['fleets'].split(',')
+            if (not 0 < payments <= STATEMENTS[key]['nontax'] or len(set(fleets)) != len(fleets) or
+                    key in fleets or not set(fleets) <= set(IDS) or key in terms):
+                raise ValueError(f'Invalid access agreement for {key}')
+            terms[key] = dict(share=round(payments/STATEMENTS[key]['revenue'], 9), fleets=fleets)
+    return terms
+
+
 def opening_issues():
     with PUBLIC_DEBT.open(encoding='utf-8') as file:
         data = {r['id']: {k:float(v) for k,v in r.items() if k != 'id' and v != '-'}
@@ -891,7 +908,7 @@ def profile(row, public_research, pensions):
         fixed[1] = value('budgetInsurance', 0)/100
     if row.get('budgetOther','-') != '-':
         fixed[6] = max(0, value('budgetOther', 0)/100 - mineral - min(resource, rents))
-    if cash := STATEMENTS.get(row['id']):
+    if (cash := STATEMENTS.get(row['id'])) and 'income' in cash:
         # Nominal line items outrank a percentage mix for the broader sector.
         # Turnover and remaining transaction taxes share the goods tax base.
         # A combined non-mineral income line covers households and companies.
@@ -899,6 +916,7 @@ def profile(row, public_research, pensions):
         fixed[0] = cash['income']/cash['revenue']
         fixed[3] = fixed[0]*(1-share) if cash.get('minerals') else 0
         fixed[0] -= fixed[3]
+        fixed[3] += cash.get('profits', 0)/cash['revenue']
         fixed[4] = cash.get('property', 0)/cash['revenue']
         fixed[5] = cash['customs']/cash['revenue']
         weights[2] = cash['turnover']
@@ -927,6 +945,7 @@ def profile(row, public_research, pensions):
         scale = dict(pay=pay, exemption=allowance, credit=credit, bands=bands)
     return dict(firstMonth=int(row['start']), revenue=round(income/100,12), spending=round(spending/100,12),
                 **({'issues': ISSUES[row['id']]} if row['id'] in ISSUES else {}),
+                **({'concession': CONCESSIONS[row['id']]} if row['id'] in CONCESSIONS else {}),
                 income=dict(zip(['earnings','insurance','sales','profits','property','customs','nonTax','grants'], mix)),
                 excise=round(excise,6), education=round(schools/100,6), health=round(health/100,6),
                 security=round(policing/100,6), civil=round(civil/100,6),
@@ -977,6 +996,7 @@ if __name__ == '__main__':
         extract_issues(args.extract)
 
 ISSUES = opening_issues()
+CONCESSIONS = concessions()
 
 if __name__ == '__main__':
     build(args.check)

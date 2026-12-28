@@ -15,7 +15,7 @@ Při obnově z původních velkých tabulek lze použít `--extract ADRESÁŘ`. 
 
 ## Rozsah účtů
 
-Kde je to možné, má přednost státní či federální rozpočet. Pro 100 zemí je základem centrální účet, pro 66 širší sektor vládních institucí, pro 12 dobové rozpočtové částky Factbooku. Devět párů vychází přímo z částek v domácí měně. Zbývajících 11 případů má zvláštní vymezení nebo aproximaci uvedenou níže. U širšího sektoru nelze považovat každý údaj za státní rozpočet v užším právním smyslu. Vždy se používá příjmová a výdajová strana stejné statistiky. Podrobnější řady mohou být starší. Změny hranic a nezávislost během hry převádějí podíl skutečných zásob a závazků, nikoli novou historickou předpověď.
+Kde je to možné, má přednost státní či federální rozpočet. Pro 99 zemí je základem centrální účet, pro 65 širší sektor vládních institucí, pro 11 dobové rozpočtové částky Factbooku. Dvanáct párů vychází přímo z částek v domácí měně. Zbývajících 11 případů má zvláštní vymezení nebo aproximaci uvedenou níže. U širšího sektoru nelze považovat každý údaj za státní rozpočet v užším právním smyslu. Vždy se používá příjmová a výdajová strana stejné statistiky. Podrobnější řady mohou být starší. Změny hranic a nezávislost během hry převádějí podíl skutečných zásob a závazků, nikoli novou historickou předpověď.
 
 | Obvod | Kalibrační údaj v milionech původní měny |
 | --- | --- |
@@ -27,6 +27,9 @@ Kde je to možné, má přednost státní či federální rozpočet. Pro 100 zem
 | Palau | [IMF 04/86, National Government Budgetary Operations](https://www.imf.org/external/pubs/ft/scr/2004/cr0486.pdf#page=22). Ústřední vláda 61,1 a 79,6 mil. USD. Z příjmů připadá 32,1 na granty, 4,3 na nedaňové příjmy a 1,9 na místní fondy. |
 | Botswana | [IMF 02/243, tabulky 13–15](https://www.elibrary.imf.org/view/journals/002/2002/243/article-A004-en.xml). Rok od dubna 2000, mil. BWP. Příjmy včetně grantů 14 115,1, výdaje včetně čistých půjček 11 536,5. Převzaté jsou mj. mzdy 2 743,3, úrok 83,1 a investiční část s čistými půjčkami 3 153,4. |
 | Bhútán | [Ministerstvo financí, Budget Report 2000–2001, tabulka schváleného rozpočtu za 1999/2000](https://mof.gov.bt/wp-content/uploads/2025/04/Budget-Report-2000-2001.pdf#page=5). Domácí příjmy 3 869,791 a granty 800 + 1 430,249 + 1 386,333 tvoří 7 486,373 mil. ngultrum. Běžné výdaje 3 570,150 a kapitálové výdaje 4 424,273 tvoří 7 994,423 mil. Financování, čisté půjčky a splátky jistiny se účtují odděleně. Data o grantech určují žádost, výplatu omezuje disponibilní rozpočet dárců. |
+| Kiribati | [IMF 01/165, s. 24](https://www.imf.org/-/media/websites/imf/imported-full-text-pdf/external/pubs/ft/scr/2001/_cr01165.pdf#page=24). Příjmy včetně grantů 81,1 mil. AUD, z toho licence 31,2 mil. Běžné výdaje 56,8 mil. a rozvoj 25,5 mil. Úvěry 3,7 mil. patří k financování. |
+| Maledivy | [IMF 05/145, tab. 3](https://www.imf.org/external/pubs/ft/scr/2005/cr05145.pdf#page=18). Příjmy 2 372,7 mil. MVR včetně grantů 165,9 mil. a nájmu ostrovů 426,5 mil. Běžné výdaje 1 875,9 mil., kapitálové 864 mil. bez čistých splátek 45,7 mil. Daň z bank a ostatní přímé daně aproximují daň ze zisku. |
+| Tuvalu | [ADB, tab. A2.6, s. 199–200](https://www.adb.org/sites/default/files/publication/28817/tuvalu-2002-epsr.pdf). Odhad opakovatelných příjmů 18,885111 mil. AUD vychází ze 47,949286 mil. včetně úroků a dividend, po vyloučení mimořádného výnosu z domény .tv 24,864175 mil. a čerpání fondu 4,2 mil. Jádro provozních výdajů 18,352736 mil. zahrnuje personál, cesty a komunikace, údržbu a nákupy. Mimo tento užší odhad zůstávají transfery, zvláštní výdaje a kapitálové projekty. Celkové skutečné výdaje činily 44,455546 mil. AUD. |
 | USA | [Treasury Bulletin, FFO-1](https://fiscal.treasury.gov/system/files/files/reports-statements/treasury-bulletin/b44.pdf#page=18), fiskální rok 2000, 2 025 060 a 1 788 441 mil. USD. Jde o historické federální plnění použité pro měřítko. Při startu v lednu hra nevytváří záznamy za předchozí říjen až prosinec. |
 
 Dvě z centrálních řad jsou z národních přehledů IMF. [Angola](https://www.elibrary.imf.org/view/journals/002/2005/125/article-A004-en.xml) má za rok 2000 příjmy 50,2 a výdaje 58,6 % HDP. U [Kuvajtu](https://www.elibrary.imf.org/view/journals/002/2003/013/article-A001-en.xml) pro 1999/2000 vylučujeme příjmy z investičního majetku 19,9 ze 71,0 % HDP. Výdaje jsou 40,8 % HDP. Růst ceny aktiv v účetnictví nezvyšuje inkaso daní.
@@ -47,7 +50,7 @@ Dvě z centrálních řad jsou z národních přehledů IMF. [Angola](https://ww
 | VAT | Rozpočet Svatého stolce dle Factbooku 1997. Poměr příjmů a výdajů 209,6 / 198,5 je použit pro rozsah výdajů odhadnutý na 35 % domácího produktu. Územní a institucionální obvod se nekryjí. |
 | NRU | [Nauru, první národní zpráva, str. 33](https://unfccc.int/sites/default/files/resource/Nauru%20INC.pdf#page=33), poměr 61,84 / 55,98 v roce 1998 a odhad příjmů jako dvojnásobek 16,67 % HDP. |
 
-U malých ekonomik COK a TUV mají páry Factbooku 25 / 23 a 6,2 / 6,1 mil. USD samostatné převodní základny 99,98 a 14,88 mil. USD. Tyto poměry nelze číst s přesností na poslední desetinné místo.
+Pro Cookovy ostrovy má dvojice Factbooku 25 a 23 mil. USD samostatnou převodní základnu 99,98 mil. USD. Jde o přibližné poměry.
 
 ### Doplňkové centrální účty
 
@@ -70,7 +73,13 @@ Při stejné dataci je pořadí po přímém rozpočtu a úplném účtu WDI ná
 * Výchozí příjem z těžby dělíme odhadovanou hodnotou roční produkce všech nerostů mimo paliva a omezujeme na 70 %. Sazba se pak uplatní na poslední uzavřenou těžbu v aktuálních cenách. Z prodeje se strhne jen část krytá zároveň těžbou, vývozem a přijatou platbou. Zbytek se vypořádá v účtech producentů. Prodej starších zásob nezakládá novou těžební povinnost. Při rozdělení státu se dostupné zásoby, zařízení a ložiska rozdělí ve stejném poměru jako sjednané prostředky surovinového fondu.
 * Splátka jistiny snižuje hotovost podniku, úrok také zdanitelný zisk. U vývozu mimo samostatné účty pro průmysl, energetiku, potraviny a cestovní ruch vycházíme z vypořádaných tržeb po odečtení vývozu přiřazeného těžbě. Provozní marži odhadujeme stejně jako v základu daně na 18,5 %. Do disponibilního zisku započítáme nejvýše rozdíl do této marže z přidané hodnoty regionu po odečtení již vykázaného přebytku a přímého nároku státu. Zahraniční faktura se podruhé nevystavuje.
 
+### Příjmy z licencí a pronájmů
+
+[Smlouvy](../../data/research/concessions-2000.tsv) rozlišují zahraniční rybářské flotily a tuzemské provozovatele rekreačních areálů. Seznam flotil pro Kiribati vychází z [přehledu FAO](https://www.fao.org/4/ac682e/ac682e06.htm) a pro Tuvalu z přehledu ADB na s. 156–157. Individuální platby odhadujeme stejným dílem. Měsíční částka připadá přímo pokladně a snižuje zahraniční důchod země provozovatele. Při válce mezi stranami zaniká přístup. Překážky plateb a problémy s financováním krátí skutečný výnos. Strop pro jednu flotilu v jedné jurisdikci odhadujeme na tisícinu měsíčního produktu její země. Nájem areálů je omezen pětinou uskutečněných zahraničních tržeb mimo nerostné suroviny a snižuje příjem provozovatele. Obě položky jsou už obsažené v nedaňových příjmech, takže je obecný výběr poplatků vynechává.
+
 ## Účetní a politické vazby
+
+Po prvním celém roce vláda může použít pětinu přebytku nad 1,5 % produktu, pokud má volnou hotovost mimo účelový fond. Při schodku nad 2,5 % produktu a úrocích přes 4 % příjmů navrhuje postupné omezení pružných výdajů. Tato korekce činí nejvýše 8,5 % směrem dolů a 4 % nahoru. Při mimořádném rozpočtu se neuplatní. Jde o odhad politické reakce, který nemění uzavřené účty ani stávající dluh.
 
 Měsíční účet odděluje zdanitelné základy, předepsanou a zaplacenou daň, odpis a inkaso starých pohledávek. Pohledávky se umořují od nejstarších odděleně u firem a domácností. Správa, korupce, platební schopnost a šedá ekonomika mění výběr. Pouze odhalená část mezery se stává vymahatelným dluhem. Rozpočtová pomoc je párována v jediné měně do výše nabídky, potřeby a dostupného financování.
 

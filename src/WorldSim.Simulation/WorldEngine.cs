@@ -698,6 +698,7 @@ public sealed partial class WorldEngine
         var pool = _scenario.Id == "world-2000" ? SouthernAfrica.Pool(state, _scenario) : null;
         var europeanBudget = EuropeanBudget(state, month, movedRegions);
         var support = DevelopmentGrants(state, fiscal, europeanBudget, compact);
+        var licences = LicenceIncome.Settle(state, _countryIndex, _openingOutput, _countryCurrencies);
         var europe = state.Europe is { } union
             ? EuropeanIntegration.Close(union, _scenario, state, date, europeanBudget, customs?.TradeVote, events) : null;
         var mobility = _transport is null ? null : new TransportMonth(_scenario, state, month, _regions, _regionIndex,
@@ -752,6 +753,9 @@ public sealed partial class WorldEngine
             var levyWeight = levy > 0 || mining.Assessed > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
             double resourceReceipts = 0, otherDutyUsd = 0;
             var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
+            var fleet = licences?[index] ?? default;
+            var rent = policy.Taxes?.RentUsd ?? 0;
+            var rights = energyWeight > 0 ? (fleet.InwardUsd + rent) / energyWeight : 0;
             var projectFunds = previous.Progress?.Finance.ProjectFundingUsd ?? 0;
             var (bank, nationalSurplus) = PrepareBanking(index, regionalIndexes, regionalSurpluses, state, month, currency,
                 policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock) *
@@ -814,6 +818,7 @@ public sealed partial class WorldEngine
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
                     extractionLevy: levy * levyShare, mining: mining.Scale(levyShare),
+                    licenceFees: rights * region.MonthlyOutputMillions * localCurrency.UnitsPerDollar,
                     extraTransfers: policy.ExtraTransfers, assessment: policy.Taxes, renewalShare: policy.Renewal,
                     exportProceeds: energyWeight > 0 ? (energyTrade?.SalesUsd ?? 0) * localCurrency.UnitsPerDollar *
                         region.MonthlyOutputMillions / energyWeight : 0,
@@ -1090,6 +1095,9 @@ public sealed partial class WorldEngine
                 Transfers = transfers,
                 CustomsSettlement = settlement,
                 DevelopmentAid = assistance,
+                FishingFees = fleet.InwardUsd * currency.UnitsPerDollar,
+                FleetPaymentsUsd = fleet.OutwardUsd,
+                ResortRent = rent * currency.UnitsPerDollar,
                 SupplementaryShare = policy.SupplementaryShare,
                 EuropeanGrants = euGrants,
                 EuropeanContribution = euDues,
