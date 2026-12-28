@@ -161,7 +161,11 @@ public sealed partial class WorldEngine
             child.Banking?.Balance.Deposits ?? 0, child.Banking?.Balance.Loans ?? 0, forces?.ActivePersonnel ?? 0,
             volunteers, security.Stations?.Sites.Count(s => s.Country == child.Id) ?? 0, world.Regions[ri].FoodStock,
             world.Regions[ri].EnergyStock, terms.GridCapacity, separation.Terms!.TransitPartner, seat,
-            firstPayment, state.Terms.Compensation - firstPayment);
+            firstPayment, state.Terms.Compensation - firstPayment)
+        {
+            PensionRecipients = parent.Budget?.Pensions is { } pensions
+                ? (long)Math.Round(pensions.Beneficiaries * ((double)people / census.Population)) : null
+        };
         var settled = state with
         {
             Status = "Founded",

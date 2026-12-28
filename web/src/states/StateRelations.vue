@@ -15,6 +15,8 @@ const view = ref('recognition')
 const p = computed(() => props.state.partition)
 const monetary = computed(() => props.state.monetary)
 const d = computed(() => props.state.diplomacy)
+const citizenship = computed(() => d.value.treaties.find(a => a.kind === 'citizenship' && a.partner === props.state.parent &&
+  a.on <= props.state.date && (!a.ended || a.ended > props.state.date) && (!a.expires || a.expires > props.state.date)))
 const vote = computed(() => d.value.unitedNations)
 const total = computed(() => d.value.positions.filter(c => c.recognition).length)
 const status = computed(() => total.value === 0 ? 'Unrecognised' :
@@ -178,8 +180,10 @@ const finance = computed(() => [
           <dl class="state-facts">
             <div><dt>Region</dt><dd>{{ place(state.region) }}</dd></div>
             <div><dt>Residents</dt><dd>{{ amount(p.residents) }} · {{ ratio(p.share) }}</dd></div>
-            <div><dt>Food stock</dt><dd>{{ decimal(p.foodStock) }}</dd></div>
-            <div><dt>Energy stock</dt><dd>{{ decimal(p.energyStock) }}</dd></div>
+            <div v-if="p.pensionRecipients != null"><dt>Estimated pension recipients</dt><dd>{{ amount(p.pensionRecipients) }}</dd></div>
+            <div><dt>Food stock</dt><dd>{{ decimal(p.foodStock) }} {{ 'food units' }}</dd></div>
+            <div><dt>Energy stock</dt><dd>{{ decimal(p.energyStock) }} {{ 'units' }}</dd></div>
+            <div v-if="p.gridCapacity"><dt>Cross-border grid capacity</dt><dd>{{ decimal(p.gridCapacity) }} TWh</dd></div>
             <div><dt>Transit</dt><dd>{{ place(p.transit) }}</dd></div>
             <div v-if="p.replacementSeat"><dt>New seat of former government</dt><dd>{{ place(p.replacementSeat) }}</dd></div>
             <div><dt>Troops in service</dt><dd>{{ amount(p.army) }}</dd></div>
@@ -189,6 +193,13 @@ const finance = computed(() => [
         </div>
       </div>
       <small>Foreign forces keep their chain of command. Strategic weapons remain in separate custody.</small>
+      <h4>{{ 'Residents’ rights' }} · {{ dated(state.date) }}</h4>
+      <dl class="state-facts" data-testid="resident-rights">
+        <div><dt>Dual citizenship and residence</dt><dd>{{ citizenship ? dated(citizenship.on) : 'No bilateral agreement' }}</dd></div>
+        <div v-if="citizenship"><dt>Reciprocal right to work</dt><dd>{{ state.citizenshipAccess ? 'Rights in force' : 'Suspended' }}</dd></div>
+      </dl>
+      <small v-if="citizenship">Residents at separation may keep their previous citizenship. War can suspend cross-border work without revoking citizenship.</small>
+      <small v-if="p.pensionRecipients != null">The last pension roll is split by residence. The original government retains the record of payments already made.</small>
     </template>
   </div>
 </template>

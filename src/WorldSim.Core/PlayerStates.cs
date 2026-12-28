@@ -65,4 +65,10 @@ public sealed record FoundingMandateTerms(double Support, double Turnout, string
 public sealed record PartitionReport(DateOnly On, string Currency, double Share, long Residents, double Output,
     double Debt, double Cash, double Stabilization, double ReservesUsd, double FundUsd, double Arrears,
     double Deposits, double Loans, int Army, int Defectors, int Bases, double FoodStock, double EnergyStock,
-    double GridCapacity, string? Transit, string? ReplacementSeat, double FirstInstalment, double Outstanding);
+    double GridCapacity, string? Transit, string? ReplacementSeat, double FirstInstalment, double Outstanding)
+{
+    // One opening allocation of the last reported pension roll. Neither
+    // treasury pays the already closed month a second time.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? PensionRecipients { get; init; }
+}

@@ -65,7 +65,7 @@ public sealed partial class WorldEngine
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" ||
             motion.Action == "pledge" && motion.Option != "adopt" ||
-            request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement"))
+            request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement" or "citizenship"))
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
@@ -114,6 +114,7 @@ public sealed partial class WorldEngine
                 country.Assembly?.Seats.GetValueOrDefault(target) > 0 && country.Politics?.Parties.Any(p => p.Id == target && p.Admitted) == true,
             "reform" => ValidReform(player, target, choice),
             "succession" => target == null && choice is "family" or "deputy" or "council",
+            "treaty" when choice == "citizenship" => foreign && target == player.Parent,
             "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "guarantee" or "federation" or
                 "union" or "settlement" or "sanctions" or "embargo" or "lift",
             "war" => foreign && choice == null && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&

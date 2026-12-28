@@ -129,6 +129,7 @@
 .state-unit { position: relative }
 .state-unit span { position: absolute; top: 50%; right: 28px; transform: translateY(-50%) }
 .state-detail { min-width: 0 }
+.state-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 var(--state-space) }
 .state-detail > :first-child { margin-top: 0 }
 .state-detail > :last-child { margin-bottom: 0 }
 .state-detail fieldset > label { margin-bottom: 12px }

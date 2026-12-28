@@ -23,6 +23,7 @@ const requested = ref('')
 const partner = ref('')
 const office = computed(() => props.cabinet.office)
 const current = computed(() => props.cabinet.today)
+const compare = computed(() => current.value.on !== office.value.checkpoint.on)
 const currency = computed(() => props.cabinet.state.monetary?.code ?? props.cabinet.state.partition.currency)
 const leader = computed(() => office.value.leader)
 const people = computed(() => props.cabinet.people)
@@ -70,7 +71,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
     <div class="state-office-banner">
       <StateFlag :flag="cabinet.state.flag" />
       <div>
-        <h3>{{ cabinet.state.name }}</h3>
+        <h3 v-text="cabinet.state.name" />
         <button type="button" class="state-text" @click="emit('locate', cabinet.state.id)">{{ place(cabinet.state.region) }} · {{ 'Show on map' }}</button>
       </div>
       <div>
@@ -133,11 +134,14 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <p v-else-if="m.stage === 'enacted'">Passed into law. The scheduled effective date survives a change in office.</p>
           </article>
           <div class="state-row">
-            <h3>Since your last review</h3>
-            <button type="button" :disabled="busy || current.on === office.checkpoint.on" @click="emit('submit', { action: 'acknowledge' })">Mark as reviewed</button>
+            <h3>{{ compare ? 'Since your last review' : 'Current situation' }}</h3>
+            <button v-if="compare" type="button" :disabled="busy" @click="emit('submit', { action: 'acknowledge' })">Mark as reviewed</button>
           </div>
           <small>Cash and debt in millions of {{ currency }}</small>
-          <table>
+          <dl v-if="!compare" class="state-facts state-today">
+            <div v-for="[key, title] in numbers" :key="key"><dt>{{ title }}</dt><dd>{{ measure(key, current[key]) }}</dd></div>
+          </dl>
+          <table v-else>
             <thead><tr><th>Indicator</th><th>{{ dated(office.checkpoint.on) }}</th><th>{{ dated(current.on) }}</th><th>Change</th></tr></thead>
             <tbody><tr v-for="[key, title] in numbers" :key="key">
               <th scope="row">{{ title }}</th><td>{{ measure(key, office.checkpoint[key]) }}</td>

@@ -183,7 +183,7 @@ function reservation(claim: Claim) {
     <div v-else-if="limited && known" class="state-scroll">
       <div class="state-signature">
         <StateFlag :flag="known.order.draft.flag" />
-        <div><h3>{{ known.order.draft.name }}</h3>
+        <div><h3 v-text="known.order.draft.name" />
           <small>{{ place(known.order.draft.region) }} · {{ routeName(known.order.draft.route) }} · {{ formName(known.order.draft.form) }}</small>
         </div>
       </div>

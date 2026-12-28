@@ -85,7 +85,23 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
 
     public static bool LabourAccess(WorldState world, string a, string b) =>
         world.Europe?.LabourAccess(a, b) == true || IslandEconomy.LabourAccess(a, b)
-        || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b) || RegionalAccess(world, a, b);
+        || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b) || RegionalAccess(world, a, b)
+        || world.PlayerStates != null && CitizenshipAccess(world, a, b);
+
+    // Rights are reciprocal. An interruption of cross-border work during
+    // hostilities does not strip citizenship or terminate the agreement.
+    public static bool CitizenshipAccess(WorldState world, string a, string b)
+    {
+        if (world.PlayerStates == null || a == b) return false;
+        foreach (var state in world.PlayerStates.States)
+        {
+            if (!(state.Id == a && state.Parent == b || state.Id == b && state.Parent == a) ||
+                state.Status != "Founded" || state.Diplomacy?.Active("citizenship", state.Parent, world.Date) != true) continue;
+            return world.Security?.AtWar(a, b, world.Date) != true &&
+                world.Constitution?.Order?.Status(a)?.Lost != true && world.Constitution?.Order?.Status(b)?.Lost != true;
+        }
+        return false;
+    }
 
     private static bool RegionalAccess(WorldState world, string a, string b)
     {

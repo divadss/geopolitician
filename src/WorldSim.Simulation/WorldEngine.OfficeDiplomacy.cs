@@ -29,6 +29,8 @@ public sealed partial class WorldEngine
         bool hasBorders = NeighboursOf(player.Region).Contains(partner);
         var willing = action switch
         {
+            "citizenship" => partner == player.Parent && position.Recognition && interest >= 50 &&
+                !office.Active("sanctions", partner, date) && !office.Active("embargo", partner, date),
             "embassy" => position.Embassy,
             "banking" => position.Settlement,
             "loan" => position.Credit && office.Active("banking", partner, date),
@@ -49,8 +51,9 @@ public sealed partial class WorldEngine
             // An account's government cannot silently accept obligations
             // for another player. Existing obligations remain in force.
             if (world.PlayerStates!.Protected(partner)) return Deny("otherGovernment");
-            var ballot = TreatyBallots.Decide(peer, date, action == "guarantee" ? "Defense" : "Trade",
-                interest, willing, action is "loan" or "federation" or "guarantee" or "union" or "settlement");
+            var mandate = action switch { "guarantee" => "Defense", "citizenship" => "Mobility", _ => "Trade" };
+            var ballot = TreatyBallots.Decide(peer, date, mandate, interest, willing,
+                action is "loan" or "federation" or "guarantee" or "union" or "settlement" or "citizenship");
             if (!ballot.Approved) return Deny("partner");
         }
 
@@ -164,6 +167,7 @@ public sealed partial class WorldEngine
 
     private static string TreatyDescription(string kind) => kind switch
     {
+        "citizenship" => "Obě vlády umožnily původním obyvatelům ponechat si dosavadní občanství a sjednaly vzájemné právo pobytu a práce.",
         "embassy" => "Vlády navázaly diplomatické styky.",
         "banking" => "Banky obnovily platební styk.",
         "transit" => "Vstoupila v platnost dohoda o tranzitu.",

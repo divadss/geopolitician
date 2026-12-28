@@ -32,7 +32,7 @@ const labels: Record<string, string> = {
   currency: 'Monetary union', external: 'Using the original currency without a vote', organizing: 'Setting up the monetary authority',
   administration: 'Administration needs funding', reserves: 'Insufficient liquid reserves', issued: 'Independent currency issued',
   issuer: 'No eligible issuing authority', negotiating: 'Awaiting ratification', joint: 'Member of the currency union',
-  transit: 'Transit', embassy: 'Embassy', banking: 'Banking access', loan: 'Loan', guarantee: 'Defence guarantee',
+  citizenship: 'Dual citizenship and residence', transit: 'Transit', embassy: 'Embassy', banking: 'Banking access', loan: 'Loan', guarantee: 'Defence guarantee',
   federation: 'Federation', union: 'Personal union', settlement: 'Border settlement', sanctions: 'Financial sanctions',
   embargo: 'Trade embargo', lift: 'Lift restrictions', mandate: 'Political mandate', commerce: 'Trade ties',
   claim: 'Territorial claim', agreement: 'Signed agreement', control: 'Territorial control', response: 'Response',

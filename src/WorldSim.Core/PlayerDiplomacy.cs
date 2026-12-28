@@ -15,7 +15,7 @@ public sealed record SovereigntyRelations(DateOnly Reviewed, string Response, Im
     public bool Active(string type, string partner, DateOnly at)
     {
         foreach (var x in Treaties)
-            if (x.Kind == type && x.Partner == partner && x.Ended == null &&
+            if (x.Kind == type && x.Partner == partner && x.On <= at && (x.Ended == null || x.Ended > at) &&
                 (x.Expires == null || x.Expires > at || x.Credit is { Outstanding: > 0 })) return true;
         return false;
     }

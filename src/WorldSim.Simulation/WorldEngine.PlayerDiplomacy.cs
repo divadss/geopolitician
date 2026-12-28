@@ -39,6 +39,12 @@ public sealed partial class WorldEngine
         }
         if (state.Partition!.Transit is { } corridor)
             office = office with { Treaties = office.Treaties.Add(new("transit", corridor, world.Date)) };
+        // A negotiated partition can include reciprocal rights. Without a
+        // ratified clause, the two states may still sign a later convention.
+        if (route.Consensual && !security.Disputes.Any(d => d.Opposes(parent.Id, state.Id)) &&
+            TreatyBallots.Decide(parent, world.Date, "Mobility", 50 + .2 * state.Terms.Support,
+                parent.Institutions?.Government?.Suspended == false, true).Approved)
+            office = office with { Treaties = office.Treaties.Add(new("citizenship", parent.Id, world.Date)) };
         var army = security.Defense.FirstOrDefault(d => d.CountryId == parent.Id);
         var loyal = army?.ActivePersonnel ?? 0;
         var scenario = _scenario.Countries[_countryIndex[parent.Id]];

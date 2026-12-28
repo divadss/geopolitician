@@ -70,7 +70,7 @@ export type Partition = {
   on: string; currency: string; share: number; residents: number; output: number; debt: number; cash: number; stabilization: number
   reservesUsd: number; fundUsd: number; arrears: number; deposits: number; loans: number; army: number; defectors: number
   bases: number; foodStock: number; energyStock: number; gridCapacity: number; transit: string | null; replacementSeat: string | null
-  firstInstalment: number; outstanding: number
+  firstInstalment: number; outstanding: number; pensionRecipients?: number | null
 }
 export type State = {
   nameHidden: boolean; flagHidden: boolean
@@ -78,7 +78,7 @@ export type State = {
   gateway?: { port: string; transitAvailability: number } | null
   monetary?: { stage: string; code: string; reviewed: string; settlements: number; backingUsd: number; requiredUsd: number; partner: string | null }
   originalCharter?: Charter | null; federalMembers?: string[] | null
-  charter: Charter; partition: Partition; paid: number; late: number; foundingForm: string; form: string | null
+  charter: Charter; partition: Partition; citizenshipAccess: boolean; paid: number; late: number; foundingForm: string; form: string | null
   role: string | null; party: string; status: string; claimant: string | null; host: string | null; member: boolean; diplomacy: Relations
 }
 export type Checkpoint = {

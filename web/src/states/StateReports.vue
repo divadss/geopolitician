@@ -76,7 +76,7 @@ onUnmounted(() => lifetime.abort())
       <article v-for="r in queue" :key="r.ticket" class="state-file">
         <div class="state-signature">
           <StateFlag :flag="r.flag" />
-          <div><b>{{ r.name }}</b><small>{{ r.stateId }}</small></div>
+          <div><b v-text="r.name" /><small>{{ r.stateId }}</small></div>
         </div>
         <p>{{ r.subject === 'name' ? 'State name' : 'National flag' }} · {{ reasons[r.reason] }}</p>
         <div class="state-actions">
@@ -88,7 +88,7 @@ onUnmounted(() => lifetime.abort())
     </template>
     <p v-else-if="complete" role="status">Submitted for review.</p>
     <form v-else-if="state" @submit.prevent="submit">
-      <p>{{ state.name }}</p>
+      <p v-text="state.name" />
       <p v-if="appeal">An administrator will review the original design. The state and your career continue during review.</p>
       <div class="state-fields">
         <label>{{ appeal ? 'Restore' : 'Report' }}

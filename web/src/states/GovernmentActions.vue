@@ -33,6 +33,7 @@ const choices = computed(() => {
     x.recognition && x.transit && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
     x.recognition && x.transit && 'federation', x.recognition && ownCrown && 'union',
     x.country === c.value.state.parent && c.value.state.claimant && 'settlement',
+    x.country === c.value.state.parent && x.recognition && !active('sanctions') && !active('embargo') && 'citizenship',
     'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
   ].filter((kind): kind is string => !!kind && !active(kind))
 })
@@ -64,7 +65,7 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
 const mustConfirm = computed(() => danger(action.value) ||
   action.value === 'pledge' && option.value !== 'adopt' ||
-  action.value === 'treaty' && ['guarantee', 'federation', 'union', 'loan', 'settlement'].includes(option.value))
+  action.value === 'treaty' && ['guarantee', 'federation', 'union', 'loan', 'settlement', 'citizenship'].includes(option.value))
 const bypass = computed(() => action.value === 'reform' && option.value === 'override')
 const approval = computed(() => bypass.value ? null : law.value?.approval)
 const descriptions: Record<string, string> = {
@@ -178,7 +179,12 @@ function submit() {
         <span v-if="approval.upperMembers">{{ term('upper') }} <b>{{ approval.upperRequired }} / {{ approval.upperMembers }}</b></span>
       </div>
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
-      <p v-if="law.obstacle" class="state-error">{{ explain(law.obstacle) }}</p>
+      <div v-if="law.obstacle" class="state-error">
+        {{ explain(law.obstacle) }}
+        <p v-if="approval?.body === 'chamber' && !approval.members && cabinet.people.nextElection">
+          {{ 'Next election' }} · {{ dated(cabinet.people.nextElection) }}
+        </p>
+      </div>
       <fieldset v-else :disabled="busy">
         <PolicyEditor v-if="action === 'delegation'" v-model="policy" />
         <template v-else-if="action === 'pledge'">
@@ -300,6 +306,7 @@ function submit() {
           </label>
           <template v-if="action === 'treaty'">
             <small v-if="option === 'loan'">One-year note in domestic currency at the sovereign borrowing rate. An overdue balance blocks new treaty loans.</small>
+            <small v-else-if="option === 'citizenship'">Residents may keep their previous citizenship. Both governments must approve reciprocal residence and work rights.</small>
             <small v-else-if="option === 'transit'">Customs clearance requires an open border and operating ports. War can cut the route.</small>
             <small v-else-if="option === 'sanctions'">Restrict payments and suspend new investments and lending for 180 days.</small>
             <small v-else-if="option === 'embargo'">Stop industrial trade for 180 days. Essential civilian supplies remain exempt.</small>
