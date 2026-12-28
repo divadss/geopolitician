@@ -252,17 +252,26 @@ public sealed partial class WorldEngine
         IndustrialTradeSettlement[] rows, double[] energyFlows, double energyFactor, FoodMarketState? food, PowerSystem? power = null)
     {
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
+        // Keep the original accumulation order, including any previous receipts.
+        // Publish one immutable report per importer, not one per shipment.
+        var reports = customs.Reports;
+        using var buffer = new Scratch(2 * reports.Length);
+        var duties = buffer.Values;
+        for (var i = 0; i < reports.Length; i++)
+        {
+            duties[2 * i] = reports[i].FoodDutyUsd;
+            duties[2 * i + 1] = reports[i].EnergyDutyUsd;
+        }
         void Charge(int from, int to, double value, bool energy)
         {
             var buyer = owners[to];
             if (value <= 0 || buyer == owners[from]) return;
             var duty = value * customs.Primary(buyer, owners[from], energy);
+            if (duty == 0) return;
             var amount = duty * opening.Currencies[_regionCurrencies[to]].UnitsPerDollar;
             var r = rows[to];
             rows[to] = energy ? r with { EnergyDuty = r.EnergyDuty + amount } : r with { FoodDuty = r.FoodDuty + amount };
-            var report = customs.Reports[buyer];
-            customs.Reports[buyer] = energy ? report with { EnergyDutyUsd = report.EnergyDutyUsd + duty }
-                : report with { FoodDutyUsd = report.FoodDutyUsd + duty };
+            duties[2 * buyer + (energy ? 1 : 0)] += duty;
         }
         if (power != null)
         {
@@ -270,13 +279,14 @@ public sealed partial class WorldEngine
             {
                 var country = _countryIndex[buyer];
                 var regions = moved?[country] ?? _countryRegions[country].RegionIndexes;
-                if (regions.Length == 0) continue;
+                if (regions.Length == 0 || book.Purchases.Length == 0) continue;
+                double total = 0;
+                foreach (var i in regions) total += _regions[i].MonthlyOutputMillions;
                 foreach (var f in book.Purchases)
                 {
                     var value = (f.InvoiceUsd - f.TransitUsd) * customs.Primary(country, _countryIndex[f.Supplier], true);
-                    var report = customs.Reports[country];
-                    customs.Reports[country] = report with { EnergyDutyUsd = report.EnergyDutyUsd + value };
-                    var total = regions.Sum(i => _regions[i].MonthlyOutputMillions);
+                    if (value == 0) continue;
+                    duties[2 * country + 1] += value;
                     foreach (var i in regions)
                     {
                         var local = value * opening.Currencies[_regionCurrencies[i]].UnitsPerDollar *
@@ -292,6 +302,12 @@ public sealed partial class WorldEngine
         if (food != null)
             foreach (var f in food.Flows)
                 Charge(_regionIndex[f.FromRegionId], _regionIndex[f.ToRegionId], f.Delivered * food.UnitPriceUsd, false);
+        for (var i = 0; i < reports.Length; i++)
+        {
+            var report = reports[i];
+            if (report.FoodDutyUsd != duties[2 * i] || report.EnergyDutyUsd != duties[2 * i + 1])
+                reports[i] = report with { FoodDutyUsd = duties[2 * i], EnergyDutyUsd = duties[2 * i + 1] };
+        }
     }
 
     private static ImmutableArray<EconomicPoint> ComparableHistory(WorldState world, CountryState country, DateOnly month)

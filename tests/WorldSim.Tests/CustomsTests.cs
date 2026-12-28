@@ -46,6 +46,25 @@ public sealed class CustomsTests
     }
 
     [Fact]
+    public void OrdinaryQuotesDoNotCaptureRemediesOrTheNextMonthsPolicy()
+    {
+        var reports = new[] { Row("A", .10), Row("B", .20), Row("C", .30) };
+        var preferences = new CustomsUnion.Preference[3, 3];
+        var month = new CustomsMonth(reports, preferences, [], []);
+        var quote = month.Quote(0, 1);
+        Assert.Equal(quote, month.Quote(0, 2));
+        month.ApplyRemedy(0, 1, "Compensation");
+        Assert.Equal(.08, month.Quote(0, 1).Rates.Machinery, 10);
+        Assert.Equal(quote, month.Quote(0, 2));
+        Assert.Equal(.18, month.Quote(1, 0).Rates.Machinery, 10);
+        var next = new CustomsMonth([reports[0] with { PolicyAdjustment = .05 }, reports[1], reports[2]], preferences, [], []);
+        Assert.Equal(.135, next.Quote(0, 1).Rates.Machinery, 10);
+        Assert.Equal(quote, month.Quote(0, 2));
+
+        static CustomsReport Row(string authority, double rate) => new(authority, rate, rate, null, null, 0, []);
+    }
+
+    [Fact]
     public void RetaliationCanEscalateButNegotiationsRemoveBothDuties()
     {
         var start = new DateOnly(2000, 4, 1);

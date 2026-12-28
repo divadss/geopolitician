@@ -229,6 +229,9 @@ internal sealed class CustomsMonth
 {
     private readonly CustomsUnion.Preference[,] _agreements;
     private readonly Dictionary<(string, string), (string Sector, double Rate)> _additional = [];
+    // Most supplier bids use the same ordinary schedule for their buyer.
+    // Assess it once per close. Tariff disputes and awards still apply per pair.
+    private readonly IndustrialDuties[] _ordinary;
     public CustomsReport[] Reports { get; }
     public EuropeanDecision? TradeVote { get; init; }
 
@@ -237,6 +240,9 @@ internal sealed class CustomsMonth
     {
         Reports = reports;
         _agreements = agreements;
+        _ordinary = new IndustrialDuties[reports.Length];
+        for (var i = 0; i < reports.Length; i++)
+            _ordinary[i] = Assess(reports[i], default, default, 0, null);
         foreach (var d in disputes)
         {
             var a = reports[index[d.Initiator]].Authority;
@@ -256,11 +262,19 @@ internal sealed class CustomsMonth
         var report = Reports[buyer];
         if (report.Authority == Reports[seller].Authority) return (default, report.Authority);
         var deal = _agreements[buyer, seller];
-        var penalty = _additional.GetValueOrDefault((report.Authority, Reports[seller].Authority));
+        var penalty = _additional.Count == 0 ? default : _additional.GetValueOrDefault((report.Authority, Reports[seller].Authority));
+        var remedy = _remedies.Count == 0 ? 0 : _remedies.GetValueOrDefault((buyer, seller));
+        if (deal.Name == null && deal.IndustrialReduction == 0 && penalty.Rate == 0 && remedy == 0)
+            return (_ordinary[buyer], null);
+        return (Assess(report, deal, penalty, remedy, assessed), deal.Name);
+    }
+
+    private static IndustrialDuties Assess(CustomsReport report, CustomsUnion.Preference deal,
+        (string? Sector, double Rate) penalty, double remedy, IndustrialDuties? assessed)
+    {
         var rate = Math.Max(0, report.Manufactures + report.PolicyAdjustment) * (1 - deal.IndustrialReduction);
         // The U.S. import return already includes preferences. Keep simulated
         // changes and dispute surcharges, but do not grant the preference twice.
-        var remedy = _remedies.GetValueOrDefault((buyer, seller));
         double Sector(string name, double weight, double? observed)
         {
             var applied = observed != null && deal.Name == "NAFTA"
@@ -268,8 +282,8 @@ internal sealed class CustomsMonth
                 : rate * weight;
             return Math.Clamp(applied + (penalty.Sector == name ? penalty.Rate : 0) + remedy, 0, 1);
         }
-        return (new(Sector("Machinery", .9, assessed?.Machinery), Sector("Electronics", .75, assessed?.Electronics),
-            Sector("Metals", 1.35, assessed?.Metals), Sector("Vehicles", 1.45, assessed?.Vehicles)), deal.Name);
+        return new(Sector("Machinery", .9, assessed?.Machinery), Sector("Electronics", .75, assessed?.Electronics),
+            Sector("Metals", 1.35, assessed?.Metals), Sector("Vehicles", 1.45, assessed?.Vehicles));
     }
 
     public double Primary(int buyer, int seller, bool energy)
