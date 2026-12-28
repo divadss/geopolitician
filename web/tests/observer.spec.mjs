@@ -117,6 +117,13 @@ test('shows local conflict areas and armed organizations in Czech diplomacy', as
   await expect(panel.getByRole('heading', { name: 'Ozbrojené organizace' })).toBeVisible()
   await expect(panel.getByText(/^Hamás ·/)).toBeVisible()
   await expect(panel.getByText(/Kontrola sporného území/).first()).toBeVisible()
+
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('COD')
+  await page.locator('.territory-navigation').getByRole('button', { name: 'Diplomacie' }).click()
+  const congo = panel.locator('.security-relation').filter({ hasText: 'Druhá válka v Kongu' })
+  await expect(congo.getByText(/Obnovit civilní správu a zajistit stažení/)).toBeVisible()
+  await expect(congo.getByText(/Vyjednat bezpečnostní záruky pro region/)).toBeVisible()
+  await expect(congo.getByText(/Přesné datum není známo/)).toBeVisible()
 })
 
 test('distinguishes reserves offshore from deployed groups and pages same-day incidents', async ({ page }) => {
