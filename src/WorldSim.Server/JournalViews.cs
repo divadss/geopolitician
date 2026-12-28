@@ -113,8 +113,9 @@ internal static partial class JournalViews
                         s.Priority,
                         s.Reason,
                         s.DecisionId,
-                        s.Relations,
-                        s.Talks,
+                        Relations = DiplomaticViews.Summary(s, world.Date),
+                        Talks = s.Talks is { Confidential: false } talks && talks.Updated <= world.Date
+                            ? talks with { Terms = null, Review = null } : null,
                         Forums = (world.Forums ?? []).Where(f => f.Members.Contains(state.Id)),
                         Currency = IslandEconomy.Issuer(currency) ?? currency
                     }

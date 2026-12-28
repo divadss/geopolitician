@@ -48,7 +48,7 @@ public sealed partial class WorldEngine
                 !previous.TryGetValue(c.Id, out var before)) continue;
             var conversion = defense.GetValueOrDefault(c.Id)?.Stores?.Conversion ?? 0;
             var course = NationalPlanning.Close(before, c, world.Date, wars.Any(w => w.Involves(c.Id)),
-                conversion, shares, previous, events);
+                conversion, shares, previous, events, world.Security == null ? null : IntelligenceCalendar.Service(world.Security, c.Id));
             var prior = before.Progress?.Review;
             var policy = NationalReviewModel.Plan(c, course, prior?.Strategy, world.Date);
             var year = NationalReviewModel.Year(c, prior, world.Date, wars.Any(w => w.Involves(c.Id)));

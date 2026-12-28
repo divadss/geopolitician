@@ -43,6 +43,7 @@ import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
 import type { NuclearReserveMarker } from './api'
 import { request } from './api'
+import { observerColor, unknownColor } from './observer/perspective'
 
 const props = defineProps<{
   theme?: Theme
@@ -227,7 +228,7 @@ let placesRequested = false
 let seaRegionsRequested = false
 let seaRegionsApplied = false
 let seaRegionGeometry: FeatureCollection | undefined
-const missingColor = '#39434b'
+const missingColor = unknownColor
 const geographicLandColor = '#887d69'
 const labelLayers = ['sovereign-labels', 'region-labels', 'country-labels', 'territory-labels']
 const detailIds = new Map<string, string>()
@@ -292,7 +293,7 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
 
 function colorScale() {
   const bounds = props.theme?.bounds ?? metrics[props.metric].bounds
-  const ramp = prefs.contrast ? accessible : palette
+  const ramp = props.theme?.colors ?? (prefs.contrast ? accessible : palette)
   return (value: number | null) => {
     if (value === null || !Number.isFinite(value)) return missingColor
     let bin = 0
@@ -307,6 +308,10 @@ const countryShades = computed(() => {
   const shade = colorScale()
   const metric = metrics[props.metric]
   for (const item of props.countries) {
+    if (item.id === props.theme?.observer && !props.theme.actual) {
+      result.set(item.id, observerColor)
+      continue
+    }
     result.set(item.id, shade(props.theme ? props.theme.values.get(item.id) ?? null : metric.value(item)))
   }
   for (const item of props.atlasCountries) {
@@ -2129,9 +2134,11 @@ function frame(id: string, panelWidth: number, click?: { x: number }) {
     duration: reducedMotion() ? 0 : 280 })
 }
 
-function focus(id: string, panelWidth = 0, sheetHeight = 0) {
+function focus(id: string, panelWidth = 0, sheetHeight = 0, inset?: { left: number; top: number }) {
   if (!map) return
-  const offset: [number, number] = [-panelWidth / 2, sheetHeight ? (54 - sheetHeight) / 2 : 0]
+  const left = inset?.left ?? 0
+  const top = inset?.top ?? 0
+  const offset: [number, number] = [(left - panelWidth) / 2, (top + (sheetHeight ? 54 - sheetHeight : 0)) / 2]
   const duration = reducedMotion() ? 0 : 450
   const entry = props.atlasIndex.get(id)
   if (!entry) return
@@ -2140,7 +2147,7 @@ function focus(id: string, panelWidth = 0, sheetHeight = 0) {
     map.easeTo({ center: [region.longitude, region.latitude], zoom: Math.max(map.getZoom(), 6), duration, offset })
   } else {
     const area = country.areaKm2 ?? 100_000
-    const available = Math.min(map.getCanvas().clientWidth - panelWidth, (map.getCanvas().clientHeight - sheetHeight - 60) * 1.65)
+    const available = Math.min(map.getCanvas().clientWidth - panelWidth - left, (map.getCanvas().clientHeight - sheetHeight - top - 60) * 1.65)
     const zoom = Math.min(9, Math.max(1, 5.6 - Math.log2(Math.max(area, 1) / 80_000) / 2 + Math.min(0, Math.log2(Math.max(180, available) / 600))))
     map.easeTo({ center: [country.longitude, Math.max(-82, Math.min(82, country.latitude))], zoom, duration, offset })
   }
@@ -2845,12 +2852,15 @@ onBeforeUnmount(() => {
   </details>
   <aside v-if="hover && profile" class="country-peek" :style="{translate:hover.x+'px '+hover.y+'px'}">
     <strong><svg viewBox="0 0 640 480"><use :href="flagAsset(profile.c.flag)" /></svg>{{ displayCountry(profile.c) }}</strong>
-    <div>{{ t('Population') }}<b>{{ compact(profile.c.accounting?.population ?? profile.c.presentPopulation) }}</b></div>
-    <div v-if="profile.r?.gdp!=null">GDP<b>{{ currency(profile.r.gdp*1e6,countries) }}</b></div>
-    <div v-if="profile.r">{{ t('Real GDP growth') }}<b>{{ formatValue(profile.r,'growth') }}</b></div>
-    <div v-if="profile.r">{{ t('Political stability') }}<b>{{ formatValue(profile.r,'stability') }}</b></div>
-    <div>{{ t('Satisfaction') }}<b>{{ profile.c.satisfaction.toFixed(1) }}</b></div>
-    <small v-if="metric!=='none'">{{ t(profile.label) }} · {{ profile.value }}</small>
+    <template v-if="!theme?.observer">
+      <div>{{ t('Population') }}<b>{{ compact(profile.c.accounting?.population ?? profile.c.presentPopulation) }}</b></div>
+      <div v-if="profile.r?.gdp!=null">GDP<b>{{ currency(profile.r.gdp*1e6,countries) }}</b></div>
+      <div v-if="profile.r">{{ t('Real GDP growth') }}<b>{{ formatValue(profile.r,'growth') }}</b></div>
+      <div v-if="profile.r">{{ t('Political stability') }}<b>{{ formatValue(profile.r,'stability') }}</b></div>
+      <div>{{ t('Satisfaction') }}<b>{{ profile.c.satisfaction.toFixed(1) }}</b></div>
+    </template>
+    <small v-if="theme?.observer">{{ t(theme.label) }} · {{ theme.display.get(profile.c.id) ?? t(theme.actual ? 'No data' : 'No assessment') }}</small>
+    <small v-else-if="metric!=='none'">{{ t(profile.label) }} · {{ profile.value }}</small>
     <small v-else>{{ t(profile.c.regime) }}</small>
   </aside>
   <p v-if="error" class="map-error" role="status">{{ error }}</p>

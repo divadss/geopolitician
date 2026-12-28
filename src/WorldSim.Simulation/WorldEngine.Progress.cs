@@ -288,8 +288,7 @@ public sealed partial class WorldEngine
             var shockMemory = Math.Clamp(.985 * (prior?.CrisisMemory ?? 0) + Math.Max(0, -(e.AnnualGrowth ?? 0)) * .34 +
                 .08 * o.Shortfall + .05 * (e.Funding?.Stress ?? 0) + (e.Treasury.Rating == "D" ? .04 : 0), 0, 1);
             var reputation = prior?.Reputation ?? 50;
-            var talks = c.Society?.Talks;
-            var change = talks?.Updated == world.Date ? talks.Stage switch { "Completed" => 3, "Suspended" => -6, _ => 0 } : 0;
+            var change = c.Society?.Office?.PublicChange ?? 0;
             reputation = Math.Clamp(reputation + change + .003 * (50 - reputation) +
                 Math.Min(.08, links[i].Programs.Sum(p => p.GrantUsd) / income * 100) - .1 * help.Count(p => p.Arrears > 0), 0, 100);
             var moves = (long)Math.Round(people * .8 * e.Households.Mobility);

@@ -824,6 +824,30 @@ Pro každou významnou dvojici udržuj **dva směry vztahu** a společnou histor
 
 **Diplomatická paměť** · U události ulož aktéra, příjemce, téma, sílu dopadu, datum a případný poločas odeznění. Smluvní povinnost trvá do splnění či ukončení podle smlouvy. Krátkodobý dojem postupně slábne. Pro první model počítej dočasný příspěvek jako `počáteční změna × 0,5^(uplynulé měsíce / poločas)`. Pokud A poskytne B slíbenou pomoc a důvěra B v A získá 8 bodů s poločasem 12 měsíců, po roce zbývají 4 body a po dvou letech 2. Důvěra A v B se bez vlastního důvodu nemění. Při výměně vlády přehodnoť cíle kabinetu a zachovej platné smlouvy, obchod i historickou zkušenost.
 
+#### Jednání, plnění a záruky ve Světě 2000
+
+Vláda může vést dvě až čtyři vlastní jednání současně podle kapacity správy. Jedna kopie u žadatele slouží oběma stranám. Návrh určuje předmět, minimální množství, délku a podmínky plnění. Pouze žadatel vidí, jaké údaje o stabilitě, důvěře a spolehlivosti měl při podání první nabídky. Novější hlášení tyto podklady nepřepíšou. Protistrana může navrhnout změnu. Po pěti kolech bez shody jednání skončí. Nový kabinet nebo změna režimu vyvolá přezkum. Původní závazky ani dosavadní nedoplatky tím nezaniknou.
+
+| Předmět | Co se započítá za uzavřený měsíc |
+|---|---|
+| Energie | Dodávka konkrétního nosiče v TWh. U zkapalněného plynu rozhoduje přijetí nákladu. |
+| Jídlo | Jednotky jídla skutečně doručené mezi regiony obou států. |
+| Průmyslové dodávky | Hodnota převzatých vstupů v milionech USD. |
+| Rozvojová pomoc | Skutečně vyplacená část dvoustranných grantů a úvěrů v milionech USD. |
+| Technologická spolupráce | Celé měsíce kontaktu, během nichž obě země financovaly výzkum. |
+
+Plnění začíná po podpisu. Přebytek může vyrovnat starší dluh, budoucí splátky se nepředplácejí. Dohoda nemění přepravní kapacitu, zásoby ani rozpočtový limit. Nouzová doložka dovolí při doložené ztrátě kapacity snížit nejvýše tři splátky. Změna minima po dohodě stran platí až pro další měsíce. Úmyslné vypovězení má delší dopad na důvěru než dočasný výpadek.
+
+Paměť státu uchovává až 64 vztahů a 12 nejsilnějších zkušeností s každým partnerem. Pověst poskytovatele a zkušenosti příjemce ovlivňují vznik koalic i váhu bezpečnostních záruk. Poválečná záruka se uplatní při novém útoku uvedeného protivníka. Hlasování v obranném paktu a odpověď na stejnou záruku se počítají jen jednou. Odchod po ztrátě zákonného mandátu má menší dopad než vědomé opuštění společné obrany.
+
+#### Pohled státu
+
+Zpravodajská služba sleduje sousedy, mocnosti, spojence, obchodní partnery a účastníky krizí. Pro porovnání přepočítá rozpočty do společné měny kurzem platným ke dni hodnocení. Výběr se obnovuje měsíčně a v krizi i mezi uzávěrkami. Každá služba uchovává nejvýše 28 hodnocení. Přímí spojenci mohou předat nové vlastní poznatky. Převzaté hlášení se dál nešíří. Při výrazném rozporu zůstává viditelný i druhý odhad.
+
+Odhady počtu příslušníků armády, bojové připravenosti a hospodářské stability mají společné datum pozorování. Prvních čtrnáct dnů se důvěra stářím nesnižuje. Poté služba ztrácí bod za každé dva dny. Hlášení s nulovou důvěrou nebo stářím alespoň 180 dnů se nepoužije. Rozmezí na mapě vyjadřuje nejistotu odhadu. Pomlčka znamená chybějící údaj, nula je platné pozorování. Chybějící ekonomické údaje samy o sobě nedokládají nedostatek zásob.
+
+Vláda zohledňuje vlastní informace při vyjednávání, posouzení ultimát, výběru dodavatelů a stanovení válečných cílů. Bluf či neodhalené vměšování mohou zkreslit hlášení. Skutečné počty, boj a účetnictví zůstávají oddělené. Neveřejná jednání jsou do odhalení přístupná jen z pohledu účastníků. Zpravodajská mapa načte skutečné hodnoty až při výslovném porovnání. Oba pohledy musí patřit ke stejné větvi, verzi a dni hry. Mapa **Odchylka** zobrazuje rozdíl mezi uloženým odhadem a stavem k vybranému dni. U připravenosti a stability je rozdíl v bodech, u počtu vojáků v procentech skutečného počtu. Při nulovém základu nebo chybějících údajích zůstane pole prázdné. Kladné hodnoty znamenají nadhodnocení. Stáří hlášení je podstatné, část rozdílu mohla vzniknout až po pozorování.
+
 ### 4.4 Služby, krajina a dlouhodobý vývoj
 
 Každý řádek pracuje s několika údaji za region nebo stát. Změna rozpočtu se promítá do skutečné kapacity až po uplynutí potřebné doby. Detaily uvedené v názvu události jsou součástí zprávy.

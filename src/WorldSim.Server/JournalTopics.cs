@@ -34,14 +34,15 @@ internal static partial class JournalViews
             or "nuclear_diplomatic_response" => "Diplomacy",
         "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss"
             or "depot_evacuated" or "depot_overrun" or "depot_transfer" or "depot_recovery" => "International",
-        "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
+        "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation"
+            or "strategic_interest" or "tariff_dispute" or "claim_challenged" or "agreement_disclosed" or "diplomatic_demand" => "Diplomacy",
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact"
             or "fictional_nuclear_use" or "fictional_bombardment" or "nuclear_economic_shock"
             or "nuclear_crisis_report" or "nuclear_use" or "collective_defense" or "overseas_arrival" or "campaign_joined"
             or "overseas_contact" or "offshore_contact" or "intelligence_warning" => "International",
         "coalition_consultation" or "defense_requested" or "separate_armistice" or "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
-            or "defense_dissolved" => "Diplomacy",
+            or "defense_dissolved" or "peace_guarantee" or "guarantee_response" => "Diplomacy",
         "technology_milestone" => "Technology",
         "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
             or "financial_stress" or "fund_program" => "Economy",
@@ -70,13 +71,13 @@ internal static partial class JournalViews
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
         "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,
         "war_entry" or "war_withdrawal" or "separate_armistice" or "defense_requested" => 4,
-        "allied_refusal" or "defense_membership" or "defense_council" => 4,
+        "allied_refusal" or "defense_membership" or "defense_council" or "peace_guarantee" or "guarantee_response" => 4,
         "debt_distress" or "financial_stress" or "currency_float" => 5,
         "living_costs_confidence_crisis" or "technology_milestone" or "political_change" => 4,
         "cabinet_formed" or "cooperation_forum" or "fund_program" or "funding_squeeze" => 3,
         "territorial_cession_effective" => 5,
         "tariff_dispute" or "opinion_crisis" => 4,
-        "opinion_crisis_closed" => 3,
+        "opinion_crisis_closed" or "agreement_disclosed" or "claim_challenged" => 3,
         "business_cycle" or "player_intervention" or "intelligence_warning" => 2,
         "negotiation" or "coalition_consultation" => 1,
         _ when e.Type.Contains("peace", StringComparison.Ordinal) ||

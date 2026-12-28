@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
+import { t } from './observer/locale'
+import { agreementStatus } from './observer/reports'
 export interface Society {
   published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
   localBudget: number; currency: string; urban: number; waterStress: number; reefHealth?: number; pollution: number; resources: number
@@ -113,16 +115,19 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
       </div>
     </details>
     <article v-if="report.talks">
-      <small>{{ report.talks.forum }} · Round {{ report.talks.round }} · {{ report.talks.updated }}</small>
-      <h3>{{ name(report.talks.partner) }} · {{ report.talks.stage }}</h3>
-      <p>{{ report.talks.topic }} · {{ report.talks.reason }}</p>
+      <small>{{ t(report.talks.forum) }} · Round {{ report.talks.round }} · {{ report.talks.updated }}</small>
+      <h3>{{ name(report.talks.partner) }} · {{ agreementStatus(report.talks.stage) }}</h3>
+      <p>{{ t(report.talks.topic) }} · {{ t(report.talks.reason) }}</p>
       <button @click="emit('trace', report.talks.eventId)">Negotiation history</button>
     </article>
     <article v-if="report.relations.length">
       <h3>Diplomatic memory</h3>
-      <p v-for="r in report.relations" :key="r.partner">
-        <strong>{{ name(r.partner) }}</strong> · {{ r.lastContact }} · Trust {{ score(r.trust) }} · {{ r.honoured }} fulfilled · {{ r.breaches }} broken
-      </p>
+      <details :open="report.relations.length <= 4">
+        <summary>{{ t('Trust') }} · {{ report.relations.length }}</summary>
+        <p v-for="r in report.relations" :key="r.partner">
+          <strong>{{ name(r.partner) }}</strong> · {{ r.lastContact }} · Trust {{ score(r.trust) }} · {{ r.honoured }} fulfilled · {{ r.breaches }} broken
+        </p>
+      </details>
     </article>
     <article v-for="forum in report.forums" :key="forum.name">
       <h3>{{ forum.name }}</h3>

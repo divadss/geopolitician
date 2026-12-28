@@ -19,7 +19,7 @@ export function creditUnit(amount: number) {
 
 const calendar = dateFormat({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-export function t(text:string) {
+export function t(text:string): string {
   if (prefs.language !== 'cs') return text
   if (text.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(text)) {
     const day = Date.parse(text + 'T00:00:00Z')
@@ -27,6 +27,11 @@ export function t(text:string) {
   }
   const key = text.replace(/\s+/g,' ')
   if (Object.hasOwn(labels.value,key)) return labels.value[key]!
+  const negotiation = /^(Energy security|Industrial supplies|Food security|Development finance|Technology exchange) · (Proposal|Counteroffer|In force|Declined|Completed|Incomplete|Repudiation|Suspended)$/.exec(key)
+  if (negotiation) {
+    const stage = negotiation[2] === 'In force' ? 'V platnosti' : negotiation[2] === 'Completed' ? 'Splněno' : t(negotiation[2]!)
+    return t(negotiation[1]!) + ' · ' + stage
+  }
   const agreement = 'Arms limitation · '
   if (key.startsWith(agreement)) {
     const parties = countryPair(key.slice(agreement.length))

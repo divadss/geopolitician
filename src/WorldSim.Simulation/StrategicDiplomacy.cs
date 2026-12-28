@@ -23,23 +23,40 @@ internal static class StrategicDiplomacy
             if (date < prior.Deadline) return prior;
             var target = prior.Target == a.Id ? a : b;
             var resolve = target.GovernmentSupport / 200 + .25 * (StrategicReview.Last(target)?.Alert ?? 0);
-            var conceded = .5 * prior.Leverage + .3 * prior.PerceivedOdds + .4 * draw > .48 + resolve;
-            return prior with { Status = conceded ? "Accepted" : "Refused" };
+            // The recipient cannot see the issuer's private estimate. Reassess
+            // the public claim using only the file available at the deadline.
+            var file = IntelligenceCalendar.Service(security, target.Id)?.Assessment(prior.Issuer, date);
+            var challenged = file?.Signal == "Claim disputed" && file.On >= prior.Deadline.AddMonths(-2);
+            var threat = file is { Personnel: { } people, Readiness: { } readiness } ?
+                Estimate(people * (double)readiness, Power(target.Id), 100, .5) : .5;
+            // Treat a weak or outdated signal as less informative. An
+            // undetected bluff influences the report, never the answer directly.
+            threat = .5 + (threat - .5) * ((file?.ConfidenceAt(date) ?? 0) / 100d);
+            var credibility = (DiplomaticHistory.Trust(target, prior.Issuer) - 50) / 500;
+            var claim = challenged ? -.11 : 0;
+            var conceded = .5 * prior.Leverage + .3 * threat + credibility + claim + .4 * draw > .48 + resolve;
+            return prior with { Status = conceded ? "Accepted" : "Refused", Challenged = challenged };
         }
         if (pressure < 48 || prior?.Deadline.AddMonths(12) >= date) return prior;
         var (issuer, recipient) = d.AttitudeA <= d.AttitudeB ? (a, b) : (b, a);
         if (StrategicReview.Last(issuer) is not { } policy || policy.Doctrine == "Isolation" && pressure < 76)
             return prior;
-        var intelligence = IntelligenceCalendar.Service(security, issuer.Id)?.Quality ?? 40;
+        var service = IntelligenceCalendar.Service(security, issuer.Id);
+        var brief = service?.Assessment(recipient.Id, date);
         double Power(string id) => forces.GetValueOrDefault(id) is { } f ?
             (f.ActivePersonnel ?? 0) * (double)f.Readiness : 0;
-        var odds = Estimate(Power(issuer.Id), Power(recipient.Id), intelligence, draw);
+        var estimate = IntelligenceCalendar.PlanningEstimate(brief, recipient.Development?.Observation.Population,
+            forces.GetValueOrDefault(issuer.Id)?.ActivePersonnel);
+        var odds = Estimate(Power(issuer.Id), estimate.Personnel * estimate.Readiness, brief?.ConfidenceAt(date) ?? 0, draw);
         var leverage = NationalReviewModel.Influence(recipient, issuer.Id);
         if (odds + leverage < .26 && pressure < 78) return prior;
         var request = leverage > .22 ? "Trade concessions" : d.EarlierWars?.Length > 0 ?
             "Respect settlement" : "Stand down";
+        var bluff = odds < .52 && odds + leverage >= .24 && pressure > 55 &&
+            draw < Math.Clamp(.20 + .35 * (1 - policy.Credibility) + .18 * (issuer.Politics?.Direction?.Escalation ?? 0), 0, .7);
         return new(issuer.Id, recipient.Id, request, date.AddMonths(2), "Pending",
-            Math.Min(1, leverage + .4 * policy.Credibility), odds);
+            Math.Min(1, leverage + .4 * policy.Credibility), odds)
+        { Bluff = bluff };
     }
 
     // One patron per contested theatre. Operations draw on an existing defence budget.

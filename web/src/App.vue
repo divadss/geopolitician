@@ -14,6 +14,7 @@ import AtlasGlyph from './observer/AtlasGlyph.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
 import { t } from './observer/locale'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
+import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
 import { unitZoom } from './map-overlays'
@@ -62,6 +63,7 @@ const PoliticsPanel = defineAsyncComponent(panels.politics)
 const TerritoryProfilePanel = defineAsyncComponent(panels.profile)
 const SecurityPanel = defineAsyncComponent(panels.diplomacy)
 const FrontHistory = defineAsyncComponent(() => import('./FrontHistory.vue'))
+const PerspectivePanel = defineAsyncComponent(() => import('./PerspectivePanel.vue'))
 const ArmyPanel = defineAsyncComponent(() => import('./ArmyPanel.vue'))
 const TerritoryOverview = defineAsyncComponent(panels.overview)
 
@@ -441,6 +443,47 @@ const maximized = ref(false)
 const sizeControls = ref(false)
 const sheet = ref(2)
 const lens = ref<Lens>('growth')
+const { observer, subject, field, perspectiveMode, pending: briefing, failed: briefingFailed, retry: briefingRetry,
+  report: perspective, comparison, chart } = usePerspective(world, computed(() => scenario.value?.id), date)
+const perspectivePanel = ref<InstanceType<typeof PerspectivePanel>>()
+function locateSubject(id: string) {
+  void nextTick(() => {
+    if (id && observer.value && subject.value === id) map.value?.focus(id, 0, 0, perspectivePanel.value?.inset())
+  })
+}
+const observers = computed(() => {
+  const states = new Set(world.value?.countries.filter(c => c.isState).map(c => c.id))
+  return atlasCountries.value.filter(c => states.has(c.id))
+})
+let perspectiveOrigin: { id: string; name: string; branch: string } | undefined
+function openPerspective(id: string, partner = '') {
+  if (!id) return
+  perspectiveOrigin = tab.value === 'diplomacy' && detailsOpen.value && selected.value && world.value
+    ? { id: selected.value, name: selectedName.value, branch: world.value.branchId } : undefined
+  cancelPreview()
+  historyOpen.value = mapOptions.value = immersive.value = false
+  closeLayers()
+  select('', '')
+  perspectiveMode.value = 'estimate'
+  subject.value = partner
+  observer.value = id
+}
+function closePerspective(restore = true) {
+  const origin = perspectiveOrigin
+  perspectiveOrigin = undefined
+  observer.value = subject.value = ''
+  perspectiveMode.value = 'estimate'
+  if (restore && origin && origin.branch === world.value?.branchId && atlasIndex.value.has(origin.id)) {
+    openDiplomacy(origin.id, origin.name)
+    void nextTick(() => panelClose.value?.focus({ preventScroll: true }))
+    return
+  }
+  void nextTick(() => countryPicker.value?.focus({ preventScroll: true }))
+}
+function inspectOnMap(id: string, name: string, click?: { x: number }) {
+  if (!observer.value) return select(id, name, false, click)
+  subject.value = atlasIndex.value.get(id)?.country.id ?? ''
+}
 const { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'), t, displayCountry)
 provide(rankingKey, rankings)
@@ -535,7 +578,7 @@ const terminalDetail = computed(() => selectedInfrastructureId.value
   ? selectedInfrastructure.value?.kind === 'airport' || selectedInfrastructure.value?.kind === 'port'
   : tab.value === 'terminals')
 // Flags mirror Layers in LiveViews. Request details only for the open panel or visible overlays.
-const viewLayers = computed(() =>
+const viewLayers = computed(() => observer.value ? 0 :
   (tab.value === 'food' ? 1 : 0) |
   (passengers.value || tab.value === 'tourism' ? 2 : 0) |
   (tab.value === 'services' ? 4 : 0) |
@@ -548,7 +591,7 @@ const mapZoom = ref(0)
 const overview = computed(() => scenario.value?.map === 'earth' && mapZoom.value < 3.5 &&
   !armyTarget.value && !showSeaRegions.value && !selectedSea.value && !!(viewLayers.value & 16))
 const regional = computed(() => level.value === 'region' || (level.value === 'auto' && mapZoom.value >= 4.5))
-const regionMetric = computed(() => regional.value && metric.value !== 'none' && !nationalMetric(metric.value) ? metric.value : '')
+const regionMetric = computed(() => !observer.value && regional.value && metric.value !== 'none' && !nationalMetric(metric.value) ? metric.value : '')
 const infrastructureSites = computed(() => showInfrastructure.value && scenario.value?.hasHistoricalInfrastructure
   ? infrastructure.value?.sites ?? [] : [])
 const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
@@ -767,6 +810,7 @@ function cancelPreview() {
 }
 function previewCountry(countryId?: string) {
   cancelPreview()
+  if (observer.value) return
   const id = scenario.value?.id
   if (!id || !countryId || selected.value === countryId || prefs.saver || slowConnection() || document.hidden) return
   const url = viewUrl(id, countryId)
@@ -852,6 +896,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
 }
 
 function switchScenario(id: string) {
+  if (observer.value) closePerspective(false)
   if(metric.value==='thematic') metric.value='none'
   const previousMap = scenario.value?.map
   infrastructure.value = undefined
@@ -1023,6 +1068,11 @@ function selectSeaRegion(id: string, name: string, area: number) {
 
 function chooseAtlasCountry(id: string) {
   id = world.value?.constitution?.federations.find(f => f.id === id)?.chair ?? id
+  if (observer.value) {
+    subject.value = id
+    locateSubject(id)
+    return
+  }
   const item = atlasIndex.value.get(id)?.country ?? atlas.value?.territories.find(entry => entry.id === id)
   if (item) select(item.id, item.name)
   else select('', '')
@@ -1269,10 +1319,12 @@ function keyboard(event: KeyboardEvent) {
   // A refresh of a quote can remove the focused input while the modal stays open.
   if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
   if (event.key === 'Escape' && frontReview.value) { exitFrontReview(); return }
+  if (event.key === 'Escape' && observer.value) { closePerspective(); return }
   if (event.key==='Escape' && immersive.value) { toggleFocus(); return }
   if (!modalInspector.value && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
     event.preventDefault()
-    desk.value?.open('search')
+    if (observer.value) countryPicker.value?.focus()
+    else desk.value?.open('search')
     return
   }
   if (event.key === 'Escape' && !modalInspector.value) {
@@ -1450,7 +1502,7 @@ onUnmounted(() => {
           </select>
         </label>
         <select
-          v-if="atlas" ref="countryPicker" class="country-picker" aria-label="Explore country" :value="atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
+          v-if="atlas" ref="countryPicker" class="country-picker" aria-label="Explore country" :value="observer ? subject : atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
           @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
         >
           <option value="">Find a territory</option>
@@ -1497,48 +1549,56 @@ onUnmounted(() => {
       <div class="workspace">
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
-            v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario"
+            v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"
             :rows="rows" :subscribed="followedIds" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector"
             @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
             @ranks="journal?.ranks($event)" @journal="journal?.show($event)" @trace="journal?.chainOf($event)" @expand="toggleFocus"
             @place="(x,y)=>{ closeDetails(); showPlaces=true; map?.place(x,y) }"
             @site="(site,sites)=>{ infrastructure={referenceYear:2000,sites};showInfrastructure=true;selectInfrastructure(site.id) }"
           />
+          <PerspectivePanel
+            v-if="observer" ref="perspectivePanel" v-model:observer="observer" v-model:subject="subject" v-model:field="field" v-model:mode="perspectiveMode"
+            :countries="observers" :report="perspective" :comparison="comparison" :chart="chart"
+            :pending="briefing" :failed="briefingFailed" @retry="briefingRetry++" @close="closePerspective"
+            @locate="locateSubject"
+          />
           <MapCanvas
             v-if="scenario" :key="scenario.id"
-            ref="map" :theme="metric==='thematic' ? theme : undefined" :rows="mapRows" :scenario="scenario"
-            :countries="world?.countries ?? emptyLayer" :region-values="loadedIndicator === regionMetric ? world?.regionValues : undefined" :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
-            :selected="mapSelection" :opacity="opacity" :power-routes="powerRoutes" :passenger-routes="world?.passengerRoutes ?? emptyLayer"
-            :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
-            :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
-            :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="showPlaces"
-            :political-borders="politicalBorders" :political-names="politicalNames" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
-            :civic-markers="civicOnMap" :show-civic="showCivic"
-            :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles && !frontReview" :impacts="impactStars ?? emptyLayer"
-            :show-front-units="showFrontUnits" :show-front-control="showFrontControl" :front-source="frontSource"
-            :front-frame="frontFrame" :strategic="frontReview ? null : world?.strategic"
-            :show-strategic="showStrategic && !frontReview" :show-ammunition="showAmmunition && !frontReview"
-            :show-logistics="showLogistics && !frontReview"
-            :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
-            :show-stations="showStations && !frontReview" :show-military="showMilitary && !frontReview" :show-military-ports="showMilitaryPorts && !frontReview"
-            :show-military-airfields="showMilitaryAirfields && !frontReview" :show-sea-regions="showSeaRegions"
-            :show-administration="administrationVisible"
-            :administration-regions="administrationRegions"
-            :occupations="administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
-            :contested-regions="contestedRegions"
-            :opposition-regions="administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
+            ref="map" :theme="observer ? chart : metric==='thematic' ? theme : undefined" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
+            :countries="world?.countries ?? emptyLayer" :region-values="!observer && loadedIndicator === regionMetric ? world?.regionValues : undefined"
+            :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="observer ? 'political' : basemap" :physical-layer="observer ? '' : physicalLayer"
+            :metric="observer ? 'thematic' : metric" :level="observer ? 'country' : level" :selected="observer ? subject || observer : mapSelection" :opacity="opacity"
+            :power-routes="observer ? emptyLayer : powerRoutes" :passenger-routes="observer ? emptyLayer : world?.passengerRoutes ?? emptyLayer"
+            :show-passengers="!observer && passengers" :civil-transport="observer ? null : world?.civilTransport ?? null" :show-terminals="!observer && terminals"
+            :infrastructure-sites="observer ? emptyLayer : infrastructureSites" :focused-infrastructure="observer ? undefined : selectedInfrastructure"
+            :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="!observer && showPlaces"
+            :political-borders="!!observer || politicalBorders" :political-names="!!observer || politicalNames"
+            :animate-traffic="!observer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
+            :civic-markers="observer ? emptyLayer : civicOnMap" :show-civic="!observer && showCivic"
+            :front-layer="frontLayer" :battle-markers="observer ? emptyLayer : battlesOnMap" :show-battles="!observer && showBattles && !frontReview" :impacts="observer ? emptyLayer : impactStars ?? emptyLayer"
+            :show-front-units="!observer && showFrontUnits" :show-front-control="!observer && showFrontControl" :front-source="observer ? undefined : frontSource"
+            :front-frame="frontFrame" :strategic="observer || frontReview ? null : world?.strategic"
+            :show-strategic="!observer && showStrategic && !frontReview" :show-ammunition="!observer && showAmmunition && !frontReview"
+            :show-logistics="!observer && showLogistics && !frontReview"
+            :journeys="observer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="observer ? emptyLayer : militaryOnMap"
+            :show-stations="!observer && showStations && !frontReview" :show-military="!observer && showMilitary && !frontReview"
+            :show-military-ports="!observer && showMilitaryPorts && !frontReview" :show-military-airfields="!observer && showMilitaryAirfields && !frontReview" :show-sea-regions="!observer && showSeaRegions"
+            :show-administration="!observer && administrationVisible" :administration-regions="observer ? emptyLayer : administrationRegions"
+            :occupations="!observer && administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
+            :contested-regions="observer ? emptyLayer : contestedRegions"
+            :opposition-regions="!observer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
-            :nuclear-reserves="showMilitary && !frontReview ? reservesOnMap : emptyLayer"
+            :nuclear-reserves="!observer && showMilitary && !frontReview ? reservesOnMap : emptyLayer"
             @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
-            @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="(id, name, click) => select(id, name, false, click)" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
+            @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <FrontHistory
             v-if="frontReview && frontSource" :key="frontReview.id" :review="frontReview" :source="frontSource"
             @frame="setFrontDay" @close="exitFrontReview"
           />
-          <div v-show="!frontReview" class="map-toolbar" :class="{ 'options-open': mapOptions }">
+          <div v-show="!frontReview && !observer" class="map-toolbar" :class="{ 'options-open': mapOptions }">
             <button ref="optionsButton" type="button" class="map-options" :aria-expanded="mapOptions" @click="mapOptions = !mapOptions; closeLayers()">
               {{ mapOptions ? 'Close' : 'Map settings' }}
             </button>
@@ -1599,6 +1659,13 @@ onUnmounted(() => {
                 </div>
                 <div class="security-layers">
                   <h3 class="layer-title">Security and society</h3>
+                  <label v-if="scenario?.hasSecurity && observers.length" class="layer-preset">
+                    {{ t('Country perspective') }}
+                    <select :aria-label="t('Country perspective')" value="" @change="openPerspective(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
+                      <option value="">{{ t('Objective view') }}</option>
+                      <option v-for="c in observers" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+                    </select>
+                  </label>
                   <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Active civic events
                     <span class="event-key">
                       <img :src="eventImage('petition')" alt="" :title="t('Petition')">
@@ -1746,7 +1813,7 @@ onUnmounted(() => {
               </svg>
             </button>
           </div>
-          <div class="map-footer">
+          <div v-show="!observer" class="map-footer">
             <label v-if="basemap === 'combined'" class="opacity">Overlay opacity
               <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
             </label>
@@ -2002,6 +2069,7 @@ onUnmounted(() => {
                   :strategic="world.strategic" @locate-strategic="locateStrategic"
                   @applied="interventionApplied" @follow="followJourney" @locate-front="locateFront" @review-front="reviewFront"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="inspectBattle" @back="leaveBattle" @economy="tab = 'economy'"
+                  @perspective="openPerspective" @trace="journal?.chainOf($event)"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"
                 >
@@ -2162,9 +2230,9 @@ onUnmounted(() => {
       </button>
       <div ref="lowerControls" class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section ref="timelineBar" class="timeline" aria-label="Archive">
-          <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="toggleDispatches">Events</button>
+          <button v-if="!observer" ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="toggleDispatches">Events</button>
           <JournalPanel
-            v-if="world && scenario?.id === 'world-2000'" ref="journal"
+            v-if="world && scenario?.id === 'world-2000' && !observer" ref="journal"
             :key="scenario.id + date" :world-id="scenario.id" :countries="world.countries" :records="world.records" :period="atlasPeriod"
             :selected="country?.id" :snapshot="date" @map="setLens" @open="openNews" @inspect="inspect"
           />

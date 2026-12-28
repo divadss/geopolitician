@@ -345,6 +345,12 @@ internal static class SecurityViews
         var country = scenario.Countries.FirstOrDefault(item => item.Id == territory || item.Regions.Any(region => region.Id == territory));
         if (country is null) return Results.NotFound();
         var national = territory == country.Id;
+        if (view == "comparison") return national ? Results.Ok(DiplomaticViews.Comparison(run)) : Results.NotFound();
+        if (view == "perspective")
+        {
+            var observer = national ? run.World.Countries.FirstOrDefault(c => c.Id == territory) : null;
+            return observer == null ? Results.NotFound() : Results.Ok(DiplomaticViews.Perspective(run, observer));
+        }
         var regionIds = country.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         bool InScope(string regionId) => national ? regionIds.Contains(regionId) : regionId == territory;
 
@@ -548,6 +554,7 @@ internal static class SecurityViews
             CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
+            Office = national && view == "diplomacy" ? DiplomaticViews.Office(run.World, country.Id) : null,
             Overseas = view == "diplomacy" || (view == "military" && !national) ? [] :
                 Expeditions(defense?.Composition?.Formations ?? [], security.Disputes, country.Id, view == "military", terminals),
             Intelligence = security.Intelligence?.FirstOrDefault(s => s.CountryId == country.Id) is { } service

@@ -11,7 +11,7 @@ internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinitio
         FoodMarket market, FoodMarketState actual, EnergySanctions sanctions,
         CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
         IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments,
-        IReadOnlyDictionary<string, long>? presence = null)
+        IReadOnlyDictionary<string, long>? presence = null, int[]? owners = null)
     {
         if (security.Sanctions is not { IsEmpty: false } records) return security;
         var definition = scenario.FoodMarket!;
@@ -35,7 +35,7 @@ internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinitio
                 var capacities = definition.Links.Select(link => link.MonthlyCapacity).ToArray();
                 sanctions.Settle(security, month, capacities, out _, SanctionInstrument.Staples, excluding: id);
                 baseline = market.CompareTrade(opening, month, harvestShortfallEnabled, terminals, aid, capacities,
-                    harvestAdjustments, presence, selected);
+                    harvestAdjustments, presence, selected, owners);
             }
 
             var shortfall = Math.Max(0, baseline.Delivered - delivered);

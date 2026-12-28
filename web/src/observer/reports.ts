@@ -17,6 +17,11 @@ export function agreementStatus(status: string) {
 }
 
 export function reportText(text: string) {
+  const claim = /^([\w-]+) → ([\w-]+) · (Pending|Accepted|Refused|Withdrawn)$/.exec(text)
+  if (claim) {
+    const status = prefs.language === 'cs' && claim[3] === 'Withdrawn' ? 'Staženo' : t(claim[3]!)
+    return localTerritory(claim[1]!) + ' → ' + localTerritory(claim[2]!) + ' · ' + status
+  }
   // The permanent journal keeps stable IDs even after the map report expires.
   if (text.includes(' moved to ') || text.includes(' dispatched to ')) {
     const move = /^([\d.]+) (warheads|t of ammunition) (moved|dispatched) to (\S+)\.$/.exec(text)

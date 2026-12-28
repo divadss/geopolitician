@@ -436,10 +436,34 @@ internal sealed partial class PowerMarket
                     Deliver(b, offer, Math.Min(Available(s), request), deal);
             }
         }
+        // Treat emergency fuel and existing contracts first. A promise gives
+        // access to remaining routes but does not displace current consumption
+        // to fill reserves. Count prior purchases and outstanding arrears once.
+        void HonourMinimums(bool reserves)
+        {
+            foreach (var b in orders)
+                foreach (var file in world.Countries[b.Index].Society?.Office?.Agenda ?? [])
+                {
+                    if (file is not { Topic: DiplomaticFlows.Energy, Stage: "In force", Terms: { } terms } ||
+                        terms.Carrier != k || observed.Contains((file.Partner, b.Id)) ||
+                        !sellers.TryGetValue(file.Partner, out var s)) continue;
+                    var delivered = b.Purchases.Where(p => p.Carrier == k && p.Supplier == s.Id).Sum(p => p.Volume);
+                    var remaining = Math.Min(AgreementPerformance.Requested(terms, file.Offer) - delivered,
+                        Math.Min(Need(b) - (reserves ? 0 : b.Target[k]), Available(s)));
+                    if (remaining <= 1e-9) continue;
+                    Offer? best = null;
+                    foreach (var route in Routes(b, s))
+                        if (route.Supplier == s.Id && Quote(b, s, route) is { } bid && Limit(b, bid) > 1e-9 &&
+                            (best == null || bid.Score < best.Value.Score)) best = bid;
+                    if (best.HasValue) Deliver(b, best.Value, remaining);
+                }
+        }
         // Let every importer cover current consumption before discretionary
         // stock rebuilding. Reconsider diversification if only one source remains.
         var options = new List<(Offer Bid, int Order)>();
         for (var pass = k == 3 ? -1 : 0; pass < (k == 4 ? 1 : 2); pass++)
+        {
+            if (pass >= 0) HonourMinimums(pass > 0);
             foreach (var b in orders)
             {
                 if (pass < 0 && IslandEconomy.For(b.Id) == null) continue;
@@ -482,5 +506,6 @@ internal sealed partial class PowerMarket
                     .Sum(f => (f.InvoiceUsd + (f.InvoiceUsd - f.TransitUsd) *
                         (customs?.Primary(b.Index, books[f.Supplier].Index, true) ?? 0)) / UnitPrice[k]) / volume;
             }
+        }
     }
 }

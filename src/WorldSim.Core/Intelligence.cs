@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace WorldSim.Core;
 
-public sealed record IntelligenceService(string CountryId, int Quality, DateOnly ReviewedOn,
+public sealed partial record IntelligenceService(string CountryId, int Quality, DateOnly ReviewedOn,
     ImmutableArray<IntelligenceReport> Reports);
 
 // Subject is the country described. Concerned is the state whose situation is under review.

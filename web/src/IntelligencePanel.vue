@@ -12,7 +12,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
       <span>{{ service.quality }} / 100</span>
       <span v-if="service.crises.length" class="warn">Diplomatic crisis</span>
       <span v-if="service.reports.length" class="report-count">
-        <span>Reports</span> · {{ service.reports.length }}
+        <span>Security alerts</span> · {{ service.reports.length }}
       </span>
     </summary>
     <section v-for="crisis in service.crises" :key="crisis.country + '/' + crisis.partner" class="notice">
@@ -26,7 +26,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
         <div><dt>Last review</dt><dd>{{ service.reviewedOn }}</dd></div>
         <div><dt>From allies</dt><dd>{{ service.reports.filter(r => r.source !== country).length }}</dd></div>
       </dl>
-      <p v-if="!service.reports.length">No current intelligence reports.</p>
+      <p v-if="!service.reports.length">No current security alerts.</p>
       <p v-else>Confidence describes the report, not the probability of war.</p>
       <section
         v-for="r in service.reports" :key="[r.subject, r.concerned, r.kind].join('/')" class="notice"

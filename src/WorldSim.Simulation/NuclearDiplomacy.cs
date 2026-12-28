@@ -391,6 +391,8 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             var confidence = weight * (.5 + authority.GovernmentSupport / 200) *
                 (old.Countries[provider].Posture == "Review commitments" ? .65 : 1);
             confidence *= AssuranceWeight(old, provider);
+            if (governments.TryGetValue(recipient, out var recipientGovernment))
+                confidence = DiplomaticHistory.Guarantee(confidence, recipientGovernment, authority);
             if (confidence <= 0) return;
             providers[recipient] = Math.Max(confidence, providers.GetValueOrDefault(recipient));
         }

@@ -5,7 +5,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class IntelligenceCalendar(Scenario scenario)
+internal sealed partial class IntelligenceCalendar(Scenario scenario)
 {
     // Security snapshots can change repeatedly within a day while the service
     // roster stays the same. A new roster (including a declaration) gets a new index.
@@ -89,7 +89,7 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
     }
 
     public SecurityState Advance(SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
-        DateOnly date, ImmutableArray<WorldEvent>.Builder? events)
+        DateOnly date, ImmutableArray<WorldEvent>.Builder? events, ImmutableArray<CurrencyState> currencies = default)
     {
         var weekly = state.Intelligence == null || (date.DayNumber - scenario.Start.DayNumber) % 7 == 3;
         var fresh = (state.OpinionCrises ?? []).Where(c => c.Since == date.AddDays(-1)).ToArray();
@@ -100,11 +100,23 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
         {
             var old = Service(state, c.Id);
             var quality = review || old == null || c.Institutions?.HasState == false ? Quality(c) : old.Quality;
+            if (!review && old != null && quality == old.Quality && old.Reports.IsEmpty &&
+                (quality > 0 || old.Assessments == null)) return old;
             var reports = quality == 0 || old == null || old.Reports.IsEmpty ? [] :
                 Current(old, wars, date).RemoveAll(r => !countries.ContainsKey(r.Subject) || !countries.ContainsKey(r.Concerned));
-            return new IntelligenceService(c.Id, quality, review || old == null ? date : old.ReviewedOn, reports);
+            if (!review && old != null && quality > 0 && reports.AsSpan().SequenceEqual(old.Reports.AsSpan())) return old;
+            return new IntelligenceService(c.Id, quality, review || old == null ? date : old.ReviewedOn, reports)
+            {
+                Assessments = quality > 0 ? old?.Assessments : null
+            };
         }).ToArray();
-        if (!review) return state with { Intelligence = [.. services] };
+        if (!review)
+        {
+            // Confidence ages on read. Quiet days need neither a new roster
+            // nor a fresh country index as long as all reports are unchanged.
+            if (state.Intelligence is { } roster && services.AsSpan().SequenceEqual(roster.AsSpan())) return state;
+            return state with { Intelligence = ImmutableCollectionsMarshal.AsImmutableArray(services) };
+        }
 
         var levels = services.ToDictionary(s => s.CountryId, s => s.Quality);
         var files = services.ToDictionary(s => s.CountryId, s => s.Reports.ToList());
@@ -153,6 +165,7 @@ internal sealed class IntelligenceCalendar(Scenario scenario)
                 Consider(a, b, score.FromFirst, 0);
                 Consider(b, a, score.FromSecond, 0);
             }
+        UpdateAssessments(state, countries, date, services, partners, files, fresh, currencies);
         return state with
         {
             Intelligence = [.. services.Select(s => s with

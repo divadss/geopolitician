@@ -191,6 +191,9 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             }
             else if (demand.Status == "Refused") pressure = Math.Min(100, pressure + 18 * demand.PerceivedOdds);
             Report("diplomatic_demand", demand.Request, $"{demand.Issuer} → {demand.Target} · {demand.Status}");
+            if (demand.Challenged)
+                events.Add(new($"{date:yyyy-MM-dd}-claim-{dispute.Id}", "claim_challenged", date, demand.Target,
+                    null, "Claim disputed", demand.Request, null, PartnerCountryId: demand.Issuer));
         }
         var backing = active ? StrategicDiplomacy.Support(dispute, a, b, countries, forces) : null;
         if (backing != null && old?.Backing?.Sponsor != backing.Sponsor)

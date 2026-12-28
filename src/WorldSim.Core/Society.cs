@@ -55,10 +55,10 @@ public sealed record CivicEconomy(double Risk, double ReputationLoss, double Int
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double ServiceCapacity { get; init; }
 }
-public sealed record DiplomaticMemory(string Partner, double Trust, int Honoured, int Breaches, DateOnly LastContact);
-public sealed record Negotiation(string Forum, string Topic, string Partner, string Stage, int Round, double Offer,
+public sealed partial record DiplomaticMemory(string Partner, double Trust, int Honoured, int Breaches, DateOnly LastContact);
+public sealed partial record Negotiation(string Forum, string Topic, string Partner, string Stage, int Round, double Offer,
     DateOnly Opened, DateOnly Updated, string Reason, string EventId);
-public sealed record Society(DateOnly Published, double LivingStandard, double Administration, double HouseholdConfidence,
+public sealed partial record Society(DateOnly Published, double LivingStandard, double Administration, double HouseholdConfidence,
     double BusinessConfidence, double Urban, double WaterStress, double Resources, double Pollution,
     double GenerationShift, double Mobility, double LocalBudget, ImmutableArray<SocialStratum> Strata,
     ImmutableArray<DiplomaticMemory> Relations, Negotiation? Talks, string Priority, string Reason,

@@ -299,8 +299,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
 
     public SecurityState MeasureTradeImpacts(SecurityState security, WorldState opening, DateOnly month, bool harvestShortfallEnabled,
         FoodMarket market, FoodMarketState actual, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
-        IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments, IReadOnlyDictionary<string, long>? presence = null) =>
-        _tradeImpacts?.Close(security, opening, month, harvestShortfallEnabled, market, actual, _sanctions!, terminals, aid, harvestAdjustments, presence) ?? security;
+        IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments, IReadOnlyDictionary<string, long>? presence = null, int[]? owners = null) =>
+        _tradeImpacts?.Close(security, opening, month, harvestShortfallEnabled, market, actual, _sanctions!, terminals, aid, harvestAdjustments, presence, owners) ?? security;
 
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
@@ -1153,7 +1153,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             detail.Next("inventory");
             if (_nuclear is not null)
                 current = _nuclear.Advance(current, governments, date, _diplomacy, events);
-            if (_intelligence != null) current = _intelligence.Advance(current, governments, date, events);
+            if (_intelligence != null) current = _intelligence.Advance(current, governments, date, events, currencies);
             detail.Next("intelligence");
             if (_field != null) current = FieldOperations.ClearMines(current, date);
             detail.Next("mines");

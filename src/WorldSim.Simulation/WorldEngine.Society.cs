@@ -6,7 +6,8 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     // One close after market settlement. All physical and financial effects use last month's stock.
-    private WorldState CloseSociety(WorldState opening, WorldState world, int[][]? moved, IReadOnlySet<string>? occupied)
+    private WorldState CloseSociety(WorldState opening, WorldState world, int[][]? moved, IReadOnlySet<string>? occupied,
+        ForeignFlows[]? links, HashSet<TradeContact> contacts)
     {
         if (_scenario.Id != "world-2000") return world;
         var date = world.Date;
@@ -21,6 +22,9 @@ public sealed partial class WorldEngine
         var security = world.Security;
         var coastal = (_scenario.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
         var disputes = new CooperationClimate(_scenario.Security, security, world.Date);
+        var deliveries = DiplomaticFlows.Read(world, CommercialNetwork.AccountingOwners(_regionCountries, moved), _regionIndex, links, contacts, opening);
+        var negotiations = new DiplomaticRound(_scenario, world, disputes, deliveries, forums, events);
+        negotiations.Resolve();
         for (int i = 0; i < countries.Count; i++)
         {
             var c = countries[i];
@@ -155,17 +159,19 @@ public sealed partial class WorldEngine
                 decision = FormattableString.Invariant($"{date:yyyyMMdd}/priority/{c.Id}");
                 events.Add(new(decision, "national_priority", date, c.Id, null, priority, reason, source?.Id ?? d.Pressure?.CauseId));
             }
-            var (talks, memory) = Negotiate(world, i, forums, disputes, events);
-            memory = NationalPlanning.Remember(c.Id, memory, date, world.Security, causes[c.Id]);
+            var desk = negotiations.For(c.Id);
+            var talks = desk.Summary();
+            var memory = NationalPlanning.Remember(c.Id, prior?.Relations ?? [], date, world.Security, causes[c.Id], desk.Notes);
             var federation = world.Constitution?.Federations.FirstOrDefault(f => f.Members.Contains(c.Id));
-            var agreement = federation != null && federation.Chair != c.Id
-                ? world.Countries[_countryIndex[federation.Chair]].Society?.Talks : talks;
-            var cooperation = agreement?.Stage == "In force" ? .004 : 0;
+            var lead = federation == null ? desk : negotiations.For(federation.Chair);
+            var cooperation = Math.Min(.006, lead.Agenda.Sum(n => n is { Stage: "In force", Terms.Delay: 0 }
+                ? n.Terms.Safeguard == AgreementPerformance.Verified ? .0025 : .003 : 0));
             var society = new Society(date, standard, administration, consumer, enterprise, Unit(urban), Unit(stress),
                 Unit(stock), Unit(pollution), shift, mobility, local, strata, memory, talks, priority, reason,
                 decision, 1 + (enterprise - 50) * .0014 + cooperation - .15 * civic.Risk +
                     .25 * civic.VentureCapital / Math.Max(.001, e.Industries.Sum(x => x.Investment)),
-                1 + (consumer - 50) * .00055 - .054 * civic.Risk, civic);
+                1 + (consumer - 50) * .00055 - .054 * civic.Risk, civic)
+            { Office = desk.Close(date) };
             if (reefWeight > 0) society = society with { ReefHealth = reefs / reefWeight };
             countries[i] = c with { Society = society };
         }

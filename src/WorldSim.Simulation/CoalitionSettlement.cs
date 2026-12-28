@@ -78,7 +78,7 @@ internal static class CoalitionSettlement
             roster[i] = p with { Consent = consent };
             if (!withdraw && !separate) continue;
             var reason = withdraw ? "Mandate withdrawn" : "Separate armistice";
-            roster[i] = roster[i] with { LeftOn = date, ExitReason = reason };
+            roster[i] = roster[i] with { LeftOn = date, ExitReason = reason, ConstrainedExit = lostMandate };
             events.Add(new($"{date:yyyyMMdd}/exit/{war.ActiveWarId ?? war.Id}/{p.CountryId}",
                 withdraw ? "war_withdrawal" : "separate_armistice", date, p.CountryId, null, reason,
                 war.Name, null, PartnerCountryId: p.Ally == war.SideA ? war.SideB : war.SideA));

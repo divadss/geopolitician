@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { useBasemapOnly } from './map-fixture.mjs'
+import { mercatorY, projectWorldPoint, useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks, worldFrame } from '../src/map-scale.ts'
+import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
@@ -2720,21 +2720,6 @@ function containsPoint(geometry, [x, y]) {
   }
   return polygons.some(([outer, ...holes]) => inside(outer) && !holes.some(inside))
 }
-
-const mercatorY = degrees => -Math.asinh(Math.tan(degrees * Math.PI / 180)) / (2 * Math.PI)
-
-function projectWorldPoint([longitude, latitude], { x, y, width, height }) {
-  const north = mercatorY(worldFrame.north)
-  const south = mercatorY(worldFrame.south)
-  const inset = 2 * worldFrame.padding
-  const scale = Math.min((width - inset) / ((worldFrame.east - worldFrame.west) / 360), (height - inset) / (south - north))
-  return {
-    x: x + width / 2 + longitude / 360 * scale,
-    y: y + height / 2 + (mercatorY(latitude) - (north + south) / 2) * scale,
-  }
-}
-
-
 
 test('shows independent legislative and presidential schedules in country profiles', async ({ page }) => {
   await page.goto('/')

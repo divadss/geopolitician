@@ -206,6 +206,17 @@ internal static class SimulationAudit
                 population == openingPopulation + births - ordinaryDeaths - conflictDeaths, "world", "population balance");
             if (world.Security is { } security)
             {
+                foreach (var service in security.Intelligence ?? [])
+                {
+                    var files = service.Assessments ?? [];
+                    Check(files.Length <= IntelligenceCalendar.FileLimit && (service.Quality > 0 || files.IsEmpty) &&
+                        files.DistinctBy(r => r.Subject).Count() == files.Length &&
+                        files.All(r => r.Subject != service.CountryId && r.On <= world.Date && r.Confidence is > 0 and <= 100 &&
+                            r.Personnel is not < 0 && r.Readiness is null or >= 0 and <= 100 &&
+                            r.Stability is null or >= 0 and <= 100 && r.SharedBy != service.CountryId && r.SharedBy != r.Subject &&
+                            !(r.SharedOn > world.Date) && r.Conflicting == (r.AlternatePersonnel != null ||
+                                r.AlternateReadiness != null || r.AlternateStability != null)), service.CountryId, "intelligence assessments");
+                }
                 if (security.Stations is { } registry)
                 {
                     Check(registry.Sites.All(s => s.Capacity > 0 && s.Permanent >= 0 && s.Permanent <= s.Capacity && s.Temporary >= 0 &&
@@ -405,6 +416,23 @@ internal static class SimulationAudit
                         && society.WaterStress is >= 0 and <= 1 && society.Resources is >= 0 and <= 1
                         && society.Relations.All(m => m.Partner != country.Id && m.Trust is >= 0 and <= 100)
                         && (society.Talks == null || society.Talks.Updated <= world.Date), country.Id, "society and cooperation");
+                    if (society.Office is { } office)
+                    {
+                        Check(office.Reliability is >= 0 and <= 100 && office.Reneged >= 0 && office.Honoured >= 0 &&
+                            office.Agenda.Where(f => f.Active).GroupBy(f => (f.Topic, f.Partner)).All(g => g.Count() == 1) &&
+                            office.Agenda.All(f => f.Partner != country.Id && f.Opened <= f.Updated && f.Updated <= world.Date &&
+                                !(f.Review?.ObservedOn > f.Opened || f.Terms?.PreviousOffer?.On > f.Updated) &&
+                                (!f.Confidential || f.EventId.Length == 0) && (!f.Active || f.Terms != null) &&
+                                (f.Terms is not { } t || t.Reference > 0 && double.IsFinite(t.Reference) && t.Duration > 0 &&
+                                    !(t.SignedOn > world.Date || t.SettledOn > world.Date || t.DisclosedOn > world.Date ||
+                                        t.ReviewedOn > world.Date) && t.Due >= 0 && t.Received >= 0 && t.Received <= t.Due + 1e-8 &&
+                                    t.Months >= t.Excused && t.Excused is >= 0 and <= 3)), country.Id, "agreement performance");
+                        Check(society.Relations.Length <= DiplomaticHistory.Partners &&
+                            society.Relations.All(m => m.LastContact <= world.Date && (m.Experiences is not { } list ||
+                                list.Length <= DiplomaticHistory.Episodes && list.All(e =>
+                                    e.On <= world.Date && e.HalfLife > 0 && double.IsFinite(e.Points)))),
+                            country.Id, "diplomatic memory");
+                    }
                 }
                 if (country.Politics is { } politics)
                 {
@@ -725,7 +753,8 @@ internal static class SimulationAudit
                             consent = p.Mandates.All(m => m.Consent)
                         }),
                         forums = world.Forums?.Length,
-                        agreements = world.Countries.Count(c => c.Society?.Talks?.Stage == "In force")
+                        agreements = world.Countries.Sum(c => c.Society?.Office?.Agenda.Count(f =>
+                            !f.Confidential && f.Stage == "In force") ?? (c.Society?.Talks?.Stage == "In force" ? 1 : 0))
                     },
                     politics = new
                     {

@@ -11,6 +11,7 @@ import type { StrategicLocation } from './strategic-map'
 import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
+import ForeignOfficePanel from './ForeignOfficePanel.vue'
 import JourneyList from './JourneyList.vue'
 import ExpeditionList from './ExpeditionList.vue'
 import IncidentHistory from './IncidentHistory.vue'
@@ -66,6 +67,8 @@ const props = defineProps<{
 const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: string, regionId?: string, filters?: SecurityFilters]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; military: [id: string, name: string]; locateFront: [id: string];
   locateStrategic: [target: StrategicLocation]
+  perspective: [observer: string, partner?: string]
+  trace: [id: string]
   reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
@@ -945,6 +948,13 @@ async function loadDay(date: string, continuous = false) {
         v-if="profile.nuclearAffairs && national && strategicPriority" :affairs="profile.nuclearAffairs"
         :strategic="strategic" :currency="profile.currencyId" :rate="profile.unitsPerDollar"
         @locate="emit('locateStrategic', $event)"
+      />
+      <button v-if="national && profile.intelligence?.quality" class="overview-link" type="button" @click="emit('perspective', profile.countryId)">
+        {{ t('Country perspective') }} · {{ t('Intelligence map') }} →
+      </button>
+      <ForeignOfficePanel
+        v-if="national && profile.office" :key="profile.countryId" :office="profile.office"
+        @trace="emit('trace', $event)" @inspect="emit('perspective', profile!.countryId, $event)"
       />
       <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
       <slot name="treaties" />

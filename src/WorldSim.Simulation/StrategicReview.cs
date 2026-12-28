@@ -54,7 +54,7 @@ internal static class StrategicReview
             c.Politics?.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(c))?.Program;
         var alarm = 0d;
         var kept = commitments.Count(x => x.Decision == WarCoalition.Military);
-        var broken = commitments.Count(x => x.Decision == CollectiveDefense.Declined);
+        var broken = commitments.Count(x => x.Decision == CollectiveDefense.Declined && !x.Constrained);
         string? adversary = null;
         foreach (var dispute in disputes)
         {
@@ -74,9 +74,7 @@ internal static class StrategicReview
             }
         }
         alarm = .8 * (old?.Alert ?? 0) + .2 * alarm;
-        var relations = c.Society?.Relations ?? [];
-        var trust = (2d + relations.Sum(x => x.Honoured)) /
-            (4 + relations.Sum(x => x.Honoured + x.Breaches));
+        var trust = DiplomaticHistory.Reliability(c) / 100;
         var credibility = Unit(.97 * (old?.Credibility ?? .5) + .03 * trust + .08 * kept - .15 * broken);
         var groups = new InterestGroups(Unit(.55 * alarm + (program?.Defence ?? 50) / 200),
             Unit(.5 * production.Ownership + (program?.Market ?? 50) / 150),

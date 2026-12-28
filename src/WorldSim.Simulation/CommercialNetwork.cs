@@ -128,6 +128,7 @@ internal sealed class CommercialNetwork
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();
+        var adjustments = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var b in _buyers)
         {
             var buyer = world.Countries[b];
@@ -153,6 +154,21 @@ internal sealed class CommercialNetwork
                 .DistinctBy(t => t.Supplier).ToDictionary(t => t.Supplier);
             var supplierLimit = links == null ? 4 : EconomicLinksModel.Suppliers(target, freedom, financing, transport?[b] ?? 1);
             var portion = 1d / supplierLimit;
+            adjustments.Clear();
+            foreach (var file in buyer.Society?.Office?.Agenda ?? [])
+                if (file is { Stage: "In force", Topic: DiplomaticFlows.Industry, Terms.Delay: 0 } &&
+                    file.Updated <= world.Date && file.Terms.SignedOn <= world.Date)
+                    adjustments[file.Partner] = 1.24;
+            var outlook = world.Security == null ? null : IntelligenceCalendar.Service(world.Security, buyer.Id);
+            if (outlook is { Quality: > 0, Assessments: { } reports } && outlook.ReviewedOn <= world.Date)
+                foreach (var report in reports)
+                {
+                    if (report.Stability is not { } stability || report.SharedOn > world.Date) continue;
+                    var confidence = report.ConfidenceAt(world.Date);
+                    if (confidence == 0) continue;
+                    var factor = 1 + Math.Clamp((stability - 68) / 300d, -.18, .07) * confidence / 100;
+                    adjustments[report.Subject] = factor * adjustments.GetValueOrDefault(report.Subject, 1);
+                }
             target *= links?.OrderFactor ?? 1;
             var options = new List<(double Score, Offer Contract)>(supplierLimit);
             foreach (var pair in _markets[b])
@@ -237,6 +253,9 @@ internal sealed class CommercialNetwork
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
                 if (preferred) score *= 1 + 6 * partnerPlan!.ImportShare;
+                // A verified supply agreement affects the next order, never
+                // the inventory or transport limit used to fill it.
+                if (adjustments.TryGetValue(seller.Id, out var adjustment)) score *= adjustment;
                 var patron = partner && affinity > 0;
                 score *= quota * (patron ? 1 + 3 * isolation : 1);
                 var share = preferred ? Math.Max(portion, partnerPlan!.ImportShare) : patron ? portion + .45 * isolation : portion;

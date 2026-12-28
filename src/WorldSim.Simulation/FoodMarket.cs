@@ -102,10 +102,10 @@ internal sealed class FoodMarket
     internal (double Capacity, double Delivered) CompareTrade(WorldState world, DateOnly month, bool shortfallEnabled,
         CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid, double[] stapleCapacities,
         IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments, IReadOnlyDictionary<string, long>? populationChanges,
-        ReadOnlySpan<int> selected)
+        ReadOnlySpan<int> selected, int[]? owners = null)
     {
         var (routes, flows, _) = Clear(world, month, shortfallEnabled, terminals, aid, stapleCapacities,
-            false, harvestAdjustments, populationChanges, owners: null, supplies: null);
+            false, harvestAdjustments, populationChanges, owners, supplies: null);
         double capacity = 0, delivered = 0;
         foreach (var i in selected)
         {
@@ -340,7 +340,7 @@ internal sealed class FoodMarket
             normalOffers[_shortfallIndex] = ExportOffer(_shortfallIndex, profile, normalBalance + affectedDemand, affectedDemand, humanitarian.Received);
             normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);
             normalImports = new double[count];
-            Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
+            Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false, world: world, owners: owners);
         }
 
         if (_flexible.Length > 0)
@@ -358,7 +358,7 @@ internal sealed class FoodMarket
                 routes[i] = route with { Capacity = route.Capacity * use };
             }
         }
-        var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals);
+        var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals, world: world, owners: owners);
         if (_openingPopulation is not null)
         {
             // Reserve purchases use only spare capacity after actual consumption orders.
@@ -538,9 +538,11 @@ internal sealed class FoodMarket
     }
 
     private static double[] Allocate(CapacitatedLink[] routes, double[] offers, double[] needs, double[] imports, double[] exports,
-        CivilTransportNetwork.TerminalMonth? terminals, bool record, double[]? priorDeliveries = null)
+        CivilTransportNetwork.TerminalMonth? terminals, bool record, double[]? priorDeliveries = null,
+        WorldState? world = null, int[]? owners = null)
     {
-        var intended = CapacityAllocator.Allocate(routes, offers, needs, imports, exports);
+        var intended = world == null || owners == null ? CapacityAllocator.Allocate(routes, offers, needs, imports, exports) :
+            FoodCommitments.Allocate(world.Countries, owners, routes, offers, needs, imports, exports);
         if (terminals is null)
         {
             return intended;

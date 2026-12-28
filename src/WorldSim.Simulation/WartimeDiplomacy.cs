@@ -77,9 +77,11 @@ internal static class WartimeDiplomacy
             var client = war.Initiator == war.SideA ? war.SideB : war.SideA;
             var rival = client == war.SideB ? war.SideA : war.SideB;
             foreach (var id in (war.Partners ?? []).Where(p => p.Ally == client && p.LeftOn == null).Select(p => p.CountryId)
-                .Concat(old.Missions.Where(m => m.Recipient == client && m.Delivered).Select(m => m.Donor)).Distinct())
+                .Concat(old.Missions.Where(m => m.War == (war.ActiveWarId ?? war.Id) &&
+                    m.Recipient == client && m.Delivered).Select(m => m.Donor)).Distinct())
             {
-                if (!forces.TryGetValue(id, out var sponsor) || sponsor.Readiness < 40 || sponsor.Governance?.CanAuthorize == false) continue;
+                if (id == client || id == rival || !forces.TryGetValue(id, out var sponsor) ||
+                    sponsor.Readiness < 40 || sponsor.Governance?.CanAuthorize == false) continue;
                 assurances.RemoveAll(a => a.Sponsor == id && a.Protected == client && a.Against == rival);
                 assurances.Add(new(id, client, rival, date, date.AddYears(5), sponsor.Readiness / 100));
                 events.Add(new($"{date:yyyyMMdd}/guarantee/{war.Id}/{id}", "peace_guarantee", date, client, null,

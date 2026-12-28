@@ -1929,6 +1929,45 @@ export interface DefensePact {
   sessions: (DefenseCouncil & { id: string; initiator: string })[]
 }
 
+export interface Agreement {
+  partner: string; requested: boolean; topic: string; stage: string; offer: number; round: number
+  opened: string; updated: string; reason: string; eventId: string
+  terms?: {
+    reference: number; carrier?: number | null; duration: number; safeguard: string; proposedBy: string
+    private: boolean; signedOn?: string | null; disclosedOn?: string | null; reviewedOn?: string | null
+    months: number; due: number; received: number; lastDelivery: number; delay: number; excused: number
+    outcome?: string | null; settledOn?: string | null; amendedOn?: string | null; originalMinimum?: number | null
+    previousOffer?: { on: string; proposedBy: string; minimum: number; duration: number; safeguard: string } | null
+  } | null
+}
+export interface DiplomaticContact {
+  partner: string; trust: number; honoured: number; breaches: number; lastContact: string
+  experiences: { on: string; kind: string; topic: string; confidential: boolean; effect: number; eventId?: string | null }[]
+}
+export interface ForeignOffice {
+  published: string; reliability: number; honoured: number; reneged: number; reviewedOn?: string | null
+  guarantees: { sponsor: string; protected: string; against: string; from: string; until: string
+    credibility: number; publicCredibility: number }[]
+  agenda: Agreement[]; contacts: DiplomaticContact[]
+}
+export interface CountryIndicators {
+  subject: string; personnel: number | null; readiness: number | null; stability: number | null
+}
+export interface CountryAssessment extends CountryIndicators {
+  on: string; confidence: number; margin: number; signal: string; sharedBy?: string | null; conflicting: boolean
+  alternatePersonnel?: number | null; alternateReadiness?: number | null; alternateStability?: number | null
+}
+export interface CountryPerspective {
+  date: string; branchId: string; revision: number; countryId: string; quality: number; reviewedOn?: string | null
+  assessments: CountryAssessment[]; confidential: Agreement[]; contacts: DiplomaticContact[]
+  initiatives: { partner: string; topic: string; opened: string
+    review: { observedOn: string | null; confidence: number | null; stability: number | null
+      conflicting: boolean; trust: number; reliability: number; reason: string } }[]
+  claims: { target: string; request: string }[]
+}
+export interface CountryComparison {
+  date: string; branchId: string; revision: number; countries: CountryIndicators[]
+}
 export interface IntelligenceService {
   crises: { since: string; country: string; partner: string }[]
   quality: number
@@ -1956,6 +1995,7 @@ export interface FieldInventory {
   abandoned: number; replaced: number; salvaged?: number
 }
 export interface SecurityProfile {
+  office?: ForeignOffice | null
   intelligence?: IntelligenceService | null
   defensePacts?: DefensePact[]
   overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean; equipped?: boolean

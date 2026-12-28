@@ -704,7 +704,7 @@ public sealed partial class WorldEngine
         {
             if (funded is not null && food is not null)
                 funded = _security!.MeasureTradeImpacts(funded, state, month, harvestShortfallEnabled, _foodMarket!, food.Market,
-                    terminals, aid.Regions, seasonalLosses, presence);
+                    terminals, aid.Regions, seasonalLosses, presence, accountingOwners);
         }
 
         var bankClosures = new BankingModel.BankingMonth?[countries.Length];
@@ -1196,7 +1196,7 @@ public sealed partial class WorldEngine
         timer.Next("markets");
         var occupied = markets.Security?.Occupations is { Length: > 0 } occupations
             ? occupations.Where(o => !o.Disrupted).Select(o => o.RegionId).ToHashSet(StringComparer.Ordinal) : null;
-        var society = CloseSociety(state, markets, movedRegions, occupied);
+        var society = CloseSociety(state, markets, movedRegions, occupied, links, tradeContacts);
         if (links != null) society = CloseProgress(state, society, movedRegions, links, communities!);
         timer.Next("society");
         var published = FederalPolicy(ClosePolitics(society, movedRegions, occupied));

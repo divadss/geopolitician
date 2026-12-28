@@ -19,7 +19,14 @@ public sealed record InputAgreement(string Supplier, DateOnly Until, double Volu
 public sealed record CivicMovement(string Demand, int Months, double Support, double Funding,
     double Organization, double ControlLoss);
 public sealed record DiplomaticDemand(string Issuer, string Target, string Request, DateOnly Deadline,
-    string Status, double Leverage, double PerceivedOdds);
+    string Status, double Leverage, double PerceivedOdds)
+{
+    // Private information. Public profiles project only the stated request.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Bluff { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Challenged { get; init; }
+}
 public sealed record ProxyBacking(string Sponsor, string Recipient, double Effort, int Months);
 public sealed record PressureFactor(string Name, double Points, string? Partner = null);
 public sealed record PressureReport(DateOnly On, string Kind, double Score, ImmutableArray<PressureFactor> Factors);

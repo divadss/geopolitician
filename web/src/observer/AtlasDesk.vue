@@ -11,7 +11,7 @@ const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 import Spark from './AtlasSpark.vue'
 
-const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean }>()
+const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; quiet?:boolean }>()
 const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[org:string]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
 const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
 type Page = keyof typeof pages
@@ -121,7 +121,7 @@ function continueTour() {
 defineExpose({ open, pauseLevel })
 </script>
 <template>
-  <div class="atlas-tools" :inert="blocked || undefined">
+  <div v-if="!quiet" class="atlas-tools" :inert="blocked || undefined">
     <nav v-if="!immersive" class="rail" :class="{ collapsed }" aria-label="Atlas tools" @keydown.esc="dismissTools">
       <button ref="toolButton" class="rail-trigger" aria-label="Toggle tools" :aria-expanded="!collapsed" @click="toggleTools"><Glyph name="menu" /></button>
       <button v-if="trying" class="rail-continue" aria-label="Continue tour" @click="continueTour"><Glyph name="help" /><span>Continue tour</span></button>

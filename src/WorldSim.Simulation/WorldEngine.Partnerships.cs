@@ -60,6 +60,7 @@ public sealed partial class WorldEngine
                     .OrderByDescending(j => .22 * Appeal(countries[j]) + .18 * (countries[j].Progress?.Reputation ?? 50) / 100
                         + .2 * (1 - Income(j) / 5500) + .2 * (books[j].Investors.ContainsKey(c.Id) ? 1 : 0)
                         + .1 * NationalReviewModel.Influence(countries[j], c.Id)
+                        + .003 * DiplomaticHistory.Affinity(c, countries[j])
                         + .4 * RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, c.Id, countries[j].Id)).FirstOrDefault(-1);
             }
             if (recipient < 0 || recipient == i) continue;
@@ -81,8 +82,18 @@ public sealed partial class WorldEngine
                 if (client.Patron == c.Id && sponsor.Doctrine == "Assertive" && tie?.Accord != true)
                     conditions *= 1 - .5 * client.Dependence;
             }
-            var funding = active && months <= 60 && c.Budget?.PaymentArrears is not > 0
-                ? annual * conditions * (1 - (c.EconomyReport?.Funding?.Stress ?? 0)) : 0;
+            var capacity = active && months <= 60 && c.Budget?.PaymentArrears is not > 0
+                ? annual * (1 - (c.EconomyReport?.Funding?.Stress ?? 0)) : 0;
+            var funding = capacity * conditions;
+            // A signed floor can restore discretionary cuts within the funded
+            // programme. It cannot extend its credit window or create money.
+            if (capacity > funding && target.Society?.Office?.Agenda.FirstOrDefault(n =>
+                n is { Topic: DiplomaticFlows.Aid, Stage: "In force", Terms: not null } &&
+                n.Partner == c.Id) is { } agreement)
+            {
+                var required = AgreementPerformance.Requested(agreement.Terms!, agreement.Offer);
+                funding = Math.Min(capacity, Math.Max(funding, required));
+            }
             var grant = funding * (stressed ? 1 : .35);
             var draw = months <= 24 && !stressed ? funding - grant : 0;
             var repay = months <= 24 || stressed ? 0 : principal / Math.Max(1, 121 - months);

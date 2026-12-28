@@ -13,7 +13,10 @@ export const modes = {
 }
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
 export const themes: Partial<Record<Mode, Lens>> = { crises: 'crisisPressure', relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
-export type Theme = { label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string> }
+export type Theme = {
+  label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string>
+  observer?: string; actual?: boolean; colors?: string[]
+}
 export interface RankingSnapshot { date: string; branchId?: string; rows: RankedCountry[]; summary: AtlasSummary }
 export interface Pulse {
   date: string; branchId: string; territory: string; row: RankedCountry | null

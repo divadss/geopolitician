@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -51,7 +52,11 @@ public sealed record DefenseCouncil(string Treaty, DateOnly On, string Defender,
 
 // Ally is the principal on this side. Sponsor can itself be a later signatory.
 public sealed record WarPartner(string CountryId, string Ally, string Sponsor, DateOnly On, string Basis, bool JointDeclaration,
-    DateOnly? LeftOn = null, string? ExitReason = null, double Consent = 25, bool JointPeace = false);
+    DateOnly? LeftOn = null, string? ExitReason = null, double Consent = 25, bool JointPeace = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ConstrainedExit { get; init; }
+}
 
 public sealed record CoalitionRefusal(string CountryId, string Ally, double Score, DateOnly On, string Reason);
 public sealed record RegionalParties(string SideA, string SideB);

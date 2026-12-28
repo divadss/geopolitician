@@ -23,5 +23,9 @@ public sealed record ConflictPolitics(string Cause, double Pressure, int Months,
 
 public sealed record EscalationBlock(DateOnly On, string Reason);
 
-public sealed record ForeignResponse(string CountryId, string Partner, string Decision, string Basis, DateOnly On, double Mediation);
+public sealed record ForeignResponse(string CountryId, string Partner, string Decision, string Basis, DateOnly On, double Mediation)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Constrained { get; init; }
+}
 public sealed record ConflictMilestone(DateOnly On, string Decision);

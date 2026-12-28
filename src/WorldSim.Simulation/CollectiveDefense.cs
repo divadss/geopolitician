@@ -35,7 +35,9 @@ internal sealed class CollectiveDefense(Scenario scenario)
         var pairs = BilateralDiplomacy.IndexDisputes(security.Disputes, new HashSet<string>());
         double Affinity(string a, string b) => BilateralDiplomacy.Score(a, b,
             BilateralDiplomacy.Opening(scenario.Security, a, b),
-            pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), security.DiplomaticRelations).FromFirst;
+            pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), security.DiplomaticRelations).FromFirst +
+            (countries.TryGetValue(a, out var first) && countries.TryGetValue(b, out var second)
+                ? DiplomaticHistory.Affinity(first, second) : 0);
         bool Enemies(string a, string b) => disputes.Any(d => d.Opposes(a, b));
 
         foreach (var (index, d) in security.Disputes.Index())
@@ -110,7 +112,12 @@ internal sealed class CollectiveDefense(Scenario scenario)
                     }
                     var partner = decision == "Economic sanctions" ? attacker : defender;
                     var mediation = decision switch { "Offered mediation" => 5, "Backed diplomatic consultations" => 2, _ => 0 };
-                    var response = new ForeignResponse(id, partner, decision, pact.Name, date, mediation);
+                    var response = new ForeignResponse(id, partner, decision, pact.Name, date, mediation)
+                    {
+                        Constrained = decision == Declined && (member.Institutions?.HasState == false ||
+                            forces.GetValueOrDefault(id)?.Governance?.CanAuthorize == false ||
+                            member.Budget?.PaymentArrears > 0 || ConflictingObligation(id))
+                    };
                     votes.Add(response);
                     decisions.Add(id, response);
                     events.Add(new(session + "/" + id, decision == Declined ? "allied_refusal" : "foreign_response",
@@ -119,7 +126,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
                 councils.Add(new(pact.Name, date, defender, external, votes.ToImmutable()));
                 if (external && votes.Count > 0)
                 {
-                    var adjustment = votes.Average(v => v.Decision == Declined ? -16d : 3d);
+                    var adjustment = votes.Average(v => v.Constrained ? -3d : v.Decision == Declined ? -16d : 3d);
                     pacts[i] = pact with { Credibility = Math.Clamp(pact.Credibility + adjustment, 0, 100) };
                 }
             }

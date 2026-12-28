@@ -75,7 +75,7 @@ internal static class NationalPlanning
 
     internal static NationalCourse Close(CountryState prior, CountryState c, DateOnly date, bool war,
         double conversion, IReadOnlyDictionary<string, double> shares, IReadOnlyDictionary<string, CountryState> countries,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, IntelligenceService? service = null)
     {
         var d = c.Development!;
         var o = d.Observation;
@@ -105,7 +105,16 @@ internal static class NationalPlanning
                 welfare, Math.Clamp((party.Program.Welfare - 50) * .0006, -welfare, 1 - welfare), 0, 0);
         var reform = Math.Min(8, .83 * (old?.ReformCost ?? 0) + 175 * Math.Max(0, c.IncomeTaxRate - prior.IncomeTaxRate)
             + (prior.Budget == null ? 0 : 28 * Math.Clamp(Welfare(prior) - welfare - .01, 0, .06)));
-        var partnerLoss = e.Suppliers.Sum(s => s.DeliveredUsd * Stress(countries.GetValueOrDefault(s.Supplier)?.EconomyReport));
+        double Exposure(SupplyContract order)
+        {
+            if (service == null) return Stress(countries.GetValueOrDefault(order.Supplier)?.EconomyReport);
+            var outstanding = order.OrderedUsd <= 0 ? 0 : Math.Clamp(1 - order.DeliveredUsd / order.OrderedUsd, 0, 1);
+            var brief = service.Assessment(order.Supplier, date);
+            if (brief?.Stability == null) return outstanding;
+            var weight = .7 * brief.ConfidenceAt(date) / 100;
+            return (1 - weight) * outstanding + weight * Math.Clamp((80 - brief.Stability.Value) / 70d, 0, 1);
+        }
+        var partnerLoss = e.Suppliers.Sum(s => s.DeliveredUsd * Exposure(s));
         var exposure = Math.Clamp(e.Suppliers.Sum(s => s.DeliveredUsd) / Math.Max(.001, e.External.ImportsUsd), 0, 1);
         var risk = .8 * (old?.ImportStress ?? 0) + .2 * Math.Clamp(partnerLoss / Math.Max(.001, e.External.ImportsUsd), 0, 1);
         var flight = Math.Clamp(.75 * (old?.Flight ?? 0) + .09 * (c.Politics?.Direction?.Risk ?? 0) + .25 * e.External.Openness *
@@ -184,29 +193,6 @@ internal static class NationalPlanning
     }
 
     internal static ImmutableArray<DiplomaticMemory> Remember(string id, ImmutableArray<DiplomaticMemory> memory,
-        DateOnly date, SecurityState? security, IEnumerable<WorldEvent> events)
-    {
-        void Update(string partner, double delta)
-        {
-            var old = memory.FirstOrDefault(m => m.Partner == partner);
-            var entry = new DiplomaticMemory(partner, Math.Clamp((old?.Trust ?? 50) + delta, 0, 100),
-                old?.Honoured ?? 0, old?.Breaches ?? 0, date);
-            memory = [entry, .. memory.Where(m => m.Partner != partner).Take(31)];
-        }
-        foreach (var aid in events.Where(e => e.Type == "aid_delivered" && e.PartnerCountryId != null)
-            .Select(e => e.PartnerCountryId!).Distinct())
-            Update(aid, 1.5);
-        foreach (var war in security?.Disputes ?? [])
-        {
-            if (war.DomesticOpposition != null || war.SideA != id && war.SideB != id || war.WarSince == null) continue;
-            var other = war.SideA == id ? war.SideB : war.SideA;
-            if (war.PeaceOn == null)
-                Update(other, war.WarSince > date.AddMonths(-1) ? -16 : -1.5);
-            else if (war.PeaceOn > date.AddMonths(-1) && war.PeaceOn <= date) Update(other, 3);
-            foreach (var ally in war.Members())
-                if (ally.Ally == id && ally.On > date.AddMonths(-1) && ally.On <= date)
-                    Update(ally.CountryId, 6);
-        }
-        return memory;
-    }
+        DateOnly date, SecurityState? security, IEnumerable<WorldEvent> events, List<DiplomaticHistory.Entry>? additions = null) =>
+        DiplomaticHistory.Settle(id, memory, date, security, events, additions);
 }

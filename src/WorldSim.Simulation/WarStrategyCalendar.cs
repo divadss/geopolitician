@@ -123,18 +123,32 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         ? 100 * o.DebtUsd / (12 * o.NominalOutputUsd) : 0;
     private double Draw(string key, DateOnly on, string purpose) => RandomEventCalendar.Sample(scenario.EventSeed, on, key, purpose);
 
-    internal static double Feasibility(DefenseState? own, DefenseState? enemy, bool reach, int allies, int opposition, bool ongoing = false)
+    internal static double Feasibility(DefenseState? own, DefenseState? enemy, bool reach, int allies, int opposition,
+        bool ongoing = false, CountryAssessment? report = null, long? population = null)
     {
         if ((ongoing ? own?.Governance?.CanContinue : own?.Governance?.CanAuthorize) == false || Strength(own) <= 0) return 0;
         var a = Math.Sqrt(Strength(own)) * (1 + Math.Min(.6, allies * .1));
-        var b = Math.Sqrt(Strength(enemy)) * (1 + Math.Min(.8, opposition * .1));
+        var (strength, readiness) = IntelligenceCalendar.PlanningEstimate(report, population, own?.ActivePersonnel);
+        // Missing economic evidence is no reason to assume shortages. Only a
+        // reported strain can reduce the opponent's estimated sustainment.
+        var support = report?.Stability is { } stability ? .75 + .25 * stability / 100 : 1;
+        var estimate = report == null && population == null ? Strength(enemy) :
+            strength * (.2 + .008 * readiness) * support;
+        var b = Math.Sqrt(estimate) * (1 + Math.Min(.8, opposition * .1));
         return 100 * a / (a + b) * (reach ? 1 : .22);
     }
 
-    private static double Quality(SecurityState state, string id, string enemy)
+    private static double Evidence(CountryAssessment? report, DateOnly date) =>
+        report is not { Personnel: not null, Readiness: not null } ? 0 :
+        date.DayNumber - report.On.DayNumber > 45 ? report.ConfidenceAt(date) : report.Confidence;
+
+    private static double Quality(SecurityState state, string id, string enemy, CountryAssessment? report, DateOnly date)
     {
         var service = IntelligenceCalendar.Service(state, id);
-        return Points((service?.Quality ?? 40) + .2 * (service?.Reports.Where(r => r.Subject == enemy)
+        // A single report anchors the cabinet's view through the monthly
+        // cycle. An older file and contradictory findings widen its error.
+        var evidence = Evidence(report, date);
+        return Points(.65 * (service?.Quality ?? 40) + .35 * evidence + .2 * (service?.Reports.Where(r => r.Subject == enemy)
             .Select(r => r.Confidence).DefaultIfEmpty().Max() ?? 0));
     }
 
@@ -154,7 +168,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var backing = (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date &&
             p.Members.Contains(actor) && !p.Members.Contains(other)).SelectMany(p => p.Members)
             .Where(id => id != actor && forces.GetValueOrDefault(id)?.Governance?.CanAuthorize == true).Distinct().Count();
-        var probability = Feasibility(own, forces.GetValueOrDefault(other), reach, backing, 0) / 100;
+        var probability = Feasibility(own, null, reach, backing, 0,
+            report: IntelligenceCalendar.Service(state, actor)?.Assessment(other, date),
+            population: population.GetValueOrDefault(other)) / 100;
         var supply = Math.Min(own.Stores?.Availability ?? 1, own.Sustainment?.FuelCoverage ?? 1);
         var benefit = probability * (shared ? 15 : 10) + Math.Min(6, backing * 1.5);
         var cost = (reach ? shared ? 2 : 5 : 8) + (1 - supply) * 12 + Math.Min(8, Debt(government) / 20);
@@ -171,12 +187,19 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             .Where(m => m != id && m != actor && m != other).Distinct().Count();
         // Misjudgements persist through repeated weekly meetings. Limited intelligence
         // increases the range in either direction.
-        var quality = Quality(state, actor, other);
+        var report = IntelligenceCalendar.Service(state, actor)?.Assessment(other, date);
+        var quality = Quality(state, actor, other, report, date);
         if (government != null) quality = DeploymentAuthorization.ReportQuality(quality, government);
-        var margin = (100 - quality) * .55;
+        // Observations already include sampling error. Allow residual cabinet
+        // bias, particularly when reports conflict or have grown stale.
+        var margin = (100 - quality) * (report == null ? .55 : report.Conflicting ? .48 : .38);
+        // Under uncertainty, keep part of the force available for unexpected
+        // opposition instead of committing it to the most ambitious objective.
+        var reserve = (100 - Evidence(report, date)) * .1;
         var quarter = new DateOnly(date.Year, 1 + 3 * ((date.Month - 1) / 3), 1);
-        return Points(Feasibility(forces.GetValueOrDefault(actor), forces.GetValueOrDefault(other), reach,
-            0, Backing(other)) + margin * (Draw(actor + "/" + other, quarter, "war assessment") - .5));
+        return Points(Feasibility(forces.GetValueOrDefault(actor), null, reach,
+            0, Backing(other), report: report, population: population.GetValueOrDefault(other)) +
+            margin * (Draw(actor + "/" + other, quarter, "war assessment") - .5) - reserve);
     }
 
     internal DisputeState Review(DisputeState war, SecurityState state, Dictionary<string, CountryState> countries,
@@ -497,12 +520,15 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 events.Add(new($"{date:yyyyMMdd}/mandate/{conflict}/{id}", "war_objective", date, id, revised.Region,
                     "War aims revised", revised.Goal, null, PartnerCountryId: enemy));
             }
-            var quality = DeploymentAuthorization.ReportQuality(Quality(state, id, enemy), govt);
+            var report = IntelligenceCalendar.Service(state, id)?.Assessment(enemy, date);
+            var quality = DeploymentAuthorization.ReportQuality(Quality(state, id, enemy, report, date), govt);
             var bias = (Draw(conflict + id, entry.Joined, "campaign bias") - .5) * .32 +
                 (Draw(conflict + id, date, "field reports") - .5) * .23;
             var perceived = Points(progress + (100 - quality) * bias + optimism * .55);
             var sovereign = !partner || joint;
-            var attainable = Feasibility(force, rival, main != null || naval || war.Campaign != null, allies, members.Count - allies - 2, ongoing: true);
+            var attainable = Feasibility(force, null, main != null || naval || war.Campaign != null, allies,
+                members.Count - allies - 2, ongoing: true, report: report,
+                population: opponent.Development?.Observation.Population ?? population.GetValueOrDefault(enemy));
             var mainOutlook = CampaignCommand.Outlook(revised, attainable, operation, force, invaded);
             var fallback = CampaignCommand.Outlook(entry.Secondary, attainable, operation, force, invaded);
             var flexibility = Math.Min(.25, stalled / 24d);
