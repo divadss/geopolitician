@@ -195,6 +195,32 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void UnsettledClaimsRetainPrincipalAndTheGracePeriodCannotRestartOnTransfer()
+    {
+        var report = February.Value.Countries.Single(c => c.Id == "CZE").EconomyReport!.Treasury with
+        {
+            ShortBonds = 12,
+            MediumBonds = 60,
+            LongBonds = 300
+        };
+        var book = BondMaturities.Close(null, report, 1, disputed: 120);
+        Assert.Equal(3, book.Due, 9);
+        Assert.Equal(300, book.LongTerm.Sum(), 9);
+        Assert.Equal(1, book.LongTerm[59], 9);
+        Assert.Equal(2, book.LongTerm[60], 9);
+        Assert.Equal(2, book.LongTerm[^1], 9);
+        var successor = book.Portion(.5);
+        var inherited = report with { ShortBonds = 5.5, MediumBonds = 29.5, LongBonds = 149.5 };
+        var next = BondMaturities.Close(successor, inherited, 1, disputed: 120);
+        Assert.Equal(.5, next.LongTerm[58], 9);
+        Assert.Equal(1, next.LongTerm[59], 9);
+        Assert.Equal(149.5, next.LongTerm.Sum(), 9);
+        var ordinary = BondMaturities.Close(null, report, 1);
+        Assert.Equal(300d / 180, ordinary.LongTerm[0], 9);
+        Assert.Equal(ordinary, BondMaturities.Reconcile(ordinary, report));
+    }
+
+    [Fact]
     public void OpeningOfficialLoansUseTheSameStockAndMaturityBookAsTheTreasury()
     {
         var world = February.Value;
@@ -207,6 +233,8 @@ public sealed partial class WorldIntegrationTests
             var loans = EconomicFinance.OpeningLoans(profile, older);
             Assert.True(loans.Long > 0);
             Assert.True(report.LongBonds + .000001 >= loans.Long, id);
+            var expected = (report.LongBonds - profile.Unsettled * older) / 180;
+            Assert.Equal(expected, country.Maturities!.LongTerm[0], 1e-8 * Math.Max(1, country.Debt));
             Assert.Equal(country.Debt, report.ShortBonds + report.MediumBonds + report.LongBonds,
                 1e-8 * Math.Max(1, country.Debt));
             Assert.Equal(report.LongBonds, country.Maturities!.LongTerm.Sum(),

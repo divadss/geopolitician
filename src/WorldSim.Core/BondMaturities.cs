@@ -48,11 +48,23 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
     }
 
     public static BondMaturities Close(BondMaturities? old, TreasuryReport current, double retained,
-        OfficialInstalments? opening = null, double? officialCarry = null)
+        OfficialInstalments? opening = null, double? officialCarry = null, double disputed = 0)
     {
         ImmutableArray<double> Advance(ImmutableArray<double> before, int term, double balance)
         {
-            if (before.IsDefaultOrEmpty) return [.. Enumerable.Repeat(balance / term, term)];
+            if (before.IsDefaultOrEmpty)
+            {
+                if (term != 180 || disputed <= 0) return [.. Enumerable.Repeat(balance / term, term)];
+                // Unresolved creditor claims count towards debt immediately,
+                // but cannot be auctioned as current market instalments.
+                // Keep one medium term free for negotiation. Spread the
+                // deferred stock over the remaining ten years, not one cliff.
+                const int grace = 60;
+                var deferred = Math.Min(disputed, balance);
+                var regular = (balance - deferred) / term;
+                var later = regular + deferred / (term - grace);
+                return [.. Enumerable.Repeat(regular, grace), .. Enumerable.Repeat(later, term - grace)];
+            }
             if (before.Length != term) throw new InvalidDataException("Invalid bond maturity schedule.");
             var next = new double[term];
             for (var j = 1; j < term; j++) next[j - 1] = before[j] * retained;

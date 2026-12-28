@@ -696,15 +696,16 @@ public sealed partial class WorldEngine
                 inherited == null ? 0 : inherited.ShortTerm.Sum() + inherited.MediumTerm.Sum() + inherited.LongTerm.Sum();
             var calendar = inherited ?? BondMaturities.Reconcile(country.Maturities, old?.Treasury);
             var retainedDebt = EconomicFinance.CarryFactor(country, openingDebt, calendar, out var scheduled);
+            var issues = month == _scenario.Start ? _scenario.Countries[index].Fiscal?.Treasury?.Issues : null;
+            var initialStock = issues == null ? 0 : Math.Max(0, country.Debt - (country.Budget?.NewBorrowing ?? 0));
             countries[index] = country with
             {
                 GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
                     - (old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
-                    ? BondMaturities.Close(calendar, treasury, retainedDebt, month == _scenario.Start
-                        ? OfficialCredit.Open(_scenario.Countries[index].Fiscal?.Treasury?.Issues,
-                            Math.Max(0, country.Debt - (country.Budget?.NewBorrowing ?? 0))) : null,
-                        EconomicFinance.OfficialCarry(country, calendar, retainedDebt, openingDebt - scheduled)) : null,
+                    ? BondMaturities.Close(calendar, treasury, retainedDebt, OfficialCredit.Open(issues, initialStock),
+                        EconomicFinance.OfficialCarry(country, calendar, retainedDebt, openingDebt - scheduled),
+                        initialStock * (issues?.Unsettled ?? 0)) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with
