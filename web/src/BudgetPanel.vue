@@ -227,6 +227,7 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       <dl>
         <div><dt>Cash at start</dt><dd>{{ money(result.openingCash) }}</dd></div>
         <div><dt>Payments made</dt><dd>{{ money(flow.paid) }}</dd></div>
+        <div v-if="result.bilateralInterest"><dt>Of which interest on bilateral loans</dt><dd>{{ money(result.bilateralInterest) }}</dd></div>
         <div><dt>Change in overdue bills</dt><dd>{{ money(flow.unpaid) }}</dd></div>
         <div><dt>Cash balance before financing</dt><dd>{{ money(flow.cashBalance) }}</dd></div>
         <div><dt>New borrowing</dt><dd>{{ money(result.borrowing) }}</dd></div>

@@ -128,7 +128,10 @@ internal sealed partial class WorldCalibration
                 p.Issues is { } issues && (issues.Unsettled < 0 || issues.Official < 0 ||
                     issues.Concessional < 0 || issues.Concessional > issues.Official + 1e-8 ||
                     issues.Official + issues.Unsettled > 1.00000001 ||
-                    issues.Interest is < 0 or > .2 || issues.Amortization is < 0 or > .5) ||
+                    issues.Interest is < 0 or > .2 || issues.Amortization is < 0 or > .5 ||
+                    issues.Creditors.IsDefault || issues.Creditors.Sum(x => x.Share) > 1.00000001 ||
+                    issues.Creditors.Any(x => x.Share <= 0 || x.Rate is < 0 or > .2 || x.Id == country.Id || !rows.ContainsKey(x.Id)) ||
+                    issues.Creditors.DistinctBy(x => x.Id).Count() != issues.Creditors.Length) ||
                 p.PersonalScale is { } scale && !ValidScale(scale) ||
                 p.WageRate is < 0 or >= 1 || p.ResourceShare is < 0 || p.LocalTax is < 0 or > 1 ||
                 p.MineralShare < 0 || p.MineralShare + (p.ResourceShare ?? 0) > m.NonTax + .000001 ||

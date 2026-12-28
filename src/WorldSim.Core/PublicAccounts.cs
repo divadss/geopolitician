@@ -10,8 +10,12 @@ public sealed record RevenueMix(double Earnings, double Insurance, double Sales,
 
 // Fractions of existing principal. Concessional is part of Official.
 // Unsettled claims are disjoint and continue to count in gross debt.
+public sealed record CreditorShare(string Id, double Share, double Rate);
 public sealed record OpeningIssues(double Official, double Concessional, double Unsettled,
-    double Amortization, double? Interest);
+    double Amortization, double? Interest)
+{
+    public ImmutableArray<CreditorShare> Creditors { get; init; } = [];
+}
 
 public sealed record OpeningConcession(double Share, ImmutableArray<string> Fleets);
 public sealed record Concession(double MonthlyUsd, ImmutableArray<string> Fleets)
@@ -330,6 +334,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     public double FishingFees { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ResortRent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double BilateralInterest { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FundStatement? Fund { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -363,6 +369,7 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         ResourceDividends = ResourceDividends + next.ResourceDividends,
         FishingFees = FishingFees + next.FishingFees,
         ResortRent = ResortRent + next.ResortRent,
+        BilateralInterest = BilateralInterest + next.BilateralInterest,
         Fund = FundStatement.Combine(Fund, next.Fund),
         Support = BudgetSupport.Add(Support, next.Support),
         InsuredPensions = InsuredPensions + next.InsuredPensions,

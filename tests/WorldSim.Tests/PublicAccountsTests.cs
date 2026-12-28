@@ -28,6 +28,47 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void BilateralCouponsArePaidOnceExpireAndFollowTheDebtorAfterDivision()
+    {
+        foreach (var id in new[] { "BEN", "BOL" })
+        {
+            var country = February.Value.Countries.Single(c => c.Id == id);
+            var paid = country.Budget!;
+            var profile = Scenario.Countries.Single(c => c.Id == id).Fiscal!.Treasury!.Issues!;
+            var schedule = country.Maturities!;
+            var book = schedule.Official!;
+            Assert.True(paid.BilateralInterest > 0);
+            Assert.True(paid.BilateralInterest <= paid.InterestPaid);
+            Assert.Equal(paid.BilateralInterest, country.PublicAccounts!.ToDate!.BilateralInterest, 8);
+            Assert.True(country.EconomyReport!.Treasury.ForeignHeld + .000001 >= book.Total);
+            var first = schedule.Portion(.3).Official!;
+            var second = schedule.Portion(.7).Official!;
+            Assert.Equal(book.Total, first.Total + second.Total, 7);
+            Assert.Equal(0, OfficialCredit.Payment(profile, 0, paid));
+            Assert.Equal(0, OfficialCredit.Payment(profile, book.Total, paid with { InterestPaid = 0 }));
+            var due = OfficialCredit.Payment(profile, book.Total, paid);
+            Assert.Equal(due / 2, OfficialCredit.Payment(profile, book.Total,
+                paid with { InterestPaid = paid.InterestPaid / 2 }), 7);
+            Assert.Equal(due, OfficialCredit.Payment(profile, first.Total, paid with { Interest = paid.Interest * .3, InterestPaid = paid.InterestPaid * .3 })
+                + OfficialCredit.Payment(profile, second.Total, paid with { Interest = paid.Interest * .7, InterestPaid = paid.InterestPaid * .7 }), 7);
+        }
+
+        var loans = new OfficialInstalments(0, 60, 180);
+        var retained = loans.Roll(.8, 1000, 1000)!;
+        Assert.Equal(59 * .8, retained.Medium, 8);
+        Assert.Equal(179 * .8, retained.Long, 8);
+        Assert.Equal(4, loans.Roll(1, 0, 4)!.Total);
+        Assert.Null(loans.Roll(0, 200, 200));
+        for (var month = 1; month < 180; month++)
+        {
+            loans = loans.Roll(1, 1000, 1000)!;
+            Assert.Equal(Math.Max(0, 60 - month), loans.Medium, 8);
+            Assert.Equal(180 - month, loans.Long, 8);
+        }
+        Assert.Null(loans.Roll(1, 1000, 1000));
+    }
+
+    [Fact]
     public void EveryOpeningTreasuryHasACompleteBudgetAndReconcilesItsFirstMonthlyStatement()
     {
         var world = February.Value;

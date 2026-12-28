@@ -3590,6 +3590,27 @@ test('shows settled Compact grants in the Palau budget', async ({ page, request 
   await expectNoDataSources(annual)
 })
 
+test('paid bilateral interest is a subset of treasury payments', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const path = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, path, '2000-02-01')
+  const data = await (await request.get(path + '?layers=0&territory=BEN&panel=economy')).json()
+  const ledger = data.countries.find(c => c.id === 'BEN').publicAccounts
+  const p = ledger.months.find(m => m.bilateralInterest > 0)
+  expect(p.bilateralInterest).toBeGreaterThan(0)
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Vybrat stát' }).selectOption('BEN')
+  await page.getByRole('button', { name: 'Ekonomika', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
+  await panel.getByRole('combobox', { name: 'Účetní období' }).selectOption('m' + p.first)
+  await panel.getByRole('button', { name: 'Platby a dluh' }).click()
+  await expect(panel.getByText('Z toho úroky z mezivládních půjček')).toBeVisible()
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('coastal rights stay inside fee revenue in a narrow Czech statement', async ({ request, page }) => {
   test.setTimeout(150_000)
   const path = '/api/v1/worlds/world-2000'

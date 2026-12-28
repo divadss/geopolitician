@@ -2,15 +2,37 @@ using System.Collections.Immutable;
 
 namespace WorldSim.Core;
 
+// The official and market loan books share the same maturity slots. Keep
+// only the surviving instalments of the original official commitments.
+// The cover may shrink through redemption or relief, never through issuance.
+public sealed record OfficialInstalments(int Elapsed, double Medium, double Long)
+{
+    public double Total => Medium + Long;
+    public OfficialInstalments Portion(double fraction) => new(Elapsed, Medium * fraction, Long * fraction);
+
+    public OfficialInstalments? Roll(double retained, double medium, double longer)
+    {
+        double Remaining(double stock, int term, double cap) => term <= Elapsed + 1 ? 0 :
+            Math.Min(cap, stock * retained * (term - Elapsed - 1) / (term - Elapsed));
+        var m = Remaining(Medium, 60, medium);
+        var l = Remaining(Long, 180, longer);
+        return m + l > 0 ? new(Elapsed + 1, m, l) : null;
+    }
+}
+
 // Slots are outstanding principal due in 1, 2, ... months. This is private ledger state.
 public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableArray<double> MediumTerm,
     ImmutableArray<double> LongTerm)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OfficialInstalments? Official { get; init; }
+
     public double Due => ShortTerm[0] + MediumTerm[0] + LongTerm[0];
 
     // A transfer does not renew, refinance or move any payment date.
     public BondMaturities Portion(double fraction) => new([.. ShortTerm.Select(x => x * fraction)],
-        [.. MediumTerm.Select(x => x * fraction)], [.. LongTerm.Select(x => x * fraction)]);
+        [.. MediumTerm.Select(x => x * fraction)], [.. LongTerm.Select(x => x * fraction)])
+    { Official = Official?.Portion(fraction) };
 
     // External adjustments and older saves may leave the ledger out of sync with the treasury.
     public static BondMaturities? Reconcile(BondMaturities? ledger, TreasuryReport? report)
@@ -24,7 +46,8 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
             ? ledger : Close(null, report, 1);
     }
 
-    public static BondMaturities Close(BondMaturities? old, TreasuryReport current, double retained)
+    public static BondMaturities Close(BondMaturities? old, TreasuryReport current, double retained,
+        OfficialInstalments? opening = null)
     {
         ImmutableArray<double> Advance(ImmutableArray<double> before, int term, double balance)
         {
@@ -43,6 +66,9 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
         }
         return new(Advance(old?.ShortTerm ?? default, 12, current.ShortBonds),
             Advance(old?.MediumTerm ?? default, 60, current.MediumBonds),
-            Advance(old?.LongTerm ?? default, 180, current.LongBonds));
+            Advance(old?.LongTerm ?? default, 180, current.LongBonds))
+        {
+            Official = old is null ? opening : old.Official?.Roll(retained, current.MediumBonds, current.LongBonds)
+        };
     }
 }

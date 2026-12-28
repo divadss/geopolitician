@@ -217,7 +217,11 @@ internal static class EconomicFinance
         }
         var foreign = position == null ? fund + (held - fund) * (.8 - .005 * openness)
             : Math.Min(debt, position.Principal * position.ExchangeRate);
-        held = Math.Max(held, foreign);
+        // The outstanding official book is a floor on external holdings.
+        // Foreign ownership and foreign denomination are separate attributes.
+        var official = opening != null && previousDebt == 0 ? opening.Official * Math.Max(0, debt - newDebt) :
+            maturities?.Official?.Roll(retained, medium, Math.Max(0, debt - shortTerm - medium))?.Total ?? 0;
+        held = Math.Max(Math.Max(held, foreign), Math.Min(debt, official + fund));
         var civilian = Math.Max(0, (b?.PublicConsumption ?? 0) - (b?.PublicMaintenance ?? 0) - defense);
         var schools = civilian * (.15 + education * .1);
         var care = country.Progress?.Care;

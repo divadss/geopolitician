@@ -49,6 +49,22 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(.46523, self.plans['SYR']['issues']['unsettled'], places=5)
         self.assertAlmostEqual(19.7778173 / 1259.6894565, self.plans['BEN']['issues']['interest'])
 
+    def test_bilateral_loans_use_active_counterparts_and_net_of_retired_principal(self):
+        portfolios = {k:p['issues']['creditors'] for k,p in self.plans.items() if 'creditors' in p.get('issues', {})}
+        self.assertEqual(110, len(portfolios))
+        self.assertEqual(1451, sum(map(len, portfolios.values())))
+        for key, claims in portfolios.items():
+            self.assertLessEqual(sum(c['share'] for c in claims), 1.00000001)
+            self.assertEqual(len(claims), len({c['id'] for c in claims}))
+            for claim in claims:
+                self.assertIn(claim['id'], self.plans)
+                self.assertNotEqual(key, claim['id'])
+                self.assertGreater(claim['share'], 0)
+                self.assertTrue(0 <= claim['rate'] <= .2)
+        canada = next(c for c in portfolios['BEN'] if c['id'] == 'CAN')
+        self.assertAlmostEqual(.363 / 1259.6894565, canada['share'], places=9)
+        self.assertAlmostEqual(.013 / (.363 + .121 / 2), canada['rate'], places=7)
+
     def test_mineral_statements_preserve_the_cash_total_without_duplicate_taxes(self):
         plan = self.plans['BWA']
         receipts = plan['income']

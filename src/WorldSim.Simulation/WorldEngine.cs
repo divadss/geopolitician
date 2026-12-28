@@ -1089,6 +1089,9 @@ public sealed partial class WorldEngine
                 : Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {
+                BilateralInterest = OfficialCredit.Payment(definition.Fiscal?.Treasury?.Issues,
+                    month == _scenario.Start ? previous.Debt * (definition.Fiscal?.Treasury?.Issues?.Official ?? 0)
+                    : redemptions?.Official?.Total ?? 0, budget),
                 Cash = budget.Cash + retained,
                 Revenue = cleanRevenue,
                 Local = localAppropriations == null ? null : new(month, localAppropriations.DrainToImmutable()),
@@ -1447,6 +1450,7 @@ public sealed partial class WorldEngine
             _scenario.GlobalCalibration && (government.Assembly?.Caretaker == true || government.GovernmentSupport < 35)
                 ? (double?)null : government.Budget?.Cash ?? 0;
         var previouslyPaid = government.Budget?.InterestPaid ?? (government.Budget is { PaymentArrears: 0 } paid ? paid.Interest : 0);
+        previouslyPaid = Math.Max(0, previouslyPaid - (government.Budget?.BilateralInterest ?? 0));
         var savings = _scenario.Countries[countryIndex].OpeningDemand?.GrossSavingShare ?? 0;
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
         return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,

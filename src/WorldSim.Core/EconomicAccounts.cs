@@ -182,6 +182,8 @@ public sealed record BudgetAccounts(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ResortRent { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double BilateralInterest { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double FleetPaymentsUsd { get; init; }
     // A subset of Cash. Deposits and withdrawals are financing operations.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

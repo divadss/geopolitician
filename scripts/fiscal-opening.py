@@ -775,7 +775,80 @@ def concessions():
     return terms
 
 
+BILATERAL = ROOT / 'data/research/bilateral-debt-1999.tsv'
+# IDS counterpart-area keys identify creditors, not reporting governments.
+LENDERS = """001 AUT 002 BEL 003 DNK 004 FRA 005 DEU 006 ITA 007 NLD 008 NOR 009 PRT 010 SWE 011 CHE 012 GBR
+018 FIN 021 IRL 022 LUX 040 GRC 050 ESP 055 TUR 060 SRB 068 CZE 069 SVK 072 BGR 075 HUN 076 POL
+077 ROU 085 UKR 087 RUS 091 ARM 130 DZA 133 LBY 136 MAR 142 EGY 216 ZAF 225 AGO 229 CMR 235 COD
+239 GAB 247 CIV 261 NGA 283 TGO 288 ZMB 301 CAN 302 USA 338 CUB 358 MEX 366 PAN 375 TTO 425 ARG
+428 BOL 431 BRA 463 VEN 520 AZE 521 KAZ 522 KGZ 523 UZB 525 TKM 540 IRN 543 IRQ 546 ISR 552 KWT
+558 OMN 561 QAT 566 SAU 576 ARE 646 IND 665 PAK 701 JPN 725 BRN 730 CHN 740 PRK 742 KOR 751 MYS
+761 SGP 764 THA 801 AUS 820 NZL""".split()
+COUNTERPARTS = dict(zip(LENDERS[::2], LENDERS[1::2], strict=True))
+CREDIT_SERIES = ('DT.DOD.BLAT.GG.CD', 'DT.INT.BLAT.GG.CD', 'DT.AMT.BLAT.GG.CD')
+
+
+def extract_creditors(folder, download=False):
+    """Match end-1999 general government loans only. PPG also includes private guarantees."""
+    import urllib.request
+    with PUBLIC_DEBT.open(encoding='utf-8') as file:
+        ids = [row['id'] for row in csv.DictReader(file, delimiter='\t')]
+    observed = defaultdict(dict)
+    for i in range(0, len(ids), 16):
+        countries = ids[i:i+16]
+        path = folder / f'bilateral{i}.json'
+        if download and not path.exists():
+            url = ('https://api.worldbank.org/v2/sources/6/country/' + ';'.join(countries) +
+                   '/series/' + ';'.join(CREDIT_SERIES) +
+                   '/counterpart-area/all/time/YR1999?format=json&per_page=20000')
+            with urllib.request.urlopen(url, timeout=90) as response:
+                raw = response.read()
+            json.loads(raw)
+            path.write_bytes(raw)
+        source = json.loads(path.read_text(encoding='utf-8'))
+        rows = source['source']['data']
+        if source['pages'] != 1 or len(rows) != source['total']:
+            raise ValueError(f'Incomplete creditor batch {path}')
+        seen = set()
+        for row in rows:
+            country, year, indicator, creditor = (v['id'] for v in row['variable'])
+            if year != 'YR1999' or indicator not in CREDIT_SERIES or country not in countries:
+                raise ValueError(f'Unexpected series in {path}')
+            seen.add((country, indicator))
+            if not row['value'] or creditor in ('WLD', '994'):
+                continue
+            parties = country, COUNTERPARTS[creditor]
+            if indicator in observed[parties]:
+                raise ValueError(f'Duplicate loan record {parties}')
+            observed[parties][indicator] = row['value']
+        if len(seen) != len(countries) * len(CREDIT_SERIES):
+            raise ValueError(f'Missing loan series in {path}')
+    with BILATERAL.open('w', encoding='utf-8', newline='') as out:
+        writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+        writer.writerow(['borrower', 'lender', 'stock', 'interest', 'amortization'])
+        for pair, row in sorted(observed.items()):
+            if row.get(CREDIT_SERIES[0], 0) > 0:
+                writer.writerow([*pair, *(round(row.get(k, 0) / 1e6, 8) for k in CREDIT_SERIES)])
+
+
+def opening_creditors():
+    result = defaultdict(dict)
+    with BILATERAL.open(encoding='utf-8') as source:
+        for row in csv.DictReader(source, delimiter='\t'):
+            borrower, lender = row['borrower'], row['lender']
+            stock, interest, paid = (float(row[k]) for k in ('stock', 'interest', 'amortization'))
+            if (borrower == lender or borrower not in IDS or lender not in IDS or
+                    lender in result[borrower] or stock <= 0 or min(interest, paid) < 0):
+                raise ValueError(f'Invalid official loan {borrower}, {lender}')
+            # Interest on retired principal must not be assigned to the small
+            # residual balance of a loan close to maturity.
+            rate = min(.2, interest / (stock + paid / 2))
+            result[borrower][lender] = (stock, rate)
+    return result
+
+
 def opening_issues():
+    lenders = opening_creditors()
     with PUBLIC_DEBT.open(encoding='utf-8') as file:
         data = {r['id']: {k:float(v) for k,v in r.items() if k != 'id' and v != '-'}
                 for r in csv.DictReader(file, delimiter='\t')}
@@ -808,6 +881,12 @@ def opening_issues():
         result[code] = dict(official=round(public,8), concessional=round(long,8),
                             unsettled=round(standstill,8), amortization=round(min(.50, repayment),8),
                             interest=None if rate is None else round(min(.2, rate),8))
+        if public > 0 and code in lenders:
+            assets = lenders[code]
+            base = max(official, sum(stock for stock, rate in assets.values()))
+            result[code]['creditors'] = [
+                dict(id=key, share=round(stock/base, 10), rate=round(yield_rate, 8))
+                for key, (stock, yield_rate) in assets.items() if round(stock/base, 10) > 0]
     return result
 
 
@@ -989,11 +1068,15 @@ def build(check=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--extract', type=Path)
+    parser.add_argument('--creditors', type=Path, help='Read 1999 bilateral claims from IDS batches')
+    parser.add_argument('--download-creditors', action='store_true', help='Fetch missing --creditors batches')
     parser.add_argument('--check', action='store_true', help='Cross-validate estimates of research funding and pension coverage')
     args = parser.parse_args()
     if args.extract:
         extract(args.extract)
         extract_issues(args.extract)
+    if args.creditors:
+        extract_creditors(args.creditors, args.download_creditors)
 
 ISSUES = opening_issues()
 CONCESSIONS = concessions()

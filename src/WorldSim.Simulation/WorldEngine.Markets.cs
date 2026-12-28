@@ -97,6 +97,21 @@ public sealed partial class WorldEngine
             {
                 accounts[index].Transfers += (settled.CustomsSettlement + settled.DevelopmentAid) / Rate(index);
                 accounts[index].Income += settled.FishingFees / Rate(index) - settled.FleetPaymentsUsd;
+                // Bilateral interest already reduced the borrower's budget.
+                // The creditors include official export and lending agencies,
+                // so their receipts belong to national primary income.
+                if (settled.BilateralInterest > 0 && _scenario.Countries[index].Fiscal?.Treasury?.Issues is { } loans)
+                {
+                    var total = 0d;
+                    foreach (var claim in loans.Creditors) total += claim.Share * claim.Rate;
+                    foreach (var claim in loans.Creditors)
+                    {
+                        if (claim.Rate <= 0 || !_countryIndex.TryGetValue(claim.Id, out var lender)) continue;
+                        var payment = settled.BilateralInterest / Rate(index) * (claim.Share * claim.Rate / total);
+                        accounts[index].Income -= payment;
+                        accounts[lender].Income += payment;
+                    }
+                }
             }
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
@@ -658,7 +673,9 @@ public sealed partial class WorldEngine
                 GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
                     - (old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
-                    ? BondMaturities.Close(calendar, treasury, retainedDebt) : null,
+                    ? BondMaturities.Close(calendar, treasury, retainedDebt, month == _scenario.Start
+                        ? OfficialCredit.Open(_scenario.Countries[index].Fiscal?.Treasury?.Issues,
+                            Math.Max(0, country.Debt - (country.Budget?.NewBorrowing ?? 0))) : null) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with
