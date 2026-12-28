@@ -62,7 +62,7 @@ internal static partial class BudgetProcess
         {
             transfers *= 1 - .48 * late;
             var output = law.ReferenceOutput / 12;
-            var room = previous.Revenue + (credit?.Limit ?? 0) + previous.Cash -
+            var room = FiscalPolicy.OperatingRoom(previous, law) + (credit?.Limit ?? 0) -
                 previous.Interest - previous.Transfers - (accounts.Months.IsEmpty ? 0 : accounts.Months[^1].Charges.Amount(Defence));
             services = Math.Min(services, Math.Max(.25 * services, room / Math.Max(1e-9, output * .20)));
         }

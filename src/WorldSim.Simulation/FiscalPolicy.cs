@@ -7,6 +7,19 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
 {
     private static readonly int[] ReviewHorizons = [3, 12, 36];
 
+    // Bridge the next payroll with funds the treasury can use. Project aid,
+    // regional transfers, restricted deposits and in-kind deliveries are not
+    // interchangeable with operating grants. A windfall cannot enlarge the
+    // appropriation. A missed disbursement removes the room immediately.
+    internal static double OperatingRoom(BudgetAccounts last, FiscalMandate? law)
+    {
+        if (law == null) return last.Revenue + last.Cash;
+        var support = Math.Max(0, last.DevelopmentAid) + last.CompactGrants;
+        var regular = Math.Min(law.Current.Revenue.Grants / 12, support);
+        var dues = last.EuropeanContribution + last.CompactContribution + Math.Max(0, -last.DevelopmentAid);
+        return Math.Max(0, last.CentralRevenue + last.GrantCapacity + regular + last.CustomsSettlement - dues);
+    }
+
     public static FiscalPolicy For(CountryDefinition country, CountryState government, DateOnly month,
         double openingOutput, double currentOutput, double openingTaxShare, double policyRate, double openingCoupon)
     {
@@ -101,8 +114,8 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         if (government.Budget is { BorrowingLimit: not null } previous && (access < 0.35 || arrears > 0))
         {
             var interest = government.Debt * (Math.Pow(1 + credit.OutstandingCoupon, 1.0 / 12) - 1);
-            var seniorCosts = interest + previous.Transfers + Math.Min(previous.PublicConsumption, openingOutput * 0.02);
-            var available = Math.Max(0, previous.Revenue + previous.Cash + credit.Limit - seniorCosts);
+            var seniorCosts = interest + previous.Transfers + Math.Min(previous.CentralConsumption, openingOutput * 0.02);
+            var available = Math.Max(0, OperatingRoom(previous, law) + credit.Limit - seniorCosts);
             funding = Math.Min(funding, available / (openingOutput * 0.20));
         }
         var family = arrears > 0 ? 0 : Legislation.Current(finances).FamilySupport;

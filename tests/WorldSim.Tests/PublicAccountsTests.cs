@@ -84,6 +84,50 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(150, recorded.ToDate!.OfficialRelief, 8);
     }
 
+    [Theory]
+    [InlineData("GNB")]
+    [InlineData("CZE")]
+    public void OperatingSupportPreservesServicesButDoesNotGuaranteeCredit(string id)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var book = country.PublicAccounts!;
+        var plan = book.Law.Original;
+        var law = book.Law with
+        {
+            Original = plan with { Revenue = plan.Revenue with { Grants = 120 } },
+            Revised = null
+        };
+        var prior = new BudgetAccounts(20, 7, 1, 1, 0, 0, 30)
+        {
+            StabilizationFund = 28,
+            Local = new(law.Start, [new("local", LocalRule.Council, id, 100, 4, 4)]),
+            EuropeanGrants = 6,
+            CompactProjects = 5,
+            CompactLocal = new(7, 4),
+            CompactMaterials = 12
+        };
+        Assert.Equal(18, FiscalPolicy.OperatingRoom(prior, law));
+        Assert.Equal(28, FiscalPolicy.OperatingRoom(prior with { DevelopmentAid = 100 }, law));
+        Assert.Equal(25, FiscalPolicy.OperatingRoom(prior with { DevelopmentAid = 5, CompactGrants = 2 }, law));
+        Assert.Equal(8, FiscalPolicy.OperatingRoom(prior with
+        {
+            DevelopmentAid = -4, CompactContribution = 2, EuropeanContribution = 1, CustomsSettlement = -3
+        }, law));
+        var state = country with
+        {
+            Debt = 3000,
+            PublicAccounts = book with { Law = law },
+            Budget = new(8, 4, 3, 3, 0, 0, 0, DebtCoupon: .012, BorrowingLimit: 0)
+        };
+        FiscalPolicy Policy(CountryState payer) => FiscalPolicy.For(Scenario.Countries.Single(c => c.Id == id),
+            payer, law.Start, 100, 100, payer.Institutions!.Practice.Financing.Tax, .04, .04);
+        var cut = Policy(state);
+        var aided = Policy(state with { Budget = state.Budget! with { DevelopmentAid = 10 } });
+        Assert.True(aided.CivilFunding > cut.CivilFunding);
+        Assert.Equal(0, aided.Credit!.Value.Limit);
+        Assert.Equal(cut.Credit, aided.Credit);
+    }
+
     [Fact]
     public void MaturingPrincipalChangesCouponOnlyAfterRedemptionsAndTheCurrentInterestBill()
     {

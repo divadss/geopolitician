@@ -150,6 +150,8 @@ Měsíční úložka se počítá pouze z části výběru nad 2 % domácích p�
 
 ## Smluvní podpora rozpočtů
 
+Když trh odmítá nový úvěr nebo běží nedoplatky, posuzuje vláda prostředky na další provoz podle poslední uzávěrky. Započítá příjmy po odečtení místních podílů, volnou hotovost a přijatou rozpočtovou podporu do výše jedné dvanáctiny schváleného ročního plánu grantů. Zohlední čisté vypořádání cel a odečte odchozí příspěvky. Projektové granty, věcná pomoc a vázané rezervy zůstávají oddělené. Tento odhad dostupných peněz nemění výběr daní, úvěrový limit ani částku vyplacenou poskytovatelem.
+
 [Podklad dohod](../../data/research/opening-grants-2000.json) uchovává jen schválené závazky platné při startu. Limity jsou roční a v milionech. Při zúčtování se dělí dvanácti. Příjemce i dárce používají stejný kurz dolaru ze začátku měsíce. U dohody sjednané v domácí měně dárce zůstává jistina v této měně a dolarová hodnota se přepočte před každou úhradou.
 
 * [Bhútán, schválený rozpočet 1999/2000, str. 5](https://mof.gov.bt/wp-content/uploads/2025/04/Budget-Report-2000-2001.pdf#page=5) uvádí 800 mil. na běžnou indickou podporu, 1 430,249 mil. na indické projekty a 1 386,333 mil. od ostatních dárců. [Výroční zpráva indického ministerstva zahraničí, str. 10](https://www.mea.gov.in/Uploads/PublicationDocs/162_Annual-Report-1999-2000.pdf#page=10) vymezuje osmý pětiletý plán 1997–2002 včetně 4 mld. INR běžných a 5 mld. projektových závazků. Jednotlivé ostatní roky projektu odhadujeme stejným podílem zbývajícího objemu 892,43775 mil. INR. Financování velkých elektráren má vlastní dohodu mimo tento rámec.
