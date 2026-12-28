@@ -307,8 +307,26 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(3616.582, himalayan.Original.Revenue.Grants, .002);
         Assert.Equal(7994.423, himalayan.Original.Spending, .001);
         Assert.Equal(new DateOnly(1999, 10, 1), world.Countries.Single(c => c.Id == "USA").PublicAccounts!.Law.Start);
+        foreach (var id in new[] { "COK", "MWI" })
+            Assert.Equal(new DateOnly(1999, 7, 1), world.Countries.Single(c => c.Id == id).PublicAccounts!.Law.Start);
         foreach (var id in new[] { "JPN", "IND", "GBR" })
             Assert.Equal(new DateOnly(1999, 4, 1), world.Countries.Single(c => c.Id == id).PublicAccounts!.Law.Start);
+    }
+
+    [Theory]
+    [InlineData("AND", 36267.183567, 39194.852986)]
+    [InlineData("MCO", 3686.51, 3966.71639)]
+    [InlineData("LIE", 659.385, 651.937)]
+    [InlineData("CUB", 14915.2, 15587.4)]
+    [InlineData("ZWE", 87800, 155600)]
+    [InlineData("BRA", 236516, 260828)]
+    [InlineData("MRT", 57900, 47970)]
+    public void VotedAndReportedTotalsKeepTheOpeningAccountingCurrency(string id, double receipts, double spending)
+    {
+        var law = February.Value.Countries.Single(c => c.Id == id).PublicAccounts!.Law;
+        Assert.Equal(new DateOnly(2000, 1, 1), law.Start);
+        Assert.Equal(receipts, law.Original.Revenue.Total, .001);
+        Assert.Equal(spending, law.Original.Spending, .001);
     }
 
     [Fact]

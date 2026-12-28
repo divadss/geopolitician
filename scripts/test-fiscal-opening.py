@@ -152,6 +152,19 @@ class OpeningFinance(unittest.TestCase):
         self.assertEqual(self.plans['MRT']['income']['grants'], 0)
         self.assertLess(self.plans['MRT']['concession']['share'], 16400 / 57900)
 
+    def test_nonfinancial_accounts_use_the_currency_and_period_of_the_statement(self):
+        for key, factor, total, spending in [('AND', 166.386, 39196.852986 - 102 - 2827.669419, 39196.852986 - 2),
+                                              ('MCO', 6.55957, 3686.51, 2659.72139 + 1306.995)]:
+            plan = self.plans[key]
+            scenario_output = sum(r['monthlyOutputMillions'] for r in m.NATIONS[key]['regions']) * 12
+            self.assertAlmostEqual(plan['revenue'] * scenario_output * factor, total, places=5)
+            self.assertAlmostEqual(plan['spending'] * scenario_output * factor, spending, places=5)
+        self.assertEqual(self.plans['ZWE']['firstMonth'], 1)
+        self.assertEqual(self.plans['COK']['firstMonth'], 7)
+        self.assertEqual(self.plans['SMR']['revenue'], .269)
+        self.assertEqual(self.plans['SMR']['spending'], .297)
+        self.assertAlmostEqual(self.plans['CUB']['income']['insurance'], 2151.23 / 14915.2, places=7)
+
     def test_only_approved_budget_partnerships_are_active_at_opening(self):
         agreements = {key: p['compact'] for key, p in self.plans.items() if 'compact' in p}
         self.assertEqual({'BTN', 'PLW', 'MHL', 'FSM'}, set(agreements))

@@ -23,7 +23,9 @@ OBS = ROOT / "data/research/fiscal-opening.tsv"
 CAT = ROOT / "data/catalogs/public-finance-2000.json"
 SCENARIO = json.loads((ROOT / "data/scenarios/00-world.json").read_text())
 NATIONS = {c['id']: c for c in SCENARIO["countries"]}
-CURRENCIES = json.loads((ROOT / "data/catalogs/world-2000-profile.json").read_text())["currencies"]
+HISTORY = json.loads((ROOT / "data/catalogs/world-2000-profile.json").read_text())
+CURRENCIES = HISTORY["currencies"]
+UNITS = {c['id']: c['unitsPerDollar'] for c in SCENARIO['currencies']}
 IDS = sorted(CURRENCIES)
 # Geography of the opening scenario and aliases in the historical editions.
 ALIASES = {"PSE": "PSX", "WBG": "PSX", "XKX": "KOS"}
@@ -398,15 +400,23 @@ def extract(folder):
                               directPct=0, trade=0, property=0, excise=0,
                               netCapital=57.1*2250/20320).items():
         record('PRK', 1996, field, str(amount))
+    # San Marino's monofase is collected up front. The 2000 accounts
+    # show both sides net of reimbursements to avoid counting refunds as output.
+    for field, amount in dict(directPct=100*9.2/26.9, goodsPct=100*11.4/26.9,
+                              budgetInsurance=0, budgetGrants=0, budgetOther=100*6.3/26.9,
+                              property=0, trade=0, payPct=100*10.3/29.7,
+                              interestPct=100*.3/29.7, netCapital=3.2).items():
+        record('SMR', 2000, field, str(amount))
     for code, values in STATEMENTS.items():
         revenue, spending = values['revenue'], values['spending']
         minerals = values.get('minerals', 0)
         if minerals:
             record(code, 2000, 'orePct', 100*minerals/revenue)
-        for field, amount in dict(budgetInsurance=100*values.get('insurance', 0)/revenue,
-                                  budgetGrants=100*values['grants']/revenue,
-                                  budgetOther=100*(values['nontax'] + minerals)/revenue).items():
-            record(code, 2000, field, str(amount))
+        record(code, 2000, 'budgetInsurance', str(100*values.get('insurance', 0)/revenue))
+        if 'grants' in values:
+            record(code, 2000, 'budgetGrants', str(100*values['grants']/revenue))
+        if 'nontax' in values:
+            record(code, 2000, 'budgetOther', str(100*(values['nontax'] + minerals)/revenue))
         for source, field in (('interest','interestPct'), ('wages','payPct')):
             if source in values:
                 record(code, 2000, field, str(100*values[source]/spending))
@@ -419,6 +429,10 @@ def extract(folder):
             if 'tourism' in period and period.get('gdpUsd'):
                 period['visitorsPct'] = round(100 * period['tourism'] / period['gdpUsd'], 6)
     starts, books = factbook(folder)
+    # The 18-month 1997/98 transition was followed by calendar-year accounts.
+    starts['ZWE'] = 1
+    # FY2000 in the Cook Islands closed on 30 June.
+    starts['COK'] = 7
     fields = ['id', 'start', 'base', 'year', 'revenue', 'spending', 'edition', 'usdMillionsIn', 'usdMillionsOut', 'scale', 'taxStats']
     series = ['own','consumption','schools','health','contribPct','goodsPct','directPct',
               'interestPct','transfersPct','payPct','netCapital',*WORLD.values(),*COFOG.values(),
@@ -507,7 +521,14 @@ def valid(a, b):
 # Single-year estimates for non-comparable jurisdictions are explained individually
 # in the evidence log. Values are percentages of opening GDP, not standing rules.
 def local(code, amount, outlays):
-    gdp = 12 * sum(r["monthlyOutputMillions"] for r in NATIONS[code]['regions'])
+    # Match the monetary and territorial conversion in HistoricalWorldLoader.
+    # The source scenario may already use euros for pre-euro accounts.
+    base = UNITS[NATIONS[code]['currencyId']]
+    quote = CURRENCIES[code].get('unitsPerDollar') or base
+    members = [code] + [k for k, t in HISTORY['territories'].items()
+                        if t['status'] == 'Constituent territory' and t['sovereign'] == code]
+    gdp = 12 * sum(r["monthlyOutputMillions"] * (quote / UNITS[NATIONS[k]['currencyId']])
+                   for k in members for r in NATIONS[k]['regions'])
     return 'budget', 2000, 100*amount/gdp, 100*outlays/gdp
 
 
@@ -520,9 +541,10 @@ DIRECT = {
     'PRK': ('plan',2000,57.1,57.1),
     'STP': ('programme',2000,46.5,68.1),
     'AGO': ('central',2000,50.2,58.6),
+    'SMR': ('central',2000,26.9,29.7),
     'KWT': ('central',2000,71.0-19.9,40.8),
     'NIU': ('aid',1999,100*9.146804/16.73,100*9.146804/16.73),
-    'COK': ('factbook',2000,100*25/99.98,100*23/99.98),
+    'COK': ('central',2000,36.3,38.2),
     'AFG': ('fragmented',1999,100*100/3521.42,100*100/3521.42),
     'SOM': ('fragmented',2000,2.1,2.1*135602/127011),
     'SAH': ('relief',1999,100*3.217004/25,100*3.217004/25),
@@ -538,7 +560,9 @@ def central_statements():
         rows = {}
         for record in csv.DictReader(file, delimiter='\t'):
             code = record.pop('id')
-            if code in rows or code in DIRECT or record.pop('currency') != CURRENCIES[code]['historicalCode']:
+            unit = CURRENCIES[code]
+            cash = unit.get('cash') or [unit['historicalCode']]
+            if code in rows or code in DIRECT or record.pop('currency') != cash[0]:
                 raise ValueError(f'Invalid fiscal statement for {code}')
             v = {field: float(value) for field, value in record.items() if value != '-'}
             total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits','insurance'))
