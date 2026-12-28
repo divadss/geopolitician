@@ -87,14 +87,26 @@ public sealed partial class WorldEngine
 
                 leader = leader with { LastElection = country.Assembly?.Election, GovernmentTerm = country.GovernmentTerm };
             }
-            if (leader.Status == "exile" && !ousted && status?.Status == "Restored" && regime?.Suspended == false)
+            // A liberated country can immediately return to partial or no
+            // recognition. Its restored territorial title is dated even if
+            // a monthly review has already updated its diplomatic status.
+            if (leader is { Status: "exile", Cause: "occupation" or "displaced" } && !ousted &&
+                status is { Lost: false, Host: null } && status.Since >= leader.Since && regime?.Suspended == false)
             {
-                if (winner == office.Party && winner != null)
-                    return EnterOffice(world, player, "restored", false);
+                var reign = crown is { Regency: Regency.None } && leader.Acceded != null && crown.Acceded == leader.Acceded;
+                var electedReturn = crown == null && winner == office.Party && winner != null &&
+                    (player.Charter.Terms == 0 || leader.Elected <= player.Charter.Terms);
+                if (leader.Cause == "occupation" && !coup && (reign || electedReturn))
+                    return EnterOffice(world, player with { Office = office }, "restored", false);
                 leader = leader with { Status = "opposition", Since = date, Host = null, Mandate = leader.Mandate + 1, Cause = "restored" };
+                office = Minuted(office, new(date, "term", "opposition", "restored", "constitution", "cabinet"));
             }
             if (leader.Status == "opposition" && ousted)
-                leader = leader with { Status = "exile", Since = date, Host = status?.Host ?? Sanctuary(player, world), Mandate = leader.Mandate + 1, Campaigning = false };
+                leader = leader with
+                {
+                    Status = "exile", Since = date, Host = status?.Host ?? Sanctuary(player, world),
+                    Mandate = leader.Mandate + 1, Campaigning = false, Cause = "displaced"
+                };
             if (monthly)
             {
                 var age = leader.Age(date);
@@ -259,7 +271,7 @@ public sealed partial class WorldEngine
             GovernmentTerm = country.GovernmentTerm,
             Host = null,
             Cause = cause,
-            Elected = nextGeneration ? 0 : leader.Elected + 1,
+            Elected = nextGeneration ? 0 : cause == "restored" ? leader.Elected : leader.Elected + 1,
             Generation = leader.Generation + (nextGeneration ? 1 : 0),
             Born = nextGeneration ? world.Date.AddYears(-age) : leader.Born,
             Health = nextGeneration ? throne?.Health ?? 91 : leader.Health,

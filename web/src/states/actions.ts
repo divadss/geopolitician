@@ -43,7 +43,7 @@ const labels: Record<string, string> = {
   declined: 'Declined', failed: 'Failed', approved: 'Approved', suspended: 'Suspended', completed: 'Completed',
   acting: 'Acting deputy', recovery: 'Recovery', retained: 'Mandate renewed', returned: 'Returned to office',
   illness: 'Illness', government: 'Government', dismissal: 'Dismissal', confidence: 'Lost confidence',
-  death: 'Death', transition: 'Political transition', occupation: 'Occupation', coup: 'Coup', crown: 'Royal succession',
+  death: 'Death', transition: 'Political transition', occupation: 'Occupation', displaced: 'Occupation', coup: 'Coup', crown: 'Royal succession',
   limit: 'Term limit', election: 'Election', resignation: 'Resignation', restoration: 'Restoration', restored: 'Restored',
   heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
   recognition: 'No diplomatic channel', otherGovernment: 'Partner must authorise this agreement', deployment: 'Deployment authority',
