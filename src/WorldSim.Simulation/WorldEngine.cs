@@ -388,6 +388,7 @@ public sealed partial class WorldEngine
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = TerritorialControl.PreserveTitles(state, result);
+        if (result.PlayerStates != null) result = ReviewPlayerStates(result);
         if (result.Date.Day == 1 && effective._scenario.Id == "world-2000") WorldHealth.Validate(result);
         return result;
     }
@@ -1257,7 +1258,8 @@ public sealed partial class WorldEngine
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power,
-            Europe: europe, International: state.International) { PlayerStates = state.PlayerStates };
+            Europe: europe, International: state.International)
+        { PlayerStates = state.PlayerStates };
         if (!_scenario.GlobalCalibration) return result;
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));

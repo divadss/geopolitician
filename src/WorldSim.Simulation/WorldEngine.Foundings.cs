@@ -1,0 +1,204 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    // The date belongs to the signed offer. Running a batch or logging out
+    // must not postpone any stage or require a second confirmation.
+    internal WorldState ReviewPlayerStates(WorldState world)
+    {
+        foreach (var state in world.PlayerStates!.States)
+        {
+            if (state.Status == "Founded" && world.Date.Day == 2 && state.Diplomacy?.Reviewed < world.Date)
+            {
+                var current = For(world);
+                world = current.SettleCompensation(world, state);
+                world = current.ReviewRelations(world, world.PlayerStates!.Find(state.Id)!);
+            }
+            if (state.Status != "Preparing") continue;
+            if (world.Date >= state.Effective)
+            {
+                world = For(world).Proclaim(world, state);
+                continue;
+            }
+            if (state.Milestone != 0 ||
+                2 * (world.Date.DayNumber - state.Confirmed.DayNumber) < state.Effective.DayNumber - state.Confirmed.DayNumber)
+                continue;
+            var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
+            var issue = state.Terms.Relocate ? "Úřady připravily přesun sídla původní vlády." :
+                state.Terms.Isolated ? "Dodavatelé žádají záruky pro přeshraniční zásobování." :
+                state.Terms.Port is "landing" or "ocean" ? "Přístavní správa zahájila jednání o celním odbavení." :
+                "Místní samospráva převzala soupis veřejného majetku.";
+            var crisis = new WorldEvent(state.Id + "/crisis", "state_negotiations", world.Date, state.Parent, state.Region,
+                state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue}", state.PreviousEvent);
+            world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1 }, crisis);
+        }
+        return world;
+    }
+
+    private static WorldState RecordState(WorldState world, PlayerState before, PlayerState after, WorldEvent notice) =>
+        world with
+        {
+            PlayerStates = new(world.PlayerStates!.States.Replace(before, after)),
+            Events = world.Events.Add(notice)
+        };
+
+    private WorldState Proclaim(WorldState world, PlayerState state)
+    {
+        var date = world.Date;
+        var id = state.Id + "/founding";
+        WorldState Cancel(string reason) => RecordState(world, state,
+            state with { Status = "Cancelled", Cancellation = reason, PreviousEvent = id },
+            new(id, "state_cancelled", date, state.Parent, state.Region, state.Name + " · Rozdělení se neuskutečnilo",
+                reason, state.PreviousEvent));
+
+        var constitution = world.Constitution ?? new([], [], []);
+        var order = constitution.Order ?? TerritorialOrder.Empty;
+        if (!_countryIndex.TryGetValue(state.Parent, out var pi) || !_regionIndex.TryGetValue(state.Region, out var ri) ||
+            _regionCountries[ri] != pi || _scenario.Countries[pi].Regions.Length < 2 || order.Status(state.Parent)?.Lost == true ||
+            _countryIndex.ContainsKey(state.Id) || world.Security?.Administration?.FirstOrDefault(a => a.RegionId == state.Region)
+                ?.Sovereign is { } sovereign && sovereign != state.Parent)
+            return Cancel("Území už nelze právně oddělit od původní země.");
+        var parent = world.Countries[pi];
+        if (world.Security == null || _security == null || parent.Institutions is not { HasState: true } ||
+            parent.Development?.Observation is not { Population: > 1 } census || state.SignedRules == null)
+            return Cancel("Chybí úřad nebo účetní uzávěrka potřebná k předání správy.");
+        var people = _regions[ri].Population +
+            DisplacementLedger.PresenceChanges(world.Security, world.Migration).GetValueOrDefault(state.Region);
+        if (people <= 0 || people >= census.Population)
+            return Cancel("Alespoň jedné správě by nezůstali žádní obyvatelé.");
+
+        var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
+        var movement = order.Movements.FirstOrDefault(m => m.Region == state.Region && m.Parent == state.Parent);
+        var separation = Settlement(world, new(state.Id, state.Name, state.Flag.Symbol, state.Parent, [state.Region], date), movement);
+        var terms = separation.Terms!;
+        if (route.Consensual && terms.TransitPartner == null && NeighboursOf(state.Region).Contains(state.Parent))
+            separation = separation with { Terms = terms with { TransitPartner = state.Parent } };
+        else if (!route.Consensual && terms.TransitPartner == state.Parent)
+            separation = separation with { Terms = terms with { TransitPartner = null } };
+        var status = new PoliticalStatus(state.Id, state.Name, separation.Flag, "Independent", date,
+            route.Consensual ? null : parent.Id, route.Id == "guarantee" ? state.Terms.Partner : null,
+            route.Consensual ? [parent.Id] : [], Predecessor: parent.Id);
+        var mandates = route.Id == "vote"
+            ? ImmutableArray.Create(new Mandate(state.Region, state.Terms.Support, state.Terms.Turnout, true))
+            : [];
+        var result = PartitionState(world, separation, mandates, movement, state.Terms.Volunteers, out var volunteers);
+        var child = result.Countries[^1];
+        var firstPayment = Math.Min(state.Terms.Compensation * .2,
+            Math.Max(0, child.Budget?.Cash - child.Budget?.StabilizationFund ?? 0));
+        var old = result.Countries[pi];
+        if (firstPayment > 0)
+        {
+            child = TransferCash(child, -firstPayment);
+            old = TransferCash(old, firstPayment);
+        }
+        child = EnactCharter(child, state, date);
+        var security = result.Security!;
+        var forces = security.Defense.FirstOrDefault(d => d.CountryId == child.Id);
+        if (forces != null)
+        {
+            var service = state.Charter.Service switch
+            {
+                "compulsory" => "Conscription",
+                "mixed" => "Mixed",
+                _ => "Volunteer"
+            };
+            security = security with { Defense = security.Defense.Replace(forces, forces with { ServiceSystem = service }) };
+        }
+        var seat = state.Terms.Relocate ? _scenario.Countries[pi].Regions.Where(r => r.Id != state.Region)
+            .OrderByDescending(r => _scenario.CapitalRegions?.Contains(r.Id) == true)
+            .ThenByDescending(r => r.Population).First().Id : null;
+        var ledger = new PartitionReport(date, _scenario.Countries[pi].CurrencyId, (double)people / census.Population,
+            people, world.Regions[ri].NominalOutput, child.Debt, child.Budget?.Cash ?? 0, child.Budget?.StabilizationFund ?? 0,
+            child.InheritedReservesUsd ?? 0, child.Budget?.ForeignFundUsd ?? 0, child.Budget?.PaymentArrears ?? 0,
+            child.Banking?.Balance.Deposits ?? 0, child.Banking?.Balance.Loans ?? 0, forces?.ActivePersonnel ?? 0,
+            volunteers, security.Stations?.Sites.Count(s => s.Country == child.Id) ?? 0, world.Regions[ri].FoodStock,
+            world.Regions[ri].EnergyStock, terms.GridCapacity, separation.Terms!.TransitPartner, seat,
+            firstPayment, state.Terms.Compensation - firstPayment);
+        var settled = state with { Status = "Founded", Partition = ledger, Milestone = 2, PreviousEvent = id };
+        var notice = new WorldEvent(id, "state_founded", date, child.Id, state.Region, state.Name + " · Vyhlášení nezávislosti",
+            route.Proclamation, state.PreviousEvent, PartnerCountryId: parent.Id);
+        var ballots = order.Ballots;
+        if (ballots?.FirstOrDefault(b => b.Region == state.Region && b.Active) is { } ballot)
+            ballots = ballots.Value.Replace(ballot, ballot with { Stage = "Enacted", Changed = date });
+        result = RecordState(result, state, settled, notice) with
+        {
+            Security = security,
+            Countries = result.Countries.SetItem(pi, old).SetItem(result.Countries.Length - 1, child),
+            Constitution = constitution with
+            {
+                States = constitution.States.Add(separation),
+                Order = order with
+                {
+                    Governments = order.Governments.Add(status),
+                    Movements = [.. order.Movements.Where(m => m.Region != state.Region)],
+                    Ballots = ballots
+                }
+            }
+        };
+        var successor = For(result);
+        var notices = result.Events.ToBuilder();
+        var stations = successor._security!.RecountStations(security, date);
+        var guarded = successor._security.ReviewStorageControl(stations, date, notices, result.Constitution.States);
+        return successor.FirstRelations(result with { Security = guarded, Events = notices.ToImmutable() }, settled);
+    }
+
+    private IEnumerable<string> NeighboursOf(string region)
+    {
+        foreach (var link in _scenario.Security?.FormationNetwork?.Links ?? [])
+        {
+            if (link.SeaCrossing || link.FleetOnly || link.BorderKm is not > 0) continue;
+            var other = link.From == region ? link.To : link.To == region ? link.From : null;
+            if (other != null && _regionIndex.TryGetValue(other, out var ri))
+                yield return _scenario.Countries[_regionCountries[ri]].Id;
+        }
+    }
+
+    private WorldState SettleCompensation(WorldState world, PlayerState state)
+    {
+        if (state.Partition is not { Outstanding: > 0 } ledger || ledger.Outstanding <= state.Paid ||
+            world.Constitution?.Order?.Status(state.Id)?.Lost == true) return world;
+        var index = _countryIndex[state.Id];
+        var seller = _countryIndex[state.Parent];
+        var child = world.Countries[index];
+        var parent = world.Countries[seller];
+        if (child.Budget is not { } budget || parent.Budget == null) return world;
+
+        // Twenty-four equal instalments in the predecessor's currency. A
+        // missed payment stays due, including after a monetary transition.
+        var months = (world.Date.Year - ledger.On.Year) * 12 + world.Date.Month - ledger.On.Month;
+        var due = ledger.Outstanding * Math.Clamp(months / 24d, 0, 1) - state.Paid;
+        if (due <= 0) return world;
+        var issuer = world.Currencies.First(c => c.Id == ledger.Currency).UnitsPerDollar;
+        var rate = world.Currencies[_countryCurrencies[index]].UnitsPerDollar / issuer;
+        var paid = Math.Min(due, Math.Max(0, budget.Cash - budget.StabilizationFund) / rate);
+        var late = paid + .000001 < due ? state.Late + 1 : 0;
+        var updated = state with { Paid = state.Paid + paid, Late = late };
+        if (paid > 0)
+            world = world with
+            {
+                Countries = world.Countries.SetItem(index, TransferCash(child, -paid * rate))
+                    .SetItem(seller, TransferCash(parent, paid * world.Currencies[_countryCurrencies[seller]].UnitsPerDollar / issuer))
+            };
+        if (late == 1 || late == 0 && state.Late > 0 || state.Paid < ledger.Outstanding && updated.Paid >= ledger.Outstanding)
+            world = world with
+            {
+                Events = world.Events.Add(new($"{state.Id}/compensation/{world.Date:yyyyMMdd}", "state_compensation",
+                    world.Date, state.Id, state.Region, late > 0 ? "Prodlení s náhradou" : "Vypořádání závazků",
+                    late > 0 ? "Volná hotovost nestačila na splátku." : "Splatné závazky byly uhrazeny.",
+                    state.PreviousEvent, PartnerCountryId: parent.Id))
+            };
+        return ReplaceState(world, updated);
+    }
+
+    private static CountryState TransferCash(CountryState country, double amount) => country with
+    {
+        Budget = country.Budget! with { Cash = country.Budget.Cash + amount },
+        PublicAccounts = country.PublicAccounts is not { } publicAccounts ? null : publicAccounts with
+        {
+            BeforeTransfer = publicAccounts.BeforeTransfer ?? TreasuryOpening.Read(country)
+        }
+    };
+}

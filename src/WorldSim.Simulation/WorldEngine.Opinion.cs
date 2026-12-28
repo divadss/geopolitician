@@ -118,8 +118,11 @@ public sealed partial class WorldEngine
         return world with { Security = world.Security! with { OpinionCrises = open.IsEmpty ? null : open } };
     }
 
-    internal WorldState Declare(WorldState world, string a, string b, string? cause, DeploymentConsent? consent = null)
+    internal WorldState Declare(WorldState world, string a, string b, string? cause, DeploymentConsent? consent = null,
+        string? mandate = null)
     {
+        if (For(world) is { } current && current != this)
+            return current.Declare(world, a, b, cause, consent, mandate);
         var state = world.Security!;
         if (a == b || world.Countries.Any(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState == false) ||
             world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true) return world;
@@ -132,7 +135,7 @@ public sealed partial class WorldEngine
             // A declaration is possible without a shared frontier. Never invent
             // territorial contact when the scenario has no front for this pair.
             var input = new DisputeDefinition("opinion-" + key, "Diplomatic rupture", a, b,
-                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, [], Modeled: true);
+                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, BorderFronts(world, a, b), Modeled: true);
             dispute = new(input.Id, input.Name, a, b, input.ObjectiveA, input.ObjectiveB,
                 input.AttitudeA, input.AttitudeB, null, null, null, "", []);
             state = state with
@@ -140,6 +143,9 @@ public sealed partial class WorldEngine
                 Disputes = state.Disputes.Add(dispute),
                 AdditionalDisputes = (state.AdditionalDisputes ?? []).Add(input)
             };
+            // Declaration needs the refreshed index for the new pair immediately.
+            world = world with { Security = state };
+            return For(world).Declare(world, a, b, cause, consent, mandate);
         }
         var previous = dispute.EarlierWars ?? [];
         if (dispute.WarSince is { } start && dispute.PeaceOn is { } end)
@@ -147,7 +153,7 @@ public sealed partial class WorldEngine
                 dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
         var opened = _security!.Declaration(dispute.Id, world.Date, episode, a);
-        var reason = $"{a} → {b} · −100";
+        var reason = $"{a} → {b} · {mandate ?? "−100"}";
         var war = dispute with
         {
             Initiator = a,
@@ -190,6 +196,31 @@ public sealed partial class WorldEngine
                 state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date), world.Date, events),
             Events = events.ToImmutable()
         };
+    }
+
+    private ImmutableArray<FrontDefinition> BorderFronts(WorldState world, string a, string b)
+    {
+        if (_scenario.Security?.FormationNetwork is not { } network) return [];
+        var changed = world.Security?.Administration?.ToDictionary(t => t.RegionId, t => t.Administrator);
+        string? Owner(string region) => changed?.GetValueOrDefault(region) ??
+            (_regionIndex.TryGetValue(region, out var i) ? _scenario.Countries[_regionCountries[i]].Id : null);
+        var candidates = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var link in network.Links)
+        {
+            if (link.SeaCrossing || link.FleetOnly || link.BorderKm is not > 0) continue;
+            var from = Owner(link.From);
+            if (from != a && from != b) continue;
+            var to = Owner(link.To);
+            if (to != (from == a ? b : a)) continue;
+            foreach (var region in new[] { link.From, link.To })
+                candidates[region] = Math.Max(candidates.GetValueOrDefault(region), link.BorderKm.Value);
+        }
+        // Keep both directions for a later counteroffensive. Islands can
+        // only open a ground battle through the existing landing mechanics.
+        return [.. candidates.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal)
+            .GroupBy(c => Owner(c.Key)).SelectMany(g => g.Take(3)).Select(c =>
+                new FrontDefinition(c.Key, .14, .14, OpeningIntensity: BattleIntensity.Low,
+                    IncludesNavalEquipment: network.Ports?.Contains(c.Key) == true))];
     }
 
     public InterventionPlan Intervene(WorldState world, InterventionOrder order, InterventionPolicy policy)

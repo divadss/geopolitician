@@ -87,6 +87,13 @@ internal static class CivilRelations
             var contact = Math.Clamp((before?.Contact ?? (recognized ? .85 : seed?.InitialContact ?? .06)) +
                 (war ? -.35 : .012 * mutual + .005 * mediation + (peace ? .004 : 0)), 0, 1);
             if (calm >= 24 && mutual > .3 && contact > .55) recognized = true;
+            if (world.PlayerStates != null && world.Constitution?.Order is { } governments)
+            {
+                if (world.PlayerStates.Protected(id) && governments.Status(id) is { } foreign)
+                    recognized = foreign.Recognition.Contains(c.Id);
+                else if (world.PlayerStates.Protected(c.Id) && governments.Status(c.Id) is { } domestic)
+                    recognized = domestic.Recognition.Contains(id);
+            }
             var signed = !peace && !war && recognized && (active[id].Any(d => d.PeaceOn != null) && calm >= 6 ||
                 dispute > .1 && calm > 36 && contact > .75 && mutual > .18);
             peace = !breach && (peace || signed);

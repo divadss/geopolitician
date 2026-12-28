@@ -59,6 +59,7 @@ public sealed partial class WorldEngine
         {
             if (proposal.Id == "BOU") continue; // consultative ballot under the peace agreement
             var plan = proposal;
+            if (world.PlayerStates is { } ledger && plan.Members.Any(ledger.Reserved)) continue;
             var prior = processes.GetValueOrDefault(plan.Id);
             if (prior?.Stage is "Reunified" or "Independent" || prior?.Updated >= date || prior?.Stage == "Rejected" && year - prior.Updated.Year < 5) continue;
             var active = federations.FirstOrDefault(f => f.Id == plan.Id);

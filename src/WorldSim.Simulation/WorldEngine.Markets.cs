@@ -644,7 +644,9 @@ public sealed partial class WorldEngine
                 report = report with { DisplayUnit = unit };
             if (crisis is not null) report = report with { Crisis = crisis };
             if (livelihoods is not null) report = report with { Livelihoods = livelihoods };
-            var openingDebt = old is null ? 0 : old.Treasury.ShortBonds + old.Treasury.MediumBonds + old.Treasury.LongBonds;
+            var inherited = old == null && country.InheritedReservesUsd.HasValue ? country.Maturities : null;
+            var openingDebt = old != null ? old.Treasury.ShortBonds + old.Treasury.MediumBonds + old.Treasury.LongBonds :
+                inherited == null ? 0 : inherited.ShortTerm.Sum() + inherited.MediumTerm.Sum() + inherited.LongTerm.Sum();
             var retainedDebt = openingDebt <= 0 ? 0 : Math.Max(0, openingDebt - (country.Budget?.PrincipalRepaid ?? 0)
                 - (country.Budget?.DebtRelief ?? 0) + (country.ForeignPrincipal?.Revaluation ?? 0)) / openingDebt;
             countries[index] = country with
@@ -652,7 +654,7 @@ public sealed partial class WorldEngine
                 GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
                     - (old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
-                    ? BondMaturities.Close(BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
+                    ? BondMaturities.Close(inherited ?? BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with

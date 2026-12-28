@@ -8,6 +8,10 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
 {
     public double Due => ShortTerm[0] + MediumTerm[0] + LongTerm[0];
 
+    // A transfer does not renew, refinance or move any payment date.
+    public BondMaturities Portion(double fraction) => new([.. ShortTerm.Select(x => x * fraction)],
+        [.. MediumTerm.Select(x => x * fraction)], [.. LongTerm.Select(x => x * fraction)]);
+
     // External adjustments and older saves may leave the ledger out of sync with the treasury.
     public static BondMaturities? Reconcile(BondMaturities? ledger, TreasuryReport? report)
     {

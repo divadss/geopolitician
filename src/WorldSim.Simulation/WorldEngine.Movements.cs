@@ -53,6 +53,11 @@ public sealed partial class WorldEngine
         foreach (var country in _scenario.Countries)
         {
             var id = country.Id;
+            if (world.PlayerStates?.Reserved(id) == true)
+            {
+                movements.AddRange(order.Movements.Where(m => m.Parent == id));
+                continue;
+            }
             var c = world.Countries[_countryIndex[id]];
             if (country.Regions.Length < 2 || c.Politics is not { } politics || c.Development == null ||
                 c.Institutions?.HasState != true || order.Status(id)?.Lost == true)

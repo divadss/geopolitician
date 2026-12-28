@@ -31,7 +31,11 @@ public sealed partial class WorldEngine
     // Effective after the monthly close. Historical flows stay with the government
     // that reported them. Only opening stocks are divided between the two successors.
     private WorldState Separate(WorldState world, Independence state,
-        ImmutableArray<Mandate> ballots = default, RegionalMovement? movement = null)
+        ImmutableArray<Mandate> ballots = default, RegionalMovement? movement = null) =>
+        PartitionState(world, state, ballots, movement, null, out _);
+
+    private WorldState PartitionState(WorldState world, Independence state, ImmutableArray<Mandate> ballots,
+        RegionalMovement? movement, int? volunteers, out int joined)
     {
         var index = _countryIndex[state.Parent];
         var parent = world.Countries[index];
@@ -197,9 +201,11 @@ public sealed partial class WorldEngine
             Months = child ? [] : s.Months,
             Issues = [.. s.Issues.Where(i => ids.Contains(i.RegionId) == child)]
         };
+        var bonds = BondMaturities.Reconcile(parent.Maturities, parent.EconomyReport?.Treasury);
         var remaining = parent with
         {
             Debt = parent.Debt - debt,
+            Maturities = bonds?.Portion(1 - share),
             ForeignPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
             Budget = Budget(false),
             PublicAccounts = Accounts(false),
@@ -233,7 +239,7 @@ public sealed partial class WorldEngine
                 }
             } : null
         };
-        var joined = 0;
+        joined = 0;
         var security = world.Security;
         if (security != null && _scenario.Security is { } rules)
         {
@@ -245,7 +251,7 @@ public sealed partial class WorldEngine
                 if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
             }
             security = MilitarySuccession.Divide(security, rules, definition, state, share,
-                movement?.Defectors ?? 0, out joined);
+                volunteers ?? movement?.Defectors ?? 0, out joined, localOnly: volunteers.HasValue);
         }
         var personnel = security?.Defense.FirstOrDefault(d => d.CountryId == state.Id)?.ActivePersonnel ?? 0;
         var satisfaction = regions.Sum(r => r.Satisfaction * Math.Max(0, _regions[_regionIndex[r.Id]].Population +
@@ -274,6 +280,7 @@ public sealed partial class WorldEngine
             },
             InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share))
         {
+            Maturities = bonds?.Portion(share),
             PublicAccounts = Accounts(true)
         };
         var technology = world.Technology;

@@ -1,0 +1,168 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private static WorldState ReplaceState(WorldState world, PlayerState state)
+    {
+        var ledger = world.PlayerStates!;
+        var old = ledger.Find(state.Id)!;
+        return ReferenceEquals(old, state) ? world : world with { PlayerStates = new(ledger.States.Replace(old, state)) };
+    }
+
+    private WorldState FirstRelations(WorldState world, PlayerState state)
+    {
+        var office = new SovereigntyRelations(world.Date, "claim", [], []);
+        var parent = world.Countries[_countryIndex[state.Parent]];
+        var security = world.Security!;
+        var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
+        var pacts = security.DefensePacts ?? [];
+        var sponsor = state.Terms.Partner;
+        if (sponsor != null && world.Countries.Any(c => c.Id == sponsor && c.Institutions?.HasState == true) &&
+            world.Constitution!.Order!.Status(sponsor)?.Lost != true)
+        {
+            if (state.Route == "guarantee")
+            {
+                pacts = pacts.Add(new("guarantee-" + state.Id, state.Name + " · Security guarantee", world.Date,
+                    false, [state.Id, sponsor], 65, [])
+                {
+                    Providers = [sponsor],
+                    Recipients = [state.Id],
+                    Regions = [state.Region]
+                });
+                office = office with { Treaties = [new("guarantee", sponsor, world.Date)] };
+            }
+            if (state.Route == "mediation")
+                office = office with { Treaties = [new("observers", sponsor, world.Date, LimitDate(world.Date, 365))] };
+        }
+        if (state.Partition!.Transit is { } corridor)
+            office = office with { Treaties = office.Treaties.Add(new("transit", corridor, world.Date)) };
+        var army = security.Defense.FirstOrDefault(d => d.CountryId == parent.Id);
+        var loyal = army?.ActivePersonnel ?? 0;
+        var scenario = _scenario.Countries[_countryIndex[parent.Id]];
+        var loss = state.Partition.Output / Math.Max(1, state.Partition.Output +
+            (parent.Development?.Observation.NominalOutputUsd ?? 0) * world.Currencies[_countryCurrencies[_countryIndex[parent.Id]]].UnitsPerDollar);
+        var resistance = loyal / Math.Max(1d, loyal + state.Partition.Army);
+        var consent = DeploymentAuthorization.Decide(parent, scenario.Charter, world.Date, DeploymentMission.Expedition, crisis: true);
+        var reaches = NeighboursOf(state.Region).Contains(parent.Id) ||
+            _scenario.Security?.FormationNetwork?.Ports?.Contains(state.Region) == true &&
+            army?.Composition?.Services.Any(s => s.Plan.Branch == MilitaryBranch.Navy && s.Plan.Personnel > 0) == true;
+        var supported = office.Treaties.Any(t => t.Kind == "guarantee");
+        var risk = state.Terms.Risk switch { 0 => .01, 1 => .075, 2 => .20, 3 => .46, _ => .78 };
+        risk = Math.Clamp(risk + .16 * (resistance - .5) + .25 * loss + (state.Terms.Relocate ? .06 : 0) -
+            (supported ? .26 : 0) - .18 * (parent.Institutions!.Practice.Axes.CivilianControl / 100) -
+            .10 * Math.Min(2, security.Disputes.Count(d => d.Involves(parent.Id) && d.WarSince != null && d.PeaceOn == null)), .01, .94);
+        var draw = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "response/" + state.Route, state.Region);
+        var canFight = reaches && loyal > 0 && army!.Readiness > 10 && consent?.Permitted != false;
+        var response = route.Consensual ? "agreement" :
+            canFight && draw < risk ? "intervention" :
+            draw < risk + .15 ? "blockade" :
+            draw < risk + .42 ? "pressure" : "claim";
+        var affinity = response switch
+        {
+            "agreement" => 36,
+            "intervention" => -87,
+            "blockade" => -64,
+            "pressure" => -39,
+            _ => -18
+        };
+        var relations = (security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty)
+            .SetItem(BilateralDiplomacy.Key(state.Id, parent.Id), new(affinity, affinity));
+        if (sponsor != null && supported)
+            relations = relations.SetItem(BilateralDiplomacy.Key(state.Id, sponsor), new(52, 52));
+        office = office with { Response = response };
+        var explanation = response switch
+        {
+            "agreement" => "Původní vláda uznala hranici a přijala pravidla vypořádání.",
+            "intervention" => "Vláda získala souhlas k nasazení sil kvůli územnímu sporu.",
+            "blockade" => "Úřady omezily přeshraniční obchod. Civilní potraviny a léky mají výjimku.",
+            "pressure" => "Vláda žádá své partnery, aby s uznáním vyčkali na dohodu.",
+            _ => "Vláda vznesla územní nárok a ponechala otevřené jednání."
+        };
+        var notice = new WorldEvent(state.Id + "/response", "independence_response", world.Date, parent.Id, state.Region,
+            "Reakce na osamostatnění", explanation, state.PreviousEvent, PartnerCountryId: state.Id);
+        world = RecordState(world, state, state with { Diplomacy = office }, notice) with
+        {
+            Security = security with { DefensePacts = pacts, DiplomaticRelations = relations }
+        };
+        if (response == "intervention")
+            world = Declare(world, parent.Id, state.Id, notice.Id, consent, "Územní nárok");
+        return For(world).ReviewRelations(world, world.PlayerStates!.Find(state.Id)!);
+    }
+
+    private static DateOnly LimitDate(DateOnly date, int days) =>
+        date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
+
+    private WorldState ReviewRelations(WorldState world, PlayerState state)
+    {
+        var order = world.Constitution!.Order!;
+        var status = order.Status(state.Id)!;
+        if (status.Lost) return world;
+        var office = state.Diplomacy!;
+        var home = world.Countries[_countryIndex[state.Id]];
+        var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
+        var prior = status.Recognition.ToHashSet(StringComparer.Ordinal);
+        var neighbors = NeighboursOf(state.Region).ToHashSet(StringComparer.Ordinal);
+        var wars = world.Security!.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null && d.Involves(state.Id)).ToArray();
+        var opponents = world.Countries.Where(c => wars.Any(d => d.Opposes(state.Id, c.Id)))
+            .Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var authority = world.Security!.Administration?.FirstOrDefault(a => a.RegionId == state.Region);
+        var control = (authority == null || authority.Administrator == state.Id) &&
+            world.Security.Occupations?.Any(a => a.RegionId == state.Region) != true;
+        var mandate = state.Route == "vote" ? .75 * state.Terms.Support + .25 * state.Terms.Turnout :
+            route.Consensual ? 92 : state.Route is "coup" or "uprising" ? 22 : 40;
+        var accepted = ImmutableArray.CreateBuilder<string>();
+        var positions = ImmutableArray.CreateBuilder<ForeignPosition>();
+        var claimant = status.Claimant;
+        var allies = world.Security.DefensePacts?.Where(p => p.DissolvedOn == null && p.Members.Contains(state.Parent))
+            .SelectMany(p => p.Members).ToHashSet(StringComparer.Ordinal);
+        var age = Math.Max(0, world.Date.DayNumber - state.Effective.DayNumber);
+        foreach (var other in world.Countries)
+        {
+            var id = other.Id;
+            if (id == state.Id || other.Institutions?.HasState != true || order.Status(id)?.Lost == true) continue;
+            var atWar = opponents.Contains(id);
+            var opinion = AccessModel.Affinity(_scenario, world, id, state.Id);
+            var ties = AccessModel.Affinity(_scenario, world, id, state.Parent);
+            var commerce = CivilRelations.Link(other, state.Id);
+            var sanctions = office.Active("sanctions", id, world.Date);
+            var embassy = office.Active("embassy", id, world.Date);
+            var guarantor = office.Active("guarantee", id, world.Date);
+            var trade = (commerce?.DeliveryMonths ?? 0) > 0;
+            var pressure = claimant != null && (allies?.Contains(id) == true || ties > 40);
+            var consent = mandate * .52 + .23 * home.GovernmentSupport + .10 * (home.Politics?.Power.Stability ?? 50) +
+                (control ? 12 : -24) + (prior.Contains(id) ? 7 : 0) + (trade ? 6 : 0) + .22 * opinion +
+                (embassy ? 9 : 0) + Math.Min(10, age / 160d) + (status.UnitedNations ? 8 : 0) -
+                (pressure ? office.Response == "pressure" ? 20 : 10 : 0) - (sanctions ? 24 : 0);
+            var threshold = 26 + 56 * RandomEventCalendar.Sample(_scenario.EventSeed, state.Effective, "recognition/" + state.Region, id);
+            var recognizes = !atWar && (id == state.Parent ? claimant == null : guarantor || consent >= threshold);
+            if (recognizes) accepted.Add(id);
+            var basis = atWar ? "war" : id == claimant ? "claim" :
+                guarantor ? "guarantee" : pressure && !recognizes ? "pressure" : !control ? "control" :
+                sanctions ? "sanctions" : embassy ? "embassy" : recognizes && route.Consensual ? "agreement" :
+                recognizes && trade ? "commerce" : recognizes && state.Route == "vote" ? "mandate" :
+                recognizes ? "stability" : "legitimacy";
+            var dialogue = !atWar && opinion > -55 && !sanctions;
+            var credit = dialogue && recognizes && (home.Budget?.PaymentArrears ?? 0) <= 0 &&
+                other.Budget is { Cash: > 0 } && (opinion >= 0 || trade);
+            positions.Add(new(id, basis, recognizes, dialogue && neighbors.Contains(id),
+                dialogue && recognizes, dialogue && (trade || recognizes || neighbors.Contains(id)), credit));
+        }
+        var recognition = accepted.ToImmutable();
+        var revised = status with
+        {
+            Recognition = recognition,
+            Status = status.UnitedNations || recognition.Length * 3 >= 2 * positions.Count ? "Independent" :
+                recognition.IsEmpty ? "Unrecognized" : "Partial recognition"
+        };
+        return ReplaceState(world, state with
+        {
+            Diplomacy = office with { Reviewed = world.Date, Positions = positions.ToImmutable() }
+        }) with
+        {
+            Constitution = world.Constitution with { Order = order with { Governments = order.Governments.Replace(status, revised) } }
+        };
+    }
+}

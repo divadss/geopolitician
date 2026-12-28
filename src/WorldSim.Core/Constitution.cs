@@ -150,6 +150,12 @@ public static class ConstitutionalMap
         }
         return scenario with
         {
+            // A departing capital becomes the seat of its successor. Preserve
+            // any other existing seat before selecting a replacement region.
+            CapitalRegions = scenario.CapitalRegions is { } seats && !remaining.Regions.Any(r => seats.Contains(r.Id))
+                && selected.Overlaps(seats) ? [.. seats, remaining.Regions.MaxBy(r => r.Population)!.Id]
+                : scenario.CapitalRegions is { } capitals && !selected.Overlaps(capitals)
+                    ? [.. capitals, regions.MaxBy(r => r.Population)!.Id] : scenario.CapitalRegions,
             Countries = countries.Replace(parent, remaining).Add(child),
             Pensions = pensions,
             Banking = banking,

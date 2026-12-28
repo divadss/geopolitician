@@ -104,17 +104,23 @@ internal static class EconomicFinance
         var stress = country.EconomyReport?.Funding?.Stress ?? 0;
         var marketLimit = Math.Max(0, (b?.BorrowingLimit ?? 0) - line);
         var access = Math.Clamp(marketLimit / Math.Max(.001, openingOutput * SovereignCredit.NormalAccess), 0, 1);
-        var previousDebt = prior is null ? 0 : prior.ShortBonds + prior.MediumBonds + prior.LongBonds;
+        // A successor's first close has an inherited payment schedule but
+        // no previous national flow report. Retain the original due dates.
+        var inherited = prior == null && country.InheritedReservesUsd.HasValue ? country.Maturities : null;
+        var shortOpening = prior?.ShortBonds ?? inherited?.ShortTerm.Sum() ?? 0;
+        var mediumOpening = prior?.MediumBonds ?? inherited?.MediumTerm.Sum() ?? 0;
+        var longOpening = prior?.LongBonds ?? inherited?.LongTerm.Sum() ?? 0;
+        var previousDebt = shortOpening + mediumOpening + longOpening;
         var retired = Math.Min(previousDebt, b?.PrincipalRepaid ?? 0);
         var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired - (b?.DebtRelief ?? 0) +
             (country.ForeignPrincipal?.Revaluation ?? 0)) / previousDebt : 0;
-        var maturities = BondMaturities.Reconcile(country.Maturities, prior);
+        var maturities = inherited ?? BondMaturities.Reconcile(country.Maturities, prior);
         var shortDue = (maturities?.ShortTerm[0] ?? (prior?.ShortBonds ?? 0) / 12) * retained;
         var mediumDue = (maturities?.MediumTerm[0] ?? (prior?.MediumBonds ?? 0) / 60) * retained;
         var longDue = (maturities?.LongTerm[0] ?? (prior?.LongBonds ?? 0) / 180) * retained;
         // Foreign holders and a small share of domestic creditors may refuse renewal.
         // Official stabilization loans are outside this market.
-        var foreignShare = previousDebt > 0 ? (prior!.ForeignHeld - prior.FundBalance) / previousDebt : 0;
+        var foreignShare = previousDebt > 0 && prior != null ? (prior.ForeignHeld - prior.FundBalance) / previousDebt : 0;
         var exposed = shortDue * stress * (1 - access) * Math.Clamp(.12 + foreignShare, 0, 1);
         var liquid = (b?.Cash ?? 0) + Math.Max(0, (b?.BorrowingLimit ?? 0) - (b?.NewBorrowing ?? 0));
         // The retired principal is already excluded from shortDue.
@@ -162,9 +168,9 @@ internal static class EconomicFinance
             : Math.Min(debt, Math.Max(0, (prior?.FundBalance ?? 0) - (b?.PrincipalRepaid ?? 0)) + draw);
         var eligible = country.Assembly?.Caretaker != true && country.Institutions?.HasState != false;
         var program = !member ? 0 : eligible && months == 3 && prior?.ProgramMonths is not > 0 ? 12 : Math.Max(0, (prior?.ProgramMonths ?? 0) - 1);
-        var shortTerm = (prior?.ShortBonds ?? 0) * retained;
-        var medium = (prior?.MediumBonds ?? 0) * retained;
-        var longTerm = (prior?.LongBonds ?? 0) * retained;
+        var shortTerm = shortOpening * retained;
+        var medium = mediumOpening * retained;
+        var longTerm = longOpening * retained;
         var refinancing = shortDue + mediumDue + longDue - forced;
         var issued = Math.Max(0, debt - shortTerm - medium - longTerm + refinancing);
         shortTerm = shortTerm - shortDue + issued * Math.Clamp(.15 + score * .14, .15, .55);

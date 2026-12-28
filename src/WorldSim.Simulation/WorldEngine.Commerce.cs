@@ -362,6 +362,11 @@ public sealed partial class WorldEngine
         var status = world.Countries.Select(c => world.Constitution?.Order?.Status(c.Id)).ToArray();
         var corridors = world.Constitution?.States.Where(s => s.Terms?.TransitPartner != null)
             .ToDictionary(s => s.Id, s => s.Terms!.TransitPartner);
+        var barriers = world.PlayerStates?.States.Where(p => p.Status == "Founded" && p.Diplomacy != null)
+            .SelectMany(p => p.Diplomacy!.Treaties.Where(t => t.Kind == "embargo" && t.Ended == null &&
+                (t.Expires == null || t.Expires > world.Date)).Select(t => BilateralDiplomacy.Key(t.Partner, p.Id))
+                .Concat(p.Diplomacy.Response == "blockade" ? [BilateralDiplomacy.Key(p.Parent, p.Id)] : []))
+            .ToHashSet(StringComparer.Ordinal);
         var sellers = new double[count];
         var buyers = new double[count];
         var fill = Math.Min(1, total / Math.Max(.001, demand.Sum()));
@@ -376,6 +381,7 @@ public sealed partial class WorldEngine
             {
                 if (i == j || supply[j] <= 0) continue;
                 var seller = world.Countries[j];
+                if (barriers?.Contains(geography.Keys[i, j]) == true) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
                     ? 1 + geography.Elasticity[j] * exports.Exposure * geography.Demand[i] * exports.CommodityCycle : 1;

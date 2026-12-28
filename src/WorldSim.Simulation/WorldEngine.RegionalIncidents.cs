@@ -43,7 +43,7 @@ public sealed partial class WorldEngine
             var baseline = BilateralDiplomacy.Opening(_scenario.Security, a, b);
             var score = BilateralDiplomacy.Score(a, b, baseline, null, security.DiplomaticRelations);
             var input = new DisputeDefinition("incident-" + key, "Regional relations", a, b,
-                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, [], Modeled: true);
+                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, BorderFronts(world, a, b), Modeled: true);
             var dispute = new DisputeState(input.Id, input.Name, a, b, input.ObjectiveA, input.ObjectiveB,
                 score.FromFirst, score.FromSecond, null, null, null, incident.Cause, []);
             security = security with

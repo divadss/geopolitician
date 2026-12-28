@@ -19,7 +19,7 @@ public sealed partial class WorldEngine
         var events = world.Events.ToBuilder();
         foreach (var (index, original) in order.Ballots.Value.Index())
         {
-            if (!original.Active || original.Changed >= world.Date) continue;
+            if (!original.Active || original.Changed >= world.Date || world.PlayerStates?.Holds(original.Region) == true) continue;
             var movement = movements.GetValueOrDefault(original.Region);
             var revised = ReviewBallot(world, original, movement, voters, observers);
             if (revised == original) continue;

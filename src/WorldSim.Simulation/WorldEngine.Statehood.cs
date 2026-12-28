@@ -17,6 +17,8 @@ public sealed partial class WorldEngine
         var states = constitution.States.ToBuilder();
         var events = world.Events.ToBuilder();
         var busy = states.Where(s => s.Since == date).Select(s => s.Parent).ToHashSet();
+        foreach (var request in world.PlayerStates?.States ?? [])
+            if (request.Status == "Preparing") busy.Add(request.Parent);
         var blocked = (world.Security.Administration ?? []).Select(a => a.RegionId)
             .Concat((world.Security.Occupations ?? []).Select(a => a.RegionId))
             .Concat((world.Security.ContestedControl ?? []).Select(a => a.RegionId)).ToHashSet();
@@ -29,6 +31,7 @@ public sealed partial class WorldEngine
             Register(s.Id, s.Name, s.Flag, "Independent", null, s.Parent);
         foreach (var path in StatusPath.All)
         {
+            if (world.PlayerStates?.Reserved(path.Parent) == true) continue;
             if (!_countryIndex.TryGetValue(path.Parent, out var pi) || path.Split && _countryIndex.ContainsKey(path.Id)) continue;
             var prior = processes.GetValueOrDefault(path.Id);
             var parent = world.Countries[pi];
@@ -114,7 +117,7 @@ public sealed partial class WorldEngine
         for (var i = 0; i < governments.Count; i++)
         {
             var g = governments[i];
-            if (g.Lost) continue;
+            if (g.Lost || world.PlayerStates?.Protected(g.Id) == true) continue;
             if ((g.Status == "Union" || g.Predecessor == g.Id) && un.Contains(g.Id))
             {
                 governments[i] = g with { UnitedNations = true };

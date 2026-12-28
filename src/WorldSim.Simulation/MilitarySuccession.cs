@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 internal static class MilitarySuccession
 {
     internal static SecurityState Divide(SecurityState security, SecurityDefinition rules, CountryDefinition parent,
-        Independence state, double budgetShare, int defectors, out int joined)
+        Independence state, double budgetShare, int defectors, out int joined, bool localOnly = false)
     {
         joined = 0;
         var force = security.Defense.FirstOrDefault(d => d.CountryId == state.Parent);
@@ -26,13 +26,16 @@ internal static class MilitarySuccession
             bool local = ids.Contains(group.Home);
             bool ship = group.Branch == MilitaryBranch.Navy;
             int n = ship ? local ? group.Personnel : 0 : split.Part(group.Personnel, true);
-            if (!group.EquipmentPurchaseId.HasValue && group.Branch == MilitaryBranch.Land && left > 0)
+            if (!group.EquipmentPurchaseId.HasValue && group.Branch == MilitaryBranch.Land && left > 0 &&
+                (!localOnly || ids.Contains(group.RegionId) && group.Mission == null && group.Movement == null))
             {
                 int extra = Math.Min(left, group.Personnel - n);
                 n += extra;
                 left -= extra;
             }
             if (group.EquipmentPurchaseId.HasValue) n = local ? group.Personnel : 0;
+            var establishment = n == group.Personnel ? group.Establishment :
+                (int)Math.Round((double)group.Establishment * n / group.Personnel);
             if (n > 0)
             {
                 string home = local ? group.Home : baseRegion;
@@ -40,6 +43,7 @@ internal static class MilitarySuccession
                 {
                     Id = state.Id + "-" + group.Id,
                     Personnel = n,
+                    Establishment = establishment,
                     HomeRegionId = home,
                     RegionId = home,
                     Movement = null,
@@ -52,13 +56,14 @@ internal static class MilitarySuccession
             retained.Add(local ? group with
             {
                 Personnel = group.Personnel - n,
+                Establishment = group.Establishment - establishment,
                 HomeRegionId = back,
                 RegionId = back,
                 Movement = null,
                 Mission = null,
                 DetachmentOf = null
             } :
-                group with { Personnel = group.Personnel - n });
+                group with { Personnel = group.Personnel - n, Establishment = group.Establishment - establishment });
         }
         joined = defectors - left;
         DefenseState Portion(bool child)
