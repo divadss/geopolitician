@@ -101,6 +101,12 @@ test.describe('strategic atlas', () => {
     stop = await startServer({ projects: [{ use }] })
   })
   test.afterAll(async () => { await stop?.() })
+  test.afterEach(async ({ page }) => {
+    // Opening a country or changing layers can start another live refresh.
+    // Finish any fixture fetch before Playwright disposes the response.
+    await page.unrouteAll({ behavior: 'wait' })
+  })
+
   async function setupAtlas(page, language = 'en') {
     test.setTimeout(90000)
     await page.addInitScript(language => {
