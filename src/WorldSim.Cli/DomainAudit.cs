@@ -149,6 +149,9 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
         var prior = previous.Countries.ToDictionary(c => c.Id);
         var yearEnd = world.Date.Month == 1;
         var regions = yearEnd ? world.Regions.ToDictionary(r => r.Id) : null;
+        var conflicts = yearEnd ? new ConflictIndicators(security, world.Date) : null;
+        var governments = yearEnd ? world.Countries.ToDictionary(c => c.Id) : null;
+        var rates = yearEnd ? scenario.Countries.ToDictionary(c => c.Id, c => quotes[c.CurrencyId]) : null;
         var research = world.Technology?.Countries.ToDictionary(x => x.CountryId);
         long Losses(string region) => (security.ServiceDeathsByResidence?.GetValueOrDefault(region) ?? 0)
             - (_priorDeaths?.GetValueOrDefault(region) ?? 0);
@@ -260,6 +263,16 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
             }
             r["milestones"] = d.Milestones.Length;
             r["debtUsd"] = o.DebtUsd;
+            System.Collections.Immutable.ImmutableArray<string> members = [c.Id];
+            var since = FiscalIndicators.ComparableSince(world, members, default);
+            var budget = FiscalIndicators.Measure(members, governments!, rates!, since, world.Date);
+            if (budget.MonthlyBalance is { } monthly) r["monthlyBalance"] = 100 * monthly;
+            if (budget.FiscalBalance is { } annual) r["fiscalBalance"] = 100 * annual;
+            if (budget.PublicRevenue is { } receipts) r["publicRevenue"] = 100 * receipts;
+            if (budget.OverdueBills is { } overdue) r["overdueBills"] = 100 * overdue;
+            var (wars, borderPressure) = conflicts!.For(members);
+            if (wars.HasValue) r["warCount"] = wars.Value;
+            if (borderPressure.HasValue) r["borderPressure"] = borderPressure.Value;
             if (d.Rural is { } rural)
             {
                 if (rural.Electricity is { } electricity) r["electricityAccess"] = electricity;

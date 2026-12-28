@@ -46,7 +46,7 @@ internal static partial class JournalViews
             if (unions.FirstOrDefault(f => f.Id == key) is { } federation)
             {
                 // Membership is fixed at ratification. Never project it into the pre-union series.
-                var since = RankingViews.ComparableSince(world, federation.Members, federation.Since);
+                var since = FiscalIndicators.ComparableSince(world, federation.Members, federation.Since);
                 var observations = federation.Members
                     .SelectMany(m => runner.Observations(m, world.Date, fullHistory == true))
                     .Where(o => o.Published > since)

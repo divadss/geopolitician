@@ -13,6 +13,7 @@ FUELS = " ".join(f + suffix for f in ("oil", "gas", "coal", "products")
 GROUPS = {
     "economy": "gdp annualGdp perCapita realGdp growth inflation debtUsd debt investment exports imports "
                "quote reserves unemployment productivity employment businessConfidence liquidityStress paymentArrears "
+               "monthlyBalance fiscalBalance publicRevenue overdueBills "
                "annualEmployment annualPrices annualRealConsumption annualRealHouseholdIncome",
     "population": "population residents statisticalPopulation populationGrowth area density births deaths migration "
                   "birthRate deathRate migrationRate urban",
@@ -24,7 +25,7 @@ GROUPS = {
               "efficiency cleanPower unserved energyPoverty energy " + FUELS,
     "defense": "militaryShare activePersonnel airPersonnel aircraft airSpending militarySpending navalSpending "
                "movementSpending logisticsSpending movingFormations fleets readiness intelligence activeSites mobilizedPersonnel",
-    "conflict": "warStarts civilStarts renewals activeWars militaryLosses civilianLosses battleDeaths completedWars "
+    "conflict": "warStarts civilStarts renewals activeWars warCount borderPressure militaryLosses civilianLosses battleDeaths completedWars "
                 "warDuration treaties nuclearUse nuclearStopped nuclearPartial nuclearBreaches "
                 "ammunitionLost bombardments airCommitted airIntercepted",
     "diplomacy": "hostilePairs pacts sanctions tariffActions hybridExposed externalGrants",
@@ -68,7 +69,7 @@ RANKING = {key: key for key in """gdp annualGdp perCapita realGdp growth inflati
     education electricityAccess drinkingWater health urban inequality livingStandard satisfaction businessConfidence
     support stability crisisPressure administration corruption generation powerImports powerExports powerUse powerPrice independence
     efficiency cleanPower unserved oilProduction gasProduction coalProduction energyPoverty energy foodShortfall
-    waterStress pollution""".split()}
+    waterStress pollution monthlyBalance fiscalBalance publicRevenue overdueBills warCount borderPressure""".split()}
 RANKING.update(debt="debtUsd", debtRatio="debt", population="residents")
 
 # Tolerances used for normalization, not fitted targets. Some references are
@@ -101,9 +102,9 @@ for unit, keys in {
     "million opening USD": "annualRealConsumption annualRealHouseholdIncome",
     "million local": "paymentArrears", "months": "foodStockMonths strikeMonths interimMonths juntaMonths",
     "ratio": "foodHarvestShare foodNetImportShare",
-    "%": "chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
+    "%": "monthlyBalance fiscalBalance publicRevenue overdueBills chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
     "fraction": "liquidityStress disruption trauma foodUnaffordable foodUnavailable pollution waterStress foodShortfall education health employment energy independence energyPoverty unserved",
-    "score": "support stability crisisPressure administration legitimacy turnout livingStandard satisfaction corruption "
+    "score": "borderPressure support stability crisisPressure administration legitimacy turnout livingStandard satisfaction corruption "
              "businessConfidence intelligence readiness",
     "CV": "regionOutput regionHealth regionEducation regionJobs",
     "TWh": "generation powerImports powerExports powerNet powerDemand powerUsed " + FUELS,

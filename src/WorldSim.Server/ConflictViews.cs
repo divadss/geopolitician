@@ -5,25 +5,6 @@ namespace WorldSim.Server;
 
 internal static class ConflictViews
 {
-    internal sealed class ConflictIndicators(SecurityState security, DateOnly date)
-    {
-        private readonly ILookup<string, string> _wars = security.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null)
-            .SelectMany(w => w.Members().Where(p => p.On <= date).Select(p => p.CountryId)
-                .Append(w.SideA).Append(w.SideB).Distinct().Select(id => (Country: id, w.Id)))
-            .ToLookup(x => x.Country, x => x.Id);
-
-        private readonly Dictionary<string, double>? _pressure = security.Network is { } network && network.Reviewed <= date
-            ? network.Exposures.GroupBy(e => e.Country).ToDictionary(g => g.Key, g => g.Max(e => e.Pressure))
-            : null;
-
-        internal (int? Count, double? Pressure) For(System.Collections.Immutable.ImmutableArray<string> members)
-        {
-            if (members.Length == 1) return (_wars[members[0]].Count(), _pressure?.GetValueOrDefault(members[0]));
-            return (members.SelectMany(m => _wars[m]).Distinct().Count(), _pressure == null ? null :
-                members.Select(m => _pressure.GetValueOrDefault(m)).DefaultIfEmpty().Max());
-        }
-    }
-
     internal static ConflictIndicators? Indicators(WorldState world) =>
         world.Security is { } security ? new(security, world.Date) : null;
 
@@ -63,8 +44,12 @@ internal static class ConflictViews
             var battle = live.FirstOrDefault(b => b.RegionId == region) ?? live.FirstOrDefault();
             return new
             {
-                war.Id, war.SideA, war.SideB, Internal = war.DomesticOpposition != null,
-                BattleId = battle?.Id, RegionId = battle?.RegionId,
+                war.Id,
+                war.SideA,
+                war.SideB,
+                Internal = war.DomesticOpposition != null,
+                BattleId = battle?.Id,
+                RegionId = battle?.RegionId,
                 Region = battle == null ? null : regions.GetValueOrDefault(battle.RegionId)
             };
         }
@@ -76,23 +61,47 @@ internal static class ConflictViews
             {
                 First = Front(disputes[link.First.Id], link.FirstRegion),
                 Second = Front(disputes[link.Second.Id], link.SecondRegion),
-                link.Since, link.Belligerents, link.Suppliers,
+                link.Since,
+                link.Belligerents,
+                link.Suppliers,
                 Adjacent = link.FirstRegion != null
             }),
             Borders = frontier.Select(e => new
             {
-                e.Country, e.Belligerent, e.Incidents, e.Since, e.Pressure,
-                Region = regions.GetValueOrDefault(e.Region, e.Region), Front = Front(disputes[e.War.Id], e.Across)
+                e.Country,
+                e.Belligerent,
+                e.Incidents,
+                e.Since,
+                e.Pressure,
+                Region = regions.GetValueOrDefault(e.Region, e.Region),
+                Front = Front(disputes[e.War.Id], e.Across)
             }),
             Missions = missions.Select(m => new
             {
-                m.Donor, m.Recipient, m.Departure, m.Delivered, m.Kits, m.Volunteers, m.Trainees,
-                m.DefenceOnly, m.Proxy, Front = Front(byMission[m.War])
+                m.Donor,
+                m.Recipient,
+                m.Departure,
+                m.Delivered,
+                m.Kits,
+                m.Volunteers,
+                m.Trainees,
+                m.DefenceOnly,
+                m.Proxy,
+                Front = Front(byMission[m.War])
             }),
             Conferences = sessions.Select(c => new
             {
-                c.Id, c.Agenda.Convenor, c.Agenda.Parties, c.Opened, c.Changed, c.Phase, c.Objection,
-                Dispute = c.Agenda.Wars[0].Id, Count = c.Agenda.Wars.Length, c.Effective, c.Until,
+                c.Id,
+                c.Agenda.Convenor,
+                c.Agenda.Parties,
+                c.Opened,
+                c.Changed,
+                c.Phase,
+                c.Objection,
+                Dispute = c.Agenda.Wars[0].Id,
+                Count = c.Agenda.Wars.Length,
+                c.Effective,
+                c.Until,
                 Signed = c.Signatures.Where(s => s.On <= date).Select(s => s.Country),
                 CanVote = editable && RegionalConferences.CanVote(world, c, country)
             })

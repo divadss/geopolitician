@@ -105,7 +105,7 @@ internal static class RankingViews
             var federation = membership.GetValueOrDefault(c.Id);
             if (federation != null && federation.Chair != c.Id) continue;
             var members = federation?.Members ?? [c.Id];
-            var since = ComparableSince(world, members, federation?.Since ?? default);
+            var since = FiscalIndicators.ComparableSince(world, members, federation?.Since ?? default);
             var d = c.Development;
             var observed = d?.Observation;
             var economy = c.EconomyReport;
@@ -150,7 +150,7 @@ internal static class RankingViews
                 continue;
             }
 
-            var budget = FiscalIndicators(members, byId, domesticRates, since, month);
+            var budget = FiscalIndicators.Measure(members, byId, domesticRates, since, month);
             var (warCount, borderPressure) = conflicts?.For(members) ?? default;
             var air = members.Select(member =>
             {
@@ -389,49 +389,6 @@ internal static class RankingViews
             })
         };
         return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Month = month, Rows = rows, Summary = summary }, JsonSerializerOptions.Web);
-    }
-
-    internal static DateOnly ComparableSince(WorldState world, IReadOnlyCollection<string> members, DateOnly formed)
-    {
-        var changes = world.Constitution?.States ?? [];
-        var split = changes.Where(s => members.Contains(s.Parent) || members.Contains(s.Id))
-                .Select(s => s.Since).DefaultIfEmpty().Max();
-        var border = (world.Security?.Administration ?? []).Where(a => a.AccountingAuthority != a.RecognizedTerritory &&
-                (members.Contains(a.RecognizedTerritory) || members.Contains(a.AccountingAuthority)))
-                .Select(a => a.EffectiveOn).DefaultIfEmpty().Max();
-        return new[] { split, border, formed }.Max();
-    }
-
-    // Only closed periods are comparable. Weight federated budgets using
-    // the same exchange rates for the numerator and its GDP denominator.
-    private static (double? MonthlyBalance, double? FiscalBalance, double? PublicRevenue, double? OverdueBills)
-        FiscalIndicators(IReadOnlyList<string> members, Dictionary<string, CountryState> countries,
-            Dictionary<string, double> rates, DateOnly since, DateOnly month)
-    {
-        double receipts = 0, balance = 0, output = 0, last = 0, current = 0, late = 0;
-        var full = true;
-        foreach (var id in members)
-        {
-            var c = countries[id];
-            if (c.Institutions is { HasState: false } or { UsesMoney: false } ||
-                c.PublicAccounts?.Months is not { Length: > 0 } periods ||
-                periods[^1].Last.AddDays(1) != month || periods[^1].Last < since) return default;
-            var quote = rates[id];
-            var end = periods[^1];
-            last += end.Balance / quote;
-            current += end.NominalOutput / quote;
-            late += (end.Overdue?.Sum() ?? 0) / quote;
-            full &= periods.Length == 12 && periods[0].First >= since && periods[0].First == month.AddYears(-1);
-            if (!full) continue;
-            foreach (var p in periods)
-            {
-                balance += p.Balance / quote;
-                receipts += p.Charges.Revenue.Total / quote;
-                output += p.NominalOutput / quote;
-            }
-        }
-        return (Ratio(last, current), full ? Ratio(balance, output) : null,
-            full ? Ratio(receipts, output) : null, Ratio(late, current));
     }
 
     private static double? Ratio(double numerator, double denominator) => denominator > 0 ? numerator / denominator : null;

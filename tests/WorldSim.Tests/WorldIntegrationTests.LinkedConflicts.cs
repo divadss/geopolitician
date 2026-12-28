@@ -25,7 +25,9 @@ public sealed partial class WorldIntegrationTests
         var security = world.Security! with
         {
             Disputes = [east, War(second, common, "second")],
-            CeasefireOffers = null, Network = null, WarRelations = null
+            CeasefireOffers = null,
+            Network = null,
+            WarRelations = null
         };
         return world with { Security = security with { Network = new ConflictConnections(Scenario).Review(security, world.Date) } };
     }
@@ -230,7 +232,7 @@ public sealed partial class WorldIntegrationTests
     public void LinkedWarsProjectionShowsOnlyDatedFactsAndLiveActions()
     {
         var world = RegionalWars();
-        var original = Assert.IsType<ConflictViews.ConflictIndicators>(ConflictViews.Indicators(world));
+        var original = Assert.IsType<ConflictIndicators>(ConflictViews.Indicators(world));
         Assert.Equal(2, original.For(["CZE"]).Count);
         Assert.Equal(2, original.For(["CZE", "POL"]).Count);
         Assert.Equal(0, original.For(["NOR"]).Count);
