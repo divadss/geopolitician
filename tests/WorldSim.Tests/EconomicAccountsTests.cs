@@ -197,6 +197,7 @@ public sealed class EconomicAccountsTests
                 var companyTaxes = regions.Sum(item => item.BusinessTaxes?.Total ?? 0);
                 CloseEnough(companyTaxes, country.EconomyReport?.Treasury.Receipts.Total ?? 0);
                 // The holder receives property income without selling or taxing a second barrel.
+                Assert.True(budget.SharedRoyalties >= 0 && budget.OutwardRoyaltiesUsd >= 0);
                 CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions +
                     companyTaxes + budget.SharedRoyalties, budget.Revenue);
                 CloseEnough(budget.SharedRoyalties, country.PublicAccounts?.Months[^1].SharedRoyalties ?? 0);
