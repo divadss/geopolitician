@@ -204,7 +204,8 @@ public sealed partial class WorldEngine
                 accounts = accounts with
                 {
                     Law = accounts.Law with { Reserve = existing.Law.Reserve },
-                    Compact = existing.Compact, Endowment = existing.Endowment
+                    Compact = existing.Compact, Endowment = existing.Endowment, BeforeTransfer = existing.BeforeTransfer,
+                    Taxes = existing.Taxes, Invoices = existing.Invoices, OpeningPortfolioUsd = existing.OpeningPortfolioUsd
                 };
             updated[i] = c with { PublicAccounts = accounts };
         }

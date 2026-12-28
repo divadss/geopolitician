@@ -237,6 +237,28 @@ public sealed record BudgetTalks(DateOnly Opened, string Phase, int Term, string
 // mean benefit is person-months, never the closing headcount times twelve.
 public sealed record PensionRoll(long Recipients, long RecipientMonths, double Paid);
 
+// A change of jurisdiction can happen between two closes. The old
+// balances are needed once, even if a second territory separates that day.
+public sealed record TreasuryOpening(double Cash, double Debt, double Restricted, double AssetsUsd,
+    double Claims, ImmutableArray<double>? Invoices)
+{
+    public static TreasuryOpening Read(CountryState owner)
+    {
+        var b = owner.Budget;
+        var ledger = owner.PublicAccounts;
+        ImmutableArray<double>? unpaid = null;
+        if (ledger?.Invoices is { } rows) unpaid = [.. rows.Select(row => row.Total)];
+        else if (b?.PaymentArrears > 0)
+        {
+            var legacy = new double[Appropriation.Count];
+            legacy[(int)BudgetChapter.Administration] = b.PaymentArrears;
+            unpaid = [.. legacy];
+        }
+        return new(b?.Cash ?? 0, owner.Debt, b?.StabilizationFund ?? 0,
+            b?.ForeignFundUsd ?? ledger?.OpeningPortfolioUsd ?? 0, ledger?.Taxes?.Outstanding ?? 0, unpaid);
+    }
+}
+
 // Flow totals are additive. Debt, cash and unpaid obligations only have
 // opening and closing values. Keeping the two avoids counting arrears twice.
 public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, Appropriation Charges,
@@ -248,6 +270,23 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     // Own-source local purchases are balanced separately. They do not
     // change the central budget, its financing requirement or its deficit.
     public double LocalServices { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ClaimsTransferred { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<double>? InvoicesTransferred { get; init; }
+    public double InheritedDue(int chapter) =>
+        (OpeningOverdue?[chapter] ?? 0) - (InvoicesTransferred?[chapter] ?? 0);
+
+    public static ImmutableArray<double>? Difference(ImmutableArray<double>? before,
+        ImmutableArray<double>? after, double sign = -1)
+    {
+        if (after == null) return before;
+        if (before == null && sign == 1) return after;
+        var changes = ImmutableArray.CreateBuilder<double>(Appropriation.Count);
+        for (var i = 0; i < Appropriation.Count; i++)
+            changes.Add((before?[i] ?? 0) + sign * after.Value[i]);
+        return changes.MoveToImmutable();
+    }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double InsuredPensions { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -272,6 +311,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         Redemption = Redemption + next.Redemption, AssetPurchases = AssetPurchases + next.AssetPurchases,
         Revaluation = Revaluation + next.Revaluation, Relief = Relief + next.Relief,
         LocalServices = LocalServices + next.LocalServices,
+        ClaimsTransferred = ClaimsTransferred + next.ClaimsTransferred,
+        InvoicesTransferred = Difference(InvoicesTransferred, next.InvoicesTransferred, 1),
         ResourceDividends = ResourceDividends + next.ResourceDividends,
         Fund = FundStatement.Combine(Fund, next.Fund),
         Support = BudgetSupport.Add(Support, next.Support),
@@ -302,7 +343,8 @@ public readonly record struct TaxClaim(double Households, double Firms)
 
 public sealed record TaxSettlement(DateOnly Month, double IncomeRate, double StandardRate,
     double Assessed, double Collected, double Relief, double Recovered, double WrittenOff,
-    double Outstanding, ImmutableArray<double> ByFifth, ImmutableArray<TaxClaim> Claims);
+    double Outstanding, ImmutableArray<double> ByFifth, ImmutableArray<TaxClaim> Claims,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Transferred = 0);
 
 // Only the latest twelve closes retain monthly detail. Long campaigns keep
 // one annual record per exercise instead of every invoice or proposal.
@@ -322,6 +364,8 @@ public sealed record PublicAccounts(FiscalMandate Law, FiscalPeriod? ToDate,
     // expires or assets pass to a newly independent treasury.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Endowment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TreasuryOpening? BeforeTransfer { get; init; }
 
     public double WageDelay(BudgetChapter chapter)
     {

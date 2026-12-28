@@ -6556,5 +6556,12 @@
   "Budget support expired": "Rozpočtová podpora skončila",
   "The agreement ended without a successor. Existing assets remain with the recipient.": "Dohoda vypršela bez náhrady. Dosavadní majetek zůstává příjemci.",
   "Budget support under review": "Jednání o rozpočtové podpoře",
-  "An interim extension applies while the two governments negotiate.": "Obě vlády jednají. Po dobu jednání platí dočasné prodloužení dohody."
+  "An interim extension applies while the two governments negotiate.": "Obě vlády jednají. Po dobu jednání platí dočasné prodloužení dohody.",
+  "Cash inherited": "Převzatá hotovost",
+  "Debt inherited": "Převzatý dluh",
+  "Restricted cash inherited": "Převzatá vázaná hotovost",
+  "Assets inherited": "Převzatá aktiva",
+  "Arrears inherited": "Převzaté závazky po splatnosti",
+  "Tax claims inherited": "Převzaté daňové pohledávky",
+  "Tax claims transferred out": "Předané daňové pohledávky"
 }

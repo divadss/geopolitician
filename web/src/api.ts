@@ -456,7 +456,7 @@ export interface FiscalPeriod {
     cashTransferred: number; transferredUsd: number
   } | null
   pensionRoll?: { recipients: number; recipientMonths: number; paid: number } | null
-  localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number
+  localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number; claimsTransferred?: number
 }
 export interface PublicAccounts {
   openingPortfolioUsd?: number
@@ -464,7 +464,7 @@ export interface PublicAccounts {
   archive: { law: FiscalMandate; accounts: FiscalPeriod; promiseGap: number; balances?: { first: string; balance: number }[] | null }[]
   taxes?: {
     month: string; incomeRate: number; standardRate: number; assessed: number; collected: number; relief: number
-    recovered: number; writtenOff: number; outstanding: number; households: number; firms: number; byFifth: number[]
+    recovered: number; writtenOff: number; outstanding: number; households: number; firms: number; byFifth: number[]; transferred?: number
   } | null
   talks?: { opened: string; phase: string; lead: string; partners: string[]; dispute: string; rounds: number } | null
   promiseGap: number; monthsLate: number

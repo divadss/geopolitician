@@ -13,7 +13,7 @@ internal sealed partial class TechnologyModel
         if (book is not { Months.Length: > 0 } || book.Months[^1] is not { Months: 1, NominalOutput: > 0 } close ||
             close.First != month) return null;
         const int chapter = (int)BudgetChapter.Research;
-        var due = close.Charges.Amount(BudgetChapter.Research) + (close.OpeningOverdue?[chapter] ?? 0);
+        var due = close.Charges.Amount(BudgetChapter.Research) + close.InheritedDue(chapter);
         var unpaid = Math.Clamp(close.Overdue?[chapter] ?? 0, 0, due);
         return ((due - unpaid) / close.NominalOutput, due > 0 ? unpaid / due : 0);
     }

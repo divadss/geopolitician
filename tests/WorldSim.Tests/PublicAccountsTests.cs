@@ -139,6 +139,45 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, paid.Budget.GrantCapacity);
     }
 
+    [Theory]
+    [InlineData(0, 0, 0, 0)]
+    [InlineData(100, 25, 16, 20)]
+    public void InheritedClaimsAndInvoicesNeverBecomeCollectionsOrNewBills(double priorCash, double priorAssets,
+        double priorBills, double priorClaims)
+    {
+        var c = February.Value.Countries.Single(c => c.Id == "CZE");
+        var book = c.PublicAccounts!;
+        var plan = new RevenuePlan(.1, .05, .9, .2, .07, 0, 100, default, [], 0);
+        var invoices = new Ministry[Appropriation.Count];
+        var old = new double[Appropriation.Count];
+        invoices[(int)Construction] = new(0, 0, 8, 0);
+        old[(int)Construction] = priorBills;
+        var before = c with
+        {
+            PublicAccounts = book with
+            {
+                Taxes = book.Taxes! with { Claims = [new(5, 5)], Outstanding = 10 },
+                Invoices = [.. invoices], BeforeTransfer = new(priorCash, 0, 0, priorAssets, priorClaims, [.. old])
+            },
+            Budget = c.Budget! with { ForeignFundUsd = 15, Cash = 40, PaymentArrears = 8 }
+        };
+        var closed = before with { Budget = before.Budget! with
+        {
+            PublicInvestment = 5, ForeignFundUsd = 16, ForeignFundPurchase = 0, PaymentArrears = 0
+        } };
+        var settled = new FiscalEntries().Settle(before, closed, February.Value.Date, 100, 0, plan, 1, out _);
+        var period = settled.Months[^1];
+        Assert.Null(settled.BeforeTransfer);
+        Assert.Equal(priorClaims - 10, period.ClaimsTransferred);
+        Assert.Equal(priorBills - 8, period.ArrearsTransferred);
+        Assert.Equal(8, period.InheritedDue((int)Construction));
+        Assert.Equal(period.Charges.Spending + 8, period.Paid, 7);
+        Assert.Equal(priorCash - 40, period.CashTransferred);
+        Assert.Equal(priorAssets - 15, period.Fund!.TransferredUsd);
+        Assert.Equal(1, period.Fund.ReturnUsd);
+        Assert.Equal(13, BudgetCooperation.ProjectPayments(closed with { PublicAccounts = settled }));
+    }
+
     [Fact]
     public void ConservationOfClaimsIncludesRecoveryBeforeExpirationAndSeparatesDebtors()
     {

@@ -254,6 +254,7 @@ internal static class PublicRevenue
         }
         ledger.Add(assessed);
         return new(month, c.IncomeTaxRate, c.SalesRate(book.Law.Taxes.Standard), collected + assessed.Total,
-            collected, relief, recovered.Total, writtenOff, outstanding, plan.Fifths, ledger.MoveToImmutable());
+            collected, relief, recovered.Total, writtenOff, outstanding, plan.Fifths, ledger.MoveToImmutable(),
+            book.BeforeTransfer is { } prior ? prior.Claims - (book.Taxes?.Outstanding ?? 0) : 0);
     }
 }

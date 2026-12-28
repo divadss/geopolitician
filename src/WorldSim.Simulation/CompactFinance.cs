@@ -119,7 +119,7 @@ internal static class BudgetCooperation
         {
             var row = months[^1];
             var i = (int)BudgetChapter.Construction;
-            paid = row.Charges.Chapters[i].Capital - (row.Overdue?[i] ?? 0) + (row.OpeningOverdue?[i] ?? 0);
+            paid = row.Charges.Chapters[i].Capital - (row.Overdue?[i] ?? 0) + row.InheritedDue(i);
         }
         else paid -= last.PaymentArrears;
         return Math.Max(0, paid);

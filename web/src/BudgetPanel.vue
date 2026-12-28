@@ -218,12 +218,13 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <div><dt>New borrowing</dt><dd>{{ money(result.borrowing) }}</dd></div>
         <div><dt>Principal repaid</dt><dd>{{ money(result.redemption) }}</dd></div>
         <div v-if="result.assetPurchases"><dt>Net financial asset purchases</dt><dd>{{ money(result.assetPurchases) }}</dd></div>
-        <div v-if="result.cashTransferred"><dt>Cash transferred out</dt><dd>{{ money(result.cashTransferred) }}</dd></div>
+        <div v-if="result.cashTransferred"><dt v-if="result.cashTransferred < 0">Cash inherited</dt><dt v-else>Cash transferred out</dt><dd>{{ money(Math.abs(result.cashTransferred)) }}</dd></div>
         <div><dt>Cash at close</dt><dd>{{ money(result.cash) }}</dd></div>
+        <div v-if="result.claimsTransferred"><dt v-if="result.claimsTransferred < 0">Tax claims inherited</dt><dt v-else>Tax claims transferred out</dt><dd>{{ money(Math.abs(result.claimsTransferred)) }}</dd></div>
         <div><dt>Debt at start</dt><dd>{{ money(result.openingDebt) }}</dd></div>
         <div v-if="result.relief"><dt>Debt relief</dt><dd>{{ money(result.relief) }}</dd></div>
         <div v-if="result.revaluation"><dt>Debt revaluation</dt><dd>{{ money(result.revaluation) }}</dd></div>
-        <div v-if="result.debtTransferred"><dt>Debt transferred out</dt><dd>{{ money(result.debtTransferred) }}</dd></div>
+        <div v-if="result.debtTransferred"><dt v-if="result.debtTransferred < 0">Debt inherited</dt><dt v-else>Debt transferred out</dt><dd>{{ money(Math.abs(result.debtTransferred)) }}</dd></div>
         <div><dt>Debt at close</dt><dd>{{ money(result.debt) }}</dd></div>
       </dl>
       <details v-if="fund" class="reserves">
@@ -232,23 +233,23 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
           <div v-if="fund.openingCash || fund.cash">
             <dt>Within treasury cash</dt><dd>{{ money(fund.openingCash) }} → {{ money(fund.cash) }}</dd>
           </div>
-          <div v-if="fund.cashTransferred"><dt>Restricted cash transferred</dt><dd>{{ money(fund.cashTransferred) }}</dd></div>
+          <div v-if="fund.cashTransferred"><dt v-if="fund.cashTransferred < 0">Restricted cash inherited</dt><dt v-else>Restricted cash transferred</dt><dd>{{ money(Math.abs(fund.cashTransferred)) }}</dd></div>
           <template v-if="fund.openingUsd || fund.closingUsd || fund.sales">
             <div><dt>Portfolio at start</dt><dd>{{ dollars(fund.openingUsd) }}</dd></div>
             <div v-if="fund.purchases"><dt>Invested abroad</dt><dd>{{ shortMoney(fund.purchases, currency) }}</dd></div>
             <div v-if="fund.sales"><dt>Sold to fund spending</dt><dd>{{ shortMoney(fund.sales, currency) }}</dd></div>
             <div v-if="fund.investmentUsd"><dt>Net investment at transaction rates</dt><dd>{{ dollars(fund.investmentUsd) }}</dd></div>
             <div><dt>Reinvested return</dt><dd :class="{warn: fund.returnUsd < 0}">{{ dollars(fund.returnUsd) }}</dd></div>
-            <div v-if="fund.transferredUsd"><dt>Assets transferred out</dt><dd>{{ dollars(fund.transferredUsd) }}</dd></div>
+            <div v-if="fund.transferredUsd"><dt v-if="fund.transferredUsd < 0">Assets inherited</dt><dt v-else>Assets transferred out</dt><dd>{{ dollars(Math.abs(fund.transferredUsd)) }}</dd></div>
             <div><dt>Portfolio at close</dt><dd>{{ dollars(fund.closingUsd) }}</dd></div>
           </template>
         </dl>
         <p>Sales finance payments without increasing tax receipts.</p>
       </details>
-      <details v-if="flow.overdue || result.openingOverdue">
+      <details v-if="flow.overdue || result.openingOverdue || result.arrearsTransferred">
         <summary>Overdue by chapter</summary>
         <dl>
-          <div v-if="result.arrearsTransferred"><dt>Arrears transferred out</dt><dd>{{ money(result.arrearsTransferred) }}</dd></div>
+          <div v-if="result.arrearsTransferred"><dt v-if="result.arrearsTransferred < 0">Arrears inherited</dt><dt v-else>Arrears transferred out</dt><dd>{{ money(Math.abs(result.arrearsTransferred)) }}</dd></div>
           <template v-for="(name, i) in chapters" :key="name">
             <div v-if="result.openingOverdue?.[i] || result.overdue?.[i]">
               <dt>{{ name }}</dt><dd>{{ money(result.openingOverdue?.[i] ?? 0) }} → {{ money(result.overdue?.[i] ?? 0) }}</dd>

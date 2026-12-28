@@ -53,6 +53,8 @@ public sealed class ConstitutionTests
             var parent = opening.Countries.Single(c => c.Id == state.Parent);
             var pair = world.Countries.Where(c => c.Id == state.Parent || c.Id == state.Id).ToArray();
             Assert.Equal(parent.Debt, pair.Sum(c => c.Debt), 5);
+            Assert.Equal(parent.PublicAccounts!.Taxes!.Outstanding, pair.Sum(c => c.PublicAccounts!.Taxes!.Outstanding), 6);
+            Assert.Equal(parent.Debt, pair.Sum(c => c.PublicAccounts!.BeforeTransfer!.Debt), 6);
             Assert.Equal(parent.Budget!.Cash, pair.Sum(c => c.Budget!.Cash), 5);
             Assert.Equal(parent.Banking?.Balance.Deposits ?? 0, pair.Sum(c => c.Banking?.Balance.Deposits ?? 0), 5);
             Assert.Equal(parent.EconomyReport!.External.ReservesUsd,
@@ -67,6 +69,28 @@ public sealed class ConstitutionTests
         Assert.True(engine.CanRestore(opening));
         var end = new DateOnly(2000, 4, 1);
         var actual = Until(engine, world, end);
+        foreach (var state in world.Constitution.States)
+        {
+            var pair = actual.Countries.Where(c => c.Id == state.Parent || c.Id == state.Id).ToArray();
+            var split = pair.Select(c => c.PublicAccounts!.Months.Single(row => row.First == opening.Date)).ToArray();
+            Assert.Equal(0, split.Sum(row => row.CashTransferred), 5);
+            Assert.Equal(0, split.Sum(row => row.DebtTransferred), 5);
+            Assert.Equal(0, split.Sum(row => row.ClaimsTransferred), 5);
+            Assert.Equal(0, split.Sum(row => row.ArrearsTransferred), 5);
+            Assert.Contains(split, row => row.ClaimsTransferred < 0);
+            foreach (var c in pair)
+            {
+                var ledger = c.PublicAccounts!;
+                Assert.Null(ledger.BeforeTransfer);
+                Assert.Equal(0, ledger.Months[^1].DebtTransferred);
+                Assert.Equal(0, ledger.Months[^1].ClaimsTransferred);
+                var row = ledger.Months.Single(r => r.First == opening.Date);
+                Assert.Equal(row.Debt, row.OpeningDebt + row.Borrowing - row.Redemption + row.Revaluation -
+                    row.Relief - row.DebtTransferred, 5);
+                Assert.Equal(row.Cash, row.OpeningCash + row.Charges.Revenue.Total - row.Paid + row.Borrowing -
+                    row.Redemption - row.AssetPurchases - row.CashTransferred, 5);
+            }
+        }
         var restored = Until(replay, replay.RestoreSecurity(replay.RestoreElections(copy)), end);
         foreach (var id in new[] { "CAT", "TIB", "ESP", "CHN", "CZE", "SVK" })
         {
@@ -75,6 +99,8 @@ public sealed class ConstitutionTests
             Assert.NotNull(c.EconomyReport);
             Assert.Equal(JsonSerializer.Serialize(c.EconomyReport, options),
                 JsonSerializer.Serialize(restored.Countries.Single(r => r.Id == id).EconomyReport, options));
+            Assert.Equal(JsonSerializer.Serialize(c.PublicAccounts, options),
+                JsonSerializer.Serialize(restored.Countries.Single(r => r.Id == id).PublicAccounts, options));
         }
         Assert.All(actual.Countries.Where(c => c.Id is "CZE" or "SVK"),
             member => Assert.Equal("CSK", member.EconomyReport!.Customs!.Authority));

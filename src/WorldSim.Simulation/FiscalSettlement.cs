@@ -94,20 +94,28 @@ internal struct FiscalEntries
             revenue.Excise + revenue.Company + revenue.Property + revenue.Customs + revenue.Production;
         var receipts = PublicRevenue.Close(month, before, assessment, current,
             _relief, _unpaid, _recovered);
+        var opening = accounts.BeforeTransfer;
         var liquid = before.Budget?.StabilizationFund ?? 0;
         var invested = before.Budget?.ForeignFundUsd ?? accounts.OpeningPortfolioUsd;
         FundStatement? portfolio = null;
-        if (liquid > 0 || invested > 0 || b.StabilizationFund > 0 || b.ForeignFundUsd > 0)
+        if (liquid > 0 || invested > 0 || b.StabilizationFund > 0 || b.ForeignFundUsd > 0 ||
+            opening is { AssetsUsd: > 0 } or { Restricted: > 0 })
         {
             var net = b.ForeignFundPurchase / unitsPerDollar;
-            portfolio = new(liquid, b.StabilizationFund, invested, b.ForeignFundUsd,
+            portfolio = new(opening?.Restricted ?? liquid, b.StabilizationFund, opening?.AssetsUsd ?? invested, b.ForeignFundUsd,
                 Math.Max(0, b.ForeignFundPurchase), Math.Max(0, -b.ForeignFundPurchase),
-                net, b.ForeignFundUsd - invested - net);
+                net, b.ForeignFundUsd - invested - net,
+                (opening?.Restricted ?? liquid) - liquid, (opening?.AssetsUsd ?? invested) - invested);
         }
+        var transferred = opening == null ? null : FiscalPeriod.Difference(opening.Invoices, Total(claims));
+        var cash = before.Budget?.Cash ?? 0;
         var period = new FiscalPeriod(month, month.AddMonths(1).AddDays(-1), 1, new(revenue, due),
-            before.Budget?.Cash ?? 0, b.Cash, before.Debt, c.Debt, b.NewBorrowing, b.PrincipalRepaid,
-            b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal, Total(claims), Total(overdue))
+            opening?.Cash ?? cash, b.Cash, opening?.Debt ?? before.Debt, c.Debt, b.NewBorrowing, b.PrincipalRepaid,
+            b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal,
+            opening == null ? Total(claims) : opening.Invoices, Total(overdue))
         {
+            CashTransferred = (opening?.Cash ?? cash) - cash, DebtTransferred = (opening?.Debt ?? before.Debt) - before.Debt,
+            ClaimsTransferred = receipts.Transferred, InvoicesTransferred = transferred, ArrearsTransferred = transferred?.Sum() ?? 0,
             LocalServices = _local, InsuredPensions = _insuredPensions,
             ResourceDividends = _resourceDividends, Fund = portfolio,
             Support = b.CompactSponsor == null && b.CompactContribution == 0 ? null
@@ -121,7 +129,7 @@ internal struct FiscalEntries
         var months = accounts.Months;
         return accounts with
         {
-            OpeningPortfolioUsd = 0,
+            OpeningPortfolioUsd = 0, BeforeTransfer = null,
             Months = months.Length >= 12 ? [.. months.AsSpan(months.Length - 11, 11), period] : months.Add(period),
             Invoices = overdue, Taxes = receipts, MonthsLate = b.PaymentArrears > 0 ? accounts.MonthsLate + 1 : 0
         };

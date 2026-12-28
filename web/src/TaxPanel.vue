@@ -63,6 +63,7 @@ const rates = computed(() => {
         <div><dt>Tax relief</dt><dd>{{ money(taxes.relief) }}</dd></div>
         <div><dt>Recovered tax arrears</dt><dd>{{ money(taxes.recovered) }}</dd></div>
         <div><dt>Written off</dt><dd>{{ money(taxes.writtenOff) }}</dd></div>
+        <div v-if="taxes.transferred"><dt v-if="taxes.transferred < 0">Tax claims inherited</dt><dt v-else>Tax claims transferred out</dt><dd>{{ money(Math.abs(taxes.transferred)) }}</dd></div>
         <div><dt>Outstanding assessments</dt><dd>{{ money(taxes.outstanding) }}</dd></div>
         <div><dt>Households</dt><dd>{{ money(taxes.households) }}</dd></div>
         <div><dt>Businesses</dt><dd>{{ money(taxes.firms) }}</dd></div>
