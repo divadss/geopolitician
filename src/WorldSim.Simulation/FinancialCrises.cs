@@ -6,7 +6,7 @@ internal static class FinancialCrises
 {
     // Three closed calendar years, no forecast of future exports or policy.
     // The local budget is converted at the same quote as the opening stock.
-    internal static double Workout(CountryState country, double debtRatio)
+    internal static double Workout(CountryState country, double debtRatio, double dollarPrices = 1)
     {
         if (country.Progress?.Review is not
             {
@@ -27,11 +27,16 @@ internal static class FinancialCrises
             interest += m.Charges.Amount(BudgetChapter.Interest);
         }
         var exports = (earlier + prior + year.Exports) / 3 * fx.ExchangeRate;
-        var income = output / fx.ExchangeRate * 1_000_000 / year.Population;
+        var income = output / fx.ExchangeRate * 1_000_000 / year.Population / dollarPrices;
         // Disbursed grants ease immediate payment pressure but do not
         // demonstrate a permanent domestic revenue base.
-        if (income > 1000 || output <= 0 || revenue < .05 * output || interest < .15 * (revenue + grants)) return 0;
-        return WorkoutRate(loans.Total, exports, revenue, output, interest);
+        if (income > 1000 || output <= 0 || revenue < .05 * output) return 0;
+        // Do not start a ten-year cooldown on a rounding remainder from
+        // summing twelve invoices at the exact qualification threshold.
+        var serviceRatio = Math.Round(interest / (revenue + grants), 12);
+        if (serviceRatio <= .15) return 0;
+        var burden = Math.Min(1, (serviceRatio - .15) / .15);
+        return burden * WorkoutRate(loans.Total, exports, revenue, output, interest);
     }
 
     internal static double WorkoutRate(double official, double exports, double revenue, double output, double interest)
@@ -48,7 +53,7 @@ internal static class FinancialCrises
         return Math.Min(.5, Math.Max(.5 * pressure, .4 * excess / official));
     }
 
-    internal static CountryState Relieve(CountryState opening, CountryState settled, bool annualReview = false)
+    internal static CountryState Relieve(CountryState opening, CountryState settled, bool annualReview = false, double dollarPrices = 1)
     {
         if (opening.EconomyReport is not { } prior || prior.Crisis?.ReliefCooldown > 0 ||
             opening.ForeignPrincipal is not { } old || settled.ForeignPrincipal is not { } fx ||
@@ -59,7 +64,7 @@ internal static class FinancialCrises
         var months = prior.Treasury.DistressMonths;
         var consent = Math.Clamp(.06 * months + .35 * (prior.Funding?.Stress ?? 0) +
             .25 * (settled.Society?.Administration ?? 50) / 100, 0, 1);
-        var program = annualReview ? Workout(opening, debtRatio) : 0;
+        var program = annualReview ? Workout(opening, debtRatio, dollarPrices) : 0;
         if (program == 0 && (months < 6 || debtRatio < .8 || consent < .66)) return settled;
 
         // Same redemption order as Revalue. Neither the new issuance nor stabilization loans are eligible.

@@ -384,7 +384,13 @@ public sealed class WorldCalibrationTests
         Assert.True(kenya.Regions.Single(r => r.Id == "KE-110").Labor!.MonthlyHoursPerJob > AverageHours(kenya));
         Assert.Equal(.204392323, definitions["BIH"].Opening.CapitalRatio, 8);
         var palau = scenario.Countries.Single(c => c.Id == "PLW");
-        Assert.Equal(.004285827, palau.ResearchOutputShare);
+        // For missing research surveys the catalogue now uses the median
+        // of the seven observed peers, checked independently on import.
+        var peers = new[] { "EST", "LVA", "LTU", "ARM", "HRV", "URY", "CYP" };
+        var peerResearch = scenario.Countries.Where(c => peers.Contains(c.Id)).Select(c => c.ResearchOutputShare).Order().ToArray();
+        Assert.Equal(7, peerResearch.Length);
+        Assert.Equal(.004459, peerResearch[3]);
+        Assert.Equal(peerResearch[3], palau.ResearchOutputShare);
         Assert.InRange(palau.Regions[0].OpeningTechnology, .8, .999);
         Assert.InRange(palau.OpeningDemand!.IncomeShares![4], .43, .45);
         // National income surveys have very different upper quintiles. The monthly

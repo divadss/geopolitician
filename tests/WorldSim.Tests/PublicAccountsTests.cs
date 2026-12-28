@@ -15,8 +15,8 @@ public sealed partial class WorldIntegrationTests
         var country = February.Value.Countries.Single(c => c.Id == id);
         var book = country.PublicAccounts!;
         var month = book.Months[^1];
-        var charges = new Appropriation(new PublicReceipts { Income = 10, Grants = 5 },
-            month.Charges.Chapters.SetItem((int)Interest, new(0, 0, 0, 3)));
+        var charges = new Appropriation(new PublicReceipts { Income = 10, Grants = 2 },
+            month.Charges.Chapters.SetItem((int)Interest, new(0, 0, 0, 3.6)));
         var months = Enumerable.Range(0, 12).Select(i => month with
         {
             First = new(2002, i + 1, 1),
@@ -53,11 +53,20 @@ public sealed partial class WorldIntegrationTests
         Assert.Same(accepted, FinancialCrises.Relieve(entry, accepted, true));
         var aided = months.Select(m => m with
         {
-            Charges = charges with { Revenue = charges.Revenue with { Grants = 20 } }
+            Charges = charges with { Revenue = charges.Revenue with { Grants = 14 } }
         }).ToImmutableArray();
         Assert.Equal(0, FinancialCrises.Workout(entry with { PublicAccounts = book with { Months = aided } }, .75));
+        var partial = months.Select(m => m with
+        {
+            Charges = charges with { Revenue = charges.Revenue with { Grants = 6 } }
+        }).ToImmutableArray();
+        Assert.Equal(.15, FinancialCrises.Workout(entry with { PublicAccounts = book with { Months = partial } }, .75), 8);
         Assert.Equal(0, FinancialCrises.Workout(entry with { Maturities = null }, .75));
         Assert.Equal(0, FinancialCrises.Workout(entry, .35));
+        // With a high three-year export average only the exceptional
+        // interest window can trigger a write-down.
+        Assert.Equal(0, FinancialCrises.WorkoutRate(600, 500, 120, 1200, 48));
+        Assert.Equal(1d / 24, FinancialCrises.WorkoutRate(600, 500, 120, 1200, 54), 8);
         foreach (var missing in new[]
         {
             program with { EarlierExports = null },
@@ -73,6 +82,36 @@ public sealed partial class WorldIntegrationTests
         var recorded = FiscalEntries.Confirm(entry.PublicAccounts with { ToDate = null }, accepted);
         Assert.Equal(150, recorded.Months[^1].OfficialRelief, 8);
         Assert.Equal(150, recorded.ToDate!.OfficialRelief, 8);
+    }
+
+    [Fact]
+    public void MaturingPrincipalChangesCouponOnlyAfterRedemptionsAndTheCurrentInterestBill()
+    {
+        var report = February.Value.Countries.Single(c => c.Id == "CZE").EconomyReport!;
+        var treasury = report.Treasury with
+        {
+            ShortBonds = 120,
+            MediumBonds = 0,
+            LongBonds = 0,
+            Restructured = 0,
+            ProgramMonths = 0
+        };
+        var terms = EconomicFinance.Review(new(0, 1, 1), new(.02, .10, 100, 0),
+            report with { Treasury = treasury }, 100).Credit!.Value;
+        Assert.Equal(.02, terms.OutstandingCoupon, 9);
+        Assert.Equal(10, terms.Due, 9);
+        Assert.Equal(1, terms.MarketAccess, 9);
+        var bill = 120 * (Math.Pow(1.02, 1d / 12) - 1);
+        BudgetAccounts Settle(double cash, SovereignCredit credit) =>
+            WorldSim.Simulation.Economy.SettleBudget(bill, 0, 0, bill, 120, cash, 0, credit, 0, principalDue: 10);
+        var partial = Settle(4, terms);
+        Assert.Equal(bill, partial.Interest, 9);
+        Assert.Equal(4, partial.PrincipalRepaid, 9);
+        Assert.Equal((110 * .02 + 6 * terms.NewRate) / 116, partial.DebtCoupon!.Value, 9);
+        Assert.Equal(.02, Settle(10, terms).DebtCoupon!.Value, 9);
+        Assert.Equal(.02, Settle(0, terms with { MarketAccess = 0 }).DebtCoupon!.Value, 9);
+        Assert.Equal((115 * .02 + 5 * terms.NewRate) / 120,
+            Settle(0, terms with { MarketAccess = .5 }).DebtCoupon!.Value, 9);
     }
 
     [Fact]
@@ -370,6 +409,34 @@ public sealed partial class WorldIntegrationTests
             var levy = PublicRevenue.ImportLevy(law.Original.Revenue.Customs, imports * law.ReferenceOutput, law.ReferenceOutput);
             Assert.Equal(levy, law.Taxes.ImportLevy, 8);
         }
+    }
+
+    [Fact]
+    public void ImportGapsOnlyReduceDiscretionaryReservesAfterAYear()
+    {
+        var country = February.Value.Countries.Single(c => c.Id == "CZE");
+        var progress = country.Progress!;
+        var review = progress.Review!;
+        var report = country.EconomyReport!;
+        double Target(int months, double exports) =>
+            EconomicFinance.External(country with
+            {
+                EconomyReport = report with { External = report.External with { ImportsUsd = 100 } },
+                Progress = progress with
+                {
+                    Review = review with
+                    {
+                        Annual = review.Period with { Months = months, Imports = 1200, Exports = exports }
+                    }
+                }
+            }, 1000, 100, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1).BufferMonths;
+
+        var normal = Target(12, 1200);
+        var constrained = Target(12, 600);
+        Assert.True(normal > constrained);
+        Assert.Equal(normal, Target(11, 0), 8);
+        Assert.Equal(constrained, Target(12, 0), 8);
+        Assert.Equal((normal + constrained) / 2, Target(12, 900), 8);
     }
 
     [Fact]

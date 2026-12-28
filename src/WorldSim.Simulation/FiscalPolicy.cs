@@ -248,6 +248,14 @@ internal readonly record struct SovereignCredit(double OutstandingCoupon, double
     double FundLimit = 0)
 {
     public const double NormalAccess = .065;
+    public double Due { get; init; }
+    public double MarketAccess { get; init; }
+
+    // Pay this month's interest on the existing coupon first. Only the
+    // maturing principal actually refinanced at auction changes next month.
+    // Unplaced maturities are extended at the existing rate.
+    public double RenewedPrincipal(double redeemed, double remaining) =>
+        Math.Clamp(Due - redeemed, 0, remaining) * MarketAccess;
 
     public double Draw(double issued) => Math.Clamp(issued - Math.Max(0, Limit - FundLimit), 0, FundLimit);
 }

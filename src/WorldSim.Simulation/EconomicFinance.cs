@@ -29,7 +29,6 @@ internal static class EconomicFinance
             demand += .08 * (links.Bonds.DomesticDemand - .65);
         }
         var access = Math.Clamp(limit / Math.Max(.001, output * SovereignCredit.NormalAccess), 0, 1);
-        var repriced = debt > 0 ? access * Math.Min(1, rollover / debt) : 0;
         var risk = t.Rating switch { "D" => .07, "CCC" => .045, "B" => .018, "BB" => .008, _ => 0 };
         var currency = Math.Min(.03, Math.Max(0, report.External.ExchangePressure) * t.ForeignCurrency / Math.Max(.001, debt));
         var rate = Math.Clamp(credit.NewRate + risk + currency + (report.ExportCycle?.Spread ?? 0) + .05 * stress - .022 * demand, 0, .75);
@@ -38,8 +37,7 @@ internal static class EconomicFinance
         if (report.Links?.Bonds is { } curve && debt > 0)
             rate = .9 * rate + .1 * (curve.ShortRate * t.ShortBonds + curve.MediumRate * t.MediumBonds
                 + curve.LongRate * t.LongBonds) / debt;
-        var coupon = credit.OutstandingCoupon * (1 - repriced) + rate * repriced;
-        if (t.Restructured > 0) coupon *= .86;
+        var coupon = credit.OutstandingCoupon * (t.Restructured > 0 ? .86 : 1);
         var scale = openingOutput > 0 ? output / openingOutput : 1;
         var realGrowth = Math.Clamp(scale / Math.Max(.01, report.History[^1].Prices) - 1, 0, 4);
         var benefits = Math.Max(1, scale) * plan.FlexibleTransfers + scale * (report.Funding?.TransferShare ?? 0) / .03;
@@ -47,7 +45,15 @@ internal static class EconomicFinance
         {
             CivilFunding = plan.CivilFunding * (line > 0 ? .97 : 1) * (1 + .32 * realGrowth),
             FlexibleTransfers = benefits * (1 + .12 * (report.Links?.LivingPressure ?? 0)),
-            Credit = credit with { Limit = limit + line, FundLimit = line, NewRate = rate, OutstandingCoupon = coupon }
+            Credit = credit with
+            {
+                Limit = limit + line,
+                FundLimit = line,
+                NewRate = rate,
+                OutstandingCoupon = coupon,
+                Due = Math.Min(rollover, debt),
+                MarketAccess = access
+            }
         };
     }
 
@@ -522,7 +528,6 @@ internal static class EconomicFinance
         var refinancing = integration > 0 && !commonCurrency && !euroMember && procurement > 0
             ? integration * Math.Min(3, AnnualDollarRedemptions(country.EconomyReport?.Treasury, country.Maturities) / procurement)
             : 0;
-        monthsOfCover += refinancing;
         // Seasonal export earnings must also finance imports between
         // harvests. Use recorded farm employment as the exposure.
         var seasonal = EconomicPeers.Group(country.Id) == "agrarian" && !commonCurrency && !euroMember
@@ -532,12 +537,15 @@ internal static class EconomicFinance
         // Look through individual harvest months when a full year exists.
         var exportFunding = settled is { Months: 12, Imports: > 0 } ? settled.Exports / settled.Imports :
             exports / Math.Max(.001, procurement);
-        var seasonalCover = 2 * seasonal * integration * Math.Clamp(2 * exportFunding - 1, 0, 1);
-        monthsOfCover += seasonalCover;
-        // A persistent import deficit leaves less free currency for
-        // precautionary saving. Preserve the three-month operating buffer.
-        if (exportFunding < 1 && monthsOfCover > 3)
-            monthsOfCover = 3 + (monthsOfCover - 3) * Math.Max(0, exportFunding);
+        var fundingMargin = Math.Clamp(2 * exportFunding - 1, 0, 1);
+        // Only a completed year can establish a persistent gap. Reduce the
+        // discretionary target as access develops, before earmarking funds
+        // for dollar maturities and seasonal purchases. Below half cover no
+        // export earnings are free for further precautionary accumulation.
+        if (settled is { Months: 12, Imports: > 0 } && monthsOfCover > 3)
+            monthsOfCover -= (monthsOfCover - 3) * integration * (1 - fundingMargin);
+        var seasonalCover = 2 * seasonal * integration * fundingMargin;
+        monthsOfCover += refinancing + seasonalCover;
         // After the currency collapse, dollar notes circulating privately
         // cannot be treated as central bank reserves. Only a small operating
         // balance is convertible through the official window.

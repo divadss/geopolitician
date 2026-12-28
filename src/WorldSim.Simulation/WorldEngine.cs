@@ -1233,6 +1233,7 @@ public sealed partial class WorldEngine
         if (_scenario.Id == "world-2000")
         {
             var review = month.Month == 1 && month.Year >= _scenario.Start.Year + 3;
+            var dollarPrices = review ? MarketDynamics.DollarPrices(12 * (month.Year - _scenario.Start.Year)) : 1;
             var members = review ? OrganizationPolicy.Roster(_scenario, state, "IMF") : null;
             members?.IntersectWith(OrganizationPolicy.Roster(_scenario, state, "IBRD"));
             for (var i = 0; i < countries.Length; i++)
@@ -1242,7 +1243,7 @@ public sealed partial class WorldEngine
                 countries[i] = EconomicFinance.Revalue(state.Countries[i], countries[i],
                     state.Currencies[quote], currencies[quote], draw);
                 countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i],
-                    members?.Contains(countries[i].Id) == true);
+                    members?.Contains(countries[i].Id) == true, dollarPrices);
             }
         }
         if (funded is not null && serviceSettlement is { } care)
