@@ -178,6 +178,7 @@ public sealed class EconomicAccountsTests
 
             var offset = 0;
             double exportsInDollars = 0, importsInDollars = 0;
+            double royaltiesPaidUsd = 0, royaltiesReceivedUsd = 0;
             for (var index = 0; index < scenario.Countries.Length; index++)
             {
                 var definition = scenario.Countries[index];
@@ -195,7 +196,12 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.PayrollContributions), budget.PayrollContributions);
                 var companyTaxes = regions.Sum(item => item.BusinessTaxes?.Total ?? 0);
                 CloseEnough(companyTaxes, country.EconomyReport?.Treasury.Receipts.Total ?? 0);
-                CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions + companyTaxes, budget.Revenue);
+                // The holder receives property income without selling or taxing a second barrel.
+                CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions +
+                    companyTaxes + budget.SharedRoyalties, budget.Revenue);
+                CloseEnough(budget.SharedRoyalties, country.PublicAccounts?.Months[^1].SharedRoyalties ?? 0);
+                royaltiesReceivedUsd += budget.SharedRoyalties / exchangeRate;
+                royaltiesPaidUsd += budget.OutwardRoyaltiesUsd;
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
                 // The regional capital account can buy equipment directly,
@@ -218,6 +224,7 @@ public sealed class EconomicAccountsTests
                 offset += definition.Regions.Length;
             }
             CloseEnough(exportsInDollars, importsInDollars);
+            CloseEnough(royaltiesPaidUsd, royaltiesReceivedUsd);
             if (scenario.GlobalCalibration)
             {
                 var ratio = next.Countries.Sum(c => c.Development!.Observation.RealOutputUsd) / openingOutput;
