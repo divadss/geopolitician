@@ -37,6 +37,18 @@ class OpeningFinance(unittest.TestCase):
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
 
+    def test_federal_accounts_do_not_collect_member_state_grants(self):
+        for code, revenue, outlays, grants in [('FSM', 39.7,51.3,18.8),('MHL',74.1,65.1,49.7),('PLW',61.1,79.6,32.1)]:
+            cash = self.plans[code]
+            output = 12 * sum(r["monthlyOutputMillions"] for r in m.NATIONS[code]['regions'])
+            self.assertAlmostEqual(revenue, cash['revenue'] * output)
+            self.assertAlmostEqual(outlays, cash['spending'] * output)
+            self.assertAlmostEqual(grants, cash['income']['grants'] * revenue, places=5)
+        pact = self.plans['FSM']['compact']
+        self.assertAlmostEqual(11.7, pact['operating'] + pact['projects'])
+        self.assertAlmostEqual(79.3, 11.7 + sum(pact['regional'].values()))
+        self.assertAlmostEqual(31.7, self.plans['FSM']['localRoom'] * 10000 / m.local('FSM',100,0)[2], places=4)
+
     def test_only_approved_budget_partnerships_are_active_at_opening(self):
         agreements = {key: p['compact'] for key, p in self.plans.items() if 'compact' in p}
         self.assertEqual({'BTN', 'PLW', 'MHL', 'FSM'}, set(agreements))
@@ -63,7 +75,7 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(5279.552*18073.628/24453.690, self.plans['BWA']['portfolioUsd'])
         self.assertTrue(self.plans['BWA']['includedInReserves'])
         self.assertEqual(0, self.plans['GAB']['reserve']['monthlyDraw'])
-        self.assertEqual(70, self.plans['PLW']['portfolioUsd'])
+        self.assertEqual(141.1, self.plans['PLW']['portfolioUsd'])
         self.assertNotIn('reserve', self.plans['PLW'])
         for key in ('QAT', 'IRN', 'RUS', 'KAZ', 'BHR'):
             self.assertNotIn('reserve', self.plans[key])

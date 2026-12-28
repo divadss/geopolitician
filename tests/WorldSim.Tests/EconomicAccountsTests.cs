@@ -198,7 +198,17 @@ public sealed class EconomicAccountsTests
                 CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions + companyTaxes, budget.Revenue);
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
-                CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);
+                // The regional capital account can buy equipment directly,
+                // outside central appropriations. Reconcile both ledgers.
+                var local = regions.Sum(item => item.Expenditure.LocalInvestment);
+                var held = regions.Sum(item => item.Expenditure.LocalGrantBalance);
+                var prior = state.Regions.Skip(offset).Take(definition.Regions.Length)
+                    .Sum(r => r.Accounts?.Expenditure.LocalGrantBalance ?? 0);
+                CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment + local);
+                CloseEnough(prior + budget.CompactLocal.Capital, local + held);
+                CloseEnough(local, country.PublicAccounts?.Months[^1].LocalInvestment ?? 0);
+                CloseEnough(held, country.PublicAccounts?.Months[^1].LocalGrantBalance ?? 0);
+                Assert.All(regions, a => Assert.InRange(a.Expenditure.LocalInvestment, 0, a.CapitalRenewal + 1e-8));
                 CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid - budget.DebtRelief +
                     (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt);
                 Assert.InRange(budget.StabilizationFund, 0, budget.Cash);

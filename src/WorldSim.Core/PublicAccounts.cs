@@ -145,12 +145,22 @@ public sealed record SocialInsurance(double PensionCover, double Premium, double
 // ceilings in millions. Instalments are restricted to obligations already
 // ratified before the opening date. DonorBaseRate preserves the original
 // nominal amount in the donor's unit. Only completed transactions are public.
+public readonly record struct RegionalGrant(double Services, double Capital)
+{
+    [JsonIgnore]
+    public double Total => Services + Capital;
+    public RegionalGrant Scale(double factor) => new(Services * factor, Capital * factor);
+    public static RegionalGrant operator +(RegionalGrant a, RegionalGrant b) =>
+        new(a.Services + b.Services, a.Capital + b.Capital);
+}
+
 public sealed record GrantRoad(string RegionId, int Months, double DomesticUsd);
 public sealed record GrantSchedule(DateOnly Effective, double Operating, double Projects);
 public sealed record BudgetCompact(string Donor, DateOnly Since, DateOnly Until,
     double Operating, double Projects, double MaterialShare, int BridgeMonths = 0,
     double BridgeFactor = 1, double SetAside = 0, double AnnualDraw = 0,
-    ImmutableArray<GrantSchedule>? Schedule = null, GrantRoad? Road = null, bool Closed = false, double DonorBaseRate = 0)
+    ImmutableArray<GrantSchedule>? Schedule = null, GrantRoad? Road = null, bool Closed = false, double DonorBaseRate = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RegionalGrant Regional = default)
 {
     [JsonIgnore]
     public bool Trust => AnnualDraw > 0 || SetAside > 0;
@@ -159,7 +169,8 @@ public sealed record BudgetCompact(string Donor, DateOnly Since, DateOnly Until,
 // A subdivision of grants and international spending in local currency.
 // In-kind deliveries never pass through the recipient's treasury.
 public sealed record BudgetSupport(string? Donor, double Operating, double Projects,
-    double Materials, double Contributions, int BridgeMonths, int SuspendedMonths)
+    double Materials, double Contributions, int BridgeMonths, int SuspendedMonths,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RegionalGrant Regional = default)
 {
     internal static BudgetSupport? Add(BudgetSupport? a, BudgetSupport? b)
     {
@@ -167,7 +178,7 @@ public sealed record BudgetSupport(string? Donor, double Operating, double Proje
         if (b == null) return a;
         return new(a.Donor == b.Donor ? a.Donor : null, a.Operating + b.Operating,
             a.Projects + b.Projects, a.Materials + b.Materials, a.Contributions + b.Contributions,
-            a.BridgeMonths + b.BridgeMonths, a.SuspendedMonths + b.SuspendedMonths);
+            a.BridgeMonths + b.BridgeMonths, a.SuspendedMonths + b.SuspendedMonths, a.Regional + b.Regional);
     }
 }
 
@@ -188,9 +199,12 @@ public sealed record FundStatement(double OpeningCash, double Cash, double Openi
         if (next == null) return first;
         return first with
         {
-            Cash = next.Cash, ClosingUsd = next.ClosingUsd,
-            Purchases = first.Purchases + next.Purchases, Sales = first.Sales + next.Sales,
-            InvestmentUsd = first.InvestmentUsd + next.InvestmentUsd, ReturnUsd = first.ReturnUsd + next.ReturnUsd,
+            Cash = next.Cash,
+            ClosingUsd = next.ClosingUsd,
+            Purchases = first.Purchases + next.Purchases,
+            Sales = first.Sales + next.Sales,
+            InvestmentUsd = first.InvestmentUsd + next.InvestmentUsd,
+            ReturnUsd = first.ReturnUsd + next.ReturnUsd,
             CashTransferred = first.CashTransferred + next.CashTransferred + first.Cash - next.OpeningCash,
             TransferredUsd = first.TransferredUsd + next.TransferredUsd + first.ClosingUsd - next.OpeningUsd
         };
@@ -220,6 +234,8 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ReservePolicy? Reserve { get; init; }
     public double LocalServiceShare { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double GrantServiceShare { get; init; }
     public double MonthlyRelease { get; init; }
     public double MonthlyDiversion { get; init; }
     [JsonIgnore]
@@ -271,6 +287,10 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     // change the central budget, its financing requirement or its deficit.
     public double LocalServices { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalInvestment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalGrantBalance { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ClaimsTransferred { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<double>? InvoicesTransferred { get; init; }
@@ -306,11 +326,19 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
 
     public FiscalPeriod Append(FiscalPeriod next) => this with
     {
-        Last = next.Last, Months = Months + next.Months, Charges = Charges + next.Charges,
-        Cash = next.Cash, Debt = next.Debt, Borrowing = Borrowing + next.Borrowing,
-        Redemption = Redemption + next.Redemption, AssetPurchases = AssetPurchases + next.AssetPurchases,
-        Revaluation = Revaluation + next.Revaluation, Relief = Relief + next.Relief,
+        Last = next.Last,
+        Months = Months + next.Months,
+        Charges = Charges + next.Charges,
+        Cash = next.Cash,
+        Debt = next.Debt,
+        Borrowing = Borrowing + next.Borrowing,
+        Redemption = Redemption + next.Redemption,
+        AssetPurchases = AssetPurchases + next.AssetPurchases,
+        Revaluation = Revaluation + next.Revaluation,
+        Relief = Relief + next.Relief,
         LocalServices = LocalServices + next.LocalServices,
+        LocalInvestment = LocalInvestment + next.LocalInvestment,
+        LocalGrantBalance = next.LocalGrantBalance,
         ClaimsTransferred = ClaimsTransferred + next.ClaimsTransferred,
         InvoicesTransferred = Difference(InvoicesTransferred, next.InvoicesTransferred, 1),
         ResourceDividends = ResourceDividends + next.ResourceDividends,
@@ -320,7 +348,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         InsuredHealth = InsuredHealth + next.InsuredHealth,
         PensionRoll = PensionRoll is { } a && next.PensionRoll is { } b
             ? new(b.Recipients, a.RecipientMonths + b.RecipientMonths, a.Paid + b.Paid) : null,
-        NominalOutput = NominalOutput + next.NominalOutput, Overdue = next.Overdue,
+        NominalOutput = NominalOutput + next.NominalOutput,
+        Overdue = next.Overdue,
         CashTransferred = CashTransferred + next.CashTransferred + Cash - next.OpeningCash,
         DebtTransferred = DebtTransferred + next.DebtTransferred + Debt - next.OpeningDebt,
         ArrearsTransferred = ArrearsTransferred + next.ArrearsTransferred +

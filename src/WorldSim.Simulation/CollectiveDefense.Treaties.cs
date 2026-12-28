@@ -156,7 +156,10 @@ internal sealed partial class CollectiveDefense
                     if (decisions.Any(d => !d.Approved)) reason ??= "Ratification refused";
                     var result = application with
                     {
-                        Decisions = decisions, Reviewed = date, Stage = reason == null ? "Accepted" : "Declined", Reason = reason
+                        Decisions = decisions,
+                        Reviewed = date,
+                        Stage = reason == null ? "Accepted" : "Declined",
+                        Reason = reason
                     };
                     review = review with { Applications = review.Applications.SetItem(review.Applications.Length - 1, result) };
                     if (reason == null) Join(id);

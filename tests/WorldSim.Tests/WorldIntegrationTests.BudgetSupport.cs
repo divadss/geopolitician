@@ -20,10 +20,14 @@ public sealed partial class WorldIntegrationTests
         Assert.False(pact.Trust);
         var due = pact.Until;
         var end = due.AddMonths(pact.BridgeMonths);
-        var strong = c with { Assembly = null, PublicAccounts = book with
+        var strong = c with
         {
-            Months = [.. Enumerable.Repeat(book.Months[0], 12)]
-        } };
+            Assembly = null,
+            PublicAccounts = book with
+            {
+                Months = [.. Enumerable.Repeat(book.Months[0], 12)]
+            }
+        };
         Assert.Equal(pact, BudgetCooperation.Review(pact, donor, strong, due.AddMonths(-1), 50, false));
         var review = BudgetCooperation.Review(pact, donor, strong, due, -50, false);
         var bridge = BudgetCooperation.Invoice(review, due, false, 0);
@@ -38,10 +42,13 @@ public sealed partial class WorldIntegrationTests
         var endBlocked = BudgetCooperation.Review(pact, donor, strong, end, 50, true);
         Assert.True(endBlocked.Closed);
         Assert.Equal(0, BudgetCooperation.Invoice(endBlocked, end, false, 100).Bill);
-        var weak = strong with { PublicAccounts = strong.PublicAccounts! with
+        var weak = strong with
         {
-            Law = book.Law with { Status = "Provisional", ProvisionalMonths = 1 }
-        } };
+            PublicAccounts = strong.PublicAccounts! with
+            {
+                Law = book.Law with { Status = "Provisional", ProvisionalMonths = 1 }
+            }
+        };
         Assert.True(BudgetCooperation.Review(pact, donor, weak, end, 50, false).Closed);
         var approved = BudgetCooperation.Review(pact, donor, strong, due.AddMonths(3), 50, false);
         Assert.True(approved.Trust);
@@ -88,6 +95,48 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void RegionalGrantsStayOutsideNationalTaxesAndPayForDeliveredOrdersOnly()
+    {
+        var world = February.Value;
+        var country = world.Countries.Single(x => x.Id == "FSM");
+        var book = country.PublicAccounts!;
+        var month = book.Months[^1];
+        var payment = country.Budget!;
+        var pact = book.Compact!;
+        Assert.Equal(39.7, book.Law.Original.Revenue.Total, 5);
+        Assert.Equal(51.3, book.Law.Original.Spending, 5);
+        Assert.Equal(18.8, book.Law.Original.Revenue.Grants, 4);
+        Assert.Equal(79.3, pact.Operating + pact.Projects + pact.Regional.Total, 6);
+        Assert.Equal(39.8 / 12, payment.CompactLocal.Services, 7);
+        Assert.Equal(27.8 / 12, payment.CompactLocal.Capital, 7);
+        Assert.Equal(payment.CompactLocal, month.Support!.Regional);
+        Assert.Equal(payment.CompactLocal.Capital, month.LocalInvestment + month.LocalGrantBalance, 7);
+        Assert.InRange(month.LocalInvestment, 0, payment.CompactLocal.Capital);
+        Assert.True(month.LocalServices >= payment.CompactLocal.Services);
+        Assert.Equal(payment.Balance, month.Balance, 7);
+        Assert.Equal(payment.CompactGrants + payment.CompactProjects + Math.Max(0, payment.DevelopmentAid),
+            month.Charges.Revenue.Grants, 7);
+        var ids = Scenario.Countries.Single(x => x.Id == "FSM").Regions.Select(r => r.Id).ToHashSet();
+        var purchases = world.Regions.Where(r => ids.Contains(r.Id)).Select(r => r.Accounts!.Expenditure).ToArray();
+        Assert.Equal(month.LocalServices, purchases.Sum(r => r.LocalServices), 7);
+        Assert.Equal(month.LocalInvestment, purchases.Sum(r => r.LocalInvestment), 7);
+        Assert.Equal(payment.PublicInvestment, purchases.Sum(r => r.PublicInvestment - r.LocalInvestment), 7);
+        Assert.All(purchases, r => Assert.InRange(r.LocalInvestment, 0, r.PublicInvestment));
+        var award = new RegionalGrant(5, 3);
+        Assert.Equal(award, BudgetCooperation.Advance(award, 0));
+        Assert.Equal(award, BudgetCooperation.Advance(award, 6));
+        Assert.Equal(new RegionalGrant(5, 2), BudgetCooperation.Advance(award, 7));
+        Assert.Equal(new RegionalGrant(5, 0), BudgetCooperation.Advance(award, 10));
+        var other = pact with { Donor = "NPL" };
+        var claim = BudgetCooperation.Invoice(other, Scenario.Start, false, 20);
+        Assert.Equal(11.7 / 12, claim.Earmarked, 7);
+        Assert.Equal(79.3 / 12, claim.Bill, 7);
+        Assert.Equal(67.6 / 24, BudgetCooperation.Fund(claim, .5).Regional.Total, 7);
+        Assert.Equal(0, BudgetCooperation.Invoice(other, Scenario.Start, true, 100).Regional.Total);
+        Assert.Equal(0, BudgetCooperation.Invoice(other, other.Until.AddYears(3), false, 100).Regional.Total);
+    }
+
+    [Fact]
     public void GrantFinanceOnlyReimbursesCompletedConstruction()
     {
         var c = February.Value.Countries.Single(x => x.Id == "PLW");
@@ -129,7 +178,9 @@ public sealed partial class WorldIntegrationTests
         var day = world.Date.AddYears(1);
         var law = book.Law with
         {
-            Start = day, Decided = day, Status = "Enacted",
+            Start = day,
+            Decided = day,
+            Status = "Enacted",
             Vote = new(day, "Executive", 1, 1, 1, [], true),
             Original = book.Law.Original with { Revenue = default(PublicReceipts) with { Grants = 30, Income = 70 } }
         };

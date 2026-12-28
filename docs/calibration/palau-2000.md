@@ -28,8 +28,10 @@ Rozdělení produktu je modelové. Hlasování jednotlivých nezávislých deleg
 | Země | Roční provozní příspěvek | Roční strop projektů včetně materiálu | Konec finančního období |
 |---|---:|---:|---:|
 | Palau | 7,781 | 4 | září 2009 |
-| Mikronésie | 56 | 14 | září 2001 |
-| Marshallovy ostrovy | 28 | 8 | září 2001 |
+| Mikronésie, federální účet | 9,4 | 2,3 | září 2001 |
+| Marshallovy ostrovy | 24,3 | 6,8 | září 2001 |
+
+V Mikronésii směřuje dalších 39,8 mil. na místní služby a až 27,8 mil. na vybavení regionů. Podrobnosti jsou v [rozpisu podle úrovně vlády](public-finance.md#regionální-příjemci). V Palau činí výchozí zůstatek svěřenského fondu 141,1 mil. USD.
 
 USA hradí provoz a nejvýše 80 % již uhrazených investic z předchozího měsíce. Materiál až do výše 65 % projektového příspěvku platí dodavateli přímo USA. Příjemce vykáže věcnou podporu a stejně velký dovoz. Do jeho pokladny ani do domácího produktu se materiál nepřičte. Stavba na Babeldaobu má domácí část ve výši 5,4 milionu rozloženou nejméně do 72 měsíců. Čerpání závisí na kapacitě místní výstavby. Při výpadku financování se dokončení posouvá.
 

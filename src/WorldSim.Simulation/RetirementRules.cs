@@ -61,7 +61,9 @@ internal static class RetirementRules
         if (increase <= 0) return previous;
         return previous with
         {
-            AddedMonths = previous.AddedMonths + increase, LastReform = date, PhasedMonths = increase
+            AddedMonths = previous.AddedMonths + increase,
+            LastReform = date,
+            PhasedMonths = increase
         };
     }
 

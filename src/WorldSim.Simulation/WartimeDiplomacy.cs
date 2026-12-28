@@ -141,7 +141,9 @@ internal static class WartimeDiplomacy
                         var actor = w.Initiator ?? w.SideA;
                         incidents.Add(new(neutral, actor, date, 1)
                         {
-                            War = new(w.Id, w.WarSince!.Value), Region = region, Across = b.RegionId
+                            War = new(w.Id, w.WarSince!.Value),
+                            Region = region,
+                            Across = b.RegionId
                         });
                         events.Add(new($"{date:yyyyMMdd}/spill/{w.Id}/{neutral}/{b.Id}", "border_incident", date, neutral,
                             region, "Border incident", "Fighting spilled across a neutral border", null, PartnerCountryId: actor));

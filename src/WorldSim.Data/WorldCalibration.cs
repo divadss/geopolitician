@@ -153,7 +153,8 @@ internal sealed partial class WorldCalibration
     private static bool ValidCompact(BudgetCompact compact, DateOnly opening)
     {
         if (compact.Since > opening || compact.Until <= opening || compact.Until.Day != 1 || compact.Closed ||
-            compact.Operating < 0 || compact.Projects < 0 || compact.Operating + compact.Projects <= 0 ||
+            compact.Operating < 0 || compact.Projects < 0 || compact.Operating + compact.Projects + compact.Regional.Total <= 0 ||
+            compact.Regional.Services < 0 || compact.Regional.Capital < 0 ||
             compact.MaterialShare is < 0 or > 1 || compact.BridgeMonths is < 0 or > 120 ||
             compact.BridgeFactor is <= 0 or > 5 || compact.SetAside is < 0 or > 1 || compact.AnnualDraw < 0 ||
             compact.DonorBaseRate < 0 || compact.SetAside > 0 && compact.AnnualDraw > 0) return false;

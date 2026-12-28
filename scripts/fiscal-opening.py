@@ -381,6 +381,14 @@ def extract(folder):
     # Grants voted for the fiscal year straddling the opening date.
     # These are budget support, distinct from net lending and refinancing.
     record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
+    for code, values in STATEMENTS.items():
+        revenue, spending = values['revenue'], values['spending']
+        for field, amount in dict(budgetInsurance=0, budgetGrants=100*values['grants']/revenue,
+                                  budgetOther=100*values['nontax']/revenue, payPct=100*values['wages']/spending,
+                                  interestPct=100*values['interest']/spending, netCapital=local(code, values['capital'], 0)[2]).items():
+            record(code, 2000, field, str(amount))
+        if 'goodsAndServices' in values:
+            record(code, 2000, 'consumption', local(code, values['goodsAndServices'], 0)[2])
     for history in observations.values():
         for period in history.values():
             if 'tourism' in period and period.get('gdpUsd'):
@@ -455,6 +463,10 @@ def extract(folder):
                 room = None
             if room is not None:
                 row['localRoom'] = f'{round(max(0, room), 6)}@{year}'
+        if 'localIncome' in STATEMENTS.get(key, {}):
+            # Directly financed local services. Regional development grants
+            # clear in a separate account and cannot finance a second levy.
+            row['localRoom'] = f"{round(local(key, STATEMENTS[key]['localIncome'], 0)[2], 6)}@2000"
         row.update(pensions[key])
         rows.append(row)
     with OBS.open('w', encoding='utf-8', newline='') as out:
@@ -495,6 +507,26 @@ DIRECT = {
     'NRU': ('perimeter',1998,16.67*2,16.67*2*61.84/55.98),
 }
 
+
+
+def central_statements():
+    with (ROOT / 'data/research/central-statements-2000.tsv').open(encoding='utf-8') as file:
+        rows = {}
+        for record in csv.DictReader(file, delimiter='\t'):
+            code = record.pop('id')
+            if code in rows or code in DIRECT or record.pop('currency') != CURRENCIES[code]['historicalCode']:
+                raise ValueError(f'Invalid fiscal statement for {code}')
+            v = {field: float(value) for field, value in record.items() if value != '-'}
+            if min(v.values()) < 0 or sum(v[k] for k in ('income','turnover','customs','grants','nontax')) > v['revenue']+.01:
+                raise ValueError(f'Inconsistent revenue in {code}')
+            if sum(v[k] for k in ('wages','interest','capital')) > v['spending']:
+                raise ValueError(f'Inconsistent outlays in {code}')
+            rows[code] = v
+        return rows
+
+
+STATEMENTS = central_statements()
+DIRECT.update({code: local(code, v['revenue'], v['spending']) for code, v in STATEMENTS.items()})
 
 
 def clamp(value, lo, hi):
@@ -666,6 +698,9 @@ def compact_profiles():
         if currency != 'USD':
             quote = donor['unitsPerDollar']
             terms['donorBaseRate'] = quote
+        if 'regional' in terms:
+            for field in ('services', 'capital'):
+                terms['regional'][field] = round(terms['regional'][field] / quote, 8)
         previous = SCENARIO['start']
         for period in [terms, *terms.get('schedule', [])]:
             if period is not terms:
@@ -779,6 +814,13 @@ def profile(row, public_research, pensions):
         fixed[1] = value('budgetInsurance', 0)/100
     if row.get('budgetOther','-') != '-':
         fixed[6] = max(0, value('budgetOther', 0)/100 - mineral - min(resource, rents))
+    if cash := STATEMENTS.get(row['id']):
+        # Nominal line items outrank a percentage mix for the broader sector.
+        # Turnover and remaining transaction taxes share the goods tax base.
+        fixed[0] = cash['income']/cash['revenue']
+        fixed[5] = cash['customs']/cash['revenue']
+        fixed[3] = fixed[4] = 0
+        weights[2] = cash['turnover']
     free = remaining - sum(fixed.values())
     if free < -1e-6:
         raise ValueError(f'Income components exceed receipts for {row["id"]}')

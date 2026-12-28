@@ -449,6 +449,7 @@ export interface FiscalPeriod {
   support?: {
     donor?: string | null; operating: number; projects: number; materials: number
     contributions: number; bridgeMonths: number; suspendedMonths: number
+    regional?: { services: number; capital: number }
   } | null
   fund?: {
     openingCash: number; cash: number; openingUsd: number; closingUsd: number
@@ -456,6 +457,7 @@ export interface FiscalPeriod {
     cashTransferred: number; transferredUsd: number
   } | null
   pensionRoll?: { recipients: number; recipientMonths: number; paid: number } | null
+  localInvestment?: number; localGrantBalance?: number
   localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number; claimsTransferred?: number
 }
 export interface PublicAccounts {

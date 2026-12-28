@@ -3589,6 +3589,33 @@ test('shows settled Compact grants in the Palau budget', async ({ page, request 
   await expectNoDataSources(annual)
 })
 
+test('separates direct regional support from federal receipts and unspent grants', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const path = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, path, '2000-02-01')
+  const data = await (await request.get(path + '?layers=0&territory=FSM&panel=economy')).json()
+  const ledger = data.countries.find(c => c.id === 'FSM').publicAccounts
+  const p = ledger.months.find(m => m.support?.regional?.services > 0)
+  expect(p.support.regional.services).toBeLessThanOrEqual(p.localServices + 1e-6)
+  expect(p.support.operating + p.support.projects).toBeLessThanOrEqual(p.charges.revenue.grants + 1e-6)
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Vybrat stát' }).selectOption('FSM')
+  await page.getByRole('button', { name: 'Ekonomika', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
+  await panel.getByRole('combobox', { name: 'Účetní období' }).selectOption('m' + p.first)
+  await panel.getByText(/Mimo státní rozpočet/).click()
+  await expect(panel.getByText('Služby z přímých grantů')).toBeVisible()
+  if (p.localInvestment) await expect(panel.getByText('Vybavení pořízené regiony')).toBeVisible()
+  if (p.localGrantBalance) await expect(panel.getByText(/Zbývá na objednávky/)).toBeVisible()
+  await panel.getByText(/Dohody o rozpočtové podpoře/).click()
+  await expect(panel.getByText('Regionům na investice')).toBeVisible()
+  await expectNoDataSources(panel)
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('links Bhutan budget receipts to the actual donor in Czech', async ({ request, page }) => {
   test.setTimeout(150_000)
   const path = '/api/v1/worlds/world-2000'

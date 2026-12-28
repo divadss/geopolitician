@@ -231,8 +231,11 @@ public sealed partial class WorldEngine
                     {
                         var decision = previousVote with
                         {
-                            Stage = approved ? "Enacted" : "Cancelled", Changed = date,
-                            Reason = approved ? null : "Territorial jurisdiction changed", Interrupted = null, QuietSince = null
+                            Stage = approved ? "Enacted" : "Cancelled",
+                            Changed = date,
+                            Reason = approved ? null : "Territorial jurisdiction changed",
+                            Interrupted = null,
+                            QuietSince = null
                         };
                         ballots[r.Id] = decision;
                         PublishBallot(decision, events);
@@ -263,7 +266,8 @@ public sealed partial class WorldEngine
                 States = states.ToImmutable(),
                 Order = order with
                 {
-                    Movements = [.. movements], Governments = governments.ToImmutable(),
+                    Movements = [.. movements],
+                    Governments = governments.ToImmutable(),
                     Ballots = ballots.Count == 0 ? null : [.. ballots.Values.OrderBy(b => b.Region, StringComparer.Ordinal)]
                 }
             }

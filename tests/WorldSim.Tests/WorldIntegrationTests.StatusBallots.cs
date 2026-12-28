@@ -15,8 +15,16 @@ public sealed partial class WorldIntegrationTests
             0, 6, "Petition", null, 0, 0, 5, recipient, Transit: true);
         var petition = new StatusBallot(area, parent, movement.Name, movement.Id, recipient, date, date,
             "Petition", null, true, [], []);
-        var state = world.Security! with { Disputes = [], Administration = [], Occupations = [], ContestedControl = [],
-            CivilConflicts = [], Displacement = [], DefensePacts = [] };
+        var state = world.Security! with
+        {
+            Disputes = [],
+            Administration = [],
+            Occupations = [],
+            ContestedControl = [],
+            CivilConflicts = [],
+            Displacement = [],
+            DefensePacts = []
+        };
         if (recipient != null)
             state = state with
             {
@@ -25,7 +33,9 @@ public sealed partial class WorldIntegrationTests
             };
         return world with
         {
-            Date = date, Security = state, Events = [],
+            Date = date,
+            Security = state,
+            Events = [],
             Countries = [.. world.Countries.Select(c => c.Id != parent && c.Id != recipient ? c : c with
             {
                 GovernmentSupport = 90, Assembly = null,
@@ -139,7 +149,8 @@ public sealed partial class WorldIntegrationTests
         var support = 49.12 - swing - .12 * (50 - district.Satisfaction) + 7 * ballot.Dependency;
         var close = authorized with
         {
-            Date = date, Constitution = authorized.Constitution with
+            Date = date,
+            Constitution = authorized.Constitution with
             {
                 Order = order with { Movements = [ballot with { Support = support }] }
             }
@@ -152,7 +163,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(Poll(narrow).Observers, Poll(certified).Observers);
         var low = engine.ReviewStatusBallots(authorized with
         {
-            Date = date, Countries = [.. authorized.Countries.Select(c => c.Id != "CZE" ? c : c with
+            Date = date,
+            Countries = [.. authorized.Countries.Select(c => c.Id != "CZE" ? c : c with
             {
                 Politics = c.Politics! with
                 {
@@ -199,7 +211,8 @@ public sealed partial class WorldIntegrationTests
         };
         var filtered = Server.TerritorialViews.PublicOrder(world with
         {
-            Constitution = world.Constitution with { Order = hidden }, Security = null
+            Constitution = world.Constitution with { Order = hidden },
+            Security = null
         })!.Order!;
         Assert.Empty(filtered.Ballots!.Value);
         var movement = Assert.Single(filtered.Movements);

@@ -285,7 +285,9 @@ internal static class MarketDynamics
         return new(corporate * fraction, property * fraction, resource * fraction, collected * paid,
             dividends * fraction, Math.Max(0, assessed + customs - collectible * paid))
         {
-            Fees = fees * fraction, Deductions = deductions, Production = production * fraction,
+            Fees = fees * fraction,
+            Deductions = deductions,
+            Production = production * fraction,
             ResourceDividends = resourceDividends * fraction
         };
     }

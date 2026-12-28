@@ -157,14 +157,21 @@ public sealed partial class WorldIntegrationTests
             PublicAccounts = book with
             {
                 Taxes = book.Taxes! with { Claims = [new(5, 5)], Outstanding = 10 },
-                Invoices = [.. invoices], BeforeTransfer = new(priorCash, 0, 0, priorAssets, priorClaims, [.. old])
+                Invoices = [.. invoices],
+                BeforeTransfer = new(priorCash, 0, 0, priorAssets, priorClaims, [.. old])
             },
             Budget = c.Budget! with { ForeignFundUsd = 15, Cash = 40, PaymentArrears = 8 }
         };
-        var closed = before with { Budget = before.Budget! with
+        var closed = before with
         {
-            PublicInvestment = 5, ForeignFundUsd = 16, ForeignFundPurchase = 0, PaymentArrears = 0
-        } };
+            Budget = before.Budget! with
+            {
+                PublicInvestment = 5,
+                ForeignFundUsd = 16,
+                ForeignFundPurchase = 0,
+                PaymentArrears = 0
+            }
+        };
         var settled = new FiscalEntries().Settle(before, closed, February.Value.Date, 100, 0, plan, 1, out _);
         var period = settled.Months[^1];
         Assert.Null(settled.BeforeTransfer);
@@ -218,8 +225,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(14, period.Paid);
         var next = period with
         {
-            First = start.AddMonths(1), Last = start.AddMonths(2).AddDays(-1), OpeningCash = 2,
-            OpeningOverdue = period.Overdue, Overdue = null, Borrowing = 60, Debt = 105, Cash = 0
+            First = start.AddMonths(1),
+            Last = start.AddMonths(2).AddDays(-1),
+            OpeningCash = 2,
+            OpeningOverdue = period.Overdue,
+            Overdue = null,
+            Borrowing = 60,
+            Debt = 105,
+            Cash = 0
         };
         var total = period.Append(next);
         Assert.Equal(62, next.Paid);

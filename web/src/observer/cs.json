@@ -6563,5 +6563,11 @@
   "Assets inherited": "Převzatá aktiva",
   "Arrears inherited": "Převzaté závazky po splatnosti",
   "Tax claims inherited": "Převzaté daňové pohledávky",
-  "Tax claims transferred out": "Předané daňové pohledávky"
+  "Tax claims transferred out": "Předané daňové pohledávky",
+  "Services funded by direct grants": "Služby z přímých grantů",
+  "Equipment bought by regions": "Vybavení pořízené regiony",
+  "Reserved for outstanding orders ·": "Zbývá na objednávky ·",
+  "Only completed purchases count toward spending. Direct grants bypass the state treasury.": "Výdaje zahrnují jen uskutečněné nákupy. Přímé granty dostávají regiony mimo státní pokladnu.",
+  "Paid to regions for services": "Regionům na služby",
+  "Paid to regions for investment": "Regionům na investice"
 }

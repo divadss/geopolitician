@@ -83,7 +83,7 @@ public sealed partial class WorldIntegrationTests
         var budget = country.Budget!;
         var month = country.PublicAccounts!.ToDate!;
         Assert.Equal(-5d / 12, budget.ForeignFundPurchase, 7);
-        Assert.Equal(70 + month.Fund!.ReturnUsd - 5d / 12, budget.ForeignFundUsd, 7);
+        Assert.Equal(141.1 + month.Fund!.ReturnUsd - 5d / 12, budget.ForeignFundUsd, 7);
         Assert.Equal(5d / 12, month.Fund.Sales, 7);
         Assert.Equal(7.781 / 12, budget.CompactGrants, 7);
         Assert.Equal(budget.Balance, month.Balance, 7);
@@ -107,7 +107,7 @@ public sealed partial class WorldIntegrationTests
     {
         var states = February.Value.Countries.ToDictionary(c => c.Id);
         var participants = new[] { "PLW", "FSM", "MHL" };
-        var aid = participants.Sum(id => states[id].Budget!.CompactNet + states[id].Budget!.CompactMaterials);
+        var aid = participants.Sum(id => states[id].Budget!.CompactNet + states[id].Budget!.CompactMaterials + states[id].Budget!.CompactLocal.Total);
         Assert.True(aid > 0);
         Assert.Equal(aid, states["USA"].Budget!.CompactContribution, 9);
         Assert.Equal(0, states["FJI"].Budget!.CompactNet);
@@ -121,7 +121,7 @@ public sealed partial class WorldIntegrationTests
             Assert.False(IslandEconomy.LabourAccess("USA", id));
         }
         var palau = states["PLW"];
-        Assert.InRange(palau.Budget!.ForeignFundUsd, 69, 71);
+        Assert.InRange(palau.Budget!.ForeignFundUsd, 140, 142);
         Assert.True(palau.Budget.ForeignFundPurchase < 0);
         var residents = Assert.IsType<ResidentLabour>(palau.EconomyReport!.Labour.Residents);
         Assert.True(residents.ContractWorkers > 0);

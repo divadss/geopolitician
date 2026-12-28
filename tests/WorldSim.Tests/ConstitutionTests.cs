@@ -328,7 +328,9 @@ public sealed class ConstitutionTests
         var plan = review.Constitution!.Processes.Single(p => p.Id == "CAT");
         var consent = plan with
         {
-            Updated = opening.Date.AddYears(-1), Stage = "Ratified", Years = 3,
+            Updated = opening.Date.AddYears(-1),
+            Stage = "Ratified",
+            Years = 3,
             Mandates = [.. plan.Mandates.Select(v => v with { Support = 95, Consent = true, Turnout = 78 })]
         };
         var first = engine.Advance(opening with
@@ -349,7 +351,8 @@ public sealed class ConstitutionTests
         var politics = first.Countries.Single(c => c.Id == "ESP").Politics!;
         var independent = first with
         {
-            Date = date, Security = first.Security! with { Disputes = [], Occupations = [], Administration = [] },
+            Date = date,
+            Security = first.Security! with { Disputes = [], Occupations = [], Administration = [] },
             Constitution = first.Constitution with
             {
                 Order = first.Constitution.Order! with { Movements = [movement], Ballots = [ballot] }

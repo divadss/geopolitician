@@ -77,7 +77,11 @@ public sealed partial class WorldEngine
         var parties = old.Recipient is { } recipient ? new[] { old.Parent, recipient } : [old.Parent];
         StatusBallot Close(string reason) => old with
         {
-            Stage = "Cancelled", Changed = date, Reason = reason, Interrupted = null, QuietSince = null
+            Stage = "Cancelled",
+            Changed = date,
+            Reason = reason,
+            Interrupted = null,
+            QuietSince = null
         };
         if (old.Opened.AddYears(4) <= date) return Close("Territorial mandate expired");
         if (!_regionIndex.TryGetValue(area, out var region) || !_countryIndex.TryGetValue(old.Parent, out var home) ||
@@ -137,13 +141,19 @@ public sealed partial class WorldEngine
         if (obstacle != null && old.Reason == obstacle && old.Interrupted != null && old.QuietSince == null) return old;
         if (obstacle != null) return old with
         {
-            Changed = date, Reason = obstacle, Interrupted = old.Interrupted ?? date, QuietSince = null
+            Changed = date,
+            Reason = obstacle,
+            Interrupted = old.Interrupted ?? date,
+            QuietSince = null
         };
         if (old.Interrupted != null && (old.QuietSince == null || old.QuietSince.Value.AddMonths(6) > date))
             return old with { Changed = date, QuietSince = old.QuietSince ?? date, Reason = "Restoring civilian access" };
         var current = old with
         {
-            Reason = null, Interrupted = null, QuietSince = null, Observers = neutral,
+            Reason = null,
+            Interrupted = null,
+            QuietSince = null,
+            Observers = neutral,
             Changed = old.Interrupted == null ? old.Changed : date
         };
         if (old.Stage == "Ratified") return current;
@@ -173,7 +183,8 @@ public sealed partial class WorldEngine
             var accepted = approvals.All(a => a.Approved);
             return current with
             {
-                Stage = !accepted ? "Declined" : binding ? "Ratified" : "Authorized", Changed = date,
+                Stage = !accepted ? "Declined" : binding ? "Ratified" : "Authorized",
+                Changed = date,
                 Decisions = approvals.ToImmutable(),
                 Reason = accepted ? null : binding ? "Ratification refused" : "Government objection"
             };
@@ -200,7 +211,9 @@ public sealed partial class WorldEngine
             var approved = quorum && result.Yes > result.No;
             return current with
             {
-                Stage = approved ? "Certified" : "Rejected", Changed = date, Vote = result,
+                Stage = approved ? "Certified" : "Rejected",
+                Changed = date,
+                Vote = result,
                 Reason = approved ? null : quorum ? "No local majority" : "Turnout below quorum"
             };
         }

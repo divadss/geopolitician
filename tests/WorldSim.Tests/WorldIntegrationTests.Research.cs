@@ -144,7 +144,8 @@ public sealed partial class WorldIntegrationTests
         var known = new SectorTechnology(1, 1);
         var previous = world.Technology! with
         {
-            TradeContacts = null, ContactMonths = null,
+            TradeContacts = null,
+            ContactMonths = null,
             Countries = [.. world.Technology.Countries.Select(t => t with
             {
                 Knowledge = t.CountryId == "DEU" ? new(2, 1) : t.CountryId == "AUT" ? new(1, 2) : known,

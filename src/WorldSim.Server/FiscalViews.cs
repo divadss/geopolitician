@@ -45,7 +45,8 @@ internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDat
             return new(Law(book.Law), null, [], null, [], taxes, null, book.PromiseGap, book.MonthsLate);
         var talks = book.Talks is not { } n ? null : n with
         {
-            Lead = Party(n.Lead), Partners = [.. n.Partners.Select(Party)]
+            Lead = Party(n.Lead),
+            Partners = [.. n.Partners.Select(Party)]
         };
         var rolling = book.Months.Length == 12 && book.Months[0].First.AddMonths(12) == book.Months[^1].Last.AddDays(1)
             ? book.Months.Aggregate((a, b) => a.Append(b)) : null;

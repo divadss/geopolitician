@@ -86,9 +86,9 @@ public sealed partial class WorldEngine
             Record(seller, buyer, invoice);
         }
         foreach (var (index, country) in world.Countries.Index())
-            if (country.Budget is { } budget && (budget.CompactNet != 0 || budget.CompactMaterials > 0))
+            if (country.Budget is { } budget && (budget.CompactNet != 0 || budget.CompactMaterials > 0 || budget.CompactLocal.Total > 0))
             {
-                accounts[index].Transfers += (budget.CompactNet + budget.CompactMaterials) / Rate(index);
+                accounts[index].Transfers += (budget.CompactNet + budget.CompactMaterials + budget.CompactLocal.Total) / Rate(index);
                 if (budget.CompactMaterials > 0 && budget.CompactSponsor is { } sponsor)
                     Record(_countryIndex[sponsor], index, budget.CompactMaterials / Rate(index));
             }
@@ -422,7 +422,8 @@ public sealed partial class WorldEngine
                     {
                         Production = taxes.Production + t.Production * factor,
                         ResourceDividends = taxes.ResourceDividends + t.ResourceDividends * factor,
-                        Fees = taxes.Fees + t.Fees * factor, Recovered = taxes.Recovered + t.Recovered * factor,
+                        Fees = taxes.Fees + t.Fees * factor,
+                        Recovered = taxes.Recovered + t.Recovered * factor,
                         Deductions = taxes.Deductions + t.Deductions * factor
                     };
             }

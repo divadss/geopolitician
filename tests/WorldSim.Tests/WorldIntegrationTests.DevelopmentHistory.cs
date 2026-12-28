@@ -179,8 +179,12 @@ public sealed partial class WorldIntegrationTests
         var intake = new SchoolIntake(september, new(100, 80, 90, 8, 10, 1), 80, null);
         var r = world.Regions[0] with
         {
-            EnergyCoverage = 1, EducationCoverage = .8, HealthCoverage = 1, Infrastructure = null,
-            PublicServices = new(intake, null), Community = null,
+            EnergyCoverage = 1,
+            EducationCoverage = .8,
+            HealthCoverage = 1,
+            Infrastructure = null,
+            PublicServices = new(intake, null),
+            Community = null,
             District = world.Regions[0].District! with { Damage = 0, Assistance = 0, Recovery = null }
         };
         SchoolRecovery? Post(SchoolRecovery? before, int month, double normal, long residents = 10000) =>
@@ -212,8 +216,14 @@ public sealed partial class WorldIntegrationTests
         var when = world.Date.AddMonths(-1);
         var r = world.Regions[0] with
         {
-            EnergyCoverage = 1, HealthCoverage = 1, EducationCoverage = .7, Employment = .95,
-            Infrastructure = null, Community = null, Accounts = null, PublicServices = null,
+            EnergyCoverage = 1,
+            HealthCoverage = 1,
+            EducationCoverage = .7,
+            Employment = .95,
+            Infrastructure = null,
+            Community = null,
+            Accounts = null,
+            PublicServices = null,
             District = world.Regions[0].District! with { Damage = 0, Assistance = 0, Recovery = null }
         };
         var impact = new ConflictImpactState(r.Id, 0, [], .8, when);

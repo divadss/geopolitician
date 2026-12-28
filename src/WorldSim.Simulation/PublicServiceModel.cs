@@ -60,7 +60,7 @@ internal sealed class PublicServiceModel
     public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
         IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null,
         PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null, RandomEventMonth? randomEvents = null,
-        int[]? accountingOwners = null)
+        int[]? accountingOwners = null, Dictionary<int, RegionalGrant>? grants = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
@@ -102,13 +102,13 @@ internal sealed class PublicServiceModel
             // Capacity responds to actual fee collections in the last closed month.
             if (contracted > 0) appropriation *= ServiceCoverage(contracted, previous.Accounts);
             var localPurchases = BudgetProcess.LocalServices(payer, _regions[index], previous);
-            appropriation += localPurchases;
+            appropriation += localPurchases + (grants?.GetValueOrDefault(index).Services ?? 0);
             var operation = 1d;
             var ledger = payer?.PublicAccounts;
             var first = ledger?.Archive is { Length: > 0 } years ? years[0].Law : ledger?.Law;
             if (_modeled && fiscalFunding != null)
             {
-                var baseFunding = first == null ? _referenceFunding[index] : (first.ServiceShare + first.LocalServiceShare) / .20;
+                var baseFunding = first == null ? _referenceFunding[index] : (first.ServiceShare + first.LocalServiceShare + first.GrantServiceShare) / .20;
                 var opening = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, 1) * baseFunding;
                 var real = appropriation / Math.Max(1e-12, opening * previous.PriceIndex);
                 operation = OperatingCapacity(real);

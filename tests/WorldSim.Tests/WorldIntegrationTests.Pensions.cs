@@ -88,10 +88,13 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, BudgetProcess.InsuredPensions(country, 100, 100, 0, 1));
         Assert.Equal(0, BudgetProcess.InsuredPensions(country, 0, 100, 0, 0));
         Assert.Equal(0, BudgetProcess.InsuredPensions(country, 500, 100, 1, 0));
-        Assert.Equal(0, BudgetProcess.InsuredPensions(country with { PublicAccounts = account with
+        Assert.Equal(0, BudgetProcess.InsuredPensions(country with
         {
-            Law = law with { Insurance = null }
-        } }, 500, 100, 0, 0));
+            PublicAccounts = account with
+            {
+                Law = law with { Insurance = null }
+            }
+        }, 500, 100, 0, 0));
     }
 
     [Theory]
@@ -107,14 +110,18 @@ public sealed partial class WorldIntegrationTests
         var date = first.AddYears(1);
         var last = book.ToDate! with
         {
-            First = first, Last = date.AddDays(-1), Months = 12,
+            First = first,
+            Last = date.AddDays(-1),
+            Months = 12,
             NominalOutput = book.ToDate.Charges.Amount(Pensions) * 10,
             Debt = book.ToDate.Charges.Amount(Pensions) * 11
         };
         var ages = c.Development!.Ages with { WorkingAge = 6000, Seniors = 1800 };
         c = c with
         {
-            GovernmentSupport = 75, Politics = null, EconomyReport = null,
+            GovernmentSupport = 75,
+            Politics = null,
+            EconomyReport = null,
             Development = c.Development with { Ages = ages }
         };
         Assert.Same(plan, RetirementRules.Review(c, plan, last with { Months = 11 }, date, false));

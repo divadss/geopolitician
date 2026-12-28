@@ -8,11 +8,11 @@
   },
   "FSM": {
     "currency": "USD", "donor": "USA", "since": "1986-11-03", "until": "2001-10-01",
-    "operating": 56, "projects": 14, "materialShare": 0.65, "bridgeMonths": 24, "bridgeFactor": 1.25833333
+    "operating": 9.4, "projects": 2.3, "regional": { "services": 39.8, "capital": 27.8 }, "materialShare": 0.65, "bridgeMonths": 24, "bridgeFactor": 1.25833333
   },
   "MHL": {
     "currency": "USD", "donor": "USA", "since": "1986-10-21", "until": "2001-10-01",
-    "operating": 28, "projects": 8, "materialShare": 0.65, "bridgeMonths": 24, "bridgeFactor": 1.17452007
+    "operating": 24.3, "projects": 6.8, "materialShare": 0.65, "bridgeMonths": 24, "bridgeFactor": 1.17452007
   },
   "PLW": {
     "currency": "USD", "donor": "USA", "since": "1994-10-01", "until": "2009-10-01",

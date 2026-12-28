@@ -47,8 +47,12 @@ internal static partial class BudgetProcess
         if (law.DebtLimit is { } limit && !law.Suspended && credit is { } market)
         {
             var room = Math.Min(market.Limit, Math.Max(0, limit - government.Debt));
-            credit = market with { Limit = room, FundLimit = Math.Min(market.FundLimit,
-                Math.Max(0, room - market.Limit + market.FundLimit)) };
+            credit = market with
+            {
+                Limit = room,
+                FundLimit = Math.Min(market.FundLimit,
+                Math.Max(0, room - market.Limit + market.FundLimit))
+            };
         }
         // Throttle new purchases after a loss of access. Outstanding invoices
         // still run through the same settlement and credit limit.
@@ -132,10 +136,22 @@ internal static partial class BudgetProcess
                 ? "Shutdown" : "Provisional";
             return prior with
             {
-                Start = start, Decided = date, Status = status, Vote = vote, Revised = null, RevisedOn = null,
-                Reason = null, ProvisionalMonths = attempts, PensionFactor = pension, DeficitLimit = ceiling,
-                DebtLimit = cap, Suspended = suspended, EmergencyUntil = null, Supplement = null,
-                MonthlyRelease = 0, MonthlyDiversion = 0,
+                Start = start,
+                Decided = date,
+                Status = status,
+                Vote = vote,
+                Revised = null,
+                RevisedOn = null,
+                Reason = null,
+                ProvisionalMonths = attempts,
+                PensionFactor = pension,
+                DeficitLimit = ceiling,
+                DebtLimit = cap,
+                Suspended = suspended,
+                EmergencyUntil = null,
+                Supplement = null,
+                MonthlyRelease = 0,
+                MonthlyDiversion = 0,
                 Rejections = (failures ?? []).Add(vote)
             };
         }
@@ -171,7 +187,10 @@ internal static partial class BudgetProcess
             BenefitShare: original.Amount(Benefits) / annual, ServiceShare: Civil(original) / annual,
             CapitalShare: original.Amount(Construction) / annual, Rejections: failures)
         {
-            LocalServiceShare = prior.LocalServiceShare, Needs = needs, Insurance = prior.Insurance,
+            LocalServiceShare = prior.LocalServiceShare,
+            GrantServiceShare = prior.GrantServiceShare,
+            Needs = needs,
+            Insurance = prior.Insurance,
             Retirement = RetirementRules.Review(c, prior.Retirement, last, date, crisis),
             Reserve = ResourceFinance.Review(c, prior.Reserve, last, date, crisis)
         };
@@ -198,8 +217,13 @@ internal static partial class BudgetProcess
         changes[(int)target] += target == Benefits ? new Ministry(0, 0, 0, addition - savings) : new Ministry(0, addition - savings, 0, 0);
         return law with
         {
-            Revised = new(law.Current.Revenue, [.. changes]), Reason = emergency, RevisedOn = date,
-            Supplement = vote, EmergencyUntil = until, MonthlyRelease = addition / months, MonthlyDiversion = savings / months
+            Revised = new(law.Current.Revenue, [.. changes]),
+            Reason = emergency,
+            RevisedOn = date,
+            Supplement = vote,
+            EmergencyUntil = until,
+            MonthlyRelease = addition / months,
+            MonthlyDiversion = savings / months
         };
     }
 
@@ -222,7 +246,9 @@ internal static partial class BudgetProcess
             var record = new FiscalYear(prior, final, gap, Balances(book, final));
             book = book with
             {
-                ToDate = null, Archive = book.Archive.Add(record), PromiseGap = gap
+                ToDate = null,
+                Archive = book.Archive.Add(record),
+                PromiseGap = gap
             };
         }
         if (votes)
@@ -270,7 +296,8 @@ internal static partial class BudgetProcess
         if (limit != revised.DeficitLimit || pause != revised.Suspended)
             revised = revised with
             {
-                DeficitLimit = limit, Suspended = pause,
+                DeficitLimit = limit,
+                Suspended = pause,
                 DebtLimit = limit == revised.DeficitLimit ? revised.DebtLimit : BorrowingCeiling(c, revised.ReferenceOutput, limit)
             };
         var charge = newYear ? 4 * book.PromiseGap : 0;
@@ -278,7 +305,8 @@ internal static partial class BudgetProcess
         charge += Math.Min(1.25, .075 * book.MonthsLate);
         return c with
         {
-            PublicAccounts = book with { Law = revised }, BudgetBalance = c.Budget!.Balance,
+            PublicAccounts = book with { Law = revised },
+            BudgetBalance = c.Budget!.Balance,
             GovernmentSupport = Math.Clamp(c.GovernmentSupport - charge, 0, 100)
         };
 

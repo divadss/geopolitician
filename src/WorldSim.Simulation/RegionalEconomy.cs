@@ -62,7 +62,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
         double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1, double energyPriceFactor = 1,
-        double hiringAdjustment = 0, double priceLevel = 1, CountryState? authority = null, double extraTransfers = 0, RevenuePlan? assessment = null)
+        double hiringAdjustment = 0, double priceLevel = 1, CountryState? authority = null, double extraTransfers = 0,
+        RevenuePlan? assessment = null, double directServices = 0)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
@@ -73,7 +74,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
             NorthSeaEconomy.Bargaining(authority, old) * potential;
         var local = BudgetProcess.LocalServices(authority, region, old);
-        var payroll = .68 * local + privatePay * PayrollAdjustment(old.Accounts, privatePay, Renewal(month)) *
+        var payroll = .68 * (local + directServices) + privatePay * PayrollAdjustment(old.Accounts, privatePay, Renewal(month)) *
             (1 - (assessment?.PublicMargin ?? 0) * (1 - ContractReforms.Share(authority, region.Id))) +
             defense.Payroll + PublicPayroll(old, publicFinancing, authority);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
@@ -110,7 +111,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
         CountryState? authority = null, double materialCost = 1, PowerAccount? power = null, double wageFactor = 1, long? residents = null,
         double? extractionLevy = null, double projectFunding = 0, double extraTransfers = 0,
-        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0)
+        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default)
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
@@ -195,7 +196,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // district. Pay staff and local contractors, withhold national
         // income taxes on the additional pay, keep the principal out of
         // central receipts and transfer accounts.
-        var localServices = BudgetProcess.LocalServices(authority, region, old);
+        var localLevy = BudgetProcess.LocalServices(authority, region, old);
+        var localServices = localLevy + grant.Services;
         // The gross value-added envelope contains the operating margin of
         // public producers. Allocate it before distributing compensation.
         // Its deduction from operating surplus below prevents a second bill.
@@ -324,7 +326,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // share of last month's local sales (excluding own consumption) to
         // households. Exclude imports, donated goods and unsold harvests.
         var farmIncome = past?.Food?.FarmIncome ?? 0;
-        var disposableIncome = payroll + dividends - localServices + farmIncome + transfers + (credit?.HouseholdDepositIncome ?? 0) - incomeTax - payrollContributions;
+        var disposableIncome = payroll + dividends - localLevy + farmIncome + transfers + (credit?.HouseholdDepositIncome ?? 0) - incomeTax - payrollContributions;
         var energyAssistance = hasState ? Math.Max(0, householdEnergyBill - openingSavings - disposableIncome) : 0;
         transfers += energyAssistance;
         disposableIncome += energyAssistance;
@@ -471,6 +473,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var namedWorks = publicConstructionBudget;
         publicConstructionBudget = Math.Max(namedWorks, Math.Min(plannedInvestment * .32,
             renewalShare * resources * Math.Pow(old.PriceIndex, .60)));
+        // District investment grants are restricted deposits. Delivery, not
+        // a signed contract, pays for equipment. Stage a large backlog so
+        // resumed funding cannot claim an entire industry's output at once.
+        var grantBalance = grant.Capital + (past?.Expenditure.LocalGrantBalance ?? 0);
+        var grantOrders = Math.Min(grantBalance, .20 * resources * old.PriceIndex);
+        publicConstructionBudget += grantOrders;
         // Gross fixed capital formation already includes public construction.
         if (demandCalibration is not null) plannedInvestment = Math.Max(0, plannedInvestment - publicConstructionBudget);
         // Excess storage ties up working capital. Physical losses are settled separately.
@@ -565,6 +573,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industryInventory = industryAvailable - retailGoods - constructionGoods - capitalGoods;
         var publicInvestment = Math.Min(publicConstructionBudget, constructionGoods * prices.Industry);
         var publicEquipment = Math.Max(0, publicInvestment - namedWorks);
+        var localInvestment = grantOrders > 0
+            ? grantOrders * Math.Clamp(publicEquipment / Math.Max(1e-12, publicConstructionBudget - namedWorks), 0, 1)
+            : 0;
         var serviceCapacity = ServiceCapacity(old, services, shortage) * (1 - productionLoss) * potential;
         var travelServices = (visitors?.VisitorServiceUnits ?? 0) + (visitors?.PassengerServiceUnits ?? 0);
         var domesticCapacity = Math.Max(0, serviceCapacity - travelServices);
@@ -649,7 +660,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             government + defense.Spending, totalInvestment,
             inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts + industrialExports + defense.Exports,
             imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts + industrialTrade.ImportCost + defense.Imports, publicInvestment,
-            capitalServices * prices.Services) { LocalServices = localServices };
+            capitalServices * prices.Services)
+        {
+            LocalServices = localServices,
+            LocalInvestment = localInvestment,
+            LocalGrantBalance = grantBalance - localInvestment
+        };
         var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
         var realGdp = manufactured + providedServices + harvest * foodBasePrice - industrialTrade.ImportCost / prices.Industry
             + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing - unmet / old.PriceIndex

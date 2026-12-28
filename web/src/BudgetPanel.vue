@@ -32,7 +32,11 @@ const outside = computed(() => {
   const health = p?.insuredHealth ?? 0
   const pensions = p?.insuredPensions ?? 0
   const services = p?.localServices ?? 0
-  return { health, pensions, local: Math.max(0, services - health), total: services + pensions }
+  const direct = p?.support?.regional?.services ?? 0
+  const investment = p?.localInvestment ?? 0
+  const balance = p?.localGrantBalance ?? 0
+  return { health, pensions, direct, investment, balance,
+    local: Math.max(0, services - health - direct), total: services + pensions + investment }
 })
 const roll = computed(() => result.value?.pensionRoll)
 const fund = computed(() => result.value?.fund)
@@ -150,14 +154,18 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       <span v-if="result.nominalOutput > 0">Balance / GDP · {{ percent(actual.balance / result.nominalOutput) }}</span>
       <span v-if="resourceShare >= .05">Extraction / own revenue · {{ percent(resourceShare) }}</span>
     </div>
-    <details v-if="outside.total > 0" class="regional">
+    <details v-if="outside.total > 0 || outside.balance > 0" class="regional">
       <summary>Outside the state budget · {{ money(outside.total) }}</summary>
       <dl>
         <div v-if="outside.local"><dt>Local taxes and fees spent on services</dt><dd>{{ money(outside.local) }}</dd></div>
+        <div v-if="outside.direct"><dt>Services funded by direct grants</dt><dd>{{ money(outside.direct) }}</dd></div>
+        <div v-if="outside.investment"><dt>Equipment bought by regions</dt><dd>{{ money(outside.investment) }}</dd></div>
         <div v-if="outside.health"><dt>Care paid by health insurance</dt><dd>{{ money(outside.health) }}</dd></div>
         <div v-if="outside.pensions"><dt>Pensions paid by social insurance</dt><dd>{{ money(outside.pensions) }}</dd></div>
       </dl>
-      <p>Only payments from own revenue are listed here. State transfers are already included above.</p>
+      <p v-if="outside.balance">Reserved for outstanding orders · {{ money(outside.balance) }}</p>
+      <p v-if="outside.direct || outside.investment || outside.balance">Only completed purchases count toward spending. Direct grants bypass the state treasury.</p>
+      <p v-else>Only payments from own revenue are listed here. State transfers are already included above.</p>
     </details>
     <p v-if="flow && flow.overdue > 0" class="alert">Overdue payments · {{ money(flow.overdue) }}
       <template v-if="choice === 'current' && ledger.monthsLate"> · {{ durationLabel(ledger.monthsLate, 'month') }}</template>
@@ -174,6 +182,8 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
           <div v-if="support.operating"><dt>Compact operating grants</dt><dd>{{ money(support.operating) }}</dd></div>
           <div v-if="support.projects"><dt>Reimbursed investment</dt><dd>{{ money(support.projects) }}</dd></div>
           <div v-if="support.materials"><dt>Materials paid for by the donor</dt><dd>{{ money(support.materials) }}</dd></div>
+          <div v-if="support.regional?.services"><dt>Paid to regions for services</dt><dd>{{ money(support.regional.services) }}</dd></div>
+          <div v-if="support.regional?.capital"><dt>Paid to regions for investment</dt><dd>{{ money(support.regional.capital) }}</dd></div>
           <div v-if="support.contributions"><dt>Compact contributions</dt><dd>{{ money(support.contributions) }}</dd></div>
           <div v-if="support.bridgeMonths"><dt>Interim extension</dt><dd>{{ durationLabel(support.bridgeMonths, 'month') }}</dd></div>
           <div v-if="support.suspendedMonths" class="warn"><dt>Disbursements suspended</dt><dd>{{ durationLabel(support.suspendedMonths, 'month') }}</dd></div>

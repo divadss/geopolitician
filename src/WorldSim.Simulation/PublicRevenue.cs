@@ -154,7 +154,11 @@ internal static class PublicRevenue
         {
             var share = shares is { Count: 5 } ? shares[i] : i switch
             {
-                0 => .065, 1 => .115, 2 => .16, 3 => .23, _ => .43
+                0 => .065,
+                1 => .115,
+                2 => .16,
+                3 => .23,
+                _ => .43
             };
             if (total > 0)
             {

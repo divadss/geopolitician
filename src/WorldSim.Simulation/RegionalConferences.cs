@@ -69,8 +69,11 @@ public static class RegionalConferences
         var all = signatures.Length == session.Agenda.Parties.Length;
         return session with
         {
-            Signatures = signatures, Changed = date, Phase = all ? "Signed" : session.Phase,
-            Effective = all ? date.AddDays(1) : null, Until = all ? date.AddDays(31) : null
+            Signatures = signatures,
+            Changed = date,
+            Phase = all ? "Signed" : session.Phase,
+            Effective = all ? date.AddDays(1) : null,
+            Until = all ? date.AddDays(31) : null
         };
     }
 

@@ -29,6 +29,12 @@ public sealed record ExpenditureAccounts(
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double LocalServices { get; init; }
+    // A subset of public investment. The unspent grant remains in the
+    // district, including when its fiscal authority changes.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalInvestment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalGrantBalance { get; init; }
     public double Gdp => HouseholdConsumption + GovernmentConsumption + LocalServices + FixedInvestment + InventoryChange + Exports - Imports + EnergyValuation + PlayerOutput;
     public double PrivateInvestment => FixedInvestment - PublicInvestment;
 }
@@ -163,6 +169,8 @@ public sealed record BudgetAccounts(
     // Aid in kind, outside the recipient treasury.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CompactMaterials { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public RegionalGrant CompactLocal { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CompactContribution { get; init; }
     [JsonIgnore]

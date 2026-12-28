@@ -65,7 +65,7 @@ internal static partial class BudgetProcess
     }
 
     internal static PublicAccounts Open(CountryDefinition country, CountryState government,
-        DateOnly month, double output, double pensions, double defense, double extractionValue)
+        DateOnly month, double output, double pensions, double defense, double extractionValue, double grantQuote = 1)
     {
         var p = country.Fiscal!.Treasury!;
         var start = YearStart(month, p.FirstMonth);
@@ -124,8 +124,9 @@ internal static partial class BudgetProcess
         // fiscal room outside the national budget, net of overlapping grants.
         var localRoom = Math.Clamp(p.LocalRoom - outside / output, 0, .15);
         var insuredCare = Math.Min(localRoom, p.InsuredHealth);
-        var local = Math.Clamp(p.Civil - (civil + maintenance + military) / output, insuredCare, localRoom);
-        var payroll = .77 * .71 * output + wages * civil + .42 * military + .68 * local * output;
+        var grantServices = (p.Compact?.Regional.Services ?? 0) * grantQuote / output;
+        var local = Math.Clamp(p.Civil - (civil + maintenance + military) / output - grantServices, insuredCare, localRoom);
+        var payroll = .77 * .71 * output + wages * civil + .42 * military + .68 * (local + grantServices) * output;
         var scheme = outside > 0 || insuredCare > 0
             ? new SocialInsurance(pensions > 0 ? outside / pensions : 0, Math.Min(.30, outside / payroll),
                 local > 0 ? insuredCare / local : 0) : null;
@@ -138,8 +139,10 @@ internal static partial class BudgetProcess
         var separate = Math.Min(proceeds.Standard, schedule.ProductionRate * output * .8);
         var original = new Appropriation(proceeds with
         {
-            Standard = proceeds.Standard - separate, Production = separate,
-            Extraction = proceeds.Extraction - distribution, Dividends = proceeds.Dividends + distribution
+            Standard = proceeds.Standard - separate,
+            Production = separate,
+            Extraction = proceeds.Extraction - distribution,
+            Dividends = proceeds.Dividends + distribution
         }, [.. lines]);
         var constitution = Legislation.Current(government.Institutions);
         var law = new FiscalMandate(start, month, "Opening", "Public services", original, schedule, 1,
@@ -148,7 +151,11 @@ internal static partial class BudgetProcess
             ReferenceOutput: output, WageShare: wages, BenefitShare: assistance / output,
             ServiceShare: civil / output, CapitalShare: capital / output)
         {
-            LocalServiceShare = local, Insurance = scheme, Retirement = p.Retirement, Reserve = p.Reserve
+            LocalServiceShare = local,
+            GrantServiceShare = grantServices,
+            Insurance = scheme,
+            Retirement = p.Retirement,
+            Reserve = p.Reserve
         };
         var compact = p.Compact;
         var endowment = compact?.Trust == true;
@@ -183,7 +190,8 @@ public sealed partial class WorldEngine
                     gross += fields.Extraction[k] * PowerMarket.FuelValue(k, 1);
                 gross *= _scenario.Currencies[_countryCurrencies[i]].UnitsPerDollar;
             }
-            var accounts = BudgetProcess.Open(country, c, world.Date, _openingOutput[i] * 12, 12 * retirement, 12 * defense, gross);
+            var accounts = BudgetProcess.Open(country, c, world.Date, _openingOutput[i] * 12, 12 * retirement, 12 * defense, gross,
+                _scenario.Currencies[_countryCurrencies[i]].UnitsPerDollar);
             // If taxation was interrupted, preserve closed records and mark
             // the interrupted exercise by the actual set of observed months.
             if (c.PublicAccounts is { } past)
@@ -204,8 +212,12 @@ public sealed partial class WorldEngine
                 accounts = accounts with
                 {
                     Law = accounts.Law with { Reserve = existing.Law.Reserve },
-                    Compact = existing.Compact, Endowment = existing.Endowment, BeforeTransfer = existing.BeforeTransfer,
-                    Taxes = existing.Taxes, Invoices = existing.Invoices, OpeningPortfolioUsd = existing.OpeningPortfolioUsd
+                    Compact = existing.Compact,
+                    Endowment = existing.Endowment,
+                    BeforeTransfer = existing.BeforeTransfer,
+                    Taxes = existing.Taxes,
+                    Invoices = existing.Invoices,
+                    OpeningPortfolioUsd = existing.OpeningPortfolioUsd
                 };
             updated[i] = c with { PublicAccounts = accounts };
         }

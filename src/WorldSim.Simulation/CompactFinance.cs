@@ -5,9 +5,9 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct CompactPayment(double Operating = 0, double Projects = 0,
     double Contribution = 0, double Materials = 0, BudgetCompact? Agreement = null,
-    string? Phase = null, double Earmarked = 0)
+    string? Phase = null, double Earmarked = 0, RegionalGrant Regional = default)
 {
-    internal double Bill => Operating + Projects + Materials;
+    internal double Bill => Operating + Projects + Materials + Regional.Total;
 }
 
 internal static class BudgetCooperation
@@ -54,7 +54,8 @@ internal static class BudgetCooperation
                 var share = Math.Clamp(.70 + .30 * dependence + .002 * affinity - .5 * strain, .35, 1);
                 var save = recipient.PublicAccounts.Law.Reserve == null && dependence >= .20 ? .12 : 0;
                 return new(donor.Id, month, month.AddYears(5), operating * share, projects * share,
-                    pact.MaterialShare, SetAside: save, DonorBaseRate: pact.DonorBaseRate);
+                    pact.MaterialShare, SetAside: save, DonorBaseRate: pact.DonorBaseRate,
+                    Regional: pact.Regional.Scale(share));
             }
         }
         return month >= deadline ? pact with { Closed = true } : pact;
@@ -88,14 +89,20 @@ internal static class BudgetCooperation
         var projects = Math.Min(ceiling * factor, .8 * Math.Max(0, eligibleUsd));
         var materials = Math.Min(ceiling * factor - projects, pact.MaterialShare * projects);
         return new(annual * factor, projects, Materials: materials, Agreement: pact,
-            Phase: bridge ? "Negotiating" : "In force", Earmarked: earmarked);
+            Phase: bridge ? "Negotiating" : "In force", Earmarked: earmarked, Regional: pact.Regional.Scale(factor));
     }
+
+    // Refill the equipment account up to three monthly tranches.
+    // The donor keeps undrawn tranches and can use the same headroom elsewhere.
+    internal static RegionalGrant Advance(RegionalGrant award, double balance) =>
+        award with { Capital = Math.Clamp(3 * award.Capital - balance, 0, award.Capital) };
 
     internal static CompactPayment Fund(CompactPayment invoice, double fraction) => invoice with
     {
         Operating = invoice.Operating * fraction,
         Projects = invoice.Projects * fraction,
         Materials = invoice.Materials * fraction,
+        Regional = invoice.Regional.Scale(fraction),
         Phase = fraction == 0 ? "Suspended" : invoice.Phase
     };
 
@@ -128,10 +135,34 @@ internal static class BudgetCooperation
 
 public sealed partial class WorldEngine
 {
+    // Only the districts that the recipient currently administers can draw
+    // from a regional award. Use local settlement currency for their orders.
+    private Dictionary<int, RegionalGrant>? RegionalGrants(WorldState world,
+        Dictionary<string, CompactPayment>? payments, int[][]? districts)
+    {
+        if (payments == null) return null;
+        Dictionary<int, RegionalGrant>? grants = null;
+        foreach (var (id, payment) in payments)
+        {
+            if (payment.Regional.Total <= 0) continue;
+            var i = _countryIndex[id];
+            var regions = districts?[i] ?? _countryRegions[i].RegionIndexes;
+            var weight = regions.Sum(j => _regions[j].MonthlyOutputMillions);
+            if (weight <= 0) continue;
+            grants ??= new();
+            foreach (var j in regions)
+            {
+                var quote = world.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+                grants.Add(j, payment.Regional.Scale(quote * _regions[j].MonthlyOutputMillions / weight));
+            }
+        }
+        return grants;
+    }
+
     // One clearing currency, one national envelope per contributor. Reconcile
     // all claims before releasing any payment, independently of country order.
     private Dictionary<string, CompactPayment>? CompactPayments(WorldState opening, DateOnly month,
-        FiscalPolicy[] plans, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+        FiscalPolicy[] plans, DateOnly date, ImmutableArray<WorldEvent>.Builder events, int[][]? districts)
     {
         if (!_scenario.GlobalCalibration) return null;
         var climate = new CooperationClimate(_scenario.Security, opening.Security, month);
@@ -175,6 +206,21 @@ public sealed partial class WorldEngine
             var affinity = month >= prior.Until && !prior.Closed ? AccessModel.Affinity(_scenario, opening, donor.Id, c.Id) : 0;
             var pact = BudgetCooperation.Review(prior, donor, c, month, affinity, blocked);
             var invoice = BudgetCooperation.Invoice(pact, month, blocked, BudgetCooperation.ProjectPayments(c) / Rate(j), Rate(i));
+            if (invoice.Regional.Total > 0)
+            {
+                var current = districts?[j] ?? _countryRegions[j].RegionIndexes;
+                double available = 0, weight = 0;
+                foreach (var k in current)
+                {
+                    weight += _regions[k].MonthlyOutputMillions;
+                    var held = opening.Regions[k].Accounts?.Expenditure.LocalGrantBalance ?? 0;
+                    available += held / opening.Currencies[_regionCurrencies[k]].UnitsPerDollar;
+                }
+                invoice = invoice with
+                {
+                    Regional = weight > 0 ? BudgetCooperation.Advance(invoice.Regional, available) : default
+                };
+            }
             demand[i] += invoice.Bill;
             claims.Add((i, c.Id, invoice));
             if (c.PublicAccounts.Compact == null)

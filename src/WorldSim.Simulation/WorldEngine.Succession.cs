@@ -120,10 +120,13 @@ public sealed partial class WorldEngine
             var law = ledger.Law;
             var adapted = law with
             {
-                ReferenceOutput = law.ReferenceOutput * fraction, DebtLimit = law.DebtLimit * fraction,
+                ReferenceOutput = law.ReferenceOutput * fraction,
+                DebtLimit = law.DebtLimit * fraction,
                 Needs = law.Needs?.Portion(fraction),
-                Original = law.Original.Scale(fraction), Revised = law.Revised?.Scale(fraction),
-                MonthlyRelease = law.MonthlyRelease * fraction, MonthlyDiversion = law.MonthlyDiversion * fraction
+                Original = law.Original.Scale(fraction),
+                Revised = law.Revised?.Scale(fraction),
+                MonthlyRelease = law.MonthlyRelease * fraction,
+                MonthlyDiversion = law.MonthlyDiversion * fraction
             };
             var claims = ledger.Taxes;
             if (claims != null)
@@ -135,7 +138,12 @@ public sealed partial class WorldEngine
                 };
                 if (child) claims = claims with
                 {
-                    Collected = 0, Recovered = 0, Assessed = 0, Relief = 0, WrittenOff = 0, Transferred = 0
+                    Collected = 0,
+                    Recovered = 0,
+                    Assessed = 0,
+                    Relief = 0,
+                    WrittenOff = 0,
+                    Transferred = 0
                 };
             }
             ImmutableArray<Ministry>? debts = ledger.Invoices is { } invoices
@@ -143,20 +151,32 @@ public sealed partial class WorldEngine
             if (!child)
                 return ledger with
                 {
-                    Law = adapted, Invoices = debts, Taxes = claims,
+                    Law = adapted,
+                    Invoices = debts,
+                    Taxes = claims,
                     OpeningPortfolioUsd = ledger.OpeningPortfolioUsd * (1 - (law.Reserve != null ? fundShare : share)),
                     BeforeTransfer = ledger.BeforeTransfer ?? TreasuryOpening.Read(parent)
                 };
             var temporary = adapted with
             {
-                Status = "Provisional", Decided = state.Since, Vote = null, ProvisionalMonths = 1, Supplement = null,
-                Rejections = null, Reason = null, Revised = null, RevisedOn = null, EmergencyUntil = null,
-                MonthlyRelease = 0, MonthlyDiversion = 0
+                Status = "Provisional",
+                Decided = state.Since,
+                Vote = null,
+                ProvisionalMonths = 1,
+                Supplement = null,
+                Rejections = null,
+                Reason = null,
+                Revised = null,
+                RevisedOn = null,
+                EmergencyUntil = null,
+                MonthlyRelease = 0,
+                MonthlyDiversion = 0
             };
             return new(temporary, null, [], [], claims, Invoices: debts)
             {
                 OpeningPortfolioUsd = ledger.OpeningPortfolioUsd * (law.Reserve != null ? fundShare : share),
-                Endowment = ledger.Endowment, BeforeTransfer = new(0, 0, 0, 0, 0, null)
+                Endowment = ledger.Endowment,
+                BeforeTransfer = new(0, 0, 0, 0, 0, null)
             };
         }
         BankingState? Bank(double f) => parent.Banking is not { } bank ? null : bank with

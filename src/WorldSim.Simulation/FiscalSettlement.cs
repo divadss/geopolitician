@@ -8,6 +8,7 @@ namespace WorldSim.Simulation;
 // transaction exchange rate, including activity in occupied districts.
 internal struct FiscalEntries
 {
+    private double _localInvestment, _localBalance;
     private double _local, _insuredPensions, _defense, _militaryPay, _civilPay, _reduced, _excise, _company, _property;
     private double _customs, _extraction, _dividends, _resourceDividends, _fees, _relief, _production;
     private TaxClaim _unpaid, _recovered;
@@ -15,6 +16,8 @@ internal struct FiscalEntries
     internal void Record(MonthlyAccounts a, DefenseAllocation force, double rate)
     {
         _local += a.Expenditure.LocalServices * rate;
+        _localInvestment += a.Expenditure.LocalInvestment * rate;
+        _localBalance += a.Expenditure.LocalGrantBalance * rate;
         _insuredPensions += a.InsuredPensions * rate;
         _defense += force.Spending * rate;
         _militaryPay += force.Payroll * rate;
@@ -114,24 +117,34 @@ internal struct FiscalEntries
             b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal,
             opening == null ? Total(claims) : opening.Invoices, Total(overdue))
         {
-            CashTransferred = (opening?.Cash ?? cash) - cash, DebtTransferred = (opening?.Debt ?? before.Debt) - before.Debt,
-            ClaimsTransferred = receipts.Transferred, InvoicesTransferred = transferred, ArrearsTransferred = transferred?.Sum() ?? 0,
-            LocalServices = _local, InsuredPensions = _insuredPensions,
-            ResourceDividends = _resourceDividends, Fund = portfolio,
+            CashTransferred = (opening?.Cash ?? cash) - cash,
+            DebtTransferred = (opening?.Debt ?? before.Debt) - before.Debt,
+            ClaimsTransferred = receipts.Transferred,
+            InvoicesTransferred = transferred,
+            ArrearsTransferred = transferred?.Sum() ?? 0,
+            LocalServices = _local,
+            InsuredPensions = _insuredPensions,
+            LocalInvestment = _localInvestment,
+            LocalGrantBalance = _localBalance,
+            ResourceDividends = _resourceDividends,
+            Fund = portfolio,
             Support = b.CompactSponsor == null && b.CompactContribution == 0 ? null
                 : new(b.CompactSponsor, b.CompactGrants, b.CompactProjects, b.CompactMaterials, b.CompactContribution,
-                    b.CompactPhase == "Negotiating" ? 1 : 0, b.CompactPhase == "Suspended" ? 1 : 0),
+                    b.CompactPhase == "Negotiating" ? 1 : 0, b.CompactPhase == "Suspended" ? 1 : 0, b.CompactLocal),
             PensionRoll = b.Pensions is { } p
                 ? new(p.Beneficiaries, p.Beneficiaries, Math.Max(0, p.Payments - gaps.PensionsDue) + _insuredPensions)
                 : null,
-            InsuredHealth = _local * (accounts.Law.Insurance?.HealthShare ?? 0)
+            InsuredHealth = Math.Max(0, _local - b.CompactLocal.Services) * (accounts.Law.Insurance?.HealthShare ?? 0)
         };
         var months = accounts.Months;
         return accounts with
         {
-            OpeningPortfolioUsd = 0, BeforeTransfer = null,
+            OpeningPortfolioUsd = 0,
+            BeforeTransfer = null,
             Months = months.Length >= 12 ? [.. months.AsSpan(months.Length - 11, 11), period] : months.Add(period),
-            Invoices = overdue, Taxes = receipts, MonthsLate = b.PaymentArrears > 0 ? accounts.MonthsLate + 1 : 0
+            Invoices = overdue,
+            Taxes = receipts,
+            MonthsLate = b.PaymentArrears > 0 ? accounts.MonthsLate + 1 : 0
         };
 
         static ImmutableArray<double>? Total(ImmutableArray<Ministry>? items)
@@ -156,7 +169,10 @@ internal struct FiscalEntries
         var complete = last with
         {
             Charges = last.Charges with { Chapters = rows },
-            Debt = c.Debt, Cash = b.Cash, Relief = b.DebtRelief, Revaluation = c.ForeignPrincipal?.Revaluation ?? 0
+            Debt = c.Debt,
+            Cash = b.Cash,
+            Relief = b.DebtRelief,
+            Revaluation = c.ForeignPrincipal?.Revaluation ?? 0
         };
         return book with
         {
@@ -250,10 +266,13 @@ internal readonly record struct PaymentGaps(double Wages, double PensionsDue, do
             PurchasingPower = region.PurchasingPower * (1 - distress),
             Accounts = a with
             {
-                HouseholdIncome = income, HouseholdSavings = Math.Max(0, liquid),
+                HouseholdIncome = income,
+                HouseholdSavings = Math.Max(0, liquid),
                 UnpaidPurchases = a.UnpaidPurchases + Math.Max(0, -liquid),
-                BusinessCash = Math.Max(0, working), SupplierCredit = Math.Max(0, -working),
-                HouseholdArrearsChange = families, SupplierArrearsChange = firms,
+                BusinessCash = Math.Max(0, working),
+                SupplierCredit = Math.Max(0, -working),
+                HouseholdArrearsChange = families,
+                SupplierArrearsChange = firms,
                 PensionArrearsChange = pensionGap
             }
         };

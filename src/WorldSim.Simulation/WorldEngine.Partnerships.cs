@@ -271,7 +271,7 @@ public sealed partial class WorldEngine
             // splitting the residual between grants and loans. Project credit is separate.
             var openingRate = opening.Currencies[_countryCurrencies[j]].UnitsPerDollar;
             var fiscal = target.Budget is { } treasury
-                ? (treasury.CompactGrants + treasury.CompactProjects + treasury.CompactMaterials +
+                ? (treasury.CompactGrants + treasury.CompactProjects + treasury.CompactMaterials + treasury.CompactLocal.Total +
                     Math.Max(0, treasury.DevelopmentAid)) / openingRate : 0;
             // Do not pay again through a project programme for duties assigned
             // to a bilateral agreement, including suspended reimbursements.

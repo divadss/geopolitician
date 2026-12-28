@@ -85,7 +85,7 @@ internal sealed partial class TechnologyModel
         var absorption = (1 - .65 * (buyer.Access?.Censorship ?? 0)) * (1 - .7 * (buyer.Access?.Isolation ?? 0));
         var contact = Math.Sqrt(Math.Min(1, months / 12d));
         var cooperation = buyer.Society?.Office?.Agenda.Any(n => n.Partner == partner.Id && n is
-            { Topic: DiplomaticFlows.Technology, Stage: "In force", Terms: { Delay: 0, LastDelivery: > 0 } }) == true;
+        { Topic: DiplomaticFlows.Technology, Stage: "In force", Terms: { Delay: 0, LastDelivery: > 0 } }) == true;
         var investment = buyer.Progress?.Finance.Investors.FirstOrDefault(x => x.Partner == partner.Id);
         var output = Math.Max(.001, 12 * (buyer.Development?.Observation.NominalOutputUsd ?? 0));
         var capital = investment == null ? 0 : Math.Clamp(10 * investment.CapitalUsd / output, 0, 1);
