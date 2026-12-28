@@ -16,6 +16,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     {
         internal readonly HashSet<string> Closed = [];
         internal readonly HashSet<(string Battle, string Country)> Won = [], WonOnLine = [];
+        internal readonly HashSet<(string Country, string Region)> Fallen = [];
 
         internal Closures(ImmutableArray<DisputeState> disputes, DateOnly today)
         {
@@ -31,6 +32,11 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
                     if (winner == null) continue;
                     Won.Add((b.Id, winner));
                     if (b.Line != null) WonOnLine.Add((b.Id, winner));
+                    // Logistics runs before military control is confirmed this evening.
+                    if (war.DomesticOpposition == null && winner != b.Administrator &&
+                        (b.Line == null || b.Line is { LimitedTheatre: false, Sectors.Length: > 0 } &&
+                            (b.Score > 0 ? b.Line.ControlA : b.Line.ControlB) >= .999))
+                        Fallen.Add((b.Administrator, b.RegionId));
                 }
             }
         }
@@ -42,6 +48,41 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var key = (security.Disputes, today);
         if (!closures.TryGetValue(key, out var result)) closures[key] = result = new(security.Disputes, today);
         return result;
+    }
+
+    private HashSet<(string Country, string Region)>? occupiedDepots;
+    internal bool DepotCutOff(string owner, string region)
+    {
+        if (Yesterday(state, date).Fallen.Contains((owner, region))) return true;
+        if (state.Occupations is not { IsEmpty: false } zones) return false;
+        occupiedDepots ??= [.. zones.Where(o => o.Sovereign != o.Controller).Select(o => (o.Sovereign, o.RegionId))];
+        return occupiedDepots.Contains((owner, region));
+    }
+
+    internal bool DefendingDepot(string owner, string region, bool requireWarning = false)
+    {
+        foreach (var war in state.Disputes)
+        {
+            if (war.PeaceOn != null || war.WarSince == null || war.DomesticOpposition != null) continue;
+            foreach (var battle in war.Battles)
+            {
+                if (battle.ClosedOn != null || battle.RegionId != region || battle.Administrator != owner ||
+                    battle.Suspended || battle.CeasefireUntil >= date || battle.Line?.LimitedTheatre == true) continue;
+                if (!requireWarning) return true;
+                if (battle.Line is not { Sectors.Length: > 0 } line || line.On.DayNumber < date.DayNumber - 1) continue;
+                var pressure = (battle.LocalParties?.SideA ?? war.SideA) == owner ? line.ControlB : line.ControlA;
+                if (pressure >= DepotSecurity.Warning) return true;
+            }
+        }
+        return false;
+    }
+
+    internal bool EvacuatingDepot(string owner, string region)
+    {
+        foreach (var report in state.DepotReports ?? [])
+            if (report.Owner == owner && report.RegionId == region && report.Evacuated.Tons > 0 &&
+                report.On.DayNumber == date.DayNumber - 1) return DefendingDepot(owner, region, requireWarning: true);
+        return false;
     }
 
     private sealed record NavalIndex(StationRegister Register, DateOnly On, Dictionary<string, Station[]> Sites);

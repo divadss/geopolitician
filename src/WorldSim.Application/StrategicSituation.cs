@@ -26,6 +26,7 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
     IReadOnlyList<CrisisArea> Areas, IReadOnlyList<AmmunitionLoss> Losses)
 {
     public IReadOnlyList<StrategicStore> Stores { get; init; } = [];
+    public IReadOnlyList<DepotReport> DepotReports { get; init; } = [];
 
     public static StrategicSituation? Read(SecurityState? state, DateOnly on)
     {
@@ -109,7 +110,8 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
                 (old?.Incidents ?? 0) + 1, shipment);
         }
 
-        if (countries.Count + reports.Count + areas.Count == 0 && losses == null) return null;
-        return new(countries, reports, areas, losses?.Values.ToArray() ?? []) { Stores = stores };
+        var depots = state.DepotReports?.Where(report => report.VisibleOn(on)).ToArray() ?? [];
+        if (countries.Count + reports.Count + areas.Count + depots.Length == 0 && losses == null) return null;
+        return new(countries, reports, areas, losses?.Values.ToArray() ?? []) { Stores = stores, DepotReports = depots };
     }
 }

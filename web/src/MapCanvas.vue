@@ -7,7 +7,7 @@ import { frontSurface } from './front-surface'
 import { addChevron, addControlPatterns } from './front-symbols'
 import FrontMapKey from './FrontMapKey.vue'
 import type { World } from './api'
-import type { StrategicLocation } from './strategic-map'
+import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
 import { numberFormat } from './format'
@@ -2814,7 +2814,7 @@ onBeforeUnmount(() => {
     @battle="(id, region, name) => emit('battle', id, region, name)"
   />
   <StrategicOverlay
-    v-if="frontMap && strategic && (showStrategic || (showAmmunition && strategic.losses.length))"
+    v-if="frontMap && strategic && (showStrategic || (showAmmunition && hasAmmunitionReports(strategic)))"
     ref="strategicOverlay"
     :map="frontMap" :atlas="atlasIndex" :situation="strategic" :footer="mapFooter"
     :nuclear="showStrategic" :ammunition="showAmmunition" :covers-name="coversMapLabel"

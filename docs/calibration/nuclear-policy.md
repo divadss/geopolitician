@@ -68,7 +68,21 @@ Ráno sklad vydá dostupný příděl. Při denní uzávěrce se pro každý st�
 
 Starší uložení rozdělí dřívější souhrnnou zásobu konvenční munice mezi druhy v mezích národního zůstatku. Původní hlášení bez podrobností o zásahu si ponechávají historickou podobu. Obnovení hry nepřepisuje odvolaný závazek, neúčtuje zpětně ztráty a neopakuje uzavřené jednání.
 
+## Evakuace a obsazení skladů
+
+Rozhoduje skutečný postup nepřítele v regionu. Pro přesun musí mít obránce funkční velení, spojení do vlastního zázemí a bezpečný cílový sklad. Hra vyloučí oblasti s další probíhající bitvou, spornou kontrolou nebo okupací. Při přerušení spojení zásoby zůstanou na místě. Níže uvedené prahy a podíly jsou parametry hry.
+
+- Při kontrole 45 až necelých 80 % oblasti nepřítelem se stát pokusí přesunout část zásob. Při vyšším podílu je spojení odříznuté podle stejného pravidla jako pro pozemní zásobování. Rozhoduje dnešní fronta v celém regionu. Střet v omezeném prostoru ani staré hlášení nestačí.
+- Po běžných dodávkách může volná přepravní kapacita převézt přebytek munice do sousedního skladu. Obránce ponechá zásobu pro další den podle dnešní spotřeby. Tentýž náklad se v jednom dni nepřekládá dál. Přesun se započítá do nákladů na přepravu.
+- Dostupné hlavice lze přesouvat po celých kusech mezi existujícími sklady. Hra prohledá nejvýše tři navazující pevninské regiony. Cílový sklad smí po přesunu obsahovat nejvýše dvojnásobek výchozího průměru na sklad zaokrouhlený nahoru. Dočasně zajištěné hlavice zůstávají na místě. Přesun nemění celostátní počet.
+- Po potvrzení vojenské okupace rozhoduje připravenost obránce a délka varování. Ze tří dní před porážkou přispěje každý den s doloženým ohrožením třetinou hodnoty připravenosti. Při překvapení nebo výpadku velení se znehodnocení nezdaří. Znehodnocené hlavice se počítají mezi trvalé ztráty bez výbuchu. K ostatním nemá přístup ani jedna strana.
+- U běžné munice se zůstatek po bojích a náletech rozdělí na množství zničené obráncem, kořist a opuštěný zbytek. Vítězi se připíše jen použitelná část podle slučitelnosti techniky a volné kapacity pro příslušný druh munice. Součet všech tří položek se rovná úbytku obránce. Zásilky na cestě do kořisti nepatří.
+
+Hlášení za posledních sedm dní obsahují skutečně přesunuté nebo odepsané množství. V deníku zůstane výsledek i po zmizení značky z mapy. Při pozdějším načtení se staré okupace znovu nevypořádávají.
+
 ## Jak ověřit chování
+
+[Test převzetí regionu](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotSecurity.cs) kontroluje oba druhy zásob při denní uzávěrce, výpadek spojení, překvapení, sporné území a trvání hlášení. Další testy ověřují [bilanci hlavic](../../tests/WorldSim.Tests/WorldIntegrationTests.NuclearEvacuation.cs) a [účtování běžné munice](../../tests/WorldSim.Tests/WorldIntegrationTests.DepotAmmunition.cs).
 
 [Test politiky](../../tests/WorldSim.Tests/WorldIntegrationTests.Doctrines.cs) vychází z běžného světa po první uzávěrce. Nejprve ověřuje, že samotné doplnění vlád nezpůsobilo přezkum. Ve srovnávací větvi se změní zdroj moci v Číně a Indii. S počáteční hodnotou generátoru náhody 18 první vláda otevře přezkum a druhá příslib odvolá. Bez změny režimu zůstanou za jinak stejných podmínek oba závazky v platnosti. Tato hodnota umožňuje otestovat dva různé výsledky v jediném běhu.
 

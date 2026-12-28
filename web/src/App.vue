@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reportText } from './observer/reports'
-import type { StrategicLocation } from './strategic-map'
+import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
 import { percentLabel, numberFormat, dateFormat, periodLabel } from './format'
 import { loadInfrastructure, nearbyPorts } from './observer/geography-data'
 import ClockProgress from './ClockProgress.vue'
@@ -423,7 +423,7 @@ const atlasIndex = computed(() => {
   }
   return entries
 })
-watch(atlasCountries, indexCountryNames)
+watch(atlasIndex, index => indexCountryNames(atlasCountries.value, index))
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
 const flagLabel = computed(() => {
   const entry = atlasEntry.value
@@ -1044,7 +1044,7 @@ function chooseFront(event: Event) {
 
 function locateStrategic(target: StrategicLocation) {
   exitFrontReview()
-  if (target.kind === 'loss') showAmmunition.value = true
+  if (target.kind === 'loss' || target.kind === 'depot') showAmmunition.value = true
   else showStrategic.value = true
   closeLayers()
   mapOptions.value = false
@@ -1626,8 +1626,8 @@ onUnmounted(() => {
                       {{ t('Country badges show readiness. Hatching marks regions in recovery. Select a symbol for the latest reports.') }}
                       <span v-if="world?.strategic?.stores?.length">{{ t('Zoom in to see warheads by region.') }}</span>
                     </p>
-                    <label><input v-model="showAmmunition" type="checkbox"> {{ t('Ammunition losses') }} · {{ t('7 days') }}</label>
-                    <p v-if="showAmmunition && !world?.strategic?.losses.length" class="map-layer-hint">{{ t('No losses reported in the last seven days.') }}</p>
+                    <label><input v-model="showAmmunition" type="checkbox"> {{ t('Ammunition losses and transfers') }} · {{ t('7 days') }}</label>
+                    <p v-if="showAmmunition && !hasAmmunitionReports(world?.strategic)" class="map-layer-hint">{{ t('No ammunition reports in the last seven days.') }}</p>
                   </template>
                   <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles
                     <span class="event-key"><img :src="eventImage('battle')" alt=""></span>

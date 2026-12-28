@@ -223,14 +223,20 @@ internal static class DeploymentLogistics
             var previous = prior.GetValueOrDefault(region);
             // A review freezes reinforcements, but soldiers still in contact need supplies.
             bool InField() => personnel > 0 && fronts?.Any(f => f.RegionId == region && f.Condition != null) == true;
-            if (previous?.WithdrawUntil is { } until && until > date && !InField())
+            var cutOff = force.Sustainment != null && traffic?.DepotCutOff(force.CountryId, region) == true;
+            var awaitingBattle = personnel == 0 && !cutOff && warehouses?.ContainsKey(region) != true &&
+                previous?.Warehouse?.Stock.Rounds.Tons > 0 && traffic?.DefendingDepot(force.CountryId, region) == true;
+            if (cutOff || awaitingBattle || previous?.WithdrawUntil is { } until && until > date && !InField())
             {
-                // Stock and undelivered cargo survive a pause, yesterday's
-                // receipts and issues do not belong to today's national account.
-                var paused = previous.Warehouse is { } held ?
+                // Preserve even a depot whose last unit just withdrew until
+                // control is settled tonight. Diverted shipments return to the
+                // free balance on their due date, never to the occupying force.
+                var paused = previous?.Warehouse is { } held ?
                     new RegionalWarehouse(held.Stock, default, default, default, default, default, 0, held.Repairs)
-                    { OnRoute = held.OnRoute } : null;
-                regions.Add(previous with { Personnel = personnel, Coverage = 0, Warehouse = paused });
+                    { OnRoute = cutOff ? [.. held.OnRoute.Where(s => s.Due > date)] : held.OnRoute } : null;
+                if (personnel == 0 && cutOff && paused is not ({ Stock.Rounds.Tons: > 0 } or { OnRoute.IsEmpty: false })) continue;
+                var priorRow = previous ?? new(region, personnel, 0, 0, null);
+                regions.Add(priorRow with { Personnel = personnel, Coverage = 0, Warehouse = paused });
                 continue;
             }
             if (personnel == 0)
@@ -269,7 +275,12 @@ internal static class DeploymentLogistics
         return force with
         {
             DeploymentSupply = new(regions.DrainToImmutable(), (old?.AccruedCost ?? 0) + delivered * unitCost, old?.LastMonthSpending ?? 0)
-            { IssuedOn = warehouses != null && force.Sustainment != null ? date : null }
+            {
+                IssuedOn = warehouses != null && force.Sustainment != null ? date : null,
+                SpareFreightTons = warehouses == null || force.Sustainment == null ? 0 :
+                    Math.Max(0, Math.Min(available * CampaignFreight.StandardLoad, CampaignFreight.Capacity(force))
+                        - delivered * CampaignFreight.StandardLoad)
+            }
         };
     }
 

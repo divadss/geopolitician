@@ -277,7 +277,8 @@ internal static class CampaignFreight
             var stock = depot?.Stock ?? default;
             var access = day.SupplyCapacity(region);
             var voyage = lifted ? Voyage(troops, people, bridge) : default;
-            var closed = day.Blocked(region) || front.Condition == null && previous?.WithdrawUntil > day.Date ||
+            var closed = day.Blocked(region) || force.Sustainment != null && day.DepotCutOff(id, region) ||
+                front.Condition == null && previous?.WithdrawUntil > day.Date ||
                 front.Condition is { Isolation: > 0, Routes: 0 } && voyage.Days == 0;
             var home = !lifted && day.Domestic(id, region) && !day.Contested.Contains(region) && !day.Severed(id).Contains(region);
             var development = previous?.Depot ?? 0;
@@ -289,6 +290,9 @@ internal static class CampaignFreight
             var local = home ? new FieldCargo(.06 * consumption.Fuel, 0, .35 * consumption.Food, .08 * consumption.Parts)
                 .Scale(flow * (force.Stores?.Availability ?? 1)) : default;
             var target = consumption.Scale(1.25 + .8 * development + voyage.Carry + voyage.Days * (1 - voyage.Aboard));
+            // Do not immediately haul yesterday's evacuation back into danger.
+            if (!lifted && force.Sustainment != null && day.EvacuatingDepot(id, region))
+                target = target.WithRounds(consumption.Rounds);
             var pipeline = default(FieldCargo);
             foreach (var batch in depot?.OnRoute ?? []) pipeline = pipeline.Plus(batch.Cargo);
             var request = stock.Plus(local).Plus(pipeline).ShortOf(target);

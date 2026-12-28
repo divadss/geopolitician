@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { localCountry, localPlace } from './place-names'
+import { localCountry, localPlace, localTerritory } from './place-names'
 import { prefs } from './preferences'
 
 // Published reports include values formatted by the simulation in invariant culture.
@@ -17,6 +17,26 @@ export function agreementStatus(status: string) {
 }
 
 export function reportText(text: string) {
+  // The permanent journal keeps stable IDs even after the map report expires.
+  if (text.includes(' moved to ')) {
+    const move = /^([\d.]+) (warheads|t of ammunition) moved to (\S+)\.$/.exec(text)
+    if (move) {
+      const target = localTerritory(move[3]!)
+      const single = move[2] === 'warheads' && move[1] === '1'
+      if (prefs.language !== 'cs') return move[1] + ' ' + (single ? 'warhead' : move[2]) + ' moved to ' + target + '.'
+      const what = move[2] === 'warheads' ? 'Přesunuté hlavice' : 'Přesunutá munice'
+      return what + ' · ' + decimal(move[1]!) + (move[2] === 'warheads' ? '' : ' t') + ' · Cíl přesunu → ' + target
+    }
+  }
+  if (text.startsWith('Defenders destroyed ')) {
+    const stock = /^Defenders destroyed ([\d.]+) t\. (\S+) recovered ([\d.]+) t\. ([\d.]+) t were abandoned\.$/.exec(text)
+    if (stock) {
+      const recipient = localTerritory(stock[2]!)
+      if (prefs.language !== 'cs') return text.replace(' ' + stock[2] + ' recovered', ' ' + recipient + ' recovered')
+      return 'Obránci zničili ' + decimal(stock[1]!) + ' t munice. Ukořistěná munice (' + recipient + ') · ' +
+        decimal(stock[3]!) + ' t. Bez využití zůstalo ' + decimal(stock[4]!) + ' t.'
+    }
+  }
   if (prefs.language !== 'cs') return text
   const label = t(text)
   if (label !== text) return label
@@ -31,6 +51,8 @@ export function reportText(text: string) {
 
   let match = /^([\d,]+) residents moved from (\S+) to (\S+)\.$/.exec(text)
   if (match) return 'Stěhování obyvatel · ' + match[2] + ' → ' + match[3] + ' · počet osob ' + decimal(match[1]!)
+  match = /^(\d+) warheads disabled\. (\d+) remain inaccessible to both sides\.$/.exec(text)
+  if (match) return 'Znehodnocené hlavice · ' + decimal(match[1]!) + '. Hlavice nedostupné oběma stranám · ' + decimal(match[2]!) + '.'
   match = /^([\d,]+) additional residents arrived along pooled migration routes\.$/.exec(text)
   if (match) return 'Počet nově příchozích obyvatel na souhrnných migračních trasách činí ' + decimal(match[1]!) + '.'
   match = /^Voters filled (\d+) of (\d+) vacant seats\.$/.exec(text)

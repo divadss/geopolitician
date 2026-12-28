@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 // WarStocks includes everything still in a warehouse or in transit. Distribution
 // reserves a subset. Only combat expenditure and confirmed losses reduce the total.
-internal static class AmmunitionLedger
+internal static partial class AmmunitionLedger
 {
     internal static AmmunitionLoad Load(WarStocks stock, HeavyRounds heavy) =>
         new(stock.SmallArms, heavy.Tank, heavy.Tube, heavy.Rocket, stock.Aviation);

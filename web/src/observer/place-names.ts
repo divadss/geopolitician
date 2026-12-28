@@ -7,8 +7,15 @@ export { czechPlaces } from './place-labels'
 // Some reports contain only a country name. Resolve it against this scenario
 // without interpreting a region of the same name (e.g. Georgia) as a country.
 const countryIds = shallowRef(new Map<string, string>())
-export function indexCountryNames(countries: { id: string; name: string }[]) {
+type Place = { id: string; name: string }
+const places = shallowRef<ReadonlyMap<string, { country: Place; region?: Place }>>()
+export function indexCountryNames(countries: Place[], atlas: ReadonlyMap<string, { country: Place; region?: Place }>) {
   countryIds.value = new Map(countries.map(country => [country.name, country.id]))
+  places.value = atlas
+}
+export function localTerritory(id: string) {
+  const place = places.value?.get(id)
+  return place ? place.region ? localRegion(place.region) : displayCountry(place.country) : id
 }
 export function localCountry(name: string) {
   const id = countryIds.value.get(name)

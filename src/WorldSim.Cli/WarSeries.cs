@@ -181,6 +181,7 @@ internal static class WarSeries
                     quiet.GetValueOrDefault(w.Id) + 1 : 0;
             }
             var outcomes = NuclearOutcome.On(s, world.Date).ToArray();
+            var depots = s.DepotReports?.Where(r => r.On == world.Date).ToArray() ?? [];
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 c.Name,
@@ -225,6 +226,13 @@ internal static class WarSeries
                 nuclearPartial = outcomes.Count(x => x.Confirmed && x.Stopped > 0),
                 nuclearBreaches = outcomes.Count(x => x.Breach),
                 ammunitionLost = s.Defense.Sum(f => f.Sustainment?.LostToday.Tons ?? 0),
+                ammunitionEvacuated = depots.Sum(r => r.Evacuated.Tons),
+                ammunitionCaptured = depots.Sum(r => r.Captured.Tons),
+                ammunitionDestroyedAtDepot = depots.Sum(r => r.Destroyed.Tons),
+                ammunitionAbandoned = depots.Sum(r => r.Abandoned.Tons),
+                warheadsEvacuated = depots.Sum(r => r.Moved),
+                warheadsDisabled = depots.Sum(r => r.Disabled),
+                warheadsBlockedAtDepot = depots.Sum(r => r.Blocked),
                 times = day == c.Days ? times : null
             }));
         }
@@ -243,6 +251,14 @@ internal static class WarSeries
                 var owner = strike.Contact.Enemy;
                 lost[owner] = lost.GetValueOrDefault(owner).Add(strike.Supplies.Rounds);
             }
+        foreach (var report in state.DepotReports ?? [])
+        {
+            if (report.On != day) continue;
+            if (!Valid(report.Evacuated) || !Valid(report.Destroyed) || !Valid(report.Captured) || !Valid(report.Abandoned))
+                flags.Add("ammunition-report/" + report.EventId);
+            var taken = report.Destroyed.Add(report.Captured).Add(report.Abandoned);
+            if (taken.Tons > 0) lost[report.Owner] = lost.GetValueOrDefault(report.Owner).Add(taken);
+        }
         foreach (var force in state.Defense)
         {
             var id = force.CountryId;

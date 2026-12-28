@@ -20,6 +20,11 @@ public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> R
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? IssuedOn { get; init; }
 
+    // Same-day remainder after regular deliveries. Emergency transfers settle
+    // before the next save and never borrow unused capacity from yesterday.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double SpareFreightTons { get; init; }
+
     public RegionalDeploymentSupply? At(string region)
     {
         foreach (var row in Regions)

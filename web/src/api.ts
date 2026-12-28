@@ -1767,12 +1767,19 @@ export interface NuclearAction {
   magnitude: number; scope: string; regionId: string | null; answerTo: string | null; breach: boolean
 }
 
+export interface DepotReport {
+  eventId: string; on: string; owner: string; regionId: string; enemy: string; destination?: string | null
+  moved: number; disabled: number; blocked: number
+  evacuated: AmmunitionLoad; destroyed: AmmunitionLoad; captured: AmmunitionLoad; abandoned: AmmunitionLoad
+}
+
 export interface StrategicSituation {
   countries: { countryId: string; alert: number; pledged: boolean; inSession: boolean; available: boolean
     warheads?: number; accessible?: number; destroyed?: number
     credibility: number | null; reviewStarted: string | null; breachOn: string | null
     regimeChangedOn?: string | null; statement?: NuclearDoctrine['statement'] }[]
   stores?: (WarheadStore & { countryId: string; regionId: string })[]
+  depotReports?: DepotReport[]
   reports: { eventId: string; on: string; actor: string; other: string; regionId: string | null
     intercepted: boolean; action: NuclearAction | null }[]
   areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number }[]

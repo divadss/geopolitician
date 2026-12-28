@@ -674,6 +674,8 @@ Od M4 zahrň **jaderné odstrašení, spojenecké záruky a politické následky
 
 10. Potvrzený zásah skladu může zničit část hlavic v daném regionu nebo vést k jejich dočasnému zajištění. Poškození skladu samo nevyvolá jadernou explozi. Při ztrátě kontroly nad územím zablokuj přístup ke zbývajícím hlavicím. Změna správy ani vznik nového státu zásoby neduplikuje a nezpřístupní je novému správci. Po návratu regionu vyžaduj před uvolněním hlavic bezpečnostní kontrolu.
 
+11. Při postupu fronty se stát pokusí v mezích přepravy přesunout zásoby do bezpečného skladu. Při potvrzené okupaci odepiš právě jednou zbytek konvenční munice ve skladu. Zvlášť eviduj znehodnocenou část, použitelnou kořist připsanou protivníkovi a opuštěný zbytek. Hlavice, které obránce nestihl přemístit ani znehodnotit, zůstanou zablokované pro obě strany. Na mapě zobraz potvrzené výsledky za posledních sedm dní.
+
 **Vývoj světa.** Změny veřejného postavení, přijetí záruky, ukončení závazku či dohoda o odzbrojení mají datum, aktéry a politickou příčinu. Rozpad státu sám nezkopíruje status na všechny nástupnické státy. Do vyjasnění právního nástupnictví pracuj s nejistotou a samostatnými diplomatickými jednáními. Výzkum civilní energetiky ani běžné zvýšení armádní připravenosti tento status nemění.
 
 **Zobrazení.** V panelu státu otevři kartu „Jaderná politika“ se třemi oddělenými pohledy na veřejné postavení, smlouvy a záruky. Mapa umožní zvýraznit státy zapojené do vybrané dohody, poskytovatele a příjemce záruk a současné diplomatické krize. Detail krize ukáže časovou osu, nabídky jednání, vývoj důvěry, dopad na rozpočet a změnu oproti předchozímu měsíci. Každá simulovaná změna musí být odlišitelná od historického výchozího údaje. V přehledu armády propoj stav hlavic se zásobami podle regionů na mapě. V herních přehledech uváděj hodnoty a data účinnosti. Citace a odkazy na podklady uchovávej v katalogu a dokumentaci.
@@ -1501,6 +1503,7 @@ V často prováděném kódu sleduj opakované procházení kolekcí, dočasné 
 | `TechnologyState`, `TourismFlow` | Výzkum a nasazení po odvětvích. Měsíční souhrn pobytů, výdajů a kapacit mezi územími. Žádné jednotlivé pobyty. |
 | `NuclearPolicy`, `SecurityAssurance` | Časově platný politický status s mírou jistoty, výchozí odhad zásob a výslovné vztahy mezi státy. |
 | `WarheadInventory`, `WarheadStore` | Počty hlavic po regionech, stav kontroly, poslední škody a celostátní bilance. |
+| `DepotReport` | Potvrzený přesun nebo výsledek obsazení skladu. Množství munice po druzích v tunách, hlavice v kusech. |
 | `CountryRelation`, `RegionFlow` | Řídké vazby s existujícími konci. Pár má společnou identitu a údaje v potřebných směrech. |
 | `MapHub`, `TradeFlowView` | Časově platná mapová značka a přehled skutečných obchodních toků podle způsobu dopravy. Geometrie a animace jsou oddělené od záznamů o uskutečněném obchodu. |
 | `ArmedForcesSummary`, `RegionalPresence` | Stav složek a rozpočtů za stát, přítomnost v regionech a nepřiřazený zbytek. Údaje v mapě se odvozují ze stejných záznamů jako detail státu. |

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { locateReport, positionBadges, situationPoints } from '../src/strategic-map.ts'
+import { hasAmmunitionReports, locateReport, positionBadges, situationPoints } from '../src/strategic-map.ts'
 import { overlaps } from '../src/front-layout.ts'
 import startServer from './start-server.mjs'
 import { mergeView } from '../src/live-view.ts'
@@ -18,6 +18,11 @@ const atlas = new Map([
 const status = { countryId: 'B', alert: 2, available: true, pledged: true }
 const supply = { countryId: 'A', regionId: 'b1', tons: 5, incidents: 1, on: '2000-01-03' }
 const atSea = { from: 'a1', to: 'b1', progress: .4 }
+const empty = { smallArms: 0, tank: 0, tube: 0, rocket: 0, aviation: 0 }
+const depot = {
+  owner: 'A', enemy: 'B', regionId: 'b1', eventId: 'depot', on: '2000-01-03',
+  moved: 0, disabled: 0, blocked: 0, evacuated: empty, destroyed: empty, captured: empty, abandoned: empty,
+}
 const hit = { eventId: 'hit', actor: 'A', other: 'B', regionId: 'b1', intercepted: false }
 const situation = {
   countries: [status],
@@ -45,6 +50,27 @@ test('national interceptions stay separate from the recovery region and from shi
   expect(losses.every(p => !p.status && !p.area && !p.reports.length)).toBe(true)
   expect(situationPoints(situation, atlas, true, false).every(p => !p.losses.length)).toBe(true)
   expect(situationPoints(situation, atlas, false, false)).toEqual([])
+})
+
+test('depot changes share one regional marker, with separate conventional and nuclear layers', () => {
+  const transfer = { ...depot, eventId: 'transfer', on: '2000-01-02', moved: 3, destination: 'a1' }
+  const sealed = { ...depot, eventId: 'sealed', blocked: 1 }
+  const rounds = { ...depot, captured: { ...empty, tube: 1 } }
+  const data = { countries: [], losses: [], reports: [], areas: [], depotReports: [transfer, sealed, rounds] }
+  expect(hasAmmunitionReports(data)).toBe(true)
+  expect(hasAmmunitionReports({ ...data, depotReports: [transfer, sealed] })).toBe(false)
+  const both = situationPoints(data, atlas, true, true)
+  expect(both).toHaveLength(1)
+  expect(both[0].key).toBe('b1')
+  expect(both[0].depots).toEqual([sealed, rounds, transfer])
+  expect(locateReport(both, { kind: 'store', id: 'b1' })).toBe(both[0])
+  const ammo = situationPoints(data, atlas, false, true)
+  expect(ammo[0].depots).toEqual([rounds])
+  expect(locateReport(ammo, { kind: 'depot', id: 'depot' })).toBe(ammo[0])
+  expect(locateReport(ammo, { kind: 'store', id: 'b1' })).toBeUndefined()
+  expect(situationPoints(data, atlas, true, false)[0].depots).toEqual([sealed, transfer])
+  expect(situationPoints(data, atlas, false, false)).toEqual([])
+  expect(situationPoints({ ...data, depotReports: [{ ...rounds, regionId: '?' }] }, atlas, true, true)).toEqual([])
 })
 
 test('links from profiles locate the latest loss of the cargo owner and the specific incident', () => {
@@ -232,7 +258,7 @@ test.describe('strategic atlas', () => {
     await layers.click()
     await page.getByLabel('Nuclear situation', { exact: true }).check()
     await page.getByLabel(/Ammunition losses/).check()
-    await expect(page.getByText('No losses reported in the last seven days.')).toBeVisible()
+    await expect(page.getByText('No ammunition reports in the last seven days.')).toBeVisible()
     await layers.click()
     const india = page.locator('.strategic-marker.pledged').filter({ hasText: 'IND' })
     await expect(india).toHaveAccessibleName(/India.*No first use/)
@@ -262,7 +288,7 @@ test.describe('strategic atlas', () => {
     const stores = page.getByRole('region', { name: 'Ammunition stocks' })
     await expect(stores).toContainText('Based on current forces and readiness.')
     await expect(stores.locator('.magazine')).toHaveCount(5)
-    await expect(stores).not.toContainText('Destroyed today')
+    await expect(stores).not.toContainText('Lost today')
     await page.setViewportSize({ width: 360, height: 740 })
     await stores.locator('summary').first().click()
     await expect(stores.locator('details[open]')).toContainText('In transit')
@@ -338,10 +364,81 @@ test.describe('strategic atlas', () => {
     await report.getByRole('button', { name: /Ammunition stocks.*Eritrea/ }).click()
     await expect(page.getByRole('combobox', { name: 'Explore country' })).toHaveValue('ERI')
     const stocks = page.getByRole('region', { name: 'Ammunition stocks' })
-    await expect(stocks).toContainText(/Destroyed today\s*3\.59\s*t/)
+    await expect(stocks).toContainText(/Lost today\s*3\.59\s*t/)
     await stocks.getByRole('button', { name: /Show latest loss on the map/ }).click()
     await expect(report).toContainText(/Tigray/)
     await expect(report).toContainText(/3\.59\s*t/)
+  })
+
+  test('Czech depot reports distinguish evacuation, destruction, capture and blocked warheads on mobile', async ({ page }) => {
+    await setupAtlas(page, 'cs')
+    await page.addInitScript(() => {
+      localStorage.setItem('worldsim.map.world-2000', JSON.stringify({ showStrategic: true, showAmmunition: true }))
+    })
+    const world = '/api/v1/worlds/world-2000'
+    await page.route(url => url.pathname === world, async route => {
+      const url = new URL(route.request().url())
+      url.searchParams.delete('fromView')
+      url.searchParams.delete('since')
+      const response = await route.fetch({ url: url.href })
+      const snapshot = await response.json()
+      const { stores } = snapshot.strategic
+      const owner = 'CHN', enemy = 'IND'
+      const [lost, origin, safe] = stores.filter(s => s.countryId === owner)
+      const on = snapshot.date
+      const fall = { ...depot, on, owner, enemy, regionId: lost.regionId }
+      const move = { ...fall, regionId: origin.regionId, destination: safe.regionId }
+      snapshot.strategic.depotReports = [
+        { ...fall, disabled: 3, blocked: 2 },
+        { ...fall, eventId: 'captured', destroyed: { ...empty, tube: 2 }, captured: { ...empty, tank: 1.5 },
+          abandoned: { ...empty, smallArms: .04 } },
+        { ...move, eventId: 'moved', moved: 4 },
+        { ...move, eventId: 'evacuated', evacuated: { ...empty, aviation: 5 } },
+      ]
+      Object.assign(lost, { available: 0, sealed: 2, blocked: true, destroyed: 3, securedOn: on })
+      await route.fulfill({ response, json: snapshot })
+    })
+    await page.route(url => url.pathname === world + '/security' && url.searchParams.get('territory') === 'IND' &&
+      url.searchParams.get('view') === 'military', async route => {
+      const response = await route.fetch()
+      const profile = await response.json()
+      profile.ammunition.estimated = false
+      await route.fulfill({ response, json: profile })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.locator('.strategic-key button').first().click()
+    const dialog = page.getByRole('dialog', { name: 'Strategická hlášení' })
+    await dialog.getByRole('button', { name: /Evakuace skladu/ }).click()
+    await expect(dialog.locator('.depot-change')).toContainText(/Evakuovaná munice\s*5\s*t/)
+    await expect(dialog.locator('.depot-change')).toContainText(/Evakuované hlavice\s*4/)
+    await expect(dialog.locator('.depot-change')).not.toContainText('Ukořistěná munice')
+    const destination = dialog.locator('.depot-change p button')
+    const receivingRegion = await destination.innerText()
+    await destination.click()
+    await expect(dialog.locator('.warhead-store')).toBeVisible()
+    await expect(dialog).toContainText(receivingRegion)
+    await expect(dialog.locator('.depot-change')).toHaveCount(0)
+    await dialog.getByRole('button', { name: /Všechna hlášení/ }).click()
+    await dialog.getByRole('button', { name: /Obsazení skladu.*Čína.*Indie/ }).click()
+    const change = dialog.locator('.depot-change')
+    await expect(change).toHaveCount(1)
+    await expect(dialog.getByRole('button', { name: /Armáda.*Čína/ })).toHaveCount(1)
+    await expect(change).toContainText(/Ukořistěná munice\s*1,5\s*t/)
+    await expect(change).toContainText(/Zničeno obránci\s*2\s*t/)
+    await expect(change).toContainText(/Opuštěno\s*40\s*kg/)
+    await expect(change).toContainText(/Znehodnocené hlavice\s*3/)
+    await expect(change).toContainText(/Hlavice nedostupné oběma stranám\s*2/)
+    await change.locator('summary').filter({ hasText: 'Ukořistěná munice' }).click()
+    await expect(change.locator('details[open]')).toContainText(/Tanková munice\s*1,5\s*t/)
+    await page.setViewportSize({ width: 360, height: 740 })
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await change.getByRole('button', { name: /Armáda.*Indie/ }).click()
+    const gains = page.locator('.depot-totals')
+    await expect(gains).toContainText(/Ukořistěná munice\s*1,5\s*t/)
+    await expect(gains.locator('button')).toHaveCount(1)
+    await gains.getByRole('button', { name: /Ukořistěná munice/ }).click()
+    await expect(change).toContainText('Obsazení skladu')
   })
 
   test('Czech reports distinguish a reciprocal agreement from a first-use pledge and translate international relief', async ({ page }) => {
@@ -360,6 +457,10 @@ test.describe('strategic atlas', () => {
           explanation: 'Bilateral agreement · In force (simulated decision).' },
         { ...base, id: 'relief', type: 'emergency_relief', title: 'International medical relief delivered',
           explanation: 'International assistance funded 1,200 treatments.' },
+        { ...base, id: 'depot', type: 'depot_overrun', title: 'Ammunition depot overrun', partnerCountryId: 'IND',
+          explanation: 'Defenders destroyed 2 t. IND recovered 1.5 t. 0.04 t were abandoned.' },
+        { ...base, id: 'secured', type: 'depot_overrun', title: 'Warhead store overrun', partnerCountryId: 'IND',
+          explanation: '3 warheads disabled. 2 remain inaccessible to both sides.' },
       ]
       await route.fulfill({ response, json: snapshot })
     })
@@ -378,6 +479,10 @@ test.describe('strategic atlas', () => {
     const search = news.getByRole('searchbox')
     await search.fill('podařilo uhradit')
     await expect(news.locator('.dispatch-list button')).toContainText('Mezinárodní zdravotnická pomoc doručena')
+    await search.fill('ukořistěná munice (Indie) 1,5')
+    await expect(news.locator('.dispatch-list button')).toContainText('Obsazení muničního skladu')
+    await search.fill('nedostupné oběma stranám')
+    await expect(news.locator('.dispatch-list button')).toContainText('Obsazení skladu jaderných hlavic')
     await search.fill('rozhodnutí v simulaci')
     await news.locator('.dispatch-filters select').first().selectOption('IND')
     const accord = news.locator('.dispatch-list button')

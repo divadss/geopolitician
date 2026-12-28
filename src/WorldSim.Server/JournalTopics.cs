@@ -32,7 +32,8 @@ internal static partial class JournalViews
     {
         "nuclear_policy" or "nuclear_council" or "nuclear_breach" or "nuclear_accord" or "nuclear_treaty_changed"
             or "nuclear_diplomatic_response" => "Diplomacy",
-        "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss" => "International",
+        "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss"
+            or "depot_evacuated" or "depot_overrun" => "International",
         "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact"
@@ -62,9 +63,9 @@ internal static partial class JournalViews
     {
         "war_opened" or "war_renewed" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" => 6,
         "nuclear_use" or "fictional_nuclear_use" or "nuclear_interception" or "nuclear_breach" => 6,
-        "nuclear_crisis_report" or "strategic_crisis_report" or "nuclear_custody" => 5,
+        "nuclear_crisis_report" or "strategic_crisis_report" or "nuclear_custody" or "depot_overrun" => 5,
         "nuclear_policy" or "nuclear_council" or "nuclear_accord" or "nuclear_treaty_changed" => 4,
-        "nuclear_alert" or "ammunition_loss" => 3,
+        "nuclear_alert" or "ammunition_loss" or "depot_evacuated" => 3,
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
         "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,

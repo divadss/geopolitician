@@ -1121,7 +1121,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_strategy != null && current.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null))
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
-            if (_nuclear != null) current = _nuclear.SecureStores(current, date, events);
+            var threats = DepotSecurity.Assess(scenario, current, date, traffic);
+            var depotReports = threats.IsEmpty ? null : ImmutableArray.CreateBuilder<DepotReport>();
+            if (_nuclear != null)
+            {
+                if (depotReports != null) current = _nuclear.EvacuateStores(current, threats, date, depotReports);
+                current = _nuclear.SecureStores(current, date, events);
+            }
             detail.Next("control");
             if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
             detail.Next("airOps");
@@ -1168,6 +1174,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             detail.Next("evolution");
             if (scenario.Id == "world-2000") current = WarProduction.Close(scenario, current, date, events, governments);
+            // Close today's combat issues and air losses before dividing the remaining stock.
+            if (depotReports != null) current = AmmunitionLedger.EvacuateStores(scenario, current, threats, date, depotReports);
+            current = DepotSecurity.Record(current, date, depotReports, events);
             detail.Next("production");
             if (_stations != null) current = _stations.Reconcile(current, date);
             detail.Next("stations");

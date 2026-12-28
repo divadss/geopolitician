@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { NuclearDoctrine, StrategicSituation } from './api'
-import type { StrategicLocation } from './strategic-map'
+import { warheadReport, type StrategicLocation } from './strategic-map'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
 import { localRegion } from './observer/place-names'
@@ -12,12 +12,25 @@ const props = defineProps<{
 const emit = defineEmits<{ locate: [target: StrategicLocation] }>()
 const count = numberFormat().format
 const inventory = computed(() => props.doctrine.inventory)
+const changes = computed(() => {
+  const recent = new Map<string, { moved: number; disabled: number; blocked: number }>()
+  for (const event of props.strategic?.depotReports ?? []) {
+    if (event.owner !== props.countryId || !warheadReport(event)) continue
+    const total = recent.get(event.regionId) ?? { moved: 0, disabled: 0, blocked: 0 }
+    total.moved += event.moved
+    total.disabled += event.disabled
+    total.blocked += event.blocked
+    recent.set(event.regionId, total)
+  }
+  return recent
+})
 const mapped = computed(() => new Set(props.strategic?.stores
   ?.filter(s => s.countryId === props.countryId && (s.available || s.sealed || s.destroyed || s.lastHit))
   .map(s => s.regionId)))
 const stores = computed(() => (inventory.value?.stores ?? [])
   .filter(s => !props.regionId || s.regionId === props.regionId)
-  .map(s => ({ ...s, name: s.regionId ? localRegion({ id: s.regionId, name: s.region ?? s.regionId }) : t('Region unknown') })))
+  .map(s => ({ ...s, recent: s.regionId && changes.value.get(s.regionId),
+    name: s.regionId ? localRegion({ id: s.regionId, name: s.region ?? s.regionId }) : t('Region unknown') })))
 const balance = computed(() => {
   if (props.regionId) return stores.value[0]
   const { available, sealed, lost } = props.doctrine
@@ -54,7 +67,7 @@ const balance = computed(() => {
       <div v-for="store in stores" :key="store.regionId ?? 'unknown'" class="store">
         <div class="region">
           <button
-            v-if="store.regionId && mapped.has(store.regionId)" type="button" class="text-button"
+            v-if="store.regionId && (mapped.has(store.regionId) || store.recent)" type="button" class="text-button"
             :aria-label="t('Show on map') + ' · ' + store.name"
             @click="emit('locate', { kind: 'store', id: store.regionId })"
           >{{ store.name }} →</button>
@@ -69,6 +82,12 @@ const balance = computed(() => {
         <small v-if="store.sealed && store.blocked" class="blocked">{{ t('Loss of territorial control') }}</small>
         <small v-if="store.sealed && store.securedOn">
           {{ t('Secured since') }} <time :datetime="store.securedOn">{{ t(store.securedOn) }}</time>
+        </small>
+        <small v-if="store.recent">
+          {{ t('7 days') }}
+          <template v-if="store.recent.moved"> · {{ t('Warheads evacuated') }} {{ count(store.recent.moved) }}</template>
+          <template v-if="store.recent.disabled"> · {{ t('Warheads disabled') }} {{ count(store.recent.disabled) }}</template>
+          <template v-if="store.recent.blocked"> · {{ t('Blocked') }} {{ count(store.recent.blocked) }}</template>
         </small>
         <small v-if="store.lastHit">
           {{ t('Last hit') }} · <time :datetime="store.lastHit">{{ t(store.lastHit) }}</time>
