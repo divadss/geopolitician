@@ -590,6 +590,59 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void JointProductionAllocatesOnlyCurrentSalesAndPreservesBothSidesOfIncome()
+    {
+        var world = February.Value;
+        var positions = world.Countries.Index().ToDictionary(x => x.Item.Id, x => x.Index);
+        var holder = world.Countries[positions["BHR"]];
+        var producer = world.Countries[positions["SAU"]];
+        var monthly = holder.PublicAccounts!.Months.Single();
+        var rate = Scenario.Currencies.Single(x => x.Id == Scenario.Countries[positions["BHR"]].CurrencyId).UnitsPerDollar;
+        Assert.True(monthly.SharedRoyalties > 0);
+        Assert.True(monthly.SharedRoyalties <= monthly.Charges.Revenue.Extraction);
+        Assert.Equal(monthly.SharedRoyalties, holder.Budget!.SharedRoyalties);
+        Assert.Equal(producer.Budget!.OutwardRoyaltiesUsd, monthly.SharedRoyalties / rate, 8);
+        var power = world.Power!;
+        var actual = power.Countries[producer.Id];
+        var right = holder.PublicAccounts.Law.Taxes.SharedOil!.Value.Single();
+        var partial = right.Portion(.4);
+        var balance = right.Portion(.6);
+        Assert.Equal(right.Fraction, partial.Fraction + balance.Fraction, 12);
+        var second = world.Countries[positions["OMN"]];
+        CountryState Claim(CountryState c, OilRight? share)
+        {
+            var book = c.PublicAccounts!;
+            var taxes = book.Law.Taxes with { SharedOil = share == null ? null : [share], ResourceRate = .5 };
+            return c with { PublicAccounts = book with { Law = book.Law with { Taxes = taxes } } };
+        }
+        var joint = world with
+        {
+            Countries = world.Countries.SetItem(positions[holder.Id], Claim(holder, partial))
+                .SetItem(positions[second.Id], Claim(second, balance))
+        };
+        PowerSystem Market(double production, double sales)
+        {
+            var oil = actual.Fuels[0] with { Production = production, Exports = 10 };
+            var book = actual with { Fuels = [oil], Trade = new(0, sales, 0) };
+            return power with { Countries = new() { [producer.Id] = book }, Prices = [1] };
+        }
+        var scarce = Market(10, .01);
+        var paid = ResourceFinance.SharedOil(joint, positions, scarce)!;
+        Assert.Equal(.01, paid[positions[producer.Id]].OutwardUsd, 9);
+        Assert.Equal(.004, paid[positions[holder.Id]].InwardUsd, 9);
+        Assert.Equal(.006, paid[positions[second.Id]].InwardUsd, 9);
+        Assert.Null(ResourceFinance.SharedOil(joint, positions, Market(0, 100)));
+        Assert.Null(ResourceFinance.SharedOil(joint, positions, Market(10, 0)));
+        var terminated = world with { Countries = world.Countries.SetItem(positions[holder.Id], Claim(holder, null)) };
+        Assert.Null(ResourceFinance.SharedOil(terminated, positions, scarce));
+        var stopped = producer with { Exposure = new(PaymentBlock: 1) };
+        Assert.Null(ResourceFinance.SharedOil(joint with
+        {
+            Countries = joint.Countries.SetItem(positions[producer.Id], stopped)
+        }, positions, scarce));
+    }
+
+    [Fact]
     public void OffshoreRentIsPaidOnceByParticipatingFleetsAndCannotOutliveAccess()
     {
         var world = February.Value;

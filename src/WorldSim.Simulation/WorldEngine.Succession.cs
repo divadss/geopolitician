@@ -125,7 +125,11 @@ public sealed partial class WorldEngine
             var adapted = law with
             {
                 ReferenceOutput = law.ReferenceOutput * fraction,
-                Taxes = law.Taxes with { Concession = law.Taxes.Concession?.Portion(fraction) },
+                Taxes = law.Taxes with
+                {
+                    Concession = law.Taxes.Concession?.Portion(fraction),
+                    SharedOil = law.Taxes.SharedOil is { } rights ? [.. rights.Select(r => r.Portion(fraction))] : null
+                },
                 DebtLimit = law.DebtLimit * fraction,
                 Needs = law.Needs?.Portion(fraction),
                 Original = law.Original.Scale(fraction),

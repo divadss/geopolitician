@@ -7,8 +7,66 @@ internal readonly record struct MiningClaim(double Assessed, double Withheld, do
     internal MiningClaim Scale(double factor) => new(Assessed * factor, Withheld * factor, ExportSales * factor);
 }
 
+internal readonly record struct FieldIncome(double InwardUsd, double OutwardUsd);
+
 internal static class ResourceFinance
 {
+    // Property income from an externally operated field. Only current
+    // production sold abroad can service the claims. Never create a second
+    // barrel, customs declaration or export in the beneficiary's accounts.
+    internal static FieldIncome[]? SharedOil(WorldState world, IReadOnlyDictionary<string, int> countries, PowerSystem? power)
+    {
+        if (power == null || power.Prices.Length == 0) return null;
+        IReadOnlySet<string>? wars = null;
+        List<(int Holder, int Operator, double Amount, double Available)>? claims = null;
+        Dictionary<int, double>? requested = null;
+        for (var i = 0; i < world.Countries.Length; i++)
+        {
+            var holder = world.Countries[i];
+            if (holder.PublicAccounts?.Law.Taxes is not { SharedOil: { Length: > 0 } rights, ResourceRate: > 0 } terms ||
+                holder.Institutions is { HasState: false } or { UsesMoney: false }) continue;
+            wars ??= WarCoalition.HostilePairs(world.Security);
+            foreach (var right in rights)
+            {
+                if (!countries.TryGetValue(right.Operator, out var j) || i == j ||
+                    !power.Countries.TryGetValue(right.Operator, out var book) || book.Fuels.Length == 0 ||
+                    book.Trade is not { SalesUsd: > 0 } trade || wars.Contains(BilateralDiplomacy.Key(holder.Id, right.Operator)))
+                    continue;
+                var producer = world.Countries[j];
+                if (producer.Institutions is { HasState: false } or { UsesMoney: false }) continue;
+                var oil = book.Fuels[0];
+                var price = PowerMarket.FuelValue(0, power.Prices[0]);
+                var market = Math.Min(oil.Exports * price, trade.SalesUsd);
+                var value = oil.Production * price;
+                if (value <= 0 || market <= 0) continue;
+                var blocked = Math.Max(holder.Exposure?.PaymentBlock ?? 0, producer.Exposure?.PaymentBlock ?? 0);
+                var access = TradeAccess.Fraction(producer.Id, holder.Id, world.Date, TradeSector.Payments);
+                var claim = value * right.Fraction * terms.ResourceRate.Value * Math.Clamp(access * (1 - blocked), 0, 1);
+                if (claim <= 0) continue;
+                var take = OilRate(producer.Id, producer.EconomyReport?.Petroleum, producer.PublicAccounts?.Law.Taxes.ResourceRate);
+                var available = Math.Min(market, value * (1 - take));
+                if (available <= 0) continue;
+                (claims ??= []).Add((i, j, claim, available));
+                requested ??= [];
+                requested[j] = requested.GetValueOrDefault(j) + claim;
+            }
+        }
+        if (claims == null || requested == null) return null;
+        var paid = new FieldIncome[world.Countries.Length];
+        // Prorate shortages across all owners before debiting the operator.
+        foreach (var (i, j, claim, available) in claims)
+        {
+            var amount = claim * Math.Min(1, available / requested[j]);
+            paid[i] = paid[i] with { InwardUsd = paid[i].InwardUsd + amount };
+            paid[j] = paid[j] with { OutwardUsd = paid[j].OutwardUsd + amount };
+        }
+        return paid;
+    }
+
+    private static double OilRate(string country, PetroleumAccount? account, double? share) =>
+        share.HasValue ? Math.Clamp(share.Value + (PetroleumEconomy.Take(country, account) -
+            PetroleumEconomy.Take(country, null)), 0, .85) : PetroleumEconomy.Take(country, account);
+
     // Physical fuel output is valued in million USD/TWh. Refined oil and power
     // are downstream products, so they never attract a second extraction levy.
     internal static double Assessment(PowerSystem power, PowerAccount account, string? country = null,
@@ -19,8 +77,7 @@ internal static class ResourceFinance
         {
             // The effective opening share includes distributions and producer
             // taxes. Subsequent ownership and operating stress alter the take.
-            var change = PetroleumEconomy.Take(country, accountOil) - PetroleumEconomy.Take(country, null);
-            return Math.Clamp(share + change, 0, .85) * Value(0) + share * (Value(1) + Value(2));
+            return OilRate(country, accountOil, share) * Value(0) + share * (Value(1) + Value(2));
         }
         if (country != null && ExporterProfile.For(country) is { } exporter)
             return PetroleumEconomy.Take(country, accountOil) * Value(0) + exporter.PublicTake * Value(1) + .03 * Value(2);

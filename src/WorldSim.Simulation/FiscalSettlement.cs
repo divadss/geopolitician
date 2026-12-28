@@ -50,7 +50,7 @@ internal struct FiscalEntries
         var grants = Math.Max(0, b.DevelopmentAid) + b.EuropeanGrants + b.CompactGrants + b.CompactProjects + Math.Max(0, b.CustomsSettlement);
         return new(c.IncomeTaxCollected - _recovered.Households, b.PayrollContributions - medical,
             medical, Math.Max(0, c.SalesTaxCollected - _reduced - _excise), _reduced, _excise,
-            _company, _property, _customs, _extraction, _dividends, _fees, grants, _recovered.Total, _production);
+            _company, _property, _customs, _extraction + b.SharedRoyalties, _dividends, _fees, grants, _recovered.Total, _production);
     }
 
     private readonly ImmutableArray<Ministry> Costs(BudgetAccounts b, FiscalMandate law, double emergency)
@@ -128,6 +128,7 @@ internal struct FiscalEntries
             LocalGrantBalance = _localBalance,
             ResourceDividends = _resourceDividends,
             FishingFees = b.FishingFees,
+            SharedRoyalties = b.SharedRoyalties,
             ResortRent = b.ResortRent,
             BilateralInterest = b.BilateralInterest,
             Fund = portfolio,

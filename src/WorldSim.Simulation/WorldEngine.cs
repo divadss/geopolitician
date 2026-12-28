@@ -717,6 +717,7 @@ public sealed partial class WorldEngine
         var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
         var construction = new PowerConstruction();
         var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction, Parameters(month));
+        var sharedOil = ResourceFinance.SharedOil(state, _countryIndex, power);
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market, power);
         var securityStateForApproval = (state.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
@@ -1044,7 +1045,10 @@ public sealed partial class WorldEngine
             // Temporary health spending is funded by the same budget and credit ceiling as other services.
             var emergencyBill = previous.Exposure is { Illness: > 0 } emergency ? .025 * nominal * emergency.Illness : 0;
             publicConsumption += emergencyBill;
-            var cleanRevenue = incomeTax + salesTax + payrollContributions + companyReceipts;
+            var field = sharedOil?[index] ?? default;
+            var royalty = field.InwardUsd * currency.UnitsPerDollar;
+            resourceReceipts += royalty;
+            var cleanRevenue = incomeTax + salesTax + payrollContributions + companyReceipts + royalty;
             var availableCash = (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0);
             var earmarkedCredit = bankIntervention?.TreasuryDebtIssued ?? 0;
             var funds = europeanBudget?.Accounts.GetValueOrDefault(previous.Id);
@@ -1110,6 +1114,8 @@ public sealed partial class WorldEngine
                 DevelopmentAid = assistance,
                 FishingFees = fleet.InwardUsd * currency.UnitsPerDollar,
                 FleetPaymentsUsd = fleet.OutwardUsd,
+                SharedRoyalties = royalty,
+                OutwardRoyaltiesUsd = field.OutwardUsd,
                 ResortRent = rent * currency.UnitsPerDollar,
                 SupplementaryShare = policy.SupplementaryShare,
                 EuropeanGrants = euGrants,

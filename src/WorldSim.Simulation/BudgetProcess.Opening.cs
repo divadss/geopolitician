@@ -65,7 +65,7 @@ internal static partial class BudgetProcess
     }
 
     internal static PublicAccounts Open(CountryDefinition country, CountryState government,
-        DateOnly month, double output, double pensions, double defense, double extractionValue, double grantQuote = 1)
+        DateOnly month, double output, double pensions, double defense, double extractionValue, double grantQuote = 1, double foreignOutput = 0)
     {
         var p = country.Fiscal!.Treasury!;
         var start = YearStart(month, p.FirstMonth);
@@ -109,7 +109,7 @@ internal static partial class BudgetProcess
         var health = p.InsuredHealth > 0 ? 0 : Math.Clamp(p.Health / Math.Max(.005, p.Health + p.Protection), .15, .48);
         // One public claim on the gross value at opening prices. Only
         // physical production supports royalties, never the sale of reserves.
-        var gross = extractionValue / yield;
+        var gross = (extractionValue + foreignOutput) / yield;
         var other = Math.Max(0, m.NonTax - p.MineralShare);
         var resources = Math.Min(.82 * gross, p.ResourceShare ?? Math.Min(.09 * gross, .20 * other));
         var lease = p.Concession?.Share ?? 0;
@@ -132,6 +132,7 @@ internal static partial class BudgetProcess
             ? new SocialInsurance(pensions > 0 ? outside / pensions : 0, Math.Min(.30, outside / payroll),
                 local > 0 ? insuredCare / local : 0) : null;
         var schedule = PublicRevenue.Open(country, government, proceeds, payroll, output);
+        if (p.SharedOil != null) schedule = schedule with { SharedOil = p.SharedOil };
         if (p.Concession is { } rights)
             schedule = schedule with { Concession = new(lease * yield / (12 * grantQuote), rights.Fleets) };
         if (p.ResourceShare != null && gross > 0) schedule = schedule with { ResourceRate = resources / gross };
@@ -143,7 +144,8 @@ internal static partial class BudgetProcess
         // An integrated producer remits both royalties and dividends from
         // the same barrel. Only non-resource dividends are charged to the
         // general business surplus in PublicRevenue.Open.
-        var distribution = .35 * (resources + p.MineralShare) * yield;
+        var domestic = foreignOutput > 0 ? extractionValue / (extractionValue + foreignOutput) : 1;
+        var distribution = .35 * (resources * domestic + p.MineralShare) * yield;
         var separate = Math.Min(proceeds.Standard, schedule.ProductionRate * output * .8);
         var original = new Appropriation(proceeds with
         {
@@ -198,8 +200,14 @@ public sealed partial class WorldEngine
                     gross += fields.Extraction[k] * PowerMarket.FuelValue(k, 1);
                 gross *= _scenario.Currencies[_countryCurrencies[i]].UnitsPerDollar;
             }
+            var rate = _scenario.Currencies[_countryCurrencies[i]].UnitsPerDollar;
+            var foreignOutput = 0d;
+            if (p.SharedOil is { } rights)
+                foreach (var right in rights)
+                    if (_scenario.EnergyOrigins.TryGetValue(right.Operator, out var producer) && producer.Extraction.Length > 0)
+                        foreignOutput += right.Fraction * producer.Extraction[0] * PowerMarket.FuelValue(0, 1) * rate;
             var accounts = BudgetProcess.Open(country, c, world.Date, _openingOutput[i] * 12, 12 * retirement, 12 * defense, gross,
-                _scenario.Currencies[_countryCurrencies[i]].UnitsPerDollar);
+                rate, foreignOutput);
             // If taxation was interrupted, preserve closed records and mark
             // the interrupted exercise by the actual set of observed months.
             if (c.PublicAccounts is { } past)

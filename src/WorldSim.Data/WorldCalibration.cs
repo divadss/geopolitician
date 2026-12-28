@@ -117,6 +117,7 @@ internal sealed partial class WorldCalibration
         using var stream = File.OpenRead(catalog);
         var rows = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, OpeningTreasury>>(stream, ScenarioLoader.JsonOptions)
             ?? throw new InvalidDataException("Missing public finance accounts.");
+        var assigned = new Dictionary<string, double>();
         foreach (var country in world.Countries)
         {
             if (!rows.TryGetValue(country.Id, out var p) || p?.Income is not { } m ||
@@ -158,6 +159,16 @@ internal sealed partial class WorldCalibration
                     m.Customs, m.NonTax, m.Grants }.Any(x => x is < 0 or > 1 || !double.IsFinite(x)) ||
                 Math.Abs(m.Earnings + m.Insurance + m.Sales + m.Profits + m.Property + m.Customs + m.NonTax + m.Grants - 1) > .000001)
                 throw new InvalidDataException($"Invalid public finance accounts for {country.Id}.");
+            if (p.SharedOil is not { } fields) continue;
+            var partners = new HashSet<string>();
+            foreach (var right in fields)
+            {
+                if (right == null || string.IsNullOrEmpty(right.Operator) || right.Operator == country.Id ||
+                    !rows.ContainsKey(right.Operator) || !partners.Add(right.Operator) ||
+                    !(right.Fraction > 0) || (assigned[right.Operator] = assigned.GetValueOrDefault(right.Operator) +
+                        right.Fraction) > 1 + 1e-10)
+                    throw new InvalidDataException($"Invalid oil entitlement for {country.Id}.");
+            }
         }
         return rows;
     }

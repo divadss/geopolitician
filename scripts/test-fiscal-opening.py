@@ -15,6 +15,18 @@ class OpeningFinance(unittest.TestCase):
             cls.rows = {r["id"]: r for r in csv.DictReader(file, delimiter="\t")}
         cls.plans = json.loads(m.CAT.read_text())
 
+    def test_joint_field_shares_use_the_operators_existing_production(self):
+        oil = json.loads((m.ROOT / "data/catalogs/energy-2000.json").read_text())
+        claims = defaultdict(float)
+        for key, plan in self.plans.items():
+            for right in plan.get("sharedOil", []):
+                operator = right['operator']
+                self.assertNotEqual(key, operator)
+                self.assertGreater(right['fraction'], 0)
+                claims[operator] += right['fraction']
+                self.assertLessEqual(claims[operator], 1)
+        self.assertAlmostEqual(claims["SAU"] * oil["SAU"]["extraction"][0], 86.87, places=6)
+
     def test_build_reproduces_every_opening_treasury(self):
         self.assertEqual(m.IDS, list(self.rows))
         self.assertEqual(m.IDS, list(self.plans))

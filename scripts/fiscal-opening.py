@@ -795,6 +795,27 @@ def extract_issues(folder):
                 writer.writerow(dict(id=code, **amounts))
 
 
+def shared_oil():
+    # Physical output stays in the operator's energy account. Approximate
+    # the field's share of its crude production, not incremental extraction.
+    energy = json.loads((ROOT / "data/catalogs/energy-2000.json").read_text())
+    shares = defaultdict(list)
+    assigned = defaultdict(float)
+    with (ROOT / 'data/research/shared-oil-2000.tsv').open(encoding='utf-8') as file:
+        for record in csv.DictReader(file, delimiter='\t'):
+            holder, operator = record['recipient'], record['operator']
+            if holder not in IDS or operator not in IDS or holder == operator:
+                raise ValueError(f'Invalid oil entitlement {holder} / {operator}')
+            output = energy[operator]['extraction'][0]
+            volume = float(record['barrelsPerDay']) * 365 * 1.7 / 1e6
+            assigned[operator] += volume
+            if (not 0 < volume <= assigned[operator] <= output or
+                    any(x['operator'] == operator for x in shares[holder])):
+                raise ValueError(f'Invalid joint production for {operator}')
+            shares[holder].append(dict(operator=operator, fraction=round(volume / output, 12)))
+    return dict(shares)
+
+
 def concessions():
     terms = {}
     with (ROOT / 'data/research/concessions-2000.tsv').open(encoding='utf-8') as file:
@@ -1065,6 +1086,7 @@ def profile(row, public_research, pensions):
     return dict(firstMonth=int(row['start']), revenue=round(income/100,12), spending=round(spending/100,12),
                 **({'issues': ISSUES[row['id']]} if row['id'] in ISSUES else {}),
                 **({'concession': CONCESSIONS[row['id']]} if row['id'] in CONCESSIONS else {}),
+                **({'sharedOil': SHARED_OIL[row['id']]} if row['id'] in SHARED_OIL else {}),
                 income=dict(zip(['earnings','insurance','sales','profits','property','customs','nonTax','grants'], mix)),
                 excise=round(excise,6), education=round(schools/100,6), health=round(health/100,6),
                 security=round(policing/100,6), civil=round(civil/100,6),
@@ -1120,6 +1142,7 @@ if __name__ == '__main__':
 
 ISSUES = opening_issues()
 CONCESSIONS = concessions()
+SHARED_OIL = shared_oil()
 
 if __name__ == '__main__':
     build(args.check)

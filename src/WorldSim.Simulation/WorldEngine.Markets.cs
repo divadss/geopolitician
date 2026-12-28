@@ -97,6 +97,7 @@ public sealed partial class WorldEngine
             {
                 accounts[index].Transfers += (settled.CustomsSettlement + settled.DevelopmentAid) / Rate(index);
                 accounts[index].Income += settled.FishingFees / Rate(index) - settled.FleetPaymentsUsd;
+                accounts[index].Income += settled.SharedRoyalties / Rate(index) - settled.OutwardRoyaltiesUsd;
                 // Bilateral interest already reduced the borrower's budget.
                 // The creditors include official export and lending agencies,
                 // so their receipts belong to national primary income.

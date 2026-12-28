@@ -3631,11 +3631,13 @@ test('coastal rights stay inside fee revenue in a narrow Czech statement', async
   await page.goto('/')
   const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
   for (const [id, key, label] of [['TUV', 'fishingFees', 'Z poplatků za rybolovné licence'],
-    ['MDV', 'resortRent', 'Z poplatků za pronájem rekreačních areálů']]) {
+    ['MDV', 'resortRent', 'Z poplatků za pronájem rekreačních areálů'],
+    ['BHR', 'sharedRoyalties', 'Z příjmů za těžbu na sdílených ložiscích ropy']]) {
     const data = await (await request.get(path + '?layers=0&territory=' + id + '&panel=economy')).json()
     const ledger = data.countries.find(c => c.id === id).publicAccounts
     const month = ledger.months.find(m => m[key] > 0)
-    expect(month[key]).toBeLessThanOrEqual(month.charges.revenue.fees + 1e-6)
+    const category = key === 'sharedRoyalties' ? 'extraction' : 'fees'
+    expect(month[key]).toBeLessThanOrEqual(month.charges.revenue[category] + 1e-6)
     if (ledger.trailing) {
       expect(ledger.trailing[key]).toBeCloseTo(ledger.months.reduce((sum, m) => sum + (m[key] ?? 0), 0), 6)
     }

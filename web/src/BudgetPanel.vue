@@ -181,7 +181,8 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </template>
     </div>
     <div v-if="tab === 0" class="statement" :class="{ wide: full }">
-      <dl v-if="result?.fishingFees || result?.resortRent" class="licence-income">
+      <dl v-if="result?.fishingFees || result?.resortRent || result?.sharedRoyalties" class="licence-income">
+        <div v-if="result?.sharedRoyalties"><dt>Shared oil fields within extraction receipts</dt><dd>{{ money(result.sharedRoyalties) }}</dd></div>
         <div v-if="result?.fishingFees"><dt>Fishing licences within fees</dt><dd>{{ money(result.fishingFees) }}</dd></div>
         <div v-if="result?.resortRent"><dt>Resort leases within fees</dt><dd>{{ money(result.resortRent) }}</dd></div>
       </dl>

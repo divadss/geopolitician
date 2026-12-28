@@ -180,6 +180,10 @@ public sealed record BudgetAccounts(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DevelopmentAid { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double SharedRoyalties { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double OutwardRoyaltiesUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double FishingFees { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ResortRent { get; init; }
