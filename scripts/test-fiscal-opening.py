@@ -1,0 +1,64 @@
+"""The offline input, build and the playable catalog must agree."""
+import csv
+import json
+import unittest
+from collections import defaultdict
+from importlib import import_module
+
+m = import_module("fiscal-opening")
+
+
+class OpeningFinance(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with m.OBS.open(encoding="utf-8") as file:
+            cls.rows = {r["id"]: r for r in csv.DictReader(file, delimiter="\t")}
+        cls.plans = json.loads(m.CAT.read_text())
+
+    def test_build_reproduces_every_opening_treasury(self):
+        self.assertEqual(m.IDS, list(self.rows))
+        self.assertEqual(m.IDS, list(self.plans))
+        funding = m.research_funding(list(self.rows.values()))
+        for key, row in self.rows.items():
+            with self.subTest(key=key):
+                self.assertLessEqual(int(row["year"]), 2000)
+                for value in row.values():
+                    if "@" in value:
+                        self.assertLessEqual(int(value.split("@")[1]), 2000)
+                p = m.profile(row, funding[key])
+                self.assertEqual(self.plans[key], p)
+                self.assertAlmostEqual(1, sum(p["income"].values()), places=6)
+                self.assertGreaterEqual(min(p["income"].values()), 0)
+                if row["budgetInsurance"] != "-":
+                    self.assertAlmostEqual(float(row["budgetInsurance"].split("@")[0])/100,
+                                           p["income"]["insurance"], places=6)
+                if row["budgetGrants"] != "-":
+                    self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
+                                           p["income"]["grants"], places=6)
+
+    def test_central_accounts_require_both_sides_in_one_sector_and_year(self):
+        cash = {("KEN", 1999, "S1311B"): {"G1": 10, "G2M": 14},
+                ("KEN", 2000, "S1311B"): {"G1": 11},
+                ("KEN", 2000, "S1311"): {"G2M": 12}}
+        main = defaultdict(dict)
+        self.assertIsNone(m.matching_center("KEN", 2000, cash, main))
+        cash["KEN", 2000, "S1311B"]["G2M"] = 13
+        self.assertEqual((11, 13, "cash-S1311B", {}), m.matching_center("KEN", 2000, cash, main))
+        cash["KEN", 2000, "S1311"].update(G1=9, G12=0)
+        self.assertEqual((9, 12, "cash-S1311", {"budgetInsurance": 0}), m.matching_center("KEN", 2000, cash, main))
+        cash["KEN", 2000, "S1311"].update(G2=8, G31_A=1)
+        with self.assertRaises(ValueError):
+            m.matching_center("KEN", 2000, cash, main)
+
+    def test_reported_income_tax_survives_an_unallocated_breakdown(self):
+        p = self.plans["KEN"]
+        self.assertGreater(p["income"]["profits"], 0)
+        self.assertGreater(p["income"]["earnings"], 0)
+        self.assertAlmostEqual(.00001048, p["income"]["insurance"], places=7)
+        self.assertEqual(0, self.plans["UGA"]["income"]["insurance"])
+        self.assertGreater(self.plans["PRY"]["income"]["insurance"], 0)
+        self.assertEqual(0, self.plans["OMN"]["income"]["earnings"])
+
+
+if __name__ == "__main__":
+    unittest.main()

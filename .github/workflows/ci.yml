@@ -16,6 +16,7 @@ jobs:
         run: |
           python3 scripts/test-world-autonomy.py
           python3 scripts/test-world-conflicts.py
+          python3 scripts/test-fiscal-opening.py
           python3 scripts/world-autonomy.py --base "$BASE"
       - name: Test paired simulation comparisons
         run: python3 scripts/test-check-performance.py

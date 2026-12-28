@@ -43,7 +43,7 @@ WDI = {'GC.XPN.TOTL.GD.ZS': 'expense', 'GC.NFN.TOTL.GD.ZS': 'netCapital',
        'FP.CPI.TOTL.ZG': 'inflation', 'FM.LBL.BMNY.GD.ZS': 'moneyPct'}
 WORLD = {'G1': 'receipts', 'G11': 'taxes', 'G1111': 'personal', 'G1112': 'company',
          'G113': 'property', 'G114': 'indirect', 'G1142': 'excise', 'G115': 'trade',
-         'G121': 'insurance', 'G13': 'grants', 'G14': 'other', 'NONTAXRES': 'rents'}
+         'G121': 'insurance', 'G13': 'grants', 'G14': 'other', 'NONTAXRES': 'rents', 'G111': 'directTaxes'}
 COFOG = {'GF01_T': 'administration', 'GF03_T': 'safety', 'GF04_T': 'economy',
          'GF07_T': 'medical', 'GF09_T': 'education', 'GF10_T': 'social'}
 
@@ -142,7 +142,83 @@ def personal_tax(folder):
     return result
 
 
+def eurostat(path):
+    # JSON-stat uses the dimension order declared in the file. The data are
+    # sparse. Missing observations must never turn into reported zeros.
+    d = json.loads(path.read_text())
+    levels = [d['dimension'][key]['category']['index'] for key in d['id']]
+    by_index = [sorted(dim, key=dim.get) for dim in levels]
+    dimensions = list(zip(d['id'], by_index, strict=True))
+    for index, value in d['value'].items():
+        if value is None:
+            continue
+        coords = {}
+        index = int(index)
+        for key, level in reversed(dimensions):
+            index, offset = divmod(index, len(level))
+            coords[key] = level[offset]
+        if index or coords['freq'] != 'A' or coords['unit'] != 'PC_GDP' or coords['time'] != '2000':
+            raise ValueError(f'Unexpected Eurostat series in {path}')
+        yield coords, float(value)
+
+
+def geography(key):
+    code = NATIONS[key].get('flag', '').upper()
+    return 'EL' if code == 'GR' else code
+
+
+def central_accounts(folder):
+    # Keep GFS budgetary and consolidated observations in separate records.
+    # A missing component in one sector is not filled from another.
+    cash = defaultdict(dict)
+    for name in ['ssuc-cash.csv', 'ssuc-receipts.csv']:
+        with (folder/name).open(encoding='utf-8-sig') as file:
+            for r in csv.DictReader(file):
+                if not r['OBS_VALUE'] or r['FREQUENCY'] != 'A' or r['TYPE_OF_TRANSFORMATION'] != 'POGDP_PT':
+                    continue
+                code = r['INDICATOR'].removesuffix('_TCB_CAB')
+                key = ALIASES.get(r['COUNTRY'], r['COUNTRY'])
+                if key in IDS and r['SECTOR'] in ('S1311', 'S1311B') and 1998 <= int(r['TIME_PERIOD']) <= 2000:
+                    cash[key, int(r['TIME_PERIOD']), r['SECTOR']][code] = float(r['OBS_VALUE'])
+    main = defaultdict(dict)
+    for r, value in eurostat(folder/'eu-main.json'):
+        main[r['geo'], r['sector']][r['na_item']] = value
+    return cash, main
+
+
+def matching_center(key, year, cash, main):
+    for sector in ('S1311', 'S1311B'):
+        a = cash.get((key, year, sector), {})
+        if not {'G1', 'G2M'} <= a.keys() or not valid(a['G1'], a['G2M']):
+            continue
+        receipts, expenses = a['G1'], a['G2M']
+        if {'G11', 'G12', 'G13', 'G14'} <= a.keys() and abs(
+                sum(a[k] for k in ('G11', 'G12', 'G13', 'G14')) - receipts) > .001:
+            raise ValueError(f'Unbalanced GFS receipt breakdown for {key} {sector} {year}')
+        if {'G2', 'G31_A'} <= a.keys() and abs(a['G2'] + a['G31_A'] - expenses) > .001:
+            raise ValueError(f'Unbalanced GFS expenditure for {key} {sector} {year}')
+        if 'GNLB' in a and abs(receipts - expenses - a['GNLB']) > .05:
+            raise ValueError(f'Unbalanced GFS cash flows for {key} {sector} {year}')
+        fields = {'G12':'budgetInsurance', 'G13':'budgetGrants', 'G14':'budgetOther',
+                  'G21':'payPct', 'G24':'interestPct', 'G31_A':'netCapital'}
+        detail = {field: a[k] if k == 'G31_A' else a[k]*100/(receipts if k.startswith('G1') else expenses)
+                  for k, field in fields.items() if k in a}
+        return receipts, expenses, 'cash-'+sector, detail
+    if year == 2000:
+        a = main[geography(key), 'S1311']
+        if {'TR','TE'} <= a.keys() and valid(a['TR'], a['TE']):
+            detail = {field: a[k]*100/a['TE'] for k, field in [('D1PAY','payPct'), ('D41PAY','interestPct')] if k in a}
+            if 'B9' in a and abs(a['TR']-a['TE']-a['B9']) > .151:
+                raise ValueError(f'Unbalanced ESA account for {key}')
+            # D61 includes imputed contributions, not necessarily a cash levy.
+            if {'D611REC', 'D613REC'} <= a.keys():
+                detail['budgetInsurance'] = (a['D611REC']+a['D613REC'])*100/a['TR']
+            return a['TR'], a['TE'], 'esa-S1311', detail
+    return None
+
+
 def extract(folder):
+    cash, main = central_accounts(folder)
     scales = personal_tax(folder)
     statistics = revenue_statistics(folder)
     observations = defaultdict(lambda: defaultdict(dict))
@@ -234,7 +310,7 @@ def extract(folder):
         record(code, 2000, 'wageRate', '0')
     # Total insurance in the state budget excludes separately administered
     # insurance funds. Annex 1 consolidates ministerial and general receipts.
-    for field, amount in dict(budgetInsurance=100*221599.881/592156, budgetOther=100*23056.119/592156).items():
+    for field, amount in dict(budgetInsurance=100*221599.881/592156, budgetOther=100*23056.119/592156, budgetGrants=0).items():
         record('CZE', 2000, field, str(amount))
     # Grants voted for the fiscal year straddling the opening date.
     # These are budget support, distinct from net lending and refinancing.
@@ -248,7 +324,7 @@ def extract(folder):
     series = ['own','consumption','schools','health','contribPct','goodsPct','directPct',
               'interestPct','transfersPct','payPct','netCapital',*WORLD.values(),*COFOG.values(),
               'importsPct', 'donationsPct', 'receivedPct', 'statutory', 'vat', 'lower', 'visitorsPct', 'inflation', 'netInterestPct', 'moneyPct', 'localRoom', 'energyPct', 'wageRate', 'budgetInsurance', 'budgetOther', 'orePct', 'localTax',
-              'uisGovRd', 'mstiGovRd', 'mstiGerd']
+              'uisGovRd', 'mstiGovRd', 'mstiGerd', 'center', 'budgetGrants']
     rows = []
     for key in IDS:
         history = observations[key]
@@ -272,7 +348,7 @@ def extract(folder):
         if key in DIRECT:
             source, year, revenue, spend = DIRECT[key]
         else:
-            for y in sorted(history, reverse=True):
+            for y in sorted(set(history) | {1998,1999,2000}, reverse=True):
                 a = history[y]
                 if all(k in a for k in ('expense','netCapital','netLending')):
                     spend = a['expense'] + a['netCapital']
@@ -280,6 +356,11 @@ def extract(folder):
                     if valid(revenue, spend):
                         source, year = 'central', y
                         break
+                if account := matching_center(key, y, cash, main):
+                    revenue, spend, row['center'], detail = account
+                    row.update({field:f'{round(amount,6)}@{y}' for field,amount in detail.items()})
+                    source, year = 'central', y
+                    break
                 if all(k in a for k in ('generalIn', 'generalOut')):
                     revenue, spend = a['generalIn'], a['generalOut']
                     if valid(revenue, spend):
@@ -398,7 +479,11 @@ def profile(row, public_research):
     households = max(0,value("personal", own*(.10+.12*level)))
     corporate = max(0,value("company", own*.085))
     share = households/max(.001, households+corporate)
-    direct = value("directPct", (households+corporate)/own*100)
+    # WoRLD sometimes reports the aggregate without a breakdown. Two
+    # zero components in that case do not imply that income is untaxed.
+    if households + corporate == 0 and value("directTaxes", 0) > 0:
+        share = (.10+.12*level)/(.185+.12*level)
+    direct = value("directPct", value("directTaxes", households+corporate)/own*100)
     indirect = value("goodsPct", 100*value("indirect", own*(.39-.16*level))/own)
     excise = clamp(value("excise", .18 * indirect * own/100)/max(.001,value("indirect", indirect*own/100)), 0, .8)
     trade = clamp(value('trade', own*(.058-.05*level))/own, 0, .5)
@@ -409,6 +494,8 @@ def profile(row, public_research):
     # income tax on wages when individual tax detail is unavailable.
     if row['personal']=='-' and non_tax > .35:
         share = min(share, .08)
+    if row.get('budgetGrants','-') != '-':
+        grants = clamp(value('budgetGrants', 0)/100, 0, 1)
     if row['base'] == 'relief':
         grants = .85
     if row['base'] == 'transitional':
@@ -460,19 +547,25 @@ def profile(row, public_research):
     company = max(0, direct*(1-share)/100 - (resource-rents)) if row['company'] != '-' else direct*(1-share)/100
     weights = [max(0,direct*share/100), max(0,contributions/100), max(0,indirect/100),
                max(0,company), prop, trade, non_tax-rents, grants]
-    # Where the central budget groups insurance separately from other
-    # tax receipts, keep its stated shares intact.
+    # Cash detail fixes the observed non-tax, contribution and grant shares.
+    # G14 may already include hydrocarbons and minerals. Reclassify those
+    # receipts within the total, drawing on producer taxes for the remainder.
+    remaining = 1 - grants - resource - mineral
+    fixed = {}
     if row.get('budgetInsurance','-') != '-':
-        insurance, other = value('budgetInsurance',0)/100, value('budgetOther',0)/100
-        weights[1], weights[6] = 0, 0
-        weights = [w * (1-insurance-other)/sum(weights[:-1]) for w in weights]
-        weights[1], weights[6], grants = insurance, other, 0
+        fixed[1] = value('budgetInsurance', 0)/100
+    if row.get('budgetOther','-') != '-':
+        fixed[6] = max(0, value('budgetOther', 0)/100 - mineral - min(resource, rents))
+    free = remaining - sum(fixed.values())
+    if free < -1e-6:
+        raise ValueError(f'Income components exceed receipts for {row["id"]}')
     # The domestic levy in an external grant programme cannot reproduce
     # a transfer from a donor. The plan includes it, the close uses receipts.
-    remaining = 1 - grants - resource - mineral
+    for i in fixed:
+        weights[i] = 0
     if sum(weights[:-1]) <= 0:
-        weights[-2] = 1
-    mix = [round(remaining*w/sum(weights[:-1]),7) for w in weights[:-1]] + [round(grants,7)]
+        weights[6 if 6 not in fixed else 2] = 1
+    mix = [round(fixed.get(i, max(0, free)*w/sum(weights[:-1])),7) for i,w in enumerate(weights[:-1])] + [round(grants,7)]
     mix[6] = round(mix[6]+resource+mineral, 7)
     health = value("medical",value("health",1.3+4.4*level))
     schools = value("education",value("schools",2+2.6*level))
