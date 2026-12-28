@@ -95,6 +95,36 @@ internal static class FoundingEndpoints
             }
             catch (InvalidOperationException e) { return Conflict(e); }
         }).AddEndpointFilter(Accounts.ValidateCsrf);
+        authenticated.MapPost("/report", (string id, IdentityReport report, Worlds worlds, ClaimsPrincipal user) =>
+        {
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            try
+            {
+                runner.ReportIdentity(account, report);
+                return Results.Ok(new { Submitted = true });
+            }
+            catch (InvalidOperationException e) { return Conflict(e); }
+        }).AddEndpointFilter(Accounts.ValidateCsrf);
+        authenticated.MapGet("/reports", (string id, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            var branch = runner.Current.BranchId;
+            return Results.Ok(new { Branch = branch, Reports = db.Reports(branch) });
+        }).RequireAuthorization(Accounts.AdminPolicy);
+        authenticated.MapPost("/review", async (string id, IdentityReview review, Worlds worlds, ClaimsPrincipal user,
+            IHubContext<WorldHub> hub) =>
+        {
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            try
+            {
+                runner.ReviewIdentity(account, review);
+                if (review.Decision != "dismiss") await hub.Clients.Group(id).SendAsync("updated", id);
+                return Results.Ok(new { Reviewed = true });
+            }
+            catch (InvalidOperationException e) { return Conflict(e); }
+        }).RequireAuthorization(Accounts.AdminPolicy).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapPost("/orders", async (string id, PlayerOrder order, Worlds worlds, ClaimsPrincipal user,
             IHubContext<WorldHub> hub) =>
         {

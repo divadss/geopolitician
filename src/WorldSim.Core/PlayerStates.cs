@@ -24,6 +24,10 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
     public string? FederalPartner { get; init; }
     public string Status { get; init; } = "Preparing";
     public string? Cancellation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NameHidden { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FlagHidden { get; init; }
     public string? PreviousEvent { get; init; }
     public int Milestone { get; init; }
 

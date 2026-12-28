@@ -8,6 +8,9 @@ namespace WorldSim.Application;
 public interface IFoundingStore : IInterventionStore
 {
     FoundingReceipt? Founding(Guid account, Guid? request = null);
+    void Report(Guid account, DateTimeOffset submitted, IdentityReport request);
+    ImmutableArray<IdentityCase> Reports(Guid branch, Guid? ticket = null);
+    void Resolve(Guid reviewer, DateTimeOffset reviewed, IdentityCase issue, string decision, RunState? update);
     void Reserve(Guid account, DateTimeOffset now, RunState updated, FoundingReceipt receipt);
     StateReceipt? Order(Guid account, PlayerOrder order);
     void Record(Guid account, RunState updated, PlayerOrder order, StateReceipt receipt);

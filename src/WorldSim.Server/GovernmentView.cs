@@ -19,6 +19,8 @@ internal static class GovernmentView
             player.Name,
             player.Region,
             player.Flag,
+            player.NameHidden,
+            player.FlagHidden,
             player.Effective,
             player.Route,
             player.Charter,

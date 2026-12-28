@@ -136,7 +136,7 @@ public sealed partial class WorldRunner
                 if (node.Value.BranchId != branch || node.Value.World.Date != date) continue;
                 _archives.Remove(node);
                 _archives.AddFirst(node);
-                return node.Value;
+                return VisibleIdentity(node.Value, live);
             }
             using var timing = new RuntimeTiming("archive");
             if (_store.Checkpoint(branch, date) is not { } stored)
@@ -147,7 +147,7 @@ public sealed partial class WorldRunner
             var restored = RestoreArchive(stored);
             _archives.AddFirst(restored);
             if (_archives.Count > 2) _archives.RemoveLast();
-            return restored;
+            return VisibleIdentity(restored, live);
         }
     }
 
@@ -172,14 +172,15 @@ public sealed partial class WorldRunner
         _store.PublishedBetween(Current.BranchId, first, through);
 
     public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through, long maxRevision = long.MaxValue,
-        IReadOnlyCollection<string>? members = null) => members == null
+        IReadOnlyCollection<string>? members = null) => PublishedNames(members == null
         ? _store.ReadEvents(Current.BranchId, through, int.MaxValue, from, maxRevision)
-        : _store.ReadCountryEvents(Current.BranchId, from, through, maxRevision, members);
+        : _store.ReadCountryEvents(Current.BranchId, from, through, maxRevision, members));
     public IReadOnlyList<WorldEvent> Events(DateOnly through, long maxRevision = long.MaxValue) =>
-        _store.ReadEvents(Current.BranchId, through, 50, maxRevision: maxRevision);
+        PublishedNames(_store.ReadEvents(Current.BranchId, through, 50, maxRevision: maxRevision));
     public long EventDayVersion(DateOnly day, long maxRevision) =>
         _store.EventDayVersion(Current.BranchId, day, maxRevision);
-    public WorldEvent? Event(string id, long maxRevision = long.MaxValue) => _store.ReadEvent(Current.BranchId, id, maxRevision);
+    public WorldEvent? Event(string id, long maxRevision = long.MaxValue) =>
+        _store.ReadEvent(Current.BranchId, id, maxRevision) is { } item ? PublishedName(item, Current.World.PlayerStates) : null;
 
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty &&
         (command.Equipment is not null) == (command.Kind == "equipment-buy") && command.Kind switch

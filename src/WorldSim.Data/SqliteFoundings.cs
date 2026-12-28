@@ -25,6 +25,14 @@ public sealed partial class SqliteRunStore
             CREATE UNIQUE INDEX IF NOT EXISTS one_parent_negotiation ON state_foundings(branch,parent) WHERE status='Preparing';
             CREATE UNIQUE INDEX IF NOT EXISTS one_public_name ON state_foundings(branch,name_key) WHERE status <> 'Cancelled';
             CREATE INDEX IF NOT EXISTS founding_branch ON state_foundings(branch,status);
+            CREATE TABLE IF NOT EXISTS state_reports (
+                ticket TEXT NOT NULL PRIMARY KEY, polity TEXT NOT NULL REFERENCES state_foundings(polity),
+                reporter TEXT NOT NULL REFERENCES account_users(id), subject TEXT NOT NULL CHECK(subject IN ('name','flag')),
+                reason TEXT NOT NULL, submitted TEXT NOT NULL, cycle INTEGER NOT NULL,
+                decision TEXT, moderator TEXT REFERENCES account_users(id), reviewed TEXT,
+                UNIQUE(polity,subject,reporter,cycle)
+            );
+            CREATE INDEX IF NOT EXISTS pending_state_reports ON state_reports(polity,subject) WHERE decision IS NULL;
             CREATE TABLE IF NOT EXISTS state_orders (
                 polity TEXT NOT NULL REFERENCES state_foundings(polity), request TEXT NOT NULL,
                 decision TEXT NOT NULL, receipt TEXT NOT NULL, PRIMARY KEY(polity,request)
