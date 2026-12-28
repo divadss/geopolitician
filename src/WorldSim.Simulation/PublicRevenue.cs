@@ -19,6 +19,19 @@ internal sealed record RevenuePlan(double Liability, double Relief, double Colle
         return Math.Min(Math.Max(0, gap), ExportMargin * weight);
     }
 
+    // Producers distribute current value added between wages, the owner's
+    // entitlement and retained operating income. Use the last observed
+    // production envelope before allocating any of this month's wages.
+    internal static double PayrollDeduction(double share, double grossPay, double opening, MonthlyAccounts? prior)
+    {
+        if (share <= 0 || grossPay <= 0) return 0;
+        var available = PublicRevenue.MarginShare * opening;
+        if (prior is { Production: var p })
+            available = p.Industry.ValueAdded + p.Services.ValueAdded + p.FoodDistribution + p.Energy - grossPay;
+        var fromMargin = Math.Max(0, available) * Math.Min(1, share / .55);
+        return Math.Max(0, share - fromMargin / grossPay);
+    }
+
     internal TaxClaim Garnish(double weight, double payroll, double business)
     {
         if (RecoveryBase <= 0) return default;

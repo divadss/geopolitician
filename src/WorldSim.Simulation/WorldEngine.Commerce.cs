@@ -188,6 +188,12 @@ public sealed partial class WorldEngine
 
     // Match residual trade after subtracting the separately modelled baskets at
     // calibration. A missing cargo must never trigger a replacement invoice.
+    internal static double LandedOrders(double requested, double regular, double levy)
+    {
+        if (requested <= regular || levy <= 0) return requested;
+        return regular + (requested - regular) / (1 + levy);
+    }
+
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
     {
         var month = world.Date.AddMonths(-1);
@@ -301,6 +307,10 @@ public sealed partial class WorldEngine
             var recognition = world.Constitution.MarketAccess(country.Id);
             orders *= (1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0)) * recognition;
             orders *= prior?.Links?.OrderFactor ?? 1;
+            // The opening basket already reflects the local tariff. Extra
+            // orders have to fit the landed cost into the buyer's budget.
+            var basicOrder = output[i] * share.Imports;
+            orders = LandedOrders(orders, basicOrder, country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0);
             components[i] = .32 * orders;
             // Manufacturers look for alternative components when a sustained
             // shortage exhausts their safety stock. These are additional orders,

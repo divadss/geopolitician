@@ -197,6 +197,33 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void PublicProducersShareOperatingMarginsBeforeReducingPay()
+    {
+        var account = February.Value.Regions.First(r => r.Accounts != null).Accounts!;
+        MonthlyAccounts Output(double sales) => account with
+        {
+            Production = new(new(1, 1, 1, sales, 0, 100), new(0, 0, 0, 0, 0, 0), 0, 0, 0, 0)
+        };
+        Assert.Equal(0, RevenuePlan.PayrollDeduction(0, 100, 100, Output(80)));
+        Assert.Equal(0, RevenuePlan.PayrollDeduction(.55, 0, 100, Output(80)));
+        Assert.Equal(.55, RevenuePlan.PayrollDeduction(.55, 100, 100, Output(80)));
+        Assert.Equal(.35, RevenuePlan.PayrollDeduction(.55, 100, 100, Output(120)), 9);
+        Assert.Equal(0, RevenuePlan.PayrollDeduction(.55, 100, 100, Output(180)));
+        Assert.Equal(.55 - PublicRevenue.MarginShare, RevenuePlan.PayrollDeduction(.55, 100, 100, null), 9);
+        Assert.Equal(.175, RevenuePlan.PayrollDeduction(.275, 100, 100, Output(120)), 9);
+    }
+
+    [Fact]
+    public void AdditionalBuyersReserveCashForCustomsWithoutRepricingTheOpeningBasket()
+    {
+        Assert.Equal(75, WorldEngine.LandedOrders(75, 100, .25));
+        Assert.Equal(100, WorldEngine.LandedOrders(100, 100, .25));
+        Assert.Equal(125, WorldEngine.LandedOrders(125, 100, 0));
+        Assert.Equal(120, WorldEngine.LandedOrders(125, 100, .25));
+        Assert.Equal(100, WorldEngine.LandedOrders(125, 0, .25));
+    }
+
+    [Fact]
     public void MerchantMarginRequiresSettledOrdersAndCannotDuplicateReportedEarnings()
     {
         var country = February.Value.Countries.Single(c => c.Id == "DNK");

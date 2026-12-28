@@ -74,8 +74,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
             NorthSeaEconomy.Bargaining(authority, old) * potential;
         var local = BudgetProcess.LocalServices(authority, region, old);
-        var payroll = .68 * (local + directServices) + privatePay * PayrollAdjustment(old.Accounts, privatePay, Renewal(month)) *
-            (1 - (assessment?.PublicMargin ?? 0) * (1 - ContractReforms.Share(authority, region.Id))) +
+        privatePay *= PayrollAdjustment(old.Accounts, privatePay, Renewal(month));
+        var contracted = ContractReforms.Share(authority, region.Id);
+        var deduction = RevenuePlan.PayrollDeduction((assessment?.PublicMargin ?? 0) * (1 - contracted),
+            privatePay, region.MonthlyOutputMillions, old.Accounts);
+        var payroll = .68 * (local + directServices) + privatePay * (1 - deduction) +
             defense.Payroll + PublicPayroll(old, publicFinancing, authority);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate :
@@ -83,7 +86,6 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
-        var contracted = ContractReforms.Share(authority, region.Id);
         incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
         if (assessment != null)
             incomeTax = WageTax(incomeTax, payroll, assessment).Paid;
@@ -205,8 +207,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Its deduction from operating surplus below prevents a second bill.
         var sharing = (assessment?.PublicMargin ?? 0) * (1 - contracted);
         var distribution = sharing * (industryWages + serviceWages);
-        industryWages *= 1 - sharing;
-        serviceWages *= 1 - sharing;
+        var deduction = RevenuePlan.PayrollDeduction(sharing, industryWages + serviceWages, resources, past);
+        industryWages *= 1 - deduction;
+        serviceWages *= 1 - deduction;
         var compensation = industryWages + serviceWages + defense.Payroll + publicWages + .68 * localServices;
         // The generic wage bill embeds a fiscal residual. Carve out the state's
         // gross production entitlement before paying private wages. It cannot
