@@ -5,17 +5,18 @@ namespace WorldSim.Core;
 // The official and market loan books share the same maturity slots. Keep
 // only the surviving instalments of the original official commitments.
 // The cover may shrink through redemption or relief, never through issuance.
-public sealed record OfficialInstalments(int Elapsed, double Medium, double Long)
+public sealed record OfficialInstalments(int Elapsed, double Medium,
+    [property: System.Text.Json.Serialization.JsonPropertyName("Long")] double LongTerm)
 {
-    public double Total => Medium + Long;
-    public OfficialInstalments Portion(double fraction) => new(Elapsed, Medium * fraction, Long * fraction);
+    public double Total => Medium + LongTerm;
+    public OfficialInstalments Portion(double fraction) => new(Elapsed, Medium * fraction, LongTerm * fraction);
 
     public OfficialInstalments? Roll(double retained, double medium, double longer)
     {
         double Remaining(double stock, int term, double cap) => term <= Elapsed + 1 ? 0 :
             Math.Min(cap, stock * retained * (term - Elapsed - 1) / (term - Elapsed));
         var m = Remaining(Medium, 60, medium);
-        var l = Remaining(Long, 180, longer);
+        var l = Remaining(LongTerm, 180, longer);
         return m + l > 0 ? new(Elapsed + 1, m, l) : null;
     }
 }

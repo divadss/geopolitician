@@ -56,14 +56,14 @@ public sealed partial class WorldIntegrationTests
         var loans = new OfficialInstalments(0, 60, 180);
         var retained = loans.Roll(.8, 1000, 1000)!;
         Assert.Equal(59 * .8, retained.Medium, 8);
-        Assert.Equal(179 * .8, retained.Long, 8);
+        Assert.Equal(179 * .8, retained.LongTerm, 8);
         Assert.Equal(4, loans.Roll(1, 0, 4)!.Total);
         Assert.Null(loans.Roll(0, 200, 200));
         for (var month = 1; month < 180; month++)
         {
             loans = loans.Roll(1, 1000, 1000)!;
             Assert.Equal(Math.Max(0, 60 - month), loans.Medium, 8);
-            Assert.Equal(180 - month, loans.Long, 8);
+            Assert.Equal(180 - month, loans.LongTerm, 8);
         }
         Assert.Null(loans.Roll(1, 1000, 1000));
     }
