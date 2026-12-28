@@ -279,27 +279,32 @@ def validate(report, destination, baseline=None):
     if baseline:
         if report["eventSeed"] != 2000 or report["calibration"] != "historical":
             raise ValueError("Baseline requires historical mode and seed 2000")
-        # Complete every comparison so a single country does not conceal
-        # unrelated regressions or prevent the diagnostic exports.
-        failures = []
+        check_baseline(baseline, destination, country_errors, summary, any(s.get("domains") for s in annual.values()))
+
+
+def check_baseline(baseline, destination, country_errors, summary, domains):
+    """Use one revision for country, year and domain comparisons, even in an exported audit."""
+    # Complete every comparison so a single country does not conceal
+    # unrelated regressions or prevent the diagnostic exports.
+    failures = []
+    try:
+        check_countries(baseline.with_name("world-country-errors-2004.csv"), country_errors)
+    except ValueError as error:
+        failures.append(str(error))
+    if domains:
         try:
-            check_countries(baseline.with_name("world-country-errors-2004.csv"), country_errors)
+            world_domains.regressions(destination, baseline.with_name("world-domains-baseline.csv"))
         except ValueError as error:
             failures.append(str(error))
-        if any(s.get("domains") for s in annual.values()):
-            try:
-                world_domains.regressions(destination)
-            except ValueError as error:
-                failures.append(str(error))
-        with baseline.open() as file:
-            for r in csv.DictReader(file):
-                year, key = int(r["year"]), r["metric"]
-                n, error = summary.get((year, key), (0, math.inf))
-                threshold = float(r["median_absolute_error"]) * 1.1 + (.25 if key in POINTS else .5)
-                if n < int(r["count"]) or error > threshold:
-                    failures.append(f"{year} {key} fell below coverage or exceeded tolerance ({n}, {error}, {threshold})")
-        if failures:
-            raise ValueError("\n".join(failures))
+    with baseline.open() as file:
+        for r in csv.DictReader(file):
+            year, key = int(r["year"]), r["metric"]
+            n, error = summary.get((year, key), (0, math.inf))
+            threshold = float(r["median_absolute_error"]) * 1.1 + (.25 if key in POINTS else .5)
+            if n < int(r["count"]) or error > threshold:
+                failures.append(f"{year} {key} fell below coverage or exceeded tolerance ({n}, {error}, {threshold})")
+    if failures:
+        raise ValueError("\n".join(failures))
 
 
 def check_countries(path, errors):
@@ -326,7 +331,8 @@ def main():
     parser.add_argument("--seed", type=int, default=2000)
     parser.add_argument("--mode", choices=["historical", "free"], default="historical")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--baseline", type=Path,
+                        help="Summary CSV next to world-country-errors-2004.csv and world-domains-baseline.csv")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     validate(run(args), args.out, args.baseline)

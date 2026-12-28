@@ -287,6 +287,28 @@ class WorldValidation(unittest.TestCase):
         self.assertEqual([(2004, "imports", 5, 80, 160, 1, 1),
                           (2004, "reserves", 1, 95, 95, 1, 0)], rows)
 
+    def test_exported_baseline_keeps_country_domain_and_year_checks_together(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            baseline = root / "summary.csv"
+            baseline.write_text("year,metric,count,median_absolute_error\n2004,debt,1,1\n")
+            (root / "world-country-errors-2004.csv").write_text("id,metric,absolute_error_2004\nZMB,debt,1\n")
+            domain = root / "world-domains-baseline.csv"
+            results = root / "results"
+            results.mkdir()
+            headers = "year,metric,model,reference,compared,medianAbsolute,p90Absolute,medianModel,p90Model\n"
+            domain.write_text(headers + "2004,imports,1,1,1,2,2,10,10\n")
+            (results / "coverage.csv").write_text(domain.read_text())
+            audit["check_baseline"](baseline, results, {("ZMB", "debt"): 1}, {(2004, "debt"): (1, 1)}, True)
+            domain.write_text(headers + "2004,exports,1,1,1,2,2,10,10\n")
+            with self.assertRaises(ValueError) as caught:
+                audit["check_baseline"](baseline, results, {}, {}, True)
+            message = str(caught.exception)
+            self.assertIn("ZMB debt missing", message)
+            self.assertIn("2004 exports coverage", message)
+            self.assertIn("2004 debt fell below coverage", message)
+            self.assertNotIn("2003", message)
+
     def test_single_country_regression(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "baseline.csv"
