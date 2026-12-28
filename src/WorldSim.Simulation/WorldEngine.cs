@@ -686,7 +686,7 @@ public sealed partial class WorldEngine
             events.AddRange(terminals.Events);
         }
         timer.Next("tourism");
-        var tradeContacts = new HashSet<TradeContact>(state.Technology?.TradeContacts ?? []);
+        var tradeContacts = new HashSet<TradeContact>();
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
         var compact = CompactPayments(state, month);
@@ -1209,7 +1209,7 @@ public sealed partial class WorldEngine
                     "Maritime trade disrupted", FormattableString.Invariant($"Alternative routes carried USD {diverted:N2} million. USD {held:N2} million remained unshipped."), null));
             }
         }
-        var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
+        var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts, settledCountries);
         if (power != null)
             construction.Settle(power, grid =>
             {

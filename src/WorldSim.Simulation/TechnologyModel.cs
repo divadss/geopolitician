@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class TechnologyModel
+internal sealed partial class TechnologyModel
 {
     private readonly Scenario _scenario;
     private readonly TechnologyDefinition _policy;
@@ -48,7 +48,7 @@ internal sealed class TechnologyModel
     }
 
     public TechnologyState Close(WorldState world, RegionState[] settled, DateOnly month, double[] energyFlows, int[][]? administrations,
-        FoodMarketState? food, HashSet<TradeContact> contacts)
+        FoodMarketState? food, HashSet<TradeContact> contacts, ImmutableArray<CountryState> current = default)
     {
         var realInvestment = new double[settled.Length];
         var prior = world.Technology ?? Open(world.Regions);
@@ -57,6 +57,12 @@ internal sealed class TechnologyModel
         {
             var government = world.Countries[country];
             ref var plan = ref funding[country];
+            var close = current.IsDefault ? government : current[country];
+            if (PublicFunding(close.PublicAccounts, month) is { } recorded)
+            {
+                plan.PublicRate = recorded.Paid;
+                plan.Unpaid = recorded.Unpaid;
+            }
             plan.Adjustment = Commitments(government, prior.Countries[country].ResearchAdjustment);
             plan.Multiplier = (1 + plan.Adjustment) * (1 + .08 * government.Effect("Education"));
         }
@@ -83,7 +89,8 @@ internal sealed class TechnologyModel
             var output = accounts.RealGdp / quote;
             var research = _scenario.Countries[treasury].ResearchOutputShare is { } target
                 ? Math.Min(investment, Math.Max(0, output) * target) : investment * _policy.ResearchInvestmentShare;
-            record.Funding += Math.Clamp(research * record.Multiplier, 0, Math.Max(0, investment));
+            var nonpublic = record.PublicRate.HasValue ? 1 - BudgetProcess.PublicResearchShare(_scenario.Countries[treasury]) : 1;
+            record.Funding += Math.Clamp(research * nonpublic * record.Multiplier, 0, Math.Max(0, investment));
             record.Output += output;
             record.Education += region.EducationCoverage * accounts.RealGdp / quote;
             var business = _scenario.Id == "world-2000" ? IndustrialAccounts.BusinessShare(world.Countries[treasury].Id) : null;
@@ -98,7 +105,8 @@ internal sealed class TechnologyModel
             if (energyFlows[index] > 0) Record(_connections[index].From, _connections[index].To);
         foreach (var flow in food?.Flows ?? [])
             if (flow.Delivered > 0) Record(_regions[flow.FromRegionId], _regions[flow.ToRegionId]);
-        var partners = annual ? Partners(contacts) : null;
+        var (pairs, months) = Calendar(prior, contacts);
+        var channels = annual ? Exchanges(world, pairs, months) : null;
 
         void Record(int origin, int destination)
         {
@@ -110,28 +118,43 @@ internal sealed class TechnologyModel
         var countries = prior.Countries.Select((old, index) =>
         {
             ref var accounts = ref funding[index];
-            var totalFunding = old.FundedResearch + accounts.Funding;
+            var previous = old.Research;
+            var measured = accounts.PublicRate.HasValue;
+            var currentPublic = accounts.Output * (accounts.PublicRate ?? 0);
+            var paid = accounts.Funding + currentPublic;
+            var totalFunding = old.FundedResearch + paid;
             var output = old.ResearchOutput + accounts.Output;
+            var publicTotal = (previous?.PublicResearch ?? 0) + currentPublic;
+            var access = (previous?.EducationOutput ?? 0) + accounts.Education;
+            var periods = (previous?.Months ?? 0) + 1;
+            var reported = (previous?.ReportedMonths ?? 0) + (measured ? 1 : 0);
+            var ledger = new ResearchLedger(month, periods, publicTotal, access, paid, accounts.Unpaid, previous?.Review, reported);
             if (!annual) return old with
             {
                 FundedResearch = totalFunding,
                 ResearchOutput = output,
-                ResearchAdjustment = accounts.Adjustment
+                ResearchAdjustment = accounts.Adjustment,
+                Research = ledger
             };
+
             var share = output > 0 ? totalFunding / output : 0;
-            var education = accounts.Output > 0 ? Math.Clamp(accounts.Education / accounts.Output, 0, 1) : 0;
+            var education = output > 0 ? Math.Clamp(access / output, 0, 1) : 0;
             var intensity = Math.Min(0.06, 0.12 * Math.Sqrt(Math.Max(0, share)) * education);
             var specialization = accounts.Output > 0 ? Math.Clamp(accounts.IndustrialShare / accounts.Output, 0, 1) : 0.5;
-            var nearby = partners![index];
-            var openness = (world.Countries[index].Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
-            var knowledge = new SectorTechnology(
-                AdvanceKnowledge(old.Knowledge.Industry, old.FinancedResults.Industry,
-                    nearby.Select(partner => prior.Countries[partner].Knowledge.Industry), openness),
-                AdvanceKnowledge(old.Knowledge.Services, old.FinancedResults.Services,
-                    nearby.Select(partner => prior.Countries[partner].Knowledge.Services), openness));
+            var exchange = channels![index];
+            var industry = Learn(old.Knowledge.Industry, old.FinancedResults.Industry, exchange, prior.Countries, true);
+            var services = Learn(old.Knowledge.Services, old.FinancedResults.Services, exchange, prior.Countries, false);
+            var knowledge = new SectorTechnology(industry.Level, services.Level);
             var research = new SectorTechnology(knowledge.Industry * (1 + intensity * (0.65 + specialization)),
                 knowledge.Services * (1 + intensity * (1.35 - specialization)));
-            return new(old.CountryId, knowledge, research, 0, 0, share) { ResearchAdjustment = accounts.Adjustment };
+            var review = new ResearchYear(month.Year, periods, share,
+                output > 0 && reported == 12 ? publicTotal / output : null, exchange.Routes.Count,
+                exchange.Restricted, industry.Change, services.Change);
+            return new(old.CountryId, knowledge, research, 0, 0, share)
+            {
+                ResearchAdjustment = accounts.Adjustment,
+                Research = ledger with { Months = 0, ReportedMonths = 0, PublicResearch = 0, EducationOutput = 0, Review = review }
+            };
         }).ToImmutableArray();
         var frontier = new SectorTechnology(Math.Max(prior.Frontier.Industry, countries.Max(item => item.Knowledge.Industry)),
             Math.Max(prior.Frontier.Services, countries.Max(item => item.Knowledge.Services)));
@@ -155,31 +178,17 @@ internal sealed class TechnologyModel
                 TechnologyAdoption = new(newUse, rate, bottleneck == financing ? "Investment" : bottleneck == skills ? "Education" : "Infrastructure")
             };
         }
-        return new(frontier, countries, annual || contacts.Count == 0 ? null :
-            [.. contacts.OrderBy(item => item.First).ThenBy(item => item.Second)]);
-    }
-
-    private double AdvanceKnowledge(double knowledge, double funded, IEnumerable<double> partners, double openness)
-    {
-        var best = partners.DefaultIfEmpty(knowledge).Max();
-        return Math.Max(funded, Adopt(knowledge, best, _policy.AnnualTradeDiffusion * openness));
+        return new(frontier, countries, annual || pairs.IsEmpty ? null : pairs)
+        {
+            ContactMonths = annual || pairs.IsEmpty ? null : months
+        };
     }
 
     private static double Adopt(double current, double available, double rate) => current + Math.Max(0, available - current) * rate;
 
-    private HashSet<int>[] Partners(HashSet<TradeContact> contacts)
-    {
-        var result = _scenario.Countries.Select(_ => new HashSet<int>()).ToArray();
-        foreach (var (from, to) in contacts)
-        {
-            result[from].Add(to);
-            result[to].Add(from);
-        }
-        return result;
-    }
-
     private struct ResearchAccounts
     {
-        public double Funding, Output, Education, IndustrialShare, Adjustment, Multiplier;
+        public double Funding, Output, Education, IndustrialShare, Adjustment, Multiplier, Unpaid;
+        public double? PublicRate;
     }
 }

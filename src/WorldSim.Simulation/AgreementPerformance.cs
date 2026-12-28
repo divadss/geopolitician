@@ -126,11 +126,13 @@ internal sealed class DiplomaticFlows
             {
                 var a = contact.First;
                 var b = contact.Second;
-                if (technology.Countries[a].FundedResearch <= 0 || technology.Countries[b].FundedResearch <= 0) continue;
+                if (Current(technology.Countries[a]) <= 0 || Current(technology.Countries[b]) <= 0) continue;
                 ledger.Record(new(countries[a].Id, countries[b].Id, Technology), 1);
                 ledger.Record(new(countries[b].Id, countries[a].Id, Technology), 1);
             }
         return ledger;
+
+        static double Current(NationalTechnology country) => country.Research?.LatestFunding ?? country.FundedResearch;
     }
 }
 

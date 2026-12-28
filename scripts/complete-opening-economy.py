@@ -189,6 +189,17 @@ def evaluate(key, sample, profiles):
     print(key, len(errors), round(statistics.median(constants), 6), round(statistics.median(errors), 6))
 
 
+def msti():
+    with (ROOT / "data/research/fiscal-opening.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["mstiGerd"] == "-":
+                continue
+            value, year = row["mstiGerd"].split("@")
+            if not 1997 <= int(year) <= 2000 or not 0 <= float(value) <= 100:
+                raise ValueError(f'Invalid research intensity for {row["id"]}')
+            yield row["id"], int(year), float(value) / 100
+
+
 def build(folder, prior, check=False):
     world = json.loads((ROOT / "data/scenarios/00-world.json").read_text())
     countries = {c["id"]: c for c in world["countries"] if c["id"] not in ("MNE", "SDS")}
@@ -210,6 +221,9 @@ def build(folder, prior, check=False):
             raise ValueError((pair, year, value))
         records[pair] = dict(country=code, field=key, source=source, year=year,
                              values=[round(x, 9) for x in values], **basis)
+
+    for code, year, value in msti():
+        add(code, "researchOutputShare", "OECD-MSTI", year, value)
 
     wdi = series(prior / "wdi.zip", "WDICSV.csv",
                  {"SL.GDP.PCAP.EM.KD", "FB.BNK.CAPA.ZS", "SL.TLF.CACT.FM.ZS", "SL.EMP.SELF.ZS"})
@@ -242,7 +256,7 @@ def build(folder, prior, check=False):
         # predicted value, and no observations from after the start enter it.
         sample = {code: vals[key] for code, vals in known.items() if key in vals and code != "PRK"}
         for (code, field), r in records.items():
-            if field == key and r["source"] in ("SWIID", "ILO", "ILO-B", "ILO-bands", "WDI-capital"):
+            if field == key and r["source"] in ("SWIID", "ILO", "ILO-B", "ILO-bands", "WDI-capital", "OECD-MSTI"):
                 sample[code] = r["values"] if key == "incomeShares" else r["values"][0]
         if check:
             evaluate(key, sample, profiles)

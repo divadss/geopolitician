@@ -151,7 +151,18 @@ export interface TerritoryProfile {
   assurances?: { name: string; kind: string; since: string; provider: boolean; recipient: boolean }[]
 }
 
+export interface SectorLearning {
+  researchGain: number; transferGain: number; partner?: string | null; contactMonths: number
+}
+export interface ResearchView {
+  through: string; months: number; outputShare: number | null; governmentShare: number | null; unpaidShare: number | null
+  review?: {
+    year: number; months: number; outputShare: number; governmentShare: number | null
+    partners: number; restricted: number; industry: SectorLearning; services: SectorLearning
+  } | null
+}
 export interface TechnologyProgress {
+  research?: ResearchView | null
   inUse: { industry: number; services: number }
   knowledge: { industry: number; services: number }
   frontier: { industry: number; services: number }

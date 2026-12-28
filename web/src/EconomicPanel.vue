@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BudgetPanel from './BudgetPanel.vue'
+import ResearchPanel from './ResearchPanel.vue'
 import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import TerritoryIcon from './TerritoryIcon.vue'
@@ -357,9 +358,10 @@ const fiscal = computed(() => {
       </tbody>
     </table>
     <dl>
-      <div><dt>Research funding / GDP last year</dt><dd>{{ percent.format(technology.annualResearchShare) }}</dd></div>
+      <div v-if="!technology.research && technology.annualResearchShare > 0"><dt>Research funding / GDP last year</dt><dd>{{ percent.format(technology.annualResearchShare) }}</dd></div>
       <div v-if="technology.adoptionRate != null"><dt>Monthly adoption rate</dt><dd>{{ percent.format(technology.adoptionRate) }} · {{ technology.limitation }}</dd></div>
     </dl>
+    <ResearchPanel v-if="technology.research" :funding="technology.research" />
   </section>
 </template>
 

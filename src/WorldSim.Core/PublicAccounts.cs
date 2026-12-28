@@ -22,6 +22,7 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
     public double? PensionShare { get; init; }
     public double LocalRoom { get; init; }
     public double BroadMoney { get; init; }
+    public double? PublicResearchShare { get; init; }
 }
 
 // A single unit throughout the ledger is one million units of the original

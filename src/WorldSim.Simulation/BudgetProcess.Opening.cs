@@ -6,6 +6,11 @@ namespace WorldSim.Simulation;
 
 internal static partial class BudgetProcess
 {
+    // Opening source of finance, not the public share of laboratories.
+    // Replace the public part at each close with actual cash disbursements.
+    internal static double PublicResearchShare(CountryDefinition country) =>
+        country.Fiscal?.Treasury?.PublicResearchShare ?? .35;
+
     internal static DateOnly YearStart(DateOnly month, int firstMonth) =>
         new(month.Year - (month.Month < firstMonth ? 1 : 0), firstMonth, 1);
 
@@ -67,8 +72,13 @@ internal static partial class BudgetProcess
         var maintenance = Math.Min(.045 * rest, .1 * capital + .001 * output);
         var civil = rest - capital - assistance - maintenance;
         var wages = Math.Clamp((spending * p.PublicPay - .42 * military) / Math.Max(1e-10, civil), .25, .75);
-        var research = Math.Clamp((country.ResearchOutputShare ?? .005) * .35, .001, .025);
-        var general = Math.Max(.016, p.Civil - p.Education - p.Health - p.Security - research);
+        // Reserve the observed public share within the envelope, including
+        // a real zero. A narrow central budget can only cover part of it.
+        var target = Math.Clamp((country.ResearchOutputShare ?? .005) * PublicResearchShare(country), 0, .05);
+        var general = Math.Max(.016, p.Civil - p.Education - p.Health - p.Security - target);
+        var otherServices = p.Education + p.Health + p.Security + general;
+        var researchRatio = Math.Clamp(output * target / Math.Max(1e-8, civil), 0, .20);
+        var research = otherServices * researchRatio / (1 - researchRatio);
         var lines = new Ministry[Appropriation.Count];
         Services(lines, [p.Education, p.Health, p.Security, .68 * general, research, .32 * general],
             civil, wages * civil);

@@ -681,7 +681,7 @@
   {"country": "TWN", "field": "incomeShares", "source": "SWIID", "year": 2000, "values": [0.085139835, 0.131664443, 0.174340191, 0.23131123, 0.377544301], "gini": 0.292},
   {"country": "TWN", "field": "nonperformingShare", "source": "peers", "year": 2000, "values": [0.05556429], "peers": ["KOR", "HUN", "POL", "JPN", "FIN", "SVN", "SWE"]},
   {"country": "TWN", "field": "privateCreditShare", "source": "peers", "year": 2000, "values": [0.501784646], "peers": ["KOR", "CZE", "HUN", "POL", "JPN", "FIN", "SVN"]},
-  {"country": "TWN", "field": "researchOutputShare", "source": "peers", "year": 2000, "values": [0.01740386], "peers": ["KOR", "CZE", "POL", "HUN", "SVN", "FIN", "ISR"]},
+  {"country": "TWN", "field": "researchOutputShare", "source": "OECD-MSTI", "year": 2000, "values": [0.01913442]},
   {"country": "TZA", "field": "incomeShares", "source": "SWIID", "year": 2000, "values": [0.049773779, 0.09507692, 0.145595152, 0.223989294, 0.485564855], "gini": 0.431},
   {"country": "TZA", "field": "monthlyHours", "source": "peers", "year": 2000, "values": [179.265334325], "peers": ["VNM", "MMR", "KHM", "KOS", "SLB", "KEN", "AZE"]},
   {"country": "TZA", "field": "researchOutputShare", "source": "peers", "year": 2000, "values": [0.001229138], "peers": ["MDG", "MMR", "BFA", "ZMB", "IND", "MAR", "NIC"]},

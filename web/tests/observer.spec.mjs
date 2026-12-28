@@ -21,7 +21,12 @@ async function postCommand(request, url, data) {
     expect(session.isAdministrator).toBe(true)
     commandTokens.set(request, session.csrfToken)
   }
-  return request.post(url + '/commands', { data, headers: { 'X-WorldSim-CSRF': commandTokens.get(request) } })
+  // A cold calendar close includes the first complete world save and JIT.
+  // Never retry a state-changing request when the renderer is under load.
+  return request.post(url + '/commands', {
+    data, headers: { 'X-WorldSim-CSRF': commandTokens.get(request) },
+    timeout: data.kind === 'month' ? 45_000 : undefined,
+  })
 }
 
 async function expectNoDataSources(panel) {
@@ -1856,6 +1861,41 @@ test('the enacted budget and tax brackets remain available before the first paym
     await statement.getByRole('button', { name: 'Payments and debt' }).click()
     await expect(statement.locator('.funding')).toBeVisible()
   }
+})
+
+test('research shows settled public bills and previous sector gains without pending results', async ({ page, request }) => {
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-02-01')
+  await useBasemapOnly(page)
+  const data = await (await request.get('/api/v1/worlds/world-2000?territory=CZE')).json()
+  const current = data.countries.find(c => c.id === 'CZE').technologyProgress
+  expect(current.research.through).toBeTruthy()
+  expect(current.research.through < data.date).toBe(true)
+  expect(current.research.governmentShare ?? current.research.review?.governmentShare).toBeGreaterThan(0)
+  expect(current).not.toHaveProperty('financedResults')
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const tech = snapshot.countries.find(c => c.id === 'CZE').technologyProgress
+    tech.research = { through: current.research.through, months: 1, outputShare: .014, governmentShare: .005,
+      unpaidShare: .15, review: { year: Number(snapshot.date.slice(0, 4)) - 1, months: 12, outputShare: .013,
+        governmentShare: .004, partners: 12, restricted: 2,
+        industry: { researchGain: .021, transferGain: .032, partner: 'DEU', contactMonths: 8 },
+        services: { researchGain: .013, transferGain: .014, partner: 'AUT', contactMonths: 11 } } }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Economy')
+  const tech = page.locator('.research-ledger')
+  const funds = tech.getByRole('table', { name: 'Research funding as a share of GDP' })
+  await expect(funds.getByRole('row', { name: /Other funding/ })).toContainText('0.9%')
+  await expect(tech).toContainText('15%')
+  await expect(tech).toContainText('Germany')
+  await expect(tech).toContainText('Austria')
+  await expect(tech).toContainText('3.2%')
+  await expectNoDataSources(tech)
+  await page.setViewportSize({ width: 350, height: 750 })
+  await expect.poll(() => tech.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 
 test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {

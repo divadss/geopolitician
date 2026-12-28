@@ -127,7 +127,8 @@ internal sealed partial class WorldCalibration
                 p.Company is < 0 or > 1 || p.Standard is < 0 or > 1 || p.Reduced is < 0 or > 1 ||
                 p.Reduced > p.Standard || p.Imports is < 0 or > 3 || p.Assistance is < 0 or > .2 ||
                 p.LocalRoom is < 0 or > .3 || p.BroadMoney is < 0 or > 4 || p.Inflation is < -.1 or > .4 ||
-                p.Civil is < 0 or > 2 || new[] { p.Visitors, p.Excise, p.Education, p.Health, p.Security, p.Protection,
+                p.Civil is < 0 or > 2 || p.PublicResearchShare is < 0 or > 1 ||
+                new[] { p.Visitors, p.Excise, p.Education, p.Health, p.Security, p.Protection,
                     p.Capital, p.Interest, p.PublicPay, m.Earnings, m.Insurance, m.Sales, m.Profits, m.Property,
                     m.Customs, m.NonTax, m.Grants }.Any(x => x is < 0 or > 1 || !double.IsFinite(x)) ||
                 Math.Abs(m.Earnings + m.Insurance + m.Sales + m.Profits + m.Property + m.Customs + m.NonTax + m.Grants - 1) > .000001)

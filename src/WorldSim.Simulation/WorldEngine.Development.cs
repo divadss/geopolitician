@@ -64,11 +64,15 @@ public sealed partial class WorldEngine
         var changes = DisplacementLedger.PresenceChanges(result.Security, result.Migration);
         var vital = (result.Security?.VitalBalances ?? []).ToDictionary(v => v.RegionId);
         var moves = (result.Migration?.Regions ?? []).ToDictionary(v => v.RegionId);
-        // Select the most advanced trading partner from the opening snapshot.
+        var security = result.Security;
+        var disputed = new CooperationClimate(_scenario.Security, security, date);
+        // Select a current partner from the opening snapshot. Previous trade
+        // does not sustain an exchange after an embargo or a declaration of war.
         var leaders = new int[countries.Count];
         Array.Fill(leaders, -1);
         foreach (var contact in contacts)
         {
+            if (disputed.Contains(BilateralDiplomacy.Key(result.Countries[contact.First].Id, result.Countries[contact.Second].Id))) continue;
             Consider(contact.First, contact.Second);
             Consider(contact.Second, contact.First);
         }
@@ -83,9 +87,7 @@ public sealed partial class WorldEngine
                 leaders[buyer] = candidate;
         }
 
-        var security = result.Security;
         var recovery = security?.Defense.ToDictionary(d => d.CountryId, d => d.Service?.RecoveryBurden ?? 0);
-        var disputed = new CooperationClimate(_scenario.Security, security, date);
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
         var deliveries = new Dictionary<(int Buyer, int Seller, string Goal), double>();
         void Record(int from, int to, string goal, double amount)

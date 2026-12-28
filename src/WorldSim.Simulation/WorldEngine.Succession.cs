@@ -246,7 +246,8 @@ public sealed partial class WorldEngine
             {
                 CountryId = id,
                 FundedResearch = t.FundedResearch * f,
-                ResearchOutput = t.ResearchOutput * f
+                ResearchOutput = t.ResearchOutput * f,
+                Research = t.Research?.Portion(f, id != parent.Id)
             };
             technology = technology with
             {

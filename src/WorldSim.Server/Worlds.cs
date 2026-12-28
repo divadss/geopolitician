@@ -157,7 +157,8 @@ internal sealed record DisplacementRouteView(string Id, string From, string To, 
 internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock,
     double RealOutputUsd, double Employed, double Workforce, double SatisfactionTotal);
 internal sealed record TechnologyView(SectorTechnology InUse, SectorTechnology Knowledge, SectorTechnology Frontier,
-    double AnnualResearchShare, double? AdoptionRate, string? Limitation);
+    double AnnualResearchShare, double? AdoptionRate, string? Limitation,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ResearchView? Research = null);
 
 internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate, bool EarlyElection,
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
@@ -1105,7 +1106,8 @@ internal static class WorldViews
                     panel is null or "politics" ? world : null) : null, isState, usesMoney, residents,
                 TechnologyProgress: frontier is not null && knowledge is not null ? new(
                     new(industry / residents, servicesInUse / residents),
-                    knowledge.Knowledge, frontier, knowledge.LastResearchShare, null, null) : null,
+                    knowledge.Knowledge, frontier, knowledge.LastResearchShare, null, null,
+                    territoryId == definition.Id && panel is null or "economy" ? ResearchView.Describe(knowledge, world.Date) : null) : null,
                 Migration: migration is not null && (hasMigration ||
                     migrationIn.Contains(state.Id) || migrationOut.Contains(state.Id))
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),

@@ -10,6 +10,8 @@ import io
 import json
 import math
 import re
+import runpy
+import statistics
 import unicodedata
 import zipfile
 from collections import Counter, defaultdict
@@ -154,6 +156,19 @@ def extract(folder):
             if k := WDI.get(r["Indicator Code"]):
                 for y in range(1995, 2001):
                     record(r["Country Code"], y, k, r[str(y)])
+    # UIS covers additional non-OECD economies. At equal dates prefer the
+    # more precise MSTI value. Keep the two series separate in the extract.
+    for r in json.loads((folder / 'uisgov.json').read_text())['records']:
+        if r['indicatorId'] == 'EXPP.SF.GOVFS' and 1997 <= r['year'] <= 2000 and r['value'] is not None:
+            record(r['geoUnit'], r['year'], 'uisGovRd', str(r['value']))
+    with (folder / 'msti.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if r['FREQ'] != 'A' or r['TRANSFORMATION'] != '_Z' or not 1997 <= int(r['TIME_PERIOD']) <= 2000:
+                continue
+            field = {('G', 'PT_B1GQ'): 'mstiGerd', ('G_FG', 'PT_GERD'): 'mstiGovRd'}.get(
+                (r['MEASURE'], r['UNIT_MEASURE']))
+            if field:
+                record(r['REF_AREA'], r['TIME_PERIOD'], field, r['OBS_VALUE'])
     with (folder/'oecdaw.csv').open(encoding='utf-8-sig') as file:
         for r in csv.DictReader(file):
             if r['SECTOR']=='S13M' and r['MEASURE']=='PIT' and r['INCOME_PRINCIPAL']=='AW100':
@@ -232,7 +247,8 @@ def extract(folder):
     fields = ['id', 'start', 'base', 'year', 'revenue', 'spending', 'edition', 'usdMillionsIn', 'usdMillionsOut', 'scale', 'taxStats']
     series = ['own','consumption','schools','health','contribPct','goodsPct','directPct',
               'interestPct','transfersPct','payPct','netCapital',*WORLD.values(),*COFOG.values(),
-              'importsPct', 'donationsPct', 'receivedPct', 'statutory', 'vat', 'lower', 'visitorsPct', 'inflation', 'netInterestPct', 'moneyPct', 'localRoom', 'energyPct', 'wageRate', 'budgetInsurance', 'budgetOther', 'orePct', 'localTax']
+              'importsPct', 'donationsPct', 'receivedPct', 'statutory', 'vat', 'lower', 'visitorsPct', 'inflation', 'netInterestPct', 'moneyPct', 'localRoom', 'energyPct', 'wageRate', 'budgetInsurance', 'budgetOther', 'orePct', 'localTax',
+              'uisGovRd', 'mstiGovRd', 'mstiGerd']
     rows = []
     for key in IDS:
         history = observations[key]
@@ -337,7 +353,32 @@ def clamp(value, lo, hi):
     return min(hi, max(lo, value))
 
 
-def profile(row):
+def research_funding(rows, check=False):
+    # Reuse the opening-economy comparison model. Its R&D distance uses
+    # only already committed features, not hours or external WDI inputs.
+    methods = runpy.run_path(str(ROOT / 'scripts/complete-opening-economy.py'))
+    profiles = methods['features']({code: NATIONS[code] for code in IDS}, {})
+    sample = {}
+    for row in rows:
+        available = []
+        for priority, key in enumerate(('uisGovRd', 'mstiGovRd')):
+            if row[key] == '-':
+                continue
+            value, year = row[key].split('@')
+            if not 1997 <= int(year) <= 2000 or not 0 <= float(value) <= 100:
+                raise ValueError(f'Invalid public funding share for {row["id"]}')
+            available.append((int(year), priority, float(value)))
+        if available:
+            sample[row['id']] = max(available)[2] / 100
+    if check:
+        methods['evaluate']('researchOutputShare', sample, profiles)
+        print('public funding, median absolute error at 35%', round(statistics.median(
+            abs(value - .35) for value in sample.values()), 6))
+    return {code: sample[code] if code in sample else
+            methods['neighbours'](code, 'researchOutputShare', sample, profiles)[0] for code in IDS}
+
+
+def profile(row, public_research):
     # Input values are in percentage points. Keep the two sides of the measured
     # balance intact while estimating a recurring mix on the same perimeter.
     def value(key, fallback):
@@ -454,6 +495,7 @@ def profile(row):
                 publicPay=round(clamp(value("payPct",19), 0, 85)/100,6),
                 imports=round(clamp(value("importsPct",35),5,270)/100,6),
                 assistance=round(clamp(value("donationsPct",0),0,1.5)/100,7),
+                publicResearchShare=round(public_research, 8),
                 personalScale=scale, localTax=round(max(0,value('localTax',0))/100,7),
                 mineralShare=round(mineral,7),
                 resourceShare=round(resource,7) if resource else None,
@@ -468,15 +510,16 @@ def profile(row):
                 inflation=round(clamp(value("inflation",2),-10,40)/100,6))
 
 
-def build():
+def build(check=False):
     with OBS.open(encoding='utf-8') as file:
         rows = list(csv.DictReader(file,delimiter='\t'))
     if [r['id'] for r in rows]!=IDS or any(int(r["year"])>2000 for r in rows):
         raise ValueError("Incomplete, unordered or out-of-period opening accounts")
+    funding = research_funding(rows, check)
     with CAT.open('w',encoding='utf-8') as out:
         out.write('{\n')
         for i, r in enumerate(rows):
-            out.write('  "' + r['id'] + '": ' + json.dumps(profile(r), allow_nan=False, separators=(',',':')))
+            out.write('  "' + r['id'] + '": ' + json.dumps(profile(r, funding[r['id']]), allow_nan=False, separators=(',',':')))
             out.write(',\n' if i < len(rows)-1 else '\n')
         out.write('}\n')
     print(len(rows), Counter(r['base'] for r in rows), Counter(r['start'] for r in rows))
@@ -485,7 +528,8 @@ def build():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--extract', type=Path)
+    parser.add_argument('--check', action='store_true', help='Cross-validate public research funding shares')
     args = parser.parse_args()
     if args.extract:
         extract(args.extract)
-    build()
+    build(args.check)

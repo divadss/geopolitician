@@ -101,6 +101,13 @@ public static class WorldHealth
         {
             Nonnegative(t.Knowledge.Industry, t.CountryId, "industrial knowledge");
             Nonnegative(t.Knowledge.Services, t.CountryId, "services knowledge");
+            if (t.Research is not { } research) continue;
+            Nonnegative(research.LatestFunding, t.CountryId, "research funding");
+            Nonnegative(t.FundedResearch, t.CountryId, "total research");
+            Range(research.PublicResearch, t.FundedResearch, t.CountryId, "government research");
+            if (research.Months is < 0 or > 11 || research.ReportedMonths > research.Months ||
+                research.UnpaidShare is < 0 or > 1 || !double.IsFinite(research.UnpaidShare))
+                throw new InvalidDataException($"Invalid research ledger for {t.CountryId} at {world.Date}.");
         }
         foreach (var c in world.Currencies)
             if (!double.IsFinite(c.UnitsPerDollar) || c.UnitsPerDollar <= 0)
