@@ -576,11 +576,11 @@ def research_funding(rows, check=False):
         if available:
             sample[row['id']] = max(available)[2] / 100
     if check:
-        methods['evaluate']('researchOutputShare', sample, profiles)
+        methods['evaluate']('publicResearchShare', sample, profiles)
         print('public funding, median absolute error at 35%', round(statistics.median(
             abs(value - .35) for value in sample.values()), 6))
     return {code: sample[code] if code in sample else
-            methods['neighbours'](code, 'researchOutputShare', sample, profiles)[0] for code in IDS}
+            methods['neighbours'](code, 'publicResearchShare', sample, profiles)[0] for code in IDS}
 
 
 def retirement(row):
@@ -750,7 +750,8 @@ def extract_issues(folder):
     # claims. The concessional series is a subset of official credit.
     codes = {f'DT.{item}.GG.CD': label for item, label in [
         ('DOD.OFFT','official'), ('DOD.BLTC','bilateral'), ('DOD.MLTC','multilateral'),
-        ('INT.OFFT','interest'), ('AMT.OFFT','principal')]}
+        ('INT.OFFT','interest'), ('AMT.OFFT','principal'), ('DOD.PRVT','private')]}
+    codes['DT.CUR.USDL.ZS'] = 'usdPercent'
     profiles = defaultdict(dict)
     with zipfile.ZipFile(folder / 'ids.zip') as archive, archive.open('IDS_ALLCountries_Data.csv') as source:
         for row in csv.DictReader(io.TextIOWrapper(source, encoding='utf-8-sig')):
@@ -759,7 +760,7 @@ def extract_issues(folder):
                 continue
             code = ALIASES.get(row['Country Code'].strip(), row['Country Code'].strip())
             if code in NATIONS:
-                profiles[code][item] = round(float(row['1999'])/1e6, 8)
+                profiles[code][item] = round(float(row['1999']) / (1 if item == 'usdPercent' else 1e6), 8)
     with PUBLIC_DEBT.open('w', encoding='utf-8', newline='') as out:
         fields = ['id', *codes.values()]
         writer = csv.DictWriter(out, fields, delimiter='\t', lineterminator='\n', restval='-')
@@ -889,6 +890,14 @@ def opening_issues():
         result[code] = dict(official=round(public,8), concessional=round(long,8),
                             unsettled=round(standstill,8), amortization=round(min(.50, repayment),8),
                             interest=None if rate is None else round(min(.2, rate),8))
+        # PPG denomination is an estimate for the narrower GG series.
+        # It is a percentage, not a second amount of principal. Leave
+        # disputed claims out until their contractual currency is known.
+        if 'usdPercent' in v and standstill == 0:
+            if v['usdPercent'] > 100:
+                raise ValueError(f'Invalid USD share in {code}')
+            cross_border = min(1, (official + v.get('private', 0)) / debt)
+            result[code]['dollarShare'] = round(cross_border * v['usdPercent'] / 100, 8)
         if public > 0 and code in lenders:
             assets = lenders[code]
             base = max(official, sum(stock for stock, rate in assets.values()))

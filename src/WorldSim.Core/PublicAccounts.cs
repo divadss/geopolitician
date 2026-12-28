@@ -14,6 +14,7 @@ public sealed record CreditorShare(string Id, double Share, double Rate);
 public sealed record OpeningIssues(double Official, double Concessional, double Unsettled,
     double Amortization, double? Interest)
 {
+    public double? DollarShare { get; init; }
     public ImmutableArray<CreditorShare> Creditors { get; init; } = [];
 }
 

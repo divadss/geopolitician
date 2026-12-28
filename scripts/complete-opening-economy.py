@@ -137,7 +137,7 @@ def neighbours(code, key, sample, profiles):
         scales.update(employed=.08, farm=.20)
     if key == "pensionCoverage":
         scales.update(seniors=.04, insurance=3, farm=.2)
-    if key == "researchOutputShare":
+    if key in ("researchOutputShare", "publicResearchShare"):
         scales.update(education=.11, income=.50)
     proximity = {"incomeShares": .65, "monthlyHours": .5}.get(key, .25)
     if key in GROWTH:
@@ -168,6 +168,10 @@ def neighbours(code, key, sample, profiles):
     if key == "incomeShares":
         value = [average(q) for q in zip(*values, strict=True)]
         value = [v / sum(value) for v in value]
+    elif key == "researchOutputShare":
+        # R&D intensity is strongly skewed. The local median reduced both
+        # typical and tail errors in leave-one-economy-out validation.
+        value = statistics.median(values)
     else:
         value = average(values)
         if key in GROWTH:

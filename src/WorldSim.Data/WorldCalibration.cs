@@ -128,6 +128,7 @@ internal sealed partial class WorldCalibration
                 p.Issues is { } issues && (issues.Unsettled < 0 || issues.Official < 0 ||
                     issues.Concessional < 0 || issues.Concessional > issues.Official + 1e-8 ||
                     issues.Official + issues.Unsettled > 1.00000001 ||
+                    issues.DollarShare is < 0 or > 1 ||
                     issues.Interest is < 0 or > .2 || issues.Amortization is < 0 or > .5 ||
                     issues.Creditors.IsDefault || issues.Creditors.Sum(x => x.Share) > 1.00000001 ||
                     issues.Creditors.Any(x => x.Share <= 0 || x.Rate is < 0 or > .2 || x.Id == country.Id || !rows.ContainsKey(x.Id)) ||

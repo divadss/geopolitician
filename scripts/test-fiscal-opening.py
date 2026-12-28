@@ -49,6 +49,15 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(.46523, self.plans['SYR']['issues']['unsettled'], places=5)
         self.assertAlmostEqual(19.7778173 / 1259.6894565, self.plans['BEN']['issues']['interest'])
 
+    def test_dollar_denomination_is_inside_the_gross_stock(self):
+        exposure = {k:p['issues']['dollarShare'] for k,p in self.plans.items() if 'dollarShare' in p.get('issues', {})}
+        self.assertEqual(111, len(exposure))
+        self.assertTrue(all(0 <= share <= 1 for share in exposure.values()))
+        self.assertNotIn('SRB', exposure)
+        self.assertNotIn('SYR', exposure)
+        self.assertAlmostEqual(.575588, exposure['TCD'])
+        self.assertAlmostEqual(.44021748, exposure['VUT'])
+
     def test_planned_receipts_preserve_observed_turnover_and_do_not_create_payroll_tax(self):
         plan = self.plans['PRK']
         self.assertEqual(0, plan['wageRate'])

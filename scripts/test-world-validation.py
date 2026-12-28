@@ -98,6 +98,29 @@ class WorldValidation(unittest.TestCase):
             source = next(r["source"] for r in completion if (r["country"], r["field"]) == (code, "incomeShares"))
             self.assertEqual(source, "SWIID")
 
+    def test_research_intensity_uses_only_observed_neighbours(self):
+        methods = runpy.run_path(str(Path(__file__).with_name("complete-opening-economy.py")))
+        catalogs = audit["SCENARIO"].parents[1] / "catalogs"
+        def records(name):
+            return json.loads((catalogs / f"{name}-2000.json").read_text())
+
+        field = "researchOutputShare"
+        estimates = records("opening-economy-completion")
+        sample = {k: v[field] for k, v in records("opening-calibration")["countries"].items()
+                  if field in v and k not in ("MNE", "SDS", "PRK")}
+        for source in records("opening-economy") + estimates:
+            if source["field"] == field and source["source"] != "peers" and source["country"] != "PRK":
+                sample[source["country"]] = source["values"][0]
+        world = json.loads(audit["SCENARIO"].read_text())
+        profiles = methods["features"]({c["id"]: c for c in world["countries"] if c["id"] not in ("MNE", "SDS")}, {})
+        for row in estimates:
+            if row["field"] == field and row["source"] == "peers":
+                value, peers = methods["neighbours"](row["country"], field, sample, profiles)
+                self.assertEqual(row["peers"], peers)
+                self.assertNotIn(row["country"], sample)
+                self.assertEqual(value, sorted(sample[k] for k in peers)[3])
+                self.assertEqual(row["values"], [round(value, 9)])
+
     def test_opening_proxies_keep_units_and_reject_inconsistent_capital(self):
         methods = runpy.run_path(str(Path(__file__).with_name("complete-opening-economy.py")))
         catalogs = audit["SCENARIO"].parents[1] / "catalogs"

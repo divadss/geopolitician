@@ -194,6 +194,16 @@ public sealed partial class WorldEngine
         return regular + (requested - regular) / (1 + levy);
     }
 
+    // Reserve cover depends on authorised purchases. Solve the credit
+    // envelope with that amount included, not the entire unfunded request.
+    internal static double ImportWindow(double contracted, double orders, double receipts, double liquid)
+    {
+        if (orders <= 0) return 0;
+        var months = liquid > 3 * receipts ? 4 : 12;
+        var allowance = (months * receipts + liquid) / (months + 3);
+        return Math.Clamp(allowance - contracted, 0, orders);
+    }
+
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
     {
         var month = world.Date.AddMonths(-1);
@@ -256,7 +266,10 @@ public sealed partial class WorldEngine
             var farmInputs = 0d;
             var farmScale = 1d;
             var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
-            var network = integration * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
+            // A minority of existing suppliers can expand immediately.
+            // New entrants require both access and commissioned capacity.
+            var installed = integration * (.25 + .75 * Math.Min(1, integration));
+            var network = installed * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
                 .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
             // Once the first round of integration is over, recurring orders allow firms
             // to enter supply chains. Gross trade can grow faster than value added.
@@ -341,9 +354,7 @@ public sealed partial class WorldEngine
                 // fraction of excess reserves to bridge a temporary shortfall.
                 var receipts = fx.ExportsUsd + (fx.IncomeUsd - booked) + fx.TransfersUsd +
                     accounts[i].Inward - accounts[i].Outward;
-                var buffer = (prior.Links?.Fx.LiquidUsd ?? fx.LiquidUsd) - 3 * (accounts[i].Imports + demand[i]);
-                var available = receipts - accounts[i].Imports + buffer / (buffer > 0 ? 4 : 12);
-                demand[i] = Math.Min(demand[i], Math.Max(0, available));
+                demand[i] = ImportWindow(accounts[i].Imports, demand[i], receipts, prior.Links?.Fx.LiquidUsd ?? fx.LiquidUsd);
             }
             accounts[i].Other = new OtherTrade(0, 0, 0, 0, 0)
             {

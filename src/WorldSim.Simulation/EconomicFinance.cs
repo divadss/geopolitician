@@ -519,6 +519,10 @@ internal static class EconomicFinance
             exports / Math.Max(.001, procurement);
         var seasonalCover = 2 * seasonal * integration * Math.Clamp(2 * exportFunding - 1, 0, 1);
         monthsOfCover += seasonalCover;
+        // A persistent import deficit leaves less free currency for
+        // precautionary saving. Preserve the three-month operating buffer.
+        if (exportFunding < 1 && monthsOfCover > 3)
+            monthsOfCover = 3 + (monthsOfCover - 3) * Math.Max(0, exportFunding);
         // After the currency collapse, dollar notes circulating privately
         // cannot be treated as central bank reserves. Only a small operating
         // balance is convertible through the official window.

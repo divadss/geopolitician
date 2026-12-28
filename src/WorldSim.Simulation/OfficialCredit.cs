@@ -4,6 +4,16 @@ namespace WorldSim.Simulation;
 
 internal static class OfficialCredit
 {
+    // The opening share is a denomination, not an extra loan. Once
+    // recorded, subsequent settlements and state divisions carry the
+    // remaining principal at current quotes, never the opening fraction.
+    internal static ForeignPrincipal? Dollars(OpeningIssues? profile, double stock, CurrencyDefinition currency)
+    {
+        if (profile?.DollarShare is not { } share || stock <= 0 || currency.Id == "USD" || currency.UnitsPerDollar <= 0)
+            return null;
+        return new("USD", stock * share / currency.UnitsPerDollar, 0, currency.UnitsPerDollar, 0);
+    }
+
     internal static OfficialInstalments? Open(OpeningIssues? profile, double stock)
     {
         if (profile is not { Official: > 0 } || stock <= 0) return null;

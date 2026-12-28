@@ -212,6 +212,8 @@ public sealed partial class WorldEngine
             1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create(),
             Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open(),
             Access: AccessState.Open(country),
+            ForeignPrincipal: OfficialCredit.Dollars(country.Fiscal?.Treasury?.Issues,
+                country.OpeningDebtMillions, _scenario.Currencies[_countryCurrencies[index]]),
             InheritedReservesUsd: _scenario.Id == "world-2000" ? EconomicHistory.Commerce(country.Id)?.Reserves : null),
             country, _scenario.Start, _scenario.Map != "earth")).ToImmutableArray();
         var regions = _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5))).ToImmutableArray();

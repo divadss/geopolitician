@@ -8,6 +8,29 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void DollarExposureOpensOnceAndDoesNotAddToOutstandingPrincipal()
+    {
+        var world = new WorldEngine(Scenario).Create();
+        foreach (var id in new[] { "BEN", "VUT", "TCD" })
+        {
+            var definition = Scenario.Countries.Single(c => c.Id == id);
+            var position = world.Countries.Single(c => c.Id == id);
+            var profile = definition.Fiscal!.Treasury!.Issues!;
+            var rate = Scenario.Currencies.Single(c => c.Id == definition.CurrencyId);
+            Assert.Equal(definition.OpeningDebtMillions, position.Debt, 7);
+            Assert.Equal(position.Debt * profile.DollarShare!.Value / rate.UnitsPerDollar,
+                position.ForeignPrincipal!.Principal, 8);
+            Assert.Null(OfficialCredit.Dollars(profile, 0, rate));
+            Assert.Null(OfficialCredit.Dollars(profile with { DollarShare = null }, position.Debt, rate));
+            Assert.Null(OfficialCredit.Dollars(profile, position.Debt, rate with { Id = "USD" }));
+            var closed = February.Value.Countries.Single(c => c.Id == id);
+            var treasury = closed.EconomyReport!.Treasury;
+            Assert.Equal(closed.ForeignPrincipal!.Principal * closed.ForeignPrincipal.ExchangeRate, treasury.ForeignCurrency, 7);
+            Assert.InRange(treasury.ForeignCurrency, 0, closed.Debt);
+        }
+    }
+
+    [Fact]
     public void OpeningOfficialLoansUseTheSameStockAndMaturityBookAsTheTreasury()
     {
         var world = February.Value;
@@ -268,6 +291,23 @@ public sealed partial class WorldIntegrationTests
             var imports = Scenario.Countries.Single(c => c.Id == id).Fiscal!.Treasury!.Imports;
             var levy = PublicRevenue.ImportLevy(law.Original.Revenue.Customs, imports * law.ReferenceOutput, law.ReferenceOutput);
             Assert.Equal(levy, law.Taxes.ImportLevy, 8);
+        }
+    }
+
+    [Fact]
+    public void CurrencyWindowProtectsContractsAndUsesOnlyFinancedOrdersForCover()
+    {
+        Assert.Equal(0, WorldEngine.ImportWindow(20, 200, -2, 0));
+        Assert.Equal(0, WorldEngine.ImportWindow(20, 0, 100, 400));
+        Assert.Equal(10, WorldEngine.ImportWindow(20, 10, 100, 400));
+        Assert.Equal(80, WorldEngine.ImportWindow(20, 200, 100, 300));
+        foreach (var liquid in new[] { 0, 120, 310, 540 })
+        {
+            var paid = WorldEngine.ImportWindow(20, 200, 100, liquid);
+            var buffer = liquid - 3 * (20 + paid);
+            Assert.Equal(100 + buffer / (buffer > 0 ? 4 : 12), 20 + paid, 9);
+            Assert.Equal(paid, WorldEngine.ImportWindow(20, 1000, 100, liquid), 9);
+            Assert.Equal(paid, WorldEngine.ImportWindow(20, paid, 100, liquid), 9);
         }
     }
 
