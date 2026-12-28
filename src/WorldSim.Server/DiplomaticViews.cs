@@ -128,7 +128,8 @@ internal static class DiplomaticViews
         var world = run.World;
         var date = world.Date;
         var id = government.Id;
-        var service = world.Security?.Intelligence?.FirstOrDefault(s => s.CountryId == id);
+        var service = world.PlayerStates?.Protected(id) == true ? null :
+            world.Security?.Intelligence?.FirstOrDefault(s => s.CountryId == id);
         var active = government.Institutions?.HasState != false && service is { Quality: > 0 } && service.ReviewedOn <= date;
         var reports = active ? service!.Assessments ?? [] : [];
         return new

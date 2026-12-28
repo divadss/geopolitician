@@ -9,6 +9,8 @@ public interface IFoundingStore : IInterventionStore
 {
     FoundingReceipt? Founding(Guid account, Guid? request = null);
     void Reserve(Guid account, DateTimeOffset now, RunState updated, FoundingReceipt receipt);
+    StateReceipt? Order(Guid account, PlayerOrder order);
+    void Record(Guid account, RunState updated, PlayerOrder order, StateReceipt receipt);
 }
 
 public sealed partial class WorldRunner
@@ -32,6 +34,41 @@ public sealed partial class WorldRunner
             !StateTariff.TryGetValue(region, out var price))
             throw new InvalidOperationException("V tomto regionu nelze založit stát.");
         return new FoundingMarket(Scenario, run.World, price, places);
+    }
+
+    public StateReceipt Govern(Guid account, PlayerOrder order)
+    {
+        if (account == Guid.Empty || order == null || order.Id == Guid.Empty ||
+            _store is not IFoundingStore store || string.IsNullOrEmpty(order.StateId))
+            throw new InvalidOperationException("Neplatná žádost kanceláře.");
+        lock (_gate)
+        {
+            if (_current.BranchId != order.Branch ||
+                store.Founding(account) is not { Status: "Founded" } link ||
+                link.StateId != order.StateId || link.Order.Branch != order.Branch || link.World != Scenario.Id)
+                throw new InvalidOperationException("Tento účet není spojen s daným státem v živé hře.");
+            if (store.Order(account, order) is { } known) return known;
+            var (world, receipt) = _engine.Govern(_current.World, order);
+            var next = _current with { World = world };
+            store.Record(account, next, order, receipt);
+            _speedSampleRevision++;
+            _current = next;
+            return receipt;
+        }
+    }
+
+    public (RunState Run, FoundingReceipt? Claim, OfficeCheckpoint? Today) Government(Guid account)
+    {
+        if (account == Guid.Empty || _store is not IFoundingStore store)
+            throw new InvalidOperationException("Kancelář vyžaduje přihlášení.");
+        lock (_gate)
+        {
+            var claim = store.Founding(account);
+            if (claim == null || claim.Status != "Founded" || claim.Order.Branch != _current.BranchId ||
+                claim.World != Scenario.Id || _current.World.PlayerStates?.Find(claim.StateId)?.Office == null)
+                return (_current, claim, null);
+            return (_current, claim, _engine.Standing(_current.World, claim.StateId));
+        }
     }
 
     public FoundingReceipt ReserveState(Guid account, FoundingOrder order, ImmutableArray<string> places,

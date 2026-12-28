@@ -333,7 +333,7 @@ internal static partial class RegimeCalendar
                     Record("Change in political rights", "regime_transition");
                 }
             }
-            if (!decision && !drafting) TerritorialAmendment();
+            if (!decision && !drafting && country.DeploymentMandate == null) TerritorialAmendment();
             Throne(original, drafting);
             Committee();
             Participation();
@@ -1145,7 +1145,7 @@ internal static partial class RegimeCalendar
 
         private void Institutions()
         {
-            if (institutions.Transition != null || g.Cooldown > 0) return;
+            if (institutions.Transition != null || g.Cooldown > 0 || country.DeploymentMandate != null) return;
             if (g.Military && Draw("civilian talks") < .006 + power.ReformPressure * .00012)
             {
                 Replace(Interim, Restricted, "Negotiated civilian transition", false);

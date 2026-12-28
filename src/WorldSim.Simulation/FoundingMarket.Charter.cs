@@ -111,6 +111,7 @@ public sealed partial class FoundingMarket
         if (_world.PlayerStates?.States.Any(s => s.Status != "Cancelled" && s.Flag == flag) == true)
             throw new InvalidOperationException("Tuto vlajku už používá jiný stát.");
         var charter = draft.Charter ?? form.Defaults;
+        if (draft.Policy != null) PlayerAuthority.Validate(draft.Policy);
         ValidateCharter(form.Model, charter);
         var risk = Math.Clamp(route.Risk + (form.Distance >= 55 && route.Risk > 0 ? 1 : 0), 0, 4);
         var partner = charter.Structure == "unitary" ? null : _federalPartner;
@@ -149,6 +150,7 @@ public sealed partial class FoundingMarket
             Offer.Date, Offer.Effective, terms)
         {
             SignedRules = Law(model, draft.Charter!, quote.Effective),
+            Instructions = draft.Policy,
             FederalPartner = draft.Charter!.Structure == "unitary" ? null : Offer.FederalPartner
         };
     }

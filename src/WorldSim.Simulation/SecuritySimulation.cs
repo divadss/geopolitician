@@ -1139,7 +1139,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         SecurityState FinishDay(SecurityState current)
         {
             if (_administration is not null) current = _administration.Advance(current, date, governments, events);
-            current = (_territorialControl ??= new(_administrators, _disputes, scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id))).Advance(current, date, events);
+            current = (_territorialControl ??= new(_administrators, _disputes, scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id))).Advance(current, date, events, governments);
             if (_strategy != null && current.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null))
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);

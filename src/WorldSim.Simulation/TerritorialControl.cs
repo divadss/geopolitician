@@ -31,7 +31,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         return changes == null ? next : next with { Security = security with { FormerSovereignty = changes.ToImmutable() } };
     }
 
-    public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
+        IReadOnlyDictionary<string, CountryState>? governments = null)
     {
         var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
@@ -52,6 +53,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             d.Decision != SecuritySimulation.ExpiredMandate))
         {
             var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
+                && governments?.GetValueOrDefault(o.Sovereign)?.DeploymentMandate == null
                 && o.CessionOn == null && !peace.Battles.Any(b => b.Id == o.BattleId && b.Line?.LimitedTheatre == true)
                 && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
                 definitions[peace.Id].Fronts.Any(f => f.RegionId == o.RegionId && f.AllowCessionInPeace != false) &&
@@ -133,6 +135,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 // Local possession cannot be ceded by the principals on another member's behalf.
                 var term = current.Decision == SecuritySimulation.ExpiredMandate || local != null && negotiated is not { Accepted: true } ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
+                    governments?.GetValueOrDefault(occupation.Sovereign)?.DeploymentMandate != null && defenderExhaustion < 95 ?
+                        TerritorialTerm.ReturnControl :
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
                         (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
                         ? TerritorialTerm.Cede : TerritorialTerm.ReturnControl;

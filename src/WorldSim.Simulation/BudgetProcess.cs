@@ -103,7 +103,7 @@ internal static partial class BudgetProcess
         var known = last?.Months == 12;
         var origin = c.Politics?.Parties.FirstOrDefault(p => p.Id == talks.Lead)?.Program;
         var preference = c.Politics?.Direction?.Platform ?? origin;
-        var priority = Priority(preference, c.Development?.Policy.Priority);
+        var priority = c.CabinetPriority ?? Priority(preference, c.Development?.Policy.Priority);
         var expansion = Math.Clamp(.001 * ((preference?.Welfare ?? 50) - 50) - .08 * pressure, -.12, .05);
         var revenue = known ? plan.Revenue.Scale(.45 * scale) + last!.Charges.Revenue.Scale(.55) : plan.Revenue.Scale(scale);
         var rows = new Ministry[Appropriation.Count];

@@ -58,7 +58,8 @@ internal static class DeploymentAuthorization
 
     internal static DeploymentConsent? Decide(CountryState c, ConstitutionalRules? opening,
         DateOnly date, DeploymentMission mission, DeploymentConsent? previous = null,
-        double? support = null, double fatigue = 0, double progress = 0, bool crisis = false, bool imposed = false)
+        double? support = null, double fatigue = 0, double progress = 0, bool crisis = false, bool imposed = false,
+        bool executiveOrder = false)
     {
         var g = c.Institutions?.Government;
         var law = g?.Charter ?? (g is { NewConstitution: true } ? null : opening);
@@ -74,6 +75,9 @@ internal static class DeploymentAuthorization
             previous == null ? ConsentStatus.Denied : ConsentStatus.Withdrawn, reason, date, next, term);
         if (mission == DeploymentMission.Defence)
             return new(c.Id, rule, mission, ConsentStatus.Defence, ConsentBasis.SelfDefence, date, null, term);
+        if (!imposed && !executiveOrder && previous == null && c.DeploymentMandate is { } mandate &&
+            (mission == DeploymentMission.Expedition || mandate != "collective"))
+            return Reject(ConsentBasis.NoAuthority);
         if (c.Institutions?.HasState == false || g is { Suspended: true, Military: false } ||
             g is { NewConstitution: true, PartyTerms: 0, Military: false })
             return Reject(ConsentBasis.NoAuthority);

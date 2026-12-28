@@ -65,7 +65,7 @@ internal static partial class BudgetProcess
         return list.DrainToImmutable();
     }
 
-    private static void Transfer(Ministry[] rows, BudgetChapter from, BudgetChapter to, double value)
+    internal static void Transfer(Ministry[] rows, BudgetChapter from, BudgetChapter to, double value)
     {
         var origin = rows[(int)from];
         if (origin.Total <= 0 || from == to) return;

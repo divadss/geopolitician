@@ -738,6 +738,7 @@ public sealed partial class WorldEngine
             var incomeTaxRate = hasState ? previous.IncomeTaxRate : 0;
             var salesTaxRate = previous.SalesRate(definition.SalesTaxRate);
             var policy = fiscal[index];
+            var cabinet = previous.DeploymentMandate != null ? state.PlayerStates?.Find(previous.Id)?.Office : null;
             var currency = state.Currencies[_countryCurrencies[index]];
             var ratio = AdjustTaxBase(definition, previous);
             var (openingRegions, openingSatisfaction) = _countryRegions[index];
@@ -1052,6 +1053,12 @@ public sealed partial class WorldEngine
                 Math.Max(0, cleanRevenue - spending - arrears));
             if (previous.EconomyReport?.Petroleum is { } upstream)
                 saving *= Math.Max(0, 1 - .55 * upstream.Control - .4 * upstream.Stress);
+            // Protect only unencumbered operating cash. Existing legal
+            // deposits and portfolio sales have their own rules below.
+            var targetCash = cabinet == null ? 0 : OutputOf(previous) * cabinet.Policy.Reserve / 100;
+            var retained = Math.Min(targetCash,
+                Math.Max(0, availableCash - (previous.Budget?.StabilizationFund ?? 0)));
+            availableCash -= retained;
             var shortfall = spending + arrears - cleanRevenue - grants - availableCash;
             var draw = reserve?.MonthlyDraw ?? .02;
             if (endowment)
@@ -1070,10 +1077,11 @@ public sealed partial class WorldEngine
             availableCash += portfolio.Sale;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
-                    availableCash, publicInvestment, creditTerms, earmarkedCredit, saving)
+                    availableCash, publicInvestment, creditTerms, earmarkedCredit, saving + targetCash - retained)
                 : Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {
+                Cash = budget.Cash + retained,
                 Revenue = cleanRevenue,
                 Local = localAppropriations == null ? null : new(month, localAppropriations.DrainToImmutable()),
                 Transfers = transfers,
@@ -1139,7 +1147,7 @@ public sealed partial class WorldEngine
                     }
                 }
             }
-            var taxDecision = _scenario.GlobalCalibration && hasState && people > 0 &&
+            var taxDecision = _scenario.GlobalCalibration && hasState && people > 0 && cabinet == null &&
                 previous.Institutions?.ContractReform is not { Stage: "Devolution" or "Minarchism" or "Referendum pending" }
                 ? FiscalPolicy.ReviewIncomeTax(definition, closed, date, budget, nominal, purchasingPower / people) : null;
             if (policy.Taxes != null) proposedRates[index] = taxDecision;
@@ -1369,6 +1377,9 @@ public sealed partial class WorldEngine
                     Taxes = PublicRevenue.Assess(country, issuer, accounts, weights, currency)
                 };
             }
+            if (state.Countries[index].DeploymentMandate != null &&
+                state.PlayerStates?.Find(country.Id)?.Office is { } ministry)
+                plan = CabinetBudget(plan, state.Countries[index], ministry, month);
             plans[index] = plan;
             var funding = country.Fiscal is null ? 1 : plan.CivilFunding;
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)
@@ -1726,7 +1737,7 @@ public sealed partial class WorldEngine
         double ratio, double incomeTax, double salesTax, BudgetAccounts budget, bool useLegacyTaxReview)
     {
         var activeRate = previous.IncomeTaxRate;
-        if (useLegacyTaxReview && date.Month == 1 && previous.Debt > output * 8 && previous.GovernmentSupport >= 45)
+        if (useLegacyTaxReview && previous.DeploymentMandate == null && date.Month == 1 && previous.Debt > output * 8 && previous.GovernmentSupport >= 45)
         {
             activeRate = Math.Min(0.45, activeRate + 0.01);
         }

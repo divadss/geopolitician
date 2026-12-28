@@ -36,7 +36,7 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
     // Game index, not an estimate of real agencies or a separate budget appropriation.
     private int Quality(CountryState country)
     {
-        if (country.Institutions?.HasState == false) return 0;
+        if (country.Institutions?.HasState == false || country.IntelligencePosts == 0) return 0;
         var d = country.Development;
         var opening = _opening.GetValueOrDefault(country.Id);
         var annual = (d?.Observation.RealOutputUsd ?? opening.Output) * 12e6;
@@ -44,8 +44,11 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
         var scale = Math.Clamp(Math.Log10(Math.Max(1, annual) / 1e8) / 5, 0, 1);
         var resources = Math.Clamp(Math.Log10(Math.Max(1, income) / 100) / 3, 0, 1);
         var administration = country.Society?.Administration ?? 20 + 70 * resources;
-        return (int)Math.Round(Math.Clamp(.45 * administration + 25 * (d?.Education ?? resources)
-            + 15 * (resources + scale), 5, 95));
+        var capability = Math.Clamp(.45 * administration + 25 * (d?.Education ?? resources)
+            + 15 * (resources + scale), 5, 95);
+        if (country.IntelligencePosts is > 0 and { } staff)
+            capability *= .34 + .66 * Math.Clamp(Math.Log10(1 + staff) / 3.5, 0, 1);
+        return (int)Math.Round(capability);
     }
 
     public ImmutableArray<IntelligenceService> Open(IEnumerable<CountryState> countries, DateOnly date) =>

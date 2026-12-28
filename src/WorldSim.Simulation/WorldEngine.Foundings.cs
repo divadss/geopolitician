@@ -35,6 +35,30 @@ public sealed partial class WorldEngine
                 state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue}", state.PreviousEvent);
             world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1 }, crisis);
         }
+        var active = For(world);
+        foreach (var player in world.PlayerStates!.States)
+        {
+            if (player.Status != "Founded" || player.Office == null) continue;
+            var current = world.PlayerStates!.Find(player.Id)!;
+            var office = current.Office!;
+            var monthly = world.Date.Day == 2 && office.LastReview < world.Date;
+            world = active.ReviewCareer(world, current);
+            if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date)
+                world = active.CabinetMeeting(world, world.PlayerStates!.Find(player.Id)!, monthly);
+            if (!office.Agenda.IsEmpty) world = active.ResolveAgenda(world, player.Id);
+            var position = world.PlayerStates!.Find(player.Id)!.Office!;
+            var mandate = position.Leader.Status is "office" or "leave" ? position.Policy.Defence : null;
+            var index = active._countryIndex[player.Id];
+            var country = world.Countries[index];
+            var priority = mandate != null ? Enum.Parse<BudgetChapter>(position.Policy.Priority) : (BudgetChapter?)null;
+            var staff = mandate != null ? position.IntelligenceStaff : (int?)null;
+            if (country.DeploymentMandate != mandate || country.CabinetPriority != priority || country.IntelligencePosts != staff)
+                world = world with
+                {
+                    Countries = world.Countries.SetItem(index,
+                        country with { DeploymentMandate = mandate, CabinetPriority = priority, IntelligencePosts = staff })
+                };
+        }
         return world;
     }
 
@@ -142,7 +166,8 @@ public sealed partial class WorldEngine
         var notices = result.Events.ToBuilder();
         var stations = successor._security!.RecountStations(security, date);
         var guarded = successor._security.ReviewStorageControl(stations, date, notices, result.Constitution.States);
-        return successor.FirstRelations(result with { Security = guarded, Events = notices.ToImmutable() }, settled);
+        result = successor.FirstRelations(result with { Security = guarded, Events = notices.ToImmutable() }, settled);
+        return successor.EstablishOffice(result, result.PlayerStates!.Find(settled.Id)!);
     }
 
     private IEnumerable<string> NeighboursOf(string region)

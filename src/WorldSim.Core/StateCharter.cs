@@ -15,7 +15,7 @@ public sealed record StateFlag(string Pattern, string First, string Second, stri
 }
 
 public sealed record StateDraft(string Parent, string Region, string Route, string Form, string Name, StateFlag Flag,
-    StateCharter? Charter = null);
+    StateCharter? Charter = null, Delegation? Policy = null);
 
 public sealed record FoundingOrder(Guid Id, Guid Branch, StateDraft Draft, int Credits, int Version,
     DateOnly Effective, string Settlement);

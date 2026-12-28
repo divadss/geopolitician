@@ -159,6 +159,17 @@ public sealed record CountryState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PublicAccounts? PublicAccounts { get; init; }
 
+    // Current scope of a standing defence authorization. Its presence
+    // also requires explicit consent for voluntary territorial changes.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeploymentMandate { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BudgetChapter? CabinetPriority { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? IntelligencePosts { get; init; }
+
     // Stocks from a division of territory, up to the first monthly report.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<MineralAccount> InheritedMinerals { get; init; }

@@ -558,7 +558,8 @@ internal static class SecurityViews
             Office = national && view == "diplomacy" ? DiplomaticViews.Office(run.World, country.Id) : null,
             Overseas = view == "diplomacy" || (view == "military" && !national) ? [] :
                 Expeditions(defense?.Composition?.Formations ?? [], security.Disputes, country.Id, view == "military", terminals),
-            Intelligence = security.Intelligence?.FirstOrDefault(s => s.CountryId == country.Id) is { } service
+            Intelligence = run.World.PlayerStates?.Protected(country.Id) != true &&
+                security.Intelligence?.FirstOrDefault(s => s.CountryId == country.Id) is { } service
                 ? new
                 {
                     service.Quality,

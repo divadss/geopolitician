@@ -111,6 +111,7 @@ internal static partial class RegimeCalendar
 
         private void CrownPowers()
         {
+            if (country.DeploymentMandate != null) return;
             var rules = g.Charter!;
             var sitting = result.Assembly is { Constituent: false, Provisional: false } house &&
                 PoliticalBallots.Occupied(house) > 0;

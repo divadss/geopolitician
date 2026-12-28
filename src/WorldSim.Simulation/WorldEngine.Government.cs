@@ -1,0 +1,269 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private WorldState ImplementMotion(WorldState world, PlayerState player, OfficialMotion motion, Division division)
+    {
+        var index = _countryIndex[player.Id];
+        var country = world.Countries[index];
+        var cabinet = player.Office!;
+        var leader = cabinet.Leader;
+        var date = world.Date;
+        var cost = 0d;
+        var reason = division.Reason;
+        var basis = country.PublicAccounts?.Law;
+        var funds = country.Budget;
+        WorldState Denied(string obstacle) => Minute(world, player, motion, "failed", obstacle, division);
+        if (motion.Action is "tax" or "budget" or "emergency" or "intelligence" && (basis == null || funds == null))
+            return Denied("treasury");
+        var target = motion.Target;
+        var choice = motion.Option;
+        var life = country.Politics;
+        switch (motion.Action)
+        {
+            case "delegation":
+                cabinet = cabinet with { Policy = motion.Delegation! };
+                break;
+            case "prioritize":
+                cabinet = cabinet with { Policy = cabinet.Policy with { Priority = target! } };
+                break;
+            case "tax":
+                country = country with { IncomeTaxRate = motion.Value / 100d };
+                break;
+            case "budget":
+                var from = Enum.Parse<BudgetChapter>(choice!);
+                var to = Enum.Parse<BudgetChapter>(target!);
+                var lines = basis!.Current.Chapters.ToArray();
+                var movement = lines[(int)from].Total * motion.Value / 100;
+                if (movement <= 0 || basis.Status == "Shutdown") return Denied("appropriation");
+                BudgetProcess.Transfer(lines, from, to, movement);
+                var bill = new Appropriation(basis.Current.Revenue, [.. lines]);
+                var reference = Math.Max(1e-8, basis.ReferenceOutput);
+                var revised = basis with
+                {
+                    Revised = bill,
+                    ServiceShare = BudgetProcess.Civil(bill) / reference,
+                    BenefitShare = bill.Amount(BudgetChapter.Benefits) / reference,
+                    CapitalShare = bill.Amount(BudgetChapter.Construction) / reference,
+                    RevisedOn = date,
+                    Priority = target!
+                };
+                country = country with { PublicAccounts = country.PublicAccounts! with { Law = revised } };
+                reason = "transfer";
+                break;
+            case "emergency":
+                if (cabinet.EmergencyUntil > date) return Denied("emergency");
+                var amount = MotionCost(country, motion.Action, motion.Value);
+                var available = FreeCash(country, cabinet);
+                var headroom = AvailableCredit(country, cabinet);
+                if (amount <= 0 || amount > available + headroom || basis!.Status == "Shutdown")
+                    return Denied("funds");
+                cabinet = cabinet with
+                {
+                    Emergency = choice,
+                    EmergencyUntil = date.Year == 9999 && date.Month >= 11 ? DateOnly.MaxValue :
+                        new DateOnly(date.Year, date.Month, 1).AddMonths(2).AddDays(1),
+                    MonthlyEmergency = amount / 2
+                };
+                reason = "authorized";
+                break;
+            case "intelligence":
+                var authorization = MotionCost(country, motion.Action, motion.Value);
+                if (authorization > basis!.Current.Chapters[(int)BudgetChapter.Administration].Total / 24 ||
+                    authorization > AdministrationPaid(country) ||
+                    authorization > 0 && (funds!.PaymentArrears > 0 || basis.Status == "Shutdown")) return Denied("funds");
+                var salary = Math.Max(.000001, OutputOf(country) / Math.Max(1, country.Development!.Observation.Population) * 2.4);
+                var staff = (int)Math.Min(50000, Math.Floor(authorization / salary));
+                if (staff == 0 && motion.Value > 0) return Denied("staff");
+                cabinet = cabinet with
+                {
+                    IntelligenceStaff = staff,
+                    IntelligenceSpending = authorization,
+                    IntelligenceSince = staff > 0 ? cabinet.IntelligenceSince ?? date : null
+                };
+                reason = "authorized";
+                break;
+            case "audit":
+                if (country.Safety == null && country.Institutions!.Practice.Axes.ExecutiveChecks < 25)
+                    return Denied("oversight");
+                cabinet = cabinet with { AuditDue = LimitDate(date, 30) };
+                reason = "investigation";
+                break;
+            case "minister":
+                var minister = life!.Ministers.First(m => m.Office == target);
+                var partner = life.Parties.First(p => p.Id == choice);
+                var post = minister with
+                {
+                    Party = partner.Id,
+                    Name = partner.Name,
+                    Skill = Math.Clamp(.55 * partner.Credibility + .45 * partner.Leader.Experience, 0, 100),
+                    Integrity = Math.Clamp(.55 * partner.Cohesion + .45 * (100 - life.Power.Corruption), 0, 100)
+                };
+                if (country.Assembly?.Cabinet?.Contains(minister.Party) == true &&
+                    minister.Party != post.Party && cabinet.Coalition == minister.Party)
+                    cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
+                country = country with { Politics = life with { Ministers = life.Ministers.Replace(minister, post) } };
+                break;
+            case "party":
+                if (leader.Capital < 15 || life == null || cabinet.Movement != null) return Denied("capital");
+                var registered = AddMovement(country, cabinet, choice!, date);
+                country = registered.Country;
+                cabinet = registered.Office;
+                break;
+            case "coalition":
+                var assembly = country.Assembly!;
+                if (cabinet.Party == null || assembly.Seats.GetValueOrDefault(cabinet.Party) <= 0) return Denied("seats");
+                var allies = new[] { cabinet.Party, target! };
+                if (allies.Sum(p => assembly.Seats.GetValueOrDefault(p)) * 2 <= assembly.Seats.Values.Sum()) return Denied("seats");
+                var alternative = leader.Status == "opposition";
+                var term = country.GovernmentTerm + (alternative ? 1 : 0);
+                var institutions = country.Institutions!;
+                country = country with
+                {
+                    Assembly = assembly with
+                    {
+                        Cabinet = allies,
+                        Confidence = null,
+                        ConfidenceLostOn = null,
+                        Caretaker = false,
+                        Pending = null
+                    },
+                    GovernmentTerm = term,
+                    Institutions = institutions with
+                    {
+                        Government = institutions.Government! with { GoverningParty = cabinet.Party }
+                    },
+                    Politics = life! with { Agreement = "Coalition", Term = term }
+                };
+                cabinet = cabinet with { Coalition = target, PlatformSigned = date };
+                if (alternative)
+                {
+                    world = world with { Countries = world.Countries.SetItem(index, country) };
+                    return EnterOffice(world, player with { Office = cabinet }, "coalition", false);
+                }
+                break;
+            case "succession":
+                if (choice == "family" && country.Institutions?.Government?.Crown?.Heir == null && leader.Form != "personal")
+                    return Denied("heir");
+                cabinet = cabinet with { AppointedHeir = choice };
+                break;
+            case "reform":
+                return Reform(world, player, motion, division);
+            case "admission":
+                world = ConsiderAdmission(world, player);
+                player = world.PlayerStates!.Find(player.Id)!;
+                return Minute(world, player, motion, player.Diplomacy?.UnitedNations?.Admitted == true ? "approved" : "rejected",
+                    player.Diplomacy?.UnitedNations?.Vetoes.Length > 0 ? "veto" : "vote", division);
+            case "treaty":
+                return NegotiateStatus(world, player, motion, division);
+            case "war":
+                var consent = DeploymentAuthorization.Decide(country, country.Institutions?.Government?.Charter,
+                    date, DeploymentMission.Expedition, executiveOrder: true);
+                if (consent?.Permitted == false) return Denied("deployment");
+                world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády");
+                if (!world.Security!.Disputes.Any(d => d.Opposes(player.Id, target!))) return Denied("deployment");
+                return Minute(world, player, motion, "implemented", "deployment", division);
+            case "peace":
+                return SeekPeace(world, player, motion, division);
+            case "campaign":
+                cabinet = cabinet with { Leader = leader with { Campaigning = true } };
+                break;
+            case "resign":
+                return EndTenure(world, player, "opposition", "resignation", null);
+            case "inherit":
+                return EnterOffice(world, player, "succession", true);
+            case "career":
+                var fresh = leader with
+                {
+                    Status = "opposition",
+                    Generation = leader.Generation + 1,
+                    Mandate = leader.Mandate + 1,
+                    Born = date.AddYears(-Math.Min(date.Year - 1, 36)),
+                    Since = date,
+                    Health = 93,
+                    Capital = 15,
+                    Popularity = 32,
+                    Standing = 35,
+                    Campaigning = false,
+                    Elected = 0,
+                    Dead = null,
+                    Cause = "career",
+                    GovernmentTerm = country.GovernmentTerm,
+                    Acceded = null,
+                    Host = null
+                };
+                cabinet = cabinet with { Leader = fresh, Party = null, Movement = null, Coalition = null, Policy = new() };
+                break;
+            case "restore":
+                return RestoreMandate(world, player, motion, division);
+            default: return Denied("changed");
+        }
+        world = world with { Countries = world.Countries.SetItem(index, country) };
+        if (motion.Action is "tax" or "budget" or "minister" or "coalition" or "party")
+        {
+            var title = motion.Action switch
+            {
+                "tax" => "Změna daně z příjmu",
+                "budget" => "Přesun prostředků mezi kapitolami",
+                "minister" => "Změna složení kabinetu",
+                "party" => "Vznik politické strany",
+                _ => "Koaliční dohoda"
+            };
+            var notice = new WorldEvent($"{player.Id}/act/{motion.Id:N}", "government_decision", date, player.Id, null,
+                title, motion.Action == "tax" ? FormattableString.Invariant($"Sazba {motion.Value} %") :
+                    "Rozhodnutí nabylo účinnosti.", player.PreviousEvent);
+            world = world with { Events = world.Events.Add(notice) };
+        }
+        return Minute(world, player with { Office = cabinet }, motion, "implemented", reason, division, cost);
+    }
+
+    private static double OutputOf(CountryState country) => Math.Max(.000001,
+        country.PublicAccounts?.Law.ReferenceOutput / 12 ?? country.Budget?.Revenue * 3 ?? 0);
+
+    private static double FreeCash(CountryState country, GovernmentOffice cabinet) => country.Budget is not { } b ? 0 :
+        Math.Max(0, b.Cash - b.StabilizationFund - OutputOf(country) * cabinet.Policy.Reserve / 100);
+
+    private static double AvailableCredit(CountryState country, GovernmentOffice cabinet) => country.Budget is not { } b ? 0 :
+        Math.Max(0, Math.Min(b.BorrowingLimit ?? 0, OutputOf(country) * cabinet.Policy.Borrowing / 100) - b.NewBorrowing);
+
+    private static (CountryState Country, GovernmentOffice Office) AddMovement(CountryState country,
+        GovernmentOffice cabinet, string type, DateOnly on)
+    {
+        var politics = country.Politics!;
+        var id = FormattableString.Invariant($"movement-{country.Id}-{cabinet.Leader.Generation}");
+        var (name, market, reform) = type switch
+        {
+            "liberal" => ("Liberal Alliance", 76, 80),
+            "conservative" => ("Conservative Union", 63, 34),
+            "social" => ("Social Alliance", 36, 68),
+            _ => ("Regional Initiative", 54, 51)
+        };
+        var platform = new Manifesto(market, 100 - market, 100 - market, reform, reform, reform, 58, 55,
+            type == "regional" ? 90 : 50, reform, reform, 100 - reform);
+        var leader = cabinet.Leader;
+        var share = Math.Clamp(leader.Popularity * .18, 2, 15);
+        var retained = 1 - share / 100;
+        var party = new PoliticalParty(id, name, null, platform,
+            new(name, leader.Age(on), leader.Health, 48, 65, leader.Popularity),
+            share, share, share, 0, leader.Standing, 67, 45, 70, share, true);
+        var parties = politics.Parties.Select(p => p with
+        {
+            Support = p.Support * retained,
+            Base = p.Base * retained,
+            Poll = p.Poll * retained,
+            Official = p.Official * retained
+        }).Append(party).ToImmutableArray();
+        // Keep the new national and constituency vectors aligned. A new
+        // organization cannot take any of an incumbent's parliamentary seats.
+        var regions = politics.Regions.Select(r => r with
+        {
+            Support = [.. r.Support.Select(x => x * retained), share],
+            Branches = r.Branches == null ? null : [.. r.Branches, 0]
+        }).ToImmutableArray();
+        return (country with { Politics = politics with { Parties = parties, Regions = regions } },
+            cabinet with { Party = id, Movement = id, Leader = leader with { Capital = leader.Capital - 15 } });
+    }
+}

@@ -1,0 +1,195 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    public (WorldState World, StateReceipt Receipt) Govern(WorldState world, PlayerOrder order)
+    {
+        if (For(world) is { } current && current != this) return current.Govern(world, order);
+        if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            order.Option?.Length > 60 || order.Target?.Length > 128 ||
+            world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
+            office.Leader.Mandate != order.Mandate)
+            throw new InvalidOperationException("Tento mandát již není platný. Aktualizujte kancelář.");
+        var country = world.Countries[_countryIndex[player.Id]];
+        var legal = PlayerAuthority.Powers(world, player, country);
+        var before = world.Date;
+        if (order.Action == "acknowledge")
+        {
+            if (order.Target != null || order.Value != 0 || order.Policy != null || order.Option != null || order.Lobby)
+                throw new InvalidOperationException("Neplatné potvrzení přehledu.");
+            office = office with { Checkpoint = MeasureOffice(world, player.Id) };
+            return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office }),
+                new(order.Id, player.Id, order.Action, before, "completed", "review", order.Mandate));
+        }
+        var request = order.Action == "answer"
+            ? office.Agenda.FirstOrDefault(m => m.Stage == "request" && m.Action == order.Target) : null;
+        if (order.Action == "answer")
+        {
+            if (request == null || request.Mandate != order.Mandate || !player.InOffice || order.Option is not
+                ("accept" or "unfunded" or "unlawful" or "alternative") || request.Review < before || order.Policy != null)
+                throw new InvalidOperationException("Dokument již nelze vyřídit.");
+            office = office with { Agenda = office.Agenda.Remove(request) };
+            if (order.Option != "accept")
+            {
+                office = Minuted(office, new(before, request.Action, "declined", order.Option, "executive", request.Sponsor, request.Target));
+                return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office }),
+                    new(order.Id, player.Id, order.Action, before, "declined", order.Option, order.Mandate));
+            }
+            order = request.Action switch
+            {
+                "supplies" => order with { Action = "prioritize", Target = "Emergency", Option = null },
+                "inspection" => order with { Action = "audit", Target = null, Option = null },
+                "corridor" => order with { Action = "treaty", Target = request.Target, Option = "transit" },
+                "armistice" => order with { Action = "peace", Target = request.Target, Option = "truce" },
+                "protection" => order with { Action = "treaty", Target = request.Target, Option = "guarantee" },
+                "joint" => order with { Action = "treaty", Target = request.Target, Option = "federation" },
+                "court" => order with { Action = "treaty", Target = request.Target, Option = "union" },
+                _ => throw new InvalidOperationException("Nabídka již neplatí.")
+            };
+        }
+        var rule = legal.FirstOrDefault(x => x.Id == order.Action) ??
+            throw new InvalidOperationException("Úřad nemá pro tento krok oprávnění.");
+        if (rule.Obstacle != null) throw new InvalidOperationException(rule.Obstacle);
+        if (world.Date.DayNumber > DateOnly.MaxValue.DayNumber - rule.Days)
+            throw new InvalidOperationException("Na vyřízení již nezbývá čas.");
+        if (order.Lobby && (office.Leader.Capital < 10 || rule.Power == Power.Decide))
+            throw new InvalidOperationException("K vyjednávání je potřeba deset bodů politického kapitálu a hlasování.");
+        if (order.Action == "delegation") PlayerAuthority.Validate(order.Policy);
+        else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
+        var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
+            order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
+            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy);
+        if (!ValidMotion(world, player, country, motion) || !order.Confirm && motion.Action is
+            "war" or "reform" or "resign" or "inherit" or "career")
+            throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
+        if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
+        office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
+            new(before, order.Action, "filed", rule.Power.ToString(), rule.Authority, rule.Sponsor, order.Target, motion.Cost));
+        var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
+        return (proposed, new(order.Id, player.Id, order.Action, before, "filed", rule.Authority, order.Mandate, motion.Review));
+    }
+
+    private static double MotionCost(CountryState country, string action, int value)
+    {
+        var baseAmount = country.PublicAccounts?.Law.Current.Spending / 12 ?? 0;
+        return action switch
+        {
+            "emergency" => Math.Max(0, baseAmount * value / 100),
+            "intelligence" => Math.Max(0, baseAmount * value / 10000),
+            "audit" => Math.Max(0, baseAmount * .0001),
+            _ => 0
+        };
+    }
+
+    private static bool ValidMotion(WorldState world, PlayerState player, CountryState country, OfficialMotion motion)
+    {
+        var target = motion.Target;
+        var choice = motion.Option;
+        var value = motion.Value;
+        if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence") && value != 0) return false;
+        bool blank = target == null && choice == null;
+        bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
+            c.Institutions?.HasState == true) && world.Constitution?.Order?.Status(target)?.Lost != true;
+        return motion.Action switch
+        {
+            "tax" => blank && value is >= 0 and <= 65,
+            "budget" => PlayerAuthority.Chapters.Contains(target) && PlayerAuthority.Chapters.Contains(choice) &&
+                target != choice && value is >= 1 and <= 20,
+            "prioritize" => choice == null && PlayerAuthority.Chapters.Contains(target),
+            "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5,
+            "intelligence" => blank && value is 0 or 10 or 25 or 50,
+            "minister" => country.Politics is { } life && life.Ministers.Any(m => m.Office == target) &&
+                life.Parties.Any(p => p.Admitted && p.Id == choice),
+            "party" => target == null && choice is "social" or "liberal" or "conservative" or "regional" &&
+                country.Politics is { Parties.Length: < 30 },
+            "coalition" => choice == null && target != player.Office!.Party && target != null &&
+                country.Assembly?.Seats.GetValueOrDefault(target) > 0 && country.Politics?.Parties.Any(p => p.Id == target && p.Admitted) == true,
+            "reform" => ValidReform(player, target, choice),
+            "succession" => target == null && choice is "family" or "deputy" or "council",
+            "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "guarantee" or "federation" or
+                "union" or "settlement" or "sanctions" or "embargo" or "lift",
+            "war" => foreign && choice == null && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&
+                world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(target!)) != true,
+            "peace" => target != null && choice is "truce" or "conference" &&
+                world.Security!.Disputes.Any(d => d.Id == target && d.Involves(player.Id) && d.WarSince != null && d.PeaceOn == null),
+            "delegation" or "audit" or "admission" or "campaign" or "resign" or "restore" or "inherit" or "career" => blank,
+            _ => false
+        };
+    }
+
+    private static bool ValidReform(PlayerState state, string? target, string? option)
+    {
+        var model = FoundingCatalog.Forms.FirstOrDefault(f => f.Id == target);
+        if (model == null || option is not ("law" or "override" or "regional" or "proportional" or "market" or "social" or "planned"))
+            return false;
+        if (target == "rotating" && state.FederalPartner == null) return false;
+        if (option == "override" && state.Charter.Chambers == 0) return false;
+        return option is not ("law" or "override") || target != state.Office!.Leader.Form;
+    }
+
+    private WorldState ResolveAgenda(WorldState world, string stateId)
+    {
+        foreach (var request in world.PlayerStates!.Find(stateId)!.Office!.Agenda)
+        {
+            if (request.Review > world.Date) continue;
+            var state = world.PlayerStates!.Find(stateId)!;
+            var office = state.Office!;
+            if (!office.Agenda.Contains(request)) continue;
+            var country = world.Countries[_countryIndex[stateId]];
+            office = office with { Agenda = office.Agenda.Remove(request) };
+            state = state with { Office = office };
+            world = ReplaceState(world, state);
+            if (request.Stage == "request")
+            {
+                world = ResolveDefault(world, state, request);
+                continue;
+            }
+            var enacted = request.Stage == "enacted";
+            var authority = enacted ? null : PlayerAuthority.Powers(world, state, country).FirstOrDefault(a => a.Id == request.Action);
+            if (!enacted && (office.Leader.Mandate != request.Mandate || authority == null ||
+                authority.Obstacle != null || authority.Authority != request.Authority))
+            {
+                world = Minute(world, state, request, "cancelled", "mandate");
+                continue;
+            }
+            if (!ValidMotion(world, state, country, request))
+            {
+                world = Minute(world, state, request, "cancelled", "changed");
+                continue;
+            }
+            var bypass = request.Action == "reform" && request.Option == "override";
+            var ballot = enacted || bypass ? new Division(true, enacted ? "law" : "override") :
+                PlayerAuthority.Decide(state, country, request);
+            if (!ballot.Approved)
+            {
+                world = Minute(world, state, request, "rejected", ballot.Reason, ballot);
+                continue;
+            }
+            if (!enacted && !bypass && request.Action is "tax" or "budget" or "reform")
+            {
+                if (request.Action == "reform" && !Ratifiable(state, country, request, out var objection))
+                {
+                    world = Minute(world, state, request, "rejected", objection, ballot);
+                    continue;
+                }
+                var resolution = request with { Stage = "enacted", Review = LimitDate(world.Date, request.Action == "reform" ? 7 : 1) };
+                state = state with { Office = office with { Agenda = office.Agenda.Add(resolution) } };
+                world = Minute(world, state, request, "enacted", ballot.Reason, ballot);
+                continue;
+            }
+            world = For(world).ImplementMotion(world, state, request, ballot);
+        }
+        return world;
+    }
+
+    private static WorldState Minute(WorldState world, PlayerState player, OfficialMotion item, string result,
+        string reason, Division? division = null, double? cost = null)
+    {
+        var office = Minuted(player.Office!, new(world.Date, item.Action, result, reason, item.Authority, item.Sponsor,
+            item.Target, cost ?? 0, division?.Votes, division?.Required));
+        return ReplaceState(world, player with { Office = office });
+    }
+}

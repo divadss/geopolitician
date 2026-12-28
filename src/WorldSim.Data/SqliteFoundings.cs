@@ -25,6 +25,10 @@ public sealed partial class SqliteRunStore
             CREATE UNIQUE INDEX IF NOT EXISTS one_parent_negotiation ON state_foundings(branch,parent) WHERE status='Preparing';
             CREATE UNIQUE INDEX IF NOT EXISTS one_public_name ON state_foundings(branch,name_key) WHERE status <> 'Cancelled';
             CREATE INDEX IF NOT EXISTS founding_branch ON state_foundings(branch,status);
+            CREATE TABLE IF NOT EXISTS state_orders (
+                polity TEXT NOT NULL REFERENCES state_foundings(polity), request TEXT NOT NULL,
+                decision TEXT NOT NULL, receipt TEXT NOT NULL, PRIMARY KEY(polity,request)
+            );
             """, tx);
         migration.ExecuteNonQuery();
     }
@@ -75,6 +79,45 @@ public sealed partial class SqliteRunStore
         reserve.Parameters.AddWithValue("$utc", now.ToString("O", CultureInfo.InvariantCulture));
         if (reserve.ExecuteNonQuery() != 1)
             throw new InvalidOperationException("Nedostatek kreditů nebo již zadaná rezervace.");
+        Save(db, tx, data, updated, [], updated.World.Events, paid: true);
+        tx.Commit();
+        Published(updated.ScenarioId, data);
+    }
+
+    StateReceipt? IFoundingStore.Order(Guid account, PlayerOrder order)
+    {
+        using var db = Open();
+        using var find = BranchQuery(db, """
+            SELECT o.decision,o.receipt FROM state_orders o JOIN state_foundings f ON f.polity=o.polity
+            WHERE f.account_id=$id AND f.branch=$branch AND o.polity=$polity AND o.request=$key
+            """, order.Branch);
+        find.Parameters.AddWithValue("$id", account.ToString("D"));
+        find.Parameters.AddWithValue("$polity", order.StateId);
+        find.Parameters.AddWithValue("$key", order.Id.ToString("D"));
+        using var row = find.ExecuteReader();
+        if (!row.Read()) return null;
+        if (JsonSerializer.Deserialize<PlayerOrder>(row.GetString(0)) != order)
+            throw new InvalidOperationException("Identifikátor už byl použit pro jiný pokyn.");
+        return JsonSerializer.Deserialize<StateReceipt>(row.GetString(1));
+    }
+
+    void IFoundingStore.Record(Guid account, RunState updated, PlayerOrder order, StateReceipt receipt)
+    {
+        var data = Prepare(updated);
+        using var db = Open(enforceForeignKeys: true);
+        using var tx = db.BeginTransaction(deferred: false);
+        using var insert = BranchQuery(db, """
+            INSERT OR IGNORE INTO state_orders (polity,request,decision,receipt)
+            SELECT polity,$key,$decision,$receipt FROM state_foundings
+            WHERE account_id=$id AND branch=$branch AND polity=$polity AND status='Founded'
+            """, updated.BranchId, tx);
+        insert.Parameters.AddWithValue("$id", account.ToString("D"));
+        insert.Parameters.AddWithValue("$polity", order.StateId);
+        insert.Parameters.AddWithValue("$key", order.Id.ToString("D"));
+        insert.Parameters.AddWithValue("$decision", JsonSerializer.Serialize(order));
+        insert.Parameters.AddWithValue("$receipt", JsonSerializer.Serialize(receipt));
+        if (insert.ExecuteNonQuery() != 1)
+            throw new InvalidOperationException("Pokyn už byl přijat nebo jeho původce nemá oprávnění.");
         Save(db, tx, data, updated, [], updated.World.Events, paid: true);
         tx.Commit();
         Published(updated.ScenarioId, data);

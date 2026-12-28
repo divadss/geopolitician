@@ -1,0 +1,118 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed record LegalAction(string Id, Power Power, string Authority, string Sponsor, int Days, string? Obstacle);
+public sealed record Division(bool Approved, string Reason, int? Votes = null, int? Required = null);
+
+public static partial class PlayerAuthority
+{
+    internal static readonly string[] Chapters = ["Education", "Healthcare", "PublicOrder", "Administration", "Research",
+        "Economy", "Maintenance", "Construction", "Defence", "Benefits", "Emergency"];
+
+    internal static void Validate(Delegation? policy)
+    {
+        if (policy == null || policy.Reserve is < 0 or > 20 || policy.Borrowing is < 0 or > 25 ||
+            !Chapters.Contains(policy.Priority) || policy.Defence is not ("territorial" or "collective" or "guard") ||
+            policy.Peace is not ("hold" or "talks" or "ceasefire") ||
+            policy.Diplomacy is not ("trade" or "security" or "cooperation") ||
+            policy.Scope is not ("advice" or "routine" or "emergency"))
+            throw new InvalidOperationException("Neplatné meze pověření vlády.");
+    }
+
+    public static GovernmentForm Model(PlayerState state) =>
+        FoundingCatalog.Forms.First(f => f.Id == (state.Office?.Leader.Form ?? state.Form));
+
+    public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country)
+    {
+        var office = state.Office!;
+        var leader = office.Leader;
+        var model = Model(state);
+        var powers = model.Powers;
+        var list = ImmutableArray.CreateBuilder<LegalAction>();
+        var status = world.Constitution?.Order?.Status(state.Id);
+        var regime = country.Institutions?.Government;
+        var parliament = state.Charter.Chambers > 0;
+        var chamber = country.Assembly is { Seats.Count: > 0 } ? null : "Sněmovna dosud nemá platné složení.";
+        var succession = leader.Status == "deceased";
+        var post = leader.Status is "exile" or "opposition";
+        var crisis = regime is { Authority: RegimeState.Collapse or RegimeState.Occupation };
+        var lacksMandate = status?.Lost == true || !state.InOffice || crisis ||
+            country.Institutions?.HasState != true || regime == null || leader.GovernmentTerm != country.GovernmentTerm;
+        var council = model.Id switch
+        {
+            "junta" => "military",
+            "party" => "committee",
+            "clerics" => "clerics",
+            "elective" => "electors",
+            "councilCrown" => "family",
+            "directory" => "directory",
+            _ => "chamber"
+        };
+        void Add(string id, Power power, string actor, string? reason = null, string? basis = null)
+        {
+            if (power == Power.Excluded) return;
+            var authority = basis ?? (power == Power.Decide ? "executive" : power == Power.Negotiate ? "diplomacy" : council);
+            var delay = power == Power.Decide ? 1 : power == Power.Negotiate ? 8 : authority == "chamber" ? 7 : 4;
+            if (id == "reform") delay += 7;
+            if (authority == "chamber" && parliament) reason ??= chamber;
+            if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
+            if (office.Agenda.Length >= 12) reason ??= "Nejprve vyřiďte otevřené záležitosti.";
+            list.Add(new(id, power, authority, actor, delay, reason));
+        }
+
+        if (succession)
+        {
+            if (regime?.Monarchy == true && model.Executive == ExecutiveModel.Royal)
+                Add("inherit", Power.Decide, "court",
+                    regime.Crown?.Acceded <= leader.Dead || regime.Crown is not { Regency: Regency.None } ?
+                        "Nástupce zatím nepřevzal korunu." : null);
+            Add("career", Power.Decide, "citizens");
+            return list.ToImmutable();
+        }
+        if (post)
+        {
+            if (leader.Status == "exile")
+                Add("restore", Power.Negotiate, "foreign", office.NextPetition > world.Date ? "Obnovovací jednání už probíhá." : null);
+            else
+            {
+                Add("campaign", Power.Decide, "citizens", !regime!.PermitsElections(country) ?
+                    "Ústava neumožňuje volby." : leader.Campaigning ? "Kampaň už probíhá." : null);
+                if (model.Executive == ExecutiveModel.Parliamentary)
+                    Add("coalition", Power.Propose, "parties", chamber, "chamber");
+            }
+            return list.ToImmutable();
+        }
+        if (lacksMandate) return [];
+        var noBudget = country.PublicAccounts == null || country.Budget == null ? "Pokladna nemá schválené účty." : null;
+        Add("delegation", Power.Decide, "cabinet");
+        Add("prioritize", Power.Decide, "cabinet");
+        Add("tax", powers.Taxes, "finance", noBudget);
+        Add("budget", powers.Budget, "finance", noBudget);
+        Add("emergency", powers.Budget, "interior", noBudget);
+        Add("minister", powers.Cabinet, "cabinet", country.Politics?.Ministers.IsEmpty != false ? "Kabinet se sestavuje." : null);
+        Add("audit", Power.Decide, "court", office.AuditDue != null ? "Kontrola už probíhá." : null);
+        Add("intelligence", powers.Budget, "interior", noBudget);
+        Add("reform", powers.Constitution, "cabinet");
+        Add("succession", powers.Succession, "court");
+        if (regime!.PermitsElections(country) && !regime.Military)
+        {
+            Add("party", Power.Decide, "citizens", office.Movement != null ? "Vlastní strana už byla založena." :
+                country.Politics == null ? "Dosud neexistuje stranický systém." : null);
+            Add("coalition", Power.Propose, "parties", chamber, "chamber");
+        }
+        Add("treaty", powers.Treaty, "foreign");
+        Add("admission", powers.Treaty, "foreign", status?.UnitedNations == true ? "Stát už je členem OSN." :
+            state.Diplomacy?.UnitedNations is { } vote && world.Date.DayNumber - vote.On.DayNumber < 180
+                ? "Po neúspěšné žádosti platí půlroční lhůta." : null);
+        Add("war", powers.War, "defence", state.Charter.Alignment == "neutral" ?
+            "Neutralita nepřipouští útočnou válku." :
+            world.Security?.Defense.Any(d => d.CountryId == state.Id && d.ActivePersonnel > 0) != true ?
+                "Země nemá dostupné ozbrojené síly." : null);
+        Add("peace", powers.Treaty, "foreign", (world.Security?.Disputes ?? []).Any(d =>
+            d.Involves(state.Id) && d.WarSince != null && d.PeaceOn == null) ? null : "Země není ve válce.");
+        Add("resign", Power.Decide, "cabinet");
+        return list.ToImmutable();
+    }
+}
