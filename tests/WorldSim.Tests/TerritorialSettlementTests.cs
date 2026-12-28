@@ -95,6 +95,16 @@ public sealed class TerritorialSettlementTests
             Assert.Equal(2, pair.Length);
             Assert.Equal(force.ActivePersonnel, pair.Sum(f => f.ActivePersonnel));
             Assert.Equal(force.Reserves, pair.Sum(f => f.Reserves));
+            var sites = result.Security.Stations!.Sites;
+            Assert.Equal(sites.Length, sites.DistinctBy(s => s.Id).Count());
+            Assert.All(sites.Where(s => state.Regions.Contains(s.Region)), site =>
+            {
+                Assert.Equal(id, site.Host);
+                Assert.Equal($"{site.Country}/{site.Region}/{site.Branch}", site.Id);
+            });
+            foreach (var successor in pair)
+                Assert.Equal(ArmyFormations.For(successor.Composition!).Sum(g => g.Personnel),
+                    sites.Where(s => s.Country == successor.CountryId).Sum(s => s.Permanent + s.Temporary));
             foreach (var service in force.Composition!.Services)
             {
                 var plans = pair.SelectMany(f => f.Composition!.Services).Select(s => s.Plan)

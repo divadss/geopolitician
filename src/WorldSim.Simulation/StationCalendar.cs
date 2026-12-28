@@ -26,6 +26,7 @@ internal sealed class StationCalendar(Scenario scenario)
     ];
 
     internal static string ExchangeId(string host) => "exchange-" + host;
+    internal static string SiteId(string country, string region, MilitaryBranch branch) => $"{country}/{region}/{branch}";
 
     public SecurityState Open(SecurityState state, Dictionary<string, CountryState> countries)
     {
@@ -161,7 +162,36 @@ internal sealed class StationCalendar(Scenario scenario)
     private static HashSet<(string Country, string Region)>? OccupiedHomes(SecurityState state) =>
         state.Occupations is { Length: > 0 } zones ? zones.Select(o => (o.Sovereign, o.RegionId)).ToHashSet() : null;
 
-    internal SecurityState Reconcile(SecurityState state, DateOnly date)
+    // Older saves changed the station's operator at independence but kept
+    // the predecessor's ID. A later close could open the successor's site
+    // again, or the predecessor could return as a guest under that same ID.
+    internal SecurityState RestoreSites(SecurityState state, DateOnly date)
+    {
+        if (state.Stations is not { } register ||
+            !register.Sites.Any(s => s.Id != SiteId(s.Country, s.Region, s.Branch))) return state;
+
+        var sites = new Dictionary<string, Station>(StringComparer.Ordinal);
+        var affected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var site in register.Sites)
+        {
+            var id = SiteId(site.Country, site.Region, site.Branch);
+            if (id != site.Id) affected.Add(site.Country);
+            if (sites.TryAdd(id, site)) continue;
+            // A second record for the same operator is not extra capacity.
+            // Keep the new account and its predecessor's earlier history.
+            var current = id == site.Id ? site : sites[id];
+            var former = id == site.Id ? sites[id] : site;
+            var cutoff = current.History.IsEmpty ? DateOnly.MaxValue : current.History[0].Date;
+            sites[id] = current with
+            {
+                History = [.. former.History.Where(h => h.Date < cutoff).Concat(current.History).TakeLast(60)]
+            };
+        }
+        var restored = register with { Sites = [.. sites.Select(p => p.Value.Id == p.Key ? p.Value : p.Value with { Id = p.Key })] };
+        return Reconcile(state with { Stations = restored }, date, affected);
+    }
+
+    internal SecurityState Reconcile(SecurityState state, DateOnly date, IReadOnlySet<string>? recount = null)
     {
         if (state.Stations is not { } register) return state;
         var forces = state.Defense.ToBuilder();
@@ -197,7 +227,7 @@ internal sealed class StationCalendar(Scenario scenario)
                 }
                 forces[index] = f with { RegionalStaff = staff.Count > 0 ? staff.ToImmutable() : null };
             }
-            if (c.LastPresenceChange != date && released?.Contains(f.CountryId) != true) continue;
+            if (c.LastPresenceChange != date && released?.Contains(f.CountryId) != true && recount?.Contains(f.CountryId) != true) continue;
             refreshed.Add(f.CountryId);
             foreach (var group in ArmyFormations.For(c))
             {
@@ -245,9 +275,10 @@ internal sealed class StationCalendar(Scenario scenario)
         foreach (var (id, current) in changes)
         {
             if (current.Total <= 0) continue;
-            sites.Add(new($"{id.Country}/{id.Region}/{id.Branch}", id.Country, id.Region, _owners[id.Region], id.Branch, Math.Max(1, current.Home),
-                current.Home, current.Total - current.Home, .85, "Temporary", false, 0, 0, 0, 0,
-                [new(date, "Temporary", current.Total)]));
+            var status = current.Home > 0 ? "Active" : "Temporary";
+            sites.Add(new(SiteId(id.Country, id.Region, id.Branch), id.Country, id.Region, _owners[id.Region], id.Branch, Math.Max(1, current.Home),
+                current.Home, current.Total - current.Home, .85, status, false, 0, 0, 0, 0,
+                [new(date, status, current.Total)]));
         }
         return state with { Defense = forces.ToImmutable(), Stations = register with { Sites = sites.ToImmutable() } };
     }
@@ -391,11 +422,11 @@ internal sealed class StationCalendar(Scenario scenario)
                     g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.Home == g.RegionId &&
                     _owners.GetValueOrDefault(g.Home) == country && !groups.Any(h => h.DetachmentOf == g.Id)).ToArray();
                 var source = home.MinBy(g => g.Personnel);
-                if (source != null && home.Length > 2 && oldSites.TryGetValue($"{country}/{source.Home}/Land", out var site))
+                if (source != null && home.Length > 2 && oldSites.TryGetValue(SiteId(country, source.Home, MilitaryBranch.Land), out var site))
                 {
                     var destination = _countries[country].Regions.Where(r => r.Id != source.Home &&
                         controlling.GetValueOrDefault(r.Id, country) == country && !contested.Contains(r.Id))
-                        .Where(r => funding < .55 ? oldSites.TryGetValue($"{country}/{r.Id}/Land", out var target) &&
+                        .Where(r => funding < .55 ? oldSites.TryGetValue(SiteId(country, r.Id, MilitaryBranch.Land), out var target) &&
                             target.Capacity - target.Permanent >= source.Personnel : site.Condition < .6 && !groups.Any(g => g.Home == r.Id))
                         .MaxBy(r => r.Population);
                     if (destination != null)
@@ -418,7 +449,7 @@ internal sealed class StationCalendar(Scenario scenario)
             {
                 var (region, branch) = room.Key;
                 if (occupied?.Contains((f.CountryId, region)) == true) continue;
-                var id = $"{f.CountryId}/{region}/{branch}";
+                var id = SiteId(f.CountryId, region, branch);
                 oldSites.Remove(id, out var old);
                 var staff = room.Where(g => g.Home == region && g.Movement == null).Sum(g => g.Personnel);
                 var visitors = room.Sum(g => g.Personnel) - staff;

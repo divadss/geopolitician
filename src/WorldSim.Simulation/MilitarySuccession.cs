@@ -102,13 +102,17 @@ internal static class MilitarySuccession
         if (stations != null)
             stations = stations with
             {
-                Sites = [.. stations.Sites.Select(s => !ids.Contains(s.Region) ? s : s with
+                // The physical site and its history survive. A guest keeps
+                // its own identity, only the host government changes.
+                Sites = [.. stations.Sites.Select(s => !ids.Contains(s.Region) ? s :
+                    s.Country != state.Parent ? s with { Host = state.Id } : s with
                 {
-                    Country = s.Country == state.Parent ? state.Id : s.Country, Host = state.Id,
-                    Permanent = s.Country == state.Parent ? departing.Where(g => g.Home == s.Region && g.Branch == s.Branch).Sum(g => g.Personnel) : s.Permanent
+                    Id = StationCalendar.SiteId(state.Id, s.Region, s.Branch),
+                    Country = state.Id,
+                    Host = state.Id
                 })],
-                Agreements = [.. stations.Agreements.Select(a => a.Host == state.Parent && ids.Contains(a.Region)
-                    ? a with { Ended = state.Since, Reason = "Change of sovereignty" } : a)]
+                Agreements = [.. stations.Agreements.Select(a => a.Host == state.Parent && ids.Contains(a.Region) && a.Ended == null
+                    ? a with { Ended = state.Since, Reason = "Change of sovereignty", FeeUsd = 0 } : a)]
             };
         return security with { Defense = security.Defense.Replace(force, Portion(false)).Add(Portion(true)), Stations = stations };
     }

@@ -153,8 +153,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         ImmutableArray<WorldEvent>.Builder events, ImmutableArray<Independence> transfers) =>
         _nuclear?.SecureStores(state, date, events, transfers) ?? state;
 
+    internal SecurityState RecountStations(SecurityState state, DateOnly date) => _stations?.Reconcile(state, date) ?? state;
+
     public SecurityState RestoreDefense(SecurityState saved, ImmutableArray<CountryState> countries, DateOnly date)
     {
+        if (_stations != null) saved = _stations.RestoreSites(saved, date);
         if (saved.DefensePacts is null && _pacts is not null)
         {
             // Decisions under the old rules could support the aggressor. Keep unrelated relief pledges.

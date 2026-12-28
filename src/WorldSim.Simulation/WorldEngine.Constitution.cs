@@ -321,8 +321,15 @@ public sealed partial class WorldEngine
         foreach (var decision in decisions)
             result = Separate(result, decision, processes[decision.Id].Mandates);
         var reviewed = ReviewStatehood(result);
-        if (_security == null || reviewed.Security is not { } current ||
-            decisions.Count == 0 && current.Administration == world.Security?.Administration) return reviewed;
+        if (_security == null || reviewed.Security is not { } current) return reviewed;
+        // All routes to independence (including regional movements) have
+        // now settled. Recount both rosters using the new territorial map.
+        if (reviewed.Countries.Length != world.Countries.Length)
+        {
+            current = For(reviewed)._security!.RecountStations(current, date);
+            reviewed = reviewed with { Security = current };
+        }
+        else if (current.Administration == world.Security?.Administration) return reviewed;
         var notices = reviewed.Events.ToBuilder();
         var guarded = _security.ReviewStorageControl(current, date, notices, reviewed.Constitution?.States ?? []);
         return ReferenceEquals(current, guarded) ? reviewed : reviewed with { Security = guarded, Events = notices.ToImmutable() };

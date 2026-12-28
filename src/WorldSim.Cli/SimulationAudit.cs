@@ -219,6 +219,8 @@ internal static class SimulationAudit
                 }
                 if (security.Stations is { } registry)
                 {
+                    Check(registry.Sites.DistinctBy(s => s.Id).Count() == registry.Sites.Length &&
+                        registry.Sites.All(s => s.Id == StationCalendar.SiteId(s.Country, s.Region, s.Branch)), "world", "station identity");
                     Check(registry.Sites.All(s => s.Capacity > 0 && s.Permanent >= 0 && s.Permanent <= s.Capacity && s.Temporary >= 0 &&
                         s.Condition is >= 0 and <= 1 && s.History[^1].Date <= world.Date), "world", "station capacity");
                     Check(Balanced(security.Defense.Sum(f => f.Burden?.HostFeesUsd ?? 0), 0) &&
