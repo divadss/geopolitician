@@ -83,10 +83,14 @@ internal sealed class PublicServiceModel
             var contracted = ContractReforms.Share(governments.GetValueOrDefault(_countryIds[index]), previous.Id);
             // Capacity responds to actual fee collections in the last closed month.
             if (contracted > 0) appropriation *= ServiceCoverage(contracted, previous.Accounts);
+            appropriation += BudgetProcess.LocalServices(governments.GetValueOrDefault(_countryIds[index]), _regions[index], previous);
             var operation = 1d;
+            var ledger = governments.GetValueOrDefault(_countryIds[index])?.PublicAccounts;
+            var first = ledger?.Archive is { Length: > 0 } years ? years[0].Law : ledger?.Law;
             if (_modeled && fiscalFunding != null)
             {
-                var opening = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, 1) * _referenceFunding[index];
+                var baseFunding = first == null ? _referenceFunding[index] : (first.ServiceShare + first.LocalServiceShare) / .20;
+                var opening = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, 1) * baseFunding;
                 var real = appropriation / Math.Max(1e-12, opening * previous.PriceIndex);
                 operation = OperatingCapacity(real);
             }
@@ -98,6 +102,32 @@ internal sealed class PublicServiceModel
                 transfer = (1 - contracted) * .08 * Math.Min(schoolShare, careShare) * (treasury.Effect("Education") - treasury.Effect("Healthcare"));
             var school = schoolShare > 0 ? 1 + transfer / schoolShare : 1;
             var clinic = careShare > 0 ? 1 - transfer / careShare : 1;
+            var teachers = 1d;
+            var clinicians = 1d;
+            if (ledger != null && first != null && contracted < 1)
+            {
+                var oldPlan = first.Original;
+                var current = ledger.Law.Current;
+                var previousCost = BudgetProcess.Civil(oldPlan);
+                var cost = BudgetProcess.Civil(current);
+                double Relative(BudgetChapter chapter)
+                {
+                    if (oldPlan.Amount(chapter) <= 0 || cost <= 0) return 1;
+                    var share = current.Amount(chapter) * previousCost / (oldPlan.Amount(chapter) * cost);
+                    return (1 + (1 - contracted) * Math.Clamp(share - 1, -.65, .6)) *
+                        (1 - .45 * ledger.Delay(chapter) * (1 - contracted));
+                }
+                school *= Relative(BudgetChapter.Education);
+                clinic *= Relative(BudgetChapter.Healthcare);
+                var used = schoolShare * school + careShare * clinic;
+                if (used > 1)
+                {
+                    school /= used;
+                    clinic /= used;
+                }
+                teachers -= .24 * ledger.WageDelay(BudgetChapter.Education);
+                clinicians -= .28 * ledger.WageDelay(BudgetChapter.Healthcare);
+            }
             schools[index] = previous.PublicServices?.Education;
             if (settings.Education is { } education && month.Month == (settings.AdmissionMonth ?? _definition.AdmissionMonth))
             {
@@ -108,7 +138,7 @@ internal sealed class PublicServiceModel
                 var schoolPopulation = IntakeScale(vital.GetValueOrDefault(settings.RegionId), month.Year,
                     present, _regions[index].Population);
                 var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation * (1 + .4 * onboarding), settings.RegionId,
-                    PublicCapacityKind.Education, investment, operation * school, player?.SchoolPlaces ?? 1), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
+                    PublicCapacityKind.Education, investment, operation * school, player?.SchoolPlaces ?? 1, teachers), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
                     * (1 - InfrastructureLedger.Services(previous)));
                 if (agePressure > 0 && schoolPopulation < 1)
                     places = AdjustCapacity(places, 1 - Math.Min(.5 * agePressure, .4 * (1 - schoolPopulation)));
@@ -138,7 +168,7 @@ internal sealed class PublicServiceModel
                 var extension = Math.Min(room / Math.Max(.001, careShare), insurance?.Capacity ?? 0);
                 var care = AdjustCapacity(Prepare(healthcare, appropriation * (clinic + extension) * (1 - .8 * critical), 0, present * (1 + chronic + .18 * onboarding + 1.15 * agePressure), settings.RegionId,
                     PublicCapacityKind.Healthcare, investment, operation * (clinic + extension),
-                    staffingFactor: (player?.MedicalStaff ?? 1) * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
+                    staffingFactor: (player?.MedicalStaff ?? 1) * clinicians * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 if (governments.GetValueOrDefault(_countryIds[index])?.EconomyReport?.Petroleum is { } petroleum)
                     care = AdjustCapacity(care, .4 + .6 * petroleum.Medicine);

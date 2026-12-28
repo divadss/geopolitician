@@ -85,9 +85,14 @@ public sealed partial class WorldIntegrationTests
         Assert.True(closed.ForeignFundUsd < prior.ForeignFundUsd);
         Assert.Equal(prior.ForeignFundUsd + budget.Cash, closed.ForeignFundUsd + closed.Cash, 9);
         Assert.Equal(budget.Balance, closed.Balance);
-        var other = WorldEngine.CloseCompactFund("FSM", new(2004, 1, 1), budget, prior, 1, 0);
+        var funded = budget with { Cash = budget.CompactGrants, PaymentArrears = 0 };
+        var other = WorldEngine.CloseCompactFund("FSM", new(2004, 1, 1), funded, prior, 1, 0);
         Assert.True(other.ForeignFundUsd > prior.ForeignFundUsd);
-        Assert.Equal(prior.ForeignFundUsd + budget.Cash, other.ForeignFundUsd + other.Cash, 9);
+        Assert.Equal(prior.ForeignFundUsd + funded.Cash, other.ForeignFundUsd + other.Cash, 9);
+        var overdue = funded with { PaymentArrears = funded.Cash };
+        var frozen = WorldEngine.CloseCompactFund("FSM", new(2004, 1, 1), overdue, prior, 1, 0);
+        Assert.Equal(prior.ForeignFundUsd, frozen.ForeignFundUsd);
+        Assert.Equal(overdue.Cash, frozen.Cash);
     }
 
     [Fact]

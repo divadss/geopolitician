@@ -361,7 +361,8 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 double exposed = 0;
                 foreach (var x in members)
                     if (x.Update.Line is { } front)
-                        exposed += (x.Member.DeployedPersonnel ?? 0) * front.Side(x.Member.Side).Desertion;
+                        exposed += (x.Member.DeployedPersonnel ?? 0) * Math.Min(1,
+                            front.Side(x.Member.Side).Desertion + .008 * (force.Service?.UnpaidShare ?? 0));
                 var deserting = (int)Math.Floor(exposed * .04 + RandomEventCalendar.Sample(scenario.EventSeed, date,
                     rule.RegionId, sample + "/desertion"));
                 if (deserting > 0 || limit + surrender > 0) committed = CommittedUnits(members, out contact, trapped);

@@ -64,6 +64,7 @@ public sealed record Scenario(
     [JsonIgnore]
     public bool ReferenceExperiment { get; init; }
 
+    public string? PublicFinanceCatalog { get; init; }
     public IReadOnlyList<string>? CapitalRegions { get; init; }
     public IReadOnlyDictionary<string, int>? OpeningDeckAircraft { get; init; }
     public IReadOnlyDictionary<string, Statutes>? OpeningLaws { get; init; }
@@ -151,7 +152,21 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccessState? Access = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondMaturities? Maturities = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NationalEffect? PlayerEffect = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CrisisExposure? Exposure = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CrisisExposure? Exposure = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PublicAccounts? PublicAccounts { get; init; }
+
+    public double SalesRate(double reference) =>
+        Institutions is { HasState: false } or { UsesMoney: false } ? 0 :
+        Math.Clamp((PublicAccounts?.Law.Taxes.Standard ?? reference) * (1 + .04 * this.Effect("Tax reform")), 0, 1);
+
+    public CountryState PayGrant(double amount)
+    {
+        var paid = (Budget ?? throw new InvalidOperationException("The state has no public funds.")).PayGrant(amount);
+        return this with { Budget = paid, BudgetBalance = paid.Balance };
+    }
+}
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null)

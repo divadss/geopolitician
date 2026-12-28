@@ -61,7 +61,8 @@ public sealed partial class WorldIntegrationTests
             Charter = order.Charter! with { Articles = new(AppropriationMonths: 1) }
         };
         var blocked = c with { Assembly = c.Assembly! with { Caretaker = true, ConfidenceLostOn = order.Reviewed } };
-        var on = new DateOnly(2104, 12, 1);
+        var on = new DateOnly(2104, c.PublicAccounts!.Law.Start.Month, 1);
+        Assert.Equal("Funded", LegislativeConsent.Track(blocked, g, on.AddMonths(-1), 0).Appropriations);
         var provisional = LegislativeConsent.Track(blocked, g, on, 0);
         Assert.Equal("Continuing resolution", provisional.Appropriations);
         var restored = JsonSerializer.Deserialize<LegislativeCrisis>(JsonSerializer.Serialize(provisional))!;

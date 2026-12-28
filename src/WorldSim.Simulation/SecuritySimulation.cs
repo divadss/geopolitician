@@ -410,6 +410,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             }
             utilization += (1 - utilization) * mobilization;
             var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
+            var treasury = governments[item.CountryId].PublicAccounts;
+            spending += treasury?.Law.Authorized(month, "Conflict") ?? 0;
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
             var country = _countries[item.CountryId];
             IReadOnlyList<RegionDefinition> accountable = accountingRegions is null ? country.Regions : accountingRegions[item.CountryId];
@@ -541,6 +543,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 }));
                 var active = Math.Clamp((item.ActiveDaysThisMonth - item.ActivityDiscount) / days, 0, 1);
                 var funding = (spending ?? 0) / Math.Max(.001, item.ApprovedMonthlyBudget ?? 0);
+                funding *= 1 - .55 * (treasury?.Delay(BudgetChapter.Defence) ?? 0);
                 var stores = CampaignEconomy.Stores(item, Math.Max(active, mobilization * .8), funding, government.Development?.InputCoverage ?? 1,
                     burden, zones.Select(o => o.Resistance).DefaultIfEmpty().Max(),
                     NationalPlanning.Weight(government.Progress?.Course, "Security"));

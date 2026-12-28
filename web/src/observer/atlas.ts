@@ -167,6 +167,14 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
         display.set(id,category + formatValue(r,key))
       }
     }
+    if (key === 'monthlyBalance' || key === 'fiscalBalance') {
+      return { values, display, label: indicators[key][0], bounds: [-.08, -.03, 0, .03],
+        legend: ['< −8 %', '−8 – −3 %', '−3 – 0 %', '0 – 3 %', '≥ 3 %'] }
+    }
+    if (key === 'overdueBills') {
+      return { values, display, label: indicators[key][0], bounds: [1e-10, .01, .05, .2],
+        legend: ['0 %', '< 1 %', '1 – 5 %', '5 – 20 %', '≥ 20 %'] }
+    }
     if (key === 'crisisPressure') {
       return { values, display, label: indicators[key][0], bounds: [10, 25, 45, 70],
         legend: ['< 10', '10–25', '25–45', '45–70', '70–100'] }

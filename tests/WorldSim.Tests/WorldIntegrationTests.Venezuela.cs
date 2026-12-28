@@ -74,7 +74,26 @@ public sealed partial class WorldIntegrationTests
             Currencies = [.. Scenario.Currencies.Select(c => c.Id == "ECS" ? c with { Peg = new("USD", 25_000) } : c)]
         };
         var engine = new WorldEngine(scenario);
-        var world = engine.Advance(engine.Create() with { Date = new(2000, 1, 31) }, true);
+        var opening = engine.Create();
+        var treasury = opening.Countries.Single(c => c.Id == "ECU");
+        // A peg does not suppress monetary financing when a deficit exists.
+        // The calibrated treasury can now run a surplus, so create a tax
+        // shortfall explicitly and verify that the unconstrained one does not print.
+        var normal = engine.Advance(opening with { Date = new(2000, 1, 31) }, true);
+        var solvent = normal.Countries.Single(c => c.Id == "ECU");
+        if (solvent.Budget!.Balance >= 0) Assert.Equal(0, solvent.EconomyReport!.Petroleum!.MoneyFinanceUsd);
+        var accounts = treasury.PublicAccounts!;
+        var law = accounts.Law;
+        var reduced = treasury with
+        {
+            IncomeTaxRate = 0,
+            PublicAccounts = accounts with { Law = law with { Taxes = law.Taxes with { Standard = 0, Reduced = 0 } } }
+        };
+        var world = engine.Advance(opening with
+        {
+            Date = new(2000, 1, 31),
+            Countries = opening.Countries.Replace(treasury, reduced)
+        }, true);
         var sucre = world.Currencies.Single(c => c.Id == "ECS");
         var dollar = world.Currencies.Single(c => c.Id == "USD");
         Assert.Equal(25_000 * dollar.UnitsPerDollar, sucre.UnitsPerDollar);

@@ -397,6 +397,8 @@ internal static class EnterpriseEconomy
             var totalTax = taxes.Sum();
             for (var i = 0; i < taxes.Length; i++) taxes[i] /= totalTax;
         }
+        if (country.PublicAccounts?.Taxes is { ByFifth.Length: 5 } distribution && country.IncomeTaxCollected > 0)
+            taxes = [.. distribution.ByFifth];
         var consumption = groupExpenses ?? Weights(skew * .58);
         var debts = Weights(skew * .62);
         var reserves = Weights(skew * 1.55);

@@ -232,7 +232,7 @@ internal static class MarketDynamics
         Collect(earnings, capital, energy, customs, government, out _);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs,
-        CountryState government, out double profitTransferTax, double? extractionLevy = null)
+        CountryState government, out double profitTransferTax, double? extractionLevy = null, double activity = 0, double cash = 0)
     {
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
@@ -240,7 +240,12 @@ internal static class MarketDynamics
         var links = government.EconomyReport?.Links;
         var avoidance = Math.Clamp(Informality(government) + .12 * (links?.Bonds.Evasion ?? 0)
             + .25 * (links?.Defence.BlackMarket ?? 0), 0, .8);
-        var corporate = earnings * (.023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        var schedule = government.PublicAccounts?.Law.Taxes;
+        if (schedule != null)
+            avoidance = Math.Clamp(avoidance + .2 * (.7 - PublicRevenue.Capacity(government, schedule)), .01, .85);
+        var corporate = earnings * (schedule?.TaxableProfit ?? 1) * (schedule?.Company ?? .023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        var deductions = corporate * (schedule?.Deductions ?? 0);
+        corporate -= deductions;
         corporate *= 1 + .08 * government.Effect("Tax reform");
         var domesticCorporate = corporate;
         if (government.Progress?.Finance is { } finance)
@@ -249,9 +254,11 @@ internal static class MarketDynamics
             var net = (finance.HostedUsd - finance.ShiftedUsd) / output;
             corporate *= Math.Clamp(1 + 4 * net, .75, 1.25);
         }
-        var property = capital * .000045;
+        var property = capital * (schedule?.Property ?? .000045);
+        var production = Math.Max(0, activity) * (schedule?.ProductionRate ?? 0);
+        var fees = Math.Max(0, activity) * (schedule?.Fees ?? 0);
         var resource = extractionLevy ?? energy * .018;
-        var dividends = earnings * publicRatio * .04;
+        var dividends = earnings * publicRatio * (schedule?.DividendRate ?? .04);
         if (extractionLevy.HasValue && ExporterProfile.For(government.Id) is { PublicTake: > .1 })
         {
             // State producers distribute part of the assessed share as dividends.
@@ -262,16 +269,22 @@ internal static class MarketDynamics
         var levy = 1 + .2 * (links?.Defence.Conversion ?? 0);
         corporate *= levy;
         domesticCorporate *= levy;
-        var assessed = corporate + property + resource + dividends;
+        var assessed = corporate + property + resource + dividends + fees + production;
         var administration = government.Society?.Administration ?? 55;
         var corruption = government.Politics?.Power.Corruption ?? 35;
         var collected = customs * Math.Clamp(.72 + .003 * administration - .003 * corruption, .35, 1);
         var collectible = assessed * (1 - avoidance) + collected;
-        var paid = collectible > 0 ? Math.Min(1, earnings / collectible) : 0;
+        // Customs and recurrent property bills remain payable in a loss
+        // month. Limit recourse to the enterprise's own liquid reserves.
+        var liquidity = Math.Min(Math.Max(0, .35 * cash), collected + property + fees + production);
+        var paid = collectible > 0 ? Math.Min(1, (earnings + liquidity) / collectible) : 0;
         var fraction = paid * (1 - avoidance);
         profitTransferTax = (corporate - domesticCorporate) * fraction;
         return new(corporate * fraction, property * fraction, resource * fraction, collected * paid,
-            dividends * fraction, Math.Max(0, assessed + customs - collectible * paid));
+            dividends * fraction, Math.Max(0, assessed + customs - collectible * paid))
+        {
+            Fees = fees * fraction, Deductions = deductions, Production = production * fraction
+        };
     }
 
     public static double? Growth(double value, double basis) => basis > 0 ? value / basis - 1 : null;

@@ -333,6 +333,7 @@ export interface MonthlyAccounts {
     gdp: number
     householdConsumption: number
     governmentConsumption: number
+    localServices?: number
     fixedInvestment: number
     publicInvestment: number
     inventoryChange: number
@@ -391,7 +392,54 @@ export interface BankingEvidence {
   source: string
 }
 
+export interface Ministry { wages: number; operations: number; capital: number; other: number }
+export interface PublicReceipts {
+  income: number; social: number; health: number; standard: number; reduced: number; excise: number
+  company: number; property: number; customs: number; extraction: number; dividends: number; fees: number
+  grants: number; recovered: number; production: number
+}
+export interface Appropriation { chapters: Ministry[]; revenue: PublicReceipts }
+export interface BudgetVote {
+  date: string; procedure: string; inFavor: number; required: number; seats: number; passed: boolean
+  upperVotes?: number | null; upperSeats?: number | null; assent?: string | null
+  amendments: { sponsor: string; from: number; to: number; amount: number; adopted: boolean }[]
+}
+export interface FiscalMandate {
+  start: string; decided: string; status: string; priority: string; original: Appropriation
+  revised?: Appropriation | null; reason?: string | null; revisedOn?: string | null; provisionalMonths: number
+  taxes: {
+    allowance: number; progression: number; social: number; health: number; standard: number; reduced: number
+    concessionShare: number; exemptShare: number; excise: number; company: number; property: number
+    fees: number; deductions: number; enforcement: number; pensionIndex: number; limitationMonths: number
+    importLevy: number; upperSurcharge: number; resourceRate?: number | null
+    personalScale?: {
+      pay: number; credit: number; exemption: number; referenceRate: number; additionalRate: number
+      bands: { floor: number; rate: number }[]
+    } | null
+  }
+  pensionFactor: number; deficitLimit?: number | null; suspended: boolean; debtLimit?: number | null
+  vote?: BudgetVote | null; supplement?: BudgetVote | null; rejections?: BudgetVote[] | null
+}
+export interface FiscalPeriod {
+  first: string; last: string; months: number; charges: Appropriation; openingCash: number; cash: number
+  openingDebt: number; debt: number; borrowing: number; redemption: number; assetPurchases: number
+  revaluation: number; relief: number; nominalOutput: number; openingOverdue?: number[] | null; overdue?: number[] | null
+  localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number
+}
+export interface PublicAccounts {
+  law: FiscalMandate; toDate?: FiscalPeriod | null; months: FiscalPeriod[]; trailing?: FiscalPeriod | null
+  archive: { law: FiscalMandate; accounts: FiscalPeriod; promiseGap: number; balances?: { first: string; balance: number }[] | null }[]
+  taxes?: {
+    month: string; incomeRate: number; standardRate: number; assessed: number; collected: number; relief: number
+    recovered: number; writtenOff: number; outstanding: number; households: number; firms: number; byFifth: number[]
+  } | null
+  talks?: { opened: string; phase: string; lead: string; partners: string[]; dispute: string; rounds: number } | null
+  promiseGap: number; monthsLate: number
+}
+
 export interface BudgetAccounts {
+  externalGrantsPaid?: number
+  developmentAid?: number
   stabilizationFund?: number
   foreignFundUsd?: number
   foreignFundPurchase?: number
@@ -626,6 +674,10 @@ export interface HousingMarket {
 }
 
 export interface TaxReceipts {
+  fees?: number
+  production?: number
+  recovered?: number
+  deductions?: number
   corporation: number
   property: number
   resources: number
@@ -1223,6 +1275,8 @@ export interface Country extends Territory {
   debt: number
   regions: Region[]
   budget: BudgetAccounts | null
+  hasAppropriation?: boolean
+  publicAccounts?: PublicAccounts
   banking: BankingState | null
   authorityFacility: AuthorityFacility | null
   bankingEvidence: BankingEvidence[] | null

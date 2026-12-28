@@ -6,7 +6,11 @@ namespace WorldSim.Core;
 public sealed record ServiceMonth(int Regulars, int Mobilized, int Recruits, int Graduates, int Departures,
     double Professionalism, double Experience, double Morale, double Weariness, double RecoveryBurden,
     string ReserveStatus, double Output, double SpendingShare, int ActiveDays, long Deaths, long Displaced,
-    double ExtraCost, double PriceIndex, int Training = 0);
+    double ExtraCost, double PriceIndex, int Training = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double UnpaidShare { get; init; }
+}
 
 public sealed record ConflictPolitics(string Cause, double Pressure, int Months, string GoalA, string GoalB,
     ImmutableArray<ForeignResponse> Responses, ImmutableArray<ConflictMilestone> Timeline, double RegionalStrain = 0)

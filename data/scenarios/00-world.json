@@ -49,6 +49,7 @@
   },
   "workServicesCatalog": "work-services-2000.json",
   "openingCalibrationCatalog": "opening-calibration-2000.json",
+  "publicFinanceCatalog": "public-finance-2000.json",
   "openingRelationsCatalog": "opening-relations-2000.json",
   "migration": {
     "regions": [

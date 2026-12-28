@@ -105,6 +105,42 @@ public sealed partial class WorldEngine
                 ForeignFundUsd = b.ForeignFundUsd * share
             };
         }
+        PublicAccounts? Accounts(bool child)
+        {
+            if (parent.PublicAccounts is not { } ledger) return null;
+            var fraction = child ? share : 1 - share;
+            var law = ledger.Law;
+            var adapted = law with
+            {
+                ReferenceOutput = law.ReferenceOutput * fraction, DebtLimit = law.DebtLimit * fraction,
+                Original = law.Original.Scale(fraction), Revised = law.Revised?.Scale(fraction),
+                MonthlyRelease = law.MonthlyRelease * fraction, MonthlyDiversion = law.MonthlyDiversion * fraction
+            };
+            var claims = ledger.Taxes;
+            if (claims != null)
+            {
+                claims = claims with
+                {
+                    Outstanding = claims.Outstanding * fraction,
+                    Claims = [.. claims.Claims.Select(x => x.Scale(fraction))]
+                };
+                if (child) claims = claims with
+                {
+                    Collected = 0, Recovered = 0, Assessed = 0, Relief = 0, WrittenOff = 0
+                };
+            }
+            ImmutableArray<Ministry>? debts = ledger.Invoices is { } invoices
+                ? [.. invoices.Select(m => m.Scale(fraction))] : null;
+            if (!child)
+                return ledger with { Law = adapted, Invoices = debts, Taxes = claims };
+            var temporary = adapted with
+            {
+                Status = "Provisional", Decided = state.Since, Vote = null, ProvisionalMonths = 1, Supplement = null,
+                Rejections = null, Reason = null, Revised = null, RevisedOn = null, EmergencyUntil = null,
+                MonthlyRelease = 0, MonthlyDiversion = 0
+            };
+            return new(temporary, null, [], [], claims, Invoices: debts);
+        }
         BankingState? Bank(double f) => parent.Banking is not { } bank ? null : bank with
         {
             Balance = bank.Balance.Share(f),
@@ -128,6 +164,7 @@ public sealed partial class WorldEngine
             Debt = parent.Debt - debt,
             ForeignPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
             Budget = Budget(false),
+            PublicAccounts = Accounts(false),
             Institutions = parent.Institutions?.Government is { Districts.Length: > 0 } government
                 ? parent.Institutions with
                 {
@@ -197,7 +234,10 @@ public sealed partial class WorldEngine
                 Transition = null,
                 LastChangeId = null
             },
-            InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share));
+            InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share))
+        {
+            PublicAccounts = Accounts(true)
+        };
         var technology = world.Technology;
         if (technology != null)
         {

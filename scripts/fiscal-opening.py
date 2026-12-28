@@ -1,0 +1,487 @@
+"""Rebuild the World 2000 opening public accounts. See docs/calibration/public-finance.md.
+
+--extract DIR reads the external source editions. A normal invocation needs only
+the small, observed cross-section committed to data/research. No future series
+or actual year-end balance is supplied to the simulation.
+"""
+import argparse
+import csv
+import io
+import json
+import math
+import re
+import unicodedata
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OBS = ROOT / "data/research/fiscal-opening.tsv"
+CAT = ROOT / "data/catalogs/public-finance-2000.json"
+SCENARIO = json.loads((ROOT / "data/scenarios/00-world.json").read_text())
+NATIONS = {c['id']: c for c in SCENARIO["countries"]}
+CURRENCIES = json.loads((ROOT / "data/catalogs/world-2000-profile.json").read_text())["currencies"]
+IDS = sorted(CURRENCIES)
+# Geography of the opening scenario and aliases in the historical editions.
+ALIASES = {"PSE": "PSX", "WBG": "PSX", "XKX": "KOS"}
+NAMES = dict(BHS='Bahamas, The', GMB='Gambia, The', CIV="Cote d'Ivoire", COG='Congo, Republic of the',
+             COD='Congo, Democratic Republic of the', CZE='Czech Republic', FSM='Micronesia, Federated States of',
+             MKD='Macedonia, The Former Yugoslav Republic of', PRK='Korea, North', KOR='Korea, South',
+             SWZ='Swaziland', USA='United States', VAT='Holy See (Vatican City)', SRB='Yugoslavia',
+             MMR='Burma', CPV='Cape Verde', TUR='Turkey', LAO='Laos', TLS='East Timor', CHN='China')
+WDI = {'GC.XPN.TOTL.GD.ZS': 'expense', 'GC.NFN.TOTL.GD.ZS': 'netCapital',
+       'GC.NLD.TOTL.GD.ZS': 'netLending', 'GC.REV.XGRT.GD.ZS': 'own',
+       'GC.REV.SOCL.ZS': 'contribPct', 'GC.TAX.GSRV.RV.ZS': 'goodsPct',
+       'GC.TAX.YPKG.RV.ZS': 'directPct', 'GC.XPN.INTP.ZS': 'interestPct',
+       'GC.XPN.TRFT.ZS': 'transfersPct', 'GC.XPN.COMP.ZS': 'payPct',
+       'NE.CON.GOVT.ZS': 'consumption', 'SE.XPD.TOTL.GD.ZS': 'schools',
+       'SH.XPD.GHED.GD.ZS': 'health', 'NY.GDP.MKTP.CD': 'gdpUsd',
+       'NE.IMP.GNFS.ZS': 'importsPct', 'DC.ODA.TOTL.GN.ZS': 'donationsPct',
+       'DT.ODA.ODAT.GN.ZS': 'receivedPct', 'ST.INT.RCPT.CD': 'tourism',
+       'FP.CPI.TOTL.ZG': 'inflation', 'FM.LBL.BMNY.GD.ZS': 'moneyPct'}
+WORLD = {'G1': 'receipts', 'G11': 'taxes', 'G1111': 'personal', 'G1112': 'company',
+         'G113': 'property', 'G114': 'indirect', 'G1142': 'excise', 'G115': 'trade',
+         'G121': 'insurance', 'G13': 'grants', 'G14': 'other', 'NONTAXRES': 'rents'}
+COFOG = {'GF01_T': 'administration', 'GF03_T': 'safety', 'GF04_T': 'economy',
+         'GF07_T': 'medical', 'GF09_T': 'education', 'GF10_T': 'social'}
+
+
+def factbook(folder):
+    def plain(text):
+        return unicodedata.normalize("NFD", text.lower()).encode("ascii", "ignore").decode()
+    names = {plain(NAMES.get(k, NATIONS[k]['name'])): k for k in IDS}
+    starts, observations = {}, {}
+    for year, pattern in [(2000, r'^@(.+?):Economy\s*$'), (2001, r'^(.+?)    Economy\s*$'),
+                          (2002, r'^Economy (.{1,55})$')]:
+        pages = re.split(pattern, (folder / f'cia{year}.txt').read_text(encoding="utf-8"), flags=re.M)
+        for i in range(1, len(pages), 2):
+            key = names.get(plain(pages[i]))
+            if not key:
+                continue
+            t = pages[i+1]
+            fy = re.search(r'^Fiscal year:\s*(.+)$', t, re.M)
+            if fy and year <= 2001:
+                for month, name in [(1, 'calendar'), (3, 'March'), (4, 'April'), (7, 'July'), (10, 'October')]:
+                    if name in fy[1].split(' - ')[0]:
+                        starts[key] = month
+            b = re.search(r'^Budget:\s*(.+?)(?=\n\n(?!expenditures))', t, re.M | re.S)
+            if not b:
+                continue
+            amount = r'\$\s*([0-9.,]+)\s*(million|billion|trillion)'
+            p = re.search(r'revenues:\s*'+amount+r'.*?expenditures:\s*'+amount, ' '.join(b[1].split()))
+            dates = re.findall(r'19\d\d|20\d\d|FY\s*\d\d/\d\d', b[1])
+            if not p or not dates:
+                continue
+            asof = dates[-1]
+            entry = int(asof) if asof[:2] != 'FY' else 1900 + int(asof[-2:]) + (100 if int(asof[-2:]) < 30 else 0)
+            if not 1995 <= entry <= 2000:
+                continue
+            def usd(n):
+                return float(p[n].replace(',', '')) * {'million': 1, 'billion': 1000, 'trillion': 1e6}[p[n+1]]
+            if key not in observations or entry >= observations[key][0]:
+                observations[key] = entry, year, usd(1), usd(3)
+    return starts, observations
+
+
+def revenue_statistics(folder):
+    # OECD Global Revenue Statistics. Commodity and trade duties are
+    # subcategories of 5000 and must not be added to the total.
+    statistics = defaultdict(dict)
+    with (folder/'oecdrev.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if r['TIME_PERIOD']=='2000' and r['OBS_VALUE'] and r['MEASURE']=='TAX_REV':
+                statistics[r['REF_AREA'],r['SECTOR']][r["STANDARD_REVENUE"]] = float(r["OBS_VALUE"])
+    return statistics
+
+
+def tax_composition(series, key, source):
+    sector = 'S1311' if source in ('budget','central') else 'S13'
+    fields = ['_T', 'T_1100','T_1200','T_2000','T_3000','T_4000','T_5000','T_5121','T_5123']
+    data = series[key,sector]
+    if any(k not in data for k in fields[:7]):
+        return '-'
+    return sector+','+','.join(str(round(max(0,data[k]),6)) if k in data else '-' for k in fields)
+
+
+def personal_tax(folder):
+    # Taxing Wages, central schedule for a single employee without children.
+    # All monetary amounts below are annual in the original payroll currency.
+    data = defaultdict(dict)
+    with (folder/'oecd.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if r['TIME_PERIOD'] == '2000' and r['OBS_VALUE'] and r['HOUSEHOLD_TYPE']=='S_C0':
+                data[r['REF_AREA']][r['TRANSACTION']+r['LEVEL']] = float(r['OBS_VALUE'])
+    # Statutory conversion rates for back-cast euro observations.
+    units = dict(GRC=340.75, EST=15.6466, LTU=3.4528, LVA=.702804, SVN=239.64, SVK=30.126)
+    wage = {}
+    with (folder/'annualwage.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if r['TIME_PERIOD']=='2000' and r['PRICE_BASE']=='V':
+                code = r['REF_AREA']
+                wage[code] = float(r['OBS_VALUE']) * (1e6 if r['UNIT_MEASURE']=='TRY' else units.get(code,1))
+    # Restore the first Polish bracket from the published 2000 tax scale.
+    data['POL'].update(MR_RL1=19, MR_RL2=30, MR_RL3=40, THL1=32736, THL2=65472, TC_Z=436.2)
+    result = {}
+    for key, row in data.items():
+        levels = sorted(int(k[5:]) for k in row if k.startswith('MR_RL'))
+        if key not in wage or not levels or len(levels)!=levels[-1]:
+            continue
+        factor = units.get(key, 1)
+        exempt = row.get('PA_Z',0) * factor
+        if key == 'JPN':
+            exempt *= 1e3
+        if key == 'TUR':
+            exempt *= 1e6
+        # THL1 is the upper boundary of L1, etc.
+        points = [wage[key], exempt, row.get('TC_Z',0) * factor]
+        for i in levels:
+            points.extend([row.get(f'THL{i-1}',0)*factor, row[f'MR_RL{i}']/100])
+        result[key] = ','.join(str(round(x,6)) for x in points)
+    return result
+
+
+def extract(folder):
+    scales = personal_tax(folder)
+    statistics = revenue_statistics(folder)
+    observations = defaultdict(lambda: defaultdict(dict))
+    def record(code, year, series, value):
+        key = ALIASES.get(code, code)
+        if key in IDS and year and 1995 <= int(year) <= 2000 and value:
+            observations[key][int(year)][series] = round(float(value), 6)
+    with zipfile.ZipFile(folder / 'wdi.zip') as archive, \
+            io.TextIOWrapper(archive.open("WDICSV.csv"), encoding="utf-8-sig") as file:
+        for r in csv.DictReader(file):
+            if k := WDI.get(r["Indicator Code"]):
+                for y in range(1995, 2001):
+                    record(r["Country Code"], y, k, r[str(y)])
+    with (folder/'oecdaw.csv').open(encoding='utf-8-sig') as file:
+        for r in csv.DictReader(file):
+            if r['SECTOR']=='S13M' and r['MEASURE']=='PIT' and r['INCOME_PRINCIPAL']=='AW100':
+                record(r['REF_AREA'], 2000, 'localTax', r["OBS_VALUE"])
+    for name in ['worldlong', 'world', 'weo', 'functions', 'ssucall', 'monitor']:
+        with (folder / (name+'.csv')).open(encoding="utf-8-sig") as file:
+            for r in csv.DictReader(file):
+                k = None
+                if name.startswith('world') and r['TYPE_OF_TRANSFORMATION'] == 'POGDP_PT':
+                    k = WORLD.get(r['GFS_STO'])
+                if name == 'weo':
+                    k = {'GGR_NGDP': 'generalIn', 'GGX_NGDP': 'generalOut'}.get(r["INDICATOR"])
+                if name == 'monitor':
+                    k = {'GNLB_S13_POGDP_PT': 'overall', 'GPB_S13_POGDP_PT': 'primary'}.get(r["INDICATOR"])
+                if name == 'functions' and r['SECTOR'] == 'S13':
+                    k = COFOG.get(r['INDICATOR'])
+                if name == 'ssucall' and r['SECTOR'] == 'S13':
+                    k = 'ssucOut'
+                if name == 'ssucall' and r['SECTOR'] == 'S1311B':
+                    k = 'centralOut'
+                if k:
+                    record(r['COUNTRY'], r["TIME_PERIOD"], k, r["OBS_VALUE"])
+    with (folder / 'cit.csv').open(encoding="utf-8-sig") as file:
+        for r in csv.DictReader(file):
+            for year in range(1995, 2001):
+                if r[str(year)] != 'NA':
+                    record(r['iso_3'], year, 'statutory', r[str(year)])
+    # IMF, The Modern VAT, Table 1.3. Format of the transcription is
+    # jurisdiction: [introduction year, standard rate, other rates].
+    names = {c['name']: k for k,c in NATIONS.items() if k in IDS}
+    names.update({'Macedonia, FYR':'MKD', 'Taiwan Province of China':'TWN', 'Kyrgyz Republic':'KGZ',
+                  'Russia Federation':'RUS','Congo Republic':'COG','Côte d’Ivoire':'CIV',
+                  'Czech Republic':'CZE','Korea':'KOR','China':'CHN','Slovak Republic':'SVK'})
+    for title, (introduced, standard, other) in json.loads((folder/'vat.json').read_text()).items():
+        if title not in names or int(introduced) > 2000:
+            continue
+        key = names[title]
+        reduced = [float(v) for v in re.findall(r'\d+(?:\.\d+)?', other) if 0 < float(v) < float(standard)]
+        record(key, 2000, 'vat', standard)
+        record(key, 2000, 'lower', str(max(reduced,default=0)))
+    # OECD Consumption Tax Trends 2001, Table 3.5. Select one representative
+    # concession where several tax bands apply.
+    for entry in ("AUS:10:0 AUT:20:10 BEL:21:6 CAN:7:0 CZE:22:5 DNK:25:0 FIN:22:17 FRA:20.6:5.5 "
+                  "DEU:16:7 GRC:18:8 HUN:25:12 ISL:24.5:14 IRL:21:12.5 ITA:20:10 JPN:5:0 KOR:10:0 "
+                  "LUX:15:6 MEX:15:10 NLD:17.5:6 NZL:12.5:0 NOR:23:0 POL:22:7 PRT:17:5 ESP:16:7 "
+                  "SWE:25:12 CHE:7.5:2.3 TUR:17:8 GBR:17.5:5").split():
+        key, standard, lower = entry.split(':')
+        record(key, 2000, 'vat', standard)
+        record(key, 2000, 'lower', lower)
+    # Total hydrocarbon revenue (includes taxes on producers, distributions
+    # and royalties). IMF WP/01/185 table 1, with jurisdiction-specific
+    # reported totals on the same perimeter where available.
+    energy = dict(AGO=90, GNQ=88, OMN=85, NGA=82, SAU=79, QAT=78, DZA=77,
+                  COG=77, YEM=76, KWT=100*48.3/(71.0-19.9), LBY=67, GAB=100*814.7/1207.6,
+                  IRN=67, BHR=64, ARE=100*59978/89691, VEN=58, AZE=100*7.5/21.2,
+                  ECU=36, MEX=31, CMR=30, RUS=30, NOR=29, SYR=28, TTO=26,
+                  KAZ=100*3.3/21.85, BRN=100*(5084-858)/5084)
+    # Botswana central receipts from minerals, FY 2000/01.
+    record('BWA', 2000, 'orePct', 100*8367.8/14050.5)
+    for code, pct in energy.items():
+        record(code, 2000, 'energyPct', pct)
+    for code in ('ARE', 'BHR', 'BRN', 'KWT', 'OMN', 'QAT', 'SAU'):
+        record(code, 2000, 'wageRate', '0')
+    # Total insurance in the state budget excludes separately administered
+    # insurance funds. Annex 1 consolidates ministerial and general receipts.
+    for field, amount in dict(budgetInsurance=100*221599.881/592156, budgetOther=100*23056.119/592156).items():
+        record('CZE', 2000, field, str(amount))
+    for history in observations.values():
+        for period in history.values():
+            if 'tourism' in period and period.get('gdpUsd'):
+                period['visitorsPct'] = round(100 * period['tourism'] / period['gdpUsd'], 6)
+    starts, books = factbook(folder)
+    fields = ['id', 'start', 'base', 'year', 'revenue', 'spending', 'edition', 'usdMillionsIn', 'usdMillionsOut', 'scale', 'taxStats']
+    series = ['own','consumption','schools','health','contribPct','goodsPct','directPct',
+              'interestPct','transfersPct','payPct','netCapital',*WORLD.values(),*COFOG.values(),
+              'importsPct', 'donationsPct', 'receivedPct', 'statutory', 'vat', 'lower', 'visitorsPct', 'inflation', 'netInterestPct', 'moneyPct', 'localRoom', 'energyPct', 'wageRate', 'budgetInsurance', 'budgetOther', 'orePct', 'localTax']
+    rows = []
+    for key in IDS:
+        history = observations[key]
+        for yearly in history.values():
+            # Fiscal Monitor reports net interest implicitly. Apply this
+            # second choice only where gross interest is not reported.
+            if {'primary', 'overall', 'generalOut'} <= yearly.keys() and yearly['generalOut'] > 0:
+                net = yearly['primary'] - yearly['overall']
+                if net > 0:
+                    yearly['netInterestPct'] = round(100 * net / yearly['generalOut'], 6)
+        row = dict(id=key, start=starts.get(key, 1), scale=scales.get(key, '-'))
+        if key in books:
+            year, edition, revenue, spend = books[key]
+            row.update(edition=edition, usdMillionsIn=revenue, usdMillionsOut=spend)
+        for field in series:
+            for y in sorted(history, reverse=True):
+                if field in history[y]:
+                    row[field] = f'{history[y][field]}@{y}'
+                    break
+        # Avoid mixing different perimeters or vintages in a single balance.
+        if key in DIRECT:
+            source, year, revenue, spend = DIRECT[key]
+        else:
+            for y in sorted(history, reverse=True):
+                a = history[y]
+                if all(k in a for k in ('expense','netCapital','netLending')):
+                    spend = a['expense'] + a['netCapital']
+                    revenue = spend + a['netLending']
+                    if valid(revenue, spend):
+                        source, year = 'central', y
+                        break
+                if all(k in a for k in ('generalIn', 'generalOut')):
+                    revenue, spend = a['generalIn'], a['generalOut']
+                    if valid(revenue, spend):
+                        source, year = 'general', y
+                        break
+            else:
+                year, edition, rev, exp = books[key]
+                base = history[year].get('gdpUsd') or history[2000].get('gdpUsd')
+                if not base:
+                    raise ValueError(f'No GDP denominator for {key}')
+                source, revenue, spend = 'factbook', rev*1e8/base, exp*1e8/base
+        row['taxStats'] = tax_composition(statistics, key, source)
+        row.update(base=source, year=year, revenue=round(revenue,10), spending=round(spend,10))
+        if not valid(revenue, spend):
+            raise ValueError((key, row))
+        # Consolidated local services can exceed the central appropriation.
+        # Apply the smaller of the two same-year gaps so they are fully
+        # financed from own revenue. Do not add central grants a second time.
+        if source in ('budget', 'central'):
+            combined = history[year]
+            if {'generalIn', 'generalOut'} <= combined.keys():
+                room = min(combined['generalIn']-revenue, combined['generalOut']-spend)
+            elif {'receipts', 'ssucOut'} <= combined.keys():
+                room = min(combined['receipts']-revenue, combined['ssucOut']-spend)
+            else:
+                room = None
+            if room is not None:
+                row['localRoom'] = f'{round(max(0, room), 6)}@{year}'
+        rows.append(row)
+    with OBS.open('w', encoding='utf-8', newline='') as out:
+        writer = csv.DictWriter(out, fields+series, delimiter='\t', lineterminator='\n')
+        writer.writeheader()
+        writer.writerows({k:r.get(k, '-') for k in fields+series} for r in rows)
+
+
+def valid(a, b):
+    return 0 < a < 100 and 0 < b < 100 and abs(a-b) < 70
+
+
+# Single-year estimates for non-comparable jurisdictions are explained individually
+# in the evidence log. Values are percentages of opening GDP, not standing rules.
+def local(code, amount, outlays):
+    gdp = 12 * sum(r["monthlyOutputMillions"] for r in NATIONS[code]['regions'])
+    return 'budget', 2000, 100*amount/gdp, 100*outlays/gdp
+
+
+DIRECT = {
+    'CZE': local('CZE',592156,627336), 'SVK': local('SVK',183808.761,201808.761),
+    'POL': local('POL',140909.815,156309.815), 'USA': local('USA',2025060,1788441),
+    'PSX': ('authority',1999,20.8,26.2),
+    'TLS': ('transitional',1999,100*107/366.92,100*107/366.92),
+    'PRK': ('plan',2000,57.1,57.1),
+    'STP': ('programme',2000,46.5,68.1),
+    'AGO': ('central',2000,50.2,58.6),
+    'KWT': ('central',2000,71.0-19.9,40.8),
+    'NIU': ('aid',1999,100*9.146804/16.73,100*9.146804/16.73),
+    'COK': ('factbook',2000,100*25/99.98,100*23/99.98),
+    'TUV': ('factbook',1998,100*6.2/14.88,100*6.1/14.88),
+    'AFG': ('fragmented',1999,100*100/3521.42,100*100/3521.42),
+    'SOM': ('fragmented',2000,2.1,2.1*135602/127011),
+    'SAH': ('relief',1999,100*3.217004/25,100*3.217004/25),
+    'IRQ': ('consumption',2000,14.69+5,14.69+7),
+    'VAT': ('perimeter',1997,35*209.6/198.5,35),
+    'NRU': ('perimeter',1998,16.67*2,16.67*2*61.84/55.98),
+}
+
+
+
+def clamp(value, lo, hi):
+    return min(hi, max(lo, value))
+
+
+def profile(row):
+    # Input values are in percentage points. Keep the two sides of the measured
+    # balance intact while estimating a recurring mix on the same perimeter.
+    def value(key, fallback):
+        return fallback if row[key] == '-' else float(row[key].split('@')[0])
+
+    income, spending = float(row['revenue']), float(row['spending'])
+    own = max(1, value("receipts", income))
+    c = NATIONS[row['id']]
+    wages = sum(r['population'] for r in c['regions'])
+    per_capita = sum(r['monthlyOutputMillions'] for r in c['regions'])*12e6/wages
+    fx = next(x['unitsPerDollar'] for x in SCENARIO['currencies'] if x['id']==c['currencyId'])
+    level = clamp(math.log10(1+per_capita/fx/500)/2, 0, 1)
+    # Use central composition where both the numerator and denominator are
+    # available. Split income taxes by the domestic relative PIT/CIT weights.
+    contributions = value('contribPct', 100 * value('insurance', own*.22*level)/own)
+    prop = clamp(value("property", .008 * own)/own, 0, .13)
+    households = max(0,value("personal", own*(.10+.12*level)))
+    corporate = max(0,value("company", own*.085))
+    share = households/max(.001, households+corporate)
+    direct = value("directPct", (households+corporate)/own*100)
+    indirect = value("goodsPct", 100*value("indirect", own*(.39-.16*level))/own)
+    excise = clamp(value("excise", .18 * indirect * own/100)/max(.001,value("indirect", indirect*own/100)), 0, .8)
+    trade = clamp(value('trade', own*(.058-.05*level))/own, 0, .5)
+    non_tax = clamp(value("other", own*.11)/own, .005, .95)
+    aid = value('receivedPct', 0)
+    grants = clamp(value('grants', min(own*.55,.27*aid))/own, 0,.85)
+    # Large official transfers and oil receipts must not turn into
+    # income tax on wages when individual tax detail is unavailable.
+    if row['personal']=='-' and non_tax > .35:
+        share = min(share, .08)
+    if row['base'] == 'relief':
+        grants = .85
+    if row['base'] == 'transitional':
+        grants = .75
+    if row['base'] == 'aid':
+        grants = .60
+    if row['base'] == 'plan':
+        non_tax, direct, contributions, prop, trade, indirect = .60, 12, 0, 0, .03, 25
+    resource = clamp(value('energyPct', 0)/100, 0, 1-grants)
+    mineral = clamp(value('orePct',0)/100,0,1-grants-resource)
+    if row['taxStats'] != '-' and resource == 0:
+        fields = row['taxStats'].split(',')
+        total, pit, cit, ss, labour, realty, sales, specific, duty = [
+            float(f) if f!='-' else None for f in fields[1:]]
+        duty = min(sales, duty or 0)
+        if specific is not None and sales > duty:
+            excise = clamp(specific/(sales-duty),0,.8)
+        if total > 0 and total <= income * 1.25:
+            # Social funds are not invariably part of the central
+            # government perimeter. Prefer the actual contribution line.
+            payroll = ss+labour
+            if fields[0]=='S1311' and row['contribPct']!='-':
+                payroll = min(income*contributions/100, max(0,income-total+ss))
+            if fields[0]=='S13' or row['base']=='budget':
+                non_tax = clamp(1-(total-ss-labour+payroll)/income-grants, .005,.95)
+            prop, trade = realty/income, duty/income
+            direct = 100*(pit+cit)/income
+            share = pit/max(.001,pit+cit)
+            contributions = 100*payroll/income
+            indirect = 100*(sales-duty)/income
+    if mineral:
+        # The mineral accounts include producer tax and dividends.
+        # Apply the ordinary tax mix only to non-mineral receipts.
+        non_tax = max(.01, non_tax - mineral)
+    wages = value('wageRate', None)
+    if wages == 0:
+        share = 0
+        if row['insurance'] == row['contribPct'] == '-':
+            contributions = 0
+        if row['company'] == row['directPct'] == '-':
+            direct = 0
+        if row['indirect'] == row['goodsPct'] == '-':
+            indirect = 0
+        if row['property'] == '-':
+            prop = 0
+    # Count the state's producer share once. Remove reported non-tax
+    # resource rents, then the part of corporation taxes paid by producers.
+    rents = clamp(value("rents",resource*own)/own, 0, min(non_tax,resource))
+    company = max(0, direct*(1-share)/100 - (resource-rents)) if row['company'] != '-' else direct*(1-share)/100
+    weights = [max(0,direct*share/100), max(0,contributions/100), max(0,indirect/100),
+               max(0,company), prop, trade, non_tax-rents, grants]
+    # Where the central budget groups insurance separately from other
+    # tax receipts, keep its stated shares intact.
+    if row.get('budgetInsurance','-') != '-':
+        insurance, other = value('budgetInsurance',0)/100, value('budgetOther',0)/100
+        weights[1], weights[6] = 0, 0
+        weights = [w * (1-insurance-other)/sum(weights[:-1]) for w in weights]
+        weights[1], weights[6], grants = insurance, other, 0
+    # The domestic levy in an external grant programme cannot reproduce
+    # a transfer from a donor. The plan includes it, the close uses receipts.
+    remaining = 1 - grants - resource - mineral
+    if sum(weights[:-1]) <= 0:
+        weights[-2] = 1
+    mix = [round(remaining*w/sum(weights[:-1]),7) for w in weights[:-1]] + [round(grants,7)]
+    mix[6] = round(mix[6]+resource+mineral, 7)
+    health = value("medical",value("health",1.3+4.4*level))
+    schools = value("education",value("schools",2+2.6*level))
+    policing = value("safety",1.1+.5*level)
+    civil = value("consumption", (8+11*level))
+    transfers = value("social", spending*value("transfersPct", 18+18*level)/100)
+    scale = None
+    if row["scale"]!='-':
+        pay, allowance, credit, *points = map(float, row["scale"].split(','))
+        bands = [dict(floor=x, rate=y) for x,y in zip(points[::2],points[1::2],strict=True)]
+        if not (pay>0 and bands[0]['floor']==0 and all(a['floor']<b['floor'] for a,b in zip(bands,bands[1:]))):
+            raise ValueError(f'Invalid tax scale: {row["id"]}')
+        scale = dict(pay=pay, exemption=allowance, credit=credit, bands=bands)
+    return dict(firstMonth=int(row['start']), revenue=round(income/100,12), spending=round(spending/100,12),
+                income=dict(zip(['earnings','insurance','sales','profits','property','customs','nonTax','grants'], mix)),
+                excise=round(excise,6), education=round(schools/100,6), health=round(health/100,6),
+                security=round(policing/100,6), civil=round(civil/100,6),
+                protection=round(max(0,transfers)/100,6), capital=round(clamp(value("netCapital", 1.7),0,15)/100,6),
+                interest=round(clamp(value("interestPct",value("netInterestPct",7)),0,70)/100,6),
+                publicPay=round(clamp(value("payPct",19), 0, 85)/100,6),
+                imports=round(clamp(value("importsPct",35),5,270)/100,6),
+                assistance=round(clamp(value("donationsPct",0),0,1.5)/100,7),
+                personalScale=scale, localTax=round(max(0,value('localTax',0))/100,7),
+                mineralShare=round(mineral,7),
+                resourceShare=round(resource,7) if resource else None,
+                wageRate=wages if wages is None else wages/100,
+                company=None if row['statutory']=='-' else round(value('statutory',0)/100,5),
+                standard=None if row['vat']=='-' else round(value('vat',0)/100,5),
+                reduced=None if row['lower']=='-' else round(value('lower',0)/100,5),
+                interestObserved=row['interestPct']!='-' or row['netInterestPct']!='-',
+                localRoom=round(clamp(value('localRoom',0),0,30)/100,7),
+                broadMoney=round(clamp(value('moneyPct',0),0,400)/100,6),
+                visitors=round(clamp(value("visitorsPct",1),0,100)/100,6),
+                inflation=round(clamp(value("inflation",2),-10,40)/100,6))
+
+
+def build():
+    with OBS.open(encoding='utf-8') as file:
+        rows = list(csv.DictReader(file,delimiter='\t'))
+    if [r['id'] for r in rows]!=IDS or any(int(r["year"])>2000 for r in rows):
+        raise ValueError("Incomplete, unordered or out-of-period opening accounts")
+    with CAT.open('w',encoding='utf-8') as out:
+        out.write('{\n')
+        for i, r in enumerate(rows):
+            out.write('  "' + r['id'] + '": ' + json.dumps(profile(r), allow_nan=False, separators=(',',':')))
+            out.write(',\n' if i < len(rows)-1 else '\n')
+        out.write('}\n')
+    print(len(rows), Counter(r['base'] for r in rows), Counter(r['start'] for r in rows))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--extract', type=Path)
+    args = parser.parse_args()
+    if args.extract:
+        extract(args.extract)
+    build()

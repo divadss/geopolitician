@@ -1791,6 +1791,34 @@ test('withholds old map labels while coarser tiles load after rapid zoom out', a
   await expect.poll(labelPixels, { timeout: 15_000 }).toBeGreaterThan(10)
 })
 
+test('the enacted budget and tax brackets remain available before the first payment', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Tax')
+  const taxes = page.getByRole('region', { name: 'Tax system' })
+  await expect(taxes).toBeVisible()
+  await expect(taxes.getByText('Annual personal allowance')).toBeVisible()
+  const brackets = taxes.locator('details').filter({ hasText: 'Annual income tax brackets' })
+  await expect(brackets.getByRole('definition').first()).toBeVisible()
+  await expect(brackets.getByRole('definition').nth(3)).toBeVisible()
+  await expectNoDataSources(taxes)
+  await page.getByRole('button', { name: 'Annual budget and monthly accounts' }).click()
+  const statement = page.getByRole('region', { name: 'Annual budget', exact: true })
+  const select = statement.getByRole('combobox', { name: 'Accounting period' })
+  await expect(select).toHaveValue('current')
+  await expect(statement.locator('.row.main')).toHaveCount(3)
+  await statement.getByRole('button', { name: 'Budget law', exact: true }).click()
+  await expect(statement.getByText('Budget in force since')).toBeVisible()
+  await expectNoDataSources(statement)
+  const monthly = select.locator('option[value^="m"]')
+  if (await monthly.count()) {
+    await select.selectOption(await monthly.first().getAttribute('value'))
+    await expect(statement.getByRole('button', { name: 'Budget law' })).toHaveCount(0)
+    await statement.getByRole('button', { name: 'Payments and debt' }).click()
+    await expect(statement.locator('.funding')).toBeVisible()
+  }
+})
+
 test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {
   await page.goto('/')
   const neutral = await (await request.get('/maps/neutral.geojson')).json()

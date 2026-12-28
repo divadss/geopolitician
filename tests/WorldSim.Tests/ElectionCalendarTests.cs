@@ -358,7 +358,11 @@ public sealed class ElectionCalendarTests
             Assert.Equal("Václav Havel", active.ParliamentaryOffices.HeadOfState.Name);
             Assert.Equal(80, active.GovernmentSupport);
             Assert.Equal(Country(saved, "CZE").GovernmentTerm, active.GovernmentTerm);
-            Assert.Equal(active, Country(restored.Checkpoint(saved.Date)!.World, "CZE"));
+            var checkpoint = Country(restored.Checkpoint(saved.Date)!.World, "CZE");
+            // ImmutableArray record equality compares storage, which differs
+            // between independent reads. Compare every ledger field by value.
+            Assert.Equivalent(active.PublicAccounts, checkpoint.PublicAccounts, strict: true);
+            Assert.Equal(active, checkpoint with { PublicAccounts = active.PublicAccounts });
             Assert.Equal("Miloš Zeman", Country(restored.Checkpoint(opening.Date)!.World, "CZE").ParliamentaryOffices!.HeadOfGovernment.Name);
         }
         finally
@@ -536,7 +540,7 @@ public sealed class ElectionCalendarTests
             foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json",
                 "security-2000.json", "armed-forces-1999.json", "equipment-2000.tsv", "formation-network-2000.json", "landing-coasts-2000.json",
                 "vital-rates-2000.json", "regional-vital-rates-2000.json", "work-services-2000.json", "opening-relations-2000.json",
-                "events.cs.json", "opening-calibration-2000.json", "opening-economy-2000.json",
+                "events.cs.json", "public-finance-2000.json", "opening-calibration-2000.json", "opening-economy-2000.json",
                 "opening-economy-completion-2000.json", "regional-economy-2000.json" })
             {
                 File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, file), Path.Combine(catalogs.FullName, file));

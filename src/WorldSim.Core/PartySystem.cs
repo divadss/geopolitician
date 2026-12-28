@@ -23,7 +23,11 @@ public sealed record CabinetRecord(DateOnly Since, int Term, string Arrangement,
 public sealed record Commitment(string Sponsor, string Policy, double Start, double Target, double Actual,
     DateOnly Announced, string Status, string? Reason, int Term, bool Agreed);
 public sealed record LegislativeTerm(int Term, int Months, int Disputes, string Budget, int? ConfidenceVotes,
-    IReadOnlyList<string> Partners, IReadOnlyList<string> Priorities);
+    IReadOnlyList<string> Partners, IReadOnlyList<string> Priorities)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupplyDivision? Supply { get; init; }
+}
 public sealed record PartySystem(
     double Undecided, IReadOnlyList<PartyTie> Relations, IReadOnlyList<FormerParty> Archive,
     IReadOnlyList<OpinionSample> Samples, IReadOnlyList<VoterFlow> Flows, IReadOnlyList<SupportChange> Changes,

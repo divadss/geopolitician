@@ -31,7 +31,7 @@ internal sealed class TourismMarket
             var currency = currencies[country.CurrencyId];
             return country.Regions.Select(region => new TourismCalibration(country.Id, currency,
                 scenario.Currencies[currency].UnitsPerDollar, region.MonthlyOutputMillions,
-                country.IncomeTaxRate, country.SalesTaxRate * Economy.TaxCollection, country.Fiscal?.PayrollContributionRate ?? 0,
+                country.IncomeTaxRate, country.SalesTaxRate, country.Fiscal?.PayrollContributionRate ?? 0,
                 region.Labor?.WageMultiplier ?? 1, scenario.GlobalCalibration ? country.Fiscal?.CivilPurchasesShare : null));
         })];
         var destinations = definition.Destinations.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
@@ -103,8 +103,10 @@ internal sealed class TourismMarket
         double SalesTax(int index)
         {
             var c = nations[_regions[index].CountryId];
-            return c.Institutions?.HasState == false ? 0 :
-                _regions[index].SalesTax * (1 - ContractReforms.Share(c, world.Regions[index].Id));
+            var compliance = c.PublicAccounts?.Law.Taxes is { } s
+                ? PublicRevenue.Collection(c, PublicRevenue.Capacity(c, s)) : Economy.TaxCollection;
+            return c.SalesRate(_regions[index].SalesTax) * compliance *
+                (1 - ContractReforms.Share(c, world.Regions[index].Id));
         }
         var alternatives = new Dictionary<(string, string), (double Lost, double Open)>();
         var permissions = data.Slice(6 * regionCount, _routes.Length);

@@ -1,0 +1,247 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Simulation;
+using static WorldSim.Core.BudgetChapter;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void EveryOpeningTreasuryHasACompleteBudgetAndReconcilesItsFirstMonthlyStatement()
+    {
+        var world = February.Value;
+        var profiles = Scenario.Countries.ToDictionary(d => d.Id);
+        Assert.Equal(198, profiles.Count);
+        foreach (var c in world.Countries)
+        {
+            var definition = profiles[c.Id];
+            var profile = Assert.IsType<OpeningTreasury>(definition.Fiscal!.Treasury);
+            var b = Assert.IsType<BudgetAccounts>(c.Budget);
+            var ledger = Assert.IsType<PublicAccounts>(c.PublicAccounts);
+            var law = ledger.Law;
+            var plan = law.Original;
+            Assert.Equal(profile.FirstMonth, law.Start.Month);
+            var tolerance = Math.Max(1, law.ReferenceOutput) * 1e-10;
+            Assert.Equal(profile.Revenue * law.ReferenceOutput, plan.Revenue.Total, tolerance);
+            Assert.Equal(profile.Spending * law.ReferenceOutput, plan.Spending, tolerance);
+            Assert.Equal(Appropriation.Count, plan.Chapters.Length);
+            Assert.All(plan.Chapters, chapter => Assert.True(chapter.Total >= 0));
+            var month = Assert.Single(ledger.Months);
+            Assert.Equal(month, ledger.ToDate);
+            Assert.Empty(ledger.Archive);
+            Assert.Equal(Scenario.Start, month.First);
+            Assert.Equal(world.Date.AddDays(-1), month.Last);
+            Assert.Equal(b.Balance, month.Balance, tolerance);
+            Assert.Equal(c.BudgetBalance, month.Balance, tolerance);
+            Assert.Equal(b.Cash, month.OpeningCash + month.Charges.Revenue.Total - month.Paid +
+                month.Borrowing - month.Redemption - month.AssetPurchases, tolerance);
+            Assert.Equal(c.Debt, month.OpeningDebt + month.Borrowing - month.Redemption +
+                month.Revaluation - month.Relief, tolerance);
+            Assert.Equal(b.PaymentArrears, ledger.Invoices?.Sum(a => a.Total) ?? 0, tolerance);
+            Assert.Equal(b.PayrollContributions, month.Charges.Revenue.Social + month.Charges.Revenue.Health, tolerance);
+            Assert.Equal(b.PublicInvestment, month.Charges.Amount(Construction), tolerance);
+            var income = month.Charges.Revenue;
+            Assert.Equal(b.Revenue, ledger.Taxes!.Collected + ledger.Taxes.Recovered +
+                income.Extraction + income.Dividends + income.Fees, tolerance);
+            Assert.Equal(ledger.Taxes.Assessed - ledger.Taxes.Collected, ledger.Taxes.Outstanding, tolerance);
+            Assert.Equal(5, ledger.Taxes.ByFifth.Length);
+            Assert.All(ledger.Taxes.ByFifth, f => Assert.InRange(f, 0, 1));
+        }
+        var czech = world.Countries.Single(c => c.Id == "CZE").PublicAccounts!.Law;
+        Assert.Equal(592156, czech.Original.Revenue.Total, .001);
+        Assert.Equal(627336, czech.Original.Spending, .001);
+        Assert.Equal(.22, czech.Taxes.Standard);
+        Assert.Equal(.05, czech.Taxes.Reduced);
+        Assert.Equal(new DateOnly(1999, 10, 1), world.Countries.Single(c => c.Id == "USA").PublicAccounts!.Law.Start);
+        foreach (var id in new[] { "JPN", "IND", "GBR" })
+            Assert.Equal(new DateOnly(1999, 4, 1), world.Countries.Single(c => c.Id == id).PublicAccounts!.Law.Start);
+    }
+
+    [Fact]
+    public void ProductionReceiptsStopAtZeroAndNeverTaxDownstreamFuelsAgain()
+    {
+        var world = February.Value;
+        var power = world.Power!;
+        foreach (var id in new[] { "AZE", "KAZ", "NOR", "RUS" })
+        {
+            var country = world.Countries.Single(c => c.Id == id);
+            var rate = country.PublicAccounts!.Law.Taxes.ResourceRate;
+            Assert.InRange(rate!.Value, .001, .82);
+            var book = power.Countries[id];
+            var collection = ResourceFinance.Assessment(power, book, id, null, rate);
+            var gross = Enumerable.Range(0, 3).Sum(i => book.Fuels[i].Production * PowerMarket.FuelValue(i, power.Prices[i]));
+            Assert.Equal(gross * rate.Value, collection, 6);
+            var empty = book with { Fuels = [.. book.Fuels.Select((f, index) => index < 3 ? f with { Production = 0 } : f)] };
+            Assert.Equal(0, ResourceFinance.Assessment(power, empty, id, null, rate));
+        }
+        var state = world.Countries.Single(c => c.Id == "BWA");
+        var profile = state.Progress!;
+        var output = ResourceFinance.Mining(state);
+        Assert.True(output > 0);
+        var shut = profile with { Minerals = [.. profile.Minerals.Select(m => m with { Extracted = 0 })] };
+        Assert.Equal(0, ResourceFinance.Mining(state with { Progress = shut }));
+        var other = world.Countries.Single(c => c.Id == "CZE");
+        Assert.Equal(output, ResourceFinance.Mining(other with { PublicAccounts = state.PublicAccounts, Progress = profile }));
+        Assert.Equal(0, ResourceFinance.Mining(state with { PublicAccounts = other.PublicAccounts }));
+    }
+
+    [Fact]
+    public void MarginalTaxIsContinuousAndReliefCannotMakeTheBillNegative()
+    {
+        var countries = February.Value.Countries;
+        var cz = countries.Single(c => c.Id == "CZE").PublicAccounts!.Law.Taxes.PersonalScale!;
+        var pl = countries.Single(c => c.Id == "POL").PublicAccounts!.Law.Taxes.PersonalScale!;
+        Assert.Equal(0, PublicRevenue.Liability(cz, 34920, 1, out var saved));
+        Assert.Equal(.15 * 34920, saved, 6);
+        Assert.Equal(15300, PublicRevenue.Liability(cz, 34920 + 102000, 1, out _), 6);
+        Assert.Equal(15302, PublicRevenue.Liability(cz, 34920 + 102010, 1, out _), 6);
+        Assert.Equal(62703.2, PublicRevenue.Liability(cz, 34920 + 312010, 1, out _), 6);
+        Assert.Equal(0, PublicRevenue.Liability(pl, pl.Exemption + 10, 1, out _));
+        Assert.Equal(5786.64, PublicRevenue.Liability(pl, pl.Exemption + 32746, 1, out _), 6);
+        var flat = pl with { Bands = [new(0, .1)], Exemption = 0, Credit = 0 };
+        Assert.Equal(5000, PublicRevenue.Liability(flat, 50000, 1, out _));
+        Assert.Equal(0, PublicRevenue.Liability(flat, 50000, 0, out _));
+        foreach (var c in countries.Where(c => c.PublicAccounts?.Law.Taxes.PersonalScale != null))
+        {
+            var profile = c.PublicAccounts!.Law.Taxes.PersonalScale!;
+            foreach (var band in profile.Bands)
+            {
+                var boundary = profile.Exemption + band.Floor;
+                var before = PublicRevenue.Liability(profile, boundary, 1, out _);
+                var after = PublicRevenue.Liability(profile, boundary + 1, 1, out _);
+                Assert.InRange(after - before, -1e-5, band.Rate + 1e-5);
+            }
+        }
+    }
+
+    [Fact]
+    public void WorkingCapitalIsNotTaxRevenueAndLateCashGrantsAreBookedExactlyOnce()
+    {
+        var c = February.Value.Countries.Single(c => c.Id == "CZE");
+        var book = c.PublicAccounts!;
+        var month = book.Months[^1];
+        var budget = c.Budget! with { Cash = 100, StabilizationFund = 75, ExternalGrantsPaid = 0 };
+        c = c with { Budget = budget };
+        Assert.Throws<ArgumentOutOfRangeException>(() => c.PayGrant(26));
+        var paid = c.PayGrant(25);
+        var settled = FiscalEntries.Confirm(book with { ToDate = null }, paid);
+        Assert.Equal(75, paid.Budget!.Cash);
+        Assert.Equal(budget.Balance - 25, paid.BudgetBalance, 7);
+        Assert.Equal(month.Charges.Amount(International) + 25, settled.ToDate!.Charges.Amount(International), 7);
+        Assert.Equal(month.Charges.Revenue, settled.ToDate.Charges.Revenue);
+        Assert.Equal(25, settled.ToDate.Paid - month.Paid, 7);
+        Assert.Equal(0, paid.Budget.GrantCapacity);
+    }
+
+    [Fact]
+    public void ConservationOfClaimsIncludesRecoveryBeforeExpirationAndSeparatesDebtors()
+    {
+        var c = February.Value.Countries.Single(c => c.Id == "CZE");
+        var book = c.PublicAccounts!;
+        var law = book.Law;
+        var tax = book.Taxes! with { Claims = [new(50, 20), new(10, 10)], Outstanding = 90 };
+        var policy = law.Taxes with { LimitationMonths = 2 };
+        c = c with { PublicAccounts = book with { Law = law with { Taxes = policy }, Taxes = tax } };
+        var plan = new RevenuePlan(.1, .05, .9, .2, .07, 0, 100, new(5, 28), [], 0);
+        var settled = PublicRevenue.Close(February.Value.Date, c, plan, 72, 8, new(6, 9), new(5, 28));
+        Assert.Equal(45, settled.WrittenOff);
+        Assert.Equal(33, settled.Recovered);
+        Assert.Equal(27, settled.Outstanding);
+        Assert.Equal(new TaxClaim(10, 2), settled.Claims[0]);
+        Assert.Equal(new TaxClaim(6, 9), settled.Claims[1]);
+        Assert.Equal(tax.Outstanding + settled.Assessed - settled.Collected - settled.Recovered - settled.WrittenOff,
+            settled.Outstanding);
+    }
+
+    [Fact]
+    public void ArrearsDeferInvestmentBeforePayAndHonourOldInvoicesWithoutChargingThemTwice()
+    {
+        var rows = new Ministry[Appropriation.Count];
+        rows[(int)Construction] = new(0, 0, 20, 0);
+        rows[(int)Healthcare] = new(6, 2, 0, 0);
+        rows[(int)Pensions] = new(0, 0, 0, 9);
+        rows[(int)Interest] = new(0, 0, 0, 1);
+        var start = February.Value.Date;
+        var due = PaymentGaps.Allocate([.. rows], null, 24)!.Value;
+        Assert.Equal(20, due[(int)Construction].Capital);
+        Assert.Equal(2, due[(int)Healthcare].Operations);
+        Assert.Equal(2, due[(int)Healthcare].Wages);
+        Assert.Equal(0, due[(int)Pensions].Other);
+        Assert.Null(PaymentGaps.Allocate([.. rows], due, 0));
+        var period = new FiscalPeriod(start, start.AddMonths(1).AddDays(-1), 1, new(default, [.. rows]),
+            16, 2, 45, 45, 0, 0, 0, 0, 0, 100, null, [.. due.Select(a => a.Total)]);
+        Assert.Equal(14, period.Paid);
+        var next = period with
+        {
+            First = start.AddMonths(1), Last = start.AddMonths(2).AddDays(-1), OpeningCash = 2,
+            OpeningOverdue = period.Overdue, Overdue = null, Borrowing = 60, Debt = 105, Cash = 0
+        };
+        var total = period.Append(next);
+        Assert.Equal(62, next.Paid);
+        Assert.Equal(76, total.Paid);
+        Assert.Equal(-76, total.Balance);
+        Assert.Equal(16, total.OpeningCash);
+        Assert.Equal(0, total.Cash);
+        Assert.Equal(105, total.Debt);
+        Assert.Equal(60, total.Borrowing);
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("POL")]
+    public void BudgetVotesAndTemporaryFundingFollowInstitutionsRatherThanCountry(string id)
+    {
+        var c = February.Value.Countries.Single(c => c.Id == id);
+        var book = c.PublicAccounts!;
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = book.Law.Start.AddYears(1);
+        var weak = c with { Assembly = c.Assembly! with { Caretaker = true }, Politics = null };
+        var proposed = new TaxDecision(.17, "Test");
+        var stop = BudgetProcess.Advance(weak, book, next, false, proposed, events);
+        var provisional = stop.PublicAccounts!;
+        Assert.Single(provisional.Archive);
+        Assert.Equal(0, provisional.Archive[0].PromiseGap);
+        Assert.Null(provisional.ToDate);
+        Assert.Equal(1, provisional.Law.ProvisionalMonths);
+        Assert.False(provisional.Law.Vote!.Passed);
+        Assert.Equal(c.IncomeTaxRate, stop.IncomeTaxRate);
+        var changed = stop with { Assembly = null };
+        var enacted = BudgetProcess.Advance(changed, provisional, next.AddMonths(1), false, proposed, events);
+        Assert.Equal(.17, enacted.IncomeTaxRate);
+        var account = enacted.PublicAccounts!;
+        Assert.True(account.Law.Vote!.Passed);
+        Assert.Equal(0, account.Law.ProvisionalMonths);
+        Assert.Single(account.Law.Rejections!.Value);
+        Assert.Single(account.Archive);
+        Assert.Equal("Executive", account.Law.Vote.Procedure);
+        var approved = next.AddMonths(2);
+        var mobilized = BudgetProcess.Advance(enacted, account, approved, true, null, events);
+        var act = mobilized.PublicAccounts!.Law;
+        var extra = act.Current.Amount(Defence) - act.Original.Amount(Defence);
+        Assert.True(extra > 0);
+        Assert.Equal(extra / 3, act.Authorized(approved, "Conflict"), 7);
+        Assert.Equal(0, act.Authorized(approved, "Health"));
+        Assert.Equal(0, act.Authorized(approved.AddMonths(3), "Conflict"));
+        var renewal = BudgetProcess.Advance(mobilized, mobilized.PublicAccounts, approved.AddMonths(3), true, null, events);
+        var renewed = renewal.PublicAccounts!.Law;
+        Assert.Equal(renewed.Current.Amount(Defence) - act.Current.Amount(Defence), renewed.MonthlyRelease * 3, 7);
+        Assert.Equal(0, renewed.Authorized(approved.AddMonths(2), "Conflict"));
+        Assert.Equal(act.Original, renewed.Original);
+    }
+
+    [Fact]
+    public void AnnualStatementCarriesAssetTransfersAndDoesNotStackStocks()
+    {
+        var a = February.Value.Countries.Single(c => c.Id == "CZE").PublicAccounts!.Months[0] with
+        { Cash = 100, Debt = 300, Overdue = [10] };
+        var b = a with { OpeningCash = 70, OpeningDebt = 210, OpeningOverdue = [7], Overdue = [8], Cash = 75, Debt = 212 };
+        var year = a.Append(b);
+        Assert.Equal(30, year.CashTransferred);
+        Assert.Equal(90, year.DebtTransferred);
+        Assert.Equal(3, year.ArrearsTransferred);
+        Assert.Equal(a.Paid + b.Paid, year.Paid, 7);
+        Assert.Equal(75, year.Cash);
+        Assert.Equal(212, year.Debt);
+    }
+}

@@ -27,6 +27,11 @@ export function shortMoney(value: number, currency: string) {
   return number.format(local / (trillion ? 1e6 : 1000)) + unit + (cs && code === 'CZK' ? 'Kč' : code)
 }
 
+export function localUnits(value: number, currency: string) {
+  const display = currencyUnits.value[currency]
+  return amount(value / (display?.divisor ?? 1), display?.code ?? currency, 'units')
+}
+
 export function formatMoney(value: number, currency: string, unitsPerDollar: number, units: 'millions' | 'units' = 'millions') {
   const display = currencyUnits.value[currency]
   const local = amount(value / (display?.divisor ?? 1), display?.code ?? currency, units)

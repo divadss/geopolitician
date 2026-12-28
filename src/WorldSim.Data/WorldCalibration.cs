@@ -10,6 +10,7 @@ internal sealed partial class WorldCalibration
     private const string PensionSource = "https://www.ilo.org/publications/flagship-reports/world-social-protection-report-2024-26";
 
     private readonly Scenario _world;
+    private readonly Dictionary<string, OpeningTreasury> _treasuries;
     private readonly Nation[] _nations;
     private readonly RegionDefinition[] _regions;
     private readonly Dictionary<string, Nation> _owners;
@@ -30,6 +31,7 @@ internal sealed partial class WorldCalibration
     private WorldCalibration(Scenario world, string path)
     {
         _world = world;
+        _treasuries = ReadTreasuries(world, path);
         _workServices = WorkServicesCalibration.Load(world.WorkServicesCatalog, path);
         _openingDiplomacy = OpeningDiplomacy.Load(world.OpeningRelationsCatalog, path);
         _opening = OpeningCalibration.Load(world.OpeningCalibrationCatalog, path, world.Start);
@@ -67,15 +69,23 @@ internal sealed partial class WorldCalibration
         (var food, transport) = Crossings(Food(routes.Concat(portRoutes)), tourism, transport);
         var services = Services();
         var defense = _world.Security is { } security ? Security(security, transport) : null;
+        var pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension));
+        var annualPensions = pensions.ToDictionary(p => p.CountryId, p => p.AnnualSpendingMillions);
         var standing = defense?.Defense.ToDictionary(row => row.CountryId, row => (row.BudgetShare ?? 0) * 0.75);
         return _world with
         {
             Countries = [.. _nations.Select(nation => Politics(nation.Country) with
             {
-                Fiscal = nation.Country.Fiscal ?? Fiscal(nation, standing?.GetValueOrDefault(nation.Id) ?? 0),
+                IncomeTaxRate = _treasuries.GetValueOrDefault(nation.Id)?.WageRate ?? nation.Country.IncomeTaxRate,
+                Fiscal = (nation.Country.Fiscal ?? Fiscal(nation, standing?.GetValueOrDefault(nation.Id) ?? 0)) with
+                {
+                    Treasury = _treasuries.TryGetValue(nation.Id, out var profile)
+                        ? profile with { PensionShare = annualPensions.GetValueOrDefault(nation.Id) / (nation.MonthlyOutput * 12) }
+                        : nation.Country.Fiscal?.Treasury
+                },
                 Safety = nation.Country.Safety ?? Safety(nation)
             })],
-            Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
+            Pensions = pensions,
             Banking = Banking(),
             FoodMarket = food,
             HarvestWeather = Weather(food),
@@ -96,6 +106,47 @@ internal sealed partial class WorldCalibration
             PublicInvestment = Investment(services, transport),
             Security = defense
         };
+    }
+
+    private static Dictionary<string, OpeningTreasury> ReadTreasuries(Scenario world, string path)
+    {
+        if (world.PublicFinanceCatalog is not { } file) return [];
+        if (file != Path.GetFileName(file) || !file.EndsWith(".json", StringComparison.Ordinal))
+            throw new InvalidDataException("Invalid filename for public finance.");
+        var catalog = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "..", "catalogs", file);
+        using var stream = File.OpenRead(catalog);
+        var rows = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, OpeningTreasury>>(stream, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException("Missing public finance accounts.");
+        foreach (var country in world.Countries)
+        {
+            if (!rows.TryGetValue(country.Id, out var p) || p?.Income is not { } m ||
+                p.FirstMonth is < 1 or > 12 || p.Revenue is <= 0 or > 1 || p.Spending is <= 0 or > 1 ||
+                p.PersonalScale is { } scale && !ValidScale(scale) ||
+                p.WageRate is < 0 or >= 1 || p.ResourceShare is < 0 || p.LocalTax is < 0 or > 1 ||
+                p.MineralShare < 0 || p.MineralShare + (p.ResourceShare ?? 0) > m.NonTax + .000001 ||
+                p.Company is < 0 or > 1 || p.Standard is < 0 or > 1 || p.Reduced is < 0 or > 1 ||
+                p.Reduced > p.Standard || p.Imports is < 0 or > 3 || p.Assistance is < 0 or > .2 ||
+                p.LocalRoom is < 0 or > .3 || p.BroadMoney is < 0 or > 4 || p.Inflation is < -.1 or > .4 ||
+                p.Civil is < 0 or > 2 || new[] { p.Visitors, p.Excise, p.Education, p.Health, p.Security, p.Protection,
+                    p.Capital, p.Interest, p.PublicPay, m.Earnings, m.Insurance, m.Sales, m.Profits, m.Property,
+                    m.Customs, m.NonTax, m.Grants }.Any(x => x is < 0 or > 1 || !double.IsFinite(x)) ||
+                Math.Abs(m.Earnings + m.Insurance + m.Sales + m.Profits + m.Property + m.Customs + m.NonTax + m.Grants - 1) > .000001)
+                throw new InvalidDataException($"Invalid public finance accounts for {country.Id}.");
+        }
+        return rows;
+    }
+
+    private static bool ValidScale(EarningsScale scale)
+    {
+        if (scale.Pay <= 0 || scale.Exemption < 0 || scale.Credit < 0 ||
+            scale.Bands.IsDefaultOrEmpty || scale.Bands[0].Floor != 0) return false;
+        double previous = -1;
+        foreach (var band in scale.Bands)
+        {
+            if (band.Floor <= previous || band.Rate is < 0 or > 1) return false;
+            previous = band.Floor;
+        }
+        return true;
     }
 
     private PensionDefinition Pension(Nation nation)

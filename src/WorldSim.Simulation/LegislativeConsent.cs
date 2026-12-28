@@ -147,10 +147,11 @@ internal static class LegislativeConsent
         }
         var budget = last?.BudgetMonths ?? 0;
         var funds = life.Congress?.Appropriations;
+        var deadline = date.Month == (c.PublicAccounts?.Law.Start.Month ?? 12);
         if (funds != null) budget = funds == "Funded" ? 0 : budget + 1;
         else if (rules.Confidence && life.PartiesDetail?.Pact.Budget == "Provisional") budget++;
-        else if (pending && (date.Month == 12 || budget > 0)) budget++;
-        else if (!rules.Confidence && (date.Month == 12 || budget > 0) && divided)
+        else if (pending && (deadline || budget > 0)) budget++;
+        else if (!rules.Confidence && (deadline || budget > 0) && divided)
         {
             var gap = 1 - (life.PresidentialPact?.Seats ?? chamber.Seats.GetValueOrDefault(g.Influence?.HeadParty ?? "")) /
                 Math.Max(1d, PoliticalBallots.Occupied(chamber) * .5);

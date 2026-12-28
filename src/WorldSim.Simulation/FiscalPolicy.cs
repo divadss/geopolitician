@@ -3,7 +3,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFunding, double FlexibleTransfers, SovereignCredit? Credit = null, double SupplementaryShare = 0,
-    double ExtraTransfers = 0)
+    double ExtraTransfers = 0, RevenuePlan? Taxes = null, double Renewal = 0)
 {
     private static readonly int[] ReviewHorizons = [3, 12, 36];
 
@@ -31,10 +31,12 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var marketPreference = PartyPlatform.ForGovernment(country, government, month)?.EconomicFreedom ??
             finances?.Practice.Axes.MarketCoordination ?? 60;
         var spendingAdjustment = 0.24 + 0.24 * marketPreference / 100;
-        var funding = baseline.CivilPurchasesShare / 0.20 * taxFinancing * (1 - pressure * spendingAdjustment);
+        var law = government.PublicAccounts?.Law;
+        var serviceShare = law?.ServiceShare ?? baseline.CivilPurchasesShare;
+        var funding = serviceShare / 0.20 * taxFinancing * (1 - pressure * spendingAdjustment);
         if (government.Politics?.Direction is { } d)
             funding *= 1 + .0016 * (d.Platform.Welfare - 50) * d.Power * (1 - pressure);
-        if (Legislation.Ceiling(government) && government.Budget is { } last)
+        if (law?.Suspended != true && Legislation.Ceiling(government) && government.Budget is { } last)
         {
             // Cyclically adjusted expenditure ceiling. Recessions permit a temporary deficit.
             var slack = Math.Clamp(.015 - (government.EconomyReport?.AnnualGrowth ?? .015), -.035, .08);
@@ -42,14 +44,45 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             funding *= 1 - Math.Clamp(2 * structuralGap, 0, .18);
         }
         var payrollRate = Math.Min(Math.Max(0.38, baseline.PayrollContributionRate), baseline.PayrollContributionRate + pressure * 0.045);
+        if (law != null) payrollRate = law.Taxes.Social + law.Taxes.Health;
         var receipts = government.Budget is { BorrowingLimit: not null } budget
             ? Math.Clamp(budget.Revenue / output, 0.06, 0.42) : 0.20;
         var cutoff = 1.70 + receipts * 1.4;
         var access = Math.Clamp((cutoff - debtRatio) / (cutoff - 0.65), 0, 1);
+        // A deep local savings market can absorb more than cross-border
+        // investors alone. Let current deposits and inflation gradually
+        // replace the opening broad money ratio as evidence accumulates.
+        var domestic = 0d;
+        if (law != null && baseline.Treasury is { } profile)
+        {
+            var depth = profile.BroadMoney;
+            if (government.Banking is { } banks)
+            {
+                var history = Math.Min(12, government.EconomyReport?.History.Length ?? 0);
+                var weight = .6 * history / 12;
+                depth += weight * (banks.Balance.Deposits / (12 * output) - depth);
+            }
+            var inflation = government.EconomyReport?.Inflation ?? profile.Inflation;
+            var risk = Math.Max(0, inflation - .035) * 5 + Math.Max(0, policyRate - .06) * 4 +
+                .6 * (government.EconomyReport?.Funding?.Stress ?? 0);
+            domestic = Math.Min(.105, .062 * Math.Max(0, depth - .45)) * Math.Clamp(1 - risk, 0, 1)
+                * Math.Min(1, access * 2.5);
+        }
         var newRate = policyRate + Math.Min(0.18, 0.006 + 0.022 * debtRatio +
             0.11 * Math.Pow(1 - access, 2));
         var headroom = Math.Max(0, cutoff * 12 * output - government.Debt - arrears);
         var legacyCoupon = FiscalBaseline.OpeningCoupon(openingCoupon);
+        if (government.Budget?.DebtCoupon == null && law != null && country.OpeningDebtMillions > 0 &&
+            Math.Abs(country.OpeningDebtMillions - government.Debt) <= country.OpeningDebtMillions * .000001)
+        {
+            // Annual interest is a flow on outstanding issues. It can be far
+            // below the current short rate for concessional and fixed debt.
+            var implied = Math.Pow(1 + law.Original.Amount(BudgetChapter.Interest) /
+                (12 * country.OpeningDebtMillions), 12) - 1;
+            var measured = baseline.Treasury?.InterestObserved == true;
+            legacyCoupon = measured ? Math.Clamp(implied, .0001, .40)
+                : Math.Min(legacyCoupon, Math.Max(.004, implied));
+        }
         // Captive domestic funding is repriced administratively. Keep already
         // issued coupons and the market component of the debt intact.
         if (government.Access is { } controls)
@@ -59,7 +92,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             newRate = FiscalBaseline.ControlledCoupon(newRate, captive);
         }
         var credit = new SovereignCredit(government.Budget?.DebtCoupon ?? legacyCoupon, newRate,
-            Math.Min(headroom, output * SovereignCredit.NormalAccess * access), arrears);
+            Math.Min(headroom, output * (SovereignCredit.NormalAccess * access + domestic)), arrears);
         if (government.Budget is { BorrowingLimit: not null } previous && (access < 0.35 || arrears > 0))
         {
             var interest = government.Debt * (Math.Pow(1 + credit.OutstandingCoupon, 1.0 / 12) - 1);
@@ -68,7 +101,25 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             funding = Math.Min(funding, available / (openingOutput * 0.20));
         }
         var family = arrears > 0 ? 0 : Legislation.Current(finances).FamilySupport;
-        return new(payrollRate, funding, 1 - pressure * spendingAdjustment, credit, ExtraTransfers: .10 * family);
+        var flexibility = 1 - pressure * spendingAdjustment;
+        var benefits = 0d;
+        var floor = 1d;
+        if (law != null)
+        {
+            var retirement = law.Original.Amount(BudgetChapter.Pensions) / law.ReferenceOutput;
+            floor = Math.Min(1, (retirement + law.BenefitShare) / .03);
+            // The general income floor already covers the first slice of
+            // retirement benefits. Pay the uncommitted remainder only once.
+            benefits = Math.Max(0, law.BenefitShare - Math.Max(0, .03 * floor - retirement));
+        }
+        // A caretaker can finish signed contracts, but cannot commission a
+        // discretionary fleet renewal. Elected cabinets execute the capital
+        // allowance at different rates even with the same legal ceiling.
+        var renewal = government.Assembly?.Caretaker == true ? 0 :
+            (law?.CapitalShare ?? 0) * flexibility * taxFinancing * Math.Clamp(1.02 - .0015 * marketPreference, .82, 1);
+        return new(payrollRate, funding, floor * flexibility, credit,
+            ExtraTransfers: .10 * family + benefits * flexibility * taxFinancing,
+            Renewal: renewal);
     }
 
     // Update the appropriation from the last settled balance. Additional services
@@ -127,7 +178,9 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
     public static TaxDecision? ReviewIncomeTax(CountryDefinition country, CountryState government, DateOnly date,
         BudgetAccounts budget, double monthlyOutput, double purchasingPower)
     {
-        if (date.Month != 1 || country.Fiscal is null || country.IncomeTaxRate <= 0 || monthlyOutput <= 0 ||
+        var law = government.PublicAccounts?.Law;
+        if (date.Month != (law?.Start.Month ?? 1) && law?.ProvisionalMonths is not > 0 ||
+            country.Fiscal is null || country.IncomeTaxRate <= 0 && law == null || monthlyOutput <= 0 ||
             government.Institutions is { HasState: false } or { UsesMoney: false } ||
             government.GovernmentSupport < 35 || government.Assembly?.Caretaker == true) return null;
 
@@ -145,7 +198,11 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         fiscalWeight += .22 * NationalPlanning.Weight(course, "Solvency");
         var householdWeight = 0.45 + 0.60 * market + householdPressure;
         var baseRatio = Math.Max(0.01, government.IncomeBaseRatio);
-        var normalizedBase = government.IncomeTaxCollected / Math.Max(current * baseRatio, 0.001) / monthlyOutput;
+        // Introducing a new tax needs a fiscally credible reason. With
+        // no observed receipts use a conservative formal payroll estimate.
+        if (current == 0 && deficit < .08 && overdue <= 0) return null;
+        var normalizedBase = current == 0 ? .25 * (law?.Taxes.TaxablePay ?? 0) :
+            government.IncomeTaxCollected / Math.Max(current * baseRatio, 0.001) / monthlyOutput;
         var currentTarget = TaxBase(current);
         var best = (Rate: current, Score: 0d, Label: "keep the current rate");
         var nearest = (Score: double.NegativeInfinity, Label: best.Label);

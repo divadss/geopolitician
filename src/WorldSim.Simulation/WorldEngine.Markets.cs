@@ -93,8 +93,8 @@ public sealed partial class WorldEngine
                     Record(_countryIndex["USA"], index, budget.CompactMaterials / Rate(index));
             }
         foreach (var (index, country) in world.Countries.Index())
-            if (country.Budget is { CustomsSettlement: not 0 } settled)
-                accounts[index].Transfers += settled.CustomsSettlement / Rate(index);
+            if (country.Budget is { } settled)
+                accounts[index].Transfers += (settled.CustomsSettlement + settled.DevelopmentAid) / Rate(index);
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
                 accounts[_countryIndex[id]].Transfers += account.Net;
@@ -418,7 +418,12 @@ public sealed partial class WorldEngine
                 if (a.BusinessTaxes is { } t)
                     taxes = new(taxes.Corporation + t.Corporation * factor, taxes.Property + t.Property * factor,
                         taxes.Resources + t.Resources * factor, taxes.Customs + t.Customs * factor,
-                        taxes.StateDividends + t.StateDividends * factor, taxes.Uncollected + t.Uncollected * factor);
+                        taxes.StateDividends + t.StateDividends * factor, taxes.Uncollected + t.Uncollected * factor)
+                    {
+                        Production = taxes.Production + t.Production * factor,
+                        Fees = taxes.Fees + t.Fees * factor, Recovered = taxes.Recovered + t.Recovered * factor,
+                        Deductions = taxes.Deductions + t.Deductions * factor
+                    };
             }
             var stock = homes.Sum(h => h.Homes);
             double Weighted(Func<HousingMarket, double> read) => homes.Sum(h => read(h) * h.Homes) / Math.Max(1, stock);

@@ -61,7 +61,11 @@ public sealed partial class WorldEngine
             // units before spending, including after a jurisdiction change.
             double Exchange(int j) => opening.Currencies[_countryCurrencies[i]].UnitsPerDollar /
                 opening.Currencies[_regionCurrencies[j]].UnitsPerDollar;
-            double Contribution(int j) => Math.Max(0, world.Regions[j].Accounts!.Production.PublicServices) * delegated * share;
+            double Contribution(int j)
+            {
+                var a = world.Regions[j].Accounts!;
+                return Math.Max(0, a.Production.PublicServices - a.Expenditure.LocalServices) * delegated * share;
+            }
             double Need(int j)
             {
                 var r = world.Regions[j];
@@ -279,14 +283,15 @@ public sealed partial class WorldEngine
         // Equalization is already settled in public services. Show the locally
         // delegated part of the transfer without adding it to expenditure twice.
         var delegated = Unit(delegation / 100) * .48;
-        var budget = Math.Max(0, a.Production.PublicServices) * delegated + transfer;
-        var receipts = advanced == null ? 0 : Math.Min(budget, Math.Max(0, a.IncomeTax) * advanced.Devolution);
+        var ownServices = a.Expenditure.LocalServices;
+        var budget = Math.Max(0, a.Production.PublicServices - ownServices) * delegated + transfer + ownServices;
+        var receipts = Math.Min(budget, ownServices + (advanced == null ? 0 : Math.Max(0, a.IncomeTax) * advanced.Devolution));
         if (advanced != null) transfer = a.ServiceEqualization * delegated;
         HomeAdministration? autonomy = null;
         if (HomeRule.Find(r.Id) is { } charter && charter.Parent == country.Id)
         {
             var grant = Math.Clamp(transfer, 0, budget);
-            receipts = Math.Min(Math.Max(0, a.IncomeTax), budget - grant);
+            receipts = Math.Min(ownServices + Math.Max(0, a.IncomeTax), budget - grant);
             budget = receipts + grant;
             var blocked = residents == 0 || LocalElectionCalendar.Obstructed(occupied, r.Id,
                 RegionalAuthority.Find(country.Institutions?.Government, r.Id));

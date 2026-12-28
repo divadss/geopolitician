@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import BudgetPanel from './BudgetPanel.vue'
 import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import TerritoryIcon from './TerritoryIcon.vue'
 import { budgetTotals } from './budget'
-import { computed, onMounted, ref } from 'vue'
-import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, EuropeanProfile, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
+import { computed, ref, watch } from 'vue'
+import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, EuropeanProfile, InfrastructureRecovery, MonthlyAccounts, PublicAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
 import { shortMoney, formatMoney } from './money'
 
 const props = defineProps<{
@@ -16,6 +17,8 @@ const props = defineProps<{
   infrastructure?: InfrastructureRecovery
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
+  ledger?: PublicAccounts
+  countryId: string
   month?: string
   openBudget?: boolean
   banking: BankingState | null
@@ -29,9 +32,9 @@ const props = defineProps<{
   technology: TechnologyProgress | null
 }>()
 const budgetSection = ref<HTMLElement>()
-onMounted(() => {
-  if (props.openBudget) budgetSection.value?.scrollIntoView({ block: 'start' })
-})
+watch([budgetSection, () => props.openBudget], ([element, open]) => {
+  if (open) element?.scrollIntoView({ block: 'start' })
+}, { flush: 'post' })
 const numbers = numberFormat({ maximumFractionDigits: 2 })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 const damagePercent = numberFormat({ style: 'percent', maximumFractionDigits: 4 })
@@ -62,6 +65,7 @@ const expenditure = computed(() => {
   return account ? [
     ['Household consumption', account.householdConsumption],
     ['Government consumption', account.governmentConsumption],
+    ...(account.localServices ? [['Locally funded services', account.localServices] as const] : []),
     ['Fixed investment', account.fixedInvestment],
     ['Inventory change', account.inventoryChange],
     ['Exports', account.exports],
@@ -74,6 +78,7 @@ const fiscal = computed(() => {
   const totals = budgetTotals(account)
   return [
     ['Revenue', account.revenue],
+    ...((account.developmentAid ?? 0) > 0 ? [['Development aid received', account.developmentAid!] as const] : []),
     ...(account.europeanGrants ? [['EU grants received', account.europeanGrants] as const] : []),
     ...(account.compactGrants ? [['Compact operating grants', account.compactGrants] as const] : []),
     ...(account.compactProjects ? [['Compact project funding', account.compactProjects] as const] : []),
@@ -82,6 +87,8 @@ const fiscal = computed(() => {
     ...((account.customsSettlement ?? 0) < 0 ? [['SACU contribution', -account.customsSettlement!] as const] : []),
     ...(account.compactContribution ? [['Compact contributions', account.compactContribution] as const] : []),
     ...(account.europeanContribution ? [['EU budget contribution', account.europeanContribution] as const] : []),
+    ...((account.developmentAid ?? 0) < 0 ? [['Development aid paid', -account.developmentAid!] as const] : []),
+    ...(account.externalGrantsPaid ? [['Emergency grants paid abroad', account.externalGrantsPaid] as const] : []),
     ['Public-service purchases', account.publicConsumption],
     ...(account.publicInvestment ? [['Public construction spending', account.publicInvestment] as const] : []),
     ['Household transfers', account.transfers],
@@ -136,6 +143,9 @@ const fiscal = computed(() => {
       </div>
     </details>
   </section>
+  <div v-if="ledger && !regional" ref="budgetSection" class="budget-accounts">
+    <BudgetPanel :key="countryId" :ledger="ledger" :currency="currency" :rate="unitsPerDollar" :full="fullFigures" />
+  </div>
   <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
     <h3><TerritoryIcon name="economy" />{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
@@ -187,7 +197,7 @@ const fiscal = computed(() => {
       </dl>
     </details>
   </section>
-  <section v-else-if="budget && !regional" ref="budgetSection" class="budget-accounts" aria-label="National budget accounts">
+  <section v-else-if="budget && !regional" :ref="ledger ? undefined : 'budgetSection'" class="budget-accounts" aria-label="National budget accounts">
     <h3 tabindex="-1"><TerritoryIcon name="perCapita" />Monthly budget accounts</h3>
     <p v-if="month" class="comparison-note">{{ periodLabel(month) }}</p>
     <dl>

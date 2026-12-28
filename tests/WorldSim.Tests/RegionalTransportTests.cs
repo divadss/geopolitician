@@ -61,7 +61,11 @@ public sealed class RegionalTransportTests
             var billing = world.Regions.Sum(r => r.Accounts!.Expenditure.PublicInvestment / rates[owner[r.Id].CurrencyId]);
             var projects = world.PublicProjects!.Value.Sum(p => p.LastSpendMillionsUsd);
             var transport = world.Regions.Sum(r => r.Transport!.Project?.LastSpendMillionsUsd ?? 0);
-            Assert.Equal(billing, projects + transport, 6);
+            // Fleet and equipment renewal is public fixed investment too.
+            // It must never be credited to a named construction contract.
+            var equipment = world.Regions.Sum(r => r.Accounts!.CapitalRenewal / rates[owner[r.Id].CurrencyId]);
+            Assert.True(equipment > 0);
+            Assert.Equal(billing, projects + transport + equipment, 6);
             if (month == 2)
             {
                 Assert.True(transport > 0);

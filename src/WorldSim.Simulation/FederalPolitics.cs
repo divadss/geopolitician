@@ -69,7 +69,7 @@ internal static class FederalPolitics
         };
         var cycle = country.ExecutiveCycle;
         if (cycle == null || country.Institutions?.Government?.Suspended == true) return result;
-        if ((date.Month == 10 || result.BudgetRounds > 0) && country.Assembly is { } chamber)
+        if ((date.Month == (country.PublicAccounts?.Law.Start.Month ?? 10) || result.BudgetRounds > 0) && country.Assembly is { } chamber)
         {
             var executive = cycle.Officeholder.PartyId;
             var occupied = PoliticalBallots.Occupied(chamber);

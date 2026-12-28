@@ -184,7 +184,7 @@ internal sealed partial class PoliticalMonth
         // The grace period deters voluntary exits. It cannot confer seats,
         // authorize a prohibited party or extend the appropriation year.
         var protectedPeriod = pact.Months < 4 || state.NextElection.DayNumber - date.DayNumber < 96;
-        if (protectedPeriod && unrest == null && date.Month != 12 && pact.Budget != "Provisional") return a;
+        if (protectedPeriod && unrest == null && date.Month != (state.PublicAccounts?.Law.Start.Month ?? 12) && pact.Budget != "Provisional") return a;
         if (!protectedPeriod && unrest == null && danger > .48 && seatsHeld < majority * 1.35 && Draw("unity") < danger * .4)
         {
             var ally = CabinetSurvival.UnityPartner(a, parties, Previous, pact.Term, date, suppressed, danger);
@@ -241,6 +241,8 @@ internal sealed partial class PoliticalMonth
             g.Reason != "External shock");
         var sponsor = members[0];
         var friction = 8 * pact.Disputes + 6 * broken + 25 * stress + 42 - state.GovernmentSupport;
+        if (state.PublicAccounts is { } publicAccounts)
+            friction += 20 * publicAccounts.PromiseGap + Math.Min(8, publicAccounts.MonthsLate);
         var largestExcess = 0d;
         if (!protectedPeriod && unrest == null && members.Count > 1 && CabinetSurvival.Member(parties, sponsor) is { } sponsorParty)
         {
@@ -271,7 +273,7 @@ internal sealed partial class PoliticalMonth
             }
         }
         var exit = unrest != null;
-        var budget = date.Month == 12 || pact.Budget == "Provisional";
+        var budget = date.Month == (state.PublicAccounts?.Law.Start.Month ?? 12) || pact.Budget == "Provisional";
         var charter = state.Institutions!.Government?.Charter ?? country.Charter;
         var procedure = charter?.Procedure;
         var direct = charter?.Representation?.Premier;
@@ -292,7 +294,9 @@ internal sealed partial class PoliticalMonth
             var loyal = partners.Contains(p.Id) || agreement?.Backs(p.Id, date) == true;
             if (loyal)
             {
-                var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
+                var concession = budget && state.PublicAccounts?.Talks is { } talks && talks.Partners.Contains(p.Id)
+                    ? Math.Min(9, talks.Rounds * 3) : 0;
+                var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6 - concession);
                 votes += (int)Math.Round(seats * Math.Clamp(1 - dissent / 160, .4, 1));
                 continue;
             }
@@ -326,6 +330,8 @@ internal sealed partial class PoliticalMonth
         pact = pact with
         {
             Budget = budget ? funded ? "In force" : "Provisional" : pact.Budget,
+            Supply = budget ? new(date, support.FundingVotes,
+                (supplyByVotesCast ? occupied - abstentions : votingSize) / 2 + 1, occupied, funded) : pact.Supply,
             Disputes = Math.Clamp(pact.Disputes + (approved ? -1 : 1), 0, 9),
             ConfidenceVotes = confidence ? budget && !censure ? support.FundingVotes : votes : pact.ConfidenceVotes,
             Partners = partners

@@ -48,6 +48,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         public long Weight => 1_100_000L + View.Countries.Count * 3200L +
             View.MilitaryMarkers.Count * 900L + View.Journeys.Sum(j => 320L + j.Path.Count * 16L) +
             View.Countries.Sum(c => (c.EconomyReport?.Links?.Series.Count ?? 0) * 280L +
+                (c.PublicAccounts?.Archive.Length ?? 0) * 4400L + (c.PublicAccounts?.Months.Length ?? 0) * 1600L +
                 (c.Politics?.Parties.Length ?? 0) * 3600L) +
             (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
                 transport.Movements.Count * 600L + (transport.Maritime?.Shipments.Length ?? 0) * 500L : 0) +
@@ -195,7 +196,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         localFood &= territory != null && layers.HasFlag(Layers.Food);
         localTransport &= layers.HasFlag(Layers.Transport) && (territory != null || !string.IsNullOrEmpty(site));
         var panel = response.HttpContext.Request.Query["panel"].ToString();
-        if (panel is not ("" or "basic" or "economy" or "politics")) return Results.BadRequest();
+        if (panel is not ("" or "basic" or "economy" or "tax" or "politics")) return Results.BadRequest();
         var scope = new Scope(run.BranchId, archive, territory, layers, metric, overview,
             localFood, localTransport, localTransport ? site : null, territory == null || panel == "" ? null : panel);
         var key = new Key(scope, run.World.Revision, run.Paused, run.Speed);

@@ -209,8 +209,7 @@ public sealed partial class WorldEngine
         {
             var index = _countryIndex[donor];
             var c = changed[index];
-            var budget = c.Budget!;
-            changed[index] = c with { Budget = budget.PayGrant(amount) };
+            changed[index] = c.PayGrant(amount);
         }
         var countries = changed.ToImmutable();
         security = _security?.GovernmentsSettled(security, countries, date, events) ?? security;

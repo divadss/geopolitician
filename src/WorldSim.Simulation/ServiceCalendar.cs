@@ -39,7 +39,9 @@ internal static class ServiceCalendar
 
         var opening = policy.ActivePersonnel.Value;
         var pay = force.StandingPayroll is > 0 ? force.LastPayroll.GetValueOrDefault() / (price * force.StandingPayroll.Value) : 0;
-        var prestige = Math.Clamp((government.GovernmentSupport + force.Readiness) / 2 - fatigue * 0.35, 0, 100);
+        var unpaid = government.PublicAccounts?.WageDelay(BudgetChapter.Defence) ?? 0;
+        pay *= 1 - unpaid;
+        var prestige = Math.Clamp((government.GovernmentSupport + force.Readiness) / 2 - fatigue * 0.35 - 18 * unpaid, 0, 100);
         var experience = Math.Clamp((old?.Experience ?? force.Readiness) * 0.995 + 0.2 + days * 0.12, 0, 100);
         var quality = Economy.Adjust(old?.Professionalism ?? force.Readiness,
             Math.Clamp(Math.Min(1.2, pay) * 35 + experience * 0.4 + prestige * 0.25, 0, 100), 0.05);
@@ -54,7 +56,7 @@ internal static class ServiceCalendar
             g.Personnel > 0 && g.RegionId == g.Home && g.EquipmentPurchaseId is null && g.DetachmentOf is null &&
             !g.Id.StartsWith("exchange-", StringComparison.Ordinal) && country.Regions.Any(r => r.Id == g.RegionId))
             .MaxBy(g => g.Personnel);
-        var turnover = Math.Min(regular, (int)Math.Round(regular * (0.003 + (100 - morale) * 0.00002)));
+        var turnover = Math.Min(regular, (int)Math.Round(regular * (0.003 + (100 - morale) * 0.00002 + .006 * unpaid)));
         var exits = home is null ? 0 : Math.Min(turnover, home.Personnel - 1);
         var ceiling = Math.Min(workers * 0.15, opening * Math.Clamp(pay, 0.7, 1.15));
         var room = Math.Max(0, (int)Math.Floor(ceiling) - regular + exits - force.MobilizedPersonnel);
@@ -85,7 +87,8 @@ internal static class ServiceCalendar
             };
         }
         var entry = new ServiceMonth(regular + change, force.MobilizedPersonnel, intake, graduates, exits, quality,
-            experience, morale, fatigue, burden, reserveStatus, output, share, days, deaths, displaced, extra + benefits, price, trainees);
+            experience, morale, fatigue, burden, reserveStatus, output, share, days, deaths, displaced, extra + benefits, price, trainees)
+        { UnpaidShare = unpaid };
         var history = force.BudgetHistory!.Value;
         var report = month.AddMonths(1);
         if (fatigue >= 40 && old?.Weariness is not >= 40)

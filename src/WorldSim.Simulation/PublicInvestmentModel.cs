@@ -111,8 +111,15 @@ internal sealed class PublicInvestmentModel
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
-            if (government.Institutions?.Government?.Legislature?.Appropriations == "Shutdown") remainingUsd *= .55;
-            else if (government.Politics?.PartiesDetail?.Pact.Budget == "Provisional" ||
+            if (government.PublicAccounts is { } book)
+            {
+                var limit = book.Law.Current.Amount(BudgetChapter.Construction) + book.Law.Current.Amount(BudgetChapter.Maintenance);
+                remainingUsd = Math.Min(remainingUsd, limit / (12 * rate)) * (1 - .8 * book.Delay(BudgetChapter.Construction));
+            }
+            if (government.PublicAccounts?.Law.Status == "Shutdown" ||
+                government.Institutions?.Government?.Legislature?.Appropriations == "Shutdown") remainingUsd *= .55;
+            else if (government.PublicAccounts?.Law.Status == "Provisional" ||
+                government.Politics?.PartiesDetail?.Pact.Budget == "Provisional" ||
                 government.Institutions?.Government?.Legislature?.Appropriations == "Continuing resolution") remainingUsd *= .8;
             remainingUsd *= 1 - (reviews?.GetValueOrDefault(government.Id)?.ProjectCut ?? 0);
             if (budget is { BorrowingLimit: not null, PaymentArrears: > 0 })
@@ -245,7 +252,8 @@ internal sealed class PublicInvestmentModel
             var accounts = previous.Values.ToDictionary(item => item.ProjectId, item => item with { LastSpendMillionsUsd = 0 }, StringComparer.Ordinal);
             // The supplier can run out of construction inputs. Split its actual invoice pro rata.
             double Payment(int index, double limit, int currency) =>
-                (settled[index].Accounts?.Expenditure.PublicInvestment ?? 0) * (limit / SpendingLimit(index)) /
+                ((settled[index].Accounts?.Expenditure.PublicInvestment ?? 0) -
+                    (settled[index].Accounts?.CapitalRenewal ?? 0)) * (limit / SpendingLimit(index)) /
                 world.Currencies[currency].UnitsPerDollar;
 
             foreach (var (index, work) in transport)

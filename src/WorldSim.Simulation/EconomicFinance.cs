@@ -191,8 +191,22 @@ internal static class EconomicFinance
         var hospitals = civilian * (.18 + health * .12 +
             (care == null ? 0 : .16 * care.Burden + .05 * care.Treatment * care.Hiv));
         var subsidies = civilian * (country.Development?.Policy.Priority == "Innovation" ? .09 : .04);
-        return new(receipts, country.SalesTaxCollected * .15, (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50,
-            MarketDynamics.Informality(country), schools, hospitals, civilian - schools - hospitals - subsidies,
+        var excise = country.SalesTaxCollected * .15;
+        var progressive = (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50;
+        var administration = civilian - schools - hospitals - subsidies;
+        if (country.PublicAccounts is { Months.Length: > 0 } ledger)
+        {
+            var amounts = ledger.Months[^1].Charges;
+            schools = amounts.Amount(BudgetChapter.Education);
+            hospitals = amounts.Amount(BudgetChapter.Healthcare);
+            administration = amounts.Amount(BudgetChapter.Administration) + amounts.Amount(BudgetChapter.PublicOrder);
+            subsidies = amounts.Amount(BudgetChapter.Economy);
+            research = amounts.Amount(BudgetChapter.Research);
+            excise = amounts.Revenue.Excise;
+            progressive = ledger.Law.Taxes.Progression > .15;
+        }
+        return new(receipts, excise, progressive,
+            MarketDynamics.Informality(country), schools, hospitals, administration,
             subsidies, research, held, foreign, shortTerm, medium, Math.Max(0, debt - shortTerm - medium), refinancing,
             rating, months, fund, draw, program, ratio, extended, forced, annualNominal, ExternalPrincipal: position)
         { ForeignBidShare = bids };

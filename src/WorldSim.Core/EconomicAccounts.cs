@@ -27,7 +27,9 @@ public sealed record ExpenditureAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double EnergyValuation = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PlayerOutput = 0)
 {
-    public double Gdp => HouseholdConsumption + GovernmentConsumption + FixedInvestment + InventoryChange + Exports - Imports + EnergyValuation + PlayerOutput;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalServices { get; init; }
+    public double Gdp => HouseholdConsumption + GovernmentConsumption + LocalServices + FixedInvestment + InventoryChange + Exports - Imports + EnergyValuation + PlayerOutput;
     public double PrivateInvestment => FixedInvestment - PublicInvestment;
 }
 
@@ -62,6 +64,26 @@ public sealed record MonthlyAccounts(
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ContractOrders { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ReducedTax { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Excise { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double EarningsRelief { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double UnpaidTax { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RecoveredTax { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double HouseholdArrearsChange { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double SupplierArrearsChange { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double UnpaidPurchases { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double SupplierCredit { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CapitalRenewal { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ContractServices { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -135,6 +157,8 @@ public sealed record BudgetAccounts(
     public double CompactContribution { get; init; }
     [JsonIgnore]
     public double CompactNet => CompactGrants + CompactProjects - CompactContribution;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DevelopmentAid { get; init; }
     // A subset of Cash. Deposits and withdrawals are financing operations.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double StabilizationFund { get; init; }
@@ -159,7 +183,7 @@ public sealed record BudgetAccounts(
         return this with { Cash = Cash - amount, ExternalGrantsPaid = ExternalGrantsPaid + amount };
     }
 
-    public double PrimaryBalance => Revenue - ExternalGrantsPaid + CustomsSettlement + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
+    public double PrimaryBalance => Revenue - ExternalGrantsPaid + CustomsSettlement + CompactNet + DevelopmentAid + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
 
@@ -167,6 +191,9 @@ public sealed record PensionDefinition(string CountryId, double AnnualSpendingMi
 public sealed record PensionAccounts(double Payments, long Beneficiaries);
 public sealed record FiscalBaseline(double PayrollContributionRate, double CivilPurchasesShare)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OpeningTreasury? Treasury { get; init; }
+
     // Only the floating portion of legacy debt tracks exceptionally high short rates.
     public static double ControlledCoupon(double rate, double captive) =>
         rate - Math.Clamp(captive, 0, 1) * Math.Max(0, rate - .028);

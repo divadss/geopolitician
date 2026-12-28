@@ -6,12 +6,33 @@ internal static class ResourceFinance
 {
     // Physical fuel output is valued in million USD/TWh. Refined oil and power
     // are downstream products, so they never attract a second extraction levy.
-    internal static double Assessment(PowerSystem power, PowerAccount account, string? country = null, PetroleumAccount? accountOil = null)
+    internal static double Assessment(PowerSystem power, PowerAccount account, string? country = null,
+        PetroleumAccount? accountOil = null, double? resourceRate = null)
     {
         double Value(int i) => account.Fuels[i].Production * PowerMarket.FuelValue(i, power.Prices[i]);
+        if (country != null && resourceRate is { } share)
+        {
+            // The effective opening share includes distributions and producer
+            // taxes. Subsequent ownership and operating stress alter the take.
+            var change = PetroleumEconomy.Take(country, accountOil) - PetroleumEconomy.Take(country, null);
+            return Math.Clamp(share + change, 0, .85) * Value(0) + share * (Value(1) + Value(2));
+        }
         if (country != null && ExporterProfile.For(country) is { } exporter)
             return PetroleumEconomy.Take(country, accountOil) * Value(0) + exporter.PublicTake * Value(1) + .03 * Value(2);
         return (country == null ? .09 : PetroleumEconomy.Take(country, accountOil)) * Value(0) + .065 * Value(1) + .03 * Value(2);
+    }
+
+    // The following settlement clears royalties on the last recorded
+    // output of non-fuel mines. Value in USD millions, with no second sale
+    // of ore or of the manufactured goods that contain it.
+    internal static double Mining(CountryState country)
+    {
+        if (country.PublicAccounts?.Law.Taxes.MineralTake is not > 0 || country.Progress is not { } activity)
+            return 0;
+        double gross = 0;
+        foreach (var m in activity.Minerals)
+            gross += Math.Max(0, m.Extracted) * Math.Max(0, m.WorldPrice) / 1e6;
+        return gross * country.PublicAccounts.Law.Taxes.MineralTake;
     }
 
     internal static double Weight(RegionDefinition region) =>

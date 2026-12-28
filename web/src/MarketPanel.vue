@@ -348,6 +348,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Resource royalties</dt><dd>{{ money(tax.receipts.resources) }}</dd></div>
         <div><dt>Customs</dt><dd>{{ money(tax.receipts.customs) }}</dd></div>
         <div><dt>State dividends</dt><dd>{{ money(tax.receipts.stateDividends) }}</dd></div>
+        <div v-if="tax.receipts.production"><dt>Production taxes</dt><dd>{{ money(tax.receipts.production) }}</dd></div>
+        <div v-if="tax.receipts.fees"><dt>Fees and services</dt><dd>{{ money(tax.receipts.fees) }}</dd></div>
+        <div v-if="tax.receipts.recovered"><dt>Recovered corporate arrears</dt><dd>{{ money(tax.receipts.recovered) }}</dd></div>
+        <div v-if="tax.receipts.deductions"><dt>Business tax relief</dt><dd>{{ money(tax.receipts.deductions) }}</dd></div>
         <div><dt>Uncollected assessments</dt><dd>{{ money(tax.receipts.uncollected) }}</dd></div>
         <div><dt>Excise included in sales taxes</dt><dd>{{ money(tax.excise) }}</dd></div>
         <div><dt>Schools / healthcare</dt><dd>{{ money(tax.schools) }} / {{ money(tax.healthcare) }}</dd></div>

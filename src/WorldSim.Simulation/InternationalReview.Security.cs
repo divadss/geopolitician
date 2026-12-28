@@ -40,7 +40,7 @@ internal sealed partial class InternationalReview
             if (target < 1600) count = Math.Min(count, target - assigned);
             if (count < 20) continue;
             var supplement = Math.Min(grant, count * unit);
-            if (supplement > 0) countries[id] = donor with { Budget = budget.PayGrant(supplement) };
+            if (supplement > 0) countries[id] = donor.PayGrant(supplement);
             missions.Add(new(kind, host, id, count, count * .003, (count * unit - supplement) / quotes[id]));
             assigned += count;
             if (old?.Missions.Any(m => m.Host == host && m.Contributor == id && m.Kind == kind) != true)

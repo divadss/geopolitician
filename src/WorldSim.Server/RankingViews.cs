@@ -149,6 +149,7 @@ internal static class RankingViews
                 continue;
             }
 
+            var budget = FiscalIndicators(members, byId, domesticRates, since, month);
             var air = members.Select(member =>
             {
                 var force = military!.GetValueOrDefault(member);
@@ -230,6 +231,10 @@ internal static class RankingViews
                     Inflation = Average(m => m.EconomyReport?.Inflation),
                     Debt = debt,
                     DebtRatio = Ratio(debt, basis),
+                    budget.MonthlyBalance,
+                    budget.FiscalBalance,
+                    budget.PublicRevenue,
+                    budget.OverdueBills,
                     DebtRatioEstimated = joint.Any(m => m.EconomyReport?.Treasury.ObservedMonths is not 12),
                     // Member exports include internal transactions. A consolidated series is unavailable.
                     Exports = (double?)null,
@@ -302,6 +307,10 @@ internal static class RankingViews
                 Debt = monetary && state ? (double?)debt : null,
                 DebtRatio = monetary && state ? economy?.Treasury.DebtRatio ?? Ratio(debt, annual ?? annualized) : null,
                 DebtRatioEstimated = economy?.Treasury.ObservedMonths is not 12,
+                budget.MonthlyBalance,
+                budget.FiscalBalance,
+                budget.PublicRevenue,
+                budget.OverdueBills,
                 Exports = economy?.External.ExportsUsd,
                 Investment = d?.InvestmentShare,
                 Inequality = economy?.Households.Gini,
@@ -385,6 +394,38 @@ internal static class RankingViews
                 (members.Contains(a.RecognizedTerritory) || members.Contains(a.AccountingAuthority)))
                 .Select(a => a.EffectiveOn).DefaultIfEmpty().Max();
         return new[] { split, border, formed }.Max();
+    }
+
+    // Only closed periods are comparable. Weight federated budgets using
+    // the same exchange rates for the numerator and its GDP denominator.
+    private static (double? MonthlyBalance, double? FiscalBalance, double? PublicRevenue, double? OverdueBills)
+        FiscalIndicators(IReadOnlyList<string> members, Dictionary<string, CountryState> countries,
+            Dictionary<string, double> rates, DateOnly since, DateOnly month)
+    {
+        double receipts = 0, balance = 0, output = 0, last = 0, current = 0, late = 0;
+        var full = true;
+        foreach (var id in members)
+        {
+            var c = countries[id];
+            if (c.Institutions is { HasState: false } or { UsesMoney: false } ||
+                c.PublicAccounts?.Months is not { Length: > 0 } periods ||
+                periods[^1].Last.AddDays(1) != month || periods[^1].Last < since) return default;
+            var quote = rates[id];
+            var end = periods[^1];
+            last += end.Balance / quote;
+            current += end.NominalOutput / quote;
+            late += (end.Overdue?.Sum() ?? 0) / quote;
+            full &= periods.Length == 12 && periods[0].First >= since && periods[0].First == month.AddYears(-1);
+            if (!full) continue;
+            foreach (var p in periods)
+            {
+                balance += p.Balance / quote;
+                receipts += p.Charges.Revenue.Total / quote;
+                output += p.NominalOutput / quote;
+            }
+        }
+        return (Ratio(last, current), full ? Ratio(balance, output) : null,
+            full ? Ratio(receipts, output) : null, Ratio(late, current));
     }
 
     private static double? Ratio(double numerator, double denominator) => denominator > 0 ? numerator / denominator : null;

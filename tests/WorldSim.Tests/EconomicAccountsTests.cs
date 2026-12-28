@@ -116,10 +116,11 @@ public sealed class EconomicAccountsTests
                 Assert.True(accounts.BusinessCash is null or >= 0);
                 if (before.Accounts is { } past)
                 {
-                    CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
+                    CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption
+                        + accounts.UnpaidPurchases - past.UnpaidPurchases,
                         accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
                     var serviceInvestment = accounts.Expenditure.PrivateInvestmentServices;
-                    var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment;
+                    var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment + accounts.CapitalRenewal;
                     var additions = goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services;
                     CloseEnough(past.ProductiveCapital + (past.PendingCapital?.Total ?? 0) + additions
                         - accounts.Depreciation - accounts.ConflictCapitalLoss,

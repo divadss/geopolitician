@@ -113,7 +113,19 @@ public sealed record HousingMarket(double Homes, double Built, double Vacancy, d
 public sealed record TaxReceipts(double Corporation, double Property, double Resources, double Customs,
     double StateDividends, double Uncollected)
 {
-    public double Total => Corporation + Property + Resources + Customs + StateDividends;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Fees { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Recovered { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Deductions { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Production { get; init; }
+    public double Total => Corporation + Property + Resources + Customs + StateDividends + Fees + Recovered + Production;
+
+    public TaxReceipts Scale(double factor) => new(Corporation * factor, Property * factor, Resources * factor,
+        Customs * factor, StateDividends * factor, Uncollected * factor)
+    { Fees = Fees * factor, Recovered = Recovered * factor, Deductions = Deductions * factor, Production = Production * factor };
 }
 public sealed record TreasuryReport(TaxReceipts Receipts, double Excise, bool Progressive, double InformalShare,
     double Schools, double Healthcare, double Administration, double Subsidies, double Research,

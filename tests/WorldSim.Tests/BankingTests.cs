@@ -136,7 +136,8 @@ public sealed class BankingTests
             support.LiquidityRepaid - support.FacilityInterestPaid, bank.Balance.LiquidAssets, 8);
         Assert.Equal(old.CentralBankInterestPayable + support.FacilityInterestAccrued - support.FacilityInterestPaid,
             bank.Balance.CentralBankInterestPayable, 8);
-        Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, 8);
+        // Two independent sums can straddle a decimal rounding boundary.
+        Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, tolerance: 1e-9);
         Assert.Contains(closing.Events, entry => entry.Type == "bank_recapitalized" && entry.CountryId == "ARV");
 
         var authority = Authority(closing, "SOL");

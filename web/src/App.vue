@@ -49,6 +49,7 @@ import type { PhysicalLayer } from './physical-layers'
 const AirportDetail = defineAsyncComponent(() => import('./AirportDetail.vue'))
 const JourneyList = defineAsyncComponent(() => import('./JourneyList.vue'))
 const DispatchPanel = defineAsyncComponent(() => import('./DispatchPanel.vue'))
+const TaxPanel = defineAsyncComponent(() => import('./TaxPanel.vue'))
 const EconomicPanel = defineAsyncComponent(panels.economy)
 const PowerPanel = defineAsyncComponent(panels.energy)
 const MarketPanel = defineAsyncComponent(() => import('./MarketPanel.vue'))
@@ -776,7 +777,7 @@ function resume() {
   if (!document.hidden && !date.value) void refresh(true)
 }
 
-const detailPanel = computed(() => tab.value === 'economy' ? 'economy' :
+const detailPanel = computed(() => tab.value === 'economy' || tab.value === 'tax' ? tab.value :
   tab.value === 'politics' || tab.value === 'development' ? 'politics' : 'basic')
 
 function viewUrl(id: string, territoryId: string) {
@@ -2093,7 +2094,7 @@ onUnmounted(() => {
                     :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
                     :full-figures="fullFigures" :open-budget="budgetRequested" :europe="historicalProfile?.europe" :month="country.economyReport?.month"
                     :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :infrastructure="region?.infrastructure"
-                    :damage-share="country.damageShare" :budget="country.budget" :regional="!!region"
+                    :damage-share="country.damageShare" :budget="country.budget" :ledger="country.publicAccounts" :country-id="country.id" :regional="!!region"
                     :national-output="country.nominalOutput" :technology="(region ?? country).technologyProgress ?? null" :banking="country.banking"
                     :authority-facility="country.authorityFacility" :banking-evidence="country.bankingEvidence"
                     :public-projects="country.publicProjects" :public-maintenance="country.publicMaintenance"
@@ -2193,7 +2194,7 @@ onUnmounted(() => {
                     <p v-else-if="!country.budget" class="comparison-note">Collections and balance appear after the first monthly close.</p>
                     <dl aria-label="Current taxes">
                       <div><dt>Current sales tax</dt><dd>{{ percent(country.salesTaxRate) }}</dd></div>
-                      <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}<CreditButton metric="incomeTax" /></dd></div>
+                      <div><dt>Income tax at average pay</dt><dd>{{ percent(country.incomeTaxRate) }}<CreditButton metric="incomeTax" /></dd></div>
                       <template v-if="country.budget || country.economyReport">
                         <div><dt>Income tax collected</dt><dd>{{ formatMoney(country.incomeTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
                         <div><dt>Sales tax collected</dt><dd>{{ formatMoney(country.salesTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
@@ -2207,7 +2208,11 @@ onUnmounted(() => {
                         <div><dt>Budget balance</dt><dd>{{ formatMoney(country.budget ? budgetTotals(country.budget).balance : country.budgetBalance, country.currency, country.unitsPerDollar) }}</dd></div>
                       </template>
                     </dl>
-                    <button v-if="country.budget && !region" class="overview-link" @click="showBudget">Monthly budget accounts →</button>
+                    <button v-if="(country.budget || country.hasAppropriation) && !region" class="overview-link" @click="showBudget">Annual budget and monthly accounts →</button>
+                    <TaxPanel
+                      v-if="country.publicAccounts && !region" :ledger="country.publicAccounts"
+                      :currency="country.currency" :rate="country.incomeTaxRate"
+                    />
                   </template>
                 </template>
               </template>

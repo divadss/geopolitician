@@ -139,7 +139,9 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long SeparatePopulation = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HasAppropriation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PublicAccountsView? PublicAccounts = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -1072,7 +1074,7 @@ internal static class WorldViews
                 purchasingPower / residents, satisfaction / residents,
                 realOutput * 12_000_000 / referenceExchangeRate / residents, realOutput, nominalOutput, foodStock,
                 government?.HasState == false ? 0 : state.IncomeTaxRate,
-                government?.HasState == false ? 0 : definition.SalesTaxRate * (1 - (government?.ContractReform?.Progress ?? 0)),
+                government?.HasState == false ? 0 : state.SalesRate(definition.SalesTaxRate) * (1 - (government?.ContractReform?.Progress ?? 0)),
                 state.IncomeTaxCollected, state.SalesTaxCollected,
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
@@ -1125,6 +1127,9 @@ internal static class WorldViews
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
+                HasAppropriation: territoryId == definition.Id && isState && usesMoney && state.PublicAccounts != null,
+                PublicAccounts: territoryId == definition.Id && isState && usesMoney && panel is null or "economy" or "tax"
+                    ? PublicAccountsView.Describe(state, definition, panel == "tax") : null,
                 Banking: selected && usesMoney ? state.Banking : null,
                 EconomyReport: selected && usesMoney && state.EconomyReport is { } settledReport
                     ? panel is null or "economy" ? settledReport : settledReport with { Links = null } : null,

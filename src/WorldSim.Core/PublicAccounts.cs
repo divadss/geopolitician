@@ -1,0 +1,210 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+
+namespace WorldSim.Core;
+
+// Historical inputs are ratios, never future cash receipts. The income mix
+// partitions one total. Functional observations can include local provision.
+public sealed record RevenueMix(double Earnings, double Insurance, double Sales, double Profits,
+    double Property, double Customs, double NonTax, double Grants);
+
+public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spending, RevenueMix Income,
+    double Excise, double Education, double Health, double Security, double Civil, double Protection,
+    double Capital, double Interest, double PublicPay, double Imports, double Assistance,
+    double? Company, double? Standard, double? Reduced, bool InterestObserved,
+    double Visitors, double Inflation)
+{
+    public EarningsScale? PersonalScale { get; init; }
+    public double MineralShare { get; init; }
+    public double LocalTax { get; init; }
+    public double? ResourceShare { get; init; }
+    public double? WageRate { get; init; }
+    public double? PensionShare { get; init; }
+    public double LocalRoom { get; init; }
+    public double BroadMoney { get; init; }
+}
+
+// A single unit throughout the ledger is one million units of the original
+// national currency. Redenomination belongs in the display layer.
+public enum BudgetChapter
+{
+    Education, Healthcare, PublicOrder, Administration, Research, Economy, Maintenance, Construction,
+    Defence, Pensions, Benefits, Emergency, Interest, International
+}
+
+public readonly record struct Ministry(double Wages, double Operations, double Capital, double Other)
+{
+    [JsonIgnore]
+    public double Total => Wages + Operations + Capital + Other;
+
+    public static Ministry operator +(Ministry a, Ministry b) =>
+        new(a.Wages + b.Wages, a.Operations + b.Operations, a.Capital + b.Capital, a.Other + b.Other);
+
+    public Ministry Scale(double f) => new(Wages * f, Operations * f, Capital * f, Other * f);
+}
+
+public readonly record struct PublicReceipts(double Income, double Social, double Health, double Standard,
+    double Reduced, double Excise, double Company, double Property, double Customs, double Extraction,
+    double Dividends, double Fees, double Grants, double Recovered, double Production = 0)
+{
+    [JsonIgnore]
+    public double Total => Income + Social + Health + Standard + Reduced + Excise + Company +
+        Property + Customs + Extraction + Dividends + Fees + Grants + Recovered + Production;
+
+    public PublicReceipts Scale(double f) => new(Income * f, Social * f, Health * f, Standard * f,
+        Reduced * f, Excise * f, Company * f, Property * f, Customs * f, Extraction * f,
+        Dividends * f, Fees * f, Grants * f, Recovered * f, Production * f);
+
+    public static PublicReceipts operator +(PublicReceipts a, PublicReceipts b) =>
+        new(a.Income + b.Income, a.Social + b.Social, a.Health + b.Health, a.Standard + b.Standard,
+            a.Reduced + b.Reduced, a.Excise + b.Excise, a.Company + b.Company, a.Property + b.Property,
+            a.Customs + b.Customs, a.Extraction + b.Extraction, a.Dividends + b.Dividends, a.Fees + b.Fees,
+            a.Grants + b.Grants, a.Recovered + b.Recovered, a.Production + b.Production);
+}
+
+public sealed record Appropriation(PublicReceipts Revenue, ImmutableArray<Ministry> Chapters)
+{
+    public const int Count = (int)BudgetChapter.International + 1;
+    [JsonIgnore]
+    public double Spending
+    {
+        get
+        {
+            double total = 0;
+            foreach (var c in Chapters) total += c.Total;
+            return total;
+        }
+    }
+
+    public double Amount(BudgetChapter chapter) => Chapters[(int)chapter].Total;
+
+    public Appropriation Scale(double f) => new(Revenue.Scale(f), [.. Chapters.Select(c => c.Scale(f))]);
+
+    public static Appropriation operator +(Appropriation a, Appropriation b)
+    {
+        var sum = ImmutableArray.CreateBuilder<Ministry>(Count);
+        for (var i = 0; i < Count; i++) sum.Add(a.Chapters[i] + b.Chapters[i]);
+        return new(a.Revenue + b.Revenue, sum.MoveToImmutable());
+    }
+}
+
+// Shares and rates enacted for the current exercise. The earnings rate
+// itself belongs to CountryState so legislation and interventions share it.
+public readonly record struct MarginalBand(double Floor, double Rate);
+
+// Amounts per taxpayer are in currency units, before conversion to millions.
+public sealed record EarningsScale(double Pay, double Exemption, double Credit, ImmutableArray<MarginalBand> Bands)
+{
+    public double ReferenceRate { get; init; }
+    public double AdditionalRate { get; init; }
+}
+
+public sealed record TaxSchedule(double Allowance, double Progression, double Social, double Health,
+    double Standard, double Reduced, double ConcessionShare, double ExemptShare, double Excise,
+    double Company, double Property, double Fees, double Deductions, double Enforcement,
+    double PensionIndex, int LimitationMonths, double TaxablePay, double DividendRate,
+    double UpperSurcharge, double ProductionRate, double ImportLevy, double TaxableProfit)
+{
+    public EarningsScale? PersonalScale { get; init; }
+    public double PublicMargin { get; init; }
+    public double MineralTake { get; init; }
+    public double? ResourceRate { get; init; }
+}
+
+public sealed record BudgetAmendment(string Sponsor, BudgetChapter From, BudgetChapter To, double Amount, bool Adopted);
+public sealed record BudgetVote(DateOnly Date, string Procedure, int InFavor, int Required,
+    int Seats, ImmutableArray<BudgetAmendment> Amendments, bool Passed, int? UpperVotes = null,
+    int? UpperSeats = null, string? Assent = null);
+public sealed record SupplyDivision(DateOnly Date, int Yes, int Required, int Total, bool Passed);
+public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Status, string Priority,
+    Appropriation Original, TaxSchedule Taxes, double PensionFactor, double? DeficitLimit,
+    bool Suspended, BudgetVote? Vote = null, Appropriation? Revised = null, string? Reason = null,
+    DateOnly? RevisedOn = null, int ProvisionalMonths = 0, double? DebtLimit = null, double ReferenceOutput = 0,
+    double WageShare = .6, double BenefitShare = 0, double ServiceShare = 0, double CapitalShare = 0,
+    BudgetVote? Supplement = null, DateOnly? EmergencyUntil = null, ImmutableArray<BudgetVote>? Rejections = null)
+{
+    // The annual amendment is cumulative. Only the latest approved
+    // instalment can still be spent during an emergency window.
+    public double LocalServiceShare { get; init; }
+    public double MonthlyRelease { get; init; }
+    public double MonthlyDiversion { get; init; }
+    [JsonIgnore]
+    public Appropriation Current => Revised ?? Original;
+
+    public double Authorized(DateOnly month, string emergency) =>
+        Reason == emergency && Supplement?.Passed == true &&
+        RevisedOn <= month && EmergencyUntil > month ? MonthlyRelease : 0;
+}
+
+public sealed record BudgetTalks(DateOnly Opened, string Phase, int Term, string Lead,
+    ImmutableArray<string> Partners, string Dispute, int Rounds);
+
+// Flow totals are additive. Debt, cash and unpaid obligations only have
+// opening and closing values. Keeping the two avoids counting arrears twice.
+public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, Appropriation Charges,
+    double OpeningCash, double Cash, double OpeningDebt, double Debt, double Borrowing, double Redemption,
+    double AssetPurchases, double Revaluation, double Relief, double NominalOutput,
+    ImmutableArray<double>? OpeningOverdue, ImmutableArray<double>? Overdue,
+    double CashTransferred = 0, double DebtTransferred = 0, double ArrearsTransferred = 0)
+{
+    // Own-source local purchases are balanced separately. They do not
+    // change the central budget, its financing requirement or its deficit.
+    public double LocalServices { get; init; }
+    [JsonIgnore]
+    public double Balance => Charges.Revenue.Total - Charges.Spending;
+    [JsonIgnore]
+    public double Paid => Charges.Spending + (OpeningOverdue?.Sum() ?? 0) - (Overdue?.Sum() ?? 0) - ArrearsTransferred;
+
+    public FiscalPeriod Append(FiscalPeriod next) => this with
+    {
+        Last = next.Last, Months = Months + next.Months, Charges = Charges + next.Charges,
+        Cash = next.Cash, Debt = next.Debt, Borrowing = Borrowing + next.Borrowing,
+        Redemption = Redemption + next.Redemption, AssetPurchases = AssetPurchases + next.AssetPurchases,
+        Revaluation = Revaluation + next.Revaluation, Relief = Relief + next.Relief,
+        LocalServices = LocalServices + next.LocalServices,
+        NominalOutput = NominalOutput + next.NominalOutput, Overdue = next.Overdue,
+        CashTransferred = CashTransferred + next.CashTransferred + Cash - next.OpeningCash,
+        DebtTransferred = DebtTransferred + next.DebtTransferred + Debt - next.OpeningDebt,
+        ArrearsTransferred = ArrearsTransferred + next.ArrearsTransferred +
+            (Overdue?.Sum() ?? 0) - (next.OpeningOverdue?.Sum() ?? 0)
+    };
+}
+
+public readonly record struct FiscalBalance(DateOnly First, double Balance);
+public sealed record FiscalYear(FiscalMandate Law, FiscalPeriod Accounts, double PromiseGap,
+    ImmutableArray<FiscalBalance>? Balances = null);
+
+public readonly record struct TaxClaim(double Households, double Firms)
+{
+    [JsonIgnore]
+    public double Total => Households + Firms;
+    public TaxClaim Scale(double f) => new(Households * f, Firms * f);
+    public static TaxClaim operator +(TaxClaim a, TaxClaim b) =>
+        new(a.Households + b.Households, a.Firms + b.Firms);
+}
+
+public sealed record TaxSettlement(DateOnly Month, double IncomeRate, double StandardRate,
+    double Assessed, double Collected, double Relief, double Recovered, double WrittenOff,
+    double Outstanding, ImmutableArray<double> ByFifth, ImmutableArray<TaxClaim> Claims);
+
+// Only the latest twelve closes retain monthly detail. Long campaigns keep
+// one annual record per exercise instead of every invoice or proposal.
+public sealed record PublicAccounts(FiscalMandate Law, FiscalPeriod? ToDate,
+    ImmutableArray<FiscalPeriod> Months, ImmutableArray<FiscalYear> Archive,
+    TaxSettlement? Taxes = null, BudgetTalks? Talks = null, double PromiseGap = 0,
+    int MonthsLate = 0, ImmutableArray<Ministry>? Invoices = null)
+{
+    public double WageDelay(BudgetChapter chapter)
+    {
+        if (Months.IsDefaultOrEmpty || Invoices is not { } ledger) return 0;
+        var i = (int)chapter;
+        return Math.Clamp(ledger[i].Wages / Math.Max(1e-10, Months[^1].Charges.Chapters[i].Wages), 0, 1);
+    }
+
+    public double Delay(BudgetChapter chapter)
+    {
+        if (Months.IsDefaultOrEmpty || Invoices is not { } ledger) return 0;
+        var due = Months[^1].Charges.Amount(chapter);
+        return Math.Clamp(ledger[(int)chapter].Total / Math.Max(1e-10, due), 0, 1);
+    }
+}
