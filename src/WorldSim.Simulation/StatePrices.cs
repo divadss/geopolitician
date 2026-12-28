@@ -56,51 +56,51 @@ public static class StatePrices
         var sheets = new Dictionary<string, RegionPrice>(regions.Count, StringComparer.Ordinal);
 
         foreach (var country in scenario.Countries)
-        foreach (var r in country.Regions)
-        {
-            var id = r.Id;
-            var live = regions[id];
-            var op = r.Opening ?? country.Opening ?? OpeningStatistics.Default;
-            var coast = network?.LandingCoasts?.GetValueOrDefault(id);
-            var terminals = transport[id].Where(t => t.Mode == "port").ToArray();
-            var sea = terminals.Length > 0 && !inland.Contains(id) && !terminals.Any(t => t.Caspian) &&
-                (coast != null || ports.Contains(id));
-            var harbour = Harbour(coast, terminals, sea);
-            var airport = transport[id].Where(t => t.Mode == "airport").Sum(t => t.MonthlyCapacity.Passengers);
-            var adjacent = links[id];
-            var external = adjacent.Select(k => owners[k]).Where(k => k != country.Id).Distinct().Count();
-            var t = live.Transport;
-            var traffic = t == null ? 0 : 3.5 * Math.Sqrt(t.MotorwayAccess * t.MotorwayQuality / 10000) +
-                3.5 * Math.Sqrt(t.RailAccess * t.RailQuality / 10000) + (string.IsNullOrEmpty(t.River) ? 0 : 1.7);
-            traffic += 3.6 * Saturate(airport, 225000) + 1.8 * Saturate(adjacent.Count, 3) + 3.5 * Saturate(external, 1);
+            foreach (var r in country.Regions)
+            {
+                var id = r.Id;
+                var live = regions[id];
+                var op = r.Opening ?? country.Opening ?? OpeningStatistics.Default;
+                var coast = network?.LandingCoasts?.GetValueOrDefault(id);
+                var terminals = transport[id].Where(t => t.Mode == "port").ToArray();
+                var sea = terminals.Length > 0 && !inland.Contains(id) && !terminals.Any(t => t.Caspian) &&
+                    (coast != null || ports.Contains(id));
+                var harbour = Harbour(coast, terminals, sea);
+                var airport = transport[id].Where(t => t.Mode == "airport").Sum(t => t.MonthlyCapacity.Passengers);
+                var adjacent = links[id];
+                var external = adjacent.Select(k => owners[k]).Where(k => k != country.Id).Distinct().Count();
+                var t = live.Transport;
+                var traffic = t == null ? 0 : 3.5 * Math.Sqrt(t.MotorwayAccess * t.MotorwayQuality / 10000) +
+                    3.5 * Math.Sqrt(t.RailAccess * t.RailQuality / 10000) + (string.IsNullOrEmpty(t.River) ? 0 : 1.7);
+                traffic += 3.6 * Saturate(airport, 225000) + 1.8 * Saturate(adjacent.Count, 3) + 3.5 * Saturate(external, 1);
 
-            var residents = Math.Max(1, r.Population);
-            var production = 4 * Unit((live.Technology - .35) / .8) + 2.4 * Unit(r.IndustrialShare / .5) +
-                1.6 * Unit((r.Labor?.IndustrialJobShare ?? r.IndustrialShare) / .45) +
-                2 * Saturate(beds.GetValueOrDefault(id) * 1000d / residents, 20) +
-                3 * Unit(op.Employment * op.LaborForceShare / .6);
-            var housing = (double)homes.GetValueOrDefault(id, residents) / residents;
-            var services = 3.2 * live.EducationCoverage + 3.2 * live.HealthCoverage + 1.5 * (r.OpeningUrban ?? .5) +
-                1.5 * Unit((housing - .90) / .24) + 1.6 * Unit((op.Satisfaction - 25) / 60);
-            var f = food.GetValueOrDefault(id);
-            double? harvest = f is { MonthlyDemand: > 0 } ? f.AnnualHarvest / (12 * f.MonthlyDemand) : null;
-            double? stock = f is { MonthlyDemand: > 0 } ? f.OpeningStock / f.MonthlyDemand : null;
-            var needs = r.EssentialEnergy + r.IndustrialEnergy;
-            double? energy = needs > 0 ? r.EnergyProduction / needs : null;
-            var autonomy = 5 * Unit(harvest / 1.35 ?? .5) + 1.7 * Unit(stock / 9 ?? .5) +
-                4.8 * Unit(energy / 1.35 ?? .5) + 1.5 * (needs > 0 ? Unit(r.OpeningEnergyStock / needs / .4) : .5);
-            var land = Geography(scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(id),
-                scenario.SeismicRegions?.Contains(id) == true, scenario.VolcanicRegions?.Contains(id) == true);
-            var forces = troops[id];
-            var administration = (capitals.Contains(id) ? 3.5 : 0) +
-                2.5 * Saturate(forces.Sum(x => x.Permanent) * 1000d / residents, 6) +
-                2 * Unit(forces.Select(x => x.Branch).Distinct().Count() / 3d);
-            var port = !sea ? terminals.Length > 0 ? "inland" : "none" :
-                terminals.All(x => x.SmallLanding) ? "landing" : "ocean";
-            sheets.Add(id, new(id, 0, 0, 0, 0, new(harbour, traffic, production, services, autonomy, land, administration),
-                r.Population, live.RealOutput * 12 / rates[country.CurrencyId], r.AreaKm2, coast?.Km ?? 0, port,
-                adjacent.Count, external, airport > 0, harvest, energy, stock));
-        }
+                var residents = Math.Max(1, r.Population);
+                var production = 4 * Unit((live.Technology - .35) / .8) + 2.4 * Unit(r.IndustrialShare / .5) +
+                    1.6 * Unit((r.Labor?.IndustrialJobShare ?? r.IndustrialShare) / .45) +
+                    2 * Saturate(beds.GetValueOrDefault(id) * 1000d / residents, 20) +
+                    3 * Unit(op.Employment * op.LaborForceShare / .6);
+                var housing = (double)homes.GetValueOrDefault(id, residents) / residents;
+                var services = 3.2 * live.EducationCoverage + 3.2 * live.HealthCoverage + 1.5 * (r.OpeningUrban ?? .5) +
+                    1.5 * Unit((housing - .90) / .24) + 1.6 * Unit((op.Satisfaction - 25) / 60);
+                var f = food.GetValueOrDefault(id);
+                double? harvest = f is { MonthlyDemand: > 0 } ? f.AnnualHarvest / (12 * f.MonthlyDemand) : null;
+                double? stock = f is { MonthlyDemand: > 0 } ? f.OpeningStock / f.MonthlyDemand : null;
+                var needs = r.EssentialEnergy + r.IndustrialEnergy;
+                double? energy = needs > 0 ? r.EnergyProduction / needs : null;
+                var autonomy = 5 * Unit(harvest / 1.35 ?? .5) + 1.7 * Unit(stock / 9 ?? .5) +
+                    4.8 * Unit(energy / 1.35 ?? .5) + 1.5 * (needs > 0 ? Unit(r.OpeningEnergyStock / needs / .4) : .5);
+                var land = Geography(scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(id),
+                    scenario.SeismicRegions?.Contains(id) == true, scenario.VolcanicRegions?.Contains(id) == true);
+                var forces = troops[id];
+                var administration = (capitals.Contains(id) ? 3.5 : 0) +
+                    2.5 * Saturate(forces.Sum(x => x.Permanent) * 1000d / residents, 6) +
+                    2 * Unit(forces.Select(x => x.Branch).Distinct().Count() / 3d);
+                var port = !sea ? terminals.Length > 0 ? "inland" : "none" :
+                    terminals.All(x => x.SmallLanding) ? "landing" : "ocean";
+                sheets.Add(id, new(id, 0, 0, 0, 0, new(harbour, traffic, production, services, autonomy, land, administration),
+                    r.Population, live.RealOutput * 12 / rates[country.CurrencyId], r.AreaKm2, coast?.Km ?? 0, port,
+                    adjacent.Count, external, airport > 0, harvest, energy, stock));
+            }
         if (!sheets.TryGetValue(basis, out var reference) || reference.Residents <= 0 ||
             reference.OutputUsd <= 0 || reference.AreaKm2 <= 0)
             throw new InvalidDataException("A founding tariff needs a valid reference region.");

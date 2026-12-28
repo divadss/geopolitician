@@ -84,8 +84,13 @@ public static class FoundingCatalog
         var axes = institutions.Practice.Axes;
         return model with
         {
-            Executive = rules.Executive, Head = rules.Head, HeadPower = rules.HeadPower, Crown = crown,
-            Competition = axes.Competition, Liberties = axes.CivilLiberties, Checks = axes.ExecutiveChecks
+            Executive = rules.Executive,
+            Head = rules.Head,
+            HeadPower = rules.HeadPower,
+            Crown = crown,
+            Competition = axes.Competition,
+            Liberties = axes.CivilLiberties,
+            Checks = axes.ExecutiveChecks
         };
     }
 
