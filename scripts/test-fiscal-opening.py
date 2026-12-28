@@ -98,6 +98,24 @@ class OpeningFinance(unittest.TestCase):
             self.assertGreater(entry['mineralShare'], 0)
             self.assertLessEqual(entry['mineralShare'], entry['income']['nonTax'])
 
+    def test_central_statements_preserve_local_amounts_and_exclude_net_lending(self):
+        for code, revenue, operating, capital, wages, interest, duty in [
+                ('ARM', 170015, 180444, 39719, 32863, 17320, 8672),
+                # Rounded expenditure lines in the report differ by one million.
+                ('VUT', 6996, 9323 - 2567, 2567, 3757, 239, 2406)]:
+            with self.subTest(country=code):
+                plan = self.plans[code]
+                output = sum(r['monthlyOutputMillions'] for r in m.NATIONS[code]['regions']) * 12
+                spending = operating + capital
+                self.assertAlmostEqual(plan['revenue'] * output, revenue, places=5)
+                self.assertAlmostEqual(plan['spending'] * output, spending, places=5)
+                self.assertAlmostEqual(plan['capital'], capital / output, places=6)
+                self.assertAlmostEqual(plan['publicPay'], wages / spending, places=6)
+                self.assertAlmostEqual(plan['interest'], interest / spending, places=6)
+                self.assertAlmostEqual(plan['income']['customs'], duty / revenue, places=7)
+        self.assertAlmostEqual(self.plans['ARM']['income']['profits'], 20320 / 170015, places=7)
+        self.assertEqual(self.plans['ARM']['income']['insurance'], 0)
+
     def test_federal_accounts_do_not_collect_member_state_grants(self):
         for code, revenue, outlays, grants in [('FSM', 39.7,51.3,18.8),('MHL',74.1,65.1,49.7),('PLW',61.1,79.6,32.1)]:
             cash = self.plans[code]
