@@ -291,7 +291,18 @@ function desired(event: Event) {
 const input = ref<HTMLInputElement>()
 const typing = ref(false)
 const precision = (value: number) => String(Number(value.toPrecision(12)))
-const entered = ref(precision(props.inline?.value ?? 0))
+// A monthly close can change the reading between opening the card and the
+// server's first quote. Keep that quote's starting value even while the user
+// clears the field or enters an invalid target, which discards the preview.
+const inlineBase = ref(props.inline?.value ?? 0)
+const entered = ref(precision(inlineBase.value))
+watch(mainChange, change => {
+  const stat = props.inline
+  // Per-capita output is shown in the selected display currency and uses the
+  // server's multiplier, not the nominal USD amount from the receipt.
+  if (change && stat && change.metric === stat.metric && stat.metric !== 'perCapita')
+    inlineBase.value = change.before * scale(change)
+})
 const invalid = ref('')
 const rate = computed(() => local.value ? catalog.value?.regionalPrices?.[metric.value] : unitPrice.value)
 const result = computed(() => {
@@ -318,7 +329,7 @@ function step(by: number) {
   typing.value = false
   const signed = direction.value * amount.value + by
   setCredits(signed)
-  if (!signed) entered.value = precision(props.inline!.value)
+  if (!signed) entered.value = precision(inlineBase.value)
 }
 function typeValue(event: Event) {
   const stat = props.inline!
@@ -334,8 +345,9 @@ function typeValue(event: Event) {
     invalid.value = 'Zadejte platnou hodnotu ukazatele.'
     return
   }
-  if (precision(value) === precision(stat.value)) return setCredits(0)
-  const units = factor ? 10 * Math.log(value / stat.value) / Math.log(1.1) : value - stat.value
+  const before = inlineBase.value
+  if (precision(value) === precision(before)) return setCredits(0)
+  const units = factor ? 10 * Math.log(value / before) / Math.log(1.1) : value - before
   const cost = Math.abs(units) * (rate.value ?? 0)
   const credits = stat.metric === 'opinion' && Math.abs(value) === 100 ? Math.ceil(cost - 1e-8) : Math.round(cost)
   if (!Number.isSafeInteger(credits) || !rate.value) {
@@ -374,7 +386,7 @@ function typeValue(event: Event) {
       <div aria-live="polite">
         <span v-if="invalid" class="warn">{{ invalid }}</span>
         <span v-else-if="!amount">100 credits per step · Balance {{ credits(balance) }}</span>
-        <span v-else-if="result != null">{{ fmt.format(inline.value) }} → <b>{{ fmt.format(result) }} {{ inline.unit }}</b></span>
+        <span v-else-if="result != null">{{ fmt.format(inlineBase) }} → <b>{{ fmt.format(result) }} {{ inline.unit }}</b></span>
         <span v-else-if="preview && metric === 'population'">This change is below one person. The fraction carries over.</span>
         <span v-else-if="!error">{{ busy ? 'Saving…' : 'Recalculating…' }}</span>
         <p v-if="amount > balance" class="warn">Short by {{ credits(amount - balance) }}</p>

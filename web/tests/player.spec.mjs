@@ -268,6 +268,17 @@ test('inline statistics use signed 100-credit steps, typed targets and one expli
     await change('Satisfaction')
     await expect(input).toBeEditable()
     const current = Number(await input.inputValue())
+    // Simulate a monthly close after the card opened. Both previews refer to
+    // the same new reading, distinct from the original client-side value.
+    await page.route('**/interventions/preview', async route => {
+      const response = await route.fetch()
+      const json = await response.json()
+      const change = json.changes.find(c => c.metric === 'satisfaction')
+      const shift = current - .125 - change.before
+      change.before += shift
+      change.after += shift
+      await route.fulfill({ response, json })
+    }, { times: 2 })
     const regional = await quote(() => minus.click())
     expect(regional.order).toMatchObject({ region: 'CZ-10', metric: 'satisfaction', direction: -1, credits: 100 })
     await expect(confirm).toBeEnabled()
@@ -277,6 +288,7 @@ test('inline statistics use signed 100-credit steps, typed targets and one expli
     await expect(confirm).toHaveCount(0)
     const typed = await quote(() => input.fill(String(target).replace('.', ',')))
     expect(typed.order).toMatchObject({ region: 'CZ-10', metric: 'satisfaction', direction: -1, credits: 100 })
+    expect(typed.changes.find(c => c.metric === 'satisfaction').after).toBeCloseTo(target, 8)
     await cancel.click()
     await region.selectOption('')
     await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
