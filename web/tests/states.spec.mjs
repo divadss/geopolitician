@@ -105,6 +105,20 @@ test('founding, exclusive territory, office and public recognition share a singl
     expect(terms.quote.credits).toBe(1000)
     await expect(next).toHaveText('Rezervovat 1 000 kreditů')
     await expect(next).toBeDisabled()
+    // At the smallest layout the price and date must leave room for both
+    // controls, even at the largest reading scale supported by the atlas.
+    await page.setViewportSize({ width: 320, height: 640 })
+    await panel.evaluate(el => el.style.setProperty('--reading-scale', '1.25'))
+    const back = panel.getByRole('button', { name: 'Zpět', exact: true })
+    await expect(back).toBeInViewport({ ratio: 1 })
+    await expect(next).toBeInViewport({ ratio: 1 })
+    expect(await back.evaluate(button => {
+      const range = document.createRange()
+      range.selectNodeContents(button)
+      return range.getClientRects().length
+    })).toBe(1)
+    await panel.evaluate(el => el.style.removeProperty('--reading-scale'))
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.route('**/states/reserve', route => route.fulfill({
       status: 409, json: { detail: 'Podmínky se změnily. Zkontrolujte nabídku znovu.' },
     }), { times: 1 })
@@ -145,8 +159,16 @@ test('founding, exclusive territory, office and public recognition share a singl
     const order = { id: randomUUID(), stateId: receipt.stateId, branch: mine.branchId, mandate: mine.cabinet.office.leader.mandate,
       action: 'answer', target: 'supplies', option: 'accept' }
     expect((await other.post(states + '/orders', { headers: reader, data: order })).status()).toBe(409)
-    await page.setViewportSize({ width: 390, height: 844 })
     await expect(panel.locator('.state-office-content')).toBeVisible()
+    await panel.evaluate(el => el.style.setProperty('--reading-scale', '1.25'))
+    for (const viewport of [{ width: 320, height: 640 }, { width: 740, height: 360 }]) {
+      await page.setViewportSize(viewport)
+      await expect(panel.locator('[data-section=history]')).toBeInViewport({ ratio: 1 })
+      expect(await panel.locator('.state-desk-tabs').evaluate(nav =>
+        nav.scrollWidth <= nav.clientWidth && nav.scrollHeight <= nav.clientHeight)).toBe(true)
+    }
+    await panel.evaluate(el => el.style.removeProperty('--reading-scale'))
+    await page.setViewportSize({ width: 390, height: 844 })
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     await panel.locator('.state-file button.primary:enabled').first().click()
     await expect(panel.locator('.state-note[role=status]')).toBeVisible()

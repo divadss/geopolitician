@@ -162,7 +162,7 @@
 }
 .state-option span { display: grid; gap: 3px }
 .state-option b { font-weight: 600 }
-.state-option > small { text-align: right; max-width: 40% }
+.state-option > small { flex: none; text-align: right; max-width: 40% }
 .state-option strong { white-space: nowrap }
 .state-more { width: 100% }
 .state-panel .state-note, .state-panel .state-error { margin: 10px 0; padding: 8px 11px; border-left: 3px solid var(--gold); background: var(--raised) }
@@ -209,8 +209,8 @@
 @media (max-width: 880px) {
   .state-meters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .state-office-content { flex-direction: column }
-  .state-desk-tabs { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line) }
-  :root .state-panel .state-desk-tabs button { white-space: nowrap; padding: 10px 12px }
+  .state-desk-tabs { width: auto; flex-flow: row wrap; border-right: 0; border-bottom: 1px solid var(--line); max-height: 23dvh }
+  :root .state-panel .state-desk-tabs button { flex: 1 0 auto; text-align: center; white-space: nowrap }
   :root .state-panel .state-desk-tabs button[aria-current] { box-shadow: inset 0 -3px var(--mint) }
   .state-office-banner { gap: 10px }
   .state-office-banner > div:nth-child(n+3) { padding-left: 10px }
@@ -266,19 +266,39 @@
   .state-steps button:not([aria-current]) { font-size: 0; flex: none; width: 40px }
   .state-steps button:not([aria-current]) span { font-size: 17px; margin: 0 }
   .state-steps button[aria-current] { flex: auto; white-space: normal }
-  :root .state-panel .state-desk-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 23dvh }
-  :root .state-panel .state-desk-tabs button { white-space: normal; font-size: .88em; text-align:center; padding: 6px 3px }
-  :root .state-panel .state-desk-tabs button:last-child { grid-column: span 2 }
+  :root .state-panel .state-desk-tabs button { font-size: .88em; padding: 6px 5px }
   :root .state-panel .state-sublinks { flex-wrap: wrap }
   :root .state-panel .state-sublinks button { padding: 8px; white-space: normal }
   .state-panel .state-foot { gap: 6px }
   .state-foot .state-actions { gap: 5px; flex-wrap: nowrap; max-width: 65% }
   .state-foot .state-actions button { padding: 7px 8px; font-size: .92em }
+  .state-foot .state-actions button:not(.primary) { flex: none; white-space: nowrap }
   .state-total small { font-size: .78em }
   .state-sublinks .state-text { margin: 0 }
+}
+@media (max-width: 380px) {
+  .state-heading :is(time, span) { font-size: .8em }
+  .state-office-banner > div:nth-child(2) { grid-column: 2 / -1 }
+  .state-office-banner > div:nth-child(3) {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    max-width: none;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 0;
+    border: 0;
+  }
+  .state-panel .state-office-banner h3 { font-size: 1.05em }
+  .state-foot { flex-direction: column; align-items: stretch }
+  .state-foot .state-total { display: flex; justify-content: space-between; gap: 4px }
+  .state-foot .state-total small { text-align: right }
+  .state-foot .state-actions { max-width: none }
+  .state-foot .primary { flex: 1 }
 }
 @media (max-height: 490px) {
   .state-heading time, .state-office-banner > div:nth-child(n+4) { display: none }
   .state-office-banner .state-flag { width: 44px }
   :root .state-panel .state-tabs button { padding-block: 7px }
+  :root .state-panel .state-desk-tabs button { padding-inline: 5px; font-size: .88em }
 }
