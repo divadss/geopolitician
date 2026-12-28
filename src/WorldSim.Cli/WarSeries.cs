@@ -235,6 +235,7 @@ internal static class WarSeries
     {
         static bool Valid(AmmunitionLoad x) => double.IsFinite(x.Tons) && x is
         { SmallArms: >= -1e-8, Tank: >= -1e-8, Tube: >= -1e-8, Rocket: >= -1e-8, Aviation: >= -1e-8 };
+        static bool Classified(FieldCargo x) => Valid(x.Rounds) && Math.Abs(x.Ammunition - x.Rounds.Tons) <= 1e-6;
         var lost = new Dictionary<string, AmmunitionLoad>();
         foreach (var record in StrategicIncidentCalendar.On(state.StrategicHistory, day))
             if (record.Mission is { Hits: > 0, Supplies.Rounds.Tons: > 0 } strike)
@@ -255,6 +256,22 @@ internal static class WarSeries
             var held = AmmunitionLedger.Reserved(force.DeploymentSupply);
             if (!Valid(stock) || !Valid(held) || held.Minus(stock).Tons > 1e-6 ||
                 !Valid(book.LostToday) || !Valid(book.TotalLost)) flags.Add("ammunition/" + id);
+            if (force.DeploymentSupply is { } supply && supply.IssuedOn == day)
+            {
+                var issued = default(AmmunitionLoad);
+                foreach (var row in supply.Regions)
+                {
+                    if (row.Warehouse is not { } depot) continue;
+                    if (!Classified(depot.Stock) || !Classified(depot.Used) ||
+                        depot.OnRoute.Any(shipment => !Classified(shipment.Cargo)) ||
+                        depot.Used.Rounds.Minus(depot.Demand.Rounds).Tons > 1e-6)
+                        flags.Add("ammunition-cargo/" + id + "/" + row.RegionId);
+                    issued = issued.Add(depot.Used.Rounds);
+                }
+                var expended = AmmunitionLedger.Load(book.Used, book.Capacity?.Expended ?? default);
+                if (!Valid(expended) || issued.Minus(expended).Tons > 1e-6)
+                    flags.Add("ammunition-issue/" + id);
+            }
             lost.Remove(id, out var reports);
             if (reports.Minus(book.LostToday).Tons + book.LostToday.Minus(reports).Tons > 1e-6)
                 flags.Add("ammunition-loss/" + id);

@@ -53,9 +53,81 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(cargo, Assert.Single(paused.OnRoute).Cargo);
         Assert.Equal(default, paused.Used);
         Assert.Equal(default, paused.Incoming);
-        var (held, issued) = AmmunitionLedger.Distribution(next.DeploymentSupply, day);
-        Assert.Equal(cargo.Rounds.Scale(2), held);
-        Assert.Equal(default, issued);
+        Assert.Equal(cargo.Rounds.Scale(2), AmmunitionLedger.Reserved(next.DeploymentSupply));
+    }
+
+    [Fact]
+    public void AmmunitionFieldLoadsRespectLocalEquipmentAndIgnoreForeignWings()
+    {
+        var target = new AmmunitionLoad(4, 2, 1, 1, 2);
+        static FieldLot Lot(string id, string role) => new(id, "formation", role, 1, 3, 0, 0, 1, 1, 0, 0);
+        var initial = AmmunitionLedger.FieldMix(target, "X", null, false);
+        Assert.Equal(new AmmunitionLoad(.5, .25, .125, .125, 0), initial);
+        var ground = AmmunitionLedger.FieldMix(target, "X",
+            [Lot("X", "TowedArtillery"), Lot("Y", "Fighters"), Lot("Y", "RocketArtillery")], false);
+        Assert.Equal(new AmmunitionLoad(.8, 0, .2, 0, 0), ground);
+        var joint = AmmunitionLedger.FieldMix(target, "Y", [Lot("X", "TowedArtillery"), Lot("Y", "Fighters")], false);
+        Assert.Equal(1d / 3, joint.Aviation, 12);
+        Assert.Equal(0, joint.Tube);
+        Assert.Equal(1, joint.Tons, 12);
+        Assert.Equal(.2, AmmunitionLedger.FieldMix(target, "X", null, true).Aviation, 12);
+    }
+
+    [Fact]
+    public void AmmunitionFieldIssuesReturnToTheirOwnDepotsAfterLocalCombat()
+    {
+        var day = new DateOnly(2000, 1, 4);
+        var draw = new FieldCargo(2, 0, 1, 4).WithRounds(new(5, 1, 2, 0, 3));
+        var loaded = CampaignModel.Consume(draw.Scale(2), default, default, draw, default, default, 0);
+        RegionalDeploymentSupply Row(string region) => new(region, 500, 1, 0, null) { Warehouse = loaded };
+        var supply = new DeploymentSupply([Row("front"), Row("rear")], 0) { IssuedOn = day };
+        var fighting = new Dictionary<string, AmmunitionLoad> { ["front"] = new(3, 4, 0, 2, 0) };
+        Assert.Same(supply, AmmunitionLedger.Settle(supply, day.AddDays(1), fighting));
+        var closed = AmmunitionLedger.Settle(supply, day, fighting)!;
+        var front = closed.At("front")!.Warehouse!;
+        var rear = closed.At("rear")!.Warehouse!;
+        Assert.Equal(draw.WithRounds(new(3, 1, 0, 0, 0)), front.Used);
+        Assert.Equal(draw.WithRounds(new(7, 1, 4, 0, 6)), front.Stock);
+        Assert.Equal(draw.WithRounds(default), rear.Used);
+        Assert.Equal(draw.WithRounds(draw.Rounds.Scale(2)), rear.Stock);
+        Assert.Same(closed, AmmunitionLedger.Settle(closed, day, fighting));
+        Assert.Equal(draw.Rounds.Scale(4), AmmunitionLedger.Reserved(closed).Add(front.Used.Rounds));
+    }
+
+    [Theory]
+    [InlineData(null, 0, 0)]
+    [InlineData("front", 1, 1)]
+    [InlineData("other", 1, 0)]
+    public void AmmunitionOnlyFightingInTheSameRegionSpendsTheLocalIssue(string? region, int national, int local)
+    {
+        var world = February.Value;
+        var day = world.Date.AddDays(1);
+        var force = world.Security!.Defense.Single(d => d.CountryId == "IND") with { ApprovedMonthlyBudget = 0 };
+        var book = WarProduction.Start(force, Scenario.Security!, day);
+        var issue = default(FieldCargo).WithRounds(new(5, 0, 0, 0, 1));
+        var depot = CampaignModel.Consume(issue, default, default, issue, default, default, 0);
+        var row = new RegionalDeploymentSupply("front", 300, 1, 0, null) { Warehouse = depot };
+        var owner = force with { Sustainment = book, DeploymentSupply = new([row], 0) { IssuedOn = day } };
+        var state = world.Security with { Defense = [owner], BattleUpdates = [], Disputes = [], StrategicHistory = [] };
+        if (region != null)
+        {
+            var side = SuppliedLine() with { Committed = 300, Engaged = 200 };
+            var battle = new BattleDay("local", day, "Active", 0, 0, 1, null, "Holding",
+                Calculation: new(0, 0, 0, 0, 0, 0, 0, 0), Participation: [new(force.CountryId, ConflictSide.A, 1, 1, 1)],
+                RegionId: region)
+            {
+                Line = new(day, "Holding", 0, 40, .1, 1, .2, 1, side, side, [new(0, 1, 0, 0) { Hours = 8 }], 0, 0, 0)
+            };
+            state = state with { BattleUpdates = [battle] };
+        }
+        var next = WarProduction.Close(Scenario, state, day, System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>());
+        var actual = Assert.Single(next.Defense);
+        Assert.Equal(national, actual.Sustainment!.Used.SmallArms, 8);
+        Assert.Equal(book.Stock.SmallArms - national, actual.Sustainment.Stock.SmallArms, 8);
+        Assert.Equal(book.Stock.Aviation, actual.Sustainment.Stock.Aviation, 8);
+        var expected = issue.WithRounds(issue.Rounds with { SmallArms = 5 - local });
+        Assert.Equal(expected, actual.DeploymentSupply!.At("front")!.Warehouse!.Stock);
+        Assert.Equal(expected.Rounds, AmmunitionLedger.Reserved(actual.DeploymentSupply));
     }
 
     [Fact]

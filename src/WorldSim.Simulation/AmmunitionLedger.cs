@@ -23,21 +23,69 @@ internal static class AmmunitionLedger
         return target.Tons > 0 ? target.Scale(1 / target.Tons) : new(1, 0, 0, 0, 0);
     }
 
-    internal static AmmunitionLoad Reserved(DeploymentSupply? supply) => Distribution(supply, default).Held;
+    // The opening load uses the national ground mix. Once a field report is
+    // available, pack for the owner's equipment at this front, not the entire
+    // coalition. A land column does not carry air stores just because its
+    // country has an air force. Only persisted reports may inform the next day.
+    internal static AmmunitionLoad FieldMix(AmmunitionLoad pattern, string owner, ImmutableArray<FieldLot>? lots, bool wing)
+    {
+        var tanks = false;
+        var guns = false;
+        var rockets = false;
+        var observed = false;
+        foreach (var lot in lots ?? [])
+        {
+            if (lot.Country != owner || lot.Assigned <= 0) continue;
+            observed = true;
+            switch (lot.Role)
+            {
+                case "MainBattleTanks" or "LightTanks" or "InfantryFightingVehicles": tanks = true; break;
+                case "SelfPropelledArtillery" or "TowedArtillery": guns = true; break;
+                case "RocketArtillery": rockets = true; break;
+                case "AttackHelicopters" or "Bombers" or "Fighters": wing = true; break;
+            }
+        }
+        var local = new AmmunitionLoad(pattern.SmallArms, !observed || tanks ? pattern.Tank : 0,
+            !observed || guns ? pattern.Tube : 0, !observed || rockets ? pattern.Rocket : 0, wing ? pattern.Aviation : 0);
+        return local.Tons > 0 ? local.Scale(1 / local.Tons) : new(1, 0, 0, 0, 0);
+    }
 
-    internal static (AmmunitionLoad Held, AmmunitionLoad Issued) Distribution(DeploymentSupply? supply, DateOnly date)
+    internal static AmmunitionLoad Reserved(DeploymentSupply? supply)
     {
         var held = default(AmmunitionLoad);
-        var issued = default(AmmunitionLoad);
-        var today = supply?.IssuedOn == date;
         foreach (var row in supply?.Regions ?? [])
         {
             if (row.Warehouse is not { } depot) continue;
             held = held.Add(depot.Stock.Rounds);
-            if (today) issued = issued.Add(depot.Used.Rounds);
             foreach (var batch in depot.OnRoute) held = held.Add(batch.Cargo.Rounds);
         }
-        return (held, issued);
+        return held;
+    }
+
+    // At morning distribution, Used is what units could draw. Reconcile
+    // against this owner's combat in this region at close. An unused issue
+    // stays in the same warehouse. It cannot cover another front or be
+    // counted as national production. Fuel, food and parts remain consumed.
+    internal static DeploymentSupply? Settle(DeploymentSupply? supply, DateOnly date,
+        IReadOnlyDictionary<string, AmmunitionLoad>? expenditure)
+    {
+        if (supply == null || supply.IssuedOn != date) return supply;
+        ImmutableArray<RegionalDeploymentSupply>.Builder? updated = null;
+        for (var i = 0; i < supply.Regions.Length; i++)
+        {
+            var row = supply.Regions[i];
+            if (row.Warehouse is not { Used.Rounds.Tons: > 0 } depot) continue;
+            var issued = depot.Used.Rounds;
+            var spent = issued.Limit(expenditure?.GetValueOrDefault(row.RegionId) ?? default);
+            if (spent == issued) continue;
+            var retained = depot.Stock.Rounds.Add(issued.Minus(spent));
+            updated ??= supply.Regions.ToBuilder();
+            updated[i] = row with
+            {
+                Warehouse = depot with { Stock = depot.Stock.WithRounds(retained), Used = depot.Used.WithRounds(spent) }
+            };
+        }
+        return updated == null ? supply : supply with { Regions = updated.MoveToImmutable() };
     }
 
     // One proportional ration per category for all depots. Iteration order must

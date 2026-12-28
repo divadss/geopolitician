@@ -120,7 +120,7 @@ internal static class WarProduction
     {
         var fights = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
             .SelectMany(u => (u.Participation ?? []).Where(p => p.ActorName == null)
-                .Select(p => (p.CountryId, Member: p, Line: u.Line!, u.BattleId))).ToLookup(x => x.CountryId);
+                .Select(p => (p.CountryId, Member: p, Line: u.Line!, u.BattleId, u.RegionId))).ToLookup(x => x.CountryId);
         var reports = DailyRaids(state, date);
         var forces = state.Defense.ToBuilder();
         // All members see the same roster and pressure on this day. In a
@@ -129,6 +129,7 @@ internal static class WarProduction
             .Select(w => (War: w, Countries: Participants(w).ToArray(), Pressure: WarEffort.Pressure(w)))
             .SelectMany(role => role.Countries.Select(id => (id, role))).ToLookup(p => p.id, p => p.role);
         Dictionary<string, long>? deaths = null;
+        Dictionary<string, AmmunitionLoad>? expenditure = null;
         var rivals = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (i, f) in state.Defense.Index())
         {
@@ -137,7 +138,8 @@ internal static class WarProduction
             double committed = 0, contact = 0;
             var rounds = new HeavyRounds();
             double engaged = 0, armour = 0, failed = 0, sorties = 0;
-            foreach (var (_, member, line, battle) in fights[id])
+            expenditure?.Clear();
+            foreach (var (_, member, line, battle, region) in fights[id])
             {
                 var side = line.Side(member.Side);
                 var share = Unit((member.DeployedPersonnel ?? side.Committed * member.AllocatedShare) / Math.Max(1d, side.Committed));
@@ -163,7 +165,15 @@ internal static class WarProduction
                 if (before == rounds && side.Report == null)
                     rounds = rounds.Add(new(0, deployed.Guns * 1.25 * line.Intensity, 0));
                 armour += deployed.Vehicles * line.Intensity;
-                sorties += side.Sorties * deployed.Aircraft / Math.Max(1d, side.Contributions.Sum(c => c.Aircraft));
+                var support = side.Sorties * deployed.Aircraft / Math.Max(1d, side.Contributions.Sum(c => c.Aircraft));
+                sorties += support;
+                if (region != null && f.DeploymentSupply?.IssuedOn == date)
+                {
+                    expenditure ??= new(StringComparer.Ordinal);
+                    var spent = rounds.Add(before.Scale(-1));
+                    var load = new AmmunitionLoad(side.Engaged * tempo * .005, spent.Tank, spent.Tube, spent.Rocket, support * 1.4);
+                    expenditure[region] = expenditure.GetValueOrDefault(region).Add(load);
+                }
                 if (side.Isolation > 0 || side.Delivery < .35 || side.Stress > .6) failed += tempo;
                 if (side.Mutiny)
                     events.Add(new($"{date:yyyyMMdd}/mutiny/{id}/{member.Side}/{battle}", "unit_mutiny",
@@ -221,10 +231,12 @@ internal static class WarProduction
             // Replacements are ordered as soon as equipment is used. Even a
             // limited engagement can consume stocks before the next council.
             var replacement = ReplacementPressure(f.ActivePersonnel ?? 0, engaged, sorties);
-            var book = Produce(f, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
+            var supply = AmmunitionLedger.Settle(f.DeploymentSupply, date, expenditure);
+            var supplied = ReferenceEquals(supply, f.DeploymentSupply) ? f : f with { DeploymentSupply = supply };
+            var book = Produce(supplied, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
                 losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
             book = CampaignCapacityModel.Close(f, book, pressure, newDeaths, failed, committed, contact, dissent);
-            forces[i] = f with { Sustainment = book, AirDistricts = districts };
+            forces[i] = supplied with { Sustainment = book, AirDistricts = districts };
         }
         return state with { Defense = forces.MoveToImmutable() };
     }
@@ -260,21 +272,9 @@ internal static class WarProduction
             quota.Aviation * scale * (.3 + .7 * tech.AirIndustry), quota.Spares * output * compatibility,
             quota.Fuel * scale * (.48 + .52 * supply));
         var available = old.Stock.Add(made);
-        var (held, field) = AmmunitionLedger.Distribution(f.DeploymentSupply, date);
-        // Field issues already include combat. The independent engagement
-        // estimate may be higher, but never charge both for the same rounds.
-        if (field.Tons > 0)
-        {
-            var heavy = requested ?? new HeavyRounds(0, demand.Shells, 0);
-            requested = new HeavyRounds(Math.Max(heavy.Tank, field.Tank), Math.Max(heavy.Tube, field.Tube),
-                Math.Max(heavy.Rocket, field.Rocket));
-            demand = demand with
-            {
-                SmallArms = Math.Max(demand.SmallArms, field.SmallArms),
-                Shells = requested.Value.Total,
-                Aviation = Math.Max(demand.Aviation, field.Aviation)
-            };
-        }
+        // Regional issues are already included in today's battle demand.
+        // Only the balance still at depots and in transit remains reserved.
+        var held = AmmunitionLedger.Reserved(f.DeploymentSupply);
         var free = available with
         {
             SmallArms = Math.Max(0, available.SmallArms - held.SmallArms),

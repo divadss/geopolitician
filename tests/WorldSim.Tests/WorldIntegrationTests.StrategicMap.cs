@@ -95,8 +95,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(stopped.Areas);
     }
 
-    [Fact]
-    public void AmmunitionBalanceDoesNotDoubleChargeCombatIssuesOrGrantThemBackNextMorning()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AmmunitionBalanceDoesNotDoubleChargeCombatIssuesOrGrantThemBackNextMorning(bool useWholeIssue)
     {
         var on = February.Value.Date;
         var active = NuclearWar().Defense.First(f => f.CountryId == "USA") with { ApprovedMonthlyBudget = 0 };
@@ -113,13 +115,20 @@ public sealed partial class WorldIntegrationTests
             { Warehouse = warehouse }], 0)
             { IssuedOn = on }
         };
-        var next = WarProduction.Produce(active, rules, on, book, new(7, 1, 9, 0, 0), .5, 0, 0, 0,
-            requested: new(2, 3, 2));
+        var spent = useWholeIssue ? issue : new AmmunitionLoad(1, 2, 3, 2, 9);
+        var accounted = AmmunitionLedger.Settle(active.DeploymentSupply, on,
+            new Dictionary<string, AmmunitionLoad> { ["r"] = spent })!;
+        active = active with { DeploymentSupply = accounted };
+        Assert.Equal(spent, accounted.At("r")!.Warehouse!.Used.Rounds);
+        var next = WarProduction.Produce(active, rules, on, book,
+            new(spent.Heavy.Total, spent.SmallArms, spent.Aviation, 0, 0), .5, 0, 0, 0, requested: spent.Heavy);
         var report = AmmunitionBalance.Read(rules, active with { Sustainment = next }, on)!;
-        Assert.Equal(issue, report.Used);
-        Assert.Equal(issue, report.Stocked);
+        Assert.Equal(spent, report.Used);
+        Assert.Equal(issue.Scale(2), report.Stocked.Add(report.Used));
         Assert.Equal(issue.Scale(.5), report.InTransit);
-        Assert.Equal(book.Stock.Shells - issue.Heavy.Total, report.Stock.Heavy.Total, 7);
+        Assert.Equal(book.Stock.Shells - spent.Heavy.Total, report.Stock.Heavy.Total, 7);
+        Assert.Equal(book.Stock.SmallArms - spent.SmallArms, report.Stock.SmallArms, 7);
+        Assert.Equal(book.Stock.Aviation - spent.Aviation, report.Stock.Aviation, 7);
         Assert.Equal(report.Stock.Tons, report.Stocked.Tons + report.InTransit.Tons + report.Free.Tons, 7);
         var quiet = WarProduction.Produce(active, rules, on.AddDays(1), next, default, 0, 0, 0, 0);
         Assert.Equal(default, quiet.Used);

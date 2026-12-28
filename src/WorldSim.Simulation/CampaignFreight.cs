@@ -236,10 +236,11 @@ internal static class CampaignFreight
             var people = demand.GetValueOrDefault(region);
             var troops = loads[region];
             int mechanized = 0, travelling = 0;
-            bool lifted = false, docked = false;
+            bool lifted = false, docked = false, wing = false;
             foreach (var unit in troops)
             {
                 var lift = unit.Mission?.Lift;
+                wing |= unit.Branch == MilitaryBranch.Air && unit.Personnel > 0;
                 if (unit.Mobility == GroundMobility.Mechanized) mechanized = checked(mechanized + unit.Personnel);
                 if (unit.Movement != null || lift is { Arrived: false }) travelling = checked(travelling + unit.Personnel);
                 lifted |= lift != null;
@@ -253,7 +254,11 @@ internal static class CampaignFreight
             var tempo = front.Contact == 0 ? .08 : posture is "Prepared offensive" or "Push forward" or "Break out" ?
                 1 : posture is "Entrench" or "Conserve" ? .32 : .45 + .3 * front.Effort;
             var consumption = CampaignModel.Consumption(people, heavy, tempo, moving);
-            if (force.Sustainment != null) consumption = consumption.WithRounds(pattern.Scale(consumption.Ammunition));
+            if (force.Sustainment != null && consumption.Ammunition > 0)
+            {
+                var mix = AmmunitionLedger.FieldMix(pattern, id, front.Condition?.Report?.Lots, wing);
+                consumption = consumption.WithRounds(mix.Scale(consumption.Ammunition));
+            }
             var previous = prior.GetValueOrDefault(region);
             var depot = previous?.Warehouse;
             var stock = depot?.Stock ?? default;
