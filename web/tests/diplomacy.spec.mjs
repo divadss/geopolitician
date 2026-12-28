@@ -40,7 +40,7 @@ async function open(page, language = 'en') {
 
 async function fromLayers(page, country) {
   await page.locator('.map-layers > summary').click()
-  await page.locator('.security-layers .layer-preset select').selectOption(country)
+  await page.getByRole('combobox', { name: /^(Country perspective|Pohled státu)$/ }).selectOption(country)
   await expect(page.locator('.briefing')).toBeVisible()
 }
 

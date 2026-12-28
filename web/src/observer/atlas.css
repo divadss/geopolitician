@@ -26,8 +26,8 @@
 .map-layer-options .map-layer-hint {color:var(--muted);margin:2px 3px 8px;line-height:1.45}
 .legend .scope-label {font-weight:600;flex-wrap:wrap}
 .scope-note {color:var(--muted);margin-block:8px;line-height:1.5}
-.layer-preset {display:flex;align-items:center;gap:6px}
-.layer-preset select {min-width:0;flex:1}
+.layer-picker {display:flex;align-items:center;gap:6px}
+.layer-picker select {min-width:0;flex:1}
 .map-layer-options fieldset {min-width:0}
 .sheet-summon {position:absolute;bottom:calc(var(--lower-height,50px) + 22px);left:8px;max-width:calc(100vw - 80px);z-index:3;box-shadow:var(--shadow);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .immersive .sheet-summon {display:none}

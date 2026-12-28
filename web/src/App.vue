@@ -1627,7 +1627,7 @@ onUnmounted(() => {
                 <div class="geographic-layers">
                   <p v-if="metric!=='none' && regional && nationalMetric(metric)" class="map-layer-hint">The map shows country totals.</p>
                   <label v-if="relative"><input type="checkbox" :checked="!!locked" :disabled="!coverage" @change="lockScale(($event.target as HTMLInputElement).checked)"> Keep scale when changing dates</label>
-                  <label class="layer-preset">Map preset
+                  <label class="layer-picker layer-preset">Map preset
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
                       <option value="" disabled>Choose preset</option>
                       <option v-for="(label, mode) in modes" :key="mode" :value="mode" :disabled="!modeAvailable(mode)">{{ label }}</option>
@@ -1659,7 +1659,7 @@ onUnmounted(() => {
                 </div>
                 <div class="security-layers">
                   <h3 class="layer-title">Security and society</h3>
-                  <label v-if="scenario?.hasSecurity && observers.length" class="layer-preset">
+                  <label v-if="scenario?.hasSecurity && observers.length" class="layer-picker">
                     {{ t('Country perspective') }}
                     <select :aria-label="t('Country perspective')" value="" @change="openPerspective(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
                       <option value="">{{ t('Objective view') }}</option>
