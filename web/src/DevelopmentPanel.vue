@@ -191,7 +191,7 @@ const recovery = computed(()=>props.report.reconstruction)
       <p>International reputation <b>{{ num(report.reputation) }} / 100</b></p>
       <p>Memory of crises <b>{{ pct(report.crisisMemory) }}</b></p>
       <article v-for="bloc in country.blocs" :key="bloc.id">
-        <strong>{{ bloc.id }}</strong>
+        <strong>{{ bloc.name ?? bloc.id }}</strong>
         <p v-if="bloc.dissolved">Dissolved on {{ bloc.dissolved }}</p>
         <p v-else-if="bloc.former.includes(country.id)">Former member</p>
         <template v-else>

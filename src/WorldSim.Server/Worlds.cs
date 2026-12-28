@@ -136,7 +136,7 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<double>? AgeBands = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SuccessionContest? Succession = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BlocSummary>? Blocs = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long SeparatePopulation = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null,
@@ -1139,7 +1139,7 @@ internal static class WorldViews
                 Politics: selected && isState && panel is null or "politics" ? PoliticsFor(world, state, definition) : null,
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,
-                Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,
+                Blocs: selected ? RegionalAgreementViews.Summaries(world, state.Id) : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
                     ?.Where(entry => entry.On <= world.Date && entry.Title is not

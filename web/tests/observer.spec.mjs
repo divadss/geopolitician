@@ -2017,6 +2017,40 @@ test('diplomacy distinguishes a deferred decision, a mandate and a combined firs
   await expect(contact.getByText('1999-12-27 · Naval · Missile')).toBeVisible()
 })
 
+test('trade partners on the map distinguish membership from the consultation stage', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route('**/security?*', async route => {
+    if (!route.request().url().includes('view=diplomacy')) return route.continue()
+    const response = await route.fetch()
+    const profile = await response.json()
+    profile.agreements.push({
+      id: 'consultation', name: 'AUT–CZE–DEU', member: false, members: [], suspended: [], former: false, cohesion: 68,
+      fractureYears: 0, sessions: [{ stage: 'Consultation', motion: 'Founding', sponsor: 'AUT', parties: ['AUT', 'CZE', 'DEU'],
+        reviewed: profile.date, opened: profile.date, votes: null }],
+    })
+    await route.fulfill({ response, json: profile })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Diplomacy')
+  const panel = page.getByRole('region', { name: 'Trade and defense partners' })
+  await expect(panel.getByText('New trade agreement')).toBeVisible()
+  await expect(panel.getByText('No consent')).toHaveCount(0)
+  await panel.getByText('CEFTA', { exact: true }).click()
+  await expect(panel.getByText('Industrial tariff reduction').locator('..')).toContainText('90%')
+  await expectNoDataSources(panel)
+  const map = page.waitForResponse(response => response.url().includes('view=blocs'))
+  await panel.getByRole('button', { name: 'Show partners on map' }).click()
+  const data = await (await map).json()
+  expect(data.economy).toContain('POL')
+  expect(data.defense).toContain('POL')
+  expect(data.defense).not.toContain('SVK')
+  expect(data.economy).not.toContain('CZE')
+  await expect(page.locator('.map-footer .legend').filter({ hasText: 'Both treaties' })).toBeVisible()
+  await page.setViewportSize({ width: 350, height: 750 })
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
 test('linked conflicts distinguish fronts, support and signatures in diplomacy', async ({ page }) => {
   await useBasemapOnly(page)
   const conferenceId = 'c65cb263-ca9b-451f-9f75-5997ac972fe6'

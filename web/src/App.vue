@@ -486,12 +486,13 @@ function inspectOnMap(id: string, name: string, click?: { x: number }) {
   subject.value = atlasIndex.value.get(id)?.country.id ?? ''
 }
 const { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
-  useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'), t, displayCountry)
+  useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens,
+    computed(() => metric.value === 'thematic'), t, displayCountry, computed(() => prefs.contrast))
 provide(rankingKey, rankings)
 provide(supplyLayer, shallowRef(null))
 const indicatorLabel = computed(() => metric.value === 'thematic' ? theme.value.label : t(metrics[metric.value].label))
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
-const relative = computed(() => metric.value === 'thematic' && lens.value !== 'relations' && lens.value !== 'borders')
+const relative = computed(() => metric.value === 'thematic' && !['relations', 'borders', 'blocs'].includes(lens.value))
 const coverage = computed(() => {
   const key = metric.value
   if (key === 'none') return 0
@@ -499,7 +500,8 @@ const coverage = computed(() => {
   if (regionMetric.value) return loadedIndicator.value === regionMetric.value ? Object.values(world.value?.regionValues ?? {}).filter(Number.isFinite).length : 0
   return world.value?.countries.filter(c=>Number.isFinite(metrics[key].value(c))).length ?? 0
 })
-const mapPalette = computed(()=>prefs.contrast ? accessible : palette)
+const mapPalette = computed(() => metric.value === 'thematic' && theme.value.colors
+  ? theme.value.colors : prefs.contrast ? accessible : palette)
 function setLens(key:Lens) {
   powerCarrier.value = null
   lens.value=key
@@ -2069,7 +2071,7 @@ onUnmounted(() => {
                   :can-locate-front="mappedFronts.some(f => f.id === selectedBattle)"
                   :strategic="world.strategic" @locate-strategic="locateStrategic"
                   @applied="interventionApplied" @follow="followJourney" @locate-front="locateFront" @review-front="reviewFront"
-                  @updated="refresh(true)" @diplomat="openDiplomacy" @battle="inspectBattle" @back="leaveBattle" @economy="tab = 'economy'"
+                  @updated="refresh(true)" @map="preset" @diplomat="openDiplomacy" @battle="inspectBattle" @back="leaveBattle" @economy="tab = 'economy'"
                   @perspective="openPerspective" @trace="journal?.chainOf($event)"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"

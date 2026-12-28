@@ -398,6 +398,8 @@ internal static class HistoricalWorldLoader
         bool ValidDate(DateOnly date) => date != default && date >= organization.EffectiveSince && date <= start;
         return ValidDate(organization.EffectiveSince) && ValidMembers(organization.Members, governmentIds) &&
             sources.ContainsKey(organization.Source) &&
+            (organization.Preference is not { } terms ||
+                UnitFraction(terms.IndustrialRelief) && UnitFraction(terms.PrimaryRelief)) &&
             (organization.SupportingSources?.All(sources.ContainsKey) ?? true) &&
             (organization.MemberSince is not { } dates || dates.Count == organization.Members.Length &&
                 organization.Members.All(id => dates.TryGetValue(id, out var date) && ValidDate(date))) &&

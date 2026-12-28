@@ -4873,7 +4873,27 @@
       "governance": "Heads of government meet at the ASEAN Summit. Decisions follow consultation and consensus."
     },
     {
+      "id": "NAFTA",
+      "name": "North American Free Trade Agreement",
+      "effectiveSince": "1994-01-01",
+      "members": ["CAN", "MEX", "USA"],
+      "memberSince": {"CAN":"1994-01-01","MEX":"1994-01-01","USA":"1994-01-01"},
+      "source": "nafta",
+      "preference": {"industrialRelief":0.92,"primaryRelief":0.65}
+    },
+    {
+      "id": "CEFTA",
+      "name": "Central European Free Trade Agreement",
+      "effectiveSince": "1993-03-01",
+      "members": ["BGR", "CZE", "HUN", "POL", "ROU", "SVK", "SVN"],
+      "memberSince": {"BGR":"1999-01-01","CZE":"1993-03-01","HUN":"1993-03-01","POL":"1993-03-01","ROU":"1997-07-01","SVK":"1993-03-01","SVN":"1996-01-01"},
+      "source": "cefta",
+      "supportingSources": ["ceftaAccessions", "ceftaBulgaria"],
+      "preference": {"industrialRelief":0.90,"primaryRelief":0.20}
+    },
+    {
       "id": "EFTA",
+      "preference": {"industrialRelief":1.0,"primaryRelief":0.20},
       "name": "European Free Trade Association",
       "effectiveSince": "1960-05-03",
       "members": [
@@ -4887,6 +4907,7 @@
     },
     {
       "id": "MERCOSUR",
+      "preference": {"industrialRelief":0.90,"primaryRelief":0.70},
       "name": "Southern Common Market",
       "effectiveSince": "1991-11-29",
       "members": [
@@ -10173,6 +10194,30 @@
       "name": "ASEAN membership chronology",
       "url": "https://asean.org/about-asean/",
       "version": "1967–1999 accessions",
+      "license": "Public factual records"
+    },
+    "nafta": {
+      "name": "USTR · North American Free Trade Agreement",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/ustr-archives/north-american-free-trade-agreement-nafta",
+      "version": "Effective 1 January 1994",
+      "license": "Public factual records"
+    },
+    "cefta": {
+      "name": "WTO · Central European Free Trade Agreement",
+      "url": "https://rtais.wto.org/UI/PublicShowRTAIDCard.aspx?rtaid=215",
+      "version": "Original agreement and parties in 1993",
+      "license": "Public factual records"
+    },
+    "ceftaAccessions": {
+      "name": "WTO · Regional trade agreements including accessions",
+      "url": "https://rtais.wto.org/Print/PrintPreDefRepInactiveRTAs.aspx",
+      "version": "Slovenia and Romania, entry into force through 1999",
+      "license": "Public factual records"
+    },
+    "ceftaBulgaria": {
+      "name": "CEFTA · Accession of Bulgaria",
+      "url": "https://www.worldtradelaw.net/document.php?id=fta%2Fagreements%2Fceftabulfta.pdf&mode=download",
+      "version": "Provisional application 1 January 1999",
       "license": "Public factual records"
     },
     "efta": {

@@ -345,6 +345,7 @@ internal static class SecurityViews
         var country = scenario.Countries.FirstOrDefault(item => item.Id == territory || item.Regions.Any(region => region.Id == territory));
         if (country is null) return Results.NotFound();
         var national = territory == country.Id;
+        if (view == "blocs") return national ? Results.Ok(RegionalAgreementViews.Map(scenario, run.World, country.Id)) : Results.NotFound();
         if (view == "comparison") return national ? Results.Ok(DiplomaticViews.Comparison(run)) : Results.NotFound();
         if (view == "perspective")
         {
@@ -850,6 +851,7 @@ internal static class SecurityViews
                         runner.Scenario.History?.Organizations.FirstOrDefault(body => body.Id == item.BodyId)?.Name ?? item.BodyId
                 }),
             Trade = TradeCases(scenario, run.World, security, country.Id, names, date is null),
+            Agreements = national && view == "diplomacy" ? RegionalAgreementViews.For(scenario, run.World, country.Id) : null,
             Network = national ? ConflictViews.Network(run.World, country.Id, canNegotiate, regionNames) : null,
             Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, regionNames, canNegotiate) : [],
             FoodAid = FoodAid(runner.Scenario, run.World.Date, country.Id, security, names),

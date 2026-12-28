@@ -45,7 +45,13 @@ public sealed record LocalResilience(double Tension, double Unrest, int Months, 
     public double IrrigationShortage { get; init; }
 }
 public sealed record CivilRelation(string Partner, bool Recognized, double Contact, double Commerce,
-    double Dispute, double Border, bool Accord, int Breaches, double Mediation, int QuietMonths);
+    double Dispute, double Border, bool Accord, int Breaches, double Mediation, int QuietMonths)
+{
+    // One bit per closed month, newest in bit zero. Never count multiple
+    // shipments in one month as consecutive trading months.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int DeliveryMonths { get; init; }
+}
 public sealed record CivicEconomy(double Risk, double ReputationLoss, double IntegrationLoad, double TechCycle,
     double VentureCapital, double DigitalExportsUsd, double RoyaltiesUsd, double RiskPremium,
     double Dependency, double Autonomy, ImmutableArray<CivilRelation> Relations)

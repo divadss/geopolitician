@@ -36,9 +36,6 @@ internal sealed class CustomsUnion
         var exits = former.Where(id => union?.Countries.GetValueOrDefault(id)?.ExitAgreement == true).ToHashSet();
         var ids = _scenario.Countries.Select(c => c.Id).ToArray();
         var catalog = _scenario.History?.Europe;
-        var efta = Members("EFTA");
-        var mercosur = Members("MERCOSUR");
-        static bool Nafta(string id) => id is "MEX" or "CAN" or "USA";
         bool Area(string id) => eu.Contains(id) || id is "ISL" or "NOR" or "LIE";
         var customsPair = !eu.Contains("CZE") && !eu.Contains("SVK") && !former.Contains("CZE") && !former.Contains("SVK");
         string[] authority = [.. ids.Select(id => eu.Contains(id) ? "EU" : _scenario.Id == "world-2000" && SouthernAfrica.Sacu(id) ? "SACU" : customsPair && id is "CZE" or "SVK" ? "CZ-SK" : id)];
@@ -55,10 +52,7 @@ internal sealed class CustomsUnion
                 var b = ids[j];
                 var partner = eu.Contains(a) ? b : eu.Contains(b) ? a : null;
                 agreements[i, j] = authority[i] == authority[j] ? new(authority[i], 1, 1)
-                    : Nafta(a) && Nafta(b) ? new("NAFTA", .92, .65)
-                    : efta.Contains(a) && efta.Contains(b) ? new("EFTA", 1, .2)
                     : Area(a) && Area(b) ? new("EEA", 1, .2)
-                    : mercosur.Contains(a) && mercosur.Contains(b) ? new("MERCOSUR", .9, .7)
                     : partner != null && former.Contains(partner) ?
                         exits.Contains(partner) ? new("EU trade agreement", .9, 0) : default
                     : partner != null && catalog?.CustomsPartners.Contains(partner) == true ? new("EU–Türkiye", 1, 0)
@@ -84,16 +78,15 @@ internal sealed class CustomsUnion
         var agreements = schedule.Agreements;
         var anchors = schedule.Anchors;
         EuropeanDecision? vote = null;
-        foreach (var bloc in opening.Blocs ?? [])
+        var eftaBloc = opening.Blocs?.FirstOrDefault(b => b.Id == "EFTA");
+        if (eftaBloc is { Former.Length: > 0 })
         {
-            if (bloc.Former.IsEmpty || bloc.Id is not ("EFTA" or "MERCOSUR")) continue;
-            if (ReferenceEquals(agreements, schedule.Agreements)) agreements = (Preference[,])agreements.Clone();
-            foreach (var id in bloc.Former)
+            agreements = (Preference[,])agreements.Clone();
+            foreach (var id in eftaBloc.Former)
             {
                 if (!_index.TryGetValue(id, out var i)) continue;
                 for (var j = 0; j < countries.Length; j++)
-                    if (agreements[i, j].Name == bloc.Id || bloc.Id == "EFTA" && agreements[i, j].Name == "EEA")
-                        agreements[i, j] = agreements[j, i] = default;
+                    if (agreements[i, j].Name == "EEA") agreements[i, j] = agreements[j, i] = default;
             }
         }
         var asean = OrganizationPolicy.Roster(_scenario, opening, "ASEAN");
@@ -112,15 +105,43 @@ internal sealed class CustomsUnion
                 foreach (var member in efta.Where(_index.ContainsKey))
                     agreements[p, _index[member]] = agreements[_index[member], p] = new("EFTA", .5, .15);
         }
-        foreach (var action in opening.Organizations?.Suspensions ?? [])
-            if (action.Body == "MERCOSUR" && _index.TryGetValue(action.Country, out var suspended))
-            {
-                if (ReferenceEquals(agreements, schedule.Agreements)) agreements = (Preference[,])agreements.Clone();
-                for (var j = 0; j < countries.Length; j++)
-                    if (agreements[suspended, j].Name == "MERCOSUR")
-                        agreements[suspended, j] = agreements[j, suspended] = default;
-            }
-
+        // Use the effective roster for both opening schedules and newly
+        // negotiated treaties. A delegated tariff area can use a preference
+        // only if all its constituents have signed it. Never stack discounts.
+        HashSet<string>? barriers = null;
+        void Apply(Preference preference, HashSet<string> members)
+        {
+            if (members.Count < 2) return;
+            barriers ??= RegionalTrade.Barriers(_scenario, opening);
+            var active = members.Where(_index.ContainsKey).Select(id => _index[id]).ToHashSet();
+            foreach (var group in groups)
+                if (group.Length > 1 && !group.All(active.Contains)) active.ExceptWith(group);
+            foreach (var i in active)
+                foreach (var j in active)
+                {
+                    if (i >= j || authority[i] == authority[j] ||
+                        barriers.Contains(BilateralDiplomacy.Key(countries[i].Id, countries[j].Id))) continue;
+                    var old = agreements[i, j];
+                    if (old.IndustrialReduction >= preference.IndustrialReduction &&
+                        old.PrimaryReduction >= preference.PrimaryReduction && old.Name != "EEA") continue;
+                    if (ReferenceEquals(agreements, schedule.Agreements)) agreements = (Preference[,])agreements.Clone();
+                    agreements[i, j] = agreements[j, i] = new Preference(preference.Name,
+                        Math.Max(old.IndustrialReduction, preference.IndustrialReduction),
+                        Math.Max(old.PrimaryReduction, preference.PrimaryReduction));
+                }
+        }
+        foreach (var organization in _scenario.History?.Organizations ?? [])
+            if (organization.Preference is { } terms)
+                Apply(new(organization.Id, terms.IndustrialRelief, terms.PrimaryRelief), organization.Id switch
+                {
+                    "MERCOSUR" => mercosur,
+                    "EFTA" => efta,
+                    _ => OrganizationPolicy.Roster(_scenario, opening, organization.Id)
+                });
+        foreach (var bloc in opening.Blocs ?? [])
+            if (bloc.Dissolved == null && bloc.Treaty is { New: true } charter && charter.Signed <= opening.Date)
+                Apply(new(bloc.Label, charter.IndustrialRelief, charter.PrimaryRelief),
+                    OrganizationPolicy.Roster(_scenario, opening, bloc.Id));
         if (opening.Constitution is { Federations.Length: > 0 } changes)
         {
             authority = [.. authority];

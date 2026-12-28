@@ -59,6 +59,7 @@ const usd = (millions: number) => compact(millions * 1e6) + ' USD'
       <p v-else-if="org?.programMonths === 0">No stabilization program is active.</p>
     </template>
     <p v-else-if="row.id === 'IBRD'">The bank matches lenders with borrowers for 15-year development loans at 1% annual interest. Administration and corruption affect disbursements for infrastructure, schools, health and reconstruction.</p>
+    <p v-else-if="row.id === 'CEFTA' || row.id === 'NAFTA'">Trading partners pay lower duties within the free trade area. Members keep their own tariffs for outside suppliers.</p>
     <p v-else-if="row.id === 'EFTA'">For trade with other members, the base tariff is waived on industrial goods and reduced by 20% on primary products. Members negotiate a joint agreement with an outside partner by consensus.</p>
     <p v-else-if="row.id === 'MERCOSUR'">For trade with other members, the base tariff is reduced by 90% on industrial goods and 70% on primary products. Members coordinate external tariffs and ease labour migration. A constitutional crisis can suspend these rights.</p>
     <p v-else-if="row.id === 'ASEAN'">Tariffs between members fall gradually. Investment along regional supply chains faces fewer barriers.</p>

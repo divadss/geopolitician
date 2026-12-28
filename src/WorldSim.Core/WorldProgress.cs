@@ -95,7 +95,30 @@ public sealed record CivilianReconstruction(long Displaced, long Returned, int R
     double RepairSpendingUsd);
 
 public sealed record EconomicBloc(string Id, ImmutableArray<string> Members, ImmutableArray<string> Former,
-    double Cohesion, int FractureYears, DateOnly? Dissolved);
+    double Cohesion, int FractureYears, DateOnly? Dissolved)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RegionalTreaty? Treaty { get; init; }
+    [JsonIgnore]
+    public string Label => Treaty?.Name ?? Id;
+}
+
+// Opening blocs keep their original legal schedules. New charters can grant
+// a preference, but never a shared external tariff or automatic defence.
+public sealed record RegionalTreaty(string Name, ImmutableArray<string> Founders, DateOnly? Signed,
+    double IndustrialRelief, double PrimaryRelief, bool LabourAccess, ImmutableArray<RegionalNegotiation> Sessions)
+{
+    [JsonIgnore]
+    public bool New => Founders.Length > 0;
+    [JsonIgnore]
+    public RegionalNegotiation? Pending => Sessions.LastOrDefault() is { Stage: "Consultation" or "Ratification" } current
+        ? current : null;
+}
+
+public sealed record RegionalNegotiation(string Motion, string Sponsor, DateOnly Opened, DateOnly Reviewed,
+    string Stage, ImmutableArray<TreatyDecision> Decisions, string? Reason = null);
+
+public sealed record TreatyDecision(string Country, int Term, bool Approved, int Votes, int Seats);
 public sealed record WorldRecord(string Metric, string Holder, double Value, DateOnly Achieved);
 public sealed record SuccessionContest(string Establishment, string Challenger, double ChallengerSupport,
     DateOnly Opened, string? Winner = null)

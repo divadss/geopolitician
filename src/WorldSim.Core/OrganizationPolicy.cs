@@ -32,11 +32,17 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         if (votes != null)
             return ExcludeDissolved([.. OpeningSeats(scenario, votes).EligibleSeats(world.Date,
                 world.Security?.Memberships ?? []).Select(s => s.CountryId)]);
+        var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
+        if (bloc?.Dissolved != null) return [];
+        if (bloc?.Treaty is { New: true } treaty)
+            return treaty.Signed <= world.Date
+                ? ExcludeDissolved([.. bloc.Members.Where(id => !Suspended(world, body, id))]) : [];
         var catalog = scenario.History?.Organizations.FirstOrDefault(o => o.Id == body);
         if (catalog == null || catalog.EffectiveSince > world.Date) return [];
-        var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
         HashSet<string> members = bloc == null
-            ? [.. catalog.Members.Where(id => !(catalog.MemberSince?.GetValueOrDefault(id) >
+            ? [.. catalog.Members.Where(id => (catalog.Preference == null ||
+                world.Europe?.Countries.GetValueOrDefault(id) is not ({ Member: true } or { Stage: EuropeanStage.Former }))
+                && !(catalog.MemberSince?.GetValueOrDefault(id) >
                 (Negotiated(scenario, body) ? scenario.Start : world.Date))
                 && !(catalog.Restrictions?.GetValueOrDefault(id)?.Since <= world.Date))]
             : [.. bloc.Members];
@@ -47,7 +53,7 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
                 else members.Remove(change.CountryId);
             }
         foreach (var action in world.Organizations?.Suspensions ?? [])
-            if (action.Body == body) members.Remove(action.Country);
+            if (action.Body == body && action.On <= world.Date) members.Remove(action.Country);
         return ExcludeDissolved(members);
     }
 
@@ -76,7 +82,23 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
 
     public static bool LabourAccess(WorldState world, string a, string b) =>
         world.Europe?.LabourAccess(a, b) == true || IslandEconomy.LabourAccess(a, b)
-        || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b);
+        || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b) || RegionalAccess(world, a, b);
+
+    private static bool RegionalAccess(WorldState world, string a, string b)
+    {
+        foreach (var bloc in world.Blocs ?? [])
+            if (bloc is { Dissolved: null, Treaty: { LabourAccess: true } charter } && charter.Signed <= world.Date &&
+                bloc.Members.Contains(a) && bloc.Members.Contains(b) && world.Security?.AtWar(a, b, world.Date) != true &&
+                !Suspended(world, bloc.Id, a) && !Suspended(world, bloc.Id, b)) return true;
+        return false;
+    }
+
+    private static bool Suspended(WorldState world, string body, string id)
+    {
+        foreach (var action in world.Organizations?.Suspensions ?? [])
+            if (action.Body == body && action.Country == id && action.On <= world.Date) return true;
+        return false;
+    }
 
     public static bool Shared(WorldState world, string body, string a, string b)
     {
@@ -84,7 +106,7 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         {
             if (bloc.Id != body || bloc.Dissolved != null || !bloc.Members.Contains(a) || !bloc.Members.Contains(b)) continue;
             foreach (var suspension in world.Organizations?.Suspensions ?? [])
-                if (suspension.Body == body && (suspension.Country == a || suspension.Country == b)) return false;
+                if (suspension.Body == body && suspension.On <= world.Date && (suspension.Country == a || suspension.Country == b)) return false;
             return true;
         }
         return false;

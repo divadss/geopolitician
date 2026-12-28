@@ -55,7 +55,7 @@ internal static class CivilRelations
         Link(a, b)?.Border ?? (Closed(a.Id, b) ? 0 : 1);
 
     internal static ImmutableArray<CivilRelation> Close(Scenario scenario, WorldState world, CountryState c,
-        IReadOnlyDictionary<string, int> index, ImmutableArray<WorldEvent>.Builder events)
+        IReadOnlyDictionary<string, int> index, ImmutableArray<WorldEvent>.Builder events, HashSet<string>? tradePartners)
     {
         var old = c.Society?.Civic;
         var active = (world.Security?.Disputes ?? []).Where(d => d.DomesticOpposition == null &&
@@ -64,8 +64,9 @@ internal static class CivilRelations
             .SelectMany(d => d.Members().Select(m => m.CountryId).Append(d.SideA).Append(d.SideB).Where(id => d.Opposes(c.Id, id)))
             .ToHashSet(StringComparer.Ordinal);
         var partners = Partners[c.Id].Concat(active.Select(g => g.Key)).Concat(opponents)
-            .Concat((old?.Relations ?? []).Where(r => r.Dispute > .02 || r.Accord || r.Breaches > 0).Select(r => r.Partner))
-            .Concat(c.EconomyReport!.Suppliers.OrderByDescending(x => x.DeliveredUsd).Take(4).Select(x => x.Supplier))
+            .Concat(tradePartners ?? Enumerable.Empty<string>())
+            .Concat((old?.Relations ?? []).Where(r => r.Dispute > .02 || r.Accord || r.Breaches > 0 || r.DeliveryMonths != 0).Select(r => r.Partner))
+            .Concat(c.EconomyReport!.Suppliers.OrderByDescending(x => x.DeliveredUsd).ThenBy(x => x.Supplier, StringComparer.Ordinal).Take(6).Select(x => x.Supplier))
             .Where(x => x != c.Id && index.ContainsKey(x)).Distinct().Order(StringComparer.Ordinal);
         var result = ImmutableArray.CreateBuilder<CivilRelation>();
         foreach (var id in partners)
@@ -92,14 +93,18 @@ internal static class CivilRelations
             dispute = Math.Clamp(dispute + (war ? .12 : breach ? .25 : .008 * Math.Max(0, -mutual - .25) -
                 (peace ? .007 : .0015 * mediation + .001 * Math.Max(0, mutual))), 0, 1);
             var trade = c.EconomyReport.Suppliers.Any(s => s.Supplier == id && s.DeliveredUsd > 0);
+            var preference = recognized && trade && tradePartners?.Contains(id) == true;
             var commerce = Math.Clamp((before?.Commerce ?? .5) * .93 + .07 *
-                (war ? 0 : .25 + (trade ? .45 : 0) + .25 * contact), 0, 1);
+                (war ? 0 : .25 + (trade ? .45 : 0) + .25 * contact + (preference ? .05 : 0)), 0, 1);
             var pressure = Math.Max(old?.Risk ?? 0, other.Society?.Civic?.Risk ?? 0);
             var desired = war || !recognized && contact < .3 && dispute > .6 ? 0 :
                 Math.Clamp(1 - dispute * pressure * 1.65 - (breach ? .4 : 0) - .2 * Math.Max(0, -mutual), .02, 1);
             var border = desired == 0 ? 0 : .68 * (before?.Border ?? desired) + .32 * desired;
             result.Add(new(id, recognized, contact, commerce, dispute, border, peace,
-                (before?.Breaches ?? 0) + (breach ? 1 : 0), mediation, calm));
+                (before?.Breaches ?? 0) + (breach ? 1 : 0), mediation, calm)
+            {
+                DeliveryMonths = (((before?.DeliveryMonths ?? 0) << 1) & 0xfff) | (trade ? 1 : 0)
+            });
             if (signed || breach || before?.Recognized == false && recognized)
                 events.Add(new($"{world.Date:yyyyMMdd}/accord/{c.Id}/{id}", "civil_accord", world.Date, c.Id, null,
                     breach ? "Porušení mírové dohody" : signed ? "Mírová dohoda" : "Diplomatické uznání",

@@ -12,6 +12,7 @@ import { InlineIntervention, type InlineStatistic, type InterventionContext } fr
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import ForeignOfficePanel from './ForeignOfficePanel.vue'
+import RegionalAgreements from './RegionalAgreements.vue'
 import JourneyList from './JourneyList.vue'
 import ExpeditionList from './ExpeditionList.vue'
 import IncidentHistory from './IncidentHistory.vue'
@@ -69,6 +70,7 @@ const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: st
   diplomat: [id: string, name: string]; military: [id: string, name: string]; locateFront: [id: string];
   locateStrategic: [target: StrategicLocation]
   perspective: [observer: string, partner?: string]
+  map: [mode: 'blocs']
   trace: [id: string]
   reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
@@ -1062,6 +1064,11 @@ async function loadDay(date: string, continuous = false) {
           ].filter(Boolean).join(' · ') }}
         </p>
       </details>
+      <RegionalAgreements
+        v-if="national && worldId === 'world-2000' && (profile.agreements?.length || profile.defensePacts?.length)"
+        :key="'agreements-' + profile.countryId" :items="profile.agreements ?? []"
+        :country="profile.countryId" :location="location" @map="emit('map', 'blocs')"
+      />
       <template v-if="national && profile.defensePacts?.length">
         <h3>Defense pacts</h3>
         <details
@@ -1107,7 +1114,7 @@ async function loadDay(date: string, continuous = false) {
       <h3 v-if="relations.length">Disputes and conflicts</h3>
       <p v-if="national && profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
       <p v-if="!national && !hasLocalRecords" class="comparison-note">No diplomatic records for this region.</p>
-      <p v-if="national && !profile.network && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
+      <p v-if="national && !profile.network && !profile.agreements?.length && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
         <summary>{{ localCountry(relation.partner) }} · {{ relationStatus(relation, 'Relations') }}</summary>
         <p>{{ relation.name }}</p>

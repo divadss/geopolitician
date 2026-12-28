@@ -106,9 +106,26 @@ public sealed partial class WorldEngine
 
     private WorldState WithEuropeanOpening(WorldState world)
     {
-        if (world.Europe != null || EuropeanIntegration.Open(_scenario, world) is not { } europe) return world;
-        world = world with { Europe = europe };
-        return world.Blocs == null ? world with { Blocs = ReviewBlocs(world, world, ImmutableArray.CreateBuilder<WorldEvent>()) } : world;
+        if (world.Europe == null)
+        {
+            if (EuropeanIntegration.Open(_scenario, world) is not { } europe) return world;
+            world = world with { Europe = europe };
+        }
+        // Older saves already applied some free-trade schedules, but kept
+        // no political roster for them. Do not replay votes on restoration.
+        var existing = world.Blocs;
+        if (existing == null && world.Date == _scenario.Start)
+            return world with { Blocs = ReviewBlocs(world, world, ImmutableArray.CreateBuilder<WorldEvent>()) };
+        var union = world.Europe;
+        var current = existing ?? [union.Bloc()];
+        foreach (var treaty in _scenario.History?.Organizations ?? [])
+        {
+            if (treaty.Preference == null && treaty.Id is not ("ASEAN" or "GCC") || current.Any(b => b.Id == treaty.Id)) continue;
+            var members = treaty.Members.Where(id => world.Constitution?.Order?.Status(id)?.Status != "Dissolved" &&
+                union.Countries.GetValueOrDefault(id) is not ({ Member: true } or { Stage: EuropeanStage.Former })).ToArray();
+            current = current.Add(new(treaty.Id, [.. members], [.. treaty.Members.Except(members)], 70, 0, null));
+        }
+        return existing == current ? world : world with { Blocs = current };
     }
 
     private readonly record struct Conversion(int Currency, int Anchor, DateOnly On, double Ratio);

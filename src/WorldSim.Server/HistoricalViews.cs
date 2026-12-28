@@ -308,6 +308,8 @@ internal static class HistoricalViews
                 MemberCount = count,
                 MemberSince = european?.Countries.GetValueOrDefault(governmentId)?.Admitted ??
                     alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
+                    bloc?.Treaty?.Sessions.LastOrDefault(s => s.Motion == "Accession" && s.Sponsor == governmentId &&
+                        s.Stage == "Accepted" && s.Reviewed <= world.Date)?.Reviewed ??
                     (organization.MemberSince?.TryGetValue(governmentId, out var since) == true && (!negotiated || since <= scenario.Start) ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
                 ParticipationStatus = former ? (bloc?.Dissolved != null ? "Dissolved" : "Former member") :

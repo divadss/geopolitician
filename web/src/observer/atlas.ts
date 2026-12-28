@@ -4,15 +4,16 @@ import { request, type World, type SecurityProfile } from '../api'
 import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
 import type { Metric } from '../map-metrics'
 export type AtlasSummary = { wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
-export type Lens = Indicator | 'relations' | 'borders'
+type Alignment = { countryId: string; economy: string[]; defense: string[]; talks: string[] }
+export type Lens = Indicator | 'relations' | 'borders' | 'blocs'
 export type Mode = keyof typeof modes
 export const modes = {
-  atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
+  atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy', blocs: 'Trade and defense partners',
   conflicts: 'Conflicts', crises: 'Crisis pressure', energy: 'Energy', government: 'Political regimes', science: 'Technology',
   trade: 'Transport hubs', climate: 'Environment', borders: 'Territorial changes',
 }
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
-export const themes: Partial<Record<Mode, Lens>> = { crises: 'crisisPressure', relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
+export const themes: Partial<Record<Mode, Lens>> = { crises: 'crisisPressure', relations: 'relations', blocs: 'blocs', energy: 'energy', climate: 'pollution', borders: 'borders' }
 export type Theme = {
   label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string>
   observer?: string; actual?: boolean; colors?: string[]
@@ -31,13 +32,14 @@ export const rankingKey: InjectionKey<{
 
 export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>,
   selected: Ref<string | undefined>, lens: Ref<Lens>, thematic: Ref<boolean> = shallowRef(true),
-  translate = (text: string) => text, countryName = (country: { id: string; name: string }) => country.name) {
+  translate = (text: string) => text, countryName = (country: { id: string; name: string }) => country.name, contrast: Ref<boolean> = shallowRef(false)) {
   const snapshot = shallowRef<RankingSnapshot>()
   const overview = shallowRef<MapSnapshot>()
   const pulse = shallowRef<Pulse>()
   const tableOpen = shallowRef(false)
   const deskOpen = shallowRef(false)
   const details = computed(() => tableOpen.value || deskOpen.value || thematic.value)
+  const alignment = shallowRef<Alignment>()
   const ties = shallowRef<SecurityProfile['relationships']>()
   const failed = shallowRef(false)
   const retry = shallowRef(0)
@@ -95,16 +97,25 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
   }, { immediate: true })
   watch([scenario, date, period, selected, lens, retry], async (_,__,clean) => {
     ties.value = undefined
-    if (lens.value !== 'relations' || !selected.value || scenario.value !== 'world-2000') return
+    alignment.value = undefined
+    const blocs = lens.value === 'blocs'
+    if ((!blocs && lens.value !== 'relations') || !selected.value || scenario.value !== 'world-2000') return
     const controller = new AbortController()
     clean(() => controller.abort())
-    const query = new URLSearchParams({ territory: selected.value, view: 'relationships' })
+    const query = new URLSearchParams({ territory: selected.value, view: blocs ? 'blocs' : 'relationships' })
     if (date.value) query.set('date', date.value)
     try {
-      const data = await request<Pick<SecurityProfile, 'relationships'>>('/world-2000/security?' + query, { signal: controller.signal })
-      if (!controller.signal.aborted) ties.value = data.relationships
-    } catch { if (!controller.signal.aborted) ties.value = [] }
-  })
+      const url = '/world-2000/security?' + query
+      if (blocs) {
+        const data = await request<Alignment>(url, { signal: controller.signal })
+        if (!controller.signal.aborted && data.countryId === selected.value && data.economy && data.defense && data.talks)
+          alignment.value = data
+      } else {
+        const data = await request<Pick<SecurityProfile, 'relationships'>>(url, { signal: controller.signal })
+        if (!controller.signal.aborted) ties.value = data.relationships
+      }
+    } catch { if (!controller.signal.aborted) failed.value = true }
+  }, { immediate: true })
   function current(data: MapSnapshot | RankingSnapshot | Pulse | undefined) {
     const w = world.value
     return !!(w && data && (!data.branchId || data.branchId === w.branchId) && data.date <= w.date &&
@@ -136,6 +147,27 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const key = lens.value
     const values = new Map<string, number>()
     const display = new Map<string, string>()
+    if (key === 'blocs') {
+      const legend = ['No shared treaty', 'In trade talks', 'Economic bloc', 'Defense pact', 'Both treaties', 'Selected country']
+      const data = alignment.value
+      const country = world.value?.countries.find(c => c.id === selected.value)
+      if (country && data?.countryId === country.id) {
+        const economy = new Set(data.economy)
+        const defense = new Set(data.defense)
+        const talks = new Set(data.talks)
+        for (const { id } of world.value?.countries ?? []) {
+          const value = id === country.id ? 5 : defense.has(id) ? (economy.has(id) ? 4 : 3)
+            : economy.has(id) ? 2 : talks.has(id) ? 1 : 0
+          values.set(id, value)
+          display.set(id, translate(legend[value]!) + (value > 1 && talks.has(id) ? ' · ' + translate('In trade talks') : ''))
+        }
+      }
+      const colors = contrast.value
+        ? ['#445469', '#f0933f', '#3cc6be', '#86acff', '#be80d4', '#fff099']
+        : ['#486269', '#dfa062', '#4bb28e', '#79a7da', '#ba91c8', '#f4df91']
+      return { values, display, colors, label: country ? translate('Trade and defense partners') + ' · ' + countryName(country)
+        : 'Select a country', bounds: [.5, 1.5, 2.5, 3.5, 4.5], legend }
+    }
     if (key === 'relations') {
       for (const r of ties.value ?? []) {
         values.set(r.countryId,r.towardPartner)

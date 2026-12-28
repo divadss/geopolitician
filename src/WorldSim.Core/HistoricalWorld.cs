@@ -97,8 +97,11 @@ public sealed record HistoricalOrganization(
     IReadOnlyDictionary<string, OrganizationRestriction>? Restrictions = null,
     string[]? SupportingSources = null)
 {
+    public TradePreference? Preference { get; init; }
     public int MemberCount => Members.Length + (OtherMembers?.Count ?? 0);
 }
+
+public sealed record TradePreference(double IndustrialRelief, double PrimaryRelief);
 
 public sealed record OrganizationRestriction(string Status, DateOnly Since, string Source);
 

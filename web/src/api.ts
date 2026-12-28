@@ -1172,7 +1172,7 @@ export interface Country extends Territory {
     transitAvailability: number
   }
   progress?: CountryProgress
-  blocs?: { id:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
+  blocs?: { id:string; name?:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
   ageBands?: number[]
   succession?: { establishment: string; challenger: string; challengerSupport: number; opened: string; winner?: string; forced?: boolean }
   economyReport?: EconomicReport
@@ -2072,7 +2072,18 @@ export interface FieldInventory {
   category: EquipmentCategory; destroyed: number; inRepair: number; repaired: number
   abandoned: number; replaced: number; salvaged?: number
 }
+export interface RegionalAgreement {
+  id: string; name: string; members: string[]; suspended: string[]; member: boolean; former: boolean
+  cohesion: number; fractureYears: number; dissolved?: string | null
+  terms?: { effective: string; industrialRelief: number; primaryRelief: number; labourAccess: boolean } | null
+  sessions: {
+    motion: string; sponsor: string; opened: string; reviewed: string; stage: string; reason?: string | null
+    parties: string[]
+    votes?: { country: string; approved: boolean; votes: number; seats: number }[] | null
+  }[]
+}
 export interface SecurityProfile {
+  agreements?: RegionalAgreement[] | null
   office?: ForeignOffice | null
   intelligence?: IntelligenceService | null
   defensePacts?: DefensePact[]

@@ -22,7 +22,7 @@ public sealed class OrganizationTests
     {
         var engine = new WorldEngine(Scenario);
         var opening = engine.Create();
-        Assert.Equal(14, Scenario.History!.Organizations.Count(o => OrganizationPolicy.Active(o.Id)));
+        Assert.Equal(16, Scenario.History!.Organizations.Count(o => OrganizationPolicy.Active(o.Id)));
         Assert.Equal(JsonValueKind.Null, Profile(opening, "SAU", "OPEC").GetProperty("Settlement").ValueKind);
         var rows = opening.Europe!.Countries.ToDictionary();
         rows["FRA"] = rows["FRA"] with { Alignment = 40 };

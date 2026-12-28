@@ -25,6 +25,7 @@ public sealed partial class WorldEngine
         var deliveries = DiplomaticFlows.Read(world, CommercialNetwork.AccountingOwners(_regionCountries, moved), _regionIndex, links, contacts, opening);
         var negotiations = new DiplomaticRound(_scenario, world, disputes, deliveries, forums, events);
         negotiations.Resolve();
+        var tradePartners = RegionalTrade.Partners(_scenario, world);
         for (int i = 0; i < countries.Count; i++)
         {
             var c = countries[i];
@@ -43,7 +44,7 @@ public sealed partial class WorldEngine
             var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
             double urban = 0, stress = 0, pollution = 0, stock = 0, local = 0, access = 0;
             var basis = Math.Max(1, d.Observation.Population);
-            var relations = CivilRelations.Close(_scenario, world, c, _countryIndex, events);
+            var relations = CivilRelations.Close(_scenario, world, c, _countryIndex, events, tradePartners.GetValueOrDefault(c.Id));
             var conflict = relations.Select(t => t.Dispute).DefaultIfEmpty().Max();
             // A foreign deployment or a quiet border war raises national tension.
             // Only regions with actual fighting receive the full local shock.
