@@ -64,6 +64,8 @@ public sealed record Scenario(
     [JsonIgnore]
     public bool ReferenceExperiment { get; init; }
 
+    // Opening region corresponding to 1,000 credits. Omit for worlds without a founding market.
+    public string? StatePriceReference { get; init; }
     public string? PublicFinanceCatalog { get; init; }
     public IReadOnlyList<string>? CapitalRegions { get; init; }
     public IReadOnlyDictionary<string, int>? OpeningDeckAircraft { get; init; }
