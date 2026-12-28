@@ -78,6 +78,9 @@ public sealed partial class WorldEngine
             new(id, "state_cancelled", date, state.Parent, state.Region, state.Name + " · Rozdělení se neuskutečnilo",
                 reason, state.PreviousEvent));
 
+        if (PlayerProtection.Territories(_scenario, world, includeReservations: false)?.Contains(state.Region) == true)
+            return Cancel("Region mezitím převzal jiný hráčský stát.");
+
         var constitution = world.Constitution ?? new([], [], []);
         var order = constitution.Order ?? TerritorialOrder.Empty;
         if (!_countryIndex.TryGetValue(state.Parent, out var pi) || !_regionIndex.TryGetValue(state.Region, out var ri) ||

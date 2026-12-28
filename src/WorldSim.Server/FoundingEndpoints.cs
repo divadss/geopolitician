@@ -30,12 +30,7 @@ internal static class FoundingEndpoints
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             var run = runner.Current;
-            var tariff = runner.StateTariff;
-            var scenario = runner.Scenario.At(run.World);
-            var candidates = scenario.Countries.Where(c => c.Regions.Length > 1 &&
-                run.World.PlayerStates?.Protected(c.Id) != true)
-                .SelectMany(c => c.Regions.Where(r => tariff.ContainsKey(r.Id)).Select(r =>
-                    new { r.Id, r.Name, Parent = c.Id, Country = c.Name, tariff[r.Id].Credits }));
+            var candidates = FoundingMarket.Candidates(runner.Scenario, run.World, runner.StateTariff);
             return Results.Ok(new { run.BranchId, Regions = candidates });
         });
         authenticated.MapGet("/offer", (string id, string region, Worlds worlds, FoundingPlaces map, SqliteRunStore db) =>

@@ -10,7 +10,7 @@ public static class PlayerProtection
     public static bool Territory(Scenario scenario, WorldState world, string region) =>
         Territories(scenario, world)?.Contains(region) == true;
 
-    internal static HashSet<string>? Territories(Scenario scenario, WorldState world)
+    internal static HashSet<string>? Territories(Scenario scenario, WorldState world, bool includeReservations = true)
     {
         if (world.PlayerStates is not { } ledger) return null;
         var countries = ledger.States.Where(p => p.Status == "Founded").Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
@@ -22,8 +22,14 @@ public static class PlayerProtection
             if (countries.Contains(a.Administrator) || countries.Contains(a.AccountingAuthority) ||
                 a.Sovereign != null && countries.Contains(a.Sovereign)) regions.Add(a.RegionId);
         }
-        foreach (var p in ledger.States)
-            if (p.Status == "Preparing") regions.Add(p.Region);
+        foreach (var occupation in world.Security?.Occupations ?? [])
+            if (countries.Contains(occupation.Controller) || countries.Contains(occupation.Sovereign))
+                regions.Add(occupation.RegionId);
+        foreach (var zone in world.Security?.ContestedControl ?? [])
+            if (zone.Claims.Any(c => countries.Contains(c.CountryId))) regions.Add(zone.RegionId);
+        if (includeReservations)
+            foreach (var p in ledger.States)
+                if (p.Status == "Preparing") regions.Add(p.Region);
         return regions;
     }
 

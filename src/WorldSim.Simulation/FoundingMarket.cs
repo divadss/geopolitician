@@ -47,39 +47,19 @@ public sealed partial class FoundingMarket
         _current = FoundingCatalog.Current(_parent, institutions);
         _rules = institutions.Government?.Charter ?? _parent.Charter!;
         var order = world.Constitution?.Order;
-        var title = _scenario.History?.Territories.GetValueOrDefault(_parent.Id);
         var regionTitle = _scenario.History?.Territories.GetValueOrDefault(price.Id);
         var dependent = regionTitle is { Sovereign: not null } && regionTitle.Sovereign == _parent.Id &&
             regionTitle.Status != "Sovereign government";
-        var voters = DisplacementLedger.PresenceChanges(security, world.Migration);
-        var people = Math.Max(0, _region.Population + voters.GetValueOrDefault(price.Id));
-        var population = _country.Development?.Observation.Population ??
-            _parent.Regions.Sum(r => r.Population + voters.GetValueOrDefault(r.Id));
+        var eligibility = new FoundingEligibility(_scenario, world);
+        var people = eligibility.People(_region);
+        var population = eligibility.Total(_parent, _country);
         var share = Math.Clamp((double)people / Math.Max(1, population), 0, 1);
         var outputShare = _region.MonthlyOutputMillions / Math.Max(.001, _parent.Regions.Sum(r => r.MonthlyOutputMillions));
         var capital = _scenario.CapitalRegions?.Contains(price.Id) == true;
         var isolated = price.ExternalNeighbours == 0 && price.Port is not ("ocean" or "landing");
-        var administration = security.Administration?.FirstOrDefault(a => a.RegionId == price.Id);
-        var activeBattle = security.Disputes.SelectMany(d => d.Battles)
-            .Any(b => b.RegionId == price.Id && b.ClosedOn == null && !b.Suspended && b.CeasefireUntil == null);
         var atWar = security.Disputes.Any(d => (d.SideA == _parent.Id || d.SideB == _parent.Id)
             && d.WarSince != null && d.PeaceOn == null);
-        var conflict = security.Occupations?.Any(o => o.RegionId == price.Id) == true ||
-            security.ContestedControl?.Any(o => o.RegionId == price.Id) == true || activeBattle;
-        var denied = _parent.Regions.Length < 2 ? "Původní zemi musí zůstat alespoň jeden region." :
-            people < 10000 || population - people < 10000 ? "Oběma zemím musí zůstat alespoň 10 000 obyvatel." :
-            world.PlayerStates?.Protected(_parent.Id) == true ? "Z hráčského státu nelze koupit další odtržení." :
-            world.PlayerStates?.Reserved(_parent.Id) == true ? "V této zemi už probíhá příprava odtržení." :
-            world.PlayerStates?.States.Any(p => p.Parent == _parent.Id && p.Status == "Founded" &&
-                world.Date.DayNumber - p.Effective.DayNumber < 365) == true ? "Od posledního placeného odtržení musí uplynout rok." :
-            (order?.Status(_parent.Id)?.Sovereign ?? (title == null || title.Status == "Sovereign government")) == false ?
-                "Svrchovanost původní země není vyřešena." :
-            administration != null && (administration.Administrator != _parent.Id || administration.AccountingAuthority != _parent.Id ||
-                administration.Sovereign != null && administration.Sovereign != _parent.Id) ?
-                "Region je pod jinou správou nebo má sporný právní status." :
-            conflict ? "V regionu probíhají boje nebo se o něj vede spor." :
-            order?.Ballots?.Any(b => b.Region == price.Id && b.Active && b.Stage != "Ratified") == true ?
-                "Právě se rozhoduje o postavení tohoto regionu." : null;
+        var denied = eligibility.ParentObstacle(_parent) ?? eligibility.Obstacle(_parent.Id, price.Id, people, population);
 
         var local = _country.Politics?.Regions.FirstOrDefault(r => r.Id == price.Id);
         var axes = institutions.Practice.Axes;
