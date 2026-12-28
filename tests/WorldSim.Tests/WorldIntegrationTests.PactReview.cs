@@ -84,7 +84,7 @@ public sealed partial class WorldIntegrationTests
         var seed = Enumerable.Range(0, 100000).First(i =>
             RandomEventCalendar.Sample(i, date, "treaty-review", pact.Id + "/SVK") < .08);
         var service = new CollectiveDefense(Scenario with { EventSeed = seed });
-        var countries = new[] { "CZE", "DEU", "SVK" }.ToDictionary(x => x, PactGovernment);
+        var countries = pact.Members.Append(origin.Id).ToDictionary(x => x, PactGovernment);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var security = February.Value.Security! with
         {

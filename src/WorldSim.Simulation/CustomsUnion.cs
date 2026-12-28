@@ -139,7 +139,7 @@ internal sealed class CustomsUnion
                     _ => OrganizationPolicy.Roster(_scenario, opening, organization.Id)
                 });
         foreach (var bloc in opening.Blocs ?? [])
-            if (bloc.Dissolved == null && bloc.Treaty is { New: true } charter && charter.Signed <= opening.Date)
+            if (bloc.Dissolved == null && bloc.Treaty is { New: true } charter && charter.SignedOn <= opening.Date)
                 Apply(new(bloc.Label, charter.IndustrialRelief, charter.PrimaryRelief),
                     OrganizationPolicy.Roster(_scenario, opening, bloc.Id));
         if (opening.Constitution is { Federations.Length: > 0 } changes)

@@ -187,7 +187,7 @@ internal sealed class RegionalTrade
                 Publish(bloc, session.Sponsor, "Regional trade agreement signed");
                 return bloc with
                 {
-                    Members = [.. parties], Treaty = charter with { Signed = _date, IndustrialRelief = .20, PrimaryRelief = .10 }
+                    Members = [.. parties], Treaty = charter with { SignedOn = _date, IndustrialRelief = .20, PrimaryRelief = .10 }
                 };
             case "Accession":
                 Publish(bloc, session.Sponsor, "Admission to economic bloc approved");
@@ -373,7 +373,7 @@ internal sealed class RegionalTrade
                 result[index] = Invite(bloc, "Accession", applicant, busy);
                 continue;
             }
-            if (bloc.Treaty is not { New: true, Signed: { } since } charter || Months(since) < 24 ||
+            if (bloc.Treaty is not { New: true, SignedOn: { } since } charter || Months(since) < 24 ||
                 Months(charter.Sessions[^1].Reviewed) < 20 || bloc.Cohesion < 64) continue;
             var motion = charter.IndustrialRelief < .79 ? "Reduction" : "Mobility";
             if (motion == "Mobility" && (charter.LabourAccess || bloc.Cohesion < 72)) continue;

@@ -38,7 +38,7 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
         if (bloc?.Dissolved != null) return [];
         if (bloc?.Treaty is { New: true } treaty)
-            return treaty.Signed <= world.Date
+            return treaty.SignedOn <= world.Date
                 ? ExcludeDissolved([.. bloc.Members.Where(id => !Suspended(world, body, id))]) : [];
         var catalog = scenario.History?.Organizations.FirstOrDefault(o => o.Id == body);
         if (catalog == null || catalog.EffectiveSince > world.Date) return [];
@@ -90,7 +90,7 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
     private static bool RegionalAccess(WorldState world, string a, string b)
     {
         foreach (var bloc in world.Blocs ?? [])
-            if (bloc is { Dissolved: null, Treaty: { LabourAccess: true } charter } && charter.Signed <= world.Date &&
+            if (bloc is { Dissolved: null, Treaty: { LabourAccess: true } charter } && charter.SignedOn <= world.Date &&
                 bloc.Members.Contains(a) && bloc.Members.Contains(b) && world.Security?.AtWar(a, b, world.Date) != true &&
                 !Suspended(world, bloc.Id, a) && !Suspended(world, bloc.Id, b)) return true;
         return false;

@@ -124,7 +124,7 @@ public sealed partial class WorldIntegrationTests
         var signed = Assert.Single(Review(next, restored));
         Assert.Equal(ids.Order(StringComparer.Ordinal), signed.Members);
         Assert.Null(signed.Treaty!.Pending);
-        Assert.Equal(next.Date, signed.Treaty.Signed);
+        Assert.Equal(next.Date, signed.Treaty.SignedOn);
         var full = February.Value with { Date = next.Date, Blocs = [signed] };
         Assert.True(OrganizationPolicy.Roster(scenario, full, signed.Id).SetEquals(ids));
         var coverage = JsonSerializer.SerializeToElement(RegionalAgreementViews.Map(scenario, full, a));

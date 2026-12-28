@@ -39,7 +39,7 @@ internal static class RegionalAgreementViews
                 }).ToArray();
             if (!member && !former && sessions.Length == 0) continue;
             var active = OrganizationPolicy.Roster(scenario, world, bloc.Id);
-            var signed = charter?.Signed <= world.Date;
+            var signed = charter?.SignedOn <= world.Date;
             var schedule = scenario.History?.Organizations.FirstOrDefault(b => b.Id == bloc.Id && b.EffectiveSince <= world.Date);
             var duty = signed ? new TradePreference(charter!.IndustrialRelief, charter.PrimaryRelief) : schedule?.Preference;
             if (bloc.Id == "ASEAN" && schedule != null)
@@ -60,7 +60,7 @@ internal static class RegionalAgreementViews
                 Suspended = bloc.Members.Where(m => !active.Contains(m)),
                 Terms = duty == null ? null : new
                 {
-                    Effective = signed ? charter!.Signed : schedule?.EffectiveSince,
+                    Effective = signed ? charter!.SignedOn : schedule?.EffectiveSince,
                     duty.IndustrialRelief,
                     duty.PrimaryRelief,
                     LabourAccess = charter?.LabourAccess == true || bloc.Id == "MERCOSUR"

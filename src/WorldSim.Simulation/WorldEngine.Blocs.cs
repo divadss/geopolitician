@@ -33,7 +33,7 @@ public sealed partial class WorldEngine
         foreach (var old in previous.Blocs ?? [])
         {
             if (old.Treaty is not { New: true } charter) continue;
-            if (old.Dissolved is { } ended && charter.Signed == null && world.Date.Year - ended.Year > 5) continue;
+            if (old.Dissolved is { } ended && charter.SignedOn == null && world.Date.Year - ended.Year > 5) continue;
             result.Add(round?.Membership(old, charter.Founders.Length) ?? old);
         }
         var blocs = result.ToImmutable();
