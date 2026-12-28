@@ -99,7 +99,8 @@ export type Office = {
   terms: { generation: number; form: string; party: string | null; entry: string; opening: Checkpoint
     departure: string | null; closing: Checkpoint | null; kept: number; broken: number; crises: number }[]
   goals: { metric: string; office: string; funding: string; opening: number; target: number; current: number; started: string
-    deadline: string; status: string; interruptions: number; delivered: number; paid: number; routes: number }[]
+    deadline: string; status: string; mandate: number; decision: string | null; originalTarget: number | null; decidedOn: string | null
+    interruptions: number; delivered: number; paid: number; routes: number }[]
   auditDue: string | null; procurementCases: number; intelligenceStaff: number; intelligenceSpending: number
   appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number

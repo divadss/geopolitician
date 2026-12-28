@@ -43,11 +43,11 @@ public sealed partial class WorldEngine
         var deadline = LimitDate(basis.On, days);
         return [
             new("food", "economy", "Emergency", basis.Food, Math.Max(.95, basis.Food), basis.Food, basis.On,
-                deadline, "open", leader.Generation),
+                deadline, "open", leader.Generation) { Mandate = leader.Mandate },
             new("power", "economy", "Maintenance", basis.Power, Math.Max(.94, basis.Power), basis.Power,
-                basis.On, deadline, "open", leader.Generation),
+                basis.On, deadline, "open", leader.Generation) { Mandate = leader.Mandate },
             new("approval", "cabinet", "Administration", basis.Approval, Math.Max(50, basis.Approval - 3),
-                basis.Approval, basis.On, deadline, "open", leader.Generation)
+                basis.Approval, basis.On, deadline, "open", leader.Generation) { Mandate = leader.Mandate }
         ];
     }
 

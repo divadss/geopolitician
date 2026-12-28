@@ -11,7 +11,7 @@ const topics: Record<string, string> = {
   treaty: 'Diplomatic agreement', admission: 'Apply to the UN', peace: 'Peace talks', war: 'Declare war',
   delegation: 'Cabinet instructions', campaign: 'Run for office', resign: 'Resign', inherit: 'Assume the crown',
   career: 'Start a new career', restore: 'Seek restoration', term: 'Change of leadership', leave: 'Acting government',
-  programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
+  pledge: 'Review a commitment', programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
 }
 const labels: Record<string, string> = {
   executive: 'Executive', chamber: 'Parliament', upper: 'Upper chamber', military: 'Armed forces', committee: 'Party committee',
@@ -22,6 +22,8 @@ const labels: Record<string, string> = {
   media: 'Media', regions: 'Regional governments', wages: 'Pay wages', readiness: 'Combat readiness', budget: 'Budget oversight',
   oversight: 'Independent oversight', competition: 'Market competition', secrecy: 'Confidentiality', succession: 'Succession',
   schools: 'Education policy', transparency: 'Public disclosure', local: 'Local autonomy', procurement: 'Procurement',
+  adopted: 'Commitment adopted', withdrawn: 'Withdrawn', raised: 'Target raised', reduced: 'Target lowered',
+  adopt: 'Adopt the commitment', withdraw: 'Withdraw the commitment', amend: 'Change the target',
   office: 'In office', leave: 'On medical leave', opposition: 'Opposition', exile: 'In exile', deceased: 'Deceased',
   term: 'Term of office', health: 'Health', approval: 'Government support', economy: 'Economy', food: 'Food', power: 'Power',
   services: 'Public services', deputy: 'Constitutional deputy', social: 'Social', liberal: 'Liberal', conservative: 'Conservative',

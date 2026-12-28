@@ -86,4 +86,10 @@ public sealed record LeadershipTerm(int Generation, string Form, string? Party, 
 
 public sealed record GovernmentGoal(string Metric, string Office, string Funding, double Opening, double Target,
     double Current, DateOnly Started, DateOnly Deadline, string Status, int Generation, int Interruptions = 0,
-    double Delivered = 0, double Paid = 0, int Routes = 0);
+    double Delivered = 0, double Paid = 0, int Routes = 0)
+{
+    public long Mandate { get; init; }
+    public double? OriginalTarget { get; init; }
+    public DateOnly? DecidedOn { get; init; }
+    public string? Decision { get; init; }
+}

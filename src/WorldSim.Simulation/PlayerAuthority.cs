@@ -104,6 +104,9 @@ public static partial class PlayerAuthority
         if (lacksMandate) return [];
         var noBudget = country.PublicAccounts == null || country.Budget == null ? "Pokladna nemá schválené účty." : null;
         Add("delegation", Power.Decide, "cabinet");
+        if (office.Goals.Any(g => g.Status == "open" && g.Deadline.DayNumber > world.Date.DayNumber &&
+            (g.Decision == null || g.Mandate != leader.Mandate)))
+            Add("pledge", Power.Decide, "cabinet");
         Add("prioritize", Power.Decide, "cabinet");
         Add("tax", powers.Taxes, "finance", noBudget);
         Add("budget", powers.Budget, "finance", noBudget);

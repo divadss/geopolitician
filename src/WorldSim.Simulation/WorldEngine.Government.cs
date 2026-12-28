@@ -27,6 +27,8 @@ public sealed partial class WorldEngine
             case "delegation":
                 cabinet = cabinet with { Policy = motion.Delegation! };
                 break;
+            case "pledge":
+                return ReviseProgramme(world, player, motion, division);
             case "prioritize":
                 cabinet = cabinet with { Policy = cabinet.Policy with { Priority = target! } };
                 break;

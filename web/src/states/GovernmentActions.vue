@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { t } from '../observer/locale'
-import { chapter, decimal, formName, place, powerName, ratio } from './catalog'
+import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
 import { danger, term, topic } from './actions'
 import { chapters, type Cabinet, type Decision } from './model'
 import { explain } from './messages'
@@ -36,6 +36,11 @@ const choices = computed(() => {
     'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
   ].filter((kind): kind is string => !!kind && !active(kind))
 })
+const commitments = computed(() => c.value.office.goals.filter(g => g.status === 'open' &&
+  (!g.decision || g.mandate !== c.value.office.leader.mandate)))
+const goal = computed(() => commitments.value.find(g => g.metric === target.value))
+const prior = computed(() => goal.value ? goal.value.target * (target.value === 'approval' ? 1 : 100) : 0)
+const inheritGoal = computed(() => !!goal.value && goal.value.mandate !== c.value.office.leader.mandate)
 const openParties = computed(() => c.value.people.parties?.filter(p => p.eligible) ?? [])
 const allies = computed(() => c.value.people.parties?.filter(p => p.id !== c.value.office.party && p.seats > 0) ?? [])
 const eligible = computed(() => c.value.templates.filter(g => g.id !== c.value.model.id &&
@@ -52,12 +57,14 @@ const cost = computed(() => {
 const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign', 'career', 'inherit', 'restore',
   'delegation', 'intelligence'].includes(action.value))
 const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
-  ((danger(action.value) || wantsTreatyConfirmation.value) && !confirm.value) ||
+  (mustConfirm.value && !confirm.value) ||
+  (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
   (!noInput.value && !target.value && !option.value) ||
   (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
   (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
-const wantsTreatyConfirmation = computed(() => action.value === 'treaty' &&
-  ['guarantee', 'federation', 'union', 'loan', 'settlement'].includes(option.value))
+const mustConfirm = computed(() => danger(action.value) ||
+  action.value === 'pledge' && option.value !== 'adopt' ||
+  action.value === 'treaty' && ['guarantee', 'federation', 'union', 'loan', 'settlement'].includes(option.value))
 const votes = computed(() => {
   if (law.value?.power === 'Decide' || !c.value.people.seats) return ''
   const seats = c.value.people.seats
@@ -82,6 +89,7 @@ const descriptions: Record<string, string> = {
   restore: 'Seek a host and recognition for a negotiated return. An occupation may require withdrawal first.',
   career: 'Continue in the same country as a new individual in opposition. The founding right remains used.',
   inherit: 'Take office only after a lawful succession. The state and its obligations continue.',
+  pledge: 'The deadline and all deliveries stay on record. A lower or withdrawn target counts as a broken promise. You can revise each commitment once per term and review period.',
   campaign: 'Contest the next election. Forming a government still depends on the result.',
   succession: 'Record a preferred successor subject to the succession law.',
 }
@@ -95,6 +103,10 @@ function choose(id: string) {
   policy.value = { ...c.value.office.policy }
   const state = c.value
   switch (id) {
+    case 'pledge':
+      target.value = commitments.value[0]?.metric ?? ''
+      changeSubject()
+      break
     case 'tax': value.value = Math.max(0, Math.min(65, Math.round(100 * state.finances.incomeTaxRate))); break
     case 'budget':
       option.value = chaptersToCut.value[0]?.id ?? ''
@@ -123,7 +135,15 @@ watch(() => [props.cabinet.office.leader.mandate, props.requested, props.partner
   choose(initial ?? '')
 }, { immediate: true })
 watch([target, option, value], () => { confirm.value = false })
+function pledgeValue() {
+  const max = target.value === 'approval' ? 95 : 100
+  value.value = option.value === 'amend' ? Math.min(max, Math.round(prior.value)) : 0
+}
 function changeSubject() {
+  if (action.value === 'pledge') {
+    option.value = inheritGoal.value ? 'adopt' : 'amend'
+    pledgeValue()
+  }
   if (action.value === 'treaty') option.value = choices.value[0] ?? ''
 }
 function submit() {
@@ -159,6 +179,29 @@ function submit() {
       <p v-if="law.obstacle" class="state-error">{{ explain(law.obstacle) }}</p>
       <fieldset v-else :disabled="busy">
         <PolicyEditor v-if="action === 'delegation'" v-model="policy" />
+        <template v-else-if="action === 'pledge'">
+          <label>Commitment
+            <select v-model="target" required @change="changeSubject">
+              <option v-for="g in commitments" :key="g.metric" :value="g.metric">{{ term(g.metric) }}</option>
+            </select>
+          </label>
+          <template v-if="goal">
+            <small>{{ 'Target' }} · {{ decimal(prior) }} % · {{ dated(goal.deadline) }}</small>
+            <label>Decision
+              <select v-model="option" required @change="pledgeValue">
+                <option v-if="inheritGoal" value="adopt">{{ term('adopt') }}</option>
+                <option value="amend">{{ term('amend') }}</option>
+                <option value="withdraw">{{ term('withdraw') }}</option>
+              </select>
+            </label>
+            <label v-if="option === 'amend'">New target (%)
+              <input v-model.number="value" type="number" :min="target === 'approval' ? 35 : 85" :max="target === 'approval' ? 95 : 100" step="1" required>
+            </label>
+            <small v-if="option === 'withdraw' || option === 'amend' && value < prior" class="state-negative">
+              {{ 'Political cost' }} · {{ option === 'withdraw' ? 8 : 4 }} {{ 'political capital' }}
+            </small>
+          </template>
+        </template>
         <label v-else-if="action === 'tax'">Personal income tax rate (%)
           <input v-model.number="value" type="number" min="0" max="65" step="1" required>
         </label>
@@ -276,7 +319,7 @@ function submit() {
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
           Negotiate with undecided members · 10 {{ 'political capital' }}
         </label>
-        <label v-if="danger(action) || wantsTreatyConfirmation" class="state-check">
+        <label v-if="mustConfirm" class="state-check">
           <input v-model="confirm" type="checkbox" required> I confirm this decision and its consequences.
         </label>
         <div class="state-actions">

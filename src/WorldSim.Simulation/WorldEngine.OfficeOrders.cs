@@ -62,8 +62,10 @@ public sealed partial class WorldEngine
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
             MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy);
-        if (!ValidMotion(world, player, country, motion) || !order.Confirm && motion.Action is
-            "war" or "reform" or "resign" or "inherit" or "career")
+        if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
+            "war" or "reform" or "resign" or "inherit" or "career" ||
+            motion.Action == "pledge" && motion.Option != "adopt" ||
+            request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement"))
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
@@ -89,13 +91,14 @@ public sealed partial class WorldEngine
         var target = motion.Target;
         var choice = motion.Option;
         var value = motion.Value;
-        if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence") && value != 0) return false;
+        if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge") && value != 0) return false;
         bool blank = target == null && choice == null;
         bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
             c.Institutions?.HasState == true) && world.Constitution?.Order?.Status(target)?.Lost != true;
         return motion.Action switch
         {
             "tax" => blank && value is >= 0 and <= 65,
+            "pledge" => ValidPledge(player.Office!, motion),
             "budget" => PlayerAuthority.Chapters.Contains(target) && PlayerAuthority.Chapters.Contains(choice) &&
                 target != choice && value is >= 1 and <= 20,
             "prioritize" => choice == null && PlayerAuthority.Chapters.Contains(target),
