@@ -114,7 +114,8 @@ public sealed record EconomicBloc(string Id, ImmutableArray<string> Members, Imm
 
 // Opening blocs keep their original legal schedules. New charters can grant
 // a preference, but never a shared external tariff or automatic defence.
-public sealed record RegionalTreaty(string Name, ImmutableArray<string> Founders, [property: JsonPropertyName("signed")] DateOnly? SignedOn,
+public sealed record RegionalTreaty(string Name, ImmutableArray<string> Founders,
+    [property: JsonPropertyName("signed")] DateOnly? SignedOn,
     double IndustrialRelief, double PrimaryRelief, bool LabourAccess, ImmutableArray<RegionalNegotiation> Sessions)
 {
     [JsonIgnore]

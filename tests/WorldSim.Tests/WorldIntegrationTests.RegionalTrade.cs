@@ -22,18 +22,24 @@ public sealed partial class WorldIntegrationTests
                 [.. partners.Select(x => new CivilRelation(x, true, 1, 1, 0, 1, true, 0, 0, calm) { DeliveryMonths = trade })]);
             economies.Add(c with
             {
-                Assembly = null, GovernmentSupport = 95, Budget = null, Politics = null,
+                Assembly = null,
+                GovernmentSupport = 95,
+                Budget = null,
+                Politics = null,
                 Society = c.Society! with { Civic = civic },
                 EconomyReport = c.EconomyReport! with
                 {
                     Suppliers = [.. partners.Select(x => new SupplyContract(x, 100, 100, 0, 0, 0, false, world.Date))],
-                    Customs = new(id, .12, .09, null, null, 0, []), Funding = null
+                    Customs = new(id, .12, .09, null, null, 0, []),
+                    Funding = null
                 }
             });
         }
         return world with
         {
-            Date = new(2002, 1, 1), Countries = economies.ToImmutable(), Blocs = [],
+            Date = new(2002, 1, 1),
+            Countries = economies.ToImmutable(),
+            Blocs = [],
             Security = world.Security! with { Disputes = [], DiplomaticRelations = relations.ToImmutable(), Sanctions = [] }
         };
     }
@@ -112,13 +118,19 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal("Ratification", approved.Treaty!.Pending!.Stage);
         Assert.Empty(approved.Members);
         var next = world with { Date = world.Date.AddMonths(6) };
-        var replacement = next with { Countries = next.Countries.SetItem(0, next.Countries[0] with
-            { GovernmentTerm = next.Countries[0].GovernmentTerm + 1 }) };
+        var replacement = next with
+        {
+            Countries = next.Countries.SetItem(0, next.Countries[0] with
+            { GovernmentTerm = next.Countries[0].GovernmentTerm + 1 })
+        };
         var invalid = Assert.Single(Review(replacement, approved));
         Assert.Empty(invalid.Members);
         Assert.Equal("Mandate changed", invalid.Treaty!.Sessions.Single().Reason);
-        var severed = next with { Countries = [.. next.Countries.Select(x => x with
-            { EconomyReport = x.EconomyReport! with { Suppliers = [] } })] };
+        var severed = next with
+        {
+            Countries = [.. next.Countries.Select(x => x with
+            { EconomyReport = x.EconomyReport! with { Suppliers = [] } })]
+        };
         Assert.Empty(Assert.Single(Review(severed, approved)).Members);
         var restored = JsonSerializer.Deserialize<EconomicBloc>(JsonSerializer.Serialize(approved))!;
         var signed = Assert.Single(Review(next, restored));

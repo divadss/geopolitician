@@ -88,7 +88,8 @@ public sealed partial class WorldIntegrationTests
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var security = February.Value.Security! with
         {
-            Disputes = [], DefensePacts = [pact],
+            Disputes = [],
+            DefensePacts = [pact],
             DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
                 .Add("CZE+DEU", new(80, 80)).Add("CZE+SVK", new(80, 80)).Add("DEU+SVK", new(80, 80))
         };
@@ -126,7 +127,9 @@ public sealed partial class WorldIntegrationTests
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var state = February.Value.Security! with
         {
-            DefensePacts = [pact], Disputes = [], DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
+            DefensePacts = [pact],
+            Disputes = [],
+            DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
                 .Add(BilateralDiplomacy.Key(a, b), new(-90, -90))
         };
         var notice = service.Review(state, countries, new(), date, events);

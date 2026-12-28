@@ -187,7 +187,8 @@ internal sealed class RegionalTrade
                 Publish(bloc, session.Sponsor, "Regional trade agreement signed");
                 return bloc with
                 {
-                    Members = [.. parties], Treaty = charter with { SignedOn = _date, IndustrialRelief = .20, PrimaryRelief = .10 }
+                    Members = [.. parties],
+                    Treaty = charter with { SignedOn = _date, IndustrialRelief = .20, PrimaryRelief = .10 }
                 };
             case "Accession":
                 Publish(bloc, session.Sponsor, "Admission to economic bloc approved");
@@ -314,16 +315,24 @@ internal sealed class RegionalTrade
         {
             Publish(old, old.Members[0], "Economic bloc dissolved", "Insufficient membership or cohesion");
             if (treaty?.Pending is { } pending)
-                treaty = treaty with { Sessions = treaty.Sessions.SetItem(treaty.Sessions.Length - 1, pending with
+                treaty = treaty with
                 {
-                    Reviewed = _date, Stage = "Declined", Reason = "Treaty dissolved"
-                }) };
+                    Sessions = treaty.Sessions.SetItem(treaty.Sessions.Length - 1, pending with
+                    {
+                        Reviewed = _date,
+                        Stage = "Declined",
+                        Reason = "Treaty dissolved"
+                    })
+                };
         }
         return old with
         {
             Members = dissolved ? [] : members,
             Former = [.. old.Former.Union(dissolved ? old.Members : old.Members.Where(leaving.Contains))],
-            Cohesion = cohesion, FractureYears = years, Dissolved = dissolved ? _date : null, Treaty = treaty
+            Cohesion = cohesion,
+            FractureYears = years,
+            Dissolved = dissolved ? _date : null,
+            Treaty = treaty
         };
     }
 

@@ -79,13 +79,20 @@ internal static class RegionalAgreementViews
             Notices = pact.Review.Notices.Where(n => n.On <= date).Select(n => new { n.Country, n.On, n.Months }),
             Suspensions = pact.Review.Suspensions.Where(s => s.Since <= date).Select(s => new
             {
-                s.Country, s.Defender, s.Since, QuietSince = s.QuietSince <= date ? s.QuietSince : null
+                s.Country,
+                s.Defender,
+                s.Since,
+                QuietSince = s.QuietSince <= date ? s.QuietSince : null
             }),
             Applications = pact.Review.Applications.Where(a => a.Reviewed <= date &&
                 (a.Applicant == country || a.Decisions.Any(d => d.Country == country)))
                 .OrderByDescending(a => a.Reviewed).Select(a => new
                 {
-                    a.Applicant, a.Opened, a.Reviewed, a.Stage, a.Reason,
+                    a.Applicant,
+                    a.Opened,
+                    a.Reviewed,
+                    a.Stage,
+                    a.Reason,
                     Votes = a.Stage == "Accepted" || a.Reason == "Ratification refused"
                         ? a.Decisions.Select(d => new { d.Country, d.Approved, d.Votes, d.Seats }) : null
                 })
