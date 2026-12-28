@@ -1894,7 +1894,10 @@ test('pension roll and health insurance reconcile on the mobile budget in Czech'
   await expect(panel.getByText('Důchody ze sociálního pojištění')).toBeVisible()
   await panel.getByText(/^Vyplacené důchody/).click()
   await expect(panel.getByText('Průměrný měsíční důchod')).toBeVisible()
-  await expect(panel.getByText('Hrazeno přímo ze sociálního pojištění')).toBeVisible()
+  await expect(panel.getByText('Hrazeno přímo ze sociálního pojištění')).toBeInViewport()
+  const chapter = panel.locator('details').filter({ has: page.getByText('Výdaje podle kapitol', { exact: true }) })
+  await chapter.locator('summary').click()
+  await expect(chapter.locator('.row:not(.heading)').first()).toBeInViewport({ ratio: .95 })
   await expect(panel.locator('.beneficiaries dd').first()).toHaveText(
     new Intl.NumberFormat('cs-CZ').format(p.pensionRoll.recipients))
   await expectNoDataSources(panel)

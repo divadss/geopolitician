@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { BudgetVote, FiscalPeriod, PublicAccounts } from './api'
 import { cashFlow, chapters, fiscalYear, incomeLines, outlayKinds, statement } from './budget'
-import { dateFormat, durationLabel, numberFormat, periodLabel } from './format'
+import { dateFormat, durationLabel, fiscalPercent as percent, numberFormat, periodLabel } from './format'
 import { formatMoney, localUnits, shortMoney } from './money'
 import { t } from './observer/locale'
 
@@ -10,7 +10,6 @@ const props = defineProps<{
   ledger: PublicAccounts; currency: string; rate: number; full?: boolean; partnerLabel: (id: string) => string
 }>()
 const count = numberFormat({ maximumFractionDigits: 0 }).format
-const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).format
 const shortDate = dateFormat({ month:'short', year:'numeric', timeZone:'UTC' })
 const month = (d: string) => shortDate.format(new Date(d.slice(0, 7) + '-01T00:00:00Z'))
 const money = (value: number) => props.full ? formatMoney(value, props.currency, props.rate) : shortMoney(value, props.currency)
@@ -97,6 +96,12 @@ const headline = computed(() => {
   if (law.value.status === 'Shutdown') return 'Funding interrupted'
   return law.value.revised ? 'Amended budget' : 'Enacted budget'
 })
+function revealDetails(event: Event) {
+  const panel = event.target
+  if (panel instanceof HTMLDetailsElement && panel.open)
+    panel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 watch([choice, annual, closed, () => props.ledger.trailing], () => {
   if ((!annual.value && tab.value === 2) || (!result.value && tab.value === 1)) tab.value = 0
   hover.value = ''
@@ -107,7 +112,7 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
 </script>
 
 <template>
-  <section class="treasury" aria-label="Annual budget">
+  <section class="treasury" aria-label="Annual budget" @toggle.capture="revealDetails">
     <header>
       <h3>State budget</h3>
       <select v-model="choice" aria-label="Accounting period">

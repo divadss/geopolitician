@@ -50,6 +50,16 @@ export function durationLabel(value: number, unit: keyof typeof durations) {
 
 export const percentLabel = numberFormat({style:'percent', maximumFractionDigits:2}).format
 
+const regularPercent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).format
+const smallPercent = numberFormat({ style: 'percent', maximumSignificantDigits: 1 }).format
+
+// Keep the sign of a small surplus or deficit without rendering "-0%".
+export function fiscalPercent(value: number) {
+  const size = Math.abs(value)
+  if (size < 1e-9) return regularPercent(0)
+  return size < .0005 ? smallPercent(value) : regularPercent(value)
+}
+
 // Keep even a very small reported foothold distinct from full control.
 export function controlPercent(share: number) {
   if (share > 1e-9 && share < .0001) return '< ' + percentLabel(.0001)

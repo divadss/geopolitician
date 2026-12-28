@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { dateFormat, language, numberFormat } from '../src/format.ts'
+import { dateFormat, fiscalPercent, language, numberFormat } from '../src/format.ts'
 import { RouteSource } from '../src/map-routes.ts'
 import { ScreenIndex } from '../src/screen-index.ts'
 import { mergeView, readView } from '../src/live-view.ts'
@@ -18,8 +18,13 @@ test('shares formatters across panels and updates existing callbacks on language
     language.value = 'en'
     expect(day(0)).toBe('January')
     expect(number.format(0.125)).toBe('12.5%')
+    expect(fiscalPercent(-.000234)).toBe('-0.02%')
+    expect(fiscalPercent(.000013)).toBe('0.001%')
+    expect(fiscalPercent(-1e-14)).toBe('0%')
     language.value = 'cs'
     expect(day(0)).toBe('leden')
+    expect(fiscalPercent(-.000234)).toMatch(/^-0,02\s%$/)
+    expect(fiscalPercent(.042)).toMatch(/^4,2\s%$/)
     expect(number.format(0.125)).toMatch(/^12,5\s%$/)
   } finally { language.value = initial }
 })
