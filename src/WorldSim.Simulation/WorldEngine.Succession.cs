@@ -148,7 +148,7 @@ public sealed partial class WorldEngine
                 Rejections = null, Reason = null, Revised = null, RevisedOn = null, EmergencyUntil = null,
                 MonthlyRelease = 0, MonthlyDiversion = 0
             };
-            return new(temporary, null, [], [], claims, Invoices: debts);
+            return new(temporary, null, [], [], claims, Invoices: debts) { Endowment = ledger.Endowment };
         }
         BankingState? Bank(double f) => parent.Banking is not { } bank ? null : bank with
         {

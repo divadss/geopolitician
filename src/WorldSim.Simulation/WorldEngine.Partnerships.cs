@@ -269,8 +269,22 @@ public sealed partial class WorldEngine
                     - programs[i].Sum(p => p.GrantUsd + p.DisbursedUsd));
             // Net ODA includes concessional credit. Deduct other settled support before
             // splitting the residual between grants and loans. Project credit is separate.
-            var envelope = plan.Aid[Math.Clamp((elapsed - 1) / 12, 0, plan.Aid.Length - 1)] / 12;
-            var assistance = Math.Max(0, Math.Min(.18 * Output(j), phase * envelope) - aid[j] - Math.Max(0, debtDraw[j]));
+            var openingRate = opening.Currencies[_countryCurrencies[j]].UnitsPerDollar;
+            var fiscal = target.Budget is { } treasury
+                ? (treasury.CompactGrants + treasury.CompactProjects + treasury.CompactMaterials +
+                    Math.Max(0, treasury.DevelopmentAid)) / openingRate : 0;
+            // Do not pay again through a project programme for duties assigned
+            // to a bilateral agreement, including suspended reimbursements.
+            if (target.PublicAccounts?.Compact is { Closed: false } compact && _countryIndex.TryGetValue(compact.Donor, out var sponsor))
+            {
+                var quote = opening.Currencies[_countryCurrencies[sponsor]].UnitsPerDollar;
+                var earmarked = BudgetCooperation.Invoice(compact, world.Date.AddMonths(-1), false, 0, quote).Earmarked;
+                fiscal += Math.Max(0, earmarked - ((target.Budget?.CompactGrants ?? 0) +
+                    (target.Budget?.CompactProjects ?? 0) + (target.Budget?.CompactMaterials ?? 0)) / openingRate);
+            }
+            var envelope = plan.AnnualAidUsd / 12;
+            var assistance = Math.Max(0, Math.Min(.18 * Output(j), phase * envelope) -
+                fiscal - aid[j] - Math.Max(0, debtDraw[j]));
             var grant = Math.Min(capacity, .8 * assistance);
             var project = phase * Output(j) * plan.ProjectShare;
             var draw = stressed ? 0 : Math.Min(capacity - grant, .2 * assistance + project);

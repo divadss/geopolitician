@@ -3583,6 +3583,35 @@ test('shows settled Compact grants in the Palau budget', async ({ page, request 
   const budget = page.getByRole('region', { name: 'National budget accounts' })
   await expect(budget.getByText('Compact operating grants')).toBeVisible()
   await expect(budget).not.toContainText('EU grants received')
+  const annual = page.getByRole('region', { name: 'Annual budget', exact: true })
+  await annual.getByText(/Budget support agreements.*United States/).click()
+  await expect(annual.getByText('Compact operating grants', { exact: true })).toBeVisible()
+  await expectNoDataSources(annual)
+})
+
+test('links Bhutan budget receipts to the actual donor in Czech', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const path = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, path, '2000-02-01')
+  const data = await (await request.get(path + '?layers=0&territory=BTN&panel=economy')).json()
+  const ledger = data.countries.find(c => c.id === 'BTN').publicAccounts
+  const p = ledger.months.at(-1)
+  expect(p.support.donor).toBe('IND')
+  expect(p.support.operating + p.support.projects).toBeLessThanOrEqual(p.charges.revenue.grants + 1e-6)
+  expect(ledger.compact).toBeUndefined()
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Vybrat stát' }).selectOption('BTN')
+  await page.getByRole('button', { name: 'Ekonomika', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Roční rozpočet', exact: true })
+  await panel.getByRole('combobox', { name: 'Účetní období' }).selectOption('m' + p.first)
+  await panel.getByText(/Dohody o rozpočtové podpoře.*Indie/).click()
+  await expect(panel.getByText('Provozní podpora podle dohody')).toBeVisible()
+  await expect(panel.locator('.budget-support')).not.toContainText('USA')
+  await expectNoDataSources(panel)
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
 test('separates resident groups in the Qatari labour market', async ({ page, request }) => {

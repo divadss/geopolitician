@@ -37,6 +37,26 @@ class OpeningFinance(unittest.TestCase):
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
 
+    def test_only_approved_budget_partnerships_are_active_at_opening(self):
+        agreements = {key: p['compact'] for key, p in self.plans.items() if 'compact' in p}
+        self.assertEqual({'BTN', 'PLW', 'MHL', 'FSM'}, set(agreements))
+        for key, p in agreements.items():
+            self.assertNotEqual(key, p['donor'])
+            self.assertLessEqual(p['since'], m.SCENARIO['start'])
+            self.assertGreater(p['until'], m.SCENARIO['start'])
+        pledge = agreements['BTN']
+        self.assertEqual('IND', pledge['donor'])
+        rate = m.CURRENCIES['IND']['unitsPerDollar']
+        self.assertEqual(rate, pledge['donorBaseRate'])
+        self.assertAlmostEqual(800, rate*pledge['operating'], places=5)
+        self.assertAlmostEqual(1430.249, rate*pledge['projects'], places=5)
+        self.assertAlmostEqual(5000, rate*(pledge['projects']+4*pledge['schedule'][0]['projects']), places=5)
+        self.assertNotIn('donorBaseRate', agreements['PLW'])
+        self.assertEqual(5, agreements['PLW']['annualDraw'])
+        for key in ('MHL', 'FSM'):
+            self.assertEqual('2001-10-01', agreements[key]['until'])
+            self.assertEqual(24, agreements[key]['bridgeMonths'])
+
     def test_only_existing_mandates_and_public_assets_open_as_reserves(self):
         self.assertAlmostEqual(222400, self.plans['NOR']['portfolioUsd']*m.CURRENCIES['NOR']['unitsPerDollar'])
         self.assertAlmostEqual(570.1, self.plans['KIR']['portfolioUsd']*m.CURRENCIES['KIR']['unitsPerDollar'])

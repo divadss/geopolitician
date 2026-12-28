@@ -110,6 +110,9 @@ internal struct FiscalEntries
         {
             LocalServices = _local, InsuredPensions = _insuredPensions,
             ResourceDividends = _resourceDividends, Fund = portfolio,
+            Support = b.CompactSponsor == null && b.CompactContribution == 0 ? null
+                : new(b.CompactSponsor, b.CompactGrants, b.CompactProjects, b.CompactMaterials, b.CompactContribution,
+                    b.CompactPhase == "Negotiating" ? 1 : 0, b.CompactPhase == "Suspended" ? 1 : 0),
             PensionRoll = b.Pensions is { } p
                 ? new(p.Beneficiaries, p.Beneficiaries, Math.Max(0, p.Payments - gaps.PensionsDue) + _insuredPensions)
                 : null,

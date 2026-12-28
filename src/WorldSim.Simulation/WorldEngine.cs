@@ -691,7 +691,7 @@ public sealed partial class WorldEngine
         var tradeContacts = new HashSet<TradeContact>();
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
-        var compact = CompactPayments(state, month);
+        var compact = CompactPayments(state, month, fiscal, date, events);
         var pool = _scenario.Id == "world-2000" ? SouthernAfrica.Pool(state, _scenario) : null;
         var europeanBudget = EuropeanBudget(state, month, movedRegions);
         var support = DevelopmentGrants(state, fiscal, europeanBudget, compact);
@@ -1026,20 +1026,34 @@ public sealed partial class WorldEngine
             var assistance = support[index] * currency.UnitsPerDollar;
             var grants = Math.Max(0, assistance) + Math.Max(0, settlement) + euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
             var dues = Math.Max(0, -assistance) + Math.Max(0, -settlement) + euDues + payment.Contribution * currency.UnitsPerDollar;
-            var compactFund = _scenario.Id == "world-2000" && IslandEconomy.Compact(previous.Id);
+            var compactFund = payment.Agreement is { Trust: true, Closed: false } trust ? trust : null;
+            var endowment = compactFund != null || previous.PublicAccounts?.Endowment == true;
             var law = previous.PublicAccounts?.Law;
             var reserve = law?.Reserve;
             var initialPortfolio = previous.Budget?.ForeignFundUsd ?? previous.PublicAccounts?.OpeningPortfolioUsd ?? 0;
             var fundYield = _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0;
             var spending = publicConsumption + transfers + dues + publicInvestment + interest;
             var arrears = policy.Credit?.OpeningArrears ?? 0;
-            var saving = compactFund || reserve == null ? 0 : Math.Min(
+            var saving = reserve == null ? 0 : Math.Min(
                 ResourceFinance.Saving(law, month, resourceReceipts, cleanRevenue),
                 Math.Max(0, cleanRevenue - spending - arrears));
             if (previous.EconomyReport?.Petroleum is { } upstream)
                 saving *= Math.Max(0, 1 - .55 * upstream.Control - .4 * upstream.Stress);
-            var portfolio = compactFund ? default : ResourceFinance.Liquidate(initialPortfolio, reserve?.MonthlyDraw ?? .02,
-                spending + arrears - cleanRevenue - grants - availableCash, currency.UnitsPerDollar, fundYield);
+            var shortfall = spending + arrears - cleanRevenue - grants - availableCash;
+            var draw = reserve?.MonthlyDraw ?? .02;
+            if (endowment)
+            {
+                saving = BudgetCooperation.Deposit(payment, currency.UnitsPerDollar, cleanRevenue + grants - spending - arrears);
+                // A scheduled distribution is part of the endowment terms,
+                // even in a surplus month. Only assets already held can pay.
+                if (compactFund is { AnnualDraw: > 0 })
+                {
+                    shortfall = compactFund.AnnualDraw * currency.UnitsPerDollar / 12;
+                    draw = 1;
+                }
+                else draw = compactFund == null ? .003 : 0;
+            }
+            var portfolio = ResourceFinance.Liquidate(initialPortfolio, draw, shortfall, currency.UnitsPerDollar, fundYield);
             availableCash += portfolio.Sale;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
@@ -1055,6 +1069,8 @@ public sealed partial class WorldEngine
                 SupplementaryShare = policy.SupplementaryShare,
                 EuropeanGrants = euGrants,
                 EuropeanContribution = euDues,
+                CompactSponsor = payment.Phase is null or "Expired" ? null : payment.Agreement?.Donor,
+                CompactPhase = payment.Phase,
                 CompactGrants = payment.Operating * currency.UnitsPerDollar,
                 CompactProjects = payment.Projects * currency.UnitsPerDollar,
                 CompactMaterials = payment.Materials * currency.UnitsPerDollar,
@@ -1067,12 +1083,9 @@ public sealed partial class WorldEngine
                 PublicMaintenance = publicMaintenance,
                 PayrollContributions = payrollContributions
             };
-            if (compactFund)
-                budget = CloseCompactFund(previous.Id, month, budget, previous.Budget, currency.UnitsPerDollar,
-                    fundYield, initialPortfolio);
-            else if (saving > 0 || initialPortfolio > 0 || previous.Budget?.StabilizationFund > 0)
+            if (saving > 0 || initialPortfolio > 0 || previous.Budget?.StabilizationFund > 0)
                 budget = ResourceFinance.Invest(budget, previous.Budget, portfolio, saving,
-                    reserve?.Abroad ?? 0, currency.UnitsPerDollar);
+                    endowment ? 1 : reserve?.Abroad ?? 0, currency.UnitsPerDollar);
             var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
                 (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with
@@ -1092,7 +1105,10 @@ public sealed partial class WorldEngine
             {
                 var accounts = entries.Settle(previous, closed, month, nominal, emergencyBill, taxation,
                     currency.UnitsPerDollar, out var gaps);
-                closed = closed with { PublicAccounts = accounts };
+                closed = closed with
+                {
+                    PublicAccounts = BudgetCooperation.SettleAgreement(accounts, payment.Agreement, budget.ForeignFundUsd)
+                };
                 if (gaps != default)
                 {
                     foreach (var j in regionalIndexes)

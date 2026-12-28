@@ -6,7 +6,9 @@ import { dateFormat, durationLabel, numberFormat, periodLabel } from './format'
 import { formatMoney, localUnits, shortMoney } from './money'
 import { t } from './observer/locale'
 
-const props = defineProps<{ ledger: PublicAccounts; currency: string; rate: number; full?: boolean }>()
+const props = defineProps<{
+  ledger: PublicAccounts; currency: string; rate: number; full?: boolean; partnerLabel: (id: string) => string
+}>()
 const count = numberFormat({ maximumFractionDigits: 0 }).format
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).format
 const shortDate = dateFormat({ month:'short', year:'numeric', timeZone:'UTC' })
@@ -34,6 +36,7 @@ const outside = computed(() => {
 })
 const roll = computed(() => result.value?.pensionRoll)
 const fund = computed(() => result.value?.fund)
+const support = computed(() => result.value?.support)
 const resourceShare = computed(() => {
   const p = result.value
   if (!p || !actual.value) return 0
@@ -165,6 +168,18 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </template>
     </div>
     <div v-if="tab === 0" class="statement" :class="{ wide: full }">
+      <details v-if="support" class="budget-support">
+        <summary>Budget support agreements<template v-if="support.donor"> · {{ partnerLabel(support.donor) }}</template></summary>
+        <dl>
+          <div v-if="support.operating"><dt>Compact operating grants</dt><dd>{{ money(support.operating) }}</dd></div>
+          <div v-if="support.projects"><dt>Reimbursed investment</dt><dd>{{ money(support.projects) }}</dd></div>
+          <div v-if="support.materials"><dt>Materials paid for by the donor</dt><dd>{{ money(support.materials) }}</dd></div>
+          <div v-if="support.contributions"><dt>Compact contributions</dt><dd>{{ money(support.contributions) }}</dd></div>
+          <div v-if="support.bridgeMonths"><dt>Interim extension</dt><dd>{{ durationLabel(support.bridgeMonths, 'month') }}</dd></div>
+          <div v-if="support.suspendedMonths" class="warn"><dt>Disbursements suspended</dt><dd>{{ durationLabel(support.suspendedMonths, 'month') }}</dd></div>
+        </dl>
+        <p v-if="support.donor">Operating and project grants are included in revenue. Deliveries in kind stay outside cash receipts.</p>
+      </details>
       <details v-if="roll" class="beneficiaries">
         <summary>Pension payments · {{ money(roll.paid) }}</summary>
         <dl>
@@ -330,9 +345,9 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
 .tabs button[aria-pressed=true] { box-shadow:inset 0 -2px var(--mint); color:var(--text); font-weight:600 }
 .treasury details.regional { color:var(--muted); font-size:12px }
 .treasury details.regional summary { font-weight:normal }
-.treasury :is(.regional,.beneficiaries) dl { font-size:13px; margin:0 0 6px; color:var(--text); font-variant-numeric:tabular-nums }
-.treasury :is(.regional,.beneficiaries) dl div { display:flex; flex-wrap:wrap; gap:2px 8px; padding:3px 0 }
-.treasury :is(.regional,.beneficiaries) dd { margin-inline-start:auto; text-align:right }
+.treasury :is(.regional,.beneficiaries,.budget-support) dl { font-size:13px; margin:0 0 6px; color:var(--text); font-variant-numeric:tabular-nums }
+.treasury :is(.regional,.beneficiaries,.budget-support) dl div { display:flex; flex-wrap:wrap; gap:2px 8px; padding:3px 0 }
+.treasury :is(.regional,.beneficiaries,.budget-support) dd { margin-inline-start:auto; text-align:right }
 .treasury details { padding:0; margin:0; border:none; border-bottom:1px solid var(--line); background:none; border-radius:0 }
 .treasury summary { padding:9px 0; cursor:pointer; font-weight:600; color:var(--text) }
 .treasury summary::marker { color:var(--muted) }

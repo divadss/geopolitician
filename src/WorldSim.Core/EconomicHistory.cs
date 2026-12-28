@@ -5,7 +5,7 @@ namespace WorldSim.Core;
 public sealed record TradeBaseline(double Imports, double Exports, double Investment, double Outward, double? Reserves);
 public sealed record ProvincialAccounts(double Output, double Urban, long Employed, double Wage, long Nonlocal);
 
-public sealed record DevelopmentBaseline(string Partner, double ImportShare, string Sponsor, double[] Aid,
+public sealed record DevelopmentBaseline(string Partner, double ImportShare, string Sponsor, double AnnualAidUsd,
     double ProjectShare, double PowerSales, double IndustrialLoad, bool Monsoon, double Connections, double Life, double AnnualChange);
 
 // Model coefficients for structural change. Annual urbanization applies to rural residents.

@@ -19,6 +19,7 @@ const props = defineProps<{
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
   ledger?: PublicAccounts
+  partnerLabel: (id: string) => string
   countryId: string
   month?: string
   openBudget?: boolean
@@ -101,7 +102,7 @@ const fiscal = computed(() => {
     ['Principal repaid', account.principalRepaid],
     ...(account.foreignFundPurchase ? [['Net foreign fund purchases', account.foreignFundPurchase] as const] : []),
     ['Closing cash reserve', account.cash],
-    ...(account.compactMaterials ? [['Imported materials paid by the US', account.compactMaterials] as const] : []),
+    ...(account.compactMaterials ? [['Materials paid for by the donor', account.compactMaterials] as const] : []),
     ...(account.foreignFundUsd ? [['Foreign fund assets', account.foreignFundUsd * props.unitsPerDollar] as const] : []),
     ...(account.stabilizationFund ? [['Of which, stabilization fund', account.stabilizationFund] as const] : []),
   ] as const
@@ -145,7 +146,7 @@ const fiscal = computed(() => {
     </details>
   </section>
   <div v-if="ledger && !regional" ref="budgetSection" class="budget-accounts">
-    <BudgetPanel :key="countryId" :ledger="ledger" :currency="currency" :rate="unitsPerDollar" :full="fullFigures" />
+    <BudgetPanel :key="countryId" :partner-label="partnerLabel" :ledger="ledger" :currency="currency" :rate="unitsPerDollar" :full="fullFigures" />
   </div>
   <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">

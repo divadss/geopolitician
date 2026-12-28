@@ -42,9 +42,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(works.GrantUsd + works.DisbursedUsd, country.Progress!.Finance.ProjectFundingUsd, 7);
         Assert.True(works.DisbursedUsd > 0);
         Assert.Equal(works.OutstandingUsd, works.DisbursedUsd);
-        Assert.Equal(.8 * 47.1 / 12, country.Progress.Finance.AidUsd, 6);
-        Assert.Equal(47.1 / 12 + .16 * country.Development!.Observation.NominalOutputUsd,
-            works.DisbursedUsd + country.Progress.Finance.AidUsd, 6);
+        // The voted programme and project grants already exhaust the ODA
+        // envelope. Financing for the power projects is a separate loan.
+        Assert.Equal("IND", country.Budget!.CompactSponsor);
+        Assert.Equal(800d / 12, country.Budget.CompactGrants, 5);
+        Assert.Equal(0, country.Budget.CompactProjects);
+        Assert.Equal(india.Budget!.CompactContribution, country.Budget.CompactGrants, 5);
+        Assert.Equal(0, country.Progress.Finance.AidUsd, 6);
+        Assert.Equal(.16 * country.Development!.Observation.NominalOutputUsd, works.DisbursedUsd, 6);
         Assert.InRange(country.Progress.LifeExpectancy, 61, 63);
         var buyer = world.Power!.Countries["IND"];
         var contract = Assert.Single(buyer.Contracts!, c => c.Carrier == 4 && c.Supplier == "BTN");

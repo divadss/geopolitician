@@ -79,20 +79,27 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void PacificFundWithdrawalsReduceAssetsAndDoNotCreateTaxRevenue()
     {
-        var budget = February.Value.Countries.Single(c => c.Id == "PLW").Budget!;
-        var prior = budget with { ForeignFundUsd = 60 };
-        var closed = WorldEngine.CloseCompactFund("PLW", new(2001, 1, 1), budget, prior, 1, 0);
-        Assert.True(closed.ForeignFundUsd < prior.ForeignFundUsd);
-        Assert.Equal(prior.ForeignFundUsd + budget.Cash, closed.ForeignFundUsd + closed.Cash, 9);
-        Assert.Equal(budget.Balance, closed.Balance);
-        var funded = budget with { Cash = budget.CompactGrants, PaymentArrears = 0 };
-        var other = WorldEngine.CloseCompactFund("FSM", new(2004, 1, 1), funded, prior, 1, 0);
-        Assert.True(other.ForeignFundUsd > prior.ForeignFundUsd);
+        var country = February.Value.Countries.Single(c => c.Id == "PLW");
+        var budget = country.Budget!;
+        var month = country.PublicAccounts!.ToDate!;
+        Assert.Equal(-5d / 12, budget.ForeignFundPurchase, 7);
+        Assert.Equal(70 + month.Fund!.ReturnUsd - 5d / 12, budget.ForeignFundUsd, 7);
+        Assert.Equal(5d / 12, month.Fund.Sales, 7);
+        Assert.Equal(7.781 / 12, budget.CompactGrants, 7);
+        Assert.Equal(budget.Balance, month.Balance, 7);
+        Assert.Equal(budget.Cash, month.OpeningCash + month.Charges.Revenue.Total - month.Paid +
+            month.Borrowing - month.Redemption - month.AssetPurchases, 7);
+        var terms = country.PublicAccounts.Compact! with { SetAside = .12, AnnualDraw = 0 };
+        var paid = new CompactPayment(10, Agreement: terms);
+        var saving = BudgetCooperation.Deposit(paid, 1, 50);
+        Assert.Equal(1.2, saving, 8);
+        var prior = new BudgetAccounts(0, 0, 0, 0, 0, 0, 0) { ForeignFundUsd = 60 };
+        var funded = new BudgetAccounts(80, 30, 0, 0, 0, 0, 50);
+        var other = ResourceFinance.Invest(funded, prior, new(60, 0), saving, 1, 1);
+        Assert.Equal(61.2, other.ForeignFundUsd, 7);
         Assert.Equal(prior.ForeignFundUsd + funded.Cash, other.ForeignFundUsd + other.Cash, 9);
-        var overdue = funded with { PaymentArrears = funded.Cash };
-        var frozen = WorldEngine.CloseCompactFund("FSM", new(2004, 1, 1), overdue, prior, 1, 0);
-        Assert.Equal(prior.ForeignFundUsd, frozen.ForeignFundUsd);
-        Assert.Equal(overdue.Cash, frozen.Cash);
+        Assert.Equal(0, BudgetCooperation.Deposit(paid, 1, -3));
+        Assert.Equal(0, BudgetCooperation.Deposit(paid with { Agreement = terms with { Closed = true } }, 1, 50));
     }
 
     [Fact]

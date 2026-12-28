@@ -111,6 +111,10 @@ internal sealed class PublicInvestmentModel
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
+            // Grants expand the funding base, subject to the same legal
+            // appropriation and execution limits as tax-financed purchases.
+            if (canSpend && budget is { PaymentArrears: <= 0 })
+                remainingUsd += (.18 * budget.CompactGrants + budget.CompactProjects) / rate;
             if (government.PublicAccounts is { } book)
             {
                 var limit = book.Law.Current.Amount(BudgetChapter.Construction) + book.Law.Current.Amount(BudgetChapter.Maintenance);
@@ -143,8 +147,6 @@ internal sealed class PublicInvestmentModel
                         + spending * world.Currencies[_regionCurrencies[region]].UnitsPerDollar;
             }
 
-            if (canSpend && budget is { CompactGrants: > 0, PaymentArrears: <= 0 })
-                remainingUsd += (.18 * budget.CompactGrants + budget.CompactProjects) / rate;
             if (budget is null || remainingUsd <= 0) continue;
             var domesticRegions = (accountingRegions ?? _openingRegions)[country];
             var annualOutput = 12 * domesticRegions.Sum(index =>
@@ -152,7 +154,8 @@ internal sealed class PublicInvestmentModel
             var canStart = government.Assembly?.Caretaker != true && government.Debt <= annualOutput * _definition.DebtToAnnualOutputLimit;
             var works = !_regionalTransport ? null : TransportConstruction.Plan(world, domesticRegions, _regionCurrencies, month,
                 remainingUsd * .25 * transportPriority, canStart, _seed,
-                government.Id == "PLW" && budget.CompactGrants > 0, IslandEconomy.For(government.Id) != null);
+                budget.CompactGrants > 0 ? government.PublicAccounts?.Compact?.Road : null,
+                IslandEconomy.For(government.Id) != null);
             if (works != null)
             {
                 transport.Add(works.Region, works);

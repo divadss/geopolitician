@@ -45,7 +45,7 @@ internal static class ResourceFinance
         DateOnly date, bool crisis)
     {
         if (last is not { Months: 12 } || c.Institutions is { HasState: false } or { UsesMoney: false } ||
-            c.Budget is not { } budget || budget.CompactGrants > 0) return prior;
+            c.Budget is not { } budget || c.PublicAccounts?.Endowment == true) return prior;
         var receipts = last.Charges.Revenue;
         var own = receipts.Total - receipts.Grants;
         var exposure = own <= 0 ? 0 : (receipts.Extraction + last.ResourceDividends) / own;

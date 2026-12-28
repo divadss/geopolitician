@@ -150,7 +150,10 @@ internal static partial class BudgetProcess
         {
             LocalServiceShare = local, Insurance = scheme, Retirement = p.Retirement, Reserve = p.Reserve
         };
-        return new(law, null, [], []);
+        var compact = p.Compact;
+        var endowment = compact?.Trust == true;
+        if (compact != null && month >= compact.Until.AddMonths(compact.BridgeMonths)) compact = null;
+        return new(law, null, [], []) { Compact = compact, Endowment = endowment };
     }
 }
 
@@ -198,7 +201,11 @@ public sealed partial class WorldEngine
                     c = c with { InheritedReservesUsd = Math.Max(0, stock - p.PortfolioUsd) };
             }
             if (c.PublicAccounts is { } existing)
-                accounts = accounts with { Law = accounts.Law with { Reserve = existing.Law.Reserve } };
+                accounts = accounts with
+                {
+                    Law = accounts.Law with { Reserve = existing.Law.Reserve },
+                    Compact = existing.Compact, Endowment = existing.Endowment
+                };
             updated[i] = c with { PublicAccounts = accounts };
         }
         return updated == null ? world : world with { Countries = updated.MoveToImmutable() };

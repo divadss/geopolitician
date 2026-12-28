@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 internal sealed record TransportConstruction(int Region, TransportProject Project, double Limit, int Currency)
 {
     internal static TransportConstruction? Plan(WorldState world, int[] domestic, int[] currencies, DateOnly month,
-        double limitUsd, bool canStart, int seed, bool compactRoad = false, bool island = false)
+        double limitUsd, bool canStart, int seed, GrantRoad? compactRoad = null, bool island = false)
     {
         if (limitUsd <= 0) return null;
         var best = 0d;
@@ -22,13 +22,13 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
                 break;
             }
             if (!canStart || n.Activity is not { } a) continue;
-            // Local works on Babeldaob. The off-island component of the
-            // contract is excluded from both domestic GDP and treasury outlays.
-            if (compactRoad && r.Id == "PW-224" && month.Year <= 2006 && n.Project == null &&
+            // The grant finances only the local portion of the contracted
+            // works in a district still administered by the beneficiary.
+            if (compactRoad?.RegionId == r.Id && n.Project == null &&
                 !domestic.Any(j => world.Regions[j].Transport?.Project is { CompletedOn: null }))
             {
                 target = i;
-                project = new("motorwayQuality", month, 72, 5.4);
+                project = new("motorwayQuality", month, compactRoad.Months, compactRoad.DomesticUsd);
                 break;
             }
             var annualUsd = 12 * r.NominalOutput / world.Currencies[currencies[i]].UnitsPerDollar;

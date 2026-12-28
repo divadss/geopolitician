@@ -37,7 +37,9 @@ public sealed partial class WorldEngine
             else
             {
                 var grants = year.Current.Revenue.Grants / (12 * quote);
-                var gap = Math.Max(0, grants - (common?.Received ?? 0) - local.Operating - local.Projects);
+                // Unreimbursed project costs or a suspended grant do not become
+                // unconditional claims on the other contributors.
+                var gap = Math.Max(0, grants - (common?.Received ?? 0) - local.Earmarked);
                 var access = Math.Clamp(1 - .5 * (c.EconomyReport?.External.FrozenUsd > 0 ? 1 : 0)
                     - .003 * Math.Max(0, (c.Politics?.Power.Corruption ?? 35) - 45), 0, 1);
                 transfers[i] = gap * access;

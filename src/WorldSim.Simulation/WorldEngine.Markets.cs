@@ -86,11 +86,11 @@ public sealed partial class WorldEngine
             Record(seller, buyer, invoice);
         }
         foreach (var (index, country) in world.Countries.Index())
-            if (country.Budget is { CompactNet: not 0 } budget)
+            if (country.Budget is { } budget && (budget.CompactNet != 0 || budget.CompactMaterials > 0))
             {
                 accounts[index].Transfers += (budget.CompactNet + budget.CompactMaterials) / Rate(index);
-                if (budget.CompactMaterials > 0)
-                    Record(_countryIndex["USA"], index, budget.CompactMaterials / Rate(index));
+                if (budget.CompactMaterials > 0 && budget.CompactSponsor is { } sponsor)
+                    Record(_countryIndex[sponsor], index, budget.CompactMaterials / Rate(index));
             }
         foreach (var (index, country) in world.Countries.Index())
             if (country.Budget is { } settled)

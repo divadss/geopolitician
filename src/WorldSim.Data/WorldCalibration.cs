@@ -127,6 +127,10 @@ internal sealed partial class WorldCalibration
                 p.Company is < 0 or > 1 || p.Standard is < 0 or > 1 || p.Reduced is < 0 or > 1 ||
                 p.Reduced > p.Standard || p.Imports is < 0 or > 3 || p.Assistance is < 0 or > .2 ||
                 p.Retirement is { } ages && !ValidRetirement(ages) ||
+                p.Compact is { } compact && (compact.Donor == country.Id || !rows.ContainsKey(compact.Donor) ||
+                    !ValidCompact(compact, world.Start) || compact.Trust && p.Reserve != null ||
+                    compact.Road is { } road && (road.Months <= 0 || road.DomesticUsd <= 0 ||
+                        !country.Regions.Any(r => r.Id == road.RegionId))) ||
                 p.Reserve is { } rule && (rule.Established < 1 || rule.Established > world.Start.Year ||
                     rule.Share is <= 0 or > 1 || rule.Abroad is < 0 or > 1 || rule.MonthlyDraw is < 0 or > 1) ||
                 p.PortfolioUsd < 0 || p.IncludedInReserves && p.PortfolioUsd <= 0 ||
@@ -144,6 +148,23 @@ internal sealed partial class WorldCalibration
                 throw new InvalidDataException($"Invalid public finance accounts for {country.Id}.");
         }
         return rows;
+    }
+
+    private static bool ValidCompact(BudgetCompact compact, DateOnly opening)
+    {
+        if (compact.Since > opening || compact.Until <= opening || compact.Until.Day != 1 || compact.Closed ||
+            compact.Operating < 0 || compact.Projects < 0 || compact.Operating + compact.Projects <= 0 ||
+            compact.MaterialShare is < 0 or > 1 || compact.BridgeMonths is < 0 or > 120 ||
+            compact.BridgeFactor is <= 0 or > 5 || compact.SetAside is < 0 or > 1 || compact.AnnualDraw < 0 ||
+            compact.DonorBaseRate < 0 || compact.SetAside > 0 && compact.AnnualDraw > 0) return false;
+        var last = opening;
+        foreach (var band in compact.Schedule ?? [])
+        {
+            if (band.Effective <= last || band.Effective >= compact.Until || band.Effective.Day != 1 ||
+                band.Operating < 0 || band.Projects < 0) return false;
+            last = band.Effective;
+        }
+        return true;
     }
 
     private static bool ValidRetirement(PensionAge ages)

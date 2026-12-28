@@ -25,15 +25,15 @@ Rozdělení produktu je modelové. Hlasování jednotlivých nezávislých deleg
 
 [Americké ministerstvo vnitra](https://www.doi.gov/oia/compacts-of-free-association) popisuje smlouvy o volném přidružení a [postavení Palau](https://www.doi.gov/oia/islands/palau). Následující částky jsou parametry simulace v milionech USD. Nenahrazují roční výkazy smluv.
 
-| Země | Roční provozní příspěvek | Roční strop projektů včetně materiálu | Začátek modelového útlumu |
+| Země | Roční provozní příspěvek | Roční strop projektů včetně materiálu | Konec finančního období |
 |---|---:|---:|---:|
-| Palau | 8 | 4 | 2010 |
-| Mikronésie | 56 | 14 | 2024 |
-| Marshallovy ostrovy | 28 | 8 | 2024 |
+| Palau | 7,781 | 4 | září 2009 |
+| Mikronésie | 56 | 14 | září 2001 |
+| Marshallovy ostrovy | 28 | 8 | září 2001 |
 
 USA hradí provoz a nejvýše 80 % již uhrazených investic z předchozího měsíce. Materiál až do výše 65 % projektového příspěvku platí dodavateli přímo USA. Příjemce vykáže věcnou podporu a stejně velký dovoz. Do jeho pokladny ani do domácího produktu se materiál nepřičte. Stavba na Babeldaobu má domácí část ve výši 5,4 milionu rozloženou nejméně do 72 měsíců. Čerpání závisí na kapacitě místní výstavby. Při výpadku financování se dokončení posouvá.
 
-Pro Palau začíná fond na 70 milionech a roční výběr je omezen 4 miliony i dostupnými aktivy. U dalších dvou zemí může mezi lety 2004 a 2023 směřovat do fondu až 12 % provozního příspěvku z volné hotovosti. Po roce 2023 lze čerpat 0,3 % aktiv měsíčně. Výnos se odvozuje od dolarové sazby. Nákup a prodej aktiv mění financování pokladny, daňové příjmy zůstávají stejné.
+Pro Palau je roční čerpání z fondu omezeno 5 miliony i dostupnými aktivy. U dalších dvou zemí lze po skončení období ještě nejvýše 24 měsíců vyjednávat. O nových podmínkách a vzniku fondů rozhodují obě vlády podle [společných pravidel](public-finance.md#smluvní-podpora-rozpočtů). Výnos se odvozuje od dolarové sazby. Nákup a prodej aktiv mění financování pokladny, daňové příjmy zůstávají stejné.
 
 ## Ověření
 

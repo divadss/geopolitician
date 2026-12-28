@@ -651,7 +651,35 @@ def reserve_profiles():
     return profiles
 
 
+def compact_profiles():
+    profiles = json.loads((ROOT / 'data/research/opening-grants-2000.json').read_text(encoding='utf-8'))
+    for key, terms in profiles.items():
+        if key == terms['donor'] or key not in IDS or terms['donor'] not in IDS:
+            raise ValueError(f'Invalid agreement parties for {key}')
+        if not terms['since'] <= SCENARIO['start'] < terms['until']:
+            raise ValueError(f'Agreement was not active at opening in {key}')
+        currency = terms.pop('currency')
+        donor = CURRENCIES[terms['donor']]
+        if currency not in ('USD', donor['historicalCode']):
+            raise ValueError(f'No opening exchange rate for agreement of {key}')
+        quote = 1
+        if currency != 'USD':
+            quote = donor['unitsPerDollar']
+            terms['donorBaseRate'] = quote
+        previous = SCENARIO['start']
+        for period in [terms, *terms.get('schedule', [])]:
+            if period is not terms:
+                if not previous < period['effective'] < terms['until']:
+                    raise ValueError(f'Invalid schedule of {key}')
+                previous = period['effective']
+            for field in ('operating', 'projects', 'annualDraw'):
+                if field in period:
+                    period[field] = round(period[field] / quote, 8)
+    return {key: {'compact': terms} for key, terms in profiles.items()}
+
+
 RESERVES = reserve_profiles()
+COMPACTS = compact_profiles()
 
 
 def profile(row, public_research, pensions):
@@ -784,6 +812,7 @@ def profile(row, public_research, pensions):
                 imports=round(clamp(value("importsPct",35),5,270)/100,6),
                 assistance=round(clamp(value("donationsPct",0),0,1.5)/100,7),
                 publicResearchShare=round(public_research, 8), **pensions, **RESERVES.get(row['id'], {}),
+                **COMPACTS.get(row['id'], {}),
                 personalScale=scale, localTax=round(max(0,value('localTax',0))/100,7),
                 mineralShare=round(mineral,7),
                 resourceShare=round(resource,7) if resource else None,

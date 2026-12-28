@@ -446,6 +446,10 @@ export interface FiscalPeriod {
   revaluation: number; relief: number; nominalOutput: number; openingOverdue?: number[] | null; overdue?: number[] | null
   insuredPensions?: number; insuredHealth?: number
   resourceDividends?: number
+  support?: {
+    donor?: string | null; operating: number; projects: number; materials: number
+    contributions: number; bridgeMonths: number; suspendedMonths: number
+  } | null
   fund?: {
     openingCash: number; cash: number; openingUsd: number; closingUsd: number
     purchases: number; sales: number; investmentUsd: number; returnUsd: number
@@ -474,6 +478,7 @@ export interface BudgetAccounts {
   foreignFundPurchase?: number
   europeanGrants?: number
   customsSettlement?: number
+  compactSponsor?: string; compactPhase?: string
   compactGrants?: number
   compactProjects?: number
   compactMaterials?: number

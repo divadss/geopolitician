@@ -15,6 +15,7 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
     double Visitors, double Inflation)
 {
     public EarningsScale? PersonalScale { get; init; }
+    public BudgetCompact? Compact { get; init; }
     public ReservePolicy? Reserve { get; init; }
     public double PortfolioUsd { get; init; }
     public bool IncludedInReserves { get; init; }
@@ -140,6 +141,36 @@ public sealed record PensionAge(double Men, double Women, ImmutableArray<Pension
 // insurance scheme. HealthShare is part of outside service purchases.
 public sealed record SocialInsurance(double PensionCover, double Premium, double HealthShare);
 
+// The recipient holds the original agreement. These are annual USD
+// ceilings in millions. Instalments are restricted to obligations already
+// ratified before the opening date. DonorBaseRate preserves the original
+// nominal amount in the donor's unit. Only completed transactions are public.
+public sealed record GrantRoad(string RegionId, int Months, double DomesticUsd);
+public sealed record GrantSchedule(DateOnly Effective, double Operating, double Projects);
+public sealed record BudgetCompact(string Donor, DateOnly Since, DateOnly Until,
+    double Operating, double Projects, double MaterialShare, int BridgeMonths = 0,
+    double BridgeFactor = 1, double SetAside = 0, double AnnualDraw = 0,
+    ImmutableArray<GrantSchedule>? Schedule = null, GrantRoad? Road = null, bool Closed = false, double DonorBaseRate = 0)
+{
+    [JsonIgnore]
+    public bool Trust => AnnualDraw > 0 || SetAside > 0;
+}
+
+// A subdivision of grants and international spending in local currency.
+// In-kind deliveries never pass through the recipient's treasury.
+public sealed record BudgetSupport(string? Donor, double Operating, double Projects,
+    double Materials, double Contributions, int BridgeMonths, int SuspendedMonths)
+{
+    internal static BudgetSupport? Add(BudgetSupport? a, BudgetSupport? b)
+    {
+        if (a == null) return b;
+        if (b == null) return a;
+        return new(a.Donor == b.Donor ? a.Donor : null, a.Operating + b.Operating,
+            a.Projects + b.Projects, a.Materials + b.Materials, a.Contributions + b.Contributions,
+            a.BridgeMonths + b.BridgeMonths, a.SuspendedMonths + b.SuspendedMonths);
+    }
+}
+
 // A share of settled resource receipts, the share invested abroad and a
 // monthly ceiling for sales. A freeze stops deposits but preserves assets.
 public sealed record ReservePolicy(int Established, double Share, double Abroad, double MonthlyDraw, bool Paused = false);
@@ -224,6 +255,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FundStatement? Fund { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BudgetSupport? Support { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PensionRoll? PensionRoll { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double InsuredHealth { get; init; }
@@ -241,6 +274,7 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         LocalServices = LocalServices + next.LocalServices,
         ResourceDividends = ResourceDividends + next.ResourceDividends,
         Fund = FundStatement.Combine(Fund, next.Fund),
+        Support = BudgetSupport.Add(Support, next.Support),
         InsuredPensions = InsuredPensions + next.InsuredPensions,
         InsuredHealth = InsuredHealth + next.InsuredHealth,
         PensionRoll = PensionRoll is { } a && next.PensionRoll is { } b
@@ -281,6 +315,13 @@ public sealed record PublicAccounts(FiscalMandate Law, FiscalPeriod? ToDate,
     // their own portfolio on BudgetAccounts and receive no extra assets.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double OpeningPortfolioUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BudgetCompact? Compact { get; init; }
+
+    // Endowment restrictions follow the portfolio after an agreement
+    // expires or assets pass to a newly independent treasury.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Endowment { get; init; }
 
     public double WageDelay(BudgetChapter chapter)
     {

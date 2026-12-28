@@ -2098,7 +2098,7 @@ onUnmounted(() => {
                 <section v-else-if="tab === 'economy'" class="economic-edition">
                   <label class="figure-switch"><input v-model="fullFigures" type="checkbox"> Detailed amounts and USD equivalents</label>
                   <EconomicPanel
-                    :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
+                    :partner-label="dispatchLocation" :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
                     :full-figures="fullFigures" :open-budget="budgetRequested" :europe="historicalProfile?.europe" :month="country.economyReport?.month"
                     :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :infrastructure="region?.infrastructure"
                     :damage-share="country.damageShare" :budget="country.budget" :ledger="country.publicAccounts" :country-id="country.id" :regional="!!region"
