@@ -7,6 +7,30 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("BHR", 60, 55)]
+    [InlineData("GEO", 65, 60)]
+    [InlineData("KWT", 50, 50)]
+    [InlineData("MHL", 55, 55)]
+    [InlineData("FSM", 60, 60)]
+    [InlineData("OMN", 60, 55)]
+    [InlineData("PLW", 60, 60)]
+    [InlineData("PHL", 60, 60)]
+    [InlineData("TKM", 62, 57)]
+    public void NormalPensionAgesReachTheLabourMarketAndTheFirstClosedRoll(string id, double men, double women)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var labour = country.EconomyReport!.Labour;
+        var book = country.PublicAccounts!;
+        Assert.Equal(men, labour.RetirementMen ?? labour.RetirementAge);
+        Assert.Equal(women, labour.RetirementWomen ?? labour.RetirementAge);
+        var scheme = Scenario.Pensions!.Value.Single(p => p.CountryId == id);
+        var first = book.Months[^1];
+        Assert.Equal(scheme.OpeningBeneficiaries, first.PensionRoll!.Recipients);
+        Assert.Equal(scheme.AnnualSpendingMillions / 12,
+            first.Charges.Amount(BudgetChapter.Pensions) + first.InsuredPensions, 7);
+    }
+
     [Fact]
     public void ObservedZeroCoverageStillClosesAnEmptyRoll()
     {

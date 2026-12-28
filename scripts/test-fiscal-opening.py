@@ -208,6 +208,32 @@ class OpeningFinance(unittest.TestCase):
         for key in ('QAT', 'IRN', 'RUS', 'KAZ', 'BHR'):
             self.assertNotIn('reserve', self.plans[key])
 
+    def test_partial_roll_replaces_overlapping_estimates_and_protects_recorded_payments(self):
+        plan = self.plans['BHR']
+        regions = m.NATIONS['BHR']['regions']
+        recipients = plan['beneficiaryShare']*sum(r['population'] for r in regions)
+        amount = plan['pensionShare']*sum(r['monthlyOutputMillions'] for r in regions)*12
+        self.assertGreaterEqual(round(recipients), 8575)
+        self.assertGreaterEqual(round(amount, 4), 8575*310*12/1e6)
+        self.assertEqual((.02, .03), m.pension_minimum(.015, None, .5, (20, 3), 1000, 100))
+        self.assertEqual((.04, .04), m.pension_minimum(.04, None, .5, (20, 3), 1000, 100))
+        self.assertEqual((.04, .05), m.pension_minimum(.04, .05, .5, (20, 3), 1000, 100))
+        record = dict(id='CZE', currency='CZK', recipients='1000', monthlyAward='5000', year='1999')
+        self.assertEqual((1000, 60), m.pension_registers([record])['CZE'])
+        for bad in ([record, record], [dict(record, currency='USD')], [dict(record, year=2001)],
+                    [dict(record, recipients=0)], [dict(record, monthlyAward='nan')]):
+            with self.assertRaises(ValueError):
+                m.pension_registers(bad)
+
+    def test_existing_pension_schemes_use_normal_age_without_scheduling_future_reforms(self):
+        for codes, ages in [('BHR OMN', (60, 55)), ('GEO', (65, 60)), ('KWT', (50, 50)),
+                            ('MHL', (55, 55)), ('FSM PLW PHL', (60, 60)), ('TKM', (62, 57))]:
+            for code in codes.split():
+                with self.subTest(code=code):
+                    self.assertEqual(self.plans[code]['retirement'], dict(men=ages[0], women=ages[1]))
+                    self.assertTrue(self.rows[code]['men'].endswith('@2000'))
+                    self.assertTrue(self.rows[code]['women'].endswith('@2000'))
+
     def test_social_insurance_fits_inside_the_noncentral_envelope(self):
         for key, plan in self.plans.items():
             with self.subTest(key=key):

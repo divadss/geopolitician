@@ -231,7 +231,10 @@ SDN:60:55 CHE:65:62 TUR:55:50 UKR:60:55 GBR:65:60 URY:60:56 VEN:60:55 VNM:60:55"
 PAG_AGES = """CAN:65:65 DNK:67:67 FIN:65:65 FRA:60:60 DEU:63:60 GRC:57:57 ISL:67:67
 IRL:65:65 JPN:60:60 KOR:60:60 LUX:60:60 MEX:65:65 NLD:65:65 NOR:67:67 PRT:65:62
 ESP:65:65 SWE:65:65 USA:65:65"""
-ACTS = """BLR:60:55 UZB:60:55 KAZ:62:57 CZE:60.66666667:56.33333333 NZL:64.25:64.25"""
+# SSA scheme profiles for laws in force at opening. Use the standard
+# contributory pension, excluding early awards and provident fund withdrawals.
+ACTS = """BLR:60:55 UZB:60:55 KAZ:62:57 CZE:60.66666667:56.33333333 NZL:64.25:64.25
+BHR:60:55 GEO:65:60 KWT:50:50 MHL:55:55 FSM:60:60 OMN:60:55 PLW:60:60 PHL:60:60 TKM:62:57"""
 POINTS = dict(AUS='2013,65,65', BEL='2009,65,65', CHE='2005,65,64', HUN='2009,62,62',
               URY='2003,60,60', GBR='2010,65,60,2020,65,65', KAZ='2001,63,58',
               CZE='2008,62,59', USA='2002,65,65,2008,66,66,2020,66,66,2026,67,67',
@@ -620,6 +623,30 @@ def retirement(row):
     return policy
 
 
+def pension_registers(rows):
+    # A scheme roll can be narrower than the national ledger. Require one
+    # consolidated observation per reporting authority to prevent overlap.
+    observed = {}
+    for row in rows:
+        k = row['id']
+        count, award = int(row['recipients']), float(row['monthlyAward'])
+        if (k not in NATIONS or k in observed or row['currency'] != NATIONS[k]['currencyId'] or
+                not 0 < int(row['year']) <= 2000 or not math.isfinite(award) or
+                count <= 0 or count > sum(r['population'] for r in NATIONS[k]['regions']) or award <= 0):
+            raise ValueError(f'Invalid pension register for {k}')
+        observed[k] = (count, count*award*12/1e6)
+    return observed
+
+
+def pension_minimum(people, cost, typical, register, population, annual):
+    # Replace the estimated slice covered by the register. A partial roll
+    # is a lower bound, never a second full set of retirement payments.
+    count, spending = register
+    known = count/population
+    rest = max(0, people-known)
+    return known+rest, max(cost or 0, spending/annual + (rest*typical if cost is None else 0))
+
+
 def pension_profiles(rows, check=False):
     age = json.loads((ROOT/'data/catalogs/age-profiles-2000.json').read_text())
     methods = runpy.run_path(str(ROOT/'scripts/complete-opening-economy.py'))
@@ -660,6 +687,13 @@ def pension_profiles(rows, check=False):
               'old/new median absolute error', round(statistics.median(abs(v-prior[k]) for k,v in cost.items()),6),
               round(statistics.median(errors),6))
     typical = statistics.median(values.values())
+    with (OBS.parent/'retirement-registers-2000.tsv').open(encoding='utf-8') as file:
+        observed = pension_registers(csv.DictReader(file, delimiter='\t'))
+    for k, register in observed.items():
+        areas = NATIONS[k]['regions']
+        people[k], cost[k] = pension_minimum(people[k], cost.get(k), typical, register,
+                                            sum(r['population'] for r in areas),
+                                            12*sum(r['monthlyOutputMillions'] for r in areas))
     # A directly observed national count and appropriation take precedence
     # over all international aggregates and estimated rates.
     for p in SCENARIO.get('pensions', []):
