@@ -56,6 +56,7 @@ public sealed partial class WorldRunner
         // The API and archive must see the same enacted electoral rules
         // as the engine, including when restoring a saved campaign.
         Scenario = _engine.PlayableScenario;
+        _stateTariff = Tariff(existing == null ? _current.World : null);
         ResetClock();
     }
 

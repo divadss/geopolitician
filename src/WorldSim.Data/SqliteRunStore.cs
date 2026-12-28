@@ -10,7 +10,7 @@ namespace WorldSim.Data;
 
 public enum SnapshotFormat { LargeTables, Packed, Zstandard }
 
-public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDisposable
+public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposable
 {
     private readonly string _connectionString;
     private readonly FileStream _lease;
@@ -91,6 +91,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 INSERT OR IGNORE INTO run_recovery (scenario, payload, digest) SELECT scenario, payload, digest FROM runs;
                 """, transaction);
             auxiliaryTables.ExecuteNonQuery();
+            CreateFoundingTables(connection, transaction);
             using var hasRevision = Create(connection, "SELECT 1 FROM pragma_table_info('events') WHERE name='revision';", transaction);
             if (hasRevision.ExecuteScalar() is null)
             {
@@ -174,6 +175,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             : Deserialize<RunState>(payload);
         if (state.World is null || state.World.Countries.IsDefaultOrEmpty || state.BranchId == Guid.Empty || state.RunId == Guid.Empty)
             throw new SnapshotIntegrityException("A world snapshot is missing required state.");
+        VerifyFoundings(query.Connection!, query.Transaction, state);
         if (!recovery && index != null) _bases[state.ScenarioId] = new(state, index);
         return new(state, null);
     }
@@ -501,6 +503,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 DELETE FROM battle_days WHERE branch = $branch;
                 """, branch, transaction);
             discard.ExecuteNonQuery();
+            AbandonPreparations(connection, transaction, branch);
         }
 
         using var run = Create(connection, """
@@ -508,6 +511,8 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             ON CONFLICT(scenario) DO UPDATE SET payload=excluded.payload, digest=excluded.digest;
             """, transaction);
         run.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
+        if (stateToCommit.World.PlayerStates != null && CloseFoundings(connection, transaction, stateToCommit, events))
+            paid = true;
         var current = data.Bytes;
         var currentDigest = data.Hash;
         using var recovery = Create(connection, """

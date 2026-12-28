@@ -94,17 +94,19 @@ public sealed partial class InterventionMarket
     public static IEnumerable<InterventionTarget> TransportTargets(Scenario scenario, WorldState world, string country)
     {
         var rows = Territories(scenario, world);
+        var protectedRegions = PlayerProtection.Territories(scenario, world);
         var regions = rows.Where(r => r.Owner == country).Select(r => r.Region.Id).ToHashSet();
         var names = rows.ToDictionary(r => r.Region.Id, r => r.Region.Name);
         foreach (var (index, route) in (scenario.Tourism?.Links ?? []).Index())
         {
-            if (!regions.Contains(route.FromRegionId) || !OffersSeats(route) ||
+            if (!regions.Contains(route.FromRegionId) || !OffersSeats(route) || PlayerProtection.ProtectedRoute(protectedRegions, route) ||
                 !names.TryGetValue(route.ToRegionId, out var to)) continue;
             yield return new("seats", RouteKey(index, route),
                 $"{names[route.FromRegionId]} → {to} · {route.Mode} #{index + 1}", route.FromRegionId, route.MonthlyCapacity);
         }
         foreach (var port in scenario.CivilTransport?.Terminals ?? [])
-            if (port.Mode == "port" && port.MonthlyCapacity.Food > 0 && regions.Contains(port.RegionId))
+            if (port.Mode == "port" && port.MonthlyCapacity.Food > 0 && regions.Contains(port.RegionId) &&
+                protectedRegions?.Contains(port.RegionId) != true)
                 yield return new("portFood", port.Id, $"{port.Name} · {names[port.RegionId]}", port.RegionId);
     }
 

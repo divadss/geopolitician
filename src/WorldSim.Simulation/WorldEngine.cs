@@ -1257,7 +1257,7 @@ public sealed partial class WorldEngine
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power,
-            Europe: europe, International: state.International);
+            Europe: europe, International: state.International) { PlayerStates = state.PlayerStates };
         if (!_scenario.GlobalCalibration) return result;
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));

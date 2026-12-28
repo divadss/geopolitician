@@ -42,6 +42,7 @@ public sealed partial class SqliteRunStore
             Security = null,
             Events = [],
             Constitution = null,
+            PlayerStates = null,
             Power = null,
             FoodMarket = null,
             CivilTransport = null,
@@ -166,6 +167,7 @@ public sealed partial class SqliteRunStore
             Add("core", core, basis != null && core == CoreOf(basis.Run));
             Add("news", world.Events, old?.Events == world.Events);
             Add("constitution", world.Constitution, old?.Constitution == world.Constitution);
+            Add("playerStates", world.PlayerStates, old?.PlayerStates == world.PlayerStates);
             if (world.Security is { } security)
             {
                 var before = old?.Security;
@@ -355,6 +357,7 @@ public sealed partial class SqliteRunStore
                 Events = Unpack<ImmutableArray<WorldEvent>>(news, Read(news)),
                 EnergyFlows = Unpack<ImmutableArray<double>>(flows, Read(flows)),
                 Constitution = Section<ConstitutionalState>("constitution"),
+                PlayerStates = Section<FoundingLedger>("playerStates"),
                 Security = Security(),
                 Power = Section<PowerSystem>("power"),
                 FoodMarket = Section<FoodMarketState>("food"),

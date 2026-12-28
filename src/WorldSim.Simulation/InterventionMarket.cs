@@ -116,7 +116,7 @@ public sealed partial class InterventionMarket
     private bool _war;
     private string? _targetName;
 
-    private static (RegionDefinition Region, string CurrencyId, string Owner)[] Territories(Scenario scenario, WorldState world)
+    internal static (RegionDefinition Region, string CurrencyId, string Owner)[] Territories(Scenario scenario, WorldState world)
     {
         var owners = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
         return [.. scenario.Countries.SelectMany(c => c.Regions.Select(r => (r, c.CurrencyId, owners.GetValueOrDefault(r.Id, c.Id))))];
@@ -154,6 +154,8 @@ public sealed partial class InterventionMarket
             (order.Partner != null) != (order.Metric is "opinion" or "trust") ||
             (order.Party != null) != (order.Metric is "party" or "activists") ||
             (order.Target != null) != (order.Metric is "seats" or "portFood")) throw Invalid();
+        if (PlayerProtection.Blocks(scenario, world, order))
+            throw new InvalidOperationException("Vlastní státy a připravovaná odtržení jsou chráněny před kreditními zásahy.");
         _scenario = scenario;
         _order = order;
         _world = world;

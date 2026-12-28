@@ -198,7 +198,11 @@ public sealed record WorldState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EconomicBloc>? Blocs = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EuropeanUnion? Europe = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OrganizationPolicy? Organizations = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InternationalMonth? International = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InternationalMonth? International = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FoundingLedger? PlayerStates { get; init; }
+}
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

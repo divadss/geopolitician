@@ -116,7 +116,9 @@ public sealed partial class SqliteRunStore
             INSERT OR IGNORE INTO credit_spend (account_id,request,cost,receipt,applied_utc)
             SELECT $id,$key,$amount,$receipt,$utc WHERE
                 COALESCE((SELECT SUM(amount) FROM credit_daily_grants WHERE account_id=$id),0)
-                - COALESCE((SELECT SUM(cost) FROM credit_spend WHERE account_id=$id),0) >= $amount
+                - COALESCE((SELECT SUM(cost) FROM credit_spend WHERE account_id=$id),0)
+                - COALESCE((SELECT cost FROM state_foundings WHERE account_id=$id AND status='Preparing'),0) >= $amount
+                AND NOT EXISTS(SELECT 1 FROM state_foundings WHERE account_id=$id AND request=$key)
             """, tx);
         debit.Parameters.AddWithValue("$id", account.ToString("D"));
         debit.Parameters.AddWithValue("$key", receipt.Order.Id.ToString("D"));

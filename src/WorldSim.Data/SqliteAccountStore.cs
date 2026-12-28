@@ -11,7 +11,8 @@ public sealed record AccountProfile(Guid Id, string Provider, string ProviderSub
 public sealed record AccountSummary(Guid Id, string Provider, string Name, DateTimeOffset CreatedAt,
     DateTimeOffset LastSignInAt, long TotalGranted, long TotalSpent, long PurchaseCount)
 {
-    public long Credits => TotalGranted - TotalSpent;
+    public long Reserved { get; init; }
+    public long Credits => TotalGranted - TotalSpent - Reserved;
 }
 
 public sealed record AccountPayment(DateTimeOffset AppliedAt, long Cost, InterventionReceipt Receipt);
@@ -24,9 +25,10 @@ public sealed class SqliteAccountStore
 
     private const string Granted = "COALESCE((SELECT SUM(g.amount) FROM credit_daily_grants g WHERE g.account_id = a.id), 0)";
     private const string Spent = "COALESCE((SELECT SUM(s.cost) FROM credit_spend s WHERE s.account_id = a.id), 0)";
+    private const string Reserved = "COALESCE((SELECT cost FROM state_foundings WHERE account_id=a.id AND status='Preparing'),0)";
     private const string SummaryFields = $"""
         a.id, a.provider, a.display_name, a.created_utc, a.last_sign_in_utc, {Granted}, {Spent},
-        (SELECT COUNT(*) FROM credit_spend s WHERE s.account_id = a.id)
+        (SELECT COUNT(*) FROM credit_spend s WHERE s.account_id = a.id), {Reserved}
         """;
 
     public SqliteAccountStore(SqliteRunStore database)
@@ -128,7 +130,8 @@ public sealed class SqliteAccountStore
     private static AccountSummary Summary(SqliteDataReader reader) => new(Guid.Parse(reader.GetString(0)),
         reader.GetString(1), reader.GetString(2), DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
         DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
-        reader.GetInt64(5), reader.GetInt64(6), reader.GetInt64(7));
+        reader.GetInt64(5), reader.GetInt64(6), reader.GetInt64(7))
+    { Reserved = reader.GetInt64(8) };
 
     // A read-only snapshot keeps totals and receipts consistent without visiting the
     // player's account (which could grant a daily credit).
@@ -184,7 +187,7 @@ public sealed class SqliteAccountStore
     private static (AccountProfile? Account, bool Credited) Read(SqliteConnection connection, string id, DateOnly day)
     {
         using var command = new SqliteCommand($"""
-            SELECT a.id, a.provider, a.subject, a.display_name, a.created_utc, a.last_sign_in_utc, {Granted} - {Spent},
+            SELECT a.id, a.provider, a.subject, a.display_name, a.created_utc, a.last_sign_in_utc, {Granted} - {Spent} - {Reserved},
                 EXISTS(SELECT 1 FROM credit_daily_grants WHERE account_id = a.id AND credit_date = $day)
             FROM account_users a WHERE a.id = $id;
             """, connection);

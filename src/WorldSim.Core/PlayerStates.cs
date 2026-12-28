@@ -1,0 +1,40 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+
+namespace WorldSim.Core;
+
+// The account-to-polity link stays in the payment database. In particular a
+// public country or an exported archive does not carry an account identifier.
+public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
+{
+    public PlayerState? Find(string id) => States.FirstOrDefault(x => x.Id == id);
+
+    public bool Protected(string id) => States.Any(x => x.Id == id && x.Status == "Founded");
+
+    public bool Reserved(string parent) => States.Any(x => x.Parent == parent && x.Status == "Preparing");
+
+    public bool Holds(string region) => States.Any(x => x.Region == region && x.Status == "Preparing");
+}
+
+// Keep the signed terms separate from the evolving party, cabinet and officeholder.
+public sealed partial record PlayerState(string Id, string Parent, string Region, string Name, StateFlag Flag,
+    string Route, string Form, StateCharter Charter, DateOnly Confirmed, DateOnly Effective, FoundingMandateTerms Terms)
+{
+    public ConstitutionalRules? SignedRules { get; init; }
+    public string? FederalPartner { get; init; }
+    public string Status { get; init; } = "Preparing";
+    public string? Cancellation { get; init; }
+    public string? PreviousEvent { get; init; }
+    public int Milestone { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PartitionReport? Partition { get; init; }
+}
+
+public sealed record FoundingMandateTerms(double Support, double Turnout, string? Partner, double Split,
+    double Compensation, int Volunteers, int Risk, bool Relocate, bool Isolated, string Port);
+
+public sealed record PartitionReport(DateOnly On, string Currency, double Share, long Residents, double Output,
+    double Debt, double Cash, double Stabilization, double ReservesUsd, double FundUsd, double Arrears,
+    double Deposits, double Loans, int Army, int Defectors, int Bases, double FoodStock, double EnergyStock,
+    double GridCapacity, string? Transit, string? ReplacementSeat, double FirstInstalment, double Outstanding);
