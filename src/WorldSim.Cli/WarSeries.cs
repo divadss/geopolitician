@@ -248,7 +248,8 @@ internal static class WarSeries
             var id = force.CountryId;
             if (state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine is { } policy &&
                 (policy.Reserve < 0 || policy.Sealed < 0 || policy.Sealed > policy.Reserve ||
-                    !double.IsFinite(policy.Credibility) || policy.Credibility is < 0 or > 1))
+                    !double.IsFinite(policy.Credibility) || policy.Credibility is < 0 or > 1 ||
+                    policy.Inventory?.Balances(policy) != true))
                 flags.Add("reserve/" + id);
             if (force.Sustainment is not { } book) continue;
             var plan = CampaignCapacityModel.Requirements(rules.EquipmentEstimates?.GetValueOrDefault(id));

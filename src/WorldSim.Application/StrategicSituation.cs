@@ -1,10 +1,18 @@
+using System.Text.Json.Serialization;
 using WorldSim.Core;
 
 namespace WorldSim.Application;
 
 public sealed record StrategicStatus(string CountryId, int Alert, bool Pledged, bool InSession, bool Available,
     double? Credibility, DateOnly? ReviewStarted, DateOnly? BreachOn,
-    DateOnly? RegimeChangedOn = null, PledgeStatement? Statement = null);
+    DateOnly? RegimeChangedOn = null, PledgeStatement? Statement = null,
+    int Warheads = 0, int Accessible = 0, int Destroyed = 0);
+public sealed record StrategicStore(string CountryId, string RegionId, int Available, int Sealed, int Destroyed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? LastHit,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int LastDestroyed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int LastSealed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SecuredOn,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Blocked);
 public sealed record StrategicReport(string EventId, DateOnly On, string Actor, string Other, string? RegionId,
     bool Intercepted, NuclearAction? Action);
 public sealed record CrisisArea(string CountryId, string RegionId, string EventId, DateOnly On,
@@ -17,11 +25,14 @@ public sealed record AmmunitionLoss(string CountryId, string? RegionId, SeaPosit
 public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries, IReadOnlyList<StrategicReport> Reports,
     IReadOnlyList<CrisisArea> Areas, IReadOnlyList<AmmunitionLoss> Losses)
 {
+    public IReadOnlyList<StrategicStore> Stores { get; init; } = [];
+
     public static StrategicSituation? Read(SecurityState? state, DateOnly on)
     {
         if (state == null) return null;
         var affairs = state.NuclearAffairs;
         List<StrategicStatus> countries = [];
+        List<StrategicStore> stores = [];
         List<StrategicReport> reports = [];
         List<CrisisArea> areas = [];
         if (affairs != null)
@@ -29,14 +40,21 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
             foreach (var force in state.Defense)
             {
                 var country = force.CountryId;
-                if (affairs.Countries.GetValueOrDefault(country)?.Doctrine is not { } policy || policy.Since > on) continue;
+                if (affairs.Countries.GetValueOrDefault(country)?.Doctrine is not { } policy ||
+                    policy.Since > on || policy.Inventory?.AsOf > on) continue;
                 var reviewing = affairs.Councils?.Any(c => c.Country == country && c.Since <= on && !c.Decided) == true;
                 var pledged = policy.PledgeOn <= on;
                 countries.Add(new(country, force.Sustainment?.Alert ?? 0, pledged, reviewing, policy.Available > 0,
                     pledged ? policy.Credibility : null, policy.ReviewStarted <= on ? policy.ReviewStarted : null,
                     policy.BreachOn <= on ? policy.BreachOn : null,
                     policy.RegimeChangedOn <= on ? policy.RegimeChangedOn : null,
-                    policy.Statement?.On <= on ? policy.Statement : null));
+                    policy.Statement?.On <= on ? policy.Statement : null, policy.Reserve, policy.Available,
+                    policy.Lost - (policy.Inventory?.LegacyLost ?? 0)));
+                if (policy.Inventory is not { } inventory) continue;
+                foreach (var store in inventory.Stores)
+                    if (store.Available + store.Sealed + store.Destroyed > 0 && !(store.LastHit > on) && !(store.SecuredOn > on))
+                        stores.Add(new(country, store.RegionId, store.Available, store.Sealed, store.Destroyed,
+                            store.LastHit, store.LastDestroyed, store.LastSealed, store.SecuredOn, store.Blocked));
             }
             foreach (var notice in affairs.Emergencies)
                 if (notice.On <= on && notice.Aftermath is { } area)
@@ -92,6 +110,6 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
         }
 
         if (countries.Count + reports.Count + areas.Count == 0 && losses == null) return null;
-        return new(countries, reports, areas, losses?.Values.ToArray() ?? []);
+        return new(countries, reports, areas, losses?.Values.ToArray() ?? []) { Stores = stores };
     }
 }

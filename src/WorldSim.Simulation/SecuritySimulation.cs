@@ -147,6 +147,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         };
     }
 
+    internal SecurityState ReviewStorageControl(SecurityState state, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<Independence> transfers) =>
+        _nuclear?.SecureStores(state, date, events, transfers) ?? state;
+
     public SecurityState RestoreDefense(SecurityState saved, ImmutableArray<CountryState> countries, DateOnly date)
     {
         if (saved.DefensePacts is null && _pacts is not null)
@@ -164,6 +168,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         }
         if (_nuclear is not null && _nuclear.Restore(saved.NuclearAffairs, countries) is { } affairs &&
             !ReferenceEquals(affairs, saved.NuclearAffairs)) saved = saved with { NuclearAffairs = affairs };
+        if (_nuclear != null) saved = _nuclear.SecureStores(saved, date, null);
         saved = RestoreRelationships(saved, date);
         if (saved.Intelligence == null && _intelligence != null)
             saved = saved with { Intelligence = _intelligence.Open(countries, date) };
@@ -1116,10 +1121,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_strategy != null && current.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null))
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
+            if (_nuclear != null) current = _nuclear.SecureStores(current, date, events);
             detail.Next("control");
             if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
             detail.Next("airOps");
             if (_airCampaign != null) current = _airCampaign.Advance(current, date, events);
+            // Confirmed losses must reduce the available inventory before today's decisions.
+            if (_nuclear != null) current = _nuclear.ReviewCustody(current, date, events);
             detail.Next("airCampaign");
             var activity = ConflictCharges.Activity(current, _evolution != null ? date : null);
             current = current with
@@ -1160,7 +1168,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             detail.Next("evolution");
             if (scenario.Id == "world-2000") current = WarProduction.Close(scenario, current, date, events, governments);
-            if (_nuclear != null) current = _nuclear.ReviewCustody(current, governments, date, events);
             detail.Next("production");
             if (_stations != null) current = _stations.Reconcile(current, date);
             detail.Next("stations");

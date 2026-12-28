@@ -63,6 +63,10 @@ Zábor uvidíte od přiblížení 5 i při vypnutých značkách útvarů. Jedno
 
 V nabídce **Vrstvy mapy** zapněte **Jaderná situace**. Číslo 0–3 u zkratky země ukazuje stupeň pohotovosti. Pomlčka znamená, že stát nemá použitelnou rezervu. Vykřičník značí probíhající mimořádné jednání.
 
+Klikněte na značku státu a rozbalte **Zásoby podle regionů**. Výběrem regionu mapu přiblížíte. Při větším přiblížení se u skladů zobrazí počet zbývajících hlavic v celém regionu. Kliknutím na značku zjistíte, kolik je dostupných, zajištěných nebo zničených, a uvidíte datum i následky posledního zásahu. Pokud je na stejném místě hlášena i ztráta běžné munice, hmotnost v tunách je uvedena zvlášť.
+
+V profilu státu otevřete **Armáda → Jaderné hlavice**. Celkový počet zahrnuje i dočasně zajištěné kusy. Při ztrátě kontroly nad regionem nemůže jeho zásoby použít žádná ze stran. Po návratu regionu musí před uvolněním hlavic proběhnout kontrola. Použité, zničené a vyřazené hlavice už v zásobách nejsou. Ve starších uložených hrách se dřívější ztráty bez známého místa uvádějí jen v celostátním přehledu.
+
 Podtržení označuje veřejný závazek nepoužít jaderné zbraně jako první. Přerušované podtržení znamená, že vláda závazek přezkoumává. Závazek po dobu přezkumu dál platí. V **Diplomacii** najdete jeho důvěryhodnost na stupnici 0–100, datum případného porušení a důvody rozhodnutí. I vláda s vysokým skóre může závazek porušit. Nový režim ho může také potvrdit nebo odvolat. Po kliknutí na značku státu uvidíte datum změny režimu i poslední rozhodnutí. Odvolání závazku před krizí a porušení platného závazku se v hlášeních rozlišují.
 
 **Strategická hlášení** ve spodní legendě otevřou seznam i pro místa mimo výřez. U potvrzené události za posledních 30 dnů zjistíte obě země, způsob použití, výsledek obrany a rozsah následků. Spojnice ukazuje vztah mezi zeměmi. Štít u země značí úplné zachycení bez zásahu. Fialové šrafování označuje celý region, který se dosud zotavuje. Vývoj poškození, kontaminace a obnovy můžete sledovat i po zmizení hlášení. Tyto ukazatele jsou herní odhady.

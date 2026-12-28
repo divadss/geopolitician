@@ -42,8 +42,9 @@ internal sealed partial class AirCampaignCalendar
         return new(from, to, remaining <= 0 ? 1 : Math.Clamp(1 - (remaining - .5) / Math.Max(1, days), 0, 1));
     }
 
-    internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date)
-        => Observe(war, enemy, date, null, new BattleAreas(war));
+    internal IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date,
+        WarheadInventory? inventory = null)
+        => Observe(war, enemy, date, null, new BattleAreas(war), inventory);
 
     internal sealed class BattleAreas
     {
@@ -76,7 +77,7 @@ internal sealed partial class AirCampaignCalendar
     }
 
     private IEnumerable<AirContact> Observe(DisputeState war, DefenseState enemy, DateOnly date, Wing? wing,
-        BattleAreas areas)
+        BattleAreas areas, WarheadInventory? inventory = null)
     {
         var campaign = war.Campaign?.ForMember(enemy.CountryId);
         var coast = campaign?.Site?.Region ?? campaign?.Theatre?.Coast ?? campaign?.Destination;
@@ -154,6 +155,13 @@ internal sealed partial class AirCampaignCalendar
                 { Position = position, Shipment = leg, Warehouse = area.RegionId };
             }
         }
+        // A regional supply depot may exist independently of a field warehouse.
+        // The ordinary contact identity merges both. No contents or special priority
+        // are communicated to the other side.
+        if (inventory != null)
+            foreach (var store in inventory.Stores)
+                if (!store.Blocked && store.Available + store.Sealed > 0 && InArea(store.RegionId))
+                    yield return At(StrikeTarget.Depot, store.RegionId);
         foreach (var baseGroup in roster.Where(g => g.Movement == null && g.Personnel > 0 &&
             g.Branch is MilitaryBranch.Air or MilitaryBranch.Navy).DistinctBy(g => (g.RegionId, g.Branch)))
         {

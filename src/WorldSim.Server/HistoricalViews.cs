@@ -5,6 +5,25 @@ namespace WorldSim.Server;
 
 internal static class HistoricalViews
 {
+    // The ledger and archived events carry the same legislative citations.
+    // Present the annual appropriation without the research notes.
+    internal static string BudgetReason(string reason)
+    {
+        const string estimate = "an estimated military component of ";
+        const string approved = ", approved ";
+        var estimated = reason.StartsWith("Act ", StringComparison.Ordinal);
+        if (!estimated && !reason.Contains(". Annex ", StringComparison.Ordinal)) return reason;
+        var marker = estimated ? estimate : approved;
+        var start = reason.IndexOf(marker, StringComparison.Ordinal);
+        if (start < 0) return reason;
+        start += marker.Length;
+        const string unit = " million";
+        var end = reason.IndexOf(unit, start, StringComparison.Ordinal);
+        if (end <= start) return reason;
+        var amount = reason[start..(end + unit.Length)];
+        return estimated ? $"Estimated annual military spending of {amount}." : $"Annual defense budget of {amount}.";
+    }
+
     // The intervention itself has a receipt. Later national observations are
     // context, not a counterfactual estimate of the effect of one purchase.
     internal static IEnumerable<CountryObservation> OutcomeSeries(IReadOnlyList<CountryObservation> series, DateOnly day)

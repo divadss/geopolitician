@@ -7,7 +7,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
 {
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id);
     private readonly SortedSet<string> _participants = new((scenario.History?.NuclearPolicies ?? new Dictionary<string, NuclearPolicy>())
-        .Where(item => item.Value.PublicStatus is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability")
+        .Where(item => item.Value.Warheads is { Count: > 0 })
         .Select(item => item.Key).Concat((rules.NuclearReserves ?? []).Select(item => item.CountryId)), StringComparer.Ordinal);
 
     public double Expense(DefenseState force, NuclearPosition position)

@@ -1268,6 +1268,7 @@ internal static class WorldViews
         {
             "IndustryChange" => item.Explanation.Replace("Estimated jobs ", "Jobs ", StringComparison.Ordinal),
             "coalition_joined" => SecurityViews.CoalitionMandateText(item.Explanation),
+            "defense_budget_approved" or "defense_budget_effective" => HistoricalViews.BudgetReason(item.Explanation),
             // National harvest events include a catalog citation after the loss
             // percentage, including in archived saves. Keep the event itself intact.
             "harvest_shortfall" when item.RegionId is null &&

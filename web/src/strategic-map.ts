@@ -5,11 +5,17 @@ import { overlaps, type Box, type Spot } from './front-layout'
 type Atlas = ReadonlyMap<string, { country: AtlasCountry; region?: AtlasRegion }>
 type Report = StrategicSituation['reports'][number]
 type Loss = StrategicSituation['losses'][number]
-export type StrategicLocation = { kind: 'status' | 'loss' | 'report'; id: string }
+type Store = NonNullable<StrategicSituation['stores']>[number]
+export const storageZoom = 5
+export type StrategicLocation = { kind: 'status' | 'loss' | 'report' | 'store'; id: string }
 export type SituationPoint = {
   key: string; countryId: string; position: [number, number]; region?: AtlasRegion
   status?: StrategicSituation['countries'][number]; area?: StrategicSituation['areas'][number]
-  reports: Report[]; losses: Loss[]; sea: boolean
+  reports: Report[]; losses: Loss[]; stores: Store[]; sea: boolean
+}
+
+export function storeOnly(p: SituationPoint) {
+  return p.stores.length > 0 && !p.status && !p.area && !p.reports.length && !p.losses.length
 }
 
 export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear: boolean, ammunition: boolean) {
@@ -30,7 +36,7 @@ export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear:
       if (!centre || (regionId && !region)) return
       position = [centre.longitude, centre.latitude]
     }
-    const created: SituationPoint = { key, countryId, position, region, reports: [], losses: [], sea: !!sea }
+    const created: SituationPoint = { key, countryId, position, region, reports: [], losses: [], stores: [], sea: !!sea }
     anchors.set(key, created)
     return created
   }
@@ -53,14 +59,21 @@ export function situationPoints(data: StrategicSituation, atlas: Atlas, nuclear:
     if (!loss.regionId && !loss.atSea) continue
     point(loss.countryId, loss.regionId, loss.atSea)?.losses.push(loss)
   }
+  // Storage is a fictional allocation to whole regions. Reuse an existing
+  // regional anchor without replacing the country named in the incident.
+  if (nuclear) for (const store of data.stores ?? []) {
+    if (!store.regionId || !(store.available || store.sealed || store.destroyed || store.lastHit)) continue
+    point(store.countryId, store.regionId)?.stores.push(store)
+  }
   const priority = (p: SituationPoint) => p.reports.length ? 5 : p.area ? 4 : p.status?.inSession ? 3 :
-    p.losses.length ? 2 : p.status?.alert ? 1 : 0
+    p.losses.length ? 2 : p.status?.alert ? 1 : p.status ? 0 : -1
   return [...anchors.values()].sort((a, b) => priority(b) - priority(a) || a.key.localeCompare(b.key))
 }
 
 export function locateReport(points: SituationPoint[], { kind, id }: StrategicLocation) {
   if (kind === 'status') return points.find(p => p.status?.countryId === id)
   if (kind === 'report') return points.find(p => p.area?.eventId === id || p.reports.some(r => r.eventId === id))
+  if (kind === 'store') return points.find(p => p.region?.id === id && p.stores.length)
   // Several countries may have lost supplies in one region. Match the owner
   // of the cargo, independently of the current owner of the reporting area.
   let latest: Loss | undefined, target: SituationPoint | undefined
@@ -72,9 +85,11 @@ export function locateReport(points: SituationPoint[], { kind, id }: StrategicLo
   return target
 }
 
-const offsets = [[0, -28], [0, 28], [0, -43], [0, 43], [45, 0], [-45, 0], [42, -32], [-42, -32], [42, 32],
+const offsets = [[0, -29], [0, 29], [0, -43], [0, 43], [45, 0], [-45, 0], [42, -32], [-42, -32], [42, 32],
   [-42, 32], [0, -60], [0, 60], [85, 0], [-85, 0], [85, -33], [-85, -33], [85, 33], [-85, 33]] as const
-export type SituationBadge = Box & { entry: SituationPoint; origin: Spot; compact: boolean; leader: boolean; order: number }
+export type SituationBadge = Box & {
+  entry: SituationPoint; origin: Spot; compact: boolean; leader: boolean; order: number; storage: boolean
+}
 export type LabelCollision = (x: number, y: number, halfWidth: number, halfHeight: number) => boolean
 
 // Avoid drawing a leader or a dot through another label, especially army
@@ -98,15 +113,20 @@ export function positionBadges(points: SituationPoint[], project: (p: [number, n
     if (i === active) continue
     const order = i < 0 ? active : i
     const entry = points[order]!
+    const storage = zoom >= storageZoom && entry.stores.length > 0
+    if (!storage && storeOnly(entry)) continue
     const origin = project(entry.position)
     if (origin.x < 0 || origin.y < 0 || origin.x > width || origin.y > height) continue
     const compact = zoom < 4 && entry.losses.length > 0 && !entry.area && !entry.reports.length
-    const size = { width: compact ? 28 : entry.status && !entry.reports.length ? 61 : 78, height: 26 }
+    // At a shared anchor, keep the warhead count beside its own icon so a
+    // simultaneous loss in tonnes cannot be read as a warhead count.
+    const simple = storeOnly(entry) || entry.status && !entry.reports.length
+    const size = { width: compact ? 28 : simple ? 61 : storage ? 136 : 78, height: 26 }
     let place: Box | undefined
     for (const [dx, dy] of offsets) {
       const box = { ...size, x: Math.round(origin.x + dx), y: Math.round(origin.y + dy) }
       if (box.x < size.width / 2 + 3 || box.x > width - size.width / 2 - 3 || box.y < 16 || box.y > height - 16 ||
-        blocked.some(b => overlaps(b, box, 3)) || badges.some(b => overlaps(b, box, 4))) continue
+        blocked.some(b => overlaps(b, box)) || badges.some(b => overlaps(b, box))) continue
       // Share the map's label index with the military overlay. In dense
       // city views fall back to the closest free slot before hiding a report.
       if (coversName?.(box.x, box.y, size.width / 2, size.height / 2)) {
@@ -116,7 +136,7 @@ export function positionBadges(points: SituationPoint[], project: (p: [number, n
       place = box
       break
     }
-    if (place) badges.push({ ...place, origin, entry, compact, leader: false, order })
+    if (place) badges.push({ ...place, origin, entry, compact, leader: false, order, storage })
     if (badges.length >= 100) break
   }
   for (const badge of badges)

@@ -4051,6 +4051,23 @@ test('shows airport transfers without creating regional airports', async ({ requ
     prague.activity.handled.passengers.toLocaleString('en'))
 })
 
+test('displays the opening pledge date without publishing a citation in diplomacy', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs', reduced: true })))
+  await page.goto('/')
+  const country = page.getByLabel('Vybrat stát', { exact: true })
+  const status = page.getByRole('region', { name: 'Mezinárodní postavení', exact: true })
+  for (const [id, on, date] of [['CHN', '1995-04-05', '5. dubna 1995'], ['IND', '1998-08-04', '4. srpna 1998']]) {
+    await country.selectOption(id)
+    await page.locator('.territory-navigation').getByRole('button', { name: 'Diplomacie' }).click()
+    const row = status.getByText('Výchozí závazek nepoužít jaderné zbraně jako první', { exact: true }).locator('..')
+    await expect(row.locator('time')).toHaveAttribute('datetime', on)
+    await expect(row.locator('dd')).toHaveText(date)
+    await expect(row.locator('[title], [aria-label]')).toHaveCount(0)
+    await expectNoDataSources(status)
+  }
+})
+
 test('keeps historical diplomacy details without document references', async ({ request, page }) => {
   test.setTimeout(120_000)
   await advanceUntil(request, '/api/v1/worlds/world-2000', '2001-01-01')

@@ -106,7 +106,11 @@ public sealed record SecurityAssurance(
     string Name, string Kind, DateOnly Since, string[] Providers, string[] Recipients, string Source, string[]? ExcludedRegions = null);
 
 public sealed record NuclearPolicy(string PublicStatus, string NptStatus, string Confidence, string Source,
-    NptEvidence? NptEvidence = null, PublicPledge? NoFirstUse = null);
+    NptEvidence? NptEvidence = null, PublicPledge? NoFirstUse = null, WarheadEstimate? Warheads = null);
+
+// The count covers the national military stockpile at opening. Public acknowledgement
+// and treaty status are separate. A missing estimate is not a measured zero.
+public sealed record WarheadEstimate(int Count, DateOnly On, string Source);
 
 public sealed record PublicPledge(DateOnly On, string Source);
 

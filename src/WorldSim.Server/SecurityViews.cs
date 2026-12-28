@@ -511,6 +511,12 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        if (defense is { PendingBudget: not null } or { BudgetAuthority: not null })
+            defense = defense with
+            {
+                PendingBudget = PublicAuthorization(defense.PendingBudget),
+                BudgetAuthority = PublicAuthorization(defense.BudgetAuthority)
+            };
         if (defense?.Governance is { Approver: DefenseApprover.Executive } mandate)
         {
             var government = run.World.Countries.First(c => c.Id == country.Id);
@@ -621,24 +627,47 @@ internal static class SecurityViews
                 ? new
                 {
                     Position = position with { Doctrine = null },
-                    Doctrine = position.Doctrine is { } policy && policy.Since <= run.World.Date ? new
-                    {
-                        policy.Posture,
-                        policy.Since,
-                        policy.Credibility,
-                        policy.Reserve,
-                        policy.Available,
-                        policy.Sealed,
-                        policy.Lost,
-                        policy.Retired,
-                        policy.InspectionMonths,
-                        policy.PledgeOn,
-                        policy.BreachOn,
-                        policy.ReviewStarted,
-                        policy.RegimeChangedOn,
-                        policy.Statement,
-                        Alert = defense?.Sustainment?.Alert ?? 0
-                    } : null,
+                    Doctrine = position.Doctrine is { } policy && policy.Since <= run.World.Date &&
+                        !(policy.Inventory?.AsOf > run.World.Date) ? new
+                        {
+                            policy.Posture,
+                            policy.Since,
+                            policy.Credibility,
+                            policy.Reserve,
+                            policy.Available,
+                            policy.Sealed,
+                            policy.Lost,
+                            policy.Retired,
+                            Inventory = policy.Inventory is { } warheads ? new
+                            {
+                                warheads.Opening,
+                                warheads.Used,
+                                warheads.Migrated,
+                                warheads.LegacyLost,
+                                warheads.LegacyUsed,
+                                Stores = warheads.Stores.Where(s => s.Available + s.Sealed + s.Destroyed > 0)
+                                .Select(s => new
+                                {
+                                    s.RegionId,
+                                    Region = incidentRegions.GetValueOrDefault(s.RegionId)?.Name,
+                                    s.Available,
+                                    s.Sealed,
+                                    s.Destroyed,
+                                    s.LastHit,
+                                    s.LastDestroyed,
+                                    s.LastSealed,
+                                    s.SecuredOn,
+                                    s.Blocked
+                                })
+                            } : null,
+                            policy.InspectionMonths,
+                            policy.PledgeOn,
+                            policy.BreachOn,
+                            policy.ReviewStarted,
+                            policy.RegimeChangedOn,
+                            policy.Statement,
+                            Alert = defense?.Sustainment?.Alert ?? 0
+                        } : null,
                     Councils = (affairs.Councils ?? []).Where(c => c.Country == country.Id && c.Since <= run.World.Date)
                         .Select(c => new
                         {
@@ -656,6 +685,9 @@ internal static class SecurityViews
                             m.On,
                             m.Decision,
                             m.Reason,
+                            m.RegionId,
+                            m.Destroyed,
+                            m.Sealed,
                             Partner = m.Partner == null ? null : names.GetValueOrDefault(m.Partner, m.Partner)
                         }),
                     affairs.SettledMonth,
@@ -1603,6 +1635,9 @@ internal static class SecurityViews
     private static string TerritoryObjective(string objective) =>
         objective == "Maintain the opening civil administration in the modeled region"
             ? "Maintain the opening civil administration in the region" : objective;
+
+    private static DefenseAuthorization? PublicAuthorization(DefenseAuthorization? item) =>
+        item == null ? null : item with { Reason = HistoricalViews.BudgetReason(item.Reason) };
 
     internal static string CoalitionMandateText(string reason) => reason switch
     {

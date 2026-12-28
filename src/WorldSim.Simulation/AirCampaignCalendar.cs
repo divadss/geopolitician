@@ -355,7 +355,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             foreach (var actor in actors)
             {
                 incoming.Clear();
-                foreach (var c in Observe(war, forces[actor], date, wings[actor], areas))
+                var inventory = state.NuclearAffairs?.Countries.GetValueOrDefault(actor)?.Doctrine?.Inventory;
+                foreach (var c in Observe(war, forces[actor], date, wings[actor], areas, inventory))
                 {
                     if (!_owners.TryGetValue(c.Region, out var owner) || !Valid(c) || blocked.Contains(c.Region) ||
                         !Maritime(c.Target) && !war.Involves(controllers.GetValueOrDefault(c.Region, owner))) continue;

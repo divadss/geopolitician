@@ -1624,6 +1624,7 @@ onUnmounted(() => {
                     <p v-if="showStrategic && !world?.strategic" class="map-layer-hint">{{ t('No reports for this date.') }}</p>
                     <p v-else-if="showStrategic" class="map-layer-hint">
                       {{ t('Country badges show readiness. Hatching marks regions in recovery. Select a symbol for the latest reports.') }}
+                      <span v-if="world?.strategic?.stores?.length">{{ t('Zoom in to see warheads by region.') }}</span>
                     </p>
                     <label><input v-model="showAmmunition" type="checkbox"> {{ t('Ammunition losses') }} · {{ t('7 days') }}</label>
                     <p v-if="showAmmunition && !world?.strategic?.losses.length" class="map-layer-hint">{{ t('No losses reported in the last seven days.') }}</p>

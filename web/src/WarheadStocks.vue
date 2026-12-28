@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { NuclearDoctrine, StrategicSituation } from './api'
+import type { StrategicLocation } from './strategic-map'
+import { numberFormat } from './format'
+import { t } from './observer/locale'
+import { localRegion } from './observer/place-names'
+
+const props = defineProps<{
+  doctrine: NuclearDoctrine; countryId: string; strategic?: StrategicSituation | null; regionId?: string
+}>()
+const emit = defineEmits<{ locate: [target: StrategicLocation] }>()
+const count = numberFormat().format
+const inventory = computed(() => props.doctrine.inventory)
+const mapped = computed(() => new Set(props.strategic?.stores
+  ?.filter(s => s.countryId === props.countryId && (s.available || s.sealed || s.destroyed || s.lastHit))
+  .map(s => s.regionId)))
+const stores = computed(() => (inventory.value?.stores ?? [])
+  .filter(s => !props.regionId || s.regionId === props.regionId)
+  .map(s => ({ ...s, name: s.regionId ? localRegion({ id: s.regionId, name: s.region ?? s.regionId }) : t('Region unknown') })))
+const balance = computed(() => {
+  if (props.regionId) return stores.value[0]
+  const { available, sealed, lost } = props.doctrine
+  return { available, sealed, destroyed: lost }
+})
+</script>
+
+<template>
+  <section v-if="inventory && balance" class="warheads" :aria-label="t('Nuclear warheads')">
+    <header>
+      <strong>{{ t('Nuclear warheads') }} <b>{{ count(balance.available + balance.sealed) }}</b></strong>
+      <span v-if="!regionId">{{ t('Opening estimate') }} {{ count(inventory.opening) }}</span>
+    </header>
+    <div class="stock">
+      <span>{{ t('Available reserve') }}<b>{{ count(balance.available) }}</b></span>
+      <span :class="{ secured: balance.sealed }">{{ t('Secured') }}<b>{{ count(balance.sealed) }}</b></span>
+      <span :class="{ damaged: balance.destroyed }">
+        {{ t(!regionId && inventory.legacyLost ? 'Lost' : 'Destroyed') }}<b>{{ count(balance.destroyed) }}</b>
+      </span>
+    </div>
+    <div v-if="!regionId && (inventory.used || doctrine.retired)" class="changes">
+      <span>{{ t('Used') }} <b>{{ count(inventory.used) }}</b></span>
+      <span>{{ t('Dismantled') }} <b>{{ count(doctrine.retired) }}</b></span>
+    </div>
+    <small v-if="!regionId && inventory.migrated">
+      {{ t('Counts reflect the proportions in the older save.') }}
+      <template v-if="inventory.legacyLost || inventory.legacyUsed">
+        {{ t('Of which before conversion') }} · {{ t('Used') }} {{ count(inventory.legacyUsed ?? 0) }}
+        · {{ t('Lost') }} {{ count(inventory.legacyLost ?? 0) }}
+      </template>
+    </small>
+    <details v-if="stores.length" :key="regionId ?? countryId" class="warhead-stores" :open="!!regionId">
+      <summary>{{ t('Regional stocks') }} · {{ stores.length }}</summary>
+      <div v-for="store in stores" :key="store.regionId ?? 'unknown'" class="store">
+        <div class="region">
+          <button
+            v-if="store.regionId && mapped.has(store.regionId)" type="button" class="text-button"
+            :aria-label="t('Show on map') + ' · ' + store.name"
+            @click="emit('locate', { kind: 'store', id: store.regionId })"
+          >{{ store.name }} →</button>
+          <span v-else>{{ store.name }}</span>
+          <b>{{ count(store.available + store.sealed) }}</b>
+        </div>
+        <div v-if="!regionId && (store.sealed || store.destroyed)" class="changes">
+          <span>{{ t('Available') }} {{ count(store.available) }}</span>
+          <span v-if="store.sealed" class="secured">{{ t('Secured') }} {{ count(store.sealed) }}</span>
+          <span v-if="store.destroyed" class="damaged">{{ t('Destroyed') }} {{ count(store.destroyed) }}</span>
+        </div>
+        <small v-if="store.sealed && store.blocked" class="blocked">{{ t('Loss of territorial control') }}</small>
+        <small v-if="store.sealed && store.securedOn">
+          {{ t('Secured since') }} <time :datetime="store.securedOn">{{ t(store.securedOn) }}</time>
+        </small>
+        <small v-if="store.lastHit">
+          {{ t('Last hit') }} · <time :datetime="store.lastHit">{{ t(store.lastHit) }}</time>
+          <template v-if="store.lastDestroyed"> · {{ t('Destroyed') }} {{ count(store.lastDestroyed) }}</template>
+          <template v-if="store.lastSealed"> · {{ t('Secured') }} {{ count(store.lastSealed) }}</template>
+        </small>
+      </div>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+.warheads { font-size:.84rem; font-variant-numeric:tabular-nums; margin:.4rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
+.warheads header, .changes, .region { display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .7rem; }
+.warheads header, .region { justify-content:space-between; }
+.warheads header b { color:var(--text); font:1.13rem var(--serif); margin-left:.25rem; }
+.warheads header span, .warheads small, .changes { color:var(--muted); font-size:.78rem; }
+.warheads small { display:block; margin-top:.24rem; }
+.stock { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:.45rem 0; }
+.stock span { display:flex; flex-direction:column; justify-content:space-between; padding-inline:.45rem; color:var(--muted); border-left:1px solid var(--line); overflow-wrap:anywhere; font-size:.79rem; }
+.stock span:first-child { border:0; padding-left:0; }
+.stock b { color:var(--text); font-size:.9rem; }
+.changes .damaged, .damaged b, .store .blocked { color:var(--bad); }
+.changes .secured, .secured b { color:var(--gold); }
+.warheads .warhead-stores { border-block:1px solid var(--line); margin:.4rem 0; }
+.warhead-stores summary { padding:.42rem 0; }
+.store { padding:.28rem 0; border-top:1px solid var(--line); }
+.region > :first-child { flex:1 1 7rem; overflow-wrap:anywhere; text-align:left; }
+.region button { padding:0; font-size:inherit; min-height:1.8rem; }
+.store .changes { gap:.1rem .5rem; }
+</style>

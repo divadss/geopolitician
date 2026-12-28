@@ -62,7 +62,9 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, stopped.ClimateStress);
         Assert.Single(events, e => e.Type == "nuclear_interception");
         Assert.DoesNotContain(events, e => e.Type == "nuclear_use");
-        Assert.Equal(5, stopped.Countries["USA"].Doctrine!.Reserve);
+        var stock = opening.NuclearAffairs!.Countries["USA"].Doctrine!.Reserve;
+        Assert.Equal(stock - 1, stopped.Countries["USA"].Doctrine!.Reserve);
+        Assert.Equal(1, stopped.Countries["USA"].Doctrine!.Inventory!.Used);
         Assert.True(stopped.MarketShock > 0);
 
         var unprotected = Run(13083, 0).NuclearAffairs!;
@@ -79,7 +81,8 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(1, mixed.Action!.Stopped);
         Assert.Equal(1, mixed.Action.Reached);
         Assert.Equal(mixed.Action.RegionId, Assert.Single(partial.Emergencies).RegionId);
-        Assert.Equal(4, partial.Countries["USA"].Doctrine!.Reserve);
+        Assert.Equal(stock - 2, partial.Countries["USA"].Doctrine!.Reserve);
+        Assert.Equal(2, partial.Countries["USA"].Doctrine!.Inventory!.Used);
         Assert.Single(events, e => e.Title == "Partial interception confirmed");
     }
 

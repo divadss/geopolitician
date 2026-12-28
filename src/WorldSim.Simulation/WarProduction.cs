@@ -82,8 +82,7 @@ internal static class WarProduction
             var doctrine = state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine;
             if (doctrine != null || date.Day == 1 || force.Sustainment == null || prior > 0)
             {
-                var nuclear = doctrine?.Available > 0 || doctrine == null && (scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.PublicStatus
-                    is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability" ||
+                var nuclear = doctrine?.Available > 0 || doctrine == null && (scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.Warheads?.Count > 0 ||
                     scenario.Security?.NuclearReserves?.Any(r => r.CountryId == id && r.GameUnits > 0) == true);
                 var target = 0;
                 if (nuclear && force.Governance?.CanAuthorize != false)

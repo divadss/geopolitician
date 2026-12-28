@@ -10,7 +10,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly HashSet<string> _nuclear = (rules.NuclearReserves ?? []).Where(r => r.GameUnits > 0)
         .Select(r => r.CountryId).Concat((scenario.History?.NuclearPolicies ?? new Dictionary<string, NuclearPolicy>())
-            .Where(p => p.Value.PublicStatus is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability")
+            .Where(p => p.Value.Warheads is { Count: > 0 })
             .Select(p => p.Key)).ToHashSet();
     private readonly Dictionary<string, double> _trade = TradeExposure(scenario);
 

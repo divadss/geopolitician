@@ -114,6 +114,100 @@ test.describe('strategic atlas', () => {
     }, language)
   }
 
+  test('opening warhead counts match each national ledger and the military panel links to the correct store', async ({ page, request }) => {
+    await setupAtlas(page)
+    const world = '/api/v1/worlds/world-2000'
+    const { strategic } = await (await request.get(world)).json()
+    const opening = { CHN: 232, FRA: 450, GBR: 240, IND: 8, ISR: 70, PAK: 8, RUS: 13188, USA: 10685 }
+    expect(strategic.countries.map(c => c.countryId).sort()).toEqual(Object.keys(opening))
+    for (const country of strategic.countries) {
+      const { countryId } = country
+      const amount = opening[countryId]
+      expect(country).toMatchObject({ warheads: amount, accessible: amount, destroyed: 0 })
+      const stores = strategic.stores.filter(s => s.countryId === countryId)
+      expect(stores.reduce((total, store) => total + store.available, 0)).toBe(amount)
+      expect(stores.every(s => Number.isInteger(s.available) && !s.sealed && !s.destroyed)).toBe(true)
+    }
+
+    const { nuclearAffairs } = await (await request.get(world + '/security?territory=USA&view=military')).json()
+    const { inventory } = nuclearAffairs.doctrine
+    expect(inventory).toMatchObject({ opening: opening.USA, used: 0, migrated: false })
+    const stores = strategic.stores.filter(s => s.countryId === 'USA')
+    expect(inventory.stores).toHaveLength(stores.length)
+    for (const store of inventory.stores) {
+      const { regionId, available, sealed, destroyed } = store
+      expect(stores).toContainEqual(expect.objectContaining({ regionId, available, sealed, destroyed }))
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+    await page.getByRole('button', { name: 'Military', exact: true }).click()
+    const panel = page.getByRole('region', { name: 'Nuclear warheads', exact: true })
+    await expect(panel.locator('header b')).toHaveText('10,685')
+    await expect(panel.locator('.stock b')).toHaveText(['10,685', '0', '0'])
+    await page.setViewportSize({ width: 360, height: 740 })
+    await panel.locator('summary').click()
+    await expect(panel.locator('.store')).toHaveCount(stores.length)
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    const first = inventory.stores[0]
+    const link = panel.getByRole('button', { name: 'Show on map · ' + first.region, exact: true })
+    await expect(link).toBeVisible()
+    await page.getByRole('combobox', { name: 'Explore region' }).selectOption(first.regionId)
+    await expect(panel.locator('header b')).toHaveText(first.available.toLocaleString('en'))
+    await expect(panel.locator('.store')).toHaveCount(1)
+    await expect(panel).not.toContainText('Opening estimate')
+    await link.press('Enter')
+    const report = page.getByRole('dialog', { name: 'Strategic reports' })
+    await expect(report.getByRole('heading', { name: first.region, exact: true })).toBeVisible()
+    await expect(report.locator('.warhead-store .stat b').first()).toHaveText(first.available.toLocaleString('en'))
+    await expect(report).toBeFocused()
+  })
+
+  test('Czech inventory separates spent, destroyed, secured and dismantled warheads after migration', async ({ page }) => {
+    await setupAtlas(page, 'cs')
+    const world = '/api/v1/worlds/world-2000'
+    await page.route(url => url.pathname === world + '/security' && url.searchParams.get('territory') === 'CHN', async route => {
+      const response = await route.fetch()
+      const profile = await response.json()
+      const { doctrine, decisions } = profile.nuclearAffairs
+      const { regionId, region } = doctrine.inventory.stores[0]
+      const lastHit = '2000-01-01'
+      Object.assign(doctrine, { available: 207, sealed: 7, reserve: 214, lost: 11, retired: 2 })
+      doctrine.inventory = { migrated: true, opening: 232, used: 5, legacyLost: 1, legacyUsed: 3, stores: [
+        { regionId, region, available: 0, sealed: 7, blocked: true, securedOn: lastHit, destroyed: 10, lastHit, lastDestroyed: 4, lastSealed: 2 },
+        { regionId: null, region: null, available: 207, sealed: 0, destroyed: 0, lastHit: null, lastDestroyed: 0, lastSealed: 0 },
+      ] }
+      decisions.push({ eventId: 'incident', on: lastHit, regionId, decision: 'Warheads destroyed',
+        reason: 'Damage to a storage region', destroyed: 4, sealed: 2 })
+      await route.fulfill({ response, json: profile })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.getByRole('combobox', { name: 'Vybrat stát' }).selectOption('CHN')
+    await page.getByRole('button', { name: 'Diplomacie', exact: true }).click()
+    const panel = page.getByRole('region', { name: 'Jaderné hlavice', exact: true })
+    await expect(panel.locator('header b')).toHaveText('214')
+    await expect(panel.locator('.stock b')).toHaveText(['207', '7', '11'])
+    await expect(panel.locator('.stock')).toContainText('Ztraceno')
+    await expect(panel.locator(':scope > .changes b')).toHaveText(['5', '2'])
+    await expect(panel).toContainText('Z toho před převodem · Použito 3 · Ztraceno 1')
+    await page.setViewportSize({ width: 320, height: 660 })
+    await panel.locator('summary').click()
+    const first = panel.locator('.store').first()
+    await expect(first).toContainText('Zničeno 10')
+    await expect(first).toContainText('Ztráta kontroly nad územím')
+    await expect(first).toContainText('Zajištěno od 1. ledna 2000')
+    await expect(first).toContainText('Poslední zásah · 1. ledna 2000 · Zničeno 4 · Zajištěno 2')
+    const unknown = panel.locator('.store').last()
+    await expect(unknown).toContainText('Neznámý region')
+    await expect(unknown.getByRole('button')).toHaveCount(0)
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    const decisions = page.locator('.nuclear-affairs .minutes')
+    await decisions.locator('summary').click()
+    await expect(decisions).toContainText('Jaderné hlavice zničeny')
+    await expect(decisions).toContainText('Zničeno 4 · Zajištěno 2')
+  })
+
   test('public pledges, diplomacy and standing stocks are accessible on the map and on a narrow phone', async ({ page, request }) => {
     await setupAtlas(page)
     const world = '/api/v1/worlds/world-2000'

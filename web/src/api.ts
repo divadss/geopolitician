@@ -1742,12 +1742,24 @@ export interface AmmunitionBalance {
   free: AmmunitionLoad; produced: AmmunitionLoad; used: AmmunitionLoad; lostToday: AmmunitionLoad; totalLost: AmmunitionLoad
 }
 
+export interface WarheadStore {
+  regionId: string | null; available: number; sealed: number; destroyed: number
+  lastHit?: string | null; lastDestroyed?: number; lastSealed?: number
+  blocked?: boolean; securedOn?: string | null
+}
+
+export interface WarheadInventory {
+  opening: number; used: number; migrated: boolean; legacyLost?: number; legacyUsed?: number
+  stores: (WarheadStore & { region: string | null })[]
+}
+
 export interface NuclearDoctrine {
   reviewStarted: string | null
   regimeChangedOn: string | null
   statement?: { on: string; decision: string } | null
   posture: string; since: string; pledgeOn: string | null; breachOn: string | null; credibility: number
   reserve: number; available: number; sealed: number; retired: number; lost: number; inspectionMonths: number; alert: number
+  inventory?: WarheadInventory | null
 }
 
 export interface NuclearAction {
@@ -1757,8 +1769,10 @@ export interface NuclearAction {
 
 export interface StrategicSituation {
   countries: { countryId: string; alert: number; pledged: boolean; inSession: boolean; available: boolean
+    warheads?: number; accessible?: number; destroyed?: number
     credibility: number | null; reviewStarted: string | null; breachOn: string | null
     regimeChangedOn?: string | null; statement?: NuclearDoctrine['statement'] }[]
+  stores?: (WarheadStore & { countryId: string; regionId: string })[]
   reports: { eventId: string; on: string; actor: string; other: string; regionId: string | null
     intercepted: boolean; action: NuclearAction | null }[]
   areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number }[]
@@ -1769,7 +1783,8 @@ export interface StrategicSituation {
 export interface NuclearAffairs {
   doctrine?: NuclearDoctrine | null
   councils?: { eventId: string; since: string; partner: string; level: number; decided: boolean; reason: string }[]
-  decisions?: { eventId: string; on: string; decision: string; reason: string; partner: string | null }[]
+  decisions?: { eventId: string; on: string; decision: string; reason: string; partner: string | null
+    regionId?: string | null; destroyed?: number; sealed?: number }[]
   reports?: { eventId: string; diplomaticAlert?: boolean; usedBy?: string | null; on: string; partner: string | null
     carePressure: number; action?: NuclearAction | null; region?: string | null; actor?: string | null }[]
   climateStress?: number

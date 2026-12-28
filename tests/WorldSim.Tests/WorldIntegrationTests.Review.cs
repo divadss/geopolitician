@@ -7,6 +7,28 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void BudgetReasonsShowTheAmountWithoutTheLegislativeCitation()
+    {
+        var records = Scenario.Security!.Defense.SelectMany(d => d.BudgetRevisions ?? []).ToArray();
+        Assert.NotEmpty(records);
+        foreach (var record in records)
+        {
+            var label = HistoricalViews.BudgetReason(record.Reason);
+            Assert.DoesNotContain("Annex", label);
+            Assert.DoesNotContain("Act ", label);
+            Assert.DoesNotContain("simulation", label);
+            if (record.Reason.Contains(" million", StringComparison.Ordinal))
+            {
+                var amount = System.Text.RegularExpressions.Regex.Match(record.Reason, @"[A-Z]{3} [\d,.]+ million");
+                Assert.True(amount.Success);
+                Assert.Contains(amount.Value, label);
+            }
+        }
+        const string current = "Increase in personnel costs";
+        Assert.Equal(current, HistoricalViews.BudgetReason(current));
+    }
+
+    [Fact]
     public void MigrationAndRelocationsArePairedByProfileAndIndustry()
     {
         var world = February.Value;

@@ -1,6 +1,6 @@
 # Jaderná politika a munice ve World 2000
 
-Výchozí stav vychází z veřejných dokumentů dostupných k 1. lednu 2000. Po začátku hry může stejná vláda své závazky dodržet i porušit. Nástupnická vláda posuzuje vlastní politiku. Časy, váhy, velikosti zásob a následky v dalších oddílech jsou parametry hry. Z těchto čísel nelze vyvozovat počty hlavic, možnosti obrany, pravděpodobnost války ani chování skutečných vlád.
+World 2000 začíná s veřejnými závazky platnými k 1. lednu 2000 a [odhady počtu hlavic za rok 1999](warhead-estimates.md). Po začátku hry může stejná vláda své závazky dodržet i porušit. Nástupnická vláda posuzuje vlastní politiku. Rozdělení zásob mezi regiony, lhůty, pravděpodobnosti a následky jsou parametry simulace.
 
 ## Historické podklady
 
@@ -12,30 +12,49 @@ Výchozí stav vychází z veřejných dokumentů dostupných k 1. lednu 2000. P
 | Humanitární následky | [Mezinárodní výbor Červeného kříže](https://www.icrc.org/en/article/faq-nuclear-weapons) | Oddělené dopady na zdraví, schopnost poskytovat péči, vysídlení a dlouhodobou obnovu. |
 | Zemědělství a mezinárodní přenos škod | [Xia a kol., Nature Food, 2022](https://www.nature.com/articles/s43016-022-00573-0) | Pozdější studie zdůvodňuje směr a zpoždění vlivu na výrobu jídla. Do hry se nepřebírají její scénáře útoků ani odhady obětí. |
 
-V [katalogu](../../data/catalogs/world-2000-profile.json) má každý veřejný závazek datum a identifikátor zdroje. Chybějící záznam znamená, že takový závazek nemáme v katalogu doložený. Veřejná nejednoznačnost zůstává položkou v diplomatickém hodnocení. Sama zemi nepřiděluje rezervu. Všechny státy s vlastní deklarovanou nebo veřejně předvedenou kapacitou začínají se šesti abstraktními jednotkami. Jde o společné měřítko vyčerpání. Civilní energetika ani členství v alianci rezervu nevytvoří.
+V [katalogu](../../data/catalogs/world-2000-profile.json) má každý veřejný závazek datum a identifikátor zdroje. Chybějící záznam znamená, že takový závazek nemáme v katalogu doložený. O přidělení výchozích zásob rozhoduje samostatný odhad pro daný stát. Veřejná nejednoznačnost zůstává součástí diplomatického hodnocení i u státu s vlastními hlavicemi. Civilní energetika ani členství v alianci zásoby nevytvoří.
+
+## Evidence hlavic
+
+Osm států začíná celkem s 24 881 hlavicemi. Hra vynechá neobydlená území, která mají v atlasu technickou hodnotu jednoho obyvatele. Pokud má stát přímo spravované obydlené regiony, vybírá pouze z nich. U země s odhadem `N` hlavic a `R` způsobilými regiony vybere hra `min(R, 12, ⌈log₂(N + 1)⌉)` regionů. Pořadí určí počáteční hodnota generátoru náhody, datum začátku a identifikátor regionu. Každý vybraný region dostane na začátku jednu hlavici. Zbytek hra rozdělí podle vylosovaných vah jednotlivých regionů. Zaokrouhluje průběžný součet, aby celkový počet zůstal přesný. Stejný scénář se stejnou počáteční hodnotou dává shodné rozmístění. Po načtení už se rozmístění nepřepočítává.
+
+Každý region vede součty dostupných, zajištěných a zničených hlavic. Stát uchovává také počty použitých a vyřazených kusů. Při každé změně musí platit dvě rovnosti.
+
+- Současná zásoba = dostupné + zajištěné hlavice ve všech regionech.
+- Výchozí odhad = současná zásoba + použité + vyřazené + zničené + dřívější ztráty bez známého regionu.
+
+**Poškození skladu.** V oblasti bojů může letectvo zaznamenat sklad i bez polních zásob. Protistrana dostane stejné hlášení jako u běžného skladu. Obsah nezvyšuje prioritu. Hra kontroluje shodu vlastníka a regionu s potvrzeným zásahem. Záměna, minutí, zásah konvoje ani ztráta munice jinde sklad nepoškodí.
+
+Při potvrzeném konvenčním zásahu skladu má simulace tři možné výsledky. V 18 % případů dojde ke zničení části zásoby, v 17 % k dočasnému zajištění a ve zbývajících 65 % zásoba zůstane beze změny. Změna se týká 2–15 % místní zásoby po zaokrouhlení nahoru na celé kusy. Zajistit lze jen dostupné hlavice. I zajištěné hlavice mohou být zničeny. Zásah skladu sám nevyvolá jadernou explozi.
+
+Při potvrzeném jaderném zásahu regionu se rovněž odečte část jeho zásoby. Při souběhu několika rozhodnutí vlád se nejprve zaúčtují všechny použité hlavice a teprve poté škody na zbývajících zásobách. V každém skladu se škoda započítá nejvýše jednou za den.
+
+**Kontrola území.** Při okupaci, sporu o kontrolu, přechodu pod cizí správu či osamostatnění regionu se všechny jeho zbývající hlavice zajistí. Zůstanou v evidenci původního vlastníka. Ten je nemůže použít ani vyřadit a nový správce je nezíská. Po obnovení kontroly začíná běžet nová lhůta. Zajištěné kusy lze uvolnit při měsíčním přezkumu nejdříve po 90 dnech, v míru a s oprávněnou vládou. Další zásah se škodou v daném skladu lhůtu obnoví.
+
+**Starší hry.** Původních šest stejných dílů představuje celý výchozí odhad země. Při prvním načtení se převádějí podíly dostupných, zajištěných, ztracených, vyřazených a použitých hlavic. Zaokrouhlují se postupné součty, takže zůstane zachován celkový počet. Historické ztráty bez údaje o regionu se objeví pouze v přehledu státu. Pokud dříve zemi chyběla celá doktrína, získá počáteční stav podle katalogu.
 
 ## Rozhodování vlády
 
 - **Závazek.** Stát s doloženým příslibem začíná s důvěryhodností 92 ze 100. Vliv závazku na zdrženlivost zůstává konečný i při hodnotě 100. Index se přibližuje hodnocení institucí, zahraničních záruk, války a dřívějšího porušení. Při odpovědi na potvrzený zásah se závazek o prvním použití neuplatňuje.
 - **Změna režimu.** Rozhoduje změna politického uspořádání, zdroje moci či počátku režimu. Výměna kabinetu sama závazek neruší. Při prvním doplnění záznamu vlády hra porovná zřízení se stejným výchozím stavem jako politický kalendář. Změnu režimu vláda vyhodnotí jednou i mimo měsíční uzávěrku. Může závazek potvrdit, odvolat nebo zahájit veřejný přezkum. Během přezkumu zůstává v platnosti se sníženou důvěryhodností. Uzavření běžného přezkumu vyžaduje alespoň 90 dní a vládu s mandátem. Nový režim může učinit vlastní rozhodnutí. V míru lze závazek také nově přijmout. Poslední veřejné rozhodnutí a datum změny režimu zůstávají uloženy i po vyřazení starších zpráv z přehledu.
 - **Porušení.** Pokus o první použití při platném závazku se projeví v historii i při úplném zachycení. Následuje přezkum, propad důvěryhodnosti, další zhoršení vztahů, pokles podpory vlády a oslabení záruk. Odvolání před krizí a porušení jsou různé události.
-- **Odzbrojení.** Kontroly vyžadují souběh trvající dohody, podpory veřejnosti, míru, platného příslibu a aktivní podpory vlády. Po 36 souvislých měsících lze vyřadit jednu jednotku. Při přerušení začíná další období od nuly. Zajištěná rezerva stojí peníze, vyřazená se už do provozu nevrací.
+- **Odzbrojení.** Kontroly vyžadují trvající dohodu, podporu veřejnosti, mír, platný příslib bez probíhajícího přezkumu a aktivní podporu vlády. Po 36 souvislých měsících se vyřadí 5 % výchozího počtu hlavic. Výsledek se zaokrouhlí nahoru a omezí na počet kusů pod kontrolou státu. Přednost mají zajištěné hlavice. Při přerušení začíná další období od nuly. Zajištěná zásoba vyžaduje údržbu. Vyřazené kusy se už do provozu nevracejí.
 - **Krize.** Při okupaci se hodnotí podíl obyvatelstva regionů podle výchozích vah a současné svrchovanosti. Vážnost zvyšuje ohrožení státní správy. Započtou se pouze přímí účastníci konkrétní mezistátní války. Příměří pro celou válku či zastavení všech bojů jednání ukončuje. Návrat k míru postupně snižuje pohotovost.
 - **Rozhodnutí.** Při nejvyšší pohotovosti a trvajícím kritickém ohrožení potřebuje oprávněná vláda tři dny jednání. Každé nepřerušené kritické jednání má jediné rozhodnutí. Zdrženlivost podporují civilní kontrola, důvěryhodné záruky, riziko odpovědi, jednání o příměří, obavy veřejnosti a zkušenost s následky. Obě vlády vyhodnocují tentýž počáteční stav. Při souběhu lze rezervu jednoho státu v daný den použít jen jednou.
 - **Odpověď.** Pouze potvrzený zásah otevírá protistraně vlastní jednání ve stejné válce. Časové okno činí 21 dní, společný limit jsou čtyři rozhodnutí vedoucí k pokusu za válku. Každé má vlastní podmínky, příčinu a výsledek. U zdrojové události zůstává datum uzavření rozhodnutí o odpovědi. Po odmítnutí odvety se stejný zásah znovu neposuzuje ani po snížení pohotovosti, obnovení hry či skončení příměří. Nový potvrzený zásah je samostatná událost.
 
 ## Co znamená výsledek
 
-Při rozhodnutí se ověřuje dostupnost služby včetně připravenosti a personálu. Hra rozlišuje bombardér, balistickou střelu a střelu z ponorky. U pozemní složky se společně vykázaný personál opírá o financovanou připravenou pozemní armádu. Toto zjednodušení nahrazuje chybějící samostatnou evidenci strategické složky. Proti letadlům se posuzuje letecká a protivzdušná obrana, proti střelám dostupná protiraketová obrana. Ochrana se vyhodnotí souhrnně na úrovni země. Jediné náhodné číslo určí počet zachycených herních jednotek z binomického rozdělení.
+Při rozhodnutí se ověřuje dostupnost služby včetně připravenosti a personálu. Hra rozlišuje bombardér, balistickou střelu a střelu z ponorky. U pozemní složky se společně vykázaný personál opírá o financovanou připravenou pozemní armádu. Toto zjednodušení nahrazuje chybějící samostatnou evidenci strategické složky. Proti letadlům se posuzuje letecká a protivzdušná obrana, proti střelám dostupná protiraketová obrana. Ochrana se vyhodnotí souhrnně na úrovni země. Jeden pokus spotřebuje jednu až tři dostupné hlavice. Jediné náhodné číslo určí počet zachycených hlavic z binomického rozdělení.
 
 | Výsledek | Rezerva | Zdraví, území a trhy |
 |---|---|---|
 | Neověřená zpráva | Beze změny | Dočasná nejistota, konzultace a vyšší poptávka po péči. |
-| Úplné zachycení | Odečtou se všechny použité jednotky. | Diplomatická reakce a krátký tržní otřes. Žádné škody na území. |
+| Úplné zachycení | Odečtou se všechny použité hlavice. | Diplomatická reakce a krátký tržní otřes. Žádné škody na území. |
 | Částečné zachycení | Stejné účtování. | Závažnost dopadu se počítá pouze z nezachycené části. |
 | Potvrzený zásah | Stejné účtování. | Zásah má jednu z trojice závažností. Součet potvrzených událostí za 90 dní určuje místní až celosvětový rozsah. |
 
-Po potvrzení se vybere hlášený region z území současného státu. Šrafování označuje správní celek. Mapa nezobrazuje souřadnice zbraní, místa skladování, trasy střel ani fyzikální rozsah exploze. Všechny údaje popisují stav k datu pohledu.
+Po potvrzení se vybere hlášený region z území současného státu. Šrafování označuje správní celek. Při přiblížení od úrovně 5 ukáže vrstva **Jaderná situace** také souhrnné počty hlavic za jednotlivé regiony. Značka skladu zastupuje celý region. Simulace nepracuje se souřadnicemi skutečných zařízení, trasou střely ani fyzikálním rozsahem exploze. Všechny údaje popisují stav k datu pohledu.
 
 První den vzniká nová zátěž pro evidenci úmrtí, zranění a vysídlení. Další měsíce se odděleně mění potřeba léčby, poškození infrastruktury a index kontaminace. Obnova zohledňuje fungování správy, skutečně poskytnutou pomoc a pokračující boje. Opakované události se skládají přes dosud nepoškozený podíl. Výpadek výroby, ztráta kapitálu a zdržení návratů jsou oddělené. Mezinárodní či celosvětový rozsah může vyvolat zpožděný pokles sklizně. Všechny výpadky se promítají do stejné jednotky jídla.
 
@@ -47,15 +66,27 @@ Před prvním hlášením odpovídá náklad skladbě pozemních sil státu. Dá
 
 Ráno sklad vydá dostupný příděl. Při denní uzávěrce se pro každý stát, oblast a druh munice porovná výdej se spotřebou při skutečných bojích. Jednotky vrátí nevyužitou část do stejného skladu. Ani přesun bez boje, ani zásoba pro další den se nepočítá jako střelba. Spotřeba v boji se z národního účtu odečte jednou, včetně munice čerpané mimo polní sklady. Zásah do skladu či přepravy představuje samostatný odpis podle vlastníka nákladu. Na mapě se sdružují pouze ztráty na shodném místě. U lodí bez známé pozice zůstává ztráta v účtu, ale chybí jí značka na mapě.
 
-Potvrzená ztráta během narušení domácí logistiky může vyřadit jednu jednotku strategické rezervy do prověření. Při ohrožení státní správy může být ztráta trvalá. Hra přezkoumá zabezpečení nejvýše jednou za 90 dní. Při obnovení kontroly v míru se může vrátit jen prověřená jednotka. Samotné narušení nezpůsobí jadernou explozi.
-
-Starší uložení doplní chybějící doktríny a klasifikují dřívější souhrnnou zásobu v mezích národního zůstatku. Původní hlášení bez podrobností o zásahu si ponechávají historickou podobu. Obnovení hry nepřepisuje odvolaný závazek, neúčtuje zpětně ztráty a neopakuje uzavřené jednání.
+Starší uložení rozdělí dřívější souhrnnou zásobu konvenční munice mezi druhy v mezích národního zůstatku. Původní hlášení bez podrobností o zásahu si ponechávají historickou podobu. Obnovení hry nepřepisuje odvolaný závazek, neúčtuje zpětně ztráty a neopakuje uzavřené jednání.
 
 ## Jak ověřit chování
 
 [Test politiky](../../tests/WorldSim.Tests/WorldIntegrationTests.Doctrines.cs) vychází z běžného světa po první uzávěrce. Nejprve ověřuje, že samotné doplnění vlád nezpůsobilo přezkum. Ve srovnávací větvi se změní zdroj moci v Číně a Indii. S počáteční hodnotou generátoru náhody 18 první vláda otevře přezkum a druhá příslib odvolá. Bez změny režimu zůstanou za jinak stejných podmínek oba závazky v platnosti. Tato hodnota umožňuje otestovat dva různé výsledky v jediném běhu.
 
 [Test krize](../../tests/WorldSim.Tests/WorldIntegrationTests.Nuclear.cs) ověřuje také porušení při platném závazku, příměří a pokračování po načtení. [Testy následků](../../tests/WorldSim.Tests/WorldIntegrationTests.NuclearEffects.cs) rozlišují úplné a částečné zachycení, první zásah, opakované škody a obnovu. [Testy zásob](../../tests/WorldSim.Tests/WorldIntegrationTests.Ammunition.cs) ověřují oddělení druhů munice, výdeje, rezervace a ztráty.
+
+[Testy hlavic](../../tests/WorldSim.Tests/WorldIntegrationTests.Warheads.cs) ověřují rozmístění, změnu výchozích odhadů, převod staršího uložení, trvalé ztráty a omezení přístupu za okupace. [Testy mapy](../../web/tests/warheads.spec.mjs) kontrolují vazbu mezi regionálními a národními údaji. Příkaz `war-series` denně kontroluje také shodu regionálních a celostátních součtů s výchozí zásobou.
+
+[Testy regionálních skladů](../../tests/WorldSim.Tests/WorldIntegrationTests.WarheadContacts.cs) kontrolují také situaci, kdy v regionu není běžný sklad polní munice. Pokud region obsahuje obě zásoby, do seznamu se dostane jen jedno hlášení.
+
+### Kontrola po zavedení hlavic
+
+V běhu `war-series data/scenarios/00-world.json border 42` prošlo kontrolou všech 366 záznamů včetně výchozího dne. Celkové ztráty běžné munice činily 641,43 t. Samostatnou zkouškou prošel převod uložené hry ze sestavení `1af61ac`. Hra načtená k 16. únoru 2000 s počáteční hodnotou generátoru 42 pokračovala dalších 31 dní. Po opětovném uložení a načtení se kontrolní otisk světa shodoval s nepřerušeným během po dalších 15, 30 i 45 dnech.
+
+Ve výchozím světě obsahoval výpis 63 regionů v poli `strategic.stores` celkem 5 011 bajtů nekomprimovaného JSON. Se všemi prázdnými poli o zásazích a blokaci by stejný výpis zabral 10 114 bajtů. Jde pouze o část odpovědi s regionálními zásobami.
+
+## Dřívější měření před zavedením regionálních zásob hlavic
+
+Čísla v následujících tabulkách byla zaznamenána v době, kdy se strategická rezerva vedla v šesti dílech. Slouží jako podklad pro srovnání s novějšími běhy.
 
 ### Jednoletá kontrola účetnictví
 

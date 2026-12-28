@@ -761,7 +761,7 @@ function drawNuclearReserves() {
     button.type = 'button'
     button.className = 'military-marker nuclear-reserve-marker'
     button.textContent = '◆ ' + available
-    button.title = localPlace(territory.name) + ' ' + t('· Nuclear reserve ·') + ' ' + available + ' ' + t('units')
+    button.title = localPlace(territory.name) + ' ' + t('· Nuclear reserve ·') + ' ' + t('Warheads') + ' ' + available
     button.setAttribute('aria-label', button.title)
     button.addEventListener('click', event => {
       event.stopPropagation()

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { NuclearDoctrine } from './api'
+import type { NuclearDoctrine, StrategicSituation } from './api'
+import type { StrategicLocation } from './strategic-map'
+import WarheadStocks from './WarheadStocks.vue'
 import { t } from './observer/locale'
 import { alertLabel, credibilityScore } from './strategic'
 
-defineProps<{ doctrine: NuclearDoctrine; canLocate?: boolean }>()
-const emit = defineEmits<{ locate: [] }>()
+defineProps<{ doctrine: NuclearDoctrine; countryId: string; strategic?: StrategicSituation | null }>()
+const emit = defineEmits<{ locate: [target: StrategicLocation] }>()
 </script>
 
 <template>
@@ -38,15 +40,15 @@ const emit = defineEmits<{ locate: [] }>()
       <b><i v-for="level in 3" :key="level" :class="{ active: level <= doctrine.alert }" />{{ alertLabel(doctrine.alert) }}</b>
     </div>
     <div v-else class="indicator">{{ t('No available reserve') }}</div>
-    <div class="inventory">
-      <span>{{ t('Available reserve') }} <b>{{ doctrine.available }}</b></span>
-      <span>{{ t('Secured') }} <b>{{ doctrine.sealed }}</b></span>
-      <span>{{ t('Lost') }} <b>{{ doctrine.lost }}</b></span>
-      <span>{{ t('Dismantled') }} <b>{{ doctrine.retired }}</b></span>
-    </div>
-    <small>{{ t('Abstract game units. No warhead count or storage location is inferred.') }}</small>
+    <WarheadStocks
+      v-if="doctrine.inventory" :doctrine="doctrine" :country-id="countryId" :strategic="strategic"
+      @locate="emit('locate', $event)"
+    />
     <small v-if="doctrine.inspectionMonths">{{ t('Months under inspection') }} · {{ doctrine.inspectionMonths }}</small>
-    <button v-if="canLocate" type="button" class="text-button" @click="emit('locate')">
+    <button
+      v-if="strategic?.countries.some(c => c.countryId === countryId)" type="button" class="text-button"
+      @click="emit('locate', { kind: 'status', id: countryId })"
+    >
       {{ t('Show nuclear situation on the map') }} →
     </button>
   </section>
@@ -57,14 +59,12 @@ const emit = defineEmits<{ locate: [] }>()
 .policy, .indicator { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3rem .6rem; padding:.28rem 0; }
 .policy { border-block: 1px solid var(--line); padding-block: .5rem; margin-bottom: .2rem; }
 .policy strong { font: 1.15rem var(--serif); color: var(--gold); }
-.indicator, time, .inventory, .breach { font-size: .85rem; }
+.indicator, time, .breach { font-size: .85rem; }
 .indicator span, time, small { color:var(--muted); }
 .indicator i { display:inline-block; width:.4rem; height:.68rem; background:var(--line); margin-right:2px; }
 .indicator i:last-of-type { margin-right:.4rem; }
 .indicator i.active { background:var(--gold); }
 .indicator[data-level="3"] i.active { background:var(--bad); }
 .indicator[data-level="3"] b, .breach { color:var(--bad); }
-.inventory { display:flex; flex-wrap:wrap; gap:.3rem .85rem; border-top: 1px solid var(--line); margin-top:.3rem; padding-top:.55rem; }
-.inventory b { margin-inline-start:.2rem; }
 small { display:block; font-size:.76rem; margin-top:.25rem; }
 </style>

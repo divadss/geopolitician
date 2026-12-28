@@ -629,7 +629,7 @@ V záložce **Armáda** ukaž vedle celkového počtu osob oddělené přehledy 
 | Loďstvo | Personál námořnictva, souhrnný rozsah hladinového loďstva, podíl na rozpočtu a přítomnost vojenských přístavů. | Karta státu ukáže velikost a dlouhodobou finanční zátěž loďstva. Na mapě se objeví souhrnná námořní značka odlišná od obchodních lodí. |
 | Ponorky | Samostatná podkategorie námořnictva se stavem dostupnosti údajů, souhrnným počtem ve scénáři, pokud je doložený, a podílem již zahrnutých nákladů. | V přehledu loďstva ukaž samostatný řádek a vývoj v čase. Na mapě přidej symbol ke státnímu souhrnu loďstva. Nezobrazuj domnělou polohu plavidel. |
 | Letectvo a vojenská letadla | Personál, počet vojenských letadel v souhrnu za stát, rozpočtový podíl a regionální přítomnost letectva. | Vojenská značka s vlajkou nad regionem a odkazy na letiště scénáře. Změna výdajů a počtu osob se promítne do účtů státu. |
-| Strategické síly a mezikontinentální střely | Na úrovni státu eviduj veřejný status, jistotu podkladu, platnou politiku, pohotovost, abstraktní rezervu a výdaje zahrnuté v obraně. | V přehledu státu ukaž vazbu na smlouvy a diplomatické reakce. U potvrzeného incidentu rozliš způsob použití a výsledek obrany. Status nedává přímý bonus armádě. Mapa zachycuje celostátní stav a hlášené dopady v regionech. |
+| Strategické síly a mezikontinentální střely | Za stát eviduj veřejný status, jistotu podkladu, platnou politiku, pohotovost a výdaje zahrnuté v obraně. Hlavice eviduj v celých kusech podle regionů. | V přehledu státu ukaž zásoby, vazbu na smlouvy a diplomatické reakce. U potvrzeného incidentu rozliš způsob použití a výsledek obrany. Status nedává přímý bonus armádě. Mapa zachycuje celostátní stav, při přiblížení také zásoby a škody v regionech. |
 
 **Účetní pravidla.** Pozemní síly, námořnictvo, letectvo, případná samostatná strategická složka a ostatní společné služby se při vykazování personálu a výdajů vzájemně vylučují. Pěchota je část pozemních sil a ponorková složka je část námořnictva. Pokud jsou strategické výdaje již zahrnuté v jiné složce, uveď je jako „z toho“. Složky mohou být v různých státech uspořádané odlišně. Při importu zachovej mapování zdrojových kategorií a nezařazený zbytek. Odliš doloženou nulu, chybějící údaj a kategorii, kterou konkrétní stát nerozlišuje.
 
@@ -645,11 +645,12 @@ V záložce **Armáda** ukaž vedle celkového počtu osob oddělené přehledy 
 
 #### Jaderné zbraně jako politický faktor
 
-Od M4 zahrň **jaderné odstrašení, spojenecké záruky a politické následky krizí**. Cílem je, aby se státy během sporů rozhodovaly jinak podle vnímaného rizika, smluv a důvěry. Jaderné postavení samo nezvyšuje sílu armády, rychlost postupu ani pravděpodobnost získání území. Model zůstává u státní politiky, mezinárodních vztahů a souhrnných společenských dopadů.
+Od M4 zahrň **jaderné odstrašení, spojenecké záruky a politické následky krizí**. Cílem je, aby se státy během sporů rozhodovaly jinak podle vnímaného rizika, smluv a důvěry. Jaderné postavení samo nezvyšuje sílu armády, rychlost postupu ani pravděpodobnost získání území. Vlády rozhodují na úrovni státu. Zásoby a společenské dopady sleduj po regionech.
 
 | Údaj | Kde se eviduje | Jak se projeví |
 |---|---|---|
 | Veřejně známé jaderné postavení | Stát, datum platnosti, zdroj a míra jistoty | Rozlišuj veřejně deklarované postavení, politiku nejednoznačnosti, stav bez vlastního odstrašení a nedostatek podkladů. Nejistotu zobraz uživateli i při rozhodování ostatních států. |
+| Jaderné hlavice | Výchozí odhad za stát, průběžná evidence za region | Zvlášť eviduj dostupné, dočasně zajištěné a zničené kusy. Zbývající zásoba spolu s použitými, vyřazenými a ztracenými kusy musí dát výchozí počet. Veřejný postoj sám počet neurčuje. |
 | Smluvní postavení | Stát a časově platná dohoda | Eviduj účast na Smlouvě o nešíření jaderných zbraní (NPT), závazky k odzbrojení, mezinárodní ujednání a případné politické spory o jejich plnění. Smluvní kategorii odliš od veřejně uváděného stavu. Civilní jaderná energetika je samostatný ekonomický údaj. |
 | Bezpečnostní záruka | Směrovaná vazba poskytovatele a příjemce | Sleduj existenci výslovného závazku, důvěru v něj, dobu platnosti a konzultace. Členství v alianci samo neurčuje obsah záruky. Příjemce nezískává vlastní jaderné postavení. |
 | Vnímané riziko eskalace | Vztah dvou států a konkrétní krize | Ukaž stupně běžné, zvýšené, vážné a kritické napětí. Hodnocení obou stran může být odlišné. Samostatně ulož příčiny změny a důvěru v dostupné informace. |
@@ -663,17 +664,19 @@ Od M4 zahrň **jaderné odstrašení, spojenecké záruky a politické následky
 4. Krize může proměnit podporu vlády, zájem o investice, náklady zahraničního financování a ochotu uzavírat dlouhé obchodní smlouvy. Nejprve změň očekávání či rizikovou přirážku. Dopad na HDP a zaměstnanost se dopočítá podle oddílu 4.2. Rozliš dočasnou nervozitu od skutečných ztrát. Po uklidnění se nejistota postupně vrací k běžným hodnotám.
 5. Úroveň „kritické“ sama nespouští katastrofu. Pokud alternativní scénář obsahuje jadernou humanitární katastrofu, veď ji jako jeden mimořádný děj se společným ID. Eviduj souhrnný dopad na obyvatelstvo, dostupnost péče, vysídlení, hospodářství, zemědělství, životní prostředí a dlouhodobou obnovu. Rozsah a nejistotu dopadů čerpej z označených scénářových předpokladů. Pozdější zdravotní a ekonomické důsledky účtuj v příslušných obdobích. Hra neposkytuje ovládání zbraní ani možnost vyvolat tento děj za kredity.
 
-6. Ve World 2000 se způsobilá vláda při ztrátě kontroly nad územím rozhoduje samostatně. Vážnost posuzuje podle podílu výchozího obyvatelstva v okupovaných regionech při aktuální svrchovanosti a podle kontinuity státní správy. Rozhodnutí vyžaduje funkční správu, oprávnění vlády, použitelnou rezervu a nepřerušené kritické jednání. Každou takovou epizodu posuď jednou. Pokračující ohrožení po rozhodnutí zachovat zdrženlivost nezakládá každý den další pokus. Platné příměří a ukončení bojů jednání zastaví.
+6. Ve World 2000 se způsobilá vláda při ztrátě kontroly nad územím rozhoduje samostatně. Vážnost posuzuje podle podílu výchozího obyvatelstva v okupovaných regionech při aktuální svrchovanosti a podle kontinuity státní správy. Použití vyžaduje funkční správu, oprávnění vlády, dostupné hlavice, připravený nosič a nepřerušené kritické jednání. Každou takovou epizodu posuď jednou. Pokračující ohrožení po rozhodnutí zachovat zdrženlivost nezakládá každý den další pokus. Platné příměří a ukončení bojů jednání zastaví.
 
 7. Závazek nepoužít jaderné zbraně jako první snižuje ochotu k prvnímu použití úměrně důvěryhodnosti závazku. Porušení zůstává možné a zhorší důvěru ve stát i jeho záruky. Po změně režimu může vláda závazek potvrdit, přezkoumat nebo odvolat. Během přezkumu zůstává v platnosti. Odliš odvolání závazku, jeho porušení a změnu vlády. Archivní údaje zůstanou vázané na datum rozhodnutí.
 
-8. Odliš neověřenou zprávu, úplné zachycení, částečné zachycení a potvrzený zásah. Použitá rezerva se odečte i při zachycení. Jen potvrzený zásah může vyvolat fyzické následky a samostatné rozhodnutí protistrany o odpovědi. Uveď způsob použití, závažnost a souhrnný dosah. Následky zúčtuj v existujících bilancích. Zobrazení odděl od rozhodování vlád. Podrobnosti a hranice modelu uvádí [jaderná politika a munice](calibration/nuclear-policy.md).
+8. Odliš neověřenou zprávu, úplné zachycení, částečné zachycení a potvrzený zásah. Odečti všechny použité hlavice včetně zachycených. Jen potvrzený zásah může vyvolat fyzické následky a samostatné rozhodnutí protistrany o odpovědi. Uveď způsob použití, závažnost a souhrnný dosah. Následky zúčtuj v existujících bilancích. Zobrazení odděl od rozhodování vlád. Podrobnosti a hranice modelu uvádí [jaderná politika a munice](calibration/nuclear-policy.md).
 
-9. Rozlišuj střelivo pro ruční zbraně, tankovou, hlavňovou, raketovou a leteckou munici. Sklady a přeprava rezervují stejný národní zůstatek. Zničená zásoba se účtuje jednou vlastníkovi a odděleně od spotřeby. Výpadek domácí logistiky může dočasně vyřadit i část strategické rezervy a při rozvratu státní správy může způsobit její ztrátu. Toto účetní rozhodnutí samo nevyvolá jadernou explozi.
+9. Rozlišuj střelivo pro ruční zbraně, tankovou, hlavňovou, raketovou a leteckou munici. Sklady a přeprava rezervují stejný národní zůstatek. Zničená zásoba se účtuje jednou vlastníkovi a odděleně od spotřeby.
+
+10. Potvrzený zásah skladu může zničit část hlavic v daném regionu nebo vést k jejich dočasnému zajištění. Poškození skladu samo nevyvolá jadernou explozi. Při ztrátě kontroly nad územím zablokuj přístup ke zbývajícím hlavicím. Změna správy ani vznik nového státu zásoby neduplikuje a nezpřístupní je novému správci. Po návratu regionu vyžaduj před uvolněním hlavic bezpečnostní kontrolu.
 
 **Vývoj světa.** Změny veřejného postavení, přijetí záruky, ukončení závazku či dohoda o odzbrojení mají datum, aktéry a politickou příčinu. Rozpad státu sám nezkopíruje status na všechny nástupnické státy. Do vyjasnění právního nástupnictví pracuj s nejistotou a samostatnými diplomatickými jednáními. Výzkum civilní energetiky ani běžné zvýšení armádní připravenosti tento status nemění.
 
-**Zobrazení.** V panelu státu otevři kartu „Jaderná politika“ se třemi oddělenými pohledy na veřejné postavení, smlouvy a záruky. Mapa umožní zvýraznit státy zapojené do vybrané dohody, poskytovatele a příjemce záruk a současné diplomatické krize. Detail krize ukáže časovou osu, nabídky jednání, vývoj důvěry, dopad na rozpočet a změnu oproti předchozímu měsíci. Každá simulovaná změna musí být odlišitelná od historického výchozího údaje.
+**Zobrazení.** V panelu státu otevři kartu „Jaderná politika“ se třemi oddělenými pohledy na veřejné postavení, smlouvy a záruky. Mapa umožní zvýraznit státy zapojené do vybrané dohody, poskytovatele a příjemce záruk a současné diplomatické krize. Detail krize ukáže časovou osu, nabídky jednání, vývoj důvěry, dopad na rozpočet a změnu oproti předchozímu měsíci. Každá simulovaná změna musí být odlišitelná od historického výchozího údaje. V přehledu armády propoj stav hlavic se zásobami podle regionů na mapě. V herních přehledech uváděj hodnoty a data účinnosti. Citace a odkazy na podklady uchovávej v katalogu a dokumentaci.
 
 #### Jak terén ovlivní postup armád
 
@@ -1191,7 +1194,8 @@ Použij fiktivní státy A, B a C. A a B řeší týž spor. Ve druhém běhu ex
 3. Po úspěšném zprostředkování může klesat riziková přirážka a postupně se obnovovat investiční aktivita. Již vzniklé náklady jednání nevracej. Ověř, že kritické napětí samo nevyvolá humanitární katastrofu.
 4. V izolovaném scénáři dlouhodobé humanitární krize ověř jediné započtení vysídlení, výpadku služeb a výdajů na obnovu. Obnovení hry nesmí zdvojit původní událost. V katalogu zásahů se neobjeví možnost vyvolat jadernou katastrofu.
 5. U dvou zemí s veřejným závazkem ověř zachování, přezkum, potvrzení, odvolání a možnost porušení. Porovnej změnu režimu s běžnou výměnou kabinetu. Obnovení hry po odvolání nesmí závazek vrátit. Ověř také třetí stát, který v průběhu simulace závazek přijal.
-6. Při úplném zachycení musí zůstat regiony bez následků. Po částečném zachycení porovnej účinky s počtem nezachycených herních jednotek. Ověř účtování skladů a nákladu na cestě včetně útoku v zahraničí, staršího uložení a souběžných ztrát.
+6. Při úplném zachycení musí zůstat regiony bez následků. Po částečném zachycení porovnej účinky s počtem nezachycených hlavic. Ověř účtování skladů a nákladu na cestě včetně útoku v zahraničí, staršího uložení a souběžných ztrát.
+7. Při opakovaném zásahu téhož skladu v jednom dni ověř jediný odpis a nezměněný stav ostatních regionů. Sleduj přístup k zásobám při okupaci a po návratu území. Po načtení uložené hry musí souhlasit počet hlavic v každém regionu a celostátní součty.
 
 ### Lafferova křivka, další ekonomické vztahy, měny a cestovní ruch
 
@@ -1495,7 +1499,8 @@ V často prováděném kódu sleduj opakované procházení kolekcí, dočasné 
 | `FiscalPeriod`, `TaxResponse`, `BankingBalance` | Předpis a inkaso podle daní, kalibrovaná zbytková pružnost a zpoždění, financování a bankovní rozvaha státu. |
 | `Currency`, `CurrencyArea`, `MonetaryDecision` | Měna, časově platné členství v oblasti a jediný vlastník rozhodnutí o sazbě. Ukládej kurz, cíl, důvod, známá vstupní data a datum účinnosti. |
 | `TechnologyState`, `TourismFlow` | Výzkum a nasazení po odvětvích. Měsíční souhrn pobytů, výdajů a kapacit mezi územími. Žádné jednotlivé pobyty. |
-| `NuclearPolicy`, `SecurityAssurance` | Časově platný politický status s mírou jistoty a výslovné vztahy mezi státy. Nevznikají samostatné vojenské objekty. |
+| `NuclearPolicy`, `SecurityAssurance` | Časově platný politický status s mírou jistoty, výchozí odhad zásob a výslovné vztahy mezi státy. |
+| `WarheadInventory`, `WarheadStore` | Počty hlavic po regionech, stav kontroly, poslední škody a celostátní bilance. |
 | `CountryRelation`, `RegionFlow` | Řídké vazby s existujícími konci. Pár má společnou identitu a údaje v potřebných směrech. |
 | `MapHub`, `TradeFlowView` | Časově platná mapová značka a přehled skutečných obchodních toků podle způsobu dopravy. Geometrie a animace jsou oddělené od záznamů o uskutečněném obchodu. |
 | `ArmedForcesSummary`, `RegionalPresence` | Stav složek a rozpočtů za stát, přítomnost v regionech a nepřiřazený zbytek. Údaje v mapě se odvozují ze stejných záznamů jako detail státu. |
@@ -1596,7 +1601,7 @@ Výchozí stav platí k **1. 1. 2000 na začátku dne**. Později vydané rekons
 | Pokrytí měn | Každý stát má k datu právě jednu primární měnu a jednu účinnou měnovou autoritu, vlastní nebo sdílenou v unii. U historicky cizího platidla mimo unii zobraz označenou herní odchylku. Změny po startu neprováděj pouze na základě znalosti pozdější historie. |
 | Mezinárodní organizace | K 1. 1. 2000 má EU 15 členů, NATO 19. Ověř jednotlivé členy, složení orgánů a platná pravidla. Příští rozšíření vyžaduje výsledek jednání v simulaci. |
 | Hospodářství | Na začátku roku ověř zásoby, měny, jednotky, ceny, objem výroby, dovozní vazby, splatný dluh a jeho úročení. Rozpočtová hotovost a devizové rezervy se nepřekrývají. |
-| Jaderná politika | Načti pouze doložený veřejný stav, smlouvy a výslovné záruky platné 1. 1. 2000. Pozdější závěry přezkumných konferencí ani budoucí změny dohod nepředepisuj. |
+| Jaderná politika | Načti doložený veřejný stav, smlouvy a výslovné záruky platné 1. 1. 2000 a [výchozí počty hlavic](calibration/warhead-estimates.md). Pozdější závěry přezkumných konferencí ani budoucí změny dohod nepředepisuj. |
 | Přelom zemědělského roku | Inicializuj zásoby jídla a zaznamenej probíhající zemědělskou sezonu. Výsledek nové sklizně vstoupí do bilance v době vypořádání. |
 | Balkán | Svazová republika Jugoslávie zahrnuje Srbsko a Černou Horu. Kosovo má zvláštní správu UNMIK. Zobrazení musí rozlišit stát a správu. |
 | Súdán | Jediný stát, ve kterém lze sledovat odlišné regiony a vnitřní konflikt. Samostatný Jižní Súdán do počátečního seznamu nepatří. |

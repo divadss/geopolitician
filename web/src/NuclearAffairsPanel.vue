@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import type { NuclearAffairs, StrategicSituation } from './api'
 import type { StrategicLocation } from './strategic-map'
 import { formatMoney } from './money'
-import { localCountry, localPlace } from './observer/place-names'
+import { localCountry, localPlace, localRegion } from './observer/place-names'
 import { agreementStatus } from './observer/reports'
 import { t } from './observer/locale'
 import { delivery, outcome, scope, severity } from './strategic'
@@ -19,6 +19,12 @@ const mapped = computed(() => {
   return ids
 })
 const changes = computed(() => position.value.treaties.filter(item => item.changedOn))
+const regions = computed(() => {
+  const names = new Map<string, string>()
+  for (const { regionId, region } of props.affairs.doctrine?.inventory?.stores ?? [])
+    if (regionId && region) names.set(regionId, localRegion({ id: regionId, name: region }))
+  return names
+})
 const number = numberFormat({ maximumFractionDigits: 1 })
 const signed = numberFormat({ signDisplay: 'exceptZero', maximumFractionDigits: 2 })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
@@ -28,9 +34,8 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
   <section class="nuclear-affairs" :aria-label="t('Nuclear diplomacy')">
     <h3>{{ t('Nuclear diplomacy') }}</h3>
     <NuclearDoctrinePanel
-      v-if="affairs.doctrine" :doctrine="affairs.doctrine"
-      :can-locate="strategic?.countries.some(c => c.countryId === position.countryId)"
-      @locate="emit('locate', { kind: 'status', id: position.countryId })"
+      v-if="affairs.doctrine" :doctrine="affairs.doctrine" :country-id="position.countryId" :strategic="strategic"
+      @locate="emit('locate', $event)"
     />
     <div v-for="council in affairs.councils" :key="council.eventId" class="notice">
       <strong>{{ t(council.decided ? 'Review completed' : 'Emergency consultations') }} · {{ localCountry(council.partner) }}</strong>
@@ -72,6 +77,12 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
           <div>
             <b>{{ t(item.decision) }}</b>
             <small>{{ t(item.reason) }}<template v-if="item.partner"> · {{ localCountry(item.partner) }}</template></small>
+            <small v-if="item.destroyed || item.sealed">
+              <template v-if="item.regionId">{{ regions.get(item.regionId) ?? item.regionId }} · </template>
+              <template v-if="item.destroyed">{{ t('Destroyed') }} {{ number.format(item.destroyed) }}</template>
+              <template v-if="item.destroyed && item.sealed"> · </template>
+              <template v-if="item.sealed">{{ t('Secured') }} {{ number.format(item.sealed) }}</template>
+            </small>
           </div>
         </li>
       </ol>

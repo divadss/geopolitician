@@ -80,6 +80,7 @@ source('npt', 'United Nations Yearbook · Disarmament', 'https://digitallibrary.
 source('nptNz', 'New Zealand Treaties Online', 'https://www.treaties.mfat.govt.nz/search/details/t/671/805', '1970 NPT territorial application')
 source('security1995', 'United Nations · Statement on security assurances', 'https://digitallibrary.un.org/record/188020/files/NPT_CONF.1995_26-EN.pdf#page=2', '5 April 1995, paragraph 1')
 source('disarmament1998', 'United Nations · Conference on Disarmament', 'https://digitallibrary.un.org/record/260408/files/CD_PV.801-EN.pdf#page=5', 'Parliamentary declaration of 4 August 1998')
+source('warheads1999', 'Kristensen and Norris · Global nuclear weapons inventories, 1945–2013', 'https://www.tandfonline.com/doi/pdf/10.1177/0096340213501363#page=5', 'Figure 2, military stockpiles in 1999, used for 1 January 2000')
 source('p5Assurances', 'UN Security Council Resolution 984', 'https://main.un.org/securitycouncil/sites/default/files/en/sc/repertoire/93-95/Chapter%208/GENERAL%20ISSUES/93-95_8-30-P5%20SECURITY%20ASSURANCES.pdf', '1995')
 source('budapest', 'United Nations General Assembly · Budapest Memoranda', 'https://digitallibrary.un.org/record/169471/files/A_49_765_S_1994_1399-EN.pdf', 'A/49/765 and S/1994/1399, 1994')
 source('japanTreaty', 'Japan Ministry of Foreign Affairs · Treaty of Mutual Cooperation and Security', 'https://www.mofa.go.jp/region/n-america/us/q&a/ref/1.html', '1960')
@@ -198,6 +199,13 @@ const nuclearPolicies = Object.fromEntries([...countryIds].map(id => [id, {
 // Dated public undertakings. A missing record makes no assertion about first use.
 nuclearPolicies.CHN.noFirstUse = { on: '1995-04-05', source: 'security1995' }
 nuclearPolicies.IND.noFirstUse = { on: '1998-08-04', source: 'disarmament1998' }
+
+// Use only the last complete pre-opening year. National stockpiles include reserves
+// and exclude retired warheads. A count does not change a public declaration.
+const openingWarheads = { USA: 10685, RUS: 13188, GBR: 240, FRA: 450, CHN: 232, ISR: 70, IND: 8, PAK: 8 }
+for (const [id, count] of Object.entries(openingWarheads)) {
+  nuclearPolicies[id].warheads = { count, on: openingDate, source: 'warheads1999' }
+}
 
 const religionColumns = {
   Christianity: ['chrstgenpct'], Islam: ['islmgenpct'], Hinduism: ['hindgenpct'],

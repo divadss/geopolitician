@@ -33,6 +33,7 @@ import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 import NuclearDoctrinePanel from './NuclearDoctrinePanel.vue'
+import WarheadStocks from './WarheadStocks.vue'
 import AmmunitionPanel from './AmmunitionPanel.vue'
 import CivilConflictPanel from './CivilConflictPanel.vue'
 
@@ -68,7 +69,6 @@ const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: st
   reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
-const canLocateDoctrine = computed(() => props.strategic?.countries.some(c => c.countryId === profile.value?.countryId))
 const canLocateLoss = computed(() => props.strategic?.losses.some(loss => loss.countryId === profile.value?.countryId))
 const fieldInventory = computed(() => {
   const defense = profile.value?.defense
@@ -609,8 +609,8 @@ async function loadDay(date: string, continuous = false) {
       <template v-if="national && profile.nuclearAffairs?.doctrine">
         <h3>{{ t('Nuclear doctrine') }}</h3>
         <NuclearDoctrinePanel
-          :doctrine="profile.nuclearAffairs.doctrine" :can-locate="canLocateDoctrine"
-          @locate="emit('locateStrategic', { kind: 'status', id: profile.countryId })"
+          :doctrine="profile.nuclearAffairs.doctrine" :country-id="profile.countryId" :strategic="strategic"
+          @locate="emit('locateStrategic', $event)"
         />
         <button type="button" class="overview-link" @click="emit('diplomat',profile.countryId,countryName)">
           {{ t('Nuclear diplomacy') }} →
@@ -629,6 +629,11 @@ async function loadDay(date: string, continuous = false) {
         :profile="profile" :location="location" :territory-id="territoryId" :restore="restore?.stations" @inspect="inspectBattle"
       />
       <template v-if="!national">
+        <WarheadStocks
+          v-if="profile.nuclearAffairs?.doctrine?.inventory" :doctrine="profile.nuclearAffairs.doctrine"
+          :country-id="profile.countryId" :region-id="territoryId" :strategic="strategic"
+          @locate="emit('locateStrategic', $event)"
+        />
         <h3>Forces in this region</h3>
         <button
           v-for="entry in localArmies" :key="entry.countryId" type="button"
@@ -656,10 +661,10 @@ async function loadDay(date: string, continuous = false) {
         </dl>
       </section>
       <template v-if="reserves.length">
-        <h3>Nuclear reserves</h3>
+        <h3>{{ t('Nuclear warheads') }}</h3>
         <dl>
           <div v-for="item in reserves" :key="item.regionId">
-            <dt>{{ localPlace(item.region) }}</dt><dd>{{ item.available }} units available</dd>
+            <dt>{{ localPlace(item.region) }}</dt><dd>{{ t('Available') }} {{ numbers.format(item.available) }}</dd>
           </div>
         </dl>
       </template>

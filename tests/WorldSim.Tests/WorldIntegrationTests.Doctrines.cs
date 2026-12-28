@@ -220,7 +220,7 @@ public sealed partial class WorldIntegrationTests
             DisarmamentSupport = 75,
             Treaties = [new("accord-fixture", "Test accord", "In force")]
         };
-        var prior = position.Doctrine! with { InspectionMonths = 35, Reserve = 1 };
+        var prior = NuclearDiplomacy.Withdraw(position.Doctrine!, position.Doctrine!.Reserve - 1, world.Date) with { InspectionMonths = 35 };
         var cancelled = NuclearDiplomacy.ReviewDoctrine(prior, position, government, world.Date, true, .99);
         Assert.Equal(0, cancelled.Policy.InspectionMonths);
         Assert.Equal(1, cancelled.Policy.Reserve);
@@ -277,77 +277,87 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void NuclearCustodyNeedsConfirmedDomesticLossAndCannotDoubleCountAnotherRaid()
+    public void NuclearCustodyRequiresAConfirmedDepotHitInTheRightRegionAndCountsItOnce()
     {
-        var world = February.Value;
-        var day = world.Date;
-        var state = NuclearWar();
-        var model = new NuclearDiplomacy(Scenario with { EventSeed = 5 }, Scenario.Security!);
-        var governments = world.Countries.ToDictionary(c => c.Id);
+        var day = February.Value.Date;
+        var state = NuclearWar() with { Occupations = [] };
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var home = Scenario.Countries.Single(c => c.Id == "USA").Regions[0].Id;
+        var prior = state.NuclearAffairs!.Countries["USA"].Doctrine!;
+        var home = prior.Inventory!.Stores[0].RegionId;
         var abroad = Scenario.Countries.Single(c => c.Id == "CZE").Regions[0].Id;
-        StrategicIncidentRecord Raid(string key, string region, StrikeTarget target, int hits = 1)
+        var empty = Scenario.Countries.Single(c => c.Id == "USA").Regions
+            .First(r => !prior.Inventory.Stores.Any(s => s.RegionId == r.Id)).Id;
+        StrategicIncidentRecord Raid(string key, string region, StrikeTarget target, int hits = 1, bool falseReport = false)
         {
-            var contact = new AirContact("survival", "USA", target, region, null, day, 1, "fixture");
-            var strike = new MissionReport(contact, StrikePlatform.Fighter, abroad, 0, false, false, 1, hits)
-            { Supplies = default(FieldCargo).WithRounds(new(5, 6, 7, 8, 9)) };
+            var contact = new AirContact("survival", "USA", target, region, null, day, 1, "fixture", falseReport);
+            var strike = new MissionReport(contact, StrikePlatform.Fighter, abroad, 0, false, false, 1, hits);
             return new(new(key, day, "survival", "CZE", region, StrategicIncidentKind.Bombardment), key)
             { Mission = strike };
         }
         var excluded = state with
         {
-            StrategicHistory = [Raid("foreign", abroad, StrikeTarget.Depot), Raid("miss", home, StrikeTarget.Pier, 0),
-                Raid("shipment", home, StrikeTarget.Convoy)]
+            StrategicHistory = [Raid("foreign", abroad, StrikeTarget.Depot), Raid("miss", home, StrikeTarget.Depot, 0),
+                Raid("shipment", home, StrikeTarget.Convoy), Raid("empty", empty, StrikeTarget.Depot),
+                Raid("wrong", home, StrikeTarget.Depot, falseReport: true)]
         };
-        Assert.Same(excluded, model.ReviewCustody(excluded, governments, day, events));
-        Assert.Empty(events);
         var valid = state with
-        { StrategicHistory = [Raid("first", home, StrikeTarget.Depot), Raid("second", home, StrikeTarget.Pier)] };
-        var after = model.ReviewCustody(valid, governments, day, events);
-        var notice = Assert.Single(events);
-        Assert.Equal("nuclear_custody", notice.Type);
-        Assert.Equal("Reserve isolated", notice.Title);
-        Assert.Equal(1, after.NuclearAffairs!.Countries["USA"].Doctrine!.Sealed);
-        Assert.Empty(after.NuclearAffairs.Emergencies);
-        Assert.Same(after, model.ReviewCustody(after, governments, day, events));
-        Assert.Single(events);
-
-        var government = governments["USA"];
-        governments["USA"] = government with
+        { StrategicHistory = [Raid("first", home, StrikeTarget.Depot), Raid("second", home, StrikeTarget.Depot)] };
+        var outcomes = new HashSet<string>();
+        for (var seed = 0; seed < 100 && outcomes.Count < 3; seed++)
         {
-            Politics = government.Politics! with { Power = government.Politics.Power with { CrisisMonths = 5, Stability = 10 } },
-            GovernmentSupport = 10,
-            Society = government.Society! with { Administration = 15 },
-            Safety = government.Safety! with { SenseOfSafety = 20 }
-        };
-        events.Clear();
-        var damaged = model.ReviewCustody(valid, governments, day, events);
-        Assert.Equal("Reserve loss confirmed", Assert.Single(events).Title);
-        Assert.Equal(1, damaged.NuclearAffairs!.Countries["USA"].Doctrine!.Lost);
-        Assert.Empty(NuclearOutcome.On(damaged, day));
-        Assert.Empty(damaged.NuclearAffairs.Emergencies);
+            var model = new NuclearDiplomacy(Scenario with { EventSeed = seed }, Scenario.Security!);
+            events.Clear();
+            Assert.Same(excluded, model.ReviewCustody(excluded, day, events));
+            Assert.Empty(events);
+            var after = model.ReviewCustody(valid, day, events);
+            if (ReferenceEquals(valid, after)) { outcomes.Add("unaffected"); continue; }
+            var notice = Assert.Single(events);
+            Assert.Equal("nuclear_custody", notice.Type);
+            Assert.Equal(home, notice.RegionId);
+            Assert.Equal("first", notice.CauseId);
+            Assert.Equal("CZE", notice.PartnerCountryId);
+            outcomes.Add(notice.Title);
+            var current = after.NuclearAffairs!.Countries["USA"].Doctrine!;
+            var store = current.Inventory!.Stores[0];
+            Assert.True(current.Inventory.Balances(current));
+            Assert.Equal(prior.Inventory.Stores.Skip(1), current.Inventory.Stores.Skip(1));
+            Assert.Equal(prior.Reserve - current.Reserve, store.LastDestroyed);
+            Assert.Equal(current.Sealed, store.LastSealed);
+            Assert.True(store.LastSealed + store.LastDestroyed > 0);
+            Assert.Equal(day, store.LastHit);
+            Assert.Same(after, model.ReviewCustody(after, day, events));
+            Assert.Single(events);
+            Assert.Empty(NuclearOutcome.On(after, day));
+            Assert.Empty(after.NuclearAffairs.Emergencies);
+        }
+        Assert.Equal(["Warheads destroyed", "Warheads isolated", "unaffected"], outcomes.Order(StringComparer.Ordinal));
     }
 
     [Fact]
     public void NuclearCustodyLossHasNoDetonationAndCannotSpendOrRecoverAnAlreadyLostReserve()
     {
-        var prior = new NuclearDoctrine("Last resort", Scenario.Start, 2, .8);
+        var prior = new NuclearDoctrine("Last resort", Scenario.Start, 2, .8)
+        { Inventory = new(2, [new("north", 1), new("south", 1)]) };
         var day = February.Value.Date;
-        Assert.Same(prior, NuclearDiplomacy.Custody(prior, day, false, true, 0));
-        var held = NuclearDiplomacy.Custody(prior, day, true, false, .05);
+        var held = NuclearDiplomacy.DamageStore(prior, "north", day, .25, .2);
         Assert.Equal(1, held.Sealed);
         Assert.Equal(1, held.Available);
-        Assert.Same(held, NuclearDiplomacy.Custody(held, day.AddDays(89), true, true, 0));
-        var damaged = NuclearDiplomacy.Custody(held, day.AddDays(90), true, true, 0);
+        Assert.Same(held, NuclearDiplomacy.ReleaseChecked(held, day.AddDays(89)));
+        var damaged = NuclearDiplomacy.DamageStore(held, "south", day, .05, .2);
         Assert.Equal(1, damaged.Lost);
         Assert.Equal(0, damaged.Available);
-        Assert.Same(damaged, NuclearDiplomacy.Custody(damaged, day.AddDays(180), true, true, 0));
+        Assert.Same(damaged, NuclearDiplomacy.DamageStore(damaged, "south", day.AddDays(1), 0, 1));
+        Assert.Throws<InvalidOperationException>(() => NuclearDiplomacy.Withdraw(damaged, 1, day));
         var country = February.Value.Countries.Single(c => c.Id == "FRA") with { Assembly = null };
         var position = NuclearWar().NuclearAffairs!.Countries["FRA"];
         var cleared = NuclearDiplomacy.ReviewDoctrine(damaged, position, country, day.AddDays(180), false, .99);
         Assert.Equal(1, cleared.Policy.Available);
         Assert.Equal(prior.Reserve, cleared.Policy.Available + cleared.Policy.Lost);
         Assert.Null(cleared.Policy.BreachOn);
+        var destroyed = NuclearDiplomacy.DamageStore(damaged, "north", day.AddDays(1), 0, 1);
+        Assert.Equal(0, destroyed.Reserve);
+        Assert.Equal(0, destroyed.Sealed);
+        Assert.Equal(2, destroyed.Lost);
+        Assert.Same(destroyed, NuclearDiplomacy.ReleaseChecked(destroyed, day.AddDays(180)));
     }
 }

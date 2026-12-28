@@ -203,11 +203,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
         <div><dt>{{ t('Public status at opening') }}</dt><dd>{{ t(profile.nuclearPolicy.publicStatus) }}</dd></div>
         <div v-if="profile.nuclearPolicy.openingPledge">
           <dt>{{ t('No-first-use pledge at opening') }}</dt>
-          <dd>
-            <a :href="profile.nuclearPolicy.openingPledge.url" :title="t(profile.nuclearPolicy.openingPledge.name)" target="_blank" rel="noopener noreferrer">
-              {{ t('Source') }} · {{ t(profile.nuclearPolicy.openingPledge.on) }}
-            </a>
-          </dd>
+          <dd><time :datetime="profile.nuclearPolicy.openingPledge.on">{{ t(profile.nuclearPolicy.openingPledge.on) }}</time></dd>
         </div>
         <template v-if="profile.nuclearPolicy.doctrine">
           <div><dt>{{ t('Current doctrine') }}</dt><dd>{{ t(profile.nuclearPolicy.doctrine.posture) }} · {{ t(profile.nuclearPolicy.doctrine.since) }}</dd></div>

@@ -10,11 +10,14 @@ internal sealed partial class NuclearDiplomacy
     private NuclearDoctrine? OpeningDoctrine(string id, CountryState? country = null)
     {
         if (!scenario.GlobalCalibration || !_participants.Contains(id)) return null;
-        var pledge = scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.NoFirstUse;
+        var historical = scenario.History?.NuclearPolicies.GetValueOrDefault(id);
+        if (historical?.Warheads is not { Count: > 0 } estimate) return null;
+        var pledge = historical.NoFirstUse;
         var order = country?.Institutions;
-        return new(pledge == null ? "Last resort" : "No first use", pledge?.On ?? scenario.Start,
-            6, pledge == null ? .65 : .92, pledge?.On,
-            Regime: order == null ? null : GovernmentSignature(order), ReviewedOn: order == null ? null : scenario.Start);
+        return Distribute(id, new(pledge == null ? "Last resort" : "No first use", pledge?.On ?? scenario.Start,
+            estimate.Count, pledge == null ? .65 : .92, pledge?.On,
+            Regime: order == null ? null : GovernmentSignature(order), ReviewedOn: order == null ? null : scenario.Start),
+            estimate.Count, false);
     }
 
     private static DoctrineRegime GovernmentSignature(RegimeState regime) =>
@@ -27,18 +30,23 @@ internal sealed partial class NuclearDiplomacy
     internal NuclearAffairs Restore(NuclearAffairs? affairs, ImmutableArray<CountryState> countries)
     {
         if (affairs != null && (!scenario.GlobalCalibration || !_participants.Any(id =>
-            affairs.Countries.TryGetValue(id, out var item) && item.Doctrine == null))) return affairs;
+            affairs.Countries.TryGetValue(id, out var item) && item.Doctrine?.Inventory == null))) return affairs;
         var governments = countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         return affairs == null ? Open(governments) : EnsurePolicies(affairs, governments);
     }
 
     private NuclearAffairs EnsurePolicies(NuclearAffairs affairs, IReadOnlyDictionary<string, CountryState> governments)
     {
+        if (!scenario.GlobalCalibration) return affairs;
         var countries = affairs.Countries;
         foreach (var id in _participants)
-            if (countries.TryGetValue(id, out var item) && item.Doctrine == null &&
-                OpeningDoctrine(id, governments.GetValueOrDefault(id)) is { } policy)
-                countries = countries.SetItem(id, item with { Doctrine = policy });
+        {
+            if (!countries.TryGetValue(id, out var item) || item.Doctrine?.Inventory != null ||
+                scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.Warheads is not { } estimate) continue;
+            var policy = item.Doctrine == null ? OpeningDoctrine(id, governments.GetValueOrDefault(id)) :
+                Distribute(id, item.Doctrine, estimate.Count, true);
+            countries = countries.SetItem(id, item with { Doctrine = policy });
+        }
         return countries == affairs.Countries ? affairs : affairs with { Countries = countries };
     }
 
@@ -129,30 +137,27 @@ internal sealed partial class NuclearDiplomacy
 
         // A reciprocal agreement and a sustained domestic mandate are required.
         // An election does not sign it or remove a single reserve unit on its own.
-        var inspecting = !atWar && !caretaker && next.Reserve > 0 && next.Pledged && next.ReviewStarted == null &&
+        var inspecting = !atWar && !caretaker && next.Reserve > 0 && next.Inventory is { } stock &&
+            stock.Stores.Any(s => !s.Blocked && s.Available + s.Sealed > 0) && next.Pledged && next.ReviewStarted == null &&
             position.Posture == "Seek agreements" && position.DisarmamentSupport >= 65 &&
             position.Treaties.Any(t => t.Id.StartsWith("accord-", StringComparison.Ordinal) && t.Status == "In force");
         var months = inspecting ? prior.InspectionMonths + 1 : 0;
         if (months >= 36)
         {
-            var units = next.Reserve - 1;
-            next = next with
-            {
-                Reserve = units,
-                Sealed = Math.Max(0, next.Sealed - 1),
-                Retired = next.Retired + 1,
-                Posture = units == 0 ? "Disarmed" : next.Posture,
-                Since = units == 0 ? date : next.Since
-            };
+            var inventory = next.Inventory!;
+            var accessible = inventory.Stores.Sum(s => s.Blocked ? 0 : s.Available + s.Sealed);
+            var reduction = Math.Min(accessible, (int)Math.Ceiling(inventory.Opening * .05));
+            next = Withdraw(next, reduction, date, dismantle: true);
+            if (next.Reserve == 0) next = next with { Posture = "Disarmed", Since = date };
             months = 0;
-            decision = units == 0 ? "Verified disarmament" : "Verified reduction";
+            decision = next.Reserve == 0 ? "Verified disarmament" : "Verified reduction";
         }
         else if (months == 1 && decision == null) decision = "Inspections opened";
-        if (next.Sealed > 0 && !atWar && !disrupted && !caretaker && decision == null &&
-            next.SafetyReview is { } inspection && date.DayNumber - inspection.DayNumber >= 90)
+        if (next.Sealed > 0 && !atWar && !disrupted && !caretaker && decision == null)
         {
-            next = next with { Sealed = next.Sealed - 1, SafetyReview = date };
-            decision = "Reserve cleared";
+            var released = ReleaseChecked(next, date);
+            if (released.Sealed < next.Sealed) decision = "Reserve cleared";
+            next = released;
         }
         return (next with { InspectionMonths = months }, decision);
     }

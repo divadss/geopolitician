@@ -81,6 +81,8 @@ public sealed partial class WorldIntegrationTests
         var previous = StrategicSituation.Read(next, day)!;
         Assert.Empty(previous.Reports);
         Assert.Empty(previous.Areas);
+        Assert.DoesNotContain(previous.Countries, x => x.CountryId == report.Actor);
+        Assert.DoesNotContain(previous.Stores, x => x.CountryId == report.Actor);
         var later = StrategicSituation.Read(next, on.AddDays(30))!;
         Assert.Empty(later.Reports);
         Assert.Single(later.Areas);

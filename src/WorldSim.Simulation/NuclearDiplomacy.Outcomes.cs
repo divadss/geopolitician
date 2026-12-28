@@ -5,8 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class NuclearDiplomacy
 {
-    // One national, retrospective outcome. No selectable targets, flight paths,
-    // warhead inventories or site coordinates are part of the world model.
+    // The observer receives the national outcome after the decision.
     internal static string? Delivery(bool air, bool land, bool sea, double draw)
     {
         if (sea && (draw < .33 || !air && !land)) return "Submarine";
@@ -39,8 +38,7 @@ internal sealed partial class NuclearDiplomacy
     internal static int Interceptions(int units, bool protectedArea, double readiness, double draw)
     {
         if (!protectedArea || units <= 0) return 0;
-        // One draw from a binomial distribution over abstract game units.
-        // Even a multi-unit event can be stopped completely or pass unopposed.
+        // One draw over the small number of warheads actually committed.
         var chance = Math.Clamp(readiness / 100, 0, 1) * .45;
         if (chance == 0) return 0;
         var probability = Math.Pow(1 - chance, units);
@@ -162,9 +160,8 @@ internal sealed partial class NuclearDiplomacy
             DisarmamentSupport = Math.Min(100, before.DisarmamentSupport + 8 + burden * 17),
             Doctrine = doctrine == null ? null : doctrine with { Memory = Math.Min(1, doctrine.Memory + .3 + burden) }
         };
-        var perpetrator = Remember(position, policy with
+        var perpetrator = Remember(position, Withdraw(policy, committed, date) with
         {
-            Reserve = policy.Reserve - committed,
             Credibility = breach ? .05 : policy.Credibility * .65,
             ReviewStarted = breach ? date : policy.ReviewStarted,
             BreachOn = breach ? date : policy.BreachOn

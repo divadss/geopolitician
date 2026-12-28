@@ -105,7 +105,8 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
         };
         if (!domestic && affairs?.Countries.GetValueOrDefault(counterpart)?.Doctrine is { } policy)
         {
-            independent = policy.Available > 0 ? 50 : 0;
+            if (policy.Available == 0) independent = 0;
+            else if (independent == 0) independent = 50;
             if (independent == 0) status = policy.Posture == "Disarmed" ? "Disarmed" : "No available reserve";
             else status ??= policy.Posture;
         }

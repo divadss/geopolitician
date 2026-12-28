@@ -214,6 +214,16 @@ internal sealed partial class NuclearDiplomacy
             decisions[item.Index] = row with { Decided = true, Reason = ruling };
         }
 
+        // A government may also be the recipient in a simultaneous crisis.
+        // Settle all commitments before applying new damage to remaining stock.
+        if (affairs.Reports is { } settled)
+            for (var i = reports?.Length ?? 0; i < settled.Length; i++)
+            {
+                var report = settled[i];
+                if (report.Action is not { Reached: > 0, RegionId: { } region } action) continue;
+                var recipient = report.CountryA == action.Actor ? report.CountryB : report.CountryA;
+                affairs = RecordDamage(affairs, recipient, region, date, report.EventId, action.Actor, report.DisputeId, events, true);
+            }
         return state with { NuclearAffairs = affairs with { Councils = decisions.Count > 0 ? decisions.ToImmutable() : null } };
     }
 }
