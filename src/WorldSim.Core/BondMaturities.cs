@@ -48,7 +48,7 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
     }
 
     public static BondMaturities Close(BondMaturities? old, TreasuryReport current, double retained,
-        OfficialInstalments? opening = null)
+        OfficialInstalments? opening = null, double? officialCarry = null)
     {
         ImmutableArray<double> Advance(ImmutableArray<double> before, int term, double balance)
         {
@@ -69,7 +69,7 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
             Advance(old?.MediumTerm ?? default, 60, current.MediumBonds),
             Advance(old?.LongTerm ?? default, 180, current.LongBonds))
         {
-            Official = old is null ? opening : old.Official?.Roll(retained, current.MediumBonds, current.LongBonds)
+            Official = old is null ? opening : old.Official?.Roll(officialCarry ?? retained, current.MediumBonds, current.LongBonds)
         };
     }
 }

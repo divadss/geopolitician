@@ -152,6 +152,8 @@ public sealed record BudgetAccounts(
     // Non-cash write-down, excluded from receipts and principal payments.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DebtRelief { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double OfficialRelief { get; init; }
 
     // Cross-border payments are separate from domestic taxes and household transfers.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

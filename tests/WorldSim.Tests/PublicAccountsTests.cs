@@ -7,6 +7,84 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("GHA")]
+    [InlineData("MOZ")]
+    public void OfficialWorkoutUsesClosedYearsAndExcludesTheStabilizationLine(string id)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var book = country.PublicAccounts!;
+        var month = book.Months[^1];
+        var charges = new Appropriation(new PublicReceipts { Income = 10, Grants = 5 },
+            month.Charges.Chapters.SetItem((int)Interest, new(0, 0, 0, 3)));
+        var months = Enumerable.Range(0, 12).Select(i => month with
+        {
+            First = new(2002, i + 1, 1),
+            Last = new(2002, i + 1, 1),
+            Charges = charges,
+            NominalOutput = 100
+        }).ToImmutableArray();
+        var report = country.EconomyReport!;
+        var review = country.Progress!.Review!;
+        var year = review.Period with { Months = 12, Population = 3_000_000, Exports = 100, WarMonths = 0 };
+        var program = review with { Annual = year, PriorExports = 100, EarlierExports = 100 };
+        var entry = country with
+        {
+            PublicAccounts = book with { Months = months },
+            Assembly = null,
+            Debt = 900,
+            ForeignPrincipal = new("USD", 550, 50, 1, 0),
+            Maturities = country.Maturities! with { Official = new(0, 0, 600) },
+            EconomyReport = report with { Treasury = report.Treasury with { DebtRatio = .75, DistressMonths = 0 }, Crisis = null },
+            Progress = country.Progress with { Review = program },
+            Society = country.Society! with { Administration = 45 },
+            Budget = new(0, 0, 0, 0, 0, 0, 20)
+        };
+        var rate = FinancialCrises.Workout(entry, .75);
+        Assert.Equal(.30, rate, 8);
+        Assert.Same(entry, FinancialCrises.Relieve(entry, entry));
+        var accepted = FinancialCrises.Relieve(entry, entry, true);
+        Assert.Equal(150, accepted.Budget!.OfficialRelief, 8);
+        Assert.Equal(accepted.Budget.OfficialRelief, accepted.Budget.DebtRelief);
+        Assert.Equal(750, accepted.Debt, 8);
+        Assert.Equal(400, accepted.ForeignPrincipal!.Principal, 8);
+        Assert.Equal(50, accepted.ForeignPrincipal.FundPrincipal);
+        Assert.Equal(entry.Budget!.Cash, accepted.Budget.Cash);
+        Assert.Same(accepted, FinancialCrises.Relieve(entry, accepted, true));
+        var aided = months.Select(m => m with
+        {
+            Charges = charges with { Revenue = charges.Revenue with { Grants = 20 } }
+        }).ToImmutableArray();
+        Assert.Equal(0, FinancialCrises.Workout(entry with { PublicAccounts = book with { Months = aided } }, .75));
+        Assert.Equal(0, FinancialCrises.Workout(entry with { Maturities = null }, .75));
+        Assert.Equal(0, FinancialCrises.Workout(entry, .35));
+        foreach (var missing in new[]
+        {
+            program with { EarlierExports = null },
+            program with { EarlierExports = 1200 },
+            program with { Annual = year with { WarMonths = 3 } },
+            program with { Annual = year with { Population = 1_000 } }
+        })
+            Assert.Equal(0, FinancialCrises.Workout(entry with { Progress = entry.Progress with { Review = missing } }, .75));
+        var factor = EconomicFinance.OfficialCarry(accepted, entry.Maturities, 750d / 900, 900);
+        var original = entry.Maturities.Official.Roll(1, 1000, 1000)!.Total;
+        Assert.Equal(original - 150, entry.Maturities.Official.Roll(factor, 1000, 1000)!.Total, 8);
+        Assert.Equal(.9, EconomicFinance.OfficialCarry(entry, entry.Maturities, .9, 900), 9);
+        var recorded = FiscalEntries.Confirm(entry.PublicAccounts with { ToDate = null }, accepted);
+        Assert.Equal(150, recorded.Months[^1].OfficialRelief, 8);
+        Assert.Equal(150, recorded.ToDate!.OfficialRelief, 8);
+    }
+
+    [Fact]
+    public void FiscalWindowRequiresBothOpenTradeAndDomesticRevenue()
+    {
+        Assert.Equal(0, FinancialCrises.WorkoutRate(45, 50, 14, 100, 4));
+        Assert.Equal(0, FinancialCrises.WorkoutRate(40, 29, 15, 100, 4));
+        Assert.Equal(.04, FinancialCrises.WorkoutRate(50, 50, 18, 100, 4), 8);
+        Assert.Equal(.5, FinancialCrises.WorkoutRate(50, 50, 6, 100, 7), 8);
+        Assert.Equal(0, FinancialCrises.WorkoutRate(0, 0, 6, 100, 7));
+    }
+
     [Fact]
     public void DollarExposureOpensOnceAndDoesNotAddToOutstandingPrincipal()
     {

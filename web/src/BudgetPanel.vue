@@ -238,6 +238,7 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <div v-if="result.claimsTransferred"><dt v-if="result.claimsTransferred < 0">Tax claims inherited</dt><dt v-else>Tax claims transferred out</dt><dd>{{ money(Math.abs(result.claimsTransferred)) }}</dd></div>
         <div><dt>Debt at start</dt><dd>{{ money(result.openingDebt) }}</dd></div>
         <div v-if="result.relief"><dt>Debt relief</dt><dd>{{ money(result.relief) }}</dd></div>
+        <div v-if="result.officialRelief"><dt>Of which negotiated with official creditors</dt><dd>{{ money(result.officialRelief) }}</dd></div>
         <div v-if="result.revaluation"><dt>Debt revaluation</dt><dd>{{ money(result.revaluation) }}</dd></div>
         <div v-if="result.debtTransferred"><dt v-if="result.debtTransferred < 0">Debt inherited</dt><dt v-else>Debt transferred out</dt><dd>{{ money(Math.abs(result.debtTransferred)) }}</dd></div>
         <div><dt>Debt at close</dt><dd>{{ money(result.debt) }}</dd></div>

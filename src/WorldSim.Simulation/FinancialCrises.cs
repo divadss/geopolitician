@@ -4,7 +4,51 @@ namespace WorldSim.Simulation;
 
 internal static class FinancialCrises
 {
-    internal static CountryState Relieve(CountryState opening, CountryState settled)
+    // Three closed calendar years, no forecast of future exports or policy.
+    // The local budget is converted at the same quote as the opening stock.
+    internal static double Workout(CountryState country, double debtRatio)
+    {
+        if (country.Progress?.Review is not
+            {
+                Annual: { Months: 12, Population: > 0 } year,
+                PriorExports: { } prior, EarlierExports: { } earlier
+            } ||
+            country.PublicAccounts is not { Months.Length: 12 } book ||
+            country.Maturities?.Official is not { Total: > 0 } loans ||
+            country.ForeignPrincipal is not { ExchangeRate: > 0 } fx ||
+            year.WarMonths > 0 || country.Society?.Administration is not >= 20 || debtRatio < .4)
+            return 0;
+        double output = 0, revenue = 0, grants = 0, interest = 0;
+        foreach (var m in book.Months)
+        {
+            output += m.NominalOutput;
+            revenue += m.Charges.Revenue.Total - m.Charges.Revenue.Grants;
+            grants += m.Charges.Revenue.Grants;
+            interest += m.Charges.Amount(BudgetChapter.Interest);
+        }
+        var exports = (earlier + prior + year.Exports) / 3 * fx.ExchangeRate;
+        var income = output / fx.ExchangeRate * 1_000_000 / year.Population;
+        // Disbursed grants ease immediate payment pressure but do not
+        // demonstrate a permanent domestic revenue base.
+        if (income > 1000 || output <= 0 || revenue < .05 * output || interest < .15 * (revenue + grants)) return 0;
+        return WorkoutRate(loans.Total, exports, revenue, output, interest);
+    }
+
+    internal static double WorkoutRate(double official, double exports, double revenue, double output, double interest)
+    {
+        if (official <= 0 || output <= 0 || revenue <= 0) return 0;
+        // The historical export and fiscal windows are guides. Use the
+        // surviving official book as a conservative proxy for eligible debt.
+        var excess = Math.Max(0, official - 1.5 * exports);
+        if (exports >= .3 * output && revenue >= .15 * output)
+            excess = Math.Max(excess, official - 2.5 * revenue);
+        // An extreme interest burden may also trigger a negotiated standstill
+        // even in a trade surplus. Debt cancellation never creates revenue.
+        var pressure = Math.Clamp((interest / revenue - .4) / .6, 0, 1);
+        return Math.Min(.5, Math.Max(.5 * pressure, .4 * excess / official));
+    }
+
+    internal static CountryState Relieve(CountryState opening, CountryState settled, bool annualReview = false)
     {
         if (opening.EconomyReport is not { } prior || prior.Crisis?.ReliefCooldown > 0 ||
             opening.ForeignPrincipal is not { } old || settled.ForeignPrincipal is not { } fx ||
@@ -15,21 +59,24 @@ internal static class FinancialCrises
         var months = prior.Treasury.DistressMonths;
         var consent = Math.Clamp(.06 * months + .35 * (prior.Funding?.Stress ?? 0) +
             .25 * (settled.Society?.Administration ?? 50) / 100, 0, 1);
-        if (months < 6 || debtRatio < .8 || consent < .66) return settled;
+        var program = annualReview ? Workout(opening, debtRatio) : 0;
+        if (program == 0 && (months < 6 || debtRatio < .8 || consent < .66)) return settled;
 
         // Same redemption order as Revalue. Neither the new issuance nor stabilization loans are eligible.
         var protectedDebt = old.FundPrincipal * old.ExchangeRate;
         var paid = Math.Max(0, budget.PrincipalRepaid - protectedDebt);
         var retained = 1 - Math.Clamp(paid / Math.Max(1e-8, opening.Debt - protectedDebt), 0, 1);
         var eligible = Math.Min((old.Principal - old.FundPrincipal) * retained, fx.Principal - fx.FundPrincipal);
-        var fraction = Math.Clamp(.20 + .10 * (debtRatio - .8), .20, .50);
+        if (program > 0)
+            eligible = Math.Min(eligible, opening.Maturities!.Official!.Total * retained / old.ExchangeRate);
+        var fraction = program > 0 ? program : Math.Clamp(.20 + .10 * (debtRatio - .8), .20, .50);
         var reduction = Math.Min(eligible * fraction, settled.Debt / fx.ExchangeRate);
         if (reduction <= 0) return settled;
         var relief = reduction * fx.ExchangeRate;
         return settled with
         {
             ForeignPrincipal = fx with { Principal = fx.Principal - reduction },
-            Budget = budget with { DebtRelief = relief },
+            Budget = budget with { DebtRelief = relief, OfficialRelief = program > 0 ? relief : 0 },
             Debt = settled.Debt - relief
         };
     }

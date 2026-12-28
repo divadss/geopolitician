@@ -175,6 +175,7 @@ internal struct FiscalEntries
             Debt = c.Debt,
             Cash = b.Cash,
             Relief = b.DebtRelief,
+            OfficialRelief = b.OfficialRelief,
             Revaluation = c.ForeignPrincipal?.Revaluation ?? 0
         };
         return book with

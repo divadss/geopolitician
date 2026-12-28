@@ -1223,14 +1223,20 @@ public sealed partial class WorldEngine
         var conversions = Conversions(europe);
         var currencies = CloseCurrencies(state, date, inflation, conversions);
         if (_scenario.Id == "world-2000")
+        {
+            var review = month.Month == 1 && month.Year >= _scenario.Start.Year + 3;
+            var members = review ? OrganizationPolicy.Roster(_scenario, state, "IMF") : null;
+            members?.IntersectWith(OrganizationPolicy.Roster(_scenario, state, "IBRD"));
             for (var i = 0; i < countries.Length; i++)
             {
                 var quote = _countryCurrencies[i];
                 var draw = fiscal[i].Credit?.Draw(countries[i].Budget?.NewBorrowing ?? 0) ?? 0;
                 countries[i] = EconomicFinance.Revalue(state.Countries[i], countries[i],
                     state.Currencies[quote], currencies[quote], draw);
-                countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i]);
+                countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i],
+                    members?.Contains(countries[i].Id) == true);
             }
+        }
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = NuclearDiplomacy.DeliverRelief(funded, _scenario, state, date, events);

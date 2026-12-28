@@ -52,7 +52,9 @@ public sealed partial class WorldEngine
             var prior = before.Progress?.Review;
             var policy = NationalReviewModel.Plan(c, course, prior?.Strategy, world.Date);
             var year = NationalReviewModel.Year(c, prior, world.Date, wars.Any(w => w.Involves(c.Id)));
-            var annual = year.Months == 12 && world.Date.Month == 1 ? year : prior?.Annual;
+            var closing = year.Months == 12 && world.Date.Month == 1;
+            var annual = closing ? year : prior?.Annual;
+            var preceding = prior?.Annual?.Year == year.Year - 1;
             var allies = treaties.Where(t => t.Recipients.Contains(c.Id)).SelectMany(t => t.Providers).Distinct();
             var partners = NationalReviewModel.Partners(c, current, allies, support[c.Id].Select(x => (x.Id, x.Aid)), enemies);
             var sectors = investments[c.Id];
@@ -68,6 +70,8 @@ public sealed partial class WorldEngine
                 b?.NewBorrowing ?? 0, b?.PrincipalRepaid ?? 0, c.ForeignPrincipal?.Revaluation ?? 0, b?.DebtRelief ?? 0,
                 fx.ImportsUsd > 0 ? fx.ReservesUsd / fx.ImportsUsd : 0, fx.BufferMonths)
             {
+                PriorExports = closing ? preceding ? prior?.Annual?.Exports : null : prior?.PriorExports,
+                EarlierExports = closing ? preceding ? prior?.PriorExports : null : prior?.EarlierExports,
                 Affairs = StrategicReview.Close(c, course, partners, previous, world.Date, threats[c.Id],
                     [.. claims[c.Id]], commitments[c.Id], events),
                 Network = SectorNetwork.Close(prior?.Network, branches, fx.Other?.InputCoverage ?? c.Development.InputCoverage,

@@ -85,7 +85,7 @@ Odhad vychází z měsíčních závěrek za rok 2000 se semenem 2000 před úpr
 
 Při devizové kontrole mají přednost již nasmlouvané dovozy. Nechť R jsou použitelné měsíční příjmy a L likvidní rezervy po odečtení blokací a zástav. Pro celkový financovatelný objem X řešíme rovnici X = R + (L − 3X) / n. Při deficitu rezerv se krytí obnovuje po 12 měsíců, při přebytku se překlene čtvrtletí čerpáním po čtvrtinách. Po odečtení smluv nevzniká záporná objednávka. Při výpočtu cílové rezervy se část nad tříměsíčním provozním krytím snižuje v poměru vývozů k dovozům, pokud jejich roční výnos dovozy nekryje.
 
-V prvním období integrace může čtvrtina rozšíření dodavatelské sítě proběhnout na stávajících kapacitách. Zbytek vyžaduje současně přístup na trh a vybudovanou kapacitu. Objednávky a nabídka se mění stejným pravidlem. Jde o předpoklad pro modelování náběhu investic.
+V prvním období integrace může 60 % rozšíření dodavatelské sítě proběhnout na stávajících kapacitách. Zbytek vyžaduje současně přístup na trh a vybudovanou kapacitu. Objednávky a nabídka se mění stejným pravidlem. Jde o předpoklad pro modelování náběhu investic.
 
 ### Příjmy z licencí a pronájmů
 

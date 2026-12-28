@@ -446,7 +446,7 @@ export interface FiscalPeriod {
   revaluation: number; relief: number; nominalOutput: number; openingOverdue?: number[] | null; overdue?: number[] | null
   insuredPensions?: number; insuredHealth?: number
   resourceDividends?: number
-  fishingFees?: number; resortRent?: number; bilateralInterest?: number
+  fishingFees?: number; resortRent?: number; bilateralInterest?: number; officialRelief?: number
   support?: {
     donor?: string | null; operating: number; projects: number; materials: number
     contributions: number; bridgeMonths: number; suspendedMonths: number

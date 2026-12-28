@@ -266,9 +266,9 @@ public sealed partial class WorldEngine
             var farmInputs = 0d;
             var farmScale = 1d;
             var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
-            // A minority of existing suppliers can expand immediately.
+            // Existing suppliers can expand immediately.
             // New entrants require both access and commissioned capacity.
-            var installed = integration * (.25 + .75 * Math.Min(1, integration));
+            var installed = integration * (.60 + .40 * Math.Min(1, integration));
             var network = installed * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
                 .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
             // Once the first round of integration is over, recurring orders allow firms

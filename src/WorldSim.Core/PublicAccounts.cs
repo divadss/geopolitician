@@ -337,6 +337,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     public double ResortRent { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double BilateralInterest { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double OfficialRelief { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FundStatement? Fund { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -362,6 +364,7 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         AssetPurchases = AssetPurchases + next.AssetPurchases,
         Revaluation = Revaluation + next.Revaluation,
         Relief = Relief + next.Relief,
+        OfficialRelief = OfficialRelief + next.OfficialRelief,
         LocalServices = LocalServices + next.LocalServices,
         LocalInvestment = LocalInvestment + next.LocalInvestment,
         LocalGrantBalance = next.LocalGrantBalance,

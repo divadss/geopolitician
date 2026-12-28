@@ -103,6 +103,20 @@ internal static class EconomicFinance
             + (country.ForeignPrincipal?.Revaluation ?? 0)) / basis;
     }
 
+    // The total carrying factor already includes debt relief. Remove
+    // the pro rata share before charging a negotiated cancellation to
+    // the surviving official instalments only.
+    internal static double OfficialCarry(CountryState country, BondMaturities? calendar,
+        double retained, double debtAfterScheduled)
+    {
+        if (country.Budget is not { OfficialRelief: > 0 } budget || calendar?.Official is not { } loans ||
+            debtAfterScheduled <= 0) return retained;
+        var remaining = loans.Roll(1, double.MaxValue, double.MaxValue)?.Total ?? 0;
+        if (remaining <= 0) return 0;
+        var share = Math.Min(1, remaining / debtAfterScheduled);
+        return Math.Max(0, retained - (1 - share) * budget.OfficialRelief / remaining);
+    }
+
     // Do not put official instalment loans on the same renewal cycle
     // as short tradable paper. Amortization approximates annual turnover
     // between five and fifteen years. Arrears are still outstanding.
@@ -220,7 +234,8 @@ internal static class EconomicFinance
         // The outstanding official book is a floor on external holdings.
         // Foreign ownership and foreign denomination are separate attributes.
         var official = opening != null && previousDebt == 0 ? opening.Official * Math.Max(0, debt - newDebt) :
-            maturities?.Official?.Roll(retained, medium, Math.Max(0, debt - shortTerm - medium))?.Total ?? 0;
+            maturities?.Official?.Roll(OfficialCarry(country, maturities, retained, previousDebt - scheduled),
+                medium, Math.Max(0, debt - shortTerm - medium))?.Total ?? 0;
         held = Math.Max(Math.Max(held, foreign), Math.Min(debt, official + fund));
         var civilian = Math.Max(0, (b?.PublicConsumption ?? 0) - (b?.PublicMaintenance ?? 0) - defense);
         var schools = civilian * (.15 + education * .1);
