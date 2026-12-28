@@ -4,7 +4,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private static CountryState EnactCharter(CountryState country, PlayerState state, DateOnly on)
+    private static CountryState EnactCharter(CountryState country, PlayerState state, string form, DateOnly on)
     {
         var charter = state.Charter;
         var rules = state.SignedRules!;
@@ -16,7 +16,7 @@ public sealed partial class WorldEngine
             Competition = rights.Competition,
             CivilLiberties = rights.Liberties,
             ExecutiveChecks = rights.Checks,
-            CivilianControl = state.Form == "junta" ? 14 : Math.Clamp(25 + .8 * rights.Checks, 18, 94),
+            CivilianControl = form == "junta" ? 14 : Math.Clamp(25 + .8 * rights.Checks, 18, 94),
             DirectParticipation = charter.Ballots switch { "binding" => 80, "consultative" => 40, _ => 5 },
             Decentralization = charter.Autonomy switch { "central" => 16, "regional" => 76, _ => 44 },
             Secularity = charter.Religion == "established" ? 24 : 79,
@@ -45,7 +45,7 @@ public sealed partial class WorldEngine
             >= 25 => RegimeState.Restricted,
             _ => RegimeState.Closed
         };
-        var authority = state.Form switch
+        var authority = form switch
         {
             "junta" => RegimeState.Junta,
             "party" => "Single-party state",
@@ -55,7 +55,7 @@ public sealed partial class WorldEngine
             _ when rules.Crown != null => "Constitutional monarchy",
             _ => level
         };
-        var parliament = charter.Chambers > 0 && state.Form is not ("party" or "absolute" or "personal" or "junta" or "clerics" or "councilCrown");
+        var parliament = charter.Chambers > 0 && form is not ("party" or "absolute" or "personal" or "junta" or "clerics" or "councilCrown");
         var size = Math.Clamp((int)Math.Round(Math.Cbrt(country.Development!.Observation.Population)), 15, 500);
         var elections = !parliament ? null : new ElectionSettlement(charter.Years, charter.Years, charter.Terms,
             new("D’Hondt", size, 3, Upper: charter.Chambers == 2 ? Math.Clamp(size / 3, 5, 30) : 0));
@@ -91,7 +91,7 @@ public sealed partial class WorldEngine
         {
             Referenda = charter.Ballots == "binding",
             Council = rules.Executive is ExecutiveModel.Council or ExecutiveModel.Directory,
-            Rotation = state.Form == "rotating",
+            Rotation = form == "rotating",
             RoyalInitiative = rules.Executive == ExecutiveModel.Royal,
             Ballot = elections?.Ballot,
             Proposal = null,

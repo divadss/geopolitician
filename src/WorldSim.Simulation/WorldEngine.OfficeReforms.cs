@@ -78,7 +78,7 @@ public sealed partial class WorldEngine
         var changesForm = model.Id != leader.Form;
         var charter = player.Charter with
         {
-            Succession = model.Crown == "hereditary" ? "equal" : model.Crown,
+            Succession = !changesForm ? player.Charter.Succession : model.Crown == "hereditary" ? "equal" : model.Crown,
             Assent = changesForm ? "formal" : player.Charter.Assent,
             Chambers = model.Id is "personal" or "absolute" or "junta" ? 0 : Math.Max(1, player.Charter.Chambers),
             Terms = model.Executive == ExecutiveModel.Royal || model.Id is "personal" or "junta" ? 0 : player.Charter.Terms,
@@ -90,8 +90,13 @@ public sealed partial class WorldEngine
         var rules = FoundingMarket.Law(model, charter, date, leader.Age(date));
         if (government.Charter?.Crown != null && rules.Crown?.Rule == government.Charter.Crown.Rule)
             rules = rules with { Crown = government.Charter.Crown };
-        player = player with { Charter = charter, SignedRules = rules };
-        var changed = EnactCharter(country, player, date);
+        player = player with
+        {
+            OriginalCharter = player.OriginalCharter ?? player.Charter,
+            Charter = charter,
+            SignedRules = rules
+        };
+        var changed = EnactCharter(country, player, model.Id, date);
         var after = changed.Institutions!.Government!;
         if (!changesForm)
         {
@@ -139,7 +144,10 @@ public sealed partial class WorldEngine
             // A transfer from the throne to an elected premier ends a royal
             // career. The former sovereign cannot appoint himself to the cabinet.
             if (PlayerAuthority.Model(player).Executive == ExecutiveModel.Royal && model.Executive != ExecutiveModel.Royal)
-                return EndTenure(world, player, "opposition", "transition", null);
+            {
+                world = Minute(world, player with { PreviousEvent = notice.Id }, motion, "implemented", division.Reason, division);
+                return EndTenure(world, world.PlayerStates!.Find(player.Id)!, "opposition", "transition", null);
+            }
             var prior = office.Terms;
             var close = MeasureOffice(world, player.Id);
             if (!prior.IsEmpty) prior = prior.SetItem(prior.Length - 1, prior[^1] with { Departure = "reform", Closing = close });

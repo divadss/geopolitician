@@ -10,7 +10,8 @@ internal static class GovernmentView
         var title = world.Constitution?.Order?.Status(player.Id);
         var country = world.Countries.First(c => c.Id == player.Id);
         var current = player.InOffice || player.Office?.Leader.Status == "leave";
-        var form = current ? PlayerAuthority.Model(player) : null;
+        var form = current ? PlayerAuthority.Model(player) : FoundingCatalog.GoverningForm(country.Institutions);
+        var federation = world.Constitution?.Federations.FirstOrDefault(x => x.Members.Contains(player.Id));
         return new
         {
             world.Date,
@@ -24,6 +25,8 @@ internal static class GovernmentView
             player.Effective,
             player.Route,
             player.Charter,
+            player.OriginalCharter,
+            FederalMembers = federation?.Members,
             player.Partition,
             player.Monetary,
             Gateway = country.EconomyReport != null && country.Development?.Rural is { Gateway: { } port } rural

@@ -13,6 +13,7 @@ import FlagEditor from './FlagEditor.vue'
 import StateFlag from './StateFlag.vue'
 import PolicyEditor from './PolicyEditor.vue'
 import CharterEditor from './CharterEditor.vue'
+import CharterRecord from './CharterRecord.vue'
 
 const props = defineProps<{ world: string; initial: string; country: string; today: string; mine: Mine; paused: boolean }>()
 const emit = defineEmits<{ reserved: [claim: Claim]; refresh: []; dirty: [value: boolean] }>()
@@ -341,6 +342,10 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <span v-for="r in risks" :key="r.label">{{ r.label }}<b :class="{ 'state-negative': r.score > 1 }">{{ r.level }}</b></span>
           </div>
           <small>Difficulty is separate from the price.</small>
+          <details>
+            <summary>Founding charter</summary>
+            <CharterRecord :charter="signature.quote.draft.charter" :form="form" />
+          </details>
         </div>
         <div class="state-detail">
           <h3>Confirm founding</h3>

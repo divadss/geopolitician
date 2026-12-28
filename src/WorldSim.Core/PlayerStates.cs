@@ -21,6 +21,10 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
     string Route, string Form, StateCharter Charter, DateOnly Confirmed, DateOnly Effective, FoundingMandateTerms Terms)
 {
     public ConstitutionalRules? SignedRules { get; init; }
+
+    // Until the first amendment the founding and operative charters are identical.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StateCharter? OriginalCharter { get; init; }
     public string? FederalPartner { get; init; }
     public string Status { get; init; } = "Preparing";
     public string? Cancellation { get; init; }

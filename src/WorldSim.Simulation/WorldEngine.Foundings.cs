@@ -123,7 +123,7 @@ public sealed partial class WorldEngine
             child = TransferCash(child, -firstPayment);
             old = TransferCash(old, firstPayment);
         }
-        child = EnactCharter(child, state, date);
+        child = EnactCharter(child, state, state.Form, date);
         var security = result.Security!;
         var forces = security.Defense.FirstOrDefault(d => d.CountryId == child.Id);
         if (forces != null)

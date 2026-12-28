@@ -77,6 +77,7 @@ export type State = {
   date: string; id: string; parent: string; name: string; region: string; flag: Flag; effective: string; route: string
   gateway?: { port: string; transitAvailability: number } | null
   monetary?: { stage: string; code: string; reviewed: string; settlements: number; backingUsd: number; requiredUsd: number; partner: string | null }
+  originalCharter?: Charter | null; federalMembers?: string[] | null
   charter: Charter; partition: Partition; paid: number; late: number; foundingForm: string; form: string | null
   role: string | null; party: string; status: string; claimant: string | null; host: string | null; member: boolean; diplomacy: Relations
 }

@@ -6,6 +6,7 @@ import { term } from './actions'
 import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
 import type { State, Position } from './model'
 import StateFlag from './StateFlag.vue'
+import CharterRecord from './CharterRecord.vue'
 const props = defineProps<{ state: State; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
@@ -41,7 +42,7 @@ const finance = computed(() => [
       <div class="state-signature">
         <StateFlag :flag="state.flag" />
         <div><h3 v-text="state.name" />
-          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }} · {{ formName(state.form ?? state.foundingForm) }}</small>
+          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }}<template v-if="state.form"> · {{ formName(state.form) }}</template></small>
         </div>
       </div>
       <div class="state-actions">
@@ -58,6 +59,7 @@ const finance = computed(() => [
     <nav class="state-tabs state-sublinks" aria-label="State records">
       <button type="button" :aria-pressed="view === 'recognition'" @click="view = 'recognition'">Recognition</button>
       <button type="button" :aria-pressed="view === 'agreements'" @click="view = 'agreements'">Agreements</button>
+      <button type="button" :aria-pressed="view === 'charter'" @click="view = 'charter'">Constitution</button>
       <button type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
       <button v-if="!archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
     </nav>
@@ -143,8 +145,22 @@ const finance = computed(() => [
         </tbody>
       </table>
     </template>
+    <template v-else-if="view === 'charter'">
+      <h4>{{ 'Government' }} · {{ dated(state.date) }}</h4>
+      <dl class="state-facts">
+        <div><dt>Form of government</dt><dd>{{ state.form ? formName(state.form) : status }}</dd></div>
+        <div><dt>Governing party</dt><dd>{{ state.party || t('Independent') }}</dd></div>
+        <div v-if="state.federalMembers?.length"><dt>Federation</dt><dd>{{ state.federalMembers.map(place).join(' · ') }}</dd></div>
+      </dl>
+      <h4>{{ 'Founding charter' }} · {{ dated(state.effective) }}</h4>
+      <CharterRecord :charter="state.originalCharter ?? state.charter" :form="state.foundingForm" />
+      <details v-if="state.originalCharter && state.form">
+        <summary>Amended charter</summary>
+        <CharterRecord :charter="state.charter" :form="state.form" />
+      </details>
+    </template>
     <template v-else>
-      <h4>{{ dated(p.on) }} · {{ place(state.parent) }} → {{ state.name }}</h4>
+      <h4>{{ dated(p.on) }} · {{ place(state.parent) }} → <span v-text="state.name" /></h4>
       <p>Residents and local facilities follow the territory. Financial stocks follow the agreed population share unless settled separately.</p>
       <div class="state-columns">
         <div>

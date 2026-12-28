@@ -55,7 +55,17 @@ public static class FoundingCatalog
     {
         var rules = institutions.Government?.Charter ?? country.Charter ??
             throw new InvalidOperationException("Chybí ústavní uspořádání původní země.");
-        var level = RegimeState.Classification(country, institutions);
+        return Describe(rules, institutions, RegimeState.Classification(country, institutions));
+    }
+
+    // Public profiles outlive the founding mandate. A deposed founder does
+    // not determine the form of government in effect at a later checkpoint.
+    public static GovernmentForm? GoverningForm(InstitutionState? institutions) =>
+        institutions is { HasState: true, Government: { Charter: { } rules } current }
+            ? Describe(rules, institutions, current.Level) : null;
+
+    private static GovernmentForm Describe(ConstitutionalRules rules, InstitutionState institutions, string level)
+    {
         var crown = rules.Crown switch
         {
             null => "",
