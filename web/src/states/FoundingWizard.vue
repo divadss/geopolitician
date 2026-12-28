@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 import { ApiError } from '../api'
 import { creditUnit, t } from '../observer/locale'
 import { localPlace } from '../observer/place-names'
-import { amount, dated, days, decimal, difficulty, formName, place, powerName, powersOf, risk, role, routeName, routeText } from './catalog'
+import { amount, dated, days, decimal, difficulty, formName, place, powerName, powersOf, risk, role, routeName, routeText, tx } from './catalog'
 import { defaultPolicy, problem, stateApi, type Charter, type Claim, type Confirmation, type Draft, type Mine,
   type Options, type Order, type Region } from './model'
 import { explain } from './messages'
@@ -41,6 +41,7 @@ const pinned = ref('')
 const variant = computed(() => current.value?.forms.find(f => f.model.id === form.value))
 const compare = computed(() => current.value?.forms.find(f => f.model.id === pinned.value && f.model.id !== form.value))
 const path = computed(() => current.value?.routes.find(r => r.id === route.value))
+const noRoute = computed(() => current.value && !current.value.obstacle && current.value.routes.every(r => !!r.obstacle))
 const government = computed(() => variant.value?.model)
 const price = computed(() => (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0))
 const gap = computed(() => price.value - props.mine.credits)
@@ -337,7 +338,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <div><dt>Intervention risk</dt><dd>{{ risk(signature.quote.risk) }}</dd></div>
             <div v-if="signature.quote.compensation > 0"><dt>Compensation</dt><dd>{{ decimal(signature.quote.compensation) }} {{ 'million' }} {{ current.currency }}</dd></div>
           </dl>
-          <h4>Starting conditions</h4>
+          <h4>Starting difficulty</h4>
           <div class="state-meters">
             <span v-for="r in risks" :key="r.label">{{ r.label }}<b :class="{ 'state-negative': r.score > 1 }">{{ r.level }}</b></span>
           </div>
@@ -370,19 +371,23 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
       <template v-else-if="gap > 0">Additional credits needed · {{ amount(gap) }}</template>
       <template v-else>The world must be running to confirm independence.</template>
     </div>
+    <div v-else-if="step === 0 && noRoute" class="state-note" role="status">
+      No path to independence is open for this region yet. Review the conditions or choose another region.
+    </div>
     <footer class="state-foot">
-      <div v-if="current" class="state-total">
+      <div v-if="current && !current.obstacle" class="state-total">
         <b>{{ amount(price) }} {{ creditUnit(price) }}</b>
         <span>{{ place(current.region) }}</span>
-        <small v-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
+        <small v-if="noRoute">Base price</small>
+        <small v-else-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
         <small v-else>8–38 game days</small>
-        <small v-if="step < 4">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}</small>
+        <small v-if="step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}</small>
       </div>
       <div class="state-actions">
         <button v-if="step" type="button" :disabled="busy" @click="back(step - 1)">Back</button>
         <button type="submit" class="primary" :disabled="disabled" data-testid="state-advance">
-          {{ busy ? 'Checking…' : step === 4 ? (retry ? 'Retry reservation' : t('Reserve') + ' ' + amount(price) + ' ' + creditUnit(price)) :
-            step === 3 ? 'Review terms' : 'Continue' }}
+          {{ busy ? 'Checking…' : step === 4 ? (retry ? 'Retry reservation' : tx('Reserve', 'Rezervovat') + ' ' + amount(price) + ' ' + creditUnit(price)) :
+            step === 3 ? 'Review terms' : step === 0 && noRoute ? 'View conditions' : 'Continue' }}
         </button>
       </div>
     </footer>

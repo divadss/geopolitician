@@ -60,10 +60,25 @@ test('founding, exclusive territory, office and public recognition share a singl
     } finally { first.resolve() }
     const panel = page.locator('dialog.state-panel')
     const next = panel.getByTestId('state-advance')
+    // The region can be territorially eligible before any of the twelve
+    // political paths is open. Do not promise an effective date in this case.
+    await page.route(url => url.pathname === states + '/offer' && url.searchParams.get('region') === 'CZ-10', async route => {
+      const response = await route.fetch()
+      const json = await response.json()
+      for (const path of json.offer.routes) path.obstacle = 'Chybí podpora 55 % hlasujících nebo účast 50 %.'
+      await route.fulfill({ response, json })
+    }, { times: 1 })
     await panel.locator('.region-filters select').selectOption('CZE')
     await panel.locator('[data-region="CZ-10"]').click()
     await expect(panel.locator('.state-cutout .local .chosen')).toBeVisible()
     await expect(panel.locator('.state-total b')).toHaveText('1 000 kreditů')
+    await expect(panel.getByRole('status')).toContainText('Tento region zatím nesplňuje podmínky')
+    await expect(panel.locator('.state-total')).not.toContainText('herních dnů')
+    await expect(next).toHaveText('Zobrazit podmínky')
+    await next.click()
+    await expect(panel.locator('[data-route]:disabled')).toHaveCount(12)
+    await expect(next).toBeDisabled()
+    await panel.locator('.state-steps button').first().click()
     const filter = panel.locator('.region-filters input')
     await filter.fill('CZ-20')
     await expect(panel.locator('[data-region="CZ-10"]')).toHaveCount(0)
@@ -88,6 +103,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     await next.click()
     const terms = await (await offer).json()
     expect(terms.quote.credits).toBe(1000)
+    await expect(next).toHaveText('Rezervovat 1 000 kreditů')
     await expect(next).toBeDisabled()
     await page.route('**/states/reserve', route => route.fulfill({
       status: 409, json: { detail: 'Podmínky se změnily. Zkontrolujte nabídku znovu.' },
@@ -142,6 +158,8 @@ test('founding, exclusive territory, office and public recognition share a singl
     await panel.locator('[data-action=prioritize]').click()
     await expect(approval).toHaveCount(0)
     await panel.locator('[data-section=diplomacy]').click()
+    await expect(panel.getByRole('heading', { name: 'Vltavská země' })).toHaveCount(1)
+    await expect(panel.locator('.state-relations')).not.toContainText('Nahlásit název nebo vlajku')
     await panel.getByRole('button', { name: 'Mapa uznání' }).click()
     await expect(page.locator('.recognition-legend')).toContainText('Vltavská země')
     await expect(page.locator('.recognition-pin svg use')).toHaveAttribute('href', /^#/)

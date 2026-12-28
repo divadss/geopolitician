@@ -69,5 +69,5 @@ export function difficulty(o: Offer, path: Route, government: Government) {
       Number(['coup', 'uprising', 'unilateral', 'collapse'].includes(path.id)) + Number(o.capital)],
     ['Geography', Number(!['ocean', 'landing', 'inland'].includes(p.port)) + Number(!p.externalNeighbours) + Number(!p.airport)],
   ].map(([label, points]) => ({ label: t(String(label)), score: Number(points),
-    level: t(['Low', 'Moderate', 'High', 'Very high'][Math.min(3, Number(points))]!) }))
+    level: [tx('Low', 'Nízká'), tx('Moderate', 'Střední'), tx('High', 'Vysoká'), tx('Very high', 'Velmi vysoká')][Math.min(3, Number(points))]! }))
 }

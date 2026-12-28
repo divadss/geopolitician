@@ -167,7 +167,7 @@
 .state-more { width: 100% }
 .state-panel .state-note, .state-panel .state-error { margin: 10px 0; padding: 8px 11px; border-left: 3px solid var(--gold); background: var(--raised) }
 .state-panel .state-error { border-color: var(--bad); color: var(--bad) }
-.state-panel > :is(.state-note, .state-error), .state-main > .state-error { margin: 0; padding-inline: var(--state-pad) }
+.state-panel > :is(.state-note, .state-error), .state-main > :is(.state-note, .state-error) { margin: 0; padding-inline: var(--state-pad) }
 .state-error button { margin-left: 6px }
 .state-panel .state-empty { align-self: center; text-align: center; margin: auto; padding: 18px; color: var(--muted) }
 .state-emblem { display: grid; grid-template-columns: minmax(66px, 1fr) 2fr; align-items: start; gap: 12px; margin: 8px 0 10px }
@@ -179,6 +179,7 @@
 .flag-colours label { display: flex; flex-direction: column; align-items: center; gap: 2px }
 .state-panel .flag-colours input[type=color] { padding: 0; cursor: pointer; min-height: 29px; height: 29px }
 .flag-colours code { font-size: .88em }
+.state-origin { flex: 1 1 155px; min-width: 0 }
 .state-signature { gap: 14px; flex-wrap: wrap; margin-bottom: 14px }
 .state-signature .state-actions { margin-left: auto }
 .state-signature .state-flag, .state-office-banner .state-flag { width: 68px; flex: none }
@@ -195,8 +196,8 @@
 .state-desk-tabs b { margin-left: 5px; color: var(--gold) }
 .state-decision { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) }
 .state-decision .state-option { font-size: .91em }
-.state-meters { display: flex; flex-wrap: wrap; margin-block: 12px; gap: 1px; border: 1px solid var(--line); background: var(--line) }
-.state-meters > span { flex: 1 1 128px; min-width: 0; background: var(--raised); padding: 8px 11px; font-size: .87em; color: var(--muted) }
+.state-meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 12px; gap: 1px; border: 1px solid var(--line); background: var(--line) }
+.state-meters > span { min-width: 0; background: var(--raised); padding: 8px 11px; font-size: .87em; color: var(--muted) }
 .state-meters b { display: block; margin-top: 4px; color: var(--text); font-size: 1.17em }
 .state-file { border-top: 1px solid var(--line); padding-block: 11px }
 .state-file h4 { margin-top: 0 }
@@ -206,6 +207,7 @@
 .state-contacts td small { margin-top: 3px }
 
 @media (max-width: 880px) {
+  .state-meters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .state-office-content { flex-direction: column }
   .state-desk-tabs { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line) }
   :root .state-panel .state-desk-tabs button { white-space: nowrap; padding: 10px 12px }

@@ -7,7 +7,7 @@ import { amount, dated, decimal, formName, place, ratio, routeName } from './cat
 import type { State, Position } from './model'
 import StateFlag from './StateFlag.vue'
 import CharterRecord from './CharterRecord.vue'
-const props = defineProps<{ state: State; authorised?: boolean; archive?: boolean }>()
+const props = defineProps<{ state: State; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
@@ -41,15 +41,16 @@ const finance = computed(() => [
 <template>
   <div class="state-relations">
     <div class="state-row">
-      <div class="state-signature">
-        <StateFlag :flag="state.flag" />
-        <div><h3 v-text="state.name" />
+      <div :class="office ? 'state-origin' : 'state-signature'">
+        <StateFlag v-if="!office" :flag="state.flag" />
+        <div>
+          <h3 v-if="!office" v-text="state.name" />
           <small>{{ routeName(state.route) }} · {{ dated(state.effective) }}<template v-if="state.form"> · {{ formName(state.form) }}</template></small>
         </div>
       </div>
       <div class="state-actions">
-        <button type="button" @click="emit('locate', state.id)">Show on map</button>
-        <button type="button" @click="emit('map')">Recognition map</button>
+        <button v-if="!office" type="button" @click="emit('locate', state.id)">Show on map</button>
+        <button type="button" data-testid="recognition-map" @click="emit('map')">Recognition map</button>
       </div>
     </div>
     <div class="state-meters">
@@ -63,7 +64,7 @@ const finance = computed(() => [
       <button type="button" :aria-pressed="view === 'agreements'" @click="view = 'agreements'">Agreements</button>
       <button type="button" :aria-pressed="view === 'charter'" @click="view = 'charter'">Constitution</button>
       <button type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
-      <button v-if="!archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
+      <button v-if="!office && !archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
     </nav>
     <template v-if="view === 'recognition'">
       <div class="state-row">
@@ -151,7 +152,8 @@ const finance = computed(() => [
       <h4>{{ 'Government' }} · {{ dated(state.date) }}</h4>
       <dl class="state-facts">
         <div><dt>Form of government</dt><dd>{{ state.form ? formName(state.form) : status }}</dd></div>
-        <div><dt>Governing party</dt><dd>{{ state.party || t('Independent') }}</dd></div>
+        <div><dt>{{ office?.caretaker ? 'Caretaker government' : 'Governing party' }}</dt><dd>{{ state.party || t('Independent') }}</dd></div>
+        <div v-if="office?.party && office.party !== state.party"><dt>Your party affiliation</dt><dd>{{ office.party }}</dd></div>
         <div v-if="state.federalMembers?.length"><dt>Federation</dt><dd>{{ state.federalMembers.map(place).join(' · ') }}</dd></div>
       </dl>
       <h4>{{ 'Founding charter' }} · {{ dated(state.effective) }}</h4>

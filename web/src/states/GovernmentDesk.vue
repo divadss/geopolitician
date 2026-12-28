@@ -10,7 +10,7 @@ import StateRelations from './StateRelations.vue'
 import StateFlag from './StateFlag.vue'
 
 const props = defineProps<{ cabinet: Cabinet; busy: boolean }>()
-const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; map: []; report: [] }>()
+const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; map: [] }>()
 const pledgeRecord = (decision: string) => decision === 'amend' ? t('Target changed')
   : term(decision === 'adopt' ? 'adopted' : 'withdrawn')
 const tab = ref('desk')
@@ -264,8 +264,8 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </dl>
         </template>
         <StateRelations
-          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :authorised="active"
-          @locate="id => emit('locate', id)" @map="emit('map')" @report="emit('report')" @treaty="id => decide('treaty', id)"
+          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :authorised="active"
+          @locate="id => emit('locate', id)" @map="emit('map')" @treaty="id => decide('treaty', id)"
         />
         <template v-else-if="tab === 'intelligence'">
           <h3>Confidential briefing</h3>

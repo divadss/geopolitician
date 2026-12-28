@@ -178,7 +178,7 @@ function reservation(claim: Claim) {
     </div>
     <GovernmentDesk
       v-else-if="player" :cabinet="player" :busy="working" @submit="submit" @locate="locate"
-      @map="showMap" @report="report"
+      @map="showMap"
     />
     <div v-else-if="limited && known" class="state-scroll">
       <div class="state-signature">
