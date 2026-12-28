@@ -390,6 +390,14 @@ def extract(folder):
     # standard staffing shares used by the opening service and defence books.
     record('PRK', 2000, 'payPct', (38.2 + 7.4) * .60 + 14.3 * .42)
     record('PRK', 2000, 'social', 57.1 * .382)
+    # Last detailed receipts in Table 14.3. Enterprise profits and retained
+    # depreciation are ownership income. Turnover is collected by producers.
+    # Depreciation contributions proxy the capital replacement envelope.
+    for field, amount in dict(wageRate=0, budgetInsurance=100*90/20320,
+                              budgetOther=100*(6290+2250+180+3430)/20320, goodsPct=100*8080/20320,
+                              directPct=0, trade=0, property=0, excise=0,
+                              netCapital=57.1*2250/20320).items():
+        record('PRK', 1996, field, str(amount))
     for code, values in STATEMENTS.items():
         revenue, spending = values['revenue'], values['spending']
         minerals = values.get('minerals', 0)
@@ -933,8 +941,6 @@ def profile(row, public_research, pensions):
         grants = .75
     if row['base'] == 'aid':
         grants = .60
-    if row['base'] == 'plan':
-        non_tax, direct, contributions, prop, trade, indirect = .60, 12, 0, 0, .03, 25
     resource = clamp(value('energyPct', 0)/100, 0, 1-grants)
     mineral = clamp(value('orePct',0)/100,0,1-grants-resource)
     if row['taxStats'] != '-' and resource == 0:

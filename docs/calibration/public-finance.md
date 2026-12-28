@@ -40,7 +40,7 @@ Dvě z centrálních řad jsou z národních přehledů IMF. [Angola](https://ww
 | --- | --- |
 | PSX | [IMF, Fiscal Operations, str. 68](https://www.imf.org/-/media/websites/imf/imported/external/pubs/ft/med/2003/eng/wbg/_wbgpdf.pdf#page=68), správa 1999, příjmy 20,8, běžné výdaje 20,9 a kapitálové 5,3 % HDP. |
 | TLS | [IMF, srpen 2000, str. 18](https://www.imf.org/external/pubs/ft/etimor/timor.pdf#page=18), návrh přechodné správy z prosince 1999. Z 107 mil. USD je 30 mil. na běžné výdaje a 77 mil. na obnovu. Vyrovnání včetně dárců je odhad. |
-| PRK | [North Korean Economy, str. 42](https://www.nkeconwatch.com/nk-uploads/nkdr2002-3.pdf#page=42), plán 57,1 % HND. HDP slouží jako náhrada HND, vyrovnání a skladba státních odvodů jsou odhady. |
+| PRK | [North Korean Economy, str. 42](https://www.nkeconwatch.com/nk-uploads/nkdr2002-3.pdf#page=42), plán 57,1 % HND s HDP jako náhradou HND. Tabulka 13.4 uvádí příjmy i výdaje zaokrouhlené na 20,9 mld. KPW. [Tabulka 14.3](https://www.nkeconwatch.com/nk-uploads/nkdr2002-3.pdf#page=367) rozepisuje poslední podrobné příjmy roku 1996. Z celkových 20 320 mil. KPW připadá 8 080 na daň z obratu, 90 na pojištění, 6 290 na odvody ze zisku, 2 250 na odpisy, 180 na družstva a 3 430 na ostatní příjmy. Přenášíme jen podíly. Poslední čtyři položky tvoří nedaňové příjmy včetně příjmů vlastníka a podíl odpisů je i odhadem výdajů na obnovu kapitálu. |
 | STP | [Program vlády, tabulky IMF, str. 22](https://www.imf.org/external/np/prsp/2000/stp/01/stptable.pdf#page=22), program včetně grantů 46,5 a 68,1 % HDP. |
 | NIU | [Niue, str. 19](https://www.toksavepacificgender.net/wp-content/uploads/2021/03/Calvert_I_2005_Niue.pdf#page=19), příjmový údaj 9,146804 mil. NZD za 1999/2000 vůči odhadu domácího produktu 16,73 mil., orientační vyrovnaný rámec včetně pomoci. |
 | AFG | [Eurasianet, The Year in Review](https://eurasianet.org/afghanistan-the-year-in-review), řád příjmů tehdejší správy 100 mil. USD. Kontrola území byla roztříštěná. Výdaje jsou odhadnuty stejně. |
@@ -78,6 +78,10 @@ Při stejné dataci je pořadí po přímém rozpočtu a úplném účtu WDI ná
 Podniky s přímým nárokem státu na část vytvořené hodnoty nejdřív použijí dostupnou provozní marži. Zbytek nároku snižuje prostor na mzdy. Výchozí odhad marže je 18,5 % produktu, od dalšího měsíce rozhoduje místní přidaná hodnota po odečtení navrženého objemu mezd. Odvod se v následující uzávěrce vyloučí ze zisku k rozdělení. Identický výpočet používá kontrola kupní síly domácností před rezervací služeb.
 
 Historická úroveň ostatního dovozu už odráží celní podmínky. U přírůstku objednávek musí kupující pokrýt i clo v mezích stejného rozpočtu. Samotné clo se vyměří až na dodané zboží. Strojní investice, paliva a přímé dodávky mají samostatné mechanismy.
+
+Při stanovení počáteční sazby ostatního zboží odečítáme od cílového cla odhad 0,4 % hodnoty dovozu vybíraný u samostatně účtovaných dodávek. Efektivní základ činí 54,5 % dovozu, nejméně 3 % HDP pro omezení vlivu velmi malých jmenovatelů. Bez dovozu je sazba nulová, horní mez je 42 %. Po zahájení hry se výběr podle plánu nedorovnává.
+
+Odhad vychází z měsíčních závěrek za rok 2000 se semenem 2000 před úpravou sazeb. Do výběru patřily země s příjmem z cel alespoň 0,05 % HDP, dovozem přes 5 % HDP a sazbou pod stropem. Rozdělení podle parity součtu číselných kódů znaků identifikátoru dalo dvě skupiny po 88 a 86 zemích. Medián párových sklonů výnosu v poměru k výchozímu dovozu podle sazby při rozdílu sazeb přes tři procentní body vyšel 0,548 a 0,540. Mediány zbytků byly 0,00386 a 0,00411. V širším společném vzorku 175 zemí s clem alespoň 0,05 % HDP klesl medián absolutní relativní odchylky výběru od počátečního plánu z 18,38 % na 15,40 %. Srovnání zahrnuje i další mezitím provedené změny účetnictví. Měří shodu s rozpočtovým předpokladem, historickou shodu ověřujeme zvlášť.
 
 ### Příjmy z licencí a pronájmů
 

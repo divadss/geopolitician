@@ -255,6 +255,23 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ResidualDutyExcludesPrimaryChargesAndDoesNotExceedTheTariffLimit()
+    {
+        Assert.Equal(0, PublicRevenue.ImportLevy(2, 0, 1000));
+        Assert.Equal(0, PublicRevenue.ImportLevy(2, 500, 1000));
+        Assert.Equal(.1, PublicRevenue.ImportLevy(29.25, 500, 1000), 8);
+        Assert.Equal(.42, PublicRevenue.ImportLevy(50, 1, 1000), 8);
+        foreach (var id in new[] { "VUT", "BEN", "CZE" })
+        {
+            var country = February.Value.Countries.Single(c => c.Id == id);
+            var law = country.PublicAccounts!.Law;
+            var imports = Scenario.Countries.Single(c => c.Id == id).Fiscal!.Treasury!.Imports;
+            var levy = PublicRevenue.ImportLevy(law.Original.Revenue.Customs, imports * law.ReferenceOutput, law.ReferenceOutput);
+            Assert.Equal(levy, law.Taxes.ImportLevy, 8);
+        }
+    }
+
+    [Fact]
     public void AdditionalBuyersReserveCashForCustomsWithoutRepricingTheOpeningBasket()
     {
         Assert.Equal(75, WorldEngine.LandedOrders(75, 100, .25));

@@ -104,7 +104,7 @@ internal static class PublicRevenue
         var effective = Math.Clamp(receipts.Company / (surplus * (1 - deductions) * .81), 0, .50);
         var company = profile.Company ?? effective;
         var profit = company > 0 ? Math.Clamp(effective / company, 0, 1) : 0;
-        var duty = Math.Clamp(receipts.Customs / (output * Math.Max(.035, profile.Imports * .66)), 0, .42);
+        var duty = ImportLevy(receipts.Customs, output * profile.Imports, output);
         var property = Math.Clamp(receipts.Property / (capital * .81), 0, .002);
         var rights = (profile.Concession?.Share ?? 0) * receipts.Total;
         var fees = Math.Clamp((receipts.Fees - rights) / (.81 * output), 0, .045);
@@ -118,6 +118,16 @@ internal static class PublicRevenue
         return new(allowance, progression, contribution - medical, medical, standard, reduced,
             concession, exempt, excise, company, property, fees, deductions, .70, .7, 36, basePay, dividends, surcharge, production, duty, profit)
         { PersonalScale = scale, PublicMargin = margin };
+    }
+
+    // Primary and contractual deliveries have their own customs ledgers.
+    // Infer only the charge on the remaining merchandise. Both constants
+    // are opening cross-section estimates, not monthly revenue guarantees.
+    internal static double ImportLevy(double receipts, double imports, double output)
+    {
+        if (imports <= 0 || output <= 0) return 0;
+        var residual = Math.Max(0, receipts - .004 * imports);
+        return Math.Min(.42, residual / Math.Max(.03 * output, .545 * imports));
     }
 
     internal static double StateProduction(CountryState government) =>

@@ -49,6 +49,15 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(.46523, self.plans['SYR']['issues']['unsettled'], places=5)
         self.assertAlmostEqual(19.7778173 / 1259.6894565, self.plans['BEN']['issues']['interest'])
 
+    def test_planned_receipts_preserve_observed_turnover_and_do_not_create_payroll_tax(self):
+        plan = self.plans['PRK']
+        self.assertEqual(0, plan['wageRate'])
+        self.assertEqual(0, plan['income']['earnings'])
+        self.assertAlmostEqual(8080/20320, plan['income']['sales'], places=6)
+        self.assertAlmostEqual(90/20320, plan['income']['insurance'], places=6)
+        self.assertAlmostEqual(.571*2250/20320, plan['capital'], places=6)
+        self.assertAlmostEqual(1, sum(plan['income'].values()), places=6)
+
     def test_bilateral_loans_use_active_counterparts_and_net_of_retired_principal(self):
         portfolios = {k:p['issues']['creditors'] for k,p in self.plans.items() if 'creditors' in p.get('issues', {})}
         self.assertEqual(110, len(portfolios))
