@@ -57,6 +57,38 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void AmmunitionQueuesStayWithTheirOwnWarehouseAfterTheLastUnitLeaves()
+    {
+        var world = February.Value;
+        var day = world.Date;
+        var force = world.Security!.Defense.Single(f => f.CountryId == "CZE");
+        var areas = Scenario.Countries.Single(c => c.Id == force.CountryId).Regions
+            .Select(r => r.Id).Order(StringComparer.Ordinal).Take(3).ToArray();
+        var later = new FreightShipment(day.AddDays(1), default(FieldCargo).WithRounds(new(1, 0, 3, 0, 0)));
+        var today = new FreightShipment(day, default(FieldCargo).WithRounds(new(2, 1, 0, 4, 0)));
+        var old = new Dictionary<string, RegionalDeploymentSupply>();
+        foreach (var i in new[] { 1, 0 })
+            old[areas[i]] = new(areas[i], 0, 0, 0, null)
+            {
+                Warehouse = CampaignModel.Consume(default, default, default, default, default, default, 0,
+                    [i == 0 ? later : today])
+            };
+        var traffic = new MovementDay(Scenario, world.Security, world.Countries.ToDictionary(c => c.Id), day, null, null);
+        var result = CampaignFreight.Supply(force, new() { [areas[2]] = 0, [areas[1]] = 0 },
+            Array.Empty<ArmyFormation>().ToLookup(g => g.Mission!.RegionId), old, [], traffic, 0, _ => 1, out var spent);
+        Assert.Equal(0, spent);
+        Assert.Equal(3, result.Count);
+        Assert.Equal(later, Assert.Single(result[areas[0]].OnRoute));
+        Assert.Equal(default, result[areas[0]].Stock);
+        Assert.Empty(result[areas[1]].OnRoute);
+        Assert.Equal(today.Cargo, result[areas[1]].Stock);
+        Assert.Equal(today.Cargo, result[areas[1]].Incoming);
+        Assert.Empty(result[areas[2]].OnRoute);
+        Assert.Equal(default, result[areas[2]].Stock);
+        Assert.Equal(today, Assert.Single(old[areas[1]].Warehouse!.OnRoute));
+    }
+
+    [Fact]
     public void AmmunitionFieldLoadsRespectLocalEquipmentAndIgnoreForeignWings()
     {
         var target = new AmmunitionLoad(4, 2, 1, 1, 2);

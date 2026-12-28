@@ -199,7 +199,7 @@ internal static class DeploymentLogistics
         var available = FundedCapacity(force, policy, date, double.PositiveInfinity);
         double Efficiency(string region) => Math.Max(seaAndAir?.GetValueOrDefault(region, 1) ?? 1,
             established?.GetValueOrDefault(region, 1) ?? 1) * (1 + .35 * (prior.GetValueOrDefault(region)?.Depot ?? 0));
-        var regions = ImmutableArray.CreateBuilder<RegionalDeploymentSupply>();
+        var regions = ImmutableArray.CreateBuilder<RegionalDeploymentSupply>(demand.Count);
         double delivered = 0;
         Dictionary<string, RegionalWarehouse>? warehouses = null;
         Dictionary<string, double>? reachable = null;
@@ -268,7 +268,7 @@ internal static class DeploymentLogistics
         }
         return force with
         {
-            DeploymentSupply = new(regions.ToImmutable(), (old?.AccruedCost ?? 0) + delivered * unitCost, old?.LastMonthSpending ?? 0)
+            DeploymentSupply = new(regions.DrainToImmutable(), (old?.AccruedCost ?? 0) + delivered * unitCost, old?.LastMonthSpending ?? 0)
             { IssuedOn = warehouses != null && force.Sustainment != null ? date : null }
         };
     }

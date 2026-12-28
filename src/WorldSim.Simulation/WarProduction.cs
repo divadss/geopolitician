@@ -68,12 +68,12 @@ internal static class WarProduction
         if (wars.Length == 0 && state.WarRelations == null && !state.Defense.Any(f => f.Sustainment != null)) return state;
         var roles = wars.SelectMany(w => Participants(w).Select(id => (id, w))).ToLookup(p => p.id, p => p.w);
         Dictionary<string, long>? deaths = null;
-        var updated = state.Defense.ToBuilder();
+        ImmutableArray<DefenseState>.Builder? updated = null;
         foreach (var (i, force) in state.Defense.Index())
         {
             var id = force.CountryId;
-            var current = roles[id].MaxBy(WarEffort.Pressure);
-            if (current == null && force.Sustainment == null) continue;
+            var active = roles.Contains(id);
+            if (!active && force.Sustainment == null) continue;
             var book = force.Sustainment ?? Start(force, scenario.Security!, date) with
             {
                 RecordedDeaths = (deaths ??= RecordedDeaths(state)).GetValueOrDefault(id)
@@ -109,9 +109,12 @@ internal static class WarProduction
             if (supply is { Regions.Length: > 0 })
                 supply = AmmunitionLedger.Restore(supply, AmmunitionLedger.National(book,
                     CampaignCapacityModel.Requirements(scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id))));
-            updated[i] = force with { Sustainment = book, DeploymentSupply = supply, Command = current == null ? null : force.Command };
+            if (ReferenceEquals(book, force.Sustainment) && ReferenceEquals(supply, force.DeploymentSupply) &&
+                (active || force.Command == null)) continue;
+            updated ??= state.Defense.ToBuilder();
+            updated[i] = force with { Sustainment = book, DeploymentSupply = supply, Command = active ? force.Command : null };
         }
-        state = state with { Defense = updated.MoveToImmutable() };
+        if (updated != null) state = state with { Defense = updated.MoveToImmutable() };
         return WartimeDiplomacy.Advance(scenario, state, wars, date, events);
     }
 
@@ -232,11 +235,10 @@ internal static class WarProduction
             // limited engagement can consume stocks before the next council.
             var replacement = ReplacementPressure(f.ActivePersonnel ?? 0, engaged, sorties);
             var supply = AmmunitionLedger.Settle(f.DeploymentSupply, date, expenditure);
-            var supplied = ReferenceEquals(supply, f.DeploymentSupply) ? f : f with { DeploymentSupply = supply };
-            var book = Produce(supplied, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
-                losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links);
+            var book = Produce(f, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
+                losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links, supply);
             book = CampaignCapacityModel.Close(f, book, pressure, newDeaths, failed, committed, contact, dissent);
-            forces[i] = supplied with { Sustainment = book, AirDistricts = districts };
+            forces[i] = f with { DeploymentSupply = supply, Sustainment = book, AirDistricts = districts };
         }
         return state with { Defense = forces.MoveToImmutable() };
     }
@@ -245,7 +247,8 @@ internal static class WarProduction
         active > 0 ? Math.Clamp((engaged + 12 * sorties) / active, 0, .12) : 0;
 
     internal static WarReadiness Produce(DefenseState f, SecurityDefinition rules, DateOnly date, WarReadiness old,
-        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0, HeavyRounds? requested = null, EconomicLinks? economy = null)
+        WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0,
+        HeavyRounds? requested = null, EconomicLinks? economy = null, DeploymentSupply? settled = null)
     {
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(f.CountryId);
         var tech = EquipmentTechnology.Opening(f.CountryId, estimate?.TechBaseline ?? 40);
@@ -274,7 +277,7 @@ internal static class WarProduction
         var available = old.Stock.Add(made);
         // Regional issues are already included in today's battle demand.
         // Only the balance still at depots and in transit remains reserved.
-        var held = AmmunitionLedger.Reserved(f.DeploymentSupply);
+        var held = AmmunitionLedger.Reserved(settled ?? f.DeploymentSupply);
         var free = available with
         {
             SmallArms = Math.Max(0, available.SmallArms - held.SmallArms),
