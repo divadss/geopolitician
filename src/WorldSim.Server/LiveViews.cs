@@ -49,6 +49,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             View.MilitaryMarkers.Count * 900L + View.Journeys.Sum(j => 320L + j.Path.Count * 16L) +
             View.Countries.Sum(c => (c.EconomyReport?.Links?.Series.Count ?? 0) * 280L +
                 (c.PublicAccounts?.Archive.Length ?? 0) * 4400L + (c.PublicAccounts?.Months.Length ?? 0) * 1600L +
+                (c.Progress?.History?.Years.Length ?? 0) * 640L +
                 (c.Politics?.Parties.Length ?? 0) * 3600L) +
             (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
                 transport.Movements.Count * 600L + (transport.Maritime?.Shipments.Length ?? 0) * 500L : 0) +
@@ -604,7 +605,7 @@ internal static class RegionalIndicators
     }
 
     public static bool Supported(string metric) => metric is "livingCost" or "realIncome" or "industryGroup" or "density" or "migration" or "gdp" or "unemployment"
-        or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
+        or "learningGap" or "returnRisk" or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
         or "tourismNights" or "tourismOccupancy" or "tourismReceipts" or "tourismShare";
 
     public static double? Value(RegionView r, string metric) => metric switch
@@ -617,6 +618,8 @@ internal static class RegionalIndicators
         "gdp" => r.GdpPerCapita,
         "unemployment" => 1 - r.Employment,
         "damage" => r.DamageShare,
+        "learningGap" => r.LearningGap,
+        "returnRisk" => r.ReturnRisk,
         "industryTechnology" when r.TechnologyProgress is { Frontier.Industry: > 0 } t => t.InUse.Industry / t.Frontier.Industry,
         "servicesTechnology" when r.TechnologyProgress is { Frontier.Services: > 0 } t => t.InUse.Services / t.Frontier.Services,
         "educationCoverage" => r.Services?.EducationCoverage,

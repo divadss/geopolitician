@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ReviewPanel from './ReviewPanel.vue'
+import LongTermPanel from './LongTermPanel.vue'
 import { computed } from 'vue'
 import { numberFormat, dateFormat, percentLabel as pct } from './format'
 import type { Country, CountryProgress, Region } from './api'
@@ -15,7 +16,7 @@ const money = (x:number)=>formatMoney(x,'USD',1)
 const precisions: ReturnType<typeof numberFormat>[] = []
 const num = (x: number, digits = 1) => (precisions[digits] ??= numberFormat({ maximumFractionDigits: digits })).format(x)
 const date = dateFormat({dateStyle:'medium',timeZone:'UTC'})
-const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy'] }>()
+const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy']; locate: [metric: 'learningGap' | 'returnRisk'] }>()
 const weight = numberFormat({ maximumSignificantDigits: 5 })
 const tonnes = (x:number) => weight.format(x) + ' t'
 const ages = computed(() => {
@@ -53,6 +54,10 @@ const recovery = computed(()=>props.report.reconstruction)
         <div>Claims paid this month<strong>{{ domestic(insurance.paid) }}</strong></div>
       </template>
     </div>
+    <LongTermPanel
+      v-if="report.history" :key="region?.id ?? country.id" :history="report.history" :region="region"
+      @locate="emit('locate', $event)"
+    />
     <details v-if="change">
       <summary>What changed this month?</summary>
       <p>Real output change <b>{{ pct(change.output) }}</b></p>

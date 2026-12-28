@@ -112,6 +112,13 @@ public sealed record TaxSchedule(double Allowance, double Progression, double So
     public double? ResourceRate { get; init; }
 }
 
+// Workload indices relative to opening. Actual reallocations are part
+// of the voted envelope, never additional spending.
+public sealed record ServiceNeeds(double SchoolFactor, double CareFactor, double SchoolChange, double CareChange)
+{
+    public ServiceNeeds Portion(double share) => this with { SchoolChange = SchoolChange * share, CareChange = CareChange * share };
+}
+
 public sealed record BudgetAmendment(string Sponsor, BudgetChapter From, BudgetChapter To, double Amount, bool Adopted);
 public sealed record BudgetVote(DateOnly Date, string Procedure, int InFavor, int Required,
     int Seats, ImmutableArray<BudgetAmendment> Amendments, bool Passed, int? UpperVotes = null,
@@ -126,6 +133,8 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
 {
     // The annual amendment is cumulative. Only the latest approved
     // instalment can still be spent during an emergency window.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceNeeds? Needs { get; init; }
     public double LocalServiceShare { get; init; }
     public double MonthlyRelease { get; init; }
     public double MonthlyDiversion { get; init; }

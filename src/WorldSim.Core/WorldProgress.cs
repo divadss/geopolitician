@@ -17,6 +17,13 @@ public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy
     public DistrictMarket? Market { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DisasterCover? Insurance { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SchoolRecovery? Recovery { get; init; }
+    // Preserve the last settled population under its actual authority.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Treasury { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long Residents { get; init; }
 }
 
 public sealed record DistrictMarket(double InvestmentUsd, double CapitalUsd, long? Nonlocal);
@@ -89,6 +96,8 @@ public sealed record CountryProgress(DateOnly Published, ImmutableArray<Migratio
     public PlanningCouncil? Council { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CivilianReconstruction? Reconstruction { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DevelopmentHistory? History { get; init; }
 }
 
 public sealed record CivilianReconstruction(long Displaced, long Returned, int RecoveringRegions, double RestoredShare,

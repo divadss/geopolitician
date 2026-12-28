@@ -173,6 +173,8 @@ export interface TechnologyProgress {
 
 export interface Territory {
   industryGroup?: number
+  learningGap?: number
+  returnRisk?: number
   livingCost?: number
   realIncome?: number
   damageShare?: number
@@ -416,6 +418,7 @@ export interface BudgetVote {
   amendments: { sponsor: string; from: number; to: number; amount: number; adopted: boolean }[]
 }
 export interface FiscalMandate {
+  needs?: { schoolFactor: number; careFactor: number; schoolChange: number; careChange: number } | null
   start: string; decided: string; status: string; priority: string; original: Appropriation
   revised?: Appropriation | null; reason?: string | null; revisedOn?: string | null; provisionalMonths: number
   taxes: {
@@ -851,6 +854,7 @@ export interface Region extends Territory {
   localCurrency?: { code: string; unitsPerDollar: number; output: number; householdIncome: number; spending: number }
   district?: { market?: { investmentUsd: number; capitalUsd: number; nonlocal: number | null }
     insurance?: { protection: number; reserve: number; premium: number; paid: number } | null
+    recovery?: SchoolRecovery | null
     householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
     identity: number; divergence: number; skills: number; assistance: number }
   community?: {
@@ -1133,7 +1137,20 @@ export interface NationalReview {
     shortfall: number; life: number; support: number; growth?: number | null; skilledBalance: number
     crisisMonths: number; warMonths: number } | null
 }
+export interface DevelopmentPeriod {
+  through: string; months: number; openingPopulation: number; population: number
+  workingAge: number; seniors: number; births: number; deaths: number; netMigration: number
+  territoryChange: number; otherChange: number; turned15: number; turned65: number
+  realOutputUsd: number; residentMonths: number; lifeExpectancy: number; technologyShare: number
+  pupilGap: number; workerGap: number; displaced: number; returned: number
+  affectedRegions: number; repairSpendingUsd: number; boundaryChange: boolean
+}
+export interface SchoolRecovery {
+  pupilGap: number; workerGap: number; missed: number; caughtUp: number; insecurity: number; quietMonths: number
+}
+export interface DevelopmentHistory { current: DevelopmentPeriod; years: DevelopmentPeriod[] }
 export interface CountryProgress {
+  history?: DevelopmentHistory | null
   review?: NationalReview | null
   mobility?: { arrivals: Movement; departures: Movement } | null
   course?: NationalCourse | null

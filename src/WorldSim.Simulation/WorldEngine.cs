@@ -1247,7 +1247,7 @@ public sealed partial class WorldEngine
             if (ledger != null) settledRegions[j] = r with { Infrastructure = ledger };
         }
         published = published with { Regions = settledRegions.MoveToImmutable() };
-        published = CloseReconstruction(published, movedRegions, funded, state.Currencies);
+        published = CloseReconstruction(state, published, movedRegions, funded);
         if (_scenario.Id == "world-2000") published = CloseNationalPlans(state, published);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");

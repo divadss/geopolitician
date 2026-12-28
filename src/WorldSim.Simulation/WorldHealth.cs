@@ -59,6 +59,22 @@ public static class WorldHealth
             Nonnegative(r.NominalOutput, r.Id, nameof(r.NominalOutput));
             Range(r.Employment, 1, r.Id, nameof(r.Employment));
             Range(r.Satisfaction, 100, r.Id, nameof(r.Satisfaction));
+            if (r.District?.Recovery is { } gap)
+            {
+                if (gap.Cohorts.Length != LearningRecovery.Grades || gap.QuietMonths is < 0 or > 120)
+                    throw new InvalidDataException($"Invalid education ledger for {r.Id} at {world.Date}.");
+                Range(gap.Missed, 1, r.Id, "missed instruction");
+                Range(gap.CaughtUp, 1, r.Id, "make-up instruction");
+                Range(gap.Insecurity, 1, r.Id, "insecurity");
+                Range(gap.WorkerGap, 144, r.Id, "working-age learning gap");
+                double total = 0;
+                foreach (var months in gap.Cohorts)
+                {
+                    Range(months, 144, r.Id, "pupil cohort gap");
+                    total += months;
+                }
+                Balance(total, gap.PupilGap * LearningRecovery.Grades, r.Id, "pupil learning gap");
+            }
             if (!double.IsFinite(r.PriceIndex) || r.PriceIndex <= 0)
                 throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {r.Id} PriceIndex={r.PriceIndex:R}");
         }
@@ -87,6 +103,20 @@ public static class WorldHealth
                 Nonnegative(o.Population, c.Id, nameof(o.Population));
                 Nonnegative(o.Births, c.Id, nameof(o.Births));
                 Nonnegative(o.Deaths, c.Id, nameof(o.Deaths));
+            }
+            if (c.Progress?.History is { Current: var period } history)
+            {
+                if (period.Through >= world.Date || period.Months is < 1 or > 12 ||
+                    history.Years.Length > DevelopmentLedger.RetainedYears ||
+                    period.Population != period.OpeningPopulation + period.Births - period.Deaths +
+                        period.NetMigration + period.TerritoryChange + period.OtherChange)
+                    throw new InvalidDataException($"Invalid annual population account for {c.Id} at {world.Date}.");
+                Nonnegative(period.Turned15, c.Id, nameof(period.Turned15));
+                Nonnegative(period.Turned65, c.Id, nameof(period.Turned65));
+                Range(period.TechnologyShare, 1, c.Id, nameof(period.TechnologyShare));
+                Range(period.PupilGap, 144, c.Id, nameof(period.PupilGap));
+                Range(period.WorkerGap, 144, c.Id, nameof(period.WorkerGap));
+                Range(period.WorkingAge + period.Seniors, period.Population, c.Id, "population by age");
             }
             if (c.EconomyReport is not { } r) continue;
             if (r.External.FrozenUsd is { } frozen) Range(frozen, r.External.ReservesUsd, c.Id, nameof(r.External.FrozenUsd));

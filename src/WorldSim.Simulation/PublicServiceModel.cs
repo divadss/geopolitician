@@ -13,6 +13,8 @@ internal sealed class PublicServiceModel
     private readonly CapacitatedLink[] _referralRoutes;
     private readonly string[] _countryIds;
     private readonly double[] _referenceFunding;
+    private readonly double?[] _openingIntake;
+    internal double? OpeningIntake(int index) => _openingIntake[index];
     private readonly RegionDefinition[] _regions;
     private readonly int _restrictedRoute;
     private readonly bool _modeled;
@@ -29,6 +31,14 @@ internal sealed class PublicServiceModel
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
         _countryIds = [.. scenario.Countries.SelectMany(country => country.Regions.Select(_ => country.Id))];
         _referenceFunding = [.. scenario.Countries.SelectMany(c => c.Regions.Select(_ => ReferenceFunding(c)))];
+        _openingIntake = new double?[_regions.Length];
+        foreach (var (index, settings) in _profiles)
+        {
+            if (settings.Education is not { Demand: > 0 } school) continue;
+            var supply = Math.Min(Math.Min(school.FundedUnits, school.PhysicalUnits),
+                Math.Floor(school.StaffFte * school.UnitsPerFte));
+            _openingIntake[index] = Math.Clamp(supply / school.Demand, 0, 1);
+        }
         // Healthcare moves capacity from a provider to its patients' region of residence.
         _referralRoutes = [.. _definition.HealthcareLinks.Select(link =>
             new CapacitatedLink(regionIndex[link.ProviderRegionId], regionIndex[link.ResidenceRegionId], link.MonthlyCapacity))];

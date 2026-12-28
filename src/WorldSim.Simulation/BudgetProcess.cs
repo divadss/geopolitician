@@ -112,6 +112,7 @@ internal static partial class BudgetProcess
             if (chapter is <= Construction or Benefits) amount = amount.Scale(1 + expansion);
             rows[i] = amount;
         }
+        var needs = AdjustServices(c, prior.Needs, rows);
         // Reallocate within the envelope, taking care not to cut entitlements.
         var donor = priority == Administration ? BudgetChapter.Economy : Administration;
         Transfer(rows, donor, priority, Math.Min(rows[(int)donor].Total * .08, .003 * plan.Spending * scale));
@@ -145,6 +146,7 @@ internal static partial class BudgetProcess
             {
                 var reduction = Math.Min(.18, excess / Math.Max(.001, rows.Take((int)Construction + 1).Sum(m => m.Total)));
                 for (var i = 0; i <= (int)Construction; i++) rows[i] = rows[i].Scale(1 - reduction);
+                needs = needs?.Portion(1 - reduction);
             }
         }
         var original = new Appropriation(revenue, [.. rows]);
@@ -168,7 +170,7 @@ internal static partial class BudgetProcess
             DebtLimit: cap, ReferenceOutput: annual, WageShare: prior.WageShare,
             BenefitShare: original.Amount(Benefits) / annual, ServiceShare: Civil(original) / annual,
             CapitalShare: original.Amount(Construction) / annual, Rejections: failures)
-        { LocalServiceShare = prior.LocalServiceShare };
+        { LocalServiceShare = prior.LocalServiceShare, Needs = needs };
     }
 
     private static FiscalMandate EmergencyReview(CountryState c, PublicAccounts book, DateOnly date, string? emergency)

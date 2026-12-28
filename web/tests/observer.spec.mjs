@@ -1898,6 +1898,61 @@ test('research shows settled public bills and previous sector gains without pend
   await expect.poll(() => tech.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 
+test('long-term development compares settled years and opens recovery maps', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  const url = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, url, '2000-02-01')
+  const result = await (await request.get(url + '?layers=0&territory=CZE&metric=learningGap')).json()
+  const history = result.countries.find(c => c.id === 'CZE').progress.history
+  const p = history.current
+  expect(p.through < result.date).toBe(true)
+  expect(p.population).toBe(p.openingPopulation + p.births - p.deaths + p.netMigration + p.territoryChange + p.otherChange)
+  expect(Object.values(result.regionValues).some(v => v > 0)).toBe(true)
+  expect(Object.values(result.regionValues).some(v => v === 0)).toBe(true)
+  const opening = await (await request.get(url + '?layers=0&date=2000-01-01&metric=learningGap')).json()
+  expect(Object.values(opening.regionValues).every(v => v == null)).toBe(true)
+  const region = await (await request.get(url + '?layers=0&territory=CZ-10&metric=returnRisk')).json()
+  expect(region.regionValues['CZ-10']).toBeGreaterThanOrEqual(0)
+  expect(region.regionValues['CZ-10']).toBeLessThanOrEqual(100)
+  const district = region.countries.find(c => c.id === 'CZE').regions.find(r => r.id === 'CZ-10').district
+  expect(district).not.toHaveProperty('treasury')
+  expect(district.recovery ?? {}).not.toHaveProperty('cohorts')
+  await useBasemapOnly(page)
+  // Exercise an earlier completed year and a break in the measured territory
+  // without moving the shared timeline forward for other tests.
+  const previous = String(Number(p.through.slice(0, 4)) - 1)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const progress = snapshot.countries.find(c => c.id === 'CZE').progress
+    if (progress?.history) {
+      progress.history.years = [{ ...p, through: previous + '-12-31', months: 12, population: p.population - 1200 }]
+      progress.history.current.boundaryChange = true
+      progress.history.current.territoryChange = 1200
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('CZE')
+  await chooseAdditionalSection(page, 'Development')
+  const panel = page.locator('.long-term')
+  await panel.locator('summary').click()
+  await expect(panel.getByRole('table', { name: 'Development by year' })).toBeVisible()
+  await expect(panel.locator('.boundary')).toContainText('area covered')
+  await panel.getByRole('button', { name: 'Ages 65+', exact: true }).click()
+  await expect(panel.getByRole('img')).toHaveAccessibleName(/Ages 65/)
+  await panel.getByLabel('Development year').selectOption(previous)
+  await expect(panel.locator('.boundary')).toHaveCount(0)
+  await expect(panel.locator('.maps')).toHaveCount(0)
+  await panel.getByLabel('Development year').selectOption('')
+  await expectNoDataSources(panel)
+  const map = page.waitForResponse(r => r.ok() && new URL(r.url()).searchParams.get('metric') === 'learningGap')
+  await panel.getByRole('button', { name: 'Map missed schooling' }).click()
+  await map
+  await page.setViewportSize({ width: 350, height: 750 })
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
 test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {
   await page.goto('/')
   const neutral = await (await request.get('/maps/neutral.geojson')).json()

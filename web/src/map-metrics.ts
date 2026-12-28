@@ -4,7 +4,7 @@ import type { PoliticalAxis } from './political-axes'
 
 export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'form' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
-  | 'livingCost' | 'realIncome' | 'industryGroup'
+  | 'livingCost' | 'realIncome' | 'industryGroup' | 'learningGap' | 'returnRisk'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
 export type Basemap = 'political' | 'physical' | 'combined'
@@ -104,6 +104,14 @@ export const metrics: Record<Metric, AxisMetric> = {
     bounds: [500, 1000, 2000, 3000],
     value: item => item.safetySummary?.recordedPer100k ?? null,
   },
+  learningGap: {
+    label: 'Missed schooling per pupil (months)', legend: ['0', '< 0.25', '0.25–0.99', '1–2.99', '3+'],
+    bounds: [1e-6, .25, 1, 3], value: item => item.learningGap ?? null,
+  },
+  returnRisk: {
+    label: 'Insecurity after fighting (0–100)', legend: ['0', '< 10', '10–29', '30–59', '60+'],
+    bounds: [1e-6, 10, 30, 60], value: item => item.returnRisk ?? null,
+  },
   educationCoverage: {
     label: 'School intake coverage', legend: ['< 75%', '75–84%', '85–94%', '95–99%', '100%'],
     bounds: [0.75, 0.85, 0.95, 1], value: item => item.services?.educationCoverage ?? null,
@@ -135,13 +143,21 @@ export const metrics: Record<Metric, AxisMetric> = {
 }
 
 export const regionOnly = (metric: Metric) => metric === 'industryGroup' || metric === 'livingCost' || metric === 'realIncome'
+  || metric === 'learningGap' || metric === 'returnRisk'
 
 export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'form' || metric === 'crimeRate' || metric.startsWith('politics-')
 
 export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2','#cf628c']
 export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674', '#b99bca']
 
+const recoveryScale = ['#38535a', '#77734d', '#b08b45', '#d46944', '#e23e43']
+export function indicatorColors(key: Metric, contrast: boolean) {
+  if (contrast) return accessible
+  return key === 'learningGap' || key === 'returnRisk' ? recoveryScale : palette
+}
+
 export function metricAvailable(key: Metric, scenario?: Scenario) {
+  if (key === 'learningGap' || key === 'returnRisk') return scenario?.id === 'world-2000'
   if (key === 'migration') return !!scenario?.hasMigration
   if (key === 'crimeRate') return !!scenario?.hasPublicSafety
   if (key.startsWith('tourism')) return !!scenario?.hasTourism

@@ -265,6 +265,8 @@ public sealed partial class WorldEngine
                     {
                         Movement = StrategicReview.Organize(c, r, before, identity, gap, damage),
                         Insurance = insurance,
+                        Treasury = c.Id,
+                        Residents = population[j],
                         Market = new(investment, capital, nonlocal)
                     }
                 };
@@ -310,6 +312,7 @@ public sealed partial class WorldEngine
                     Mobilization = ids.Max(j => regions[j].District?.Movement?.Organization ?? 0),
                     Mobility = communities.Profiles[i],
                     Review = prior?.Review,
+                    History = prior?.History,
                     Course = prior?.Course,
                     Council = council,
                     Care = care,

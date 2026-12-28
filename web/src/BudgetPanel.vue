@@ -194,6 +194,10 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <div v-if="law.debtLimit != null"><dt>Borrowing ceiling</dt><dd>{{ money(law.debtLimit) }}</dd></div>
         <div><dt>Inflation weight in pension indexation</dt><dd>{{ percent(law.taxes.pensionIndex) }}</dd></div>
         <div><dt>Pension adjustment since opening</dt><dd>{{ percent(law.pensionFactor - 1) }}</dd></div>
+        <template v-if="law.needs && law.status === 'Enacted'">
+          <div><dt>Schools · shift for pupil needs</dt><dd>{{ money(law.needs.schoolChange) }}</dd></div>
+          <div><dt>Healthcare · shift for age structure</dt><dd>{{ money(law.needs.careChange) }}</dd></div>
+        </template>
         <div v-if="closed?.promiseGap"><dt>Unfulfilled commitments</dt><dd>{{ percent(closed.promiseGap) }}</dd></div>
       </dl>
       <div v-if="ledger.talks && !closed" class="talks">

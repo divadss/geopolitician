@@ -111,6 +111,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null)
 {
     // Only the explicit regional-metrics projection includes these fields.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LearningGap { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? ReturnRisk { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LivingCost { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? RealIncome { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IndustryGroup { get; init; }
@@ -1002,7 +1004,16 @@ internal static class WorldViews
                         district.Identity,
                         district.Divergence,
                         district.Skills,
-                        district.Assistance
+                        district.Assistance,
+                        Recovery = district.Recovery is { } recovery ? new
+                        {
+                            recovery.PupilGap,
+                            recovery.WorkerGap,
+                            recovery.Missed,
+                            recovery.CaughtUp,
+                            recovery.Insecurity,
+                            recovery.QuietMonths
+                        } : null
                     } : null,
                     Community: territoryId == region.Id && value.Community is { } local ? new
                     {
@@ -1029,6 +1040,8 @@ internal static class WorldViews
                         local.Delivery
                     } : null)
                 {
+                    LearningGap = regionalMetrics && value.District?.Treasury != null ? value.District.Recovery?.PupilGap ?? 0 : null,
+                    ReturnRisk = regionalMetrics && value.District?.Treasury != null ? (value.District.Recovery?.Insecurity ?? 0) * 100 : null,
                     LivingCost = livingCost,
                     RealIncome = livingCost == null || present <= 0 ? null : published!.HouseholdIncome * 12_000_000 /
                         (referenceExchangeRate * present * livingCost.Value),

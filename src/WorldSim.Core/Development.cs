@@ -19,6 +19,10 @@ public sealed record AgeStructure(long Children, long WorkingAge, long Seniors,
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<double>? YearCohorts { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Turned15 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Turned65 { get; init; }
 }
 
 public sealed record TechnologyMilestone(string Name, DateOnly Adopted);

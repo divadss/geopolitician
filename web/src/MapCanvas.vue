@@ -16,7 +16,7 @@ import { prefs, currency, compact, displayCountry } from './observer/preferences
 import type { MapRow, Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { formatValue } from './rankings'
-import { accessible, regionOnly } from './map-metrics'
+import { indicatorColors, regionOnly } from './map-metrics'
 import { supplyLayer } from './campaignReview'
 import { inject, computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
@@ -26,7 +26,7 @@ import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJS
 import type { FeatureCollection } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { AtlasCountry, AtlasRegion, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Constitution, RegionalOccupation, RouteEndpoint, Scenario } from './api'
-import { metrics, nationalMetric, palette } from './map-metrics'
+import { metrics, nationalMetric } from './map-metrics'
 import { tiled, vector, countryColors, detailLayers } from './vector-tiles'
 import { detailZoom } from './atlas-tile'
 import { flagAsset, mapAsset, territoryPoint, unitIconPath } from './map-assets'
@@ -299,7 +299,7 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
 
 function colorScale() {
   const bounds = props.theme?.bounds ?? metrics[props.metric].bounds
-  const ramp = props.theme?.colors ?? (prefs.contrast ? accessible : palette)
+  const ramp = props.theme?.colors ?? indicatorColors(props.metric, prefs.contrast)
   return (value: number | null) => {
     if (value === null || !Number.isFinite(value)) return missingColor
     let bin = 0

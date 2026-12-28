@@ -182,10 +182,15 @@ internal static class PopulationDynamics
                 }
             }
         }
+        // Capture the same fractional transitions used to move residents.
+        // Rounding only once in the view matters for small states.
+        double turned15 = 0, turned65 = 0;
         // Descending order prevents double ageing.
         for (var i = 16; i >= 0; i--)
         {
             var ageing = cohorts[i * 6 + 5] / (13 - calendar);
+            if (i == 2) turned15 = ageing;
+            if (i == 12) turned65 = ageing;
             cohorts[i * 6 + 5] -= ageing;
             if (i < 16) cohorts[(i + 1) * 6] += ageing;
             bands[i] -= ageing;
@@ -228,6 +233,8 @@ internal static class PopulationDynamics
         {
             Bands = [.. bands],
             YearCohorts = [.. cohorts],
+            Turned15 = turned15,
+            Turned65 = turned65,
             Children = young,
             Seniors = old,
             WorkingAge = month.Population - young - old,

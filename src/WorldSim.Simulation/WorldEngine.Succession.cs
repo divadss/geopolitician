@@ -82,6 +82,8 @@ public sealed partial class WorldEngine
                     WorkingAge = pop - children - seniors,
                     Bands = ages.Bands is { } bands ? [.. bands.Select(b => b * f)] : null,
                     YearCohorts = ages.YearCohorts is { } cohorts ? [.. cohorts.Select(b => b * f)] : null,
+                    Turned15 = ages.Turned15 * f,
+                    Turned65 = ages.Turned65 * f,
                     ChildRemainder = ages.ChildRemainder * f,
                     SeniorRemainder = ages.SeniorRemainder * f
                 },
@@ -113,6 +115,7 @@ public sealed partial class WorldEngine
             var adapted = law with
             {
                 ReferenceOutput = law.ReferenceOutput * fraction, DebtLimit = law.DebtLimit * fraction,
+                Needs = law.Needs?.Portion(fraction),
                 Original = law.Original.Scale(fraction), Revised = law.Revised?.Scale(fraction),
                 MonthlyRelease = law.MonthlyRelease * fraction, MonthlyDiversion = law.MonthlyDiversion * fraction
             };

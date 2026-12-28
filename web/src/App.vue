@@ -21,7 +21,7 @@ import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
 import { eventImage } from './event-icons'
-import { accessible, metricAvailable } from './map-metrics'
+import { indicatorColors, metricAvailable } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
 import { supplyLayer } from './campaignReview'
 import AccountPanel from './AccountPanel.vue'
@@ -39,7 +39,7 @@ import { adjacentTab, primary, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 import { deploymentSource, infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
-import { metrics, nationalMetric, palette, regionOnly } from './map-metrics'
+import { metrics, nationalMetric, regionOnly } from './map-metrics'
 import { flagAsset, mapAsset, territoryMarker, territoryPoint, unitIconPath } from './map-assets'
 import { formatMoney, currencyUnits } from './money'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
@@ -501,7 +501,7 @@ const coverage = computed(() => {
   return world.value?.countries.filter(c=>Number.isFinite(metrics[key].value(c))).length ?? 0
 })
 const mapPalette = computed(() => metric.value === 'thematic' && theme.value.colors
-  ? theme.value.colors : prefs.contrast ? accessible : palette)
+  ? theme.value.colors : indicatorColors(metric.value, prefs.contrast))
 function setLens(key:Lens) {
   powerCarrier.value = null
   lens.value=key
@@ -514,6 +514,11 @@ function chooseIndicator(key:Metric) {
   if (key !== 'none' && basemap.value === 'physical') chooseBasemap('combined')
   if (regionOnly(key)) level.value = 'region'
   metric.value = key
+}
+function locateRecovery(key: 'learningGap' | 'returnRisk') {
+  chooseOverlays('none')
+  chooseIndicator(key)
+  locateTerritory()
 }
 function modeAvailable(mode:Mode) {
   if (mode === 'atlas') return scenario.value?.map === 'earth'
@@ -2174,7 +2179,7 @@ onUnmounted(() => {
                 />
                 <DevelopmentPanel
                   v-else-if="tab === 'development' && country.progress" :report="country.progress"
-                  :country="country" :region="region" :countries="world?.countries ?? []" @select="tab = $event"
+                  :country="country" :region="region" :countries="world?.countries ?? []" @select="tab = $event" @locate="locateRecovery"
                 />
                 <p v-else-if="tab === 'development'" class="comparison-note">The first report is published after the monthly close.</p>
                 <TransportPanel v-else-if="tab === 'transport'" :key="selected" :region="region" :country="country" />

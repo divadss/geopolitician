@@ -167,7 +167,7 @@ internal sealed partial class TechnologyModel
             var accounts = region.Accounts!;
             var capital = accounts.ProductiveCapital;
             var financing = capital > 0 ? Math.Clamp(realInvestment[index] / capital * 30, 0, 1) : 0;
-            var skills = Math.Clamp(region.EducationCoverage, 0, 1);
+            var skills = Math.Clamp(region.EducationCoverage * (previous.District?.Recovery?.SkillFactor ?? 1), 0, 1);
             var access = Math.Clamp(region.EnergyCoverage, 0, 1);
             var bottleneck = Math.Min(financing, Math.Min(skills, access));
             var rate = bottleneck * _policy.MonthlyAdoptionLimit;

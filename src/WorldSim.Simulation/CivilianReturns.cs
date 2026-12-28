@@ -14,7 +14,10 @@ internal static class CivilianReturns
         var services = .3 * region.EnergyCoverage + .25 * region.HealthCoverage +
             .25 * food + .2 * region.Employment;
         var access = 1 - .5 * (InfrastructureLedger.Transport(region) + InfrastructureLedger.Services(region));
-        return Math.Clamp(services * access, 0, 1);
+        // Perceived safety lags the physical end of hostilities. Housing,
+        // entry permits and current combat remain independent hard limits.
+        var confidence = 1 - .55 * (region.District?.Recovery?.Insecurity ?? 0);
+        return Math.Clamp(services * access * confidence, 0, 1);
     }
 
     internal static (RefugeeGroup Group, int Requested) Plan(RefugeeGroup group, double readiness)
