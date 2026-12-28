@@ -4,6 +4,8 @@ Hru lze sledovat anonymně. Přihlášený hráč vidí svůj zůstatek v tlač�
 
 Administrátor může měnit rychlost, pozastavit nebo obnovit běh, posunout datum ručně a používat stávající ruční příkazy simulace. Účty a příděly se ukládají do samostatných tabulek ve stejné databázi SQLite jako svět. Přihlášení hráči mohou ve World 2000 [měnit statistiky za kredity](INTERVENTIONS.md).
 
+V nabídce **Účet → Můj stát** může přihlášený hráč [založit stát a ujmout se vlády](PLAYER-STATES.md). Během přípravy zůstává částka v rezervaci. Po vyhlášení nezávislosti je platba v historii útrat. Nárok na založení je společný pro celý účet.
+
 ## Přehled účtů a útrat
 
 Administrátor otevře **Účet → Správa účtů**. Podle jména, poskytovatele přihlášení nebo interního ID může vyhledat uživatele a zkontrolovat zůstatek, celkovou útratu, počet plateb a poslední přihlášení. Seznam se stránkuje po 50 účtech.

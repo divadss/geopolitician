@@ -12,6 +12,8 @@ Zkontroluj území. U regionálních ukazatelů můžeš přepnout z vybraného 
 - Hru může pozastavit nebo spustit jen administrátor. V pauze si přes **±** můžeš připravit změnu a zkontrolovat její dopad. Potvrdit ji můžeš až po spuštění hry. Archiv je pouze ke čtení.
 - **Historie země** uvádí veřejné dopady do revize vybraného snímku. Nákup na Nový rok po vzniku snímku proto uvidíš až v živém pohledu nebo v pozdějším archivu. **Moje útraty** obsahují vlastní účtenky přihlášeného hráče a zobrazují se jen v živém pohledu. Administrátor vidí útraty jednotlivých hráčů ve [správě účtů](ACCOUNTS.md#přehled-účtů-a-útrat). V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
 
+[Hráčské státy](PLAYER-STATES.md) jsou před přímými zásahy za kredity chráněné. Ochrana platí i pro zakladatele, později připojená území, obě strany diplomatického zásahu, společnou měnu a dotčené dopravní linky. Během přípravy se kontroluje i rezervované území a původní země.
+
 ## Výchozí ceny
 
 | Cíl | Výsledek |

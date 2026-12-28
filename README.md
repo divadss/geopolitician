@@ -20,6 +20,8 @@ The archive retains every annual checkpoint by default. Set `Archive__RetainedCh
 
 Signed-in players can spend accumulated daily credits on live country and regional statistics in World 2000. See the [Czech guide to prices, effects and administration](docs/INTERVENTIONS.md).
 
+Open **Account → My state** in World 2000 to compare regions, design a flag and choose a path to independence. The government you establish determines your office and its powers. See the [Czech guide to founding and governing a state](docs/PLAYER-STATES.md).
+
 ## Explore the atlas
 
 Press **Ctrl+K** or **⌘K** to find a place, indicator or report. The left toolbar contains map presets, the world dashboard, favorites, news, history and preferences. [Observer guide in Czech](docs/OBSERVER.md)
