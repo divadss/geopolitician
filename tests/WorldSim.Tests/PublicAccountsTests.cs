@@ -264,10 +264,13 @@ public sealed partial class WorldIntegrationTests
             received += monthly.FishingFees / rate;
             var smaller = contract.Portion(.3);
             Assert.Equal(contract.MonthlyUsd, smaller.MonthlyUsd + contract.Portion(.7).MonthlyUsd, 9);
-            var closed = c with { PublicAccounts = c.PublicAccounts with
+            var closed = c with
             {
-                Law = c.PublicAccounts.Law with { Taxes = c.PublicAccounts.Law.Taxes with { Concession = null } }
-            } };
+                PublicAccounts = c.PublicAccounts with
+                {
+                    Law = c.PublicAccounts.Law with { Taxes = c.PublicAccounts.Law.Taxes with { Concession = null } }
+                }
+            };
             var reduced = LicenceIncome.Settle(world with { Countries = world.Countries.SetItem(index[id], closed) }, index)!;
             Assert.Equal(0, reduced[index[id]].InwardUsd);
             Assert.True(reduced.Sum(x => x.OutwardUsd) < fees.Sum(x => x.OutwardUsd));
