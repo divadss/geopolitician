@@ -152,6 +152,32 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ReturnedConstituencyWithoutOpeningCensusRetainsOneVoteAndItsShareOfSeats()
+    {
+        var country = RegimeCountry("PRT");
+        var life = country.Politics!;
+        var definition = life.WithParties(Scenario.Countries.Single(c => c.Id == country.Id));
+        var district = definition.Regions.MaxBy(r => r.Population)!;
+        var after = definition with { Regions = definition.Regions.Remove(district) };
+        var original = Assert.Single(life.Regions, r => r.Id == district.Id);
+        var (seats, ballots) = PoliticalBallots.Count(after, country.Assembly!, life, country.NextElection, false, 0, out var tally);
+        var returned = Assert.Single(ballots, b => b.RegionId == district.Id);
+        Assert.NotNull(tally);
+        Assert.Equal(183550, tally.Registered);
+        Assert.Equal(life.Regions.Sum(r => r.Eligible), ballots.Sum(b => b.Eligible));
+        Assert.Equal(original.Eligible, returned.Eligible);
+        Assert.Equal(returned.Turnout, returned.Votes.Values.Sum());
+        Assert.True(returned.Seats!.Values.Sum() > 0);
+        Assert.Equal(226, ballots.Sum(b => b.Seats!.Values.Sum()));
+        Assert.Equal(230, seats.Values.Sum());
+
+        var smaller = life with { Regions = life.Regions.Replace(original, original with { Eligible = original.Eligible / 3 }) };
+        var (_, fewer) = PoliticalBallots.Count(after, country.Assembly!, smaller, country.NextElection, false);
+        var revised = Assert.Single(fewer, b => b.RegionId == district.Id);
+        Assert.True(revised.Seats!.Values.Sum() < returned.Seats.Values.Sum());
+    }
+
+    [Fact]
     public void NonresidentVoteObeysRestrictionsEnactedAfterTheLastSurvey()
     {
         var country = RegimeCountry("PRT");

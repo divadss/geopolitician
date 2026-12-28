@@ -62,8 +62,31 @@ internal static class NonresidentVoting
             // Where administrative regions match the constituencies, preserve
             // the registered voter distribution and let population change it.
             var population = definition.Regions.ToDictionary(r => r.Id, r => (double)r.Population, StringComparer.Ordinal);
-            var weights = ballots.ToDictionary(b => b.RegionId, b =>
-                plan.Electorate![b.RegionId] * (b.Eligible / Math.Max(1, population[b.RegionId])), StringComparer.Ordinal);
+            // A district can rejoin the voting roll after a territorial
+            // settlement even though the opening census is now held by the
+            // successor. Use the same electorate-to-population ratio as
+            // the remaining districts for that district's live electorate.
+            var roll = plan.Electorate!;
+            double? ratio = null;
+            double Weight(RegionalBallot ballot)
+            {
+                if (population.TryGetValue(ballot.RegionId, out var residents) &&
+                    roll.TryGetValue(ballot.RegionId, out var registered))
+                    return registered * (ballot.Eligible / Math.Max(1, residents));
+                if (ratio == null)
+                {
+                    double known = 0, voters = 0;
+                    foreach (var (region, count) in population)
+                        if (count > 0 && roll.TryGetValue(region, out var openingRoll))
+                        {
+                            known += count;
+                            voters += openingRoll;
+                        }
+                    ratio = known > 0 && voters > 0 ? voters / known : 1;
+                }
+                return ballot.Eligible * ratio.Value;
+            }
+            var weights = ballots.ToDictionary(b => b.RegionId, Weight, StringComparer.Ordinal);
             var sizes = PoliticalBallots.Divide(weights, plan.DomesticSeats, 0);
             for (var i = 0; i < ballots.Count; i++)
             {
