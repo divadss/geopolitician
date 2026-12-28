@@ -148,7 +148,7 @@ internal static partial class BudgetProcess
             ReferenceOutput: output, WageShare: wages, BenefitShare: assistance / output,
             ServiceShare: civil / output, CapitalShare: capital / output)
         {
-            LocalServiceShare = local, Insurance = scheme, Retirement = p.Retirement
+            LocalServiceShare = local, Insurance = scheme, Retirement = p.Retirement, Reserve = p.Reserve
         };
         return new(law, null, [], []);
     }
@@ -158,7 +158,7 @@ public sealed partial class WorldEngine
 {
     // Also called when resuming an old save, re-establishing money or
     // incorporating a new government. Never fabricate past monthly results.
-    private WorldState OpenAccounts(WorldState world)
+    private WorldState OpenAccounts(WorldState world, bool initial = false)
     {
         if (!_scenario.GlobalCalibration) return world;
         ImmutableArray<CountryState>.Builder? updated = null;
@@ -191,6 +191,14 @@ public sealed partial class WorldEngine
                 accounts = accounts with { Archive = history };
             }
             updated ??= world.Countries.ToBuilder();
+            if (initial && p.PortfolioUsd > 0)
+            {
+                accounts = accounts with { OpeningPortfolioUsd = p.PortfolioUsd };
+                if (p.IncludedInReserves && c.InheritedReservesUsd is { } stock)
+                    c = c with { InheritedReservesUsd = Math.Max(0, stock - p.PortfolioUsd) };
+            }
+            if (c.PublicAccounts is { } existing)
+                accounts = accounts with { Law = accounts.Law with { Reserve = existing.Law.Reserve } };
             updated[i] = c with { PublicAccounts = accounts };
         }
         return updated == null ? world : world with { Countries = updated.MoveToImmutable() };

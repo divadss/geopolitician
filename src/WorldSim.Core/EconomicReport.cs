@@ -115,6 +115,9 @@ public sealed record TaxReceipts(double Corporation, double Property, double Res
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Fees { get; init; }
+    // A component of StateDividends. It cannot be added to Total twice.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ResourceDividends { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Recovered { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -125,7 +128,10 @@ public sealed record TaxReceipts(double Corporation, double Property, double Res
 
     public TaxReceipts Scale(double factor) => new(Corporation * factor, Property * factor, Resources * factor,
         Customs * factor, StateDividends * factor, Uncollected * factor)
-    { Fees = Fees * factor, Recovered = Recovered * factor, Deductions = Deductions * factor, Production = Production * factor };
+    {
+        Fees = Fees * factor, Recovered = Recovered * factor, Deductions = Deductions * factor,
+        Production = Production * factor, ResourceDividends = ResourceDividends * factor
+    };
 }
 public sealed record TreasuryReport(TaxReceipts Receipts, double Excise, bool Progressive, double InformalShare,
     double Schools, double Healthcare, double Administration, double Subsidies, double Research,

@@ -290,7 +290,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 taxes = taxes with
                 {
                     Resources = taxes.Resources + (1 - payout) * (entitlement + remitted),
-                    StateDividends = taxes.StateDividends + payout * (entitlement + remitted)
+                    StateDividends = taxes.StateDividends + payout * (entitlement + remitted),
+                    ResourceDividends = taxes.ResourceDividends + payout * (entitlement + remitted)
                 };
             }
             // Older scenarios use a single residual payroll levy. A statutory

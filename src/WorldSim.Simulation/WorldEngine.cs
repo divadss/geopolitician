@@ -226,7 +226,7 @@ public sealed partial class WorldEngine
                 Security = MaritimeAccounts.Register(_scenario, world, world.Security,
                 MaritimeAccounts.Yards(_scenario, world), world.Date, opening: true)
             };
-        world = OpenAccounts(WithEuropeanOpening(world));
+        world = OpenAccounts(WithEuropeanOpening(world), initial: true);
         return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
@@ -957,8 +957,7 @@ public sealed partial class WorldEngine
                 incomeTax += accounts.IncomeTax * fiscalRate;
                 companyReceipts += (accounts.BusinessTaxes?.Total ?? 0) * fiscalRate;
                 if (accounts.BusinessTaxes is { } receipt)
-                    resourceReceipts += (receipt.Resources + (ExporterProfile.For(previous.Id) is { PublicTake: > .1 }
-                        ? Math.Min(receipt.StateDividends, receipt.Resources * .35 / .65) : 0)) * fiscalRate;
+                    resourceReceipts += (receipt.Resources + receipt.ResourceDividends) * fiscalRate;
                 payrollContributions += accounts.PayrollContributions * fiscalRate;
                 salesTax += accounts.Production.ProductTaxes * fiscalRate;
                 publicServices += accounts.Production.PublicServices * fiscalRate;
@@ -1027,9 +1026,21 @@ public sealed partial class WorldEngine
             var assistance = support[index] * currency.UnitsPerDollar;
             var grants = Math.Max(0, assistance) + Math.Max(0, settlement) + euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
             var dues = Math.Max(0, -assistance) + Math.Max(0, -settlement) + euDues + payment.Contribution * currency.UnitsPerDollar;
-            var saving = levy.HasValue ? ResourceFinance.Saving(previous.Id, month, resourceReceipts, cleanRevenue) : 0;
+            var compactFund = _scenario.Id == "world-2000" && IslandEconomy.Compact(previous.Id);
+            var law = previous.PublicAccounts?.Law;
+            var reserve = law?.Reserve;
+            var initialPortfolio = previous.Budget?.ForeignFundUsd ?? previous.PublicAccounts?.OpeningPortfolioUsd ?? 0;
+            var fundYield = _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0;
+            var spending = publicConsumption + transfers + dues + publicInvestment + interest;
+            var arrears = policy.Credit?.OpeningArrears ?? 0;
+            var saving = compactFund || reserve == null ? 0 : Math.Min(
+                ResourceFinance.Saving(law, month, resourceReceipts, cleanRevenue),
+                Math.Max(0, cleanRevenue - spending - arrears));
             if (previous.EconomyReport?.Petroleum is { } upstream)
-                saving *= 1 - .55 * upstream.Control - .4 * upstream.Stress;
+                saving *= Math.Max(0, 1 - .55 * upstream.Control - .4 * upstream.Stress);
+            var portfolio = compactFund ? default : ResourceFinance.Liquidate(initialPortfolio, reserve?.MonthlyDraw ?? .02,
+                spending + arrears - cleanRevenue - grants - availableCash, currency.UnitsPerDollar, fundYield);
+            availableCash += portfolio.Sale;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
                     availableCash, publicInvestment, creditTerms, earmarkedCredit, saving)
@@ -1051,23 +1062,17 @@ public sealed partial class WorldEngine
                 NewBorrowing = budget.NewBorrowing + (policy.Credit is null ? earmarkedCredit : 0),
                 BankEquityPurchase = equityPurchase,
                 PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase,
-                Pensions = pensionPerResident > 0
+                Pensions = pensionPerResident > 0 || hasState && usesMoney && definition.Fiscal?.Treasury?.BeneficiaryShare == 0
                     ? new(pensionPayments, (long)Math.Round(pensionPopulation * pension.BeneficiariesPerResident * eligible)) : null,
                 PublicMaintenance = publicMaintenance,
                 PayrollContributions = payrollContributions
             };
-            if (saving > 0 || previous.Budget?.StabilizationFund > 0)
-                budget = budget with
-                {
-                    StabilizationFund = ResourceFinance.Balance(previous.Budget?.StabilizationFund ?? 0,
-                        saving, budget, previous.Budget?.PaymentArrears ?? 0)
-                };
-            if (_scenario.Id == "world-2000" && IslandEconomy.Compact(previous.Id))
+            if (compactFund)
                 budget = CloseCompactFund(previous.Id, month, budget, previous.Budget, currency.UnitsPerDollar,
-                    _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0);
-            else if (levy.HasValue || previous.Budget?.ForeignFundUsd > 0)
-                budget = ResourceFinance.Invest(previous.Id, month, budget, previous.Budget, saving, currency.UnitsPerDollar,
-                    _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0);
+                    fundYield, initialPortfolio);
+            else if (saving > 0 || initialPortfolio > 0 || previous.Budget?.StabilizationFund > 0)
+                budget = ResourceFinance.Invest(budget, previous.Budget, portfolio, saving,
+                    reserve?.Abroad ?? 0, currency.UnitsPerDollar);
             var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
                 (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with
@@ -1085,7 +1090,8 @@ public sealed partial class WorldEngine
                 : updated with { IncomeTaxCollected = 0, SalesTaxCollected = 0, BudgetBalance = 0 };
             if (policy.Taxes is { } taxation)
             {
-                var accounts = entries.Settle(previous, closed, month, nominal, emergencyBill, taxation, out var gaps);
+                var accounts = entries.Settle(previous, closed, month, nominal, emergencyBill, taxation,
+                    currency.UnitsPerDollar, out var gaps);
                 closed = closed with { PublicAccounts = accounts };
                 if (gaps != default)
                 {

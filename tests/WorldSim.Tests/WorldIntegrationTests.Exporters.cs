@@ -124,11 +124,12 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void ExporterFundTransfersRespectCreationDateExchangeAndCash()
+    public void ExporterFundTransfersRespectTheMandateExchangeAndCash()
     {
         var budget = new BudgetAccounts(100, 50, 0, 0, 0, 0, 20) { StabilizationFund = 10 };
-        Assert.Equal(budget, ResourceFinance.Invest("QAT", new(2004, 12, 1), budget, null, 10, 3.64, .04));
-        var invested = ResourceFinance.Invest("QAT", new(2005, 1, 1), budget, null, 10, 3.64, .04);
+        var law = February.Value.Countries.Single(c => c.Id == "QAT").PublicAccounts!.Law;
+        Assert.Equal(0, ResourceFinance.Saving(law, new(2005, 1, 1), 100, 100));
+        var invested = ResourceFinance.Invest(budget, null, default, 10, .6, 3.64);
         Assert.Equal(6, invested.ForeignFundPurchase);
         Assert.Equal(6 / 3.64, invested.ForeignFundUsd, 8);
         Assert.Equal(14, invested.Cash);
@@ -136,10 +137,13 @@ public sealed partial class WorldIntegrationTests
         var restored = JsonSerializer.Deserialize<BudgetAccounts>(JsonSerializer.Serialize(invested, ScenarioLoader.JsonOptions),
             ScenarioLoader.JsonOptions);
         Assert.Equal(invested, restored);
-        var deficit = new BudgetAccounts(10, 50, 0, 0, 0, 0, 0);
-        var sale = ResourceFinance.Invest("QAT", new(2005, 2, 1), deficit, restored, 0, 3.64, 0);
-        Assert.Equal(.12, sale.Cash, 8);
-        Assert.Equal(6, sale.ForeignFundUsd * 3.64 + sale.Cash, 8);
+        var trade = ResourceFinance.Liquidate(restored!.ForeignFundUsd, .02, 40 - restored.Cash, 3.64, 0);
+        var deficit = Economy.SettleBudget(10, 50, 0, 0, 0, restored.Cash + trade.Sale);
+        var sale = ResourceFinance.Invest(deficit, restored, trade, 0, .6, 3.64);
+        Assert.Equal(0, sale.Cash, 8);
+        Assert.Equal(25.88, sale.NewBorrowing, 8);
+        Assert.Equal(-.12, sale.ForeignFundPurchase, 8);
+        Assert.Equal(6, sale.ForeignFundUsd * 3.64 - sale.ForeignFundPurchase, 8);
         Assert.Equal(deficit.Revenue, sale.Revenue);
     }
 }

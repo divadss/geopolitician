@@ -258,12 +258,14 @@ internal static class MarketDynamics
         var production = Math.Max(0, activity) * (schedule?.ProductionRate ?? 0);
         var fees = Math.Max(0, activity) * (schedule?.Fees ?? 0);
         var resource = extractionLevy ?? energy * .018;
+        var resourceDividends = 0d;
         var dividends = earnings * publicRatio * (schedule?.DividendRate ?? .04);
         if (extractionLevy.HasValue && ExporterProfile.For(government.Id) is { PublicTake: > .1 })
         {
             // State producers distribute part of the assessed share as dividends.
             // These are two components of one claim against the same operating surplus.
-            dividends += resource * .35;
+            resourceDividends = resource * .35;
+            dividends += resourceDividends;
             resource *= .65;
         }
         var levy = 1 + .2 * (links?.Defence.Conversion ?? 0);
@@ -283,7 +285,8 @@ internal static class MarketDynamics
         return new(corporate * fraction, property * fraction, resource * fraction, collected * paid,
             dividends * fraction, Math.Max(0, assessed + customs - collectible * paid))
         {
-            Fees = fees * fraction, Deductions = deductions, Production = production * fraction
+            Fees = fees * fraction, Deductions = deductions, Production = production * fraction,
+            ResourceDividends = resourceDividends * fraction
         };
     }
 

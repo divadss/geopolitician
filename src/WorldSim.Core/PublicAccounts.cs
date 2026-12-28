@@ -15,6 +15,9 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
     double Visitors, double Inflation)
 {
     public EarningsScale? PersonalScale { get; init; }
+    public ReservePolicy? Reserve { get; init; }
+    public double PortfolioUsd { get; init; }
+    public bool IncludedInReserves { get; init; }
     public double MineralShare { get; init; }
     public double LocalTax { get; init; }
     public double? ResourceShare { get; init; }
@@ -137,6 +140,32 @@ public sealed record PensionAge(double Men, double Women, ImmutableArray<Pension
 // insurance scheme. HealthShare is part of outside service purchases.
 public sealed record SocialInsurance(double PensionCover, double Premium, double HealthShare);
 
+// A share of settled resource receipts, the share invested abroad and a
+// monthly ceiling for sales. A freeze stops deposits but preserves assets.
+public sealed record ReservePolicy(int Established, double Share, double Abroad, double MonthlyDraw, bool Paused = false);
+
+// Earmarked cash is included in the treasury balance. Purchases and sales
+// are in the domestic ledger unit. The portfolio is marked in USD, so flows
+// retain their respective transaction exchange rates across periods.
+public sealed record FundStatement(double OpeningCash, double Cash, double OpeningUsd, double ClosingUsd,
+    double Purchases, double Sales, double InvestmentUsd, double ReturnUsd,
+    double CashTransferred = 0, double TransferredUsd = 0)
+{
+    internal static FundStatement? Combine(FundStatement? first, FundStatement? next)
+    {
+        if (first == null) return next;
+        if (next == null) return first;
+        return first with
+        {
+            Cash = next.Cash, ClosingUsd = next.ClosingUsd,
+            Purchases = first.Purchases + next.Purchases, Sales = first.Sales + next.Sales,
+            InvestmentUsd = first.InvestmentUsd + next.InvestmentUsd, ReturnUsd = first.ReturnUsd + next.ReturnUsd,
+            CashTransferred = first.CashTransferred + next.CashTransferred + first.Cash - next.OpeningCash,
+            TransferredUsd = first.TransferredUsd + next.TransferredUsd + first.ClosingUsd - next.OpeningUsd
+        };
+    }
+}
+
 public sealed record BudgetAmendment(string Sponsor, BudgetChapter From, BudgetChapter To, double Amount, bool Adopted);
 public sealed record BudgetVote(DateOnly Date, string Procedure, int InFavor, int Required,
     int Seats, ImmutableArray<BudgetAmendment> Amendments, bool Passed, int? UpperVotes = null,
@@ -157,6 +186,8 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
     public PensionAge? Retirement { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SocialInsurance? Insurance { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ReservePolicy? Reserve { get; init; }
     public double LocalServiceShare { get; init; }
     public double MonthlyRelease { get; init; }
     public double MonthlyDiversion { get; init; }
@@ -188,6 +219,10 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     public double LocalServices { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double InsuredPensions { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ResourceDividends { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FundStatement? Fund { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PensionRoll? PensionRoll { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -204,6 +239,8 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
         Redemption = Redemption + next.Redemption, AssetPurchases = AssetPurchases + next.AssetPurchases,
         Revaluation = Revaluation + next.Revaluation, Relief = Relief + next.Relief,
         LocalServices = LocalServices + next.LocalServices,
+        ResourceDividends = ResourceDividends + next.ResourceDividends,
+        Fund = FundStatement.Combine(Fund, next.Fund),
         InsuredPensions = InsuredPensions + next.InsuredPensions,
         InsuredHealth = InsuredHealth + next.InsuredHealth,
         PensionRoll = PensionRoll is { } a && next.PensionRoll is { } b
@@ -240,6 +277,11 @@ public sealed record PublicAccounts(FiscalMandate Law, FiscalPeriod? ToDate,
     TaxSettlement? Taxes = null, BudgetTalks? Talks = null, double PromiseGap = 0,
     int MonthsLate = 0, ImmutableArray<Ministry>? Invoices = null)
 {
+    // Only present before the first close. Existing games already carry
+    // their own portfolio on BudgetAccounts and receive no extra assets.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double OpeningPortfolioUsd { get; init; }
+
     public double WageDelay(BudgetChapter chapter)
     {
         if (Months.IsDefaultOrEmpty || Invoices is not { } ledger) return 0;

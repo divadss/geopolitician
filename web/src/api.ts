@@ -421,6 +421,8 @@ export interface BudgetVote {
 }
 export interface FiscalMandate {
   retirement?: { lastReform?: string | null; phasedMonths: number; addedMonths: number } | null
+  reserve?: { established: number; share: number; abroad: number; monthlyDraw: number; paused: boolean } | null
+  emergencyUntil?: string | null
   insurance?: { pensionCover: number; premium: number; healthShare: number } | null
   needs?: { schoolFactor: number; careFactor: number; schoolChange: number; careChange: number } | null
   start: string; decided: string; status: string; priority: string; original: Appropriation
@@ -443,10 +445,17 @@ export interface FiscalPeriod {
   openingDebt: number; debt: number; borrowing: number; redemption: number; assetPurchases: number
   revaluation: number; relief: number; nominalOutput: number; openingOverdue?: number[] | null; overdue?: number[] | null
   insuredPensions?: number; insuredHealth?: number
+  resourceDividends?: number
+  fund?: {
+    openingCash: number; cash: number; openingUsd: number; closingUsd: number
+    purchases: number; sales: number; investmentUsd: number; returnUsd: number
+    cashTransferred: number; transferredUsd: number
+  } | null
   pensionRoll?: { recipients: number; recipientMonths: number; paid: number } | null
   localServices: number; cashTransferred: number; debtTransferred: number; arrearsTransferred: number
 }
 export interface PublicAccounts {
+  openingPortfolioUsd?: number
   law: FiscalMandate; toDate?: FiscalPeriod | null; months: FiscalPeriod[]; trailing?: FiscalPeriod | null
   archive: { law: FiscalMandate; accounts: FiscalPeriod; promiseGap: number; balances?: { first: string; balance: number }[] | null }[]
   taxes?: {

@@ -37,6 +37,17 @@ class OpeningFinance(unittest.TestCase):
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
 
+    def test_only_existing_mandates_and_public_assets_open_as_reserves(self):
+        self.assertAlmostEqual(222400, self.plans['NOR']['portfolioUsd']*m.CURRENCIES['NOR']['unitsPerDollar'])
+        self.assertAlmostEqual(570.1, self.plans['KIR']['portfolioUsd']*m.CURRENCIES['KIR']['unitsPerDollar'])
+        self.assertAlmostEqual(5279.552*18073.628/24453.690, self.plans['BWA']['portfolioUsd'])
+        self.assertTrue(self.plans['BWA']['includedInReserves'])
+        self.assertEqual(0, self.plans['GAB']['reserve']['monthlyDraw'])
+        self.assertEqual(70, self.plans['PLW']['portfolioUsd'])
+        self.assertNotIn('reserve', self.plans['PLW'])
+        for key in ('QAT', 'IRN', 'RUS', 'KAZ', 'BHR'):
+            self.assertNotIn('reserve', self.plans[key])
+
     def test_social_insurance_fits_inside_the_noncentral_envelope(self):
         for key, plan in self.plans.items():
             with self.subTest(key=key):

@@ -9,7 +9,7 @@ namespace WorldSim.Simulation;
 internal struct FiscalEntries
 {
     private double _local, _insuredPensions, _defense, _militaryPay, _civilPay, _reduced, _excise, _company, _property;
-    private double _customs, _extraction, _dividends, _fees, _relief, _production;
+    private double _customs, _extraction, _dividends, _resourceDividends, _fees, _relief, _production;
     private TaxClaim _unpaid, _recovered;
 
     internal void Record(MonthlyAccounts a, DefenseAllocation force, double rate)
@@ -35,6 +35,7 @@ internal struct FiscalEntries
         _customs += t.Customs * rate;
         _extraction += t.Resources * rate;
         _dividends += t.StateDividends * rate;
+        _resourceDividends += t.ResourceDividends * rate;
         _fees += t.Fees * rate;
         _production += t.Production * rate;
     }
@@ -73,7 +74,7 @@ internal struct FiscalEntries
     }
 
     internal readonly PublicAccounts Settle(CountryState before, CountryState c, DateOnly month, double nominal,
-        double emergency, RevenuePlan assessment, out PaymentGaps gaps)
+        double emergency, RevenuePlan assessment, double unitsPerDollar, out PaymentGaps gaps)
     {
         var accounts = before.PublicAccounts!;
         var b = c.Budget!;
@@ -93,11 +94,22 @@ internal struct FiscalEntries
             revenue.Excise + revenue.Company + revenue.Property + revenue.Customs + revenue.Production;
         var receipts = PublicRevenue.Close(month, before, assessment, current,
             _relief, _unpaid, _recovered);
+        var liquid = before.Budget?.StabilizationFund ?? 0;
+        var invested = before.Budget?.ForeignFundUsd ?? accounts.OpeningPortfolioUsd;
+        FundStatement? portfolio = null;
+        if (liquid > 0 || invested > 0 || b.StabilizationFund > 0 || b.ForeignFundUsd > 0)
+        {
+            var net = b.ForeignFundPurchase / unitsPerDollar;
+            portfolio = new(liquid, b.StabilizationFund, invested, b.ForeignFundUsd,
+                Math.Max(0, b.ForeignFundPurchase), Math.Max(0, -b.ForeignFundPurchase),
+                net, b.ForeignFundUsd - invested - net);
+        }
         var period = new FiscalPeriod(month, month.AddMonths(1).AddDays(-1), 1, new(revenue, due),
             before.Budget?.Cash ?? 0, b.Cash, before.Debt, c.Debt, b.NewBorrowing, b.PrincipalRepaid,
             b.BankEquityPurchase + b.ForeignFundPurchase, 0, 0, nominal, Total(claims), Total(overdue))
         {
             LocalServices = _local, InsuredPensions = _insuredPensions,
+            ResourceDividends = _resourceDividends, Fund = portfolio,
             PensionRoll = b.Pensions is { } p
                 ? new(p.Beneficiaries, p.Beneficiaries, Math.Max(0, p.Payments - gaps.PensionsDue) + _insuredPensions)
                 : null,
@@ -106,6 +118,7 @@ internal struct FiscalEntries
         var months = accounts.Months;
         return accounts with
         {
+            OpeningPortfolioUsd = 0,
             Months = months.Length >= 12 ? [.. months.AsSpan(months.Length - 11, 11), period] : months.Add(period),
             Invoices = overdue, Taxes = receipts, MonthsLate = b.PaymentArrears > 0 ? accounts.MonthsLate + 1 : 0
         };

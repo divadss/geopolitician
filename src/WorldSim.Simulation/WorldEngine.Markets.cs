@@ -421,6 +421,7 @@ public sealed partial class WorldEngine
                         taxes.StateDividends + t.StateDividends * factor, taxes.Uncollected + t.Uncollected * factor)
                     {
                         Production = taxes.Production + t.Production * factor,
+                        ResourceDividends = taxes.ResourceDividends + t.ResourceDividends * factor,
                         Fees = taxes.Fees + t.Fees * factor, Recovered = taxes.Recovered + t.Recovered * factor,
                         Deductions = taxes.Deductions + t.Deductions * factor
                     };

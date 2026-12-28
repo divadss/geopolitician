@@ -38,41 +38,66 @@ internal static class ResourceFinance
     internal static double Weight(RegionDefinition region) =>
         region.MonthlyOutputMillions * (RegionalProfile.Specialization(region.Id) switch { "Mining" => 3, "Energy" => 1.4, _ => 1 });
 
-    // Ring-fenced liquid reserves are included in Treasury cash, never counted
-    // as a new receipt. Only banked taxes can be saved, after arrears and expenses.
-    internal static double Saving(string id, DateOnly month, double collected, double revenue)
+    // Only the passage of an annual budget can create a saving rule. Test
+    // dependency against actual own-source receipts, including dividends from
+    // public extractors but excluding grants and unrelated enterprise income.
+    internal static ReservePolicy? Review(CountryState c, ReservePolicy? prior, FiscalPeriod? last,
+        DateOnly date, bool crisis)
     {
-        var rate = id switch
+        if (last is not { Months: 12 } || c.Institutions is { HasState: false } or { UsesMoney: false } ||
+            c.Budget is not { } budget || budget.CompactGrants > 0) return prior;
+        var receipts = last.Charges.Revenue;
+        var own = receipts.Total - receipts.Grants;
+        var exposure = own <= 0 ? 0 : (receipts.Extraction + last.ResourceDividends) / own;
+        var margin = own <= 0 ? -1 : (own - last.Charges.Spending) / own;
+        var impaired = crisis || budget.PaymentArrears > 0 || last.Overdue?.Sum() > 0;
+        if (prior == null)
         {
-            "RUS" when month.Year >= 2004 => .5,
-            "KAZ" when month.Year >= 2001 => .5,
-            "NOR" => .75,
-            "AZE" when month.Year >= 2001 => .55,
-            _ when ExporterProfile.For(id) is { } profile && month.Year >= profile.FundYear => .45,
-            _ => 0
-        };
-        return rate * Math.Max(0, collected - .02 * revenue);
+            if (exposure < .15 || impaired || margin < .01 || c.Assembly?.Caretaker == true) return null;
+            var saving = Math.Clamp(.25 + .45 * exposure + .25 * margin, .25, .75);
+            var access = Math.Clamp(c.Access?.FinancialAccess ?? .5, 0, 1);
+            return new(date.Year, Math.Round(saving, 3), Math.Round(.2 + .6 * access, 3), .02);
+        }
+        // Distinct thresholds to pause and to resume. A bad year does not
+        // destroy the portfolio or repeal its statutory withdrawal limit.
+        var paused = impaired || (prior.Paused ? exposure < .08 || margin <= 0 : exposure < .05 || margin < -.05);
+        return paused == prior.Paused ? prior : prior with { Paused = paused };
     }
 
-    // Purchase a foreign portfolio only from this month's funded savings.
-    // Reinvest its return in USD and record a sale as financing, never as tax.
-    internal static BudgetAccounts Invest(string id, DateOnly month, BudgetAccounts budget, BudgetAccounts? prior,
-        double saving, double unitsPerDollar, double annualReturn)
+    internal static double Saving(FiscalMandate? law, DateOnly month, double collected, double revenue)
     {
-        var opening = prior?.ForeignFundUsd ?? 0;
-        var active = ExporterProfile.For(id) is { } profile && month.Year >= profile.FundYear;
-        if (!active && opening == 0) return budget;
-        var assets = opening * Math.Pow(1 + Math.Clamp(annualReturn, -.15, .12), 1d / 12);
-        var deposit = active ? .6 * Math.Min(budget.StabilizationFund, Math.Min(saving,
-            Math.Max(0, budget.Balance - (prior?.PaymentArrears ?? 0)))) : 0;
-        // A sale replenishes the liquid buffer after a shortfall, available next month.
-        var sale = Math.Min(assets * unitsPerDollar * .02, Math.Max(0, -budget.Balance - budget.Cash));
+        if (law?.Reserve is not { Paused: false } rule || law.ProvisionalMonths > 0 ||
+            law.Status is "Provisional" or "Shutdown" || law.EmergencyUntil > month) return 0;
+        return rule.Share * Math.Max(0, collected - .02 * revenue);
+    }
+
+    // Value the foreign portfolio once, then release only the uncovered cash
+    // requirement, including past invoices, before asking creditors for funds.
+    internal readonly record struct Portfolio(double AssetsUsd, double Sale);
+    internal static Portfolio Liquidate(double openingUsd, double drawLimit, double shortfall,
+        double unitsPerDollar, double annualReturn)
+    {
+        if (openingUsd <= 0) return default;
+        var assets = openingUsd * Math.Pow(1 + Math.Clamp(annualReturn, -.15, .12), 1d / 12);
+        var sale = Math.Min(assets * unitsPerDollar * drawLimit, Math.Max(0, shortfall));
+        return new(assets, sale);
+    }
+
+    // The treasury has already received the proceeds of any sale. Ring-fenced
+    // deposits come only from the month's actual surplus after arrears.
+    internal static BudgetAccounts Invest(BudgetAccounts budget, BudgetAccounts? prior, Portfolio portfolio,
+        double saving, double abroad, double unitsPerDollar)
+    {
+        var liquid = Balance(prior?.StabilizationFund ?? 0, saving, budget, prior?.PaymentArrears ?? 0);
+        var funded = Math.Min(saving, Math.Max(0, budget.Balance - (prior?.PaymentArrears ?? 0)));
+        var deposit = portfolio.Sale > 0 || budget.PaymentArrears > 0 ? 0 : abroad * Math.Min(liquid, funded);
+        var purchase = deposit - portfolio.Sale;
         return budget with
         {
-            ForeignFundUsd = assets + (deposit - sale) / unitsPerDollar,
-            ForeignFundPurchase = deposit - sale,
-            Cash = budget.Cash - deposit + sale,
-            StabilizationFund = budget.StabilizationFund - deposit + sale
+            ForeignFundUsd = Math.Max(0, portfolio.AssetsUsd + purchase / unitsPerDollar),
+            ForeignFundPurchase = purchase,
+            Cash = budget.Cash - deposit,
+            StabilizationFund = liquid - deposit
         };
     }
 

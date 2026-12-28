@@ -7,6 +7,18 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void ObservedZeroCoverageStillClosesAnEmptyRoll()
+    {
+        var country = February.Value.Countries.Single(c => c.Id == "LBN");
+        Assert.Equal(0, Scenario.Countries.Single(c => c.Id == country.Id).Fiscal!.Treasury!.BeneficiaryShare);
+        Assert.Equal(0, country.Budget!.Pensions!.Payments);
+        Assert.Equal(0, country.Budget.Pensions.Beneficiaries);
+        var period = country.PublicAccounts!.ToDate!;
+        Assert.Equal(new PensionRoll(0, 0, 0), period.PensionRoll);
+        Assert.Equal(0, period.Append(period).PensionRoll!.RecipientMonths);
+    }
+
     [Theory]
     [InlineData("ESP")]
     [InlineData("SVN")]

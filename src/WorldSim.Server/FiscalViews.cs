@@ -12,7 +12,8 @@ internal sealed record CollectionsView(DateOnly Month, double IncomeRate, double
 
 internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDate,
     ImmutableArray<FiscalPeriod> Months, FiscalPeriod? Trailing, ImmutableArray<FiscalYear> Archive,
-    CollectionsView? Taxes, BudgetTalks? Talks, double PromiseGap, int MonthsLate)
+    CollectionsView? Taxes, BudgetTalks? Talks, double PromiseGap, int MonthsLate,
+    double OpeningPortfolioUsd = 0)
 {
     // Daily map updates normally share an immutable monthly ledger. Avoid
     // serialising or comparing every historical chapter on every game day.
@@ -49,6 +50,7 @@ internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDat
         var rolling = book.Months.Length == 12 && book.Months[0].First.AddMonths(12) == book.Months[^1].Last.AddDays(1)
             ? book.Months.Aggregate((a, b) => a.Append(b)) : null;
         return new(Law(book.Law), book.ToDate, book.Months, rolling,
-            [.. book.Archive.Select(y => y with { Law = Law(y.Law) })], taxes, talks, book.PromiseGap, book.MonthsLate);
+            [.. book.Archive.Select(y => y with { Law = Law(y.Law) })], taxes, talks, book.PromiseGap, book.MonthsLate,
+            book.OpeningPortfolioUsd);
     }
 }

@@ -94,17 +94,23 @@ public sealed partial class WorldEngine
         BudgetAccounts? Budget(bool child)
         {
             if (parent.Budget is not { } b) return null;
+            // A restricted deposit is part of Cash. Split only unrestricted
+            // balances by population, so neither successor can inherit a
+            // larger earmark than its liquid balance.
+            var free = Math.Max(0, b.Cash - b.StabilizationFund);
+            var assetShare = parent.PublicAccounts?.Law.Reserve != null ? fundShare : share;
             if (!child) return b with
             {
-                Cash = b.Cash * (1 - share),
+                Cash = free * (1 - share) + b.StabilizationFund * (1 - fundShare),
                 StabilizationFund = b.StabilizationFund * (1 - fundShare),
-                ForeignFundUsd = b.ForeignFundUsd * (1 - share),
+                ForeignFundUsd = b.ForeignFundUsd * (1 - assetShare),
                 PaymentArrears = b.PaymentArrears * (1 - share)
             };
-            return new(0, 0, 0, 0, 0, 0, b.Cash * share, DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share)
+            return new(0, 0, 0, 0, 0, 0, free * share + b.StabilizationFund * fundShare,
+                DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share)
             {
                 StabilizationFund = b.StabilizationFund * fundShare,
-                ForeignFundUsd = b.ForeignFundUsd * share
+                ForeignFundUsd = b.ForeignFundUsd * assetShare
             };
         }
         PublicAccounts? Accounts(bool child)

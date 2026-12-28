@@ -14,7 +14,7 @@ Scénář začíná v lednu 2000. Katar, SAE, Bahrajn, Omán, Kuvajt a Saúdská
 | Státní příjmy | Podíl státu z hodnoty primární produkce používá tržní ceny. U státních producentů se odděluje nárok na produkci a inkaso ze zisku. Příjem se účtuje z 65 % jako těžební odvody a z 35 % jako dividendy, zbytkové odvody z práce mají strop 17 % mezd. Skutečné podmínky smluv se liší. |
 | Pracovní trh | [Pracovní migrace](pracovni-mobilita.md) zohledňuje zakázky, bydlení a povolení. Převody domů závisejí na mzdách, dostupnosti a úhradě. Počet zahraničních rezidentů přibližují komunity migrantů. Zbytek populace zastupuje občany, což nezachytí naturalizaci ani původ dětí. Veřejná a soukromá místa i mzdové indexy se vyrovnají na celkovou zaměstnanost a mzdy. |
 | Regiony a voda | Dauhá má finanční zaměření, Al Chúr a Al Wakra zastupují průmyslová centra Rás Laffán a Mesaieed. Kapacita odsolování pokrývá na začátku 21 až 44 % regionální potřeby včetně dodávek sítí. Přidává odběr elektřiny a při výpadcích klesá ochrana podzemních zásob. Výstavba vyžaduje pobřeží a místní výdaje. |
-| Fondy | Likvidní rezerva je součástí státní hotovosti. Nákup zahraničních aktiv odčerpá 60 % nově kryté úspory. Aktiva v USD se úročí podle dolarové sazby. Při deficitu lze prodat nejvýše 2 % portfolia za měsíc. Prodej doplní hotovost pro další uzávěrku. Historické počáteční velikosti fondů nejsou doplněny. Katar začíná investovat od roku 2005. |
+| Fondy | Likvidní rezerva je součástí státní hotovosti. Část úspor lze podle mandátu investovat v zahraničí. Při nedostatku peněz lze aktiva do limitu prodat ještě před emisí dluhopisů. Čerpání nepředstavuje daňový příjem. Vznik fondu upravuje [rozpočet](public-finance.md#stabilizační-fondy). |
 | Instituce | Vliv občanů závisí také na jejich nezaměstnanosti, veřejných pracovních místech a nedoplatcích státu. Životní podmínky všech rezidentů nadále působí na spokojenost a nepokoje. Politické bloky odlišují poradní radu, kuvajtské Národní shromáždění a vlády jednotlivých emirátů. Jde o výchozí uspořádání. |
 
 ## Zdroje a omezení
@@ -64,7 +64,7 @@ Změna ročních objemů v procentech mezi roky 2000 a 2004. Herní údaje poch�
 | Brunej | 4,87 | 8,27 | 7,03 | 8,84 | 24,41 | 28,35 |
 | Norsko | 59,47 | 59,94 | -3,15 | -2,92 | -3,06 | -22,75 |
 
-V Kataru klesl podíl odvodů ze mezd na příjmech rozpočtu za rok 2004 z 90,25 % na 25,75 %. Těžební odvody nyní tvoří 42,36 % a dividendy 22,81 % příjmů. Tento rozklad je modelový. Zahraniční investice katarského státního fondu se ověřují samostatným testem přechodu z roku 2004 do roku 2005.
+V Kataru klesl podíl odvodů ze mezd na příjmech rozpočtu za rok 2004 z 90,25 % na 25,75 %. Těžební odvody nyní tvoří 42,36 % a dividendy 22,81 % příjmů. Tento rozklad je modelový. Nový test ověřuje, že samotný přechod do roku 2005 fond nezaloží. Úložku musí umožnit výnosy z těžby a přijatý rozpočet.
 
 ### Co ještě zůstává nepřesné
 

@@ -48,10 +48,10 @@ public sealed partial class WorldEngine
     // One opening endowment, then returns, contributions and withdrawals.
     // Sales finance the treasury without increasing operating revenue.
     internal static BudgetAccounts CloseCompactFund(string id, DateOnly month, BudgetAccounts budget,
-        BudgetAccounts? prior, double quote, double annualReturn)
+        BudgetAccounts? prior, double quote, double annualReturn, double endowment = 0)
     {
         var palau = id == "PLW";
-        var opening = palau && month == new DateOnly(2000, 1, 1) ? 70 : prior?.ForeignFundUsd ?? 0;
+        var opening = prior?.ForeignFundUsd ?? endowment;
         var assets = opening * Math.Pow(1 + Math.Clamp(annualReturn, -.15, .12), 1d / 12);
         var deposit = !palau && month.Year is >= 2004 and <= 2023
             ? Math.Min(.12 * budget.CompactGrants, Math.Max(0, budget.Cash - budget.PaymentArrears)) : 0;

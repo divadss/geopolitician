@@ -51,8 +51,11 @@ public sealed partial class WorldIntegrationTests
         Assert.True(levy > 0);
         var fuels = book.Fuels.Select((f, i) => i == 3 ? f : f with { Production = 0 }).ToArray();
         Assert.Equal(0, ResourceFinance.Assessment(power, book with { Fuels = fuels }));
-        Assert.Equal(0, ResourceFinance.Saving("RUS", new(2003, 12, 1), 22, 100));
-        var saving = ResourceFinance.Saving("RUS", new(2004, 1, 1), 22, 100);
+        var law = February.Value.Countries.Single(c => c.Id == "RUS").PublicAccounts!.Law;
+        Assert.Null(law.Reserve);
+        Assert.Equal(0, ResourceFinance.Saving(law, new(2004, 1, 1), 22, 100));
+        var voted = law with { Reserve = new(2002, .5, 0, .02) };
+        var saving = ResourceFinance.Saving(voted, new(2002, 1, 1), 22, 100);
         Assert.Equal(10, saving);
         var credit = new SovereignCredit(.03, .04, 10, 0);
         var surplus = Economy.SettleBudget(100, 50, 0, 0, 100, 0, 0, credit, 0, saving);

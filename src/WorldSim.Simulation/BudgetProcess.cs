@@ -172,7 +172,8 @@ internal static partial class BudgetProcess
             CapitalShare: original.Amount(Construction) / annual, Rejections: failures)
         {
             LocalServiceShare = prior.LocalServiceShare, Needs = needs, Insurance = prior.Insurance,
-            Retirement = RetirementRules.Review(c, prior.Retirement, last, date, crisis)
+            Retirement = RetirementRules.Review(c, prior.Retirement, last, date, crisis),
+            Reserve = ResourceFinance.Review(c, prior.Reserve, last, date, crisis)
         };
     }
 
@@ -237,6 +238,18 @@ internal static partial class BudgetProcess
             if (law.Retirement?.LastReform == date && prior.Retirement?.LastReform != date)
                 Publish("pension_age_reform", "Pension reform passed",
                     "The approved budget introduces a gradual rise in the pension age. Existing awards remain in force.");
+            if (law.Reserve is { } rule && rule != prior.Reserve)
+            {
+                if (prior.Reserve == null)
+                    Publish("reserve_created", "Stabilization fund established",
+                        "The approved budget sets aside part of resource receipts in surplus months.");
+                else if (rule.Paused)
+                    Publish("reserve_paused", "Reserve deposits suspended",
+                        "The budget pauses new deposits. Existing assets retain their withdrawal rules.");
+                else
+                    Publish("reserve_resumed", "Reserve deposits restored",
+                        "The approved budget allows saving from resource receipts again.");
+            }
             if (law.Status == "Shutdown" && prior.Status != "Shutdown")
                 Publish("budget_shutdown", "Funding interrupted", "Temporary budget authority expired. Essential services have priority.");
             if (!newYear && law.ProvisionalMonths == 0)

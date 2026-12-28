@@ -59,6 +59,17 @@ public sealed class TerritorialSettlementTests
         var opening = engine.Create();
         while (opening.Date < new DateOnly(2000, 2, 1)) opening = engine.Advance(opening, true);
         var original = opening.Security!;
+        opening = opening with
+        {
+            Countries = [.. opening.Countries.Select(c => c.Id is "SRB" or "SDN" ? c with
+            {
+                Budget = c.Budget! with { Cash = 100, StabilizationFund = 100, ForeignFundUsd = 50 },
+                PublicAccounts = c.PublicAccounts! with
+                {
+                    Law = c.PublicAccounts.Law with { Reserve = new(1998, .45, .6, .02) }
+                }
+            } : c)]
+        };
         foreach (var (id, parent, count) in new[] { ("MNE", "SRB", 6), ("SDS", "SDN", 10) })
         {
             // Hold the opening economy fixed. Preserve the negotiations between annual reviews.
@@ -80,6 +91,14 @@ public sealed class TerritorialSettlementTests
             var prior = opening.Countries.Single(c => c.Id == parent);
             var successors = result.Countries.Where(c => c.Id == parent || c.Id == id).ToArray();
             Assert.Equal(prior.Budget!.StabilizationFund, successors.Sum(c => c.Budget!.StabilizationFund), 6);
+            Assert.Equal(100, successors.Sum(c => c.Budget!.Cash), 7);
+            Assert.Equal(50, successors.Sum(c => c.Budget!.ForeignFundUsd), 7);
+            Assert.All(successors, c =>
+            {
+                Assert.Equal(c.Budget!.Cash, c.Budget.StabilizationFund, 7);
+                Assert.Equal(c.Budget.Cash, 2 * c.Budget.ForeignFundUsd, 7);
+                Assert.Equal(prior.PublicAccounts!.Law.Reserve, c.PublicAccounts!.Law.Reserve);
+            });
             if (prior.Development!.Ages.YearCohorts is { } cohorts)
                 for (int i = 0; i < cohorts.Length; i++)
                     Assert.Equal(cohorts[i], successors.Sum(c => c.Development!.Ages.YearCohorts!.Value[i]), 5);

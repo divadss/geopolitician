@@ -12,6 +12,7 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
 const shortDate = dateFormat({ month:'short', year:'numeric', timeZone:'UTC' })
 const month = (d: string) => shortDate.format(new Date(d.slice(0, 7) + '-01T00:00:00Z'))
 const money = (value: number) => props.full ? formatMoney(value, props.currency, props.rate) : shortMoney(value, props.currency)
+const dollars = (value: number) => props.full ? formatMoney(value, 'USD', 1) : shortMoney(value, 'USD')
 const summary = ['Revenue', 'Spending', 'Balance']
 const sections = ['Statement', 'Payments and debt', 'Budget law']
 const tab = ref(0)
@@ -32,6 +33,14 @@ const outside = computed(() => {
   return { health, pensions, local: Math.max(0, services - health), total: services + pensions }
 })
 const roll = computed(() => result.value?.pensionRoll)
+const fund = computed(() => result.value?.fund)
+const resourceShare = computed(() => {
+  const p = result.value
+  if (!p || !actual.value) return 0
+  const receipts = p.charges.revenue
+  const own = actual.value.income - receipts.grants
+  return own <= 0 ? 0 : (receipts.extraction + (p.resourceDividends ?? 0)) / own
+})
 const coverage = (p: FiscalPeriod) => p.months === 1 ? periodLabel(p.first)
   : month(p.first) + ' – ' + month(p.last)
 const previous = computed(() => years.value.find(y => y.law.start < law.value.start && y.accounts.months === 12))
@@ -136,6 +145,7 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <span v-if="reference.spending > 0">Spent · {{ percent(actual.spending / reference.spending) }}</span>
       </template>
       <span v-if="result.nominalOutput > 0">Balance / GDP · {{ percent(actual.balance / result.nominalOutput) }}</span>
+      <span v-if="resourceShare >= .05">Extraction / own revenue · {{ percent(resourceShare) }}</span>
     </div>
     <details v-if="outside.total > 0" class="regional">
       <summary>Outside the state budget · {{ money(outside.total) }}</summary>
@@ -155,11 +165,11 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </template>
     </div>
     <div v-if="tab === 0" class="statement" :class="{ wide: full }">
-      <details v-if="roll && roll.recipientMonths > 0" class="beneficiaries">
+      <details v-if="roll" class="beneficiaries">
         <summary>Pension payments · {{ money(roll.paid) }}</summary>
         <dl>
           <div><dt>Recipients at period end</dt><dd>{{ count(roll.recipients) }}</dd></div>
-          <div><dt>Average monthly pension</dt><dd>{{ localUnits(awards * 1_000_000 / roll.recipientMonths, currency) }}</dd></div>
+          <div v-if="roll.recipientMonths > 0"><dt>Average monthly pension</dt><dd>{{ localUnits(awards * 1_000_000 / roll.recipientMonths, currency) }}</dd></div>
           <div><dt>Due from the state</dt><dd>{{ money(awards - outside.pensions) }}</dd></div>
           <div v-if="outside.pensions"><dt>Paid directly by social insurance</dt><dd>{{ money(outside.pensions) }}</dd></div>
           <div v-if="Math.abs(awards - roll.paid) > 1e-8">
@@ -201,6 +211,25 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         <div v-if="result.debtTransferred"><dt>Debt transferred out</dt><dd>{{ money(result.debtTransferred) }}</dd></div>
         <div><dt>Debt at close</dt><dd>{{ money(result.debt) }}</dd></div>
       </dl>
+      <details v-if="fund" class="reserves">
+        <summary>Sovereign reserves</summary>
+        <dl>
+          <div v-if="fund.openingCash || fund.cash">
+            <dt>Within treasury cash</dt><dd>{{ money(fund.openingCash) }} → {{ money(fund.cash) }}</dd>
+          </div>
+          <div v-if="fund.cashTransferred"><dt>Restricted cash transferred</dt><dd>{{ money(fund.cashTransferred) }}</dd></div>
+          <template v-if="fund.openingUsd || fund.closingUsd || fund.sales">
+            <div><dt>Portfolio at start</dt><dd>{{ dollars(fund.openingUsd) }}</dd></div>
+            <div v-if="fund.purchases"><dt>Invested abroad</dt><dd>{{ shortMoney(fund.purchases, currency) }}</dd></div>
+            <div v-if="fund.sales"><dt>Sold to fund spending</dt><dd>{{ shortMoney(fund.sales, currency) }}</dd></div>
+            <div v-if="fund.investmentUsd"><dt>Net investment at transaction rates</dt><dd>{{ dollars(fund.investmentUsd) }}</dd></div>
+            <div><dt>Reinvested return</dt><dd :class="{warn: fund.returnUsd < 0}">{{ dollars(fund.returnUsd) }}</dd></div>
+            <div v-if="fund.transferredUsd"><dt>Assets transferred out</dt><dd>{{ dollars(fund.transferredUsd) }}</dd></div>
+            <div><dt>Portfolio at close</dt><dd>{{ dollars(fund.closingUsd) }}</dd></div>
+          </template>
+        </dl>
+        <p>Sales finance payments without increasing tax receipts.</p>
+      </details>
       <details v-if="flow.overdue || result.openingOverdue">
         <summary>Overdue by chapter</summary>
         <dl>
@@ -233,6 +262,18 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         </template>
         <div v-if="closed?.promiseGap"><dt>Unfulfilled commitments</dt><dd>{{ percent(closed.promiseGap) }}</dd></div>
       </dl>
+      <details v-if="law.reserve" class="saving-rule">
+        <summary>Stabilization fund · {{ law.reserve.established }}</summary>
+        <dl>
+          <div><dt>New deposits</dt><dd>{{ law.reserve.paused || law.provisionalMonths || law.emergencyUntil
+            ? 'Suspended' : 'In force' }}</dd></div>
+          <div><dt>Share of eligible receipts</dt><dd>{{ percent(law.reserve.share) }}</dd></div>
+          <div><dt>Share invested abroad</dt><dd>{{ percent(law.reserve.abroad) }}</dd></div>
+          <div v-if="law.reserve.abroad"><dt>Monthly withdrawal ceiling</dt><dd>{{ percent(law.reserve.monthlyDraw) }}</dd></div>
+          <div v-if="!closed && ledger.openingPortfolioUsd"><dt>Portfolio at start</dt><dd>{{ dollars(ledger.openingPortfolioUsd) }}</dd></div>
+        </dl>
+        <p>Only extraction receipts above 2% of own revenue qualify. Deposits require a surplus after overdue bills.</p>
+      </details>
       <div v-if="ledger.talks && !closed" class="talks">
         <h4>Budget negotiations · {{ ledger.talks.phase === 'Consultation' ? 'Budget consultation' : ledger.talks.phase }}</h4>
         <p>{{ ledger.talks.lead }}<template v-if="ledger.talks.partners.length"> · {{ ledger.talks.partners.map(t).join(', ') }}</template></p>

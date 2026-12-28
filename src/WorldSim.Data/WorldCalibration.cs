@@ -127,6 +127,9 @@ internal sealed partial class WorldCalibration
                 p.Company is < 0 or > 1 || p.Standard is < 0 or > 1 || p.Reduced is < 0 or > 1 ||
                 p.Reduced > p.Standard || p.Imports is < 0 or > 3 || p.Assistance is < 0 or > .2 ||
                 p.Retirement is { } ages && !ValidRetirement(ages) ||
+                p.Reserve is { } rule && (rule.Established < 1 || rule.Established > world.Start.Year ||
+                    rule.Share is <= 0 or > 1 || rule.Abroad is < 0 or > 1 || rule.MonthlyDraw is < 0 or > 1) ||
+                p.PortfolioUsd < 0 || p.IncludedInReserves && p.PortfolioUsd <= 0 ||
                 p.BeneficiaryShare is < 0 or > 1 || p.PensionShare is < 0 or > 1 ||
                 p.BeneficiaryShare.HasValue != p.PensionShare.HasValue ||
                 (p.BeneficiaryShare == 0) != (p.PensionShare == 0) ||

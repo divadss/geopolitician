@@ -15,6 +15,7 @@ import statistics
 import unicodedata
 import zipfile
 from collections import Counter, defaultdict
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -617,6 +618,42 @@ def pension_profiles(rows, check=False):
     return result
 
 
+def reserve_profiles():
+    profiles = {}
+    with (ROOT / 'data/research/sovereign-reserves-2000.tsv').open(encoding='utf-8') as file:
+        for row in csv.DictReader(file, delimiter='\t'):
+            key = row['id']
+            if key not in IDS or key in profiles:
+                raise ValueError(f'Invalid fund jurisdiction {key}')
+            record = {}
+            if row['established'] != '-':
+                year = int(row['established'])
+                share, abroad, draw = (float(row[f]) for f in ('share', 'abroad', 'monthlyDraw'))
+                if not (0 < year < 2000 and 0 < share <= 1 and 0 <= abroad <= 1 and 0 <= draw <= 1):
+                    raise ValueError(f'Invalid initial reserve rules for {key}')
+                record['reserve'] = dict(established=year, share=share, abroad=abroad, monthlyDraw=draw)
+            if row['millions'] != '-':
+                currency = CURRENCIES[key]
+                if row['currency'] not in ('USD', currency['historicalCode']):
+                    raise ValueError(f'No opening exchange rate for fund of {key}')
+                quote = 1 if row['currency'] == 'USD' else currency['unitsPerDollar']
+                terms = [Fraction(x) for x in row['publicFraction'].split('/')]
+                fraction = float(terms[0]/terms[1]) if len(terms) == 2 else float(terms[0])
+                amount = float(row['millions'])
+                if len(terms) > 2 or not (0 < fraction <= 1 and amount > 0):
+                    raise ValueError(f'Invalid sovereign ownership of {key}')
+                record['portfolioUsd'] = round(amount*fraction/quote, 8)
+            if row['inReserves'] == '1':
+                if 'portfolioUsd' not in record:
+                    raise ValueError(f'Missing consolidated assets for {key}')
+                record['includedInReserves'] = True
+            profiles[key] = record
+    return profiles
+
+
+RESERVES = reserve_profiles()
+
+
 def profile(row, public_research, pensions):
     # Input values are in percentage points. Keep the two sides of the measured
     # balance intact while estimating a recurring mix on the same perimeter.
@@ -746,7 +783,7 @@ def profile(row, public_research, pensions):
                 publicPay=round(clamp(value("payPct",19), 0, 85)/100,6),
                 imports=round(clamp(value("importsPct",35),5,270)/100,6),
                 assistance=round(clamp(value("donationsPct",0),0,1.5)/100,7),
-                publicResearchShare=round(public_research, 8), **pensions,
+                publicResearchShare=round(public_research, 8), **pensions, **RESERVES.get(row['id'], {}),
                 personalScale=scale, localTax=round(max(0,value('localTax',0))/100,7),
                 mineralShare=round(mineral,7),
                 resourceShare=round(resource,7) if resource else None,
