@@ -111,7 +111,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(25, FiscalPolicy.OperatingRoom(prior with { DevelopmentAid = 5, CompactGrants = 2 }, law));
         Assert.Equal(8, FiscalPolicy.OperatingRoom(prior with
         {
-            DevelopmentAid = -4, CompactContribution = 2, EuropeanContribution = 1, CustomsSettlement = -3
+            DevelopmentAid = -4,
+            CompactContribution = 2,
+            EuropeanContribution = 1,
+            CustomsSettlement = -3
         }, law));
         var state = country with
         {
@@ -453,6 +456,16 @@ public sealed partial class WorldIntegrationTests
             var levy = PublicRevenue.ImportLevy(law.Original.Revenue.Customs, imports * law.ReferenceOutput, law.ReferenceOutput);
             Assert.Equal(levy, law.Taxes.ImportLevy, 8);
         }
+    }
+
+    [Fact]
+    public void FundingShortfallsCannotConsumeEarmarkedReserveCover()
+    {
+        Assert.Equal(3, EconomicFinance.FundedCover(7, 3, 0));
+        Assert.Equal(5, EconomicFinance.FundedCover(7, 3, .50));
+        Assert.Equal(7, EconomicFinance.FundedCover(7, 3, 1));
+        Assert.Equal(7, EconomicFinance.FundedCover(7, 3, 3));
+        Assert.Equal(2, EconomicFinance.FundedCover(2, 3, 0));
     }
 
     [Fact]

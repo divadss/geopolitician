@@ -439,6 +439,12 @@ internal static class EconomicFinance
         return position.Principal * Math.Clamp(due / debt, 0, 1);
     }
 
+    // A liquidity target is not a source of funds. During a trade deficit
+    // ring-fence the operating, seasonal and refinancing needs. Banks can
+    // offer only the funded share of the remaining purchases for conversion.
+    internal static double FundedCover(double target, double committed, double exportCover) =>
+        target - Math.Max(0, target - committed) * (1 - Math.Clamp(exportCover, 0, 1));
+
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
@@ -538,6 +544,7 @@ internal static class EconomicFinance
         var exportFunding = settled is { Months: 12, Imports: > 0 } ? settled.Exports / settled.Imports :
             exports / Math.Max(.001, procurement);
         var fundingMargin = Math.Clamp(2 * exportFunding - 1, 0, 1);
+        var fundedCover = FundedCover(monthsOfCover, 3, exportFunding);
         // Only a completed year can establish a persistent gap. Reduce the
         // discretionary target as access develops, before earmarking funds
         // for dollar maturities and seasonal purchases. Below half cover no
@@ -546,18 +553,27 @@ internal static class EconomicFinance
             monthsOfCover -= (monthsOfCover - 3) * integration * (1 - fundingMargin);
         var seasonalCover = 2 * seasonal * integration * fundingMargin;
         monthsOfCover += refinancing + seasonalCover;
+        fundedCover = Math.Min(monthsOfCover, fundedCover + refinancing + seasonalCover);
         // After the currency collapse, dollar notes circulating privately
         // cannot be treated as central bank reserves. Only a small operating
         // balance is convertible through the official window.
         var dollarized = country.Id == "ZWE" && country.EconomyReport?.Crisis?.PriceMultiplier >= 100 &&
             !commonCurrency && !euroMember;
         const double officialShare = .034;
-        if (dollarized) monthsOfCover *= officialShare;
+        if (dollarized)
+        {
+            monthsOfCover *= officialShare;
+            fundedCover *= officialShare;
+        }
         var drawingRights = Math.Min(stock, previous?.DrawingRightsUsd ?? 0);
         var gasWindow = country.Id == "BOL" && calibratedMonth is { Year: >= 2005 } && !commonCurrency && !euroMember;
         var decline = gasWindow ? Math.Clamp((calibratedMonth.GetValueOrDefault().Year - 2014) / 4d, 0, 1) : 0;
-        if (gasWindow) monthsOfCover += 5 * (1 - decline);
-        var reserveGoal = procurement * monthsOfCover + drawingRights;
+        if (gasWindow)
+        {
+            monthsOfCover += 5 * (1 - decline);
+            fundedCover += 5 * (1 - decline);
+        }
+        var reserveGoal = procurement * fundedCover + drawingRights;
         var gap = Math.Max(0, reserveGoal - stock);
         var shortage = Math.Clamp(gap / Math.Max(.001, reserveGoal), 0, 1);
         // Before financial integration, trade credit needs collateral above
@@ -687,7 +703,7 @@ internal static class EconomicFinance
         // Less diversified importers also need liquidity for equipment and
         // fuel when trade has fallen faster than domestic production.
         var liquidMonths = peg || band ? 6 + refinancing + seasonalCover : advanced != null ? .65 + 14 * advanced.Intervention + refinancing :
-            Math.Min(6 + precaution * 2 * reliance + refinancing + seasonalCover, monthsOfCover);
+            Math.Min(6 + precaution * 2 * reliance + refinancing + seasonalCover, fundedCover);
         if (dollarized)
         {
             ceiling = Math.Min(ceiling, reserveGoal);

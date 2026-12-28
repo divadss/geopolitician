@@ -85,6 +85,8 @@ Odhad vychází z měsíčních závěrek za rok 2000 se semenem 2000 před úpr
 
 Při devizové kontrole mají přednost již nasmlouvané dovozy. Nechť R jsou použitelné měsíční příjmy a L likvidní rezervy po odečtení blokací a zástav. Pro celkový financovatelný objem X řešíme rovnici X = R + (L − 3X) / n. Při deficitu rezerv se krytí obnovuje po 12 měsíců, při přebytku se překlene čtvrtletí čerpáním po čtvrtinách. Po odečtení smluv nevzniká záporná objednávka. Po první uzavřené roční bilanci se podle finanční integrace snižuje volitelná rezerva nad tříměsíční provozní krytí. Při plné integraci a podílu vývozu na dovozu do 50 % klesá volitelná část na nulu, mezi 50 a 100 % lineárně roste. Rezerva na nejbližších dvanáct splátek dolarového dluhu a sezónní krytí se přičítají zvlášť. Slabá sklizeň za jediný měsíc tak nesníží cíl na splacení dluhu.
 
+Při samotném nákupu deviz se uplatní ještě omezení zdrojů. Je-li hodnota vývozu například polovinou hodnoty dovozu, lze financovat polovinu dodatečného krytí nad tříměsíční minimum. Do první roční uzávěrky jde o současný tok, potom se použije celý rok. Platí nižší z politického cíle a financovatelné částky, obě omezení se nenásobí. Nákup nadále vyžaduje skutečné devizové příjmy. Splátky a sezónní potřeba se přidávají až po tomto výpočtu.
+
 V prvním období integrace může 60 % rozšíření dodavatelské sítě proběhnout na stávajících kapacitách. Zbytek vyžaduje současně přístup na trh a vybudovanou kapacitu. Objednávky a nabídka se mění stejným pravidlem. Jde o předpoklad pro modelování náběhu investic.
 
 ### Příjmy z licencí a pronájmů
