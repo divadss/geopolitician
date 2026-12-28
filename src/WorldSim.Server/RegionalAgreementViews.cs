@@ -71,11 +71,33 @@ internal static class RegionalAgreementViews
         return [.. rows];
     }
 
+    internal static object? Pact(DefensePact pact, string country, DateOnly date)
+    {
+        if (pact.Review == null) return null;
+        return new
+        {
+            Notices = pact.Review.Notices.Where(n => n.On <= date).Select(n => new { n.Country, n.On, n.Months }),
+            Suspensions = pact.Review.Suspensions.Where(s => s.Since <= date).Select(s => new
+            {
+                s.Country, s.Defender, s.Since, QuietSince = s.QuietSince <= date ? s.QuietSince : null
+            }),
+            Applications = pact.Review.Applications.Where(a => a.Reviewed <= date &&
+                (a.Applicant == country || a.Decisions.Any(d => d.Country == country)))
+                .OrderByDescending(a => a.Reviewed).Select(a => new
+                {
+                    a.Applicant, a.Opened, a.Reviewed, a.Stage, a.Reason,
+                    Votes = a.Stage == "Accepted" || a.Reason == "Ratification refused"
+                        ? a.Decisions.Select(d => new { d.Country, d.Approved, d.Votes, d.Seats }) : null
+                })
+        };
+    }
+
     internal static object Map(Scenario scenario, WorldState world, string country)
     {
         var economy = new HashSet<string>();
         var defense = new HashSet<string>();
         var talks = new HashSet<string>();
+        var frozen = new HashSet<string>();
         foreach (var bloc in world.Blocs ?? [])
         {
             if (bloc.Dissolved != null) continue;
@@ -89,12 +111,25 @@ internal static class RegionalAgreementViews
         }
         foreach (var pact in world.Security?.DefensePacts ?? [])
         {
-            if (pact.Since > world.Date || !pact.Members.Contains(country)) continue;
+            if (pact.Since > world.Date || pact.DissolvedOn != null) continue;
+            if (pact.Review?.Pending is { } invitation && invitation.Opened <= world.Date &&
+                (invitation.Applicant == country || pact.Members.Contains(country)))
+            {
+                if (invitation.Applicant == country) talks.UnionWith(pact.Members);
+                else talks.Add(invitation.Applicant);
+            }
+            if (!pact.Party(country)) continue;
+            foreach (var hold in pact.Review?.Suspensions ?? [])
+                if (hold.Since <= world.Date)
+                {
+                    if (hold.Country == country) frozen.UnionWith(pact.Members);
+                    else frozen.Add(hold.Country);
+                }
             foreach (var other in pact.Members)
                 if (pact.Owes(country, other) || pact.Owes(other, country)) defense.Add(other);
         }
         economy.Remove(country);
         talks.Remove(country);
-        return new { world.Date, world.Revision, CountryId = country, Economy = economy, Defense = defense, Talks = talks };
+        return new { world.Date, world.Revision, CountryId = country, Economy = economy, Defense = defense, Talks = talks, Frozen = frozen };
     }
 }

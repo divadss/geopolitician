@@ -147,25 +147,7 @@ internal sealed class RegionalTrade
             .1 * (c.Progress?.Reputation ?? 50) - 12 * (c.Politics?.Direction?.Isolation ?? 0)
             - 15 * (c.EconomyReport?.Funding?.Stress ?? 0);
         var willing = Mandate(id, members) && others.All(m => Score(id, m) > 18) && benefit >= (motion == "Mobility" ? 56 : 45);
-        var chamber = c.Assembly;
-        if (!binding || chamber == null || c.Institutions?.Government?.Charter?.Executive is
-            ExecutiveModel.Party or ExecutiveModel.Royal or ExecutiveModel.Council && c.Politics?.Power.Competition is not >= 30)
-            return new(id, c.GovernmentTerm, willing, 0, 0);
-        var total = PoliticalBallots.Occupied(chamber);
-        var yes = 0;
-        foreach (var (party, held) in chamber.Seats)
-        {
-            if (held <= 0 || AssemblyState.Vacant(party) || c.Institutions?.Government?.SuppressedParty == party) continue;
-            var group = c.Politics?.Parties.FirstOrDefault(p => p.Id == party);
-            if (group?.Admitted == false) continue;
-            var line = group?.Program;
-            var preferences = line == null ? stance : (line.Openness + line.Integration +
-                (motion == "Mobility" ? line.Migration : line.Market)) / 3;
-            var cabinet = chamber.Cabinet?.Contains(party) == true || chamber.Confidence?.Backs(party, _date) == true;
-            var vote = .46 * (benefit - 50) + .54 * (preferences - 50) + (cabinet ? 9 : -3);
-            yes += (int)Math.Round(held * Math.Clamp(.5 + vote / 50, 0, 1));
-        }
-        return new(id, c.GovernmentTerm, willing && yes > total / 2, Math.Min(yes, total), total);
+        return TreatyBallots.Decide(c, _date, motion, benefit, willing, binding);
     }
 
     // The full membership has to approve each amendment. Elections,

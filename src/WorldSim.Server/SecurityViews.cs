@@ -591,7 +591,8 @@ internal static class SecurityViews
                         })
                 } : null,
             DefensePacts = (security.DefensePacts ?? []).Where(p => p.Since <= run.World.Date &&
-                (p.Members.Contains(country.Id) || p.Changes.Any(c => c.CountryId == country.Id)))
+                (p.Party(country.Id) || p.Changes.Any(c => c.CountryId == country.Id && c.On <= run.World.Date) ||
+                    p.Review?.Applications.Any(a => a.Applicant == country.Id && a.Reviewed <= run.World.Date) == true))
                 .Select(p => new
                 {
                     p.Id,
@@ -599,7 +600,8 @@ internal static class SecurityViews
                     p.Since,
                     p.Credibility,
                     p.DissolvedOn,
-                    Member = p.Members.Contains(country.Id),
+                    Member = p.Party(country.Id),
+                    Review = RegionalAgreementViews.Pact(p, country.Id, run.World.Date),
                     Members = p.Members.Select(id => names.GetValueOrDefault(id, id)),
                     Changes = p.Changes.Where(c => c.On <= run.World.Date).Reverse(),
                     Sessions = security.Disputes.Where(d => d.PeaceOn == null)

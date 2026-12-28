@@ -9,6 +9,13 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
     ImmutableArray<string> Members, double Credibility, ImmutableArray<PactChange> Changes,
     DateOnly? DissolvedOn = null)
 {
+    // Members is the operational roster used by military planners. An
+    // internal belligerent can remain a party while cooperation is frozen.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PactReview? Review { get; init; }
+    public bool Party(string id) => Members.Contains(id) || Review?.Suspensions.Any(s => s.Country == id) == true;
+    public bool Withdrawing(string id) => Review?.Notices.Any(n => n.Country == id) == true;
+
     // Null means reciprocal coverage. Explicit lists remain limited to current signatories.
     public ImmutableArray<string>? Providers { get; init; }
     public ImmutableArray<string>? Recipients { get; init; }
@@ -38,7 +45,7 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
             if (security?.DefensePacts == null || !Covers(t)) yield return t;
         foreach (var pact in security?.DefensePacts ?? [])
         {
-            if (pact.DissolvedOn != null) continue;
+            if (pact.DissolvedOn != null || pact.Members.Length < 2) continue;
             var members = pact.Members.ToArray();
             yield return new(pact.Name, pact.Expandable ? "Collective defense" : "Bilateral defense treaty",
                 pact.Since, members.Where(m => pact.Providers?.Contains(m) != false).ToArray(),
@@ -46,6 +53,19 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
         }
     }
 }
+public sealed record PactReview(ImmutableArray<PactApplication> Applications, ImmutableArray<PactNotice> Notices,
+    ImmutableArray<PactSuspension> Suspensions)
+{
+    public static readonly PactReview Empty = new([], [], []);
+
+    [JsonIgnore]
+    public PactApplication? Pending => Applications.LastOrDefault() is { Stage: "Invited" } item ? item : null;
+}
+
+public sealed record PactApplication(string Applicant, DateOnly Opened, DateOnly Reviewed, string Stage,
+    ImmutableArray<TreatyDecision> Decisions, string? Reason = null);
+public sealed record PactNotice(string Country, DateOnly On, int Months, bool SettleCommitments);
+public sealed record PactSuspension(string Country, string Defender, DateOnly Since, DateOnly? QuietSince);
 public sealed record PactChange(DateOnly On, string CountryId, bool Joined);
 public sealed record DefenseCouncil(string Treaty, DateOnly On, string Defender, bool Activated,
     ImmutableArray<ForeignResponse> Decisions, bool Consulting = false);

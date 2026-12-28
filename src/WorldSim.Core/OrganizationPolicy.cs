@@ -32,6 +32,9 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         if (votes != null)
             return ExcludeDissolved([.. OpeningSeats(scenario, votes).EligibleSeats(world.Date,
                 world.Security?.Memberships ?? []).Select(s => s.CountryId)]);
+        var defense = scenario.History?.Assurances.FirstOrDefault(t => t.Procedure?.Body == body);
+        if (defense != null && world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == defense.Source) is { } pact)
+            return pact.DissolvedOn != null || pact.Since > world.Date ? [] : ExcludeDissolved([.. pact.Members]);
         var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
         if (bloc?.Dissolved != null) return [];
         if (bloc?.Treaty is { New: true } treaty)

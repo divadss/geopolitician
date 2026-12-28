@@ -4,7 +4,7 @@ import { request, type World, type SecurityProfile } from '../api'
 import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
 import type { Metric } from '../map-metrics'
 export type AtlasSummary = { wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
-type Alignment = { countryId: string; economy: string[]; defense: string[]; talks: string[] }
+type Alignment = { countryId: string; economy: string[]; defense: string[]; talks: string[]; frozen?: string[] }
 export type Lens = Indicator | 'relations' | 'borders' | 'blocs'
 export type Mode = keyof typeof modes
 export const modes = {
@@ -148,25 +148,27 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const values = new Map<string, number>()
     const display = new Map<string, string>()
     if (key === 'blocs') {
-      const legend = ['No shared treaty', 'In trade talks', 'Economic bloc', 'Defense pact', 'Both treaties', 'Selected country']
+      const legend = ['No shared treaty', 'Treaty negotiations', 'Economic bloc', 'Defense pact', 'Both treaties', 'Selected country', 'Cooperation suspended']
       const data = alignment.value
       const country = world.value?.countries.find(c => c.id === selected.value)
       if (country && data?.countryId === country.id) {
         const economy = new Set(data.economy)
         const defense = new Set(data.defense)
         const talks = new Set(data.talks)
+        const frozen = new Set(data.frozen)
         for (const { id } of world.value?.countries ?? []) {
-          const value = id === country.id ? 5 : defense.has(id) ? (economy.has(id) ? 4 : 3)
+          const value = id === country.id ? 5 : frozen.has(id) ? 6 : defense.has(id) ? (economy.has(id) ? 4 : 3)
             : economy.has(id) ? 2 : talks.has(id) ? 1 : 0
           values.set(id, value)
-          display.set(id, translate(legend[value]!) + (value > 1 && talks.has(id) ? ' · ' + translate('In trade talks') : ''))
+          display.set(id, translate(legend[value]!) + (value === 6 && economy.has(id) ? ' · ' + translate('Economic bloc') : '') +
+            (value > 1 && talks.has(id) ? ' · ' + translate('Treaty negotiations') : ''))
         }
       }
       const colors = contrast.value
-        ? ['#445469', '#f0933f', '#3cc6be', '#86acff', '#be80d4', '#fff099']
-        : ['#486269', '#dfa062', '#4bb28e', '#79a7da', '#ba91c8', '#f4df91']
+        ? ['#445469', '#f0933f', '#3cc6be', '#86acff', '#be80d4', '#fff099', '#ff526e']
+        : ['#486269', '#dfa062', '#4bb28e', '#79a7da', '#ba91c8', '#f4df91', '#d46965']
       return { values, display, colors, label: country ? translate('Trade and defense partners') + ' · ' + countryName(country)
-        : 'Select a country', bounds: [.5, 1.5, 2.5, 3.5, 4.5], legend }
+        : 'Select a country', bounds: [.5, 1.5, 2.5, 3.5, 4.5, 5.5], legend }
     }
     if (key === 'relations') {
       for (const r of ties.value ?? []) {

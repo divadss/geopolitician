@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class CollectiveDefense(Scenario scenario)
+internal sealed partial class CollectiveDefense(Scenario scenario)
 {
     internal const string Military = WarCoalition.Military;
     internal const string Relief = "Humanitarian assistance";
@@ -28,7 +28,12 @@ internal sealed class CollectiveDefense(Scenario scenario)
         ConstitutionalState? constitution = null)
     {
         var annual = date is { Day: 1, Month: 1 } && date > scenario.Start;
-        if (!annual && security.DefensePacts != null && !security.Disputes.Any(Pending)) return security;
+        var followUp = date.Day == 1 && (security.DefensePacts?.Any(p =>
+            p.Review is { } r && (!r.Suspensions.IsEmpty || !r.Notices.IsEmpty || r.Pending != null)) == true ||
+            security.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null && w.DomesticOpposition == null));
+        var contact = security.Disputes.Any(w => w.WarSince <= date && w.PeaceOn == null &&
+            w.DomesticOpposition == null && w.Chronicle?.FirstContact == date.AddDays(-1));
+        if (!annual && !followUp && !contact && security.DefensePacts != null && !security.Disputes.Any(Pending)) return security;
 
         var pacts = (security.DefensePacts ?? Open()).ToBuilder();
         var disputes = security.Disputes.ToBuilder();
@@ -142,6 +147,10 @@ internal sealed class CollectiveDefense(Scenario scenario)
                 foreach (var c in councils.Where(c => c.On == date && !c.Consulting))
                     politics = ConflictCalendar.Mark(politics, date, c.Treaty);
             }
+            // An alliance may change its roster while other councils are
+            // still consulting. Never erase completed commitments in this war.
+            foreach (var old in consulted)
+                if (!old.Consulting && !councils.Any(c => c.Treaty == old.Treaty)) councils.Add(old);
             disputes[index] = d with
             {
                 Councils = councils.ToImmutable(),
@@ -150,22 +159,8 @@ internal sealed class CollectiveDefense(Scenario scenario)
             };
         }
 
-        if (annual)
-        {
-            var atWar = disputes.Where(d => d.WarSince != null && d.PeaceOn == null)
-                .SelectMany(d => d.Members().Select(m => m.CountryId).Append(d.SideA).Append(d.SideB)).ToHashSet();
-            var changed = new HashSet<string>();
-            bool Unavailable(string id) => atWar.Contains(id) || changed.Contains(id);
-            for (var i = 0; i < pacts.Count; i++)
-            {
-                var pact = pacts[i];
-                if (pact.DissolvedOn != null || disputes.Any(d => d.PeaceOn == null &&
-                    d.Councils?.Any(c => c.Treaty == pact.Name) == true)) continue;
-                pacts[i] = Membership(pact, countries, date, events, Affinity, Unavailable);
-                if (pacts[i] != pact) changed.Add(pacts[i].Changes[^1].CountryId);
-            }
-            Found(pacts, countries, date, events, Affinity, Unavailable);
-        }
+        if (annual || followUp || contact || date.Day == 1)
+            ReviewTreaties(pacts, disputes, countries, date, events, Affinity, constitution, annual);
         return security with { DefensePacts = pacts.ToImmutable(), Disputes = disputes.ToImmutable() };
 
         bool Pending(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
@@ -193,7 +188,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         return will >= 56 ? Finance : Relief;
     }
 
-    // Existing collective treaties have regional candidate pools. New pacts are open worldwide.
+    // The current constitutional order can replace opening neutrality.
     internal static bool CanCommit(CountryState country, NeutralityRule opening = NeutralityRule.None)
     {
         var order = country.Institutions?.Government;
@@ -201,66 +196,14 @@ internal sealed class CollectiveDefense(Scenario scenario)
         return order?.Suspended != true && (neutrality == NeutralityRule.None || country.Politics?.DefenseMandate == true);
     }
 
-    private DefensePact Membership(DefensePact pact, Dictionary<string, CountryState> countries,
-        DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity, Func<string, bool> atWar)
-    {
-        bool Recent(string id) => pact.Changes.Any(c => c.CountryId == id && c.On.AddYears(5) > date);
-        double Draw(string id) => RandomEventCalendar.Sample(scenario.EventSeed, date, "treaty-review", pact.Id + "/" + id);
-        if (pact.Members.Length >= 2)
-            foreach (var id in pact.Members)
-            {
-                if (Recent(id) || atWar(id) || countries[id].Institutions?.HasState == false) continue;
-                var trust = pact.Members.Where(m => m != id).Average(m => affinity(id, m));
-                var withdrawal = countries[id].Politics?.Direction?.Isolation ?? 0;
-                if ((trust < -10 + 35 * withdrawal || pact.Credibility < 40 && trust < 25) && Draw(id) < .15)
-                    return Change(id, false);
-            }
-        if (!pact.Expandable) return pact;
-        var newPact = pact.Id.StartsWith("pact-", StringComparison.Ordinal);
-        string[] candidates = pact.Id switch
-        {
-            "natoTreaty" => ["ALB", "BGR", "EST", "LTU", "LVA", "MKD", "ROU", "SVK", "SVN",
-                "AUT", "BIH", "CHE", "FIN", "HRV", "IRL", "MDA", "SWE", "UKR", "GEO"],
-            "tashkentTreaty" => ["AZE", "GEO", "UZB", "TKM", "MDA", "UKR"],
-            _ => countries.Keys.Order(StringComparer.Ordinal).ToArray()
-        };
-        foreach (var id in candidates.Concat(pact.Changes.Where(c => !c.Joined).Select(c => c.CountryId))
-            .Distinct().OrderBy(Draw))
-        {
-            if (countries[id].Politics?.Direction?.Isolation > .55 || pact.Members.Contains(id) || Recent(id) || Draw(id) >= (newPact ? .025 : .08) || pact.Credibility < 55 ||
-                !countries.TryGetValue(id, out var c) || c.Institutions?.HasState == false ||
-                !CanCommit(c, _neutral.GetValueOrDefault(c.Id)) || c.GovernmentSupport < 50 || atWar(id)) continue;
-            if (pact.Members.All(m => countries[m].Institutions?.HasState != false && affinity(m, id) >= 0) &&
-                pact.Members.Average(m => affinity(id, m)) >= (newPact ? 35 : 15)) return Change(id, true);
-        }
-        return pact;
-
-        DefensePact Change(string id, bool joined)
-        {
-            events.Add(new($"{date:yyyyMMdd}/pact/{pact.Id}/{id}", "defense_membership", date, id, null,
-                joined ? "Joined defense pact" : "Left defense pact", pact.Name, null));
-            var dissolve = !joined && pact.Members.Length == 2;
-            var changes = pact.Changes.Add(new(date, id, joined));
-            if (dissolve)
-            {
-                changes = changes.Add(new(date, pact.Members.Single(m => m != id), false));
-                events.Add(new($"{date:yyyyMMdd}/dissolved/{pact.Id}", "defense_dissolved", date,
-                    pact.Members.Single(m => m != id), null, "Defense pact dissolved", pact.Name, null));
-            }
-            return pact with
-            {
-                DissolvedOn = dissolve ? date : null,
-                Members = dissolve ? [] : joined ? pact.Members.Add(id) : pact.Members.Remove(id),
-                Changes = changes
-            };
-        }
-    }
-
     private void Found(ImmutableArray<DefensePact>.Builder pacts, Dictionary<string, CountryState> countries,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity,
         Func<string, bool> unavailable)
     {
-        var eligible = countries.Values.Where(c => CanCommit(c, _neutral.GetValueOrDefault(c.Id)) && !unavailable(c.Id) && c.Institutions?.HasState == true &&
+        var eligible = countries.Values.Where(c => CanCommit(c, _neutral.GetValueOrDefault(c.Id)) &&
+            !unavailable(c.Id) && c.Institutions?.HasState == true && c.Politics?.Direction?.Isolation is not > .55 &&
+            !pacts.Any(p => p.DissolvedOn == null && (p.Party(c.Id) && (Procedure(p)?.Exclusive == true || p.Withdrawing(c.Id)) ||
+                p.Review?.Pending?.Applicant == c.Id)) &&
             c.GovernmentSupport >= 50 && !pacts.Any(p => p.Changes.Any(x => x.CountryId == c.Id && x.On.AddYears(5) > date)))
             .Select(c => c.Id).Order(StringComparer.Ordinal).ToArray();
         // One proposal per pair, independent of dictionary order. Select at most one founding pair per year.
@@ -268,7 +211,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
                      from b in eligible
                      where string.CompareOrdinal(a, b) < 0
                      let roll = RandomEventCalendar.Sample(scenario.EventSeed, date, "defense-pact", a + "/" + b)
-                     where roll < .002 && !pacts.Any(p => p.Members.Contains(a) && p.Members.Contains(b))
+                     where roll < .002 && !pacts.Any(p => p.Party(a) && p.Party(b))
                          && affinity(a, b) >= 45 && affinity(b, a) >= 45
                      orderby roll
                      select (a, b);

@@ -12,6 +12,7 @@ import { InlineIntervention, type InlineStatistic, type InterventionContext } fr
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import ForeignOfficePanel from './ForeignOfficePanel.vue'
+import PactReview from './PactReview.vue'
 import RegionalAgreements from './RegionalAgreements.vue'
 import JourneyList from './JourneyList.vue'
 import ExpeditionList from './ExpeditionList.vue'
@@ -1073,15 +1074,24 @@ async function loadDay(date: string, continuous = false) {
         <h3>Defense pacts</h3>
         <details
           v-for="pact in profile.defensePacts" :key="pact.id" class="security-relation"
-          :open="pact.member && pact.sessions.length > 0"
+          :open="pact.member && pact.sessions.length > 0 || pact.review?.applications[0]?.stage === 'Invited' ||
+            pact.review?.suspensions.some(s => s.country === profile?.countryId)"
         >
           <summary>
             <span>{{ pact.name }}</span> · <span v-if="pact.dissolvedOn">Dissolved</span>
+            <span v-else-if="pact.review?.suspensions.some(s => s.country === profile?.countryId)">Cooperation suspended</span>
+            <span v-else-if="pact.review?.notices.some(s => s.country === profile?.countryId)">Withdrawal announced</span>
+            <span
+              v-else-if="!pact.member && pact.review?.applications[0]?.applicant === profile.countryId &&
+                !pact.changes.some(c => c.countryId === profile?.countryId)"
+            >{{ pact.review.applications[0].stage === 'Invited'
+              ? t('Awaiting ratification') : t('Not admitted') }}</span>
             <span v-else-if="!pact.member">Former member</span>
             <span v-else>{{ pact.members.length }} · <span>Credibility</span> {{ numbers.format(pact.credibility) }} / 100</span>
           </summary>
           <p><span>Founded</span> {{ pact.since }} <span v-if="pact.dissolvedOn">– {{ pact.dissolvedOn }}</span></p>
           <p v-if="pact.members.length">{{ pact.members.map(localCountry).join(' · ') }}</p>
+          <PactReview v-if="pact.review" :review="pact.review" :location="location" />
           <section v-for="session in pact.sessions" :key="session.id" class="notice">
             <strong>{{ session.activated ? 'Collective defense invoked' : 'Emergency treaty consultations' }}</strong>
             <p>{{ session.on }} · <span>War initiated by</span> · {{ localCountry(session.initiator) }}</p>

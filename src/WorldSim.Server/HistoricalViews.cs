@@ -268,15 +268,18 @@ internal static class HistoricalViews
         {
             var seats = datedRosters.GetValueOrDefault(organization.Id)?.Seats
                 .Where(seat => seat.IsHeld(world.Date)).ToDictionary(seat => seat.CountryId);
-            var alliance = organization.Id == "NATO"
-                ? world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == "natoTreaty") : null;
+            var charter = history.Assurances.FirstOrDefault(t => t.Procedure?.Body == organization.Id);
+            var alliance = charter == null ? null : world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == charter.Source);
+            var frozen = alliance?.Review?.Suspensions.FirstOrDefault(s => s.Country == governmentId && s.Since <= world.Date);
+            var left = alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.On <= world.Date && !c.Joined);
             var european = organization.Id == "EU" ? world.Europe : null;
             var bloc = world.Blocs?.FirstOrDefault(b => b.Id == organization.Id && b.Id != "EU");
             var suspension = world.Organizations?.Suspensions.FirstOrDefault(a => a.Body == organization.Id && a.Country == governmentId);
             var active = OrganizationPolicy.Active(organization.Id);
-            var former = bloc?.Former.Contains(governmentId) == true;
+            var former = bloc?.Former.Contains(governmentId) == true || left != null && alliance?.Party(governmentId) == false;
             var baseline = european?.Countries.Where(p => p.Value.Member).Select(p => p.Key)
-                ?? alliance?.Members.AsEnumerable() ?? bloc?.Members.AsEnumerable()
+                ?? alliance?.Members.Concat((alliance.Review?.Suspensions ?? []).Where(s => s.Since <= world.Date).Select(s => s.Country))
+                ?? bloc?.Members.AsEnumerable()
                 ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
             var negotiated = OrganizationPolicy.Negotiated(scenario, organization.Id);
             if (negotiated && seats == null)
@@ -312,9 +315,10 @@ internal static class HistoricalViews
                         s.Stage == "Accepted" && s.Reviewed <= world.Date)?.Reviewed ??
                     (organization.MemberSince?.TryGetValue(governmentId, out var since) == true && (!negotiated || since <= scenario.Start) ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
-                ParticipationStatus = former ? (bloc?.Dissolved != null ? "Dissolved" : "Former member") :
-                    suspension != null ? "Suspended" : membership?.Status.ToString() ?? restriction?.Status,
-                ParticipationStatusSince = former ? bloc?.Dissolved : suspension?.On ?? membership?.EffectiveOn ?? restriction?.Since,
+                ParticipationStatus = former ? (bloc?.Dissolved != null || alliance?.DissolvedOn != null ? "Dissolved" : "Former member") :
+                    suspension != null || frozen != null ? "Suspended" : membership?.Status.ToString() ?? restriction?.Status,
+                ParticipationStatusSince = former ? bloc?.Dissolved ?? left?.On :
+                    suspension?.On ?? frozen?.Since ?? membership?.EffectiveOn ?? restriction?.Since,
                 OpeningTies = OpeningOrganizationTies.Participants(organization, scenario.Start).Contains(governmentId)
                     ? new { Weight = OpeningOrganizationTies.Weight(organization.Id), OpeningOrganizationTies.Limit } : null,
                 CouncilSeat = councilSeat == null ? null : councilSeat.Permanent ? "Permanent" : "Elected",

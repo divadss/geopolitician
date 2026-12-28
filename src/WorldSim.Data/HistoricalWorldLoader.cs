@@ -356,6 +356,11 @@ internal static class HistoricalWorldLoader
         if (history.Organizations.Select(organization => organization.Id).Distinct(StringComparer.Ordinal).Count() != history.Organizations.Count ||
             history.Organizations.Any(organization => !ValidOrganization(organization, start, governmentIds, history.Sources)) ||
             history.Assurances.Any(assurance => assurance.Since > start ||
+                assurance.Procedure is { } rule && (rule.WithdrawalMonths is < 0 or > 120 ||
+                    rule.Source != null && !history.Sources.ContainsKey(rule.Source) ||
+                    rule.Body != null && !history.Organizations.Any(o => o.Id == rule.Body) ||
+                    rule.AccessionArea is { } boundary && (boundary.Length < 3 || boundary.Any(point =>
+                        point.Length != 2 || point[0] is not (>= -180 and <= 180) || point[1] is not (>= -90 and <= 90)))) ||
                 !ValidMembers(assurance.Providers, governmentIds) || !ValidMembers(assurance.Recipients, governmentIds) ||
                 assurance.ExcludedRegions?.Any(id => !regions.Contains(id)) == true || !history.Sources.ContainsKey(assurance.Source)))
             throw new InvalidDataException("Historical commitments must be effective at the opening and reference known governments.");

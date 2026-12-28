@@ -2023,6 +2023,11 @@ test('trade partners on the map distinguish membership from the consultation sta
     if (!route.request().url().includes('view=diplomacy')) return route.continue()
     const response = await route.fetch()
     const profile = await response.json()
+    profile.defensePacts.find(p => p.id === 'natoTreaty').review = {
+      applications: [{ applicant: 'SVK', stage: 'Invited', opened: profile.date, reviewed: profile.date }],
+      notices: [{ country: 'CZE', on: profile.date, months: 12 }],
+      suspensions: [{ country: 'ITA', defender: 'DEU', since: profile.date }],
+    }
     profile.agreements.push({
       id: 'consultation', name: 'AUT–CZE–DEU', member: false, members: [], suspended: [], former: false, cohesion: 68,
       fractureYears: 0, sessions: [{ stage: 'Consultation', motion: 'Founding', sponsor: 'AUT', parties: ['AUT', 'CZE', 'DEU'],
@@ -2034,6 +2039,10 @@ test('trade partners on the map distinguish membership from the consultation sta
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
   await chooseAdditionalSection(page, 'Diplomacy')
   const panel = page.getByRole('region', { name: 'Trade and defense partners' })
+  const pact = page.locator('.security-relation').filter({ hasText: 'Withdrawal announced' })
+  await expect(pact.getByText('Notice period in months').locator('..')).toContainText('12')
+  await expect(pact.getByText('Attack on an ally').locator('..')).toContainText('Germany')
+  await expect(pact.getByText('Invitation', { exact: true })).toBeVisible()
   await expect(panel.getByText('New trade agreement')).toBeVisible()
   await expect(panel.getByText('No consent')).toHaveCount(0)
   await panel.getByText('CEFTA', { exact: true }).click()

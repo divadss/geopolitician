@@ -106,7 +106,13 @@ public sealed record TradePreference(double IndustrialRelief, double PrimaryReli
 public sealed record OrganizationRestriction(string Status, DateOnly Since, string Source);
 
 public sealed record SecurityAssurance(
-    string Name, string Kind, DateOnly Since, string[] Providers, string[] Recipients, string Source, string[]? ExcludedRegions = null);
+    string Name, string Kind, DateOnly Since, string[] Providers, string[] Recipients, string Source, string[]? ExcludedRegions = null)
+{
+    public TreatyProcedure? Procedure { get; init; }
+}
+
+public sealed record TreatyProcedure(int WithdrawalMonths, bool Exclusive, bool SettleCommitments,
+    double[][]? AccessionArea = null, string? Source = null, string? Body = null);
 
 public sealed record NuclearPolicy(string PublicStatus, string NptStatus, string Confidence, string Source,
     NptEvidence? NptEvidence = null, PublicPledge? NoFirstUse = null, WarheadEstimate? Warheads = null);

@@ -5838,6 +5838,17 @@
         "USA"
       ],
       "excludedRegions": ["FLK"],
+      "procedure": {
+        "withdrawalMonths": 12,
+        "body": "NATO",
+        "exclusive": false,
+        "settleCommitments": false,
+        "accessionArea": [
+          [-26,72],[-26,59],[-12,50],[-10,36],[-5,35.9],[2,38],[11,37],[14,35.2],
+          [22,34.4],[32,34],[34.8,34.3],[36,36.4],[42,39],[50,39.7],[51,45],[55,52],
+          [61,58],[67,68],[61,83],[-11,83]
+        ]
+      },
       "source": "natoTreaty"
     },
     {
@@ -5860,6 +5871,7 @@
         "RUS",
         "TJK"
       ],
+      "procedure": {"withdrawalMonths":6,"exclusive":true,"settleCommitments":true,"source":"tashkentTerms"},
       "source": "tashkentTreaty"
     },
     {
@@ -10164,6 +10176,12 @@
       "name": "NATO member countries",
       "url": "https://www.nato.int/en/about-us/organization/nato-member-countries",
       "version": "1949–1999 accessions",
+      "license": "Public factual records"
+    },
+    "tashkentTerms": {
+      "name": "Collective Security Treaty · Tashkent, Articles 1, 10 and 11",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201894/volume-1894-I-32307-English.pdf",
+      "version": "UNTS 1894, No. 32307, 15 May 1992",
       "license": "Public factual records"
     },
     "tashkentTreaty": {

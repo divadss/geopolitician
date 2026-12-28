@@ -2004,6 +2004,14 @@ export interface DefensePact {
   dissolvedOn: string | null
   members: string[]
   changes: { on: string; countryId: string; joined: boolean }[]
+  review?: {
+    suspensions: { country: string; defender: string; since: string; quietSince?: string | null }[]
+    notices: { country: string; on: string; months: number }[]
+    applications: {
+      applicant: string; opened: string; reviewed: string; stage: string; reason?: string
+      votes?: { country: string; approved: boolean; votes: number; seats: number }[] | null
+    }[]
+  } | null
   sessions: (DefenseCouncil & { id: string; initiator: string })[]
 }
 

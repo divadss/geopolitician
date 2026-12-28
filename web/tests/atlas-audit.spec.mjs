@@ -81,19 +81,19 @@ test('localized federation names and new states use opening geography and stable
 test('trade and defense overlay distinguishes bilateral protection and joint membership', async () => {
   const scope = effectScope()
   const original = globalThis.fetch
-  const countries = ['CZE', 'SVK', 'POL', 'DEU', 'ITA', 'AUT'].map(id => ({ id, name: id }))
+  const countries = ['CZE', 'SVK', 'POL', 'DEU', 'ITA', 'AUT', 'HRV'].map(id => ({ id, name: id }))
   const world = ref({ branchId: 'live', date: '2000-02-01', revision: 31, historical: false, countries })
   const country = ref('CZE')
   globalThis.fetch = async path => {
     const body = path.includes('rankings') ? { date: world.value.date, rows: [] }
-      : { countryId: country.value, economy: ['POL', 'SVK'], defense: ['POL', 'DEU'], talks: ['AUT', 'DEU'] }
+      : { countryId: country.value, economy: ['POL', 'SVK'], defense: ['POL', 'DEU'], talks: ['AUT', 'DEU'], frozen: ['HRV'] }
     return { ok: true, json: async () => body }
   }
   try {
     const atlas = scope.run(() => useAtlas(world, ref('world-2000'), ref(''), country, ref('blocs')))
-    await expect.poll(() => [...atlas.theme.value.values.values()]).toEqual([5, 2, 4, 3, 0, 1])
-    expect(atlas.theme.value.display.get('DEU')).toBe('Defense pact · In trade talks')
-    expect(new Set(atlas.theme.value.colors).size).toBe(6)
+    await expect.poll(() => [...atlas.theme.value.values.values()]).toEqual([5, 2, 4, 3, 0, 1, 6])
+    expect(atlas.theme.value.display.get('DEU')).toBe('Defense pact · Treaty negotiations')
+    expect(new Set(atlas.theme.value.colors).size).toBe(7)
     country.value = undefined
     await nextTick()
     expect(atlas.theme.value.values.size).toBe(0)
