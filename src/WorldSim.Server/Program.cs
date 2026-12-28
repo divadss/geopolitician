@@ -26,6 +26,7 @@ if (!Directory.Exists(web))
 
 builder.Services.AddSignalR().AddMessagePackProtocol();
 builder.Services.AddSingleton<LiveViews>();
+builder.Services.AddSingleton(new FoundingPlaces(web));
 builder.Services.AddResponseCompression(options =>
     options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/geo+json", "image/svg+xml", "application/vnd.mapbox-vector-tile"]));
 builder.Services.AddProblemDetails();
@@ -154,6 +155,7 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 var world = api.MapGroup("/worlds/{id}");
 app.Services.GetRequiredService<SqliteAccountStore>();
 world.MapInterventions(accounts);
+world.MapFounding(accounts);
 world.MapGet("/clock", (string id, Worlds worlds, HttpResponse response) =>
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();
