@@ -242,6 +242,11 @@ internal static class EconomicFinance
             run = Math.Min(.08, run + .035 * Math.Max(0, exposure - .08) * (1 - insurance));
             shock = Math.Min(.02, shock + .003 * exposure);
         }
+        // For solvent, unconstrained banks, net movements below one basis
+        // point of deposits fall within routine monthly churn. Outstanding
+        // requests and dated withdrawals are settled separately in Prepare.
+        if (run < .0001 && !insolvent && country.Banking is { CapitalConstrained: false, LiquidityConstrained: false })
+            run = 0;
         return new(loans - mortgages - consumer, consumer, mortgages, deposits * insurance, foreignAssets, foreignFunding,
             risk, run, shock, boom, insolvent ? "Insolvent" : run > 0 ? "Deposit flight" :
             country.Banking?.CapitalConstrained == true ? "Capital constrained" : "Normal");
@@ -403,8 +408,10 @@ internal static class EconomicFinance
         var desired = -.78 * balance * openness - output * risk * openness - fundPurchaseUsd;
         // For pegs the same rate pressure enters portfolio demand and reserve
         // intervention instead of moving the quote. Positive demand attracts funds.
-        if (peg || band)
-            desired -= output * MarketDynamics.InterestRateEffect(pegPolicySpread, openness) / MarketDynamics.ExchangePressureResponse;
+        var interestFlow = peg || band
+            ? -output * MarketDynamics.InterestRateEffect(pegPolicySpread, openness) / MarketDynamics.ExchangePressureResponse
+            : 0;
+        desired += interestFlow;
         var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
         // Capital flows respond to market access and risk. Accumulation is limited
         // by actual inflows and import cover, never a free addition to reserves.
@@ -652,7 +659,10 @@ internal static class EconomicFinance
             ExporterProfile.For(country.Id) is { ContractShare: > .30 })
         {
             var room = Math.Max(0, (4.5 + refinancing) * procurement - stock);
-            var retained = Math.Clamp(flow - room, 0, exports - imports) * .96;
+            // Allocate ordinary export proceeds independently of this month's
+            // interest arbitrage. Otherwise an outflow is almost entirely
+            // refunded by curtailing private saving, even under a hard peg.
+            var retained = Math.Min(flow, Math.Clamp(flow - interestFlow - room, 0, exports - imports) * .96);
             flow -= retained;
             desired -= retained;
         }
