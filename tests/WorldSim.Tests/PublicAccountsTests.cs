@@ -82,13 +82,49 @@ public sealed partial class WorldIntegrationTests
         }
         var state = world.Countries.Single(c => c.Id == "BWA");
         var profile = state.Progress!;
-        var output = ResourceFinance.Mining(state);
+        var output = ResourceFinance.Mining(state).Assessed;
         Assert.True(output > 0);
         var shut = profile with { Minerals = [.. profile.Minerals.Select(m => m with { Extracted = 0 })] };
-        Assert.Equal(0, ResourceFinance.Mining(state with { Progress = shut }));
+        Assert.Equal(default, ResourceFinance.Mining(state with { Progress = shut }));
         var other = world.Countries.Single(c => c.Id == "CZE");
-        Assert.Equal(output, ResourceFinance.Mining(other with { PublicAccounts = state.PublicAccounts, Progress = profile }));
-        Assert.Equal(0, ResourceFinance.Mining(state with { PublicAccounts = other.PublicAccounts }));
+        Assert.Equal(output, ResourceFinance.Mining(other with { PublicAccounts = state.PublicAccounts, Progress = profile }).Assessed);
+        Assert.Equal(default, ResourceFinance.Mining(state with { PublicAccounts = other.PublicAccounts }));
+    }
+
+    [Fact]
+    public void MineralWithholdingRequiresBothNewOutputAndSettledSales()
+    {
+        var world = February.Value;
+        var state = world.Countries.Single(c => c.Id == "BWA");
+        var diamonds = state.Progress!.Minerals.Single(m => m.Mineral == "Diamonds");
+        Assert.True(diamonds.DocumentedOutput);
+        Assert.Equal(24_635_000, diamonds.Deposit!.AnnualTonnes * 5e6, 5);
+        Assert.Equal(2236, diamonds.Deposit.AnnualTonnes * diamonds.MinePrice / 1e6, 5);
+        Assert.Equal(23, EconomicHistory.RoughDiamonds.Count);
+        Assert.Equal(111_535_859, EconomicHistory.RoughDiamonds.Values.Sum(x => x.Carats));
+        Assert.False(world.Countries.Single(c => c.Id == "BRA").Progress!.Minerals.Single(m => m.Mineral == "Diamonds").DocumentedOutput);
+        foreach (var country in world.Countries.Where(c => c.Id is "BWA" or "CHL" or "NAM" or "ZAF" or "COD"))
+        {
+            var book = country.PublicAccounts!;
+            var rate = book.Law.Taxes.MineralTake;
+            Assert.InRange(rate, 1e-8, .70);
+            var report = country.EconomyReport!;
+            MiningClaim Settle(double mined, double sold, double paid) => ResourceFinance.Mining(country with
+            {
+                Progress = country.Progress! with
+                {
+                    Minerals = [diamonds with { WorldPrice = 1e6 / diamonds.Deposit.Quality, Extracted = mined, Exported = sold }]
+                },
+                EconomyReport = report with { External = report.External with { Other = new(0, 0, 0, 0, paid) } }
+            });
+            Assert.Equal(0, Settle(0, 7, 7).Assessed);
+            Assert.Equal(0, Settle(5, 0, 7).Withheld);
+            Assert.Equal(0, Settle(5, 7, 0).Withheld);
+            Assert.Equal(3 * rate, Settle(5, 3, 7).Withheld, 9);
+            Assert.Equal(5 * rate, Settle(5, 8, 7).Withheld, 9);
+            Assert.Equal(2 * rate, Settle(5, 5, 2).Withheld, 9);
+            Assert.Equal(5 * rate, Settle(5, 5, 2).Assessed, 9);
+        }
     }
 
     [Fact]
@@ -118,6 +154,46 @@ public sealed partial class WorldIntegrationTests
                 Assert.InRange(after - before, -1e-5, band.Rate + 1e-5);
             }
         }
+    }
+
+    [Fact]
+    public void PrincipalAffectsLiquidityWhileOnlyInterestReducesTaxableIncome()
+    {
+        var credit = new InvestmentCredit(0, 0, 0, .05, .05, 32, 0, 30);
+        var interestOnly = credit with { DebtService = 2, PrincipalPaid = 0 };
+        Assert.Equal(98, credit.TaxBase(100));
+        Assert.Equal(credit.TaxBase(100), interestOnly.TaxBase(100));
+        Assert.Equal(0, credit.TaxBase(1));
+        foreach (var country in February.Value.Countries.Where(c => c.Id is "CZE" or "DNK"))
+        {
+            TaxReceipts Bill(InvestmentCredit debt) => MarketDynamics.Collect(100 - debt.DebtService,
+                0, 0, 0, country, out _, operatingProfit: debt.TaxBase(100));
+            Assert.True(Bill(credit).Corporation > 0);
+            Assert.Equal(Bill(interestOnly).Corporation, Bill(credit).Corporation, 8);
+            var depleted = credit with { DebtService = 100, PrincipalPaid = 98 };
+            Assert.Equal(0, Bill(depleted).Corporation);
+            Assert.True(Bill(depleted).Uncollected > Bill(credit).Uncollected);
+        }
+    }
+
+    [Fact]
+    public void MerchantMarginRequiresSettledOrdersAndCannotDuplicateReportedEarnings()
+    {
+        var country = February.Value.Countries.Single(c => c.Id == "DNK");
+        var definition = Scenario.Countries.Single(c => c.Id == country.Id);
+        var account = February.Value.Regions.First(r => r.Id == definition.Regions[0].Id).Accounts!;
+        var report = country.EconomyReport!;
+        RevenuePlan Plan(double sales) => PublicRevenue.Assess(definition, country with
+        {
+            EconomyReport = report with { External = report.External with { Other = new(0, 0, 0, 0, sales) } }
+        }, country.PublicAccounts!, 100, 2);
+        Assert.Equal(0, Plan(0).MerchantIncome(account, 100));
+        Assert.Equal(0, Plan(20).MerchantIncome(null, 100));
+        Assert.Equal(40 * PublicRevenue.MarginShare, Plan(20).ExportMargin * 100, 8);
+        var extra = Plan(1000).MerchantIncome(account, 100);
+        Assert.InRange(extra, 0, 2000 * PublicRevenue.MarginShare);
+        Assert.True(extra <= Math.Max(0, PublicRevenue.MarginShare * account.Production.Gdp -
+            account.BusinessOperatingSurplus - account.ProductionEntitlement));
     }
 
     [Fact]

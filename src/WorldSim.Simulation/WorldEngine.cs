@@ -746,8 +746,9 @@ public sealed partial class WorldEngine
             var energyTrade = powerBook?.Trade;
             var levy = _scenario.Id == "world-2000" && powerBook != null
                 ? ResourceFinance.Assessment(power!, powerBook, definition.Id, previous.EconomyReport?.Petroleum,
-                    previous.PublicAccounts?.Law.Taxes.ResourceRate) + ResourceFinance.Mining(previous) : (double?)null;
-            var levyWeight = levy > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
+                    previous.PublicAccounts?.Law.Taxes.ResourceRate) : (double?)null;
+            var mining = policy.Taxes?.Minerals ?? default;
+            var levyWeight = levy > 0 || mining.Assessed > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
             double resourceReceipts = 0, otherDutyUsd = 0;
             var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
             var projectFunds = previous.Progress?.Finance.ProjectFundingUsd ?? 0;
@@ -797,6 +798,7 @@ public sealed partial class WorldEngine
                 var pensions = pensionPerResident * pensionBasis * eligible / fiscalRate;
                 pensionPopulation += pensionBasis;
                 var constraints = RegimeCalendar.ProductionConstraints(previous, region.Id, pressure.ProductionLoss);
+                var levyShare = levyWeight > 0 ? ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : 0;
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
                     definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
@@ -810,7 +812,7 @@ public sealed partial class WorldEngine
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
-                    extractionLevy: levyWeight > 0 ? levy * ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : levy,
+                    extractionLevy: levy * levyShare, mining: mining.Scale(levyShare),
                     extraTransfers: policy.ExtraTransfers, assessment: policy.Taxes, renewalShare: policy.Renewal,
                     exportProceeds: energyWeight > 0 ? (energyTrade?.SalesUsd ?? 0) * localCurrency.UnitsPerDollar *
                         region.MonthlyOutputMillions / energyWeight : 0,

@@ -7,8 +7,18 @@ namespace WorldSim.Simulation;
 // assessed debt once per jurisdiction, before assessing regional cash flow.
 internal sealed record RevenuePlan(double Liability, double Relief, double Collection, double StandardRate,
     double ReducedRate, double Excise, double RecoveryBase, TaxClaim Recovery, ImmutableArray<double> Fifths,
-    double ImportDuty, bool UpperBandsOnly = false, double PublicMargin = 0)
+    double ImportDuty, bool UpperBandsOnly = false, double PublicMargin = 0, double ExportMargin = 0, MiningClaim Minerals = default)
 {
+    // The trade account also settles exports outside the industrial, primary
+    // and visitor ledgers. Only their operating margin can pay local bills.
+    // Cap the addition at the part of a normal margin still unrepresented.
+    internal double MerchantIncome(MonthlyAccounts? prior, double weight)
+    {
+        if (prior == null || ExportMargin <= 0) return 0;
+        var gap = PublicRevenue.MarginShare * prior.Production.Gdp - prior.BusinessOperatingSurplus - prior.ProductionEntitlement;
+        return Math.Min(Math.Max(0, gap), ExportMargin * weight);
+    }
+
     internal TaxClaim Garnish(double weight, double payroll, double business)
     {
         if (RecoveryBase <= 0) return default;
@@ -20,6 +30,8 @@ internal sealed record RevenuePlan(double Liability, double Relief, double Colle
 
 internal static class PublicRevenue
 {
+    internal const double MarginShare = .185;
+
     internal static TaxSchedule Open(CountryDefinition country, CountryState government,
         PublicReceipts receipts, double payroll, double output)
     {
@@ -74,7 +86,7 @@ internal static class PublicRevenue
         // Taxable operating surplus is net of debt service. Capital is a
         // physical stock, valued in months of productive investment.
         var deductions = .12 + .10 * (1 - redistribution);
-        var surplus = .185 * output;
+        var surplus = MarginShare * output;
         var capital = Math.Max(.03, country.OpeningDemand?.InvestmentShare ?? .18) * output / .005;
         var effective = Math.Clamp(receipts.Company / (surplus * (1 - deductions) * .81), 0, .50);
         var company = profile.Company ?? effective;
@@ -89,10 +101,9 @@ internal static class PublicRevenue
         var direct = receipts.Dividends * StateProduction(government) * .92;
         var margin = Math.Clamp(direct / (output * .49 * Math.Max(.005, ownership)), 0, .55);
         var dividends = Math.Clamp((receipts.Dividends - direct) / (surplus * .81 * Math.Max(.005, ownership)), 0, .65);
-        var mining = Math.Clamp(profile.MineralShare * profile.Revenue / .42, 0, .70);
         return new(allowance, progression, contribution - medical, medical, standard, reduced,
             concession, exempt, excise, company, property, fees, deductions, .70, .7, 36, basePay, dividends, surcharge, production, duty, profit)
-        { PersonalScale = scale, PublicMargin = margin, MineralTake = mining };
+        { PersonalScale = scale, PublicMargin = margin };
     }
 
     internal static double StateProduction(CountryState government) =>
@@ -219,10 +230,13 @@ internal static class PublicRevenue
             ? (orders.Equipment + orders.Inputs + orders.ConsumerGoods) * exchangeRate
             : weight * country.Fiscal!.Treasury!.Imports * .64;
         var levy = weight <= 0 ? 0 : s.ImportLevy * Math.Max(0, imports) / weight;
+        var mines = ResourceFinance.Mining(c);
+        var sales = (c.EconomyReport?.External.Other?.Sales ?? 0) - mines.ExportSales;
+        var margin = sales > 0 && weight > 0 ? sales * exchangeRate * MarginShare / weight : 0;
         return new(due * s.TaxablePay, relief * s.TaxablePay, collection,
             standard * (1 - s.ConcessionShare - s.ExemptShare) * collection,
             reduced * s.ConcessionShare * collection, s.Excise * collection,
-            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c));
+            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c), margin, mines);
     }
 
     internal static double Capacity(CountryState c, TaxSchedule s) =>

@@ -111,7 +111,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
         CountryState? authority = null, double materialCost = 1, PowerAccount? power = null, double wageFactor = 1, long? residents = null,
         double? extractionLevy = null, double projectFunding = 0, double extraTransfers = 0,
-        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default)
+        RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default, MiningClaim mining = default)
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
@@ -190,6 +190,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var contracted = ContractReforms.Share(authority, region.Id);
         payrollContributionRate *= 1 - contracted;
         salesTaxRate *= 1 - contracted;
+        if (mining.Assessed > 0) extractionLevy ??= 0;
         var resourceEconomy = authority != null && extractionLevy.HasValue && hasState && usesMoney &&
             (ExporterProfile.For(authority.Id) is { PublicTake: > .1 } || authority.PublicAccounts?.Law.Taxes.MineralTake > 0);
         // Local governments collect and spend their own levy within the
@@ -214,7 +215,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // source, then collect only the residual from domestic producers.
         var remitted = assessment == null ? 0 : Math.Min(extractionLevy ?? 0,
             .80 * Math.Max(0, exportProceeds - exports * energyPrice));
-        extractionLevy -= remitted;
+        extractionLevy = extractionLevy - remitted + (mining.Assessed - mining.Withheld);
+        remitted += mining.Withheld;
         var entitlement = resourceEconomy ? Math.Min(.70 * extractionLevy!.Value,
             Math.Min(.65 * industryWages, compensation * (assessment == null ? payrollContributionRate * .84 : .145))) : 0;
         industryWages -= entitlement;
@@ -257,7 +259,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         }
         transfers = hasState ? transfers + defense.VeteranBenefits + resources * ((power?.ReliefShare ?? 0) +
                 (authority?.EconomyReport?.Petroleum?.SubsidyShare ?? 0) + InfrastructureLedger.Relief(old)) : 0;
-        var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
+        var surplus = (past?.BusinessOperatingSurplus ?? resources * 0.30) + (assessment?.MerchantIncome(past, resources) ?? 0);
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
         var assessedDuty = industrialTrade.TariffDue + industrialTrade.FoodDuty + industrialTrade.EnergyDuty +
             (assessment?.ImportDuty ?? 0) * resources;
@@ -265,7 +267,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var openingCash = past?.BusinessCash ?? resources * 0.38;
         var taxes = authority is not null && hasState && usesMoney && (past is not null || resourceEconomy || assessment != null)
             ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority, out profitTransferTax,
-                extractionLevy - entitlement, Math.Max(0, past?.Production.Gdp ?? resources), assessment == null ? 0 : openingCash)
+                extractionLevy - entitlement, Math.Max(0, past?.Production.Gdp ?? resources), assessment == null ? 0 : openingCash,
+                assessment != null ? credit?.TaxBase(surplus) : null)
             : null;
         if (taxes is not null)
         {

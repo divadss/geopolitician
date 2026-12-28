@@ -2,6 +2,11 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
+internal readonly record struct MiningClaim(double Assessed, double Withheld, double ExportSales)
+{
+    internal MiningClaim Scale(double factor) => new(Assessed * factor, Withheld * factor, ExportSales * factor);
+}
+
 internal static class ResourceFinance
 {
     // Physical fuel output is valued in million USD/TWh. Refined oil and power
@@ -25,14 +30,23 @@ internal static class ResourceFinance
     // The following settlement clears royalties on the last recorded
     // output of non-fuel mines. Value in USD millions, with no second sale
     // of ore or of the manufactured goods that contain it.
-    internal static double Mining(CountryState country)
+    internal static MiningClaim Mining(CountryState country)
     {
         if (country.PublicAccounts?.Law.Taxes.MineralTake is not > 0 || country.Progress is not { } activity)
-            return 0;
-        double gross = 0;
+            return default;
+        double gross = 0, exported = 0;
         foreach (var m in activity.Minerals)
-            gross += Math.Max(0, m.Extracted) * Math.Max(0, m.WorldPrice) / 1e6;
-        return gross * country.PublicAccounts.Law.Taxes.MineralTake;
+        {
+            if (m.Extracted <= 0 || m.MinePrice <= 0) continue;
+            gross += m.Extracted * m.MinePrice;
+            // Inventory sold in a later period was already assessed on extraction.
+            exported += Math.Clamp(m.Exported, 0, m.Extracted) * m.MinePrice;
+        }
+        // Trade and physical deliveries have different settlement boundaries.
+        // Match only the overlapping part of actual paid sales, never orders.
+        var sales = Math.Min(exported / 1e6, Math.Max(0, country.EconomyReport?.External.Other?.Sales ?? 0));
+        var take = country.PublicAccounts.Law.Taxes.MineralTake;
+        return new(gross / 1e6 * take, sales * take, sales);
     }
 
     internal static double Weight(RegionDefinition region) =>

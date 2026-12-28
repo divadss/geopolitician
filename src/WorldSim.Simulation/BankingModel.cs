@@ -3,7 +3,10 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct InvestmentCredit(double Share, double Limit, double InternalFunds, double LendingRate,
-    double ReferenceRate, double DebtService, double HouseholdDepositIncome);
+    double ReferenceRate, double DebtService, double HouseholdDepositIncome, double PrincipalPaid = 0)
+{
+    internal double TaxBase(double surplus) => Math.Max(0, surplus - Math.Max(0, DebtService - PrincipalPaid));
+}
 
 internal sealed class BankingModel(BankingDefinition definition, double referencePolicyRate, bool calibrated = false)
 {
@@ -128,7 +131,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
                 ? 0.65 * flows.DepositInterest * regionShare / currencyRate : 0;
             return new(model.Policy.InvestmentCreditShare, flows.CreditAvailable * regionShare / currencyRate,
                 Math.Max(0, 0.37 * privateSurplus - service), rate, model.Policy.ReferenceLoanRate, service,
-                depositIncome);
+                depositIncome, flows.PrincipalPaid * regionShare / currencyRate);
         }
 
         public BankingState Close(DateOnly date, double newLoans)

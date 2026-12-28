@@ -36,6 +36,10 @@ public sealed record MigrationCommunity(string Host, long Residents, long Qualif
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long PendingReturns = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long Integrating = 0);
 
+// The physical endowment moves with a deposit. Benchmark value reflects
+// its quality, while spot prices and energy access remain market-dependent.
+public sealed record MineralDeposit(double AnnualTonnes, double InitialTonnes, double Quality = 1, bool Finite = false);
+
 public sealed record MineralAccount(string Mineral, double Reserves, double Extracted, double Discovery,
     double UnitCost, double Demand, double Imported, double Exported, double Inventory, double Used,
     bool DocumentedOutput, bool DocumentedReserves,
@@ -44,6 +48,9 @@ public sealed record MineralAccount(string Mineral, double Reserves, double Extr
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double WorldPrice { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MineralDeposit? Deposit { get; init; }
+    [JsonIgnore] public double MinePrice => WorldPrice * (Deposit?.Quality ?? 1);
 }
 
 // Capacity additions become available in the next production period. Power is in TWh/month.

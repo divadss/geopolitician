@@ -202,8 +202,11 @@ public sealed partial class WorldEngine
             Issues = [.. s.Issues.Where(i => ids.Contains(i.RegionId) == child)]
         };
         var bonds = BondMaturities.Reconcile(parent.Maturities, parent.EconomyReport?.Treasury);
+        var mines = MaterialMarket.Partition(parent, fundShare);
         var remaining = parent with
         {
+            Progress = parent.Progress is { } progress ? progress with { Minerals = mines.Retained } : null,
+            InheritedMinerals = parent.Progress == null ? mines.Retained : default,
             Debt = parent.Debt - debt,
             Maturities = bonds?.Portion(1 - share),
             ForeignPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
@@ -281,7 +284,8 @@ public sealed partial class WorldEngine
             InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share))
         {
             Maturities = bonds?.Portion(share),
-            PublicAccounts = Accounts(true)
+            PublicAccounts = Accounts(true),
+            InheritedMinerals = mines.Released
         };
         var technology = world.Technology;
         if (technology != null)

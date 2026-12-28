@@ -304,6 +304,7 @@ public sealed partial class WorldEngine
             countries[i] = c with
             {
                 GovernmentSupport = Math.Max(0, c.GovernmentSupport - disasterPenalty),
+                InheritedMinerals = default,
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)

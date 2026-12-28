@@ -132,10 +132,15 @@ internal static partial class BudgetProcess
                 local > 0 ? insuredCare / local : 0) : null;
         var schedule = PublicRevenue.Open(country, government, proceeds, payroll, output);
         if (p.ResourceShare != null && gross > 0) schedule = schedule with { ResourceRate = resources / gross };
+        if (p.MineralShare > 0)
+        {
+            var value = MaterialMarket.AnnualValue(government) * grantQuote;
+            if (value > 0) schedule = schedule with { MineralTake = Math.Clamp(p.MineralShare * yield / value, 0, .70) };
+        }
         // An integrated producer remits both royalties and dividends from
         // the same barrel. Only non-resource dividends are charged to the
         // general business surplus in PublicRevenue.Open.
-        var distribution = .35 * resources * yield;
+        var distribution = .35 * (resources + p.MineralShare) * yield;
         var separate = Math.Min(proceeds.Standard, schedule.ProductionRate * output * .8);
         var original = new Appropriation(proceeds with
         {

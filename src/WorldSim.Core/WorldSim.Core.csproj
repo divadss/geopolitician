@@ -14,6 +14,7 @@
     <EmbeddedResource Include="../../data/catalogs/advanced-2000.json" LogicalName="advanced-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/emerging-2000.json" LogicalName="emerging-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/development-2000.json" LogicalName="development-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/rough-diamonds-2000.json" LogicalName="rough-diamonds-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/commerce-2000.json" LogicalName="commerce-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/china-provinces-2000.json" LogicalName="china-provinces-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/rural-2000.json" LogicalName="rural-2000.json" />

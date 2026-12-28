@@ -53,6 +53,19 @@ public sealed class ConstitutionTests
             var parent = opening.Countries.Single(c => c.Id == state.Parent);
             var pair = world.Countries.Where(c => c.Id == state.Parent || c.Id == state.Id).ToArray();
             Assert.Equal(parent.Debt, pair.Sum(c => c.Debt), 5);
+            var retained = pair.Single(c => c.Id == parent.Id).Progress!.Minerals;
+            var released = pair.Single(c => c.Id == state.Id).InheritedMinerals;
+            foreach (var (index, mine) in parent.Progress!.Minerals.Index())
+            {
+                Assert.Equal(mine.Reserves, retained[index].Reserves + released[index].Reserves, 1e-6);
+                Assert.Equal(mine.Capacity, retained[index].Capacity + released[index].Capacity, 1e-6);
+                Assert.Equal(mine.Inventory, retained[index].Inventory + released[index].Inventory, 1e-6);
+                Assert.Equal(mine.Extracted, retained[index].Extracted);
+                Assert.Equal(0, released[index].Exported + released[index].Extracted + released[index].Imported);
+                if (mine.Deposit is { } deposit)
+                    Assert.Equal(deposit.AnnualTonnes,
+                        retained[index].Deposit!.AnnualTonnes + released[index].Deposit!.AnnualTonnes, 1e-6);
+            }
             Assert.Equal(parent.PublicAccounts!.Taxes!.Outstanding, pair.Sum(c => c.PublicAccounts!.Taxes!.Outstanding), 6);
             Assert.Equal(parent.Debt, pair.Sum(c => c.PublicAccounts!.BeforeTransfer!.Debt), 6);
             Assert.Equal(parent.Budget!.Cash, pair.Sum(c => c.Budget!.Cash), 5);
@@ -72,6 +85,9 @@ public sealed class ConstitutionTests
         foreach (var state in world.Constitution.States)
         {
             var pair = actual.Countries.Where(c => c.Id == state.Parent || c.Id == state.Id).ToArray();
+            Assert.All(pair, c => Assert.True(c.InheritedMinerals.IsDefault));
+            Assert.Equal(MaterialMarket.AnnualValue(opening.Countries.Single(c => c.Id == state.Parent)),
+                pair.Sum(MaterialMarket.AnnualValue), 1e-6);
             var split = pair.Select(c => c.PublicAccounts!.Months.Single(row => row.First == opening.Date)).ToArray();
             Assert.Equal(0, split.Sum(row => row.CashTransferred), 5);
             Assert.Equal(0, split.Sum(row => row.DebtTransferred), 5);

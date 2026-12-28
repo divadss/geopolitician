@@ -159,6 +159,10 @@ public sealed record CountryState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PublicAccounts? PublicAccounts { get; init; }
 
+    // Stocks from a division of territory, up to the first monthly report.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<MineralAccount> InheritedMinerals { get; init; }
+
     public double SalesRate(double reference) =>
         Institutions is { HasState: false } or { UsesMoney: false } ? 0 :
         Math.Clamp((PublicAccounts?.Law.Taxes.Standard ?? reference) * (1 + .04 * this.Effect("Tax reform")), 0, 1);

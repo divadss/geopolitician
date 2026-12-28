@@ -232,7 +232,7 @@ internal static class MarketDynamics
         Collect(earnings, capital, energy, customs, government, out _);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs,
-        CountryState government, out double profitTransferTax, double? extractionLevy = null, double activity = 0, double cash = 0)
+        CountryState government, out double profitTransferTax, double? extractionLevy = null, double activity = 0, double cash = 0, double? operatingProfit = null)
     {
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
@@ -243,7 +243,8 @@ internal static class MarketDynamics
         var schedule = government.PublicAccounts?.Law.Taxes;
         if (schedule != null)
             avoidance = Math.Clamp(avoidance + .2 * (.7 - PublicRevenue.Capacity(government, schedule)), .01, .85);
-        var corporate = earnings * (schedule?.TaxableProfit ?? 1) * (schedule?.Company ?? .023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        // Principal reduces cash, whereas interest reduces the tax base too.
+        var corporate = (operatingProfit ?? earnings) * (schedule?.TaxableProfit ?? 1) * (schedule?.Company ?? .023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
         var deductions = corporate * (schedule?.Deductions ?? 0);
         corporate -= deductions;
         corporate *= 1 + .08 * government.Effect("Tax reform");
@@ -278,7 +279,8 @@ internal static class MarketDynamics
         var collectible = assessed * (1 - avoidance) + collected;
         // Customs and recurrent property bills remain payable in a loss
         // month. Limit recourse to the enterprise's own liquid reserves.
-        var liquidity = Math.Min(Math.Max(0, .35 * cash), collected + property + fees + production);
+        var liquidity = Math.Min(Math.Max(0, .35 * cash), collected + property + fees + production +
+            (operatingProfit.HasValue ? corporate : 0));
         var paid = collectible > 0 ? Math.Min(1, (earnings + liquidity) / collectible) : 0;
         var fraction = paid * (1 - avoidance);
         profitTransferTax = (corporate - domesticCorporate) * fraction;

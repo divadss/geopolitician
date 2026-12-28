@@ -37,6 +37,21 @@ class OpeningFinance(unittest.TestCase):
                     self.assertAlmostEqual(float(row["budgetGrants"].split("@")[0])/100,
                                            p["income"]["grants"], places=6)
 
+    def test_mineral_statements_preserve_the_cash_total_without_duplicate_taxes(self):
+        plan = self.plans['BWA']
+        receipts = plan['income']
+        total = 14115.1
+        self.assertAlmostEqual(plan['revenue'], m.local('BWA', total, 11536.5)[2] / 100)
+        self.assertAlmostEqual(plan['spending'], m.local('BWA', total, 11536.5)[3] / 100)
+        self.assertAlmostEqual(8367.8, plan['mineralShare'] * total, places=2)
+        self.assertAlmostEqual(1973, (receipts['nonTax'] - plan['mineralShare']) * total, places=2)
+        self.assertAlmostEqual(925.3, (receipts['earnings'] + receipts['profits']) * total, places=2)
+        self.assertAlmostEqual(64.5, receipts['grants'] * total, places=2)
+        for key in ('NAM', 'CHL', 'ZAF', 'COD'):
+            entry = self.plans[key]
+            self.assertGreater(entry['mineralShare'], 0)
+            self.assertLessEqual(entry['mineralShare'], entry['income']['nonTax'])
+
     def test_federal_accounts_do_not_collect_member_state_grants(self):
         for code, revenue, outlays, grants in [('FSM', 39.7,51.3,18.8),('MHL',74.1,65.1,49.7),('PLW',61.1,79.6,32.1)]:
             cash = self.plans[code]

@@ -368,8 +368,12 @@ def extract(folder):
                   IRN=67, BHR=64, ARE=100*59978/89691, VEN=58, AZE=100*7.5/21.2,
                   ECU=36, MEX=31, CMR=30, RUS=30, NOR=29, SYR=28, TTO=26,
                   KAZ=100*3.3/21.85, BRN=100*(5084-858)/5084)
-    # Botswana central receipts from minerals, FY 2000/01.
-    record('BWA', 2000, 'orePct', 100*8367.8/14050.5)
+    # WoRLD identifies non-tax resource receipts separately. In the following
+    # documented mining economies the line serves as a conservative proxy for
+    # royalties. Do not mix it with the broader hydrocarbon totals.
+    for code in ('CHL', 'COD', 'NAM', 'ZAF'):
+        opening = observations[code][2000]
+        record(code, 2000, 'orePct', 100*opening['rents']/opening['receipts'])
     for code, pct in energy.items():
         record(code, 2000, 'energyPct', pct)
     for code in ('ARE', 'BHR', 'BRN', 'KWT', 'OMN', 'QAT', 'SAU'):
@@ -383,8 +387,11 @@ def extract(folder):
     record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
     for code, values in STATEMENTS.items():
         revenue, spending = values['revenue'], values['spending']
+        minerals = values.get('minerals', 0)
+        if minerals:
+            record(code, 2000, 'orePct', 100*minerals/revenue)
         for field, amount in dict(budgetInsurance=0, budgetGrants=100*values['grants']/revenue,
-                                  budgetOther=100*values['nontax']/revenue, payPct=100*values['wages']/spending,
+                                  budgetOther=100*(values['nontax'] + minerals)/revenue, payPct=100*values['wages']/spending,
                                   interestPct=100*values['interest']/spending, netCapital=local(code, values['capital'], 0)[2]).items():
             record(code, 2000, field, str(amount))
         if 'goodsAndServices' in values:
@@ -517,7 +524,9 @@ def central_statements():
             if code in rows or code in DIRECT or record.pop('currency') != CURRENCIES[code]['historicalCode']:
                 raise ValueError(f'Invalid fiscal statement for {code}')
             v = {field: float(value) for field, value in record.items() if value != '-'}
-            if min(v.values()) < 0 or sum(v[k] for k in ('income','turnover','customs','grants','nontax')) > v['revenue']+.01:
+            total = sum(v[k] for k in ('income','turnover','customs','grants','nontax'))
+            total += v.get('minerals', 0) + v.get('property', 0)
+            if min(v.values()) < 0 or total > v['revenue']+.01:
                 raise ValueError(f'Inconsistent revenue in {code}')
             if sum(v[k] for k in ('wages','interest','capital')) > v['spending']:
                 raise ValueError(f'Inconsistent outlays in {code}')
@@ -817,9 +826,13 @@ def profile(row, public_research, pensions):
     if cash := STATEMENTS.get(row['id']):
         # Nominal line items outrank a percentage mix for the broader sector.
         # Turnover and remaining transaction taxes share the goods tax base.
+        # A combined non-mineral income line covers households and companies.
+        # Preserve its total and use the domestic mix for the unobserved split.
         fixed[0] = cash['income']/cash['revenue']
+        fixed[3] = fixed[0]*(1-share) if cash.get('minerals') else 0
+        fixed[0] -= fixed[3]
+        fixed[4] = cash.get('property', 0)/cash['revenue']
         fixed[5] = cash['customs']/cash['revenue']
-        fixed[3] = fixed[4] = 0
         weights[2] = cash['turnover']
     free = remaining - sum(fixed.values())
     if free < -1e-6:

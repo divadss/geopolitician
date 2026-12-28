@@ -3,6 +3,7 @@ using System.Text.Json;
 namespace WorldSim.Core;
 
 public sealed record TradeBaseline(double Imports, double Exports, double Investment, double Outward, double? Reserves);
+internal sealed record DiamondProduction(double Carats, bool Estimated = false, double? ExportMillions = null);
 public sealed record ProvincialAccounts(double Output, double Urban, long Employed, double Wage, long Nonlocal);
 
 public sealed record DevelopmentBaseline(string Partner, double ImportShare, string Sponsor, double AnnualAidUsd,
@@ -27,6 +28,9 @@ public static class EconomicHistory
 
     private static readonly Dictionary<string, DevelopmentBaseline> Programs = Read<DevelopmentBaseline>("development");
     public static DevelopmentBaseline? Development(string country) => Programs.GetValueOrDefault(country);
+
+    private static readonly Dictionary<string, DiamondProduction> DiamondSurvey = Read<DiamondProduction>("rough-diamonds");
+    internal static IReadOnlyDictionary<string, DiamondProduction> RoughDiamonds => DiamondSurvey;
 
     private static readonly Dictionary<string, TradeBaseline> Trade = Read<TradeBaseline>("commerce");
     private static readonly Dictionary<string, ProvincialAccounts> Provinces = Read<ProvincialAccounts>("china-provinces");

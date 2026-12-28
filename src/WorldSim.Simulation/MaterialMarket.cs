@@ -22,7 +22,7 @@ internal static class MaterialMarket
         new("Platinum group", 380, 12e6, 85, "ZAF RUS CAN USA ZWE FIN"),
         new("Chromite", 15e6, 60, 55, "ZAF KAZ IND TUR ZWE FIN BRA"),
         new("Manganese", 7.6e6, 560, 60, "ZAF AUS GAB CHN BRA IND UKR"),
-        new("Diamonds", 24, 290e6, 32, "BWA RUS COD ZAF AUS AGO CAN NAM")
+        new("Diamonds", 22.3, 290e6, 32, "")
     ];
 
     // BGS 2000 mine output and USGS 2000 reserve edition, converted to tonnes.
@@ -74,6 +74,121 @@ internal static class MaterialMarket
         [(7, "AUS")] = (977146, null)
     };
 
+    private readonly record struct Survey(MineralDeposit? Deposit, bool Output = false, bool Reserves = false);
+
+    // Allocate the opening inventory once. The monthly market then follows
+    // the deposits and their remaining stocks, even after a state divides.
+    private static readonly Dictionary<string, Survey>[] Surveys = Ores.Select(OpenMines).ToArray();
+
+    private static Dictionary<string, Survey> OpenMines(Ore ore, int index)
+    {
+        var mines = new Dictionary<string, Survey>(StringComparer.Ordinal);
+        void Estimate(string id, double tonnes, double? stock = null) =>
+            mines[id] = new(new(tonnes, stock ?? tonnes * ore.Years, Finite: stock.HasValue));
+
+        if (ore.Name == "Diamonds")
+        {
+            foreach (var (id, row) in EconomicHistory.RoughDiamonds)
+            {
+                var tonnes = row.Carats / 5e6;
+                var quality = row.ExportMillions is { } sales ? sales * 1e6 / (tonnes * ore.Cost) : 1;
+                mines[id] = new(new(tonnes, tonnes * ore.Years, quality), !row.Estimated);
+            }
+            return mines;
+        }
+        var remaining = ore.WorldTonnes;
+        foreach (var ((k, country), pilot) in Pilot)
+        {
+            if (k != index) continue;
+            remaining -= pilot.Output;
+            mines[country] = new(new(pilot.Output, pilot.Reserves ?? pilot.Output * ore.Years), true, pilot.Reserves.HasValue);
+        }
+        if (ore.Name == "Phosphate rock")
+        {
+            // Only the accessible primary deposit is included for this island.
+            Estimate("NRU", 650791, 1.65e6);
+            Estimate("CXR", 612000);
+            Estimate("IRQ", 200000);
+            Estimate("PRK", 100000);
+        }
+        else
+        {
+            var producers = ore.Producers.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var distribution = producers.Select((id, i) => (id, w: index == 6 && i == 0 ? 6 : 1 / Math.Pow(i + 1, .78))).ToDictionary();
+            if (index is >= 8 and <= 10) distribution["ZAF"] = index switch { 8 => 2.45, 9 => 1.65, _ => .68 };
+            var weight = distribution.Values.Sum();
+            foreach (var (id, fraction) in distribution)
+                if (!mines.ContainsKey(id)) Estimate(id, remaining * fraction / weight);
+        }
+        return mines;
+    }
+
+    private static MineralAccount? Previous(CountryState country, int k)
+    {
+        var items = country.Progress?.Minerals ?? country.InheritedMinerals;
+        if (items.IsDefaultOrEmpty) return null;
+        if (items.Length > k && items[k].Mineral == Ores[k].Name) return items[k];
+        foreach (var m in items)
+            if (m.Mineral == Ores[k].Name) return m;
+        return null;
+    }
+
+    internal static double AnnualValue(CountryState country)
+    {
+        double gross = 0;
+        for (var k = 0; k < Ores.Length; k++)
+        {
+            var mine = Previous(country, k)?.Deposit ?? Surveys[k].GetValueOrDefault(country.Id).Deposit;
+            if (mine != null) gross += mine.AnnualTonnes * Ores[k].Cost * mine.Quality;
+        }
+        return gross / 1e6;
+    }
+
+    // Closing flows belong to the government that recorded them. Divide
+    // unprocessed inventories, in-ground reserves and installed throughput,
+    // with the same quality on both sides. A split cannot make a new find.
+    internal static (ImmutableArray<MineralAccount> Retained, ImmutableArray<MineralAccount> Released)
+        Partition(CountryState parent, double portion)
+    {
+        var rows = parent.Progress?.Minerals ?? parent.InheritedMinerals;
+        if (rows.IsDefaultOrEmpty) return (rows, rows);
+        var retained = ImmutableArray.CreateBuilder<MineralAccount>(rows.Length);
+        var released = ImmutableArray.CreateBuilder<MineralAccount>(rows.Length);
+        foreach (var m in rows)
+        {
+            var deposit = m.Deposit;
+            if (deposit == null && (m.Reserves > 0 || m.Capacity > 0))
+            {
+                var index = Array.FindIndex(Ores, x => x.Name == m.Mineral);
+                if (index >= 0) deposit = Surveys[index].GetValueOrDefault(parent.Id).Deposit;
+            }
+            MineralAccount Stock(double fraction) => m with
+            {
+                Reserves = m.Reserves * fraction,
+                Inventory = m.Inventory * fraction,
+                Capacity = m.Capacity * fraction,
+                Deposit = deposit == null ? null : deposit with
+                {
+                    AnnualTonnes = deposit.AnnualTonnes * fraction,
+                    InitialTonnes = deposit.InitialTonnes * fraction
+                }
+            };
+            retained.Add(Stock(1 - portion));
+            released.Add(Stock(portion) with
+            {
+                Extracted = 0,
+                Discovery = 0,
+                Demand = 0,
+                Imported = 0,
+                Exported = 0,
+                Used = 0,
+                DocumentedOutput = false,
+                DocumentedReserves = false
+            });
+        }
+        return (retained.MoveToImmutable(), released.MoveToImmutable());
+    }
+
     internal static double Corridor(WorldState world)
     {
         double rail = 0;
@@ -101,39 +216,35 @@ internal static class MaterialMarket
         var elapsed = Math.Max(0, world.Date.Year - scenario.Start.Year);
         foreach (var (k, ore) in Ores.Index())
         {
-            var producers = ore.Producers.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var distribution = producers.Select((id, i) => (id, w: k == 6 && i == 0 ? 6 : 1 / Math.Pow(i + 1, .78))).ToDictionary();
-            if (k >= 8) distribution["ZAF"] = k switch { 8 => 2.45, 9 => 1.65, 10 => .68, _ => .39 };
             // A sustained shortage encourages development of existing deposits.
-            var last = countries.Where(c => c.Progress is { } p && p.Minerals.Length > k).Select(c => c.Progress!.Minerals[k]).ToArray();
-            var tightness = Math.Clamp(last.Sum(x => x.Demand) / Math.Max(1, last.Sum(x => x.Extracted)) - 1, 0, 1);
-            // Only the accessible primary deposit is modelled on Nauru. Estimates
-            // stay separate from the documented pilot observations.
-            var phosphate = ore.Name == "Phosphate rock";
-            var remaining = ore.WorldTonnes - Pilot.Where(p => p.Key.Item1 == k).Sum(p => p.Value.Output);
+            double requestedLast = 0, producedLast = 0;
+            foreach (var c in countries)
+                if (Previous(c, k) is { } item)
+                {
+                    requestedLast += item.Demand;
+                    producedLast += item.Extracted;
+                }
+            var tightness = Math.Clamp(requestedLast / Math.Max(1, producedLast) - 1, 0, 1);
             var price = ore.Cost * (1 + .65 * tightness);
-            var weight = distribution.Values.Sum();
             var offer = new double[count];
             var order = new double[count];
             var stocks = new double[count];
             for (var i = 0; i < count; i++)
             {
                 var country = countries[i];
-                var known = Pilot.TryGetValue((k, country.Id), out var pilot);
-                var finite = country.Id == "NRU" && phosphate;
-                var yearly = known ? pilot.Output : phosphate
-                    ? country.Id switch { "NRU" => 650791, "CXR" => 612000, "IRQ" => 200000, "PRK" => 100000, _ => 0 }
-                    : remaining * distribution.GetValueOrDefault(country.Id) / weight;
-                var old = country.Progress is { } priorReport && priorReport.Minerals.Length > k && priorReport.Minerals[k].Mineral == ore.Name
-                    ? priorReport.Minerals[k] : country.Progress?.Minerals.FirstOrDefault(m => m.Mineral == ore.Name);
-                var initial = finite ? 1.65e6 : pilot.Reserves ?? yearly * ore.Years;
+                var old = Previous(country, k);
+                var survey = old?.Deposit != null
+                    ? new Survey(old.Deposit, old.DocumentedOutput, old.DocumentedReserves)
+                    : Surveys[k].GetValueOrDefault(country.Id);
+                var yearly = survey.Deposit?.AnnualTonnes ?? 0;
+                var initial = survey.Deposit?.InitialTonnes ?? 0;
                 var opening = old?.Reserves ?? initial;
                 var technology = Math.Clamp(1 + .05 * (country.Development?.Milestones.Length ?? 0) +
                     .25 * ((country.Development?.Education ?? .6) - .6), .75, 1.8);
-                var depth = Math.Clamp(1 - opening / Math.Max(1, initial), 0, 1);
+                var depth = initial > 0 ? Math.Clamp(1 - opening / initial, 0, 1) : 0;
                 var cost = ore.Cost * (1 + 1.6 * depth) / technology;
                 var exploration = RandomEventCalendar.Sample(scenario.EventSeed, world.Date, ore.Name, country.Id);
-                var discovery = !finite && exploration < .004 * technology ? yearly * (1 + 3 * technology) : 0;
+                var discovery = survey.Deposit?.Finite == false && exploration < .004 * technology ? yearly * (1 + 3 * technology) : 0;
                 var coverage = country.Development?.Observation.EnergyCoverage ?? 0;
                 // Grow installed throughput gradually. Thin seams retire equipment faster
                 // than it can be replaced. A new find only becomes accessible next month.
@@ -159,8 +270,8 @@ internal static class MaterialMarket
                 var access = Math.Clamp(country.Development?.InputCoverage ?? 0, 0, 1);
                 order[i] = Math.Max(0, demand * 1.2 - stocks[i]) * access;
                 rows[i].Add(new(ore.Name, closing, extracted, discovery,
-                    cost, demand, 0, 0, 0, 0, known, pilot.Reserves.HasValue, depletion, capacity)
-                { WorldPrice = price });
+                    cost, demand, 0, 0, 0, 0, survey.Output, survey.Reserves, depletion, capacity)
+                { WorldPrice = price, Deposit = survey.Deposit });
             }
             var supply = offer.Sum();
             var requested = order.Sum();
