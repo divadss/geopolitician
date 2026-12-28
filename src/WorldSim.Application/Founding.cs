@@ -8,6 +8,7 @@ namespace WorldSim.Application;
 public interface IFoundingStore : IInterventionStore
 {
     FoundingReceipt? Founding(Guid account, Guid? request = null);
+    ImmutableArray<(string NameKey, string Symbol)> HeldIdentities(Guid branch);
     void Report(Guid account, DateTimeOffset submitted, IdentityReport request);
     ImmutableArray<IdentityCase> Reports(Guid branch, Guid? ticket = null);
     void Resolve(Guid reviewer, DateTimeOffset reviewed, IdentityCase issue, string decision, RunState? update);
@@ -36,7 +37,11 @@ public sealed partial class WorldRunner
         if (string.IsNullOrEmpty(region) || Scenario.StatePriceReference == null ||
             !StateTariff.TryGetValue(region, out var price))
             throw new InvalidOperationException("V tomto regionu nelze založit stát.");
-        return new FoundingMarket(Scenario, run.World, price, places);
+        // The visible placeholder never releases the original identity.
+        // Only a branch with a moderated state needs the additional lookup.
+        var held = run.World.PlayerStates?.States.Any(p => p.NameHidden || p.FlagHidden) == true &&
+            _store is IFoundingStore registry ? registry.HeldIdentities(run.BranchId) : [];
+        return new FoundingMarket(Scenario, run.World, price, places, held);
     }
 
     public StateReceipt Govern(Guid account, PlayerOrder order)

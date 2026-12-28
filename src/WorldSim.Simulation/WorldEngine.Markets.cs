@@ -113,6 +113,18 @@ public sealed partial class WorldEngine
                     }
                 }
             }
+        foreach (var state in world.PlayerStates?.States ?? [])
+        {
+            if (state.Diplomacy == null) continue;
+            foreach (var treaty in state.Diplomacy.Treaties)
+            {
+                if (treaty.Credit is not { LatestInterest: > 0 } credit || credit.Settled != world.Date) continue;
+                var debtor = _countryIndex[state.Id];
+                var interest = credit.LatestInterest / Rate(debtor);
+                accounts[debtor].Income -= interest;
+                accounts[_countryIndex[treaty.Partner]].Income += interest;
+            }
+        }
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
                 accounts[_countryIndex[id]].Transfers += account.Net;

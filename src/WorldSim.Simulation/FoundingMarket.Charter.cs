@@ -108,7 +108,14 @@ public sealed partial class FoundingMarket
             .Concat(otherNames ?? []);
         var name = StateIdentity.Name(draft.Name, names);
         var flag = StateIdentity.Flag(draft.Flag);
-        if (_world.PlayerStates?.States.Any(s => s.Status != "Cancelled" && s.Flag == flag) == true)
+        if (!_held.IsEmpty)
+        {
+            var nameKey = StateIdentity.Key(name);
+            if (_held.Any(x => x.NameKey == nameKey))
+                throw new InvalidOperationException("Název se příliš podobá existujícímu nebo vyhrazenému názvu.");
+        }
+        if (_world.PlayerStates?.States.Any(s => s.Status != "Cancelled" && s.Flag == flag) == true ||
+            _held.Any(x => x.Symbol == flag.Symbol))
             throw new InvalidOperationException("Tuto vlajku už používá jiný stát.");
         var charter = draft.Charter ?? form.Defaults;
         if (draft.Policy != null) PlayerAuthority.Validate(draft.Policy);

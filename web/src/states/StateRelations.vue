@@ -90,6 +90,7 @@ const finance = computed(() => [
       <dl class="state-facts">
         <div><dt>Territorial claim</dt><dd>{{ place(state.claimant) }}</dd></div>
         <div><dt>Host government</dt><dd>{{ place(state.host) }}</dd></div>
+        <div v-if="state.gateway"><dt>Freight gateway</dt><dd>{{ state.gateway.port || '—' }} · {{ ratio(state.gateway.transitAvailability) }}</dd></div>
       </dl>
       <template v-if="monetary">
         <h4>{{ 'Currency policy' }} · {{ monetary.code }}</h4>
@@ -124,7 +125,19 @@ const finance = computed(() => [
         <tbody>
           <tr v-for="(agreement, i) in d.treaties" :key="i">
             <th>{{ place(agreement.partner) }}</th>
-            <td>{{ term(agreement.kind) }}<small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small></td>
+            <td>
+              {{ term(agreement.kind) }}
+              <small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small>
+              <details v-if="agreement.credit">
+                <summary :class="{ 'state-negative': agreement.credit.overdue }">
+                  {{ agreement.credit.overdue ? 'Overdue principal' : 'Outstanding principal' }} ·
+                  {{ decimal(agreement.credit.outstanding) }} {{ 'million' }} {{ monetary?.code ?? p.currency }}
+                </summary>
+                <small>{{ 'Principal repaid' }} · {{ decimal(agreement.credit.repaid) }}</small>
+                <small>{{ 'Interest paid' }} · {{ decimal(agreement.credit.interest) }}</small>
+                <small v-if="agreement.credit.relief">{{ 'Debt relief' }} · {{ decimal(agreement.credit.relief) }}</small>
+              </details>
+            </td>
             <td>{{ dated(agreement.on) }}</td><td>{{ dated(agreement.ended ?? agreement.expires) }}</td>
           </tr>
         </tbody>

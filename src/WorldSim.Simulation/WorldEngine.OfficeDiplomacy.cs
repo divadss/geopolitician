@@ -55,6 +55,7 @@ public sealed partial class WorldEngine
         }
 
         var usd = 0d;
+        StateCredit? claim = null;
         var until = (DateOnly?)null;
         var order = world.Constitution!.Order!;
         var status = order.Status(player.Id)!;
@@ -75,7 +76,9 @@ public sealed partial class WorldEngine
                 until = LimitDate(date, 180);
                 break;
             case "loan":
-                if (peer.Budget == null || country.Budget == null || country.PublicAccounts == null) return Deny("funds");
+                if (peer.Budget == null || country.Budget == null || country.PublicAccounts == null ||
+                    country.EconomyReport == null || office.Treaties.Any(t => t.Credit?.Overdue == true))
+                    return Deny("funds");
                 var issuerRate = world.Currencies[_countryCurrencies[foreign]].UnitsPerDollar;
                 var borrowerRate = world.Currencies[_countryCurrencies[index]].UnitsPerDollar;
                 var available = Math.Max(0, peer.Budget.Cash - peer.Budget.StabilizationFund);
@@ -84,8 +87,10 @@ public sealed partial class WorldEngine
                 usd = Math.Min(.012 * available / issuerRate, Math.Min(room, .01 * OutputOf(country)) / borrowerRate);
                 if (usd < .000001) return Deny("funds");
                 peer = TransferCash(peer, -usd * issuerRate);
-                country = TransferCash(country, usd * borrowerRate) with { Debt = country.Debt + usd * borrowerRate };
-                until = LimitDate(date, 365);
+                var amount = usd * borrowerRate;
+                country = DrawTreatyLoan(country, amount);
+                claim = new(amount, amount);
+                until = date.Year == 9999 ? DateOnly.MaxValue : new DateOnly(date.Year + 1, date.Month, 1);
                 world = world with { Countries = world.Countries.SetItem(index, country).SetItem(foreign, peer) };
                 break;
             case "guarantee":
@@ -130,7 +135,10 @@ public sealed partial class WorldEngine
                 break;
         }
         if (action != "lift")
-            office = office with { Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd)) };
+            office = office with
+            {
+                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd) { Credit = claim })
+            };
         var relations = security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var key = BilateralDiplomacy.Key(player.Id, partner);
         var shift = action == "settlement" ? 42 : action is "sanctions" or "embargo" ? -18 : 6;

@@ -1301,6 +1301,7 @@ public sealed partial class WorldEngine
             Europe: europe, International: state.International)
         { PlayerStates = state.PlayerStates };
         if (!_scenario.GlobalCalibration) return result;
+        if (result.PlayerStates != null) result = ServiceTreatyLoans(state, result);
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));
         timer.Next("development");
@@ -1466,7 +1467,7 @@ public sealed partial class WorldEngine
             _scenario.GlobalCalibration && (government.Assembly?.Caretaker == true || government.GovernmentSupport < 35)
                 ? (double?)null : government.Budget?.Cash ?? 0;
         var previouslyPaid = government.Budget?.InterestPaid ?? (government.Budget is { PaymentArrears: 0 } paid ? paid.Interest : 0);
-        previouslyPaid = Math.Max(0, previouslyPaid - (government.Budget?.BilateralInterest ?? 0));
+        previouslyPaid = Math.Max(0, previouslyPaid - (government.Budget?.BilateralInterest ?? 0) - (government.Budget?.TreatyInterest ?? 0));
         var savings = _scenario.Countries[countryIndex].OpeningDemand?.GrossSavingShare ?? 0;
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
         return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,

@@ -72,8 +72,16 @@ public sealed partial class WorldEngine
     {
         var month = world.Date.AddMonths(-1);
         var wars = WarCoalition.HostilePairs(world.Security);
+        var sanctions = TransitRoutes.Bilateral(world, "sanctions");
+        var succession = world.Constitution?.States;
+        string Origin(string id)
+        {
+            while (EconomicHistory.Commerce(id) == null && succession?.FirstOrDefault(s => s.Id == id) is { } split)
+                id = split.Parent;
+            return id;
+        }
         var budget = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
-            (c.Development?.Observation.NominalOutputUsd ?? 0) * (EconomicHistory.Commerce(c.Id)?.Outward ?? 0)
+            (c.Development?.Observation.NominalOutputUsd ?? 0) * (EconomicHistory.Commerce(Origin(c.Id))?.Outward ?? 0)
             * (1 - .6 * (c.EconomyReport?.Funding?.Stress ?? 0))).ToArray();
         var returns = world.Countries.Select(IndustrialCapital.Return).ToArray();
         var labour = world.Countries.Select(IndustrialCapital.LabourCost).ToArray();
@@ -89,7 +97,7 @@ public sealed partial class WorldEngine
         foreach (var (buyer, target) in world.Countries.Index())
         {
             if (target.Development == null || target.Institutions?.UsesMoney == false ||
-                EconomicHistory.Commerce(target.Id) is not { Investment: > 0 } baseline) continue;
+                EconomicHistory.Commerce(Origin(target.Id)) is not { Investment: > 0 } baseline) continue;
             var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
             // Observed flows already include opening restrictions. Apply the
             // subsequent change in financial access, including special zones.
@@ -114,6 +122,7 @@ public sealed partial class WorldEngine
             foreach (var (seller, source) in world.Countries.Index())
             {
                 if (seller == buyer || budget[seller] <= 0 || sanctioned.Contains(target.Id) && un!.Contains(source.Id)
+                    || sanctions?.Contains(keys[buyer, seller]) == true
                     || wars.Count > 0 && wars.Contains(keys[buyer, seller])
                     || TradeAccess.Fraction(source.Id, target.Id, month, TradeSector.Investment) <= 0) continue;
                 var ties = CivilRelations.Link(target, source.Id)?.Commerce ?? 0;
@@ -414,13 +423,10 @@ public sealed partial class WorldEngine
             c => c.Stage switch { "severed" => .5, "talks" => .75, "restored" => 1.08, _ => .88 });
         var requested = new double[count];
         var status = world.Countries.Select(c => world.Constitution?.Order?.Status(c.Id)).ToArray();
-        var corridors = world.Constitution?.States.Where(s => s.Terms?.TransitPartner != null)
-            .ToDictionary(s => s.Id, s => s.Terms!.TransitPartner);
-        var barriers = world.PlayerStates?.States.Where(p => p.Status == "Founded" && p.Diplomacy != null)
-            .SelectMany(p => p.Diplomacy!.Treaties.Where(t => t.Kind == "embargo" && t.Ended == null &&
-                (t.Expires == null || t.Expires > world.Date)).Select(t => BilateralDiplomacy.Key(t.Partner, p.Id))
-                .Concat(p.Diplomacy.Response == "blockade" ? [BilateralDiplomacy.Key(p.Parent, p.Id)] : []))
-            .ToHashSet(StringComparer.Ordinal);
+        var corridors = TransitRoutes.Bilateral(world, "transit");
+        var barriers = TransitRoutes.Bilateral(world, "embargo");
+        var blockedPayments = TransitRoutes.Bilateral(world, "sanctions");
+        var settlement = TransitRoutes.Bilateral(world, "banking");
         var sellers = new double[count];
         var buyers = new double[count];
         var fill = Math.Min(1, total / Math.Max(.001, demand.Sum()));
@@ -448,8 +454,9 @@ public sealed partial class WorldEngine
                 var repeat = contracts > 0 ? established!.GetValueOrDefault(seller.Id) / contracts : 0;
                 if (status[i] is { Claimant: not null } origin && !origin.Recognition.Contains(seller.Id)) preference *= .55;
                 if (status[j] is { Claimant: not null } exporter && !exporter.Recognition.Contains(buyer.Id)) preference *= .55;
-                if (corridors?.GetValueOrDefault(buyer.Id) == seller.Id ||
-                    corridors?.GetValueOrDefault(seller.Id) == buyer.Id) preference *= 1.3;
+                if (corridors?.Contains(geography.Keys[i, j]) == true) preference *= 1.3;
+                if (settlement?.Contains(geography.Keys[i, j]) == true &&
+                    blockedPayments?.Contains(geography.Keys[i, j]) != true) preference *= 1.12;
                 weights[i * count + j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
                     geography.Access[i, j];
             }
@@ -492,13 +499,17 @@ public sealed partial class WorldEngine
                     value *= .45;
                 double Access(TradeSector sector) => TradeAccess.Fraction(seller.Id, buyer.Id, month, sector);
                 value *= Access(TradeSector.Payments);
+                if (blockedPayments?.Contains(geography.Keys[i, j]) == true) value *= .35;
                 if (development != null)
                 {
                     if (seller.Id == development.Partner) value *= CivilRelations.Access(buyer, seller.Id);
                     else if (_inland?.Overseas(seller.Id, buyer.Id) == true)
                         value *= buyer.Development?.Rural?.TransitAvailability ?? 1;
                 }
+                // Freight needs an open land corridor. Services do not use port capacity.
                 var industrial = value * Access(TradeSector.Industry);
+                if (_scenario.Successions.Length > 0 && _inland?.CrossesNewBorder(buyer.Id, seller.Id) == true)
+                    industrial *= InlandTrade.Factor(buyer, seller);
                 var equipment = (.26 + .74 * extra - .26 * substitute) * industrial * commercial;
                 var intermediate = (.32 * ordinary * (1 - unavailable) + substitute) * industrial * priority;
                 var consumer = .24 * ordinary * industrial * commercial;

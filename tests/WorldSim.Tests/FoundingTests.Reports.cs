@@ -49,6 +49,17 @@ public sealed partial class FoundingTests
         var saved = reg.Runner.Current.World.PlayerStates!.Find(id)!;
         Assert.True(saved.NameHidden && saved.FlagHidden);
         Assert.NotEqual(Prague.Flag, saved.Flag);
+        var held = Assert.Single(((IFoundingStore)reg.Store).HeldIdentities(branch));
+        Assert.Equal(Prague.Flag.Symbol, held.Symbol);
+        Assert.Equal(StateIdentity.Key(Prague.Name), held.NameKey);
+        var other = reg.Runner.FoundingMarketFor(reg.Runner.Current, "DE-HH", []);
+        var route = other.Offer.Routes.First(r => r.Obstacle == null);
+        var copy = Prague with { Parent = "DEU", Region = "DE-HH", Route = route.Id, Name = "Hanzovní země" };
+        var error = Assert.Throws<InvalidOperationException>(() => other.Quote(copy, 1));
+        Assert.Contains("vlajku", error.Message, StringComparison.Ordinal);
+        var different = copy with { Flag = Flag with { First = "BEBE6A" } };
+        Assert.Equal(different.Name, other.Quote(different, 1).Draft.Name);
+        Assert.Throws<InvalidOperationException>(() => other.Quote(different with { Name = Prague.Name }, 1));
         Assert.Empty(reg.Store.Reports(branch));
         var appeal = report with { Reason = "appeal" };
         Assert.Throws<InvalidOperationException>(() => reg.Runner.ReportIdentity(reporter, appeal));

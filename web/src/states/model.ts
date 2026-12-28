@@ -62,7 +62,8 @@ export type Claim = {
 export type Position = { country: string; basis: string; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
 export type Relations = {
   reviewed: string; response: string; positions: Position[]
-  treaties: { kind: string; partner: string; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string }[]
+  treaties: { kind: string; partner: string; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string
+    credit?: { original: number; outstanding: number; repaid: number; interest: number; relief: number; overdue: boolean } }[]
   unitedNations: { on: string; councilYes: number; councilNo: number; vetoes: string[]; assemblyYes: number; assemblyNo: number; abstentions: number; admitted: boolean } | null
 }
 export type Partition = {
@@ -74,6 +75,7 @@ export type Partition = {
 export type State = {
   nameHidden: boolean; flagHidden: boolean
   date: string; id: string; parent: string; name: string; region: string; flag: Flag; effective: string; route: string
+  gateway?: { port: string; transitAvailability: number } | null
   monetary?: { stage: string; code: string; reviewed: string; settlements: number; backingUsd: number; requiredUsd: number; partner: string | null }
   charter: Charter; partition: Partition; paid: number; late: number; foundingForm: string; form: string | null
   role: string | null; party: string; status: string; claimant: string | null; host: string | null; member: boolean; diplomacy: Relations

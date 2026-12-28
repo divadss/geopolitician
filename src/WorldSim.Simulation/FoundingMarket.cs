@@ -25,18 +25,21 @@ public sealed partial class FoundingMarket
     private readonly GovernmentForm _current;
     private readonly ConstitutionalRules _rules;
     private readonly ImmutableArray<string> _places;
+    private readonly ImmutableArray<(string NameKey, string Symbol)> _held;
     private readonly string? _federalPartner;
     private readonly int _volunteers;
     private readonly double _compensation;
 
     public FoundingOptions Offer { get; }
 
-    public FoundingMarket(Scenario opening, WorldState world, RegionPrice price, ImmutableArray<string> places)
+    public FoundingMarket(Scenario opening, WorldState world, RegionPrice price, ImmutableArray<string> places,
+        ImmutableArray<(string NameKey, string Symbol)> held = default)
     {
         _scenario = opening.At(world);
         _world = world;
         _price = price;
         _places = places;
+        _held = held.IsDefault ? [] : held;
         _parent = _scenario.Countries.FirstOrDefault(c => c.Regions.Any(r => r.Id == price.Id)) ??
             throw new InvalidOperationException("Region už neexistuje.");
         _country = world.Countries.First(c => c.Id == _parent.Id);

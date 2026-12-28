@@ -7,10 +7,12 @@ internal sealed class InlandTrade
 {
     private readonly Dictionary<string, (string Country, string Id, string Name, double Capacity)[]> ports = [];
     private readonly HashSet<(string, string)> borders = [];
+    private readonly TransitRoutes _successors;
     private readonly (int Index, string From, string To)[] _overseasFood;
 
     internal InlandTrade(Scenario scenario)
     {
+        _successors = new(scenario);
         var regions = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToArray();
         var byId = regions.ToDictionary(r => r.Id, r => r.Country);
         foreach (var (a, b) in Exposure.LandCrossings(scenario))
@@ -68,10 +70,11 @@ internal sealed class InlandTrade
 
     internal (string Port, double Availability)? Gateway(WorldState world, string country)
     {
-        if (!ports.TryGetValue(country, out var options)) return null;
-        var state = world.Countries.First(c => c.Id == country);
+        if (!ports.TryGetValue(country, out var options) && !_successors.Inland(country)) return null;
         var activities = world.CivilTransport is { } transport
             ? Activities.GetValue(transport, static t => t.Terminals.ToDictionary(x => x.TerminalId)) : null;
+        if (options == null) return _successors.Gateway(world, country, activities);
+        var state = world.Countries.First(c => c.Id == country);
         double best = -1;
         string port = "";
         foreach (var site in options)
@@ -119,7 +122,11 @@ internal sealed class InlandTrade
     }
 
     internal bool Overseas(string from, string to) =>
-        from != to && (ports.ContainsKey(from) || ports.ContainsKey(to)) && !borders.Contains((from, to));
+        from != to && (ports.ContainsKey(from) || ports.ContainsKey(to) || _successors.Inland(from) || _successors.Inland(to)) &&
+        !borders.Contains((from, to));
+
+    internal bool CrossesNewBorder(string from, string to) =>
+        (_successors.Inland(from) || _successors.Inland(to)) && !borders.Contains((from, to));
 
     internal void LimitFood(WorldState world, CapacitatedLink[] routes)
     {

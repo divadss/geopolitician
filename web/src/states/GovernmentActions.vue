@@ -26,7 +26,7 @@ const choices = computed(() => {
   const x = selected.value
   if (!x) return []
   const active = (kind: string) => c.value.state.diplomacy.treaties.some(a => a.partner === x.country && a.kind === kind &&
-    !a.ended && (!a.expires || a.expires > c.value.state.date))
+    !a.ended && (!a.expires || a.expires > c.value.state.date || !!a.credit?.outstanding))
   const ownCrown = !!c.value.model.crown
   return [
     x.transit && 'transit', x.embassy && 'embassy', x.settlement && 'banking', x.credit && active('banking') && 'loan',
@@ -253,6 +253,12 @@ function submit() {
           <label v-if="action === 'treaty'">Proposal
             <select v-model="option" required><option v-for="kind in choices" :key="kind" :value="kind">{{ term(kind) }}</option></select>
           </label>
+          <template v-if="action === 'treaty'">
+            <small v-if="option === 'loan'">One-year note in domestic currency at the sovereign borrowing rate. An overdue balance blocks new treaty loans.</small>
+            <small v-else-if="option === 'transit'">Customs clearance requires an open border and operating ports. War can cut the route.</small>
+            <small v-else-if="option === 'sanctions'">Restrict payments and suspend new investments and lending for 180 days.</small>
+            <small v-else-if="option === 'embargo'">Stop industrial trade for 180 days. Essential civilian supplies remain exempt.</small>
+          </template>
         </template>
         <template v-else-if="action === 'peace'">
           <label>Conflict

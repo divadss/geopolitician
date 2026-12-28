@@ -119,6 +119,7 @@ public sealed partial class WorldEngine
         var allies = world.Security.DefensePacts?.Where(p => p.DissolvedOn == null && p.Members.Contains(state.Parent))
             .SelectMany(p => p.Members).ToHashSet(StringComparer.Ordinal);
         var age = Math.Max(0, world.Date.DayNumber - state.Effective.DayNumber);
+        var performing = !office.Treaties.Any(t => t.Credit?.Overdue == true) && state.Late == 0;
         foreach (var other in world.Countries)
         {
             var id = other.Id;
@@ -145,8 +146,9 @@ public sealed partial class WorldEngine
                 recognizes && trade ? "commerce" : recognizes && state.Route == "vote" ? "mandate" :
                 recognizes ? "stability" : "legitimacy";
             var dialogue = !atWar && opinion > -55 && !sanctions;
-            var credit = dialogue && recognizes && (home.Budget?.PaymentArrears ?? 0) <= 0 &&
-                other.Budget is { Cash: > 0 } && (opinion >= 0 || trade);
+            var credit = dialogue && recognizes && performing && home.EconomyReport != null &&
+                home.Budget is { PaymentArrears: <= 0 } && other.Budget is { } lender &&
+                lender.Cash > lender.StabilizationFund && (opinion >= 0 || trade);
             positions.Add(new(id, basis, recognizes, dialogue && neighbors.Contains(id),
                 dialogue && recognizes, dialogue && (trade || recognizes || neighbors.Contains(id)), credit));
         }

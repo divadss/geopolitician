@@ -26,6 +26,8 @@ internal static class GovernmentView
             player.Charter,
             player.Partition,
             player.Monetary,
+            Gateway = country.EconomyReport != null && country.Development?.Rural is { Gateway: { } port } rural
+                ? new { Port = port, rural.TransitAvailability } : null,
             player.Paid,
             player.Late,
             FoundingForm = player.Form,

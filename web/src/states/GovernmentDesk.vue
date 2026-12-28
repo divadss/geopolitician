@@ -203,12 +203,18 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <template v-else-if="tab === 'programme'">
           <h3>Government programme</h3>
           <p>First review after 90 days, then annually. Results use delivered supplies and actual service coverage.</p>
+          <div v-if="cabinet.state.gateway" class="state-row">
+            <span>{{ 'Freight gateway' }} · {{ cabinet.state.gateway.port || '—' }}</span>
+            <b>{{ 'Route availability' }} · {{ ratio(cabinet.state.gateway.transitAvailability) }}</b>
+          </div>
           <table>
             <thead><tr><th>Commitment</th><th>Target</th><th>Actual</th><th>Review</th></tr></thead>
             <tbody><tr v-for="g in office.goals.slice().reverse()" :key="g.metric + g.started">
               <th scope="row">{{ term(g.metric) }}<small>{{ term(g.office) }} · {{ chapter(g.funding) }}</small></th>
               <td>{{ measure(g.metric, g.target) }}</td><td>{{ measure(g.metric, g.current) }}
                 <small v-if="g.metric === 'food'">{{ decimal(g.delivered) }} {{ 'units' }} · {{ decimal(g.paid) }} {{ 'million USD' }}</small>
+                <small v-if="g.metric === 'food'">{{ 'Routes used last month' }} · {{ g.routes }}</small>
+                <small v-if="g.metric !== 'approval' && g.interruptions" class="state-negative">{{ 'Months below 90% coverage' }} · {{ g.interruptions }}</small>
               </td>
               <td>{{ dated(g.deadline) }}<small>{{ term(g.status) }}</small></td>
             </tr></tbody>

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -25,6 +26,8 @@ public sealed partial class SqliteRunStore
             CREATE UNIQUE INDEX IF NOT EXISTS one_parent_negotiation ON state_foundings(branch,parent) WHERE status='Preparing';
             CREATE UNIQUE INDEX IF NOT EXISTS one_public_name ON state_foundings(branch,name_key) WHERE status <> 'Cancelled';
             CREATE INDEX IF NOT EXISTS founding_branch ON state_foundings(branch,status);
+            CREATE INDEX IF NOT EXISTS founding_flag ON state_foundings(branch,json_extract(receipt,'$.Order.Draft.Flag.Symbol'))
+                WHERE status <> 'Cancelled';
             CREATE TABLE IF NOT EXISTS state_reports (
                 ticket TEXT NOT NULL PRIMARY KEY, polity TEXT NOT NULL REFERENCES state_foundings(polity),
                 reporter TEXT NOT NULL REFERENCES account_users(id), subject TEXT NOT NULL CHECK(subject IN ('name','flag')),
@@ -58,6 +61,19 @@ public sealed partial class SqliteRunStore
         };
     }
 
+    ImmutableArray<(string NameKey, string Symbol)> IFoundingStore.HeldIdentities(Guid branch)
+    {
+        using var db = Open();
+        using var query = BranchQuery(db, """
+            SELECT name_key,json_extract(receipt,'$.Order.Draft.Flag.Symbol')
+            FROM state_foundings WHERE branch=$branch AND status <> 'Cancelled'
+            """, branch);
+        using var reader = query.ExecuteReader();
+        var result = ImmutableArray.CreateBuilder<(string, string)>();
+        while (reader.Read()) result.Add((reader.GetString(0), reader.GetString(1)));
+        return result.DrainToImmutable();
+    }
+
     void IFoundingStore.Reserve(Guid account, DateTimeOffset now, RunState updated, FoundingReceipt receipt)
     {
         var data = Prepare(updated);
@@ -72,6 +88,8 @@ public sealed partial class SqliteRunStore
                 (account_id,request,branch,scenario,polity,parent,region,name_key,cost,receipt,reserved_utc,status)
             SELECT $id,$key,$branch,$scenario,$polity,$parent,$region,$name,$amount,$receipt,$utc,'Preparing'
             WHERE NOT EXISTS(SELECT 1 FROM credit_spend WHERE account_id=$id AND request=$key)
+                AND NOT EXISTS(SELECT 1 FROM state_foundings WHERE branch=$branch AND status <> 'Cancelled'
+                    AND json_extract(receipt,'$.Order.Draft.Flag.Symbol')=$flag)
                 AND COALESCE((SELECT SUM(amount) FROM credit_daily_grants WHERE account_id=$id),0)
                     - COALESCE((SELECT SUM(cost) FROM credit_spend WHERE account_id=$id),0) >= $amount
             """, updated.BranchId, tx);
@@ -82,6 +100,7 @@ public sealed partial class SqliteRunStore
         reserve.Parameters.AddWithValue("$parent", order.Draft.Parent);
         reserve.Parameters.AddWithValue("$region", order.Draft.Region);
         reserve.Parameters.AddWithValue("$name", StateIdentity.Key(order.Draft.Name));
+        reserve.Parameters.AddWithValue("$flag", order.Draft.Flag.Symbol);
         reserve.Parameters.AddWithValue("$amount", order.Credits);
         reserve.Parameters.AddWithValue("$receipt", JsonSerializer.Serialize(receipt));
         reserve.Parameters.AddWithValue("$utc", now.ToString("O", CultureInfo.InvariantCulture));
