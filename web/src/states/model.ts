@@ -51,13 +51,13 @@ export type Region = { id: string; name: string; parent: string; country: string
 export type Draft = {
   parent: string; region: string; route: string; form: string; name: string; flag: Flag; charter: Charter; policy: Policy | null
 }
-export type Order = { id: string; branch: string; draft: Draft; credits: number; version: number; effective: string; settlement: string }
+export type Order = { id: string; branch: string; draft: Draft; credits: number; version: number; effective: string; settlement: string; flexibleDate?: boolean }
 export type Quote = Omit<Order, 'id' | 'branch'> & {
   basePrice: number; routePrice: number; charterPrice: number; role: string; risk: number; partner: string | null; compensation: number
 }
-export type Confirmation = { branchId: string; paused: boolean; enabled: boolean; date: string; quote: Quote }
+export type Confirmation = { branchId: string; paused: boolean; enabled: boolean; date: string; quote: Quote; offer: Offer }
 export type Claim = {
-  world: string; order: Order; stateId: string; confirmed: string; status: 'Preparing' | 'Founded' | 'Cancelled'; reason: string | null
+  world: string; order: Order; stateId: string; confirmed: string; effective: string; status: 'Preparing' | 'Founded' | 'Cancelled'; reason: string | null
 }
 export type Position = { country: string; basis: string; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
 export type Relations = {

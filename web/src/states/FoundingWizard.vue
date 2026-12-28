@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { ApiError } from '../api'
 import { creditUnit, t } from '../observer/locale'
 import { localPlace } from '../observer/place-names'
 import { amount, dated, days, decimal, difficulty, formName, place, powerName, powersOf, risk, role, routeName, routeText } from './catalog'
@@ -13,7 +14,7 @@ import StateFlag from './StateFlag.vue'
 import PolicyEditor from './PolicyEditor.vue'
 import CharterEditor from './CharterEditor.vue'
 
-const props = defineProps<{ world: string; initial: string; country: string; mine: Mine; paused: boolean }>()
+const props = defineProps<{ world: string; initial: string; country: string; today: string; mine: Mine; paused: boolean }>()
 const emit = defineEmits<{ reserved: [claim: Claim]; refresh: []; dirty: [value: boolean] }>()
 const steps = ['Territory', 'Independence', 'Government', 'Name and flag', 'Review']
 const step = ref(0)
@@ -42,7 +43,9 @@ const path = computed(() => current.value?.routes.find(r => r.id === route.value
 const government = computed(() => variant.value?.model)
 const price = computed(() => (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0))
 const gap = computed(() => price.value - props.mine.credits)
-const date = computed(() => signature.value?.quote.effective ?? current.value?.effective)
+// Keep the signed calendar on the server. A date for a quoted day is
+// informative only while that same day is on screen.
+const date = computed(() => current.value?.date === props.today ? current.value.effective : undefined)
 const risks = computed(() => current.value && path.value && variant.value ? difficulty(current.value, path.value, variant.value) : [])
 const disabled = computed(() => busy.value || loading.value || !current.value || !!current.value.obstacle ||
   (step.value >= 1 && (!path.value || !!path.value.obstacle)) ||
@@ -63,13 +66,16 @@ function move(index: number) {
 }
 async function pick(id: string) {
   reading?.abort()
-  const controller = reading = new AbortController()
-  loading.value = true
-  const keep = region.value === id
+  const keep = region.value === id && !!current.value && !current.value.obstacle
+  if (!keep) history.value = 0
   region.value = id
   failure.value = ''
   terms.value = undefined
-  signature.value = undefined
+  signature.value = retry.value = undefined
+  loading.value = false
+  if (!id) return
+  const controller = reading = new AbortController()
+  loading.value = true
   try {
     const data = await stateApi<Options>(props.world, 'offer?region=' + encodeURIComponent(id), undefined, controller.signal)
     if (controller.signal.aborted) return
@@ -77,19 +83,22 @@ async function pick(id: string) {
     terms.value = data
     if (o.obstacle) {
       regions.value = regions.value.filter(r => r.id !== id)
+      history.value = 0
       move(0)
       return
     }
-    if (!keep || !o.routes.some(r => r.id === route.value && !r.obstacle))
-      route.value = o.routes.find(r => !r.obstacle)?.id ?? ''
+    const changedRoute = !keep || !o.routes.some(r => r.id === route.value && !r.obstacle)
+    if (changedRoute) route.value = o.routes.find(r => !r.obstacle)?.id ?? ''
     if (!keep || !o.forms.some(f => f.model.id === form.value && !f.obstacle)) {
       form.value = o.forms.filter(f => !f.obstacle).sort((a, b) => a.premium - b.premium)[0]?.model.id ?? ''
       resetCharter()
       pinned.value = ''
-    }
-    if (!keep) history.value = 0
+    } else if (changedRoute) resetCharter()
   } catch (reason) {
-    if (!controller.signal.aborted) failure.value = problem(reason)
+    if (!controller.signal.aborted) {
+      history.value = 0
+      failure.value = problem(reason)
+    }
   } finally { if (!controller.signal.aborted) loading.value = false }
 }
 function resetCharter() {
@@ -107,9 +116,38 @@ async function load() {
     const focus = list.regions.find(r => r.id === wanted)
     const first = focus ?? list.regions.find(r => r.parent === props.country)
     if (first && (!wanted || focus)) await pick(first.id)
-    else if (wanted && !focus) failure.value = 'This region is unavailable. Select another territory.'
+    else if (wanted && !focus) {
+      await pick('')
+      failure.value = 'This region is unavailable. Select another territory.'
+    }
   } catch (reason) { if (!lifetime.signal.aborted) failure.value = problem(reason) }
   finally { if (!lifetime.signal.aborted) loading.value = false }
+}
+async function conflict(reason: unknown) {
+  const prior = current.value
+  const path = route.value, model = form.value
+  if (reason instanceof ApiError && reason.status === 409) {
+    emit('refresh')
+    const latest = await stateApi<Options>(props.world, 'offer?region=' + encodeURIComponent(region.value),
+      undefined, lifetime.signal).catch(() => undefined)
+    if (lifetime.signal.aborted) return
+    const next = latest?.offer
+    if (!next || next.obstacle || next.parent !== prior?.parent ||
+      !next.routes.some(r => r.id === path && !r.obstacle) || !next.forms.some(f => f.model.id === model && !f.obstacle)) {
+      busy.value = false
+      move(0)
+      history.value = 0
+      if (next?.obstacle) {
+        regions.value = regions.value.filter(r => r.id !== region.value)
+        await pick('')
+      } else await pick(region.value)
+    } else {
+      terms.value = latest
+      busy.value = false
+      move(3)
+    }
+  }
+  failure.value = problem(reason)
 }
 async function check() {
   if (!current.value || !charter.value || busy.value) return
@@ -120,23 +158,22 @@ async function check() {
   try {
     const data = await stateApi<Confirmation>(props.world, 'quote', draft, lifetime.signal)
     if (lifetime.signal.aborted) return
+    const previous = price.value
+    if (terms.value) terms.value = { ...terms.value, offer: data.offer }
     signature.value = data
     busy.value = false
     move(4)
-    if (price.value !== data.quote.credits) {
-      await pick(region.value)
-      move(0)
-      failure.value = 'The price has changed. Check the latest terms.'
-    }
+    emit('refresh')
+    if (previous !== data.quote.credits) failure.value = 'The price has changed. Check the latest terms.'
   } catch (reason) {
-    if (!lifetime.signal.aborted) failure.value = problem(reason)
+    if (!lifetime.signal.aborted) await conflict(reason)
   } finally { busy.value = false }
 }
 async function reserve() {
   if (!signature.value || busy.value || disabled.value) return
   const { quote, branchId } = signature.value
   const order = retry.value ?? { id: crypto.randomUUID(), branch: branchId, draft: quote.draft, credits: quote.credits,
-    version: quote.version, effective: quote.effective, settlement: quote.settlement }
+    version: quote.version, effective: quote.effective, flexibleDate: true, settlement: quote.settlement }
   busy.value = true
   emit('dirty', true)
   failure.value = ''
@@ -145,9 +182,10 @@ async function reserve() {
     retry.value = undefined
     emit('reserved', receipt)
   } catch (reason) {
-    retry.value = order
-    failure.value = problem(reason)
-    emit('refresh')
+    if (!(reason instanceof ApiError) || reason.status >= 500) retry.value = order
+    else retry.value = undefined
+    await conflict(reason)
+    if (!(reason instanceof ApiError) || reason.status !== 409) emit('refresh')
   } finally {
     busy.value = false
     emit('dirty', false)
@@ -285,14 +323,16 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
         <div class="state-detail">
           <div class="state-signature">
             <StateFlag :flag="signature.quote.draft.flag" />
-            <div><h3>{{ signature.quote.draft.name }}</h3><p>{{ place(region) }} · {{ place(current.parent) }}</p></div>
+            <div><h3 v-text="signature.quote.draft.name" /><p>{{ place(region) }} · {{ place(current.parent) }}</p></div>
           </div>
           <dl class="state-facts">
             <div><dt>Independence</dt><dd>{{ routeName(route) }}</dd></div>
             <div><dt>Government</dt><dd>{{ formName(form, government.name) }}</dd></div>
             <div><dt>Your office</dt><dd>{{ role(government) }}</dd></div>
             <div v-if="charter?.capital"><dt>Seat of government</dt><dd>{{ localPlace(charter.capital) }}</dd></div>
-            <div><dt>Effective date</dt><dd>{{ dated(date) }}</dd></div>
+            <div><dt>Independence after confirmation</dt><dd>{{ date ? dated(date) : t('8–38 game days') }}</dd></div>
+            <div v-if="signature.quote.partner"><dt>Partner</dt><dd>{{ place(signature.quote.partner) }}</dd></div>
+            <div v-if="charter?.structure !== 'unitary' && current.federalPartner"><dt>Federal partner</dt><dd>{{ place(current.federalPartner) }}</dd></div>
             <div><dt>Intervention risk</dt><dd>{{ risk(signature.quote.risk) }}</dd></div>
             <div v-if="signature.quote.compensation > 0"><dt>Compensation</dt><dd>{{ decimal(signature.quote.compensation) }} {{ 'million' }} {{ current.currency }}</dd></div>
           </dl>
@@ -311,6 +351,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <div><dt>Total</dt><dd><strong>{{ amount(price) }} {{ creditUnit(price) }}</strong></dd></div>
             <div><dt>Available after reservation</dt><dd>{{ amount(Math.max(0, -gap)) }}</dd></div>
           </dl>
+          <p>The date is set when you confirm, within 40 game days. Changes to price or terms require a new review.</p>
           <p>Credits are reserved now and charged at independence. If the territory cannot be handed over, the reservation is released.</p>
           <p class="state-note"><b>One state per account.</b> Losing office, annexation or a new world does not restore this right.</p>
           <small>Paid interventions cannot target this state. Trade, elections and wars remain active.</small>
@@ -328,7 +369,8 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
       <div v-if="current" class="state-total">
         <b>{{ amount(price) }} {{ creditUnit(price) }}</b>
         <span>{{ place(current.region) }}</span>
-        <small v-if="date">{{ dated(date) }} · {{ days(signature?.date ?? current.date, date) }} {{ 'game days' }}</small>
+        <small v-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
+        <small v-else>8–38 game days</small>
         <small v-if="step < 4">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}</small>
       </div>
       <div class="state-actions">

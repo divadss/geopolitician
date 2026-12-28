@@ -10,7 +10,7 @@ import RegionInset from './RegionInset.vue'
 const props = defineProps<{ regions: Region[]; region: string; selectedCountry?: string; offer?: Offer; credits: number; pending: boolean }>()
 const emit = defineEmits<{ pick: [region: string] }>()
 const filter = ref('')
-const country = ref(props.selectedCountry ?? '')
+const country = ref(props.offer?.parent ?? props.selectedCountry ?? '')
 const cheap = ref(false)
 const maximum = ref(70)
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
@@ -43,8 +43,29 @@ onMounted(() => {
 })
 onUnmounted(() => sizes?.disconnect())
 watch(() => props.region, () => { void nextTick(reveal) })
-const visible = computed(() => matches.value.slice(0, maximum.value))
-watch([filter, country, cheap], () => { maximum.value = 70 })
+const visible = computed(() => {
+  const page = matches.value.slice(0, maximum.value)
+  if (props.region && !page.some(r => r.id === props.region)) {
+    const current = matches.value.find(r => r.id === props.region)
+    if (current) page.unshift(current)
+  }
+  return page
+})
+watch([filter, country, cheap], () => {
+  maximum.value = 70
+  if (props.region && !matches.value.some(r => r.id === props.region)) emit('pick', '')
+  if (choices.value) choices.value.scrollTop = 0
+})
+function fromMap(id: string) {
+  const candidate = props.regions.find(r => r.id === id)
+  if (!candidate) return
+  if (!matches.value.some(r => r.id === id)) {
+    filter.value = ''
+    if (candidate.credits > props.credits) cheap.value = false
+    if (country.value) country.value = candidate.parent
+  }
+  emit('pick', id)
+}
 watch(countries, list => {
   if (list.length && !list.some(([id]) => id === country.value)) country.value = ''
 }, { immediate: true })
@@ -79,13 +100,13 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
         >
           <span><b>{{ r.name }}</b><small>{{ r.territory }}</small></span><strong>{{ amount(r.credits) }}</strong>
         </button>
-        <button v-if="matches.length > maximum" type="button" class="state-more" @click="maximum += 100">Show more</button>
+        <button v-if="matches.length > visible.length" type="button" class="state-more" @click="maximum += 100">Show more</button>
         <p v-if="!matches.length && !pending" class="state-empty">No regions match these filters.</p>
       </div>
       <small>Player-controlled, reserved and contested regions are excluded.</small>
     </div>
     <div v-if="offer && p" class="state-detail">
-      <RegionInset :country="offer.parent" :region="region" :available="available" @pick="emit('pick', $event)" />
+      <RegionInset :country="offer.parent" :region="region" :available="available" @pick="fromMap" />
       <p v-if="offer.obstacle" class="state-error">{{ explain(offer.obstacle) }}</p>
       <dl class="state-facts">
         <div><dt>Population</dt><dd>{{ amount(p.residents) }}</dd></div>

@@ -372,7 +372,10 @@ function showRecognition(view: RecognitionMap) {
   closeLayers()
   recognitionMap.value = view
 }
-watch([() => scenario.value?.id, () => world.value?.branchId, date], () => {
+watch([() => scenario.value?.id, () => world.value?.branchId, date], ([scenarioId, branch, at], [prior, previousBranch, before]) => {
+  // The account can open before the first atlas frame. Only a change of
+  // context invalidates the selection made while that frame is loading.
+  if (scenarioId === prior && at === before && !previousBranch && branch) return
   stateWindow.value = undefined
   recognitionMap.value = undefined
 })
@@ -2341,7 +2344,7 @@ onUnmounted(() => {
       </div>
     </main>
     <StatePanel
-      v-if="stateWindow && scenario && world" v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date"
+      v-if="stateWindow && scenario && world" v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date" :today="world.date"
       :paused="world.paused" :signed-in="balance != null" :administrator="canControl" :revision="world.revision"
       @close="stateWindow = undefined" @locate="goToState" @map="showRecognition" @updated="interventionApplied"
       @login="stateWindow = undefined; accountPanel?.open()" @credit="balance = $event"

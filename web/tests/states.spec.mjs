@@ -46,15 +46,30 @@ test('founding, exclusive territory, office and public recognition share a singl
     await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({
       language: 'cs', tourDone: true, reduced: true, saver: true,
     })))
-    await page.goto('/')
-    await page.locator('.account-trigger').click()
-    await page.getByRole('button', { name: 'Můj stát', exact: true }).click()
+    // Hold the first world frame until the account has opened the wizard.
+    // Its arrival must not be mistaken for switching worlds.
+    const first = Promise.withResolvers()
+    await page.route(url => url.pathname === world, async route => {
+      await first.promise
+      await route.continue()
+    }, { times: 1 })
+    try {
+      await page.goto('/')
+      await page.locator('.account-trigger').click()
+      await page.getByRole('button', { name: 'Můj stát', exact: true }).click()
+    } finally { first.resolve() }
     const panel = page.locator('dialog.state-panel')
     const next = panel.getByTestId('state-advance')
     await panel.locator('.region-filters select').selectOption('CZE')
     await panel.locator('[data-region="CZ-10"]').click()
     await expect(panel.locator('.state-cutout .local .chosen')).toBeVisible()
     await expect(panel.locator('.state-total b')).toHaveText('1 000 kreditů')
+    const filter = panel.locator('.region-filters input')
+    await filter.fill('CZ-20')
+    await expect(panel.locator('[data-region="CZ-10"]')).toHaveCount(0)
+    await expect(next).toBeDisabled()
+    await filter.fill('')
+    await panel.locator('[data-region="CZ-10"]').click()
     await next.click()
     await expect(panel.locator('[data-route]')).toHaveCount(12)
     await panel.locator('[data-route=coup]').click()
@@ -74,11 +89,23 @@ test('founding, exclusive territory, office and public recognition share a singl
     const terms = await (await offer).json()
     expect(terms.quote.credits).toBe(1000)
     await expect(next).toBeDisabled()
+    await page.route('**/states/reserve', route => route.fulfill({
+      status: 409, json: { detail: 'Podmínky se změnily. Zkontrolujte nabídku znovu.' },
+    }), { times: 1 })
     await command('play')
+    await next.click()
+    await expect(panel.locator('[name=state-name]')).toHaveValue('Vltavská země')
+    await expect(panel.getByRole('alert')).toContainText('Podmínky se změnily')
+    await next.click()
+    await expect(panel.locator('.state-signature h3')).toHaveText('Vltavská země')
     const reservation = page.waitForResponse(r => r.url().endsWith(states + '/reserve'))
     await next.click()
     const receipt = await (await reservation).json()
     expect(receipt.status).toBe('Preparing')
+    expect(receipt.order.flexibleDate).toBe(true)
+    const days = (Date.parse(receipt.effective) - Date.parse(receipt.confirmed)) / 86400000
+    expect(days).toBeGreaterThanOrEqual(8)
+    expect(days).toBeLessThanOrEqual(40)
     const stolen = { ...receipt.order, id: randomUUID(), draft: { ...receipt.order.draft, name: 'Druhá republika' } }
     expect((await other.post(states + '/reserve', { data: stolen, headers: reader })).status()).toBe(409)
     await command('pause')

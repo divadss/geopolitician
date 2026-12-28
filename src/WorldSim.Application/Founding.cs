@@ -105,7 +105,10 @@ public sealed partial class WorldRunner
             var id = "PS-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
             var world = market.Reserve(order, id, aliases);
             var next = _current with { World = world };
-            var receipt = new FoundingReceipt(Scenario.Id, order, id, world.Date, "Preparing");
+            var receipt = new FoundingReceipt(Scenario.Id, order, id, world.Date, "Preparing")
+            {
+                Effective = market.Offer.Effective
+            };
             store.Reserve(account, _clock.GetUtcNow(), next, receipt);
             _speedSampleRevision++;
             _current = next;

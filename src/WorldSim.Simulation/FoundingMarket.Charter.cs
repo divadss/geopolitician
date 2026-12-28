@@ -122,16 +122,21 @@ public sealed partial class FoundingMarket
         ValidateCharter(form.Model, charter);
         var risk = Math.Clamp(route.Risk + (form.Distance >= 55 && route.Risk > 0 ? 1 : 0), 0, 4);
         var partner = charter.Structure == "unitary" ? null : _federalPartner;
-        var key = FormattableString.Invariant($"{Offer.Settlement}/{route.Id}/{form.Model.Id}/{risk}/{route.Partner}/{partner}");
+        var compensation = route.Id == "buyout" ? _compensation : 0;
+        var key = FormattableString.Invariant($"{Offer.Settlement}/{route.Id}/{form.Model.Id}/{risk}/{route.Partner}/{partner}/{Offer.Currency}/{compensation:R}");
         return new(draft with { Name = name, Flag = flag, Charter = charter }, _price.Credits, route.Premium, form.Premium,
             checked(_price.Credits + route.Premium + form.Premium), Offer.Effective, key, form.Model.Role, risk, route.Partner,
-            route.Id == "buyout" ? _compensation : 0, version);
+            compensation, version);
     }
 
     public WorldState Reserve(FoundingOrder order, string id, IEnumerable<string>? aliases = null)
     {
         var offer = Quote(order.Draft, order.Version, aliases);
-        if (order.Draft != offer.Draft || order.Settlement != offer.Settlement || order.Effective != offer.Effective ||
+        // A fast clock can move the next valid date during review. A rolling
+        // date is opt-in and never changes the signed costs or partner.
+        if (order.Draft != offer.Draft || order.Settlement != offer.Settlement ||
+            order.Effective != offer.Effective && (!order.FlexibleDate || order.Effective > offer.Effective ||
+                order.Effective.Day != 2 || order.Effective < FoundingCatalog.EffectiveOn(_scenario.Start)) ||
             order.Credits != offer.Credits || string.IsNullOrEmpty(id) || _world.Countries.Any(c => c.Id == id) ||
             _world.PlayerStates?.Find(id) != null)
             throw new InvalidOperationException("Podmínky se změnily. Zkontrolujte nabídku znovu.");

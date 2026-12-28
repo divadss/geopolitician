@@ -77,7 +77,7 @@ internal static class FoundingEndpoints
                 var policy = db.Rules(id);
                 var market = runner.FoundingMarketFor(run, draft.Region, map.In(draft.Region));
                 var quote = market.Quote(draft, policy.Version, map.Names);
-                return Results.Ok(new { run.BranchId, run.Paused, run.World.Date, policy.Enabled, Quote = quote });
+                return Results.Ok(new { run.BranchId, run.Paused, run.World.Date, policy.Enabled, Quote = quote, market.Offer });
             }
             catch (InvalidOperationException e) { return Conflict(e); }
         }).AddEndpointFilter(Accounts.ValidateCsrf);

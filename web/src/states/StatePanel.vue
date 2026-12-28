@@ -15,7 +15,7 @@ import StateReports from './StateReports.vue'
 import './state.css'
 
 const props = defineProps<{
-  world: string; initial: string; country: string; paused: boolean; revision: number; branch: string
+  world: string; initial: string; country: string; paused: boolean; today: string; revision: number; branch: string
   polity?: string; archive?: string; administrator?: boolean; signedIn: boolean
 }>()
 const emit = defineEmits<{ close: []; updated: []; locate: [id: string]; map: [map: RecognitionMap]; login: []; credit: [amount: number] }>()
@@ -139,7 +139,7 @@ function reservation(claim: Claim) {
   >
     <header class="state-heading">
       <h2 id="state-panel-title">{{ title }}</h2>
-      <time v-if="record || mine">{{ dated(record?.date ?? mine?.date) }}</time>
+      <time v-if="record || mine">{{ dated(record?.date ?? (limited || player ? mine?.date : today)) }}</time>
       <span v-if="mine">{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
       <button
         v-if="administrator && !archive && !polity" type="button" class="state-queue"
@@ -189,7 +189,7 @@ function reservation(claim: Claim) {
       </div>
       <dl class="state-facts">
         <div><dt>Confirmed</dt><dd>{{ dated(known.confirmed) }}</dd></div>
-        <div><dt>Effective date</dt><dd>{{ dated(known.order.effective) }}</dd></div>
+        <div><dt>Effective date</dt><dd>{{ dated(known.effective) }}</dd></div>
         <div><dt>{{ known.status === 'Preparing' ? 'Reserved credits' : 'Credits spent' }}</dt><dd>{{ amount(known.order.credits) }}</dd></div>
       </dl>
       <p v-if="known.status === 'Preparing'">All decisions are signed. Independence proceeds when the game clock reaches the effective date, even if you are away.</p>
@@ -199,7 +199,7 @@ function reservation(claim: Claim) {
     <template v-else-if="mine?.available">
       <div v-if="known?.status === 'Cancelled'" class="state-note">{{ explain(known.reason) }} {{ 'The reservation was released.' }}</div>
       <FoundingWizard
-        :world="world" :initial="initial" :country="country" :mine="mine" :paused="paused"
+        :world="world" :initial="initial" :country="country" :mine="mine" :paused="paused" :today="today"
         @reserved="reservation" @dirty="sending = $event" @refresh="load"
       />
     </template>

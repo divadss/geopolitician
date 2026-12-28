@@ -18,7 +18,12 @@ public sealed record StateDraft(string Parent, string Region, string Route, stri
     StateCharter? Charter = null, Delegation? Policy = null);
 
 public sealed record FoundingOrder(Guid Id, Guid Branch, StateDraft Draft, int Credits, int Version,
-    DateOnly Effective, string Settlement);
+    DateOnly Effective, string Settlement, bool FlexibleDate = false);
 
 public sealed record FoundingReceipt(string World, FoundingOrder Order, string StateId, DateOnly Confirmed,
-    string Status, string? Reason = null);
+    string Status, string? Reason = null)
+{
+    // Keep Order exactly as submitted for retries and receipts written by
+    // earlier clients. Effective is the date binding on the live world.
+    public DateOnly Effective { get; init; } = Order.Effective;
+}
