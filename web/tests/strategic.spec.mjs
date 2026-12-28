@@ -94,6 +94,25 @@ test('military logistics preserves off-map reserves, shared anchors and zoom-dep
   expect(overlaps(badges[0], badges[1])).toBe(false)
 })
 
+test('military logistics keeps crowded labels clear of arrows and panels across row boundaries', () => {
+  const field = { owner: 'A', role: 'Field', regionId: 'a1', status: 'Evacuating' }
+  const [base] = situationPoints({ logistics: { depots: [field] } }, atlas, false, false, true)
+  const points = Array.from({ length: 400 }, (_, i) =>
+    ({ ...base, key: String(i), position: [(i * 43) % 390, (i * 29) % 844] }))
+  const obstacles = [
+    { x: 195, y: 680, width: 380, height: 330 },
+    { x: 190, y: 31.9, width: 340, height: 40 },
+    ...Array.from({ length: 12 }, (_, i) => ({ x: 175 + i, y: 64 * i + .1, width: 20, height: 20 })),
+  ]
+  const labels = positionBadges(points, ([x, y]) => ({ x, y }), 390, 844, obstacles, 6, '9', () => true)
+  expect(labels.length).toBeGreaterThan(10)
+  expect(labels[0].entry.key).toBe('9')
+  for (const badge of labels) {
+    expect(obstacles.some(other => overlaps(other, badge))).toBe(false)
+    expect(labels.some(other => other !== badge && overlaps(other, badge))).toBe(false)
+  }
+})
+
 test('logistics shipments cross the date line in one world copy and require known regional endpoints', () => {
   const places = new Map([
     ['west', { region: { longitude: 179, latitude: 10 } }],

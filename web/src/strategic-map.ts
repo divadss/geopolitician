@@ -140,11 +140,34 @@ function clearLeader(origin: Spot, box: Box, blocked: Box[]) {
   return !blocked.some(b => b !== box && overlaps(b, stem, 3))
 }
 
+// All badges have the same height. Index each obstacle by the horizontal
+// strips in which a badge centre can collide, then check exact bounds.
+const badgeHeight = 26
+const gap = 4
+const stripHeight = 32
+function badgeRows(blocked: Box[], height: number) {
+  const rows: Box[][] = []
+  function add(box: Box) {
+    const radius = (box.height + badgeHeight) / 2 + gap
+    const end = Math.floor(Math.min(height, box.y + radius) / stripHeight)
+    for (let i = Math.max(0, Math.floor((box.y - radius) / stripHeight)); i <= end; i++)
+      (rows[i] ??= []).push(box)
+  }
+  for (const box of blocked) add(box)
+  function occupied(box: Box) {
+    const row = rows[Math.floor(box.y / stripHeight)]
+    if (row) for (const other of row) if (overlaps(other, box, gap)) return true
+    return false
+  }
+  return { add, occupied }
+}
+
 // Keep the reporting point fixed. When labels compete for space, move the
 // label and draw a leader. The index remains available for crowded areas.
 export function positionBadges(points: SituationPoint[], project: (p: [number, number]) => Spot,
   width: number, height: number, blocked: Box[], zoom: number, selection?: string, coversName?: LabelCollision) {
   const badges: SituationBadge[] = []
+  const rows = badgeRows(blocked, height)
   const active = selection ? points.findIndex(p => p.key === selection) : -1
   for (let i = active < 0 ? 0 : -1; i < points.length; i++) {
     if (i === active) continue
@@ -164,22 +187,26 @@ export function positionBadges(points: SituationPoint[], project: (p: [number, n
     // simultaneous loss in tonnes cannot be read as a warhead count.
     const simple = entry.status && !entry.reports.length
     const primary = !reports ? (storage || shipment ? 61 : 0) : compact ? 28 : simple ? 61 : storage ? 136 : 78
-    const size = { width: primary + (depot ? primary ? 24 : compact ? 27 : 84 : 0), height: 26 }
+    const box: Box = { x: 0, y: 0, width: primary + (depot ? primary ? 24 : compact ? 27 : 84 : 0), height: badgeHeight }
     let place: Box | undefined
     for (const [dx, dy] of offsets) {
-      const box = { ...size, x: Math.round(origin.x + dx), y: Math.round(origin.y + dy) }
-      if (box.x < size.width / 2 + 3 || box.x > width - size.width / 2 - 3 || box.y < 16 || box.y > height - 16 ||
-        blocked.some(b => overlaps(b, box)) || badges.some(b => overlaps(b, box))) continue
+      box.x = Math.round(origin.x + dx)
+      box.y = Math.round(origin.y + dy)
+      if (box.x < box.width / 2 + 3 || box.x > width - box.width / 2 - 3 || box.y < 16 || box.y > height - 16 ||
+        rows.occupied(box)) continue
       // Share the map's label index with the military overlay. In dense
       // city views fall back to the closest free slot before hiding a report.
-      if (coversName?.(box.x, box.y, size.width / 2, size.height / 2)) {
-        place ??= box
+      if (coversName?.(box.x, box.y, box.width / 2, box.height / 2)) {
+        place ??= { ...box }
         continue
       }
       place = box
       break
     }
-    if (place) badges.push({ ...place, origin, entry, compact, leader: false, order, storage, depot })
+    if (place) {
+      rows.add(place)
+      badges.push({ ...place, origin, entry, compact, leader: false, order, storage, depot })
+    }
     if (badges.length >= 100) break
   }
   for (const badge of badges)
