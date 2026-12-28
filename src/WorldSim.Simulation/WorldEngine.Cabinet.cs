@@ -24,6 +24,7 @@ public sealed partial class WorldEngine
         WorldState Expired(string reason) => Minute(world, player, motion, "expired", reason);
         if (office.Leader.Mandate != motion.Mandate || !player.InOffice) return Expired("mandate");
         if (policy.Scope == "advice" || action == null) return Expired("signature");
+        if (action == "prioritize" && motion.Act == "prioritySet") return Expired("prioritySet");
         var permission = PlayerAuthority.Powers(world, player, country).FirstOrDefault(p => p.Id == action);
         if (permission == null || permission.Obstacle != null) return Expired("unlawful");
         var cost = MotionCost(country, action, 1);

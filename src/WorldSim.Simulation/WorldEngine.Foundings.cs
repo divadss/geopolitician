@@ -9,19 +9,28 @@ public sealed partial class WorldEngine
     // must not postpone any stage or require a second confirmation.
     internal WorldState ReviewPlayerStates(WorldState world)
     {
-        foreach (var state in world.PlayerStates!.States)
+        // A daily review replaces entries in place. Only orders submitted
+        // between ticks can append to the ledger. Always read the current
+        // entry, since another government may have just changed a treaty.
+        var count = world.PlayerStates!.States.Length;
+        WorldEngine? active = null;
+        for (var i = 0; i < count; i++)
         {
+            var state = world.PlayerStates!.States[i];
             if (state.Status == "Founded" && world.Date.Day == 2 && state.Diplomacy?.Reviewed < world.Date)
             {
-                var current = For(world);
-                world = current.SettleCompensation(world, state);
-                world = current.ReviewRelations(world, world.PlayerStates!.Find(state.Id)!);
-                world = current.ReviewMoney(world, world.PlayerStates!.Find(state.Id)!);
+                active ??= For(world);
+                world = active.SettleCompensation(world, state);
+                world = active.ReviewRelations(world, world.PlayerStates!.States[i]);
+                var catalog = world.Constitution!.States;
+                world = active.ReviewMoney(world, world.PlayerStates!.States[i]);
+                if (world.Constitution!.States != catalog) active = null;
             }
             if (state.Status != "Preparing") continue;
             if (world.Date >= state.Effective)
             {
-                world = For(world).Proclaim(world, state);
+                world = (active ?? For(world)).Proclaim(world, state);
+                active = null;
                 continue;
             }
             if (state.Milestone != 0 ||
@@ -36,18 +45,25 @@ public sealed partial class WorldEngine
                 state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue}", state.PreviousEvent);
             world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1 }, crisis);
         }
-        var active = For(world);
-        foreach (var player in world.PlayerStates!.States)
+        for (var i = 0; i < count; i++)
         {
+            var player = world.PlayerStates!.States[i];
             if (player.Status != "Founded" || player.Office == null) continue;
-            var current = world.PlayerStates!.Find(player.Id)!;
-            var office = current.Office!;
+            active ??= For(world);
+            var office = player.Office;
             var monthly = world.Date.Day == 2 && office.LastReview < world.Date;
-            world = active.ReviewCareer(world, current);
+            world = active.ReviewCareer(world, player);
             if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date)
-                world = active.CabinetMeeting(world, world.PlayerStates!.Find(player.Id)!, monthly);
-            if (!office.Agenda.IsEmpty) world = active.ResolveAgenda(world, player.Id);
-            var position = world.PlayerStates!.Find(player.Id)!.Office!;
+                world = active.CabinetMeeting(world, world.PlayerStates!.States[i], monthly);
+            foreach (var motion in world.PlayerStates!.States[i].Office!.Agenda)
+            {
+                if (motion.Review > world.Date) continue;
+                world = active.ResolveAgenda(world, player.Id);
+                // A ruling can create a dispute or change a sanction.
+                active = For(world);
+                break;
+            }
+            var position = world.PlayerStates!.States[i].Office!;
             var mandate = position.Leader.Status is "office" or "leave" ? position.Policy.Defence : null;
             var index = active._countryIndex[player.Id];
             var country = world.Countries[index];

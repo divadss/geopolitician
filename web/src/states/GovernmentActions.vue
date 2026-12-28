@@ -65,11 +65,8 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
 const mustConfirm = computed(() => danger(action.value) ||
   action.value === 'pledge' && option.value !== 'adopt' ||
   action.value === 'treaty' && ['guarantee', 'federation', 'union', 'loan', 'settlement'].includes(option.value))
-const votes = computed(() => {
-  if (law.value?.power === 'Decide' || !c.value.people.seats) return ''
-  const seats = c.value.people.seats
-  return (action.value === 'reform' ? Math.ceil(2 * seats / 3) : Math.floor(seats / 2) + 1) + ' / ' + seats
-})
+const bypass = computed(() => action.value === 'reform' && option.value === 'override')
+const approval = computed(() => bypass.value ? null : law.value?.approval)
 const descriptions: Record<string, string> = {
   tax: 'The new rate applies after enactment and review.',
   budget: 'Reallocate an existing appropriation. The total spending envelope stays the same.',
@@ -150,7 +147,7 @@ function submit() {
   if (disable.value) return
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
-    option: option.value || undefined, value: value.value, lobby: lobby.value,
+    option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? policy.value : undefined })
 }
 </script>
@@ -172,8 +169,13 @@ function submit() {
     <form v-if="law" class="state-detail" @submit.prevent="submit">
       <h3>{{ topic(action) }}</h3>
       <div class="state-row">
-        <small>{{ term(law.authority) }} · {{ law.days }} {{ 'game days' }}</small>
-        <small v-if="votes">{{ 'Votes required' }} · {{ votes }}</small>
+        <small>{{ term(law.authority) }} · {{ 'Days to review' }} {{ law.days }}</small>
+        <small v-if="law.enactmentDays && !bypass">{{ 'Days from approval to effect' }} {{ law.enactmentDays }}</small>
+      </div>
+      <div v-if="approval?.members" class="state-row" data-testid="approval">
+        <small>{{ 'Votes required' }}</small>
+        <span>{{ term(approval.body) }} <b>{{ approval.required }} / {{ approval.members }}</b></span>
+        <span v-if="approval.upperMembers">{{ term('upper') }} <b>{{ approval.upperRequired }} / {{ approval.upperMembers }}</b></span>
       </div>
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
       <p v-if="law.obstacle" class="state-error">{{ explain(law.obstacle) }}</p>
@@ -315,7 +317,7 @@ function submit() {
           <span>{{ action === 'budget' ? 'Appropriation transfer' : action === 'intelligence' ? 'Monthly allocation' : 'Estimated cost' }}</span>
           <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.state.monetary?.code ?? cabinet.state.partition.currency }}</b>
         </div>
-        <label v-if="law.power !== 'Decide' && option !== 'override'" class="state-check">
+        <label v-if="approval" class="state-check">
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
           Negotiate with undecided members · 10 {{ 'political capital' }}
         </label>

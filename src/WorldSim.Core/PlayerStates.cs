@@ -7,13 +7,28 @@ namespace WorldSim.Core;
 // public country or an exported archive does not carry an account identifier.
 public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
 {
-    public PlayerState? Find(string id) => States.FirstOrDefault(x => x.Id == id);
+    public PlayerState? Find(string id)
+    {
+        foreach (var state in States)
+            if (state.Id == id) return state;
+        return null;
+    }
 
-    public bool Protected(string id) => States.Any(x => x.Id == id && x.Status == "Founded");
+    public bool Protected(string id) => Find(id)?.Status == "Founded";
 
-    public bool Reserved(string parent) => States.Any(x => x.Parent == parent && x.Status == "Preparing");
+    public bool Reserved(string parent)
+    {
+        foreach (var state in States)
+            if (state.Status == "Preparing" && state.Parent == parent) return true;
+        return false;
+    }
 
-    public bool Holds(string region) => States.Any(x => x.Region == region && x.Status == "Preparing");
+    public bool Holds(string region)
+    {
+        foreach (var state in States)
+            if (state.Status == "Preparing" && state.Region == region) return true;
+        return false;
+    }
 }
 
 // Keep the signed terms separate from the evolving party, cabinet and officeholder.

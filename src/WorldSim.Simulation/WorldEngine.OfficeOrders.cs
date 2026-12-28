@@ -55,7 +55,7 @@ public sealed partial class WorldEngine
         if (rule.Obstacle != null) throw new InvalidOperationException(rule.Obstacle);
         if (world.Date.DayNumber > DateOnly.MaxValue.DayNumber - rule.Days)
             throw new InvalidOperationException("Na vyřízení již nezbývá čas.");
-        if (order.Lobby && (office.Leader.Capital < 10 || rule.Power == Power.Decide))
+        if (order.Lobby && (office.Leader.Capital < 10 || rule.Approval == null || order.Option == "override"))
             throw new InvalidOperationException("K vyjednávání je potřeba deset bodů politického kapitálu a hlasování.");
         if (order.Action == "delegation") PlayerAuthority.Validate(order.Policy);
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
@@ -173,14 +173,15 @@ public sealed partial class WorldEngine
                 world = Minute(world, state, request, "rejected", ballot.Reason, ballot);
                 continue;
             }
-            if (!enacted && !bypass && request.Action is "tax" or "budget" or "reform")
+            var enactmentDays = PlayerAuthority.EnactmentDelay(request.Action);
+            if (!enacted && !bypass && enactmentDays > 0)
             {
                 if (request.Action == "reform" && !Ratifiable(state, country, request, out var objection))
                 {
                     world = Minute(world, state, request, "rejected", objection, ballot);
                     continue;
                 }
-                var resolution = request with { Stage = "enacted", Review = LimitDate(world.Date, request.Action == "reform" ? 7 : 1) };
+                var resolution = request with { Stage = "enacted", Review = LimitDate(world.Date, enactmentDays) };
                 state = state with { Office = office with { Agenda = office.Agenda.Add(resolution) } };
                 world = Minute(world, state, request, "enacted", ballot.Reason, ballot);
                 continue;

@@ -105,18 +105,17 @@ public sealed partial class WorldEngine
         var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
         var prior = status.Recognition.ToHashSet(StringComparer.Ordinal);
         var neighbors = NeighboursOf(state.Region).ToHashSet(StringComparer.Ordinal);
-        var wars = world.Security!.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null && d.Involves(state.Id)).ToArray();
-        var opponents = world.Countries.Where(c => wars.Any(d => d.Opposes(state.Id, c.Id)))
-            .Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var wars = world.Security!.Disputes.Where(d => d.Involves(state.Id)).ToArray();
+        var channel = "recognition/" + state.Region;
         var authority = world.Security!.Administration?.FirstOrDefault(a => a.RegionId == state.Region);
         var control = (authority == null || authority.Administrator == state.Id) &&
             world.Security.Occupations?.Any(a => a.RegionId == state.Region) != true;
         var mandate = state.Route == "vote" ? .75 * state.Terms.Support + .25 * state.Terms.Turnout :
             route.Consensual ? 92 : state.Route is "coup" or "uprising" ? 22 : 40;
-        var accepted = ImmutableArray.CreateBuilder<string>();
-        var positions = ImmutableArray.CreateBuilder<ForeignPosition>();
+        var accepted = ImmutableArray.CreateBuilder<string>(status.Recognition.Length);
+        var positions = ImmutableArray.CreateBuilder<ForeignPosition>(world.Countries.Length - 1);
         var claimant = status.Claimant;
-        var allies = world.Security.DefensePacts?.Where(p => p.DissolvedOn == null && p.Members.Contains(state.Parent))
+        var allies = claimant == null ? null : world.Security.DefensePacts?.Where(p => p.DissolvedOn == null && p.Members.Contains(state.Parent))
             .SelectMany(p => p.Members).ToHashSet(StringComparer.Ordinal);
         var age = Math.Max(0, world.Date.DayNumber - state.Effective.DayNumber);
         var performing = !office.Treaties.Any(t => t.Credit?.Overdue == true) && state.Late == 0;
@@ -124,20 +123,26 @@ public sealed partial class WorldEngine
         {
             var id = other.Id;
             if (id == state.Id || other.Institutions?.HasState != true || order.Status(id)?.Lost == true) continue;
-            var atWar = opponents.Contains(id);
+            var atWar = false;
+            foreach (var war in wars)
+                if (war.Opposes(state.Id, id))
+                {
+                    atWar = true;
+                    break;
+                }
             var opinion = AccessModel.Affinity(_scenario, world, id, state.Id);
-            var ties = AccessModel.Affinity(_scenario, world, id, state.Parent);
             var commerce = CivilRelations.Link(other, state.Id);
             var sanctions = office.Active("sanctions", id, world.Date);
             var embassy = office.Active("embassy", id, world.Date);
             var guarantor = office.Active("guarantee", id, world.Date);
             var trade = (commerce?.DeliveryMonths ?? 0) > 0;
-            var pressure = claimant != null && (allies?.Contains(id) == true || ties > 40);
+            var pressure = claimant != null && (allies?.Contains(id) == true ||
+                AccessModel.Affinity(_scenario, world, id, state.Parent) > 40);
             var consent = mandate * .52 + .23 * home.GovernmentSupport + .10 * (home.Politics?.Power.Stability ?? 50) +
                 (control ? 12 : -24) + (prior.Contains(id) ? 7 : 0) + (trade ? 6 : 0) + .22 * opinion +
                 (embassy ? 9 : 0) + Math.Min(10, age / 160d) + (status.UnitedNations ? 8 : 0) -
                 (pressure ? office.Response == "pressure" ? 20 : 10 : 0) - (sanctions ? 24 : 0);
-            var threshold = 26 + 56 * RandomEventCalendar.Sample(_scenario.EventSeed, state.Effective, "recognition/" + state.Region, id);
+            var threshold = 26 + 56 * RandomEventCalendar.Sample(_scenario.EventSeed, state.Effective, channel, id);
             var recognizes = !atWar && (id == state.Parent ? claimant == null : guarantor || consent >= threshold);
             if (recognizes) accepted.Add(id);
             var basis = atWar ? "war" : id == claimant ? "claim" :
@@ -149,10 +154,15 @@ public sealed partial class WorldEngine
             var credit = dialogue && recognizes && performing && home.EconomyReport != null &&
                 home.Budget is { PaymentArrears: <= 0 } && other.Budget is { } lender &&
                 lender.Cash > lender.StabilizationFund && (opinion >= 0 || trade);
-            positions.Add(new(id, basis, recognizes, dialogue && neighbors.Contains(id),
-                dialogue && recognizes, dialogue && (trade || recognizes || neighbors.Contains(id)), credit));
+            var transit = dialogue && neighbors.Contains(id);
+            var mission = dialogue && recognizes;
+            var settlement = dialogue && (trade || recognizes || transit);
+            var old = positions.Count < office.Positions.Length ? office.Positions[positions.Count] : null;
+            positions.Add(old != null && old.Country == id && old.Basis == basis && old.Recognition == recognizes &&
+                old.Transit == transit && old.Embassy == mission && old.Settlement == settlement && old.Credit == credit
+                ? old : new(id, basis, recognizes, transit, mission, settlement, credit));
         }
-        var recognition = accepted.ToImmutable();
+        var recognition = accepted.DrainToImmutable();
         var revised = status with
         {
             Recognition = recognition,
@@ -161,7 +171,7 @@ public sealed partial class WorldEngine
         };
         return ReplaceState(world, state with
         {
-            Diplomacy = office with { Reviewed = world.Date, Positions = positions.ToImmutable() }
+            Diplomacy = office with { Reviewed = world.Date, Positions = positions.DrainToImmutable() }
         }) with
         {
             Constitution = world.Constitution with { Order = order with { Governments = order.Governments.Replace(status, revised) } }

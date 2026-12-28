@@ -3,11 +3,24 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-public sealed record LegalAction(string Id, Power Power, string Authority, string Sponsor, int Days, string? Obstacle);
+public sealed record LegalAction(string Id, Power Power, string Authority, string Sponsor, int Days, string? Obstacle)
+{
+    public ApprovalRule? Approval { get; init; }
+    public int EnactmentDays => PlayerAuthority.EnactmentDelay(Id);
+}
+
+public sealed record ApprovalRule(string Body, int Members, int Required, int? UpperMembers, int? UpperRequired);
 public sealed record Division(bool Approved, string Reason, int? Votes = null, int? Required = null);
 
 public static partial class PlayerAuthority
 {
+    internal static int EnactmentDelay(string action) => action switch
+    {
+        "reform" => 7,
+        "tax" or "budget" => 1,
+        _ => 0
+    };
+
     internal static readonly string[] Chapters = ["Education", "Healthcare", "PublicOrder", "Administration", "Research",
         "Economy", "Maintenance", "Construction", "Defence", "Benefits", "Emergency"];
 
@@ -25,8 +38,13 @@ public static partial class PlayerAuthority
             throw new InvalidOperationException("Neplatné meze pověření vlády.");
     }
 
-    public static GovernmentForm Model(PlayerState state) =>
-        FoundingCatalog.Forms.First(f => f.Id == (state.Office?.Leader.Form ?? state.Form));
+    public static GovernmentForm Model(PlayerState state)
+    {
+        var id = state.Office?.Leader.Form ?? state.Form;
+        foreach (var form in FoundingCatalog.Forms)
+            if (form.Id == id) return form;
+        throw new InvalidOperationException("Neznámá forma vlády.");
+    }
 
     public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country)
     {
@@ -37,8 +55,9 @@ public static partial class PlayerAuthority
         var list = ImmutableArray.CreateBuilder<LegalAction>();
         var status = world.Constitution?.Order?.Status(state.Id);
         var regime = country.Institutions?.Government;
-        var parliament = state.Charter.Chambers > 0;
-        var chamber = country.Assembly is { Seats.Count: > 0 } ? null : "Sněmovna dosud nemá platné složení.";
+        var lower = country.Assembly?.Seats.Values.Sum() ?? 0;
+        var upper = state.Charter.Chambers == 2 ? country.Politics?.Senate?.Values.Sum() ?? 0 : (int?)null;
+        var chamber = lower > 0 && country.Politics != null ? null : "Sněmovna dosud nemá platné složení.";
         var succession = leader.Status == "deceased";
         var post = leader.Status is "exile" or "opposition";
         var crisis = regime is { Authority: RegimeState.Collapse or RegimeState.Occupation };
@@ -60,10 +79,25 @@ public static partial class PlayerAuthority
             var authority = basis ?? (power == Power.Decide ? "executive" : power == Power.Negotiate ? "diplomacy" : council);
             var delay = power == Power.Decide ? 1 : power == Power.Negotiate ? 8 : authority == "chamber" ? 7 : 4;
             if (id == "reform") delay += 7;
-            if (authority == "chamber" && parliament) reason ??= chamber;
+            ApprovalRule? approval = null;
+            if (authority != "executive" && id != "restore")
+            {
+                var body = VotingBody(model, authority);
+                var members = body == "chamber" ? lower : CouncilSeats(country);
+                var senate = body == "chamber" && NeedsUpperHouse(id) ? upper : null;
+                if (body == "chamber")
+                {
+                    reason ??= chamber;
+                    if (country.Assembly?.Caretaker == true && id != "coalition")
+                        reason ??= "Dočasná vláda nemá důvěru sněmovny.";
+                    if (senate == 0) reason ??= "Horní komora dosud nemá platné složení.";
+                }
+                approval = new(body, members, Threshold(id, members), senate,
+                    senate is { } count ? Threshold(id, count) : null);
+            }
             if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
             if (office.Agenda.Length >= 12) reason ??= "Nejprve vyřiďte otevřené záležitosti.";
-            list.Add(new(id, power, authority, actor, delay, reason));
+            list.Add(new(id, power, authority, actor, delay, reason) { Approval = approval });
         }
 
         if (succession)

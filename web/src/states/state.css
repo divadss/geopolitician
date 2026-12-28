@@ -194,8 +194,8 @@
 .state-desk-tabs b { margin-left: 5px; color: var(--gold) }
 .state-decision { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) }
 .state-decision .state-option { font-size: .91em }
-.state-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); margin-block: 12px; gap: 1px; border: 1px solid var(--line); background: var(--line) }
-.state-meters > span { background: var(--raised); padding: 8px 11px; font-size: .87em; color: var(--muted) }
+.state-meters { display: flex; flex-wrap: wrap; margin-block: 12px; gap: 1px; border: 1px solid var(--line); background: var(--line) }
+.state-meters > span { flex: 1 1 128px; min-width: 0; background: var(--raised); padding: 8px 11px; font-size: .87em; color: var(--muted) }
 .state-meters b { display: block; margin-top: 4px; color: var(--text); font-size: 1.17em }
 .state-file { border-top: 1px solid var(--line); padding-block: 11px }
 .state-file h4 { margin-top: 0 }

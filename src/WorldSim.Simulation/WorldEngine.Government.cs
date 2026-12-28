@@ -31,6 +31,11 @@ public sealed partial class WorldEngine
                 return ReviseProgramme(world, player, motion, division);
             case "prioritize":
                 cabinet = cabinet with { Policy = cabinet.Policy with { Priority = target! } };
+                // A still-open petition can be signed explicitly, but its
+                // default must not undo the leader's later budget instruction.
+                if (motion.Origin == null && cabinet.Agenda.FirstOrDefault(x => x.Stage == "request" &&
+                    x.Action == "supplies" && x.Filed <= motion.Filed) is { } petition)
+                    cabinet = cabinet with { Agenda = cabinet.Agenda.Replace(petition, petition with { Act = "prioritySet" }) };
                 break;
             case "tax":
                 country = country with { IncomeTaxRate = motion.Value / 100d };

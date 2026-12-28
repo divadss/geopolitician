@@ -45,7 +45,7 @@ const labels: Record<string, string> = {
   illness: 'Illness', government: 'Government', dismissal: 'Dismissal', confidence: 'Lost confidence',
   death: 'Death', transition: 'Political transition', occupation: 'Occupation', displaced: 'Occupation', coup: 'Coup', crown: 'Royal succession',
   limit: 'Term limit', election: 'Election', resignation: 'Resignation', restoration: 'Restoration', restored: 'Restored',
-  heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
+  prioritySet: 'Newer budget instruction', heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
   recognition: 'No diplomatic channel', otherGovernment: 'Partner must authorise this agreement', deployment: 'Deployment authority',
   talks: 'Negotiations', routine: 'Routine business', signature: 'Signature required', emergency: 'Emergency authority',
   open: 'In progress', kept: 'Fulfilled', missed: 'Missed', review: 'Review', delivery: 'Delivered services',
@@ -73,8 +73,11 @@ export function subject(cabinet: Cabinet, target?: string | null) {
 export function defaultAction(c: Cabinet, item: Motion) {
   const policy = c.office.policy
   if (policy.scope !== 'advice') {
-    if (item.action === 'supplies') return policy.scope === 'emergency' ?
-      'Cabinet may request emergency funds within the limit.' : 'Cabinet may prioritise relief in the next budget.'
+    if (item.action === 'supplies') {
+      if (policy.scope === 'emergency' && !c.office.emergencyUntil) return 'Cabinet may request emergency funds within the limit.'
+      return item.act === 'prioritySet' ? 'Your newer budget instruction stands unless you sign this request.' :
+        'Cabinet may prioritise relief in the next budget.'
+    }
     if (item.action === 'inspection') return 'Cabinet may open an audit.'
     if (item.action === 'corridor' && policy.diplomacy === 'trade') return 'Cabinet may propose a transit treaty.'
     if (item.action === 'armistice' && policy.peace === 'ceasefire') return 'Cabinet may seek a ceasefire.'

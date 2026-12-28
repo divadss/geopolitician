@@ -12,9 +12,13 @@ public sealed partial record PlayerState
 public sealed record SovereigntyRelations(DateOnly Reviewed, string Response, ImmutableArray<ForeignPosition> Positions,
     ImmutableArray<ForeignAgreement> Treaties, AdmissionVote? UnitedNations = null)
 {
-    public bool Active(string type, string partner, DateOnly at) =>
-        Treaties.Any(x => x.Kind == type && x.Partner == partner && x.Ended == null &&
-            (x.Expires == null || x.Expires > at || x.Credit is { Outstanding: > 0 }));
+    public bool Active(string type, string partner, DateOnly at)
+    {
+        foreach (var x in Treaties)
+            if (x.Kind == type && x.Partner == partner && x.Ended == null &&
+                (x.Expires == null || x.Expires > at || x.Credit is { Outstanding: > 0 })) return true;
+        return false;
+    }
 }
 
 public sealed record ForeignPosition(string Country, string Basis, bool Recognition, bool Transit, bool Embassy,

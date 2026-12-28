@@ -10,7 +10,12 @@ public sealed record TerritorialOrder(ImmutableArray<PoliticalStatus> Government
     public ImmutableArray<StatusBallot>? Ballots { get; init; }
 
     public static readonly TerritorialOrder Empty = new([], [], []);
-    public PoliticalStatus? Status(string id) => Governments.FirstOrDefault(g => g.Id == id);
+    public PoliticalStatus? Status(string id)
+    {
+        foreach (var government in Governments)
+            if (government.Id == id) return government;
+        return null;
+    }
 }
 
 public sealed record PoliticalStatus(string Id, string Name, string Flag, string Status, DateOnly Since,

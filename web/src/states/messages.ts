@@ -62,6 +62,8 @@ const english: Record<string, string> = {
   'Úřad nemá pro tento krok oprávnění.': 'Your office lacks the authority for this action.',
   'Neplatné zadání nebo chybějící potvrzení rozhodnutí.': 'Check the details and confirm the decision.',
   'K vyjednávání je potřeba deset bodů politického kapitálu a hlasování.': 'Negotiation needs a vote and ten points of political capital.',
+  'Dočasná vláda nemá důvěru sněmovny.': 'The caretaker government lacks parliamentary confidence.',
+  'Horní komora dosud nemá platné složení.': 'The upper chamber has yet to take office.',
   'Sněmovna dosud nemá platné složení.': 'Parliament has yet to take office.',
   'O tomto návrhu už se jedná.': 'A motion on this subject is already pending.',
   'Nejprve vyřiďte otevřené záležitosti.': 'Resolve pending matters first.',

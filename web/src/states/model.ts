@@ -86,7 +86,7 @@ export type Checkpoint = {
   fronts: number; approval: number; food: number; power: number
 }
 export type Motion = { id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
-  filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string }
+  filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   target: string | null; cost: number; votes: number | null; required: number | null }
 export type Office = {
@@ -106,7 +106,10 @@ export type Office = {
   appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
-export type Legal = { id: string; power: Power; authority: string; sponsor: string; days: number; obstacle: string | null }
+export type Legal = {
+  id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; obstacle: string | null
+  approval?: { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null } | null
+}
 export type Cabinet = {
   state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]

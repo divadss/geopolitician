@@ -49,18 +49,41 @@ public static partial class PlayerAuthority
         return list.ToImmutable();
     }
 
+    // The office and the tally share these rules. Only the membership at
+    // the time of the vote can grant a mandate.
+    private static int Threshold(string action, int members) =>
+        action == "reform" ? (2 * members + 2) / 3 : members / 2 + 1;
+
+    private static string VotingBody(GovernmentForm model, string authority) =>
+        authority != "diplomacy" ? authority : model.Id switch
+        {
+            "junta" => "military",
+            "clerics" => "clerics",
+            "party" => "committee",
+            "directory" => "directory",
+            _ => "chamber"
+        };
+
+    private static int CouncilSeats(CountryState country) =>
+        Math.Clamp(country.Institutions?.Government?.Committee?.Seats ?? 7, 3, 99);
+
+    private static bool NeedsUpperHouse(string action) => action is not ("coalition" or "minister");
+
     internal static Division Decide(PlayerState state, CountryState country, OfficialMotion motion)
     {
         var office = state.Office!;
         if (motion.Authority == "executive") return new(true, "executive");
+        // An exile can petition a host even if the legislature no longer sits.
+        if (motion.Action == "restore") return new(true, "diplomacy");
         var lobby = motion.Lobby ? 9 : 0;
         var life = country.Politics;
         var model = Model(state);
         var charter = motion.Action == "reform";
-        if (motion.Authority is "chamber" or "diplomacy" && model.Executive is not
-            (ExecutiveModel.Council or ExecutiveModel.Directory or ExecutiveModel.Party or ExecutiveModel.Royal))
+        var authority = VotingBody(model, motion.Authority);
+        if (authority == "chamber")
         {
-            if (country.Assembly is not { Seats.Count: > 0 } chamber || life == null || chamber.Caretaker && motion.Action != "coalition")
+            if (country.Assembly is not { Seats.Count: > 0 } chamber || !chamber.Seats.Values.Any(n => n > 0) ||
+                life == null || chamber.Caretaker && motion.Action != "coalition")
                 return new(false, "caretaker");
             int Count(IReadOnlyDictionary<string, int> seats)
             {
@@ -93,14 +116,15 @@ public static partial class PlayerAuthority
                 }
                 return votes;
             }
-            int Required(int n) => charter ? (2 * n + 2) / 3 : n / 2 + 1;
             var yes = Count(chamber.Seats);
-            var need = Required(chamber.Seats.Values.Sum());
+            var need = Threshold(motion.Action, chamber.Seats.Values.Sum());
             if (yes < need) return new(false, "chamber", yes, need);
-            if (state.Charter.Chambers == 2 && life.Senate is { Count: > 0 } senate)
+            if (state.Charter.Chambers == 2 && NeedsUpperHouse(motion.Action))
             {
+                if (life.Senate is not { Count: > 0 } senate || !senate.Values.Any(n => n > 0))
+                    return new(false, "upper");
                 var upper = Count(senate);
-                var threshold = Required(senate.Values.Sum());
+                var threshold = Threshold(motion.Action, senate.Values.Sum());
                 if (upper < threshold) return new(false, "upper", upper, threshold);
             }
             if (model.Executive == ExecutiveModel.Dual && motion.Action is "war" or "treaty" &&
@@ -110,13 +134,6 @@ public static partial class PlayerAuthority
             return new(true, "chamber", yes, need);
         }
         // A seven-member executive has one chair, not a unilateral majority.
-        var authority = motion.Authority == "diplomacy" ? model.Id switch
-        {
-            "junta" => "military",
-            "clerics" => "religion",
-            "party" => "committee",
-            _ => "directory"
-        } : motion.Authority;
         var interest = office.Interests.FirstOrDefault(i => i.Id == (authority switch
         {
             "electors" => "family",
@@ -129,8 +146,8 @@ public static partial class PlayerAuthority
         if (motion.Action == "war" && country.Budget?.PaymentArrears > 0) confidence -= 22;
         if (charter && model.Crown != "" && FoundingCatalog.Forms.First(f => f.Id == motion.Target).Crown == "")
             confidence -= 25;
-        var members = Math.Clamp(country.Institutions?.Government?.Committee?.Seats ?? 7, 3, 99);
-        var required = charter ? (2 * members + 2) / 3 : members / 2 + 1;
+        var members = CouncilSeats(country);
+        var required = Threshold(motion.Action, members);
         var support = 1 + (int)Math.Round((members - 1) * Math.Clamp(confidence / 100, 0, 1));
         return new(support >= required, authority, support, required);
     }

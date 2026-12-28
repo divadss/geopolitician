@@ -99,8 +99,21 @@ public sealed partial class FoundingTests
         Assert.Equal(founded.PlayerStates!.States[0].Partition, restored.PlayerStates!.States[0].Partition);
         Assert.Equal("Founded", reg.Runner.ReserveState(account, request, []).Status);
         Assert.Single(reg.Store.Spending(account, 0));
+        reg.Runner.Govern(account, Submit(restored, "prioritize", "Research") with { Branch = request.Branch });
+        var beforeBatch = reg.Runner.Current;
         reg.Runner.Execute(new(Guid.NewGuid(), "month", null));
-        var successor = reg.Runner.Current.World.Countries[^1];
+        var batch = reg.Runner.Current.World;
+        var replay = new WorldEngine(Scenario);
+        var daily = beforeBatch.World;
+        while (daily.Date < batch.Date) daily = replay.Advance(daily, beforeBatch.ShockEnabled);
+        Assert.Equal(daily.Revision, batch.Revision);
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(daily.PlayerStates),
+            System.Text.Json.JsonSerializer.Serialize(batch.PlayerStates));
+        Assert.Equal(daily.Countries[^1].Debt, batch.Countries[^1].Debt);
+        Assert.Equal(BudgetChapter.Research, batch.Countries[^1].CabinetPriority);
+        Assert.Contains(Office(batch).Minutes, m => m.Action == "supplies" && m.Result == "expired" && m.Reason == "prioritySet");
+        Assert.Equal(daily.Countries[^1].CabinetPriority, batch.Countries[^1].CabinetPriority);
+        var successor = batch.Countries[^1];
         Assert.NotNull(successor.PublicAccounts);
         Assert.NotNull(successor.Politics);
         Assert.NotNull(successor.EconomyReport);
