@@ -53,9 +53,9 @@ type Route = { transfer: LogisticsTransfer; from: Spot; to: Spot; at: Spot; angl
 export const transferZoom = 5
 // One arrow per direction. Group once per snapshot rather than projecting
 // dozens of overlapping shipments at every frame while panning the map.
-export function leadingTransfers(transfers: LogisticsTransfer[]) {
+export function leadingTransfers(transfers: LogisticsTransfer[], selected?: string) {
   const chosen = new Map<string, LogisticsTransfer>()
-  const rank = (t: LogisticsTransfer) => (t.kind === 'Evacuation' ? 4 : 0) +
+  const rank = (t: LogisticsTransfer) => (t.id === selected ? 8 : 0) + (t.kind === 'Evacuation' ? 4 : 0) +
     (t.status === 'Waiting' ? 0 : 2) + t.progress
   for (const t of transfers) {
     if (!t.from || !t.to || t.from === t.to || !(t.progress >= 0 && t.progress <= 1)) continue

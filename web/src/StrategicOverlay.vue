@@ -40,7 +40,8 @@ const points = computed(() => situationPoints(props.situation, props.atlas, prop
 const overview = computed(() => points.value.filter(hasReports))
 const locations = computed(() => new Set(points.value.filter(p => p.warehouses.length || p.links.length).map(p => p.key)))
 const transfers = computed(() => props.logistics ? props.situation.logistics?.transfers ?? [] : [])
-const visibleTransfers = computed(() => leadingTransfers(transfers.value))
+const shipment = ref<string>()
+const visibleTransfers = computed(() => leadingTransfers(transfers.value, shipment.value))
 const routes = shallowRef<ReturnType<typeof transferRoutes>>([])
 const showReports = computed(() => props.nuclear || props.ammunition && hasAmmunitionReports(props.situation))
 const directory = ref(false)
@@ -53,6 +54,11 @@ const detail = ref<HTMLElement>()
 const indexButton = ref<HTMLButtonElement>()
 const list = ref(false)
 const selected = computed(() => points.value.find(p => p.key === selection.value))
+const selectedTrips = computed(() => {
+  const trips = selected.value?.links ?? []
+  const first = trips.find(t => t.id === shipment.value)
+  return first && first !== trips[0] ? [first, ...trips.filter(t => t !== first)] : trips
+})
 const regionalStocks = computed(() => {
   const owner = selected.value?.status?.countryId
   if (!owner) return []
@@ -192,6 +198,7 @@ function showProfile(id: string, military = false) {
   else emit('diplomacy', id, text)
 }
 function close(restore = true) {
+  shipment.value = undefined
   selection.value = undefined
   list.value = false
   if (restore) void nextTick(() => {
@@ -209,22 +216,44 @@ function openMarker(point: SituationPoint, event: Event) {
   directory.value = !!(point.warehouses.length || point.links.length)
   show(point, event)
 }
-function openWarehouse(key: string) {
+function openWarehouse(key: string, id: string) {
   const entry = locateReport(points.value, { kind: 'warehouse', id: key })
-  if (entry) show(entry, undefined, true)
+  if (entry) show(entry, undefined, true, undefined, id)
 }
-function show(p: SituationPoint | undefined, event?: Event, locate = false, eventId?: string) {
+function show(p: SituationPoint | undefined, event?: Event, locate = false, eventId?: string, tripId?: string) {
   const target = event?.currentTarget as HTMLElement | undefined
   if (!target || !detail.value?.contains(target)) trigger = target ?? null
   selectedEvent.value = eventId
+  shipment.value = tripId
   opposite.value = !!p && !locate && (badges.value.find(b => b.entry.key === p.key)?.x ?? width) < width / 2
   list.value = !p
   selection.value = p?.key
   if (locate && p) {
     const mobile = width <= 720
     const minZoom = p.stores.length || p.region && p.warehouses.length ? storageZoom + .4 : p.region ? 5 : 3
-    props.map.easeTo({ center: p.position, zoom: Math.max(props.map.getZoom(), minZoom),
-      offset: mobile ? [0, -Math.min(104, height / 5)] : [145, 0], duration: reduced() ? 0 : 360 })
+    const position = p.position
+    const trip = tripId && p.links.find(t => t.id === tripId)
+    const other = trip && props.atlas.get(trip.from === p.key ? trip.to : trip.from)?.region
+    // Both endpoints and the moving arrow must fit outside the open panel.
+    // Keep longitude continuous when the link crosses the date line.
+    if (other) {
+      const [x, y] = p.position
+      const tx = other.longitude + 360 * Math.round((x - other.longitude) / 360)
+      const left = mobile ? 0 : (detail.value?.offsetWidth ?? 328) + 66
+      const pad = Math.max(12, Math.round((width - left) * .27))
+      const camera = props.map.cameraForBounds([[Math.min(x, tx), Math.min(y, other.latitude)],
+        [Math.max(x, tx), Math.max(y, other.latitude)]], {
+        padding: { left: left + pad, right: pad, top: height * .2, bottom: height * (mobile ? .5 : .2) },
+        maxZoom: 7.8,
+      })
+      if (camera?.zoom != null && camera.zoom >= transferZoom)
+        props.map.easeTo({ ...camera, duration: reduced() ? 0 : 360 })
+      else focusDepot()
+    } else focusDepot()
+    function focusDepot() {
+      props.map.easeTo({ center: position, zoom: Math.max(props.map.getZoom(), minZoom),
+        offset: mobile ? [0, -Math.min(104, height / 5)] : [145, 0], duration: reduced() ? 0 : 360 })
+    }
   }
   void nextTick(() => {
     detail.value?.focus({ preventScroll: true })
@@ -327,7 +356,8 @@ function repaint() {
   // The legend changes the map's available space. Keep its visibility
   // independent of whether the last badge happened to fit on this frame.
   storageVisible.value = props.nuclear && !!props.situation.stores?.length && zoom >= storageZoom
-  const placed = positionBadges(points.value, project, width, height, obstacles, zoom,
+  const avoid = routes.value.length ? obstacles.concat(routes.value.map(route => ({ ...route.at, width: 20, height: 20 }))) : obstacles
+  const placed = positionBadges(points.value, project, width, height, avoid, zoom,
     selection.value, map.isMoving() ? undefined : props.coversName)
   // Place the selection first, but keep the same DOM order on close so the
   // browser retains keyboard focus on the original button.
@@ -454,13 +484,13 @@ onBeforeUnmount(() => {
       </header>
       <template v-if="selected">
         <h3>{{ name(selected) }}</h3>
+        <template v-if="selected.links.length">
+          <h4>{{ t('Shipments in transit') }} · {{ selected.links.length }}</h4>
+          <DepotTransfers :key="selected.key" :transfers="selectedTrips" :locations="locations" :selected="selected.key" @locate="openWarehouse" />
+        </template>
         <DepotDetail
           v-for="warehouse in selected.warehouses" :key="warehouse.owner" :depot="warehouse" @military="showProfile($event, true)"
         />
-        <template v-if="selected.links.length">
-          <h4>{{ t('Shipments in transit') }} · {{ selected.links.length }}</h4>
-          <DepotTransfers :key="selected.key" :transfers="selected.links" :locations="locations" :selected="selected.key" @locate="openWarehouse" />
-        </template>
         <template v-if="selected.status">
           <div v-if="selected.status.available" class="stat"><span>{{ t('Nuclear readiness') }}</span><b>{{ alertLabel(selected.status.alert) }}</b></div>
           <div v-else>{{ t('No available reserve') }}</div>

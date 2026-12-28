@@ -108,6 +108,7 @@ test('logistics shipments cross the date line in one world copy and require know
   const reverse = { ...trip, from: 'east', to: 'west', id: 'reverse', progress: .75 }
   const visible = leadingTransfers([...transfers, evacuation, reverse].filter(t => places.has(t.to)))
   expect(visible).toEqual([evacuation, reverse])
+  expect(leadingTransfers([trip, evacuation], trip.id)).toEqual([trip])
   const lanes = transferRoutes(visible, places, ([lng, lat]) => ({ x: (lng + 182) * 40, y: lat }), -180, 400, 200)
   expect(Math.abs(lanes[0].at.y - lanes[1].at.y)).toBeGreaterThan(10)
 })
@@ -472,6 +473,8 @@ test.describe('strategic atlas', () => {
     await dialog.locator('.shipment button').click()
     await expect(dialog.locator('.warehouse')).toContainText('Regionální sklad')
     await expect(dialog.locator('.warehouse')).toContainText(/Munice na cestě\s*1,5\s*t/)
+    await expect(page.locator('.cargo-route circle')).toBeInViewport()
+    await expect(dialog.locator('.shipment button')).toBeInViewport()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
   })

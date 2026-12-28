@@ -7,9 +7,9 @@ import { t } from './observer/locale'
 import { localTerritory } from './observer/place-names'
 import { numberFormat } from './format'
 
-defineProps<{ transfers: LogisticsTransfer[]; locations: Set<string>; selected?: string }>()
-const emit = defineEmits<{ locate: [key: string] }>()
-const limit = ref(16)
+const props = defineProps<{ transfers: LogisticsTransfer[]; locations: Set<string>; selected?: string }>()
+const emit = defineEmits<{ locate: [key: string, shipment: string] }>()
+const limit = ref(props.selected ? 2 : 16)
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format
 const count = numberFormat().format
 function other(move: LogisticsTransfer, selected?: string) {
@@ -23,7 +23,7 @@ function other(move: LogisticsTransfer, selected?: string) {
       <button
         type="button" class="transfer-link"
         :disabled="!locations.has(other(move, selected)) || move.from === move.to"
-        @click="emit('locate', other(move, selected))"
+        @click="emit('locate', other(move, selected), move.id)"
       >
         <template v-if="move.from === move.to">{{ localTerritory(move.from) }}</template>
         <template v-else>{{ localTerritory(move.from) }} → {{ localTerritory(move.to) }}</template>
