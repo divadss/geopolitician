@@ -32,6 +32,37 @@ public static class ElectionField
             review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);
     }
 
+    internal static bool ReceivedVotes(IReadOnlyList<RegionalBallot> ballots, string party)
+    {
+        for (var i = 0; i < ballots.Count; i++)
+        {
+            var b = ballots[i];
+            if (b.Votes.GetValueOrDefault(party) > 0 || b.ListVotes?.GetValueOrDefault(party) > 0)
+                return true;
+        }
+        return false;
+    }
+
+    // Losing an election, or a fall in the competition index, does not by
+    // itself deregister a party. Use the current elected chamber only. A
+    // reserved seat or an appointed assembly is not a popular mandate.
+    internal static bool RetainsRegistration(CountryState state, RegimeState order, string party, DateOnly on)
+    {
+        if (order.Military || !order.PermitsElections(state) ||
+            order.Charter?.Executive is not (ExecutiveModel.Parliamentary or ExecutiveModel.Dual or
+                ExecutiveModel.Presidential or ExecutiveModel.AssemblyPresident or ExecutiveModel.Directory) ||
+            state.Assembly is not { Constituent: false, Provisional: false } chamber ||
+            state.ElectionCycle is not { SuspendedOn: null, ReviewOn: null, RerunOrderedOn: null } cycle ||
+            cycle.LastElection != chamber.Election || chamber.Election > on ||
+            state.NextElection == DateOnly.MaxValue || state.NextElection < on ||
+            state.Politics?.System.Act?.ReservedParty == party || party is "civic-bloc" or "civic-forum" ||
+            !Permitted(order, order.Charter, party, on, out _)) return false;
+        // Opening chambers may only have a seat count. Where votes are
+        // recorded, they also protect parties without any surviving seats.
+        return chamber.Ballots is { Count: > 0 } ballots
+            ? ReceivedVotes(ballots, party) : chamber.Seats.GetValueOrDefault(party) > 0;
+    }
+
     // A ban or a ruling can take effect in between the regular monthly surveys.
     // Preserve party indices used by regional support arrays and the survey itself.
     public static PoliticalLife AtPoll(PoliticalLife life, RegimeState? order, ConstitutionalRules? charter,

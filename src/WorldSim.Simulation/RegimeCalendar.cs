@@ -113,15 +113,9 @@ internal static partial class RegimeCalendar
             if (!party.Admitted || party.Id == life.System.Act?.ReservedParty ||
                 !ElectionField.Permitted(g, rules, party.Id, date, out var ticket) ||
                 ticket == null || first == ticket) continue;
-            for (var i = 0; i < chamber.Ballots.Count; i++)
-            {
-                var b = chamber.Ballots[i];
-                if (b.Votes.GetValueOrDefault(party.Id) <= 0 && !(b.ListVotes?.GetValueOrDefault(party.Id) > 0))
-                    continue;
-                if (first != null) return true;
-                first = ticket;
-                break;
-            }
+            if (!ElectionField.ReceivedVotes(chamber.Ballots, party.Id)) continue;
+            if (first != null) return true;
+            first = ticket;
         }
         return false;
     }

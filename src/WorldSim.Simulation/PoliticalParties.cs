@@ -224,17 +224,19 @@ internal sealed partial class PoliticalMonth
             if (p.Id is "civic-forum" or "civic-bloc" && chamber?.Seats.ContainsKey(p.Id) != true)
                 admitted = p.Id == "civic-forum" && power.Competition >= 55 && chamber != null &&
                     chamber.Seats.Keys.Any(id => country.Assembly?.Parties.GetValueOrDefault(id)?.Unaffiliated == false);
-            if (!government && p != lead && economy.Petroleum is { Polarization: > .7, StrikeMonths: > 0 }
-                && p.Program.Market > 55 && list.Count(x => x.Admitted && x.Id != p.Id) >= 2)
-                admitted = false;
+            var excluded = !government && p != lead && economy.Petroleum is { Polarization: > .7, StrikeMonths: > 0 }
+                && p.Program.Market > 55 && list.Count(x => x.Admitted && x.Id != p.Id) >= 2;
+            if (excluded) admitted = false;
             if (state.Institutions?.Government is { } order)
             {
                 if (order.NewConstitution && order.PermitsElections())
                     admitted = order.Democracy || p == lead || p.Program.Liberties < axes.CivilLiberties + 24;
+                if (!admitted && !excluded && ElectionField.RetainsRegistration(state, order, p.Id, date))
+                    admitted = true;
                 if (order.Charter?.Executive == ExecutiveModel.Party && !order.Suspended)
                     admitted = p == lead;
-                if (order.SuppressedParty == p.Id ||
-                    order.Vetting is { } review && order.Charter?.Procedure.GuardianReview == true && review.Bars(p.Id, date))
+                if (admitted && (order.SuppressedParty != null || order.Vetting != null) &&
+                    !ElectionField.Permitted(order, order.Charter, p.Id, date, out _))
                     admitted = false;
             }
             list[i] = p with

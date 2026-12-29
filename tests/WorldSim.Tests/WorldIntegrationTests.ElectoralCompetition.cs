@@ -53,6 +53,60 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(Restricted, g.Level);
     }
 
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("LSO")]
+    public void ElectoralCompetitionDoesNotAutomaticallyBanOpponentsWhenTheIndexFalls(string id)
+    {
+        var c = RegimeCountry(id);
+        var def = Scenario.Countries.Single(d => d.Id == id);
+        var on = February.Value.Date.AddMonths(1);
+        var institutions = c.Institutions!;
+        var g = institutions.Government! with { Level = Restricted };
+        var practice = institutions.Practice;
+        var life = c.Politics!;
+        var leader = PoliticalMonth.IncumbentId(c)!;
+        var rival = life.Parties.First(p => p.Admitted && p.Id != leader && p.Id != "civic-forum").Id;
+        var ballot = new RegionalBallot("one", 1120, 1000, new Dictionary<string, long> { [leader] = 900 })
+        {
+            ListVotes = new Dictionary<string, long> { [rival] = 100 }
+        };
+        var last = on.AddMonths(-6);
+        var chamber = new AssemblyState(last, new Dictionary<string, int> { [leader] = 60 }, [leader], Ballots: [ballot]);
+        var state = c with
+        {
+            Assembly = chamber,
+            ElectionCycle = new(last, 4),
+            NextElection = last.AddYears(4),
+            Institutions = institutions with
+            {
+                Government = g,
+                Practice = practice with { Axes = practice.Axes with { Competition = 12 } }
+            },
+            Politics = life with { Power = life.Power with { Competition = 12 } }
+        };
+        var regions = February.Value.Regions.ToDictionary(r => r.Id);
+        var electorate = def.Regions.Select(r => (r, regions[r.Id], r.Population)).ToArray();
+        bool Allowed(CountryState current) => new PoliticalMonth(def, current, on, 77,
+            System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>()).Close(electorate)
+            .Politics!.Parties.Single(p => p.Id == rival).Admitted;
+        Assert.True(Allowed(state));
+        Assert.False(Allowed(WithOrder(state, g with { SuppressedParty = rival })));
+        Assert.False(ElectionField.RetainsRegistration(state, g with { Authority = Junta }, rival, on));
+        Assert.False(ElectionField.RetainsRegistration(state with { NextElection = on.AddDays(-1) }, g, rival, on));
+        Assert.False(ElectionField.RetainsRegistration(state with { Assembly = chamber with { Provisional = true } }, g, rival, on));
+        var noVotes = chamber with { Ballots = [ballot with { ListVotes = null }] };
+        Assert.False(ElectionField.RetainsRegistration(state with { Assembly = noVotes }, g, rival, on));
+        var law = g.Charter!;
+        var barred = g with
+        {
+            Charter = law with { Articles = new(GuardianReview: true) },
+            Vetting = new(on, on.AddMonths(2), [rival])
+        };
+        Assert.False(ElectionField.RetainsRegistration(state, barred, rival, on));
+        Assert.True(ElectionField.RetainsRegistration(state, barred, rival, on.AddMonths(3)));
+    }
+
     [Fact]
     public void ElectoralCompetitionCountsLosingVotesAndChecksSubsequentDisqualifications()
     {
