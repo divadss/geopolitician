@@ -91,6 +91,7 @@ public sealed partial class WorldIntegrationTests
 
         Assert.Equal(1, Close(plant with { Progress = 0 }, 0, 100).Plants[0].Progress);
         Assert.Equal(28, Close(plant with { Progress = 27 }, 0, 100).Plants[0].Progress);
+        Assert.Equal(16, Close(plant, .9, 100).Plants[0].Progress);
         var normal = Close(plant, 1, 100);
         Assert.Equal(16, normal.Plants[0].Progress);
         Assert.Equal(100, normal.InvestmentUsd, 7);

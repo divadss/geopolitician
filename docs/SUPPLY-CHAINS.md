@@ -60,7 +60,7 @@ Odběratelé hledají spolehlivější dodavatele, přesouvají část objednáv
 
 Dodatečná objednávka dílů pokrývá nanejvýš neuspokojenou potřebu a chybějící rezervu. Od mezery v rezervě se odečítá polovina zásilek na cestě. Celkový požadavek dále snižují díly, které se už upravují. Úvěr může pokrýt až polovinu dodatečné objednávky. Zbytek nahradí část běžných nákupů.
 
-U nových elektráren model předpokládá, že se hlavní zařízení montuje mezi 40 a 80 % dokončených prací. Pokles krytí potřeby součástek pod 85 % tuto etapu prodlužuje. Účet za měsíc i postup stavby vycházejí ze stejného proveditelného objemu prací. Když investice nestačí, postup ještě omezí skutečně uhrazený podíl. Výkon přibude po dokončení.
+U nových elektráren model předpokládá, že se hlavní zařízení montuje mezi 35 a 85 % dokončených prací. Pokles krytí potřeby součástek pod 90 % tuto etapu prodlužuje. Účet za měsíc i postup stavby vycházejí ze stejného proveditelného objemu prací. Když investice nestačí, postup ještě omezí skutečně uhrazený podíl. Výkon přibude po dokončení.
 
 Při výpadku mohou dovozci potřebovat devizy na náhradní nákup před dodáním zpožděného zboží. Při běžném deficitu proto měnová autorita s volným kurzem omezí prodej z rezerv až o čtvrtinu podle chybějících vstupů a rizika další platby. Přednost má obrana parity, závazek ve společné měně a řešení akutní krize. Změna intervence se vyrovná na finančním účtu.
 

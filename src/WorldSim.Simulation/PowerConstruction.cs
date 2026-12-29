@@ -22,8 +22,8 @@ internal sealed class PowerConstruction
     {
         // Civil works and final checks continue independently. Contractors
         // can use the on-site buffer for small shortfalls during installation.
-        var fitting = progress >= .4 * duration && progress < .8 * duration;
-        var delay = fitting ? Math.Max(0, .85 - Math.Clamp(inputs, 0, 1)) : 0;
+        var fitting = progress >= .35 * duration && progress < .85 * duration;
+        var delay = fitting ? Math.Max(0, .9 - Math.Clamp(inputs, 0, 1)) : 0;
         var work = Math.Min(1 - delay, Math.Max(0, duration - progress));
         if (work <= 0) return 0;
         Plants.Add((country, index, duration, work));
