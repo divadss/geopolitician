@@ -6,6 +6,41 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("DEU")]
+    [InlineData("CHN")]
+    public void FreightLayerKeepsSmallTransitAndExportsInADenseImportMarket(string country)
+    {
+        var world = February.Value;
+        var current = world.CivilTransport!.Maritime!;
+        var home = current.Ports.First(p => p.CountryId == country);
+        var away = current.Ports.Where(p => p.CountryId != country).Take(80).ToArray();
+        Assert.Equal(80, away.Length);
+        const string passage = "Suez";
+        var lanes = away.Select(p => new SeaFreight("food", p.TerminalId, home.TerminalId,
+            10, 1, [passage], 12, 0, false, 0)).ToList();
+        lanes.Add(lanes[0] with { Buyer = "AUT", ValueUsd = 2 });
+        lanes.Add(lanes[0] with { From = home.TerminalId, To = away[0].TerminalId, ValueUsd = 1 });
+        var data = current with { Afloat = [], Shipments = [.. lanes] };
+        world = world with { CivilTransport = world.CivilTransport with { Maritime = data } };
+
+        Assert.Null(Assert.Single(FreightAtlas.View(Scenario, world, null)!.Totals).Directions);
+        var view = FreightAtlas.View(Scenario, world, country)!;
+        Assert.Equal(64, view.Lanes.Length);
+        Assert.Contains(view.Lanes, x => x.Buyer == "AUT");
+        Assert.Contains(view.Lanes, x => x.Seller == country);
+        foreach (var total in new[] { Assert.Single(view.Totals), Assert.Single(view.Through[passage]) })
+        {
+            Assert.Equal(82, total.Count);
+            Assert.Equal(803, total.Sent);
+            var parts = total.Directions!;
+            Assert.Equal(800, parts["imports"].Arrived);
+            Assert.Equal(1, parts["exports"].Arrived);
+            Assert.Equal(2, parts["transit"].Arrived);
+            Assert.Equal(total.Count, parts.Values.Sum(p => p.Count));
+        }
+    }
+
+    [Theory]
     [InlineData("CHN")]
     [InlineData("USA")]
     public void FreightLayerKeepsAnIdlePortWithAQueueOrConstructionWithoutInventingCapacity(string country)

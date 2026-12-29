@@ -1558,7 +1558,9 @@ export interface StockCover {
   country: string; industry: number | null; food: number | null; oil: number | null
   gas: number | null; coal: number | null; products: number | null
 }
+export type FreightDirection = 'imports' | 'exports' | 'transit' | 'domestic'
 export interface FreightTotals {
+  directions?: Partial<Record<FreightDirection, FreightTotals>>
   traffic: FreightKind; count: number; sent: number; arrived: number; afloat: number
   held: number; waiting: number; diverted: number
 }

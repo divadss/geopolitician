@@ -23,7 +23,11 @@ internal sealed record FreightPort(string Id, string Country, string Name, doubl
 internal sealed record StockCover(string Country, double? Industry, double? Food, double? Oil, double? Gas,
     double? Coal, double? Products);
 internal sealed record FreightTotals(string Traffic, int Count, double Sent, double Arrived, double Afloat,
-    double Held, double Waiting, int Diverted);
+    double Held, double Waiting, int Diverted)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, FreightTotals>? Directions { get; init; }
+}
 internal sealed record FreightLane(string From, string To, string Seller, string Buyer, string Traffic,
     ImmutableArray<string> Via, double Sent, double Arrived, double Afloat,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Progress,
@@ -221,17 +225,37 @@ internal sealed class FreightAtlas
             }
             return new(traffic, count, sent, arrived, afloat, held, waiting, diverted);
         }
+        string Direction(FreightLane l) => l.Buyer == country
+            ? l.Seller == country ? "domestic" : "imports"
+            : l.Seller == country ? "exports" : "transit";
+
+        // A proxy port serving an inland customer is a transit stop. Count
+        // the transaction at the two trading partners and never as an import
+        // of the port operator. Keep one visible example for each direction.
+        FreightTotals Summary(string kind, IReadOnlyList<FreightLane> cargo, List<FreightLane> examples)
+        {
+            var amounts = Aggregate(kind, cargo);
+            if (country == null) return amounts;
+            var directions = new Dictionary<string, FreightTotals>();
+            foreach (var direction in cargo.GroupBy(Direction))
+            {
+                examples.Add(direction.First());
+                directions.Add(direction.Key, Aggregate(kind, direction));
+            }
+            return amounts with { Directions = directions };
+        }
+
         var totals = new List<FreightTotals>();
         var through = new Dictionary<string, List<FreightTotals>>();
         var visible = new List<FreightLane>();
         var limit = country == null ? 36 : 64;
         foreach (var group in lanes.GroupBy(l => l.Traffic))
         {
-            totals.Add(Aggregate(group.Key, group));
             var busy = group.OrderByDescending(l => Math.Max(Math.Max(l.Sent, l.Arrived), l.Afloat) + l.Held).ToArray();
             // The passage filter needs full totals and a representative lane
             // even where a strait only serves small regional shipments.
             var examples = new List<FreightLane>();
+            totals.Add(country == null ? Aggregate(group.Key, group) : Summary(group.Key, busy, examples));
             var byPassage = new Dictionary<string, List<FreightLane>>();
             foreach (var lane in busy)
                 foreach (var id in lane.Via)
@@ -241,9 +265,9 @@ internal sealed class FreightAtlas
                 }
             foreach (var (id, traffic) in byPassage)
             {
-                examples.Add(traffic[0]);
+                if (country == null) examples.Add(traffic[0]);
                 if (!through.TryGetValue(id, out var list)) through[id] = list = [];
-                list.Add(Aggregate(group.Key, traffic));
+                list.Add(Summary(group.Key, traffic, examples));
             }
             // Keep a share for bottlenecks and detours, even on smaller routes.
             var problems = group.Where(l => l.Waiting > 0 || l.Held > 0 || l.Diverted)

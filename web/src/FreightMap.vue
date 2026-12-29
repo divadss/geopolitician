@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import type { AtlasCountry, AtlasRegion, FreightPort, FreightView } from './api'
+import type { AtlasCountry, AtlasRegion, FreightDirection, FreightLane, FreightPort, FreightView } from './api'
 import { durationLabel, numberFormat, periodLabel } from './format'
 import { shortMoney } from './money'
 import { t } from './observer/locale'
@@ -52,13 +52,28 @@ const selectedCover = computed(() => props.report?.reserves.find(r => r.country 
 const types = computed(() => (Object.keys(cargoNames) as FreightFilter[])
   .filter(key => isPipeline(key) ? !!props.report?.pipelines?.[key]
     : key !== 'energy' || props.report?.totals.some(row => row.traffic === key)))
+const direction = ref<FreightDirection | 'all'>('all')
+const directions = { imports: 'Imports', exports: 'Exports', transit: 'Transit', domestic: 'Domestic' } as const
+const seaTotals = computed(() => {
+  const source = passage.value ? props.report?.through[passage.value] : props.report?.totals
+  return source?.filter(item => filter.value === 'all' || filter.value === item.traffic) ?? []
+})
+const available = computed(() => (Object.keys(directions) as FreightDirection[])
+  .filter(key => seaTotals.value.some(row => row.directions?.[key]?.count)))
+function matches(l: FreightLane) {
+  const id = props.report?.country
+  if (!id || direction.value === 'all') return true
+  const side = l.buyer === id ? l.seller === id ? 'domestic' : 'imports' : l.seller === id ? 'exports' : 'transit'
+  return side === direction.value
+}
 const total = computed(() => {
   if (inland.value && props.report) {
     const { count, valueUsd } = pipeline.value ?? props.report.direct
     return { count, sent: valueUsd, arrived: valueUsd, afloat: 0, waiting: 0, held: 0, diverted: 0 }
   }
-  const source = passage.value ? props.report?.through[passage.value] : props.report?.totals
-  const rows = source?.filter(item => filter.value === 'all' || filter.value === item.traffic) ?? []
+  const side = direction.value
+  const rows = side === 'all' ? seaTotals.value
+    : seaTotals.value.flatMap(row => row.directions?.[side] ?? [])
   const sum = (field: 'count' | 'sent' | 'arrived' | 'afloat' | 'waiting' | 'held' | 'diverted') =>
     rows.reduce((v, t) => v + t[field], 0)
   return { count: sum('count'), sent: sum('sent'), arrived: sum('arrived'), afloat: sum('afloat'),
@@ -69,7 +84,7 @@ const restrictions = computed(() => inland.value ? [] :
 const focusPassage = computed(() => restrictions.value.find(p => p.id === passage.value))
 const laneIndex = computed(() => {
   const slowed = new Set(restrictions.value.filter(p => p.waitDays >= 1 || !p.available).map(p => p.id))
-  return (props.report?.lanes ?? []).filter(l => !passage.value || l.via.includes(passage.value))
+  return (props.report?.lanes ?? []).filter(l => matches(l) && (!passage.value || l.via.includes(passage.value)))
     .map(l => l.via.some(name => slowed.has(name)) ? { ...l, slowed: true } : l)
 })
 const lanes = computed(() => inland.value && props.report
@@ -288,7 +303,11 @@ function switchTab(name: typeof tab.value) {
   requestedFocus = ''
   tab.value = tab.value === name ? '' : name
 }
-watch([filter, alerts, () => props.report?.country], () => {
+watch([filter, () => props.report?.country], () => { direction.value = 'all' })
+watch(available, options => {
+  if (direction.value !== 'all' && !options.includes(direction.value)) direction.value = 'all'
+})
+watch([filter, direction, alerts, () => props.report?.country], () => {
   if (inland.value) passage.value = ''
   requestedFocus = selected.value = ''
 })
@@ -398,6 +417,12 @@ onBeforeUnmount(() => {
           <button class="link" @click="selected=''; requestedFocus=''">{{ t('Clear selection') }}</button>
         </div>
         <template v-else>
+          <div v-if="available.length" role="group" :aria-label="t('Sea freight direction')" class="directions">
+            <button type="button" :aria-pressed="direction==='all'" @click="direction='all'">{{ t('All by sea') }}</button>
+            <button v-for="key in available" :key="key" type="button" :aria-pressed="direction===key" @click="direction=key">
+              {{ t(directions[key]) }}
+            </button>
+          </div>
           <template v-if="pipeline">
             <div v-if="pipeline.local" class="strip">
               <span>{{ t('Imports') }}<b>{{ energy(pipeline.local.imports) }}</b></span>
@@ -590,6 +615,13 @@ section.freight header button.close {font-size:19px;border-left:1px solid #fffff
 .freight .scope-back:hover b {text-decoration:underline}
 section.freight .drawer .commodity[aria-pressed=true] {color:var(--mint);font-weight:600}
 .scope select {font-size:12px;min-width:45%;max-width:62%;min-height:28px;padding:3px 6px}
+.directions {display:flex;align-items:stretch;margin:0 10px;gap:4px;flex-wrap:wrap}
+section.freight .directions button {
+  flex:auto;min-height:28px;padding:2px 3px;color:var(--text);font:inherit;
+  background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0
+}
+section.freight .directions button:hover {background:var(--hover)}
+.freight .directions button[aria-pressed=true] {border-bottom-color:var(--mint);color:var(--mint);font-weight:600}
 .freight .strip {align-items:stretch;padding:6px 0;margin:0 10px;border-block:1px solid var(--line);gap:0}
 .strip span {flex:1;color:var(--muted);font-size:11px}
 .strip span+span {padding-left:8px;border-left:1px solid var(--line)}
