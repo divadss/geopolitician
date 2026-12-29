@@ -7,6 +7,7 @@ import { amount, dated, decimal, formName, place, ratio, routeName } from './cat
 import type { Cabinet, State, Position, Frontier } from './model'
 import StateFlag from './StateFlag.vue'
 import DebtRecord from './DebtRecord.vue'
+import PensionRecord from './PensionRecord.vue'
 import CharterRecord from './CharterRecord.vue'
 const props = defineProps<{ state: State; frontier?: Frontier; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
@@ -256,7 +257,8 @@ const finance = computed(() => [
         <div v-if="citizenship"><dt>Reciprocal right to work</dt><dd>{{ state.citizenshipAccess ? 'Rights in force' : 'Suspended' }}</dd></div>
       </dl>
       <small v-if="citizenship">Residents at separation may keep their previous citizenship. War can suspend cross-border work without revoking citizenship.</small>
-      <small v-if="p.pensionRecipients != null">The last pension roll is split by residence. The original government retains the record of payments already made.</small>
+      <PensionRecord v-if="p.pensions" :division="p.pensions" :payments="state.pensionSettlement" :currency="p.currency" />
+      <small v-else-if="p.pensionRecipients != null">The last pension roll is split by residence. The original government retains the record of payments already made.</small>
     </template>
   </div>
 </template>

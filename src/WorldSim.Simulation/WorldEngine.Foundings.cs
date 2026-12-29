@@ -21,7 +21,8 @@ public sealed partial class WorldEngine
             if (state.Status == "Founded" && world.Date.Day == 2 && state.Diplomacy?.Reviewed < world.Date)
             {
                 active ??= For(world);
-                world = active.SettleCompensation(world, state);
+                world = active.SettlePensionRights(world, state);
+                world = active.SettleCompensation(world, world.PlayerStates!.States[i]);
                 world = active.ReviewRelations(world, world.PlayerStates!.States[i]);
                 world = active.ReviewCreditors(world, world.PlayerStates!.States[i]);
                 var catalog = world.Constitution!.States;
@@ -137,14 +138,15 @@ public sealed partial class WorldEngine
             separation = separation with { Terms = terms with { TransitPartner = state.Parent } };
         else if (!route.Consensual && terms.TransitPartner == state.Parent)
             separation = separation with { Terms = terms with { TransitPartner = null } };
-        separation = separation with { Terms = separation.Terms! with { ExternalMoney = true } };
+        var pensions = AssignPensions(world, pi, ri, people);
+        separation = separation with { Terms = separation.Terms! with { ExternalMoney = true, PensionShares = pensions.Shares } };
         var status = new PoliticalStatus(state.Id, state.Name, separation.Flag, "Independent", date,
             route.Consensual ? null : parent.Id, route.Id == "guarantee" ? state.Terms.Partner : null,
             route.Consensual ? [parent.Id] : [], Predecessor: parent.Id);
         var mandates = route.Id == "vote"
             ? ImmutableArray.Create(new Mandate(state.Region, state.Terms.Support, state.Terms.Turnout, true))
             : [];
-        var result = PartitionState(world, separation, mandates, movement, state.Terms.Volunteers, out var volunteers);
+        var result = PartitionState(world, separation, mandates, movement, state.Terms.Volunteers, out var volunteers, pensions);
         var child = result.Countries[^1];
         var firstPayment = Math.Min(state.Terms.Compensation * .2,
             Math.Max(0, child.Budget?.Cash - child.Budget?.StabilizationFund ?? 0));
@@ -178,8 +180,8 @@ public sealed partial class WorldEngine
             world.Regions[ri].EnergyStock, terms.GridCapacity, separation.Terms!.TransitPartner, seat,
             firstPayment, state.Terms.Compensation - firstPayment)
         {
-            PensionRecipients = parent.Budget?.Pensions is { } pensions
-                ? (long)Math.Round(pensions.Beneficiaries * ((double)people / census.Population)) : null
+            PensionRecipients = pensions.Rights?.Recipients ?? (parent.Budget?.Pensions != null ? 0L : null),
+            Pensions = pensions.Rights
         };
         var settled = state with
         {

@@ -35,7 +35,7 @@ public sealed partial class WorldEngine
         PartitionState(world, state, ballots, movement, null, out _);
 
     private WorldState PartitionState(WorldState world, Independence state, ImmutableArray<Mandate> ballots,
-        RegionalMovement? movement, int? volunteers, out int joined)
+        RegionalMovement? movement, int? volunteers, out int joined, PensionAllocation? pensions = null)
     {
         var index = _countryIndex[state.Parent];
         var parent = world.Countries[index];
@@ -79,7 +79,7 @@ public sealed partial class WorldEngine
                     Deaths = Count(observed.Deaths, child),
                     NetMigration = Count(observed.NetMigration, child)
                 },
-                Ages = ages with
+                Ages = pensions != null ? (child ? pensions.Transferred : pensions.Remaining) : ages with
                 {
                     Children = children,
                     Seniors = seniors,

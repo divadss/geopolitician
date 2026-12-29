@@ -22,6 +22,8 @@ public sealed record SettlementTerms(double ResourceShare, string? TransitPartne
     public bool ExternalMoney { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CurrencyIssue? Issue { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PensionShares? PensionShares { get; init; }
 }
 public sealed record CurrencyIssue(string Code, int Slot, DateOnly On, double ReferenceRate, double BaseUnitsPerDollar);
 public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since)
@@ -155,15 +157,17 @@ public static class ConstitutionalMap
         var pensions = scenario.Pensions;
         if (pensions?.FirstOrDefault(p => p.CountryId == parent.Id) is { } p)
         {
-            var count = (long)Math.Round(p.OpeningBeneficiaries * share);
+            var pensionShare = state.Terms?.PensionShares;
+            var count = (long)Math.Round(p.OpeningBeneficiaries * (pensionShare?.Recipients ?? share));
+            var amount = p.AnnualSpendingMillions * (pensionShare?.Awards ?? share);
             pensions = pensions.Value.Replace(p, p with
             {
-                AnnualSpendingMillions = p.AnnualSpendingMillions * (1 - share),
+                AnnualSpendingMillions = p.AnnualSpendingMillions - amount,
                 OpeningBeneficiaries = p.OpeningBeneficiaries - count
             }).Add(p with
             {
                 CountryId = child.Id,
-                AnnualSpendingMillions = p.AnnualSpendingMillions * share,
+                AnnualSpendingMillions = amount,
                 OpeningBeneficiaries = count
             });
         }

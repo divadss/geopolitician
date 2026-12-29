@@ -61,10 +61,19 @@ public sealed partial class FoundingTests
         var accounts = world.Countries.First(c => c.Id == state.Parent).Budget!;
         Assert.Equal(reported, accounts.Pensions);
         Assert.Null(world.Countries[^1].Budget!.Pensions);
-        Assert.Equal((long)Math.Round(reported.Beneficiaries * state.Partition!.Share), state.Partition.PensionRecipients);
+        var rights = Assert.IsType<PensionDivision>(state.Partition!.Pensions);
+        Assert.Equal(rights.Recipients, state.Partition.PensionRecipients);
+        Assert.Equal(reported.Beneficiaries, rights.Retained + rights.Recipients);
+        Assert.Equal(reported.Payments, rights.Monthly + rights.RetainedMonthly, 7);
+        Assert.NotEmpty(rights.Cohorts);
+        Assert.All(rights.Cohorts, group => Assert.InRange(group.YearsElsewhere, 0, group.InsuredYears));
         var rules = Scenario.At(world).Pensions!.Value;
         var origin = Scenario.Pensions!.Value.Single(plan => plan.CountryId == state.Parent);
         var plans = rules.Where(plan => plan.CountryId == state.Id || plan.CountryId == state.Parent).ToArray();
+        var successor = plans.Single(p => p.CountryId == state.Id);
+        Assert.Equal((long)Math.Round(origin.OpeningBeneficiaries * (double)rights.Recipients / reported.Beneficiaries),
+            successor.OpeningBeneficiaries);
+        Assert.Equal(origin.AnnualSpendingMillions * rights.Monthly / reported.Payments, successor.AnnualSpendingMillions, 6);
         Assert.Equal(origin.OpeningBeneficiaries, plans.Sum(plan => plan.OpeningBeneficiaries));
         Assert.Equal(origin.AnnualSpendingMillions, plans.Sum(plan => plan.AnnualSpendingMillions), 6);
     }
