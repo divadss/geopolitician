@@ -51,12 +51,14 @@ class OpeningFinance(unittest.TestCase):
 
     def test_official_loans_are_part_of_gross_debt_even_when_perimeters_differ(self):
         portfolios = [p['issues'] for p in self.plans.values() if 'issues' in p]
-        self.assertEqual(113, len(portfolios))
+        self.assertEqual(114, len(portfolios))
         for p in portfolios:
             self.assertGreaterEqual(p['official'], p['concessional']-1e-8)
             self.assertLessEqual(p['official'] + p['unsettled'], 1.00000001)
             self.assertGreaterEqual(min(p['concessional'],p['unsettled']), 0)
         self.assertEqual(1, self.plans['TCD']['issues']['official'])
+        self.assertAlmostEqual(3800 * 1.6 / (m.NATIONS['PRK']['openingDebtMillions'] / m.UNITS['KPW']),
+                               self.plans['PRK']['issues']['unsettled'], places=7)
         self.assertAlmostEqual(.61732, self.plans['SRB']['issues']['unsettled'], places=5)
         self.assertAlmostEqual(.46523, self.plans['SYR']['issues']['unsettled'], places=5)
         self.assertAlmostEqual(19.7778173 / 1259.6894565, self.plans['BEN']['issues']['interest'])
@@ -73,10 +75,21 @@ class OpeningFinance(unittest.TestCase):
     def test_planned_receipts_preserve_observed_turnover_and_do_not_create_payroll_tax(self):
         plan = self.plans['PRK']
         self.assertEqual(0, plan['wageRate'])
+        self.assertEqual((0, 0), (plan['standard'], plan['reduced']))
         self.assertEqual(0, plan['income']['earnings'])
         self.assertAlmostEqual(8080/20320, plan['income']['sales'], places=6)
+        self.assertAlmostEqual(6290/20320, plan['income']['profits'], places=6)
+        self.assertAlmostEqual((2250+180+3430)/20320, plan['income']['nonTax'], places=6)
         self.assertAlmostEqual(90/20320, plan['income']['insurance'], places=6)
-        self.assertAlmostEqual(.571*2250/20320, plan['capital'], places=6)
+        spending = .571 * 2040532/2095503
+        self.assertAlmostEqual(spending, plan['spending'], places=6)
+        self.assertEqual(plan['revenue'], plan['spending'])
+        self.assertAlmostEqual(spending*2250/20320, plan['capital'], places=6)
+        food = spending * 890 * .72 / 20405.32
+        cash = plan['protection'] - food
+        self.assertAlmostEqual(spending*.20, plan['health'] + plan['education'] + cash, places=5)
+        self.assertAlmostEqual(spending*(.382+.074), cash + plan['civil'], places=5)
+        self.assertAlmostEqual(.60*plan['civil']/spending + .42*.143, plan['publicPay'], places=5)
         self.assertAlmostEqual(1, sum(plan['income'].values()), places=6)
 
     def test_bilateral_loans_use_active_counterparts_and_net_of_retired_principal(self):
@@ -300,7 +313,7 @@ class OpeningFinance(unittest.TestCase):
                 m.pension_registers(bad)
 
     def test_existing_pension_schemes_use_normal_age_without_scheduling_future_reforms(self):
-        for codes, ages in [('BHR JOR OMN', (60, 55)), ('GEO', (65, 60)), ('KWT', (50, 50)),
+        for codes, ages in [('BHR JOR OMN PRK', (60, 55)), ('GEO', (65, 60)), ('KWT', (50, 50)),
                             ('MHL', (55, 55)), ('FSM PLW PHL', (60, 60)), ('TKM', (62, 57))]:
             for code in codes.split():
                 with self.subTest(code=code):

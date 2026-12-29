@@ -93,7 +93,11 @@ internal static class PublicRevenue
         var retail = visitorLevy + (standard * (1 - concession - exempt) + concession * reduced) * net * compliance;
         // Indirect revenue also includes taxes on production and non-retail
         // transactions. Never raise a published VAT rate to fill that gap.
-        var production = Math.Clamp((receipts.Standard + receipts.Reduced - retail) / (.80 * output), 0, .07);
+        // With no consumer levy the whole non-excise line is a
+        // producer turnover assessment. The small residual cap below
+        // belongs only to a mixed retail and production account.
+        var production = Math.Clamp((receipts.Standard + receipts.Reduced - retail) /
+            (.80 * output), 0, standard == 0 && reduced == 0 ? 1 : .07);
         var goods = country.Regions.Sum(r => r.MonthlyOutputMillions * r.IndustrialShare) * 12 / output;
         var excise = Math.Clamp(receipts.Excise / (net * Math.Clamp(goods, .12, .8) * compliance), 0, .30);
         // Taxable operating surplus is net of debt service. Capital is a

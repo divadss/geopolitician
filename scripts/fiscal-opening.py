@@ -234,7 +234,7 @@ ESP:65:65 SWE:65:65 USA:65:65"""
 # SSA scheme profiles for laws in force at opening. Use the standard
 # contributory pension, excluding early awards and provident fund withdrawals.
 ACTS = """BLR:60:55 UZB:60:55 KAZ:62:57 CZE:60.66666667:56.33333333 NZL:64.25:64.25
-BHR:60:55 GEO:65:60 HRV:61:56 JOR:60:55 KWT:50:50 MHL:55:55 FSM:60:60 OMN:60:55 PLW:60:60 PHL:60:60 TKM:62:57"""
+BHR:60:55 GEO:65:60 HRV:61:56 JOR:60:55 KWT:50:50 MHL:55:55 FSM:60:60 OMN:60:55 PLW:60:60 PHL:60:60 PRK:60:55 TKM:62:57"""
 POINTS = dict(AUS='2013,65,65', BEL='2009,65,65', CHE='2005,65,64', HUN='2009,62,62',
               URY='2003,60,60', GBR='2010,65,60,2020,65,65', KAZ='2001,63,58',
               CZE='2008,62,59', USA='2002,65,65,2008,66,66,2020,66,66,2026,67,67',
@@ -285,6 +285,17 @@ def pension_observations(folder, main):
 
 PENSION_FIELDS = ['coverage', 'men', 'women', 'phases', 'pensionCash', 'publicOldAge', 'publicBenefits',
                   'fundOldAge', 'fundBenefits', 'fundReceipts', 'fundOutlays', 'fundHealth']
+
+
+def development_level(code):
+    country = NATIONS[code]
+    population = sum(r['population'] for r in country['regions'])
+    per_capita = sum(r['monthlyOutputMillions'] for r in country['regions'])*12e6/population
+    return clamp(math.log10(1+per_capita/UNITS[country['currencyId']]/500)/2, 0, 1)
+
+
+def service_estimates(level):
+    return 1.3+4.4*level, 2+2.6*level
 
 
 def extract(folder):
@@ -393,15 +404,28 @@ def extract(folder):
     # The 2000 DPRK appropriation reports 38.2% social policy, 7.4%
     # administration, 14.3% military. Estimate their payroll with the
     # standard staffing shares used by the opening service and defence books.
-    record('PRK', 2000, 'payPct', (38.2 + 7.4) * .60 + 14.3 * .42)
-    record('PRK', 2000, 'social', 57.1 * .382)
-    # Last detailed receipts in Table 14.3. Enterprise profits and retained
-    # depreciation are ownership income. Turnover is collected by producers.
+    # The broad social-policy chapter includes public services and
+    # cultural programmes. The contemporary estimate caps schooling,
+    # medical care, pensions and insurance together at 20% of outlays.
+    health, schools = service_estimates(development_level('PRK'))
+    spending = DIRECT['PRK'][3]
+    benefits = max(0, spending * .20 - health - schools)
+    services = spending * (.382 + .074) - benefits
+    # The ration price gap belongs to the economic programme, outside
+    # education and insurance. Price the season's 890,000 tonnes at the
+    # pre-reform spread and keep only their share of the appropriation.
+    price_support = spending * 890 * (.80 - .08) / 20405.32
+    record('PRK', 2000, 'social', benefits + price_support)
+    record('PRK', 2000, 'consumption', services)
+    record('PRK', 2000, 'payPct', services/spending * 60 + 14.3 * .42)
+    # Last detailed receipts in Table 14.3. The levy on enterprise
+    # profits is assessed after costs, distinct from owner withdrawals.
+    # Cooperatives pay user fees. Turnover is collected by producers.
     # Depreciation contributions proxy the capital replacement envelope.
-    for field, amount in dict(wageRate=0, budgetInsurance=100*90/20320,
-                              budgetOther=100*(6290+2250+180+3430)/20320, goodsPct=100*8080/20320,
-                              directPct=0, trade=0, property=0, excise=0,
-                              netCapital=57.1*2250/20320).items():
+    for field, amount in dict(wageRate=0, vat=0, lower=0, budgetInsurance=100*90/20320,
+                              budgetOther=100*(2250+180+3430)/20320, goodsPct=100*8080/20320,
+                              directPct=100*6290/20320, trade=0, property=0, excise=0,
+                              netCapital=spending*2250/20320).items():
         record('PRK', 1996, field, str(amount))
     # San Marino's monofase is collected up front. The 2000 accounts
     # show both sides net of reimbursements to avoid counting refunds as output.
@@ -537,11 +561,16 @@ def local(code, amount, outlays):
     return 'budget', 2000, 100*amount/gdp, 100*outlays/gdp
 
 
+# Tables 13.2 and 13.5 report the balanced appropriation and the
+# realised expenditure in units of 10,000 KPW. Preserve their ratio.
+# 57.1% is the realised expenditure over GNI at domestic plan prices.
+PLANNED_SPENDING = 57.1 * 2040532 / 2095503
+
 DIRECT = {
     'CZE': local('CZE',592156,627336), 'SVK': local('SVK',183808.761,201808.761),
     'POL': local('POL',140909.815,156309.815), 'USA': local('USA',2025060,1788441),
     'TLS': ('transitional',1999,100*107/366.92,100*107/366.92),
-    'PRK': ('plan',2000,57.1,57.1),
+    'PRK': ('plan',2000,PLANNED_SPENDING,PLANNED_SPENDING),
     'AGO': ('central',2000,50.2,58.6),
     'SMR': ('central',2000,26.9,29.7),
     'KWT': ('central',2000,71.0-19.9,40.8),
@@ -1003,11 +1032,7 @@ def profile(row, public_research, pensions):
 
     income, spending = float(row['revenue']), float(row['spending'])
     own = max(1, value("receipts", income))
-    c = NATIONS[row['id']]
-    wages = sum(r['population'] for r in c['regions'])
-    per_capita = sum(r['monthlyOutputMillions'] for r in c['regions'])*12e6/wages
-    fx = next(x['unitsPerDollar'] for x in SCENARIO['currencies'] if x['id']==c['currencyId'])
-    level = clamp(math.log10(1+per_capita/fx/500)/2, 0, 1)
+    level = development_level(row['id'])
     # Use central composition where both the numerator and denominator are
     # available. Split income taxes by the domestic relative PIT/CIT weights.
     contributions = value('contribPct', 100 * value('insurance', own*.22*level)/own)
@@ -1118,8 +1143,9 @@ def profile(row, public_research, pensions):
         weights[6 if 6 not in fixed else 2] = 1
     mix = [round(fixed.get(i, max(0, free)*w/sum(weights[:-1])),7) for i,w in enumerate(weights[:-1])] + [round(grants,7)]
     mix[6] = round(mix[6]+resource+mineral, 7)
-    health = value("medical",value("health",1.3+4.4*level))
-    schools = value("education",value("schools",2+2.6*level))
+    medical, education = service_estimates(level)
+    health = value("medical",value("health",medical))
+    schools = value("education",value("schools",education))
     policing = value("safety",1.1+.5*level)
     civil = value("consumption", (8+11*level))
     transfers = value("social", spending*value("transfersPct", 18+18*level)/100)

@@ -224,7 +224,7 @@ public sealed partial class WorldIntegrationTests
     public void OpeningOfficialLoansUseTheSameStockAndMaturityBookAsTheTreasury()
     {
         var world = February.Value;
-        foreach (var id in new[] { "TCD", "BEN", "VUT", "SRB", "SYR" })
+        foreach (var id in new[] { "TCD", "BEN", "VUT", "PRK", "SRB", "SYR" })
         {
             var country = world.Countries.Single(c => c.Id == id);
             var profile = Scenario.Countries.Single(c => c.Id == id).Fiscal!.Treasury!.Issues!;
@@ -485,6 +485,42 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(0, RevenuePlan.PayrollDeduction(.55, 100, 100, Output(180)));
         Assert.Equal(.55 - PublicRevenue.MarginShare, RevenuePlan.PayrollDeduction(.55, 100, 100, null), 9);
         Assert.Equal(.175, RevenuePlan.PayrollDeduction(.275, 100, 100, Output(120)), 9);
+    }
+
+    [Theory]
+    [InlineData("PRK")]
+    [InlineData("CZE")]
+    public void ProducerTurnoverDoesNotCreateRetailTaxAndEndsWithTheSchedule(string id)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var definition = Scenario.Countries.Single(c => c.Id == id);
+        var fiscal = definition.Fiscal!;
+        var plan = fiscal.Treasury! with
+        {
+            Revenue = .5,
+            Income = new(0, 0, .60, .40, 0, 0, 0, 0),
+            Excise = .10,
+            MineralShare = 0,
+            ResourceShare = null
+        };
+        FiscalMandate Open(double retail) => BudgetProcess.Open(definition with
+        {
+            Fiscal = fiscal with { Treasury = plan with { Standard = retail, Reduced = retail / 2 } }
+        }, country, Scenario.Start, 1000, 0, 0, 0).Law;
+
+        var wholesale = Open(0);
+        var budget = wholesale.Original.Revenue;
+        Assert.Equal(0, budget.Standard);
+        Assert.Equal(0, budget.Reduced);
+        Assert.Equal(270, budget.Production, 9);
+        Assert.Equal(30, budget.Excise, 9);
+        Assert.Equal(500, budget.Total, 9);
+        Assert.Equal(270d / 800, wholesale.Taxes.ProductionRate, 9);
+        var mixed = Open(.20);
+        Assert.True(mixed.Original.Revenue.Standard > 0);
+        Assert.True(mixed.Original.Revenue.Reduced > 0);
+        Assert.InRange(mixed.Taxes.ProductionRate, 0, .07);
+        Assert.Equal(budget.Total, mixed.Original.Revenue.Total, 9);
     }
 
     [Fact]

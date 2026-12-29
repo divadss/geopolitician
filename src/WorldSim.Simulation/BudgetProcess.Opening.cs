@@ -161,10 +161,13 @@ internal static partial class BudgetProcess
         // general business surplus in PublicRevenue.Open.
         var domestic = foreignOutput > 0 ? extractionValue / (extractionValue + foreignOutput) : 1;
         var distribution = .35 * (resources * domestic + p.MineralShare) * yield;
-        var separate = Math.Min(proceeds.Standard, schedule.ProductionRate * output * .8);
+        var wholesale = schedule.Standard == 0 && schedule.Reduced == 0;
+        var separate = wholesale ? proceeds.Standard + proceeds.Reduced :
+            Math.Min(proceeds.Standard, schedule.ProductionRate * output * .8);
         var original = new Appropriation(proceeds with
         {
-            Standard = proceeds.Standard - separate,
+            Standard = wholesale ? 0 : proceeds.Standard - separate,
+            Reduced = wholesale ? 0 : proceeds.Reduced,
             Production = separate,
             Extraction = proceeds.Extraction - distribution,
             Dividends = proceeds.Dividends + distribution
