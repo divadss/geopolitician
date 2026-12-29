@@ -71,6 +71,33 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid observation"):
             audit.periods({"BBB": b | {2012: True}})
 
+    def test_period_tenure_keeps_prior_history_and_distinguishes_returns_from_further_changes(self):
+        a = dict.fromkeys(range(2000, 2027), 1) | {1999: 2, 2001: 2, 2005: 2, 2026: 0}
+        b = dict.fromkeys(range(2000, 2026), 0) | {2024: 2, 2025: 3}
+        panel = {"AAA": a, "BBB": b}
+        rows = audit.periods(panel, by_age=True)
+        for key in ("countryYears", "changes", "openings", "closures"):
+            for row in rows.values():
+                self.assertEqual(row[key], sum(row[age, key] for age in audit.TENURES))
+        self.assertEqual(rows[2001]["first", "returns"], 2)  # includes the change from 1999 to 2000
+        self.assertEqual(rows[2001]["oneYearReturns"], 1)  # only the changes inside the simulation
+        self.assertEqual(rows[2006]["first", "returns"], 1)  # starts a new reporting period
+        self.assertEqual(rows[2021]["first", "changes"], 1)
+        self.assertEqual(rows[2021]["first", "returns"], 0)  # 0 -> 2 -> 3
+        self.assertEqual(rows[2021]["10+", "countryYears"], 9)
+        result = StringIO()
+        with redirect_stdout(result):
+            audit.show_periods({"reference": panel}, by_age=True)
+        self.assertIn("duration reference 2021-2025 first 1 1 1 0 0 100.0", result.getvalue())
+        self.assertIn("duration reference 2021-2025 6-9 0 0 0 0 0 -", result.getvalue())
+
+    def test_prior_tenure_uses_only_consecutive_observations_available_at_the_start(self):
+        series = dict.fromkeys(range(2000, 2026), 2) | {1999: 1, 2024: 1}
+        for year, group in ((2001, "first"), (2002, "1-5"), (2006, "1-5"), (2007, "6-9"),
+                            (2010, "6-9"), (2011, "10+"), (2024, "10+"), (2025, "first")):
+            self.assertEqual(audit.prior_tenure(series, year), group)
+        self.assertEqual(audit.prior_tenure({1998: 1, 2000: 2, 2001: 0}, 2001), "10+")
+
     def test_period_median_excludes_reference_and_missing_origins_have_no_rate(self):
         a = dict.fromkeys(range(2000, 2026), 1)
         result = StringIO()

@@ -170,6 +170,21 @@ Výchozí měření `0e4fc17` používá pět semen uvedených v příkazu výš
 
 Fáze `stage.capacity` spojuje slabou veřejnou správu, vysoký podíl území ovládaný soupeřem a chybějící oprávněné voliče. Výchozí souhrn příčiny nerozlišuje. Nové běhy vykazují u těchto měsíců první nesplněnou podmínku. Přednost má územní kontrola (`barrier.territory`), potom kapacita správy (`barrier.administration`) a nakonec dostupnost voličů (`barrier.electorate`). Součet se musí shodovat s `stage.capacity`. Rozdíl v počtu změn se týká i zemí s fungujícími volbami. V posledním pětiletí nastalo v historickém panelu 49 opakovaných změn a devět návratů po jediném roce. Mediány ve výchozí simulaci byly 24 a nula.
 
+### Jak dlouho byl režim před změnou stabilní
+
+Kombinace `--periods --turnover` vypisuje také řádky `duration` pro každé pětiletí, semeno a dobu od poslední doložené změny. Délku počítáme na začátku intervalu. Skupina `first` je rok bezprostředně po změně. Skupina `10+` zahrnuje i země bez pozorované změny v předchozích deseti intervalech. Chybějící rok nepovažujeme za změnu. Stejně jako u `--turnover` můžeme v prvním pětiletí využít pozorování před rokem 2000. Naproti tomu `firstChanges` a `oneYearReturns` v řádku `period` sledují jen změny uvnitř společného období simulace.
+
+Výchozí stav `0e4fc17` pro období 2021–2025. Počty ve hře jsou průměry pěti běhů. Četnosti používají součet změn a součet let za všechna semena dané skupiny.
+
+| Celé roky od změny | Roky zemí v historii | Roky zemí ve hře | Změny v historii | Změny ve hře | Na 100 let v historii | Na 100 let ve hře |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| První následující rok | 64 | 31,2 | 10 | 0,8 | 15,62 | 2,56 |
+| 1 až 5 | 160 | 155,0 | 19 | 10,0 | 11,88 | 6,45 |
+| 6 až 9 | 85 | 102,6 | 9 | 5,2 | 10,59 | 5,07 |
+| 10 a více | 541 | 561,2 | 29 | 14,8 | 5,36 | 2,64 |
+
+Z deseti změn v prvním následujícím roce znamenalo devět návrat do předchozí kategorie. Ve hře šlo průměrně o 0,4 takového návratu. Po nejméně deseti stabilních letech připadlo v historii 26 změn na omezení politické soutěže a tři na otevření. Ve hře to bylo 11 a 3,8. Při další kalibraci proto sledujeme zvlášť dočasné výkyvy a omezení soutěže v dlouhodobě stabilních režimech. Kategorie panelu samy o sobě neurčují příčinu změny.
+
 ### Vliv dřívějších převratů
 
 [Collier a Hoeffler](https://ora.ox.ac.uk/objects/uuid%3A51403b51-4530-457f-a7a1-f17c787fdfc4/files/m7aa1f9689878544644716eaddd09b3c3#page=12) pozorují po převratu vyšší riziko dalšího zásahu, které postupně klesá. [Předání úřadu civilistům](https://press.anu.edu.au/downloads/press/p33231/mobile/ch01.html) samo nedokládá, že armáda ztratila politický vliv. Ve hře se proto po každém úspěšném zásahu eviduje jeho skutečné datum. Přímý přístup účastníků ke státnímu aparátu slábne šest let. Dopad na ambice důstojníků a odolnost institucí slábne deset let. U obou vlivů se po obnovení civilní moci postupně zohledňuje její trvání a loajalita obou ozbrojených složek. Samotné vyhlášení přechodné vlády k poklesu nestačí. Delší civilní správa se silnou podporou může během dvou let zeslabit přetrvávající účinky až o tři čtvrtiny. Horizonty, váhy a lineární útlum jsou kalibrační předpoklady.

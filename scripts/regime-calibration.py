@@ -330,14 +330,23 @@ def intervals(levels):
                 previous = year
 
 
+TENURES = ("first", "1-5", "6-9", "10+")
+
+
+def prior_tenure(series, year):
+    """Completed years since the last change observed before the interval, including pre-2000 history."""
+    for age in range(10):
+        y = year - 1 - age
+        if y in series and y - 1 in series and series[y] != series[y - 1]:
+            return "first" if age == 0 else "1-5" if age <= 5 else "6-9"
+    return "10+"
+
+
 def turnover(levels):
     """Exposure by starting level and time since a recorded change, 2001–25."""
     counts = defaultdict(Counter)
     for series, year, was, now, _ in intervals(levels):
-        shifts = [year - 1 - y for y in range(year - 20, year)
-                  if y in series and y - 1 in series and series[y] != series[y - 1]]
-        age = min(shifts, default=20)
-        group = "first" if age == 0 else "1-5" if age <= 5 else "6-9" if age <= 9 else "10+"
+        group = prior_tenure(series, year)
         counts[was, "all"][now] += 1
         counts[was, group][now] += 1
     return counts
@@ -347,7 +356,10 @@ PERIOD_FIELDS = ("countryYears", "changes", "openings", "closures", "democratiza
                  "firstYears", "firstChanges", "repeatYears", "repeatChanges", "followingYears", "oneYearReturns")
 
 
-def periods(levels):
+DURATION_FIELDS = ("countryYears", "changes", "openings", "closures", "returns")
+
+
+def periods(levels, by_age=False):
     """Group by destination year without resetting a country's history at period boundaries."""
     counts = defaultdict(Counter)
     for series, year, was, now, previous in intervals(levels):
@@ -359,6 +371,13 @@ def periods(levels):
         if previous == year - 1:
             row["followingYears"] += 1
             row["oneYearReturns"] += now == series[year - 2]
+        if by_age:
+            age = prior_tenure(series, year)
+            row[age, "countryYears"] += 1
+            if was != now:
+                row[age, "changes"] += 1
+                row[age, "openings" if was < now else "closures"] += 1
+                row[age, "returns"] += age == "first" and now == series[year - 2]
         if was == now:
             continue
         row["changes"] += 1
@@ -369,10 +388,12 @@ def periods(levels):
     return counts
 
 
-def show_periods(panels):
-    data = {label: periods(levels) for label, levels in panels.items()}
+def show_periods(panels, by_age=False):
+    data = {label: periods(levels, by_age) for label, levels in panels.items()}
     print("period sample years", *PERIOD_FIELDS)
     print("origin sample years from countryYears closed restricted electoral liberal changesPer100CountryYears")
+    if by_age:
+        print("duration sample years age", *DURATION_FIELDS, "changesPer100CountryYears")
     for start in range(2001, 2026, 5):
         span = f"{start}-{start + 4}"
         samples = []
@@ -387,6 +408,12 @@ def show_periods(panels):
                 n = sum(cells)
                 rate = round(100 * (n - cells[origin]) / n, 2) if n else "-"
                 print("origin", label, span, origin, n, *cells, rate)
+            if by_age:
+                for age in TENURES:
+                    cells = [row[age, key] for key in DURATION_FIELDS]
+                    n, changes = cells[:2]
+                    rate = round(100 * changes / n, 2) if n else "-"
+                    print("duration", label, span, age, *cells, rate)
         if len(samples) > 1:
             print("period", "median", span, *(median(column) for column in zip(*samples)))
 
@@ -826,7 +853,7 @@ def main():
     parser.add_argument("audits", type=Path, nargs="*")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
-    parser.add_argument("--turnover", action="store_true", help="Compare December panels by category and prior tenure")
+    parser.add_argument("--turnover", action="store_true", help="Compare tenure by category and, with --periods, by five-year interval")
     parser.add_argument("--periods", action="store_true", help="Compare five-year transitions, origin levels and returns")
     parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
     parser.add_argument("--agreement", action="store_true", help="Compare December panels with history and a fixed 2000 reference")
@@ -871,7 +898,7 @@ def main():
         if args.agreement:
             show_agreement(panels)
         if args.periods:
-            show_periods(panels)
+            show_periods(panels, args.turnover)
     if args.recurrence:
         panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
         show_recurrence(args.coups, prior, observed, args.audits, panel)
