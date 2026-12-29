@@ -260,22 +260,4 @@ public sealed partial class WorldEngine
         "sanctions" => "Vláda omezila finanční spolupráci.",
         _ => "Vláda zastavila průmyslový obchod. Základní civilní dodávky pokračují."
     };
-
-    private WorldState SeekPeace(WorldState world, PlayerState state, OfficialMotion motion, Division division)
-    {
-        var conference = motion.Option == "conference";
-        var command = new WorldCommand(motion.Id, conference ? "conference-propose" : "ceasefire-propose", null,
-            Ceasefire: new(state.Id, motion.Target!, world.Revision, conference ? null : 30));
-        try
-        {
-            var peace = NegotiateCeasefire(world, command);
-            world = world with { Security = peace.Security, Events = world.Events.AddRange(peace.Events) };
-            return Minute(world, state, motion, "implemented", "talks", division);
-        }
-        catch (InvalidOperationException)
-        {
-            // Fronts may close or another proposal may arrive before ratification.
-            return Minute(world, state, motion, "failed", "talks", division);
-        }
-    }
 }

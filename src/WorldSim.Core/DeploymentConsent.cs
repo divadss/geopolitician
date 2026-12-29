@@ -15,7 +15,7 @@ public enum ConsentStatus { Defence, Provisional, Granted, Denied, Withdrawn }
 public enum ConsentBasis
 {
     SelfDefence, Executive, Chamber, Upper, Joint, Committee, MilitaryCouncil,
-    Caretaker, Vacancy, NoAuthority, TerritorialLimit, Scenario
+    Caretaker, Vacancy, NoAuthority, TerritorialLimit, Scenario, DomesticGuard
 }
 
 // One consent per government and conflict. The voter counts are retained with

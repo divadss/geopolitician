@@ -10,7 +10,7 @@ public sealed partial class WorldEngine
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
-            order.Region?.Length > 128 || order.Region != null && order.Action != "treaty" ||
+            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace") ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
@@ -67,7 +67,8 @@ public sealed partial class WorldEngine
             MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region, Talks: order.Talks);
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" ||
-            motion.Talks?.Offer != null || motion.Action == "pledge" && motion.Option != "adopt" ||
+            motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" ||
+            motion.Action == "pledge" && motion.Option != "adopt" ||
             request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement" or "citizenship"))
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
@@ -96,7 +97,8 @@ public sealed partial class WorldEngine
         var choice = motion.Option;
         var value = motion.Value;
         if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge") && value != 0) return false;
-        if (motion.Region != null && (motion.Action != "treaty" || choice != "guarantee")) return false;
+        if (motion.Region != null && motion.Action is not ("war" or "peace") &&
+            (motion.Action != "treaty" || choice != "guarantee")) return false;
         bool blank = target == null && choice == null;
         bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
             c.Institutions?.HasState == true) && world.Constitution?.Order?.Status(target)?.Lost != true;
@@ -124,10 +126,9 @@ public sealed partial class WorldEngine
             "treaty" when choice == "citizenship" => foreign && target == player.Parent,
             "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "federation" or
                 "union" or "settlement" or "sanctions" or "embargo" or "lift",
-            "war" => foreign && choice == null && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&
+            "war" => foreign && ValidWarAim(world, player, motion) && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&
                 world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(target!)) != true,
-            "peace" => target != null && choice is "truce" or "conference" &&
-                world.Security!.Disputes.Any(d => d.Id == target && d.Involves(player.Id) && d.WarSince != null && d.PeaceOn == null),
+            "peace" => ValidPeace(world, player, motion),
             "delegation" or "audit" or "admission" or "campaign" or "resign" or "restore" or "inherit" or "career" => blank,
             _ => false
         };

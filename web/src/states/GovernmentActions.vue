@@ -5,6 +5,7 @@ import { chapter, dated, decimal, formName, place, powerName, ratio } from './ca
 import { danger, term, topic } from './actions'
 import { chapters, type Cabinet, type Decision } from './model'
 import { explain } from './messages'
+import RegionInset from './RegionInset.vue'
 import PolicyEditor from './PolicyEditor.vue'
 
 const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
@@ -31,6 +32,23 @@ const border = computed(() => c.value.frontier?.borders.find(b => b.country === 
 const uncovered = computed(() => (c.value.frontier?.districts ?? []).filter(d => d.open && d.sovereign === c.value.state.id &&
   !c.value.state.diplomacy.treaties.some(a => a.kind === 'guarantee' && a.partner === target.value &&
     !a.ended && (a.subject ?? c.value.state.region) === d.region)))
+const war = computed(() => c.value.wars.find(w => w.id === target.value))
+const areas = computed(() => war.value?.districts ?? [])
+const district = computed(() => areas.value.find(r => r.regionId === region.value))
+const peaceChoices = computed(() => {
+  const x = war.value
+  if (!x) return []
+  return [...(x.truce !== false ? ['truce', 'fortnight', 'week'] : []), ...(x.conference ? ['conference'] : []),
+    ...(areas.value.length ? ['return'] : []), ...(areas.value.some(d => !d.disrupted) ? ['civil','cede'] : [])]
+})
+const territorial = computed(() => action.value === 'peace' && ['return', 'civil', 'cede'].includes(option.value))
+const selectable = computed(() => {
+  if (territorial.value) return areas.value.filter(d => option.value === 'return' || !d.disrupted).map(d => d.regionId)
+  if (option.value === 'territory') return border.value?.across ?? []
+  if (option.value === 'guarantee') return uncovered.value.map(d => d.region)
+  return []
+})
+const sheet = computed(() => c.value.sheets?.[region.value] ?? '')
 const choices = computed(() => {
   const x = selected.value
   if (!x) return []
@@ -71,12 +89,15 @@ const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign
   'delegation', 'intelligence'].includes(action.value))
 const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
   (mustConfirm.value && !confirm.value) ||
+  (action.value === 'war' && (!target.value || !option.value || selected.value?.basis === 'war')) ||
+  (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
+  ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
   (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
   (!noInput.value && !target.value && !option.value) ||
   (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
   (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
-const mustConfirm = computed(() => danger(action.value) ||
+const mustConfirm = computed(() => danger(action.value) || territorial.value ||
   action.value === 'pledge' && option.value !== 'adopt' ||
   action.value === 'treaty' && ['guarantee', 'federation', 'union', 'loan', 'settlement', 'citizenship'].includes(option.value))
 const bypass = computed(() => action.value === 'reform' && option.value === 'override')
@@ -136,7 +157,8 @@ function choose(id: string) {
     case 'coalition': target.value = allies.value[0]?.id ?? ''; break
     case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
     case 'succession': option.value = 'deputy'; break
-    case 'peace': target.value = state.wars[0]?.id ?? ''; option.value = 'truce'; break
+    case 'war': option.value = 'limited'; break
+    case 'peace': target.value = props.partner ?? state.wars[0]?.id ?? ''; option.value = peaceChoices.value[0] ?? ''; break
     case 'treaty': target.value = props.partner ?? state.state.parent; option.value = choices.value[0] ?? ''; break
   }
 }
@@ -145,10 +167,9 @@ watch(() => [props.cabinet.office.leader.mandate, props.requested, props.partner
     available.value[0]?.id ?? c.value.powers[0]?.id
   choose(initial ?? '')
 }, { immediate: true })
-watch([target, option, uncovered], () => {
-  if (option.value === 'guarantee' && !uncovered.value.some(r => r.region === region.value))
-    region.value = uncovered.value[0]?.region ?? ''
-})
+watch(selectable, items => {
+  if (!items.includes(region.value)) region.value = items[0] ?? ''
+}, { immediate: true })
 watch([option, target], () => { years.value = 0; share.value = 100 })
 watch([target, option, value, region, years, share], () => { confirm.value = false })
 function pledgeValue() {
@@ -161,13 +182,15 @@ function changeSubject() {
     pledgeValue()
   }
   if (action.value === 'treaty') option.value = choices.value[0] ?? ''
+  if (action.value === 'peace') option.value = peaceChoices.value[0] ?? ''
+  if (action.value === 'war') option.value = 'limited'
 }
 function submit() {
   if (disable.value) return
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
     talks: timed.value ? { years: years.value } : option.value === 'loan' ? { share: share.value } : undefined,
-    region: option.value === 'guarantee' ? region.value : undefined,
+    region: selectable.value.length ? region.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? policy.value : undefined })
 }
@@ -321,6 +344,18 @@ function submit() {
             </select>
           </label>
           <small v-if="selected">{{ selected.recognition ? 'Recognised' : 'No recognition' }} · {{ term(selected.basis) }}</small>
+          <template v-if="action === 'war'">
+            <label>Political objective
+              <select v-model="option" required>
+                <option value="limited">{{ term('limited') }}</option>
+                <option value="contain">{{ term('contain') }}</option>
+                <option v-if="border?.across.length" value="territory">{{ term('territory') }}</option>
+              </select>
+            </label>
+            <small>{{ option === 'territory' ? 'The mandate concerns the selected region. A peace agreement decides sovereignty.'
+              : option === 'contain' ? 'Progress measures the reduction in the opposing military threat.'
+                : 'A limited campaign seeks concessions without claiming territory.' }}</small>
+          </template>
           <label v-if="action === 'treaty'">Proposal
             <select v-model="option" required><option v-for="kind in choices" :key="kind" :value="kind">{{ term(kind) }}</option></select>
           </label>
@@ -338,11 +373,6 @@ function submit() {
               <select v-model="share"><option v-for="s in [25,50,75,100]" :key="s" :value="s">{{ s }} %</option></select>
             </label>
             <template v-if="option === 'guarantee'">
-              <label>Covered region
-                <select v-model="region" required>
-                  <option v-for="r in uncovered" :key="r.region" :value="r.region">{{ place(r.region) }}</option>
-                </select>
-              </label>
               <small>Only this region is added to the guarantee. Further changes require a new vote.</small>
             </template>
             <small v-else-if="option === 'loan'">One-year note in domestic currency at the sovereign borrowing rate. An overdue balance blocks new treaty loans.</small>
@@ -354,11 +384,28 @@ function submit() {
         </template>
         <template v-else-if="action === 'peace'">
           <label>Conflict
-            <select v-model="target" required><option v-for="w in cabinet.wars" :key="w.id" :value="w.id">{{ place(w.sideA) }} / {{ place(w.sideB) }}</option></select>
+            <select v-model="target" required @change="changeSubject"><option v-for="w in cabinet.wars" :key="w.id" :value="w.id">{{ place(w.sideA) }} / {{ place(w.sideB) }}</option></select>
           </label>
-          <label>Proposal
-            <select v-model="option"><option value="truce">30-day ceasefire</option><option value="conference">Peace conference</option></select>
+          <label v-if="peaceChoices.length">Proposal
+            <select v-model="option" required><option v-for="k in peaceChoices" :key="k" :value="k">{{ term(k) }}</option></select>
           </label>
+          <small v-else>No negotiable front or district at present.</small>
+          <small v-if="territorial">{{ option === 'cede'
+            ? 'The occupying state receives sovereignty and taxes at the first accounting boundary after peace.'
+            : option === 'civil' ? 'Civil administration changes at peace. Sovereignty and taxes stay with the current authorities.'
+              : 'Peace restores control to the sovereign state.' }}</small>
+        </template>
+        <template v-if="selectable.length">
+          <label>{{ option === 'guarantee' ? 'Covered region' : 'Region' }}
+            <select v-model="region" required>
+              <option v-for="id in selectable" :key="id" :value="id">{{ place(id) }}</option>
+            </select>
+          </label>
+          <small v-if="district">{{ 'Sovereignty' }} · {{ place(district.sovereign) }} / {{ 'Occupation' }} · {{ place(district.controller) }}</small>
+          <RegionInset
+            v-if="sheet" :country="sheet" :caption="district?.sovereign ?? (action === 'war' ? target : cabinet.state.id)"
+            :region="region" :available="new Set(selectable)" @pick="id => region = id"
+          />
         </template>
         <div v-if="cost > 0" class="state-row">
           <span>{{ action === 'budget' ? 'Appropriation transfer' : action === 'intelligence' ? 'Monthly allocation' : 'Estimated cost' }}</span>

@@ -15,7 +15,11 @@ const tooLate = computed(() => left.value <= (power.value?.days ?? 0))
 const answering = computed(() => props.cabinet.office.agenda.some(m => m.talks?.offer === props.offer.id))
 const alternatives = computed(() => {
   const x = props.offer
-  if (x.topic === 'peace') return x.region ? ['return', 'civil', 'cede'] : ['truce', 'conference']
+  if (x.topic === 'peace') {
+    const district = props.cabinet.wars.find(w => w.id === x.dispute)?.districts?.find(d => d.regionId === x.region)
+    return (x.region ? district?.disrupted ? ['return'] : ['return', 'civil', 'cede'] : ['week', 'fortnight', 'truce'])
+      .filter(k => k !== x.clause)
+  }
   const active = (kind: string) => props.cabinet.state.diplomacy.treaties.some(a => a.kind === kind && a.partner === partner.value &&
     !a.ended && (!a.expires || a.expires > props.cabinet.state.date))
   const options = ['banking', 'embassy']
@@ -72,6 +76,10 @@ function sign() {
       <button type="button" class="state-text" @click="emit('locate', offer.region)">{{ place(offer.region) }}</button>
       <template v-if="offer.clause === 'guarantee'"> · {{ 'Beneficiary' }} {{ place(offer.applicant) }}</template>
     </p>
+    <small v-if="offer.topic === 'peace' && offer.region">{{ offer.clause === 'cede'
+      ? 'The occupying state receives sovereignty and taxes at the first accounting boundary after peace.'
+      : offer.clause === 'civil' ? 'Civil administration changes at peace. Sovereignty and taxes stay with the current authorities.'
+        : 'Peace restores control to the sovereign state.' }}</small>
     <p v-if="offer.amountUsd">{{ 'Borrower' }} · {{ place(offer.applicant) }} · {{ decimal(offer.amountUsd) }} {{ 'million USD' }}</p>
     <p v-if="['transit','banking','embassy'].includes(offer.clause)">
       {{ 'Treaty duration' }} · <template v-if="offer.years">{{ offer.years }} {{ offer.years === 1 ? 'year' : 'years' }}</template>

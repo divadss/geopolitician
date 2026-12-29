@@ -4,10 +4,10 @@ import { fold } from '../observer/preferences'
 import { t } from '../observer/locale'
 import { term } from './actions'
 import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
-import type { State, Position, Frontier } from './model'
+import type { Cabinet, State, Position, Frontier } from './model'
 import StateFlag from './StateFlag.vue'
 import CharterRecord from './CharterRecord.vue'
-const props = defineProps<{ state: State; frontier?: Frontier; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
+const props = defineProps<{ state: State; frontier?: Frontier; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
@@ -111,6 +111,20 @@ const finance = computed(() => [
           </tr>
         </tbody>
       </table>
+      <template v-if="settlements?.length">
+        <h4>Territorial agreements</h4>
+        <article v-for="(s,i) in settlements" :key="i" class="state-file">
+          <div class="state-row">
+            <button type="button" class="state-text" @click="emit('locate', s.regionId)">{{ place(s.regionId) }}</button>
+            <b>{{ term(s.outcome ?? s.term) }}</b> {{ place(s.partner) }}
+          </div>
+          <small>{{ 'Ratified' }} {{ dated(s.respondedOn) }} ·
+            <template v-if="s.settledOn">{{ 'Peace' }} {{ dated(s.settledOn) }}</template>
+            <template v-else>Awaiting peace settlement</template>
+            <template v-if="s.effective"> · {{ 'Effective on' }} {{ dated(s.effective) }}</template>
+          </small>
+        </article>
+      </template>
       <h4>Land borders</h4>
       <p v-if="!frontier.borders.length">No land neighbours.</p>
       <table v-else class="state-contacts">

@@ -136,7 +136,13 @@ export type Cabinet = {
     incomeTaxRate: number; status: string; total: number; output: number; chapters: { id: string; total: number }[] | null
     cash: number; held: number; arrears: number; limit: number | null; issued: number; debtLimit: number | null
   }
-  wars: { id: string; sideA: string; sideB: string; warSince: string }[]
+  sheets?: Record<string, string>
+  wars: { id: string; sideA: string; sideB: string; warSince: string; truce?: boolean; conference?: boolean
+    aim?: { goal: string; region?: string; progress: number } | null
+    districts?: { regionId: string; sovereign: string; controller: string; disrupted: boolean }[] }[]
+  settlements?: { regionId: string; term: string; outcome?: string; respondedOn: string;
+    settledOn?: string; effective?: string; partner: string }[]
+  conferences?: { id: string; phase: string; opened: string; convenor: string; parties: string[]; votes: number; invited: boolean }[]
   intelligence: {
     reviewedOn: string; quality: number
     reports: { subject: string; concerned: string; kind: string; on: string; confidence: number; verified: boolean; age: number }[]

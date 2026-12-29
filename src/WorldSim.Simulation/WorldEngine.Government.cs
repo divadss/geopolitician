@@ -192,7 +192,7 @@ public sealed partial class WorldEngine
                 var consent = DeploymentAuthorization.Decide(country, country.Institutions?.Government?.Charter,
                     date, DeploymentMission.Expedition, executiveOrder: true);
                 if (consent?.Permitted == false) return Denied("deployment");
-                world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády");
+                world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(motion));
                 if (!world.Security!.Disputes.Any(d => d.Opposes(player.Id, target!))) return Denied("deployment");
                 return Minute(world, player, motion, "implemented", "deployment", division);
             case "peace":

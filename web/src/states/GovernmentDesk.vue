@@ -5,6 +5,7 @@ import { amount, change, chapter, dated, decimal, place, ratio, role, routeName 
 import { defaultAction, procedure, subject, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
+import CabinetWars from './CabinetWars.vue'
 import JointTalks from './JointTalks.vue'
 import GovernmentActions from './GovernmentActions.vue'
 import StateRelations from './StateRelations.vue'
@@ -117,7 +118,11 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             v-for="offer in proposals" :key="offer.id" :offer="offer" :cabinet="cabinet" :busy="busy"
             @submit="input => emit('submit', input)" @locate="id => emit('locate', id)"
           />
-          <p v-if="!messages.length && !proposals.length" class="state-empty">No pending decisions.</p>
+          <CabinetWars
+            :cabinet="cabinet" :busy="busy" @submit="input => emit('submit', input)"
+            @locate="id => emit('locate', id)" @peace="id => decide('peace', id)"
+          />
+          <p v-if="!messages.length && !proposals.length && !cabinet.wars.length" class="state-empty">No pending decisions.</p>
           <article v-for="m in messages" :key="m.action + m.id" class="state-file">
             <div class="state-row">
               <h4>{{ topic(m.action) }}<span v-if="m.target"> · {{ subject(cabinet, m.target) }}</span></h4>
@@ -276,7 +281,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </dl>
         </template>
         <StateRelations
-          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :frontier="cabinet.frontier" :authorised="active"
+          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :frontier="cabinet.frontier" :settlements="cabinet.settlements" :authorised="active"
           @locate="id => emit('locate', id)" @map="emit('map')" @treaty="id => decide('treaty', id)"
         />
         <template v-else-if="tab === 'intelligence'">

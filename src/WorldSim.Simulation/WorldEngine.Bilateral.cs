@@ -22,6 +22,11 @@ public sealed partial class WorldEngine
 
     private bool CurrentSignature(WorldState world, OfficialSignature signature)
     {
+        if (signature.Mandate == 0)
+            return world.PlayerStates?.Protected(signature.Country) != true &&
+                _countryIndex.TryGetValue(signature.Country, out var foreign) && world.Countries[foreign] is { } peer &&
+                peer.GovernmentTerm == signature.Term && peer.Institutions?.HasState == true &&
+                peer.Assembly?.Caretaker != true && world.Constitution?.Order?.Status(peer.Id)?.Lost != true;
         if (world.PlayerStates?.Find(signature.Country) is not { InOffice: true, Status: "Founded", Office: { } office } player ||
             !_countryIndex.TryGetValue(signature.Country, out var index) ||
             player.Charter.Chambers != signature.Chambers || player.Charter.Assent != signature.Assent ||
@@ -52,13 +57,14 @@ public sealed partial class WorldEngine
         if (!ValidDuration(motion)) return false;
         if (motion.Talks?.Offer is not { } id) return true;
         var draft = Text(world, id);
-        if (draft == null || draft.Recipient.Country != player.Id || draft.Topic != motion.Action ||
+        if (draft == null || motion.Review >= draft.Expires || draft.Recipient.Country != player.Id || draft.Topic != motion.Action ||
             (draft.Dispute ?? draft.Sender.Country) != motion.Target || !StillOpen(world, draft)) return false;
         var same = motion.Option == draft.Clause && motion.Region == draft.Region && motion.Talks.Years == draft.Years &&
             motion.Talks.Share == draft.Share;
         if (motion.Talks.Response == "accept") return same;
         if (same || draft.Round >= 6) return false;
-        if (draft.Topic == "peace") return draft.Region == motion.Region;
+        if (draft.Topic == "peace") return draft.Region == motion.Region &&
+            (draft.Region == null ? TruceDays(motion.Option!) > 0 : motion.Option != null && TerritoryTerm(motion.Option) != null);
         return motion.Option is "embassy" or "banking" or "transit" ||
             motion.Option == "loan" && draft.Clause == "loan" && motion.Talks.Share < draft.Share;
     }

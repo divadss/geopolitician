@@ -5,13 +5,14 @@ namespace WorldSim.Simulation;
 internal static class DeploymentAuthorization
 {
     internal static bool Restricted(DisputeState war, string id) =>
-        WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true)?.Consent is { Permitted: false };
+        WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true)?.Consent is { Permitted: false } or { Basis: ConsentBasis.DomesticGuard };
 
     // A defensive mandate is not a way around a territorial defence clause.
     // A regional operation also needs an army that can actually be dispatched.
     internal static bool CanOpenAbroad(DisputeState war, CountryState government, ConstitutionalRules? opening, bool guard)
     {
-        if (guard || CampaignViability.GroundClosed(war, government.Id)) return false;
+        if (guard || government.DeploymentMandate == "guard" && war.Initiator != government.Id ||
+            CampaignViability.GroundClosed(war, government.Id)) return false;
         var g = government.Institutions?.Government;
         var law = g?.Charter ?? (g is { NewConstitution: true } ? null : opening);
         return g?.Military == true || law?.Articles?.TerritorialDefence != true;
@@ -44,7 +45,9 @@ internal static class DeploymentAuthorization
     internal static bool Due(CountryState c, DeploymentConsent? previous, DateOnly date)
     {
         if (previous == null) return c.Institutions?.Government?.Charter != null;
-        if (previous.On >= date || previous.Mission == DeploymentMission.Defence) return false;
+        if (previous.On >= date) return false;
+        if (previous.Mission == DeploymentMission.Defence)
+            return (previous.Basis == ConsentBasis.DomesticGuard) != (c.DeploymentMandate == "guard");
         if (previous.ReviewOn <= date || previous.Term != c.GovernmentTerm) return true;
         if (date.Day != 1) return false;
         var g = c.Institutions?.Government;
@@ -74,7 +77,8 @@ internal static class DeploymentAuthorization
         DeploymentConsent Reject(ConsentBasis reason) => new(c.Id, rule, mission,
             previous == null ? ConsentStatus.Denied : ConsentStatus.Withdrawn, reason, date, next, term);
         if (mission == DeploymentMission.Defence)
-            return new(c.Id, rule, mission, ConsentStatus.Defence, ConsentBasis.SelfDefence, date, null, term);
+            return new(c.Id, rule, mission, ConsentStatus.Defence,
+                c.DeploymentMandate == "guard" ? ConsentBasis.DomesticGuard : ConsentBasis.SelfDefence, date, null, term);
         if (!imposed && !executiveOrder && previous == null && c.DeploymentMandate is { } mandate &&
             (mission == DeploymentMission.Expedition || mandate != "collective"))
             return Reject(ConsentBasis.NoAuthority);

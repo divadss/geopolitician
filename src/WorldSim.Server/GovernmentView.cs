@@ -64,11 +64,18 @@ internal static class GovernmentView
         var law = c.PublicAccounts?.Law;
         var treasury = c.Budget;
         var force = world.Security?.Defense.FirstOrDefault(d => d.CountryId == c.Id);
+        var security = world.Security!;
+        var areas = (security.Occupations ?? []).Where(o => o.Controller == c.Id || o.Sovereign == c.Id).ToArray();
+        var clauses = (security.TerritorialOffers ?? []).Where(x =>
+            x.Accepted == true && (x.Proposer == c.Id || x.Recipient == c.Id)).ToArray();
+        var frontier = StateFrontier.Read(map, world, c.Id);
         return new
         {
             State = Public(world, player),
             Today = today,
-            Frontier = StateFrontier.Read(map, world, c.Id),
+            Frontier = frontier,
+            Sheets = frontier.Districts.Select(d => d.Region).Concat(frontier.Borders.SelectMany(b => b.Across))
+                .Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => ScenarioIndex.For(map).Owners.GetValueOrDefault(id)),
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
             Counterparts = world.PlayerStates?.States.Where(p => p.Status == "Founded" && p.Id != c.Id).Select(p => p.Id),
@@ -137,8 +144,45 @@ internal static class GovernmentView
                 Issued = treasury?.NewBorrowing,
                 DebtLimit = law?.DebtLimit
             },
-            Wars = world.Security?.Disputes.Where(w => w.Involves(c.Id) && w.WarSince != null && w.PeaceOn == null)
-                .Select(w => new { w.Id, w.SideA, w.SideB, w.WarSince }),
+            Wars = security.Disputes.Where(w => w.Involves(c.Id) && w.WarSince != null && w.PeaceOn == null)
+                .Select(w => new
+                {
+                    w.Id,
+                    w.SideA,
+                    w.SideB,
+                    w.WarSince,
+                    Aim = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
+                        m.Country == c.Id && m.Left == null)?.Primary : null,
+                    Truce = (w.SideA == c.Id || w.SideB == c.Id) && CeasefireAccords.CanNegotiate(w, world.Countries) &&
+                        CeasefireAccords.CanPropose(security.CeasefireOffers ?? [], w, date),
+                    Conference = security.Network?.Agendas.Any(a => a.Convenor == c.Id && a.Wars.Any(x => x.Id == w.Id) &&
+                        RegionalConferences.CanConvene(world, a)) == true,
+                    Districts = areas.Where(o => o.DisputeId == w.Id && o.CanNegotiate(security) &&
+                        security.ContestedControl?.Any(r => r.RegionId == o.RegionId) != true &&
+                        security.TerritorialOffers?.Any(t => t.BattleId == o.BattleId && t.SettledOn == null &&
+                            t.Accepted != false) != true).Select(o => new { o.RegionId, o.Controller, o.Sovereign, o.Disrupted })
+                }),
+            Settlements = clauses.TakeLast(24).Reverse().Select(t => new
+            {
+                t.RegionId,
+                t.Term,
+                t.RespondedOn,
+                t.SettledOn,
+                t.Outcome,
+                Effective = t.EffectiveOn,
+                Partner = t.Proposer == c.Id ? t.Recipient : t.Proposer
+            }),
+            Conferences = (security.Network?.Conferences ?? []).Where(m => m.Active && m.Agenda.Parties.Contains(c.Id))
+                .Select(m => new
+                {
+                    m.Id,
+                    m.Phase,
+                    m.Opened,
+                    m.Agenda.Convenor,
+                    m.Agenda.Parties,
+                    Votes = m.Signatures.Length,
+                    Invited = player.InOffice && RegionalConferences.CanVote(world, m, c.Id)
+                }),
             Intelligence = service == null ? null : new
             {
                 service.ReviewedOn,

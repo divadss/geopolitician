@@ -144,7 +144,8 @@ public static class RegionalConferences
 
     private static bool WillSign(DisputeState[] wars, string id, CountryState country, DateOnly date, int rounds)
     {
-        if (country.Institutions?.HasState == false || country.Assembly?.Caretaker == true) return false;
+        if (country.DeploymentMandate != null || country.Institutions?.HasState == false ||
+            country.Assembly?.Caretaker == true) return false;
         double total = 0;
         var count = 0;
         foreach (var w in wars)

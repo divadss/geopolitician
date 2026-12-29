@@ -4,7 +4,7 @@ import { mapAsset } from '../map-assets'
 import { t } from '../observer/locale'
 import { place } from './catalog'
 type Area = { id: string; d: string; x0: number; x1: number; y0: number; y1: number }
-const props = defineProps<{ country: string; region: string; available: Set<string> }>()
+const props = defineProps<{ country: string; caption?: string; region: string; available: Set<string> }>()
 const overview = ref(false)
 const emit = defineEmits<{ pick: [region: string] }>()
 const shapes = shallowRef<Area[]>([])
@@ -60,7 +60,7 @@ const bounds = computed(() => {
         <circle v-if="!overview" :cx="(current.x0 + current.x1) / 2" :cy="(current.y0 + current.y1) / 2" :r="frame.size * .05" />
       </svg>
     </button>
-    <div>{{ place(country) }}<b>{{ place(region) }}</b></div>
+    <div>{{ place(caption ?? country) }}<b>{{ place(region) }}</b></div>
   </div>
 </template>
 

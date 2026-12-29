@@ -203,7 +203,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
     }
 
     internal DisputeState Review(DisputeState war, SecurityState state, Dictionary<string, CountryState> countries,
-        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
+        WarObjective? requested = null)
     {
         if (war.Initiator == null || war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null || war.SideA == war.SideB) return war;
         var history = war.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
@@ -334,11 +335,18 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 };
                 double priority = existential ? 100 : partner && !joint ? 57 :
                     objective == "Limited action" ? 36 : major ? (attack ? 85 : 94) : naval ? 54 : attack ? 68 : 82;
+                var goalRegion = objective is "Territorial control" or "Resource access" or "Unification" ? region : null;
+                if (requested != null && id == war.Initiator)
+                {
+                    objective = requested.Goal;
+                    priority = requested.Priority;
+                    goalRegion = requested.Region;
+                }
                 var secondAim = attack ? (naval ? "Limited action" : "Reduce threat") : partner ? "Defend territory" : "Restore borders";
                 entry = new(id, side, partner ? declarations.FirstOrDefault(p => p.CountryId == id)?.On ?? date : war.WarSince.Value,
                         new(force?.ActivePersonnel ?? 0, Output(govt), Strength(rival),
                     Output(opponent), opponent.Politics?.Power?.Regime, Debt(govt), allies), govt.GovernmentTerm, regime,
-                    new WarObjective(objective, objective is "Territorial control" or "Resource access" or "Unification" ? region : null, priority, 0)
+                    new WarObjective(objective, goalRegion, priority, 0)
                     { StartDays = history.Days, StartSeaDays = history.SeaContactDays },
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
                     Minimum: 50 + priority * .3, PrestigeCost: priority * .15)

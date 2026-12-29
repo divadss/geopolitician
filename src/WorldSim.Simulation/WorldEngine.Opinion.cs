@@ -119,10 +119,10 @@ public sealed partial class WorldEngine
     }
 
     internal WorldState Declare(WorldState world, string a, string b, string? cause, DeploymentConsent? consent = null,
-        string? mandate = null)
+        string? mandate = null, WarObjective? objective = null)
     {
         if (For(world) is { } current && current != this)
-            return current.Declare(world, a, b, cause, consent, mandate);
+            return current.Declare(world, a, b, cause, consent, mandate, objective);
         var state = world.Security!;
         if (a == b || world.Countries.Any(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState == false) ||
             world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true) return world;
@@ -135,7 +135,7 @@ public sealed partial class WorldEngine
             // A declaration is possible without a shared frontier. Never invent
             // territorial contact when the scenario has no front for this pair.
             var input = new DisputeDefinition("opinion-" + key, "Diplomatic rupture", a, b,
-                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, BorderFronts(world, a, b), Modeled: true);
+                "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, BorderFronts(world, a, b, objective?.Region), Modeled: true);
             dispute = new(input.Id, input.Name, a, b, input.ObjectiveA, input.ObjectiveB,
                 input.AttitudeA, input.AttitudeB, null, null, null, "", []);
             state = state with
@@ -145,7 +145,7 @@ public sealed partial class WorldEngine
             };
             // Declaration needs the refreshed index for the new pair immediately.
             world = world with { Security = state };
-            return For(world).Declare(world, a, b, cause, consent, mandate);
+            return For(world).Declare(world, a, b, cause, consent, mandate, objective);
         }
         var previous = dispute.EarlierWars ?? [];
         if (dispute.WarSince is { } start && dispute.PeaceOn is { } end)
@@ -185,7 +185,10 @@ public sealed partial class WorldEngine
                     cause == null ? null : state.OpinionCrises?.FirstOrDefault(c => c.EventId == cause));
         if (_scenario.Id == "world-2000")
             war = new WarStrategyCalendar(_scenario).Review(war, state, world.Countries.ToDictionary(c => c.Id),
-                state.Defense.ToDictionary(f => f.CountryId), world.Date, events);
+                state.Defense.ToDictionary(f => f.CountryId), world.Date, events, objective);
+        if (objective != null)
+            events.Add(new(episode + "/aim", "war_objective", world.Date, a, objective.Region,
+                "War aims adopted", objective.Goal, episode, PartnerCountryId: b));
         var signatories = (war.Partners ?? []).Select(m => m.CountryId).Prepend(a);
         events.Add(new(episode, "war_declared", world.Date, a, null,
             war.Partners == null ? "Vyhlášení války" : "Joint declaration of war",
@@ -198,7 +201,7 @@ public sealed partial class WorldEngine
         };
     }
 
-    private ImmutableArray<FrontDefinition> BorderFronts(WorldState world, string a, string b)
+    private ImmutableArray<FrontDefinition> BorderFronts(WorldState world, string a, string b, string? target = null)
     {
         if (_scenario.Security?.FormationNetwork is not { } network) return [];
         var changed = world.Security?.Administration?.ToDictionary(t => t.RegionId, t => t.Administrator);
@@ -217,7 +220,7 @@ public sealed partial class WorldEngine
         }
         // Keep both directions for a later counteroffensive. Islands can
         // only open a ground battle through the existing landing mechanics.
-        return [.. candidates.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal)
+        return [.. candidates.OrderByDescending(c => c.Key == target).ThenByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal)
             .GroupBy(c => Owner(c.Key)).SelectMany(g => g.Take(3)).Select(c =>
                 new FrontDefinition(c.Key, .14, .14, OpeningIntensity: BattleIntensity.Low,
                     IncludesNavalEquipment: network.Ports?.Contains(c.Key) == true))];

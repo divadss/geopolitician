@@ -38,6 +38,11 @@ const policy = defineModel<Policy>({ required: true })
         <option value="cooperation">Cooperation</option>
       </select>
     </label>
+    <p class="state-help span">{{ policy.defence === 'guard'
+      ? 'Defend domestic positions. Command may not open a foreign front on its own.'
+      : policy.defence === 'territorial'
+        ? 'Repel an invasion. Command may counterattack across the border within the defensive mandate.'
+        : 'Defend the country and respond to treaty partners when the constitution permits deployment.' }}</p>
     <label class="span">Authority while away
       <select v-model="policy.scope">
         <option value="advice">Advice only</option>

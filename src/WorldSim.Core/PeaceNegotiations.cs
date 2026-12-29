@@ -11,6 +11,10 @@ public sealed record PeaceOrder(string CountryId, string RegionId, long Expected
 public sealed record TerritorialOffer(Guid Id, string BattleId, string RegionId, string Proposer, string Recipient,
     TerritorialTerm Term, DateOnly ProposedOn, DateOnly? RespondedOn = null, bool? Accepted = null, DateOnly? SettledOn = null, string? ResponseEventId = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? EffectiveOn { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TerritorialTerm? Outcome { get; init; }
     public bool CanRespond => RespondedOn is null && SettledOn is null;
     public string EventId => $"peace-offer-{Id:N}";
 }

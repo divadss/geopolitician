@@ -117,8 +117,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 var defenderAttitude = defenderIsA ? current.AttitudeA : current.AttitudeB;
                 var negotiated = offers?.LastOrDefault(item => item.BattleId == occupation.BattleId && item.SettledOn is null &&
                     item.Accepted is not false);
-                if (negotiated is not null)
-                    offers![offers.IndexOf(negotiated)] = negotiated with { SettledOn = date };
+                var offerIndex = negotiated == null ? -1 : offers!.IndexOf(negotiated);
+                if (negotiated != null) offers![offerIndex] = negotiated with { SettledOn = date };
                 if (battle.Line?.LimitedTheatre == true && current.Initiator == occupation.Controller &&
                     negotiated is not { Accepted: true } && current.Decision != SecuritySimulation.ExpiredMandate)
                 {
@@ -140,6 +140,12 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
                         (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
                         ? TerritorialTerm.Cede : TerritorialTerm.ReturnControl;
+                var effective = term != TerritorialTerm.Cede || date.Day == 1 || date.Year == 9999 && date.Month == 12 ? date :
+                    new DateOnly(date.Year, date.Month, 1).AddMonths(1);
+                if (negotiated is { Accepted: true })
+                {
+                    offers![offerIndex] = offers[offerIndex] with { Outcome = term, EffectiveOn = effective };
+                }
                 var cause = negotiated is { Accepted: true } ? negotiated.ResponseEventId : null;
                 if (term == TerritorialTerm.CivilAdministration)
                 {
@@ -170,8 +176,6 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                         "The peace agreement returns control to the sovereign state.", cause);
                     continue;
                 }
-                var effective = date.Day == 1 || date.Year == 9999 && date.Month == 12 ? date :
-                    new DateOnly(date.Year, date.Month, 1).AddMonths(1);
                 const string agreementType = "territorial_cession_agreed";
                 decision = occupation with { CessionOn = effective, SettlementEventId = EventId(occupation, date, agreementType) };
                 occupations[region] = decision;
