@@ -47,7 +47,7 @@ Vliv jazykové politiky na postoj veřejnosti se počítá jen tam, kde místní
 - **Program** sleduje skutečné dodávky, výdaje, výpadky, dostupné trasy a podporu vlády. První hodnocení přichází po 90 dnech. Nástupce může závazek převzít, upravit nebo stáhnout. Historie uchovává i původní cíl.
 - **Diplomacie** rozlišuje uznání, tranzit, bankovní spojení a formální smlouvy. Zahrnuje mapu uznání, ústavu a protokol o předání. Přijetí do OSN vyžaduje nejméně devět hlasů Rady bezpečnosti bez veta stálého člena a dvě třetiny hlasujících ve Valném shromáždění.
 - **Zpravodajství** závisí na schválených a financovaných místech, přístupu úřadu a stáří zprávy. Soukromé údaje nejsou součástí veřejného profilu státu.
-- **Záznamy** oddělují rozhodnutí, zamítnutí, provedení, předání pravomocí a jednotlivá funkční období.
+- **Záznamy** oddělují rozhodnutí, zamítnutí, provedení, předání pravomocí a jednotlivá funkční období. U nových finančních zákonů uvidíš i po skončení hlasování konkrétní sazbu daně, směr a velikost rozpočtového přesunu nebo cílovou hodnotu programu se zdrojem financování. Pro každou komoru se zvlášť uvádí počet hlasů pro a potřebná většina.
 
 Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starší žádost o pomoc nemůže po vypršení lhůty automaticky přepsat pozdější přímý pokyn k rozpočtové prioritě. Útočná válka a změna ústavy vyžadují výslovné rozhodnutí. Zákonná obrana může pokračovat.
 
@@ -67,7 +67,7 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 Nabídka se objeví v soukromé poště obou vlád po domácím schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí 30 dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
 
-- **Diplomacie → Území** ukazuje právního vlastníka, civilního správce, příjemce daní, okupaci a dostupnost přechodů. Na mapce vyber svůj region a pak sousední oblast. Uvidíš, které pozemní spojení funguje a co brání průjezdu přes ostatní. Souhrn u země uvádí průjezdnost, pokud funguje aspoň jedno spojení. Okupace sama nevytvoří novou právní hranici. Válka uzavře přechody mezi protivníky i bez okupace. Po míru se znovu posuzuje skutečná kontrola přechodu a možnost dojednat tranzit.
+- **Diplomacie → Území** ukazuje právního vlastníka, civilního správce, příjemce daní, okupaci a dostupnost přechodů. Na mapce vyber svůj region a pak sousední oblast. Směr šrafování s legendou odlišuje obsazení vlastními a cizími vojsky. Uvidíš, které pozemní spojení funguje a co brání průjezdu přes ostatní. Souhrn u země uvádí průjezdnost, pokud funguje aspoň jedno spojení. Okupace sama nevytvoří novou právní hranici. Válka uzavře přechody mezi protivníky i bez okupace. Po míru se znovu posuzuje skutečná kontrola přechodu a možnost dojednat tranzit.
 - Dohodu o tranzitu, velvyslanectví nebo bankovním spojení lze sjednat na jeden, tři či pět let nebo bez časového omezení. U půjček se při podpisu kontrolují finance obou stran a zachovává se směr úvěru i při protinávrhu věřitele.
 - Záruka pokrývá konkrétní region. Nově získané území vyžaduje další souhlas garanta. Omezení platí i při výběru území na mapě.
 - Při vstupu do války stanovíš politický cíl. Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.

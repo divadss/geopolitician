@@ -204,7 +204,7 @@ public sealed partial class WorldEngine
         // unsigned motion cannot be carried by a former officeholder.
         foreach (var m in office.Agenda)
             if (m.Stage != "enacted")
-                office = Minuted(office, new(world.Date, m.Action, "cancelled", "mandate", m.Authority, m.Sponsor, m.Target));
+                office = Minuted(office, MotionRecord(world.Date, m, "cancelled", "mandate"));
         office = office with
         {
             Agenda = [.. office.Agenda.Where(m => m.Stage == "enacted")],

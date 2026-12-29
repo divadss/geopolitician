@@ -3,7 +3,7 @@ import { durationLabel } from '../format'
 import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { amount, change, chapter, dated, decimal, place, ratio, role, routeName } from './catalog'
-import { defaultAction, procedure, subject, term, topic } from './actions'
+import { defaultAction, fiscalText, procedure, subject, tally, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
 import CabinetWars from './CabinetWars.vue'
@@ -11,9 +11,10 @@ import BillReview from './BillReview.vue'
 import CoalitionBalance from './CoalitionBalance.vue'
 import JointTalks from './JointTalks.vue'
 import GovernmentActions from './GovernmentActions.vue'
-import StateRelations from './StateRelations.vue'
+import { stateView } from './views'
 import StateFlag from './StateFlag.vue'
 
+const StateRelations = stateView(() => import('./StateRelations.vue'))
 const props = defineProps<{ cabinet: Cabinet; busy: boolean }>()
 const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; map: [] }>()
 const pledgeRecord = (decision: string) => decision === 'amend' ? t('Target changed')
@@ -147,19 +148,12 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           <p v-if="!messages.length && !proposals.length && !cabinet.wars.length" class="state-empty">No pending decisions.</p>
           <article v-for="m in messages" :key="m.action + m.id" class="state-file">
             <div class="state-row">
-              <h4>{{ topic(m.action) }}<span v-if="m.target"> · {{ subject(cabinet, m.target) }}</span></h4>
+              <h4>{{ topic(m.action) }}<span v-if="m.target && m.action !== 'budget'"> · {{ subject(cabinet, m.target) }}</span></h4>
               <time :datetime="m.review">{{ dated(m.review) }}</time>
             </div>
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
-            <small v-if="m.action === 'tax'">{{ t('Income tax') }} · {{ m.value }} %</small>
-            <small v-if="m.action === 'budget' && m.target && m.option">
-              {{ chapter(m.option) }} → {{ chapter(m.target) }} · {{ m.value }} %
-            </small>
-            <small v-if="m.plan && m.option">
-              {{ chapter(m.option) }} · {{ m.value }} % · {{ durationLabel(m.plan.months, 'month') }}
-              <template v-if="m.region"> · {{ place(m.region) }}</template>
-            </small>
+            <small v-if="['tax','budget','plan'].includes(m.action)">{{ fiscalText(m.action, m.target, m) }}</small>
             <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
               <template v-if="m.talks?.years"> · {{ durationLabel(m.talks.years, 'year') }}</template>
@@ -403,9 +397,9 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           <article v-for="(a, i) in office.terms.slice().reverse()" :key="i" class="state-file">
             <div class="state-row">
               <b>{{ cabinet.templates.find(g => g.id === a.form)?.role && role(cabinet.templates.find(g => g.id === a.form)!) }} · {{ label(a.party) }}</b>
-              <small>{{ dated(a.opening.on) }} – {{ a.closing ? dated(a.closing.on) : 'Present' }}</small>
+              <small>{{ dated(a.opening.on) }} – {{ a.closing ? dated(a.closing.on) : 'to date' }}</small>
             </div>
-            <small>{{ 'Generation' }} {{ a.generation }} · {{ i === office.terms.length - 1 ? routeName(a.entry) : term(a.entry) }}
+            <small>{{ 'Political career' }} {{ a.generation }} · {{ i === office.terms.length - 1 ? routeName(a.entry) : term(a.entry) }}
               <template v-if="a.departure"> · {{ term(a.departure) }}</template>
             </small>
             <p>{{ 'Fulfilled' }} {{ a.kept }} · {{ 'Missed' }} {{ a.broken }} · {{ 'Crises' }} {{ a.crises }}</p>
@@ -414,18 +408,24 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </article>
           <h4>Recent decisions</h4>
           <p v-if="!notes.length">No decisions recorded.</p>
-          <table v-else>
+          <table v-else class="state-minutes">
             <thead><tr><th>Date</th><th>Decision</th><th>Authority</th><th>Outcome</th></tr></thead>
             <tbody>
               <tr v-for="(n, i) in notes" :key="i">
-                <td>{{ dated(n.on) }}</td><th scope="row">{{ topic(n.action) }}<small>{{ subject(cabinet, n.target) }}</small></th>
+                <td>{{ dated(n.on) }}</td>
+                <th scope="row">
+                  {{ topic(n.action) }}
+                  <small v-if="n.target && (n.action !== 'budget' || !n.bill)">{{ subject(cabinet, n.target) }}</small>
+                  <small v-if="n.bill">{{ fiscalText(n.action, n.target, n.bill) }}</small>
+                </th>
                 <td>{{ term(n.authority) }}<small>{{ term(n.sponsor) }}</small></td>
-                <td>{{ term(n.result) }}<small>{{ term(n.reason) }}</small>
+                <td>{{ term(n.result) }}
+                  <small v-if="n.result !== 'filed' && n.reason !== n.authority">{{ term(n.reason) }}</small>
                   <template v-if="n.chambers">
-                    <small>{{ 'Lower chamber' }} · {{ n.chambers.lowerVotes }} / {{ n.chambers.lowerRequired }}</small>
-                    <small>{{ 'Upper chamber' }} · {{ n.chambers.upperVotes }} / {{ n.chambers.upperRequired }}</small>
+                    <small>{{ 'Lower chamber' }} · {{ tally(n.chambers.lowerVotes, n.chambers.lowerRequired) }}</small>
+                    <small>{{ 'Upper chamber' }} · {{ tally(n.chambers.upperVotes, n.chambers.upperRequired) }}</small>
                   </template>
-                  <span v-else-if="n.votes != null">{{ n.votes }} / {{ n.required }}</span>
+                  <small v-else-if="n.votes != null && n.required != null">{{ n.action === 'programme' ? n.votes + ' / ' + n.required : tally(n.votes, n.required) }}</small>
                   <span v-if="n.cost">{{ decimal(n.cost) }} {{ 'million' }} {{ currency }}</span>
                 </td>
               </tr>
@@ -436,3 +436,22 @@ watch(() => leader.value.mandate, () => navigate('desk'))
     </div>
   </div>
 </template>
+
+<style scoped>
+.state-minutes thead th:nth-child(2) { text-align:left }
+@media (max-width:620px) {
+  .state-minutes, .state-minutes tbody { display:block }
+  .state-minutes thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .state-minutes tbody tr {
+    display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:4px 8px;
+    padding-block:10px; border-top:1px solid var(--line)
+  }
+  .state-minutes tbody :is(td,th) { padding:0; border:0; text-align:left; overflow-wrap:break-word }
+  .state-minutes tbody th { grid-area:1/1; font-weight:600 }
+  .state-minutes tbody td:first-child { grid-area:1/2; color:var(--muted); font-size:.92em }
+  .state-minutes tbody td:nth-child(3) {
+    grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 10px; align-items:baseline; color:var(--muted)
+  }
+  .state-minutes tbody td:last-child { grid-column:1/-1 }
+}
+</style>

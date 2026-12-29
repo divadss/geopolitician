@@ -8,13 +8,14 @@ import { stateApi, problem, type State, type Mine, type Decision, type Claim, ty
   type Response as Receipt } from './model'
 import { ApiError } from '../api'
 import FoundingHistory from './FoundingHistory.vue'
-import FoundingWizard from './FoundingWizard.vue'
-import GovernmentDesk from './GovernmentDesk.vue'
-import StateRelations from './StateRelations.vue'
+import { stateView } from './views'
 import StateFlag from './StateFlag.vue'
 import StateReports from './StateReports.vue'
 import './state.css'
 
+const FoundingWizard = stateView(() => import('./FoundingWizard.vue'))
+const GovernmentDesk = stateView(() => import('./GovernmentDesk.vue'))
+const StateRelations = stateView(() => import('./StateRelations.vue'))
 const props = defineProps<{
   world: string; initial: string; country: string; paused: boolean; today: string; revision: number; branch: string
   polity?: string; archive?: string; administrator?: boolean; signedIn: boolean

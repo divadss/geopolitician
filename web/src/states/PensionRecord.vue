@@ -27,7 +27,7 @@ const ages: Record<string, string> = { early: 'Under 65', regular: '65–74', ol
       </table>
     </details>
     <template v-if="payments">
-      <h4>{{ 'Pension settlement' }} · {{ dated(payments.through) }}</h4>
+      <h4>{{ 'Pension settlement' }} · {{ 'million' }} {{ currency }} · {{ dated(payments.through) }}</h4>
       <small>The treasury pays residents. Both governments offset rights earned across the new border.</small>
       <dl class="state-facts">
         <div><dt>Rights earned abroad</dt><dd>{{ decimal(payments.foreignRights) }}</dd></div>

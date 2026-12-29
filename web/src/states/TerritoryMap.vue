@@ -8,6 +8,10 @@ import { useRegionSheets } from './regionSheets'
 const props = defineProps<{ frontier: Frontier; sheets: Record<string, string>; home: string; country: string }>()
 const emit = defineEmits<{ locate: [id: string] }>()
 const pattern = 'occupied-' + useId()
+const occupation = {
+  local: { label: 'Occupied by our forces', angle: -42, ink: 'var(--text)' },
+  foreign: { label: 'Occupied by foreign forces', angle: 42, ink: 'var(--bad)' },
+}
 const chosen = ref(props.home)
 const focus = ref('')
 const districts = computed(() => new Map(props.frontier.districts.map(d => [d.region, d])))
@@ -34,6 +38,7 @@ const chart = computed(() => {
   const longitude = base.west + (centre.x0 + centre.x1) / (2000 * base.cos)
   let { x0, y0, x1, y1 } = centre
   const paths = []
+  const marks = new Set<keyof typeof occupation>()
   for (const group of sheets.value.values()) {
     const source = group[0]?.projection
     if (!source) continue
@@ -54,19 +59,22 @@ const chart = computed(() => {
         y1 = Math.max(y1, dy + a.y1)
       }
       const own = district?.sovereign === props.country
+      const occupier = district?.occupier
+      const custody = occupier ? occupier === props.country ? 'local' : 'foreign' : null
+      if (custody) marks.add(custody)
       const status = link?.obstacle ? t(crossing[link.obstacle]) : link ? t('Accessible') : ''
       paths.push({
         id: a.id, d: a.d, transform: 'translate(' + dx + ' ' + dy + ') scale(' + scale + ' 1)',
-        label: [place(a.id), link && place(link.country), status].filter(Boolean).join(' · '),
-        occupied: !!district?.occupier, priority: selected ? 4 : a.id === region.value ? 3 : district ? 2 : link ? 1 : 0,
-        classes: { own, administered: district && !own && !district.occupier, local: a.id === region.value,
+        label: [place(a.id), link && place(link.country), status, occupier && t('Occupation') + ' · ' + place(occupier)].filter(Boolean).join(' · '),
+        custody, priority: selected ? 4 : a.id === region.value ? 3 : district ? 2 : link ? 1 : 0,
+        classes: { own, occupied: !!occupier, administered: district?.administrator === props.country && !own && !occupier, local: a.id === region.value,
           blocked: link?.obstacle || district?.contested, linked: !!link, selected, selectable: !!district || !!link },
       })
     }
   }
   const span = Math.max(12, (x1 - x0) / 1.65, y1 - y0) * (neighbour.value ? 1.15 : 2.95)
   const view = [(x0 + x1) / 2 - span, (y0 + y1 - span) / 2, span * 2, span].join(' ')
-  return { paths: paths.sort((a,b) => a.priority - b.priority), view, stripe: span / 26 }
+  return { paths: paths.sort((a,b) => a.priority - b.priority), view, stripe: span / 26, marks: [...marks] }
 })
 </script>
 
@@ -75,15 +83,18 @@ const chart = computed(() => {
     <div v-if="chart" class="cutout">
       <svg :viewBox="chart.view" role="img" :aria-label="place(region)">
         <defs>
-          <pattern :id="pattern" :width="chart.stripe" :height="chart.stripe" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
-            <rect :width="chart.stripe * .33" :height="chart.stripe" fill="var(--bad)" />
+          <pattern
+            v-for="key in chart.marks" :id="pattern + key" :key="key" :width="chart.stripe" :height="chart.stripe"
+            patternUnits="userSpaceOnUse" :patternTransform="'rotate(' + occupation[key].angle + ')'"
+          >
+            <rect :width="chart.stripe * .33" :height="chart.stripe" :fill="occupation[key].ink" />
           </pattern>
         </defs>
         <g v-for="a in chart.paths" :key="a.id" :transform="a.transform" fill-rule="evenodd">
           <path :d="a.d" :class="a.classes" vector-effect="non-scaling-stroke" @click="select(a.id)">
             <title>{{ a.label }}</title>
           </path>
-          <path v-if="a.occupied" :d="a.d" :fill="'url(#' + pattern + ')'" pointer-events="none" />
+          <path v-if="a.custody" :d="a.d" :fill="'url(#' + pattern + a.custody + ')'" pointer-events="none" />
         </g>
       </svg>
       <button
@@ -119,6 +130,12 @@ const chart = computed(() => {
       </template>
       <small v-else>No land border in this region.</small>
     </div>
+    <small v-if="chart?.marks.length" class="district-occupation-key">
+      <span v-for="key in chart.marks" :key="key">
+        <i aria-hidden="true" :style="{ '--angle': 90 + occupation[key].angle + 'deg', '--ink': occupation[key].ink }" />
+        {{ t(occupation[key].label) }}
+      </span>
+    </small>
   </section>
 </template>
 
@@ -134,7 +151,12 @@ path.blocked { fill:color-mix(in srgb,var(--bad) 9%,var(--raised)); stroke:var(-
 path.administered { fill:color-mix(in srgb,var(--gold) 35%,var(--raised)) }
 path.own { fill:color-mix(in srgb,var(--mint) 47%,var(--raised)); stroke:var(--mint) }
 path.local, path.selected { stroke:var(--text); stroke-width:1.8 }
-path.own.local { fill:var(--mint) }
+path.own.local:not(.occupied) { fill:var(--mint) }
+path.occupied { fill:var(--raised) }
+.territorial .district-occupation-key { display:flex; flex-wrap:wrap; gap:4px 16px; grid-column:1/-1 }
+.district-occupation-key span { display:inline-flex; align-items:center; gap:6px }
+.district-occupation-key i { width:20px; height:12px; border:1px solid var(--line);
+  background:repeating-linear-gradient(var(--angle),var(--ink) 0 2px,var(--raised) 2px 6px) }
 path.selectable { cursor:pointer }
 path.selectable:hover, path.selected { stroke:var(--gold); stroke-width:2.4 }
 :root .state-panel .cutout button.state-text { position:absolute; left:0; bottom:0; padding:3px 8px; max-width:76%;

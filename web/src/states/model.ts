@@ -113,10 +113,12 @@ export type Proposal = {
   sender: { country: string; authority: string }; recipient: { country: string; authority: string }
 }
 export type ProgrammeTerm = { months: number; share: number }
+export type FiscalTerms = { value: number; option?: string | null; plan?: ProgrammeTerm | null; region?: string | null }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
 export type Motion = { plan?: ProgrammeTerm; region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+  bill?: FiscalTerms
   chambers?: { lowerVotes: number; lowerRequired: number; upperVotes: number; upperRequired: number }
   target: string | null; cost: number; votes: number | null; required: number | null }
 export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }

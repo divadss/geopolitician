@@ -33,7 +33,7 @@ const sum = computed(() => props.ledger.claims.reduce((n, c) => n + c.balance, 0
         <tr v-for="line in ledger.claims" :key="line.creditor ?? line.group">
           <th scope="row">
             {{ line.creditor ? place(line.creditor) : names[line.group] }}
-            <small>{{ 'At separation' }} · {{ decimal(line.original) }} {{ original }}</small>
+            <small>{{ 'At separation' }} · {{ decimal(line.original) }} {{ 'million' }} {{ original }}</small>
           </th>
           <td>
             {{ line.balance <= .000001 ? 'Settled' : line.consent == null ? 'Awaiting consent' : line.consent ? 'Accepted' : 'Refused' }}

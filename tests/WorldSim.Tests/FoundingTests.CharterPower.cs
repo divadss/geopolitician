@@ -115,6 +115,8 @@ public sealed partial class FoundingTests
         Assert.Throws<InvalidOperationException>(() => engine.Govern(sentBack, order));
         var amended = Calendar(engine, sentBack, 7);
         var result = Office(amended).Minutes.Last(m => m.Action == "tax");
+        Assert.All(Office(amended).Minutes.Where(m => m.MotionId == result.MotionId),
+            m => Assert.Equal(new FiscalTerms(30), m.Bill));
         Assert.Equal(overrideVeto ? "enacted" : "rejected", result.Result);
         Assert.Equal(assent == "qualified" ? 20 : 16, result.Chambers!.UpperRequired);
         Assert.True(result.Chambers.LowerVotes >= result.Chambers.LowerRequired);

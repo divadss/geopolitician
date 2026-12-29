@@ -62,7 +62,8 @@ public sealed partial class FoundingTests
         var dismissed = Calendar(engine, Dismiss(proposed.World));
         var left = Office(dismissed);
         Assert.Equal("opposition", left.Leader.Status);
-        Assert.Contains(left.Minutes, m => m.Action == "tax" && m.Result == "cancelled");
+        Assert.Contains(left.Minutes, m => m.Action == "tax" && m.Result == "cancelled" &&
+            m.MotionId == order.Id && m.Bill == new FiscalTerms(27));
         Assert.Equal(world.Countries[^1].IncomeTaxRate, dismissed.Countries[^1].IncomeTaxRate);
         Assert.Null(dismissed.Countries[^1].DeploymentMandate);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(dismissed, order));
@@ -121,6 +122,9 @@ public sealed partial class FoundingTests
         Assert.Same(prior, enacted.Countries[^1].PublicAccounts!.Law.Current);
         var effective = Calendar(engine, enacted);
         var law = effective.Countries[^1].PublicAccounts!.Law;
+        var moved = Assert.Single(Office(effective).Minutes, m => m.Action == "budget" && m.Result == "implemented");
+        Assert.Equal("Construction", moved.Target);
+        Assert.Equal(new FiscalTerms(10, "Healthcare"), moved.Bill);
         Assert.True(prior.Amount(BudgetChapter.Healthcare) > 0);
         Assert.Equal(.9 * prior.Amount(BudgetChapter.Healthcare), law.Current.Amount(BudgetChapter.Healthcare), 7);
         Assert.Equal(prior.Spending, law.Current.Spending, 6);

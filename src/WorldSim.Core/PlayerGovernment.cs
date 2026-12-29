@@ -83,6 +83,7 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
     CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
 
 public sealed record BicameralVote(int LowerVotes, int LowerRequired, int UpperVotes, int UpperRequired);
+public sealed record FiscalTerms(int Value, string? Option = null, ProgrammeTerm? Plan = null, string? Region = null);
 
 public sealed record OfficeRecord(DateOnly On, string Action, string Result, string Reason, string Authority,
     string Sponsor, string? Target = null, double Cost = 0, int? Votes = null, int? Required = null)
@@ -91,6 +92,8 @@ public sealed record OfficeRecord(DateOnly On, string Action, string Result, str
     public Guid MotionId { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BicameralVote? Chambers { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FiscalTerms? Bill { get; init; }
 }
 
 public sealed record OfficeCheckpoint(DateOnly On, double Cash, double Debt, long Residents, double Output,

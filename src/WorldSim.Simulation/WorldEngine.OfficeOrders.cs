@@ -78,8 +78,7 @@ public sealed partial class WorldEngine
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
-            new(before, order.Action, "filed", rule.Power.ToString(), rule.Authority, rule.Sponsor, order.Target, motion.Cost)
-            { MotionId = motion.Id });
+            MotionRecord(before, motion, "filed", rule.Power.ToString(), cost: motion.Cost));
         var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
         return (proposed, new(order.Id, player.Id, order.Action, before, "filed", rule.Authority, order.Mandate, motion.Review));
     }
@@ -103,7 +102,7 @@ public sealed partial class WorldEngine
         };
         var reason = sign ? "signed" : "veto";
         office = Minuted(office with { Agenda = office.Agenda.Replace(bill, next) },
-            new(world.Date, bill.Action, next.Stage, reason, "executive", bill.Sponsor, bill.Target) { MotionId = bill.Id });
+            MotionRecord(world.Date, bill, next.Stage, reason, authority: "executive"));
         return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office }),
             new(order.Id, player.Id, order.Action, world.Date, next.Stage, reason, order.Mandate, next.Review));
     }
@@ -247,12 +246,23 @@ public sealed partial class WorldEngine
         return world;
     }
 
+    // Keep the text of the measure alongside each division. The agenda
+    // is transient and the ledger can roll past the original filing.
+    private static OfficeRecord MotionRecord(DateOnly on, OfficialMotion item, string result, string reason,
+        Division? division = null, double cost = 0, string? authority = null) =>
+        new(on, item.Action, result, reason, authority ?? item.Authority, item.Sponsor, item.Target, cost,
+            division?.Votes, division?.Required)
+        {
+            MotionId = item.Id,
+            Chambers = division?.Chambers,
+            Bill = item.Action is "tax" or "budget" or "plan"
+                ? new(item.Value, item.Option, item.Plan, item.Region) : null
+        };
+
     private static WorldState Minute(WorldState world, PlayerState player, OfficialMotion item, string result,
         string reason, Division? division = null, double? cost = null)
     {
-        var office = Minuted(player.Office!, new(world.Date, item.Action, result, reason, item.Authority, item.Sponsor,
-            item.Target, cost ?? 0, division?.Votes, division?.Required)
-        { MotionId = item.Id, Chambers = division?.Chambers });
+        var office = Minuted(player.Office!, MotionRecord(world.Date, item, result, reason, division, cost ?? 0));
         return ReplaceState(world, player with { Office = office });
     }
 }

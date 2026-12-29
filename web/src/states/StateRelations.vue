@@ -247,7 +247,7 @@ const finance = computed(() => [
       <p>Residents and local facilities follow the territory. Financial stocks follow the agreed population share unless settled separately.</p>
       <div class="state-columns">
         <div>
-          <h4>Public and bank accounts · {{ p.currency }} {{ 'million' }}</h4>
+          <h4>Public and bank accounts · {{ 'million' }} {{ p.currency }}</h4>
           <dl class="state-facts">
             <div v-for="[label, value] in finance" :key="label"><dt>{{ label }}</dt><dd>{{ decimal(value) }}</dd></div>
             <div><dt>Foreign reserves · {{ 'million USD' }}</dt><dd>{{ decimal(p.reservesUsd) }}</dd></div>

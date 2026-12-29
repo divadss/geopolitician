@@ -1,6 +1,7 @@
+import { durationLabel } from '../format'
 import { t } from '../observer/locale'
 import { chapter, dated, place } from './catalog'
-import type { Cabinet, Motion, Response as Receipt } from './model'
+import type { Cabinet, FiscalTerms, Motion, Response as Receipt } from './model'
 
 const topics: Record<string, string> = {
   supplies: 'Secure essential supplies', inspection: 'Review public procurement', corridor: 'Open a transit corridor',
@@ -70,6 +71,21 @@ const labels: Record<string, string> = {
 export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)
 export const term = (key?: string | null) => key ? t(labels[key] ?? key) : '—'
 export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career', 'plan'].includes(action)
+export const tally = (votes: number, required: number) =>
+  t('In favour') + '\u00a0' + votes + ' · ' + t('Required') + '\u00a0' + required
+
+// Keep the goal separate from the share of the chapter used to fund it.
+export function fiscalText(action: string, target: string | null, bill: FiscalTerms) {
+  const { value, plan, option, region } = bill
+  if (action === 'tax') return t('Income tax') + ' ' + value + ' %'
+  if (action === 'budget' && target && option) return chapter(option) + ' → ' + chapter(target) + ' · ' + value + ' %'
+  if (action === 'plan' && plan && option) {
+    return [t('Target') + ' ' + value + ' %', region && place(region), durationLabel(plan.months, 'month'),
+      t('Funding') + ' · ' + chapter(option) + ' ' + plan.share + ' %'].filter(Boolean).join(' · ')
+  }
+  return ''
+}
+
 // Link the notice to the submitted text. Two motions with the same subject
 // can have different votes and dates, even in one term of office.
 export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
@@ -85,8 +101,8 @@ export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
     const entry = office.minutes[i]!
     if (entry.motionId !== receipt.id) continue
     const detail = entry.chambers ?
-      [t('Lower chamber') + ' ' + entry.chambers.lowerVotes + ' / ' + entry.chambers.lowerRequired,
-        t('Upper chamber') + ' ' + entry.chambers.upperVotes + ' / ' + entry.chambers.upperRequired].join(' · ') :
+      [t('Lower chamber') + ' · ' + tally(entry.chambers.lowerVotes, entry.chambers.lowerRequired),
+        t('Upper chamber') + ' · ' + tally(entry.chambers.upperVotes, entry.chambers.upperRequired)].join(' · ') :
       entry.votes != null && entry.required != null ?
       t('Votes in favour') + ' ' + entry.votes + ' · ' + t('Votes required') + ' ' + entry.required :
       ''
