@@ -129,7 +129,7 @@ function sortRelationships(key: RelationshipColumn) {
   relationshipSort.value = { key, ascending: nextAscending(key) }
 }
 const editing = ref<InlineStatistic>()
-watch([() => !!props.intervention, () => props.territoryId, () => props.mode, relationshipFilter], () => { editing.value = undefined })
+watch([() => props.intervention?.country, () => props.territoryId, () => props.mode, relationshipFilter], () => { editing.value = undefined })
 const relationshipPageSize = 12
 const relationshipLimit = ref(relationshipPageSize)
 const relationships = computed(() => {

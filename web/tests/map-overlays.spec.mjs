@@ -4,7 +4,46 @@ import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegi
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 import { controlReading, frontSurface } from '../src/front-surface.ts'
 import { borderFiles, changedBorders, changedCountries, holdings } from '../src/state-borders.ts'
-import { atlasTransfers } from '../src/map-sovereignty.ts'
+import { atlasTransfers, territoryAuthority } from '../src/map-sovereignty.ts'
+
+test('a cession moves the profile and payment scope only on the effective date', () => {
+  const players = new Set(['A', 'B'])
+  const region = 'province'
+  const transfer = { regionId: region, effectiveOn: '2000-06-01', recognizedTerritory: 'A', sovereign: 'C',
+    accountingAuthority: 'C', administrator: 'C' }
+  const world = { date: '2000-05-31', administration: [transfer], occupations: [], contestedControl: [] }
+  const read = () => territoryAuthority(world, players, { id: 'A' }, region)
+  expect(read()).toMatchObject({ sovereign: 'A', profile: 'A', treasury: 'A', protectedArea: true })
+  world.date = transfer.effectiveOn
+  expect(read()).toMatchObject({ sovereign: 'C', profile: undefined, predecessor: 'A', treasury: 'C', protectedArea: false })
+  expect(territoryAuthority(world, players, { id: 'A' })).toMatchObject({ profile: 'A', treasury: 'A', protectedArea: true })
+  Object.assign(transfer, { administrator: 'B', accountingAuthority: 'B', sovereign: 'B' })
+  expect(read()).toMatchObject({ sovereign: 'B', profile: 'B', predecessor: 'A', treasury: 'B', protectedArea: true })
+  expect(territoryAuthority(world, players, { id: 'C' }, region)).toMatchObject({
+    profile: 'B', predecessor: undefined, treasury: 'B', protectedArea: true,
+  })
+})
+
+test('occupation, competing claims and civil administration protect a region without annexing it', () => {
+  const players = new Set(['A'])
+  const region = 'province'
+  const world = { date: '2000-05-31', administration: [], occupations: [], contestedControl: [] }
+  const read = () => territoryAuthority(world, players, { id: 'C' }, region)
+  const civilian = { sovereign: 'C', profile: undefined, treasury: 'C' }
+  expect(read()).toMatchObject({ ...civilian, protectedArea: false })
+  world.occupations = [{ regionId: region, since: world.date, sovereign: 'C', controller: 'A' }]
+  expect(read()).toMatchObject({ ...civilian, protectedArea: true })
+  world.occupations = []
+  world.contestedControl = [{ regionId: region, since: world.date, claimants: ['C', 'A'] }]
+  expect(read()).toMatchObject({ ...civilian, protectedArea: true })
+  world.contestedControl = []
+  world.administration = [{ regionId: region, effectiveOn: world.date, administrator: 'A', accountingAuthority: 'C' }]
+  expect(read()).toMatchObject({ ...civilian, protectedArea: true })
+  world.administration = [{ regionId: region, effectiveOn: world.date, administrator: 'C', accountingAuthority: 'A' }]
+  expect(read()).toMatchObject({ ...civilian, treasury: 'A', protectedArea: true })
+  world.administration = []
+  expect(read()).toMatchObject({ ...civilian, protectedArea: false })
+})
 
 test('transfers replace both outlines while a new state needs only the former parent regions', () => {
   const box = (id, countryId, x) => ({ properties: { id, countryId, longitude: x + .5, latitude: .5 }, geometry: {

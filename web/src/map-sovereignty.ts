@@ -1,6 +1,28 @@
-import type { AtlasCountry, AtlasRegion, Constitution, RegionalAdministration } from './api'
+import type { AtlasCountry, AtlasRegion, Constitution, Country, RegionalAdministration, World } from './api'
 
 type State = Pick<Constitution['states'][number], 'id' | 'regions'>
+
+// A region stays in its original data sheet after a peace settlement.
+// Follow the current title for the profile, the treasury for payments and
+// all parties in control for the same exclusions as PlayerProtection.
+export function territoryAuthority(world: Pick<World, 'date' | 'administration' | 'occupations' | 'contestedControl'>,
+  players: ReadonlySet<string>, sheet: Pick<Country, 'id' | 'flag'>, region?: string) {
+  const administration = region ? world.administration.find(a => a.regionId === region && a.effectiveOn <= world.date) : undefined
+  const occupation = region ? world.occupations.find(a => a.regionId === region && a.since <= world.date) : undefined
+  const sovereign = administration?.sovereign ?? sheet.id
+  const treasury = administration?.accountingAuthority ?? sheet.id
+  const original = players.has(sheet.id) || !!sheet.flag?.startsWith('civic-1-')
+  const player = (id: string) => id === sheet.id ? original : players.has(id)
+  const protectedArea = player(sovereign) || player(treasury) ||
+    !!administration && player(administration.administrator) ||
+    !!occupation && (player(occupation.sovereign) || player(occupation.controller)) ||
+    !!region && world.contestedControl.some(c => c.regionId === region && c.since <= world.date && c.claimants.some(player))
+  return {
+    administration, occupation, sovereign, treasury, protectedArea,
+    profile: player(sovereign) ? sovereign : undefined,
+    predecessor: sovereign !== sheet.id && original ? sheet.id : undefined,
+  }
+}
 
 // Project legal titles only. Administration and occupation may change without
 // a cession. Group the incoming regions once for the whole atlas directory.

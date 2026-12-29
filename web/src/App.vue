@@ -18,7 +18,7 @@ import { useRecognition, type RecognitionMap } from './states/recognition'
 import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
-import { atlasTransfers } from './map-sovereignty'
+import { atlasTransfers, territoryAuthority } from './map-sovereignty'
 import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
@@ -352,19 +352,11 @@ const {
 } = useRecognition(world, () => visible.value && isLive.value ? scenario.value?.id : undefined)
 const playerCountries = computed(() => new Set(world.value?.constitution?.states.filter(c =>
   c.flag.startsWith('civic-1-')).map(c => c.id)))
-const playerCountry = computed(() => country.value && (playerCountries.value.has(country.value.id) ||
-  country.value.flag?.startsWith('civic-1-')))
-const playerRegion = computed(() => {
-  if (playerCountry.value) return true
-  const w = world.value, id = region.value?.id, states = playerCountries.value
-  if (!w || !states.size || !id) return false
-  return w.administration.some(x => x.regionId === id && (states.has(x.administrator) ||
-      states.has(x.accountingAuthority) || (x.sovereign && states.has(x.sovereign)))) ||
-    w.occupations.some(x => x.regionId === id && (states.has(x.controller) || states.has(x.sovereign))) ||
-    w.contestedControl.some(x => x.regionId === id && x.claimants.some(c => states.has(c)))
-})
+const selectedAuthority = computed(() => world.value && country.value
+  ? territoryAuthority(world.value, playerCountries.value, country.value, region.value?.id) : undefined)
+const playerRegion = computed(() => !!selectedAuthority.value?.protectedArea)
 function openState(polity?: string) {
-  stateWindow.value = { polity, initial: region.value?.id ?? '', country: country.value?.id ?? '' }
+  stateWindow.value = { polity, initial: region.value?.id ?? '', country: selectedAuthority.value?.sovereign ?? '' }
 }
 function goToState(id: string) {
   const entry = atlasIndex.value.get(id)
@@ -403,10 +395,16 @@ watch([() => scenario.value?.id, () => world.value?.branchId, date], ([scenarioI
   recognitionMap.value = undefined
 })
 watch(balance, n => { if (n == null && !stateWindow.value?.polity) stateWindow.value = undefined })
-const interventionContext = computed(() => country.value && scenario.value?.id === 'world-2000' && world.value ? {
-  country: country.value.id, name: displayCountry(country.value), region: region.value, world: scenario.value.id,
-  date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused, protected: playerRegion.value,
-} : undefined)
+const interventionContext = computed(() => {
+  const account = selectedAuthority.value?.treasury
+  if (!account || !country.value || scenario.value?.id !== 'world-2000' || !world.value) return undefined
+  const owner = country.value.id === account ? country.value : world.value.countries.find(c => c.id === account)
+  if (!owner) return undefined
+  return {
+    country: owner.id, name: displayCountry(owner), region: region.value, world: scenario.value.id,
+    date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused, protected: playerRegion.value,
+  }
+})
 const inlineContext = computed(() => balance.value != null && !date.value && !playerRegion.value ? interventionContext.value : undefined)
 provide(creditEditor, { available: computed(() => !!inlineContext.value), open: intervene })
 // Keep the directory and its region index stable across revisions. Only the
@@ -697,16 +695,14 @@ watch([metric, lens, basemap, level, observer, frontReview], () => { recognition
 const historyOnly = computed(() => playerRegion.value || balance.value == null || !!date.value || world.value?.paused)
 const interventionLabel = computed(() => t(historyOnly.value ? 'Intervention history' : 'Change for credits'))
 const regionalControl = computed(() => {
-  const id = region.value?.id
-  if (!id) return undefined
-  const occupation = world.value?.occupations.find(item => item.regionId === id)
+  if (!selectedAuthority.value) return undefined
+  const { occupation, administration, sovereign } = selectedAuthority.value
   if (occupation) return { type: 'Military occupation' as const, authority: dispatchLocation(occupation.controller) }
-  const administration = world.value?.administration.find(item =>
-    item.regionId === id && item.administrator !== (item.sovereign ?? item.recognizedTerritory))
-  const cession = world.value?.administration.find(item => item.regionId === id && item.sovereign && item.sovereign !== item.recognizedTerritory)
-  if (cession?.sovereign && !administration) return { type: 'Territorial transfer' as const,
-    authority: dispatchLocation(cession.sovereign) + ' · ' + t('since') + ' ' + displayDate(cession.effectiveOn) }
-  if (administration) return { type: 'Civil administration' as const, authority: dispatchLocation(administration.administrator) }
+  if (!administration) return undefined
+  if (administration.administrator !== sovereign) return { type: 'Civil administration' as const,
+    authority: dispatchLocation(administration.administrator) }
+  if (administration.sovereign && sovereign !== administration.recognizedTerritory) return { type: 'Territorial transfer' as const,
+    authority: dispatchLocation(sovereign) + ' · ' + t('since') + ' ' + displayDate(administration.effectiveOn) }
   return undefined
 })
 const cargoVisible = computed(() => terminals.value && world.value?.civilTransport?.maritime?.shipments
@@ -2127,7 +2123,7 @@ onUnmounted(() => {
             <component
               :is="InterventionPanel"
               v-if="InterventionPanel && interventionContext" ref="interventions"
-              :key="[selected,date].join('/')" v-bind="interventionContext" @applied="interventionApplied"
+              :key="[selected, date, interventionContext.country, playerRegion].join('/')" v-bind="interventionContext" @applied="interventionApplied"
             />
             <TerritoryNavigation
               v-if="territory && country && loadedTerritory === selected" :key="selected" :active="tab" :origin="battleOrigin?.tab" :available="territoryTabs" @select="tab = $event"
@@ -2137,8 +2133,14 @@ onUnmounted(() => {
                 <h3 v-if="tab !== 'battle' && !primary.includes(tab)" class="territory-topic-title">
                   <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
                 </h3>
-                <div v-if="tab === 'overview' && scenario?.id === 'world-2000' && (playerCountry || (!date && region && balance != null))" class="state-launch">
-                  <button v-if="playerCountry" type="button" @click="openState(country.id)">State profile</button>
+                <div
+                  v-if="tab === 'overview' && scenario?.id === 'world-2000' && (selectedAuthority?.profile || selectedAuthority?.predecessor || (!date && region && balance != null))"
+                  class="state-launch"
+                >
+                  <button v-if="selectedAuthority?.profile" type="button" @click="openState(selectedAuthority.profile)">State profile</button>
+                  <button v-if="selectedAuthority?.predecessor" type="button" @click="openState(selectedAuthority.predecessor)">
+                    {{ 'Predecessor' }} · {{ displayCountry(country) }}
+                  </button>
                   <button v-if="!date && balance != null" type="button" @click="openState()">My state</button>
                   <span v-if="playerRegion">Protected from credit interventions</span>
                 </div>

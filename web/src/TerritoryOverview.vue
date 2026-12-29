@@ -86,7 +86,7 @@ function memberName(id: string) {
 const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
 const editing = ref<InlineStatistic>()
-watch([() => !!props.intervention, () => prefs.currency], () => { editing.value = undefined })
+watch([() => props.intervention?.country, () => prefs.currency], () => { editing.value = undefined })
 type OverviewIndicator = { id: InlineStatistic['metric'] | 'food'; name: string; value: string; unit?: string; stat?: InlineStatistic }
 const indicators = computed(() => {
   const people = currentPopulation.value
