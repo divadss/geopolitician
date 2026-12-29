@@ -734,7 +734,10 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(fees.Sum(x => x.InwardUsd), fees.Sum(x => x.OutwardUsd), 8);
         var paid = world.Countries.Sum(c => c.Budget!.FleetPaymentsUsd);
         var received = 0d;
-        foreach (var id in new[] { "KIR", "MRT", "TUV" })
+        var issuers = Scenario.Countries.Where(c => c.Fiscal?.Treasury?.Concession is { Fleets.Length: > 0 })
+            .Select(c => c.Id).ToArray();
+        foreach (var required in new[] { "KIR", "MRT", "STP", "TUV" }) Assert.Contains(required, issuers);
+        foreach (var id in issuers)
         {
             var c = world.Countries[index[id]];
             var monthly = c.PublicAccounts!.Months.Single();
