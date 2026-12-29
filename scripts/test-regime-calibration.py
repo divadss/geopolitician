@@ -107,6 +107,38 @@ class RegimeAudit(unittest.TestCase):
         self.assertIn("origin 1 2001-2005 1 5 0 5 0 0 0.0", result.getvalue())
         self.assertIn("origin 1 2021-2025 2 0 0 0 0 0 -", result.getvalue())
 
+    def test_transition_gap_separates_exposure_from_frequency_and_is_reversible(self):
+        self.assertEqual((.25, .25, 2, 2, 0, 0), audit.transition_gap(12, 4, 3, 1))
+        self.assertEqual((.25, .5, -1, 0, -1, 0), audit.transition_gap(4, 4, 1, 2))
+        left = audit.transition_gap(16, 9.5, 6, 3.25)
+        right = audit.transition_gap(9.5, 16, 3.25, 6)
+        self.assertAlmostEqual(left[2], sum(left[3:]))
+        self.assertEqual(left[2:], tuple(-value for value in right[2:]))
+
+    def test_transition_gap_keeps_unseen_origins_out_of_both_effects(self):
+        self.assertEqual((.5, None, 2, 0, 0, 2), audit.transition_gap(4, 0, 2, 0))
+        self.assertEqual((None, .25, -.5, 0, 0, -.5), audit.transition_gap(0, 2, 0, .5))
+        self.assertEqual((None, None, 0, 0, 0, 0), audit.transition_gap(0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            audit.show_gaps("2001-2005", {}, [])
+
+    def test_gap_report_pools_country_years_and_counts_every_direction_once(self):
+        a = dict.fromkeys(range(2000, 2026), 1)
+        b = a | dict.fromkeys(range(2002, 2026), 2)
+        panels = {"reference": {"AAA": a | {2002: 2}}, 1: {"AAA": a}, 42: {"AAA": b}}
+        result = StringIO()
+        with redirect_stdout(result):
+            audit.show_periods(panels, decompose=True)
+        rows = [r.split() for r in result.getvalue().splitlines() if r.startswith("gap 2001-2005 ")]
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(rows[-1][2:4], ["all", "all"])
+        self.assertEqual([float(v) for v in rows[-1][4:11]], [5, 5, 2, .5, 40, 10, 1.5])
+        self.assertAlmostEqual(sum(map(float, rows[-1][11:])), 1.5)
+        self.assertTrue(all(r[2] != r[3] for r in rows[:-1]))
+        match = next(r for r in rows if r[2:4] == ["1", "2"])
+        self.assertEqual(list(map(float, match[4:])), [4, 3.5, 1, .5, 25, 14.2857, .5, .0982, .4018, 0])
+        self.assertEqual(rows[0][8:10], ["-", "-"])
+
     def test_extension_carries_changes_over_2025_and_between_future_periods(self):
         a = {y: int(y in (2025, 2030)) for y in range(2000, 2032)}
         b = {y: 2 if y < 2031 else 3 for y in a}

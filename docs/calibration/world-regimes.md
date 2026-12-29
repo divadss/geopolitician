@@ -72,7 +72,7 @@ dotnet build src/WorldSim.Cli -c Release
 dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll regime-audit \
   data/scenarios/00-world.json docs/calibration/regime-benchmark.csv 2026 2000 2001 42 2026 2025 > /tmp/regime-audit.jsonl
 python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl \
-  --institutions --recurrence --turnover --periods --by-country --agreement --through 2025
+  --institutions --recurrence --turnover --periods --decompose --by-country --agreement --through 2025
 ```
 
 Skript ověřuje obě tabulky minulosti a nezávislou referenci. Přepínač `--write` slouží k jejich záměrné aktualizaci po kontrole nového vydání. Pro toto měření měl soubor OWID SHA-256 `a7e5f6e29c406c19efece3e1764dee257bd5942b6a5858bfbed193093d9c922e` a soubor převratů `cb41293d2462904f34f8ade02439a6cc17f3ea5ca56b0152adf644606d45c1e2`. Při změně vydání je třeba přezkoumat odlišné řádky.
@@ -170,6 +170,13 @@ Ve stejné řadě přešlo 29 liberálních demokracií do kategorie volební de
 ### Jak dlouho země v jednotlivých kategoriích setrvají
 
 Přepínač `--periods` rozděluje stejných 4 250 intervalů do pěti pětiletí podle roku koncového pozorování. Každý řádek `period` tak zahrnuje 850 dvojic sousedních prosinců. `firstYears` a `repeatYears` počítají příležitosti k první a další změně od prosince 2000. Historie země pokračuje přes hranice pětiletí. `followingYears` udává počet pozorování bezprostředně po změně, z nichž `oneYearReturns` zachycuje návraty k původní kategorii. Změna v roce 2025 má tedy dopad na počet změn, případný návrat v roce 2026 už do srovnání nevstupuje. Řádky `origin` obsahují celou matici přechodů včetně setrvání a četnost odchodů ze skupiny na 100 let v dané kategorii. Medián se počítá pro každý sloupec zvlášť ze simulací, takže součet mediánů obou směrů se může lišit od mediánu celkových počtů.
+
+Při volbě `--periods --decompose` rozlišují řádky `gap` dvě příčiny rozdílu mezi daty a simulací. Pro každý směr uvádějí počet let strávených ve výchozím režimu, počet změn a jejich četnost na 100 let. Simulované počty jsou aritmetické průměry za běh. Simulovaná četnost se počítá ze součtu přechodů a součtu let přes všechna semena. Kladné `missing` tedy znamená, že v simulaci nastává méně změn.
+
+- `exposure` násobí rozdíl v počtu let ve výchozím režimu průměrem obou četností na jeden rok.
+- `frequency` násobí rozdíl četností průměrem počtu let v daném režimu.
+- `unpaired` obsahuje celý rozdíl tam, kde jeden z panelů daný výchozí režim vůbec neobsahuje. Chybějící četnost se vypíše jako `-`.
+- V řádku `all all` se sčítají příspěvky všech směrů. Před zaokrouhlením se tři složky sečtou přesně na rozdíl počtů změn. Rozklad popisuje rozdíl mezi řadami. Sám neurčuje, která herní mechanika ho způsobila.
 
 Přepínač `--by-country` vypisuje na řádcích `profile` počty prosincových pozorování v každé ze čtyř kategorií, změny kategorie, přechody mezi demokracií a autokracií, návraty po jediném roce a délku nejdelšího souvislého úseku. Do tohoto srovnání vstupují pouze roky 2000 až 2025. Nejdelší úsek končí na hranici pozorovaného období, i když se režim nezměnil. U posloupnosti A, B, A se počítají dvě změny a jeden návrat. U posloupnosti A, B, C se počítají dvě změny bez návratu. Roční rozlišení nezachytí dva převraty mezi stejnými prosincovými pozorováními.
 
