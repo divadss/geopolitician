@@ -338,6 +338,7 @@ internal static partial class RegimeCalendar
                 PartyTerms = 1,
                 Committee = null,
                 Elections = null,
+                Petition = null,
                 Presidency = null,
                 Indirect = null,
                 Legislature = null,

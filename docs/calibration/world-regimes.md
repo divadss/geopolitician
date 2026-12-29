@@ -32,6 +32,12 @@ Zhoršení práv samo o sobě neruší zákon, termíny, úřadujícího prezide
 
 Starší uložené hry bez údajů o vládě je získají při první měsíční kontrole. Dříve zahájené hospodářské nebo regionální reformy pokračují. Změna politických os se promítá také do jejich výchozího a cílového stavu, aby pozdější přechod nepřepsal politický vývoj.
 
+### Jak lze obnovit volební záruky
+
+- Volební zákon mění stav postupně podle toho, jak jej úřady provádějí. Plné provedení odstraní až čtyři body stranického zvýhodnění. Pozměněný zákon může mít menší účinek. Pozastavené instituce reformu neprovádějí.
+- Po sporných volbách nebo výměně vládnoucí strany lze napadnout významné zvýhodnění u soudu. Je nutný potvrzený soutěžní mandát a dostupná soudní kontrola. Za čtyři až dvanáct měsíců podle kapacity správy soud přihlédne k nezávislosti institucí, politickému vlivu, změně vlády a občanskému tlaku. Může zrušit nejvýše dosud neodstraněnou část napadených pravidel. Pozdější omezení vyžaduje novou stížnost. Hlasy ani rozdělení mandátů se zpětně nemění.
+- Po přijetí demokratické ústavy se mohou v prvním funkčním období přiblížit skutečná práva přijatým zárukám. Podmínkou je potvrzená soutěž více kandidátek, sestavení řádné vlády a kontrola území. Uplatnění práv brzdí slabá správa, ovládnutí úřadů a zákazy opozice. Pozdější územní dodatek nezahajuje nové období. Samotné schválení ústavy neuděluje zemi demokratickou klasifikaci.
+
 ## Historické podklady a hranice srovnání
 
 - [V-Dem v16 přes Our World in Data](https://ourworldindata.org/grapher/political-regime), ukazatel 1210053, verze 17. 3. 2026. Kategorie vycházejí z Regimes of the World podle Lührmann, Tannenberga a Lindberga. Pro vlastní simulaci se z řady berou jen roky 1979–1999. Počítají se souvislé roky v poslední kategorii a jednotlivé změny v pozorovaných dvojicích let. Pokud se poslední kategorie liší od počátečního stavu scénáře, její trvání se na novou kategorii nepřenese. Chybějící minulost nepřidává bonus za stabilitu.

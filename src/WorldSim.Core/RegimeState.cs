@@ -13,7 +13,16 @@ public readonly record struct InterventionHistory(DateOnly Latest, DateOnly? Pre
     public InterventionOrigin Origin { get; init; }
 }
 
-public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot);
+// A petition concerns the rules in force when it was filed. Later changes
+// to the commission cannot enlarge the scope of the judgment.
+public sealed record ElectoralPetition(DateOnly Filed, DateOnly Hearing, double Bias, string? Cabinet);
+
+public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot)
+{
+    // A later territorial amendment must not restart or cancel the inaugural term.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? FoundingCharter { get; init; }
+}
 public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false);
 public sealed record IndirectMandate(string? Party, DateOnly Since, DateOnly Next, int Votes, int Round, bool Acting = false)
 {
@@ -93,6 +102,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public string? SuppressedParty { get; init; }
     public bool UnlimitedTerms { get; init; }
     public double ElectoralBias { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ElectoralPetition? Petition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EmergencyDeclaration? Emergency { get; init; }
     public int EmergencyMonths { get; init; }

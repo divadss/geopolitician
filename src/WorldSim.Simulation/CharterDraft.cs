@@ -69,6 +69,23 @@ internal static class CharterDraft
         return .5 + .5 * Math.Clamp(reach / 100, 0, 1) * Math.Clamp(1 - government.RivalControl / 100, 0, 1);
     }
 
+    internal static PoliticalAxes Enforce(CountryState country, RegimeState g, PoliticalAxes practice, PoliticalAxes law)
+    {
+        var agenda = country.Politics?.Direction;
+        if (g.Suspended || g.Military || g.SuppressedParty != null || g.ElectoralBias >= 8 ||
+            agenda is { Pressure: > 0 } or { Intent.Democracy: < .44 }) return practice;
+        var reach = 2 * Implementation(country, g) - 1;
+        var rate = .10 * reach * (1 - g.ElectoralBias / 8) * (1 - (agenda?.Capture ?? 0));
+        double Apply(double actual, double enacted) => actual + Math.Min(1, rate * Math.Max(0, enacted - actual));
+        return practice with
+        {
+            Competition = Apply(practice.Competition, law.Competition),
+            CivilLiberties = Apply(practice.CivilLiberties, law.CivilLiberties),
+            ExecutiveChecks = Apply(practice.ExecutiveChecks, law.ExecutiveChecks),
+            CivilianControl = Apply(practice.CivilianControl, law.CivilianControl)
+        };
+    }
+
     internal static ConstitutionalRules Negotiate(CountryState country, RegimeState government,
         PoliticalAxes axes, bool preserveCrown, bool religious, Func<string, double> draw)
     {

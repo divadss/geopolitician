@@ -270,7 +270,11 @@ internal static partial class RegimeCalendar
                 if (!decision) Streets();
                 if (!decision && delegation) LocalMandate();
                 if (!decision && g.Suspended) Transition();
-                if (!decision && !g.Suspended && !drafting) Institutions();
+                if (!decision && !g.Suspended && !drafting)
+                {
+                    ReviewSafeguards();
+                    Institutions();
+                }
             }
             if (!decision && !drafting)
             {
@@ -461,9 +465,8 @@ internal static partial class RegimeCalendar
                     Record("Opposition party banned");
                 }
             }
-            g = g with
+            g = ElectoralSafeguards.SetBias(g, bias) with
             {
-                ElectoralBias = bias,
                 SuppressedParty = restore > .1 && bias < 5 ? null : g.SuppressedParty,
                 UnlimitedTerms = g.UnlimitedTerms && !(restore > .1 && Axes.ExecutiveChecks > 55),
                 SecurityLoyalty = Clamp(g.SecurityLoyalty + .38 * control - .2 * restore),
@@ -638,6 +641,7 @@ internal static partial class RegimeCalendar
                 SuppressedParty = null,
                 UnlimitedTerms = junta,
                 ElectoralBias = junta ? 24 : 0,
+                Petition = null,
                 RivalControl = vacant ? g.RivalControl : g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
                 Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
                 TransitionTerm = null,
@@ -697,11 +701,11 @@ internal static partial class RegimeCalendar
                     }
                 }
             };
-            if (election && level != Closed) LaunchElections();
+            if (election && level != Closed) LaunchElections(firstMandate);
             Record(reason, "regime_transition", agreement);
         }
 
-        private void LaunchElections()
+        private void LaunchElections(bool firstMandate = false)
         {
             var rules = g.Charter;
             if (rules == null || rules.Executive is ExecutiveModel.Party or ExecutiveModel.Council or
@@ -715,7 +719,8 @@ internal static partial class RegimeCalendar
                 System = rules.System,
                 Form = rules.Form,
                 Charter = rules,
-                Elections = settlement,
+                Elections = firstMandate ? settlement with { FoundingCharter = date } : settlement,
+                Petition = null,
                 TransitionTerm = null,
                 Committee = null,
                 College = null,
@@ -1232,9 +1237,8 @@ internal static partial class RegimeCalendar
             if (opening)
             {
                 Shift(1.16, 1, 1.1, .6);
-                g = g with
+                g = ElectoralSafeguards.SetBias(g, g.ElectoralBias - 1.5) with
                 {
-                    ElectoralBias = Math.Max(0, g.ElectoralBias - 1.5),
                     UnlimitedTerms = month < 10 && g.UnlimitedTerms,
                     SuppressedParty = null
                 };
@@ -1253,7 +1257,7 @@ internal static partial class RegimeCalendar
                 Shift(-1.04 * scale, -1.1 * scale, -1.35 * scale, -.36 * scale);
                 if (month == 3) Record("Judicial independence weakened");
                 if (month == 6) Record("Media restrictions");
-                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + parameters.ElectionBias * scale) };
+                if (month >= 6) g = ElectoralSafeguards.SetBias(g, g.ElectoralBias + parameters.ElectionBias * scale);
                 if (month == 10 && g.System == Presidential && Axes.ExecutiveChecks < 55 && !g.UnlimitedTerms)
                 {
                     g = g with { UnlimitedTerms = true };

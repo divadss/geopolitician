@@ -83,6 +83,7 @@ public sealed partial class WorldEngine
             UnlimitedTerms = charter.Terms == 0,
             PartyTerms = parliament ? 0 : 1,
             NewConstitution = true,
+            Petition = null,
             LastConvention = on,
             Cooldown = 6,
             History = [.. interim.History, new(on, "Constitution adopted", level, rules.Form, authority)]

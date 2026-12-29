@@ -305,7 +305,7 @@ internal sealed partial class PoliticalMonth
             else if (bill.Status == "Adopted")
             {
                 var reform = bill.Title is "Electoral safeguards" or "Executive powers";
-                if (reform && institutions.Transition != null) continue;
+                if (reform && (institutions.Transition != null || order?.Suspended == true)) continue;
                 var minister = cabinet[bill.Title switch { "Social insurance" or "Healthcare" or "Housing" => 1, "Public investment" or "Education" => 3, "Tax reform" or "Payroll relief" => 0, "Cooperation" or "Trade" => 4, _ => 2 }];
                 var pace = order?.Influence is { } balance ? .72 + .46 * balance.Capacity : 1;
                 if (order?.Legislature?.Appropriations == "Shutdown") pace *= .5;
@@ -324,7 +324,12 @@ internal sealed partial class PoliticalMonth
                     case "Public investment": services += .008 * step; payroll += .007 * step; break;
                     case "Payroll relief": payroll -= .012 * step; services -= .005 * step; break;
                     case "Executive powers" or "Electoral safeguards":
-                        var delta = step * (bill.Title == "Executive powers" ? -2.8 : 2.4);
+                        var delta = step * bill.Direction * (bill.Title == "Executive powers" ? -2.8 : 2.4);
+                        if (bill.Title == "Electoral safeguards" && institutions.Government is { } current)
+                        {
+                            var updated = ElectoralSafeguards.Implement(current, bill, step);
+                            if (updated != current) institutions = institutions with { Government = updated };
+                        }
                         competition = Score(competition + delta);
                         liberties = Score(liberties + delta * .75);
                         checks = Score(checks + delta * .8);
@@ -334,7 +339,7 @@ internal sealed partial class PoliticalMonth
                 bills[i] = bill with { Implementation = done, Status = done >= 1 ? "In force" : "Adopted" };
             }
         }
-        if (competition != axes.Competition)
+        if (competition != axes.Competition || liberties != axes.CivilLiberties || checks != axes.ExecutiveChecks)
         {
             var changed = axes with { Competition = competition, CivilLiberties = liberties, ExecutiveChecks = checks };
             if (prior?.Bills.Any(b => b.Status == "Adopted" && b.Implementation == 0 &&
