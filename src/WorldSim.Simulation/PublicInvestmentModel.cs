@@ -96,6 +96,24 @@ internal sealed class PublicInvestmentModel
             }
         }
 
+        // Index only enacted priorities. A new cabinet inherits the budget
+        // and can withdraw the promise, but cannot undo payments already made.
+        Dictionary<string, (string Region, double Target)>? renewals = null;
+        if (_regionalTransport && world.PlayerStates is { } players)
+            foreach (var state in players.States)
+            {
+                if (state.Office?.NextCommitment == null) continue;
+                foreach (var goal in state.Office.Goals)
+                {
+                    if (goal is not { Metric: "rail", Status: "open", Allocation.Region: { } area } ||
+                        goal.Deadline < world.Date || world.Security?.ContestedControl?.Any(r => r.RegionId == area) == true ||
+                        world.Security?.Occupations?.Any(r => r.RegionId == area) == true ||
+                        world.Security?.Administration?.Any(r => r.RegionId == area && r.EffectiveOn <= world.Date &&
+                            (r.Administrator != state.Id || r.Sovereign != state.Id)) == true) continue;
+                    (renewals ??= new(StringComparer.Ordinal))[state.Id] = (area, goal.Target * 100);
+                }
+            }
+
         var assetsByCountry = _assets.ToLookup(asset => owners[asset.RegionIndex]);
         for (var country = 0; country < _byCountry.Length; country++)
         {
@@ -155,7 +173,7 @@ internal sealed class PublicInvestmentModel
             var works = !_regionalTransport ? null : TransportConstruction.Plan(world, domesticRegions, _regionCurrencies, month,
                 remainingUsd * .25 * transportPriority, canStart, _seed,
                 budget.CompactGrants > 0 ? government.PublicAccounts?.Compact?.Road : null,
-                IslandEconomy.For(government.Id) != null);
+                IslandEconomy.For(government.Id) != null, renewals?.GetValueOrDefault(government.Id));
             if (works != null)
             {
                 transport.Add(works.Region, works);

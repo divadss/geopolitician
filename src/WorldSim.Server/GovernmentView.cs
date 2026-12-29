@@ -74,6 +74,7 @@ internal static class GovernmentView
             State = Public(world, player),
             Today = today,
             Frontier = frontier,
+            Balance = player.InOffice ? ProgrammeBalance.Read(map, world, c, frontier) : null,
             Sheets = frontier.Districts.Select(d => d.Region).Concat(frontier.Borders.SelectMany(b => b.Across))
                 .Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => ScenarioIndex.For(map).Owners.GetValueOrDefault(id)),
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&

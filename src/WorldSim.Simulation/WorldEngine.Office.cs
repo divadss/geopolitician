@@ -53,25 +53,40 @@ public sealed partial class WorldEngine
 
     public OfficeCheckpoint Standing(WorldState world, string id) => For(world).MeasureOffice(world, id);
 
-    private OfficeCheckpoint MeasureOffice(WorldState world, string id)
+    private int[] OfficeRegions(WorldState world, int index)
+    {
+        var regions = _countryRegions[index].RegionIndexes;
+        if (world.Security?.Administration is not { IsEmpty: false } changes) return regions;
+        var id = world.Countries[index].Id;
+        List<int>? current = null;
+        foreach (var area in changes)
+        {
+            if (area.EffectiveOn > world.Date || area.AccountingAuthority == area.RecognizedTerritory) continue;
+            if (area.RecognizedTerritory == id) (current ??= [.. regions]).Remove(_regionIndex[area.RegionId]);
+            else if (area.AccountingAuthority == id) (current ??= [.. regions]).Add(_regionIndex[area.RegionId]);
+        }
+        return current?.ToArray() ?? regions;
+    }
+
+    private OfficeCheckpoint MeasureOffice(WorldState world, string id, int[]? accounts = null)
     {
         var index = _countryIndex[id];
         var country = world.Countries[index];
-        var regions = _scenario.Countries[index].Regions;
+        var regions = accounts ?? OfficeRegions(world, index);
         var delivered = 0d;
         var required = 0d;
         var power = 0d;
         var weight = 0d;
         foreach (var r in regions)
         {
-            var current = world.Regions[_regionIndex[r.Id]];
+            var current = world.Regions[r];
             if (current.Accounts?.Food is { } food)
             {
                 delivered += food.Consumed;
                 required += food.Demand;
             }
-            weight += r.Population;
-            power += r.Population * current.EnergyCoverage;
+            weight += _regions[r].Population;
+            power += _regions[r].Population * current.EnergyCoverage;
         }
         var military = world.Security!;
         var soldiers = military.Defense.FirstOrDefault(d => d.CountryId == id)?.ActivePersonnel ?? 0;
@@ -102,7 +117,9 @@ public sealed partial class WorldEngine
     private GovernmentOffice ReviewProgramme(WorldState world, PlayerState player, GovernmentOffice office)
     {
         var country = world.Countries[_countryIndex[player.Id]];
-        var facts = MeasureOffice(world, player.Id);
+        var districts = OfficeRegions(world, _countryIndex[player.Id]);
+        var facts = MeasureOffice(world, player.Id, districts);
+        ProgrammeBalance? observed = null;
         var leader = office.Leader;
         var due = world.Date >= office.NextReview;
         var month = world.Date.Day == 2 && office.LastReview != world.Date;
@@ -111,7 +128,7 @@ public sealed partial class WorldEngine
         var routes = 0;
         if (month)
         {
-            var ids = _scenario.Countries[_countryIndex[player.Id]].Regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+            var ids = districts.Select(i => world.Regions[i].Id).ToHashSet(StringComparer.Ordinal);
             foreach (var f in world.FoodMarket?.Flows ?? [])
             {
                 if (!ids.Contains(f.ToRegionId) || ids.Contains(f.FromRegionId) || f.Delivered <= 0) continue;
@@ -123,20 +140,32 @@ public sealed partial class WorldEngine
         var goals = office.Goals.ToBuilder();
         var success = 0;
         var failed = 0;
+        DateOnly? nextCommitment = null;
         foreach (var (index, g) in office.Goals.Index())
         {
             if (g.Status != "open") continue;
-            var value = g.Metric switch { "food" => facts.Food, "power" => facts.Power, _ => facts.Approval };
-            var interrupted = g.Interruptions + (month && g.Metric != "approval" && value < .9 ? 1 : 0);
-            var outcome = "open";
-            if (due)
+            double? reading = g.Metric switch
             {
-                if (value + 1e-8 >= g.Target && interrupted <= 1) { outcome = "kept"; success++; }
+                "food" => facts.Food,
+                "power" => facts.Power,
+                "approval" => facts.Approval,
+                _ => (observed ??= ProgrammeBalance.Read(_scenario, world, country,
+                    StateFrontier.Read(_scenario, world, player.Id))).Value(g.Metric, g.Allocation?.Region)
+            };
+            var value = reading ?? g.Current;
+            var interrupted = g.Interruptions + (month && g.Metric is "food" or "power" && value < .9 ? 1 : 0);
+            var outcome = "open";
+            if (g.Deadline <= world.Date)
+            {
+                var reached = g.Metric == "debtRatio" ? value <= g.Target + 1e-8 : value + 1e-8 >= g.Target;
+                if (reading.HasValue && reached && interrupted <= 1) { outcome = "kept"; success++; }
                 else { outcome = "missed"; failed++; }
             }
+            else if (g.Allocation != null && !(nextCommitment <= g.Deadline)) nextCommitment = g.Deadline;
             goals[index] = g with
             {
                 Current = value,
+                Unavailable = !reading.HasValue,
                 Status = outcome,
                 Interruptions = interrupted,
                 Delivered = g.Delivered + (g.Metric == "food" ? supplied : 0),
@@ -149,6 +178,10 @@ public sealed partial class WorldEngine
             var period = world.Date.DayNumber - player.Effective.DayNumber;
             var next = period < 365 ? 365 - period : DateTime.IsLeapYear(world.Date.Year) ? 366 : 365;
             goals.AddRange(Programme(facts, leader, next));
+            office = office with { NextReview = LimitDate(world.Date, next) };
+        }
+        if (due || success + failed > 0)
+        {
             var terms = office.Terms;
             if (leader.Status == "office" && terms.Length > 0)
             {
@@ -157,7 +190,7 @@ public sealed partial class WorldEngine
                 {
                     Kept = current.Kept + success,
                     Broken = current.Broken + failed,
-                    Crises = current.Crises + (facts.Fronts > 0 || facts.Food < .8 || country.Budget?.PaymentArrears > 0 ? 1 : 0)
+                    Crises = current.Crises + (due && (facts.Fronts > 0 || facts.Food < .8 || country.Budget?.PaymentArrears > 0) ? 1 : 0)
                 });
                 leader = leader with
                 {
@@ -165,9 +198,16 @@ public sealed partial class WorldEngine
                     Standing = Math.Clamp(leader.Standing + 2 * success - 3 * failed, 0, 100)
                 };
             }
-            office = Minuted(office with { Terms = terms, NextReview = LimitDate(world.Date, next) },
+            office = Minuted(office with { Terms = terms },
                 new(world.Date, "programme", "review", "delivery", "cabinet", "finance", Votes: success, Required: success + failed));
         }
-        return office with { Leader = leader, Goals = [.. goals.TakeLast(21)] };
+        // A multi-year contract cannot age out of the rolling history before
+        // its vote, including a withdrawal still under a no-refiling period.
+        while (goals.Count > 21)
+        {
+            var oldest = goals.First(g => g.Status != "open" && g.Deadline <= world.Date);
+            goals.Remove(oldest);
+        }
+        return office with { Leader = leader, Goals = goals.ToImmutable(), NextCommitment = nextCommitment };
     }
 }

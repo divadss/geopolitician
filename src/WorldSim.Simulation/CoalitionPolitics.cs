@@ -142,7 +142,7 @@ internal static class CoalitionPolitics
         if (member.Pledge != null)
         {
             var goal = office.Goals.FirstOrDefault(g => g.Metric == member.Pledge && g.Started == partner.PromisedOn);
-            if (goal?.Status is "withdrawn" or "missed" || goal != null && (goal.Metric == "debt"
+            if (goal?.Status is "withdrawn" or "missed" || goal != null && (goal.Metric == "debtRatio"
                 ? goal.Target > partner.Target : goal.Target < partner.Target)) return "brokenPromise";
         }
         return null;

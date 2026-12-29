@@ -13,8 +13,15 @@ public sealed partial class WorldEngine
         {
             "adopt" => current.Mandate != motion.Mandate && motion.Value == 0,
             "withdraw" => motion.Value == 0,
-            "amend" => (current.Metric == "approval" ? motion.Value is >= 35 and <= 95 :
-                motion.Value is >= 85 and <= 100) &&
+            "amend" => (current.Metric switch
+            {
+                "approval" => motion.Value is >= 35 and <= 95,
+                "debtRatio" => motion.Value is >= 0 and <= 500 && motion.Value < current.Opening * 100,
+                "jobs" => motion.Value is > 0 and <= 100 && motion.Value > current.Opening * 100,
+                "rail" => motion.Value is > 0 and <= 100 && motion.Value > current.Opening * 100 &&
+                    motion.Value <= current.Opening * 100 + 9 + 1e-8,
+                _ => motion.Value is >= 85 and <= 100
+            }) &&
                 Math.Abs(GoalPercent(current, current.Target) - motion.Value) >= .01,
             _ => false
         };
@@ -30,7 +37,7 @@ public sealed partial class WorldEngine
         var goal = office.Goals.First(g => g.Status == "open" && g.Metric == motion.Target);
         var before = GoalPercent(goal, goal.Target);
         var withdraw = motion.Option == "withdraw";
-        var weaker = motion.Option == "amend" && motion.Value < before;
+        var weaker = motion.Option == "amend" && (goal.Metric == "debtRatio" ? motion.Value > before : motion.Value < before);
         var target = motion.Option == "amend" ? (goal.Metric == "approval" ? motion.Value : motion.Value / 100d) : goal.Target;
         var revised = goal with
         {
@@ -74,12 +81,7 @@ public sealed partial class WorldEngine
             "adopted" => "Vláda převzala závazek",
             _ => "Vláda zvýšila cíl"
         };
-        var metric = goal.Metric switch
-        {
-            "food" => "Pokrytí potřeby jídla",
-            "power" => "Pokrytí energetické potřeby",
-            _ => "Podpora vlády"
-        };
+        var metric = GoalLabel(goal.Metric);
         var explanation = FormattableString.Invariant($"{metric} · {before:0.##} %");
         if (motion.Option == "amend") explanation += FormattableString.Invariant($" → {motion.Value} %");
         var notice = new WorldEvent($"{player.Id}/promise/{motion.Id:N}", "government_pledge", world.Date,

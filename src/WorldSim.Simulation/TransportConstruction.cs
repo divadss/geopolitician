@@ -5,7 +5,8 @@ namespace WorldSim.Simulation;
 internal sealed record TransportConstruction(int Region, TransportProject Project, double Limit, int Currency)
 {
     internal static TransportConstruction? Plan(WorldState world, int[] domestic, int[] currencies, DateOnly month,
-        double limitUsd, bool canStart, int seed, GrantRoad? compactRoad = null, bool island = false)
+        double limitUsd, bool canStart, int seed, GrantRoad? compactRoad = null, bool island = false,
+        (string Region, double Target)? railPriority = null)
     {
         if (limitUsd <= 0) return null;
         var best = 0d;
@@ -50,7 +51,11 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
             {
                 var cost = Math.Max(.05, annualUsd * share);
                 // Weigh unmet demand against cost, allowing for economies of scale.
-                var benefit = use * Math.Pow(1 - score / 100, 2) / Math.Sqrt(cost);
+                // A mandate can reorder new works, never replace an active
+                // project, ignore a grant, bypass credit or shorten construction.
+                var renewal = kind == "railQuality" && railPriority is { } goal && goal.Region == r.Id &&
+                    n.RailAccess > 0 && n.RailQuality < goal.Target;
+                var benefit = renewal ? double.PositiveInfinity : use * Math.Pow(1 - score / 100, 2) / Math.Sqrt(cost);
                 if (benefit <= best || score >= 95) return;
                 best = benefit;
                 target = i;

@@ -149,7 +149,8 @@ public sealed partial class WorldEngine
             }
         }
         if (leader != office.Leader) office = office with { Leader = leader };
-        if (monthly || office.NextReview <= date) office = ReviewProgramme(world, player, office);
+        if (monthly || office.NextReview <= date || office.NextCommitment <= date)
+            office = ReviewProgramme(world, player, office);
         if (monthly)
         {
             office = office with

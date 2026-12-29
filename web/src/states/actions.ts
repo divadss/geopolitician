@@ -11,7 +11,7 @@ const topics: Record<string, string> = {
   treaty: 'Diplomatic agreement', admission: 'Apply to the UN', peace: 'Peace talks', war: 'Declare war',
   delegation: 'Cabinet instructions', campaign: 'Run for office', resign: 'Resign', inherit: 'Assume the crown',
   career: 'Start a new career', restore: 'Seek restoration', term: 'Change of leadership', leave: 'Acting government',
-  pledge: 'Review a commitment', programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
+  plan: 'New commitment', pledge: 'Review a commitment', programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
 }
 const labels: Record<string, string> = {
   executive: 'Executive', chamber: 'Parliament', upper: 'Upper chamber', military: 'Armed forces', committee: 'Party committee',
@@ -61,13 +61,14 @@ const labels: Record<string, string> = {
   unfunded: 'Insufficient funds', unlawful: 'No legal authority', alternative: 'Different policy', referendum: 'Referendum',
   candidate: 'No eligible party', nomination: 'Party nomination denied', join: 'Join a party',
   Minority: 'Minority of the sovereign', Incapacity: 'Incapacity', Disputed: 'Disputed succession', Interregnum: 'Interregnum',
+  debtRatio: 'Public debt to GDP', jobs: 'Employment rate', rail: 'Railway condition', saving: 'Spending cut',
   partyRefusal: 'A party refused the agreement', departure: 'Support withdrawn', portfolio: 'Ministry reassigned',
   brokenPromise: 'Broken commitment', minority: 'Minority government', confidenceReview: 'Confidence review',
   constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
 }
 export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)
 export const term = (key?: string | null) => key ? t(labels[key] ?? key) : '—'
-export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career'].includes(action)
+export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career', 'plan'].includes(action)
 export function subject(cabinet: Cabinet, target?: string | null) {
   if (!target) return ''
   const party = cabinet.people.parties?.find(p => p.id === target)

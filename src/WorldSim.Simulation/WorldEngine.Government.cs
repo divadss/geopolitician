@@ -17,7 +17,7 @@ public sealed partial class WorldEngine
         var basis = country.PublicAccounts?.Law;
         var funds = country.Budget;
         WorldState Denied(string obstacle) => Minute(world, player, motion, "failed", obstacle, division);
-        if (motion.Action is "tax" or "budget" or "emergency" or "intelligence" && (basis == null || funds == null))
+        if (motion.Action is "tax" or "budget" or "plan" or "emergency" or "intelligence" && (basis == null || funds == null))
             return Denied("treasury");
         var target = motion.Target;
         var choice = motion.Option;
@@ -27,6 +27,8 @@ public sealed partial class WorldEngine
             case "delegation":
                 cabinet = cabinet with { Policy = motion.Delegation! };
                 break;
+            case "plan":
+                return SignProgramme(world, player, country, motion, division);
             case "pledge":
                 return ReviseProgramme(world, player, motion, division);
             case "prioritize":
@@ -47,17 +49,7 @@ public sealed partial class WorldEngine
                 var movement = lines[(int)from].Total * motion.Value / 100;
                 if (movement <= 0 || basis.Status == "Shutdown") return Denied("appropriation");
                 BudgetProcess.Transfer(lines, from, to, movement);
-                var bill = new Appropriation(basis.Current.Revenue, [.. lines]);
-                var reference = Math.Max(1e-8, basis.ReferenceOutput);
-                var revised = basis with
-                {
-                    Revised = bill,
-                    ServiceShare = BudgetProcess.Civil(bill) / reference,
-                    BenefitShare = bill.Amount(BudgetChapter.Benefits) / reference,
-                    CapitalShare = bill.Amount(BudgetChapter.Construction) / reference,
-                    RevisedOn = date,
-                    Priority = target!
-                };
+                var revised = ReviseBudget(basis, lines, date, target!);
                 country = country with { PublicAccounts = country.PublicAccounts! with { Law = revised } };
                 reason = "transfer";
                 break;

@@ -91,7 +91,9 @@ export type Proposal = {
   years: number; share: number; amountUsd: number; region?: string; dispute?: string
   sender: { country: string; authority: string }; recipient: { country: string; authority: string }
 }
-export type Motion = { region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export type ProgrammeTerm = { months: number; share: number }
+export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
+export type Motion = { plan?: ProgrammeTerm; region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   target: string | null; cost: number; votes: number | null; required: number | null }
@@ -108,7 +110,8 @@ export type Office = {
   agenda: Motion[]; minutes: Note[]
   terms: { generation: number; form: string; party: string | null; entry: string; opening: Checkpoint
     departure: string | null; closing: Checkpoint | null; kept: number; broken: number; crises: number }[]
-  goals: { metric: string; office: string; funding: string; opening: number; target: number; current: number; started: string
+  goals: { allocation?: { source: string; amount: number; region?: string; lastPaidUsd?: number }; unavailable?: boolean
+    metric: string; office: string; funding: string; opening: number; target: number; current: number; started: string
     deadline: string; status: string; mandate: number; decision: string | null; originalTarget: number | null; decidedOn: string | null
     interruptions: number; delivered: number; paid: number; routes: number }[]
   auditDue: string | null; procurementCases: number; intelligenceStaff: number; intelligenceSpending: number
@@ -125,6 +128,7 @@ export type Frontier = {
   borders: { country: string; legal: boolean; civil: boolean; passage: boolean; across: string[] }[]
 }
 export type Cabinet = {
+  balance?: { debtRatio: number | null; employment: number | null; rail: { region: string; quality: number; inProgress: boolean; paidUsd: number; costUsd?: number }[] }
   frontier?: Frontier; proposals?: Proposal[]; counterparts?: string[]
   state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
@@ -155,7 +159,7 @@ export type Cabinet = {
 }
 export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   available: boolean; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { action: string; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { action: string; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
 export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }

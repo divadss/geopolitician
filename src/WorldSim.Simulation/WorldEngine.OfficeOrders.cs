@@ -9,9 +9,10 @@ public sealed partial class WorldEngine
     {
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            order.Plan != null && order.Action != "plan" ||
             order.Coalition != null && order.Action != "coalition" ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
-            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace") ||
+            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan") ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
@@ -65,9 +66,11 @@ public sealed partial class WorldEngine
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
-            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region, Talks: order.Talks, Coalition: order.Coalition);
+            order.Action == "plan" ? AvailableAppropriation(country, order.Option, order.Plan) :
+                MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy,
+            Region: order.Region, Talks: order.Talks, Coalition: order.Coalition, Plan: order.Plan);
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
-            "war" or "reform" or "resign" or "inherit" or "career" ||
+            "war" or "reform" or "resign" or "inherit" or "career" or "plan" ||
             motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" ||
             motion.Action == "pledge" && motion.Option != "adopt" ||
             request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement" or "citizenship"))
@@ -97,8 +100,8 @@ public sealed partial class WorldEngine
         var target = motion.Target;
         var choice = motion.Option;
         var value = motion.Value;
-        if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge") && value != 0) return false;
-        if (motion.Region != null && motion.Action is not ("war" or "peace") &&
+        if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge" or "plan") && value != 0) return false;
+        if (motion.Region != null && motion.Action is not ("war" or "peace" or "plan") &&
             (motion.Action != "treaty" || choice != "guarantee")) return false;
         bool blank = target == null && choice == null;
         bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
@@ -107,6 +110,7 @@ public sealed partial class WorldEngine
         {
             "tax" => blank && value is >= 0 and <= 65,
             "pledge" => ValidPledge(player.Office!, motion),
+            "plan" => AdmissibleGoal(world, player, country, motion),
             "budget" => PlayerAuthority.Chapters.Contains(target) && PlayerAuthority.Chapters.Contains(choice) &&
                 target != choice && value is >= 1 and <= 20,
             "prioritize" => choice == null && PlayerAuthority.Chapters.Contains(target),

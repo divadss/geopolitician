@@ -46,6 +46,12 @@ const notes = computed(() => office.value.minutes.slice().reverse())
 const intel = computed(() => props.cabinet.intelligence)
 const policy = computed(() => office.value.policy)
 const held = computed(() => (budget.value.output ?? 0) * policy.value.reserve / 100)
+const goals = computed(() => [...props.cabinet.office.goals].sort((a,b) => {
+  if (a.status === 'open' && b.status === 'open') return a.deadline.localeCompare(b.deadline)
+  if (a.status === 'open') return -1
+  if (b.status === 'open') return 1
+  return b.deadline.localeCompare(a.deadline)
+}))
 const numbers: [Exclude<keyof Checkpoint, 'on'>, string][] = [
   ['cash', 'Treasury cash'], ['debt', 'Public debt'], ['residents', 'Residents'],
   ['personnel', 'Troops in service'], ['losses', 'Military casualties'], ['fronts', 'Active fronts'],
@@ -53,7 +59,7 @@ const numbers: [Exclude<keyof Checkpoint, 'on'>, string][] = [
 ]
 function measure(key: string, value: number, delta = false) {
   const format = delta ? change : decimal
-  return key === 'food' || key === 'power' ? format(100 * value) + (delta ? ' pp' : ' %') :
+  return ['food', 'power', 'rail', 'debtRatio', 'jobs'].includes(key) ? format(100 * value) + (delta ? ' pp' : ' %') :
     key === 'approval' ? format(value) + (delta ? ' pp' : ' %') : format(value)
 }
 function navigate(id: string) {
@@ -135,6 +141,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             </div>
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
+            <small v-if="m.plan && m.option">
+              {{ chapter(m.option) }} · {{ m.value }} % · {{ m.plan.months }} {{ 'months' }}
+              <template v-if="m.region"> · {{ place(m.region) }}</template>
+            </small>
             <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
               <template v-if="m.talks?.years"> · {{ m.talks.years }} {{ 'years' }}</template>
@@ -257,21 +267,31 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <template v-else-if="tab === 'programme'">
           <div class="state-row">
             <h3>Government programme</h3>
+            <button v-if="cabinet.powers.some(p => p.id === 'plan')" type="button" class="state-text" @click="decide('plan')">New commitment</button>
             <button v-if="cabinet.powers.some(p => p.id === 'pledge')" type="button" class="state-text" @click="decide('pledge')">Review a commitment</button>
           </div>
-          <p>First review after 90 days, then annually. Results use delivered supplies and actual service coverage.</p>
+          <p>Core services are reviewed after 90 days and then annually. Additional commitments have their own deadlines.</p>
           <div v-if="cabinet.state.gateway" class="state-row">
             <span>{{ 'Freight gateway' }} · {{ cabinet.state.gateway.port || '—' }}</span>
             <b>{{ 'Route availability' }} · {{ ratio(cabinet.state.gateway.transitAvailability) }}</b>
           </div>
           <table>
             <thead><tr><th>Commitment</th><th>Target</th><th>Actual</th><th>Review</th></tr></thead>
-            <tbody><tr v-for="g in office.goals.slice().reverse()" :key="g.metric + g.started">
-              <th scope="row">{{ term(g.metric) }}<small>{{ term(g.office) }} · {{ chapter(g.funding) }}</small></th>
-              <td>{{ measure(g.metric, g.target) }}
+            <tbody><tr v-for="g in goals" :key="g.metric + g.started">
+              <th scope="row">{{ term(g.metric) }}
+                <button v-if="g.allocation?.region" type="button" class="state-text" @click="emit('locate', g.allocation.region)">{{ place(g.allocation.region) }}</button>
+                <small v-if="g.allocation">
+                  {{ chapter(g.allocation.source) }} → {{ g.metric === 'debtRatio' ? 'Spending cut' : chapter(g.funding) }}
+                  · {{ decimal(g.allocation.amount) }} {{ 'million' }} {{ currency }}
+                </small>
+                <small v-else>{{ term(g.office) }} · {{ chapter(g.funding) }}</small>
+              </th>
+              <td>{{ g.metric === 'debtRatio' ? '≤ ' : '≥ ' }}{{ measure(g.metric, g.target) }}
                 <small v-if="g.originalTarget != null && g.originalTarget !== g.target">{{ 'Original target' }} · {{ measure(g.metric, g.originalTarget) }}</small>
                 <small v-if="g.decision">{{ pledgeRecord(g.decision) }} · {{ dated(g.decidedOn) }}</small>
-              </td><td>{{ measure(g.metric, g.current) }}
+              </td><td>{{ g.unavailable ? '—' : measure(g.metric, g.current) }}
+                <small v-if="g.allocation">{{ 'Baseline' }} · {{ measure(g.metric, g.opening) }}</small>
+                <small v-if="g.unavailable" class="state-negative">No current observation</small>
                 <small v-if="g.metric === 'food'">{{ decimal(g.delivered) }} {{ 'units' }} · {{ decimal(g.paid) }} {{ 'million USD' }}</small>
                 <small v-if="g.metric === 'food'">{{ 'Routes used last month' }} · {{ g.routes }}</small>
                 <small v-if="g.metric !== 'approval' && g.interruptions" class="state-negative">{{ 'Months below 90% coverage' }} · {{ g.interruptions }}</small>

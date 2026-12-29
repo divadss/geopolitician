@@ -17,7 +17,7 @@ public static partial class PlayerAuthority
     internal static int EnactmentDelay(string action) => action switch
     {
         "reform" => 7,
-        "tax" or "budget" => 1,
+        "tax" or "budget" or "plan" => 1,
         _ => 0
     };
 
@@ -144,6 +144,7 @@ public static partial class PlayerAuthority
         Add("prioritize", Power.Decide, "cabinet");
         Add("tax", powers.Taxes, "finance", noBudget);
         Add("budget", powers.Budget, "finance", noBudget);
+        Add("plan", powers.Budget, "finance", noBudget);
         Add("emergency", powers.Budget, "interior", noBudget);
         Add("minister", powers.Cabinet, "cabinet", country.Politics?.Ministers.IsEmpty != false ? "Kabinet se sestavuje." : null);
         Add("audit", Power.Decide, "court", office.AuditDue != null ? "Kontrola už probíhá." : null);

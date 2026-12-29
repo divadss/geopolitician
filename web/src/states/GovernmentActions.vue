@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
 import { danger, term, topic } from './actions'
-import { chapters, type Cabinet, type CoalitionSeat, type Decision } from './model'
+import { chapters, type Cabinet, type CoalitionSeat, type Decision, type ProgrammeProposal } from './model'
 import { explain } from './messages'
+import ProgrammeEditor from './ProgrammeEditor.vue'
 import CoalitionEditor from './CoalitionEditor.vue'
 import RegionInset from './RegionInset.vue'
 import PolicyEditor from './PolicyEditor.vue'
@@ -72,6 +73,12 @@ const commitments = computed(() => c.value.office.goals.filter(g => g.status ===
   (!g.decision || g.mandate !== c.value.office.leader.mandate)))
 const goal = computed(() => commitments.value.find(g => g.metric === target.value))
 const prior = computed(() => goal.value ? goal.value.target * (target.value === 'approval' ? 1 : 100) : 0)
+const plan = ref<ProgrammeProposal | null>(null)
+const pledgeMin = computed(() => target.value === 'approval' ? 35 : target.value === 'debtRatio' ? 0 :
+  goal.value?.allocation ? Math.floor(goal.value.opening * 100) + 1 : 85)
+const pledgeMax = computed(() => target.value === 'approval' ? 95 :
+  target.value === 'debtRatio' ? Math.min(500, Math.ceil((goal.value?.opening ?? 0) * 100) - 1) :
+  target.value === 'rail' ? Math.min(100, Math.floor((goal.value?.opening ?? 0) * 100 + 9 + 1e-8)) : 100)
 const inheritGoal = computed(() => !!goal.value && goal.value.mandate !== c.value.office.leader.mandate)
 const openParties = computed(() => c.value.people.parties?.filter(p => p.eligible) ?? [])
 const coalition = ref<CoalitionSeat[]>([])
@@ -102,7 +109,7 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
   (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
-  (action.value === 'coalition' ? !majority.value : !noInput.value && !target.value && !option.value) ||
+  (action.value === 'plan' ? !plan.value : action.value === 'coalition' ? !majority.value : !noInput.value && !target.value && !option.value) ||
   (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
   (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
 const mustConfirm = computed(() => danger(action.value) || territorial.value ||
@@ -129,7 +136,7 @@ const descriptions: Record<string, string> = {
   restore: 'Seek a host and recognition for a negotiated return. An occupation may require withdrawal first.',
   career: 'Continue in the same country as a new individual in opposition. The founding right remains used.',
   inherit: 'Take office only after a lawful succession. The state and its obligations continue.',
-  pledge: 'The deadline and all deliveries stay on record. A lower or withdrawn target counts as a broken promise. You can revise each commitment once per term and review period.',
+  pledge: 'The deadline and all deliveries stay on record. Weakening or withdrawing a target counts as a broken promise. You can revise each commitment once per term and review period.',
   campaign: 'Contest the next election. Forming a government still depends on the result.',
   succession: 'Record a preferred successor subject to the succession law.',
 }
@@ -184,9 +191,11 @@ watch(selectable, items => {
 }, { immediate: true })
 watch([option, target], () => { years.value = 0; share.value = 100 })
 watch([target, option, value, region, years, share], () => { confirm.value = false })
+watch(plan, (now, before) => {
+  if (JSON.stringify(now) !== JSON.stringify(before)) confirm.value = false
+})
 function pledgeValue() {
-  const max = target.value === 'approval' ? 95 : 100
-  value.value = option.value === 'amend' ? Math.min(max, Math.round(prior.value)) : 0
+  value.value = option.value === 'amend' ? Math.min(pledgeMax.value, Math.round(prior.value)) : 0
 }
 function changeSubject() {
   if (action.value === 'pledge') {
@@ -199,6 +208,10 @@ function changeSubject() {
 }
 function submit() {
   if (disable.value) return
+  if (action.value === 'plan' && plan.value) {
+    emit('submit', { action: 'plan', ...plan.value, lobby: !!approval.value && lobby.value, confirm: confirm.value })
+    return
+  }
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
     coalition: action.value === 'coalition' ? { members: coalition.value.map(s => ({ ...s })) } : undefined,
@@ -243,6 +256,7 @@ function submit() {
       </div>
       <fieldset v-else :disabled="busy">
         <PolicyEditor v-if="action === 'delegation'" v-model="policy" />
+        <ProgrammeEditor v-else-if="action === 'plan'" v-model="plan" :cabinet="cabinet" />
         <template v-else-if="action === 'pledge'">
           <label>Commitment
             <select v-model="target" required @change="changeSubject">
@@ -259,9 +273,9 @@ function submit() {
               </select>
             </label>
             <label v-if="option === 'amend'">New target (%)
-              <input v-model.number="value" type="number" :min="target === 'approval' ? 35 : 85" :max="target === 'approval' ? 95 : 100" step="1" required>
+              <input v-model.number="value" type="number" :min="pledgeMin" :max="pledgeMax" step="1" required>
             </label>
-            <small v-if="option === 'withdraw' || option === 'amend' && value < prior" class="state-negative">
+            <small v-if="option === 'withdraw' || option === 'amend' && (target === 'debtRatio' ? value > prior : value < prior)" class="state-negative">
               {{ 'Political cost' }} · {{ option === 'withdraw' ? 8 : 4 }} {{ 'political capital' }}
             </small>
           </template>

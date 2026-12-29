@@ -94,7 +94,7 @@ public static partial class PlayerAuthority
                     var p = life.Parties.FirstOrDefault(p => p.Id == id);
                     if (p == null) continue;
                     bool coalition = chamber.Cabinet?.Contains(p.Id) == true || office.Coalition == p.Id;
-                    if (motion.Action == "budget" && ReferenceEquals(seats, chamber.Seats) &&
+                    if (motion.Action is "budget" or "plan" && ReferenceEquals(seats, chamber.Seats) &&
                         office.Agreement != null && chamber.Confidence?.Backs(id, motion.Review) == true)
                     {
                         votes += total;
@@ -105,7 +105,8 @@ public static partial class PlayerAuthority
                     {
                         "tax" => 100 - Math.Abs(p.Program.Taxes - 1.65 * motion.Value),
                         "budget" when motion.Target == "Defence" => p.Program.Defence,
-                        "budget" or "emergency" => p.Program.Welfare,
+                        "plan" when motion.Target == "debtRatio" => 100 - p.Program.Welfare,
+                        "budget" or "plan" or "emergency" => p.Program.Welfare,
                         "treaty" or "admission" => p.Program.Openness,
                         "war" => p.Program.Defence - 18,
                         "reform" => 100 - Math.Abs(p.Program.Liberties -

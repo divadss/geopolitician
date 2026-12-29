@@ -20,10 +20,13 @@ public sealed partial record PlayerState
 public sealed record Delegation(int Reserve = 2, int Borrowing = 8, string Priority = "Healthcare",
     string Defence = "territorial", string Peace = "talks", string Diplomacy = "trade", string Scope = "routine");
 
+public sealed record ProgrammeTerm(int Months, int Share);
+public sealed record ProgrammeAllocation(string Source, double Amount, string? Region);
+
 public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mandate, string Action,
     string? Target = null, string? Option = null, int Value = 0, bool Lobby = false, Delegation? Policy = null,
     bool Confirm = false, string? Region = null, TreatyReply? Talks = null,
-    CoalitionRequest? Coalition = null);
+    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
 
 public sealed record StateReceipt(Guid Id, string StateId, string Action, DateOnly Submitted, string Result,
     string Reason, long Mandate, DateOnly? Review = null);
@@ -48,6 +51,8 @@ public sealed partial record GovernmentOffice(OfficeHolder Leader, Delegation Po
     public DateOnly? Restored { get; init; }
     public OfficeCheckpoint? Checkpoint { get; init; }
     public DateOnly? NextReview { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? NextCommitment { get; init; }
     public string? Service { get; init; }
     public string? Emergency { get; init; }
     public DateOnly? EmergencyUntil { get; init; }
@@ -75,7 +80,7 @@ public sealed record PoliticalInterest(string Id, double Influence, double Trust
 public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string? Target, string? Option,
     int Value, bool Lobby, DateOnly Filed, DateOnly Review, string Stage, string Authority, string Sponsor,
     double Cost, string? Origin = null, string? Act = null, Delegation? Delegation = null, string? Region = null, TreatyReply? Talks = null,
-    CoalitionRequest? Coalition = null);
+    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
 
 public sealed record OfficeRecord(DateOnly On, string Action, string Result, string Reason, string Authority,
     string Sponsor, string? Target = null, double Cost = 0, int? Votes = null, int? Required = null);
@@ -91,6 +96,10 @@ public sealed record GovernmentGoal(string Metric, string Office, string Funding
     double Delivered = 0, double Paid = 0, int Routes = 0)
 {
     public long Mandate { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeAllocation? Allocation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unavailable { get; init; }
     public double? OriginalTarget { get; init; }
     public DateOnly? DecidedOn { get; init; }
     public string? Decision { get; init; }
