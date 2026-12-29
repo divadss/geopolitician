@@ -7,6 +7,57 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("COD", "RWA", .11)]
+    [InlineData("COD", "BDI", .06)]
+    [InlineData("TKM", "AFG", .013)]
+    public void IsolatedIntertiesCanSupplyTheirOwnGridWithoutProvidingThroughTransit(string seller, string buyer, double annual)
+    {
+        var power = February.Value.Power!;
+        var account = power.Countries[buyer];
+        var line = Assert.Single(account.Lines!, l => l.A == seller && l.B == buyer && l.Carrier == 4);
+        Assert.Equal(annual / 12, line.Capacity, 10);
+        Assert.InRange(line.Used, 0, line.Capacity + 1e-10);
+        Assert.Equal(line, Assert.Single(power.Countries[seller].Lines!, l => l.A == seller && l.B == buyer && l.Carrier == 4));
+        foreach (var flow in account.Purchases.Where(p => p.Carrier == 4))
+        {
+            Assert.Equal(seller, flow.Supplier);
+            Assert.Empty(flow.Via ?? []);
+        }
+        Assert.Equal(line.Used, account.Imports + account.Exports, 9);
+    }
+
+    [Fact]
+    public void IsolatedPowerTradeRequiresSupplyAndStopsDuringHostilities()
+    {
+        var world = new WorldEngine(Scenario).Create();
+        var market = new PowerMarket(Scenario);
+        var flows = Scenario.EnergyLinks.Select(l => l.MonthlyUnits).ToArray();
+        PowerSystem Settle(bool embargo)
+        {
+            var disputes = new[] { ("COD", "RWA"), ("COD", "BDI"), ("TKM", "AFG") }
+                .Select(p => new DisputeState(p.Item2, "Supply", p.Item1, p.Item2, "", "", -80, -80,
+                    world.Date, embargo ? null : world.Date, null, "", [], ActiveWarId: p.Item2));
+            // Isolate the source from a competing trunk-line buyer in
+            // both cases. Unused power is needed before any bid can clear.
+            var outage = new DisputeState("South", "Supply", "COD", "ZMB", "", "", -80, -80,
+                world.Date, null, null, "", [], ActiveWarId: "South");
+            var state = world with { Security = world.Security! with { Disputes = [outage, .. disputes] } };
+            return market.Close(state, world.Date, flows, null, ImmutableArray.CreateBuilder<WorldEvent>());
+        }
+
+        var interrupted = Settle(true);
+        var trading = Settle(false);
+        foreach (var code in new[] { "RWA", "BDI", "AFG" })
+        {
+            var account = trading.Countries[code];
+            Assert.Equal(0, interrupted.Countries[code].Imports);
+            Assert.All(account.Purchases.Where(p => p.Carrier == 4), p => Assert.Empty(p.Via ?? []));
+            Assert.True(account.Imports > 0, code);
+            Assert.True(account.Unserved < interrupted.Countries[code].Unserved, code);
+        }
+    }
+
     [Fact]
     public void PowerSuccessionPreservesBothEndsOfAnExpandedLineAndTheOutstandingContracts()
     {

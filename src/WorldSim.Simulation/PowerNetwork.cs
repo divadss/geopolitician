@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
-    private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year);
+    private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year, bool DirectOnly = false);
     private sealed record Terminal(string Country, bool Export, double Annual, int Year);
     private sealed record Exchange(string A, string B, int Month, double Volume);
     private sealed record RegionalPower(Dictionary<string, double[]> Mix, Dictionary<string, double>? Demand, string[]? Sites,
@@ -34,7 +34,8 @@ internal sealed partial class PowerMarket
         {
             using var file = typeof(PowerMarket).Assembly.GetManifestResourceStream("energy-network-2000.json");
             var data = JsonSerializer.Deserialize<EnergyAtlas>(file!, JsonSerializerOptions.Web)!;
-            if (data.Lines.Any(l => l.A == l.B || l.Annual <= 0 || l.Carrier is not (0 or 1 or 4)) ||
+            if (data.Lines.Any(l => l.A == l.B || !double.IsFinite(l.Annual) || l.Annual <= 0 ||
+                    l.Carrier is not (0 or 1 or 4) || l.DirectOnly && l.Carrier != 4) ||
                 data.Exchanges.Any(e => e.Month is < 1 or > 12 || e.Volume < 0) || data.Regional.Values.Any(p => !p.Valid()))
                 throw new InvalidDataException("Invalid energy network.");
             return data;
@@ -68,6 +69,10 @@ internal sealed partial class PowerMarket
                     foreach (var (_, next, index) in graph[at])
                     {
                         if (next == buyer || nodes.Contains(next)) continue;
+                        // A local intertie can serve either endpoint, but its
+                        // separate grid cannot carry power on to a third one.
+                        var direct = Atlas.Lines[index].DirectOnly;
+                        if (direct && legs.Length != 0) continue;
                         // The isolated Kirkenes supply cannot wheel Nordic power
                         // through Russia (or Russian output across the Nordic grid).
                         if (k == 4 && ((at, next) is ("NOR", "RUS") or ("RUS", "NOR")) &&
@@ -77,7 +82,7 @@ internal sealed partial class PowerMarket
                         var year = path.Max(i => Atlas.Lines[i].Year);
                         if (!reached.Add((next, year, path[0]))) continue;
                         paths.Add(new(next, [.. nodes.Reverse()], path, k == 4 ? "grid" : "pipeline"));
-                        if (k != 4 || at != "NOR" || next != "RUS")
+                        if (!direct && (k != 4 || at != "NOR" || next != "RUS"))
                             queue.Enqueue((next, [.. nodes, next], path));
                     }
                 }

@@ -1,21 +1,30 @@
 """Rebuild the World 2000 national energy corridors. Units are TWh, not route coordinates."""
 from pathlib import Path
+import argparse
 import calendar
 import json
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--lines-only', action='store_true',
+                    help='Update corridors without replacing separately calibrated regional networks')
+args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 research = root / 'data/research/inbox/m5-energy-balances'
 codes = set(json.loads((root / 'data/catalogs/energy-2000.json').read_text()))
 atlas = dict(lines=[], terminals=[], exchanges=[], netImports={}, refineries={}, partners={}, islands=[])
 # Representative national corridors, approximate throughput in TWh/year.
 # A later date is an availability gate, never a guaranteed delivery.
-def lines(carrier, text):
+def lines(carrier, text, *, direct=False):
     for token in text.split():
         pair, amount, *year = token.split(':')
         a, b = pair.split('-')
         assert {a,b} <= codes and a != b, token
         assert not any(row['carrier']==carrier and {a,b}=={row['a'],row['b']} for row in atlas['lines']), token
-        atlas['lines'].append(dict(a=a,b=b,carrier=carrier,annual=float(amount),year=int(year[0]) if year else 2000))
+        line = dict(a=a,b=b,carrier=carrier,annual=float(amount),year=int(year[0]) if year else 2000)
+        if direct:
+            assert carrier == 4
+            line['directOnly'] = True
+        atlas['lines'].append(line)
 
 lines(4, """
 CAN-USA:110 USA-MEX:8 GTM-SLV:2 SLV-HND:2 HND-NIC:2 NIC-CRI:2 CRI-PAN:2
@@ -40,6 +49,9 @@ ZAF-MOZ:22 ZAF-NAM:6 ZAF-BWA:5 ZAF-SWZ:4 ZAF-LSO:2 ZAF-ZWE:7 ZMB-ZWE:6
 ZMB-COD:4 ZMB-NAM:2:2010 KEN-UGA:2 GHA-CIV:3 GHA-TGO:2 BEN-TGO:2 NGA-NER:2
 NOR-NLD:6:2008 GBR-NLD:8:2011 GBR-BEL:8:2019 GBR-NOR:12:2021 DEU-NOR:12:2021
 """)
+# Isolated supply areas. Do not connect a national trunk network to
+# another national network via separate local delivery points.
+lines(4, "COD-RWA:0.11 COD-BDI:0.06 TKM-AFG:0.013", direct=True)
 lines(1, """
 CAN-USA:1250 USA-MEX:200 BOL-BRA:120 BOL-ARG:65 ARG-CHL:160 ARG-URY:15
 RUS-UKR:1450 RUS-BLR:520 BLR-POL:335 POL-DEU:335 UKR-SVK:910 SVK-CZE:520
@@ -286,4 +298,20 @@ for p in sorted(research.glob('*/packet.json')):
 assert len(atlas['exchanges']) == 192 and len(atlas['netImports']) == 4
 assert any(l['carrier'] == 1 and l['b'] == 'VAT' for l in atlas['lines'])
 assert len({(e['a'], e['b'], e['month']) for e in atlas['exchanges']}) == len(atlas['exchanges'])
-(root/'data/catalogs/energy-network-2000.json').write_text(json.dumps(atlas,indent=2)+'\n')
+catalog = root / 'data/catalogs/energy-network-2000.json'
+if args.lines_only:
+    # Preserve the other sections, including regional profiles produced
+    # by separate national imports and their original numeric precision.
+    original = catalog.read_text(encoding="utf-8")
+    initial = json.loads(original)
+    if not isinstance(initial.get("lines"), list):
+        raise ValueError("Missing corridor list")
+    start = original.index("[", original.index('"lines"'))
+    _, end = json.JSONDecoder().raw_decode(original, start)
+    lines_json = json.dumps(atlas["lines"], indent=2).replace("\n", "\n  ")
+    output = original[:start] + lines_json + original[end:]
+    if json.loads(output) != {**initial, "lines": atlas["lines"]}:
+        raise ValueError("Unexpected change outside the corridor list")
+else:
+    output = json.dumps(atlas, indent=2) + "\n"
+catalog.write_text(output, encoding="utf-8")
