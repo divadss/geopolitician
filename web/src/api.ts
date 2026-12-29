@@ -1575,7 +1575,13 @@ export interface PipelineView {
   local?: { imports: number; exports: number; transit: number } | null
 }
 export interface OverlandJourney { regions: string[]; distanceKm: number; days: number }
+export interface StockMovement {
+  opening: number; production: number; arrived: number; sent: number; demand: number
+  used: number; closing: number; inTransit: number; aidReceived?: number; aidSent?: number
+  aidInTransit?: number; loss?: number; target?: number; released?: number
+}
 export interface FreightView {
+  movements?: Partial<Record<FreightKind, StockMovement>>
   pipelines?: Partial<Record<PipeKind, PipelineView>>
   month: string; country: string | null
   totals: FreightTotals[]; through: Record<string, FreightTotals[]>

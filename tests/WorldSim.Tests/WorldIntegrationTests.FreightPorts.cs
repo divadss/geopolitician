@@ -5,6 +5,65 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("JPN")]
+    public void FreightLayerReconcilesNationalWarehousesAndLeavesTheGlobalViewSmall(string country)
+    {
+        var world = February.Value;
+        var freight = FreightAtlas.View(Scenario, world, null)!;
+        Assert.Null(freight.Movements);
+        var local = FreightAtlas.View(Scenario, world, country)!;
+        var cover = Assert.Single(local.Reserves, c => c.Country == country);
+        var days = DateTime.DaysInMonth(local.Month.Year, local.Month.Month);
+        var expected = new[] { cover.Oil, cover.Gas, cover.Coal, cover.Products };
+        var fuels = world.Power!.Countries[country].Fuels;
+        var movements = local.Movements!;
+        Assert.Equal(5, movements.Count);
+        foreach (var m in movements.Values)
+            Assert.Equal(m.Opening + m.Production + m.Arrived + m.AidReceived,
+                m.Sent + m.AidSent + m.Used + m.Loss + m.Closing, 7);
+        var kinds = new[] { "oil", "lng", "coal", "products" };
+        for (var k = 0; k < kinds.Length; k++)
+        {
+            var fuel = movements[kinds[k]];
+            Assert.Equal(fuels[k].InTransit, fuel.InTransit);
+            Assert.Equal(fuels[k].TargetStock, fuel.Target);
+            Assert.Equal(fuels[k].Released, fuel.Released);
+            if (fuel.Demand > 0) Assert.Equal(expected[k]!.Value, days * fuel.Closing / fuel.Demand, 8);
+        }
+        var food = movements["food"];
+        Assert.Null(food.Target);
+        Assert.Equal(cover.Food!.Value, days * food.Closing / food.Demand, 8);
+        var pending = (world.CivilTransport!.Maritime!.Afloat ?? [])
+            .Where(b => b.Order.Traffic == "food" && b.Order.Buyer == country);
+        Assert.Equal(pending.Where(b => !b.Order.Relief).Sum(b => b.Quantity), food.InTransit, 8);
+        Assert.Equal(pending.Where(b => b.Order.Relief).Sum(b => b.Quantity), food.AidInTransit, 8);
+    }
+
+    [Fact]
+    public void FreightLayerKeepsRegionalTransfersAndPendingDonationsOutOfConsumption()
+    {
+        var stores = new FreightStores(null, null);
+        Assert.Null(stores.Movements());
+        stores.Include(new(10, 5, 6, 2, 8, 41, 1, null, AidReceived: 2, StorageLoss: 2));
+        stores.Include(new(20, 12, 2, 6, 20, 28, 1, null, AidSent: 1));
+        var shipment = new CargoBatch(new("food", "A", "B", "B1"), new(2000, 1, 1),
+            "port-a", "port-b", [], 7, 42, 30, 12, 0, false);
+        stores.OnWater(shipment);
+        stores.OnWater(shipment with { Order = shipment.Order with { Relief = true }, Quantity = 5 });
+        var food = Assert.Single(stores.Movements()!).Value;
+        Assert.Equal(81, food.Opening);
+        Assert.Equal(8, food.Arrived);
+        Assert.Equal(8, food.Sent);
+        Assert.Equal(7, food.InTransit);
+        Assert.Equal(5, food.AidInTransit);
+        Assert.Equal(2, food.AidReceived);
+        Assert.Equal(1, food.AidSent);
+        Assert.Equal(28, food.Used);
+        Assert.Equal(69, stores.Cover("B", 30).Food);
+    }
+
     [Fact]
     public void FreightLayerKeepsDiversionProgressSeparateFromTheWholeJourney()
     {

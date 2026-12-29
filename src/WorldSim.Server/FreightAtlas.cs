@@ -8,7 +8,11 @@ namespace WorldSim.Server;
 
 internal sealed record FreightView(DateOnly Month, string? Country, FreightTotals[] Totals, FreightLane[] Lanes,
     FreightPort[] Ports, ImmutableArray<PassageReport> Passages, StockCover[] Reserves, InputStocks? Inputs,
-    BorderTrade Direct, Dictionary<string, FreightTotals[]> Through, Dictionary<string, PipelineView> Pipelines);
+    BorderTrade Direct, Dictionary<string, FreightTotals[]> Through, Dictionary<string, PipelineView> Pipelines)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, StockMovement>? Movements { get; init; }
+}
 internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BorderValues? Local);
 internal sealed record BorderValues(double Imports, double Exports, double Transit);
@@ -51,7 +55,7 @@ internal sealed class FreightAtlas
     private readonly Dictionary<string, FreightPort> _ports = [];
     private readonly FreightPort[] _exceptions;
     private readonly Dictionary<string, string> _owners = [];
-    private readonly Dictionary<string, InputStocks?> _inputs = [];
+    private readonly Dictionary<string, FreightStores> _stores = [];
     private readonly Dictionary<string, List<FreightLane>> _local = [];
     private readonly ConcurrentDictionary<string, FreightView> _selections = new();
     private readonly BorderDelivery[] _border;
@@ -84,25 +88,18 @@ internal sealed class FreightAtlas
             foreach (var region in country.Regions) _owners[region.Id] = country.Id;
         foreach (var region in world.Security?.Administration ?? []) _owners[region.RegionId] = region.AccountingAuthority;
         var works = new Dictionary<string, RegionalTransport>();
-        var staples = new Dictionary<string, (double Stock, double Use)>();
+        var power = world.Power?.Month == month.Month ? world.Power : null;
+        foreach (var c in world.Countries)
+            _stores[c.Id] = new(c.Development?.Stocks, power?.Countries.GetValueOrDefault(c.Id)?.Fuels);
         foreach (var region in world.Regions)
         {
             if (region.Transport is { PortImprovement: > 0 } or { Project.Kind: "cargoPort" })
                 works[region.Id] = region.Transport;
-            if (region.Accounts?.Food is not { } food || !_owners.TryGetValue(region.Id, out var owner)) continue;
-            var (stock, use) = staples.GetValueOrDefault(owner);
-            staples[owner] = (stock + food.ClosingStock, use + food.Demand);
+            if (region.Accounts is { Food: { } food } accounts && accounts.Month == month.Month &&
+                _owners.TryGetValue(region.Id, out var owner) && _stores.TryGetValue(owner, out var stores))
+                stores.Include(food);
         }
-        _reserves = [.. world.Countries.Select(c =>
-        {
-            var (stock, use) = staples.GetValueOrDefault(c.Id);
-            var fuels = world.Power?.Countries.GetValueOrDefault(c.Id)?.Fuels;
-            double? Cover(int k) => fuels != null && k < fuels.Length && fuels[k].Demand > 0 ? fuels[k].ReserveDays : null;
-            var inputs = c.Development?.Stocks;
-            _inputs[c.Id] = inputs;
-            return new StockCover(c.Id, inputs is { DemandUsd: > 0 } ? inputs.Days : null,
-                use > 0 ? days * stock / use : null, Cover(0), Cover(1), Cover(2), Cover(3));
-        })];
+        _reserves = [.. world.Countries.Select(c => _stores[c.Id].Cover(c.Id, days))];
         var reports = month.Ports.ToDictionary(p => p.TerminalId);
         foreach (var terminal in scenario.CivilTransport?.Terminals ?? [])
         {
@@ -139,6 +136,8 @@ internal sealed class FreightAtlas
         }
         foreach (var b in month.Afloat ?? [])
         {
+            if (b.Order.Traffic == "food" && _stores.TryGetValue(b.Order.Buyer, out var stores))
+                stores.OnWater(b);
             var flow = Route(b.From, b.To, b.Order.Seller, b.Order.Buyer, b.Order.Traffic, b.Via);
             if (flow == null) continue;
             // A marker can follow a diversion only when all outstanding
@@ -311,10 +310,14 @@ internal sealed class FreightAtlas
             border.Where(b => b.Buyer == country).Sum(b => b.ValueUsd),
             border.Where(b => b.Seller == country).Sum(b => b.ValueUsd),
             border.Where(b => b.Via == country).Sum(b => b.ValueUsd));
+        var stocks = country == null ? null : _stores.GetValueOrDefault(country);
         return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,
-            _reserves, country == null ? null : _inputs.GetValueOrDefault(country),
+            _reserves, stocks?.Inputs,
             new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)], local),
-            through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit));
+            through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit))
+        {
+            Movements = stocks?.Movements()
+        };
     }
 
     internal static FreightView? View(Scenario scenario, WorldState world, string? territory)
@@ -325,7 +328,7 @@ internal sealed class FreightAtlas
         var country = index._owners.GetValueOrDefault(territory, territory);
         // Cache only real countries. A free-form territory parameter must
         // never create an unbounded number of retained local views.
-        if (!index._inputs.ContainsKey(country)) return index.Select(country, []);
+        if (!index._stores.ContainsKey(country)) return index.Select(country, []);
         return index._selections.GetOrAdd(country, static (id, atlas) =>
             atlas.Select(id, atlas._local.GetValueOrDefault(id) ?? []), index);
     }

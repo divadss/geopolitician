@@ -1,4 +1,4 @@
-import type { FreightKind, FreightView, PipeKind, StockCover } from './api'
+import type { FreightKind, FreightView, PipeKind, StockCover, StockMovement } from './api'
 import type { Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { numberFormat } from './format'
@@ -38,6 +38,23 @@ export function coverFor(r: StockCover, filter: FreightFilter) {
   const kind = reserveKind(filter)
   if (kind === 'all' || kind === 'energy') return null
   return r[kind === 'lng' ? 'gas' : kind]
+}
+
+// Transit and reserve drawdown are shown alongside this balance. They
+// are not extra inflows into a warehouse when cargo is still under way,
+// or when the drawn reserve was already included in opening stock.
+export function physicalLedger(m: StockMovement, food: boolean) {
+  const rows = [
+    { label: 'Opening stock', amount: m.opening, sign: '' },
+    { label: food ? 'Harvest' : 'Domestic production', amount: m.production, sign: '+' },
+    { label: 'Received this month', amount: m.arrived, sign: '+' },
+  ]
+  if (m.aidReceived) rows.push({ label: 'Aid received', amount: m.aidReceived, sign: '+' })
+  rows.push({ label: 'Dispatched', amount: m.sent, sign: '−' })
+  if (m.aidSent) rows.push({ label: 'Aid sent', amount: m.aidSent, sign: '−' })
+  if (m.loss) rows.push({ label: 'Storage losses', amount: m.loss, sign: '−' })
+  rows.push({ label: 'Consumption', amount: m.used, sign: '−' }, { label: 'Closing stock', amount: m.closing, sign: '' })
+  return rows
 }
 
 export function coverTheme(report: FreightView | null | undefined, kind: FreightFilter): Theme | undefined {

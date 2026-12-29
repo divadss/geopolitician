@@ -11,7 +11,7 @@ import { portPoint } from './port-points'
 import FreightPortRow from './FreightPortRow.vue'
 import { borderLink, passages, type Point, type Sailing } from './freight-course'
 import { drawFreight, freightHits, installFreight, removeFreight } from './freight-drawing'
-import { cargoNames, coverBounds, coverFor, coverLabels, reserveColors, reserveKind, reserveLabel, type FreightFilter } from './freight-summary'
+import { cargoNames, coverBounds, coverFor, coverLabels, physicalLedger, reserveColors, reserveKind, reserveLabel, type FreightFilter } from './freight-summary'
 import { isPipeline, laneId, neighbors, ranked, sampleLanes, stressed, type DisplayLane } from './freight-lanes'
 
 const props = defineProps<{
@@ -141,6 +141,10 @@ const reserves = computed(() => {
   }).sort((a, b) => a.days - b.days)
 })
 const stocks = computed(() => props.report?.inputs)
+const commodity = computed(() => reserveKind(filter.value))
+const movement = computed(() => commodity.value === 'all' ? undefined : props.report?.movements?.[commodity.value])
+const quantity = numberFormat({ maximumFractionDigits: 2 }).format
+const units = (amount: number) => amount > 0 && amount < .005 ? '< ' + quantity(.01) : quantity(amount)
 const reserveLabels = computed(() => coverLabels(filter.value))
 const stockColor = (value: number, kind = filter.value) => reserveColors[coverBounds(kind).filter(b => value >= b - 1e-10).length]
 const corridor = (l: DisplayLane) => l.direct ? country(l.seller) + ' → ' + country(l.buyer) :
@@ -562,7 +566,27 @@ onBeforeUnmount(() => {
                 </b>
                 <b v-else>—</b>
               </button>
-              <template v-if="stocks && stocks.demandUsd">
+              <template v-if="movement">
+                <h3>{{ t(reserveLabel(filter)) }} · {{ commodity === 'food' ? t('Food units') : 'TWh' }}</h3>
+                <div v-if="movement.demand" class="row">{{ t('Demand covered') }} <b>{{ percent(movement.used / movement.demand) }}</b></div>
+                <div v-if="movement.target != null" class="row">{{ t('Stock target') }} <b>{{ units(movement.target) }}</b></div>
+                <div v-if="movement.released" class="row">{{ t('Reserve released') }} <b>{{ units(movement.released) }}</b></div>
+                <div class="row">{{ t('In transit') }} <b>{{ units(movement.inTransit) }}</b></div>
+                <div v-if="movement.aidInTransit" class="row">{{ t('Aid in transit') }} <b>{{ units(movement.aidInTransit) }}</b></div>
+                <details :key="commodity" class="balance physical">
+                  <summary>{{ t('Stock movements') }}</summary>
+                  <div v-for="row in physicalLedger(movement,commodity === 'food')" :key="row.label" class="row">
+                    {{ t(row.label) }} <b>{{ row.sign }} {{ units(row.amount) }}</b>
+                  </div>
+                  <p v-if="commodity === 'food'" class="hint">{{ t('Transfers between regions count as both dispatches and receipts.') }}</p>
+                  <p v-else class="hint">{{ t('Released reserves come from opening stock.') }}</p>
+                  <div class="row">{{ t('Monthly requirement') }} <b>{{ units(movement.demand) }}</b></div>
+                  <div v-if="movement.demand - movement.used > 1e-8" class="row warn">
+                    {{ t('Unmet demand') }} <b>{{ units(movement.demand - movement.used) }}</b>
+                  </div>
+                </details>
+              </template>
+              <template v-else-if="stocks && stocks.demandUsd && (commodity === 'industry' || commodity === 'all' || commodity === 'energy')">
                 <h3>{{ t('Industrial inputs') }}</h3>
                 <div class="row">{{ t('Stock target') }} <b>{{ days(stocks.targetDays) }}</b></div>
                 <div class="row">{{ t('Business inventories') }} <b>{{ cash(stocks.closingUsd - stocks.strategicUsd) }}</b></div>
