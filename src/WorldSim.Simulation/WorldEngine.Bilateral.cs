@@ -4,6 +4,8 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    private const int MaxNegotiationRounds = 6;
+
     private static bool OneSided(string? clause) => clause is "embargo" or "sanctions" or "lift";
 
     private static bool ValidDuration(OfficialMotion motion)
@@ -46,10 +48,13 @@ public sealed partial class WorldEngine
             !CurrentSignature(world, draft.Recipient)) return false;
         if (draft.Topic == "treaty")
             return !world.Security!.Disputes.Any(w => w.Opposes(draft.Sender.Country, draft.Recipient.Country));
-        return world.Security!.Disputes.Any(w => w.Id == draft.Dispute && (w.ActiveWarId ?? w.Id) == draft.Episode &&
-            w.WarSince != null && w.PeaceOn == null) &&
-            (draft.Battle == null || world.Security.Occupations?.Any(o => o.BattleId == draft.Battle &&
-                o.RegionId == draft.Region && o.CanNegotiate(world.Security)) == true);
+        var war = world.Security!.Disputes.FirstOrDefault(w => w.Id == draft.Dispute &&
+            (w.ActiveWarId ?? w.Id) == draft.Episode && w.WarSince != null && w.PeaceOn == null && w.DomesticOpposition == null);
+        if (war == null) return false;
+        if (draft.Battle == null)
+            return draft.Involves(war.SideA) && draft.Involves(war.SideB) && TruceAvailable(world, war);
+        var area = NegotiableArea(world, draft.Sender.Country, war, draft.Region, draft.Clause);
+        return area != null && area.BattleId == draft.Battle && draft.Involves(area.Controller) && draft.Involves(area.Sovereign);
     }
 
     private bool MatchesText(WorldState world, PlayerState player, OfficialMotion motion)
@@ -62,7 +67,7 @@ public sealed partial class WorldEngine
         var same = motion.Option == draft.Clause && motion.Region == draft.Region && motion.Talks.Years == draft.Years &&
             motion.Talks.Share == draft.Share;
         if (motion.Talks.Response == "accept") return same;
-        if (same || draft.Round >= 6) return false;
+        if (same || draft.Round >= MaxNegotiationRounds) return false;
         if (draft.Topic == "peace") return draft.Region == motion.Region &&
             (draft.Region == null ? TruceDays(motion.Option!) > 0 : motion.Option != null && TerritoryTerm(motion.Option) != null);
         return motion.Option is "embassy" or "banking" or "transit" ||

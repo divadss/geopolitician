@@ -143,6 +143,47 @@ public sealed partial class FoundingTests
     }
 
     [Fact]
+    public void CompetingTruceCancelsAnUnratifiedOfferAndItsPendingVote()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = BorderWar.Value;
+        var offered = Vote(engine, world, Discuss(world, "PS-A", "truce"));
+        var draft = OnlyOffer(offered);
+        var order = Discuss(offered, "PS-B", "truce", draft.Id);
+        var voting = engine.Govern(offered, order).World;
+        var alternative = engine.NegotiateCeasefire(voting, new(Guid.NewGuid(), "ceasefire-propose", null,
+            Ceasefire: new("PS-B", CurrentWar(voting).Id, voting.Revision, 7)));
+        var next = Calendar(engine, alternative);
+        Assert.Null(next.PlayerStates!.Proposals);
+        Assert.DoesNotContain(next.PlayerStates.Find("PS-B")!.Office!.Agenda, a => a.Talks?.Offer == draft.Id);
+        Assert.Equal("cancelled", next.PlayerStates.Find("PS-A")!.Office!.Minutes.Last(m => m.MotionId == draft.Id).Result);
+        Assert.Equal("cancelled", next.PlayerStates.Find("PS-B")!.Office!.Minutes.Last(m => m.MotionId == order.Id).Result);
+        Assert.Null(Assert.Single(next.Security!.CeasefireOffers ?? [], t => t.DisputeId == draft.Dispute).Accepted);
+    }
+
+    [Fact]
+    public void LostControlEndsTheCessionTalksButThePartiesCanStillArrangeWithdrawal()
+    {
+        var engine = new WorldEngine(Scenario);
+        var occupied = HeldDistrict();
+        var offered = Vote(engine, occupied, Discuss(occupied, "PS-B", "cede"));
+        var draft = OnlyOffer(offered);
+        var security = offered.Security!;
+        var control = Assert.Single(security.Occupations ?? [], o => o.BattleId == draft.Battle);
+        var disrupted = offered with
+        {
+            Security = security with { Occupations = security.Occupations!.Value.Replace(control, control with { Disrupted = true }) }
+        };
+        var next = Calendar(engine, disrupted);
+        Assert.Null(next.PlayerStates!.Proposals);
+        Assert.Throws<InvalidOperationException>(() => engine.Govern(next, Discuss(next, "PS-A", "cede", draft.Id)));
+        var returning = Vote(engine, next, Discuss(next, "PS-A", "return"));
+        var approved = Vote(engine, returning, Discuss(returning, "PS-B", "return", OnlyOffer(returning).Id));
+        Assert.Contains(approved.Security!.TerritorialOffers ?? [], t => t.BattleId == control.BattleId &&
+            t.Accepted == true && t.Term == TerritorialTerm.ReturnControl);
+    }
+
+    [Fact]
     public void GovernmentTruceWaitsForBothVotesAndAppliesOnTheNextDay()
     {
         var engine = new WorldEngine(Scenario);
@@ -176,7 +217,17 @@ public sealed partial class FoundingTests
         Assert.Equal(0, draft.Sender.Mandate);
         Assert.NotEqual("return", draft.Clause);
         Assert.Empty(first.Security!.TerritorialOffers ?? []);
-        var accepted = Vote(engine, first, Discuss(first, "PS-A", draft.Clause, draft.Id));
+        Assert.Equal(2, draft.Round);
+        var repeated = first;
+        foreach (var round in new[] { 4, 6 })
+        {
+            repeated = Vote(engine, repeated, Discuss(repeated, "PS-A", "return", draft.Id, "counter"));
+            draft = OnlyOffer(repeated);
+            Assert.Equal(round, draft.Round);
+        }
+        var last = Discuss(repeated, "PS-A", "return", draft.Id, "counter");
+        Assert.Throws<InvalidOperationException>(() => engine.Govern(repeated, last));
+        var accepted = Vote(engine, repeated, Discuss(repeated, "PS-A", draft.Clause, draft.Id));
         Assert.True(Assert.Single(accepted.Security!.TerritorialOffers ?? []).Accepted);
         Assert.Null(accepted.PlayerStates!.Proposals);
     }

@@ -72,6 +72,7 @@ Nabídka se objeví v soukromé poště obou vlád po domácím schválení. Dru
 - Záruka pokrývá konkrétní region. Nově získané území vyžaduje další souhlas garanta. Omezení platí i při výběru území na mapě.
 - Při vstupu do války stanovíš politický cíl. Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.
 - Při mírovém jednání lze nabídnout příměří na 7, 14 či 30 dnů, navrhnout konferenci nebo vybrat obsazený region. Rozlišuj návrat pod původní správu, předání civilní správy a převod svrchovanosti. Schválená územní podmínka se provede až při uzavření míru. U dohod lze dohledat, kdy se rozhodnutí skutečně projevilo.
+- Změna kontroly během vyjednávání může zneplatnit návrh i probíhající hlasování. Při narušené okupaci lze stále dojednat stažení vojsk, pokud o kontrolu nad regionem nesoupeří další strany. Překrývající se návrhy příměří nelze schválit současně.
 
 ## Co přechází na nový stát
 

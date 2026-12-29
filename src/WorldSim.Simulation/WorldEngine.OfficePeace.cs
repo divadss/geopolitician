@@ -37,12 +37,20 @@ public sealed partial class WorldEngine
 
     private static int TruceDays(string clause) => clause switch { "week" => 7, "fortnight" => 14, "truce" => 30, _ => 0 };
 
-    private static RegionalOccupation? NegotiableArea(WorldState world, string player, string conflict, string? region)
+    private static bool TruceAvailable(WorldState world, DisputeState war) =>
+        CeasefireAccords.CanNegotiate(war, world.Countries) &&
+        CeasefireAccords.CanPropose(world.Security!.CeasefireOffers ?? [], war, world.Date);
+
+    private static RegionalOccupation? NegotiableArea(WorldState world, string player, DisputeState war,
+        string? region, string clause)
     {
+        if (region == null) return null;
         var security = world.Security!;
-        var area = security.Occupations?.FirstOrDefault(o => o.RegionId == region && o.DisputeId == conflict &&
+        var area = security.Occupations?.FirstOrDefault(o => o.RegionId == region && o.DisputeId == war.Id &&
             (o.Sovereign == player || o.Controller == player) && o.CanNegotiate(security));
-        if (area == null || security.ContestedControl?.Any(c => c.RegionId == region) == true ||
+        if (area == null || area.Disrupted && clause != "return" ||
+            !war.Battles.Any(b => b.Id == area.BattleId && b.RegionId == region) ||
+            security.ContestedControl?.Any(c => c.RegionId == region) == true ||
             security.TerritorialOffers?.Any(t => t.BattleId == area.BattleId && t.SettledOn == null && t.Accepted != false) == true)
             return null;
         return area;
@@ -60,18 +68,12 @@ public sealed partial class WorldEngine
             w.WarSince != null && w.PeaceOn == null && w.DomesticOpposition == null);
         if (war == null) return false;
         if (TerritoryTerm(motion.Option) != null)
-        {
-            var area = NegotiableArea(world, id, war.Id, motion.Region);
-            return area != null && (motion.Option == "return" || !area.Disrupted) &&
-                war.Battles.Any(b => b.Id == area.BattleId && b.RegionId == area.RegionId);
-        }
+            return NegotiableArea(world, id, war, motion.Region, motion.Option) != null;
         if (motion.Region != null) return false;
         if (motion.Option == "conference") return motion.Talks == null &&
             security.Network?.Agendas.Any(a => a.Convenor == id && a.Wars.Any(w => w.Id == war.Id) &&
                 RegionalConferences.CanConvene(world, a)) == true;
-        return TruceDays(motion.Option) > 0 && (id == war.SideA || id == war.SideB) &&
-            CeasefireAccords.CanNegotiate(war, world.Countries) &&
-            CeasefireAccords.CanPropose(security.CeasefireOffers ?? [], war, world.Date);
+        return TruceDays(motion.Option) > 0 && (id == war.SideA || id == war.SideB) && TruceAvailable(world, war);
     }
 
     // An NPC government considers its own losses, ability to hold the region
@@ -110,8 +112,11 @@ public sealed partial class WorldEngine
     }
 
     private static WorldState RespondToPeace(WorldState world, PlayerState player, OfficialMotion motion, Division division,
-        CountryState peer, DisputeState war, RegionalOccupation? area)
+        CountryState peer, DisputeState war, RegionalOccupation? area, int previousRound)
     {
+        // The player's new wording and the immediate reply are two distinct rounds.
+        var round = previousRound + 2;
+        if (round > MaxNegotiationRounds) return Minute(world, player, motion, "rejected", "partner", division);
         var clause = motion.Option!;
         var choices = area == null ? new[] { "fortnight", "week" } : new[] { "civil", "return", "cede" };
         var alternative = choices.FirstOrDefault(c => c != clause &&
@@ -123,7 +128,7 @@ public sealed partial class WorldEngine
             new(peer.Id, 0, peer.GovernmentTerm, "", "foreign", 0, ""),
             new(player.Id, motion.Mandate, player.Office!.Leader.GovernmentTerm, player.Office.Leader.Form,
                 motion.Authority, player.Charter.Chambers, player.Charter.Assent),
-            world.Date, LimitDate(world.Date, 30), 2, 0, 100, 0, area?.RegionId, war.Id, war.ActiveWarId ?? war.Id, area?.BattleId);
+            world.Date, LimitDate(world.Date, 30), round, 0, 100, 0, area?.RegionId, war.Id, war.ActiveWarId ?? war.Id, area?.BattleId);
         var pending = (ledger.Proposals ?? []).Add(text);
         world = world with { PlayerStates = ledger with { Proposals = pending } };
         return Minute(world, player, motion, "countered", alternative, division);
@@ -149,7 +154,7 @@ public sealed partial class WorldEngine
             }
 
             var war = security.Disputes.First(w => w.Id == motion.Target);
-            var area = NegotiableArea(world, signer, war.Id, motion.Region);
+            var area = NegotiableArea(world, signer, war, motion.Region, clause);
             var partner = area != null ? area.Controller == signer ? area.Sovereign : area.Controller :
                 war.SideA == signer ? war.SideB : war.SideA;
             if (draft != null && draft.Other(signer) != partner) return Minute(world, player, motion, "cancelled", "changed");
@@ -162,7 +167,7 @@ public sealed partial class WorldEngine
             if (draft != null) world = RemoveText(world, draft);
             var peer = world.Countries[_countryIndex[partner]];
             if (!signed && !PeaceVote(world, peer, war, area, clause))
-                return RespondToPeace(world, player, motion, division, peer, war, area);
+                return RespondToPeace(world, player, motion, division, peer, war, area, draft?.Round ?? 0);
 
             // Validate and commit both halves in the same simulation step.
             // Neither the proposal nor a half-applied transfer is published
