@@ -10,17 +10,18 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
     double RecoveringWorkers = 0, double VeteranBenefits = 0,
     double Imports = 0, double Exports = 0, double LaborShare = 0, double CapitalShare = 0, double JobShock = 0);
 
-internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
+internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition,
+    Func<DateOnly, CalibrationParameters>? tuning, SecurityMap map)
 {
-    private readonly ConflictConnections? _links = scenario.GlobalCalibration ? new(scenario) : null;
-    internal SecurityState RefreshConnections(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events) =>
-        _links == null ? state : state with { Network = _links.Review(state, date, events) };
+    internal SecuritySimulation(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
+        : this(scenario, definition, tuning, new(scenario, definition)) { }
 
+    private readonly ConflictConnections? _links = map.Links;
     private readonly CampaignViability? _viability = scenario.GlobalCalibration ? new(scenario) : null;
     private readonly WarStrategyCalendar? _strategy = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly CarrierAviation _carriers = new(scenario, definition);
     private readonly IntelligenceCalendar? _intelligence = scenario.Id == "world-2000" ? new(scenario) : null;
-    private readonly StationCalendar? _stations = scenario.Id == "world-2000" ? new(scenario) : null;
+    private readonly StationCalendar? _stations = map.Stations;
     private readonly OverseasCalendar? _overseas = scenario is { Id: "world-2000", GlobalCalibration: true } &&
         definition.FormationNetwork != null ? new(scenario) : null;
     private readonly FieldOperations? _field = scenario.Id == "world-2000" && definition.FormationNetwork is { } grid ? new(scenario, grid, tuning) : null;
@@ -30,11 +31,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     private readonly MarchBoard.Forecast forecast = new();
     private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly CollectiveDefense? _pacts = scenario.GlobalCalibration && scenario.History != null ? new(scenario) : null;
-    private readonly GeopoliticalCalendar? _geopolitics = scenario.GlobalCalibration && scenario.Id == "world-2000"
+    private readonly GeopoliticalCalendar? _geopolitics = map.ModelsGeopolitics
         ? new(scenario, definition, tuning) : null;
-    private readonly ConflictCalendar? _calendar = scenario.GlobalCalibration ? new(scenario, definition) : null;
-    private readonly NuclearDiplomacy? _nuclear = scenario.History is not null || definition.NuclearReserves is { Length: > 0 }
-        ? new(scenario, definition) : null;
+    private readonly ConflictCalendar? _calendar = map.ModelsConflict ? new(scenario, definition) : null;
+    private readonly NuclearDiplomacy? _nuclear = map.Nuclear;
     private readonly CrisisDiplomacy _diplomacy = new(scenario.History, definition);
     private readonly ILookup<string, MediationChannel> _mediation = (definition.MediationChannels ?? [])
         .ToLookup(item => item.DisputeId, StringComparer.Ordinal);
@@ -63,9 +63,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         definition.VitalRates is { IsEmpty: false } ? new(scenario, definition, tuning) : null;
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
     private readonly Dictionary<string, DefenseDefinition> _defense = definition.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
-    private readonly Dictionary<string, DisputeDefinition> _disputes = definition.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _administrators = scenario.Countries.SelectMany(country =>
-        country.Regions.Select(region => (region.Id, country.Id))).ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+    private readonly Dictionary<string, DisputeDefinition> _disputes = map.Disputes;
+    private readonly Dictionary<string, string> _administrators = map.Administrators;
     private TerritorialControl? _territorialControl;
     private readonly ILookup<DateOnly, (string RegionId, RegionalAccessRestriction Restriction, bool Starts)> _accessChanges =
         definition.Disputes.SelectMany(dispute => dispute.Fronts).SelectMany(front =>
@@ -153,12 +152,6 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             })]
         };
     }
-
-    internal SecurityState ReviewStorageControl(SecurityState state, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<Independence> transfers) =>
-        _nuclear?.SecureStores(state, date, events, transfers) ?? state;
-
-    internal SecurityState RecountStations(SecurityState state, DateOnly date) => _stations?.Reconcile(state, date) ?? state;
 
     public SecurityState RestoreDefense(SecurityState saved, ImmutableArray<CountryState> countries, DateOnly date)
     {
@@ -1210,7 +1203,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_links != null && (review || finished.Disputes.Any(w => w.WarSince == date || w.PeaceOn == date) ||
                     finished.Network?.Conferences.Any(c => c.Changed == date) == true))
             {
-                finished = RefreshConnections(finished, date, events);
+                finished = map.RefreshConnections(finished, date, events);
                 finished = RegionalConferences.Resolve(finished, date, events);
             }
             clock.Next("accounts");
@@ -1332,7 +1325,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             {
                 WarSince = date,
                 Initiator = dispute.DomesticOpposition == null ? initiator : null,
-                Battles = OpenFronts(input, date, actor: initiator, focus: bilateralIssues?.Focus(dispute.SideA, dispute.SideB)),
+                Battles = map.OpenFronts(input, date, actor: initiator, focus: bilateralIssues?.Focus(dispute.SideA, dispute.SideB)),
                 Decision = decision,
                 Politics = dispute.Politics is { } crisis ? ConflictCalendar.Mark(crisis, date, decision) : null
             };
@@ -1357,7 +1350,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } &&
             dispute.Battles.Any(b => b.LocalParties == null && b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
         {
-            var nextSite = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
+            var nextSite = map.OpenFronts(input, date, dispute.ActiveWarId, expand: true)
                 .FirstOrDefault(b => b.Administrator != dispute.Initiator &&
                     !dispute.Battles.Any(old => old.RegionId == b.RegionId) &&
                     (_landAccess.Contains((dispute.Initiator, b.RegionId)) || _coastal.Contains(b.RegionId)));
@@ -1381,7 +1374,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             CampaignCommand.CanExpand(dispute, dispute.Initiator == null ? null : defense.GetValueOrDefault(dispute.Initiator)))
         {
             var target = dispute.Initiator is { } actor ? WarStrategyCalendar.Target(dispute, actor) : null;
-            var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
+            var next = map.OpenFronts(input, date, dispute.ActiveWarId, expand: true)
                 .OrderByDescending(b => b.RegionId == target).FirstOrDefault(b =>
                 !dispute.Battles.Any(old => old.RegionId == b.RegionId && (old.LocalParties == null || old.ClosedOn == null)) &&
                 (_field == null || input.DomesticOpposition != null ||
@@ -1783,7 +1776,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
             peace, dynamicReview ? "Mutual peace agreement" : dispute.Decision, dispute.Battles, dispute.Chronicle,
             dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms);
-        var battles = OpenFronts(input, date, id, actor: initiator).Select(battle =>
+        var battles = map.OpenFronts(input, date, id, actor: initiator).Select(battle =>
         {
             var predecessor = dispute.Battles.FirstOrDefault(item => item.RegionId == battle.RegionId);
             var elapsed = date.DayNumber - peace.DayNumber;
@@ -1962,36 +1955,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return result;
     }
 
-    private readonly HashSet<string> _coastal = (definition.FormationNetwork?.LandingRegions() ?? []).ToHashSet();
-    private readonly HashSet<(string, string)> _landAccess = BorderAccess(scenario, definition);
-    private static HashSet<(string, string)> BorderAccess(Scenario scenario, SecurityDefinition definition)
-    {
-        var owners = ArmyFormations.RegionOwners(scenario);
-        return (definition.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
-            .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).Where(l => owners.ContainsKey(l.Item1) && owners.GetValueOrDefault(l.Item2) != owners[l.Item1])
-            .Select(l => (owners[l.Item1], l.Item2)).ToHashSet();
-    }
-
-    private ImmutableArray<BattleState> OpenFronts(DisputeDefinition input, DateOnly opened, string? warId = null,
-        bool expand = false, string? actor = null, string? focus = null)
-    {
-        IEnumerable<FrontDefinition> choices = input.Fronts;
-        if (_geopolitics != null && input.Modeled && input.DomesticOpposition == null && !expand)
-        {
-            var areas = ConflictArea.ByPair[BilateralDiplomacy.Key(input.SideA, input.SideB)];
-            if (areas.Any(a => a.Maritime)) return [];
-            choices = choices.OrderByDescending(f =>
-                (actor != null && (_administrators[f.RegionId] != actor ||
-                    areas.Any(a => a.Region == f.RegionId && a.OpeningControl is > 0 and < 100)) ? 150 : 0) +
-                (focus == f.RegionId ? 100 : 0) + (areas.Any(a => a.Region == f.RegionId) ? 70 : 0) +
-                (actor != null && _landAccess.Contains((actor, f.RegionId)) ? 35 : 0) +
-                (_coastal.Contains(f.RegionId) ? 6 : 0));
-        }
-        return [.. choices.Take(_calendar is not null && input.Modeled && !expand ? 1 : input.Fronts.Length).Select(front => new BattleState($"{warId ?? input.Id}-{front.RegionId}", front.RegionId,
-            _administrators[front.RegionId], opened, 0, 0, front.ExhaustionA, front.ExhaustionB, [0],
-            CeasefireUntil: warId is null ? front.Ceasefire?.ReviewOn : null, MandatedIntensity: front.OpeningIntensity,
-            MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: warId is null ? front.Ceasefire : null))];
-    }
+    private readonly HashSet<string> _coastal = map.Coastal;
+    private readonly HashSet<(string, string)> _landAccess = map.LandAccess;
 
     private SecurityState RestoreRelationships(SecurityState saved, DateOnly date)
     {
@@ -2015,16 +1980,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         };
     }
 
-    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode, string? actor = null) =>
-        _disputes.TryGetValue(id, out var input) ? OpenFronts(input, date, episode, actor: actor) : [];
-
     private DisputeState OpenDispute(DisputeDefinition input, DateOnly opened)
     {
         var ongoing = input.WarSince is not null || input.OngoingAtOpening;
         return _diplomacy.Review(new(input.Id, input.Name, input.SideA, input.SideB, input.ObjectiveA, input.ObjectiveB,
             input.AttitudeA, input.AttitudeB, ongoing ? input.WarSince ?? scenario.Start : null, null, null,
             ongoing ? "War underway at opening" : input.Modeled ? "Bilateral relations" : "Diplomatic dispute",
-            ongoing ? OpenFronts(input, opened) : [],
+            ongoing ? map.OpenFronts(input, opened) : [],
             WarStartKnown: !ongoing || input.WarSince is not null, DomesticOpposition: input.DomesticOpposition), opened);
     }
 

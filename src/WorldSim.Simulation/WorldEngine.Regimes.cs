@@ -212,7 +212,7 @@ public sealed partial class WorldEngine
             changed[index] = c.PayGrant(amount);
         }
         var countries = changed.ToImmutable();
-        security = _security?.GovernmentsSettled(security, countries, date, events) ?? security;
+        security = SecurityModel?.GovernmentsSettled(security, countries, date, events) ?? security;
         return world with { Countries = countries, Security = security, Events = events.ToImmutable() };
     }
 }

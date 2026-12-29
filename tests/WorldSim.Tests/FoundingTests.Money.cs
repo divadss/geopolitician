@@ -99,6 +99,59 @@ public sealed partial class FoundingTests
     }
 
     [Fact]
+    public void SameDayCurrencyIssuesUseTheCurrentMapEvenWhenTheSecondStateGoesFirst()
+    {
+        static PlayerState Organize(StateDraft draft, string id)
+        {
+            var market = Market(Start.Value, draft.Region);
+            var rules = market.Offer.Forms.First(x => x.Model.Id == draft.Form).Defaults with { Money = "own" };
+            return market.Ratify(market.Quote(draft with { Charter = rules }, 1), id);
+        }
+
+        var first = Organize(Prague, "PS-ONE");
+        var second = Organize(Prague with
+        {
+            Parent = "AUT",
+            Region = "AT-9",
+            Name = "Dunajský svaz",
+            Flag = new("wedge", "F9F4E3", "953E34", "EABE6A")
+        }, "PS-TWO");
+        var engine = new WorldEngine(Scenario);
+        var opening = engine.ReviewPlayerStates(February.Value with { PlayerStates = new([first, second]) });
+        var before = Until(engine, opening, opening.Date.AddMonths(3).AddDays(-1));
+        var countries = before.Countries.ToBuilder();
+        foreach (var index in new[] { countries.Count - 1, countries.Count - 2 })
+        {
+            var report = countries[index].EconomyReport!;
+            countries[index] = countries[index] with
+            {
+                EconomyReport = report with { External = report.External with { ReservesUsd = 100000, FrozenUsd = 0 } }
+            };
+        }
+        // The review order is independent of the country's index in the scenario.
+        var ledger = before.PlayerStates!;
+        var ready = before with
+        {
+            Countries = countries.ToImmutable(),
+            PlayerStates = ledger with { States = [.. ledger.States.Reverse()] }
+        };
+        var issued = Calendar(engine, ready);
+        Assert.Equal(before.Currencies.Length + 2, issued.Currencies.Length);
+        Assert.NotEqual(issued.Currencies[^1].Id, issued.Currencies[^2].Id);
+        Assert.Equal(issued.Currencies[^2].Id, issued.PlayerStates!.Find(second.Id)!.Monetary!.Code);
+        Assert.Equal(issued.Currencies[^1].Id, issued.PlayerStates.Find(first.Id)!.Monetary!.Code);
+        var restored = new WorldEngine(Scenario);
+        Assert.True(restored.CanRestore(issued));
+        var next = issued.Date.AddMonths(1);
+        var continued = Until(engine, issued, next);
+        var replay = Until(restored, issued, next);
+        Assert.Equal(issued.Currencies.Length, continued.Currencies.Length);
+        Assert.Equal(replay.Currencies.AsEnumerable(), continued.Currencies.AsEnumerable());
+        foreach (var id in new[] { first.Id, second.Id })
+            Assert.Equal(restored.Standing(replay, id), engine.Standing(continued, id));
+    }
+
+    [Fact]
     public void CurrencyCatalogueReplaysInIssueOrderIndependentlyOfCountryOrder()
     {
         var first = new Independence("PS-A", "A", Flag.Symbol, "CZE", ["CZ-10"], Start.Value.Date)

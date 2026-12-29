@@ -90,11 +90,15 @@ Stát nejprve užívá dosavadní měnu. Vstup do měnové unie podléhá souhla
 
 Po ztrátě většiny lze podle ústavy vyjednat koalici nebo se vrátit do voleb z opozice. Při okupaci či převratu může následovat exil. Návrat závisí na stavu území a platnosti předchozího mandátu. Po smrti postavy se posuzuje oprávnění dědice, regentství nebo možnost nové kariéry ve stejném státě. V parlamentní monarchii změna panovníka sama o sobě neodvolává premiéra.
 
+Kancelář zemřelé postavy uvádí datum a věk při úmrtí. Novou kariéru začínáš v opozici. Původní stát zůstává spojený s účtem a zachová si závazky i historii. Pokud chceš kandidovat, musíš splnit podmínky ústavy a získat stranickou nominaci. Na kartě **K vyřízení** uvidíš, který krok případně chybí.
+
 Jméno má 3 až 32 viditelných znaků. Server porovnává normalizované názvy, kontroluje nepovolená slova a záměny některých podobných písmen. Editor používá šest rozvržení a tři rozlišitelné barvy. Hráči mohou jméno nebo vlajku nahlásit. Správce může schválit neutrální náhradu a zakladatel může požádat o přezkum. Původní identita zůstává rezervovaná.
 
 ## Provoz a ověření
 
 Veřejný profil je dostupný pod `/api/v1/worlds/world-2000/states/public/{polity}`, také s parametrem `date` pro stav k vybranému dni. Soukromé operace vyžadují přihlášení. Zápisy používají ochranu proti podvržení požadavku. Rezervace ověřuje aktuální větev, zůstatek a shodu nabídky. Příkaz kanceláře navíc kontroluje stát, účet a aktuální mandát. Při opakování stejného požadavku se vrací uložená účtenka. Změněný obsah pod stejným identifikátorem je zamítnut.
+
+Pokud ve stejný den vzniká více států, každé vyhlášení vychází z hranic a správy po předchozím rozhodnutí. Zrušená žádost mapu nezmění. Stejné pořadí platí při vydávání měn. Správu posádek a otevření nových sporů lze vyhodnotit hned. Výpočetní modely dopravy, obchodu, energetiky, institucí a válečných operací se sestavují až při prvním použití na dané mapě.
 
 Vazba účtu a státu je v platební databázi. Simulační snímky uchovávají samostatný volitelný oddíl `PlayerStates`. Výsledek předání a vypořádání rezervace se zapisují společně. Při zálohování uchovej databázi včetně plateb a aktivních rezervací.
 

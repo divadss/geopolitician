@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private readonly Agenda _agenda;
+    private readonly Lazy<Agenda> _agenda;
     private readonly InstitutionalProfile[] _openingInstitutions;
 
     // Immutable inputs, disjoint outputs. Callers merge national results and

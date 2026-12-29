@@ -152,7 +152,7 @@ public sealed partial class WorldEngine
             previous = previous.Add(new(dispute.ActiveWarId ?? dispute.Id, start, dispute.WarStartKnown, end,
                 dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
-        var opened = _security!.Declaration(dispute.Id, world.Date, episode, a);
+        var opened = _securityMap!.Declaration(dispute.Id, world.Date, episode, a);
         var reason = $"{a} → {b} · {mandate ?? "−100"}";
         var war = dispute with
         {
@@ -195,7 +195,7 @@ public sealed partial class WorldEngine
             war.Partners == null ? reason : $"{string.Join(" + ", signatories)} → {b}", cause, PartnerCountryId: b));
         return world with
         {
-            Security = _security.RefreshConnections(IntelligenceCalendar.OnDeclaration(
+            Security = _securityMap.RefreshConnections(IntelligenceCalendar.OnDeclaration(
                 state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date), world.Date, events),
             Events = events.ToImmutable()
         };

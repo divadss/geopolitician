@@ -5,8 +5,9 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     // Review only a completed close, after the handover and the partners' recognition decisions.
-    private WorldState ReviewMoney(WorldState world, PlayerState player)
+    private WorldState ReviewMoney(WorldState world, PlayerState player, out WorldEngine engine)
     {
+        engine = this;
         if (world.Constitution?.Order?.Status(player.Id)?.Lost != false || player.Partition == null) return world;
         var money = player.Monetary ?? new(player.Partition.Currency,
             player.Charter.Money == "retain" ? "external" : "pending", player.Effective);
@@ -97,9 +98,10 @@ public sealed partial class WorldEngine
             Constitution = world.Constitution with { States = world.Constitution.States.Replace(separation, revised) },
             Events = world.Events.Add(notice)
         };
+        // A currency union also changes the catalog used by subsequent governments.
+        engine = For(next, cache: false);
         if (joint) return next;
         // Transfer existing central bank claims instead of copying the parent's facility.
-        var engine = For(next);
         return next with
         {
             Currencies = engine.CloseMonetaryFacilities(next.Currencies, next.Countries, date, engine.Conversions(next.Europe))

@@ -10,11 +10,11 @@ public sealed partial class WorldEngine
         var month = world.Date;
         var flows = _energyRoutes.Select(route => route.Units).ToArray();
         string?[]? routeCauses = null;
-        if (world.Security is { } security) _security!.RestrictEnergy(security, month, flows, out routeCauses);
+        if (world.Security is { } security) SecurityModel!.RestrictEnergy(security, month, flows, out routeCauses);
         if (_scenario.GlobalCalibration)
             ProtectDomesticEnergy(world, month, month, AccountingRegions(world.Security), flows, ref routeCauses,
                 ImmutableArray.CreateBuilder<WorldEvent>());
-        var terminals = _civilTransport?.Open(month, disruptionEnabled: false, world.Security?.Transport?.Exposure);
+        var terminals = _civilTransport?.Value.Open(month, disruptionEnabled: false, world.Security?.Transport?.Exposure);
         flows = terminals?.Settle(TerminalTraffic.Energy, flows) ?? flows;
 
         var imports = new double[_regions.Length];

@@ -26,6 +26,46 @@ public sealed partial class FoundingTests
     }
 
     [Fact]
+    public void SameDayProclamationsKeepTheCorrectIndexesAfterACancellationAndReload()
+    {
+        static PlayerState Prepare(StateDraft draft, string id)
+        {
+            var market = Market(Start.Value, draft.Region);
+            return market.Ratify(market.Quote(draft, 1), id);
+        }
+
+        var first = Prepare(Prague with { Route = "coup", Form = "personal" }, "PS-FIRST");
+        var last = Prepare(Prague with
+        {
+            Parent = "AUT",
+            Region = "AT-9",
+            Name = "Dunajský svaz",
+            Flag = new("wedge", "F9F4E3", "953E34", "EABE6A")
+        }, "PS-LAST");
+        // The middle claim has become ineligible before proclamation.
+        var blocked = first with { Id = "PS-STALE" };
+        var engine = new WorldEngine(Scenario);
+        var opening = February.Value;
+        var world = engine.ReviewPlayerStates(opening with { PlayerStates = new([first, blocked, last]) });
+        Assert.Equal("Cancelled", world.PlayerStates!.Find(blocked.Id)!.Status);
+        Assert.Equal(opening.Countries.Length + 2, world.Countries.Length);
+        Assert.Equal(first.Id, world.Countries[^2].Id);
+        Assert.Equal(last.Id, world.Countries[^1].Id);
+        Assert.Contains(world.PlayerStates.Find(first.Id)!.Diplomacy!.Positions, p => p.Country == last.Id);
+        Assert.Contains(world.PlayerStates.Find(last.Id)!.Diplomacy!.Positions, p => p.Country == first.Id);
+
+        var fresh = new WorldEngine(Scenario);
+        var next = world.Date.AddMonths(1);
+        var continued = Until(engine, world, next);
+        var replay = Until(fresh, world, next);
+        foreach (var id in new[] { first.Id, last.Id, first.Parent, last.Parent })
+            Assert.Equal(fresh.Standing(replay, id), engine.Standing(continued, id));
+        Assert.Equal(replay.Regions.Select(r => r.Id), continued.Regions.Select(r => r.Id));
+        Assert.True(engine.CanRestore(opening));
+        Assert.True(engine.CanRestore(continued));
+    }
+
+    [Fact]
     public void PartitionTransfersResidentsBudgetAndTroopsOnceAndRetainsForeignCustody()
     {
         var engine = new WorldEngine(Scenario);

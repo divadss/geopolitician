@@ -26,15 +26,17 @@ public sealed partial class WorldEngine
                 world = active.SettleCompensation(world, world.PlayerStates!.States[i]);
                 world = active.ReviewRelations(world, world.PlayerStates!.States[i]);
                 world = active.ReviewCreditors(world, world.PlayerStates!.States[i]);
-                var catalog = world.Constitution!.States;
-                world = active.ReviewMoney(world, world.PlayerStates!.States[i]);
-                if (world.Constitution!.States != catalog) active = null;
+                world = active.ReviewMoney(world, world.PlayerStates!.States[i], out active);
+                if (active != this) _successor = active;
             }
             if (state.Status != "Preparing") continue;
             if (world.Date >= state.Effective)
             {
-                world = (active ?? For(world)).Proclaim(world, state);
-                active = null;
+                // Every proclamation needs the previous one's country indexes.
+                // Keep the map we just built instead of replaying every earlier
+                // partition from the opening scenario for the next applicant.
+                (world, active) = (active ?? For(world)).Proclaim(world, state);
+                if (active != this) _successor = active;
                 continue;
             }
             if (state.Milestone != 0 ||
@@ -117,14 +119,14 @@ public sealed partial class WorldEngine
             Events = world.Events.Add(notice)
         };
 
-    private WorldState Proclaim(WorldState world, PlayerState state)
+    private (WorldState World, WorldEngine Engine) Proclaim(WorldState world, PlayerState state)
     {
         var date = world.Date;
         var id = state.Id + "/founding";
-        WorldState Cancel(string reason) => RecordState(world, state,
+        (WorldState, WorldEngine) Cancel(string reason) => (RecordState(world, state,
             state with { Status = "Cancelled", Cancellation = reason, PreviousEvent = id },
             new(id, "state_cancelled", date, state.Parent, state.Region, state.Name + " · Rozdělení se neuskutečnilo",
-                reason, state.PreviousEvent));
+                reason, state.PreviousEvent)), this);
 
         if (PlayerProtection.Territories(_scenario, world, includeReservations: false)?.Contains(state.Region) == true)
             return Cancel("Region mezitím převzal jiný hráčský stát.");
@@ -137,7 +139,7 @@ public sealed partial class WorldEngine
                 ?.Sovereign is { } sovereign && sovereign != state.Parent)
             return Cancel("Území už nelze právně oddělit od původní země.");
         var parent = world.Countries[pi];
-        if (world.Security == null || _security == null || parent.Institutions is not { HasState: true } ||
+        if (world.Security == null || _securityMap == null || parent.Institutions is not { HasState: true } ||
             parent.Development?.Observation is not { Population: > 1 } census || state.SignedRules == null)
             return Cancel("Chybí úřad nebo účetní uzávěrka potřebná k předání správy.");
         var people = _regions[ri].Population +
@@ -236,12 +238,16 @@ public sealed partial class WorldEngine
                 }
             }
         };
-        var successor = For(result);
+        // The daily review keeps only the last map. Linking each intermediate
+        // engine to the next would retain the whole batch until the tick ends.
+        var successor = For(result, cache: false);
         var notices = result.Events.ToBuilder();
-        var stations = successor._security!.RecountStations(security, date);
-        var guarded = successor._security.ReviewStorageControl(stations, date, notices, result.Constitution.States);
+        var stations = successor._securityMap!.RecountStations(security, date);
+        var guarded = successor._securityMap.ReviewStorageControl(stations, date, notices, result.Constitution.States);
         result = successor.FirstRelations(result with { Security = guarded, Events = notices.ToImmutable() }, settled);
-        return successor.EstablishOffice(result, result.PlayerStates!.Find(settled.Id)!);
+        // The parent's response may also have opened a new dispute.
+        successor = successor.For(result);
+        return (successor.EstablishOffice(result, result.PlayerStates!.Find(settled.Id)!), successor);
     }
 
     private IEnumerable<string> NeighboursOf(string region)
