@@ -93,3 +93,9 @@ Při použití stejných mezí jako v `world-validation.py` na všech 335 dvojic
 Při samostatném porovnání s 258 řádky starší tabulky `world-results-2025.csv` zůstalo mimo meze 32 hodnot proti 33 už ve výchozím běhu. Tři překročení přibyla a čtyři zmizela. Kontrolní meze i starší řada zůstaly při tomto porovnání beze změny.
 
 Čtyři upozornění na velkou meziroční změnu v závěrečném běhu souvisejí se změnami spravovaného území. U Sierry Leone v roce 2016 klesl aktuální počet obyvatel z 2,25 milionu na 0,71 milionu. Ve výchozích hranicích vzrostl z 6,58 na 6,69 milionu a index reálné produkce z 1,092 na 1,197. V Tádžikistánu v roce 2025 klesl aktuální počet obyvatel z 9,82 milionu na 3,48 milionu. Ve výchozích hranicích se zvýšil z 9,82 na 9,98 milionu, ale index produkce i po přepočtu klesl z 1,875 na 1,691.
+
+## Přenos omezení zahraničního financování
+
+Při společném zpřísnění úvěrů rozhoduje o přímém dopadu objem čerpaného mezibankovního financování, splatný soukromý zahraniční dluh státu a přístup na finanční trhy. Objemy se srovnávají ve stejné měně s dvanáctiměsíčním HDP. Přímý kanál dosahuje plné váhy při refinancování ve výši jednoho měsíce produkce. Zahraniční podíl na soukromých splátkách je poměrný, protože kniha dluhopisů nerozlišuje vlastníka každé splátky. Splátky oficiálních půjček a závazky vůči fondu se do soukromé poptávky nezapočítávají.
+
+Při nulové expozici společný výkyv neodčerpá nahromaděnou zranitelnost. Domácí úvěrová krize a přenos přes obchodní partnery mají vlastní výpočet. Testy `WorldIntegrationTests.WholesaleFunding.cs` kontrolují i zánik expozice, hranici dvanáctého měsíce a návrat k domácímu výpočtu po odeznění šoku.
