@@ -382,7 +382,7 @@ def extract(folder):
     energy = dict(AGO=90, GNQ=88, OMN=85, NGA=82, SAU=79, QAT=78, DZA=77,
                   COG=77, YEM=76, KWT=100*48.3/(71.0-19.9), LBY=67, GAB=100*814.7/1207.6,
                   IRN=67, BHR=100*764.6/1047.3, ARE=100*59978/89691, VEN=58, AZE=100*7.5/21.2,
-                  ECU=36, MEX=31, CMR=30, RUS=30, NOR=29, SYR=28, TTO=26,
+                  ECU=36, MEX=31, CMR=30, RUS=30, NOR=29, SYR=100*111485/245574, TTO=26,
                   KAZ=100*3.3/21.85, BRN=100*(5084-858)/5084)
     # WoRLD identifies non-tax resource receipts separately. In the following
     # documented mining economies the line serves as a conservative proxy for
@@ -401,10 +401,17 @@ def extract(folder):
     # Grants voted for the fiscal year straddling the opening date.
     # These are budget support, distinct from net lending and refinancing.
     record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
-    # CSO Table 17.02. Import licences are counted with customs.
-    # Excise is part of the production and expenditure taxes.
-    record('MMR', 2000, 'indirect', local('MMR', STATEMENTS['MMR']['turnover'], 0)[2])
-    record('MMR', 2000, 'excise', local('MMR', 285.4, 0)[2])
+    # Cash transfers and recurrent chapters, excluding project loans.
+    record('BLZ', 2000, 'social', local('BLZ', .061*STATEMENTS['BLZ']['spending'], 0)[2])
+    record('CAF', 2000, 'social', local('CAF', 8200, 0)[2])
+    for field, amount in dict(education=59024, medical=14280, social=7041).items():
+        record('SLE', 2000, field, local('SLE', amount, 0)[2])
+    # Cash transfers to households in Table 10 of IMF 03/37.
+    record('TON', 2000, 'social', local('TON', 3.2, 0)[2])
+    # IMF 05/355, Tables 24, 26, 28. The defence total includes
+    # equipment. Apply the same payroll estimate as in the force budget.
+    record('SYR', 2000, 'payPct', 100 * (35335 + .42 * 49916) / STATEMENTS['SYR']['spending'])
+    record('SYR', 2000, 'social', local('SYR', 3750 + 2360 + 15000, 0)[2])
     # The 2000 DPRK appropriation reports 38.2% social policy, 7.4%
     # administration, 14.3% military. Estimate their payroll with the
     # standard staffing shares used by the opening service and defence books.
@@ -451,6 +458,9 @@ def extract(folder):
         for source, field in (('interest','interestPct'), ('wages','payPct')):
             if source in values:
                 record(code, 2000, field, str(100*values[source]/spending))
+        if 'excise' in values:
+            record(code, 2000, 'indirect', local(code, values['turnover'], 0)[2])
+            record(code, 2000, 'excise', local(code, values['excise'], 0)[2])
         if 'capital' in values:
             record(code, 2000, 'netCapital', str(local(code, values['capital'], 0)[2]))
         # Consumption includes staff costs. A procurement line on its
@@ -556,7 +566,7 @@ def valid(a, b):
 # Current domestic GDP in millions of local currency (WDI NY.GDP.MKTP.CN).
 # Use the statement's own price basis where the official exchange rate
 # cannot be used to translate a domestic appropriation into scenario units.
-DOMESTIC_PRODUCT = {'MMR': 2552732.5}
+DOMESTIC_PRODUCT = {'MMR': 2552732.5, 'SYR': 904622}
 
 
 def local(code, amount, outlays):
@@ -620,6 +630,8 @@ def central_statements():
                 v['combinedIncome'] = True
             total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits','insurance'))
             total += v.get('minerals', 0) + v.get('property', 0)
+            if 'excise' in v and not 0 <= v['excise'] <= v.get('turnover', -1):
+                raise ValueError(f'Excise outside domestic taxes on goods for {code}')
             if min(v.values()) < 0 or total > v['revenue']+.01:
                 raise ValueError(f'Inconsistent revenue in {code}')
             if sum(v.get(k, 0) for k in ('wages','interest','capital')) > v['spending']:
@@ -1145,6 +1157,10 @@ def profile(row, public_research, pensions):
         fixed[4] = cash.get('property', 0)/cash['revenue']
         fixed[5] = cash['customs']/cash['revenue']
         weights[2] = cash['turnover']
+        # A specific cash amount inside the same domestic tax base
+        # supersedes the cross-country classification of special taxes.
+        if 'excise' in cash:
+            excise = cash['excise'] / cash['turnover'] if cash['turnover'] else 0
     free = remaining - sum(fixed.values())
     if free < -1e-6:
         raise ValueError(f'Income components exceed receipts for {row["id"]}')

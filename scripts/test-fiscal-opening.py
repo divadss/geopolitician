@@ -145,6 +145,62 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(self.plans['ARM']['income']['profits'], 20320 / 170015, places=7)
         self.assertEqual(self.plans['ARM']['income']['insurance'], 0)
 
+    def test_sales_tax_is_net_of_vat_refunds_and_financial_sales_are_not_tax_income(self):
+        plan = self.plans['BLZ']
+        self.assertAlmostEqual(plan['income']['customs'], (58.8 + 39.8) / 341.5, places=6)
+        self.assertAlmostEqual(plan['income']['sales'], (6.8 + 8.9 + 1.9 - 4.2 + 68.6 + 10.1) / 341.5, places=6)
+        self.assertAlmostEqual(plan['income']['insurance'], .3 / 341.5, places=6)
+        self.assertAlmostEqual(plan['excise'], 6.8 / 92.1, places=6)
+        self.assertAlmostEqual(plan['capital'] / plan['spending'], 180.5 / 471.7, places=6)
+        self.assertAlmostEqual(plan['publicPay'], .315, places=6)
+
+    def test_project_grants_are_not_import_taxes_or_diamond_royalties(self):
+        plan = self.plans['CAF']
+        revenue = 60500 + 31600 + 1200
+        self.assertAlmostEqual(plan['income']['grants'], (31600 + 1200) / revenue, places=6)
+        self.assertAlmostEqual(plan['mineralShare'], 2600 / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['customs'], 6600 / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['earnings'] + plan['income']['profits'],
+                               (5800 + 2300 + 4500) / revenue, places=6)
+        self.assertAlmostEqual(plan['excise'], 1500 / 30300, places=6)
+        self.assertAlmostEqual(plan['capital'] / plan['spending'], (10300 + 32300) / 105700, places=6)
+
+    def test_commitments_keep_donor_support_and_resource_fees_separate(self):
+        plan = self.plans['SLE']
+        revenue = 152175 + 106107
+        self.assertAlmostEqual(plan['income']['grants'], 106107 / revenue, places=6)
+        self.assertAlmostEqual(plan['mineralShare'], (729 + 3 + 786) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['nonTax'] - plan['mineralShare'],
+                               (7859 + 1 + 2242 + 499) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['customs'], 75917 / revenue, places=6)
+        self.assertAlmostEqual(plan['excise'], 18974 / (18974 + 533 + 4641 + 748), places=6)
+        self.assertAlmostEqual(plan['capital'] / plan['spending'], 80512 / 382344, places=6)
+        self.assertAlmostEqual(plan['interest'], (50459 + 33456) / 382344, places=6)
+        self.assertAlmostEqual(plan['protection'] / plan['revenue'], 7041 / revenue, places=5)
+
+    def test_island_customs_include_other_import_charges_and_exclude_domestic_sales(self):
+        plan = self.plans['TON']
+        self.assertEqual(plan['firstMonth'], 7)
+        self.assertAlmostEqual(plan['income']['customs'], (16.9 + 17.3) / 71.3, places=6)
+        self.assertAlmostEqual(plan['income']['sales'], 7.8 / 71.3, places=6)
+        self.assertAlmostEqual(plan['income']['earnings'] + plan['income']['profits'], 10.5 / 71.3, places=6)
+        self.assertAlmostEqual(plan['publicPay'], 37 / 73.9, places=6)
+        self.assertAlmostEqual(plan['capital'] / plan['spending'], 3.3 / 73.9, places=6)
+        self.assertAlmostEqual(plan['protection'] / plan['revenue'], 3.2 / 71.3, places=5)
+
+    def test_oil_dividends_and_enterprise_finance_do_not_recur_in_ordinary_payments(self):
+        plan = self.plans['SYR']
+        output = 904622
+        self.assertAlmostEqual(plan['revenue'] * output, 245574, places=4)
+        self.assertAlmostEqual(plan['spending'] * output, 239906 - 56000, places=4)
+        self.assertAlmostEqual(plan['capital'], (94895-56000) / output, places=6)
+        self.assertAlmostEqual(plan['resourceShare'], (50503 + 31108 + 26777 + 3097) / 245574, places=6)
+        self.assertAlmostEqual(plan['income']['profits'], (36212 + 262) / 245574, places=6)
+        self.assertAlmostEqual(plan['income']['earnings'], 6161 / 245574, places=6)
+        self.assertAlmostEqual(plan['income']['property'], (1277 + 1152 + 2096) / 245574, places=6)
+        self.assertAlmostEqual(plan['excise'], 12557 / (12557 + 1318 + 7750), places=6)
+        self.assertAlmostEqual(plan['publicPay'], (35335 + .42 * 49916) / 183906, places=6)
+
     def test_domestic_prices_keep_enterprises_and_financing_outside_the_budget(self):
         plan = self.plans['MMR']
         output = 2552732.5
