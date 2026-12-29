@@ -88,6 +88,8 @@ function move(index: number) {
   failure.value = ''
   if (index < 4) signature.value = undefined
   void nextTick(() => {
+    if (index === 1 || index === 2)
+      body.value?.querySelector('.state-options [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
     body.value?.scrollTo(0, 0)
     if (index === 3 && !name.value) nameInput.value?.focus({ preventScroll: true })
   })
@@ -360,6 +362,9 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <div><dt>Support for independence</dt><dd>{{ decimal(current.support) }} %</dd></div>
             <div><dt>Turnout</dt><dd>{{ decimal(current.turnout) }} %</dd></div>
           </dl>
+          <p v-if="current.nuclearWithdrawal" class="state-note" data-testid="withdrawal-rule">
+            The parent state retains its nuclear weapons. It withdraws the warheads and redirects incoming shipments before independence.
+          </p>
           <p v-if="current.capital" class="state-note">The former government must move its seat.</p>
           <small>Conditions are checked again at confirmation. Signatures do not guarantee international recognition.</small>
         </div>
@@ -434,6 +439,9 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
           <p>The date is set when you confirm, within 40 game days. Changes to price or terms require a new review.</p>
           <p>Credits are reserved now and charged at independence. If the territory cannot be handed over, the reservation is released.</p>
           <p class="state-note"><b>One state per account.</b> Losing office, annexation or a new world does not restore this right.</p>
+          <p v-if="current.nuclearWithdrawal" class="state-note" data-testid="withdrawal-rule">
+            The parent state retains its nuclear weapons. It withdraws the warheads and redirects incoming shipments before independence.
+          </p>
           <small>Paid interventions cannot target this state. Trade, elections and wars remain active.</small>
           <button type="button" class="state-text" :disabled="busy" @click="retry = undefined; check()">Refresh terms</button>
         </div>

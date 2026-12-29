@@ -1,4 +1,12 @@
 {
+  "The parent state retains its nuclear weapons. It withdraws the warheads and redirects incoming shipments before independence.": "Jaderné zbraně zůstanou původnímu státu. Před vyhlášením nezávislosti stáhne hlavice a přesměruje zásilky mířící do regionu.",
+  "Warheads withdrawn before independence": "Odsun jaderných hlavic před vyhlášením nezávislosti",
+  "Withdrawal before independence": "Odsun jaderných hlavic",
+  "Transfer of sovereignty": "Předání svrchovanosti",
+  "Warheads dispatched": "Odeslané hlavice",
+  "Incoming warheads diverted": "Přesměrované hlavice na cestě",
+  "The warheads remain under the control of the parent state.": "Hlavice zůstaly pod kontrolou původního státu.",
+  "Foreign forces keep their chain of command. Nuclear weapons remain under the control of their original owner.": "Cizí jednotky zůstávají pod dosavadním velením. Jaderné zbraně zůstávají pod kontrolou původního vlastníka.",
   "Price / intervention risk": "Cena / riziko zásahu",
   "Civic strike": "Občanská stávka",
   "Constitutional pact with the crown": "Ústavní pakt s korunou",

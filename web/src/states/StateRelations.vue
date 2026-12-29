@@ -283,10 +283,12 @@ const finance = computed(() => [
             <div><dt>Troops in service</dt><dd>{{ amount(p.army) }}</dd></div>
             <div><dt>Of which defected</dt><dd>{{ amount(p.defectors) }}</dd></div>
             <div><dt>Military bases</dt><dd>{{ amount(p.bases) }}</dd></div>
+            <div v-if="state.story?.withdrawal?.dispatched"><dt>Warheads dispatched</dt><dd>{{ amount(state.story.withdrawal.dispatched) }}</dd></div>
+            <div v-if="state.story?.withdrawal?.diverted"><dt>Incoming warheads diverted</dt><dd>{{ amount(state.story.withdrawal.diverted) }}</dd></div>
           </dl>
         </div>
       </div>
-      <small>Foreign forces keep their chain of command. Strategic weapons remain in separate custody.</small>
+      <small>Foreign forces keep their chain of command. Nuclear weapons remain under the control of their original owner.</small>
       <DebtRecord
         v-if="state.debtHandover" :ledger="state.debtHandover" :code="monetary?.code ?? p.currency"
         :original="p.currency" :parent="state.parent"

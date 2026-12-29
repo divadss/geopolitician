@@ -98,7 +98,11 @@ Obyvatelstvo a zařízení se vztahují k území. Dluh, peníze, nedoplatky, ba
 
 **Důchody.** Příjemce určuje bydliště, výši nároku ovlivňuje věk a doba pojištění. Hra rozlišuje tři věkové skupiny a tři délky pojištění. Tam, kde chybí úplná regionální data, použije odhad z věkové skladby země, zaměstnanosti, neformální práce a dostupných místních údajů. Nároky za práci na druhé straně hranice vyrovnávají pokladny v původní měně. Válka nebo nedostatek peněz mohou zpozdit vyrovnání. Při exilu vlády se nároky dál evidují, platby se pozastaví. Pokud některý stát zanikne, poslední saldo zůstává v evidenci pro případ obnovení. Další mezistátní nároky za období zániku nepřibývají. Důvod odkladu je vidět u poslední uzávěrky. Už vyplacený měsíc se neplatí podruhé.
 
-O možnosti ponechat si dřívější občanství a vzájemném právu pobytu a práce rozhodují obě vlády při dohodnutém rozdělení nebo pozdější smlouvou. Válka může pozastavit přeshraniční práci. Samotné uzavření hranice neruší občanství. Ozbrojené síly cizích států si zachovávají velení a strategické zbraně zůstávají pod oddělenou kontrolou.
+O možnosti ponechat si dřívější občanství a vzájemném právu pobytu a práce rozhodují obě vlády při dohodnutém rozdělení nebo pozdější smlouvou. Válka může pozastavit přeshraniční práci. Samotné uzavření hranice neruší občanství. Ozbrojené síly cizích států si zachovávají velení.
+
+**Jaderné zbraně.** Pokud jsou v regionu hlavice původního státu nebo do něj míří zásilka, uvidíš upozornění při výběru události i před potvrzením. Prohlížení nabídek nic nepřesouvá. První herní den po potvrzení rezervace původní stát stáhne dostupné i zapečetěné hlavice ze skladů pod svou kontrolou a přesměruje příchozí zásilky. Kontrolu opakuje až do předání území. Stejné pravidlo platí i při odtržení bez účasti hráče.
+
+Přesun je součástí herní logistiky. Pokud země ztrácí svůj jediný sklad, zřídí náhradní na zbývajícím území. Při uzavření všech cílů zůstane zásilka na cestě. Během převozu a po dobu kontroly po příjmu jsou hlavice nepoužitelné. Již obsazený sklad dál podléhá pravidlům ochrany zásob při okupaci. Nový stát žádné hlavice nezíská ani v případě vojenského převratu. Počty odeslaných a přesměrovaných hlavic najdeš v historii založení a v protokolu o předání.
 
 Stát nejprve užívá dosavadní měnu. Vstup do měnové unie podléhá souhlasu členů. Vydání vlastní měny vyžaduje fungující správu a dostatek likvidních rezerv. Tuzemské účty se převádějí v poměru jedna ku jedné. Zahraniční závazky si ponechávají sjednanou měnu.
 

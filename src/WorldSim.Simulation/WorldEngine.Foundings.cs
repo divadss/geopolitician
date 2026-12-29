@@ -39,6 +39,8 @@ public sealed partial class WorldEngine
                 if (active != this) _successor = active;
                 continue;
             }
+            if (world.Date > state.Confirmed && NuclearDiplomacy.NeedsWithdrawal(world.Security, state.Parent, state.Region, world.Date))
+                (world, state) = (active ??= For(world)).WithdrawBeforeIndependence(world, state);
             if (state.Milestone != 0 ||
                 2 * (world.Date.DayNumber - state.Confirmed.DayNumber) < state.Effective.DayNumber - state.Confirmed.DayNumber)
                 continue;
@@ -119,6 +121,29 @@ public sealed partial class WorldEngine
             Events = world.Events.Add(notice)
         };
 
+    private (WorldState World, PlayerState State) WithdrawBeforeIndependence(WorldState world, PlayerState state)
+    {
+        if (_securityMap?.Nuclear is not { } nuclear || world.Security == null) return (world, state);
+        var notices = world.Events.ToBuilder();
+        var security = nuclear.WithdrawRegion(world.Security, state.Parent, state.Region, world.Date,
+            world.Constitution?.States ?? [], notices, out var transfer);
+        if (transfer == null) return (world, state);
+        var previous = state.Story?.Withdrawal;
+        if (previous != null)
+            transfer = transfer with
+            {
+                Dispatched = transfer.Dispatched + previous.Dispatched,
+                Diverted = transfer.Diverted + previous.Diverted
+            };
+        var next = state with { Story = (state.Story ?? new()) with { Withdrawal = transfer } };
+        return (world with
+        {
+            Security = security,
+            Events = notices.ToImmutable(),
+            PlayerStates = world.PlayerStates! with { States = world.PlayerStates.States.Replace(state, next) }
+        }, next);
+    }
+
     private (WorldState World, WorldEngine Engine) Proclaim(WorldState world, PlayerState state)
     {
         var date = world.Date;
@@ -147,6 +172,10 @@ public sealed partial class WorldEngine
         if (people <= 0 || people >= census.Population)
             return Cancel("Alespoň jedné správě by nezůstali žádní obyvatelé.");
 
+        // Final reconciliation also covers an older save on the eve of
+        // independence and deliveries arriving on the day of transfer.
+        if (NuclearDiplomacy.NeedsWithdrawal(world.Security, state.Parent, state.Region, date))
+            (world, state) = WithdrawBeforeIndependence(world, state);
         var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
         var movement = order.Movements.FirstOrDefault(m => m.Region == state.Region && m.Parent == state.Parent);
         var separation = Settlement(world, new(state.Id, state.Name, state.Flag.Symbol, state.Parent, [state.Region], date), movement);

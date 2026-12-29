@@ -1946,7 +1946,7 @@ export interface WarheadInventory {
   opening: number; used: number; migrated: boolean; legacyLost?: number; legacyUsed?: number
   stores: (WarheadStore & { region: string | null })[]
   transfers?: { eventId: string; departed: string; origin: string; destination: string; count: number
-    updated: string; paused: boolean; supervised: boolean; diverted: boolean; returning: boolean }[]
+    updated: string; paused: boolean; supervised: boolean; withdrawal?: boolean; diverted: boolean; returning: boolean }[]
 }
 
 export interface NuclearDoctrine {

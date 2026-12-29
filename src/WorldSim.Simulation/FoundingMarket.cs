@@ -11,7 +11,7 @@ public sealed record CharterOffer(GovernmentForm Model, StateCharter Defaults, i
 public sealed record FoundingOptions(string Parent, string Country, string Region, string RegionName, DateOnly Date,
     DateOnly Effective, string Settlement, string? Obstacle, RegionPrice Price, string Currency, double Share,
     double OutputShare, double Support, double Turnout, int Garrison, bool Capital, bool Isolated,
-    string? FederalPartner, ImmutableArray<RouteOffer> Routes, ImmutableArray<CharterOffer> Forms);
+    string? FederalPartner, ImmutableArray<RouteOffer> Routes, ImmutableArray<CharterOffer> Forms, bool NuclearWithdrawal);
 public sealed record StateQuote(StateDraft Draft, int BasePrice, int RoutePrice, int CharterPrice, int Credits,
     DateOnly Effective, string Settlement, string Role, int Risk, string? Partner, double Compensation, int Version, int ArticlePrice = 0);
 
@@ -151,7 +151,7 @@ public sealed partial class FoundingMarket
         var stamp = FormattableString.Invariant($"{FoundingCatalog.Version}/{_parent.Id}/{_current.Id}/{_rules.Executive}/{_rules.Head}/{_current.Crown}/{_rules.HeadPower}/{capital}/{isolated}");
         Offer = new(_parent.Id, _parent.Name, price.Id, _region.Name, world.Date, FoundingCatalog.EffectiveOn(world.Date), stamp,
             denied, price, _parent.CurrencyId, share, outputShare, support, turnout, garrison, capital, isolated,
-            _federalPartner, routes, forms);
+            _federalPartner, routes, forms, NuclearDiplomacy.NeedsWithdrawal(security, _parent.Id, price.Id, world.Date));
     }
 
     private IEnumerable<string> Neighbours()

@@ -48,7 +48,7 @@ export type Price = {
 export type Offer = {
   parent: string; country: string; region: string; regionName: string; date: string; effective: string; obstacle: string | null
   price: Price; currency: string; share: number; outputShare: number; support: number; turnout: number; garrison: number
-  capital: boolean; isolated: boolean; federalPartner: string | null; routes: Route[]; forms: Government[]
+  nuclearWithdrawal: boolean; capital: boolean; isolated: boolean; federalPartner: string | null; routes: Route[]; forms: Government[]
 }
 export type Options = { branchId: string; paused: boolean; enabled: boolean; version: number; cities: string[]; offer: Offer }
 export type Region = { id: string; name: string; parent: string; country: string; credits: number }
@@ -93,7 +93,10 @@ export type DebtHandover = {
     revaluation: number; viaPredecessor: number; advances: number; overdue: number }[]
 }
 type Reaction = { on: string; text: string; capital: number; party?: string | null; country?: string | null }
-export type Story = { appointment?: string; local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null }
+export type Story = {
+  appointment?: string; local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null
+  withdrawal?: { on: string; dispatched: number; diverted: number }
+}
 export type State = {
   dissolvedOn?: string | null
   story?: Story | null

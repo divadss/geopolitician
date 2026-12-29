@@ -100,15 +100,21 @@ internal sealed partial class NuclearDiplomacy
         return ReferenceEquals(state.NuclearAffairs, affairs) ? state : state with { NuclearAffairs = affairs };
     }
 
+    private static int StandardCapacity(int stores, int opening) => (int)Math.Ceiling(2d * opening / stores);
+
     // Reserve room while a load is travelling. Several departures may share
     // a destination, including when another load is diverted on the same day.
     private static int Space(WarheadInventory inventory, WarheadStore store, IEnumerable<WarheadTransfer> trips,
         string? ignore = null)
     {
         if (store.Blocked || store.Sealed > 0 && store.Custody?.Status != Checking) return 0;
-        var space = (int)Math.Ceiling(2d * inventory.Opening / inventory.Stores.Length) - store.Available - store.Sealed;
+        var space = Math.Max(store.ReceivingCapacity, StandardCapacity(inventory.Stores.Length, inventory.Opening))
+            - store.Available - store.Sealed;
         foreach (var trip in trips)
+        {
+            if (trip.WithdrawalFrom == store.RegionId) return 0;
             if (trip.Destination == store.RegionId && trip.EventId != ignore) space -= trip.Count;
+        }
         return space;
     }
 
@@ -131,12 +137,16 @@ internal sealed partial class NuclearDiplomacy
                 var alternative = authority ? stores.FirstOrDefault(s => s.RegionId != trip.Origin && Open(s)) : null;
                 var origin = StoreIndex(stores, trip.Origin);
                 if (alternative == null && authority && origin >= 0 && Open(stores[origin])) alternative = stores[origin];
-                if (alternative == null)
+                var destination = alternative?.RegionId;
+                if (destination == null && authority && trip.WithdrawalFrom is { } excluded &&
+                    _countries.TryGetValue(owner, out var home))
+                    destination = PrepareReceiver(state, home, excluded, inventory, ref stores, trips, trip.Count,
+                        date, scenario.Successions, day, out _, redirect: true);
+                if (destination == null)
                 {
                     trips[i] = trip with { Updated = date, Paused = true };
                     continue;
                 }
-                var destination = alternative.RegionId;
                 var days = DepotTransport.Days(scenario, day, trip.Destination, destination);
                 trips[i] = trip with
                 {
@@ -166,8 +176,13 @@ internal sealed partial class NuclearDiplomacy
             trips.RemoveAt(i--);
             Report(trip.Returning || trip.Supervised ? "Returned" : "Delivered", receiving.RegionId);
 
+            // A planned national transfer can continue after the old
+            // frontier closes. Its receiver must still be domestic and open.
             bool Open(WarheadStore store) => Space(inventory, store, trips, trip.EventId) >= trip.Count &&
-                Reachable(state, owner, trip.Origin, store.RegionId, date, day);
+                (trip.WithdrawalFrom == null
+                    ? Reachable(state, owner, trip.Origin, store.RegionId, date, day)
+                    : !CivilBreakdown(state, owner, store.RegionId, date) &&
+                        DepotTransport.Open(scenario, state, day, owner, store.RegionId, date));
 
             void Report(string stage, string destination)
             {

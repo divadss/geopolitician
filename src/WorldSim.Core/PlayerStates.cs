@@ -69,10 +69,14 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
 // Dated reactions are part of the founding record. Later elections and
 // changes of trading partners cannot rewrite what happened at the handover.
 public sealed record FoundingReaction(DateOnly On, string Text, int Capital, string? Party = null, string? Country = null);
+public sealed record WarheadWithdrawal(DateOnly On, int Dispatched, int Diverted);
 public sealed record FoundingStory(FoundingReaction? Local = null, FoundingReaction? Garrison = null, FoundingReaction? Trade = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Appointment { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarheadWithdrawal? Withdrawal { get; init; }
 
     public int Capital => (Local?.Capital ?? 0) + (Garrison?.Capital ?? 0) + (Trade?.Capital ?? 0);
 }

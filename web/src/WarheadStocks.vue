@@ -64,6 +64,7 @@ const balance = computed(() => {
         </div>
         <small>
           {{ t(move.departed) }} · {{ t(move.paused ? 'Awaiting passage' : move.returning ? 'Returning' : move.diverted ? 'Diverted' : 'In transit') }}
+          <template v-if="move.withdrawal"> · {{ t('Withdrawal before independence') }}</template>
           <template v-if="move.supervised"> · {{ t('International supervision') }}</template>
         </small>
       </div>

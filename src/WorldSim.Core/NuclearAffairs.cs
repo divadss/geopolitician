@@ -16,13 +16,22 @@ public sealed record WarheadStore(string RegionId, int Available, int Sealed = 0
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WarheadCustody? Custody { get; init; }
+
+    // Additional storage commissioned when the state loses a whole region.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int ReceivingCapacity { get; init; }
 }
 
 public sealed record WarheadCustody(string? Controller, DateOnly Since, DateOnly ReviewedOn, string Status);
 
 public sealed record WarheadTransfer(string EventId, DateOnly Departed, string Origin, string Destination,
     string Enemy, int Count, DateOnly Updated, int RemainingDays, int DurationDays, bool Paused = false,
-    bool Supervised = false, bool Diverted = false, bool Returning = false);
+    bool Supervised = false, bool Diverted = false, bool Returning = false)
+{
+    // On a diverted inbound load the departing territory differs from Origin.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WithdrawalFrom { get; init; }
+}
 
 public sealed record WarheadInventory(int Opening, ImmutableArray<WarheadStore> Stores, int Used = 0,
     bool Migrated = false, int LegacyLost = 0, int LegacyUsed = 0, DateOnly AsOf = default)

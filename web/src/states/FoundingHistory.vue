@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '../observer/locale'
-import { dated, place } from './catalog'
+import { amount, dated, place } from './catalog'
 import { explain } from './messages'
 import type { Story } from './model'
 
 const props = defineProps<{ story: Story; preparing?: boolean }>()
-const reactions = computed(() => [
-  { title: 'Local response', entry: props.story.local },
-  { title: 'Garrison', entry: props.story.garrison },
-  { title: 'Trade and transit', entry: props.story.trade },
-].flatMap(({ title, entry }) => entry ? [{ ...entry, title }] : []))
+const reactions = computed(() => {
+  const { local, garrison, trade, withdrawal } = props.story
+  const responses = [
+    { title: 'Local response', entry: local },
+    { title: 'Garrison', entry: garrison },
+    { title: 'Trade and transit', entry: trade },
+  ].flatMap(({ title, entry }) => entry ? [{ ...entry, title }] : [])
+  const entries = withdrawal ? [...responses, { ...withdrawal, title: 'Withdrawal before independence' }] : responses
+  return entries.sort((a, b) => a.on.localeCompare(b.on))
+})
 </script>
 
 <template>
@@ -21,12 +26,20 @@ const reactions = computed(() => [
       <li v-for="r in reactions" :key="r.title">
         <time :datetime="r.on">{{ dated(r.on) }}</time>
         <div>
-          <b>{{ t(r.title) }}</b><span v-if="r.party"> · {{ r.party }}</span>
-          <span v-if="r.country"> · {{ place(r.country) }}</span>
-          <p>{{ explain(r.text) }}</p>
-          <small v-if="r.capital && !preparing" :class="r.capital > 0 ? 'state-positive' : 'state-negative'">
-            {{ t('Political capital') }} {{ r.capital > 0 ? '+' : '' }}{{ r.capital }}
-          </small>
+          <b>{{ t(r.title) }}</b>
+          <div v-if="'dispatched' in r" data-testid="withdrawal-history">
+            <p v-if="r.dispatched">{{ 'Warheads dispatched' }} · {{ amount(r.dispatched) }}</p>
+            <p v-if="r.diverted">{{ 'Incoming warheads diverted' }} · {{ amount(r.diverted) }}</p>
+            <small>The warheads remain under the control of the parent state.</small>
+          </div>
+          <template v-else>
+            <span v-if="r.party"> · {{ r.party }}</span>
+            <span v-if="r.country"> · {{ place(r.country) }}</span>
+            <p>{{ explain(r.text) }}</p>
+            <small v-if="r.capital && !preparing" :class="r.capital > 0 ? 'state-positive' : 'state-negative'">
+              {{ t('Political capital') }} {{ r.capital > 0 ? '+' : '' }}{{ r.capital }}
+            </small>
+          </template>
         </div>
       </li>
     </ol>

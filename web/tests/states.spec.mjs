@@ -60,6 +60,27 @@ test('founding, exclusive territory, office and public recognition share a singl
     } finally { first.resolve() }
     const panel = page.locator('dialog.state-panel')
     const next = panel.getByTestId('state-advance')
+    // Use the scenario's own ledger. Affected regions disclose the custody rule
+    // before payment. Merely exploring an offer cannot dispatch anything.
+    const options = await (await page.request.get(states + '/regions')).json()
+    let affected
+    for (const region of options.regions.filter(r => r.parent === 'FRA')) {
+      const offer = await (await page.request.get(states + '/offer?region=' + encodeURIComponent(region.id))).json()
+      if (offer.offer.nuclearWithdrawal) { affected = region; break }
+    }
+    expect(affected).toBeTruthy()
+    await panel.locator('.region-filters select').selectOption(affected.parent)
+    await panel.locator(`[data-region="${affected.id}"]`).click()
+    await next.click()
+    await panel.locator('[data-form=parliament]').click()
+    await next.click()
+    await expect(panel.getByTestId('withdrawal-rule')).toContainText('Jaderné zbraně zůstanou původnímu státu')
+    await panel.locator('[data-route=convention]').click()
+    await next.click()
+    await panel.locator('[name=state-name]').fill('Země Blankytná')
+    await next.click()
+    await expect(panel.getByTestId('withdrawal-rule')).toContainText('přesměruje zásilky')
+    await panel.locator('.state-steps button').first().click()
     // Fail closed on a malformed or obsolete offer without selectable events.
     await page.route(url => url.pathname === states + '/offer' && url.searchParams.get('region') === 'CZ-10', async route => {
       const response = await route.fetch()
@@ -94,6 +115,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     await next.click()
     await expect(steps.nth(2)).toHaveAttribute('aria-current', 'step')
     await expect(next).toBeDisabled()
+    await expect(panel.getByTestId('withdrawal-rule')).toHaveCount(0)
     await expect(panel.locator('[data-route=coup], [data-locked=coup]')).toHaveCount(0)
     await expect(panel.locator('[data-route=convention]')).toBeEnabled()
     await expect(panel.locator('[data-route=civicStrike]')).toBeEnabled()

@@ -333,8 +333,18 @@ public sealed partial class WorldEngine
         }
         else if (current.Administration == world.Security?.Administration) return reviewed;
         var notices = reviewed.Events.ToBuilder();
+        // Unpaid separations can involve several regions in the same close.
+        // None of today's other successors can be used as a receiving depot.
+        if (reviewed.Countries.Length != world.Countries.Length && _securityMap.Nuclear is { } nuclear &&
+            reviewed.Constitution is { } constitution)
+        {
+            foreach (var departure in constitution.States)
+                if (departure.Since == date)
+                    foreach (var area in departure.Regions)
+                        current = nuclear.WithdrawRegion(current, departure.Parent, area, date, constitution.States, notices, out _);
+        }
         var guarded = _securityMap.ReviewStorageControl(current, date, notices, reviewed.Constitution?.States ?? []);
-        return ReferenceEquals(current, guarded) ? reviewed : reviewed with { Security = guarded, Events = notices.ToImmutable() };
+        return ReferenceEquals(reviewed.Security, guarded) ? reviewed : reviewed with { Security = guarded, Events = notices.ToImmutable() };
 
         double Trust(CountryState c, string partner)
         {

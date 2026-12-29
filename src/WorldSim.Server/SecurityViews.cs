@@ -674,6 +674,7 @@ internal static class SecurityViews
                                         t.Updated,
                                         t.Paused,
                                         t.Supervised,
+                                        Withdrawal = t.WithdrawalFrom != null,
                                         t.Diverted,
                                         t.Returning
                                     }),
