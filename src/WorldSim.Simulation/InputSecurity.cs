@@ -50,10 +50,11 @@ internal static class InputSecurity
         var targetValue = demand * target / days;
         var strategicTarget = publicReserve ? targetValue * (.12 + .25 * risk) * (1 - .7 * stress) : 0;
         var protectedStock = Math.Min(opening, previous?.StrategicUsd ?? strategicTarget);
-        var shortage = Math.Max(0, demand - receipts);
+        var adapted = previous?.AdaptingUsd ?? 0;
+        var shortage = Math.Max(0, demand - receipts - adapted);
         var emergency = Math.Max(0, shortage - (opening - protectedStock));
         var release = Math.Min(protectedStock, emergency);
-        var available = receipts + opening;
+        var available = receipts + opening + adapted;
         // Surplus deliveries beyond the storage target go straight into
         // ordinary intermediate use. Only actual arrivals can replenish stocks.
         var closing = Math.Clamp(available - demand, 0, Math.Max(targetValue, opening));
@@ -67,7 +68,19 @@ internal static class InputSecurity
         var pressure = .68 * (previous?.Pressure ?? 0) + .32 * gap * (.25 + .75 * dependence);
         return new(opening, dispatched, receipts, inTransit, demand, used, closing, earmarked, release,
             demand > 0 ? days * closing / demand : 0, target, dependence, reliability, hhi,
-            supplier, mainShare, pressure, months, replacement);
+            supplier, mainShare, pressure, months, replacement)
+        { AdaptedUsd = adapted };
+    }
+
+    // Only invoiced spare parts left after complementary input needs can
+    // enter the workshop. The conversion line has limited monthly throughput.
+    internal static double Adapt(InputStocks? store, double received, double required, double ordered)
+    {
+        if (store == null || store.DemandUsd <= 0 || received <= required || ordered <= required) return 0;
+        var spare = Math.Min(received, ordered) - required;
+        var shortfall = Math.Max(0, store.DemandUsd - store.UsedUsd);
+        var restock = Math.Max(0, (store.TargetDays - store.Days) * store.DemandUsd / 30 - .5 * store.InTransitUsd);
+        return Math.Min(.5 * spare, Math.Min(.1 * store.DemandUsd, shortfall + restock));
     }
 
     // Importers may need to finance a replacement before the first cargo
@@ -92,6 +105,12 @@ internal static class InputSecurity
         return Math.Min(.15, .25 * uncovered * store.Dependence + .1 * store.Pressure +
             .08 * pipeline * (1 - store.Reliability));
     }
+
+    // A single late order normally costs hours first. Persistent shortages
+    // lower the industrial employment target by up to six percentage points.
+    // Pressure already carries the backlog through the recovery.
+    internal static double HiringLoss(InputStocks? store) =>
+        store is { DemandUsd: > 0 } ? .06 * Unit((store.Pressure - .25) / .75) : 0;
 
     internal static double Search(InputStocks? store)
     {

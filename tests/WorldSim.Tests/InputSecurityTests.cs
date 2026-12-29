@@ -14,6 +14,31 @@ public sealed class InputSecurityTests
             [Supply("supplier", 100, dispatched)], publicStore, 0);
 
     [Fact]
+    public void AdaptationUsesPurchasedSurplusOnceAndSurvivesTransferAndReload()
+    {
+        var empty = Close(null, 0, 0, 0, 0);
+        Assert.Equal(0, InputSecurity.Adapt(empty, 99, 100, 110));
+        Assert.Equal(0, InputSecurity.Adapt(empty, 130, 100, 100));
+        Assert.Equal(0, InputSecurity.Adapt(empty with { Days = 90, UsedUsd = 90 }, 120, 100, 120));
+        var paid = InputSecurity.Adapt(empty, 110, 100, 120);
+        Assert.InRange(paid, .01, 10);
+        var staged = empty with { AdaptingUsd = paid };
+        Assert.Equal(0, staged.ClosingUsd);
+        var stored = JsonSerializer.Deserialize<InputStocks>(JsonSerializer.Serialize(staged))!;
+        var received = Close(stored, 0, 0, 0);
+        var unassisted = Close(empty, 0, 0, 0);
+        Assert.Equal(paid, received.AdaptedUsd);
+        Assert.Equal(paid, received.UsedUsd);
+        Assert.Equal(0, received.ArrivedUsd + received.DispatchedUsd + received.AdaptingUsd);
+        Assert.Equal(unassisted.Reliability, received.Reliability);
+        Assert.True(received.Pressure < unassisted.Pressure);
+        var later = Close(received, 0, 0, 0);
+        Assert.Equal(0, later.AdaptedUsd + later.UsedUsd);
+        Assert.Equal(paid, stored.Portion(.3).AdaptingUsd + stored.Portion(.7).AdaptingUsd, 8);
+        Assert.Equal(paid, received.Portion(.3).AdaptedUsd + received.Portion(.7).AdaptedUsd, 8);
+    }
+
+    [Fact]
     public void AlternativeSourcesMustActuallyImproveFulfilmentAndDiscountsDoNotRemoveParts()
     {
         var discounted = Supply("discount", 90, 40) with { ExportDiscountUsd = 10 };
@@ -44,6 +69,22 @@ public sealed class InputSecurityTests
         Assert.Equal(300 + before.OpeningUsd,
             before.UsedUsd + delayed.UsedUsd + recovered.UsedUsd + recovered.ClosingUsd, 8);
         Assert.Equal(recovered.ClosingUsd, recovered.Portion(.7).ClosingUsd + recovered.Portion(.3).ClosingUsd, 8);
+    }
+
+    [Fact]
+    public void BriefDelaysCostHoursAndSustainedDisruptionReducesIndustrialHiringUntilRecovery()
+    {
+        Assert.Equal(0, InputSecurity.HiringLoss(null));
+        var onTime = Close(null, 100, 100, 0);
+        var late = Close(onTime, 100, 0, 100);
+        Assert.Equal(0, InputSecurity.HiringLoss(late));
+        var shortage = Close(late, 0, 0, 100);
+        Assert.InRange(InputSecurity.HiringLoss(shortage), .001, .06);
+        var clearing = Close(shortage, 100, 200, 0);
+        Assert.True(InputSecurity.HiringLoss(clearing) < InputSecurity.HiringLoss(shortage));
+        Assert.Equal(0, InputSecurity.HiringLoss(Close(clearing, 100, 100, 0)));
+        Assert.Equal(.06, InputSecurity.HiringLoss(shortage with { Pressure = 1 }));
+        Assert.Equal(0, InputSecurity.HiringLoss(shortage with { DemandUsd = 0 }));
     }
 
     [Fact]
