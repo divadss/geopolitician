@@ -10,11 +10,22 @@ import FoundingHistory from './FoundingHistory.vue'
 import DebtRecord from './DebtRecord.vue'
 import PensionRecord from './PensionRecord.vue'
 import CharterRecord from './CharterRecord.vue'
-const props = defineProps<{ state: State; frontier?: Frontier; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
+import TerritoryMap from './TerritoryMap.vue'
+const props = defineProps<{ state: State; frontier?: Frontier; sheets?: Cabinet['sheets']; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
 const view = ref('recognition')
+const crossings = computed(() => {
+  const totals = new Map<string, { open: number; count: number }>()
+  for (const link of props.frontier?.crossings ?? []) {
+    const row = totals.get(link.country) ?? { open: 0, count: 0 }
+    if (!link.obstacle) row.open++
+    row.count++
+    totals.set(link.country, row)
+  }
+  return totals
+})
 const p = computed(() => props.state.partition)
 const monetary = computed(() => props.state.monetary)
 const d = computed(() => props.state.diplomacy)
@@ -96,6 +107,10 @@ const finance = computed(() => [
       <p v-if="!list.length" class="state-empty">No matching countries.</p>
     </template>
     <template v-else-if="view === 'territory' && frontier">
+      <TerritoryMap
+        v-if="frontier.districts.length && sheets" :frontier="frontier" :sheets="sheets" :country="state.id" :home="state.region"
+        @locate="id => emit('locate', id)"
+      />
       <h4>Regional administration</h4>
       <table class="state-contacts">
         <thead><tr><th>Region</th><th>Sovereignty</th><th>Civil administration</th><th>Tax revenue</th></tr></thead>
@@ -137,8 +152,14 @@ const finance = computed(() => [
             <th><button type="button" class="state-text" @click="emit('locate', b.country)">{{ place(b.country) }}</button></th>
             <td>{{ b.legal ? 'Yes' : 'No' }}</td>
             <td>{{ b.civil ? 'Yes' : 'No' }}</td>
-            <td v-if="b.atWar" class="state-negative">Closed by war</td>
-            <td v-else>{{ b.passage ? 'Accessible' : 'Blocked' }}</td>
+            <td v-if="!b.legal">—</td>
+            <td v-else-if="b.atWar" class="state-negative">Closed by war</td>
+            <td v-else>
+              {{ b.passage ? 'Accessible' : 'Blocked' }}
+              <small v-if="(crossings.get(b.country)?.count ?? 0) > 1">
+                {{ crossings.get(b.country)?.open }} / {{ crossings.get(b.country)?.count }}
+              </small>
+            </td>
           </tr>
         </tbody>
       </table>

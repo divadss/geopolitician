@@ -9,7 +9,7 @@ import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
 import { buildFlags } from './flags.mjs'
 import { buildTiles } from './tiles.mjs'
-import { buildInsets } from './region-insets.mjs'
+import { buildInsets, regionSheets } from './region-insets.mjs'
 import { inlandExits, portAnchors } from './port-anchors.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 
@@ -35,7 +35,18 @@ export default defineConfig(({command})=>({
       },
     },
   },
-  plugins: [localize, vue(), { name: 'precompress-assets', apply: 'build', writeBundle(options, bundle) {
+  plugins: [localize, vue(), { name: 'region-sheets', apply: 'serve', configureServer(server) {
+    let sheets: Map<string, string> | undefined
+    server.middlewares.use((req, res, next) => {
+      const code = /^\/maps\/insets\/([\w-]+)\.json(?:\?|$)/.exec(req.url ?? '')?.[1]
+      if (!code) return next()
+      sheets ??= regionSheets(join(server.config.publicDir, 'maps'))
+      const data = sheets.get(code)
+      if (!data) return next()
+      res.setHeader('Content-Type', 'application/json')
+      res.end(data)
+    })
+  } }, { name: 'precompress-assets', apply: 'build', writeBundle(options, bundle) {
     for (const name of Object.keys(bundle)) {
       if (!/^assets\/.+\.(js|css)$/.test(name)) continue
       const path = join(options.dir!, name)
@@ -53,7 +64,7 @@ export default defineConfig(({command})=>({
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6-insets-v1').digest('hex').slice(0, 16)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6-insets-v2').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

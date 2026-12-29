@@ -1,26 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
-import { mapAsset } from '../map-assets'
+import { computed, ref, watch } from 'vue'
+import { useRegionSheets } from './regionSheets'
 import { t } from '../observer/locale'
 import { place } from './catalog'
-type Area = { id: string; d: string; x0: number; x1: number; y0: number; y1: number }
 const props = defineProps<{ country: string; caption?: string; region: string; available: Set<string> }>()
 const overview = ref(false)
 const emit = defineEmits<{ pick: [region: string] }>()
-const shapes = shallowRef<Area[]>([])
-watch(() => props.country, async (id, _, cleanup) => {
-  shapes.value = []
-  overview.value = false
-  if (!id || !/^[\w-]+$/.test(id)) return
-  const stop = new AbortController()
-  cleanup(() => stop.abort())
-  try {
-    const response = await fetch(mapAsset('insets/' + id + '.json'), { signal: stop.signal })
-    if (!response.ok) return
-    const sheet: Area[] = await response.json()
-    if (!stop.signal.aborted) shapes.value = sheet
-  } catch { /* The full region list remains available without the inset. */ }
-}, { immediate: true })
+const sheets = useRegionSheets(() => [props.country])
+const shapes = computed(() => sheets.value.get(props.country) ?? [])
+watch(() => props.country, () => { overview.value = false })
 const current = computed(() => shapes.value.find(s => s.id === props.region))
 const frame = computed(() => {
   const x = Math.min(...shapes.value.map(s => s.x0)), y = Math.min(...shapes.value.map(s => s.y0))

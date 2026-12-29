@@ -356,7 +356,8 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </dl>
         </template>
         <StateRelations
-          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :frontier="cabinet.frontier" :settlements="cabinet.settlements" :authorised="active"
+          v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :frontier="cabinet.frontier" :sheets="cabinet.sheets"
+          :settlements="cabinet.settlements" :authorised="active"
           @locate="id => emit('locate', id)" @map="emit('map')" @treaty="id => decide('treaty', id)"
         />
         <template v-else-if="tab === 'intelligence'">

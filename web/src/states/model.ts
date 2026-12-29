@@ -144,6 +144,7 @@ export type Legal = {
   approval?: { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null } | null
 }
 export type Frontier = {
+  crossings?: { from: string; to: string; country: string; obstacle: 'war' | 'contested' | 'occupation' | 'administration' | null }[]
   districts: { region: string; sovereign: string; administrator: string; treasury: string; occupier: string | null;
     contested: boolean; open: boolean; effective: string | null }[]
   borders: { country: string; legal: boolean; civil: boolean; passage: boolean; atWar: boolean; across: string[] }[]

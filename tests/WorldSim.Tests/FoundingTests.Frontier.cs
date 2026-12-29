@@ -46,6 +46,9 @@ public sealed partial class FoundingTests
         var restricted = StateFrontier.Read(map, blocked, player.Id).With(neighbor)!;
         Assert.True(restricted.Legal);
         Assert.False(restricted.Passage);
+        var detail = StateFrontier.Read(map, blocked, player.Id, includeCrossings: true).Crossings!.Value;
+        Assert.All(detail.Where(x => x.Country == neighbor), x => Assert.Equal("contested", x.Obstacle));
+        Assert.Contains(detail, x => x.Country == neighbor && x.From == source && x.To == restricted.Across[0]);
         Assert.False(blocked.PlayerStates!.States[0].Diplomacy!.Positions.Single(p => p.Country == neighbor).Transit);
         Assert.Null(StateFrontier.Read(map, world, player.Id).With(neighbor));
     }
@@ -64,6 +67,11 @@ public sealed partial class FoundingTests
         var german = StateFrontier.Read(Scenario, world, "DEU").With(player.Parent)!.Across[0];
         var expanded = Administration(shut, german, player.Parent, player.Id, true);
         Assert.True(routes.Gateway(expanded, player.Id)!.Value.Availability > 0);
+        Assert.Null(StateFrontier.Read(Scenario, expanded, player.Id).Crossings);
+        var links = StateFrontier.Read(Scenario, expanded, player.Id, includeCrossings: true);
+        Assert.True(links.With(player.Parent)!.Passage);
+        Assert.Contains(links.Crossings!.Value, x => x.From == player.Region && x.Country == player.Parent && x.Obstacle == "contested");
+        Assert.Contains(links.Crossings.Value, x => x.From == german && x.Country == player.Parent && x.Obstacle == null);
         Assert.Equal(0, routes.Gateway(shut, player.Id)!.Value.Availability);
     }
 }
