@@ -103,7 +103,10 @@ internal static class PublicRevenue
         // Taxable operating surplus is net of debt service. Capital is a
         // physical stock, valued in months of productive investment.
         var deductions = .12 + .10 * (1 - redistribution);
-        var surplus = MarginShare * output;
+        // The levy reduces taxable profit before collection losses.
+        // Producers owe it on gross activity. The 80% realisation factor
+        // used for budget receipts must not reduce the assessed expense.
+        var surplus = Math.Max(.001, MarginShare - production) * output;
         var capital = Math.Max(.03, country.OpeningDemand?.InvestmentShare ?? .18) * output / .005;
         var effective = Math.Clamp(receipts.Company / (surplus * (1 - deductions) * .81), 0, .50);
         var company = profile.Company ?? effective;

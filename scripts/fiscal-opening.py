@@ -401,6 +401,10 @@ def extract(folder):
     # Grants voted for the fiscal year straddling the opening date.
     # These are budget support, distinct from net lending and refinancing.
     record('BTN', 2000, 'grants', local('BTN', 800 + 1430.249 + 1386.333, 0)[2])
+    # CSO Table 17.02. Import licences are counted with customs.
+    # Excise is part of the production and expenditure taxes.
+    record('MMR', 2000, 'indirect', local('MMR', STATEMENTS['MMR']['turnover'], 0)[2])
+    record('MMR', 2000, 'excise', local('MMR', 285.4, 0)[2])
     # The 2000 DPRK appropriation reports 38.2% social policy, 7.4%
     # administration, 14.3% military. Estimate their payroll with the
     # standard staffing shares used by the opening service and defence books.
@@ -549,7 +553,16 @@ def valid(a, b):
 
 # Single-year estimates for non-comparable jurisdictions are explained individually
 # in the evidence log. Values are percentages of opening GDP, not standing rules.
+# Current domestic GDP in millions of local currency (WDI NY.GDP.MKTP.CN).
+# Use the statement's own price basis where the official exchange rate
+# cannot be used to translate a domestic appropriation into scenario units.
+DOMESTIC_PRODUCT = {'MMR': 2552732.5}
+
+
 def local(code, amount, outlays):
+    if code in DOMESTIC_PRODUCT:
+        product = DOMESTIC_PRODUCT[code]
+        return 'central', 2000, 100*amount/product, 100*outlays/product
     # Match the monetary and territorial conversion in HistoricalWorldLoader.
     # The source scenario may already use euros for pre-euro accounts.
     base = UNITS[NATIONS[code]['currencyId']]

@@ -145,6 +145,21 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(self.plans['ARM']['income']['profits'], 20320 / 170015, places=7)
         self.assertEqual(self.plans['ARM']['income']['insurance'], 0)
 
+    def test_domestic_prices_keep_enterprises_and_financing_outside_the_budget(self):
+        plan = self.plans['MMR']
+        output = 2552732.5
+        revenue = 134538.9 - 149.6 - 78.5
+        self.assertAlmostEqual(plan['revenue'] * output, revenue, places=4)
+        self.assertAlmostEqual(plan['spending'] * output, 221014.8 - 184.4, places=4)
+        self.assertAlmostEqual(plan['capital'], 87053.5 / output, places=6)
+        self.assertAlmostEqual(plan['interest'], 24474.6 / 220830.4, places=6)
+        self.assertAlmostEqual(plan['localRoom'], 58.6 / output, places=6)
+        self.assertAlmostEqual(plan['income']['nonTax'], (16942.5 + 41144.1 + 256.1) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['customs'], (5157.3 + 329.4) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['sales'], (42408.4 - 329.4) / revenue, places=6)
+        self.assertAlmostEqual(plan['excise'], 285.4 / 42079, places=6)
+        self.assertAlmostEqual(plan['income']['profits'] + plan['income']['earnings'], 26138.9 / revenue, places=6)
+
     def test_authority_uses_the_voted_net_budget_and_a_single_income_tax_total(self):
         plan = self.plans['PSX']
         revenue, spending = m.local('PSX', 4068, 3968 + 100)[2:]

@@ -233,11 +233,18 @@ internal static class MarketDynamics
             + (country.Progress?.Review?.Network?.InformalPressure ?? 0)
             - (country.Society?.Civic?.Formalization ?? 0), .04, .5);
 
+    // Only the producer-only turnover levy falls due on wholesale
+    // goods at release. Service receipts, government, consumer taxes
+    // and the retailer's margin are outside that base.
+    internal static double WholesaleOutput(ProductionAccounts? p, double opening) =>
+        p == null ? .80 * opening : Math.Max(0, p.Industry.GrossOutput + p.Agriculture + p.Energy);
+
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government) =>
         Collect(earnings, capital, energy, customs, government, out _);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs,
-        CountryState government, out double profitTransferTax, double? extractionLevy = null, double activity = 0, double cash = 0, double? operatingProfit = null)
+        CountryState government, out double profitTransferTax, double? extractionLevy = null, double activity = 0, double cash = 0, double? operatingProfit = null,
+        double? wholesaleOutput = null)
     {
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
@@ -248,8 +255,13 @@ internal static class MarketDynamics
         var schedule = government.PublicAccounts?.Law.Taxes;
         if (schedule != null)
             avoidance = Math.Clamp(avoidance + .2 * (.7 - PublicRevenue.Capacity(government, schedule)), .01, .85);
+        // A producer levy is due on turnover before determining the
+        // operating result. The establishment never earns that amount.
         // Principal reduces cash, whereas interest reduces the tax base too.
-        var corporate = (operatingProfit ?? earnings) * (schedule?.TaxableProfit ?? 1) * (schedule?.Company ?? .023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        var basis = schedule is { Standard: 0, Reduced: 0 } ? wholesaleOutput ?? activity : activity;
+        var production = Math.Max(0, basis) * (schedule?.ProductionRate ?? 0);
+        var profit = Math.Max(0, (operatingProfit ?? earnings) - production);
+        var corporate = profit * (schedule?.TaxableProfit ?? 1) * (schedule?.Company ?? .023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
         var deductions = corporate * (schedule?.Deductions ?? 0);
         corporate -= deductions;
         corporate *= 1 + .08 * government.Effect("Tax reform");
@@ -261,11 +273,10 @@ internal static class MarketDynamics
             corporate *= Math.Clamp(1 + 4 * net, .75, 1.25);
         }
         var property = capital * (schedule?.Property ?? .000045);
-        var production = Math.Max(0, activity) * (schedule?.ProductionRate ?? 0);
         var fees = Math.Max(0, activity) * (schedule?.Fees ?? 0);
         var resource = extractionLevy ?? energy * .018;
         var resourceDividends = 0d;
-        var dividends = earnings * publicRatio * (schedule?.DividendRate ?? .04);
+        var dividends = Math.Max(0, earnings - production) * publicRatio * (schedule?.DividendRate ?? .04);
         if (extractionLevy.HasValue && ExporterProfile.For(government.Id) is { PublicTake: > .1 })
         {
             // State producers distribute part of the assessed share as dividends.

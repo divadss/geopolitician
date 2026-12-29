@@ -274,7 +274,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var taxes = authority is not null && hasState && usesMoney && (past is not null || resourceEconomy || assessment != null)
             ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority, out profitTransferTax,
                 extractionLevy - entitlement, Math.Max(0, past?.Production.Gdp ?? resources), assessment == null ? 0 : openingCash,
-                assessment != null ? credit?.TaxBase(surplus) : null)
+                assessment != null ? credit?.TaxBase(surplus) : null,
+                MarketDynamics.WholesaleOutput(past?.Production, resources))
             : null;
         if (taxes is not null)
         {

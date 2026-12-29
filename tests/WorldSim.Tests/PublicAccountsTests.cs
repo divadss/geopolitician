@@ -470,6 +470,84 @@ public sealed partial class WorldIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("PRK")]
+    [InlineData("CZE")]
+    public void ProducerLevyIsNeitherTaxableProfitNorDistributableCash(string id)
+    {
+        var c = February.Value.Countries.Single(x => x.Id == id);
+        var book = c.PublicAccounts!;
+        TaxReceipts Bill(double rate, double sales, double earnings, double taxable, double? wholesale = null, double retail = .20)
+        {
+            var taxes = book.Law.Taxes with
+            {
+                Company = .15,
+                TaxableProfit = 1,
+                Deductions = 0,
+                ProductionRate = rate,
+                DividendRate = .2,
+                Fees = 0,
+                Standard = retail,
+                Reduced = retail / 2
+            };
+            var country = c with { PublicAccounts = book with { Law = book.Law with { Taxes = taxes } } };
+            return MarketDynamics.Collect(earnings, 0, 0, 0, country, out _,
+                activity: sales, cash: 100, operatingProfit: taxable, wholesaleOutput: wholesale);
+        }
+        var normal = Bill(0, 100, 50, 60);
+        var levy = Bill(.1, 100, 50, 60);
+        Assert.True(normal.Corporation > 0);
+        Assert.True(levy.Production > 0);
+        Assert.Equal(normal.Corporation * 50 / 60, levy.Corporation, 8);
+        Assert.Equal(normal.StateDividends * 40 / 50, levy.StateDividends, 8);
+        Assert.Equal(normal, Bill(.1, 0, 50, 60));
+        Assert.Equal(levy, Bill(.1, 100, 50, 60, 25));
+        Assert.Equal(normal, Bill(.1, 100, 50, 60, 0, 0));
+        Assert.Equal(levy.Production / 4, Bill(.1, 100, 50, 60, 25, 0).Production, 9);
+        var loss = Bill(.1, 100, 5, 8);
+        Assert.Equal(0, loss.Corporation);
+        Assert.Equal(0, loss.StateDividends);
+        Assert.True(loss.Production > 0);
+    }
+
+    [Fact]
+    public void ProductionLevyExcludesPublicServicesDefenseAndFinalTax()
+    {
+        var sales = new ProductionAccounts(new(1, 1, 1, 50, 20, 15), new(1, 1, 1, 20, 0, 10),
+            8, 2, 45, 4, 12, 3);
+        Assert.Equal(80, MarketDynamics.WholesaleOutput(null, 100));
+        Assert.Equal(60, MarketDynamics.WholesaleOutput(sales, 100));
+        Assert.Equal(60, MarketDynamics.WholesaleOutput(sales with
+        {
+            PublicServices = 400,
+            Defense = 100,
+            ProductTaxes = 200
+        }, 100));
+        Assert.Equal(0, MarketDynamics.WholesaleOutput(sales with { Agriculture = -100 }, 100));
+    }
+
+    [Theory]
+    [InlineData("PRK")]
+    [InlineData("CZE")]
+    public void OpeningProfitBaseExcludesProducerTaxBeforeEstimatingTheTaxableShare(string id)
+    {
+        var c = February.Value.Countries.Single(x => x.Id == id);
+        var d = Scenario.Countries.Single(x => x.Id == id);
+        var fiscal = d.Fiscal!;
+        var plan = fiscal.Treasury! with { Standard = 0, Reduced = 0, Company = .25 };
+        var definition = d with { Fiscal = fiscal with { Treasury = plan } };
+        TaxSchedule Schedule(double levy, double profitTax) => PublicRevenue.Open(definition, c,
+            new PublicReceipts { Standard = levy, Company = profitTax }, 600, 1000);
+
+        var without = Schedule(0, 5);
+        var withLevy = Schedule(50, 5);
+        Assert.True(withLevy.TaxableProfit > without.TaxableProfit);
+        Assert.InRange(withLevy.TaxableProfit, 0, 1);
+        Assert.Equal(0, Schedule(50, 0).TaxableProfit);
+        Assert.Equal(1, Schedule(250, 5).TaxableProfit);
+        Assert.Equal(0, Schedule(250, 0).TaxableProfit);
+    }
+
     [Fact]
     public void PublicProducersShareOperatingMarginsBeforeReducingPay()
     {
