@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 // A small, independent inset for the region selector. Reading a national
 // sheet avoids fetching or reparsing the global polygon layer on selection.
-export function buildInsets(root) {
+export function regionSheets(root) {
   const regions = JSON.parse(readFileSync(join(root, 'regions.geojson'), 'utf8'))
   const groups = new Map()
   for (const { properties, geometry } of regions.features) {
@@ -13,7 +13,7 @@ export function buildInsets(root) {
     groups.get(owner).push({ id: properties.id,
       polygons: geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates })
   }
-  mkdirSync(join(root, 'insets'), { recursive: true })
+  const sheets = new Map()
   for (const [owner, items] of groups) {
     const sheet = []
     const points = items.flatMap(item => item.polygons.flat(2))
@@ -47,6 +47,16 @@ export function buildInsets(root) {
       if (!d) throw new Error('Missing polygon for ' + id)
       sheet.push({ id, d, x0, y0, x1, y1 })
     }
-    writeFileSync(join(root, 'insets', owner + '.json'), JSON.stringify(sheet))
+    // Keep one georeference per file so neighbouring sheets can be placed
+    // together without loading the complete world or reprojecting every ring.
+    sheet[0].projection = { west, north, cos }
+    sheets.set(owner, JSON.stringify(sheet))
   }
+  return sheets
+}
+
+export function buildInsets(root) {
+  mkdirSync(join(root, 'insets'), { recursive: true })
+  for (const [owner, sheet] of regionSheets(root))
+    writeFileSync(join(root, 'insets', owner + '.json'), sheet)
 }

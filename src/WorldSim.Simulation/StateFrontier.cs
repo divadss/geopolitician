@@ -13,11 +13,14 @@ public sealed record DistrictAuthority(string Region, string Sovereign, string A
 public sealed record BorderContact(string Country, bool Legal, bool Civil, bool Passage, ImmutableArray<string> Across,
     bool AtWar);
 
+public sealed record DistrictCrossing(string From, string To, string Country, string? Obstacle);
+
 // Only physical links are permanent. Read the small set of changes, the state's
 // own districts and their immediate neighbourhood, including detached territory.
 public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, ImmutableArray<BorderContact> Borders)
 {
     private static readonly ConditionalWeakTable<Scenario, ILookup<string, string>> Links = new();
+    public ImmutableArray<DistrictCrossing>? Crossings { get; init; }
 
     private static ILookup<string, string> Index(Scenario scenario) =>
         (scenario.Security?.FormationNetwork?.Links ?? [])
@@ -25,7 +28,7 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
             .SelectMany(x => new[] { (x.From, x.To), (x.To, x.From) }).Distinct()
             .ToLookup(x => x.Item1, x => x.Item2, StringComparer.Ordinal);
 
-    public static StateFrontier Read(Scenario scenario, WorldState world, string country)
+    public static StateFrontier Read(Scenario scenario, WorldState world, string country, bool includeCrossings = false)
     {
         var map = ScenarioIndex.For(scenario);
         var links = Links.GetValue(scenario, Index);
@@ -65,10 +68,12 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
         }
 
         var districts = ImmutableArray.CreateBuilder<DistrictAuthority>();
-        var legal = new HashSet<string>(StringComparer.Ordinal);
         var civil = new HashSet<string>(StringComparer.Ordinal);
         var passage = new HashSet<string>(StringComparer.Ordinal);
-        var targets = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var targets = new Dictionary<string, (SortedSet<string> Regions, bool AtWar)>(StringComparer.Ordinal);
+        // The office map needs individual connections. Simulation decisions
+        // only ask whether at least one route remains, so skip this detail.
+        var crossings = includeCrossings ? ImmutableArray.CreateBuilder<DistrictCrossing>() : null;
         foreach (var region in local.Order(StringComparer.Ordinal))
         {
             var here = ReadDistrict(region);
@@ -81,21 +86,30 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
                 if (there == null) continue;
                 if (here.Administrator == country && there.Administrator != country) civil.Add(there.Administrator);
                 if (here.Sovereign != country || there.Sovereign == country) continue;
-                legal.Add(there.Sovereign);
-                if (!targets.TryGetValue(there.Sovereign, out var areas))
-                    targets.Add(there.Sovereign, areas = new(StringComparer.Ordinal));
-                areas.Add(next);
-                if (here.Open && there.Open) passage.Add(there.Sovereign);
+                if (!targets.TryGetValue(there.Sovereign, out var neighbor))
+                {
+                    neighbor = (new(StringComparer.Ordinal), security.Disputes.Any(w => w.Opposes(country, there.Sovereign)));
+                    targets.Add(there.Sovereign, neighbor);
+                }
+                neighbor.Regions.Add(next);
+                if (!neighbor.AtWar && here.Open && there.Open) passage.Add(there.Sovereign);
+                if (crossings != null)
+                {
+                    var obstacle = neighbor.AtWar ? "war" : here.Contested || there.Contested ? "contested" :
+                        here.Occupier != null || there.Occupier != null ? "occupation" :
+                        !here.Open || !there.Open ? "administration" : null;
+                    crossings.Add(new(region, next, there.Sovereign, obstacle));
+                }
             }
         }
         var borders = ImmutableArray.CreateBuilder<BorderContact>();
-        foreach (var id in legal.Union(civil).Order(StringComparer.Ordinal))
+        foreach (var id in targets.Keys.Union(civil).Order(StringComparer.Ordinal))
         {
-            var atWar = security.Disputes.Any(w => w.Opposes(country, id));
-            borders.Add(new(id, legal.Contains(id), civil.Contains(id), !atWar && passage.Contains(id),
-                targets.TryGetValue(id, out var scope) ? [.. scope] : [], atWar));
+            var title = targets.TryGetValue(id, out var neighbor);
+            borders.Add(new(id, title, civil.Contains(id), passage.Contains(id), title ? [.. neighbor.Regions] : [],
+                title ? neighbor.AtWar : security.Disputes.Any(w => w.Opposes(country, id))));
         }
-        return new(districts.DrainToImmutable(), borders.DrainToImmutable());
+        return new(districts.DrainToImmutable(), borders.DrainToImmutable()) { Crossings = crossings?.DrainToImmutable() };
     }
 
     public BorderContact? With(string id) => Borders.FirstOrDefault(b => b.Country == id);

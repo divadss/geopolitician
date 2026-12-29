@@ -40,6 +40,8 @@ public sealed partial class FoundingTests
         var war = engine.Declare(linked, player.Parent, player.Id, null, mandate: "Border dispute");
         Assert.True(StateFrontier.Read(map, war, player.Id).With(player.Parent) is { AtWar: true, Legal: true, Passage: false });
         Assert.True(StateFrontier.Read(map, war, player.Parent).With(player.Id) is { AtWar: true, Legal: true, Passage: false });
+        var crossing = Assert.Single(StateFrontier.Read(map, war, player.Id, includeCrossings: true).Crossings!.Value);
+        Assert.Equal("war", crossing.Obstacle);
         Assert.Equal(0, network.Gateway(war, player.Id)!.Value.Availability);
         Assert.Equal(route, network.Gateway(linked, player.Id));
     }

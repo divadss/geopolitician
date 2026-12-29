@@ -71,7 +71,7 @@ internal static class GovernmentView
         var areas = (security.Occupations ?? []).Where(o => o.Controller == c.Id || o.Sovereign == c.Id).ToArray();
         var clauses = (security.TerritorialOffers ?? []).Where(x =>
             x.Accepted == true && (x.Proposer == c.Id || x.Recipient == c.Id)).ToArray();
-        var frontier = StateFrontier.Read(map, world, c.Id);
+        var frontier = StateFrontier.Read(map, world, c.Id, includeCrossings: true);
         return new
         {
             State = Public(world, player),
