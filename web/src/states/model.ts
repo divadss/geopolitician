@@ -66,7 +66,16 @@ export type Relations = {
     credit?: { original: number; outstanding: number; repaid: number; interest: number; relief: number; overdue: boolean } }[]
   unitedNations: { on: string; councilYes: number; councilNo: number; vetoes: string[]; assemblyYes: number; assemblyNo: number; abstentions: number; admitted: boolean } | null
 }
+export type PensionDivision = {
+  recipients: number; retained: number; monthly: number; retainedMonthly: number; previousMonthly: number
+  cohorts: { band: string; shortService: number; standard: number; longService: number; recipients: number
+    insuredYears: number; yearsElsewhere: number; monthly: number }[]
+}
+export type PensionSettlement = {
+  through: string; foreignRights: number; domesticRights: number; transfer: number; balance: number; received: number; sent: number
+}
 export type Partition = {
+  pensions?: PensionDivision | null
   on: string; currency: string; share: number; residents: number; output: number; debt: number; cash: number; stabilization: number
   reservesUsd: number; fundUsd: number; arrears: number; deposits: number; loans: number; army: number; defectors: number
   bases: number; foodStock: number; energyStock: number; gridCapacity: number; transit: string | null; replacementSeat: string | null
@@ -80,6 +89,7 @@ export type DebtHandover = {
 }
 export type State = {
   debtHandover?: DebtHandover | null
+  pensionSettlement?: PensionSettlement | null
   nameHidden: boolean; flagHidden: boolean
   date: string; id: string; parent: string; name: string; region: string; flag: Flag; effective: string; route: string
   gateway?: { port: string; transitAvailability: number } | null

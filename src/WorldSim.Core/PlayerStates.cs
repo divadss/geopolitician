@@ -78,4 +78,6 @@ public sealed record PartitionReport(DateOnly On, string Currency, double Share,
     // treasury pays the already closed month a second time.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? PensionRecipients { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PensionDivision? Pensions { get; init; }
 }
