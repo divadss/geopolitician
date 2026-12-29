@@ -435,12 +435,60 @@ def periods(levels, by_age=False, *, through=2025):
     return counts
 
 
-def show_periods(panels, by_age=False):
+def transition_gap(observed_years, simulated_years, observed, simulated):
+    """Split the count difference symmetrically between exposure and conditional frequency."""
+    actual = observed / observed_years if observed_years else None
+    model = simulated / simulated_years if simulated_years else None
+    missing = observed - simulated
+    if actual is None or model is None:
+        # Without a denominator the rate is unknown, even when the count is zero.
+        return actual, model, missing, 0, 0, missing
+    exposure = (observed_years - simulated_years) * (actual + model) / 2
+    frequency = (observed_years + simulated_years) * (actual - model) / 2
+    return actual, model, missing, exposure, frequency, 0
+
+
+def show_gaps(span, reference, runs):
+    """Pool country-years across seeds, then express every count as a mean per run."""
+    if not runs:
+        raise ValueError("Transition gaps require one or more simulations")
+    total = Counter()
+    for row in runs:
+        total.update(row)
+    levels = range(len(LEVELS))
+    effects = [0., 0., 0.]
+
+    def emit(origin, target, n, m, actual, model, parts):
+        left, right, gap, *values = parts
+        print("gap", span, origin, target, n, round(m, 4), actual, round(model, 4),
+              "-" if left is None else round(100 * left, 4), "-" if right is None else round(100 * right, 4),
+              round(gap, 4), *(round(value, 4) for value in values))
+
+    for origin in levels:
+        n = sum(reference[origin, i] for i in levels)
+        m = sum(total[origin, i] for i in levels) / len(runs)
+        for target in levels:
+            if origin == target:
+                continue
+            actual, model = reference[origin, target], total[origin, target] / len(runs)
+            parts = transition_gap(n, m, actual, model)
+            emit(origin, target, n, m, actual, model, parts)
+            for i, effect in enumerate(parts[3:]):
+                effects[i] += effect
+    n, m = reference["countryYears"], total["countryYears"] / len(runs)
+    actual, model = reference["changes"], total["changes"] / len(runs)
+    emit("all", "all", n, m, actual, model, (*transition_gap(n, m, actual, model)[:3], *effects))
+
+
+def show_periods(panels, by_age=False, *, decompose=False):
     data = {label: periods(levels, by_age) for label, levels in panels.items()}
     print("period sample years", *PERIOD_FIELDS)
     print("origin sample years from countryYears closed restricted electoral liberal changesPer100CountryYears")
     if by_age:
         print("duration sample years age", *DURATION_FIELDS, "changesPer100CountryYears")
+    if decompose:
+        print("gap years from to referenceYears meanYears referenceChanges meanChanges "
+              "referencePer100 pooledPer100 missing exposure frequency unpaired")
     for start in range(2001, 2026, 5):
         span = f"{start}-{start + 4}"
         samples = []
@@ -463,6 +511,9 @@ def show_periods(panels, by_age=False):
                     print("duration", label, span, age, *cells, rate)
         if len(samples) > 1:
             print("period", "median", span, *(median(column) for column in zip(*samples)))
+        if decompose:
+            show_gaps(span, data["reference"][start],
+                      [rows[start] for label, rows in data.items() if label != "reference"])
 
 
 EXTENSION_FIELDS = ("countryYears", "changes", "openings", "closures", "democratizations", "autocratizations",
@@ -952,12 +1003,16 @@ def main():
                         help="Compare attempt rates and, with --periods, regime changes by intervention outcome")
     parser.add_argument("--turnover", action="store_true", help="Compare tenure by category and, with --periods, by five-year interval")
     parser.add_argument("--periods", action="store_true", help="Compare five-year transitions, origin levels and returns")
+    parser.add_argument("--decompose", action="store_true",
+                        help="Split missing transitions by origin exposure and frequency (requires --periods)")
     parser.add_argument("--extension", action="store_true", help="Inspect five-year simulated dynamics after 2025 separately from observations")
     parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
     parser.add_argument("--agreement", action="store_true", help="Compare December panels with history and a fixed 2000 reference")
     parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
     parser.add_argument("--through", type=int, help="Common last year of the institutional summary (2025 or later)")
     args = parser.parse_args()
+    if args.decompose and (not args.periods or not args.audits):
+        parser.error("--decompose requires --periods and at least one regime-audit file")
     if args.extension and (not args.audits or args.through is not None and args.through < 2026):
         parser.error("--extension requires simulation data to December 2026 or later")
     if (args.institutions or args.agreement or args.through is not None) and not args.audits:
@@ -1000,7 +1055,7 @@ def main():
         if args.agreement:
             show_agreement(panels)
         if args.periods:
-            show_periods(panels, args.turnover)
+            show_periods(panels, args.turnover, decompose=args.decompose)
     if args.recurrence:
         panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
         show_recurrence(args.coups, prior, observed, args.audits, panel, args.periods)
