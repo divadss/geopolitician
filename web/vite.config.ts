@@ -12,6 +12,7 @@ import { buildTiles } from './tiles.mjs'
 import { buildInsets, regionSheets } from './region-insets.mjs'
 import { inlandExits, portAnchors } from './port-anchors.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
+import { shippingWater } from './freight-water.mjs'
 
 const atlas = createHash('sha256')
 for (const directory of ['maps', 'flags']) {
@@ -62,6 +63,8 @@ export default defineConfig(({command})=>({
   }}],
   define: {
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
+    __SHIPPING_WATER__: JSON.stringify(shippingWater([...countries.features,
+      ...JSON.parse(readFileSync(new URL('./public/maps/neutral.geojson', import.meta.url), 'utf8')).features])),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
     __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6-insets-v2').digest('hex').slice(0, 16)),
