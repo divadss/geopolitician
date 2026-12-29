@@ -29,6 +29,15 @@ python3 scripts/world-validation.py --years 5 --seed 2000 --mode historical --ou
 python3 scripts/world-validation.py --years 5 --seed 2000 --mode historical --out .local/after --baseline docs/calibration/world-baseline-2004.csv
 ```
 
+Stejný výchozí běh `f3b692c` po 9 497 dnech dává [335 ročních kontrol](world-baseline-2025.csv). Prvních 64 se shoduje s pětiletou referencí. U obou délek běhu se kontrolují také země v roce 2004 a první pětiletí podle oblastí. Pro srovnání s verzí před změnou ústavních profilů lze použít uložený výstup příkazu `audit-all`.
+
+```sh
+python3 scripts/world-validation.py --years 26 --seed 2000 --mode historical --out .local/long --baseline docs/calibration/world-baseline-2025.csv
+python3 scripts/world-validation.py --report .local/long/audit.json --out .local/replay --baseline docs/calibration/world-baseline-2025.csv
+```
+
+Starší nezávislé srovnání s 258 řádky `world-results-2025.csv` zůstává samostatné. Obě řady měří změnu chyby vůči jiné verzi simulace. Přesnost vůči skutečnosti ukazuje přímo `countries.csv`, kde je k dispozici i znaménko odchylky.
+
 Staré výsledky lze přesně porovnat exportem tří předchozích souborů z revize `b711d17` a použitím stejných mezí. Záznam změn po jednotlivých zemích uchovává také [první úplný výpis kontrol](https://github.com/divadss/geopolitician/actions/runs/51950224257).
 
 ## Tranzit zemního plynu

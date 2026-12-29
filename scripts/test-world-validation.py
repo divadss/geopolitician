@@ -1,4 +1,5 @@
 """Offline checks for conversions, missing data and both regression guards."""
+import csv
 import json
 import runpy
 import tempfile
@@ -9,6 +10,20 @@ audit = runpy.run_path(str(Path(__file__).with_name("world-validation.py")))
 
 
 class WorldValidation(unittest.TestCase):
+    def test_full_historical_baseline_extends_the_same_five_year_run(self):
+        directory = Path(__file__).resolve().parents[1] / "docs/calibration"
+        with (directory / "world-baseline-2004.csv").open() as stream:
+            early = list(csv.DictReader(stream))
+        with (directory / "world-baseline-2025.csv").open() as stream:
+            full = list(csv.DictReader(stream))
+        self.assertEqual(early, [r for r in full if int(r["year"]) <= 2004])
+        self.assertEqual(len(full), 335)
+        self.assertEqual(len({(r["year"], r["metric"]) for r in full}), len(full))
+        self.assertEqual({int(r["year"]) for r in full}, set(range(2000, 2026)))
+        for row in full:
+            self.assertGreater(int(row["count"]), 0)
+            self.assertEqual(row["unit"], "pp" if row["metric"] in audit["POINTS"] else "%")
+
     def test_constant_territory_keeps_all_residents_and_accounts_for_genuine_losses(self):
         first = dict(id="AAA", population=100, statisticalPopulation=90, openingPopulation=100,
                      openingStatisticalPopulation=90, employment=.95, annualEmployment=52, realRatio=1,
