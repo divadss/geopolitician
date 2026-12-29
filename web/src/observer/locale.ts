@@ -27,6 +27,9 @@ export function t(text:string): string {
   }
   const key = text.replace(/\s+/g,' ')
   if (Object.hasOwn(labels.value,key)) return labels.value[key]!
+  // Translate only the movement's generated label. Its local name can contain a player's country name.
+  const party = /^(Reform group|Regional front|Independence league|Integrity alliance|People’s voice|New path|Labour alliance|Liberal union|Green future|Traditional union|Libertarian|Anarcho-capitalist) · (.+ \d{1,4})$/.exec(text)
+  if (party) return t(party[1]!) + ' · ' + party[2]!
   const negotiation = /^(Energy security|Industrial supplies|Food security|Development finance|Technology exchange) · (Proposal|Counteroffer|In force|Declined|Completed|Incomplete|Repudiation|Suspended)$/.exec(key)
   if (negotiation) {
     const stage = negotiation[2] === 'In force' ? 'V platnosti' : negotiation[2] === 'Completed' ? 'Splněno' : t(negotiation[2]!)

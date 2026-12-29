@@ -281,7 +281,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     people.seats = 106
     people.parties = [
       { id: 'a', name: 'Česká strana sociálně demokratická', support: 27.18, poll: 27.87, seats: 30, upper: 8 },
-      { id: 'b', name: 'Občanská demokratická strana', support: 72.82, poll: 72.13, seats: 76, upper: 22 },
+      { id: 'b', name: 'Green future · Vltavská země 2009', support: 72.82, poll: 72.13, seats: 76, upper: 22 },
     ]
     await page.route('**/states/mine', route => route.fulfill({ json: retired }))
     await panel.locator('.state-reload').click()
@@ -291,6 +291,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     await expect(panel.locator('.state-meters span').filter({ hasText: 'Věk při úmrtí' }).locator('b')).toHaveText('64 let')
     const results = panel.locator('table.state-two-houses')
     await expect(results.locator('tbody tr')).toHaveCount(2)
+    await expect(results).toContainText('Zelená budoucnost · Vltavská země 2009')
     await results.evaluate(el => el.scrollIntoView({ block: 'start' }))
     await expect(panel.locator('.state-heading .state-close')).toBeInViewport({ ratio: 1 })
     expect(await results.evaluate(table => {

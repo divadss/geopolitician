@@ -44,6 +44,8 @@ const languageReview = {
 const budget = computed(() => props.cabinet.finances)
 const active = computed(() => leader.value.status === 'office')
 const died = computed(() => leader.value.status === 'deceased' ? leader.value.dead ?? leader.value.since : null)
+const available = computed(() => props.cabinet.powers.filter(a => !a.obstacle))
+const blocked = computed(() => props.cabinet.powers.filter(a => a.obstacle))
 const messages = computed(() => [...office.value.agenda].sort((a,b) => a.review.localeCompare(b.review)))
 const proposals = computed(() => [...props.cabinet.proposals ?? []].sort((a, b) => a.expires.localeCompare(b.expires)))
 const pending = computed(() => messages.value.filter(m => m.stage === 'request' || m.stage === 'assent').length +
@@ -108,7 +110,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <b>{{ active ? role(cabinet.model) : term(leader.status) }}</b>
         <small>{{ people.party ?? 'Independent (nonpartisan)' }} · {{ cabinet.age }} {{ 'years' }}</small>
       </div>
-      <div><small>Approval</small><b>{{ decimal(current.approval) }} %</b></div>
+      <div><small>{{ active ? 'Approval' : 'Government support' }}</small><b>{{ decimal(current.approval) }} %</b></div>
       <div v-if="died"><small>Date of death</small><b>{{ dated(died) }}</b></div>
       <div v-else><small>Political capital</small><b>{{ leader.capital }} / 100</b></div>
     </div>
@@ -137,9 +139,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <p v-if="leader.leaveUntil">First medical review · {{ dated(leader.leaveUntil) }}</p>
               <p>Access to new confidential reports is suspended.</p>
             </template>
-            <div class="state-actions">
-              <button v-for="a in cabinet.powers" :key="a.id" type="button" :disabled="!!a.obstacle" @click="decide(a.id)">{{ topic(a.id) }}</button>
+            <div v-if="available.length" class="state-actions">
+              <button v-for="a in available" :key="a.id" type="button" :disabled="busy" @click="decide(a.id)">{{ topic(a.id) }}</button>
             </div>
+            <small v-for="a in blocked" :key="a.id"><b>{{ topic(a.id) }}</b> · {{ explain(a.obstacle) }}</small>
           </div>
           <div v-if="office.agreement?.confidenceOn" class="state-note">
             <b>{{ 'Confidence review' }} · {{ dated(office.agreement.confidenceOn) }}</b>
@@ -154,7 +157,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             :cabinet="cabinet" :busy="busy" @submit="input => emit('submit', input)"
             @locate="id => emit('locate', id)" @peace="id => decide('peace', id)"
           />
-          <p v-if="!messages.length && !proposals.length && !cabinet.wars.length" class="state-empty">No pending decisions.</p>
+          <p v-if="active && !messages.length && !proposals.length && !cabinet.wars.length" class="state-empty">No pending decisions.</p>
           <article v-for="m in messages" :key="m.action + m.id" class="state-file">
             <div class="state-row">
               <h4>{{ topic(m.action) }}<span v-if="m.target && m.action !== 'budget'"> · {{ subject(cabinet, m.target) }}</span></h4>
