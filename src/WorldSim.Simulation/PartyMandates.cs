@@ -133,12 +133,16 @@ internal sealed partial class PoliticalMonth
             .Select(g => g.Policy).Distinct().Take(5).ToArray();
         // A new ministry inherits the current appropriation. A ministry
         // change cannot itself pass the previous cabinet's rejected budget.
-        var budget = old?.Budget == "Provisional" || state.Institutions?.Government?.Legislature?.BudgetMonths > 0
-            ? "Provisional" : "In force";
+        var order = state.Institutions?.Government;
+        var ministry = LegislativeConsent.MinistrySupply(state, order?.Charter);
+        var provisional = ministry != null ? ministry.ProvisionalMonths > 0 :
+            old?.Budget == "Provisional" || order?.Legislature?.BudgetMonths > 0;
+        var budget = provisional ? "Provisional" : "In force";
         pact = changed ? new(term, 1, 0, budget, null, members, priorities) :
             old! with
             {
                 Months = old.Months + 1,
+                Budget = ministry != null ? budget : old.Budget,
                 Partners = members,
                 Priorities = old.Priorities.Count == 0 || !old.Partners.SequenceEqual(members) ? priorities : old.Priorities
             };

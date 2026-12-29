@@ -142,6 +142,9 @@ internal static class CharterBallot
             {
                 Presidency = new(victor.Id, renew ? returning!.Since : date,
                     ElectionCalendar.AddYears(date, settlement?.HeadYears ?? years), renew ? returning!.Terms + 1 : 1)
+                {
+                    Unopposed = ElectionField.Unopposed(order.Charter, parties.Select(p => p.Id))
+                }
             };
             if (executive)
             {

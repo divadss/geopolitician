@@ -41,6 +41,20 @@ public static class ElectionField
             review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);
     }
 
+    // Several names on the same joint ticket offer one choice. With
+    // no counted slate the result is unknown, not an uncontested win.
+    internal static bool Unopposed(ConstitutionalRules? law, IEnumerable<string> tickets)
+    {
+        string? first = null;
+        foreach (var id in tickets)
+        {
+            var ticket = Alliance(law, id);
+            if (first == null) first = ticket;
+            else if (first != ticket) return false;
+        }
+        return first != null;
+    }
+
     internal static bool ReceivedVotes(IReadOnlyList<RegionalBallot> ballots, string party)
     {
         for (var i = 0; i < ballots.Count; i++)

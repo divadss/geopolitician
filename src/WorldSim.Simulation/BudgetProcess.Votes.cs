@@ -140,7 +140,11 @@ internal static partial class BudgetProcess
         var assent = LegislativeConsent.Assent(charter?.Procedure.Assent ?? AssentRule.Formal,
             opposed, support, total, upper, count ?? 0, repeat > 0);
         var majority = support >= required && (upper == null || upper > count / 2);
-        var funded = supplementary || government?.Legislature?.Appropriations is not ("Shutdown" or "Continuing resolution");
+        // A temporary resolution cannot veto the vote that would
+        // replace it. Presidential ministries have no separate supply
+        // division, so the majority and assent above decide the budget.
+        var funded = supplementary || LegislativeConsent.MinistrySupply(c, charter) != null ||
+            government?.Legislature?.Appropriations is not ("Shutdown" or "Continuing resolution");
         return new(date, review ? "Bicameral" : "Assembly", support, required, total, amendments,
             majority && funded && assent is "Assented" or "Veto overridden", upper, count, assent);
     }

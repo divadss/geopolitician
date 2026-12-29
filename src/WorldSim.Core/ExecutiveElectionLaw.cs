@@ -65,6 +65,11 @@ public sealed record ExecutiveCycle(ExecutiveOfficeholder Officeholder, DateOnly
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DelegationVote? Delegation { get; init; }
 
+    // Only a completed ballot can establish that no other ticket stood.
+    // Unknown opening results and older saves carry no such finding.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unopposed { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, int>? Waiting { get; init; }
 

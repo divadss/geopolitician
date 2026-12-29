@@ -97,6 +97,9 @@ internal static partial class RegimeCalendar
                 rules.Head == HeadSelection.Parliament && g.Indirect is { Acting: false } indirect &&
                 indirect.Since <= date && indirect.Next >= date && indirect.Next < DateOnly.MaxValue ||
                 rules.Head is HeadSelection.Popular or HeadSelection.Electors &&
+                // A parliamentary contest cannot supply the missing choice
+                // in a separately elected executive's most recent ballot.
+                !(g.Presidency?.Unopposed ?? state.ExecutiveCycle?.Unopposed ?? false) &&
                 (g.Presidency is { Acting: false } mandate && mandate.Since <= date &&
                     mandate.Next >= date && mandate.Next < DateOnly.MaxValue ||
                     state.ExecutiveCycle is { Officeholder.Acting: false } head &&

@@ -137,6 +137,13 @@ internal static class LegislativeConsent
         return Math.Clamp(months, 0, previous.StalledMonths);
     }
 
+    // A presidential ministry has a separate censure procedure. It
+    // skips the parliamentary confidence-and-supply division in Floor.
+    // Its fiscal vote is the evidence of funding for the current term.
+    internal static FiscalMandate? MinistrySupply(CountryState country, ConstitutionalRules? rules) =>
+        rules?.Articles?.Ministry != null && country.Politics?.Congress == null
+            ? country.PublicAccounts?.Law : null;
+
     internal static LegislativeCrisis Track(CountryState c, RegimeState g, DateOnly date, double compromise)
     {
         var last = g.Legislature;
@@ -161,6 +168,12 @@ internal static class LegislativeConsent
         var funds = life.Congress?.Appropriations;
         var deadline = date.Month == (c.PublicAccounts?.Law.Start.Month ?? 12);
         if (funds != null) budget = funds == "Funded" ? 0 : budget + 1;
+        else if (MinistrySupply(c, rules) is { } appropriation)
+        {
+            budget = appropriation.ProvisionalMonths == 0 ? 0 :
+                Math.Max(appropriation.ProvisionalMonths, budget + 1);
+            if (appropriation.Status == "Shutdown") funds = "Shutdown";
+        }
         else if (rules.Confidence && life.PartiesDetail?.Pact.Budget == "Provisional") budget++;
         else if (pending && (deadline || budget > 0)) budget++;
         else if (!rules.Confidence && (deadline || budget > 0) && divided)

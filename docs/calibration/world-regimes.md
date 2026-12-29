@@ -380,6 +380,12 @@ Nová sněmovna dostává vlastní lhůtu na sestavení vlády a vyřešení spo
 
 Pro posouzení zásahu do registrace kandidátů se kontroluje spor o výsledek právě zasedající sněmovny. Pozdější sporná volba jiné funkce nedokládá spor v této sněmovně a nesmaže ani dříve zaznamenanou námitku z doby potvrzování jejího mandátu.
 
+U kabinetu jmenovaného prezidentem, pro který ústava stanoví vlastní pravidla vyslovení nedůvěry, může chybět samostatné hlasování o financování vlády. Pokud o prostředcích nerozhoduje kongres, koaliční dohoda i délka provizoria se pak řídí posledním platným rozpočtovým zákonem. Předchozí provizorium ani zastavení plateb samo o sobě neblokuje hlasování o novém zákoně. Stále je potřeba požadovaná většina a souhlas podle ústavy. Dokud zákon neprojde, krize pokračuje.
+
 ### Svolání ústavního shromáždění
 
 V uzavřeném režimu může návrh na projednání ústavy získat podporu čerstvě zvolené reformní většiny ve vedení vládnoucí strany. Po čistce nebo změně vedení tento mandát zaniká. Při déletrvající krizi může dohodu podpořit také organizovaná občanská společnost za účasti části dosavadních civilních opor vlády. Potřeba reformy se posuzuje odděleně od schopnosti získat podporu. Podmínkou je funkční správa a přístup k většině oprávněných voličů. Pořadatel může posílit kampaň nad rámec existující občanské organizace. O výsledku dál rozhodují pravidla ratifikace a skutečný průběh hlasování.
+
+### Samostatná volba hlavy státu
+
+V prezidentském a poloprezidentském systému s přímou volbou nebo sborem volitelů se při posuzování volební soutěže zohledňuje i poslední ukončená volba hlavy státu. Pokud měla jedinou kandidátku, samotná soutěž o parlamentní křesla k prokázání soutěže o výkonnou moc nestačí. Strany na společné kandidátce se počítají jednou. Pozdější povolení dalších stran změní posouzení až po nové skutečně soutěživé volbě. Starším uloženým hrám se při chybějícím výsledku nepřipisuje volba bez protikandidáta.

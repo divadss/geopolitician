@@ -128,6 +128,8 @@ internal static class ExecutiveCalendar
         var canRun = !cycle.Officeholder.Acting && Eligible(cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
+        var charter = government?.Charter ?? definition.Charter;
+        var unopposed = false;
         PresidentialResult? result = null;
         ElectionCandidate? winner;
         var voting = law.Voting ?? PresidentialBallots.Majority;
@@ -146,6 +148,8 @@ internal static class ExecutiveCalendar
         {
             if (!Qualified(runoff.First) || !Qualified(runoff.Second))
                 return Repeat(state, cycle, date, events, "A finalist is no longer eligible.");
+            unopposed = ElectionField.Alliance(charter, runoff.First.PartyId) ==
+                ElectionField.Alliance(charter, runoff.Second.PartyId);
             var chamber = voting.Method == PresidentialVote.Congress;
             winner = chamber
                 ? PresidentialBallots.Congress(state, runoff, runoff.Repetitions + 1)
@@ -173,6 +177,8 @@ internal static class ExecutiveCalendar
             if (!PresidentialBallots.Confirmed(state, cycle, nominee))
                 return Repeat(state, cycle with { RejectedNominee = nominee.Name }, date, events,
                     "The nomination was rejected by referendum.", voting.RenewalDays);
+            // A confirmation vote offers a veto, not an alternative slate.
+            unopposed = true;
             winner = nominee;
         }
         else if (definition.Assembly?.Map?.Federal is { } plan &&
@@ -181,6 +187,7 @@ internal static class ExecutiveCalendar
             Candidates(definition, state, date, roster).Where(Qualified)
                 .DistinctBy(c => c.PartyId).ToArray() is { Length: > 0 } slate)
         {
+            unopposed = ElectionField.Unopposed(charter, slate.Select(c => c.PartyId));
             result = FederalElections.President(federalLife, date, slate, plan);
             if (result.HouseDecision)
             {
@@ -194,6 +201,7 @@ internal static class ExecutiveCalendar
                     ExecutiveCycle = cycle with
                     {
                         LastElection = date,
+                        Unopposed = unopposed,
                         NextElection = ProjectElection(law, date, rules.TermYears),
                         Result = result,
                         Delegation = new(count < transfer ? count : transfer, transfer,
@@ -218,6 +226,7 @@ internal static class ExecutiveCalendar
             var choices = (individual ? ExecutiveCampaigns.Independents(state, date, canRun) :
                 Candidates(definition, state, date, roster)).Where(Qualified);
             var ranked = PresidentialBallots.Rank(choices, cycle, state.GovernmentSupport);
+            unopposed = ElectionField.Unopposed(charter, ranked.Select(item => item.Candidate.PartyId));
             var total = ranked.Sum(item => item.Votes);
             if (ranked.Length == 0 || total <= 0)
             {
@@ -289,6 +298,7 @@ internal static class ExecutiveCalendar
             ExecutiveCycle = cycle with
             {
                 LastElection = date,
+                Unopposed = unopposed,
                 NextElection = nextElection <= inauguration ? FollowingDay(inauguration) : nextElection,
                 PendingTransition = new(inauguration, reelected, winner, rules.TermYears),
                 Result = result,

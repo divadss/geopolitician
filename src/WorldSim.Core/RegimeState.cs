@@ -38,7 +38,13 @@ public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLi
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? FoundingCharter { get; init; }
 }
-public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false);
+public sealed record PresidentialMandate(string Party, DateOnly Since, DateOnly Next, int Terms, bool Acting = false)
+{
+    // Only a completed ballot can establish that no other ticket stood.
+    // Unknown opening results and older saves carry no such finding.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unopposed { get; init; }
+}
 public sealed record IndirectMandate(string? Party, DateOnly Since, DateOnly Next, int Votes, int Round, bool Acting = false)
 {
     public int Terms { get; init; } = 1;
