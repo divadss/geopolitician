@@ -664,10 +664,12 @@ function styleMap() {
   const formed = new Set(props.constitution?.states.map(state => state.id))
   layout('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   if (props.politicalNames) {
-    if (regionVisible) filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
+    const namedStops = freightMap.value?.coveredNames ?? []
+    if (regionVisible) filterLayer('region-labels', ['all', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel],
+      ['!', ['in', ['get', 'id'], ['literal', namedStops]]]])
     else {
       filterLayer('country-labels', ['all', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel],
-        ['!', ['in', ['get', 'id'], ['literal', [...members, ...moved]]]]])
+        ['!', ['in', ['get', 'id'], ['literal', [...members, ...moved, ...namedStops]]]]])
       filterLayer('sovereign-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
     }
     filterLayer('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
@@ -2797,6 +2799,7 @@ watch([rankedArmies, armyScale], ([armies, scale]) => {
   if (!rows.length || group.national !== (scale === 'country')) groupDialog.value?.close()
   else activeGroup.value = { national: group.national, rows }
 })
+watch(() => freightMap.value?.coveredNames, deferred(styleMap))
 watch(() => props.showSeaRegions, deferred(showSeaRegionLayer))
 watch([
   () => prefs.language, () => prefs.contrast, () => prefs.theme, () => prefs.reduced, () => prefs.saver, () => props.theme, () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,

@@ -27,6 +27,7 @@ const passage = ref('')
 const selected = ref('')
 const tab = ref<'routes' | 'stocks' | 'passages' | 'ports' | ''>('')
 const terminal = ref('')
+const warehouse = ref('')
 const pending = ref(false)
 const failed = ref(false)
 const courses = shallowRef(new Map<string, Point[]>())
@@ -151,6 +152,19 @@ const commodity = computed(() => reserveKind(filter.value))
 const movement = computed(() => commodity.value === 'all' ? undefined : props.report?.movements?.[commodity.value])
 const warehouses = computed(() => commodity.value === 'food' && props.report?.foodDays
   ? Object.entries(props.report.foodDays).sort((a, b) => a[1] - b[1]) : [])
+const warehouseFocus = computed(() => {
+  const id = warehouse.value
+  const cover = props.report?.foodDays?.[id]
+  const at = id && anchor(id)
+  if (commodity.value !== 'food' || cover == null || !at || tab.value !== 'stocks') return
+  return { id, at, label: localTerritory(id) + ' · ' + days(cover) }
+})
+// Keep the basemap's own labels for places without a focused marker.
+const coveredNames = computed(() => {
+  const lane = active.value
+  if (lane?.direct) return [lane.from, ...(lane.pipe ? lane.via : []), lane.to]
+  return warehouseFocus.value ? [warehouseFocus.value.id] : []
+})
 const quantity = numberFormat({ maximumFractionDigits: 2 }).format
 const units = (amount: number) => amount > 0 && amount < .005 ? '< ' + quantity(.01) : quantity(amount)
 const reserveLabels = computed(() => coverLabels(filter.value))
@@ -204,7 +218,7 @@ const names = { port, country, region: localTerritory, passage: (id: string) => 
 function render() {
   if (!mounted) return
   drawFreight(props.map, visible.value, courses.value, ports.value, selected.value, prefs.theme !== 'light',
-    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value, portFocus.value, names)
+    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value, portFocus.value, names, warehouseFocus.value)
 }
 function prepare() {
   if (!mounted) return
@@ -299,10 +313,12 @@ function focus(id: string) {
     padding: { left, right, top, bottom }, duration: prefs.reduced ? 0 : 400 })
 }
 function hit(at: MapMouseEvent['point']) {
-  if (!mounted || (!visible.value.length && !restrictions.value.length && !portFocus.value)) return
+  if (!mounted || (!visible.value.length && !restrictions.value.length && !portFocus.value && !warehouseFocus.value)) return
   const { x, y } = at
   const match = props.map.queryRenderedFeatures([[x - 3, y - 3], [x + 3, y + 3]], { layers: freightHits })[0]
   if (!match) return
+  if (match.properties.warehouse && warehouseFocus.value)
+    return { warehouse: warehouseFocus.value, title: warehouseFocus.value.label }
   if (match.properties.harbor && portFocus.value) {
     const p = portFocus.value
     return { harbor: p, title: localPlace(p.name) + ' · ' + (p.closed ? t('Closed') : percent(p.load)) }
@@ -320,7 +336,8 @@ function hit(at: MapMouseEvent['point']) {
 function selectAt(at: MapMouseEvent['point']) {
   const picked = hit(at)
   if (!picked) return false
-  if (picked.harbor) locatePort(picked.harbor)
+  if (picked.warehouse) locate(picked.warehouse.at, 6)
+  else if (picked.harbor) locatePort(picked.harbor)
   else if (picked.lane) select(picked.lane)
   else openPassage(picked.passage)
   return true
@@ -332,6 +349,13 @@ function openPassage(id: string) {
   passage.value = id
   collapsed.value = false
   tab.value = 'routes'
+}
+function warehouseToggled(event: Event) {
+  if (!(event.currentTarget as HTMLDetailsElement).open) warehouse.value = ''
+}
+function locateWarehouse(id: string) {
+  warehouse.value = id
+  locate(anchor(id), 6)
 }
 function locatePort(p: FreightPort) {
   terminal.value = p.id
@@ -353,7 +377,7 @@ function select(lane: DisplayLane) {
   requestedFocus = ''
   tab.value = ''
 }
-defineExpose({ hit, selectAt })
+defineExpose({ hit, selectAt, coveredNames })
 function openRoutes() {
   if (tab.value !== 'routes' && total.value.count === 0 && otherMode.value) switchMode()
   switchTab('routes')
@@ -377,8 +401,8 @@ watch(() => props.report, report => {
   if (report && passage.value && !focusPassage.value) passage.value = ''
 })
 watch([visible, ports], prepare)
-watch([() => props.report?.country, tab, selected, filter, passage], () => { terminal.value = '' })
-watch([selected, restrictions, passage, portFocus, () => prefs.theme, () => prefs.language], render)
+watch([() => props.report?.country, tab, selected, filter, passage], () => { terminal.value = warehouse.value = '' })
+watch([selected, restrictions, passage, portFocus, warehouseFocus, () => prefs.theme, () => prefs.language], render)
 onMounted(() => {
   installFreight(props.map)
   mounted = true
@@ -628,11 +652,11 @@ onBeforeUnmount(() => {
                     {{ t('Unmet demand') }} <b>{{ units(movement.demand - movement.used) }}</b>
                   </div>
                 </details>
-                <details v-if="warehouses.length" class="balance-regions">
+                <details v-if="warehouses.length" class="balance-regions" @toggle="warehouseToggled">
                   <summary>{{ t('Regional stocks') }} · {{ warehouses.length }}</summary>
                   <button
                     v-for="[id, cover] in warehouses" :key="id" class="row" type="button"
-                    :title="t('Show on map')" @click="locate(anchor(id),6)"
+                    :aria-pressed="warehouse === id" :title="t('Show on map')" @click="locateWarehouse(id)"
                   >
                     <span>{{ localTerritory(id) }}</span>
                     <b class="value" :style="{borderColor:stockColor(cover,'food')}">{{ days(cover) }}</b>
@@ -741,7 +765,7 @@ section.freight header button.close {font-size:19px;border-left:1px solid #fffff
 .scope b {font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .freight .scope-back {display:flex;align-items:center;gap:4px;padding:3px 0;min-width:0;background:transparent;color:var(--mint);border:0}
 .freight .scope-back:hover b {text-decoration:underline}
-section.freight .drawer .commodity[aria-pressed=true] {color:var(--mint);font-weight:600}
+section.freight .drawer .balance-regions button[aria-pressed=true],section.freight .drawer .commodity[aria-pressed=true] {color:var(--mint);font-weight:600}
 .scope select {font-size:12px;min-width:45%;max-width:62%;min-height:28px;padding:3px 6px}
 .directions {display:flex;align-items:stretch;margin:0 10px;gap:4px;flex-wrap:wrap}
 section.freight .directions button {

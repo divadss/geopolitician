@@ -86,8 +86,13 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
   ports: Map<string, FreightPort>, selected: string, night: boolean,
   anchor: (country: string) => Point | undefined, local: boolean,
   restrictions: FreightView['passages'], selectedPassage: string, portFocus: FreightPort | undefined,
-  names: { port: (id: string) => string; region: (id: string) => string; country: (id: string) => string; passage: (id: string) => string }) {
+  names: { port: (id: string) => string; region: (id: string) => string; country: (id: string) => string; passage: (id: string) => string },
+  warehouse?: { id: string; at: Point; label: string }) {
   const data: FeatureCollection = { type: 'FeatureCollection', features: [] }
+  if (warehouse) data.features.push({ type: 'Feature', properties: {
+    warehouse: warehouse.id, label: warehouse.label, kind: 'passage', radius: 10,
+    color: night ? '#fff1be' : colors.selected,
+  }, geometry: { type: 'Point', coordinates: warehouse.at } })
   // Draw a focus ring even when no sampled route reaches this terminal.
   if (portFocus) data.features.push({ type: 'Feature', properties: {
     harbor: portFocus.id, kind: 'passage', radius: 11, label: names.port(portFocus.id),
