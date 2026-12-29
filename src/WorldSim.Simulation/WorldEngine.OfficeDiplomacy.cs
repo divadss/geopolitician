@@ -20,6 +20,7 @@ public sealed partial class WorldEngine
         var country = world.Countries[index];
         var peer = world.Countries[foreign];
         if (peer.Budget == null || country.Budget == null || country.PublicAccounts == null || country.EconomyReport == null ||
+            borrower.DebtHandover is { Advances: > 1e-8 } or { Overdue: > 1e-8 } ||
             borrower.Diplomacy!.Treaties.Any(t => t.Credit?.Overdue == true)) return 0;
         var available = world.PlayerStates?.Find(peer.Id)?.Office is { } cabinet
             ? FreeCash(peer, cabinet) : Math.Max(0, peer.Budget.Cash - peer.Budget.StabilizationFund);

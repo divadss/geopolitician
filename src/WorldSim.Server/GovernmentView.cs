@@ -28,6 +28,7 @@ internal static class GovernmentView
             player.OriginalCharter,
             FederalMembers = federation?.Members,
             player.Partition,
+            player.DebtHandover,
             CitizenshipAccess = OrganizationPolicy.CitizenshipAccess(world, player.Id, player.Parent),
             player.Monetary,
             Gateway = country.EconomyReport != null && country.Development?.Rural is { Gateway: { } port } rural

@@ -72,7 +72,14 @@ export type Partition = {
   bases: number; foodStock: number; energyStock: number; gridCapacity: number; transit: string | null; replacementSeat: string | null
   firstInstalment: number; outstanding: number; pensionRecipients?: number | null
 }
+export type DebtHandover = {
+  settled?: string | null; intergovernmental: number; advances: number; overdue: number
+  claims: { group: string; creditor?: string | null; original: number; balance: number; reviewed?: string | null
+    consent: boolean | null; reason?: string | null; principalPaid: number; interestPaid: number; writtenOff: number
+    revaluation: number; viaPredecessor: number; advances: number; overdue: number }[]
+}
 export type State = {
+  debtHandover?: DebtHandover | null
   nameHidden: boolean; flagHidden: boolean
   date: string; id: string; parent: string; name: string; region: string; flag: Flag; effective: string; route: string
   gateway?: { port: string; transitAvailability: number } | null

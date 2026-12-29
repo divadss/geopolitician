@@ -1340,7 +1340,8 @@ public sealed partial class WorldEngine
         var organized = CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
         var regional = TerritorialSettlement.Close(_scenario, organized);
         var governedWorld = CloseGovernments(CloseRegionalIncidents(InternationalReview.Close(_scenario, regional, Parameters(month))));
-        return CloseAccounts(ContractReforms.Close(governedWorld, _scenario.EventSeed), month, proposedRates);
+        var accountsClosed = CloseAccounts(ContractReforms.Close(governedWorld, _scenario.EventSeed), month, proposedRates);
+        return accountsClosed.PlayerStates == null ? accountsClosed : ServiceInheritedDebt(state, accountsClosed);
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),

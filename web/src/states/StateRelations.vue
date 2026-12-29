@@ -6,6 +6,7 @@ import { term } from './actions'
 import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
 import type { Cabinet, State, Position, Frontier } from './model'
 import StateFlag from './StateFlag.vue'
+import DebtRecord from './DebtRecord.vue'
 import CharterRecord from './CharterRecord.vue'
 const props = defineProps<{ state: State; frontier?: Frontier; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
@@ -245,6 +246,10 @@ const finance = computed(() => [
         </div>
       </div>
       <small>Foreign forces keep their chain of command. Strategic weapons remain in separate custody.</small>
+      <DebtRecord
+        v-if="state.debtHandover" :ledger="state.debtHandover" :code="monetary?.code ?? p.currency"
+        :original="p.currency" :parent="state.parent"
+      />
       <h4>{{ 'Residents’ rights' }} · {{ dated(state.date) }}</h4>
       <dl class="state-facts" data-testid="resident-rights">
         <div><dt>Dual citizenship and residence</dt><dd>{{ citizenship ? dated(citizenship.on) : 'No bilateral agreement' }}</dd></div>

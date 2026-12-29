@@ -153,7 +153,8 @@ public sealed partial class WorldEngine
         var allies = claimant == null ? null : world.Security.DefensePacts?.Where(p => p.DissolvedOn == null && p.Members.Contains(state.Parent))
             .SelectMany(p => p.Members).ToHashSet(StringComparer.Ordinal);
         var age = Math.Max(0, world.Date.DayNumber - state.Effective.DayNumber);
-        var performing = !office.Treaties.Any(t => t.Credit?.Overdue == true) && state.Late == 0;
+        var performing = !office.Treaties.Any(t => t.Credit?.Overdue == true) && state.Late == 0 &&
+            state.DebtHandover is not ({ Advances: > 1e-8 } or { Overdue: > 1e-8 });
         foreach (var other in world.Countries)
         {
             var id = other.Id;

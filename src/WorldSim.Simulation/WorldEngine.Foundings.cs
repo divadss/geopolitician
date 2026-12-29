@@ -23,6 +23,7 @@ public sealed partial class WorldEngine
                 active ??= For(world);
                 world = active.SettleCompensation(world, state);
                 world = active.ReviewRelations(world, world.PlayerStates!.States[i]);
+                world = active.ReviewCreditors(world, world.PlayerStates!.States[i]);
                 var catalog = world.Constitution!.States;
                 world = active.ReviewMoney(world, world.PlayerStates!.States[i]);
                 if (world.Constitution!.States != catalog) active = null;
@@ -184,6 +185,7 @@ public sealed partial class WorldEngine
         {
             Status = "Founded",
             Partition = ledger,
+            DebtHandover = SuccessionFinance.Open(parent, child, _scenario.Countries[pi].Fiscal?.Treasury?.Issues, ledger.Share),
             LanguageDemand = ServiceDemand(state.Region, movement),
             Milestone = 2,
             PreviousEvent = id,
