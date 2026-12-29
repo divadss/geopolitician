@@ -467,6 +467,15 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void RepeatFactoryContractsApplyToGoodsButNotServices()
+    {
+        Close(0, WorldEngine.IndustrialOrders(0, 0, 0));
+        Close(.82, WorldEngine.IndustrialOrders(100, 0, 0));
+        Close(.82 * .7 + .30, WorldEngine.IndustrialOrders(100, 25, 5));
+        Close(1, WorldEngine.IndustrialOrders(100, 80, 20));
+    }
+
+    [Fact]
     public void OrdersReachSmallerSuppliersWithoutReopeningBlockedLinksOrOverbooking()
     {
         double[] orders = [0, 98, 2, 0, 0, 0, 0, 0, 0];

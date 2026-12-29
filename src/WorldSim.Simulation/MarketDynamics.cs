@@ -84,6 +84,11 @@ internal static class MarketDynamics
         return (1 - stress) * Math.Min(.06 * income, .0025 * available);
     }
 
+    // Use the area basket already published at the start of the month.
+    // Avoid a sudden change in FX expectations for a single crisis print.
+    internal static double ReferenceInflation(double weighted, double output) => output <= 0
+        ? .02 / 12 : Math.Pow(1 + Math.Clamp(weighted / output, -.06, .10), 1d / 12) - 1;
+
     // The trade, foreign exchange and production models use one dollar basket.
     internal static double DollarPrices(int months) => Math.Pow(1.02, Math.Max(0, months) / 12d);
 

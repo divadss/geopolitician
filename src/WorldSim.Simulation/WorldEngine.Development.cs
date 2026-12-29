@@ -9,21 +9,30 @@ public sealed partial class WorldEngine
     internal static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children,
         MigrationState? migration = null, string? regionId = null)
     {
-        if (prior is null) return (delta - children, Math.Max(0, opening + delta - children));
+        var bases = LabourBases(prior, opening, delta, children, migration, regionId);
+        return (bases.WorkforceChange, bases.PensionBase);
+    }
+
+    internal static (long WorkforceChange, long PensionBase, long ContractJobs) LabourBases(
+        Development? prior, long opening, long delta, long children, MigrationState? migration, string? regionId)
+    {
+        if (prior is null) return (delta - children, Math.Max(0, opening + delta - children), 0);
         var age = prior.Ages;
         var population = Math.Max(1, prior.Observation.Population);
         long Reweight(long count, double initial) =>
             (long)Math.Round(Math.Max(0, opening + delta) * Math.Clamp(count / (population * initial), 0.5, 2));
         var working = Reweight(age.WorkingAge, age.InitialWorkingShare);
+        var additional = 0L;
         // New work-permit holders participate more often than residents of
         // the same age at opening. Only the net stock still present counts.
         if (ExporterProfile.For(prior.Observation.CountryId) is { ContractShare: > .30 } profile && migration != null &&
             migration.Regions.FirstOrDefault(r => r.RegionId == regionId) is { } moves)
         {
             var entrants = Math.Max(0, moves.TotalArrivals - moves.TotalDepartures);
-            working += (long)Math.Round(Math.Min(.32 * working, profile.ContractShare * entrants));
+            additional = (long)Math.Round(Math.Min(.32 * working, profile.ContractShare * entrants));
+            working += additional;
         }
-        return (working - opening, Reweight(age.Seniors, age.InitialSeniorShare));
+        return (working - opening, Reweight(age.Seniors, age.InitialSeniorShare), additional);
     }
 
     private double Productivity(CountryState country, string region)

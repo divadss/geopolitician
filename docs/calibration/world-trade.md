@@ -10,7 +10,11 @@ V původním výpočtu rostla nabídka ostatního zboží a služeb násobením 
 
 Po úvodním pětiletí mohou firmy využít opakované dodavatelské vztahy. Rozsah příležitostí závisí na podílu investic, otevřenosti trhu a existujícím objemu obchodu v poměru k HDP. Velmi otevřené ekonomiky mají menší prostor pro dodatečný růst stejného obchodu. Pokud ostatní vývoz na začátku nedosáhl 18 % výkonu, část rozdílu mohou zaplnit nové výrobky. Při plném zapojení činí tento podíl nejvýše 65 % rozdílu u surovinových a zemědělských ekonomik a 18 % u ostatních. Samotné zvýšení kapacity nepřináší zemím příjem. Teprve uhrazená dodávka se objeví jako vývoz jedné a dovoz druhé země. Platí stávající pravidla pro financování, sankce, dostupnost vstupů a poptávku.
 
+Předchozí průmyslová dodávka dává dodavateli výhodu u fyzické části nové objednávky. Běžný koš zahrnuje 18 % služeb, samostatné objednávky strojů a náhradních dílů jsou celé hmotné. Výpočet mění jen váhu při hledání dodavatele. Limity nabídky, dostupné prostředky, blokované trasy a skutečně uhrazené faktury zůstávají v platnosti.
+
 ## Měnový režim
+
+Při výpočtu změny volně pohyblivého kurzu používá měnový trh poslední dostupnou meziroční inflaci uživatelů dolaru ve hře. Váhou je nominální produkt v dolarech. Bez uzavřeného roku zůstává dlouhodobý předpoklad 2 % ročně. Pozorovanou změnu omezujeme pro cenová očekávání do pásma osmi procentních bodů kolem této hodnoty a převádíme na měsíční tempo. O kurzu měn s pevným závazkem dál rozhoduje jejich kotva. Obchodní smlouvy se při měsíční změně měnového kurzu zpětně nepřeceňují.
 
 Přistoupení k EU dříve stačilo k tomu, aby se stabilní měsíce mohly automaticky započítat do přípravy na euro. Nyní se před spuštěním dvouletého sledování kurzu kontroluje podpora integrace u politických stran, podpora veřejnosti a institucionální připravenost. Noví členové mají před vstupem do mechanismu dva roky na přípravu. Při rozhodnutí o převodu se souhlas vyhodnotí znovu. Malý domácí trh zvyšuje modelovaný přínos společné měny. Jde o zjednodušený model politického rozhodování. Bodové hranice a přípravné období jsou parametry hry. Řecko začíná s již probíhající přípravou. Pro původní měnu zůstává zachována účetní jednotka. Při vyhodnocení přechodu proto interní audit uvádí i datum skutečného schválení eura ve hře.
 

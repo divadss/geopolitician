@@ -668,7 +668,7 @@ public sealed partial class WorldEngine
                     var previous = state.Regions[index];
                     var economy = _economies[index];
                     allottedEnergy[index] = economy.AllocateEnergy(previous, month.Month, imports[index], exports[index]);
-                    var (populationChange, retirementBase) = PopulationBases(previousCountry.Development, _regions[index].Population,
+                    var (populationChange, retirementBase, contractJobs) = LabourBases(previousCountry.Development, _regions[index].Population,
                         presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id), state.Migration, previous.Id);
                     var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
                     populationChange += (long)Math.Round(retirementBase * _pensions[countryIndex].BeneficiariesPerResident * (1 - eligible));
@@ -684,7 +684,7 @@ public sealed partial class WorldEngine
                         fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], constraints.Labour * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
                         previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers, fiscal[countryIndex].Taxes,
-                        localGrants?.GetValueOrDefault(index).Services ?? 0);
+                        localGrants?.GetValueOrDefault(index).Services ?? 0, fiscal[countryIndex].PayShare, contractJobs);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -790,7 +790,7 @@ public sealed partial class WorldEngine
                 var pressure = conflict.Pressure?.GetValueOrDefault(region.Id) ?? default;
                 var populationChange = presence.GetValueOrDefault(region.Id);
                 var present = region.Population + populationChange;
-                var (workingAgeChange, pensionBasis) = PopulationBases(previous.Development, region.Population,
+                var (workingAgeChange, pensionBasis, contractJobs) = LabourBases(previous.Development, region.Population,
                     populationChange, children.GetValueOrDefault(region.Id), state.Migration, region.Id);
                 var localCurrency = state.Currencies[_regionCurrencies[regionIndex]];
                 var referenceRate = _scenario.Currencies[_regionCurrencies[regionIndex]].ReferenceRate;
@@ -833,7 +833,7 @@ public sealed partial class WorldEngine
                     extraTransfers: policy.ExtraTransfers, assessment: policy.Taxes, renewalShare: policy.Renewal,
                     exportProceeds: energyWeight > 0 ? (energyTrade?.SalesUsd ?? 0) * localCurrency.UnitsPerDollar *
                         region.MonthlyOutputMillions / energyWeight : 0,
-                    grant: localGrants?.GetValueOrDefault(regionIndex) ?? default);
+                    grant: localGrants?.GetValueOrDefault(regionIndex) ?? default, payShare: policy.PayShare, contractJobs: contractJobs);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
@@ -1075,6 +1075,7 @@ public sealed partial class WorldEngine
             // Protect only unencumbered operating cash. Existing legal
             // deposits and portfolio sales have their own rules below.
             var targetCash = cabinet == null ? 0 : OutputOf(previous) * cabinet.Policy.Reserve / 100;
+            var operating = cabinet == null ? FiscalPolicy.CashBuffer(previous.PublicAccounts, policy.Credit) : 0;
             var retained = Math.Min(targetCash,
                 Math.Max(0, availableCash - (previous.Budget?.StabilizationFund ?? 0)));
             availableCash -= retained;
@@ -1099,7 +1100,7 @@ public sealed partial class WorldEngine
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
                     availableCash, publicInvestment, creditTerms, earmarkedCredit,
-                    saving + targetCash - retained + (redemptions != null ? previous.Budget?.StabilizationFund ?? 0 : 0), redemptions?.Due)
+                    saving + operating + targetCash - retained + (redemptions != null ? previous.Budget?.StabilizationFund ?? 0 : 0), redemptions?.Due)
                 : Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {
@@ -1633,6 +1634,9 @@ public sealed partial class WorldEngine
         if (_countryIndex.TryGetValue("CHE", out var issuer) &&
             state.Currencies[_countryCurrencies[issuer]].Id == "CHF" && state.Countries[issuer].EconomyReport is { } swiss)
             mandates[_countryCurrencies[issuer]] = swiss;
+        // Dollar users may have separate national accounts. Keep a single
+        // reference for the price of dollars, from the last published year.
+        double dollarPrices = 0, dollarWeight = 0;
         // A common central bank responds to area-wide activity and employment.
         var indicators = new (double Growth, double JobGap, double Interference, double Weight)[currencies.Count];
         for (var j = 0; j < state.Countries.Length; j++)
@@ -1642,6 +1646,11 @@ public sealed partial class WorldEngine
             var id = _countryCurrencies[j];
             if (state.Currencies[id].Id == "CHF" && member.Id != "CHE") continue;
             var weight = economy.Observation.NominalOutputUsd;
+            if (id == _dollar && weight > 0 && report.Inflation is { } measured)
+            {
+                dollarPrices += weight * measured;
+                dollarWeight += weight;
+            }
             var initial = _scenario.Countries[j].Opening?.Employment ?? economy.Observation.Employment;
             indicators[id].Growth += (report.QuarterGrowth ?? 0) * weight;
             var jobs = economy.Observation.Employment;
@@ -1651,6 +1660,7 @@ public sealed partial class WorldEngine
             indicators[id].Interference += (member.Politics?.Direction?.BankPressure ?? 0) * weight;
             indicators[id].Weight += weight;
         }
+        var dollarInflation = MarketDynamics.ReferenceInflation(dollarPrices, dollarWeight);
         // Prices belong to the month just closed. A new member contributes its
         // consumption basket from the first month under the common policy.
         foreach (var conversion in conversions)
@@ -1690,7 +1700,8 @@ public sealed partial class WorldEngine
             if (mandate?.BalanceSheet is { } sheet)
                 rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
                     - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
-            var priceChange = monthlyInflation - .02 / 12 + rateEffect;
+            var reference = _scenario.GlobalCalibration && !FixedRate(index, external) ? dollarInflation : .02 / 12;
+            var priceChange = monthlyInflation - reference + rateEffect;
             if (_scenario.GlobalCalibration && elapsed >= 60 && mandate != null &&
                 !FixedRate(index, external))
                 priceChange -= MarketDynamics.DomesticAppreciation(mandate.AnnualGrowth, mandate.Inflation,

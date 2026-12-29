@@ -73,6 +73,9 @@ internal static class FundingCycle
         return new(vulnerability, Math.Clamp(next, 0, 1), external, support);
     }
 
+    // The discretionary part of fiscal policy narrows as debt rises.
+    internal static double Headroom(double debtRatio) => Math.Clamp((.95 - debtRatio) / .55, 0, 1);
+
     internal static double FundedBalance(double target, double debt, double stress, EconomicReport report,
         BudgetAccounts budget, double output)
     {
@@ -83,7 +86,7 @@ internal static class FundingCycle
         var prices = Math.Clamp(report.Inflation ?? .02, 0, .04);
         var nominal = Math.Max(0, (1 + growth) * (1 + prices) - 1);
         var capacity = Math.Clamp(budget.Revenue / output, 0, .35) * .14;
-        var headroom = Math.Clamp((.95 - debt) / .55, 0, 1);
+        var headroom = Headroom(debt);
         var sustainable = -Math.Min(.60, debt) * nominal / (1 + nominal);
         var speed = headroom * (1 - stress);
         var goal = target + speed * .45 * (sustainable - target);

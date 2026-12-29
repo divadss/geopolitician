@@ -63,7 +63,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
         double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1, double energyPriceFactor = 1,
         double hiringAdjustment = 0, double priceLevel = 1, CountryState? authority = null, double extraTransfers = 0,
-        RevenuePlan? assessment = null, double directServices = 0)
+        RevenuePlan? assessment = null, double directServices = 0, double? payShare = null, long contractJobs = 0)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
@@ -72,14 +72,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var potential = Potential(month) * trend;
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
-            NorthSeaEconomy.Bargaining(authority, old) * potential;
+            NorthSeaEconomy.Bargaining(authority, old) * potential *
+            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs);
         var local = BudgetProcess.LocalServices(authority, region, old);
         privatePay *= PayrollAdjustment(old.Accounts, privatePay, Renewal(month));
         var contracted = ContractReforms.Share(authority, region.Id);
         var deduction = RevenuePlan.PayrollDeduction((assessment?.PublicMargin ?? 0) * (1 - contracted),
             privatePay, region.MonthlyOutputMillions, old.Accounts);
         var payroll = .68 * (local + directServices) + privatePay * (1 - deduction) +
-            defense.Payroll + PublicPayroll(old, publicFinancing, authority);
+            defense.Payroll + PublicPayroll(old, publicFinancing, authority, payShare);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate :
             assessment?.UpperBandsOnly == true ? 1 : incomeTaxRate,
@@ -114,7 +115,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         CountryState? authority = null, double materialCost = 1, PowerAccount? power = null, double wageFactor = 1, long? residents = null,
         double? extractionLevy = null, double projectFunding = 0, double extraTransfers = 0,
         RevenuePlan? assessment = null, double renewalShare = 0, double exportProceeds = 0, RegionalGrant grant = default, MiningClaim mining = default,
-        double licenceFees = 0)
+        double licenceFees = 0, double? payShare = null, long contractJobs = 0)
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
@@ -184,12 +185,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var crisis = authority?.EconomyReport?.Crisis;
         var priceLevel = crisis?.PriceMultiplier ?? 1;
         var nominalBase = PriceLevel(month, false) * priceLevel;
-        var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old);
+        var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old) *
+            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs);
         var renewal = Renewal(month);
         wageScale *= PayrollAdjustment(old.Accounts, (industry.WageBase + services.WageBase) * wageScale, renewal);
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
-        var publicWages = usesMoney ? PublicPayroll(old, publicFinancing, authority) : 0;
+        var publicWages = usesMoney ? PublicPayroll(old, publicFinancing, authority, payShare) : 0;
         var contracted = ContractReforms.Share(authority, region.Id);
         payrollContributionRate *= 1 - contracted;
         salesTaxRate *= 1 - contracted;
@@ -957,9 +959,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         return level * MarketDynamics.Indexation(priceTrend, elapsed);
     }
 
-    private double PublicPayroll(RegionState old, double financing, CountryState? authority) => civilPurchasesShare.HasValue
+    private double PublicPayroll(RegionState old, double financing, CountryState? authority, double? payShare) => civilPurchasesShare.HasValue
         ? Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) * financing *
-            (authority?.PublicAccounts?.Law.WageShare ?? Economy.PublicWageShare) : 0;
+            (payShare ?? authority?.PublicAccounts?.Law.WageShare ?? Economy.PublicWageShare) : 0;
 
     private (double Paid, double Unpaid, double Recovered, double Relief) WageTax(double baseline, double payroll, RevenuePlan plan)
     {

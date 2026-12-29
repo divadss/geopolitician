@@ -64,6 +64,46 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(Demand(4, .04), Demand(4, 1));
     }
 
+    [Theory]
+    [InlineData("KWT")]
+    [InlineData("BHR")]
+    public void ContractPayChangesOnlyForAdditionalPositionsAndReversesOnReturn(string id)
+    {
+        var host = February.Value.Countries.Single(c => c.Id == id);
+        var profile = ExporterProfile.For(id)!;
+        (long WorkforceChange, long PensionBase, long ContractJobs) Basis(long arrivals, long departures)
+        {
+            var migration = new MigrationState(new(2014, 1, 1),
+                [new RegionalMigration("test", arrivals, departures, 0, 0)], []);
+            return WorldEngine.LabourBases(host.Development, 100000, 12000, 0, migration, "test");
+        }
+
+        var opening = Basis(0, 0);
+        Assert.Equal(0, opening.ContractJobs);
+        var hired = Basis(12000, 2000);
+        var additional = hired.WorkforceChange - opening.WorkforceChange;
+        Assert.Equal((long)Math.Round(10000 * profile.ContractShare), additional);
+        Assert.Equal(additional, hired.ContractJobs);
+        Assert.Equal(opening.PensionBase, hired.PensionBase);
+        Assert.Equal(hired, Basis(10000, 0));
+        Assert.Equal(opening, Basis(12000, 12000));
+        Assert.Equal(opening, Basis(0, 12000));
+        Assert.Equal(Basis(100000, 0), Basis(200000, 0));
+        Assert.Equal(0, WorldEngine.LabourBases(null, 100000, 10000, 0, null, null).ContractJobs);
+
+        var prior = host with { EconomyReport = null };
+        Assert.Equal(1, ResidentWorkforce.ContractPay(prior, 0, 5000));
+        Assert.Equal(1, ResidentWorkforce.ContractPay(prior, additional, 0));
+        Assert.Equal(profile.ContractWage, ResidentWorkforce.ContractPay(prior, additional, 5000), 10);
+        Assert.Equal(50000 - additional + additional * profile.ContractWage,
+            50000 * ResidentWorkforce.ContractPay(prior, additional, 50000), 7);
+        var report = host.EconomyReport!;
+        var residents = new ResidentLabour(100, 100, 0, 90, 100, 5, 15, 50, 120, 1, 1);
+        var labour = report.Labour with { Residents = residents };
+        var jobless = host with { EconomyReport = report with { Labour = labour } };
+        Assert.Equal(115 + 85 * profile.ContractWage, 200 * ResidentWorkforce.ContractPay(jobless, 100, 200), 8);
+    }
+
     [Fact]
     public void ReturningWorkersReverseParticipationWithoutChangingResidentsOrPensions()
     {

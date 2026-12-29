@@ -4,6 +4,19 @@ namespace WorldSim.Simulation;
 
 internal static class ResidentWorkforce
 {
+    // Opening private pay already reflects the initial mix. Weight new
+    // positions by paid jobs, not population. The employment risk is from
+    // the previous settlement, before the current payroll is calculated.
+    internal static double ContractPay(CountryState? host, long positions, double jobs)
+    {
+        if (positions <= 0 || jobs <= 0 || host == null) return 1;
+        var residents = host.EconomyReport?.Labour.Residents;
+        var employment = residents is { ForeignWorkforce: > 0 }
+            ? Math.Clamp(1 - residents.ForeignUnemployed / residents.ForeignWorkforce, 0, 1) : 1;
+        var share = Math.Min(1, positions * employment / jobs);
+        return 1 - share * (1 - WorkPermits.WageRatio(host.Id));
+    }
+
     // Foreign-born communities proxy non-citizens where nationality stocks are absent.
     // Split already settled residents, jobs and payroll without adding new entitlements.
     internal static ResidentLabour Split(LabourMarket labour, long population, long foreignBorn,

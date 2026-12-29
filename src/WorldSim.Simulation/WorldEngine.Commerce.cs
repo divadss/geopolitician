@@ -162,6 +162,16 @@ public sealed partial class WorldEngine
             }
     }
 
+    // Only physical orders can build on industrial supply contracts.
+    // The .18 service share of ordinary orders has its own suppliers.
+    // Extra machinery and substitute components are all goods.
+    internal static double IndustrialOrders(double total, double machinery, double substitutes)
+    {
+        if (total <= 0) return 0;
+        var dedicated = Math.Clamp((machinery + substitutes) / total, 0, 1);
+        return dedicated + (1 - .18) * (1 - dedicated);
+    }
+
     // When the book is almost balanced a fixed small number of rounds
     // can strand viable orders with the largest sellers, even when small
     // suppliers have stock. Stop at convergence or on a disconnected market.
@@ -437,6 +447,7 @@ public sealed partial class WorldEngine
             var area = world.International?.Areas.FirstOrDefault(a => a.Members.Contains(buyer.Id));
             var established = buyer.EconomyReport?.Suppliers.ToDictionary(s => s.Supplier, s => s.DeliveredUsd);
             var contracts = established?.Values.Sum() ?? 0;
+            var repeatable = IndustrialOrders(accounts[i].Other!.Orders!.RequestedUsd, machinery[i], substitutes[i]);
             for (var j = 0; j < count; j++)
             {
                 if (i == j || supply[j] <= 0) continue;
@@ -457,7 +468,7 @@ public sealed partial class WorldEngine
                 if (corridors?.Contains(geography.Keys[i, j]) == true) preference *= 1.3;
                 if (settlement?.Contains(geography.Keys[i, j]) == true &&
                     blockedPayments?.Contains(geography.Keys[i, j]) != true) preference *= 1.12;
-                weights[i * count + j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
+                weights[i * count + j] = supply[j] * (1 + 4 * repeatable * repeat) * preference * (1 + 3 * ties) *
                     geography.Access[i, j];
             }
             if (SouthernAfrica.Sacu(buyer.Id) && buyer.Id != "ZAF" && _countryIndex.TryGetValue("ZAF", out var hub) && weights[i * count + hub] > 0)

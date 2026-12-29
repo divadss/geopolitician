@@ -720,6 +720,74 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(normal.CivilFunding, relief.CivilFunding);
     }
 
+    [Theory]
+    [InlineData("CZE", 1.4, .6)]
+    [InlineData("PLW", .9, .4)]
+    public void PublicPayIsCappedWithoutIndexingEveryPurchaseAsAWage(string id, double price, double pay)
+    {
+        var c = February.Value.Countries.Single(country => country.Id == id);
+        var book = c.PublicAccounts!;
+        var month = book.Law.Start;
+        var law = book.Law with
+        {
+            ReferenceOutput = 1440, WageShare = pay, ProvisionalMonths = 0, Revised = null
+        };
+        var policy = new FiscalPolicy(0, .8, 0);
+        var indexed = 100 * WorldSim.Simulation.Economy.ProcurementIndex(price);
+        var plan = BudgetProcess.Execute(policy, c with { Budget = null }, book with { Law = law }, month, 100, indexed);
+        var bill = plan.CivilFunding * indexed * .2;
+        Assert.Equal(Math.Min(120, indexed) * .2 * .8 * pay, bill * plan.PayShare!.Value, 8);
+        Assert.Equal(indexed * .2 * .8 * (1 - pay), bill * (1 - plan.PayShare.Value), 8);
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("BHR")]
+    public void RatifyingPermanentBenefitsReplacesTheOverlappingTemporarySupport(string id)
+    {
+        var c = February.Value.Countries.Single(country => country.Id == id);
+        var prior = c.PublicAccounts!.Law with { BenefitShare = .05 };
+        var law = prior with { Status = "Enacted", BenefitShare = .064, ProvisionalMonths = 0 };
+        Assert.Equal(.006, BudgetProcess.CarrySupport(.02, prior, law), 10);
+        Assert.Equal(.02, BudgetProcess.CarrySupport(.02, prior, law with { ProvisionalMonths = 1 }));
+        Assert.Equal(.02, BudgetProcess.CarrySupport(.02, prior, law with { BenefitShare = .03 }));
+        Assert.Equal(0, BudgetProcess.CarrySupport(.01, prior, law));
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("OMN")]
+    public void OperatingCashIsLiquidAndCannotBeBorrowedOrProtectedAheadOfArrears(string id)
+    {
+        var c = February.Value.Countries.Single(country => country.Id == id);
+        var book = c.PublicAccounts!;
+        var last = book.Months[^1].Charges;
+        var open = new SovereignCredit(.04, .05, 100, 0) { MarketAccess = 1 };
+        var buffer = FiscalPolicy.CashBuffer(book, open);
+        Assert.True(buffer > 0);
+        Assert.Equal(last.Chapters.Sum(x => x.Wages) + last.Amount(Pensions) +
+            last.Amount(Benefits) + last.Amount(Interest), buffer, 8);
+        var baseYear = book.Law.ReferenceOutput;
+        PublicAccounts Indebted(double ratio) => book with
+        {
+            Months = [book.Months[^1] with { Debt = ratio * baseYear }]
+        };
+        Assert.Equal(.5 * buffer, FiscalPolicy.CashBuffer(Indebted(.675), open), 8);
+        Assert.Equal(0, FiscalPolicy.CashBuffer(Indebted(.95), open));
+        Assert.Equal(.2 * buffer, FiscalPolicy.CashBuffer(book, open with { MarketAccess = .2 }), 8);
+        Assert.Equal(0, FiscalPolicy.CashBuffer(book, open with { MarketAccess = 0 }));
+        Assert.Equal(0, FiscalPolicy.CashBuffer(book, open with { OpeningArrears = 1 }));
+        Assert.Equal(0, FiscalPolicy.CashBuffer(book with { MonthsLate = 1 }, open));
+        Assert.Equal(0, FiscalPolicy.CashBuffer(book with { Months = [] }, open));
+        Assert.Equal(0, FiscalPolicy.CashBuffer(null, open));
+        var paid = WorldSim.Simulation.Economy.SettleBudget(8, 6, 0, 0, 45, 0, 0, open, 0, 3, 5);
+        Assert.Equal(0, paid.NewBorrowing);
+        Assert.Equal(2, paid.Cash);
+        var drawn = WorldSim.Simulation.Economy.SettleBudget(5, 6, 0, 0, 45, paid.Cash, 0, open, 0, 3, 5);
+        Assert.Equal(0, drawn.NewBorrowing);
+        Assert.Equal(1, drawn.Cash);
+    }
+
     [Fact]
     public void BudgetAdjustmentRequiresACompletedExerciseAndStopsDuringEmergency()
     {

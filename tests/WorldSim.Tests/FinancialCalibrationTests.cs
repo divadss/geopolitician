@@ -24,6 +24,17 @@ public sealed class FinancialCalibrationTests
     }
 
     [Fact]
+    public void DollarUsersShareThePublishedPriceBasketWithABoundedCrisisResponse()
+    {
+        Assert.Equal(.02 / 12, MarketDynamics.ReferenceInflation(0, 0));
+        Assert.Equal(0, MarketDynamics.ReferenceInflation(0, 100));
+        var blended = MarketDynamics.ReferenceInflation(.02 * 75 + .04 * 25, 100);
+        Assert.Equal(1.025, Math.Pow(1 + blended, 12), 10);
+        Assert.Equal(1.10, Math.Pow(1 + MarketDynamics.ReferenceInflation(120, 100), 12), 10);
+        Assert.Equal(.94, Math.Pow(1 + MarketDynamics.ReferenceInflation(-20, 100), 12), 10);
+    }
+
+    [Fact]
     public void InterestSpreadHasBoundedMonthlyEffectAndRespectsMarketAccess()
     {
         Assert.Equal(0, MarketDynamics.InterestRateEffect(0, 1));

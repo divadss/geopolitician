@@ -10,6 +10,24 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
     // Only the voted benefit is a share of the new annual base. Family
     // allowances and supplementary transfers already use regional units.
     internal double VotedBenefits { get; init; }
+    internal double? PayShare { get; init; }
+
+    // Keep up to one month's fixed obligations between bond auctions.
+    // Operating cash can pay bills next month, unlike a statutory
+    // fund. Never borrow to top it up or withhold cash from unpaid claims.
+    internal static double CashBuffer(PublicAccounts? accounts, SovereignCredit? credit)
+    {
+        if (accounts is not { Months.Length: > 0, MonthsLate: 0 } ||
+            credit is not { OpeningArrears: 0, MarketAccess: > 0 } terms) return 0;
+        var period = accounts.Months[^1];
+        if (accounts.Law.ReferenceOutput <= 0) return 0;
+        var room = FundingCycle.Headroom(period.Debt / accounts.Law.ReferenceOutput);
+        var last = period.Charges;
+        var essential = last.Amount(BudgetChapter.Pensions) + last.Amount(BudgetChapter.Benefits) +
+            last.Amount(BudgetChapter.Interest);
+        foreach (var line in last.Chapters) essential += line.Wages;
+        return essential * terms.MarketAccess * room;
+    }
 
     // Bridge the next payroll with funds the treasury can use. Project aid,
     // regional transfers, restricted deposits and in-kind deliveries are not

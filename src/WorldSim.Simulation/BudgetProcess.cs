@@ -33,6 +33,17 @@ internal static partial class BudgetProcess
         var cashBase = regionalOutput > 0 ? regionalOutput : double.PositiveInfinity;
         var orderBase = indexedOutput > 0 ? indexedOutput : double.PositiveInfinity;
         var monthly = law.ReferenceOutput / 12;
+        // The new budget gives an upper limit for the indexed salary bill.
+        // Keep goods and services on their purchase index. Recalculate both
+        // the total envelope and the payroll fraction used by each district.
+        double? payShare = null;
+        if (monthly > 0 && indexedOutput > 0)
+        {
+            var pay = law.WageShare * Math.Min(1, monthly / orderBase);
+            var cost = pay + (1 - law.WageShare);
+            services *= cost;
+            payShare = cost > 0 ? pay / cost : 0;
+        }
         var transfers = policy.ExtraTransfers - policy.VotedBenefits + policy.VotedBenefits * monthly / cashBase;
         var construction = policy.Renewal * monthly / orderBase;
         var credit = policy.Credit;
@@ -71,7 +82,7 @@ internal static partial class BudgetProcess
                 previous.Interest - previous.Transfers - (accounts.Months.IsEmpty ? 0 : accounts.Months[^1].Charges.Amount(Defence));
             services = Math.Min(services, Math.Max(.25 * services, room / (.20 * orderBase)));
         }
-        return policy with { Credit = credit, CivilFunding = services, ExtraTransfers = transfers, Renewal = construction };
+        return policy with { Credit = credit, CivilFunding = services, PayShare = payShare, ExtraTransfers = transfers, Renewal = construction };
     }
 
     private static double Index(CountryState c, FiscalMandate prior)
@@ -88,6 +99,16 @@ internal static partial class BudgetProcess
         if (limit == null) return null;
         var slack = Math.Clamp(.015 - (c.EconomyReport?.AnnualGrowth ?? .015), 0, .05);
         return c.Debt + output * (limit + .5 * slack);
+    }
+
+    // The automatic supplement fills a temporary gap between budgets.
+    // Once part of it is enacted in the new benefit schedule, only the
+    // unabsorbed portion may be carried in addition to the appropriation.
+    internal static double CarrySupport(double support, FiscalMandate prior, FiscalMandate next)
+    {
+        if (next.ProvisionalMonths > 0 || next.Status != "Enacted") return support;
+        var included = Math.Max(0, next.BenefitShare - prior.BenefitShare);
+        return Math.Max(0, support - included);
     }
 
     // A previous full year's deficit raises the cost of servicing debt.
@@ -277,6 +298,12 @@ internal static partial class BudgetProcess
         if (votes)
         {
             var law = Authorize(c, book, date, newYear, emergency != null);
+            if (c.EconomyReport is { Funding: { TransferShare: > 0 } funding } report)
+            {
+                var carry = CarrySupport(funding.TransferShare, prior, law);
+                if (carry < funding.TransferShare)
+                    c = c with { EconomyReport = report with { Funding = funding with { TransferShare = carry } } };
+            }
             if (law.ProvisionalMonths == 0 && proposal != null)
             {
                 var previous = c.IncomeTaxRate;
