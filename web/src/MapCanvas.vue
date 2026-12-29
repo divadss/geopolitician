@@ -114,6 +114,7 @@ const props = defineProps<{
   animateTraffic: boolean
 }>()
 const emit = defineEmits<{
+  recognitionHome: []
   zoom: [value: number]
   preview: [countryId?: string]
   select: [id: string, name: string, click?: MapMouseEvent['point']]
@@ -513,6 +514,8 @@ function styleSelection(view: MapLibreMap, owner?: string) {
     outlined = country
   }
   const selection = owner ? revised?.selection(owner, props.constitution?.federations) : undefined
+  const ink = props.recognition ? '#fff7de' : '#9b361c'
+  paint('countries-selected', 'line-color', ['case', ['boolean', ['feature-state', 'outlined'], false], ink, 'transparent'])
   const areas = selection?.areas
   const shade = owner && props.metric === 'none'
   paint('selection-shade', 'fill-opacity', shade && !areas ? .10 : 0)
@@ -520,6 +523,7 @@ function styleSelection(view: MapLibreMap, owner?: string) {
   layout('revised-shade', 'visibility', shade && areas?.length ? 'visible' : 'none')
   if (shade && areas?.length) filterLayer('revised-shade', ['!', ['in', ['get', 'id'], ['literal', areas]]])
   if (view.getSource('revised-borders')) {
+    paint('revised-selected', 'line-color', ink)
     layout('revised-selected', 'visibility', country && areas?.length ? 'visible' : 'none')
     if (country && selection) filterLayer('revised-selected', ['any',
       ['==', ['get', 'left'], selection.sovereign], ['==', ['get', 'right'], selection.sovereign]])
@@ -684,6 +688,14 @@ function styleMap() {
     const size = site ? Math.min(4, .68 * site.width / Math.max(4, label.name.length)) : label.size
     return [{ ...label, size, point: [seat.longitude, seat.latitude] }]
   })
+  // The flag points to the capital. Leave the lettering underneath it free
+  // once the state is wide enough to show its name at this zoom.
+  if (recognitionPin) {
+    const own = props.politicalNames && !regionVisible && labels.find(l => l.id === props.recognition)
+    const height = own ? own.size * pixelsPerWorldPixel : 0
+    const offset = height < 6.8 ? 0 : -Math.ceil(7 + .65 * Math.min(height, 48))
+    if (recognitionPin.getOffset().y !== offset) recognitionPin.setOffset([0, offset])
+  }
   const source = map.getSource<GeoJSONSource>('sovereign-labels')
   const key = JSON.stringify(labels)
   if (source && key !== sovereignKey) {
@@ -1497,6 +1509,7 @@ function flagIcon(id: string) {
 
 // A city state may occupy less than a pixel at world scale. Keep one flag
 // anchored to the territory during a diplomatic review, including after a pan.
+let recognitionPin: Marker | undefined
 watch([frontMap, () => props.recognition, () => props.atlasIndex, () => prefs.language], ([view, id], _, cleanup) => {
   const country = id ? props.atlasIndex.get(id)?.country : undefined
   if (!view || !id || !country?.flag) return
@@ -1506,10 +1519,13 @@ watch([frontMap, () => props.recognition, () => props.atlasIndex, () => prefs.la
   badge.title = displayCountry(country)
   badge.setAttribute('aria-label', badge.title)
   badge.append(flagIcon(country.flag))
-  badge.addEventListener('click', event => { event.stopPropagation(); focus(id) })
-  const pin = new Marker({ element: badge, anchor: 'bottom' })
+  badge.addEventListener('click', event => { event.stopPropagation(); emit('recognitionHome') })
+  recognitionPin = new Marker({ element: badge, anchor: 'bottom' })
     .setLngLat([country.longitude, country.latitude]).addTo(view)
-  cleanup(() => pin.remove())
+  cleanup(() => {
+    recognitionPin?.remove()
+    recognitionPin = undefined
+  })
 })
 
 function unitIcon(navy: boolean) {

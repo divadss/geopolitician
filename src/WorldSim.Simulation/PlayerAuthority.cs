@@ -9,6 +9,10 @@ public sealed record LegalAction(string Id, Power Power, string Authority, strin
     public ApprovalRule? Approval { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ApprovalRule? Reconsider { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? ReturnRegions { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? NextRequestOn { get; init; }
     public int EnactmentDays { get; init; } = PlayerAuthority.EnactmentDelay(Id);
     public bool MayReturn { get; init; }
 }
@@ -51,6 +55,33 @@ public static partial class PlayerAuthority
         throw new InvalidOperationException("Neznámá forma vlády.");
     }
 
+    internal const int RestorationInterval = 90;
+
+    // Older offices shared a timer for incoming cabinet business and
+    // diplomatic petitions. Only a recorded decision can delay an exile.
+    internal static GovernmentOffice SeparatePetitionDates(GovernmentOffice office, DateOnly on)
+    {
+        if (office.NextRestoration != null || office.NextPetition is not { } next || next <= on) return office;
+        foreach (var m in office.Minutes)
+            if (m.Action == "restore" && m.Result is "implemented" or "failed" && m.On <= on &&
+                Math.Min(DateOnly.MaxValue.DayNumber, m.On.DayNumber + RestorationInterval) == next.DayNumber)
+                return office with { NextPetition = null, NextRestoration = next };
+        return office;
+    }
+
+    // Recognition may support a withdrawal, never reverse a legal cession.
+    // Recheck the current title when a petition comes up for decision.
+    internal static bool MaySeekWithdrawal(WorldState world, string country, RegionalOccupation area)
+    {
+        var security = world.Security!;
+        if (area.Sovereign != country || area.Controller == country || area.Since > world.Date ||
+            area.CessionOn != null || area.WithdrawalOn != null ||
+            security.ContestedControl?.Any(r => r.RegionId == area.RegionId) == true ||
+            security.Disputes.Any(d => d.Opposes(country, area.Controller))) return false;
+        var transfer = security.Administration?.FirstOrDefault(r => r.RegionId == area.RegionId && r.EffectiveOn <= world.Date);
+        return transfer?.Sovereign == null || transfer.Sovereign == country;
+    }
+
     public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country)
     {
         var office = state.Office!;
@@ -79,7 +110,8 @@ public static partial class PlayerAuthority
             "directory" => "directory",
             _ => "chamber"
         };
-        void Add(string id, Power power, string actor, string? reason = null, string? basis = null)
+        void Add(string id, Power power, string actor, string? reason = null, string? basis = null,
+            ImmutableArray<string>? returnRegions = null, DateOnly? nextRequestOn = null)
         {
             if (power == Power.Excluded) return;
             var authority = basis ?? (power == Power.Decide ? "executive" : power == Power.Negotiate ? "diplomacy" : council);
@@ -108,6 +140,8 @@ public static partial class PlayerAuthority
             list.Add(new(id, power, authority, actor, delay, reason)
             {
                 Approval = approval,
+                ReturnRegions = returnRegions,
+                NextRequestOn = nextRequestOn,
                 Reconsider = mayReturn && approval != null ? approval with
                 {
                     Required = Threshold(id, approval.Members, state.Charter.Assent),
@@ -118,6 +152,13 @@ public static partial class PlayerAuthority
             });
         }
 
+        if (status?.Status == "Dissolved")
+        {
+            const string reason = "Stát zanikl. Návrat vyžaduje obnovení svrchovanosti alespoň nad jedním regionem.";
+            if (succession) Add("career", Power.Decide, "citizens", reason);
+            else if (leader.Status == "exile") Add("restore", Power.Negotiate, "foreign", reason);
+            return list.ToImmutable();
+        }
         if (succession)
         {
             if (regime?.Monarchy == true && model.Executive == ExecutiveModel.Royal && leader.Cause == "crown")
@@ -131,7 +172,17 @@ public static partial class PlayerAuthority
         if (post)
         {
             if (leader.Status == "exile")
-                Add("restore", Power.Negotiate, "foreign", office.NextPetition > world.Date ? "Obnovovací jednání už probíhá." : null);
+            {
+                var next = SeparatePetitionDates(office, world.Date).NextRestoration;
+                var waiting = next > world.Date;
+                ImmutableArray<string>? districts = status?.Status == "In exile" ?
+                    [.. (world.Security?.Occupations ?? []).Where(o => MaySeekWithdrawal(world, state.Id, o))
+                        .OrderByDescending(o => o.RegionId == state.Region).ThenBy(o => o.RegionId, StringComparer.Ordinal)
+                        .Select(o => o.RegionId)] : null;
+                Add("restore", Power.Negotiate, "foreign", waiting ? "Od vyřízení předchozí žádosti musí uplynout 90 dnů." :
+                    districts is { Length: 0 } ? "O stažení lze jednat po ukončení války v dosud okupovaném regionu bez sporu o kontrolu a bez dohody o stažení nebo předání." :
+                    null, returnRegions: districts, nextRequestOn: waiting ? next : null);
+            }
             else
             {
                 var electoral = regime?.PermitsElections(country) == true && !regime.Military && status?.Lost != true;

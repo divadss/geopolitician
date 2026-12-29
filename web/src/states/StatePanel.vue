@@ -51,7 +51,7 @@ const lifetime = new AbortController()
 let timer: ReturnType<typeof setTimeout> | undefined
 let pending = false
 let refreshAfter = false
-const title = computed(() => props.polity ? 'State profile' : player.value ? 'Government office' :
+const title = computed(() => props.polity ? 'State profile' : player.value?.state.status === 'Dissolved' ? 'State records' : player.value ? 'Government office' :
   known.value?.status === 'Preparing' ? 'Preparing independence' : 'My state')
 const limited = computed(() => known.value && known.value.status !== 'Cancelled' && !player.value)
 const inFlight = computed(() => working.value || sending.value)

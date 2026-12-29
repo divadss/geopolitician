@@ -38,6 +38,8 @@ public sealed partial record GovernmentOffice(OfficeHolder Leader, Delegation Po
     public DateOnly? LastReview { get; init; }
     public DateOnly? AuditDue { get; init; }
     public DateOnly? NextPetition { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? NextRestoration { get; init; }
     public int ProcurementCases { get; init; }
     public int IntelligenceStaff { get; init; }
     public DateOnly? IntelligenceSince { get; init; }
@@ -86,7 +88,13 @@ public sealed record PoliticalInterest(string Id, double Influence, double Trust
 public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string? Target, string? Option,
     int Value, bool Lobby, DateOnly Filed, DateOnly Review, string Stage, string Authority, string Sponsor,
     double Cost, string? Origin = null, string? Act = null, Delegation? Delegation = null, string? Region = null, TreatyReply? Talks = null,
-    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
+    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WithdrawalRequest? Withdrawal { get; init; }
+}
+
+public sealed record WithdrawalRequest(string Controller, string BattleId);
 
 public sealed record BicameralVote(int LowerVotes, int LowerRequired, int UpperVotes, int UpperRequired);
 public sealed record FiscalTerms(int Value, string? Option = null, ProgrammeTerm? Plan = null, string? Region = null);

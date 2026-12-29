@@ -258,11 +258,15 @@ test('founding, exclusive territory, office and public recognition share a singl
       await changes.locator('summary').click()
       await expect(changes.getByRole('button')).toHaveCount(reversals.length)
       await expect(changes.getByRole('button').first()).toContainText(reversals[0].recognition ? 'Uznáno' : 'Bez uznání')
+      const partner = await changes.locator('button b').first().innerText()
       await changes.getByRole('button').first().click()
       await expect(changes).not.toHaveAttribute('open')
       await expect(changes.locator('summary')).toBeFocused()
+      await expect(changes.locator('summary span')).toContainText(partner)
+      await expect(changes.locator('button[aria-current=location] b')).toHaveText(partner)
     } else await expect(changes).toHaveCount(0)
     await page.locator('.recognition-locate').click()
+    await expect(changes.locator('summary span')).toHaveCount(0)
     await expect(page.locator('.recognition-pin')).toBeInViewport({ ratio: 0.9 })
     await expect(page.locator('.recognition-pin svg use')).toHaveAttribute('href', /^#/)
     await page.locator('.recognition-pin').click()
@@ -369,6 +373,67 @@ test('founding, exclusive territory, office and public recognition share a singl
         return range.getClientRects().length === 1 && range.getBoundingClientRect().right <= tableRight + 1
       })
     })).toBe(true)
+    // The title of the founding region may have changed while two other
+    // districts of the same state remain occupied. Pick only from those.
+    const exile = structuredClone(mine)
+    const cabinet = exile.cabinet
+    cabinet.state.status = 'In exile'
+    Object.assign(cabinet.office.leader, { status: 'exile', cause: 'occupation' })
+    const returnRegions = ['CZ-31', 'CZ-64']
+    cabinet.powers = [{ id: 'restore', authority: 'diplomacy', power: 'Negotiate', sponsor: 'foreign', days: 8, returnRegions }]
+    cabinet.sheets = { 'CZ-31': 'CZE', 'CZ-64': 'CZE' }
+    cabinet.frontier.districts = returnRegions.map((region, i) => ({
+      region, sovereign: receipt.stateId, occupier: i ? 'SVK' : 'DEU', administrator: receipt.stateId, treasury: receipt.stateId,
+    }))
+    officeView = exile
+    await panel.locator('.state-reload').click()
+    await expect(panel.locator('.state-office-banner')).toContainText('V exilu')
+    await expect(panel.locator('.state-office-banner')).not.toContainText('Praha')
+    await panel.locator('[data-section=actions]').click()
+    const request = panel.locator('form.state-detail')
+    await expect(request.locator('select option')).toHaveCount(2)
+    await expect(request).toContainText('Okupace · Německo')
+    await request.locator('select').selectOption('CZ-64')
+    await expect(request).toContainText('Okupace · Slovensko')
+    await expect(request.locator('.state-cutout svg.local')).toBeVisible()
+    await expect(request).toContainText('14 dní')
+    let petition
+    await page.route('**/states/orders', route => {
+      petition = route.request().postDataJSON()
+      return route.fulfill({ json: { id: petition.id, action: 'restore', submitted: mine.date, result: 'filed',
+        review: new Date(Date.parse(mine.date) + 8 * 86400000).toISOString().slice(0, 10) } })
+    }, { times: 1 })
+    await request.locator('button[type=submit]').click()
+    await expect.poll(() => petition).toMatchObject({
+      action: 'restore', region: 'CZ-64', stateId: receipt.stateId, mandate: cabinet.office.leader.mandate,
+    })
+    expect(petition.target).toBeUndefined()
+    const waiting = structuredClone(exile)
+    Object.assign(waiting.cabinet.powers[0], {
+      obstacle: 'Od vyřízení předchozí žádosti musí uplynout 90 dnů.', nextRequestOn: '2000-06-05',
+    })
+    officeView = waiting
+    await panel.locator('.state-reload').click()
+    await expect(request).toContainText('Další možné podání · 5. 6. 2000')
+    await expect(request.locator('button[type=submit]')).toHaveCount(0)
+    const ended = structuredClone(exile)
+    Object.assign(ended.cabinet.state, { status: 'Dissolved', dissolvedOn: mine.date })
+    ended.cabinet.frontier = { districts: [], borders: [] }
+    ended.cabinet.powers = []
+    officeView = ended
+    await panel.locator('.state-reload').click()
+    await expect(panel.getByTestId('dissolved-state')).toBeVisible()
+    await expect(panel.locator('.state-office-banner')).toContainText('Datum zániku')
+    await expect(panel.locator('.state-office-banner')).not.toContainText('Politický kapitál')
+    await expect(panel.locator('[data-section=actions]')).toHaveCount(0)
+    await panel.locator('[data-section=diplomacy]').click()
+    await expect(panel.locator('.state-relations')).toContainText('Poslední stav uznání')
+    await expect(panel.getByTestId('recognition-map')).toHaveCount(0)
+    await panel.getByRole('button', { name: 'Území', exact: true }).click()
+    await expect(panel.locator('.state-relations')).toContainText('Státu už nepatří žádné území.')
+    await expect(panel.locator('.state-relations table')).toHaveCount(0)
+    await expect(panel.locator('.state-relations button', { hasText: 'Zakládající region · Praha' })).toBeVisible()
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     expect(error).toEqual([])
   } finally { await guest.close() }
 })

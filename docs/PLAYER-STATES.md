@@ -92,6 +92,12 @@ Stát nejprve užívá dosavadní měnu. Vstup do měnové unie podléhá souhla
 
 Po ztrátě většiny lze podle ústavy vyjednat koalici nebo se vrátit do voleb z opozice. Při okupaci či převratu může následovat exil. Návrat závisí na stavu území a platnosti předchozího mandátu. Po smrti postavy se posuzuje oprávnění dědice, regentství nebo možnost nové kariéry ve stejném státě. V parlamentní monarchii změna panovníka sama o sobě neodvolává premiéra.
 
+**Jednání z exilu.** Pokud ti dál právně patří některý z okupovaných regionů, po ukončení války můžeš požádat o stažení vojsk. V části **Rozhodnutí → Usilovat o obnovu státu** vyber region na mapě nebo v seznamu. Nabídka vynechává oblasti se spornou kontrolou, sjednaným stažením nebo převodem. Při projednání se znovu ověří svrchovanost, okupující stát a průběh okupace. Změna podmínek žádost zruší. Novou můžeš podat hned, jakmile se podmínky splní.
+
+K úspěchu pomáhá podpora hostitelské vlády, mezinárodní uznání, místní odpor i vztahy s okupující zemí. Dohodnuté stažení trvá 14 dní. Po vyřízené žádosti se dalších 90 dní čeká na možnost nového podání. Běžné žádosti kabinetu mají vlastní lhůtu. O návratu do funkce rozhoduje mandát a aktuální ústava. Návrat do země může znamenat také působení v opozici.
+
+**Po zániku státu** najdeš datum zániku, záznamy o výkonu funkce a poslední diplomatické hodnocení v dokumentech státu. Kliknutím na zakládající region otevřeš jeho současnou správu. Předávací protokol zůstává dostupný. Dokud země znovu nezíská svrchovanost nad územím, nemůžeš z exilu žádat o stažení vojsk.
+
 Kancelář zemřelé postavy uvádí datum a věk při úmrtí. Novou kariéru začínáš v opozici. Původní stát zůstává spojený s účtem a zachová si závazky i historii. Pokud chceš kandidovat, musíš splnit podmínky ústavy a získat stranickou nominaci. Na kartě **K vyřízení** uvidíš, který krok případně chybí.
 
 Jméno má 3 až 32 viditelných znaků. Server porovnává normalizované názvy, kontroluje nepovolená slova a záměny některých podobných písmen. Editor používá šest rozvržení a tři rozlišitelné barvy. Hráči mohou jméno nebo vlajku nahlásit. Správce může schválit neutrální náhradu a zakladatel může požádat o přezkum. Původní identita zůstává rezervovaná.

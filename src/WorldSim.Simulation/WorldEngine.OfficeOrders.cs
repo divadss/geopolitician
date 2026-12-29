@@ -12,7 +12,7 @@ public sealed partial class WorldEngine
             order.Plan != null && order.Action != "plan" ||
             order.Coalition != null && order.Action != "coalition" ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
-            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan") ||
+            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan" or "restore") ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
@@ -70,6 +70,13 @@ public sealed partial class WorldEngine
             order.Action == "plan" ? AvailableAppropriation(country, order.Option, order.Plan) :
                 MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy,
             Region: order.Region, Talks: order.Talks, Coalition: order.Coalition, Plan: order.Plan);
+        if (order.Action == "restore" && rule.ReturnRegions is { } regions)
+        {
+            var region = order.Region ?? player.Region;
+            if (!regions.Contains(region)) throw new InvalidOperationException("V tomto regionu nelze jednat o stažení.");
+            var area = world.Security!.Occupations!.Value.First(o => o.RegionId == region);
+            motion = motion with { Region = region, Withdrawal = new(area.Controller, area.BattleId) };
+        }
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" or "plan" ||
             motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" ||
@@ -126,7 +133,7 @@ public sealed partial class WorldEngine
         var choice = motion.Option;
         var value = motion.Value;
         if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge" or "plan") && value != 0) return false;
-        if (motion.Region != null && motion.Action is not ("war" or "peace" or "plan") &&
+        if (motion.Region != null && motion.Action is not ("war" or "peace" or "plan" or "restore") &&
             (motion.Action != "treaty" || choice != "guarantee")) return false;
         bool blank = target == null && choice == null;
         bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
@@ -159,7 +166,8 @@ public sealed partial class WorldEngine
             "war" => foreign && ValidWarAim(world, player, motion) && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&
                 world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(target!)) != true,
             "peace" => ValidPeace(world, player, motion),
-            "delegation" or "audit" or "admission" or "campaign" or "resign" or "restore" or "inherit" or "career" => blank,
+            "restore" => blank && ValidPetition(world, player, motion),
+            "delegation" or "audit" or "admission" or "campaign" or "resign" or "inherit" or "career" => blank,
             _ => false
         };
     }
@@ -250,7 +258,8 @@ public sealed partial class WorldEngine
     // is transient and the ledger can roll past the original filing.
     private static OfficeRecord MotionRecord(DateOnly on, OfficialMotion item, string result, string reason,
         Division? division = null, double cost = 0, string? authority = null) =>
-        new(on, item.Action, result, reason, authority ?? item.Authority, item.Sponsor, item.Target, cost,
+        new(on, item.Action, result, reason, authority ?? item.Authority, item.Sponsor,
+            item.Action == "restore" ? item.Region : item.Target, cost,
             division?.Votes, division?.Required)
         {
             MotionId = item.Id,

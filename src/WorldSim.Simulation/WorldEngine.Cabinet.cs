@@ -111,6 +111,7 @@ public sealed partial class WorldEngine
         }
         if (monthly && player.InOffice)
         {
+            office = PlayerAuthority.SeparatePetitionDates(office, date);
             if (office.IntelligenceStaff > 0 && (office.IntelligenceSpending > AdministrationPaid(country) ||
                 country.PublicAccounts?.Law.Status == "Shutdown"))
                 office = Minuted(office with { IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },

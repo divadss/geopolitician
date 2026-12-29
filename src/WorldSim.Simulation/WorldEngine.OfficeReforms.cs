@@ -171,25 +171,35 @@ public sealed partial class WorldEngine
         return Minute(world, player with { Office = office, PreviousEvent = notice.Id }, motion, "implemented", division.Reason, division);
     }
 
+    private static bool ValidPetition(WorldState world, PlayerState player, OfficialMotion motion)
+    {
+        var title = world.Constitution?.Order?.Status(player.Id);
+        if (title == null || title.Status == "Dissolved") return false;
+        if (!title.Lost) return motion.Region == null && motion.Withdrawal == null;
+        var region = motion.Region ?? player.Region;
+        var area = world.Security?.Occupations?.FirstOrDefault(o => o.RegionId == region);
+        if (area == null || area.Since > motion.Filed || !PlayerAuthority.MaySeekWithdrawal(world, player.Id, area))
+            return false;
+        // Older saves only allowed petitions for the founding district.
+        return motion.Withdrawal is { } request
+            ? request.Controller == area.Controller && request.BattleId == area.BattleId
+            : motion.Region == null && title.Since <= motion.Filed;
+    }
+
     private WorldState RestoreMandate(WorldState world, PlayerState player, OfficialMotion motion, Division division)
     {
         var status = world.Constitution!.Order!.Status(player.Id)!;
         var office = player.Office!;
         var host = office.Leader.Host ?? Sanctuary(player, world);
         var support = player.Diplomacy?.Positions.Count(p => p.Recognition) ?? 0;
-        var control = world.Security!.Occupations?.FirstOrDefault(o => o.RegionId == player.Region);
-        var review = LimitDate(world.Date, 90);
-        office = office with { NextPetition = review };
+        office = office with { NextRestoration = LimitDate(world.Date, PlayerAuthority.RestorationInterval) };
         player = player with { Office = office };
         if (host == null || support < 3)
             return Minute(world, player, motion, "failed", "isolation");
         if (status.Lost)
         {
-            // External recognition can help an exile negotiate a withdrawal.
-            // It cannot void a ratified transfer or conjure an army.
-            if (control == null || control.Sovereign != player.Id || control.WithdrawalOn != null ||
-                world.Security.Disputes.Any(d => d.Opposes(player.Id, control.Controller)) ||
-                control.Resistance < .45 && AccessModel.Affinity(_scenario, world, host, control.Controller) < 30)
+            var control = world.Security!.Occupations!.Value.First(o => o.RegionId == (motion.Region ?? player.Region));
+            if (control.Resistance < .45 && AccessModel.Affinity(_scenario, world, host, control.Controller) < 30)
                 return Minute(world, player, motion, "failed", "control");
             world = world with
             {

@@ -29,6 +29,8 @@ const crossings = computed(() => {
 const p = computed(() => props.state.partition)
 const monetary = computed(() => props.state.monetary)
 const d = computed(() => props.state.diplomacy)
+const dissolved = computed(() => props.state.status === 'Dissolved')
+const historical = computed(() => dissolved.value || props.state.status === 'In exile')
 const citizenship = computed(() => d.value.treaties.find(a => a.kind === 'citizenship' && a.partner === props.state.parent &&
   a.on <= props.state.date && (!a.ended || a.ended > props.state.date) && (!a.expires || a.expires > props.state.date)))
 const vote = computed(() => d.value.unitedNations)
@@ -59,17 +61,19 @@ const finance = computed(() => [
         <StateFlag v-if="!office" :flag="state.flag" />
         <div>
           <h3 v-if="!office" v-text="state.name" />
-          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }}<template v-if="state.form"> · {{ formName(state.form) }}</template></small>
+          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }}<template v-if="!dissolved && state.form"> · {{ formName(state.form) }}</template></small>
         </div>
       </div>
       <div class="state-actions">
-        <button v-if="!office" type="button" @click="emit('locate', state.id)">Show on map</button>
-        <button type="button" data-testid="recognition-map" @click="emit('map')">Recognition map</button>
+        <button v-if="!office && dissolved" type="button" @click="emit('locate', state.region)">{{ 'Founding region' }} · {{ place(state.region) }}</button>
+        <button v-else-if="!office" type="button" @click="emit('locate', state.id)">Show on map</button>
+        <button v-if="!dissolved" type="button" data-testid="recognition-map" @click="emit('map')">Recognition map</button>
       </div>
     </div>
     <div class="state-meters">
-      <span>{{ status }}<b>{{ total }} / {{ d.positions.length }}</b></span>
-      <span>United Nations<b>{{ state.member ? 'Member' : 'Not a member' }}</b></span>
+      <span>{{ historical ? 'Last recorded recognition' : status }}<b>{{ total }} / {{ d.positions.length }}</b></span>
+      <span v-if="dissolved">Dissolved on<b>{{ state.dissolvedOn ? dated(state.dissolvedOn) : '—' }}</b></span>
+      <span v-else>United Nations<b>{{ state.member ? 'Member' : 'Not a member' }}</b></span>
       <span>{{ place(state.parent) }}<b>{{ term(d.response) }}</b></span>
       <span>Last reviewed<b>{{ dated(d.reviewed) }}</b></span>
     </div>
@@ -89,16 +93,20 @@ const finance = computed(() => [
           <option v-for="(label, key) in modes" :key="key" :value="key">{{ label }}</option>
         </select>
       </div>
-      <small>Available talks reflect current relations. A treaty needs ratification.</small>
+      <small v-if="historical">These positions and contacts reflect the last diplomatic review.</small>
+      <small v-else>Available talks reflect current relations. A treaty needs ratification.</small>
       <table class="state-contacts">
-        <thead><tr><th>Country</th><th>Recognition</th><th>Available talks</th></tr></thead>
+        <thead><tr><th>Country</th><th>Recognition</th><th>{{ historical ? 'Recorded contacts' : 'Available talks' }}</th></tr></thead>
         <tbody>
           <tr v-for="x in list" :key="x.country">
-            <th scope="row"><button type="button" class="state-text" @click="emit('locate', x.country)">{{ place(x.country) }}</button></th>
+            <th scope="row">
+              <template v-if="dissolved">{{ place(x.country) }}</template>
+              <button v-else type="button" class="state-text" @click="emit('locate', x.country)">{{ place(x.country) }}</button>
+            </th>
             <td><b :class="x.recognition ? 'state-positive' : 'state-negative'">{{ x.recognition ? 'Yes' : 'No' }}</b>
               <small>{{ term(x.basis) }}</small>
             </td>
-            <td><button v-if="authorised" type="button" class="state-text" @click="emit('treaty', x.country)">{{ contacts(x) === '—' ? 'Diplomacy' : contacts(x) }}</button>
+            <td><button v-if="authorised && !historical" type="button" class="state-text" @click="emit('treaty', x.country)">{{ contacts(x) === '—' ? 'Diplomacy' : contacts(x) }}</button>
               <span v-else>{{ contacts(x) }}</span>
             </td>
           </tr>
@@ -111,8 +119,13 @@ const finance = computed(() => [
         v-if="frontier.districts.length && sheets" :frontier="frontier" :sheets="sheets" :country="state.id" :home="state.region"
         @locate="id => emit('locate', id)"
       />
-      <h4>Regional administration</h4>
-      <table class="state-contacts">
+      <div v-if="dissolved" class="state-note">
+        <b>No territory remains under this state's sovereignty.</b>
+        <p>Open the founding region to see the current administration.</p>
+        <button type="button" @click="emit('locate', state.region)">{{ 'Founding region' }} · {{ place(state.region) }}</button>
+      </div>
+      <h4 v-if="frontier.districts.length">Regional administration</h4>
+      <table v-if="frontier.districts.length" class="state-contacts">
         <thead><tr><th>Region</th><th>Sovereignty</th><th>Civil administration</th><th>Tax revenue</th></tr></thead>
         <tbody>
           <tr v-for="r in frontier.districts" :key="r.region">
@@ -143,9 +156,9 @@ const finance = computed(() => [
           </small>
         </article>
       </template>
-      <h4>Land borders</h4>
-      <p v-if="!frontier.borders.length">No land neighbours.</p>
-      <table v-else class="state-contacts">
+      <h4 v-if="!dissolved">Land borders</h4>
+      <p v-if="!dissolved && !frontier.borders.length">No land neighbours.</p>
+      <table v-if="!dissolved && frontier.borders.length" class="state-contacts">
         <thead><tr><th>Country</th><th>Shared border</th><th>Civil contact</th><th>Crossing</th></tr></thead>
         <tbody>
           <tr v-for="b in frontier.borders" :key="b.country">
@@ -163,7 +176,7 @@ const finance = computed(() => [
           </tr>
         </tbody>
       </table>
-      <small>Commercial traffic also needs customs clearance. Occupation alone does not move a border.</small>
+      <small v-if="!dissolved">Commercial traffic also needs customs clearance. Occupation alone does not move a border.</small>
     </template>
     <template v-else-if="view === 'agreements'">
       <dl class="state-facts">
@@ -227,8 +240,8 @@ const finance = computed(() => [
       </table>
     </template>
     <template v-else-if="view === 'charter'">
-      <h4>{{ 'Government' }} · {{ dated(state.date) }}</h4>
-      <dl class="state-facts">
+      <h4 v-if="!dissolved">{{ 'Government' }} · {{ dated(state.date) }}</h4>
+      <dl v-if="!dissolved" class="state-facts">
         <div><dt>Form of government</dt><dd>{{ state.form ? formName(state.form) : status }}</dd></div>
         <div><dt>{{ office?.caretaker ? 'Caretaker government' : 'Governing party' }}</dt><dd>{{ state.party || t('Independent') }}</dd></div>
         <div v-if="office?.party && office.party !== state.party"><dt>Your party affiliation</dt><dd>{{ office.party }}</dd></div>

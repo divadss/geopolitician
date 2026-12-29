@@ -348,7 +348,7 @@ const region = computed(() => country.value?.regions.find(item => item.id === se
 const stateWindow = shallowRef<{ polity?: string; initial: string; country: string }>()
 const {
   view: recognitionMap, theme: recognitionTheme, name: recognitionName, changes: recognitionChanges,
-  failed: recognitionFailed, retry: retryRecognition,
+  ended: recognitionEnded, failed: recognitionFailed, retry: retryRecognition,
 } = useRecognition(world, () => visible.value && isLive.value ? scenario.value?.id : undefined)
 const playerCountries = computed(() => new Set(world.value?.constitution?.states.filter(c =>
   c.flag.startsWith('civic-1-')).map(c => c.id)))
@@ -374,7 +374,15 @@ function goToState(id: string) {
   }
 }
 const recognitionList = ref<HTMLDetailsElement>()
+const recognitionFocus = ref('')
+const highlightedReview = computed(() => recognitionChanges.value.find(p => p.country === recognitionFocus.value))
+watch([() => recognitionMap.value?.stateId, selected], () => { recognitionFocus.value = '' })
+function recognitionHome() {
+  recognitionFocus.value = ''
+  if (recognitionMap.value) map.value?.focus(recognitionMap.value.stateId)
+}
 function locateRecognition(id: string) {
+  recognitionFocus.value = id
   const list = recognitionList.value
   if (compactInspector.value && list) {
     list.open = false
@@ -691,15 +699,14 @@ const interventionLabel = computed(() => t(historyOnly.value ? 'Intervention his
 const regionalControl = computed(() => {
   const id = region.value?.id
   if (!id) return undefined
-  const label = (id: string) => atlasIndex.value.get(id)?.country.name ?? id
   const occupation = world.value?.occupations.find(item => item.regionId === id)
-  if (occupation) return { type: 'Military occupation' as const, authority: label(occupation.controller) }
+  if (occupation) return { type: 'Military occupation' as const, authority: dispatchLocation(occupation.controller) }
   const administration = world.value?.administration.find(item =>
     item.regionId === id && item.administrator !== (item.sovereign ?? item.recognizedTerritory))
   const cession = world.value?.administration.find(item => item.regionId === id && item.sovereign && item.sovereign !== item.recognizedTerritory)
   if (cession?.sovereign && !administration) return { type: 'Territorial transfer' as const,
-    authority: label(cession.sovereign) + ' · since ' + displayDate(cession.effectiveOn) }
-  if (administration) return { type: 'Civil administration' as const, authority: label(administration.administrator) }
+    authority: dispatchLocation(cession.sovereign) + ' · ' + t('since') + ' ' + displayDate(cession.effectiveOn) }
+  if (administration) return { type: 'Civil administration' as const, authority: dispatchLocation(administration.administrator) }
   return undefined
 })
 const cargoVisible = computed(() => terminals.value && world.value?.civilTransport?.maritime?.shipments
@@ -1625,7 +1632,8 @@ onUnmounted(() => {
             ref="map" :recognition="recognitionMap?.stateId" :theme="observer ? chart : recognitionTheme ?? (metric==='thematic' ? theme : undefined)" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
             :countries="world?.countries ?? emptyLayer" :region-values="!focusLayer && loadedIndicator === regionMetric ? world?.regionValues : undefined"
             :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="focusLayer ? 'political' : basemap" :physical-layer="focusLayer ? '' : physicalLayer"
-            :metric="focusLayer ? 'thematic' : metric" :level="focusLayer ? 'country' : level" :selected="observer ? subject || observer : mapSelection" :opacity="opacity"
+            :metric="focusLayer ? 'thematic' : metric" :level="focusLayer ? 'country' : level"
+            :selected="observer ? subject || observer : highlightedReview?.country || mapSelection" :opacity="opacity"
             :power-routes="focusLayer ? emptyLayer : powerRoutes" :passenger-routes="focusLayer ? emptyLayer : world?.passengerRoutes ?? emptyLayer"
             :show-passengers="!focusLayer && passengers" :civil-transport="focusLayer ? null : world?.civilTransport ?? null" :show-terminals="!focusLayer && terminals"
             :infrastructure-sites="focusLayer ? emptyLayer : infrastructureSites" :focused-infrastructure="focusLayer ? undefined : selectedInfrastructure"
@@ -1647,7 +1655,7 @@ onUnmounted(() => {
             :opposition-regions="!focusLayer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
             :nuclear-reserves="!focusLayer && showMilitary && !frontReview ? reservesOnMap : emptyLayer"
-            @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
+            @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
@@ -1657,10 +1665,12 @@ onUnmounted(() => {
             @frame="setFrontDay" @close="exitFrontReview"
           />
           <div v-if="recognitionMap" class="map-toolbar recognition-tools">
-            <button v-if="atlasIndex.has(recognitionMap.stateId)" type="button" class="recognition-locate" @click="map?.focus(recognitionMap.stateId)">
+            <span v-if="recognitionEnded" role="status">{{ recognitionName }} · {{ 'Dissolved on' }} {{ displayDate(recognitionEnded) }}</span>
+            <button v-else-if="atlasIndex.has(recognitionMap.stateId)" type="button" class="recognition-locate" @click="recognitionHome">
               <TerritoryIcon name="locate" />{{ recognitionName }}
             </button>
             <button type="button" @click="openState(recognitionMap.stateId)">State profile</button>
+            <button v-if="recognitionEnded" type="button" aria-label="Close recognition map" @click="recognitionMap = undefined">×</button>
           </div>
           <div v-show="!frontReview && !focusLayer" class="map-toolbar" :class="{ 'options-open': mapOptions }">
             <button ref="optionsButton" type="button" class="map-options" :aria-expanded="mapOptions" @click="mapOptions = !mapOptions; closeLayers()">
@@ -1899,9 +1909,15 @@ onUnmounted(() => {
               <div v-if="lakes"><i :style="{ background: waterColors.lakes }" />Lakes</div>
             </div>
             <details v-if="recognitionMap?.opening && recognitionTheme && recognitionChanges.length" ref="recognitionList" class="recognition-changes">
-              <summary>{{ 'Changes since' }} {{ displayDate(recognitionMap.opening.on) }} · {{ recognitionChanges.length }}</summary>
+              <summary>
+                {{ 'Changes since' }} {{ displayDate(recognitionMap.opening.on) }} · {{ recognitionChanges.length }}
+                <span v-if="highlightedReview">{{ dispatchLocation(highlightedReview.country) }} · {{ highlightedReview.recognition ? 'Recognised' : 'No recognition' }}</span>
+              </summary>
               <div>
-                <button v-for="p in recognitionChanges" :key="p.country" type="button" @click="locateRecognition(p.country)">
+                <button
+                  v-for="p in recognitionChanges" :key="p.country" type="button"
+                  :aria-current="highlightedReview === p ? 'location' : undefined" @click="locateRecognition(p.country)"
+                >
                   <TerritoryIcon name="locate" />
                   <b>{{ dispatchLocation(p.country) }}</b>
                   <span>{{ recognitionTheme.display.get(p.country) }}</span>
@@ -2362,6 +2378,7 @@ onUnmounted(() => {
 .state-launch button { color:var(--gold); padding:6px 10px }
 .state-launch span { color:var(--muted); font-size:12px }
 .shell .map-toolbar.recognition-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.recognition-tools [role="status"] { background: var(--panel); color: var(--text); padding: 6px; overflow-wrap: anywhere }
 .recognition-locate { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow-wrap: anywhere }
 .recognition-locate svg { width: 16px; height: 16px; flex: none }
 .map-footer .recognition-legend { pointer-events: auto; align-items: center; gap: 8px; overflow-wrap: anywhere }
@@ -2372,6 +2389,9 @@ onUnmounted(() => {
   border: 1px solid var(--line); overflow-wrap: anywhere;
 }
 .recognition-changes summary { padding: 8px; cursor: pointer; font-weight: 600 }
+.recognition-changes summary span { display: block; margin-top: 3px; font-weight: 400 }
+.recognition-changes[open] summary span { display: none }
+.recognition-changes button[aria-current] { box-shadow: inset 3px 0 var(--gold) }
 .recognition-changes > div { max-height: min(230px, 30dvh); overflow: auto; overscroll-behavior: contain }
 .recognition-changes button {
   display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; padding: 6px 9px;

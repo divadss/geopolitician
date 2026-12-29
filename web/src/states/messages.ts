@@ -121,6 +121,12 @@ const english: Record<string, string> = {
   'Nejprve vyřiďte otevřené záležitosti.': 'Resolve pending matters first.',
   'Nástupce zatím nepřevzal korunu.': 'The successor has yet to take the throne.',
   'Obnovovací jednání už probíhá.': 'Restoration talks are already in progress.',
+  'Od vyřízení předchozí žádosti musí uplynout 90 dnů.': 'Allow 90 days after the previous petition was decided.',
+  'Stát zanikl. Návrat vyžaduje obnovení svrchovanosti alespoň nad jedním regionem.':
+    'The state has dissolved. A return requires restored sovereignty over at least one region.',
+  'O stažení lze jednat po ukončení války v dosud okupovaném regionu bez sporu o kontrolu a bez dohody o stažení nebo předání.':
+    'After the war, withdrawal talks require an occupied region with undisputed control and no agreed withdrawal or transfer.',
+  'V tomto regionu nelze jednat o stažení.': 'Withdrawal talks are unavailable for this region.',
   'Ústava neumožňuje volby.': 'The constitution does not allow elections.',
   'Kampaň už probíhá.': 'A campaign is already in progress.',
   'Pokladna nemá schválené účty.': 'The treasury has no approved accounts.',

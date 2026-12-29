@@ -20,8 +20,13 @@ const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; m
 const pledgeRecord = (decision: string) => decision === 'amend' ? t('Target changed')
   : term(decision === 'adopt' ? 'adopted' : 'withdrawn')
 const tab = ref('desk')
-const tabs = { desk: 'Inbox', actions: 'Decisions', politics: 'Political situation', programme: 'Programme',
-  diplomacy: 'Diplomacy', intelligence: 'Intelligence', history: 'Record' }
+const dissolved = computed(() => props.cabinet.state.status === 'Dissolved')
+const tabs = computed((): Record<string, string> => dissolved.value
+  ? { desk: 'Overview', diplomacy: 'Diplomacy', history: 'Record' }
+  : { desk: 'Inbox', actions: 'Decisions', politics: 'Political situation', programme: 'Programme',
+    diplomacy: 'Diplomacy', intelligence: 'Intelligence', history: 'Record' })
+const keepsHome = computed(() => !props.cabinet.frontier || props.cabinet.frontier.districts.some(d =>
+  d.region === props.cabinet.state.region && d.sovereign === props.cabinet.state.id))
 const page = ref<HTMLElement>()
 const refuse = ref('')
 const reviewing = ref('')
@@ -96,6 +101,7 @@ function refusal(action: string) {
 }
 const label = (id: string | null) => people.value.parties?.find(p => p.id === id)?.name ?? t('Independent (nonpartisan)')
 watch(() => leader.value.mandate, () => navigate('desk'))
+watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
 </script>
 
 <template>
@@ -104,15 +110,21 @@ watch(() => leader.value.mandate, () => navigate('desk'))
       <StateFlag :flag="cabinet.state.flag" />
       <div>
         <h3 v-text="cabinet.state.name" />
-        <button type="button" class="state-text" @click="emit('locate', cabinet.state.id)">{{ place(cabinet.state.region) }} · {{ 'Show on map' }}</button>
+        <button v-if="dissolved" type="button" class="state-text" @click="emit('locate', cabinet.state.region)">
+          {{ 'Founding region' }} · {{ place(cabinet.state.region) }}
+        </button>
+        <button v-else type="button" class="state-text" @click="emit('locate', cabinet.state.id)">
+          <template v-if="keepsHome">{{ place(cabinet.state.region) }} · </template>{{ 'Show on map' }}
+        </button>
       </div>
       <div>
         <b>{{ active ? role(cabinet.model) : term(leader.status) }}</b>
         <small>{{ people.party ?? 'Independent (nonpartisan)' }} · {{ cabinet.age }} {{ 'years' }}</small>
       </div>
-      <div><small>{{ active ? 'Approval' : 'Government support' }}</small><b>{{ decimal(current.approval) }} %</b></div>
+      <div v-if="dissolved"><small>Dissolved on</small><b>{{ cabinet.state.dissolvedOn ? dated(cabinet.state.dissolvedOn) : '—' }}</b></div>
+      <div v-else><small>{{ active ? 'Approval' : 'Government support' }}</small><b>{{ decimal(current.approval) }} %</b></div>
       <div v-if="died"><small>Date of death</small><b>{{ dated(died) }}</b></div>
-      <div v-else><small>Political capital</small><b>{{ leader.capital }} / 100</b></div>
+      <div v-else-if="!dissolved"><small>Political capital</small><b>{{ leader.capital }} / 100</b></div>
     </div>
     <div class="state-office-content">
       <nav class="state-tabs state-desk-tabs" aria-label="Government office">
@@ -125,24 +137,27 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <template v-if="tab === 'desk'">
           <div class="state-row">
             <h3>{{ active ? 'On your desk' : died ? 'Next steps' : term(leader.status) }}</h3>
-            <button type="button" class="state-text" @click="navigate('actions')">View my powers</button>
+            <button v-if="!dissolved" type="button" class="state-text" @click="navigate('actions')">View my powers</button>
           </div>
           <div v-if="!active" class="state-note">
             <template v-if="died">
               <b>{{ 'Age at death' }} · {{ cabinet.age }} {{ 'years' }}</b>
-              <p v-if="cabinet.powers.some(a => a.id === 'career')">Continue in the same country as a new individual in opposition. The founding right remains used.</p>
+              <p v-if="available.some(a => a.id === 'career')">Continue in the same country as a new individual in opposition. The founding right remains used.</p>
               <p v-else>The state remains linked to your account.</p>
             </template>
             <template v-else>
               <b>{{ term(leader.cause ?? leader.status) }}</b> · {{ dated(leader.since) }}
               <p v-if="leader.host">Host government · {{ place(leader.host) }}</p>
               <p v-if="leader.leaveUntil">First medical review · {{ dated(leader.leaveUntil) }}</p>
-              <p>Access to new confidential reports is suspended.</p>
+              <p v-if="!dissolved">Access to new confidential reports is suspended.</p>
             </template>
             <div v-if="available.length" class="state-actions">
               <button v-for="a in available" :key="a.id" type="button" :disabled="busy" @click="decide(a.id)">{{ topic(a.id) }}</button>
             </div>
-            <small v-for="a in blocked" :key="a.id"><b>{{ topic(a.id) }}</b> · {{ explain(a.obstacle) }}</small>
+            <small v-for="a in blocked" :key="a.id">
+              <b>{{ topic(a.id) }}</b> · {{ explain(a.obstacle) }}
+              <span v-if="a.nextRequestOn">{{ 'Next filing date' }} · {{ dated(a.nextRequestOn) }}</span>
+            </small>
           </div>
           <div v-if="office.agreement?.confidenceOn" class="state-note">
             <b>{{ 'Confidence review' }} · {{ dated(office.agreement.confidenceOn) }}</b>
@@ -154,7 +169,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             @submit="input => emit('submit', input)" @locate="id => emit('locate', id)"
           />
           <CabinetWars
-            :cabinet="cabinet" :busy="busy" @submit="input => emit('submit', input)"
+            v-if="!dissolved" :cabinet="cabinet" :busy="busy" @submit="input => emit('submit', input)"
             @locate="id => emit('locate', id)" @peace="id => decide('peace', id)"
           />
           <p v-if="active && !messages.length && !proposals.length && !cabinet.wars.length" class="state-empty">No pending decisions.</p>
@@ -166,6 +181,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
             <small v-if="['tax','budget','plan'].includes(m.action)">{{ fiscalText(m.action, m.target, m) }}</small>
+            <small v-if="m.action === 'restore' && m.region">{{ place(m.region) }} · {{ 'Occupation' }} · {{ place(m.withdrawal?.controller) }}</small>
             <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
               <template v-if="m.talks?.years"> · {{ durationLabel(m.talks.years, 'year') }}</template>
@@ -211,21 +227,29 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             </template>
             <p v-else-if="m.stage === 'enacted'">Passed into law. The scheduled effective date survives a change in office.</p>
           </article>
-          <div class="state-row">
-            <h3>{{ compare ? 'Since your last review' : 'Current situation' }}</h3>
-            <button v-if="compare" type="button" :disabled="busy" @click="emit('submit', { action: 'acknowledge' })">Mark as reviewed</button>
+          <div v-if="dissolved" class="state-file" data-testid="dissolved-state">
+            <h4>State records</h4>
+            <p>The state remains linked to your account.</p>
+            <p>Diplomacy retains the last review, the charter and the handover record.</p>
+            <button type="button" @click="navigate('diplomacy')">Diplomacy</button>
           </div>
-          <small>Cash and debt in millions of {{ currency }}</small>
-          <dl v-if="!compare" class="state-facts state-today">
-            <div v-for="[key, title] in numbers" :key="key"><dt>{{ title }}</dt><dd>{{ measure(key, current[key]) }}</dd></div>
-          </dl>
-          <table v-else>
-            <thead><tr><th>Indicator</th><th>{{ dated(office.checkpoint.on) }}</th><th>{{ dated(current.on) }}</th><th>Change</th></tr></thead>
-            <tbody><tr v-for="[key, title] in numbers" :key="key">
-              <th scope="row">{{ title }}</th><td>{{ measure(key, office.checkpoint[key]) }}</td>
-              <td>{{ measure(key, current[key]) }}</td><td>{{ measure(key, current[key] - office.checkpoint[key], true) }}</td>
-            </tr></tbody>
-          </table>
+          <template v-else>
+            <div class="state-row">
+              <h3>{{ compare ? 'Since your last review' : 'Current situation' }}</h3>
+              <button v-if="compare" type="button" :disabled="busy" @click="emit('submit', { action: 'acknowledge' })">Mark as reviewed</button>
+            </div>
+            <small>Cash and debt in millions of {{ currency }}</small>
+            <dl v-if="!compare" class="state-facts state-today">
+              <div v-for="[key, title] in numbers" :key="key"><dt>{{ title }}</dt><dd>{{ measure(key, current[key]) }}</dd></div>
+            </dl>
+            <table v-else>
+              <thead><tr><th>Indicator</th><th>{{ dated(office.checkpoint.on) }}</th><th>{{ dated(current.on) }}</th><th>Change</th></tr></thead>
+              <tbody><tr v-for="[key, title] in numbers" :key="key">
+                <th scope="row">{{ title }}</th><td>{{ measure(key, office.checkpoint[key]) }}</td>
+                <td>{{ measure(key, current[key]) }}</td><td>{{ measure(key, current[key] - office.checkpoint[key], true) }}</td>
+              </tr></tbody>
+            </table>
+          </template>
           <h4>Recent decisions</h4>
           <p v-if="!notes.length">No decisions recorded.</p>
           <div v-for="(m, i) in notes.slice(0, 4)" :key="i" class="state-row">

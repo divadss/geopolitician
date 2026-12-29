@@ -92,6 +92,7 @@ export type DebtHandover = {
 type Reaction = { on: string; text: string; capital: number; party?: string | null; country?: string | null }
 export type Story = { local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null }
 export type State = {
+  dissolvedOn?: string | null
   story?: Story | null
   debtHandover?: DebtHandover | null
   pensionSettlement?: PensionSettlement | null
@@ -116,7 +117,7 @@ export type Proposal = {
 export type ProgrammeTerm = { months: number; share: number }
 export type FiscalTerms = { value: number; option?: string | null; plan?: ProgrammeTerm | null; region?: string | null }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
-export type Motion = { plan?: ProgrammeTerm; region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export type Motion = { plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   bill?: FiscalTerms
@@ -145,6 +146,8 @@ export type Office = {
 }
 export type Approval = { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null }
 export type Legal = {
+  returnRegions?: string[]
+  nextRequestOn?: string
   id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; mayReturn?: boolean; obstacle: string | null
   approval?: Approval | null; reconsider?: Approval
 }

@@ -53,6 +53,7 @@ const labels: Record<string, string> = {
   illness: 'Illness', government: 'Government', dismissal: 'Dismissal', confidence: 'Lost confidence',
   death: 'Death', transition: 'Political transition', occupation: 'Occupation', displaced: 'Occupation', coup: 'Coup', crown: 'Royal succession',
   limit: 'Term limit', election: 'Election', resignation: 'Resignation', restoration: 'Restoration', restored: 'Restored',
+  withdrawal: 'Withdrawal agreed', isolation: 'Insufficient diplomatic support', loyalty: 'Insufficient domestic support',
   prioritySet: 'Newer budget instruction', heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
   recognition: 'No diplomatic channel', otherGovernment: 'Partner must authorise this agreement', deployment: 'Deployment authority',
   talks: 'Negotiations', routine: 'Routine business', signature: 'Signature required', emergency: 'Emergency authority',

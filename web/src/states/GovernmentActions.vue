@@ -49,6 +49,7 @@ const peaceChoices = computed(() => {
 })
 const territorial = computed(() => action.value === 'peace' && ['return', 'civil', 'cede'].includes(option.value))
 const selectable = computed(() => {
+  if (action.value === 'restore') return law.value?.returnRegions ?? []
   if (territorial.value) return areas.value.filter(d => option.value === 'return' || !d.disrupted).map(d => d.regionId)
   if (option.value === 'territory') return border.value?.across ?? []
   if (option.value === 'guarantee') return uncovered.value.map(d => d.region)
@@ -265,6 +266,7 @@ function submit() {
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
       <div v-if="law.obstacle" class="state-error">
         {{ explain(law.obstacle) }}
+        <p v-if="law.nextRequestOn">{{ 'Next filing date' }} · {{ dated(law.nextRequestOn) }}</p>
         <p v-if="approval?.body === 'chamber' && !approval.members && cabinet.people.nextElection">
           {{ 'Next election' }} · {{ dated(cabinet.people.nextElection) }}
         </p>
@@ -439,6 +441,10 @@ function submit() {
             </select>
           </label>
           <small v-if="district">{{ 'Sovereignty' }} · {{ place(district.sovereign) }} / {{ 'Occupation' }} · {{ place(district.controller) }}</small>
+          <template v-if="action === 'restore'">
+            <small>{{ 'Occupation' }} · {{ place(cabinet.frontier?.districts.find(d => d.region === region)?.occupier) }}</small>
+            <small>The petition covers this occupation only. An agreed withdrawal takes 14 days. Your return to office is a separate decision.</small>
+          </template>
           <RegionInset
             v-if="sheet" :country="sheet" :caption="district?.sovereign ?? (action === 'war' ? target : cabinet.state.id)"
             :region="region" :available="new Set(selectable)" @pick="id => region = id"

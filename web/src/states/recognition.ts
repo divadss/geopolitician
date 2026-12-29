@@ -16,22 +16,29 @@ export function useRecognition(world: Ref<World | undefined>, liveWorld: () => s
   const failed = ref(false)
   const attempt = ref(0)
   const reviewed = computed(() => view.value && world.value?.recognitionReviews?.[view.value.stateId])
+  const identity = computed(() => {
+    const id = view.value?.stateId
+    return id && world.value?.constitution?.order?.governments.find(g => g.id === id)
+  })
+  const ended = computed(() => {
+    const state = identity.value
+    return state && state.status === 'Dissolved' && world.value && state.since <= world.value.date ? state.since : undefined
+  })
   // A moderated name can change between diplomatic reviews.
   const name = computed(() => {
-    const current = view.value
-    if (!current) return
-    return world.value?.constitution?.order?.governments.find(g => g.id === current.stateId)?.name ?? current.name
+    const state = identity.value
+    return state ? state.name : view.value?.name
   })
   // Only a switch by a government present on both dates is a reversal.
   // Joining or leaving the set of governments changes the totals separately.
   const changes = computed(() => {
     const current = view.value, original = current?.opening?.positions
-    return current && original ? current.positions.filter(p => original.get(p.country) === !p.recognition) : []
+    return current && original && !ended.value ? current.positions.filter(p => original.get(p.country) === !p.recognition) : []
   })
 
   // Neither ordinary dates nor unrelated changes in the world should cause
   // a profile request. An archived map always retains its own snapshot.
-  watch([view, reviewed, () => view.value && liveWorld(), attempt], async ([current, on, id], _, cleanup) => {
+  watch([view, reviewed, () => view.value && !ended.value && liveWorld(), attempt], async ([current, on, id], _, cleanup) => {
     failed.value = false
     if (!current || !on || !id || on <= current.reviewed) return
     const controller = new AbortController()
@@ -54,7 +61,7 @@ export function useRecognition(world: Ref<World | undefined>, liveWorld: () => s
 
   const theme = computed<Theme | undefined>(() => {
     const current = view.value
-    if (!current) return
+    if (!current || ended.value) return
     const title = name.value ?? current.name
     const values = new Map<string, number>([[current.stateId, 2]])
     const display = new Map<string, string>([[current.stateId, title]])
@@ -69,5 +76,5 @@ export function useRecognition(world: Ref<World | undefined>, liveWorld: () => s
     return { label: t('Recognition'), legend, values, display, bounds: [1, 2],
       colors: prefs.contrast ? ['#87391e', '#41acd8', '#ffcf33'] : ['#985e58', '#3f8977', '#f1b94c'] }
   })
-  return { view, name, theme, changes, failed, retry: () => { attempt.value++ } }
+  return { view, name, theme, changes, ended, failed, retry: () => { attempt.value++ } }
 }

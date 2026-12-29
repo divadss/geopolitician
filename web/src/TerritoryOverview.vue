@@ -67,6 +67,7 @@ function votesShare(count: number, vote: NonNullable<StatusBallot['vote']>) {
   return vote.yes + vote.no ? voteFormat.format(count / (vote.yes + vote.no)) : '—'
 }
 const status = computed(() => order.value?.governments.find(g => g.id === props.country.id))
+const dissolved = computed(() => status.value?.status === 'Dissolved')
 const terms = computed(() => props.constitution?.states.find(s => s.id === props.country.id)?.terms)
 const movements = computed(() => order.value?.movements.filter(m =>
   m.parent === props.country.id && (!props.region || props.region.id === m.region)) ?? [])
@@ -202,8 +203,9 @@ const indicators = computed(() => {
         <p v-if="b.observers.length">{{ t('Independent observers') }} · {{ b.observers.map(memberName).join(' · ') }}</p>
       </details>
       <div v-if="status" class="overview-subsection">
-        <h4>{{ t(status.status) }} · {{ displayDate(status.since) }}</h4>
-        <dl class="overview-facts">
+        <h4 v-if="dissolved">{{ displayCountry(status) }} · {{ t('Dissolved on') }} {{ displayDate(status.since) }}</h4>
+        <h4 v-else>{{ t(status.status) }} · {{ displayDate(status.since) }}</h4>
+        <dl v-if="!dissolved" class="overview-facts">
           <div v-if="status.claimant"><dt>{{ t('Claimed by') }}</dt><dd>{{ memberName(status.claimant) }}</dd></div>
           <div v-if="status.guarantor"><dt>{{ t('Guarantor') }}</dt><dd>{{ memberName(status.guarantor) }}</dd></div>
           <div v-if="status.host"><dt>{{ t('Host government') }}</dt><dd>{{ memberName(status.host) }}</dd></div>
@@ -212,7 +214,7 @@ const indicators = computed(() => {
           <div v-if="status.unitedNations"><dt>{{ t('International membership') }}</dt><dd>{{ t('United Nations') }}</dd></div>
         </dl>
         <details v-if="status.recognition.length" class="overview-disclosure">
-          <summary>{{ t('Recognition by governments') }} · {{ status.recognition.length }}</summary>
+          <summary>{{ t(dissolved || status.status === 'In exile' ? 'Last recorded recognition' : 'Recognition by governments') }} · {{ status.recognition.length }}</summary>
           <p>{{ status.recognition.map(memberName).sort().join(' · ') }}</p>
         </details>
       </div>

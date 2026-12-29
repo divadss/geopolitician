@@ -42,6 +42,7 @@ internal static class GovernmentView
             Role = form?.Role,
             Party = PoliticalViews.OfficeParty(country, null),
             Status = title?.Status,
+            DissolvedOn = TerritorialViews.DissolvedOn(title, world.Date),
             Claimant = title?.Claimant,
             Host = title?.Host,
             Member = title?.UnitedNations == true,
