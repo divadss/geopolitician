@@ -223,7 +223,47 @@ test('founding, exclusive territory, office and public recognition share a singl
     await expect(panel.locator('.state-relations table').first()).toContainText('Praha')
     await expect(panel.locator('.state-relations table').first()).toContainText('Vltavská země')
     await panel.getByRole('button', { name: 'Mapa uznání' }).click()
-    await expect(page.locator('.recognition-legend')).toContainText('Vltavská země')
+    const legend = page.locator('.recognition-legend')
+    const verifyMap = async diplomatic => {
+      const review = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(diplomatic.reviewed))
+      const total = diplomatic.positions.filter(p => p.recognition).length
+      await expect(legend).toContainText(review)
+      await expect(legend).toContainText('Uznáno ' + total)
+      await expect(legend).toContainText('Bez uznání ' + (diplomatic.positions.length - total))
+      expect(await legend.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+    await expect(legend).toContainText('Vltavská země')
+    await verifyMap(mine.cabinet.state.diplomacy)
+    const changes = page.locator('.recognition-changes')
+    await expect(changes).toHaveCount(0)
+    // Keep the last confirmed figures during a network failure. Retrying
+    // must pick up the new review without reopening the state panel.
+    const profileUrl = states + '/public/' + receipt.stateId
+    const interrupted = route => route.fulfill({ status: 503 })
+    await page.route(profileUrl, interrupted)
+    await command('month')
+    await command('step')
+    const updated = (await (await page.request.get(profileUrl)).json()).diplomacy
+    expect(updated.reviewed > mine.cabinet.state.diplomacy.reviewed).toBe(true)
+    const retry = legend.getByRole('button', { name: 'Zkusit znovu' })
+    await expect(retry).toBeVisible()
+    await verifyMap(mine.cabinet.state.diplomacy)
+    await page.unroute(profileUrl, interrupted)
+    await retry.click()
+    await verifyMap(updated)
+    await expect(retry).toHaveCount(0)
+    const former = new Map(mine.cabinet.state.diplomacy.positions.map(p => [p.country, p.recognition]))
+    const reversals = updated.positions.filter(p => former.has(p.country) && former.get(p.country) !== p.recognition)
+    if (reversals.length) {
+      await changes.locator('summary').click()
+      await expect(changes.getByRole('button')).toHaveCount(reversals.length)
+      await expect(changes.getByRole('button').first()).toContainText(reversals[0].recognition ? 'Uznáno' : 'Bez uznání')
+      await changes.getByRole('button').first().click()
+      await expect(changes).not.toHaveAttribute('open')
+      await expect(changes.locator('summary')).toBeFocused()
+    } else await expect(changes).toHaveCount(0)
+    await page.locator('.recognition-locate').click()
+    await expect(page.locator('.recognition-pin')).toBeInViewport({ ratio: 0.9 })
     await expect(page.locator('.recognition-pin svg use')).toHaveAttribute('href', /^#/)
     await page.locator('.recognition-pin').click()
     await page.locator('.recognition-tools').getByRole('button', { name: 'Profil státu' }).click()

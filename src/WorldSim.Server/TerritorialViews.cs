@@ -5,6 +5,17 @@ namespace WorldSim.Server;
 
 internal static class TerritorialViews
 {
+    // A live atlas needs only the public review dates. Partners and reasons
+    // are read on demand for the single state whose map is open.
+    internal static IReadOnlyDictionary<string, DateOnly>? RecognitionReviews(WorldState world)
+    {
+        Dictionary<string, DateOnly>? reviews = null;
+        foreach (var state in world.PlayerStates?.States ?? [])
+            if (state is { Status: "Founded", Diplomacy: { } office })
+                (reviews ??= new(StringComparer.Ordinal))[state.Id] = office.Reviewed;
+        return reviews;
+    }
+
     internal static ConstitutionalState? PublicOrder(WorldState world)
     {
         bool Visible(StatusBallot b) => b.Opened <= world.Date && b.Changed <= world.Date && !(b.Vote?.On > world.Date)

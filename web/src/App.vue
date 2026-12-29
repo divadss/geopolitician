@@ -13,8 +13,8 @@ import AtlasDesk from './observer/AtlasDesk.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
 import { t } from './observer/locale'
-import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens, type Theme } from './observer/atlas'
-import type { RecognitionMap } from './states/model'
+import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
+import { useRecognition, type RecognitionMap } from './states/recognition'
 import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
@@ -105,6 +105,8 @@ const journeysOnMap = mapLayer(w => w.journeys, rows => rows.map(item => {
 }))
 const atlas = shallowRef<AtlasDirectory>()
 const date = ref('')
+const visible = ref(!document.hidden)
+const isLive = computed(() => !!world.value && !world.value.historical && !date.value)
 const savedDates = ref<string[]>([])
 const selected = ref('')
 const selectedName = ref('')
@@ -343,7 +345,10 @@ const country = computed(() => world.value?.countries.find(item =>
   item.id === selected.value || item.regions.some(region => region.id === selected.value)))
 const region = computed(() => country.value?.regions.find(item => item.id === selected.value && item.id !== country.value?.id))
 const stateWindow = shallowRef<{ polity?: string; initial: string; country: string }>()
-const recognitionMap = shallowRef<RecognitionMap>()
+const {
+  view: recognitionMap, theme: recognitionTheme, name: recognitionName, changes: recognitionChanges,
+  failed: recognitionFailed, retry: retryRecognition,
+} = useRecognition(world, () => visible.value && isLive.value ? scenario.value?.id : undefined)
 const playerCountries = computed(() => new Set(world.value?.constitution?.states.filter(c =>
   c.flag.startsWith('civic-1-')).map(c => c.id)))
 const playerCountry = computed(() => country.value && (playerCountries.value.has(country.value.id) ||
@@ -367,6 +372,15 @@ function goToState(id: string) {
     select(id, entry.region ? localRegion(entry.region) : displayCountry(entry.country), true)
   }
 }
+const recognitionList = ref<HTMLDetailsElement>()
+function locateRecognition(id: string) {
+  const list = recognitionList.value
+  if (compactInspector.value && list) {
+    list.open = false
+    list.querySelector('summary')?.focus({ preventScroll: true })
+  }
+  map.value?.focus(id)
+}
 function showRecognition(view: RecognitionMap) {
   closeDetails()
   closeLayers()
@@ -380,20 +394,6 @@ watch([() => scenario.value?.id, () => world.value?.branchId, date], ([scenarioI
   recognitionMap.value = undefined
 })
 watch(balance, n => { if (n == null && !stateWindow.value?.polity) stateWindow.value = undefined })
-const recognitionTheme = computed<Theme | undefined>(() => {
-  const view = recognitionMap.value
-  if (!view) return
-  const values = new Map<string, number>([[view.stateId, 2]])
-  const display = new Map<string, string>([[view.stateId, view.name]])
-  const legend = [t('No recognition'), t('Recognised'), view.name]
-  for (const p of view.positions) {
-    const status = p.recognition ? 1 : 0
-    values.set(p.country, status)
-    display.set(p.country, legend[status] + ' · ' + p.basis)
-  }
-  return { label: t('Recognition'), legend, values, display, bounds: [1, 2],
-    colors: prefs.contrast ? ['#a35137','#2376c7','#ffcf33'] : ['#985e58','#3f8977','#f1b94c'] }
-})
 const interventionContext = computed(() => country.value && scenario.value?.id === 'world-2000' && world.value ? {
   country: country.value.id, name: displayCountry(country.value), region: region.value, world: scenario.value.id,
   date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused, protected: playerRegion.value,
@@ -706,7 +706,6 @@ const regionalControl = computed(() => {
   if (administration) return { type: 'Civil administration' as const, authority: label(administration.administrator) }
   return undefined
 })
-const isLive = computed(() => !!world.value && !world.value.historical && !date.value)
 const cargoVisible = computed(() => terminals.value && world.value?.civilTransport?.maritime?.shipments
   .some(m => m.traffic === 'industry' && m.slots > 0))
 const foodVisible = computed(() => terminals.value && world.value?.civilTransport?.movements
@@ -758,7 +757,6 @@ const recent = new Map<string, Frame>()
 let trailing: ReturnType<typeof setTimeout> | undefined
 let lastProbe = 0
 let subscribed = false
-const visible = ref(!document.hidden)
 const sharedOverview = computed(() => typeof DecompressionStream !== 'undefined' && visible.value && !prefs.saver &&
   !date.value && !selected.value && !regionMetric.value && viewLayers.value === 16 && overview.value)
 let subscription = 0
@@ -1664,7 +1662,7 @@ onUnmounted(() => {
           />
           <div v-if="recognitionMap" class="map-toolbar recognition-tools">
             <button type="button" class="recognition-locate" @click="map?.focus(recognitionMap.stateId)">
-              <TerritoryIcon name="locate" />{{ recognitionMap.name }}
+              <TerritoryIcon name="locate" />{{ recognitionName }}
             </button>
             <button type="button" @click="openState(recognitionMap.stateId)">State profile</button>
           </div>
@@ -1904,9 +1902,20 @@ onUnmounted(() => {
               <div v-if="rivers"><i :style="{ background: waterColors.rivers }" />Rivers</div>
               <div v-if="lakes"><i :style="{ background: waterColors.lakes }" />Lakes</div>
             </div>
-            <div v-if="recognitionMap && recognitionTheme" class="legend recognition-legend">
+            <details v-if="recognitionMap?.opening && recognitionTheme && recognitionChanges.length" ref="recognitionList" class="recognition-changes">
+              <summary>{{ 'Changes since' }} {{ displayDate(recognitionMap.opening.on) }} · {{ recognitionChanges.length }}</summary>
+              <div>
+                <button v-for="p in recognitionChanges" :key="p.country" type="button" @click="locateRecognition(p.country)">
+                  <TerritoryIcon name="locate" />
+                  <b>{{ dispatchLocation(p.country) }}</b>
+                  <span>{{ recognitionTheme.display.get(p.country) }}</span>
+                </button>
+              </div>
+            </details>
+            <div v-if="recognitionMap && recognitionTheme" class="legend recognition-legend" aria-live="polite">
               <strong>{{ recognitionTheme.label }} · {{ displayDate(recognitionMap.reviewed) }}</strong>
               <div v-for="(label, i) in recognitionTheme.legend" :key="i"><i :style="{ background: recognitionTheme.colors?.[i] }" />{{ label }}</div>
+              <button v-if="recognitionFailed" type="button" title="Could not verify the current state. Refresh before trying again." @click="retryRecognition">Retry</button>
               <button type="button" aria-label="Close recognition map" @click="recognitionMap = undefined">×</button>
             </div>
             <div v-else-if="metric !== 'none'" class="legend">
@@ -2359,8 +2368,21 @@ onUnmounted(() => {
 .shell .map-toolbar.recognition-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
 .recognition-locate { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow-wrap: anywhere }
 .recognition-locate svg { width: 16px; height: 16px; flex: none }
-.map-footer .recognition-legend { pointer-events:auto; align-items:center; gap:8px }
-.recognition-legend button { font-size:18px; padding:2px 8px; line-height:1.2 }
+.map-footer .recognition-legend { pointer-events: auto; align-items: center; gap: 8px; overflow-wrap: anywhere }
+.recognition-legend button { padding: 2px 8px; line-height: 1.2 }
+.recognition-legend button:last-child { font-size: 18px }
+.recognition-changes {
+  width: fit-content; max-width: 100%; pointer-events: auto; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.recognition-changes summary { padding: 8px; cursor: pointer; font-weight: 600 }
+.recognition-changes > div { max-height: min(230px, 30dvh); overflow: auto; overscroll-behavior: contain }
+.recognition-changes button {
+  display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; padding: 6px 9px;
+  text-align: left; border: 0; border-top: 1px solid var(--line);
+}
+.recognition-changes button span { grid-column: 2; font-size: .92em }
+.recognition-changes svg { width: 15px; height: 15px; grid-row: span 2; align-self: center }
 .country-credits { margin-block: 4px 10px; font-size: 13px }
 .country-credits summary { color: var(--gold); cursor: pointer; padding: 6px 0 }
 .country-credits > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px }

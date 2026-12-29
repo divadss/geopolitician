@@ -4,9 +4,10 @@ import { creditUnit, t } from '../observer/locale'
 import { amount, dated, formName, place, routeName } from './catalog'
 import { orderStatus, term } from './actions'
 import { explain } from './messages'
-import { stateApi, problem, type State, type Mine, type Decision, type Claim, type Instruction, type RecognitionMap,
+import { stateApi, problem, type State, type Mine, type Decision, type Claim, type Instruction,
   type Response as Receipt } from './model'
 import { ApiError } from '../api'
+import type { RecognitionMap } from './recognition'
 import FoundingHistory from './FoundingHistory.vue'
 import { stateView } from './views'
 import StateFlag from './StateFlag.vue'
@@ -59,7 +60,7 @@ function locate(id: string) { emit('locate', id); close() }
 function showMap() {
   if (!state.value) return
   const s = state.value
-  emit('map', { name: s.name, stateId: s.id, reviewed: s.diplomacy.reviewed, positions: s.diplomacy.positions.map(p => ({ ...p, basis: term(p.basis) })) })
+  emit('map', { name: s.name, stateId: s.id, reviewed: s.diplomacy.reviewed, positions: s.diplomacy.positions, basis: term })
   close()
 }
 function afterOrder() {

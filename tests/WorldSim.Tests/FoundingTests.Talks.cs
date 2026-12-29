@@ -37,6 +37,25 @@ public sealed partial class FoundingTests
     private static JointProposal OnlyOffer(WorldState world) => Assert.Single(world.PlayerStates!.Proposals ?? []);
 
     [Fact]
+    public void AtlasPublishesReviewDatesForBothSignatoriesAfterRatificationOnly()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = NeighbouringStates.Value;
+        var pending = world with { PlayerStates = new([.. world.PlayerStates!.States.Select(s => s with { Status = "Preparing" })]) };
+        Assert.Null(Server.TerritorialViews.RecognitionReviews(Start.Value));
+        Assert.Null(Server.TerritorialViews.RecognitionReviews(pending));
+        var proposed = Vote(engine, world, Treaty(world, "PS-A", "transit", new(Years: 1)));
+        var initial = Server.TerritorialViews.RecognitionReviews(proposed)!;
+        Assert.Equal(2, initial.Count);
+        Assert.All(initial.Values, review => Assert.Equal(world.Date, review));
+        var signed = Vote(engine, proposed, Treaty(proposed, "PS-B", "transit", new(OnlyOffer(proposed).Id, "accept", 1)));
+        var updates = Server.TerritorialViews.RecognitionReviews(signed)!;
+        Assert.Equal(signed.Date, updates["PS-A"]);
+        Assert.Equal(signed.Date, updates["PS-B"]);
+        Assert.All(initial.Values, review => Assert.Equal(world.Date, review));
+    }
+
+    [Fact]
     public void FreshVotesBindBothOfficesToOneRevisionAndAgreementsOutliveTheirAuthors()
     {
         var engine = new WorldEngine(Scenario);

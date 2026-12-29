@@ -1664,6 +1664,7 @@ export interface Constitution {
 }
 
 export interface World {
+  recognitionReviews?: Record<string, string> | null
   currencyUnits?: Record<string, { code: string; divisor: number }>
   regionValues?: Record<string, number | null>
   branchId: string

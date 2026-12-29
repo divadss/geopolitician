@@ -293,7 +293,8 @@ internal sealed record WorldView(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrategicSituation? Strategic = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SettledMonth = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FreightView? Freight = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FreightView? Freight = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, DateOnly>? RecognitionReviews = null);
 
 internal static class WorldViews
 {
@@ -1262,6 +1263,7 @@ internal static class WorldViews
             Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date, scenario.Security) : common.Strategic,
             SettledMonth: currentMonth > scenario.Start ? currentMonth.AddMonths(-1) : null,
             FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
+            RecognitionReviews: common == null ? TerritorialViews.RecognitionReviews(world) : common.RecognitionReviews,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));
     }

@@ -189,4 +189,3 @@ export type Mine = { branchId: string; date: string; paused: boolean; revision: 
 export type Decision = { action: string; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
-export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }
