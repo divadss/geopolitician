@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { shippingWater } from '../freight-water.mjs'
-import { ranked, sampleLanes } from '../src/freight-lanes.ts'
+import { laneId, neighbors, pipeSections, ranked, sampleLanes } from '../src/freight-lanes.ts'
 import { borderLink, chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
 
 test('freight follows its booked passages and avoids continental shortcuts', () => {
@@ -39,6 +39,23 @@ test('in-transit positions use distance and the short crossing of the date line'
   expect(cargoPosition(path, .75)).toEqual([-175, 10])
   expect(cargoPosition(path, 1)).toEqual(path[2])
   expect(chartLines([])).toEqual([])
+})
+
+test('pipelines merge only shared directions and highlight just the busy section', () => {
+  const deliveries = [
+    { seller: 'A', buyer: 'C', via: ['B'], valueUsd: 12, volume: 6, busySections: [1] },
+    { seller: 'A', buyer: 'B', via: [], valueUsd: 4, volume: 2, busySections: [] },
+    { seller: 'B', buyer: 'A', via: [], valueUsd: 2, volume: 1, busySections: [] },
+  ]
+  const rows = neighbors({ pipelines: { gasLine: { deliveries } } }, 'gasLine')
+  const parts = pipeSections(rows, '')
+  expect(parts.map(p => [p.from, p.to, p.amount, p.busy])).toEqual([
+    ['A', 'B', 8, false], ['B', 'C', 6, true], ['B', 'A', 1, false],
+  ])
+  const chosen = laneId(rows[1])
+  const separate = pipeSections(rows, chosen)
+  expect(separate.find(p => p.id === chosen)?.amount).toBe(2)
+  expect(separate.filter(p => p.busy)).toHaveLength(1)
 })
 
 test('opposing inland deliveries stay separable and their endpoints do not move', () => {

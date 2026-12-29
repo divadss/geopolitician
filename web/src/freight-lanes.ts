@@ -8,8 +8,26 @@ export function isPipeline(kind: FreightFilter): kind is PipeKind {
 export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery }
 
 export function stressed(lane: DisplayLane) {
-  const peak = lane.pipe?.peak
-  return !!peak && peak.used >= .85 * peak.capacity
+  return !!lane.pipe?.busySections.length
+}
+
+// Merge shared sections in each direction. The selected delivery keeps
+// its own line and hit target even if a larger sale uses the same pipe.
+export function pipeSections(lanes: DisplayLane[], selected: string) {
+  const sections = new Map<string, { from: string; to: string; id: string; amount: number; busy: boolean }>()
+  for (const lane of lanes) {
+    if (!lane.pipe) continue
+    const id = laneId(lane)
+    const stops = [lane.seller, ...lane.via, lane.buyer]
+    for (let i = 1; i < stops.length; i++) {
+      const from = stops[i - 1]!, to = stops[i]!
+      const key = from + '|' + to + (id === selected ? '|active' : '')
+      const shared = sections.get(key)
+      if (shared) shared.amount += lane.pipe.volume
+      else sections.set(key, { from, to, id, amount: lane.pipe.volume, busy: lane.pipe.busySections.includes(i - 1) })
+    }
+  }
+  return [...sections.values()].sort((a, b) => b.amount - a.amount)
 }
 
 export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): DisplayLane[] {

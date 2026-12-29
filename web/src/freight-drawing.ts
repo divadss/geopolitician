@@ -1,8 +1,8 @@
 import type { FeatureCollection } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import type { FreightPort, FreightView } from './api'
-import { cargoPosition, chartLines, passages, type Point } from './freight-course'
-import { delayed, laneId, stressed, volume, type DisplayLane } from './freight-lanes'
+import { borderLink, cargoPosition, chartLines, passages, type Point } from './freight-course'
+import { delayed, laneId, pipeSections, volume, type DisplayLane } from './freight-lanes'
 import { addChevron } from './front-symbols'
 
 export const colors = {
@@ -20,12 +20,12 @@ export function installFreight(view: MapLibreMap) {
     const halo = id === 'freight-halo'
     const line = id === 'freight-hold' ? 'held' : id === 'freight-land' ? 'land' : 'route'
     view.addLayer({ id, type: 'line', source: 'freight',
-      filter: halo ? ['==', ['get', 'active'], true] : ['==', ['get', 'kind'], line],
+      filter: halo ? ['any', ['==', ['get', 'active'], true], ['has', 'outline']] : ['==', ['get', 'kind'], line],
       layout: { 'line-join': 'round', 'line-cap': 'round', 'line-sort-key': ['get', 'rank'] },
       paint: {
-        'line-color': halo ? '#fff1be' : ['get', 'color'],
-        'line-width': halo ? ['+', ['get', 'weight'], 3] : ['get', 'weight'],
-        'line-opacity': halo ? .95 : ['get', 'opacity'],
+        'line-color': halo ? ['coalesce', ['get', 'outline'], '#fff1be'] : ['get', 'color'],
+        'line-width': halo ? ['+', ['get', 'weight'], ['case', ['==', ['get', 'active'], true], 3, 1.8]] : ['get', 'weight'],
+        'line-opacity': halo ? ['case', ['==', ['get', 'active'], true], .95, ['*', .72, ['get', 'opacity']]] : ['get', 'opacity'],
         ...(id === 'freight-hold' ? { 'line-dasharray': [2, 2] } :
           id === 'freight-land' ? { 'line-dasharray': [3, 2] } : {}),
       },
@@ -71,6 +71,36 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
   anchor: (country: string) => Point | undefined, local: boolean,
   restrictions: FreightView['passages'], selectedPassage: string) {
   const data: FeatureCollection = { type: 'FeatureCollection', features: [] }
+  if (lanes[0]?.pipe) {
+    const sections = pipeSections(lanes, selected)
+    const max = sections[0]?.amount || 1
+    const points = new Map<string, string>()
+    for (const [i, section] of sections.entries()) {
+      const { id, from, to, amount, busy } = section
+      const a = anchor(from), b = anchor(to)
+      if (!a || !b) continue
+      const active = selected === id
+      const opacity = active ? 1 : selected ? .18 : .95
+      const color = busy ? night ? colors.delayNight : colors.delayed : night ? colors.night : colors.normal
+      data.features.push({ type: 'Feature', properties: {
+        id, color, kind: 'route', active, opacity, arrow: active || !selected,
+        outline: night ? '#112934' : '#fff1be', rank: active ? 10000 : sections.length - i,
+        weight: active ? 4 : 1 + 2.8 * Math.sqrt(amount / max),
+      }, geometry: { type: 'MultiLineString', coordinates: chartLines(borderLink(a, b)) } })
+      if (active) {
+        points.set(from, color)
+        points.set(to, color)
+      }
+    }
+    const route = lanes.find(l => selected === laneId(l))
+    for (const [stop, color] of points) {
+      data.features.push({ type: 'Feature', properties: {
+        id: selected, kind: 'ports', color, radius: stop === route?.seller || stop === route?.buyer ? 5.5 : 4, opacity: 1,
+      }, geometry: { type: 'Point', coordinates: anchor(stop)! } })
+    }
+    view.getSource<GeoJSONSource>('freight')?.setData(data)
+    return
+  }
   const hubs = new Map<string, string>()
   const peak = Math.max(.001, ...lanes.map(volume))
   // Paint smaller lanes first. Use log scaling within the current filter so
@@ -90,7 +120,7 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
       if (!activePort.has(port) || active) hubs.set(port, id)
     }
     const blocked = delayed(lane)
-    const color = lane.direct && !lane.pipe ? land : blocked || stressed(lane) ? delay : lane.diverted ? detour :
+    const color = lane.direct ? land : blocked ? delay : lane.diverted ? detour :
       active ? colors.selected : night ? colors.night : colors.normal
     if (!path?.length) continue
     const part = chartLines(path)
@@ -99,14 +129,12 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
     const opacity = active ? 1 : !emphasis ? .14 : blocked || lane.diverted ? .9 : .63
     const properties = { id, color, rank: active ? 10000 : lanes.length - i, active,
       weight: active ? 4 : weight, opacity, arrow: emphasis && (active || i < 22 || lanes.length < 45),
-      kind: lane.direct && !lane.pipe ? 'land' : blocked ? 'held' : 'route' }
+      kind: lane.direct ? 'land' : blocked ? 'held' : 'route' }
     data.features.push({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: part } })
     if (lane.direct && active) {
-      for (const stop of [lane.seller, ...lane.via, lane.buyer]) {
-        const p = anchor(stop)
-        if (!p) continue
+      for (const p of [path[0]!, path.at(-1)!]) {
         data.features.push({ type: 'Feature', properties: {
-          id, kind: 'ports', color, radius: stop === lane.seller || stop === lane.buyer ? 5.5 : 4, opacity: 1,
+          id, kind: 'ports', color, radius: 5.5, opacity: 1,
         }, geometry: { type: 'Point', coordinates: p } })
       }
     }

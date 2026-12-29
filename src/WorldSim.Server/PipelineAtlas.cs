@@ -6,7 +6,7 @@ internal sealed record PipelineView(int Count, double ValueUsd, double Volume, i
     PipelineVolumes? Local);
 internal sealed record PipelineVolumes(double Imports, double Exports, double Transit);
 internal sealed record PipelineDelivery(string Seller, string Buyer, string[] Via, double ValueUsd, double Volume,
-    PipelineSegment? Peak);
+    PipelineSegment? Peak, int[] BusySections);
 internal sealed record PipelineSegment(string From, string To, double Used, double Capacity);
 
 // A sale can use several shared interconnectors. Count the consignment once,
@@ -48,16 +48,20 @@ internal sealed class PipelineAtlas
                     continue;
                 }
                 PipelineSegment? busiest = null;
+                List<int>? busy = null;
                 var from = purchase.Supplier;
                 for (var i = 0; i <= via.Length; i++)
                 {
                     var to = i < via.Length ? via[i] : buyer;
-                    if (lines.TryGetValue((purchase.Carrier, from, to), out var leg) &&
-                        (busiest == null || leg.Used / leg.Capacity > busiest.Used / busiest.Capacity))
-                        busiest = new(from, to, leg.Used, leg.Capacity);
+                    if (lines.TryGetValue((purchase.Carrier, from, to), out var leg))
+                    {
+                        if (leg.Used >= .85 * leg.Capacity) (busy ??= []).Add(i);
+                        if (busiest == null || leg.Used / leg.Capacity > busiest.Used / busiest.Capacity)
+                            busiest = new(from, to, leg.Used, leg.Capacity);
+                    }
                     from = to;
                 }
-                deliveries.Add(key, new(purchase.Supplier, buyer, via, purchase.InvoiceUsd, purchase.Volume, busiest));
+                deliveries.Add(key, new(purchase.Supplier, buyer, via, purchase.InvoiceUsd, purchase.Volume, busiest, busy?.ToArray() ?? []));
             }
         }
         foreach (var group in deliveries.GroupBy(pair => pair.Key.Carrier))
@@ -72,7 +76,7 @@ internal sealed class PipelineAtlas
         {
             var flows = country == null ? all : all.Where(d =>
                 d.Seller == country || d.Buyer == country || d.Via.Contains(country)).ToArray();
-            static bool Busy(PipelineDelivery d) => d.Peak is { } line && line.Used >= .85 * line.Capacity;
+            static bool Busy(PipelineDelivery d) => d.BusySections.Length > 0;
             var shown = flows.Length <= limit ? flows :
                 [.. flows.Where(Busy).Take(limit / 3).Concat(flows).Distinct().Take(limit).OrderByDescending(d => d.Volume)];
             var local = country == null ? null : new PipelineVolumes(
