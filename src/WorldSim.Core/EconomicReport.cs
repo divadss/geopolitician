@@ -198,7 +198,11 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
 }
 public sealed record SupplyContract(string Supplier, double OrderedUsd, double DeliveredUsd, double Freight,
     double Tariff, double Quota, bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null,
-    string? Agreement = null, double RedirectedUsd = 0, double ExportDiscountUsd = 0);
+    string? Agreement = null, double RedirectedUsd = 0, double ExportDiscountUsd = 0)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ReplacementUsd { get; init; }
+}
 public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
 public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);
 

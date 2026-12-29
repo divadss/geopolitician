@@ -19,11 +19,17 @@ internal sealed class FreightManifest(DateOnly month)
     private readonly Dictionary<(string Traffic, string Buyer), Balance> _balances = [];
     internal int Days { get; } = DateTime.DaysInMonth(month.Year, month.Month);
 
+    // A counterfactual inherits arrivals but publishes no batches.
+    internal FreightManifest(FreightManifest source, DateOnly at) : this(at)
+    {
+        foreach (var (key, balance) in source._balances) _balances.Add(key, balance);
+    }
+
     internal Balance For(string traffic, string buyer) => _balances.GetValueOrDefault((traffic, buyer));
 
     private void Account(CargoOrder order, double opening, double closing)
     {
-        var key = (order.Traffic, order.Region ?? order.Buyer);
+        var key = (order.Relief ? "relief" : order.Traffic, order.Region ?? order.Buyer);
         var previous = _balances.GetValueOrDefault(key);
         _balances[key] = new(previous.Opening + opening, previous.Closing + closing);
     }
@@ -37,7 +43,7 @@ internal sealed class FreightManifest(DateOnly month)
     internal (double Share, double Elapsed) Outstanding(string traffic, double duration, double queue)
     {
         if (traffic == "lng") return (1, 0);
-        var window = traffic switch { "food" => 10, "industry" => 21, _ => 14 };
+        var window = traffic switch { "food" => 7, "industry" => 21, _ => 14 };
         var first = Math.Max(0, Days - queue);
         var last = Math.Max(0, first - window);
         if (duration <= last) return (0, 0);

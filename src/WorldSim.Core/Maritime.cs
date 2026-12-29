@@ -22,8 +22,26 @@ public sealed record MaritimeMonth(DateOnly Month, ImmutableArray<PassageReport>
 public sealed record PassageReport(string Id, double Capacity, double Available, double Used, double FeesUsd,
     double WaitDays, double RestrictedShare);
 public sealed record PortReport(string TerminalId, string CountryId, double Capacity, double Handled, double Waiting,
-    double WaitDays, double ReceiptsUsd, int Jobs, Shipyard? Yard);
+    double WaitDays, double ReceiptsUsd, int Jobs, Shipyard? Yard)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int CongestedMonths { get; init; }
+}
 public sealed record SeaFreight(string Traffic, string From, string To, double ValueUsd, double Slots,
     ImmutableArray<string> Via, double Days, double FeesUsd, bool Rerouted, double HeldUsd,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    double InsuranceUsd = 0);
+    double InsuranceUsd = 0)
+{
+    // Null means the entire dispatch was received (including legacy saves).
+    // A prior-month receipt has no new dispatch, slot purchase or invoice.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? ArrivedUsd { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double DivertedUsd { get; init; }
+    // A landlocked trading partner is different from the port's operator.
+    // Leave the common case implicit to keep the monthly register compact.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Seller { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Buyer { get; init; }
+}

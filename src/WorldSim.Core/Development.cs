@@ -36,4 +36,8 @@ public sealed record Development(CountryObservation Observation, AgeStructure Ag
     double Innovation, ImmutableArray<TechnologyMilestone> Milestones, double Trend, double InvestmentShare,
     double Education, double Health, double FertilityFactor, double MortalityFactor,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    RuralConditions? Rural = null);
+    RuralConditions? Rural = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public InputStocks? Stocks { get; init; }
+}
