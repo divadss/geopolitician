@@ -204,7 +204,13 @@ public sealed partial class WorldEngine
         foreach (var m in office.Agenda)
             if (m.Stage != "enacted")
                 office = Minuted(office, new(world.Date, m.Action, "cancelled", "mandate", m.Authority, m.Sponsor, m.Target));
-        office = office with { Agenda = [.. office.Agenda.Where(m => m.Stage == "enacted")] };
+        office = office with
+        {
+            Agenda = [.. office.Agenda.Where(m => m.Stage == "enacted")],
+            Agreement = null,
+            Coalition = null,
+            PlatformSigned = null
+        };
         var notice = new WorldEvent($"{player.Id}/term/{holder.Mandate}", "leadership_change", world.Date,
             player.Id, null, player.Name + " · Změna ve vedení", reason switch
             {

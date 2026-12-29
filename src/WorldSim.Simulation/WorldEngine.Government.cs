@@ -102,20 +102,14 @@ public sealed partial class WorldEngine
             case "minister":
                 var minister = life!.Ministers.First(m => m.Office == target);
                 var partner = life.Parties.First(p => p.Id == choice);
-                var post = minister with
-                {
-                    Party = partner.Id,
-                    Name = partner.Name,
-                    Skill = Math.Clamp(.55 * partner.Credibility + .45 * partner.Leader.Experience, 0, 100),
-                    Integrity = Math.Clamp(.55 * partner.Cohesion + .45 * (100 - life.Power.Corruption), 0, 100)
-                };
+                var post = CoalitionPolitics.Appoint(minister, partner, life.Power.Corruption);
                 if (country.Assembly?.Cabinet?.Contains(minister.Party) == true &&
                     minister.Party != post.Party && cabinet.Coalition == minister.Party)
                     cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
                 country = country with { Politics = life with { Ministers = life.Ministers.Replace(minister, post) } };
                 break;
             case "join":
-                cabinet = cabinet with { Party = target, Coalition = null, PlatformSigned = null };
+                cabinet = cabinet with { Party = target, Coalition = null, PlatformSigned = null, Agreement = null };
                 break;
             case "party":
                 if (leader.Capital < 15 || life == null || cabinet.Movement != null) return Denied("capital");
@@ -124,32 +118,8 @@ public sealed partial class WorldEngine
                 cabinet = registered.Office;
                 break;
             case "coalition":
-                var assembly = country.Assembly!;
-                if (cabinet.Party == null || assembly.Seats.GetValueOrDefault(cabinet.Party) <= 0) return Denied("seats");
-                var allies = new[] { cabinet.Party, target! };
-                if (allies.Sum(p => assembly.Seats.GetValueOrDefault(p)) * 2 <= assembly.Seats.Values.Sum()) return Denied("seats");
-                var alternative = leader.Status == "opposition";
-                var term = country.GovernmentTerm + (alternative ? 1 : 0);
-                var institutions = country.Institutions!;
-                country = country with
-                {
-                    Assembly = assembly with
-                    {
-                        Cabinet = allies,
-                        Confidence = null,
-                        ConfidenceLostOn = null,
-                        Caretaker = false,
-                        Pending = null
-                    },
-                    GovernmentTerm = term,
-                    Institutions = institutions with
-                    {
-                        Government = institutions.Government! with { GoverningParty = cabinet.Party }
-                    },
-                    Politics = life! with { Agreement = "Coalition", Term = term }
-                };
-                cabinet = cabinet with { Coalition = target, PlatformSigned = date };
-                if (alternative)
+                (country, cabinet) = CoalitionPolitics.Sign(country, cabinet, motion, date);
+                if (leader.Status == "opposition")
                 {
                     world = world with { Countries = world.Countries.SetItem(index, country) };
                     return EnterOffice(world, player with { Office = cabinet }, "coalition", false);

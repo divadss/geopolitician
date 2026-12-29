@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     {
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            order.Coalition != null && order.Action != "coalition" ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
             order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace") ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
@@ -64,7 +65,7 @@ public sealed partial class WorldEngine
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
-            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region, Talks: order.Talks);
+            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region, Talks: order.Talks, Coalition: order.Coalition);
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" ||
             motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" ||
@@ -117,8 +118,7 @@ public sealed partial class WorldEngine
                 p.Id == target && PlayerAuthority.OppositionParty(country, p)) == true,
             "party" => target == null && choice is "social" or "liberal" or "conservative" or "regional" &&
                 country.Politics is { Parties.Length: < 30 },
-            "coalition" => choice == null && target != player.Office!.Party && target != null &&
-                country.Assembly?.Seats.GetValueOrDefault(target) > 0 && country.Politics?.Parties.Any(p => p.Id == target && p.Admitted) == true,
+            "coalition" => CoalitionPolitics.Valid(player.Office!, country, motion),
             "reform" => ValidReform(player, target, choice),
             "succession" => target == null && choice is "family" or "deputy" or "council",
             "treaty" when choice == "guarantee" => foreign && (motion.Talks?.Response == "accept" ||

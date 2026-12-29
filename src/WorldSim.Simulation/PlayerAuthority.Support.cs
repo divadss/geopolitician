@@ -85,6 +85,7 @@ public static partial class PlayerAuthority
             if (country.Assembly is not { Seats.Count: > 0 } chamber || !chamber.Seats.Values.Any(n => n > 0) ||
                 life == null || chamber.Caretaker && motion.Action != "coalition")
                 return new(false, "caretaker");
+            if (motion.Action == "coalition") return CoalitionPolitics.Vote(office, country, motion);
             int Count(IReadOnlyDictionary<string, int> seats)
             {
                 var votes = 0;
@@ -93,6 +94,12 @@ public static partial class PlayerAuthority
                     var p = life.Parties.FirstOrDefault(p => p.Id == id);
                     if (p == null) continue;
                     bool coalition = chamber.Cabinet?.Contains(p.Id) == true || office.Coalition == p.Id;
+                    if (motion.Action == "budget" && ReferenceEquals(seats, chamber.Seats) &&
+                        office.Agreement != null && chamber.Confidence?.Backs(id, motion.Review) == true)
+                    {
+                        votes += total;
+                        continue;
+                    }
                     var aligned = office.Party == p.Id;
                     var fit = motion.Action switch
                     {
@@ -103,12 +110,11 @@ public static partial class PlayerAuthority
                         "war" => p.Program.Defence - 18,
                         "reform" => 100 - Math.Abs(p.Program.Liberties -
                             FoundingCatalog.Forms.First(f => f.Id == motion.Target).Liberties),
-                        "coalition" when p.Id == motion.Target => life.PartiesDetail?.Trust(p.Id, office.Party ?? "") ?? 50,
                         "intelligence" => 80 - .45 * p.Program.Liberties,
                         _ => 55
                     };
                     var balance = .54 * fit + .20 * p.Loyalty + .26 * office.Leader.Popularity +
-                        (aligned ? 16 : coalition ? 8 : -9) + (motion.Action == "coalition" && p.Id == motion.Target ? 10 : 0);
+                        (aligned ? 16 : coalition ? 8 : -9);
                     // Lobbying only shifts undecided groups, never a principled veto.
                     if (balance is >= 40 and < 56) balance += lobby * (.55 + .0045 * (100 - p.Cohesion));
                     var share = balance >= 50 ? .55 + .004 * p.Cohesion : .45 - .004 * p.Cohesion;

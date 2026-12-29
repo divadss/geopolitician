@@ -61,6 +61,8 @@ const labels: Record<string, string> = {
   unfunded: 'Insufficient funds', unlawful: 'No legal authority', alternative: 'Different policy', referendum: 'Referendum',
   candidate: 'No eligible party', nomination: 'Party nomination denied', join: 'Join a party',
   Minority: 'Minority of the sovereign', Incapacity: 'Incapacity', Disputed: 'Disputed succession', Interregnum: 'Interregnum',
+  partyRefusal: 'A party refused the agreement', departure: 'Support withdrawn', portfolio: 'Ministry reassigned',
+  brokenPromise: 'Broken commitment', minority: 'Minority government', confidenceReview: 'Confidence review',
   constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
 }
 export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)

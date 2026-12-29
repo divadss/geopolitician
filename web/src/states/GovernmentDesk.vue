@@ -114,6 +114,11 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <button v-for="a in cabinet.powers" :key="a.id" type="button" :disabled="!!a.obstacle" @click="decide(a.id)">{{ topic(a.id) }}</button>
             </div>
           </div>
+          <div v-if="office.agreement?.confidenceOn" class="state-note">
+            <b>{{ 'Confidence review' }} · {{ dated(office.agreement.confidenceOn) }}</b>
+            <p>Secure majority support before the vote or the government will lose confidence.</p>
+            <button type="button" :disabled="busy" @click="decide('coalition')">Renegotiate</button>
+          </div>
           <JointTalks
             v-for="offer in proposals" :key="offer.id" :offer="offer" :cabinet="cabinet" :busy="busy"
             @submit="input => emit('submit', input)" @locate="id => emit('locate', id)"
@@ -198,6 +203,23 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           <p v-if="people.heirAge != null">Heir · {{ people.heirAge }} {{ 'years' }}
             <template v-if="people.heirSupport != null"> · {{ 'Support' }} {{ decimal(people.heirSupport) }} %</template>
           </p>
+          <article v-if="office.agreement" class="state-file">
+            <div class="state-row">
+              <h4>{{ 'Coalition agreement' }} · {{ dated(office.agreement.signedOn) }}</h4>
+              <button v-if="cabinet.powers.some(p => p.id === 'coalition')" type="button" class="state-text" @click="decide('coalition')">Renegotiate</button>
+            </div>
+            <p v-if="office.agreement.confidenceOn" class="state-negative">{{ 'Confidence review' }} · {{ dated(office.agreement.confidenceOn) }}</p>
+            <table>
+              <thead><tr><th>Party</th><th>Role</th><th>Binding commitment</th></tr></thead>
+              <tbody>
+                <tr v-for="p in office.agreement.partners" :key="p.seat.party">
+                  <th scope="row">{{ label(p.seat.party) }}<small v-if="p.departed" class="state-negative">{{ dated(p.departed) }} · {{ term(p.cause) }}</small></th>
+                  <td>{{ p.seat.outside ? 'Outside support' : p.seat.portfolio ?? 'Cabinet' }}</td>
+                  <td>{{ term(p.seat.pledge) }}<small v-if="p.deadline">{{ dated(p.deadline) }}</small></td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
           <p v-if="office.coalition">Coalition partner · {{ label(office.coalition) }} · {{ dated(office.platformSigned) }}</p>
           <p v-if="office.appointedHeir">Preferred successor · {{ term(office.appointedHeir) }}</p>
           <p v-if="office.auditDue">Audit in progress · {{ dated(office.auditDue) }}</p>

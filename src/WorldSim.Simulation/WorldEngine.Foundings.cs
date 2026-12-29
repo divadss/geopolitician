@@ -75,6 +75,8 @@ public sealed partial class WorldEngine
                 active = For(world);
                 break;
             }
+            if (world.PlayerStates!.States[i].Office?.Agreement != null)
+                world = active.ReviewCoalition(world, world.PlayerStates.States[i]);
             var position = world.PlayerStates!.States[i].Office!;
             var mandate = position.Leader.Status is "office" or "leave" ? position.Policy.Defence : null;
             var index = active._countryIndex[player.Id];

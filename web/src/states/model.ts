@@ -95,7 +95,10 @@ export type Motion = { region?: string; talks?: Talks; id: string; mandate: numb
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   target: string | null; cost: number; votes: number | null; required: number | null }
+export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }
 export type Office = {
+  agreement?: { lead: string; signedOn: string; confidenceOn?: string | null;
+    partners: { seat: CoalitionSeat; target?: number; deadline?: string; departed?: string; cause?: string }[] }
   leader: {
     mandate: number; generation: number; born: string; since: string; status: string; form: string; health: number
     popularity: number; standing: number; capital: number; host: string | null; cause: string | null; campaigning: boolean
@@ -152,7 +155,7 @@ export type Cabinet = {
 }
 export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   available: boolean; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { action: string; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { action: string; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
 export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }

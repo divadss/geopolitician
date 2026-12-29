@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
 import { danger, term, topic } from './actions'
-import { chapters, type Cabinet, type Decision } from './model'
+import { chapters, type Cabinet, type CoalitionSeat, type Decision } from './model'
 import { explain } from './messages'
+import CoalitionEditor from './CoalitionEditor.vue'
 import RegionInset from './RegionInset.vue'
 import PolicyEditor from './PolicyEditor.vue'
 
@@ -73,7 +74,14 @@ const goal = computed(() => commitments.value.find(g => g.metric === target.valu
 const prior = computed(() => goal.value ? goal.value.target * (target.value === 'approval' ? 1 : 100) : 0)
 const inheritGoal = computed(() => !!goal.value && goal.value.mandate !== c.value.office.leader.mandate)
 const openParties = computed(() => c.value.people.parties?.filter(p => p.eligible) ?? [])
-const allies = computed(() => c.value.people.parties?.filter(p => p.id !== c.value.office.party && p.seats > 0) ?? [])
+const coalition = ref<CoalitionSeat[]>([])
+const majority = computed(() => {
+  const members = new Set(coalition.value.map(x => x.party))
+  const own = c.value.office.party
+  const support = c.value.people.parties?.filter(p => p.seats > 0 && (p.id === own || members.has(p.id))) ?? []
+  return members.size > 0 && support.length === members.size + 1 &&
+    support.reduce((sum,p) => sum + p.seats, 0) * 2 > c.value.people.seats
+})
 const eligible = computed(() => c.value.templates.filter(g => g.id !== c.value.model.id &&
   (g.id !== 'rotating' || c.value.state.charter.structure === 'federal')))
 const chaptersToCut = computed(() => c.value.finances.chapters?.filter(l => chapters.includes(l.id) && l.total > 0) ?? [])
@@ -94,7 +102,7 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
   (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
-  (!noInput.value && !target.value && !option.value) ||
+  (action.value === 'coalition' ? !majority.value : !noInput.value && !target.value && !option.value) ||
   (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
   (['peace', 'minister', 'treaty'].includes(action.value) && (!option.value || !target.value)))
 const mustConfirm = computed(() => danger(action.value) || territorial.value ||
@@ -154,7 +162,11 @@ function choose(id: string) {
       break
     case 'join': target.value = openParties.value[0]?.id ?? ''; break
     case 'party': option.value = 'social'; break
-    case 'coalition': target.value = allies.value[0]?.id ?? ''; break
+    case 'coalition':
+      coalition.value = state.office.agreement?.partners.filter(p => !p.departed).map(p => ({
+        ...p.seat, pledge: state.office.goals.some(g => g.status === 'open' && g.metric === p.seat.pledge) ? p.seat.pledge : undefined,
+      })) ?? []
+      break
     case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
     case 'succession': option.value = 'deputy'; break
     case 'war': option.value = 'limited'; break
@@ -189,6 +201,7 @@ function submit() {
   if (disable.value) return
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
+    coalition: action.value === 'coalition' ? { members: coalition.value.map(s => ({ ...s })) } : undefined,
     talks: timed.value ? { years: years.value } : option.value === 'loan' ? { share: share.value } : undefined,
     region: selectable.value.length ? region.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
@@ -301,12 +314,7 @@ function submit() {
         <label v-else-if="action === 'party'">Party programme
           <select v-model="option"><option v-for="p in ['social','liberal','conservative','regional']" :key="p" :value="p">{{ term(p) }}</option></select>
         </label>
-        <label v-else-if="action === 'coalition'">Coalition partner
-          <select v-if="allies.length" v-model="target" required>
-            <option v-for="a in allies" :key="a.id" :value="a.id">{{ a.name }} · {{ a.seats }}</option>
-          </select>
-          <span v-else>No other party holds seats.</span>
-        </label>
+        <CoalitionEditor v-else-if="action === 'coalition'" v-model="coalition" :cabinet="cabinet" />
         <template v-else-if="action === 'reform'">
           <label>Reform procedure
             <select v-model="option">
