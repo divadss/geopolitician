@@ -4,6 +4,7 @@ import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegi
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 import { controlReading, frontSurface } from '../src/front-surface.ts'
 import { borderFiles, changedBorders, changedCountries, holdings } from '../src/state-borders.ts'
+import { atlasTransfers } from '../src/map-sovereignty.ts'
 
 test('transfers replace both outlines while a new state needs only the former parent regions', () => {
   const box = (id, countryId, x) => ({ properties: { id, countryId, longitude: x + .5, latitude: .5 }, geometry: {
@@ -31,7 +32,7 @@ test('transfers replace both outlines while a new state needs only the former pa
   expect(changes([{ regionId: 'b', sovereign: 'new' }])).toEqual({ ids: ['X'], verticals: [0,1,2] })
   expect(changes(['a','b','c'].map(regionId => ({ regionId, sovereign: 'union' }))))
     .toEqual({ ids: ['X','Y'], verticals: [0,3] })
-  const areas = transfers => holdings(opening, transfers, changedBorders(maps, transfers), r => r)
+  const areas = (transfers, states) => holdings(opening, transfers, changedBorders(maps, transfers), r => r, states)
   const held = areas([{ regionId: 'b', sovereign: 'Y' }])
   expect(held.selection('X')).toEqual({ sovereign: 'X', areas: ['a'] })
   expect(held.selection('Y')).toEqual({ sovereign: 'Y', areas: ['b', 'c'] })
@@ -42,11 +43,53 @@ test('transfers replace both outlines while a new state needs only the former pa
   const exchanged = areas([...absorbed, { regionId: 'c', sovereign: 'X' }])
   expect(exchanged.labels.get('X').longitude).toBe(2.5)
   expect(exchanged.labels.get('Y').longitude).toBe(1)
+  const state = { id: 'new', regions: ['b'] }
+  const formed = (...regions) => areas(regions.map(regionId => ({ regionId, sovereign: state.id })), [state])
+  const single = formed('b')
+  expect(single.replaced).toEqual(['X'])
+  expect(single.labels.get('new')).toEqual({ longitude: 1.5, latitude: .5, width: 512 / 360 })
+  expect(formed('b','c').labels.get('new')).toEqual({ longitude: 2, latitude: .5, width: 2 * 512 / 360 })
+  // Two non-contiguous holdings must not make the name straddle foreign soil.
+  expect(formed('b','d').labels.get('new')).toEqual(single.labels.get('new'))
+  expect(formed('a','c','d').labels.get('new')).toEqual({ longitude: 3, latitude: .5, width: 2 * 512 / 360 })
+  expect(formed('c').labels.get('new').longitude).toBe(2.5)
+  expect(formed().labels.get('new')).toBeUndefined()
+  expect(holdings(opening, [{ regionId: 'b', sovereign: 'new' }], { features: [] }, r => r, [state])
+    .labels.get('new')).toBeUndefined()
   const united = areas(['a', 'b', 'c'].map(regionId => ({ regionId, sovereign: 'union' })))
   const unions = [{ id: 'union', members: ['X', 'Y'] }]
   for (const id of ['X', 'Y', 'union'])
     expect(united.selection(id, unions)).toEqual({ sovereign: 'union', areas: ['a', 'b', 'c'] })
   expect(united.selection('Z', unions)).toBeUndefined()
+  expect(united.replaced).toEqual(['X', 'Y'])
+  expect(united.labels.has('union')).toBe(false)
+})
+
+test('a state flag stays on sovereign land through occupation, expansion, a ceded capital and dissolution', () => {
+  const areas = [{ id: 'island' }, { id: 'capital' }, { id: 'port' }]
+  const [island, capital, port] = areas
+  const origin = { id: 'A', regions: areas.slice(0, 2) }
+  const neighbour = { id: 'B', regions: [port] }
+  const state = { id: 'new', regions: ['capital'] }
+  const entry = { id: state.id, regions: [] }
+  const atlas = (...changes) => atlasTransfers([origin, neighbour], [state], changes)
+  const occupied = { regionId: capital.id, administrator: 'B', sovereign: null }
+  const takeIsland = { regionId: island.id, sovereign: state.id }
+  const takePort = { regionId: port.id, sovereign: state.id }
+  const cede = { regionId: capital.id, sovereign: 'A' }
+  const expanded = atlas(takeIsland, takePort, occupied)
+  expect(expanded.anchor(state)).toBe(capital)
+  expect(expanded.regions(entry)).toEqual(areas)
+  expect(expanded.regions(origin)).toEqual([])
+  expect(expanded.regions(neighbour)).toEqual([])
+  const relocated = atlas(takePort, cede)
+  expect(relocated.anchor(state)).toBe(port)
+  expect(relocated.regions(entry)).toEqual([port])
+  expect(relocated.regions(origin)).toBe(origin.regions)
+  const dissolved = atlas(cede)
+  expect(dissolved.anchor(state)).toBeUndefined()
+  expect(dissolved.regions(entry)).toEqual([])
+  expect(dissolved.regions(neighbour)).toBe(neighbour.regions)
 })
 
 test('fronts follow only shared land edges between opposing administrations', () => {

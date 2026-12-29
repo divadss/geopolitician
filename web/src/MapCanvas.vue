@@ -656,7 +656,8 @@ function styleMap() {
   const pixelsPerWorldPixel = 2 ** zoom.value
   const identities = props.constitution?.order?.governments ?? []
   const members = [...props.constitution?.federations.flatMap(f => f.members) ?? [], ...identities.map(g => g.id)]
-  const moved = [...revised?.labels.keys() ?? []]
+  const moved = revised?.replaced ?? []
+  const formed = new Set(props.constitution?.states.map(state => state.id))
   layout('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   if (props.politicalNames) {
     if (regionVisible) filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
@@ -676,11 +677,11 @@ function styleMap() {
       .map(g => ({ id: g.id, name: displayCountry(g), size: 0.95 })),
     ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15, union: true })),
   ].flatMap(label => {
-    const changed = !('union' in label) && revised?.labels.has(label.id)
+    const changed = !('union' in label) && (formed.has(label.id) || revised?.labels.has(label.id))
     const site = changed && revised?.labels.get(label.id)
     const seat = changed ? site : props.atlasIndex.get(label.id)?.country
     if (!seat) return []
-    const size = site && site.width ? Math.min(4, .68 * site.width / Math.max(4, label.name.length)) : label.size
+    const size = site ? Math.min(4, .68 * site.width / Math.max(4, label.name.length)) : label.size
     return [{ ...label, size, point: [seat.longitude, seat.latitude] }]
   })
   const source = map.getSource<GeoJSONSource>('sovereign-labels')
@@ -2348,7 +2349,7 @@ watch([frontMap, () => props.openingCountries, () => JSON.stringify(props.cessio
       }
       await source.setData(data)
       if (signal.aborted) return
-      revised = ids.length ? holdings(countries, changes, data, territoryPoint) : undefined
+      revised = ids.length ? holdings(countries, changes, data, territoryPoint, props.constitution?.states) : undefined
       replace(ids)
       queueDraw(styleMap)
     } catch {

@@ -88,11 +88,10 @@ export function changedBorders(files: Map<string, Arc[]>, transfers: Transfer[])
 
 // Use a retained interior point to find a horizontal span inside the
 // revised state. Do not fit a country name across another state's land.
-function labelSpan(id: string, anchor: AtlasRegion, data: Boundaries) {
+function labelSpan(anchor: AtlasRegion, outlines?: MultiLineString[]) {
   const { longitude, latitude } = anchor
   let west = -Infinity, east = Infinity
-  for (const { properties, geometry } of data.features) {
-    if (properties.left !== id && properties.right !== id) continue
+  for (const geometry of outlines ?? []) {
     for (const line of geometry.coordinates) for (let i = 1; i < line.length; i++) {
       const a = line[i - 1]!, b = line[i]!
       if ((a[1]! > latitude) === (b[1]! > latitude)) continue
@@ -102,15 +101,15 @@ function labelSpan(id: string, anchor: AtlasRegion, data: Boundaries) {
       else east = Math.min(east, x)
     }
   }
-  if (!Number.isFinite(east - west)) return { longitude, latitude, width: 0 }
+  if (!Number.isFinite(east - west) || west >= east) return
   return { longitude: (west + east) / 2, latitude, width: (east - west) * 512 / 360 }
 }
 
 export function holdings(opening: AtlasCountry[], transfers: Transfer[], data: Boundaries,
-  interior: (area: AtlasRegion) => AtlasRegion) {
+  interior: (area: AtlasRegion) => AtlasRegion, states: readonly { id: string }[] = []) {
   const owners = new Map(transfers.map(t => [t.regionId, t.sovereign]))
   const territory = new Map<string, AtlasRegion[]>()
-  const labels = new Map<string, ReturnType<typeof labelSpan> | undefined>()
+  const labels = new Map<string, ReturnType<typeof labelSpan>>()
   const changed: AtlasCountry[] = []
   for (const id of owners.values()) territory.set(id, [])
   for (const country of opening) {
@@ -121,6 +120,16 @@ export function holdings(opening: AtlasCountry[], transfers: Transfer[], data: B
       changed.push(country)
     }
     for (const area of country.regions) territory.get(owners.get(area.id) ?? country.id)!.push(area)
+  }
+  // A shared boundary contributes to both sides. Index each arc group once,
+  // even when a large number of states separate on the same day.
+  const outlines = new Map<string, MultiLineString[]>()
+  for (const { properties: { left, right }, geometry } of data.features) {
+    for (const id of [left, right]) if (territory.has(id)) {
+      const lines = outlines.get(id)
+      if (lines) lines.push(geometry)
+      else outlines.set(id, [geometry])
+    }
   }
   // Prefer retained land. A full exchange can leave a country with only
   // newly acquired regions, including ones later in the atlas directory.
@@ -133,7 +142,18 @@ export function holdings(opening: AtlasCountry[], transfers: Transfer[], data: B
       const d = Math.hypot((x - 360 * Math.round(x / 360)) * scale, area.latitude - country.latitude)
       if (d < distance) { nearest = area; distance = d }
     }
-    labels.set(country.id, nearest && labelSpan(country.id, interior(nearest), data))
+    labels.set(country.id, nearest && labelSpan(interior(nearest), outlines.get(country.id)))
+  }
+  // New sovereigns have no original atlas label. Fit their name on the
+  // widest continuous transect through an owned region's interior point.
+  // A ceded capital, enclave or strait must not inflate the available width.
+  for (const { id } of states) {
+    let best: ReturnType<typeof labelSpan>
+    for (const area of territory.get(id) ?? []) {
+      const site = labelSpan(interior(area), outlines.get(id))
+      if (site && (!best || site.width > best.width)) best = site
+    }
+    labels.set(id, best)
   }
   const regions = new Map([...territory].map(([id, areas]) => [id, areas.map(r => r.id)]))
   // The directory still opens a member's profile after unification.
@@ -143,7 +163,7 @@ export function holdings(opening: AtlasCountry[], transfers: Transfer[], data: B
     const areas = regions.get(sovereign)
     if (areas) return { sovereign, areas }
   }
-  return { selection, labels }
+  return { selection, labels, replaced: changed.map(c => c.id) }
 }
 
 // Historical playback may cross the same boundary change repeatedly.

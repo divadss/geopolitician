@@ -13,7 +13,7 @@ import { territoryAnchors } from './territory-anchors.mjs'
 import { encodeTile } from './src/atlas-tile.ts'
 import { frontAxis, frontRegion, lakeIndex, onLand, polygons } from './src/map-overlays.ts'
 import { frontSurface } from './src/front-surface.ts'
-import { changedBorders } from './src/state-borders.ts'
+import { changedBorders, holdings } from './src/state-borders.ts'
 
 // Check the published atlas against the scenario before launching the browser suite.
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -40,6 +40,7 @@ const encode = (tile, name = 'atlas') => tile?.features.length
   ? Buffer.from(fromGeojsonVt({[name]:tile},{version:2,extent:8192})) : Buffer.alloc(0)
 let checked=0
 const land = ['countries','regions'].map(name => read('public/maps/'+name+'.geojson'))
+const anchors = territoryAnchors()
 
 // The borders of all starting states must be reproducible from the same
 // arcs that will be redrawn after a transfer. In a single union only the
@@ -71,6 +72,27 @@ function checkBorders(countries, regions) {
   for (const r of regionShapes) for (const edge of exteriorEdges([r])) separate.add(edge)
   assert.deepEqual(actual(transfer()), separate)
   console.log('Verified ' + files.size + ' sovereign outlines and ' + separate.size + ' regional edges after union and separation.')
+
+  // Give every atlas subdivision its own title, including enclaves and island
+  // groups. Check the centre and both ends of each label against the raw rings.
+  const areas = atlas.countries.flatMap(c => c.regions)
+  const moves = areas.map(r => ({ regionId: r.id, sovereign: 'state-' + r.id }))
+  const shapes = new Map(regionShapes.map(r => [r.properties.id, polygons(r.geometry)]))
+  const { labels } = holdings(atlas.countries, moves, changedBorders(files, moves), r => {
+    const anchor = anchors[r.id]
+    return anchor ? { ...r, longitude: anchor[2], latitude: anchor[3] } : r
+  }, moves.map(m => ({ id: m.sovereign })))
+  for (const { regionId, sovereign } of moves) {
+    const site = labels.get(sovereign)
+    assert.ok(site?.width > 0, 'Missing label span in ' + regionId)
+    for (const fraction of [-.49, 0, .49]) {
+      const x = site.longitude + fraction * site.width * 360 / 512
+      assert.ok(shapes.get(regionId).some(([outer, ...holes]) =>
+        ringContains(outer, x, site.latitude) && !holes.some(ring => ringContains(ring, x, site.latitude))),
+        'Label reached outside ' + regionId)
+    }
+  }
+  console.log('Verified label spans for ' + moves.length + ' newly independent regions.')
 }
 checkBorders(land[0].features, land[1].features)
 
@@ -79,7 +101,6 @@ checkBorders(land[0].features, land[1].features)
 function checkFrontPositions(regions) {
   const index = new Map(regions.map(feature => [feature.properties.id, feature]))
   const water = lakeIndex(['lakes', 'regional-lakes'].flatMap(name => read('dist/maps/'+name+'.geojson').features))
-  const anchors = territoryAnchors()
   const contains = ([outer, ...holes], point) =>
     ringContains(outer, ...point) && !holes.some(ring => ringContains(ring, ...point))
   let count = 0, patches = 0, sectors = 0

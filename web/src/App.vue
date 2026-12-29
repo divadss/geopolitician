@@ -18,6 +18,7 @@ import { useRecognition, type RecognitionMap } from './states/recognition'
 import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
+import { atlasTransfers } from './map-sovereignty'
 import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
@@ -422,23 +423,18 @@ const atlasProjection = computed<AtlasProjection>(previous => {
     const identity = identities.get(country.id)
     return identity ? { ...country, name: identity.name, flag: identity.flag } : country
   }) : opening
-  const areas = states.length ? new Map(opening.flatMap(c => c.regions.map(r => [r.id, r] as const))) : undefined
+  if (!cessions.length && !states.length) return { directory, key, countries: originals }
+  const ownership = atlasTransfers(opening, states, cessions)
   for (const { state, live } of additions) {
-    const capital = areas?.get(state.regions[0]!)
+    const capital = ownership.anchor(state)
     if (!capital || !live) continue
     const identity = identities.get(state.id) ?? state
     originals.push({ id: state.id, name: identity.name, flag: identity.flag, longitude: capital.longitude,
       latitude: capital.latitude, regions: [], areaKm2: live.areaKm2, population: live.presentPopulation,
       gdpPerCapita: live.gdpPerCapita })
   }
-  if (!cessions.length && !states.length) return { directory, key, countries: originals }
-  const transfers = new Map(states.flatMap(s => s.regions.map(r => [r, s.id] as const)))
-  for (const item of cessions) if (item.sovereign) transfers.set(item.regionId, item.sovereign)
-  const acquired = originals.flatMap(owner => owner.regions.filter(region => transfers.has(region.id)))
   const countries = originals.filter(owner => identities.get(owner.id)?.status !== 'Dissolved').map(owner => ({
-    ...owner,
-    regions: [...owner.regions.filter(region => !transfers.has(region.id)),
-      ...acquired.filter(region => transfers.get(region.id) === owner.id)],
+    ...owner, regions: ownership.regions(owner),
   }))
   return { directory, key, countries }
 })
@@ -1661,7 +1657,7 @@ onUnmounted(() => {
             @frame="setFrontDay" @close="exitFrontReview"
           />
           <div v-if="recognitionMap" class="map-toolbar recognition-tools">
-            <button type="button" class="recognition-locate" @click="map?.focus(recognitionMap.stateId)">
+            <button v-if="atlasIndex.has(recognitionMap.stateId)" type="button" class="recognition-locate" @click="map?.focus(recognitionMap.stateId)">
               <TerritoryIcon name="locate" />{{ recognitionName }}
             </button>
             <button type="button" @click="openState(recognitionMap.stateId)">State profile</button>
