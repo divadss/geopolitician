@@ -34,6 +34,8 @@ Starší uložené hry bez údajů o vládě je získají při první měsíčn�
 
 ### Jak lze obnovit volební záruky
 
+Pokles indexu soutěže k 18 bodům může ztížit vstup novým stranám. Dříve registrované straně ale stačí platný hlas z poslední potvrzené volby současného sněmu. U výchozích sněmů bez rozpisu hlasů lze použít získaný mandát. Tato ochrana končí se ztrátou platnosti volby, při pozastavení soutěže nebo při zákazu strany či její kandidátky. Nevztahuje se na vyhrazená místa, jmenované sbory a vojenskou správu.
+
 - Volební zákon mění stav postupně podle toho, jak jej úřady provádějí. Plné provedení odstraní až čtyři body stranického zvýhodnění. Pozměněný zákon může mít menší účinek. Pozastavené instituce reformu neprovádějí.
 - Po sporných volbách nebo výměně vládnoucí strany lze napadnout významné zvýhodnění u soudu. Je nutný potvrzený soutěžní mandát a dostupná soudní kontrola. Za čtyři až dvanáct měsíců podle kapacity správy soud přihlédne k nezávislosti institucí, politickému vlivu, změně vlády a občanskému tlaku. Může zrušit nejvýše dosud neodstraněnou část napadených pravidel. Pozdější omezení vyžaduje novou stížnost. Hlasy ani rozdělení mandátů se zpětně nemění.
 - Po přijetí demokratické ústavy se mohou v prvním funkčním období přiblížit skutečná práva přijatým zárukám. Podmínkou je potvrzená soutěž více kandidátek, sestavení řádné vlády a kontrola území. Uplatnění práv brzdí slabá správa, ovládnutí úřadů a zákazy opozice. Pozdější územní dodatek nezahajuje nové období. Samotné schválení ústavy neuděluje zemi demokratickou klasifikaci.
@@ -151,6 +153,22 @@ Přepínač `--periods` rozděluje stejných 4 250 intervalů do pěti pětilet�
 Přepínač `--by-country` vypisuje na řádcích `profile` počty prosincových pozorování v každé ze čtyř kategorií, změny kategorie, přechody mezi demokracií a autokracií, návraty po jediném roce a délku nejdelšího souvislého úseku. Do tohoto srovnání vstupují pouze roky 2000 až 2025. Nejdelší úsek končí na hranici pozorovaného období, i když se režim nezměnil. U posloupnosti A, B, A se počítají dvě změny a jeden návrat. U posloupnosti A, B, C se počítají dvě změny bez návratu. Roční rozlišení nezachytí dva převraty mezi stejnými prosincovými pozorováními.
 
 Řádky `distribution` sčítají 4 420 pozorování ze 170 zemí a třídí země podle počtu změn. V historické řadě bylo 637 pozorování uzavřené autokracie, 1 469 volební autokracie, 1 290 volební demokracie a 1 024 liberální demokracie. V 72 zemích se kategorie nezměnila, 35 ji změnilo jednou a 63 opakovaně. Z 231 přechodů jich 28 znamenalo návrat po jediném roce. Tento rozklad pomáhá odhalit, zda se stejný celkový počet změn v modelu soustřeďuje do menší skupiny zemí nebo zda dlouhá stabilita jedné skupiny zakrývá časté změny jinde.
+
+### Kde vázne návrat k civilní vládě
+
+Při společném použití `--periods --institutions` vypisuje skript také řádky `exposure`. Ty počítají všechny aktivní státy světa včetně nově vzniklých. Sledují počet měsíců, ve kterých platila daná překážka, a počet přijatých a odmítnutých ústav. Skript odečítá po sobě jdoucí roční uzávěrky. Kontroluje, že čítače neklesají a každý měsíc pozastavené civilní vlády patří právě do jedné fáze. U starších dat bez rozpisu zobrazuje pomlčku. Řádek `mean` uvádí průměr za běh.
+
+Výchozí měření `0e4fc17` používá pět semen uvedených v příkazu výše. První dva sloupce se změnami sledují stálý panel 170 států. Další sloupce popisují celý simulovaný svět. Délka blokace je součet přes země a roky v daném pětiletí, dělený počtem běhů a dvanácti měsíci.
+
+| Období | Změny v historii | Medián změn ve hře | Roky s pozastavenou civilní vládou | Z toho nedostatečná kapacita | Z toho protesty | Přijaté ústavy za běh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2001–2005 | 39 | 35 | 47,1 | 2,4 | 4,9 | 9,8 |
+| 2006–2010 | 40 | 32 | 58,0 | 8,6 | 12,7 | 8,0 |
+| 2011–2015 | 43 | 40 | 72,0 | 15,1 | 16,1 | 8,0 |
+| 2016–2020 | 42 | 37 | 79,0 | 21,2 | 17,5 | 4,4 |
+| 2021–2025 | 67 | 35 | 84,8 | 29,1 | 18,3 | 3,0 |
+
+Fáze `stage.capacity` spojuje slabou veřejnou správu, vysoký podíl území ovládaný soupeřem a chybějící oprávněné voliče. Ze souhrnu nelze příčiny oddělit. Rozdíl v počtu změn se týká i zemí s fungujícími volbami. V posledním pětiletí nastalo v historickém panelu 49 opakovaných změn a devět návratů po jediném roce. Mediány ve výchozí simulaci byly 24 a nula.
 
 ### Vliv dřívějších převratů
 

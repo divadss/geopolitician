@@ -591,10 +591,12 @@ def summaries(paths, reference, through=None):
         yield seed, measures
 
 
+SUSPENSION_STAGES = ("junta", "collapse", "occupation", "waiting", "protests", "insecure", "sittingChamber",
+                     "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote", "mandate")
+
+
 def participation_metrics(record, months, after, elections, where):
-    stages = ("junta", "collapse", "occupation", "waiting", "protests", "insecure",
-              "sittingChamber", "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote",
-              "mandate")
+    stages = SUSPENSION_STAGES
     regimes = {"Military junta": "junta", "Provisional government": "provisional",
                "Occupation administration": "occupation", "Fragmented authority": "collapse"}
     status = Counter(record["suspended"])
@@ -723,11 +725,55 @@ def institution_metrics(row):
     return values
 
 
-def show_institutions(paths, panel_size, through=None):
-    rows = {}
+EXPOSURE_FIELDS = ("months.total", "months.democracy", "months.suspended",
+                   "events.charterApproved", "events.charterRejected")
+STAGE_FIELDS = tuple("stage." + name for name in SUSPENSION_STAGES)
+
+
+def suspension_periods(seed, series):
+    """Count actual country-months in the whole world, not just the fixed December panel."""
+    result = defaultdict(Counter)
+    for previous, current in zip(series, series[1:]):
+        year = current["end"]
+        if year > 2025:
+            break
+        where = f"{seed} in {year}"
+        if year != previous["end"] + 1:
+            raise ValueError(f"Missing observation before {where}")
+        available = "stage.junta" in current
+        if available != ("stage.junta" in previous):
+            raise ValueError(f"Inconsistent suspension coverage for {where}")
+        keys = EXPOSURE_FIELDS + STAGE_FIELDS if available else EXPOSURE_FIELDS
+        delta = {key: current[key] - previous[key] for key in keys}
+        if (min(delta.values()) < 0 or delta["months.democracy"] + delta["months.suspended"] > delta["months.total"]
+                or available and sum(delta[key] for key in STAGE_FIELDS) != delta["months.suspended"]):
+            raise ValueError(f"Inconsistent annual exposure for {where}")
+        result[(year - 1) // 5 * 5 + 1].update(delta)
+    return result
+
+
+def show_suspensions(data):
+    fields = EXPOSURE_FIELDS + STAGE_FIELDS
+    print("exposure sample years", *fields)
+    for start in range(2001, 2026, 5):
+        span = f"{start}-{start + 4}"
+        samples = []
+        for seed, series in data.items():
+            values = [series[start].get(key) for key in fields]
+            print("exposure", seed, span, *(value if value is not None else "-" for value in values))
+            samples.append(values)
+        if len(samples) > 1:
+            print("exposure", "mean", span,
+                  *(round(sum(col) / len(col), 2) if None not in col else "-" for col in zip(*samples)))
+
+
+def show_institutions(paths, panel_size, through=None, by_period=False):
+    rows, exposures = {}, {}
     for seed, series in read_series(paths, panel_size, yearly=True, through=through):
-        for row in series:
-            rows[seed] = institution_metrics(row)
+        scores = [institution_metrics(row) for row in series]
+        rows[seed] = scores[-1]
+        if by_period:
+            exposures[seed] = suspension_periods(seed, scores)
     if len({scores["end"] for scores in rows.values()}) != 1:
         raise ValueError("Institutional comparison requires a common end year")
     print("institution", *rows, "min", "median", "max")
@@ -735,6 +781,8 @@ def show_institutions(paths, panel_size, through=None):
         values = [scores.get(key) for scores in rows.values()]
         summary = (min(values), median(values), max(values)) if None not in values else ("-", "-", "-")
         print(key, *(v if v is not None else "-" for v in values), *summary)
+    if by_period:
+        show_suspensions(exposures)
 
 
 def summarize(paths, reference, attempts, through=None):
@@ -796,7 +844,7 @@ def main():
     if args.audits:
         summarize(args.audits, reference, attempts, args.through)
     if args.institutions:
-        show_institutions(args.audits, len(reference.splitlines()) - 1, args.through)
+        show_institutions(args.audits, len(reference.splitlines()) - 1, args.through, args.periods)
     if args.turnover or args.by_country or args.agreement or args.periods:
         panels = {}
         for label, levels in comparison_panels(prior, observed, args.audits, reference):

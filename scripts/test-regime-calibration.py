@@ -301,6 +301,47 @@ class RegimeAudit(unittest.TestCase):
             "restricted": {"months": 0, "changed": 0, "aboveFive": 0, "mean": None, "max": None}}
         return row
 
+    def test_suspension_periods_difference_cumulative_totals_and_keep_missing_stages_unknown(self):
+        def counters(year, annual):
+            offset = year - 1999
+            values = {"end": year, "months.total": 100 * offset, "months.democracy": 50 * offset,
+                      "months.suspended": 10 * offset, "events.charterApproved": 2 * offset,
+                      "events.charterRejected": offset}
+            if annual:
+                values.update({key: 0 for key in audit.STAGE_FIELDS})
+                values["stage.capacity"] = 2 * offset + (year >= 2006)
+                values["stage.junta"] = 8 * offset - (year >= 2006)
+            return values
+
+        rows = [counters(year, True) for year in range(2000, 2027)]
+        data = audit.suspension_periods(18, rows)
+        self.assertEqual(list(data), [2001, 2006, 2011, 2016, 2021])
+        self.assertEqual(data[2001]["months.total"], 500)
+        self.assertEqual(data[2001]["stage.capacity"], 10)
+        self.assertEqual(data[2006]["stage.capacity"], 11)
+        self.assertEqual(data[2006]["events.charterApproved"], 10)
+        self.assertEqual(data[2021]["months.suspended"], 50)
+        legacy = audit.suspension_periods(19, [counters(year, False) for year in range(2000, 2026)])
+        stream = StringIO()
+        with redirect_stdout(stream):
+            audit.show_suspensions({18: data, 19: legacy})
+        lines = [line.split() for line in stream.getvalue().splitlines()]
+        col = lines[0].index("stage.capacity")
+        self.assertEqual(lines[1][col], "10")
+        self.assertEqual(lines[2][col], "-")
+        self.assertEqual(lines[3][col], "-")
+        self.assertEqual(float(lines[3][lines[0].index("months.total")]), 500)
+        self.assertEqual(len(lines), 16)
+
+        with self.assertRaisesRegex(ValueError, "18 in 2002"):
+            audit.suspension_periods(18, rows[:1] + rows[2:])
+        with self.assertRaisesRegex(ValueError, "18 in 2001"):
+            audit.suspension_periods(18, [rows[0], counters(2001, False)])
+        # Each annual total can still look valid when a cumulative stage falls.
+        rows[1].update({"stage.capacity": 1, "stage.junta": 19})
+        with self.assertRaisesRegex(ValueError, "18 in 2001"):
+            audit.suspension_periods(18, rows)
+
     def test_before_election_weights_reconcile_with_actual_election_days(self):
         row = self.mandate_row()
         row["institutions"]["ballots"]["general_election"] = 6
