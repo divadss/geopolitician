@@ -202,8 +202,12 @@ public sealed record BudgetAccounts(
     public double ForeignFundPurchase { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CustomsSettlement { get; init; }
+    // Temporary shares carried into the next budget decision. Payments
+    // already made remain in Transfers and the fiscal period's accounts.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double SupplementaryShare { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double SupplementaryBenefitsShare { get; init; }
     // Grants to foreign non-state actors are paid after domestic settlement.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ExternalGrantsPaid { get; init; }

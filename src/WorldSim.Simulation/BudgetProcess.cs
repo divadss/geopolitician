@@ -111,6 +111,34 @@ internal static partial class BudgetProcess
         return Math.Max(0, support - included);
     }
 
+    // The automatic income floor and the discretionary supplement can
+    // both fund benefits. Offset each new regular entitlement only once,
+    // starting with the automatic floor. Do not spend the service portion.
+    internal static CountryState AbsorbBenefits(CountryState c, FiscalMandate prior, FiscalMandate next)
+    {
+        if (next.ProvisionalMonths > 0 || next.Status != "Enacted" || next.BenefitShare <= prior.BenefitShare)
+            return c;
+        var automatic = 0d;
+        if (c.EconomyReport is { Funding: { TransferShare: > 0 } funding } report)
+        {
+            automatic = funding.TransferShare;
+            var carry = CarrySupport(automatic, prior, next);
+            c = c with { EconomyReport = report with { Funding = funding with { TransferShare = carry } } };
+        }
+        if (c.Budget is not { SupplementaryBenefitsShare: > 0, SupplementaryShare: > 0 } budget)
+            return c;
+        var included = Math.Min(next.BenefitShare - prior.BenefitShare - automatic,
+            Math.Min(budget.SupplementaryBenefitsShare, budget.SupplementaryShare));
+        return included <= 0 ? c : c with
+        {
+            Budget = budget with
+            {
+                SupplementaryShare = budget.SupplementaryShare - included,
+                SupplementaryBenefitsShare = budget.SupplementaryBenefitsShare - included
+            }
+        };
+    }
+
     // A previous full year's deficit raises the cost of servicing debt.
     // Review only discretionary lines and suspend consolidation in crisis.
     // Cash-rich governments can restore part of a persistent service gap.
@@ -298,12 +326,7 @@ internal static partial class BudgetProcess
         if (votes)
         {
             var law = Authorize(c, book, date, newYear, emergency != null);
-            if (c.EconomyReport is { Funding: { TransferShare: > 0 } funding } report)
-            {
-                var carry = CarrySupport(funding.TransferShare, prior, law);
-                if (carry < funding.TransferShare)
-                    c = c with { EconomyReport = report with { Funding = funding with { TransferShare = carry } } };
-            }
+            c = AbsorbBenefits(c, prior, law);
             if (law.ProvisionalMonths == 0 && proposal != null)
             {
                 var previous = c.IncomeTaxRate;

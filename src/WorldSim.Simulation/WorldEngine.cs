@@ -1146,6 +1146,7 @@ public sealed partial class WorldEngine
                 OutwardRoyaltiesUsd = field.OutwardUsd,
                 ResortRent = rent * currency.UnitsPerDollar,
                 SupplementaryShare = policy.SupplementaryShare,
+                SupplementaryBenefitsShare = policy.SupplementaryBenefitsShare,
                 EuropeanGrants = euGrants,
                 EuropeanContribution = euDues,
                 CompactSponsor = payment.Phase is null or "Expired" ? null : payment.Agreement?.Donor,

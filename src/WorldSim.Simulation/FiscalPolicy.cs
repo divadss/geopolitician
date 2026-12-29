@@ -10,6 +10,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
     // Only the voted benefit is a share of the new annual base. Family
     // allowances and supplementary transfers already use regional units.
     internal double VotedBenefits { get; init; }
+    internal double SupplementaryBenefitsShare { get; init; }
     internal double? PayShare { get; init; }
 
     // Keep up to one month's fixed obligations between bond auctions.
@@ -203,16 +204,27 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         if (last.PaymentArrears > 0 || access < .25 || stress > .5)
             share = Math.Min(share, .90 * last.SupplementaryShare);
         var unit = Economy.PublicServiceBudget(opening, Math.Max(.01, report.History[^1].Prices));
-        // Civil capacity cannot expand in proportion to nominal GDP during
-        // hyperinflation. Pay the remaining allocation as household benefits,
-        // outside public production and above the pension floor.
-        var services = Math.Min(.30 * plan.CivilFunding, (.28 - .10 * social) * share * output / unit);
+        // A voted service appropriation may still be underfunded after a
+        // change in the price of supplies. Complete it out of the available
+        // supplement first, then split the rest under the normal policy.
+        var extra = share * output;
+        var backfill = 0d;
+        if (extra > 0 && last.PaymentArrears == 0 && government.Assembly?.Caretaker != true &&
+            government.PublicAccounts?.Law is { Status: "Enacted", ProvisionalMonths: 0 } law)
+        {
+            var authorized = law.ServiceShare * (law.ReferenceOutput / 12);
+            backfill = Math.Clamp(authorized - plan.CivilFunding * unit, 0, extra);
+        }
+        // Physical capacity still limits purchases. Unspent funds remain
+        // household benefits, outside production and above the pension floor.
+        var services = Math.Min(.30 * plan.CivilFunding, (backfill + (.28 - .10 * social) * (extra - backfill)) / unit);
         var benefits = Math.Max(0, share * output - services * unit);
         return plan with
         {
             CivilFunding = plan.CivilFunding + services,
             ExtraTransfers = plan.ExtraTransfers + benefits / opening,
-            SupplementaryShare = share
+            SupplementaryShare = share,
+            SupplementaryBenefitsShare = benefits / output
         };
     }
 
