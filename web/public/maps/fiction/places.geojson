@@ -1,0 +1,8 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"id":"ARV-01","territory":"North Coast","name":"Port Arven","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[-26.9,44.5]}},
+{"type":"Feature","properties":{"id":"ARV-02","territory":"Highlands","name":"Highmere","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[-23.6,36]}},
+{"type":"Feature","properties":{"id":"LYD-01","territory":"Industrial Valley","name":"Valmere","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[1.8,44.5]}},
+{"type":"Feature","properties":{"id":"LYD-02","territory":"Capital Shore","name":"Lydon","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[6,36]}},
+{"type":"Feature","properties":{"id":"VES-01","territory":"West Bay","name":"Westhaven","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[24.7,42.4]}},
+{"type":"Feature","properties":{"id":"VES-02","territory":"East Cape","name":"Cape Vesper","zoom":4,"rank":4},"geometry":{"type":"Point","coordinates":[31.7,33.2]}}
+]}

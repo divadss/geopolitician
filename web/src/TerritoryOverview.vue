@@ -9,14 +9,17 @@ import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { StatusBallot, WorldEvent } from './api'
 import { localPlace, localRegion } from './observer/place-names'
+import { loadPlaces, type Place } from './observer/geography-data'
 import { currency, prefs, displayCountry } from './observer/preferences'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import type { Country, PopulationBalance, Region, World } from './api'
 import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
 import type { TerritoryTab } from './territory-tabs'
 
 const props = defineProps<{
+  earth: boolean
+  undivided: boolean
   intervention?: InterventionContext
   country: Country
   rows: RankedCountry[]
@@ -32,7 +35,21 @@ const props = defineProps<{
 const unit = computed(() => currencyUnits.value[props.country.currency])
 const currencyCode = computed(() => unit.value?.code ?? props.country.currency)
 const localAmount = (value: number) => number.format(value / (unit.value?.divisor ?? 1))
-const emit = defineEmits<{ map: [mode: 'borders']; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+const emit = defineEmits<{ map: [mode: 'borders']; place: [x: number, y: number]; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+
+const territory = computed(() => props.region ?? props.country)
+const settlements = shallowRef<Place[]>()
+const placesFailed = ref(false)
+async function showSettlements(event: Event) {
+  if (!(event.currentTarget as HTMLDetailsElement).open || settlements.value) return
+  placesFailed.value = false
+  try {
+    const id = territory.value.id
+    settlements.value = (await loadPlaces(props.earth)).filter(place => place.properties.id === id)
+  } catch {
+    placesFailed.value = true
+  }
+}
 
 const number = numberFormat({ maximumFractionDigits: 1 })
 const council = computed(() => props.region ? undefined : props.country.progress?.council)
@@ -53,7 +70,6 @@ const openingRates = computed(() => {
     return { ...row, name }
   }).sort((a, b) => order.compare(a.name, b.name))
 })
-const territory = computed(() => props.region ?? props.country)
 const currentPopulation = computed(() => (!props.region && props.country.accounting?.population != null)
   ? props.country.accounting.population : territory.value.presentPopulation ?? territory.value.population)
 const initiatives = computed(() => props.constitution?.processes.filter(p =>
@@ -159,6 +175,15 @@ const indicators = computed(() => {
       </button>
     </section>
 
+    <details v-if="region || undivided" class="overview-disclosure region-settlements" @toggle="showSettlements">
+      <summary>{{ t('Settlements') }}</summary>
+      <p v-if="placesFailed" role="alert">{{ t('Some geographic records are unavailable.') }}</p>
+      <p v-else-if="!settlements" role="status">{{ t('Loading places…') }}</p>
+      <button
+        v-for="city in settlements" :key="city.properties.name" type="button" class="overview-link"
+        :title="t('Show on map')" @click="emit('place', ...city.geometry.coordinates)"
+      ><TerritoryIcon name="locate" /> {{ localPlace(city.properties.name) }}</button>
+    </details>
     <CountryPulse v-if="!prefs.briefOverview && !region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="ballots.length || initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
       <div class="overview-section-header">

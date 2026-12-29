@@ -9,6 +9,7 @@ import { flagFiles, sprites } from './flags.mjs'
 import { exteriorEdges, neighborsOf, ringContains } from '../scripts/atlas-topology.mjs'
 import { displayLab, nearbyCountries } from '../scripts/political-colors.mjs'
 import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
+import { settlementFeatures } from '../scripts/prepare-places.mjs'
 import { overviewGeometry } from './overview-geometry.mjs'
 import { regionGeometry } from './region-geometry.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
@@ -65,6 +66,36 @@ const rings = geometry => geometry.type === 'Polygon' ? geometry.coordinates : g
 const markers = read('../data/inputs/czech-cadastres-2015.geojson').features.map(f => f.properties.referencePoint)
 const contains = (geometry, point) => polygons(geometry).some(([outer, ...holes]) =>
   ringContains(outer, ...point) && !holes.some(ring => ringContains(ring, ...point)))
+
+function checkSettlements(path, countries, regions) {
+  const load = name => read('dist/maps/' + path + name + '.geojson').features
+  const places = load('places')
+  const areas = new Map(regions.map(f => [f.properties.id, f]))
+  const states = new Map(countries.map(f => [f.properties.id, f.geometry]))
+  const water = path ? [] : lakeIndex([...load('lakes'), ...load('regional-lakes')])
+  if (!path) assert.deepEqual(places, settlementFeatures(source.features), 'Rebuild with node scripts/prepare-places.mjs')
+  assert.deepEqual(new Set(places.map(f => f.properties.id)), new Set(areas.keys()))
+  const names = new Set(), anchors = new Set()
+  for (const { properties: p, geometry } of places) {
+    const key = p.id + '|' + p.name
+    const region = areas.get(p.id)
+    const point = geometry.coordinates
+    assert.equal(geometry.type, 'Point')
+    assert.equal(p.territory, region.properties.name)
+    assert.ok(!names.has(key) && !anchors.has(point.join()), 'Duplicate settlement ' + key)
+    names.add(key)
+    anchors.add(point.join())
+    assert.ok(contains(region.geometry, point) && contains(states.get(region.properties.countryId), point),
+      'Settlement outside its territory ' + key)
+    const [x, y] = point
+    assert.ok(!water.some(lake => lake.west <= x && x <= lake.east && lake.south <= y && y <= lake.north &&
+      contains({ type: 'Polygon', coordinates: lake.rings }, point)), 'Settlement in water ' + key)
+  }
+  console.log('Verified ' + places.length + ' settlements in all ' + areas.size + ' regions.')
+}
+checkSettlements('', land[0].features, land[1].features)
+checkSettlements('fiction/', read('dist/maps/fiction/countries.geojson').features, read('dist/maps/fiction/regions.geojson').features)
+
 for (const [i, feature] of land[1].features.entries()) {
   const original = source.features[i]
   const id = original.properties.id
