@@ -81,7 +81,8 @@ internal static class FoundingEndpoints
             var policy = db.Rules(id);
             return Results.Ok(new
             {
-                run.BranchId, policy.Version,
+                run.BranchId,
+                policy.Version,
                 Forms = FoundingCatalog.Forms.Select(f => new { f.Id, f.Name, f.Role, f.Authority, f.Limit, f.Mandate, f.Powers }),
                 Countries = GovernmentMarket.Offers(runner.Scenario, run.World, runner.StateTariff)
             });
@@ -195,12 +196,19 @@ internal static class FoundingEndpoints
             .Where(a => GovernmentMarket.Allows(member.Role, a.Id));
         return new
         {
-            state.Name, member.Role, member.Party, member.Since, member.Form, member.Term,
+            state.Name,
+            member.Role,
+            member.Party,
+            member.Since,
+            member.Form,
+            member.Term,
             Portfolio = Portfolio.For(member.Role),
             Defence = member.Role == "Defence" ? GovernmentView.Defence(world, scenario, state.Id, false) : null,
             Title = PlayerAuthority.Model(state).Role,
-            office.Leader.Mandate, country.IncomeTaxRate,
-            Powers = authorised, office.Policy,
+            office.Leader.Mandate,
+            country.IncomeTaxRate,
+            Powers = authorised,
+            office.Policy,
             Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region }),
             Minutes = office.Minutes.TakeLast(12).Reverse().Select(m => new { m.On, m.Action, m.Result, m.Reason }),
             Chapters = country.PublicAccounts?.Law.Current.Chapters.Select((line, i) => new { Id = ((BudgetChapter)i).ToString(), line.Total }),
@@ -215,7 +223,8 @@ internal static class FoundingEndpoints
                 .Select(p => new { p.Id, p.Clause, p.Dispute, p.Sender.Country, p.Expires }),
             Ministries = (country.Politics?.Ministers ?? []).Select(m => new
             {
-                m.Office, Party = country.Politics!.MinistryParty(m) is { } p ? PoliticalViews.PartyLabel(p.Name) : "Independent",
+                m.Office,
+                Party = country.Politics!.MinistryParty(m) is { } p ? PoliticalViews.PartyLabel(p.Name) : "Independent",
                 Occupied = state.Seats.Value.Any(s => s.Role == m.Office)
             }),
             Parties = (country.Politics?.Parties ?? []).Where(p => p.Admitted)

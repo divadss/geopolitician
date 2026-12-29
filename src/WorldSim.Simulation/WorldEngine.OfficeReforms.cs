@@ -116,14 +116,17 @@ public sealed partial class WorldEngine
             if (player.Status == "Cabinet")
             {
                 var axes = inherited.Axes;
-                inherited = inherited with { Axes = motion.Option switch
+                inherited = inherited with
                 {
-                    "regional" => axes with { Decentralization = Math.Max(76, axes.Decentralization) },
-                    "market" => axes with { MarketCoordination = 89, Redistribution = 28 },
-                    "social" => axes with { MarketCoordination = 70, Redistribution = 76 },
-                    "planned" => axes with { MarketCoordination = 10, Redistribution = 85 },
-                    _ => axes
-                } };
+                    Axes = motion.Option switch
+                    {
+                        "regional" => axes with { Decentralization = Math.Max(76, axes.Decentralization) },
+                        "market" => axes with { MarketCoordination = 89, Redistribution = 28 },
+                        "social" => axes with { MarketCoordination = 70, Redistribution = 76 },
+                        "planned" => axes with { MarketCoordination = 10, Redistribution = 85 },
+                        _ => axes
+                    }
+                };
             }
             changed = country with
             {
@@ -146,7 +149,11 @@ public sealed partial class WorldEngine
                 Indirect = null,
                 Influence = null,
                 GoverningParty = entry?.Id == "congress" ? office.Party : null,
-                PendingReform = null, Interrupted = null, Legislature = null, Emergency = null, TransitionTerm = null,
+                PendingReform = null,
+                Interrupted = null,
+                Legislature = null,
+                Emergency = null,
+                TransitionTerm = null,
                 LastCoup = entry?.Id == "coup" ? date : government.LastCoup,
                 LastRevolt = entry?.Id == "uprising" ? date : government.LastRevolt,
                 ArmyLoyalty = Math.Clamp(after.ArmyLoyalty + (entry?.Loyalty ?? 0), 0, 100),
@@ -182,7 +189,9 @@ public sealed partial class WorldEngine
             var party = changed.Institutions.Government!.GoverningParty;
             office = office with
             {
-                Party = party, Agreement = null, Coalition = null,
+                Party = party,
+                Agreement = null,
+                Coalition = null,
                 Leader = office.Leader with
                 {
                     Mandate = leader.Mandate + 1,

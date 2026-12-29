@@ -136,8 +136,11 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 // Local possession cannot be ceded by the principals on another member's behalf.
                 // Only an outstanding claim on the actual seceded territory survives
                 // as a default term of unconditional surrender. Signed terms prevail.
-                var reclaimed = current.Surrender is { SignedOn: { } signed, Kind: "Unconditional surrender",
-                        TerritoryLost: >= .999 } capitulation && signed <= date && signed >= current.WarSince &&
+                var reclaimed = current.Surrender is
+                {
+                    SignedOn: { } signed, Kind: "Unconditional surrender",
+                    TerritoryLost: >= .999
+                } capitulation && signed <= date && signed >= current.WarSince &&
                     capitulation.Country == occupation.Sovereign &&
                     constitution?.Order?.Status(occupation.Sovereign)?.Claimant == occupation.Controller &&
                     constitution.States.Any(s => s.Id == occupation.Sovereign && s.Parent == occupation.Controller &&

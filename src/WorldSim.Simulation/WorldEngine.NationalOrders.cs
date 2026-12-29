@@ -124,8 +124,11 @@ public sealed partial class WorldEngine
                     "alert" => orders with { Alert = automatic ? null : value },
                     "recruitment" => orders with { Recruitment = automatic ? null : value },
                     "doctrine" => orders with { Doctrine = automatic ? null : option },
-                    "front" => orders with { Front = automatic ? null : security.Disputes.First(w => w.Id == order.Target)
-                        .Battles.First(b => b.RegionId == order.Region && b.ClosedOn == null && !b.Suspended && !(b.CeasefireUntil > world.Date)).Id },
+                    "front" => orders with
+                    {
+                        Front = automatic ? null : security.Disputes.First(w => w.Id == order.Target)
+                        .Battles.First(b => b.RegionId == order.Region && b.ClosedOn == null && !b.Suspended && !(b.CeasefireUntil > world.Date)).Id
+                    },
                     _ => throw new InvalidOperationException()
                 };
                 var changed = force with { Orders = orders, ServiceSystem = orders.Service ?? force.ServiceSystem };

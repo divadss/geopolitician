@@ -14,8 +14,10 @@ internal static class AccessModel
         if (state.Directives is { } controls && controls.Term == state.GovernmentTerm)
             p = p with
             {
-                Entry = controls.Entry ?? p.Entry, Exit = controls.Exit ?? p.Exit,
-                Residence = controls.Residence ?? p.Residence, Rationing = controls.Rationing ?? p.Rationing,
+                Entry = controls.Entry ?? p.Entry,
+                Exit = controls.Exit ?? p.Exit,
+                Residence = controls.Residence ?? p.Residence,
+                Rationing = controls.Rationing ?? p.Rationing,
                 Censorship = controls.Censorship ?? p.Censorship
             };
         static double Adjust(double old, double goal, double speed = .08) =>

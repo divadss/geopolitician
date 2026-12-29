@@ -12,7 +12,9 @@ public sealed partial class FoundingTests
         var target = route.Forms.Single(f => f.Id == "personal");
         return Choose(reg, "executive", country) with
         {
-            NewForm = target.Id, Transition = route.Id, Credits = offer.Credits + route.Premium + target.Premium
+            NewForm = target.Id,
+            Transition = route.Id,
+            Credits = offer.Credits + route.Premium + target.Premium
         };
     }
 
@@ -86,8 +88,11 @@ public sealed partial class FoundingTests
         var world = reg.Runner.Current.World;
         var order = Transition(reg, "AUT");
         var force = world.Security!.Defense.Single(d => d.CountryId == "AUT");
-        var unarmed = world with { Security = world.Security with
-            { Defense = world.Security.Defense.Replace(force, force with { ActivePersonnel = 0 }) } };
+        var unarmed = world with
+        {
+            Security = world.Security with
+            { Defense = world.Security.Defense.Replace(force, force with { ActivePersonnel = 0 }) }
+        };
         Assert.DoesNotContain(GovernmentMarket.Offers(Scenario, unarmed, reg.Runner.StateTariff, "AUT").Single().Transitions,
             r => r.Id == "coup");
         var finance = reg.Account("finance", 1);

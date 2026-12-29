@@ -28,7 +28,7 @@ public sealed partial class WorldRunner
         if (link is null || link.Ready) return new(true, true, true);
         if (link.AvailableOn != null || link.Branch != run.BranchId || link.Scenario != Scenario.Id ||
             link.Country != countryId || run.World.PlayerStates?.Find(countryId) is not
-                { Status: "Founded" or "Cabinet", InOffice: true, Office: not null } player ||
+            { Status: "Founded" or "Cabinet", InOffice: true, Office: not null } player ||
             run.World.Countries.FirstOrDefault(c => c.Id == countryId) is not { } country)
             return default;
 

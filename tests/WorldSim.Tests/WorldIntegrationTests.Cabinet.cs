@@ -75,22 +75,22 @@ public sealed partial class WorldIntegrationTests
         var job = offer.Offices.Single(j => j.Role == GovernmentMarket.Executive);
         Assert.Contains(offer.Transitions, r => r.Id == "referendum");
         foreach (var route in offer.Transitions)
-        foreach (var form in route.Forms)
-        {
-            var seat = Guid.NewGuid();
-            var order = new SeatOrder(Guid.NewGuid(), Guid.NewGuid(), offer.Country, job.Role, offer.Term, offer.Form,
-                job.Party, job.Credits + route.Premium + form.Premium, 1, route.Id, form.Id);
-            Assert.True(NationalTransition.Matches(offer, order));
-            var held = engine.ReviewSeats(engine.Appoint(world, new(order, seat, world.Date)));
-            var player = held.PlayerStates!.Find(offer.Country)!;
-            var office = player.Office!;
-            var country = held.Countries.First(c => c.Id == offer.Country);
-            Assert.Equal(form.Id, FoundingCatalog.GoverningForm(country.Institutions)?.Id);
-            Assert.Equal(form.Id, office.Leader.Form);
-            Assert.Equal(seat, Assert.Single(player.Seats ?? []).Id);
-            Assert.Equal(route.Id, player.Transition?.Route);
-            Assert.True(player.HasExecutive);
-        }
+            foreach (var form in route.Forms)
+            {
+                var seat = Guid.NewGuid();
+                var order = new SeatOrder(Guid.NewGuid(), Guid.NewGuid(), offer.Country, job.Role, offer.Term, offer.Form,
+                    job.Party, job.Credits + route.Premium + form.Premium, 1, route.Id, form.Id);
+                Assert.True(NationalTransition.Matches(offer, order));
+                var held = engine.ReviewSeats(engine.Appoint(world, new(order, seat, world.Date)));
+                var player = held.PlayerStates!.Find(offer.Country)!;
+                var office = player.Office!;
+                var country = held.Countries.First(c => c.Id == offer.Country);
+                Assert.Equal(form.Id, FoundingCatalog.GoverningForm(country.Institutions)?.Id);
+                Assert.Equal(form.Id, office.Leader.Form);
+                Assert.Equal(seat, Assert.Single(player.Seats ?? []).Id);
+                Assert.Equal(route.Id, player.Transition?.Route);
+                Assert.True(player.HasExecutive);
+            }
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed partial class WorldIntegrationTests
         var member = new WarMandate(id, id, original.Date, new(100, 500, 300, 500, null, .3, 0), 1, null,
             old, new("Reduce threat", null, 45, 0), 65);
         var history = new ConflictHistory(null, null, "Active", 10, 10, 0, 0, 0, 0, 0, [], [])
-            { Strategy = new(original.Date, [member], []) };
+        { Strategy = new(original.Date, [member], []) };
         var war = security.Disputes.Single() with { Chronicle = history, Initiator = id };
         var (world, seat) = CabinetEntry(engine, original with { Security = security with { Disputes = [war] } }, id);
         WorldState Decide(string goal)
@@ -178,8 +178,11 @@ public sealed partial class WorldIntegrationTests
         var affairs = security.NuclearAffairs!;
         var side = affairs.Countries[id];
         var doctrine = side.Doctrine! with { PledgeOn = null };
-        security = security with { NuclearAffairs = affairs with
-            { Countries = affairs.Countries.SetItem(id, side with { Doctrine = doctrine }) } };
+        security = security with
+        {
+            NuclearAffairs = affairs with
+            { Countries = affairs.Countries.SetItem(id, side with { Doctrine = doctrine }) }
+        };
         var (world, seat) = CabinetEntry(engine, February.Value with { Security = security }, id);
         var order = new PlayerOrder(Guid.NewGuid(), Guid.NewGuid(), id, world.PlayerStates!.Find(id)!.Office!.Leader.Mandate,
             "nuclear", "survival", "authorize", Seat: seat, Confirm: true);
@@ -194,8 +197,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Empty(peace.Security!.NuclearAffairs!.Reports ?? []);
         var replaced = Review(due.Security with { Disputes = [war with { WarSince = due.Date }] });
         Assert.Empty(replaced.Security!.NuclearAffairs!.Reports ?? []);
-        var pledged = Review(due.Security with { NuclearAffairs = affairs with
-            { Countries = affairs.Countries.SetItem(id, side with { Doctrine = doctrine with { PledgeOn = world.Date } }) } });
+        var pledged = Review(due.Security with
+        {
+            NuclearAffairs = affairs with
+            { Countries = affairs.Countries.SetItem(id, side with { Doctrine = doctrine with { PledgeOn = world.Date } }) }
+        });
         Assert.Empty(pledged.Security!.NuclearAffairs!.Reports ?? []);
         var decided = Review(due.Security);
         var result = decided.Security!.NuclearAffairs!;

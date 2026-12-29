@@ -84,7 +84,8 @@ public sealed partial class WorldEngine
                 MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy,
             Region: order.Region, Talks: order.Talks, Coalition: order.Coalition, Plan: order.Plan)
         {
-            Seat = order.Seat, Quality = order.Quality,
+            Seat = order.Seat,
+            Quality = order.Quality,
             WarSince = order.Action is "objective" or "front" or "nuclear"
                 ? world.Security?.Disputes.FirstOrDefault(w => w.Id == order.Target)?.WarSince : null
         };

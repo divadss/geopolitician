@@ -827,13 +827,19 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var enemy = member.Side == war.SideA ? war.SideB : war.SideA;
         var priority = goal switch
         {
-            "National survival" => 100, "Defend territory" => 94, "Restore borders" => 85,
-            "Capitulation" => 82, "Regime change" => 76, "Territorial control" => 74,
-            "Limited action" => 36, _ => 55
+            "National survival" => 100,
+            "Defend territory" => 94,
+            "Restore borders" => 85,
+            "Capitulation" => 82,
+            "Regime change" => 76,
+            "Territorial control" => 74,
+            "Limited action" => 36,
+            _ => 55
         };
         var target = new WarObjective(goal, region, priority, 0)
         {
-            StartDays = history.Days, StartSeaDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays,
+            StartDays = history.Days,
+            StartSeaDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays,
             StartWeakening = Points(100 * (1 - Strength(security.Defense.FirstOrDefault(d => d.CountryId == enemy)) /
                 Math.Max(1, member.Entry.EnemyStrength))),
             StartControl = war.Battles.Where(b => b.Administrator == enemy)
@@ -842,8 +848,12 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var next = goal == "automatic" ? member with { OrderedByTerm = null } :
             member with
             {
-                OrderedByTerm = government.GovernmentTerm, Primary = target, Secondary = member.Primary,
-                Revisions = member.Revisions + 1, BestProgress = 0, StalledMonths = 0,
+                OrderedByTerm = government.GovernmentTerm,
+                Primary = target,
+                Secondary = member.Primary,
+                Revisions = member.Revisions + 1,
+                BestProgress = 0,
+                StalledMonths = 0,
                 PrestigeCost = member.PrestigeCost + Math.Max(0, member.Primary.Priority - priority) *
                     (1 - member.Primary.Progress / 100) * .22
             };

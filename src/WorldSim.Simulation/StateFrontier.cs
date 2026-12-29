@@ -112,7 +112,8 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
             var title = targets.TryGetValue(id, out var neighbor);
             ImmutableArray<string> allowed = title ? [.. neighbor.Regions.Where(accessible.Contains)] : [];
             borders.Add(new(id, title, civil.Contains(id), !allowed.IsEmpty, title ? [.. neighbor.Regions] : [],
-                title ? neighbor.AtWar : security.Disputes.Any(w => w.Opposes(country, id))) { TerritorialTargets = allowed });
+                title ? neighbor.AtWar : security.Disputes.Any(w => w.Opposes(country, id)))
+            { TerritorialTargets = allowed });
         }
         return new(districts.DrainToImmutable(), borders.DrainToImmutable()) { Crossings = crossings?.DrainToImmutable() };
     }

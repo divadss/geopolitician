@@ -15,13 +15,23 @@ internal static class GovernmentView
         var nuclear = executive ? state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine : null;
         return new
         {
-            force.ActivePersonnel, force.MobilizedPersonnel, force.Reserves, force.LastCallups, force.LastReleases,
-            force.ServiceSystem, force.Orders, force.Command?.Doctrine,
+            force.ActivePersonnel,
+            force.MobilizedPersonnel,
+            force.Reserves,
+            force.LastCallups,
+            force.LastReleases,
+            force.ServiceSystem,
+            force.Orders,
+            force.Command?.Doctrine,
             Nuclear = nuclear == null ? null : new { nuclear.Available, nuclear.Pledged, Alert = force.Sustainment?.Alert ?? 0 },
-            Currency = country.CurrencyId, Budget = EquipmentMarket.AvailableBudget(force),
+            Currency = country.CurrencyId,
+            Budget = EquipmentMarket.AvailableBudget(force),
             Offers = EquipmentMarket.Offers.Select(e => new
             {
-                e.Type, Branch = e.Branch.ToString(), e.CrewPerUnit, Price = e.BasePriceUsdMillions * currency.UnitsPerDollar
+                e.Type,
+                Branch = e.Branch.ToString(),
+                e.CrewPerUnit,
+                Price = e.BasePriceUsdMillions * currency.UnitsPerDollar
             }),
             Sites = force.Composition == null ? null : country.Regions.Where(r => control.GetValueOrDefault(r.Id, id) == id)
                 .Select(r => new
@@ -111,8 +121,12 @@ internal static class GovernmentView
             Currency = map.At(world).Countries.First(x => x.Id == player.Id).CurrencyId,
             Transition = player.Transition == null ? null : new
             {
-                player.Transition.Route, player.Transition.From, player.Transition.To, player.Transition.On,
-                player.Transition.Incident, player.Transition.IncidentOn
+                player.Transition.Route,
+                player.Transition.From,
+                player.Transition.To,
+                player.Transition.On,
+                player.Transition.Incident,
+                player.Transition.IncidentOn
             },
             Today = today,
             Frontier = frontier,
