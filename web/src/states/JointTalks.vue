@@ -5,6 +5,7 @@ import { dated, decimal, place } from './catalog'
 import { term } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Decision, Proposal } from './model'
+import VoteThreshold from './VoteThreshold.vue'
 
 const props = defineProps<{ offer: Proposal; cabinet: Cabinet; busy: boolean }>()
 const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string] }>()
@@ -89,16 +90,14 @@ function sign() {
     <small v-if="answering">Awaiting domestic approval.</small>
     <small v-else-if="incoming && tooLate" class="state-negative">There is no longer time to ratify this offer.</small>
     <small v-else-if="incoming && power?.obstacle">{{ explain(power.obstacle) }}</small>
-    <small v-else-if="incoming && power">
-      {{ term(power.authority) }} · {{ durationLabel(power.days, 'day') }}
-      <template v-if="power.approval"> · {{ power.approval.required }} / {{ power.approval.members }}
-        <template v-if="power.approval.upperRequired"> · {{ power.approval.upperRequired }} / {{ power.approval.upperMembers }}</template>
-      </template>
-    </small>
+    <template v-else-if="incoming && power">
+      <small>{{ term(power.authority) }} · {{ durationLabel(power.days, 'day') }}</small>
+      <VoteThreshold v-if="power.approval" :rule="power.approval" />
+    </template>
     <small v-else>Waiting for the other government. Silence ends the talks.</small>
     <div v-if="!mode" class="state-actions">
       <template v-if="incoming && !answering">
-        <button type="button" :disabled="busy || blocked" class="primary" @click="choose('accept')">Accept</button>
+        <button type="button" :disabled="busy || blocked" class="primary" @click="choose('accept')">Accept terms</button>
         <button v-if="offer.round < 6 && alternatives.length" type="button" :disabled="busy || blocked" @click="choose('counter')">Counterproposal</button>
         <button type="button" :disabled="busy" @click="choose('decline')">Decline</button>
       </template>
@@ -132,7 +131,7 @@ function sign() {
       <p v-else>Approval will bind both governments to this version.</p>
       <label v-if="voting && power?.approval" class="state-check">
         <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
-        Negotiate with undecided members · {{ 'Political capital' }} −10
+        {{ 'Negotiate with undecided members' }} · {{ 'Political capital' }} −10
       </label>
       <div class="state-actions">
         <button type="submit" class="primary" :disabled="busy || voting && (unchanged || blocked)">{{ labels[mode] }}</button>

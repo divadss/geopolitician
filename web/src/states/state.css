@@ -91,6 +91,7 @@
 .state-row, .state-foot { justify-content: space-between }
 .state-row > :is(input, select) { flex: 1 1 135px; max-width: 60% }
 .state-row > h3 { margin: 0 }
+.state-threshold b { white-space: nowrap }
 .state-actions { gap: 8px }
 .state-foot { border: 0; border-top: 1px solid var(--line); padding-block: 11px }
 .state-foot .state-actions { justify-content: flex-end; margin: 0 }

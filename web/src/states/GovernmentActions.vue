@@ -10,6 +10,7 @@ import ProgrammeEditor from './ProgrammeEditor.vue'
 import CoalitionEditor from './CoalitionEditor.vue'
 import RegionInset from './RegionInset.vue'
 import PolicyEditor from './PolicyEditor.vue'
+import VoteThreshold from './VoteThreshold.vue'
 
 const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
 const emit = defineEmits<{ submit: [decision: Decision] }>()
@@ -260,11 +261,7 @@ function submit() {
         <small v-if="law.mayReturn">{{ t('Days to sign or return a bill') }} {{ law.enactmentDays }}</small>
         <small v-else-if="law.enactmentDays && !bypass">{{ 'After approval' }} {{ durationLabel(law.enactmentDays, 'day') }}</small>
       </div>
-      <div v-if="approval?.members && (action !== 'coalition' || law.obstacle)" class="state-row" data-testid="approval">
-        <small>{{ 'Votes required' }}</small>
-        <span>{{ term(approval.body) }} <b>{{ approval.required }} / {{ approval.members }}</b></span>
-        <span v-if="approval.upperMembers">{{ term('upper') }} <b>{{ approval.upperRequired }} / {{ approval.upperMembers }}</b></span>
-      </div>
+      <VoteThreshold v-if="approval && (action !== 'coalition' || law.obstacle)" :rule="approval" />
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
       <div v-if="law.obstacle" class="state-error">
         {{ explain(law.obstacle) }}
@@ -453,7 +450,7 @@ function submit() {
         </div>
         <label v-if="approval" class="state-check">
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
-          Negotiate with undecided members · {{ 'Political capital' }} −10
+          {{ 'Negotiate with undecided members' }} · {{ 'Political capital' }} −10
         </label>
         <label v-if="mustConfirm" class="state-check">
           <input v-model="confirm" type="checkbox" required> I confirm this decision and its consequences.

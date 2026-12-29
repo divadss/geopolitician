@@ -271,6 +271,32 @@ test('founding, exclusive territory, office and public recognition share a singl
     await expect(term).toContainText('dosud')
     await page.setViewportSize({ width: 320, height: 640 })
     expect(await panel.locator('.state-office-content .state-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    // A proposed treaty is distinct from a ratified agreement. Opening its
+    // terms must leave room for both the vote and its optional political cost.
+    const negotiation = structuredClone(mine)
+    const power = negotiation.cabinet.powers.find(a => a.id === 'treaty')
+    power.obstacle = null
+    power.approval = { body: 'chamber', members: 106, required: 54, upperMembers: 30, upperRequired: 16 }
+    negotiation.cabinet.proposals = [{
+      id: randomUUID(), topic: 'treaty', clause: 'embassy', applicant: 'AUT', offered: mine.date,
+      expires: new Date(Date.parse(mine.date) + 30 * 86400000).toISOString().slice(0, 10),
+      round: 1, years: 3, share: 100, amountUsd: 0,
+      sender: { country: 'AUT', authority: 'executive' }, recipient: { country: receipt.stateId, authority: power.authority },
+    }]
+    let officeView = negotiation
+    await page.route('**/states/mine', route => route.fulfill({ json: officeView }))
+    await panel.locator('.state-reload').click()
+    await panel.locator('[data-section=desk]').click()
+    const proposal = panel.getByTestId('joint-proposal')
+    await expect(proposal).toContainText('Platnost smlouvy · 3 roky')
+    await expect(proposal.getByTestId('approval')).toContainText('Dolní komora 54 / 106')
+    await expect(proposal.getByTestId('approval')).toContainText('Horní komora 16 / 30')
+    await proposal.getByRole('button', { name: 'Přijmout podmínky' }).click()
+    await expect(proposal.getByRole('checkbox', { name: 'Jednat s nerozhodnutými členy · Politický kapitál −10' })).toBeVisible()
+    await expect(proposal.getByRole('button', { name: 'Předložit ke schválení' })).toBeVisible()
+    expect(await proposal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await proposal.getByRole('button', { name: 'Zrušit' }).click()
+    await expect(proposal.getByRole('button', { name: 'Protinávrh' })).toBeVisible()
     // Exercise a late save on a narrow screen without advancing the live world for decades.
     const retired = structuredClone(mine)
     retired.date = '2026-01-02'
@@ -283,7 +309,7 @@ test('founding, exclusive territory, office and public recognition share a singl
       { id: 'a', name: 'Česká strana sociálně demokratická', support: 27.18, poll: 27.87, seats: 30, upper: 8 },
       { id: 'b', name: 'Green future · Vltavská země 2009', support: 72.82, poll: 72.13, seats: 76, upper: 22 },
     ]
-    await page.route('**/states/mine', route => route.fulfill({ json: retired }))
+    officeView = retired
     await panel.locator('.state-reload').click()
     await expect(panel.locator('.state-office-banner')).toContainText('Datum úmrtí')
     await expect(panel.locator('.state-office-banner')).not.toContainText('Politický kapitál')
