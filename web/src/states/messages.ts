@@ -4,6 +4,41 @@ import { t } from '../observer/locale'
 // The simulation returns the reason attached to the live condition. Keep
 // unfamiliar messages readable if a newer server adds another condition.
 const english: Record<string, string> = {
+  'Sněmovna pověří sestavením vlády premiéra. Kabinet bude potřebovat její důvěru.':
+    'The assembly appoints a prime minister. The cabinet needs its confidence.',
+  'Výkonná moc připadne prezidentovi. O dalším mandátu rozhodnou voliči přímo.':
+    'The president leads the executive. Voters decide the next term directly.',
+  'Prezident se o výkonnou moc podělí s premiérem odpovědným sněmovně.':
+    'The president shares executive power with a prime minister accountable to the assembly.',
+  'Prezidenta s výkonnými pravomocemi bude volit sněmovna.':
+    'The assembly elects the president who leads the executive.',
+  'Vládu převezme kolektivní rada. Její předseda má při rozhodování jeden hlas.':
+    'Executive power passes to a council. Its chair has one vote.',
+  'Panovník přijme ústavní omezení. O složení vlády rozhodne většina ve sněmovně.':
+    'The monarch accepts constitutional limits. An assembly majority determines who governs.',
+  'Panovník povede vládu. Na přijímání zákonů se bude podílet také sněmovna.':
+    'The monarch leads the government and shares legislative power with the assembly.',
+  'Panovník získá nejvyšší výkonnou i zákonodárnou pravomoc. Korunu zdědí jeho nástupce.':
+    'The monarch holds supreme executive and legislative authority. The crown passes to an heir.',
+  'O držiteli koruny rozhodne sbor volitelů. Po uvolnění trůnu se volba zopakuje.':
+    'A college of electors chooses the monarch and reconvenes when the throne falls vacant.',
+  'Vládnoucí rod svěří výběr panovníka rodové radě. Ta rozhodne i o nástupnictví.':
+    'The ruling family entrusts the choice of monarch and succession to a family council.',
+  'Členské monarchie se budou střídat v čele federace. Společný kabinet povede premiér.':
+    'Member monarchies take turns holding the federal crown. A prime minister leads the joint cabinet.',
+  'Vládní hnutí zajistí prezidentovi převahu v úřadech. Opozice bude soutěžit v nerovných podmínkách.':
+    'The governing movement gives the president control of public offices. The opposition faces an uneven contest.',
+  'Jediná strana získá výsadní postavení. O jejím vedení bude rozhodovat sjezd.':
+    'One party gains exclusive power. Its congress chooses the leadership.',
+  'Velitelé vytvoří vojenskou radu. Její předseda bude pro zásadní rozhodnutí potřebovat souhlas ostatních členů.':
+    'Commanders form a military council. Major decisions need the backing of its members.',
+  'Výkonná i zákonodárná moc se soustředí v rukou jediného vůdce bez pevného konce mandátu.':
+    'A single leader takes executive and legislative power for an indefinite term.',
+  'Nejvyšší pravomoc získá duchovní rada, která zvolí svého předsedu a bude přezkoumávat zákony.':
+    'A religious council assumes supreme authority, elects its chair and reviews legislation.',
+  'Tato událost nevede ke zvolené formě vlády. Vyberte jinou událost.':
+    'This event cannot lead to the selected government. Choose another event.',
+  'Neznámá forma vlády.': 'Unknown form of government.',
   'Obyvatelé předali místním úřadům žádost o zveřejnění pravidel předání správy.':
     'Residents asked the local offices to publish the rules for the handover.',
   'Místní organizace žádá civilní dohled nad posádkou a záruky pro opozici.':

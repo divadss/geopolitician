@@ -204,7 +204,7 @@ public sealed partial class WorldEngine
         var guard = state.Story?.Garrison == null && state.Milestone == 0 ? FoundingReactions.Garrison(world, state, route) : null;
         var settled = state with
         {
-            Story = new(state.Story?.Local, state.Story?.Garrison ?? guard, trade),
+            Story = (state.Story ?? new()) with { Garrison = state.Story?.Garrison ?? guard, Trade = trade },
             Status = "Founded",
             Partition = ledger,
             DebtHandover = SuccessionFinance.Open(parent, child, _scenario.Countries[pi].Fiscal?.Treasury?.Issues, ledger.Share),
@@ -218,8 +218,9 @@ public sealed partial class WorldEngine
                 _ => "external"
             }, date)
         };
+        var mandate = state.Story?.Appointment is { } appointment ? appointment + " " : "";
         var notice = new WorldEvent(id, "state_founded", date, child.Id, state.Region, state.Name + " · Vyhlášení nezávislosti",
-            $"{route.Proclamation} {(guard == null ? "" : guard.Text + " ")}{trade.Text}", state.PreviousEvent, PartnerCountryId: parent.Id);
+            $"{route.Proclamation} {mandate}{(guard == null ? "" : guard.Text + " ")}{trade.Text}", state.PreviousEvent, PartnerCountryId: parent.Id);
         var ballots = order.Ballots;
         if (ballots?.FirstOrDefault(b => b.Region == state.Region && b.Active) is { } ballot)
             ballots = ballots.Value.Replace(ballot, ballot with { Stage = "Enacted", Changed = date });

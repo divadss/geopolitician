@@ -16,6 +16,7 @@ const reactions = computed(() => [
 <template>
   <section class="founding-history">
     <h4>Road to independence</h4>
+    <p v-if="story.appointment">{{ explain(story.appointment) }}</p>
     <ol>
       <li v-for="r in reactions" :key="r.title">
         <time :datetime="r.on">{{ dated(r.on) }}</time>

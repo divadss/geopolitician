@@ -179,7 +179,7 @@ public sealed partial class FoundingTests
     public void RestoredCrownContinuesAnUninterruptedReignWithoutConsumingAnElection()
     {
         var engine = new WorldEngine(Scenario);
-        var (world, _) = Found(engine, Prague with { Form = "absolute" });
+        var (world, _) = Found(engine, Prague with { Form = "absolute", Route = "dynasty" });
         var king = Office(world).Leader;
         var exile = Calendar(engine, Title(world, "In exile"));
         var restored = Calendar(engine, Title(exile, "Partial recognition"));

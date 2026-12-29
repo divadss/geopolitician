@@ -97,11 +97,13 @@ public sealed partial class FoundingMarket
         if (Offer.Obstacle != null) throw new InvalidOperationException(Offer.Obstacle);
         if (draft == null || draft.Parent != Offer.Parent || draft.Region != Offer.Region)
             throw new InvalidOperationException("Správa regionu se změnila. Obnovte nabídku.");
-        var route = Offer.Routes.FirstOrDefault(r => r.Id == draft.Route) ??
-            throw new InvalidOperationException("Neznámý způsob osamostatnění.");
         var form = Offer.Forms.FirstOrDefault(f => f.Model.Id == draft.Form) ??
             throw new InvalidOperationException("Neznámá forma vlády.");
-        if ((route.Obstacle ?? form.Obstacle) is { } problem) throw new InvalidOperationException(problem);
+        if (form.Obstacle != null) throw new InvalidOperationException(form.Obstacle);
+        var path = form.Paths.FirstOrDefault(p => p.Id == draft.Route) ??
+            throw new InvalidOperationException("Tato událost nevede ke zvolené formě vlády. Vyberte jinou událost.");
+        var route = Offer.Routes.First(r => r.Id == path.Id);
+        if (route.Obstacle != null) throw new InvalidOperationException(route.Obstacle);
 
         var names = _scenario.Countries.SelectMany(c => new[] { c.Id, c.Name })
             .Concat((_world.PlayerStates?.States ?? []).Where(p => p.Status != "Cancelled").Select(p => p.Name))
@@ -122,7 +124,7 @@ public sealed partial class FoundingMarket
         var charter = draft.Charter ?? form.Defaults;
         if (draft.Policy != null) PlayerAuthority.Validate(draft.Policy);
         ValidateCharter(form.Model, charter);
-        var risk = Math.Clamp(route.Risk + (form.Distance >= 55 && route.Risk > 0 ? 1 : 0), 0, 4);
+        var risk = path.Risk;
         var partner = charter.Structure == "unitary" ? null : _federalPartner;
         var compensation = route.Id == "buyout" ? _compensation : 0;
         var key = FormattableString.Invariant($"{Offer.Settlement}/{route.Id}/{form.Model.Id}/{risk}/{route.Partner}/{partner}/{Offer.Currency}/{compensation:R}/{ArticlesKey(charter)}");
@@ -168,7 +170,10 @@ public sealed partial class FoundingMarket
             Offer.Date, Offer.Effective, terms)
         {
             SignedRules = Law(model, draft.Charter!, quote.Effective),
-            Story = new(FoundingReactions.Local(_country, draft, model, Offer.Date, _parent)),
+            Story = new(FoundingReactions.Local(_country, draft, model, Offer.Date, _parent))
+            {
+                Appointment = FoundingCatalog.ForGovernment(model.Id).Appointment
+            },
             Instructions = draft.Policy,
             FederalPartner = draft.Charter!.Structure == "unitary" ? null : Offer.FederalPartner
         };

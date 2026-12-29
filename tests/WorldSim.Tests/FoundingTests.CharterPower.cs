@@ -36,7 +36,7 @@ public sealed partial class FoundingTests
         Assert.Equal(president.Credits + 150, expanded.Credits);
         Assert.Equal(expanded.BasePrice + expanded.RoutePrice + expanded.CharterPrice, expanded.Credits);
         Assert.Equal(AssentRule.TwoThirds, market.Ratify(expanded, "PS-X").SignedRules!.Procedure.Assent);
-        var royal = market.Quote(Prague with { Form = "dualCrown" }, 1);
+        var royal = market.Quote(Prague with { Form = "dualCrown", Route = "royalCharter" }, 1);
         var longerAssembly = market.Quote(royal.Draft with { Charter = royal.Draft.Charter! with { Years = 6 } }, 1);
         Assert.Equal(royal.Credits, longerAssembly.Credits);
         Assert.Equal(0, market.Quote(Prague with { Form = "directory" }, 1).ArticlePrice);

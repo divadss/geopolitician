@@ -4,8 +4,8 @@ import { ApiError } from '../api'
 import { creditUnit, t } from '../observer/locale'
 import { localPlace } from '../observer/place-names'
 import { amount, dated, days, decimal, difficulty, formName, place, powerName, powersOf, risk, role, routeName, routeText, tx } from './catalog'
-import { defaultPolicy, problem, stateApi, type Charter, type Claim, type Confirmation, type Draft, type Mine,
-  type Options, type Order, type Region } from './model'
+import { defaultPolicy, problem, stateApi, type Charter, type Claim, type Confirmation, type Draft, type Government,
+  type Mine, type Offer, type Options, type Order, type Region, type Route } from './model'
 import { explain } from './messages'
 import type { Flag } from './flags'
 import RegionPicker from './RegionPicker.vue'
@@ -18,7 +18,7 @@ import CharterRecord from './CharterRecord.vue'
 
 const props = defineProps<{ world: string; initial: string; country: string; today: string; mine: Mine; paused: boolean }>()
 const emit = defineEmits<{ reserved: [claim: Claim]; refresh: []; dirty: [value: boolean] }>()
-const steps = ['Territory', 'Independence', 'Government', 'Name and flag', 'Review']
+const steps = ['Territory', 'Government', 'Founding event', 'Name and flag', 'Review']
 const step = ref(0)
 const history = ref(0)
 const body = ref<HTMLElement>()
@@ -41,8 +41,26 @@ const policy = ref(defaultPolicy())
 const pinned = ref('')
 const variant = computed(() => current.value?.forms.find(f => f.model.id === form.value))
 const compare = computed(() => current.value?.forms.find(f => f.model.id === pinned.value && f.model.id !== form.value))
-const path = computed(() => current.value?.routes.find(r => r.id === route.value))
-const noRoute = computed(() => current.value && !current.value.obstacle && current.value.routes.every(r => !!r.obstacle))
+// Join the government's permitted events to the latest regional conditions.
+function pathsFor(offer: Offer) {
+  const routes = new Map(offer.routes.map(r => [r.id, r]))
+  return new Map(offer.forms.map(f => {
+    const open: Route[] = [], locked: Route[] = []
+    for (const p of f.paths ?? []) {
+      const row = routes.get(p.id)
+      if (!row) continue
+      const group = row.obstacle ? locked : open
+      group.push({ ...row, risk: p.risk })
+    }
+    open.sort((a, b) => a.risk - b.risk || a.premium - b.premium)
+    return [f.model.id, { open, locked }]
+  }))
+}
+const paths = computed(() => current.value && pathsFor(current.value))
+const options = computed(() => paths.value?.get(form.value))
+const path = computed(() => options.value?.open.find(r => r.id === route.value))
+const canChoose = (f: Government) => !f.obstacle && (paths.value?.get(f.model.id)?.open.length ?? 0) >= 2
+const noRoute = computed(() => current.value && !current.value.obstacle && !current.value.forms.some(canChoose))
 const government = computed(() => variant.value?.model)
 const changes = computed(() => {
   const values = signature.value?.quote.draft.charter ?? charter.value
@@ -50,15 +68,16 @@ const changes = computed(() => {
 })
 const articles = computed(() => changes.value.reduce((sum, a) => sum + a.premium, 0))
 const price = computed(() => signature.value?.quote.credits ??
-  (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0) + articles.value)
+  (current.value?.price.credits ?? 0) + (step.value === 0 || noRoute.value ? 0 :
+    (variant.value?.premium ?? 0) + (path.value?.premium ?? 0) + articles.value))
 const gap = computed(() => price.value - props.mine.credits)
 // Keep the signed calendar on the server. A date for a quoted day is
 // informative only while that same day is on screen.
 const date = computed(() => current.value?.date === props.today ? current.value.effective : undefined)
 const risks = computed(() => current.value && path.value && variant.value ? difficulty(current.value, path.value, variant.value) : [])
 const disabled = computed(() => busy.value || loading.value || !current.value || !!current.value.obstacle ||
-  (step.value >= 1 && (!path.value || !!path.value.obstacle)) ||
-  (step.value >= 2 && (!variant.value || !!variant.value.obstacle)) ||
+  (step.value >= 1 && (!variant.value || !canChoose(variant.value))) ||
+  (step.value >= 2 && !path.value) ||
   (step.value === 4 && (!signature.value || gap.value > 0 || !props.mine.enabled || props.paused || !signature.value.enabled)))
 let reading: AbortController | undefined
 const lifetime = new AbortController()
@@ -96,19 +115,36 @@ async function pick(id: string) {
       move(0)
       return
     }
-    const changedRoute = !keep || !o.routes.some(r => r.id === route.value && !r.obstacle)
-    if (changedRoute) route.value = o.routes.find(r => !r.obstacle)?.id ?? ''
-    if (!keep || !o.forms.some(f => f.model.id === form.value && !f.obstacle)) {
-      form.value = o.forms.filter(f => !f.obstacle).sort((a, b) => a.premium - b.premium)[0]?.model.id ?? ''
-      resetCharter()
+    if (!keep || !variant.value || !canChoose(variant.value)) {
+      form.value = o.forms.filter(canChoose).sort((a, b) => a.premium - b.premium)[0]?.model.id ?? ''
       pinned.value = ''
-    } else if (changedRoute) resetCharter()
+      route.value = ''
+      history.value = 0
+      resetCharter()
+    } else if (!path.value) {
+      route.value = ''
+      history.value = Math.min(history.value, 2)
+    }
   } catch (reason) {
     if (!controller.signal.aborted) {
       history.value = 0
       failure.value = problem(reason)
     }
   } finally { if (!controller.signal.aborted) loading.value = false }
+}
+function selectGovernment(id: string) {
+  if (id === form.value) return
+  form.value = id
+  route.value = ''
+  history.value = 1
+  failure.value = ''
+  retry.value = undefined
+  resetCharter()
+}
+function selectEvent(id: string) {
+  route.value = id
+  failure.value = ''
+  signature.value = retry.value = undefined
 }
 function resetCharter() {
   charter.value = variant.value ? { ...variant.value.defaults } : undefined
@@ -134,15 +170,14 @@ async function load() {
 }
 async function conflict(reason: unknown) {
   const prior = current.value
-  const path = route.value, model = form.value
+  const previousRoute = route.value, model = form.value
   if (reason instanceof ApiError && reason.status === 409) {
     emit('refresh')
     const latest = await stateApi<Options>(props.world, 'offer?region=' + encodeURIComponent(region.value),
       undefined, lifetime.signal).catch(() => undefined)
     if (lifetime.signal.aborted) return
     const next = latest?.offer
-    if (!next || next.obstacle || next.parent !== prior?.parent ||
-      !next.routes.some(r => r.id === path && !r.obstacle) || !next.forms.some(f => f.model.id === model && !f.obstacle)) {
+    if (!next || next.obstacle || next.parent !== prior?.parent) {
       busy.value = false
       move(0)
       history.value = 0
@@ -153,13 +188,20 @@ async function conflict(reason: unknown) {
     } else {
       terms.value = latest
       busy.value = false
-      move(3)
+      if (!next.forms.some(f => f.model.id === model && canChoose(f))) {
+        selectGovernment(next.forms.find(canChoose)?.model.id ?? '')
+        move(1)
+      } else if (!options.value?.open.some(r => r.id === previousRoute)) {
+        route.value = ''
+        history.value = 2
+        move(2)
+      } else move(3)
     }
   }
   failure.value = problem(reason)
 }
 async function check() {
-  if (!current.value || !charter.value || busy.value) return
+  if (!current.value || !charter.value || !path.value || busy.value) return
   busy.value = true
   failure.value = ''
   const draft: Draft = { parent: current.value.parent, region: region.value, route: route.value, form: form.value,
@@ -232,50 +274,19 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
       </div>
       <div v-if="step === 1 && current" class="state-columns state-choice">
         <div class="state-list-side">
-          <div class="state-row"><h3>Path to independence</h3><small>{{ current.routes.length }} {{ 'routes' }}</small></div>
-          <div class="state-options">
-            <button
-              v-for="r in current.routes" :key="r.id" type="button" class="state-option" :aria-pressed="route === r.id"
-              :data-route="r.id" :disabled="!!r.obstacle" @click="route = r.id; resetCharter()"
-            >
-              <span><b>{{ routeName(r.id) }}</b><small>{{ r.obstacle ? explain(r.obstacle) : routeText(r, 'summary') }}</small></span>
-              <strong>+{{ amount(r.premium) }}</strong>
-            </button>
-          </div>
-        </div>
-        <div v-if="path" class="state-detail">
-          <small>{{ place(current.region) }} · {{ place(current.parent) }}</small>
-          <h3>{{ routeName(path.id) }}</h3>
-          <p>{{ routeText(path, 'effect') }}</p>
-          <dl class="state-facts">
-            <div><dt>Intervention risk</dt><dd :class="{ 'state-negative': path.risk >= 3 }">{{ risk(path.risk) }}</dd></div>
-            <div><dt>Domestic garrison</dt><dd>{{ amount(current.garrison) }}</dd></div>
-            <div><dt>Support for independence</dt><dd>{{ decimal(current.support) }} %</dd></div>
-            <div><dt>Turnout</dt><dd>{{ decimal(current.turnout) }} %</dd></div>
-            <div v-if="path.partner"><dt>Partner</dt><dd>{{ place(path.partner) }}</dd></div>
-          </dl>
-          <h4>Conditions</h4>
-          <p>{{ routeText(path, 'requirement') }}</p>
-          <p v-if="current.capital" class="state-note">The former government must move its seat.</p>
-          <small>Conditions are checked again at confirmation. Signatures do not guarantee international recognition.</small>
-        </div>
-        <p v-else class="state-empty">No route is currently available. Choose another region.</p>
-      </div>
-      <div v-if="step === 2 && current && variant && government" class="state-columns state-choice">
-        <div class="state-list-side">
           <div class="state-row"><h3>Form of government</h3><small>{{ current.forms.length }} {{ 'forms' }}</small></div>
           <div class="state-options">
             <button
               v-for="f in current.forms" :key="f.model.id" type="button" class="state-option"
-              :aria-pressed="form === f.model.id" :data-form="f.model.id" :disabled="!!f.obstacle"
-              @click="form = f.model.id; resetCharter()"
+              :aria-pressed="form === f.model.id" :data-form="f.model.id" :disabled="!canChoose(f)"
+              @click="selectGovernment(f.model.id)"
             >
-              <span><b>{{ formName(f.model.id, f.model.name) }}</b><small>{{ f.obstacle ? explain(f.obstacle) : role(f.model) }}</small></span>
+              <span><b>{{ formName(f.model.id, f.model.name) }}</b><small>{{ f.obstacle ? explain(f.obstacle) : canChoose(f) ? role(f.model) : t('Event unavailable') }}</small></span>
               <strong>+{{ amount(f.premium) }}</strong>
             </button>
           </div>
         </div>
-        <div class="state-detail">
+        <div v-if="government && variant" class="state-detail">
           <div class="state-row">
             <small>Your office</small>
             <button type="button" class="state-text" @click="pinned = pinned ? '' : form">{{ pinned ? 'Clear comparison' : 'Pin for comparison' }}</button>
@@ -294,10 +305,63 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
                 <td v-if="compare">{{ powerName(compare.model.powers[key]!) }}</td>
               </tr>
               <tr><th scope="row">Institutional distance</th><td>{{ decimal(variant.distance) }} / 100</td><td v-if="compare">{{ decimal(compare.distance) }} / 100</td></tr>
+              <tr><th scope="row">Available events</th><td>{{ options?.open.length }}</td><td v-if="compare">{{ paths?.get(compare.model.id)?.open.length }}</td></tr>
               <tr><th scope="row">Extra credits</th><td>{{ amount(variant.premium) }}</td><td v-if="compare">{{ amount(compare.premium) }}</td></tr>
             </tbody>
           </table>
-          <small>Changing the region, route or government resets the optional charter.</small>
+          <small v-if="route || changes.length">Changing the government clears the event and resets the optional charter.</small>
+        </div>
+        <p v-else class="state-empty">No route is currently available. Choose another region.</p>
+      </div>
+      <div v-if="step === 2 && current && variant && government && options" class="state-columns state-choice state-events">
+        <div class="state-list-side">
+          <div class="state-row">
+            <h3>{{ 'Founding events' }} · {{ options.open.length }}</h3>
+            <small>Price / intervention risk</small>
+          </div>
+          <div class="state-options">
+            <button
+              v-for="r in options.open" :key="r.id" type="button" class="state-option" :aria-pressed="route === r.id"
+              :data-route="r.id" @click="selectEvent(r.id)"
+            >
+              <span><b>{{ routeName(r.id) }}</b><small>{{ routeText(r, 'summary') }}</small></span>
+              <span class="event-cost">
+                <strong>+{{ amount(r.premium) }}</strong>
+                <small :class="{ 'state-negative': r.risk >= 3 }">{{ risk(r.risk) }}</small>
+              </span>
+            </button>
+            <details v-if="options.locked.length" class="other-events">
+              <summary>{{ 'Other events and their requirements' }} ({{ options.locked.length }})</summary>
+              <div v-for="r in options.locked" :key="r.id" :data-locked="r.id">
+                <b>{{ routeName(r.id) }}</b>
+                <small>{{ explain(r.obstacle) }}</small>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="state-detail">
+          <small>{{ place(current.region) }} · {{ formName(form, government.name) }}</small>
+          <h3>{{ path ? routeName(path.id) : t('How power changes hands') }}</h3>
+          <p>{{ explain(variant.appointment) }}</p>
+          <template v-if="path">
+            <p>{{ routeText(path, 'effect') }}</p>
+            <dl class="state-facts">
+              <div><dt>Intervention risk</dt><dd :class="{ 'state-negative': path.risk >= 3 }">{{ risk(path.risk) }}</dd></div>
+              <div><dt>Initial political capital</dt><dd>{{ amount(path.initialCapital) }}</dd></div>
+              <div v-if="path.partner"><dt>Partner</dt><dd>{{ place(path.partner) }}</dd></div>
+            </dl>
+            <small>Local reactions can change your political capital during the handover.</small>
+            <h4>Conditions</h4>
+            <p>{{ routeText(path, 'requirement') }}</p>
+          </template>
+          <p v-else class="state-note">Choose how this government comes to power.</p>
+          <dl class="state-facts">
+            <div><dt>Domestic garrison</dt><dd>{{ amount(current.garrison) }}</dd></div>
+            <div><dt>Support for independence</dt><dd>{{ decimal(current.support) }} %</dd></div>
+            <div><dt>Turnout</dt><dd>{{ decimal(current.turnout) }} %</dd></div>
+          </dl>
+          <p v-if="current.capital" class="state-note">The former government must move its seat.</p>
+          <small>Conditions are checked again at confirmation. Signatures do not guarantee international recognition.</small>
         </div>
       </div>
       <fieldset v-if="step === 3 && current && charter && terms && government" :disabled="busy" class="state-identity">
@@ -336,8 +400,8 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <div><h3 v-text="signature.quote.draft.name" /><p>{{ place(region) }} · {{ place(current.parent) }}</p></div>
           </div>
           <dl class="state-facts">
-            <div><dt>Independence</dt><dd>{{ routeName(route) }}</dd></div>
             <div><dt>Government</dt><dd>{{ formName(form, government.name) }}</dd></div>
+            <div><dt>Founding event</dt><dd>{{ routeName(route) }}</dd></div>
             <div><dt>Your office</dt><dd>{{ role(government) }}</dd></div>
             <div v-if="charter?.capital"><dt>Seat of government</dt><dd>{{ localPlace(charter.capital) }}</dd></div>
             <div><dt>Independence after confirmation</dt><dd>{{ date ? dated(date) : t('8–38 game days') }}</dd></div>
@@ -361,8 +425,8 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
           <h3>Confirm founding</h3>
           <dl class="state-facts">
             <div><dt>Region</dt><dd>{{ amount(signature.quote.basePrice) }}</dd></div>
-            <div><dt>Path to independence</dt><dd>+{{ amount(signature.quote.routePrice) }}</dd></div>
             <div><dt>Change of government</dt><dd>+{{ amount(signature.quote.charterPrice - (signature.quote.articlePrice ?? 0)) }}</dd></div>
+            <div><dt>Founding event</dt><dd>+{{ amount(signature.quote.routePrice) }}</dd></div>
             <div v-if="signature.quote.articlePrice"><dt>Optional articles</dt><dd>+{{ amount(signature.quote.articlePrice) }}</dd></div>
             <div><dt>Total</dt><dd><strong>{{ amount(price) }} {{ creditUnit(price) }}</strong></dd></div>
             <div><dt>Available after reservation</dt><dd>{{ amount(Math.max(0, -gap)) }}</dd></div>
@@ -388,10 +452,11 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
       <div v-if="current && !current.obstacle" class="state-total">
         <b>{{ amount(price) }} {{ creditUnit(price) }}</b>
         <span>{{ place(current.region) }}</span>
-        <small v-if="noRoute">Base price</small>
+        <small v-if="noRoute || !step">Base price</small>
+        <small v-else-if="!path">Subtotal before choosing an event</small>
         <small v-else-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
         <small v-else>8–38 game days</small>
-        <small v-if="step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}<template v-if="articles"> + {{ amount(articles) }}</template></small>
+        <small v-if="step && step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(variant?.premium ?? 0) }}<template v-if="path"> + {{ amount(path.premium) }}</template><template v-if="articles"> + {{ amount(articles) }}</template></small>
       </div>
       <div class="state-actions">
         <button v-if="step" type="button" :disabled="busy" @click="back(step - 1)">Back</button>
@@ -403,3 +468,10 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
     </footer>
   </form>
 </template>
+
+<style scoped>
+.state-events .event-cost { flex: 0 0 auto; justify-items: end }
+.state-events .other-events { margin: 0; padding: 8px 12px }
+.other-events > div { padding: 9px 0; border-top: 1px solid var(--line) }
+.other-events small { display: block; margin-top: 3px }
+</style>

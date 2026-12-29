@@ -8,13 +8,12 @@ public sealed partial class FoundingTests
 {
     private static readonly Lazy<WorldState> NeighbouringStates = new(() =>
     {
-        var capital = Prague with { Form = "personal" };
+        var capital = Prague with { Form = "personal", Route = "movement" };
         var rural = capital with { Region = "CZ-20", Name = "Říční údolí", Flag = new("wedge", "F9F4E3", "953E34", "EABE6A") };
         PlayerState Prepare(StateDraft draft, string id)
         {
             var market = Market(Start.Value, draft.Region);
-            var route = market.Offer.Routes.First(r => r.Obstacle == null);
-            return market.Ratify(market.Quote(draft with { Route = route.Id }, 1), id);
+            return market.Ratify(market.Quote(draft, 1), id);
         }
         var world = new WorldEngine(Scenario).ReviewPlayerStates(February.Value with
         {

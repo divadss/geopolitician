@@ -18,7 +18,7 @@ public sealed partial class WorldEngine
                 2 => 50,
                 3 => 41,
                 _ => 32
-            }, (player.Route == "vote" ? 45 : 30) + (player.Story?.Capital ?? 0))
+            }, FoundingCatalog.Routes.First(r => r.Id == player.Route).InitialCapital + (player.Story?.Capital ?? 0))
         {
             Acceded = regime.Charter?.Crown?.Acceded,
             LastCoup = regime.LastCoup

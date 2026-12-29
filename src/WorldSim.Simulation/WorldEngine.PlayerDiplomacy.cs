@@ -230,7 +230,7 @@ public sealed partial class WorldEngine
         var channel = "recognition/" + state.Region;
         var control = frontier.Districts.Any(r => r.Sovereign == state.Id && r.Open);
         var mandate = state.Route == "vote" ? .75 * state.Terms.Support + .25 * state.Terms.Turnout :
-            route.Consensual ? 92 : state.Route is "coup" or "uprising" ? 22 : 40;
+            route.Consensual ? 92 : route.Seizure ? 22 : 40;
         var accepted = ImmutableArray.CreateBuilder<string>(status.Recognition.Length);
         var positions = ImmutableArray.CreateBuilder<ForeignPosition>(world.Countries.Length - 1);
         var claimant = status.Claimant;

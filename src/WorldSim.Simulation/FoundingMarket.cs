@@ -4,9 +4,10 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 public sealed record RouteOffer(string Id, string Name, int Premium, int Risk, string Summary, string Requirement,
-    string Effect, string? Obstacle, string? Partner);
+    string Effect, string? Obstacle, string? Partner, int InitialCapital, bool Seizure);
+public sealed record FoundingPath(string Id, int Risk);
 public sealed record CharterOffer(GovernmentForm Model, StateCharter Defaults, int Premium, double Distance, string? Obstacle,
-    ImmutableArray<CharterArticle> Articles);
+    ImmutableArray<CharterArticle> Articles, string Appointment, ImmutableArray<FoundingPath> Paths);
 public sealed record FoundingOptions(string Parent, string Country, string Region, string RegionName, DateOnly Date,
     DateOnly Effective, string Settlement, string? Obstacle, RegionPrice Price, string Currency, double Share,
     double OutputShare, double Support, double Turnout, int Garrison, bool Capital, bool Isolated,
@@ -128,14 +129,24 @@ public sealed partial class FoundingMarket
         };
         var routes = FoundingCatalog.Routes.Select(r => new RouteOffer(r.Id, r.Name, r.Premium(price.Credits),
             Math.Clamp(r.Risk + (atWar && !r.Consensual ? 1 : 0), 0, 4), r.Summary, r.Requirement, r.Effect,
-            Obstacle(r.Id), r.Id switch { "guarantee" => sponsor, "mediation" => mediation, _ => null })).ToImmutableArray();
+            Obstacle(r.Id), r.Id switch { "guarantee" => sponsor, "mediation" => mediation, _ => null }, r.InitialCapital, r.Seizure)).ToImmutableArray();
+        var byId = routes.ToDictionary(r => r.Id, StringComparer.Ordinal);
         var forms = FoundingCatalog.Forms.Select(f =>
         {
             var model = f.Id == _current.Id ? _current : f;
             var defaults = DefaultCharter(model);
+            var distance = model.Distance(_current);
+            var transition = FoundingCatalog.ForGovernment(model.Id);
+            var paths = ImmutableArray.CreateBuilder<FoundingPath>(transition.Routes.Length);
+            foreach (var id in transition.Routes)
+            {
+                var risk = byId[id].Risk;
+                paths.Add(new(id, distance >= 55 && risk > 0 ? Math.Min(4, risk + 1) : risk));
+            }
             return new CharterOffer(model, defaults, model.Premium(price.Credits, _current),
-                model.Distance(_current), model.Id == "rotating" && !CanRotate() ?
-                    "Rotace koruny vyžaduje dohodu s další monarchií." : null, Articles(model, defaults));
+                distance, model.Id == "rotating" && !CanRotate() ?
+                    "Rotace koruny vyžaduje dohodu s další monarchií." : null, Articles(model, defaults),
+                transition.Appointment, paths.MoveToImmutable());
         }).ToImmutableArray();
         var stamp = FormattableString.Invariant($"{FoundingCatalog.Version}/{_parent.Id}/{_current.Id}/{_rules.Executive}/{_rules.Head}/{_current.Crown}/{_rules.HeadPower}/{capital}/{isolated}");
         Offer = new(_parent.Id, _parent.Name, price.Id, _region.Name, world.Date, FoundingCatalog.EffectiveOn(world.Date), stamp,

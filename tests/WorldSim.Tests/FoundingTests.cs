@@ -64,7 +64,7 @@ public sealed partial class FoundingTests
         var current = FoundingCatalog.Current(parent, government);
         Assert.Equal("parliament", current.Id);
         Assert.Equal(0, current.Premium(1000, current));
-        Assert.Equal(12, FoundingCatalog.Routes.Select(x => x.Id).Distinct().Count());
+        Assert.Equal(27, FoundingCatalog.Routes.Select(x => x.Id).Distinct().Count());
         Assert.Equal(16, FoundingCatalog.Forms.Select(x => x.Id).Distinct().Count());
         Assert.Equal(6, FoundingCatalog.Forms.Count(f => f.Crown.Length > 0));
         Assert.Equal(100, FoundingCatalog.Forms.Single(f => f.Id == "parliamentCrown").Premium(1000, current));

@@ -38,7 +38,7 @@ public sealed partial class FoundingTests
     public void CrownAccessionOnlyEndsTheMandateOfTheSovereignAndARegentCannotTakeIt(string form, bool rules)
     {
         var engine = new WorldEngine(Scenario);
-        var (world, _) = Found(engine, Prague with { Form = form });
+        var (world, _) = Found(engine, Prague with { Form = form, Route = rules ? "dynasty" : "royalCharter" });
         var former = world.Countries[^1].Institutions!.Government!.Crown!;
         Assert.NotNull(former.Heir);
         var next = former with

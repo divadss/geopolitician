@@ -5,8 +5,8 @@ Po přihlášení otevři **Účet → Můj stát**. Začít můžeš také z de
 ## Průvodce založením
 
 1. **Území.** Vyber zemi a region. Náhled přepneš mezi okolím a celou zemí. Připnutý region zůstane pro porovnání při dalším hledání.
-2. **Osamostatnění.** Zvaž cenu, možnosti místní správy, zásobování a reakci původní vlády. U nedostupné cesty je uveden důvod.
-3. **Vláda.** Vyber ústavu. Získáš jednu vedoucí funkci. Srovnání rozlišuje přímé rozhodování, nutný souhlas, předkládání návrhů, vyjednávání a chybějící pravomoc.
+2. **Vláda.** Vyber formu vlády. Srovnání ukáže počet dostupných událostí, cenu režimu a pravomoci tvé funkce. Zjistíš, o čem můžeš rozhodnout přímo, kdy potřebuješ souhlas a kde smíš jen předložit návrh nebo vyjednávat.
+3. **Událost.** Vyber, jak se vláda dostane k moci. U každé možnosti vidíš příplatek a riziko zásahu. Po výběru se dozvíš podmínky, důsledky a výchozí politický kapitál. V oddílu **Další události a jejich podmínky** najdeš cesty, kterým zatím brání situace v regionu. Změna vlády vyžaduje nový výběr události a obnoví výchozí listinu. Jméno a vlajka zůstanou.
 4. **Zakládací listina.** Zadej jméno a vytvoř vlajku. Podrobnější volby upravují fungování parlamentu, nástupnictví, správu, hospodářství, měnu, zahraniční orientaci a pověření vlády.
 5. **Potvrzení.** Zkontroluj rozpis ceny včetně volitelných článků, zůstatek po rezervaci, první funkci a podmínky předání. Potvrzením se rezervují kredity i území. V časové ose následují příčina odtržení, jednání o předání moci a výsledek.
 
@@ -35,7 +35,20 @@ Model využívá 45 vstupů. Rozlišuje pobřeží a skutečně dostupný přís
 
 ## Cesty a pravomoci
 
-Dvanáct cest zahrnuje referendum, jednostranné vyhlášení, dohodu s vládou, rozpad federace, finanční vyrovnání, dekolonizaci, mediaci, záruku mocnosti, mírovou konferenci, vojenský převrat, povstání a rozpad centrální moci. Při převratu mohou přejít místní vojáci. Odečtou se původnímu státu. Válka závisí také na legitimním mandátu k nasazení, silách a přístupu k území.
+Hra rozlišuje 27 událostí. Každá dostupná forma vlády má nejméně dvě místní cesty. Další závisejí na podmínkách v regionu. Nabídka, přepočet ceny i rezervace používají stejná pravidla. Už potvrzené rezervace z dřívější verze dokončí rozdělení podle původních podmínek.
+
+| Zvolená vláda | Příklady vzniku |
+|---|---|
+| Parlamentní republika | Ústavodárné shromáždění nebo občanská stávka. Referendum navíc vyžaduje nejméně 55 % hlasů při účasti alespoň 50 %. |
+| Parlamentní monarchie | Ústavodárné shromáždění nebo ústavní pakt s korunou. |
+| Absolutní nebo dynastická monarchie | Založení dynastie nebo přísaha věrnosti. |
+| Monarchie s rotací koruny | Dohoda panovnických domů nebo společný zemský sněm po zajištění partnerské monarchie. |
+| Vojenská junta | Vzpoura důstojníků nebo předání moci civilním výborem. Vojenský převrat navíc vyžaduje ochotné místní vojáky. |
+| Osobní diktatura | Mimořádné pravomoci nebo převzetí moci hnutím. |
+| Stát jedné strany | Slučovací sjezd nebo převzetí moci hnutím. |
+| Teokracie | Sněm duchovních nebo pakt náboženských obcí. |
+
+Místní iniciativa sama nezajistí souhlas původního státu, uznání hranic ani dodatečné vojáky. Při vojenském převratu se skutečně převedené místní jednotky odečtou původní zemi. Válka závisí také na mandátu k nasazení, silách a přístupu k území. Politický kapitál při převzetí funkce ovlivní ještě reakce místních stran, posádky a obchodních partnerů.
 
 Šestnáct forem vlády zahrnuje šest monarchií. V parlamentní monarchii vedeš vládu jako premiér. V dualistické, absolutní, volební nebo dynastické monarchii rozhoduješ jako panovník v mezích dané listiny. Rotace koruny vyžaduje federaci monarchií. Forma vlády určuje funkci i zákonné pravomoci. Změna ústavy za hry vyžaduje politický proces.
 

@@ -32,10 +32,13 @@ export type Form = {
   headPower: number; crown: string; authority: string; limit: string; mandate: string; powers: Record<string, Power>
 }
 export type Article = { field: keyof Charter; value: string; effect: string; premium: number }
-export type Government = { articles?: Article[]; model: Form; defaults: Charter; premium: number; distance: number; obstacle: string | null }
+export type Government = {
+  appointment: string; paths: { id: string; risk: number }[]
+  articles?: Article[]; model: Form; defaults: Charter; premium: number; distance: number; obstacle: string | null
+}
 export type Route = {
   id: string; name: string; premium: number; risk: number; summary: string; requirement: string; effect: string
-  obstacle: string | null; partner: string | null
+  obstacle: string | null; partner: string | null; initialCapital: number; seizure: boolean
 }
 export type Price = {
   id: string; credits: number; outputPoints: number; populationPoints: number; areaPoints: number; factors: Record<string, number>
@@ -90,7 +93,7 @@ export type DebtHandover = {
     revaluation: number; viaPredecessor: number; advances: number; overdue: number }[]
 }
 type Reaction = { on: string; text: string; capital: number; party?: string | null; country?: string | null }
-export type Story = { local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null }
+export type Story = { appointment?: string; local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null }
 export type State = {
   dissolvedOn?: string | null
   story?: Story | null

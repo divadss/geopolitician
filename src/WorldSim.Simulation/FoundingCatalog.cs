@@ -13,6 +13,8 @@ public sealed record ExecutivePowers(Power Taxes, Power Budget, Power Cabinet, P
 public sealed record FoundingRoute(string Id, string Name, int Percent, int Risk, string Summary, string Requirement,
     string Effect, string Opening, string Crisis, string Proclamation)
 {
+    public int InitialCapital { get; init; } = 30;
+    public bool Seizure => Id is "coup" or "uprising" or "officers" or "emergency" or "congress" or "movement";
     public int Premium(int price) => StatePrices.Round(price * Percent / 100d);
     public bool Consensual => Id is "treaty" or "buyout" or "federation" or "decolonization" or "peace" or "mediation";
 }
@@ -33,11 +35,11 @@ public sealed record GovernmentForm(string Id, string Name, string Role, Executi
         Math.Max(25, StatePrices.Round(.006 * price * Distance(current)));
 }
 
-public static class FoundingCatalog
+public static partial class FoundingCatalog
 {
     // Do not change the tariff in an outstanding confirmation. A changed
     // policy, parent or constitutional settlement requires a new quote.
-    public const int Version = 2;
+    public const int Version = 3;
 
     public static DateOnly EffectiveOn(DateOnly confirmation)
     {
@@ -112,8 +114,8 @@ public static class FoundingCatalog
             "Výsledek hlasování posílí důvěru v první vládu. Uznání hranic a další obchod s původním státem vyžadují zvláštní dohodu.",
             "Volební komise zveřejnila výsledky hlasování o samostatnosti.",
             "Po námitkách opozice komise znovu přepočítala hlasy v několika okrscích a potvrdila výsledek.",
-            "Zástupci regionu vyhlásili samostatnost a požádali sousední země o uznání."),
-        new("unilateral", "Jednostranné vyhlášení", 10, 3,
+            "Zástupci regionu vyhlásili samostatnost a požádali sousední země o uznání.") { InitialCapital = 45 },
+        new("unilateral", "Jednostranné vyhlášení nezávislosti", 10, 3,
             "Vlastní správa bez souhlasu vlády.",
             "Regionální sněm schválil odtržení většinou všech členů a místní úřady přijaly jeho pokyny navzdory nesouhlasu ústřední vlády.",
             "Místní úřady převezmou výběr daní. Původní stát trvá na svém územním nároku a může omezit přeshraniční dopravu.",
@@ -189,7 +191,8 @@ public static class FoundingCatalog
             "Region rozhoduje o místních příjmech, ale začíná s nedoplatky na mzdách a narušenými službami. Obnovená ústřední vláda může požadovat návrat území.",
             "Po dalším výpadku výplat se zástupci obcí sešli nad společným nouzovým rozpočtem.",
             "Zaměstnanci veřejných služeb pohrozili stávkou a místní správa jim předložila plán úhrady dlužných mezd.",
-            "Obce pověřily dosavadní regionální správu řízením nového státu a převodem závazků do jeho rozpočtu.")
+            "Obce pověřily dosavadní regionální správu řízením nového státu a převodem závazků do jeho rozpočtu."),
+        .. LocalInitiatives()
     ];
 
     public static ImmutableArray<GovernmentForm> Forms { get; } =
