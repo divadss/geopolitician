@@ -23,6 +23,7 @@ internal sealed record FreightLane(string From, string To, string Seller, string
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Held,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Waiting,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double WaitDays,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double SailingDays,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Diverted);
 
 // The open manifest is simulation state. Publish a bounded set of directional
@@ -45,7 +46,7 @@ internal sealed class FreightAtlas
     private sealed class Flow(ImmutableArray<string> via)
     {
         public readonly ImmutableArray<string> Via = via;
-        public double Sent, Arrived, Afloat, Held, Waiting, WaitDays, Progress;
+        public double Sent, Arrived, Afloat, Held, Waiting, WaitDays, Progress, SailingDays;
         public bool Diverted;
     }
 
@@ -102,6 +103,7 @@ internal sealed class FreightAtlas
             var flow = Route(b.From, b.To, b.Order.Seller, b.Order.Buyer, b.Order.Traffic, b.Via);
             if (flow == null) continue;
             flow.Afloat += b.ValueUsd;
+            flow.SailingDays += b.Sailed * b.ValueUsd;
             flow.Progress += b.ValueUsd * Math.Clamp(b.Sailed / Math.Max(.01, b.Days), 0, 1);
             flow.Diverted |= b.Rerouted;
             if (b.WaitDays <= 0) continue;
@@ -114,7 +116,7 @@ internal sealed class FreightAtlas
             if (g.Sent + g.Arrived + g.Afloat + g.Held <= 0) continue;
             var lane = new FreightLane(k.From, k.To, k.Seller, k.Buyer, k.Traffic, g.Via,
                 g.Sent, g.Arrived, g.Afloat, g.Afloat > 0 ? g.Progress / g.Afloat : 0,
-                g.Held, g.Waiting, g.WaitDays, g.Diverted);
+                g.Held, g.Waiting, g.WaitDays, g.Afloat > 0 ? g.SailingDays / g.Afloat : 0, g.Diverted);
             lanes.Add(lane);
             void Include(string country)
             {

@@ -51,6 +51,45 @@ public sealed class LivelihoodTests
         Assert.Equal(1000, cut.Groups.Sum(g => g.Income), 6);
     }
 
+    [Theory]
+    [InlineData("CZE", "DEU")]
+    [InlineData("AUT", "ITA")]
+    public void InlandBuyerPaysForUnloadingAtItsForeignGatewayOnlyWhenCargoArrives(string buyer, string gateway)
+    {
+        var order = new SeaFreight("industry", "a", "b", 20, 2, ["Suez"], 8, .24, false, 0)
+        { Buyer = buyer, ArrivedUsd = 0 };
+        var sea = new MaritimeMonth(new(2000, 1, 1), [new("Suez", 3, 3, 2, .24, 0, 0)],
+            [new("a", "SGP", 4, 2, 0, 0, .07, 0, null), new("b", gateway, 4, 2, 0, 0, .07, 0, null)], [order]);
+        var rows = new List<(string Provider, string Payer, double Cargo, double Revenue)>();
+        void Record(string provider, string payer, double value, double fee) => rows.Add((provider, payer, value, fee));
+        Livelihoods.Transit(sea, Record);
+        Assert.Equal(2, rows.Count);
+        Assert.Contains(("SGP", buyer, 20d, .07), rows);
+        Assert.Contains(("EGY", buyer, 20d, .24), rows);
+        rows.Clear();
+        var unloaded = order with { Slots = 0, ValueUsd = 0, FeesUsd = 0, ArrivedUsd = 10 };
+        Livelihoods.Transit(sea with { Shipments = [unloaded] }, Record);
+        Assert.Equal((gateway, buyer, 10d, .035), Assert.Single(rows));
+        rows.Clear();
+        Livelihoods.Transit(sea with { Shipments = [unloaded with { Buyer = gateway }] }, Record);
+        Assert.Empty(rows);
+    }
+
+    [Fact]
+    public void AReplacementBookingPaysOnlyForTheNewCanalWithoutLoadingTwice()
+    {
+        var order = new SeaFreight("industry", "a", "b", 0, 0, ["Suez", "Gibraltar", "Panama"], 28, .10, true, 0)
+        { Buyer = "inland", DivertedUsd = 10, RebookedFrom = 1 };
+        var sea = new MaritimeMonth(new(2000, 2, 1),
+            [new("Suez", 3, 3, 2, .24, 0, 0), new("Panama", 3, 3, 2, .20, 0, 0)],
+            [new("a", "SGP", 4, 2, 0, 0, .07, 0, null), new("b", "USA", 4, 2, 0, 0, .07, 0, null)], [order]);
+        var rows = new List<(string Provider, string Payer, double Cargo, double Revenue)>();
+        Livelihoods.Transit(sea, (provider, payer, value, fee) => rows.Add((provider, payer, value, fee)));
+        Assert.Equal(("PAN", "inland", 10d, .10), Assert.Single(rows));
+        var regular = order with { ValueUsd = 10, Slots = 1, DivertedUsd = 0, RebookedFrom = null };
+        Assert.Equal(2, FreightManifest.Report([regular, order]).Length);
+    }
+
     [Fact]
     public void TransitSettlesOnlyBookedFeesAndNoTollOnAnOpenStraitOrUnshippedCargo()
     {

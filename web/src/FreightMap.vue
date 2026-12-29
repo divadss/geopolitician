@@ -326,9 +326,11 @@ onBeforeUnmount(() => {
             <span>{{ t('Discharged') }}<b>{{ cash(active.arrived) }}</b></span>
           </div>
           <div v-if="active.afloat" class="voyage">
+            <span>{{ t('Voyage progress') }}</span>
             <progress :value="active.progress ?? 0" max="1" :aria-label="t('Voyage progress')" />
             <b>{{ percent(active.progress ?? 0) }}</b>
           </div>
+          <p v-if="active.afloat && active.sailingDays" class="hint">{{ t('Average sailing time so far') }} · {{ days(active.sailingDays) }}</p>
           <p v-if="active.via.length" class="via">{{ active.via.map(name => t(name)).join(' · ') }}</p>
           <p v-for="p in restrictions.filter(p => active?.via.includes(p.id) && p.waitDays >= 1)" :key="p.id" class="warn">
             {{ t(p.id) }} · {{ t('Waiting time') }} · {{ days(p.waitDays) }}
@@ -338,6 +340,7 @@ onBeforeUnmount(() => {
           <p v-if="active.waiting" class="warn">{{ t('Waiting in transit') }} · {{ cash(active.waiting) }} · {{ days(active.waitDays ?? 0) }}</p>
           <div v-for="p in locations" :key="p.id" class="row">
             <span>{{ localPlace(p.name) }} · {{ country(p.country) }}
+              <small v-if="p.congestedMonths >= 2">{{ t('Consecutive months of congestion') }} · {{ p.congestedMonths }}</small>
               <small v-if="p.waitingUsd > 0">{{ t('Queue') }} · {{ cash(p.waitingUsd) }} · {{ days(p.waitDays) }}</small>
             </span>
             <b :class="{warn:p.load>=.85}">{{ percent(p.load) }}</b>
@@ -408,10 +411,12 @@ onBeforeUnmount(() => {
               </div>
               <template v-if="stocks && stocks.demandUsd">
                 <h3>{{ t('Industrial inputs') }}</h3>
+                <div class="row">{{ t('Stock target') }} <b>{{ days(stocks.targetDays) }}</b></div>
                 <div class="row">{{ t('Business inventories') }} <b>{{ cash(stocks.closingUsd - stocks.strategicUsd) }}</b></div>
                 <div class="row">{{ t('Strategic reserve') }} <b>{{ cash(stocks.strategicUsd) }}</b></div>
                 <div v-if="stocks.releasedUsd" class="row">{{ t('Reserve released') }} <b>{{ cash(stocks.releasedUsd) }}</b></div>
                 <div class="row">{{ t('Demand covered') }} <b>{{ percent(Math.min(1, stocks.usedUsd / stocks.demandUsd)) }}</b></div>
+                <div v-if="stocks.shortMonths" class="row warn">{{ t('Consecutive months with shortages') }} <b>{{ stocks.shortMonths }}</b></div>
                 <div class="row">{{ t('Delivery reliability') }} <b>{{ percent(stocks.reliability) }}</b></div>
                 <div v-if="stocks.mainSupplier" class="row">{{ t('Main supplier') }} <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }}</b></div>
                 <div v-if="stocks.replacementUsd" class="row">{{ t('Replacement purchases') }} <b>{{ cash(stocks.replacementUsd) }}</b></div>
@@ -518,7 +523,8 @@ section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px soli
 .freight .detail .strip {margin:6px 0}
 .freight h3 {font:bold 16px/1.2 var(--serif);margin:7px 0;overflow-wrap:anywhere}
 section.freight button.link,section.freight button.back {font-size:12px;font-weight:600;color:var(--mint);background:transparent;padding:4px 0;border:none;margin-right:12px}
-.voyage progress {width:100%;height:8px;accent-color:var(--ok)}
+.voyage span {font-size:11px;color:var(--muted)}
+.voyage progress {flex:1;min-width:0;height:8px;accent-color:var(--ok)}
 .warn,.queue {color:var(--bad);font-weight:600}
 .queue {padding:6px 10px 0}
 .queue span {display:block}

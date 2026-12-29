@@ -12,8 +12,23 @@ internal sealed class FreightManifest(DateOnly month)
         internal double Landed(double dispatched) => Math.Max(0, dispatched + Opening - Closing);
     }
 
+    // A previous month's array may have come from JSON. Compare its
+    // contents and avoid creating a joined string for every booking.
+    private readonly record struct Path(ImmutableArray<string> Via)
+    {
+        public bool Equals(Path other) => Via.AsSpan().SequenceEqual(other.Via.AsSpan());
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            foreach (var segment in Via) hash.Add(segment);
+            return hash.ToHashCode();
+        }
+    }
+
     private readonly record struct Key(CargoOrder Order, DateOnly Loaded, string From, string To,
-        string Path, int Passed, bool Rerouted, bool AtBerth);
+        Path Path, int Passed, bool Rerouted, bool AtBerth);
+    private readonly record struct Lane(string Traffic, string From, string To, string? Seller, string? Buyer,
+        Path Path, bool Rerouted, bool Held, int? RebookedFrom);
 
     private readonly Dictionary<Key, CargoBatch> _batches = [];
     private readonly Dictionary<(string Traffic, string Buyer), Balance> _balances = [];
@@ -55,7 +70,7 @@ internal sealed class FreightManifest(DateOnly month)
     {
         if (part.Quantity <= 0) return;
         Account(part.Order, 0, part.Quantity);
-        var key = new Key(part.Order, part.Loaded, part.From, part.To, string.Join('/', part.Via),
+        var key = new Key(part.Order, part.Loaded, part.From, part.To, new(part.Via),
             part.Passed, part.Rerouted, part.Sailed >= part.Days);
         if (_batches.TryGetValue(key, out var other))
         {
@@ -74,4 +89,40 @@ internal sealed class FreightManifest(DateOnly month)
     }
 
     internal ImmutableArray<CargoBatch> Close() => [.. _batches.Values];
+
+    // Once costs and regional deliveries are settled, the port ledger needs
+    // one row per commercial lane. Keep an unfilled request distinct from
+    // cargo which actually left. Existing deliveries never add new slots.
+    internal static ImmutableArray<SeaFreight> Report(List<SeaFreight> orders)
+    {
+        if (orders.Count < 2) return [.. orders];
+        var index = new Dictionary<Lane, int>(orders.Count / 2);
+        var rows = ImmutableArray.CreateBuilder<SeaFreight>(orders.Count);
+        foreach (var s in orders)
+        {
+            var key = new Lane(s.Traffic, s.From, s.To, s.Seller, s.Buyer, new(s.Via), s.Rerouted, s.HeldUsd > 0, s.RebookedFrom);
+            if (!index.TryGetValue(key, out var i))
+            {
+                index.Add(key, rows.Count);
+                rows.Add(s);
+                continue;
+            }
+            var old = rows[i];
+            var sent = old.ValueUsd + s.ValueUsd;
+            var arrived = (old.ArrivedUsd ?? old.ValueUsd) + (s.ArrivedUsd ?? s.ValueUsd);
+            var weight = sent > 0 ? s.ValueUsd / sent : arrived > 0 ? (s.ArrivedUsd ?? 0) / arrived : 0;
+            rows[i] = old with
+            {
+                ValueUsd = sent,
+                ArrivedUsd = old.ArrivedUsd == null && s.ArrivedUsd == null ? null : arrived,
+                Days = old.Days + weight * (s.Days - old.Days),
+                Slots = old.Slots + s.Slots,
+                FeesUsd = old.FeesUsd + s.FeesUsd,
+                InsuranceUsd = old.InsuranceUsd + s.InsuranceUsd,
+                HeldUsd = old.HeldUsd + s.HeldUsd,
+                DivertedUsd = old.DivertedUsd + s.DivertedUsd
+            };
+        }
+        return rows.DrainToImmutable();
+    }
 }

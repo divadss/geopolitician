@@ -63,19 +63,29 @@ internal static class Livelihoods
         var passages = sea.Passages.ToDictionary(p => p.Id);
         foreach (var shipment in sea.Shipments)
         {
-            if (shipment.Slots <= 0 || shipment.ValueUsd <= 0
-                || !ports.TryGetValue(shipment.From, out var origin)
-                || !ports.TryGetValue(shipment.To, out var destination)) continue;
-            var buyer = destination.CountryId;
-            if (origin.Handled > 0 && origin.CountryId != buyer)
-                service(origin.CountryId, buyer, shipment.ValueUsd, origin.ReceiptsUsd * shipment.Slots / origin.Handled);
-            foreach (var route in shipment.Via)
+            if (!ports.TryGetValue(shipment.From, out var origin) ||
+                !ports.TryGetValue(shipment.To, out var destination)) continue;
+            var buyer = shipment.Buyer ?? destination.CountryId;
+            // A transit port provides a service to the inland consignee.
+            // A deferred discharge earns only its share of destination
+            // handling. No new loading fee or canal reservation is due.
+            var arrived = shipment.ArrivedUsd ?? shipment.ValueUsd;
+            if (arrived > 0 && destination.Handled > 0 && destination.CountryId != buyer)
+                service(destination.CountryId, buyer, arrived, destination.ReceiptsUsd * (arrived / 10) / destination.Handled);
+            var rebooked = shipment.RebookedFrom != null;
+            var booked = rebooked ? shipment.DivertedUsd : shipment.ValueUsd;
+            var slots = rebooked ? booked / 10 : shipment.Slots;
+            if (slots <= 0 || booked <= 0) continue;
+            var loaded = !rebooked && origin.Handled > 0 && origin.CountryId != buyer;
+            if (loaded) service(origin.CountryId, buyer, booked, origin.ReceiptsUsd * slots / origin.Handled);
+            for (var i = shipment.RebookedFrom ?? 0; i < shipment.Via.Length; i++)
             {
+                var route = shipment.Via[i];
                 var operatorId = route switch { "Suez" => "EGY", "Panama" => "PAN", _ => null };
                 if (operatorId is null || !passages.TryGetValue(route, out var p) || p.Used <= 0) continue;
                 // Do not count the same cargo twice at a port and its own canal.
-                service(operatorId, buyer, operatorId == origin.CountryId && origin.CountryId != buyer ? 0 : shipment.ValueUsd,
-                    p.FeesUsd * shipment.Slots / p.Used);
+                service(operatorId, buyer, loaded && operatorId == origin.CountryId ? 0 : booked,
+                    p.FeesUsd * slots / p.Used);
             }
         }
     }

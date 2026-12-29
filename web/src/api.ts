@@ -1547,7 +1547,7 @@ export type FreightKind = 'industry' | 'food' | 'oil' | 'lng' | 'coal' | 'produc
 export interface FreightLane {
   traffic: FreightKind; from: string; to: string; seller: string; buyer: string; via: string[]
   sent: number; arrived: number; afloat: number; held?: number; waiting?: number
-  waitDays?: number; diverted?: boolean; progress?: number
+  waitDays?: number; diverted?: boolean; progress?: number; sailingDays?: number
 }
 export interface FreightPort {
   id: string; country: string; name: string; longitude: number; latitude: number; load: number

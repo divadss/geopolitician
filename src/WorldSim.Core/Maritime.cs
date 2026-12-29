@@ -38,6 +38,10 @@ public sealed record SeaFreight(string Traffic, string From, string To, double V
     public double? ArrivedUsd { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double DivertedUsd { get; init; }
+    // A replacement booking after departure only reserves the remaining
+    // corridor. Passage indexes before this point were already settled.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RebookedFrom { get; init; }
     // A landlocked trading partner is different from the port's operator.
     // Leave the common case implicit to keep the monthly register compact.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

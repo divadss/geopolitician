@@ -54,17 +54,61 @@ public sealed class FreightTests
     }
 
     [Fact]
+    public void PortReportCombinesRepeatedBookingsAndRetainsArrivalsQueuesAndFees()
+    {
+        var load = new SeaFreight("industry", "a", "b", 20, 2, ["Suez"], 8, .24, false, 0, .03);
+        var second = load with { Via = ["Suez"], Days = 10, ArrivedUsd = 5 };
+        var landed = load with { ValueUsd = 0, Slots = 0, FeesUsd = 0, InsuranceUsd = 0, ArrivedUsd = 3 };
+        var held = landed with { ArrivedUsd = null, HeldUsd = 6 };
+        var rows = FreightManifest.Report([load, second, landed, held, held, load with { Buyer = "inland" },
+            load with { Via = ["Gibraltar"] }, load with { Rerouted = true }]);
+        Assert.Equal(5, rows.Length);
+        Assert.Equal(40, rows[0].ValueUsd);
+        Assert.Equal(28, rows[0].ArrivedUsd);
+        Assert.Equal(9, rows[0].Days);
+        Assert.Equal(4, rows[0].Slots);
+        Assert.Equal(.48, rows[0].FeesUsd);
+        Assert.Equal(.06, rows[0].InsuranceUsd);
+        Assert.Equal(12, rows[1].HeldUsd);
+        Assert.Equal(0, rows[1].ValueUsd);
+        Assert.Equal("inland", rows[2].Buyer);
+        Assert.Equal("Gibraltar", rows[3].Via[0]);
+        Assert.True(rows[4].Rerouted);
+    }
+
+    [Fact]
+    public void AShortPacificCrossingFollowsTheDateLineAndPriorPassagesAreNeverReversed()
+    {
+        var east = new FreightCourse.Point(179, 11);
+        var west = new FreightCourse.Point(-179, 11);
+        var arc = FreightCourse.Locate(east, west, Load with { Via = [] });
+        Assert.InRange(Math.Abs(arc.Position.Longitude), 179.99, 180);
+        var past = FreightCourse.Locate(new(-60, 25), new(70, 17), Load with { Passed = 2 });
+        Assert.Equal(2, past.Passed);
+        Assert.Equal(new FreightCourse.Point(32.35, 30.6), past.Position);
+        Assert.True(FreightCourse.Days(east, west, 2, null, "industry") <
+            FreightCourse.Days(east, west, 2, null, "coal"));
+    }
+
+    [Fact]
     public void ClosureMattersOnlyAheadOfTheCargo()
     {
         var passages = new SeaPassages(January.AddMonths(1), new Dictionary<string, double> { ["Suez"] = 1 });
-        var before = passages.Locate(SeaPassages.Basin.Atlantic, Load);
+        var origin = new FreightCourse.Point(-60, 25);
+        var destination = new FreightCourse.Point(70, 17);
+        Assert.False(new SeaPassages(January, new Dictionary<string, double>()).Affected(Load));
+        Assert.True(passages.Affected(Load));
+        var leg = FreightCourse.Locate(origin, destination, Load);
+        Assert.Equal(1, leg.Passed);
+        Assert.InRange(leg.Position.Longitude, -5.6, 32.35);
+        var before = passages.Locate(SeaPassages.Basin.Atlantic, Load.Via, leg.Passed);
         Assert.True(before.Blocked);
         Assert.Equal(SeaPassages.Basin.Mediterranean, before.Area);
-        Assert.Equal(1, before.Passed);
-        var after = passages.Locate(SeaPassages.Basin.Atlantic, Load with { Sailed = 9 });
+        var later = FreightCourse.Locate(origin, destination, Load with { Sailed = 8 });
+        Assert.Equal(2, later.Passed);
+        var after = passages.Locate(SeaPassages.Basin.Atlantic, Load.Via, later.Passed);
         Assert.False(after.Blocked);
         Assert.Equal(SeaPassages.Basin.Red, after.Area);
-        Assert.Equal(2, after.Passed);
         Assert.Contains(passages.Book(before.Area, SeaPassages.Basin.Indian, 1), b => b.Via.Contains("Cape of Good Hope"));
     }
 }
