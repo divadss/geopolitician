@@ -22,6 +22,8 @@ public enum ProvisionalStage
     Waiting, Protests, Insecure, Capacity, Strike, Negotiating, PublicVote, NoDelegates, Draft, Mandate
 }
 
+internal enum CivilBarrier { Territory, Administration, Electorate }
+
 public static class CivilSettlement
 {
     public const int AccessMonths = 6;
@@ -40,6 +42,17 @@ public static class CivilSettlement
         return Math.Min(1, usual * 1.25);
     }
 
+    // Resolve the binding condition in a stable order so that a month
+    // with more than one problem is not counted twice in the audit.
+    internal static CivilBarrier? Barrier(CountryState country, RegimeState government)
+    {
+        if (government.RivalControl >= 65) return CivilBarrier.Territory;
+        if ((country.Society?.Administration ?? 50) < Capacity) return CivilBarrier.Administration;
+        if (country.Politics == null || !country.Politics.Regions.Any(r => r.Eligible > 0))
+            return CivilBarrier.Electorate;
+        return null;
+    }
+
     public static ProvisionalStage Stage(CountryState country, RegimeState government)
     {
         if (government.Cooldown > 0 || government.EmergencyMonths < 6) return ProvisionalStage.Waiting;
@@ -48,9 +61,7 @@ public static class CivilSettlement
             return ProvisionalStage.Mandate;
         if (government.CalmMonths < 4 && government.NegotiationMonths < AccessMonths)
             return government.Protest >= 50 ? ProvisionalStage.Protests : ProvisionalStage.Insecure;
-        if (government.RivalControl >= 65 || (country.Society?.Administration ?? 50) < Capacity ||
-            country.Politics == null || !country.Politics.Regions.Any(r => r.Eligible > 0))
-            return ProvisionalStage.Capacity;
+        if (Barrier(country, government) != null) return ProvisionalStage.Capacity;
         if (government.StrikeMonths > 0) return ProvisionalStage.Strike;
         if (government.CalmMonths < 4) return ProvisionalStage.Negotiating;
         return country.Assembly switch

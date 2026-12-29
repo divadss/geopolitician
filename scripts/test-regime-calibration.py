@@ -342,6 +342,24 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "18 in 2001"):
             audit.suspension_periods(18, rows)
 
+    def test_capacity_breakdown_is_optional_and_reconciles_every_observed_month(self):
+        row = self.mandate_row()
+        record = row["institutions"]["participation"]
+        self.assertNotIn("barrier.administration", audit.institution_metrics(row))
+        record["suspended"] = {"capacity": 3, "junta": 4}
+        record["capacityBarriers"] = {"administration": 2, "territory": 1}
+        values = audit.institution_metrics(row)
+        self.assertEqual(values["barrier.electorate"], 0)
+        self.assertEqual(values["barrier.administration"], 2)
+        previous = values | {"end": 2000}
+        current = values | {"end": 2001, "barrier.administration": 1, "barrier.electorate": 1}
+        with self.assertRaisesRegex(ValueError, "71 in 2001"):
+            audit.suspension_periods(71, [previous, current])
+        for bad in (None, {}, {"missing": 3}, {"electorate": 3.0}, {"territory": -1, "administration": 4}):
+            record["capacityBarriers"] = bad
+            with self.assertRaisesRegex(ValueError, "capacity breakdown"):
+                audit.institution_metrics(row)
+
     def test_before_election_weights_reconcile_with_actual_election_days(self):
         row = self.mandate_row()
         row["institutions"]["ballots"]["general_election"] = 6

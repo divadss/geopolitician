@@ -168,7 +168,7 @@ Výchozí měření `0e4fc17` používá pět semen uvedených v příkazu výš
 | 2016–2020 | 42 | 37 | 79,0 | 21,2 | 17,5 | 4,4 |
 | 2021–2025 | 67 | 35 | 84,8 | 29,1 | 18,3 | 3,0 |
 
-Fáze `stage.capacity` spojuje slabou veřejnou správu, vysoký podíl území ovládaný soupeřem a chybějící oprávněné voliče. Ze souhrnu nelze příčiny oddělit. Rozdíl v počtu změn se týká i zemí s fungujícími volbami. V posledním pětiletí nastalo v historickém panelu 49 opakovaných změn a devět návratů po jediném roce. Mediány ve výchozí simulaci byly 24 a nula.
+Fáze `stage.capacity` spojuje slabou veřejnou správu, vysoký podíl území ovládaný soupeřem a chybějící oprávněné voliče. Výchozí souhrn příčiny nerozlišuje. Nové běhy vykazují u těchto měsíců první nesplněnou podmínku. Přednost má územní kontrola (`barrier.territory`), potom kapacita správy (`barrier.administration`) a nakonec dostupnost voličů (`barrier.electorate`). Součet se musí shodovat s `stage.capacity`. Rozdíl v počtu změn se týká i zemí s fungujícími volbami. V posledním pětiletí nastalo v historickém panelu 49 opakovaných změn a devět návratů po jediném roce. Mediány ve výchozí simulaci byly 24 a nula.
 
 ### Vliv dřívějších převratů
 

@@ -595,6 +595,9 @@ SUSPENSION_STAGES = ("junta", "collapse", "occupation", "waiting", "protests", "
                      "capacity", "noDelegates", "draft", "strike", "negotiating", "publicVote", "mandate")
 
 
+CAPACITY_BARRIERS = ("territory", "administration", "electorate")
+
+
 def participation_metrics(record, months, after, elections, where):
     stages = SUSPENSION_STAGES
     regimes = {"Military junta": "junta", "Provisional government": "provisional",
@@ -607,6 +610,13 @@ def participation_metrics(record, months, after, elections, where):
             or sum(status.values()) != months["suspended"] or sum(authority.values()) != after["suspended"]):
         raise ValueError(f"Inconsistent suspension ledger for {where}")
     values = {f"stage.{k}": status[k] for k in stages}
+    if "capacityBarriers" in record:
+        detail = record["capacityBarriers"]
+        if (not isinstance(detail, dict) or detail.keys() - set(CAPACITY_BARRIERS)
+                or any(type(n) is not int or n < 0 for n in detail.values())
+                or sum(detail.values()) != status["capacity"]):
+            raise ValueError(f"Inconsistent capacity breakdown for {where}")
+        values.update({f"barrier.{k}": detail.get(k, 0) for k in CAPACITY_BARRIERS})
     values.update({f"afterThreeYears.{name}": authority[k] for k, name in regimes.items()})
     values.update(certification_metrics(record, months["total"] - months["suspended"], "months",
                                         "certification", where))
@@ -728,6 +738,7 @@ def institution_metrics(row):
 EXPOSURE_FIELDS = ("months.total", "months.democracy", "months.suspended",
                    "events.charterApproved", "events.charterRejected")
 STAGE_FIELDS = tuple("stage." + name for name in SUSPENSION_STAGES)
+BARRIER_FIELDS = tuple("barrier." + name for name in CAPACITY_BARRIERS)
 
 
 def suspension_periods(seed, series):
@@ -740,20 +751,23 @@ def suspension_periods(seed, series):
         where = f"{seed} in {year}"
         if year != previous["end"] + 1:
             raise ValueError(f"Missing observation before {where}")
-        available = "stage.junta" in current
-        if available != ("stage.junta" in previous):
-            raise ValueError(f"Inconsistent suspension coverage for {where}")
-        keys = EXPOSURE_FIELDS + STAGE_FIELDS if available else EXPOSURE_FIELDS
+        keys = EXPOSURE_FIELDS
+        for group in (STAGE_FIELDS, BARRIER_FIELDS):
+            if (group[0] in current) != (group[0] in previous):
+                raise ValueError(f"Inconsistent suspension coverage for {where}")
+            if group[0] in current:
+                keys += group
         delta = {key: current[key] - previous[key] for key in keys}
         if (min(delta.values()) < 0 or delta["months.democracy"] + delta["months.suspended"] > delta["months.total"]
-                or available and sum(delta[key] for key in STAGE_FIELDS) != delta["months.suspended"]):
+                or "stage.junta" in delta and sum(delta[key] for key in STAGE_FIELDS) != delta["months.suspended"]
+                or "barrier.territory" in delta and sum(delta[key] for key in BARRIER_FIELDS) != delta.get("stage.capacity")):
             raise ValueError(f"Inconsistent annual exposure for {where}")
         result[(year - 1) // 5 * 5 + 1].update(delta)
     return result
 
 
 def show_suspensions(data):
-    fields = EXPOSURE_FIELDS + STAGE_FIELDS
+    fields = EXPOSURE_FIELDS + STAGE_FIELDS + BARRIER_FIELDS
     print("exposure sample years", *fields)
     for start in range(2001, 2026, 5):
         span = f"{start}-{start + 4}"

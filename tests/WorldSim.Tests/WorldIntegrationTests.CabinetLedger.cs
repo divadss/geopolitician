@@ -82,6 +82,42 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(JsonValueKind.Null, report.GetProperty("restricted").GetProperty("mean").ValueKind);
     }
 
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("POL")]
+    public void CivilMandateAuditDistinguishesCapacityBarriersWithoutDoubleCounting(string id)
+    {
+        var c = RegimeCountry(id);
+        var interim = c.Institutions!.Government! with
+        {
+            Authority = RegimeState.Interim,
+            Cooldown = 0,
+            EmergencyMonths = 12,
+            CalmMonths = 5,
+            StrikeMonths = 0,
+            RivalControl = 0,
+            TransitionTerm = null
+        };
+        var weak = c with { Society = c.Society! with { Administration = CivilSettlement.Capacity - 1 } };
+        var clear = c with { Society = c.Society! with { Administration = CivilSettlement.Capacity } };
+        var audit = new CivilMandateAudit();
+        audit.Observe(weak, interim with { RivalControl = 65 });
+        audit.Observe(weak, interim);
+        audit.Observe(clear with { Politics = null }, interim);
+        audit.Observe(weak, interim with { Authority = RegimeState.Junta });
+        audit.Observe(clear, interim);
+        Assert.Null(CivilSettlement.Barrier(clear, interim));
+        var report = JsonSerializer.SerializeToElement(audit.Report());
+        var phases = report.GetProperty("suspended");
+        Assert.Equal(3, phases.GetProperty("capacity").GetInt32());
+        Assert.Equal(1, phases.GetProperty("junta").GetInt32());
+        Assert.Equal(1, phases.GetProperty("publicVote").GetInt32());
+        var details = report.GetProperty("capacityBarriers");
+        Assert.Equal(1, details.GetProperty("territory").GetInt32());
+        Assert.Equal(1, details.GetProperty("administration").GetInt32());
+        Assert.Equal(1, details.GetProperty("electorate").GetInt32());
+    }
+
     [Fact]
     public void CivilMandateAuditCountsEverySuspendedMonthAndEachMatureRevolutionOnce()
     {

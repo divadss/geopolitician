@@ -7,6 +7,7 @@ namespace WorldSim.Cli;
 internal sealed class CivilMandateAudit
 {
     private readonly Dictionary<string, int> suspended = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> capacityBarriers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> afterRevolution = new(StringComparer.Ordinal);
     private readonly Tally competitive = new();
     private readonly Tally restricted = new();
@@ -21,6 +22,17 @@ internal sealed class CivilMandateAudit
         {
             var reason = Stage(country, government);
             suspended[reason] = suspended.GetValueOrDefault(reason) + 1;
+            if (reason == "capacity")
+            {
+                var cause = CivilSettlement.Barrier(country, government) switch
+                {
+                    CivilBarrier.Territory => "territory",
+                    CivilBarrier.Administration => "administration",
+                    CivilBarrier.Electorate => "electorate",
+                    _ => throw new InvalidDataException("Missing obstacle to civilian administration")
+                };
+                capacityBarriers[cause] = capacityBarriers.GetValueOrDefault(cause) + 1;
+            }
             return;
         }
 
@@ -108,6 +120,7 @@ internal sealed class CivilMandateAudit
     internal object Report() => new
     {
         suspended,
+        capacityBarriers,
         afterRevolution,
         outsideContest,
         competitive = competitive.Report(),
