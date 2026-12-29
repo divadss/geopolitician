@@ -76,6 +76,30 @@ public sealed class EconomicAuditTests
         Assert.Equal(100d / 150, t.DebtRatio, 9);
     }
 
+    [Theory]
+    [InlineData("BHR")]
+    [InlineData("SAU")]
+    public void SharedFieldIncomeChangesSurplusSavingWithoutASyntheticExport(string id)
+    {
+        var host = Country with { Id = id };
+        ExternalAccounts Close(double receipts, double rights, double energy, bool union = false) =>
+            EconomicFinance.External(host, 200, energy, 10, receipts, 0, 0, 0,
+                null, .02, true, 1, commonCurrency: union, fieldIncomeUsd: rights);
+        var ordinary = Close(12, 0, 10);
+        var holder = Close(12, 12, 10);
+        Assert.True(holder.ReservesUsd < ordinary.ReservesUsd);
+        Assert.Equal(ordinary.ExportsUsd, holder.ExportsUsd);
+        Assert.Equal(ordinary.ImportsUsd, holder.ImportsUsd);
+        Assert.Equal(ordinary.InterventionUsd + ordinary.PortfolioUsd,
+            holder.InterventionUsd + holder.PortfolioUsd, 9);
+        var producerWithoutClaim = Close(-5, 0, 25);
+        var producer = Close(-5, -5, 25);
+        Assert.True(producer.ReservesUsd >= producerWithoutClaim.ReservesUsd);
+        Assert.Equal(producerWithoutClaim.InterventionUsd + producerWithoutClaim.PortfolioUsd,
+            producer.InterventionUsd + producer.PortfolioUsd, 9);
+        Assert.Equal(Close(12, 0, 10, true), Close(12, 12, 10, true));
+    }
+
     [Fact]
     public void PeggedRateGapIsSettledOnceThroughReservesAndPortfolioFlows()
     {

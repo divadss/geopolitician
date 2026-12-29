@@ -730,7 +730,10 @@ public sealed partial class WorldIntegrationTests
         var month = book.Law.Start;
         var law = book.Law with
         {
-            ReferenceOutput = 1440, WageShare = pay, ProvisionalMonths = 0, Revised = null
+            ReferenceOutput = 1440,
+            WageShare = pay,
+            ProvisionalMonths = 0,
+            Revised = null
         };
         var policy = new FiscalPolicy(0, .8, 0);
         var indexed = 100 * WorldSim.Simulation.Economy.ProcurementIndex(price);

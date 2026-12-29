@@ -164,6 +164,24 @@ class OpeningFinance(unittest.TestCase):
         self.assertEqual(self.plans['MRT']['income']['grants'], 0)
         self.assertLess(self.plans['MRT']['concession']['share'], 16400 / 57900)
 
+    def test_ordinary_accounts_exclude_equity_sales_and_the_nonretirement_roll(self):
+        plan = self.plans['HRV']
+        receipts, outlays = m.local('HRV', 47030.109723 - 8200 - 266.610723,
+                                     48300 - 989.794071 + 400 - 266.610723)[2:]
+        self.assertAlmostEqual(plan['revenue'], receipts / 100, places=10)
+        self.assertAlmostEqual(plan['spending'], outlays / 100, places=10)
+        self.assertAlmostEqual(plan['income']['profits'], 2015.342 / 38563.499, places=7)
+        self.assertEqual(0, plan['income']['insurance'])
+        self.assertGreater(plan['independentPensions'], 0)
+        self.assertGreater(plan['insuredHealth'], 0)
+        self.assertEqual(plan['retirement'], dict(men=61, women=56, schedule=[dict(year=2008, men=65, women=60)]))
+        opening = next(p for p in m.SCENARIO['pensions'] if p['countryId'] == 'HRV')
+        # Use the old-age column directly. The printed total and the sum
+        # of all three categories in the 1999 table differ by 3,300.
+        self.assertEqual(opening['openingBeneficiaries'], 539438)
+        self.assertNotEqual(opening['openingBeneficiaries'], 1017801)
+        self.assertAlmostEqual(opening['annualSpendingMillions'], 539438 * 12 * 1592.6 / 1e6)
+
     def test_nonfinancial_accounts_use_the_currency_and_period_of_the_statement(self):
         for key, factor, total, spending in [('AND', 166.386, 39196.852986 - 102 - 2827.669419, 39196.852986 - 2),
                                               ('MCO', 6.55957, 3686.51, 2659.72139 + 1306.995)]:

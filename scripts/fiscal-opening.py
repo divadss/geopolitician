@@ -234,11 +234,11 @@ ESP:65:65 SWE:65:65 USA:65:65"""
 # SSA scheme profiles for laws in force at opening. Use the standard
 # contributory pension, excluding early awards and provident fund withdrawals.
 ACTS = """BLR:60:55 UZB:60:55 KAZ:62:57 CZE:60.66666667:56.33333333 NZL:64.25:64.25
-BHR:60:55 GEO:65:60 KWT:50:50 MHL:55:55 FSM:60:60 OMN:60:55 PLW:60:60 PHL:60:60 TKM:62:57"""
+BHR:60:55 GEO:65:60 HRV:61:56 KWT:50:50 MHL:55:55 FSM:60:60 OMN:60:55 PLW:60:60 PHL:60:60 TKM:62:57"""
 POINTS = dict(AUS='2013,65,65', BEL='2009,65,65', CHE='2005,65,64', HUN='2009,62,62',
               URY='2003,60,60', GBR='2010,65,60,2020,65,65', KAZ='2001,63,58',
               CZE='2008,62,59', USA='2002,65,65,2008,66,66,2020,66,66,2026,67,67',
-              NZL='2001,65,65')
+              NZL='2001,65,65', HRV='2008,65,60')
 
 def pension_observations(folder, main):
     result = defaultdict(dict)

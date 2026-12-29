@@ -19,7 +19,7 @@ public sealed partial class WorldEngine
         public LabourMobility? Mobility;
         public long ForeignResidents;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
-        public double Digital, Royalties, ReserveDeposit;
+        public double Digital, Royalties, ReserveDeposit, FieldIncome;
         public OtherTrade? Other;
         public double PartnerCycle;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
@@ -97,7 +97,8 @@ public sealed partial class WorldEngine
             {
                 accounts[index].Transfers += (settled.CustomsSettlement + settled.DevelopmentAid) / Rate(index);
                 accounts[index].Income += settled.FishingFees / Rate(index) - settled.FleetPaymentsUsd;
-                accounts[index].Income += settled.SharedRoyalties / Rate(index) - settled.OutwardRoyaltiesUsd;
+                accounts[index].FieldIncome = settled.SharedRoyalties / Rate(index) - settled.OutwardRoyaltiesUsd;
+                accounts[index].Income += accounts[index].FieldIncome;
                 // Bilateral interest already reduced the borrower's budget.
                 // The creditors include official export and lending agencies,
                 // so their receipts belong to national primary income.
@@ -556,7 +557,7 @@ public sealed partial class WorldEngine
                 links?[index].BookedProfitUsd ?? 0,
                 pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",
                 (country.Budget?.ForeignFundPurchase ?? 0) / quote, _scenario.GlobalCalibration ? month : null, flow.ReserveDeposit,
-                _scenario.Id == "world-2000" ? Parameters(month) : null);
+                _scenario.Id == "world-2000" ? Parameters(month) : null, flow.FieldIncome);
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with

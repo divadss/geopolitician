@@ -72,7 +72,9 @@
   },
   "pensions": [
     { "countryId": "CZE", "annualSpendingMillions": 123700, "openingBeneficiaries": 1879883,
-      "source": "https://data.mpsv.cz/documents/20142/372765/zprava_2004.pdf/fcd580db-692a-3d3e-5c84-29ff1233dbab#page=30" }
+      "source": "https://data.mpsv.cz/documents/20142/372765/zprava_2004.pdf/fcd580db-692a-3d3e-5c84-29ff1233dbab#page=30" },
+    { "countryId": "HRV", "annualSpendingMillions": 10309.3075056, "openingBeneficiaries": 539438,
+      "source": "https://mfin.gov.hr/UserDocsImages/en/Annual_reports_of_Ministry_of_finance/2000annual.pdf#page=52" }
   ],
   "foodMarket": {
     "referencePriceUsd": 0.15524,

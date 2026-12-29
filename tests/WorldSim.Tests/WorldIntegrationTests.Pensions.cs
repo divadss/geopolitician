@@ -10,6 +10,7 @@ public sealed partial class WorldIntegrationTests
     [Theory]
     [InlineData("BHR", 60, 55)]
     [InlineData("GEO", 65, 60)]
+    [InlineData("HRV", 61, 56)]
     [InlineData("KWT", 50, 50)]
     [InlineData("MHL", 55, 55)]
     [InlineData("FSM", 60, 60)]

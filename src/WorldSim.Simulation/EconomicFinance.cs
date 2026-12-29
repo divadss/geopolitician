@@ -450,7 +450,7 @@ internal static class EconomicFinance
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
         bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false,
         double fundPurchaseUsd = 0, DateOnly? calibratedMonth = null, double reserveDeposit = 0,
-        CalibrationParameters? parameters = null)
+        CalibrationParameters? parameters = null, double fieldIncomeUsd = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -735,14 +735,18 @@ internal static class EconomicFinance
         // A hydrocarbon exporter with a large foreign workforce invests
         // surplus proceeds abroad once it has enough liquid import cover.
         // This is private portfolio demand, separate from budgeted fund saving.
-        if (flow > 0 && exports > imports && procurement > 0 && !commonCurrency && !euroMember &&
+        // A shared field sells through the operator. Count only the proceeds
+        // belonging to this economy when sizing the surplus. The net payment
+        // is already in cashIncome, so it never adds another dollar to flow.
+        var surplus = exports - imports + fieldIncomeUsd;
+        if (flow > 0 && surplus > 0 && procurement > 0 && !commonCurrency && !euroMember &&
             ExporterProfile.For(country.Id) is { ContractShare: > .30 })
         {
             var room = Math.Max(0, (4.5 + refinancing) * procurement - stock);
             // Allocate ordinary export proceeds independently of this month's
             // interest arbitrage. Otherwise an outflow is almost entirely
             // refunded by curtailing private saving, even under a hard peg.
-            var retained = Math.Min(flow, Math.Clamp(flow - interestFlow - room, 0, exports - imports) * .96);
+            var retained = Math.Min(flow, Math.Clamp(flow - interestFlow - room, 0, surplus) * .96);
             flow -= retained;
             desired -= retained;
         }
