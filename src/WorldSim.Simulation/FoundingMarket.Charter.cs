@@ -145,9 +145,11 @@ public sealed partial class FoundingMarket
             _world.PlayerStates?.Find(id) != null)
             throw new InvalidOperationException("Podmínky se změnily. Zkontrolujte nabídku znovu.");
         var route = FoundingCatalog.Routes.First(r => r.Id == order.Draft.Route);
+        var state = Ratify(offer, id);
+        var reaction = FoundingReactions.Describe(state.Story!.Local!);
         var opening = new WorldEvent(id + "/opening", "state_preparation", _world.Date, _parent.Id, _region.Id,
-            $"{_region.Name} · {route.Name}", route.Opening, null);
-        var state = Ratify(offer, id) with { PreviousEvent = opening.Id };
+            $"{_region.Name} · {route.Name}", $"{route.Opening} {reaction}", null);
+        state = state with { PreviousEvent = opening.Id };
         return _world with
         {
             Revision = _world.Revision + 1,
@@ -166,6 +168,7 @@ public sealed partial class FoundingMarket
             Offer.Date, Offer.Effective, terms)
         {
             SignedRules = Law(model, draft.Charter!, quote.Effective),
+            Story = new(FoundingReactions.Local(_country, draft, model, Offer.Date, _parent)),
             Instructions = draft.Policy,
             FederalPartner = draft.Charter!.Structure == "unitary" ? null : Offer.FederalPartner
         };

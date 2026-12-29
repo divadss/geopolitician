@@ -264,8 +264,8 @@ public sealed partial class WorldEngine
         var personnel = security?.Defense.FirstOrDefault(d => d.CountryId == state.Id)?.ActivePersonnel ?? 0;
         var satisfaction = regions.Sum(r => r.Satisfaction * Math.Max(0, _regions[_regionIndex[r.Id]].Population +
             presence.GetValueOrDefault(r.Id))) / Math.Max(1, people);
-        var local = FoundingMandate.From(ballots, parent.Politics?.Regions.Where(r => ids.Contains(r.Id)).ToImmutableArray() ?? [],
-            satisfaction, movement, joined, personnel);
+        var districts = parent.Politics?.Regions.Where(r => ids.Contains(r.Id)).ToImmutableArray() ?? [];
+        var local = FoundingMandate.From(ballots, districts, satisfaction, movement, joined, personnel);
         var child = new CountryState(state.Id, local.Approval, parent.IncomeTaxRate, parent.IncomeBaseRatio,
             0, 0, 0, debt, DateOnly.MaxValue,
             1, Budget(true), Safety: Safety(true), Banking: Bank(share), Development: Partition(true),
@@ -290,7 +290,8 @@ public sealed partial class WorldEngine
         {
             Maturities = bonds?.Portion(share),
             PublicAccounts = Accounts(true),
-            InheritedMinerals = mines.Released
+            InheritedMinerals = mines.Released,
+            FoundingBranches = FoundingParties.Branches(_scenario.Countries[index], parent, districts, state.Since)
         };
         var technology = world.Technology;
         if (technology != null)

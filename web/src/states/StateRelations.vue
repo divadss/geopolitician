@@ -6,6 +6,7 @@ import { term } from './actions'
 import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
 import type { Cabinet, State, Position, Frontier } from './model'
 import StateFlag from './StateFlag.vue'
+import FoundingHistory from './FoundingHistory.vue'
 import DebtRecord from './DebtRecord.vue'
 import PensionRecord from './PensionRecord.vue'
 import CharterRecord from './CharterRecord.vue'
@@ -183,7 +184,10 @@ const finance = computed(() => [
             <th>{{ place(agreement.partner) }}</th>
             <td>
               {{ term(agreement.kind) }}
-              <small v-if="agreement.kind === 'guarantee'">{{ place(agreement.subject ?? state.region) }}</small>
+              <small v-if="agreement.kind === 'guarantee' || agreement.kind === 'provider'">
+                {{ place(agreement.subject ?? state.region) }}
+              </small>
+              <small v-if="agreement.suspended" class="state-negative">{{ term('suspended') }}</small>
               <small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small>
               <details v-if="agreement.credit">
                 <summary :class="{ 'state-negative': agreement.credit.overdue }">
@@ -208,6 +212,7 @@ const finance = computed(() => [
         <div v-if="office?.party && office.party !== state.party"><dt>Your party affiliation</dt><dd>{{ office.party }}</dd></div>
         <div v-if="state.federalMembers?.length"><dt>Federation</dt><dd>{{ state.federalMembers.map(place).join(' · ') }}</dd></div>
       </dl>
+      <FoundingHistory v-if="state.story" :story="state.story" />
       <h4>{{ 'Founding charter' }} · {{ dated(state.effective) }}</h4>
       <CharterRecord :charter="state.originalCharter ?? state.charter" :form="state.foundingForm" />
       <details v-if="state.originalCharter && state.form">

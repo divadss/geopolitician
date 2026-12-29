@@ -32,7 +32,10 @@ public sealed partial class WorldEngine
                     Recipients = [state.Id],
                     Regions = [state.Region]
                 });
-                office = office with { Treaties = [new("guarantee", sponsor, world.Date, Subject: state.Region)] };
+                office = office with
+                {
+                    Treaties = [new("guarantee", sponsor, world.Date, Subject: state.Region) { Pact = "guarantee-" + state.Id }]
+                };
             }
             if (state.Route == "mediation")
                 office = office with { Treaties = [new("observers", sponsor, world.Date, LimitDate(world.Date, 365))] };
@@ -109,6 +112,56 @@ public sealed partial class WorldEngine
             .SequenceEqual((after.Occupations ?? []).Select(o => o.RegionId))) return true;
         return before.ContestedControl != after.ContestedControl && !(before.ContestedControl ?? []).Select(o => o.RegionId)
             .SequenceEqual((after.ContestedControl ?? []).Select(o => o.RegionId));
+    }
+
+    // The defence ledger owns the legal scope and the participating countries.
+    // Reconcile both copies of a signed guarantee on a pact change, including
+    // old saves which only recorded the two parties and the original district.
+    private WorldState ReviewGuarantees(WorldState world, PlayerState player)
+    {
+        if (player.Diplomacy is not { } office || world.Security?.DefensePacts is not { } pacts) return world;
+        ImmutableArray<ForeignAgreement>.Builder? changes = null;
+        foreach (var (i, entry) in office.Treaties.Index())
+        {
+            if (entry.Ended != null || entry.Kind is not ("guarantee" or "provider")) continue;
+            var recipient = entry.Kind == "guarantee" ? player.Id : entry.Partner;
+            var provider = entry.Kind == "provider" ? player.Id : entry.Partner;
+            var region = entry.Subject ?? world.PlayerStates!.Find(recipient)?.Region;
+            if (region == null) continue;
+            var pact = entry.Pact != null ? pacts.FirstOrDefault(p => p.Id == entry.Pact) :
+                pacts.FirstOrDefault(p => p.Since <= entry.On && p.Party(provider) && p.Party(recipient) &&
+                    p.DissolvedOn == null && p.CoversRegion(region) && p.Recipients?.Contains(recipient) != false &&
+                    p.Providers?.Contains(provider) != false);
+            var ended = pact == null || pact.DissolvedOn <= world.Date || !pact.Party(recipient) ||
+                !pact.Party(provider) || !pact.CoversRegion(region);
+            var paused = !ended && !pact!.Owes(provider, recipient);
+            if (!ended && paused == entry.Suspended && entry.Pact == pact!.Id && entry.Subject == region) continue;
+            (changes ??= office.Treaties.ToBuilder())[i] = entry with
+            {
+                Ended = ended ? pact?.DissolvedOn ?? world.Date : null,
+                Suspended = paused,
+                Pact = pact?.Id ?? entry.Pact,
+                Subject = region
+            };
+        }
+        if (changes == null) return world;
+        var updated = office with { Treaties = changes.ToImmutable() };
+        var order = world.Constitution!.Order!;
+        var status = order.Status(player.Id)!;
+        if (office.Treaties.Any(t => t.Kind == "guarantee"))
+        {
+            var guarantor = updated.Treaties.LastOrDefault(t => t.Kind == "guarantee" && t.Ended == null && !t.Suspended)?.Partner;
+            if (guarantor != status.Guarantor)
+                world = world with
+                {
+                    Constitution = world.Constitution with
+                    {
+                        Order = order with { Governments = order.Governments.Replace(status, status with { Guarantor = guarantor }) }
+                    }
+                };
+        }
+        player = player with { Diplomacy = updated };
+        return ReviewRelations(ReplaceState(world, player), player);
     }
 
     private WorldState ReviewPassage(WorldState world, PlayerState player)

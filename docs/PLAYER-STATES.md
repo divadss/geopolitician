@@ -8,7 +8,7 @@ Po přihlášení otevři **Účet → Můj stát**. Začít můžeš také z de
 2. **Osamostatnění.** Zvaž cenu, možnosti místní správy, zásobování a reakci původní vlády. U nedostupné cesty je uveden důvod.
 3. **Vláda.** Vyber ústavu. Získáš jednu vedoucí funkci. Srovnání rozlišuje přímé rozhodování, nutný souhlas, předkládání návrhů, vyjednávání a chybějící pravomoc.
 4. **Zakládací listina.** Zadej jméno a vytvoř vlajku. Podrobnější volby upravují fungování parlamentu, nástupnictví, správu, hospodářství, měnu, zahraniční orientaci a pověření vlády.
-5. **Potvrzení.** Zkontroluj tři složky ceny, zůstatek po rezervaci, první funkci a podmínky předání. Potvrzením se rezervují kredity i území. V časové ose následují příčina odtržení, jednání o předání moci a výsledek.
+5. **Potvrzení.** Zkontroluj rozpis ceny včetně volitelných článků, zůstatek po rezervaci, první funkci a podmínky předání. Potvrzením se rezervují kredity i území. V časové ose následují příčina odtržení, jednání o předání moci a výsledek.
 
 Při výběru i těsně před rezervací server kontroluje původní stát, aktuální správu, okupaci, spory a rezervace. Nelze založit stát v regionu, který už ovládá jiný hráč, ani koupit odtržení z hráčského státu. Původní zemi musí zůstat alespoň jeden region. Obě části potřebují nejméně 10 000 obyvatel. V jedné původní zemi může probíhat jen jedno placené odtržení najednou. Po úspěchu následuje roční lhůta.
 
@@ -25,8 +25,11 @@ Server používá výchozí podmínky scénáře. Pozdější inflace, poškozen
 | Region | Výkon, obyvatelstvo a plocha vůči referenčnímu regionu. Další vlivy upravují základ v rozmezí −25 až +45 %. Minimum je 250 kreditů. |
 | Cesta | Samostatně zaokrouhlené procento z ceny regionu. Referendum má nulovou přirážku, vojenský převrat 30 %. |
 | Forma vlády | Shodné uspořádání je bez příplatku. U změny se porovnává politická soutěž, občanské svobody, kontrola moci, pravomoci hlavy státu a pravidla nástupnictví. |
+| Volitelné články | Příplatek se týká jen dodatečné moci hráčovy funkce. Již zahrnuté pravomoci se podruhé neúčtují. |
 
-Každá položka se zaokrouhluje na 25 kreditů. Označme poměr k referenční hodnotě jako `x` pro roční výkon, `p` pro populaci a `a` pro rozlohu. Základ před úpravami je `550 × x^0,4 + 350 × p^0,4 + 200 × √a / (1 + √a)`. V Praze mají všechny tři poměry hodnotu jedna. Výsledkem je **1 000 kreditů**. Při převratu stojí cesta dalších 300 kreditů a případná změna ústavy se přičte zvlášť.
+U volených úřadů se za každý dodatečný rok řádného mandátu přičte 2,5 % ceny regionu. Odstranění výchozího limitu mandátů stojí 5 %. Právo jednou vrátit finanční zákon stojí 2,5 %, veto přehlasovatelné dvěma třetinami 5 %. Odstranění povinného referenda v direktoriu stojí 2,5 %. Když zachováš tutéž funkci a pravomoc už patřila původnímu úřadu, hra účtuje pouze rozdíl. Další komora, kratší limit, soudní kontrola nebo veto svěřené jinému úřadu jsou bez příplatku. U panovníka delší období volené komory neprodlužuje držení koruny.
+
+Každá položka se zaokrouhluje na 25 kreditů. Nejmenší kladný příplatek za článek činí 25 kreditů. Označme poměr k referenční hodnotě jako `x` pro roční výkon, `p` pro populaci a `a` pro rozlohu. Základ před úpravami je `550 × x^0,4 + 350 × p^0,4 + 200 × √a / (1 + √a)`. V Praze mají všechny tři poměry hodnotu jedna. Výsledkem je **1 000 kreditů**. Při převratu stojí cesta dalších 300 kreditů a případná změna ústavy se přičte zvlášť.
 
 Model využívá 45 vstupů. Rozlišuje pobřeží a skutečně dostupný přístav, dopravní spojení, výrobu, služby, zásobování, půdu a správní význam. Náročnost udržení státu se zobrazuje zvlášť. U vnitrozemského města může o zásobování rozhodovat jediný soused.
 
@@ -48,9 +51,35 @@ Vliv jazykové politiky na postoj veřejnosti se počítá jen tam, kde místní
 
 Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starší žádost o pomoc nemůže po vypršení lhůty automaticky přepsat pozdější přímý pokyn k rozpočtové prioritě. Útočná válka a změna ústavy vyžadují výslovné rozhodnutí. Zákonná obrana může pokračovat.
 
+## Jak se rozhoduje
+
+**Vznik státu.** Během přípravy uvidíš dosavadní reakce v přehledu rezervace. Po vyhlášení zůstanou v části **Diplomacie → Ústava**. Stanovisko místní organizace závisí na složení rady, místní podpoře stran, jejich programech a navržené listině. Před prvním průzkumem hra využije místní volební výsledky, případně odhad podle zastoupení v parlamentu a dostupných regionálních údajů. Při jednání rozhodují přítomné jednotky, loajalita a stav plateb. Obchodní firmy vycházejí z dodávek dosavadní země, měny a průjezdnosti. Každá reakce může jednorázově změnit výchozí politický kapitál o několik bodů. Zástupci firem nemohou za vládu podepsat smlouvu.
+
+**Podpis zákona.** Jestliže tvoje funkce disponuje vetem, po schválení zákona o dani, rozpočtovém přesunu nebo programu máš sedm dnů na podpis či vrácení. Podpis umožní účinnost následující den. Bez odpovědi zákon nabude účinnosti ve vyznačeném termínu. Po vrácení proběhne za sedm dnů nové hlasování. U běžného veta musí souhlasit většina všech členů každé komory, u silnějšího dvě třetiny. Tentýž návrh lze vrátit jen jednou.
+
+**První volby.** Pokud v odcházejícím území působí alespoň dvě povolené strany s doloženou podporou, jejich místní organizace mohou podle nové ústavy soutěžit ve volbách. Víc regionů se váží podle počtu oprávněných voličů a účasti. Programy a místní podpora se zachovají, vedení a členská základna vzniknou v novém státě. Původní parlamentní mandáty se na novou sněmovnu nepřenášejí. Chybí-li stranická soutěž, hra vychází z místního postoje k vládě a opozici.
+
+**Koalice.** Vyber více klubů, dohodni resorty a závazky. Klub mimo kabinet může slíbit podporu při hlasování o důvěře a rozpočtu. Jeho mandáty se tím automaticky nepřičítají při hlasování o ostatních zákonech. Ujednání se vyhodnocují podle skutečných mandátů, obsazení ministerstev a plnění programu. Ztratí-li vláda potřebnou většinu, má čtrnáct dnů na obnovení podpory. Následek závisí na ústavě a vztahu vlády ke sněmovně.
+
+**Vlastní program.** Závazek může sledovat podíl veřejného dluhu na HDP, zaměstnanost nebo stav železnice v konkrétním regionu. Vyber dosažitelný směr změny, termín a 1 až 20 % kapitoly, ze které se uvolní prostředky. Snížení výdajů samo neumoří jistinu dluhu. Na železnici je potřeba alespoň 36 měsíců. Přednost v plánování nezaručuje dostupnost staveniště ani peníze na dokončení. Skutečné čerpání a výsledek najdeš v programu.
+
+## Jednání mezi státy
+
+Nabídka se objeví v soukromé poště obou vlád po domácím schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí 30 dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
+
+- **Diplomacie → Území** ukazuje právního vlastníka, civilního správce, příjemce daní, okupaci a dostupnost přechodů. Okupace sama nevytvoří novou právní hranici.
+- Dohodu o tranzitu, velvyslanectví nebo bankovním spojení lze sjednat na jeden, tři či pět let nebo bez časového omezení. U půjček se při podpisu kontrolují finance obou stran a zachovává se směr úvěru i při protinávrhu věřitele.
+- Záruka pokrývá konkrétní region. Nově získané území vyžaduje další souhlas garanta. Omezení platí i při výběru území na mapě.
+- Při vstupu do války stanovíš politický cíl. Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.
+- Při mírovém jednání lze nabídnout příměří na 7, 14 či 30 dnů, navrhnout konferenci nebo vybrat obsazený region. Rozlišuj návrat pod původní správu, předání civilní správy a převod svrchovanosti. Schválená územní podmínka se provede až při uzavření míru. U dohod lze dohledat, kdy se rozhodnutí skutečně projevilo.
+
 ## Co přechází na nový stát
 
-Obyvatelstvo a zařízení se vztahují k území. Dluh, peníze, nedoplatky, bankovní vklady a úvěry se dělí podle podílu obyvatel. Odděleně se vypořádávají vázané fondy, práva ke zdrojům a případné splátky původní vládě. Závěrky za již skončená období zůstávají původní vládě. Příjemci důchodů se odhadují z posledního vykázaného počtu podle podílu obyvatel. Model vede souhrnné nároky bez individuálních pracovních historií.
+Obyvatelstvo a zařízení se vztahují k území. Dluh, peníze, nedoplatky, bankovní vklady a úvěry se dělí podle podílu obyvatel. Odděleně se vypořádávají vázané fondy, práva ke zdrojům a případné splátky původní vládě. Závěrky za již skončená období zůstávají původní vládě. Přehled čísel je v části **Diplomacie → Protokol o předání**.
+
+**Dluh.** Zděděná jistina je už součástí státního dluhu. Přehled ji rozepisuje podle evidovaných věřitelů a skupin držitelů dluhopisů. Do souhlasu věřitele zůstává původní vláda právním dlužníkem. Obě pokladny vedou vyrovnání uhrazených částek, záloh a nedoplatků. Nesouhlas věřitele neruší dluh. Nové posouzení zohledňuje uznání, průchodnost plateb, dluhovou zátěž a dosavadní splácení.
+
+**Důchody.** Příjemce určuje bydliště, výši nároku ovlivňuje věk a doba pojištění. Hra rozlišuje tři věkové skupiny a tři délky pojištění. Tam, kde chybí úplná regionální data, použije odhad z věkové skladby země, zaměstnanosti, neformální práce a dostupných místních údajů. Nároky za práci na druhé straně hranice vyrovnávají pokladny v původní měně. Válka nebo nedostatek peněz mohou zpozdit vyrovnání. Už vyplacený měsíc se neplatí podruhé.
 
 O možnosti ponechat si dřívější občanství a vzájemném právu pobytu a práce rozhodují obě vlády při dohodnutém rozdělení nebo pozdější smlouvou. Válka může pozastavit přeshraniční práci. Samotné uzavření hranice neruší občanství. Ozbrojené síly cizích států si zachovávají velení a strategické zbraně zůstávají pod oddělenou kontrolou.
 

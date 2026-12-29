@@ -65,6 +65,7 @@ internal static class FoundingEndpoints
                 policy.Enabled,
                 Available = runner.Scenario.StatePriceReference != null,
                 Claim = claim,
+                Story = state?.Status == "Preparing" ? state.Story : null,
                 Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today, runner.Scenario) : null
             });
         });

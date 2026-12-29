@@ -24,6 +24,7 @@ internal static class GovernmentView
             player.FlagHidden,
             player.Effective,
             player.Route,
+            player.Story,
             player.Charter,
             player.OriginalCharter,
             FederalMembers = federation?.Members,

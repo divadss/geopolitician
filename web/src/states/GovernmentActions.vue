@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '../format'
 import { computed, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
@@ -239,9 +240,9 @@ function submit() {
     <form v-if="law" class="state-detail" @submit.prevent="submit">
       <h3>{{ topic(action) }}</h3>
       <div class="state-row">
-        <small>{{ term(law.authority) }} · {{ 'Days to review' }} {{ law.days }}</small>
+        <small>{{ term(law.authority) }} · {{ 'Time to decision' }} {{ durationLabel(law.days, 'day') }}</small>
         <small v-if="law.mayReturn">{{ t('Days to sign or return a bill') }} {{ law.enactmentDays }}</small>
-        <small v-else-if="law.enactmentDays && !bypass">{{ 'Days from approval to effect' }} {{ law.enactmentDays }}</small>
+        <small v-else-if="law.enactmentDays && !bypass">{{ 'After approval' }} {{ durationLabel(law.enactmentDays, 'day') }}</small>
       </div>
       <div v-if="approval?.members" class="state-row" data-testid="approval">
         <small>{{ 'Votes required' }}</small>
@@ -389,7 +390,7 @@ function submit() {
             <label v-if="timed">Treaty duration
               <select v-model="years">
                 <option :value="0">Indefinite</option>
-                <option v-for="y in [1,3,5]" :key="y" :value="y">{{ y }} {{ y === 1 ? 'year' : 'years' }}</option>
+                <option v-for="y in [1,3,5]" :key="y" :value="y">{{ durationLabel(y, 'year') }}</option>
               </select>
             </label>
             <label v-if="option === 'loan'">Share of available credit

@@ -170,6 +170,11 @@ public sealed record CountryState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? IntelligencePosts { get; init; }
 
+    // Measured district support during separation. Consumed on the first
+    // political close after the provisional administration ends.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<FoundingBranch> FoundingBranches { get; init; }
+
     // Stocks from a division of territory, up to the first monthly report.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<MineralAccount> InheritedMinerals { get; init; }

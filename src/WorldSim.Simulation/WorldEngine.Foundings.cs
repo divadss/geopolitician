@@ -44,17 +44,25 @@ public sealed partial class WorldEngine
                 state.Terms.Isolated ? "Dodavatelé žádají záruky pro přeshraniční zásobování." :
                 state.Terms.Port is "landing" or "ocean" ? "Přístavní správa zahájila jednání o celním odbavení." :
                 "Místní samospráva převzala soupis veřejného majetku.";
+            var reaction = FoundingReactions.Garrison(world, state, route);
+            var story = (state.Story ?? new()) with { Garrison = reaction };
             var crisis = new WorldEvent(state.Id + "/crisis", "state_negotiations", world.Date, state.Parent, state.Region,
-                state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue}", state.PreviousEvent);
-            world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1 }, crisis);
+                state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue} {reaction.Text}", state.PreviousEvent);
+            world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1, Story = story }, crisis);
         }
         var changed = countries != world.Countries.Length;
         var crossings = !changed && opening != null && CrossingsChanged(opening.Security!, world.Security!);
+        var pactsChanged = opening == null || opening.Security?.DefensePacts != world.Security?.DefensePacts;
         for (var i = 0; i < count; i++)
         {
             var player = world.PlayerStates!.States[i];
             if (player.Status != "Founded" || player.Office == null) continue;
             active ??= For(world);
+            if (pactsChanged)
+            {
+                world = active.ReviewGuarantees(world, player);
+                player = world.PlayerStates!.States[i];
+            }
             if (player.Diplomacy != null && (changed || crossings))
             {
                 if (changed && player.Effective < world.Date || changed &&
@@ -183,8 +191,11 @@ public sealed partial class WorldEngine
             PensionRecipients = pensions.Rights?.Recipients ?? (parent.Budget?.Pensions != null ? 0L : null),
             Pensions = pensions.Rights
         };
+        var trade = FoundingReactions.Trade(world, parent, state, ledger);
+        var guard = state.Story?.Garrison == null && state.Milestone == 0 ? FoundingReactions.Garrison(world, state, route) : null;
         var settled = state with
         {
+            Story = new(state.Story?.Local, state.Story?.Garrison ?? guard, trade),
             Status = "Founded",
             Partition = ledger,
             DebtHandover = SuccessionFinance.Open(parent, child, _scenario.Countries[pi].Fiscal?.Treasury?.Issues, ledger.Share),
@@ -199,7 +210,7 @@ public sealed partial class WorldEngine
             }, date)
         };
         var notice = new WorldEvent(id, "state_founded", date, child.Id, state.Region, state.Name + " · Vyhlášení nezávislosti",
-            route.Proclamation, state.PreviousEvent, PartnerCountryId: parent.Id);
+            $"{route.Proclamation} {(guard == null ? "" : guard.Text + " ")}{trade.Text}", state.PreviousEvent, PartnerCountryId: parent.Id);
         var ballots = order.Ballots;
         if (ballots?.FirstOrDefault(b => b.Region == state.Region && b.Active) is { } ballot)
             ballots = ballots.Value.Replace(ballot, ballot with { Stage = "Enacted", Changed = date });

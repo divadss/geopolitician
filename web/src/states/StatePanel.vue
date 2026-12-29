@@ -7,6 +7,7 @@ import { explain } from './messages'
 import { stateApi, problem, type State, type Mine, type Decision, type Claim, type Instruction, type RecognitionMap,
   type Response as Receipt } from './model'
 import { ApiError } from '../api'
+import FoundingHistory from './FoundingHistory.vue'
 import FoundingWizard from './FoundingWizard.vue'
 import GovernmentDesk from './GovernmentDesk.vue'
 import StateRelations from './StateRelations.vue'
@@ -194,6 +195,7 @@ function reservation(claim: Claim) {
       </dl>
       <p v-if="known.status === 'Preparing'">All decisions are signed. Independence proceeds when the game clock reaches the effective date, even if you are away.</p>
       <p v-else>The state belongs to another world or branch. This account has used its founding right.</p>
+      <FoundingHistory v-if="known.status === 'Preparing' && mine?.story" :story="mine.story" preparing />
       <button v-if="known.status === 'Preparing'" type="button" @click="locate(known.order.draft.region)">Show on map</button>
     </div>
     <template v-else-if="mine?.available">
