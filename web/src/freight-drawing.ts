@@ -69,8 +69,13 @@ export function removeFreight(view: MapLibreMap) {
 export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Map<string, Point[]>,
   ports: Map<string, FreightPort>, selected: string, night: boolean,
   anchor: (country: string) => Point | undefined, local: boolean,
-  restrictions: FreightView['passages'], selectedPassage: string) {
+  restrictions: FreightView['passages'], selectedPassage: string, portFocus?: FreightPort) {
   const data: FeatureCollection = { type: 'FeatureCollection', features: [] }
+  // Draw a focus ring even when no sampled route reaches this terminal.
+  if (portFocus) data.features.push({ type: 'Feature', properties: {
+    harbor: portFocus.id, kind: 'passage', radius: 11,
+    color: portFocus.closed || portFocus.waitingUsd > 0 ? (night ? colors.delayNight : colors.delayed) : night ? colors.night : colors.normal,
+  }, geometry: { type: 'Point', coordinates: [portFocus.longitude, portFocus.latitude] } })
   if (lanes[0]?.pipe) {
     const sections = pipeSections(lanes, selected)
     const max = sections[0]?.amount || 1
@@ -168,7 +173,7 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
     if (!p) continue
     const active = activePort.has(port)
     data.features.push({ type: 'Feature', properties: {
-      id, port, kind: 'ports', color: p.waitingUsd > 0 ? delay : p.load >= .85 ? '#cf6d15' : '#123d52',
+      id, port, kind: 'ports', color: p.closed || p.waitingUsd > 0 ? delay : p.load >= .85 ? '#cf6d15' : '#123d52',
       radius: active ? 6.5 : 2.4 + 2.9 * Math.sqrt(p.load), opacity: active || !selected ? 1 : .28,
     }, geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] } })
   }

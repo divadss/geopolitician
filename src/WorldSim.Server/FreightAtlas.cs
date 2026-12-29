@@ -12,7 +12,10 @@ internal sealed record FreightView(DateOnly Month, string? Country, FreightTotal
 internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries);
 internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd);
 internal sealed record FreightPort(string Id, string Country, string Name, double Longitude, double Latitude,
-    double Load, double WaitingUsd, double WaitDays, int CongestedMonths);
+    double Load, double WaitingUsd, double WaitDays, int CongestedMonths,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Closed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ExtraCapacity,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? ExpansionPaid);
 internal sealed record StockCover(string Country, double? Industry, double? Food, double? Oil, double? Gas,
     double? Coal, double? Products);
 internal sealed record FreightTotals(string Traffic, int Count, double Sent, double Arrived, double Afloat,
@@ -33,6 +36,7 @@ internal sealed class FreightAtlas
 {
     private static readonly ConditionalWeakTable<MaritimeMonth, Lazy<FreightAtlas>> Reports = new();
     private readonly Dictionary<string, FreightPort> _ports = [];
+    private readonly FreightPort[] _exceptions;
     private readonly Dictionary<string, string> _owners = [];
     private readonly Dictionary<string, InputStocks?> _inputs = [];
     private readonly Dictionary<string, List<FreightLane>> _local = [];
@@ -64,9 +68,12 @@ internal sealed class FreightAtlas
         foreach (var country in scenario.Countries)
             foreach (var region in country.Regions) _owners[region.Id] = country.Id;
         foreach (var region in world.Security?.Administration ?? []) _owners[region.RegionId] = region.AccountingAuthority;
+        var works = new Dictionary<string, RegionalTransport>();
         var staples = new Dictionary<string, (double Stock, double Use)>();
         foreach (var region in world.Regions)
         {
+            if (region.Transport is { PortImprovement: > 0 } or { Project.Kind: "cargoPort" })
+                works[region.Id] = region.Transport;
             if (region.Accounts?.Food is not { } food || !_owners.TryGetValue(region.Id, out var owner)) continue;
             var (stock, use) = staples.GetValueOrDefault(owner);
             staples[owner] = (stock + food.ClosingStock, use + food.Demand);
@@ -85,9 +92,19 @@ internal sealed class FreightAtlas
         foreach (var terminal in scenario.CivilTransport?.Terminals ?? [])
         {
             if (!reports.TryGetValue(terminal.Id, out var p)) continue;
+            var transport = works.GetValueOrDefault(terminal.RegionId);
+            double? paid = transport?.Project is { Kind: "cargoPort", CompletedOn: null, CostMillionsUsd: > 0 } project
+                ? Math.Clamp(project.SpentMillionsUsd / project.CostMillionsUsd, 0, 1) : null;
             _ports[terminal.Id] = new(terminal.Id, p.CountryId, terminal.Name, terminal.Longitude, terminal.Latitude,
-                p.Capacity > 0 ? p.Handled / p.Capacity : 0, p.Waiting * 10, p.WaitDays, p.CongestedMonths);
+                p.Capacity > 0 ? p.Handled / p.Capacity : 0, p.Waiting * 10, p.WaitDays, p.CongestedMonths,
+                p.Capacity <= 0, (transport?.PortImprovement ?? 0) / 100, paid);
         }
+        // A blocked terminal may disappear from the busiest lanes entirely.
+        // Include it independently of today's cargo and route sampling.
+        _exceptions = [.. _ports.Values
+            .Where(p => p.Closed || p.WaitingUsd > 0 || p.CongestedMonths > 0 || p.ExpansionPaid != null || p.ExtraCapacity > 0)
+            .OrderByDescending(p => p.WaitingUsd).ThenByDescending(p => p.Closed)
+            .ThenByDescending(p => p.ExpansionPaid != null).ThenByDescending(p => p.CongestedMonths)];
         var groups = new Dictionary<Key, Flow>(month.Shipments.Length);
         Flow? Route(string from, string to, string? seller, string? buyer, string traffic, ImmutableArray<string> via)
         {
@@ -230,6 +247,13 @@ internal sealed class FreightAtlas
         {
             if (seen.Add(lane.From)) ports.Add(_ports[lane.From]);
             if (seen.Add(lane.To)) ports.Add(_ports[lane.To]);
+        }
+        var added = 0;
+        foreach (var port in _exceptions)
+        {
+            if (country != null && country != port.Country || !seen.Add(port.Id)) continue;
+            ports.Add(port);
+            if (++added == 24 && country == null) break;
         }
         var border = country == null ? _border : _border.Where(b => b.Seller == country || b.Buyer == country).ToArray();
         return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,

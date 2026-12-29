@@ -8,6 +8,7 @@ import { t } from './observer/locale'
 import { localPlace } from './observer/place-names'
 import { displayCountry, prefs } from './observer/preferences'
 import { portPoint } from './port-points'
+import FreightPortRow from './FreightPortRow.vue'
 import { borderLink, passages, type Point, type Sailing } from './freight-course'
 import { drawFreight, freightHits, installFreight, removeFreight } from './freight-drawing'
 import { cargoNames, coverBounds, coverFor, coverLabels, reserveColors, reserveKind, reserveLabel, type FreightFilter } from './freight-summary'
@@ -24,7 +25,8 @@ const collapsed = ref(false)
 const alerts = ref(false)
 const passage = ref('')
 const selected = ref('')
-const tab = ref<'routes' | 'stocks' | 'passages' | ''>('')
+const tab = ref<'routes' | 'stocks' | 'passages' | 'ports' | ''>('')
+const terminal = ref('')
 const pending = ref(false)
 const failed = ref(false)
 const courses = shallowRef(new Map<string, Point[]>())
@@ -38,6 +40,10 @@ const country = (id: string) => {
 }
 const ports = computed(() => new Map((props.report?.ports ?? [])
   .map(p => [p.id, portPoint(p, p.id) ?? p])))
+const portFocus = computed(() => ports.value.get(terminal.value))
+const terminals = computed(() => [...ports.value.values()].sort((a, b) =>
+  Number(!!b.closed) - Number(!!a.closed) || b.waitingUsd - a.waitingUsd ||
+  b.congestedMonths - a.congestedMonths || b.load - a.load))
 const port = (id: string) => localPlace(ports.value.get(id)?.name ?? id)
 const inland = computed(() => filter.value === 'direct' || isPipeline(filter.value))
 const pipeline = computed(() => isPipeline(filter.value) ? props.report?.pipelines?.[filter.value] : undefined)
@@ -128,7 +134,7 @@ function anchor(id: string): Point | undefined {
 function render() {
   if (!mounted) return
   drawFreight(props.map, visible.value, courses.value, ports.value, selected.value, prefs.theme !== 'light',
-    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value)
+    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value, portFocus.value)
 }
 function prepare() {
   if (!mounted) return
@@ -219,10 +225,14 @@ function focus(id: string) {
     padding: { left, right, top, bottom }, duration: prefs.reduced ? 0 : 400 })
 }
 function hit(at: MapMouseEvent['point']) {
-  if (!mounted || (!visible.value.length && !restrictions.value.length)) return
+  if (!mounted || (!visible.value.length && !restrictions.value.length && !portFocus.value)) return
   const { x, y } = at
   const match = props.map.queryRenderedFeatures([[x - 3, y - 3], [x + 3, y + 3]], { layers: freightHits })[0]
   if (!match) return
+  if (match.properties.harbor && portFocus.value) {
+    const p = portFocus.value
+    return { harbor: p, title: localPlace(p.name) + ' · ' + (p.closed ? t('Closed') : percent(p.load)) }
+  }
   if (match.properties.passage) {
     const p = restrictions.value.find(p => p.id === match.properties.passage)
     if (p) return { passage: p.id, title: t(p.id) + ' · ' +
@@ -236,7 +246,8 @@ function hit(at: MapMouseEvent['point']) {
 function selectAt(at: MapMouseEvent['point']) {
   const picked = hit(at)
   if (!picked) return false
-  if (picked.lane) select(picked.lane)
+  if (picked.harbor) locatePort(picked.harbor)
+  else if (picked.lane) select(picked.lane)
   else openPassage(picked.passage)
   return true
 }
@@ -248,14 +259,17 @@ function openPassage(id: string) {
   collapsed.value = false
   tab.value = 'routes'
 }
-function locatePassage() {
-  const at = passages[passage.value]
+function locatePort(p: FreightPort) {
+  terminal.value = p.id
+  locate(point(p), 6)
+}
+function locate(at: Point | undefined, minZoom = 4) {
   if (!at) return
   const width = props.map.getCanvas().clientWidth
   const inspector = panel.value?.closest('.shell')?.querySelector('.inspector')?.getBoundingClientRect()
   const docked = inspector?.width && inspector.width < width * .8 ? inspector.width : 0
   const left = width - docked > 750 ? panel.value?.getBoundingClientRect().right ?? 340 : 0
-  props.map.easeTo({ center: at, zoom: Math.max(4, Math.min(7, props.map.getZoom())),
+  props.map.easeTo({ center: at, zoom: Math.max(minZoom, Math.min(7, props.map.getZoom())),
     offset: [(left - docked) / 2, left ? 0 : -Math.min(180, props.map.getCanvas().clientHeight * .18)],
     duration: prefs.reduced ? 0 : 360 })
 }
@@ -281,7 +295,8 @@ watch(() => props.report, report => {
   if (report && passage.value && !focusPassage.value) passage.value = ''
 })
 watch([visible, ports], prepare)
-watch([selected, restrictions, passage, () => prefs.theme], render)
+watch([() => props.report?.country, tab, selected, filter, passage], () => { terminal.value = '' })
+watch([selected, restrictions, passage, portFocus, () => prefs.theme], render)
 onMounted(() => {
   installFreight(props.map)
   mounted = true
@@ -365,13 +380,10 @@ onBeforeUnmount(() => {
           <p v-if="active.diverted" class="via">{{ t('Rerouted') }}</p>
           <p v-if="active.held" class="warn">{{ t('Awaiting dispatch') }} · {{ cash(active.held) }}</p>
           <p v-if="active.waiting" class="warn">{{ t('Waiting in transit') }} · {{ cash(active.waiting) }} · {{ days(active.waitDays ?? 0) }}</p>
-          <div v-for="p in locations" :key="p.id" class="row">
-            <span>{{ localPlace(p.name) }} · {{ country(p.country) }}
-              <small v-if="p.congestedMonths >= 2">{{ t('Consecutive months of congestion') }} · {{ p.congestedMonths }}</small>
-              <small v-if="p.waitingUsd > 0">{{ t('Queue') }} · {{ cash(p.waitingUsd) }} · {{ days(p.waitDays) }}</small>
-            </span>
-            <b :class="{warn:p.load>=.85}">{{ percent(p.load) }}</b>
-          </div>
+          <FreightPortRow
+            v-for="p in locations" :key="p.id" :port="p" :country="country(p.country)" :marked="terminal===p.id"
+            @click="locatePort(p)"
+          />
           <p v-if="locations.length" class="hint">{{ t('Port utilization') }} · {{ t('Share of monthly capacity used') }}</p>
           <button class="link" @click="focus(selected)">{{ t('Fit route to map') }}</button>
           <button class="link" @click="selected=''; requestedFocus=''">{{ t('Clear selection') }}</button>
@@ -418,7 +430,7 @@ onBeforeUnmount(() => {
             <span v-if="!pipeline && (inland || report.country)"><i class="land" />{{ t('Inland link') }}</span>
           </div>
           <div v-if="focusPassage" class="passage">
-            <button type="button" class="link" :title="t('Locate on map')" @click="locatePassage">
+            <button type="button" class="link" :title="t('Locate on map')" @click="locate(passages[passage])">
               {{ t(focusPassage.id) }}
             </button>
             <b>{{ focusPassage.available ? percent(focusPassage.used / focusPassage.available) + ' · ' + days(focusPassage.waitDays) : t('Closed') }}</b>
@@ -430,6 +442,7 @@ onBeforeUnmount(() => {
             </button>
             <button type="button" :aria-pressed="tab==='stocks'" @click="switchTab('stocks')">{{ t('Reserves') }}</button>
             <button type="button" :aria-pressed="tab==='passages'" @click="switchTab('passages')">{{ t('Sea passages') }}</button>
+            <button type="button" :aria-pressed="tab==='ports'" @click="switchTab('ports')">{{ t('Ports') }}</button>
           </div>
           <div v-if="tab==='routes'" class="drawer">
             <label v-if="!inland"><input v-model="alerts" type="checkbox"> {{ t('Only delays and detours') }}</label>
@@ -498,6 +511,14 @@ onBeforeUnmount(() => {
                 <b class="value" :style="{borderColor:stockColor(stock.days)}">{{ days(stock.days) }}</b>
               </button>
             </template>
+          </div>
+          <div v-if="tab==='ports'" class="drawer">
+            <p class="hint">{{ t('Main ports and bottlenecks · all cargo types') }}</p>
+            <FreightPortRow
+              v-for="p in terminals" :key="p.id" :port="p" :country="country(p.country)" :marked="terminal===p.id"
+              @click="locatePort(p)"
+            />
+            <p v-if="!terminals.length">{{ t('No seaport activity this month.') }}</p>
           </div>
           <div v-if="tab==='passages'" class="drawer">
             <p class="hint">{{ t('Global traffic · capacity used and delays') }}</p>

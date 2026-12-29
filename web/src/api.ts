@@ -1552,6 +1552,7 @@ export interface FreightLane {
 export interface FreightPort {
   id: string; country: string; name: string; longitude: number; latitude: number; load: number
   waitingUsd: number; waitDays: number; congestedMonths: number
+  closed?: boolean; extraCapacity?: number; expansionPaid?: number
 }
 export interface StockCover {
   country: string; industry: number | null; food: number | null; oil: number | null
