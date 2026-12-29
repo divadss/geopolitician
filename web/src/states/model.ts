@@ -63,7 +63,7 @@ export type Claim = {
 export type Position = { country: string; basis: string; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
 export type Relations = {
   reviewed: string; response: string; positions: Position[]
-  treaties: { kind: string; partner: string; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string
+  treaties: { kind: string; partner: string; suspended?: boolean; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string
     credit?: { original: number; outstanding: number; repaid: number; interest: number; relief: number; overdue: boolean } }[]
   unitedNations: { on: string; councilYes: number; councilNo: number; vetoes: string[]; assemblyYes: number; assemblyNo: number; abstentions: number; admitted: boolean } | null
 }

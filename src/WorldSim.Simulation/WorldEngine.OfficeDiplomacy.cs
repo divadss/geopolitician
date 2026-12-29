@@ -7,12 +7,13 @@ public sealed partial class WorldEngine
 {
     private bool CanGuarantee(WorldState world, PlayerState player, string partner, string region)
     {
-        if (player.Charter.Alignment == "neutral") return false;
+        if (player.Charter.Alignment == "neutral" || player.Diplomacy?.Treaties.Any(t => t.Kind == "guarantee" &&
+            t.Ended == null && t.Partner == partner && (t.Subject ?? player.Region) == region) == true) return false;
         var frontier = StateFrontier.Read(_scenario, world, player.Id);
         return frontier.With(partner)?.Legal == true &&
             frontier.Districts.Any(r => r.Region == region && r.Sovereign == player.Id && r.Open) &&
             world.Security?.DefensePacts?.Any(p => p.Owes(partner, player.Id) &&
-                p.Since <= world.Date && (p.Regions == null || p.Regions.Value.Contains(region))) != true;
+                p.Since <= world.Date && p.CoversRegion(region)) != true;
     }
 
     private double TreatyCreditLimit(WorldState world, PlayerState borrower, int index, int foreign)
@@ -121,6 +122,7 @@ public sealed partial class WorldEngine
 
         var usd = 0d;
         StateCredit? claim = null;
+        string? pactId = null;
         var until = motion.Talks is { Years: > 0 } terms ?
             date.Year <= 9999 - terms.Years ? date.AddYears(terms.Years) : DateOnly.MaxValue : (DateOnly?)null;
         var order = world.Constitution!.Order!;
@@ -155,7 +157,9 @@ public sealed partial class WorldEngine
             case "guarantee":
                 var pacts = security.DefensePacts ?? [];
                 var pact = pacts.FirstOrDefault(p => p.Owes(partner, player.Id) && p.Regions != null &&
-                    p.Members.Length == 2 && p.Recipients is { Length: 1 } && p.Since <= date);
+                    p.Members.Length == 2 && p.Recipients is { Length: 1 } && p.Since <= date &&
+                    p.ExcludedRegions?.Contains(area!) != true);
+                pactId = pact?.Id ?? proposal;
                 security = security with
                 {
                     DefensePacts = pact == null ? pacts.Add(new(proposal, player.Name + " · Security guarantee",
@@ -200,7 +204,7 @@ public sealed partial class WorldEngine
         if (action != "lift")
             office = office with
             {
-                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd, Subject: area) { Credit = claim })
+                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd, Subject: area) { Credit = claim, Pact = pactId })
             };
         var relations = security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var key = BilateralDiplomacy.Key(player.Id, partner);
@@ -223,7 +227,7 @@ public sealed partial class WorldEngine
             // guarantor see their own side of the agreement in the register.
             var mirror = action switch { "loan" => "lending", "guarantee" => "provider", _ => action };
             var other = counterpart!.Diplomacy!;
-            var entry = new ForeignAgreement(mirror, player.Id, date, until, AmountUsd: usd, Subject: area);
+            var entry = new ForeignAgreement(mirror, player.Id, date, until, AmountUsd: usd, Subject: area) { Pact = pactId };
             counterpart = counterpart with
             {
                 Diplomacy = other with { Treaties = other.Treaties.Add(entry) },

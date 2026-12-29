@@ -52,11 +52,17 @@ public sealed partial class WorldEngine
         }
         var changed = countries != world.Countries.Length;
         var crossings = !changed && opening != null && CrossingsChanged(opening.Security!, world.Security!);
+        var pactsChanged = opening == null || opening.Security?.DefensePacts != world.Security?.DefensePacts;
         for (var i = 0; i < count; i++)
         {
             var player = world.PlayerStates!.States[i];
             if (player.Status != "Founded" || player.Office == null) continue;
             active ??= For(world);
+            if (pactsChanged)
+            {
+                world = active.ReviewGuarantees(world, player);
+                player = world.PlayerStates!.States[i];
+            }
             if (player.Diplomacy != null && (changed || crossings))
             {
                 if (changed && player.Effective < world.Date || changed &&

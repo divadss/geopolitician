@@ -15,7 +15,7 @@ public sealed record SovereigntyRelations(DateOnly Reviewed, string Response, Im
     public bool Active(string type, string partner, DateOnly at)
     {
         foreach (var x in Treaties)
-            if (x.Kind == type && x.Partner == partner && x.On <= at && (x.Ended == null || x.Ended > at) &&
+            if (x.Kind == type && x.Partner == partner && !x.Suspended && x.On <= at && (x.Ended == null || x.Ended > at) &&
                 (x.Expires == null || x.Expires > at || x.Credit is { Outstanding: > 0 })) return true;
         return false;
     }
@@ -29,6 +29,10 @@ public sealed record ForeignAgreement(string Kind, string Partner, DateOnly On, 
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StateCredit? Credit { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Pact { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Suspended { get; init; }
 }
 
 // Local-currency claims on the existing public debt. The advance's USD

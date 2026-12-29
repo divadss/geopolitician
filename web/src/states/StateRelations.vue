@@ -184,7 +184,10 @@ const finance = computed(() => [
             <th>{{ place(agreement.partner) }}</th>
             <td>
               {{ term(agreement.kind) }}
-              <small v-if="agreement.kind === 'guarantee'">{{ place(agreement.subject ?? state.region) }}</small>
+              <small v-if="agreement.kind === 'guarantee' || agreement.kind === 'provider'">
+                {{ place(agreement.subject ?? state.region) }}
+              </small>
+              <small v-if="agreement.suspended" class="state-negative">{{ term('suspended') }}</small>
               <small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small>
               <details v-if="agreement.credit">
                 <summary :class="{ 'state-negative': agreement.credit.overdue }">

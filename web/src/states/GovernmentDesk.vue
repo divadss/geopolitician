@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '../format'
 import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { amount, change, chapter, dated, decimal, place, ratio, role, routeName } from './catalog'
@@ -153,12 +154,12 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               {{ chapter(m.option) }} → {{ chapter(m.target) }} · {{ m.value }} %
             </small>
             <small v-if="m.plan && m.option">
-              {{ chapter(m.option) }} · {{ m.value }} % · {{ m.plan.months }} {{ 'months' }}
+              {{ chapter(m.option) }} · {{ m.value }} % · {{ durationLabel(m.plan.months, 'month') }}
               <template v-if="m.region"> · {{ place(m.region) }}</template>
             </small>
             <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
-              <template v-if="m.talks?.years"> · {{ m.talks.years }} {{ 'years' }}</template>
+              <template v-if="m.talks?.years"> · {{ durationLabel(m.talks.years, 'year') }}</template>
             </small>
             <template v-if="m.stage === 'assent' || m.stage === 'reconsider'">
               <small v-if="cabinet.state.charter.assent === 'qualified'">An override requires two thirds of each chamber.</small>
@@ -370,7 +371,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <p v-if="!intel.reports.length">No current reports.</p>
               <article v-for="(r, i) in intel.reports" :key="i" class="state-file">
                 <div class="state-row"><b>{{ place(r.subject) }} · {{ r.kind }}</b><time>{{ dated(r.on) }}</time></div>
-                <small>{{ place(r.concerned) }} · {{ r.confidence }} % · {{ r.verified ? 'Verified' : 'Unconfirmed' }} · {{ r.age }} {{ 'game days' }}</small>
+                <small>{{ place(r.concerned) }} · {{ r.confidence }} % · {{ r.verified ? 'Verified' : 'Unconfirmed' }} · {{ durationLabel(r.age, 'day') }}</small>
               </article>
               <h4>Estimates</h4>
               <table v-if="intel.assessments.length">

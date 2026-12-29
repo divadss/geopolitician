@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '../format'
 import { computed, ref } from 'vue'
 import { t } from '../observer/locale'
 import { dated, decimal, place } from './catalog'
@@ -43,7 +44,7 @@ function vote(target: string, option: string) {
       <div v-if="power && m.invited && !power.obstacle" class="state-actions">
         <button v-if="invitation !== m.id" type="button" :disabled="busy" @click="invitation = m.id">Review invitation</button>
         <template v-else>
-          <small>{{ term(power.authority) }} · {{ power.days }} {{ 'days' }}</small>
+          <small>{{ term(power.authority) }} · {{ durationLabel(power.days, 'day') }}</small>
           <button type="button" class="primary" :disabled="busy" @click="vote(m.id, 'endorse')">{{ term('endorse') }}</button>
           <button type="button" :disabled="busy" @click="vote(m.id, 'object')">{{ term('object') }}</button>
           <button type="button" @click="invitation = ''">Cancel</button>

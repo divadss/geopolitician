@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '../format'
 import { computed, ref, watch } from 'vue'
 import { dated, decimal, place } from './catalog'
 import { term } from './actions'
@@ -71,7 +72,7 @@ function sign() {
       <time :datetime="offer.expires">{{ 'Expires' }} {{ dated(offer.expires) }}</time>
     </div>
     <small>{{ incoming ? 'Received' : 'Sent' }} {{ dated(offer.offered) }} · {{ 'Version' }} {{ offer.round }} ·
-      {{ 'Approved by' }} {{ place(offer.sender.country) }} ({{ term(offer.sender.authority) }})</small>
+      {{ 'Domestic approval' }} · {{ place(offer.sender.country) }} ({{ term(offer.sender.authority) }})</small>
     <p v-if="offer.region">
       <button type="button" class="state-text" @click="emit('locate', offer.region)">{{ place(offer.region) }}</button>
       <template v-if="offer.clause === 'guarantee'"> · {{ 'Beneficiary' }} {{ place(offer.applicant) }}</template>
@@ -82,14 +83,14 @@ function sign() {
         : 'Peace restores control to the sovereign state.' }}</small>
     <p v-if="offer.amountUsd">{{ 'Borrower' }} · {{ place(offer.applicant) }} · {{ decimal(offer.amountUsd) }} {{ 'million USD' }}</p>
     <p v-if="['transit','banking','embassy'].includes(offer.clause)">
-      {{ 'Treaty duration' }} · <template v-if="offer.years">{{ offer.years }} {{ offer.years === 1 ? 'year' : 'years' }}</template>
+      {{ 'Treaty duration' }} · <template v-if="offer.years">{{ durationLabel(offer.years, 'year') }}</template>
       <template v-else>Indefinite</template>
     </p>
     <small v-if="answering">Awaiting domestic approval.</small>
     <small v-else-if="incoming && tooLate" class="state-negative">There is no longer time to ratify this offer.</small>
     <small v-else-if="incoming && power?.obstacle">{{ explain(power.obstacle) }}</small>
     <small v-else-if="incoming && power">
-      {{ term(power.authority) }} · {{ power.days }} {{ 'days' }}
+      {{ term(power.authority) }} · {{ durationLabel(power.days, 'day') }}
       <template v-if="power.approval"> · {{ power.approval.required }} / {{ power.approval.members }}
         <template v-if="power.approval.upperRequired"> · {{ power.approval.upperRequired }} / {{ power.approval.upperMembers }}</template>
       </template>
@@ -121,7 +122,7 @@ function sign() {
           <label v-else-if="offer.topic === 'treaty'">Treaty duration
             <select v-model="years">
               <option :value="0">Indefinite</option>
-              <option v-for="y in [1,3,5]" :key="y" :value="y">{{ y }} {{ y === 1 ? 'year' : 'years' }}</option>
+              <option v-for="y in [1,3,5]" :key="y" :value="y">{{ durationLabel(y, 'year') }}</option>
             </select>
           </label>
         </div>
