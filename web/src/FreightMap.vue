@@ -194,10 +194,11 @@ function anchor(id: string): Point | undefined {
   const c = entry?.region ?? entry?.country
   return c && [c.longitude, c.latitude]
 }
+const names = { port, country, region: localTerritory, passage: (id: string) => t(id) }
 function render() {
   if (!mounted) return
   drawFreight(props.map, visible.value, courses.value, ports.value, selected.value, prefs.theme !== 'light',
-    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value, portFocus.value)
+    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value, portFocus.value, names)
 }
 function prepare() {
   if (!mounted) return
@@ -272,12 +273,15 @@ function focus(id: string) {
   const toolbar = shell?.querySelector('.map-toolbar')?.getBoundingClientRect()
   const lower = shell?.querySelector('.lower')?.getBoundingClientRect()
   const docked = inspector?.width && !shell?.classList.contains('inspector-modal') ? frame.right - inspector.left : 0
-  const top = Math.min(Math.max(100, (toolbar?.bottom ?? 0) - frame.top + 16), frame.height * .38)
-  const right = Math.min(docked + (lane?.direct && frame.width > 850 ? 118 : 55), frame.width * .68)
-  const leftEdge = Math.min(frame.width - right - 64, frame.width > 750 ? 92 : 44)
-  const beside = card ? card.right - frame.left + 30 : leftEdge
-  const below = lower?.top ? frame.bottom - lower.top + 25 : 66
-  const above = Math.min(card ? frame.bottom - card.top + 25 : below, frame.height - top - 80)
+  // Include space for two lines and half of a 10 em endpoint name. The
+  // country inspector and the freight panel are outside MapLibre collisions.
+  const margin = Math.min(82, frame.width * .17)
+  const top = Math.min(Math.max(100, (toolbar?.bottom ?? 0) - frame.top + 52), frame.height * .38)
+  const right = Math.min(docked + (lane?.direct && frame.width > 850 ? 118 : margin), frame.width * .68)
+  const leftEdge = Math.min(frame.width - right - 64, frame.width > 750 ? 92 : margin)
+  const beside = card ? card.right - frame.left + margin : leftEdge
+  const below = lower?.top ? frame.bottom - lower.top + 52 : 76
+  const above = Math.min(card ? frame.bottom - card.top + 52 : below, frame.height - top - 80)
   // Fit to whichever free rectangle gives the route more room. Compare
   // longitude to projected Mercator height so vertical lanes can use the side.
   const projected = (lat: number) => Math.asinh(Math.tan(lat * Math.PI / 180)) * 180 / Math.PI
@@ -368,7 +372,7 @@ watch(() => props.report, report => {
 })
 watch([visible, ports], prepare)
 watch([() => props.report?.country, tab, selected, filter, passage], () => { terminal.value = '' })
-watch([selected, restrictions, passage, portFocus, () => prefs.theme], render)
+watch([selected, restrictions, passage, portFocus, () => prefs.theme, () => prefs.language], render)
 onMounted(() => {
   installFreight(props.map)
   mounted = true

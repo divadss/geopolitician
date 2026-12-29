@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { shippingChart, shippingWater } from '../freight-water.mjs'
+import { drawFreight } from '../src/freight-drawing.ts'
 import { laneId, neighbors, pipeSections, ranked, sampleLanes } from '../src/freight-lanes.ts'
 import { borderLink, chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
 
@@ -104,6 +105,33 @@ test('overland food links keep the two regions and show physical quantities at e
   expect(sampleLanes(rows, 5)).toHaveLength(2)
   expect(laneId(rows[0])).not.toEqual(laneId(rows[1]))
   expect(neighbors({}, 'foodLand')).toEqual([])
+})
+
+test('map shows place names only at the selected stops and keeps the transport coordinates', () => {
+  let features
+  const view = { getSource: () => ({ setData: data => { features = data.features } }) }
+  const names = { region: id => 'region ' + id, country: id => 'country ' + id, port: id => 'port ' + id }
+  const points = { a: [12, 49], b: [14, 50], c: [17, 51] }
+  const ports = new Map(Object.entries(points).map(([id, [longitude, latitude]]) =>
+    [id, { id, longitude, latitude, country: id, load: .82 }]))
+  const flows = [{ from: 'a', to: 'b', seller: 'a', buyer: 'b', units: 7 }, { from: 'c', to: 'b', seller: 'c', buyer: 'b', units: 6 }]
+  const food = neighbors({ foodLand: { deliveries: flows } }, 'foodLand')
+  const rows = flows.map(row => ({ ...row, via: [], traffic: 'oil', sent: 5, arrived: 5, afloat: 0 }))
+  const lines = neighbors({ pipelines: { oilLine: { deliveries: [
+    { seller: 'a', buyer: 'c', via: ['b'], busySections: [], volume: 5 },
+  ] } } }, 'oilLine')
+  function labels(lanes, selected) {
+    const paths = new Map(lanes.map(lane => [laneId(lane), [points[lane.from], points[lane.to]]]))
+    drawFreight(view, lanes, paths, ports, selected ? laneId(selected) : '', false,
+      id => points[id], true, [], '', undefined, names)
+    return features.filter(f => f.properties.label).map(f => [f.properties.label, f.geometry.coordinates])
+  }
+  expect(labels(food)).toEqual([])
+  expect(labels(rows)).toEqual([])
+  expect(labels(food, food[0])).toEqual([['region a', points.a], ['region b', points.b]])
+  expect(features.filter(f => f.properties.label).map(f => f.properties.below)).toEqual([true, false])
+  expect(labels(rows, rows[1])).toEqual([['port c', points.c], ['port b', points.b]])
+  expect(labels(lines, lines[0])).toEqual([['country a', points.a], ['country b', points.b], ['country c', points.c]])
 })
 
 test('opposing inland deliveries stay separable and their endpoints do not move', () => {
