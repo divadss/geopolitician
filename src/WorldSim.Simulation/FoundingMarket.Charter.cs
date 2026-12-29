@@ -168,7 +168,7 @@ public sealed partial class FoundingMarket
             Offer.Date, Offer.Effective, terms)
         {
             SignedRules = Law(model, draft.Charter!, quote.Effective),
-            Story = new(FoundingReactions.Local(_country, draft, model, Offer.Date)),
+            Story = new(FoundingReactions.Local(_country, draft, model, Offer.Date, _parent)),
             Instructions = draft.Policy,
             FederalPartner = draft.Charter!.Structure == "unitary" ? null : Offer.FederalPartner
         };

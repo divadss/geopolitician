@@ -4,11 +4,45 @@ namespace WorldSim.Simulation;
 
 internal static class FoundingReactions
 {
+    // The first survey closes a month after the scenario opens. Until then
+    // use only registered parliamentary parties. Prefer actual district votes
+    // to estimates based on the opening party footprint and national support.
+    private static (string Name, PartyEstimate Platform)? Opening(CountryDefinition? country,
+        CountryState state, string region, DateOnly on)
+    {
+        if (country?.Assembly is not { } house || state.Assembly is not { Provisional: false } chamber ||
+            chamber.Election != house.Opening.Date || chamber.Election > on ||
+            state.Institutions is not { Practice.Axes: var axes } || state.Institutions.Government?.NewConstitution == true)
+            return null;
+        var ballot = chamber.Ballots?.FirstOrDefault(b => b.RegionId == region);
+        var votes = ballot?.ListVotes ?? ballot?.Votes;
+        var best = 0d;
+        (string Name, PartyEstimate Platform)? first = null;
+        foreach (var (id, name) in ElectionField.Groups(country, state, on, false).OrderBy(g => g.Id, StringComparer.Ordinal))
+        {
+            var estimate = country.PoliticalBaseline?.Parties.GetValueOrDefault(id);
+            var weight = country.PoliticalBaseline?.Landscape?.Bases?.GetValueOrDefault(id);
+            var strength = votes != null ? votes.GetValueOrDefault(id) :
+                (estimate?.Votes ?? chamber.Seats.GetValueOrDefault(id) * 100d / Math.Max(1, house.Opening.Size)) *
+                (weight?.Regions.GetValueOrDefault(region, weight.Elsewhere) ?? 1);
+            if (strength <= best) continue;
+            best = strength;
+            var position = PartyPlatform.ForParty(house.Parties[id], on);
+            first = (name, new(Market: estimate?.Market ?? position.EconomicFreedom,
+                Devolution: estimate?.Devolution ?? axes.Decentralization,
+                Liberties: estimate?.Liberties ?? .55 * position.SocialProgress + .45 * axes.CivilLiberties,
+                Secularism: estimate?.Secularism ?? (position.SocialProgress + axes.Secularity) / 2));
+        }
+        return first;
+    }
+
     // One representative local organisation. Prefer the council majority,
     // otherwise use the strongest admitted party in the local electorate.
-    internal static FoundingReaction Local(CountryState parent, StateDraft draft, GovernmentForm model, DateOnly on)
+    internal static FoundingReaction Local(CountryState parent, StateDraft draft, GovernmentForm model, DateOnly on,
+        CountryDefinition? definition = null)
     {
-        var life = parent.Politics;
+        var life = parent.Politics is { } politics ?
+            ElectionField.AtPoll(politics, parent.Institutions?.Government, definition?.Charter, on) : null;
         var district = life?.Regions.FirstOrDefault(r => r.Id == draft.Region);
         PoliticalParty? party = null;
         if (life != null && district != null)
@@ -17,7 +51,9 @@ internal static class FoundingReactions
             for (var i = 0; i < life.Parties.Length; i++)
             {
                 var candidate = life.Parties[i];
-                if (!candidate.Admitted) continue;
+                if (!candidate.Admitted || candidate.Id == "civic-forum" ||
+                    definition?.Assembly?.Parties.GetValueOrDefault(candidate.Id) is { Unaffiliated: true } or { Appointed: true })
+                    continue;
                 if (candidate.Name == district.Council && !district.SharedCouncil)
                 {
                     party = candidate;
@@ -28,10 +64,12 @@ internal static class FoundingReactions
                 party = candidate;
             }
         }
-        if (party == null)
+        var opening = life == null ? Opening(definition, parent, draft.Region, on) : null;
+        if (party == null && opening == null)
             return new(on, "Obyvatelé předali místním úřadům žádost o zveřejnění pravidel předání správy.", 0);
         var charter = draft.Charter!;
-        var platform = party.Program;
+        var platform = party is { Program: var p } ? new PartyEstimate(Market: p.Market, Devolution: p.Devolution,
+            Liberties: p.Liberties, Secularism: p.Secularism) : opening!.Value.Platform;
         var (text, capital) = charter switch
         {
             _ when draft.Route is "coup" or "uprising" && platform.Liberties > 45 =>
@@ -51,7 +89,7 @@ internal static class FoundingReactions
                 ("Místní organizace přijala výsledek hlasování a nabídla součinnost při předání úřadů.", 1),
             _ => ("Místní organizace požádala o zastoupení ve výboru pro předání správy.", 0)
         };
-        return new(on, text, capital, party.Name);
+        return new(on, text, capital, party?.Name ?? opening!.Value.Name);
     }
 
     internal static FoundingReaction Garrison(WorldState world, PlayerState player, FoundingRoute route)

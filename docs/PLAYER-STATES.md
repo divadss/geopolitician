@@ -53,7 +53,7 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 ## Jak se rozhoduje
 
-**Vznik státu.** Během přípravy uvidíš dosavadní reakce v přehledu rezervace. Po vyhlášení zůstanou v části **Diplomacie → Ústava**. Stanovisko místní organizace závisí na složení rady, místní podpoře stran, jejich programech a navržené listině. Při jednání rozhodují přítomné jednotky, loajalita a stav plateb. Obchodní firmy vycházejí z dodávek dosavadní země, měny a průjezdnosti. Každá reakce může jednorázově změnit výchozí politický kapitál o několik bodů. Zástupci firem nemohou za vládu podepsat smlouvu.
+**Vznik státu.** Během přípravy uvidíš dosavadní reakce v přehledu rezervace. Po vyhlášení zůstanou v části **Diplomacie → Ústava**. Stanovisko místní organizace závisí na složení rady, místní podpoře stran, jejich programech a navržené listině. Před prvním průzkumem hra využije místní volební výsledky, případně odhad podle zastoupení v parlamentu a dostupných regionálních údajů. Při jednání rozhodují přítomné jednotky, loajalita a stav plateb. Obchodní firmy vycházejí z dodávek dosavadní země, měny a průjezdnosti. Každá reakce může jednorázově změnit výchozí politický kapitál o několik bodů. Zástupci firem nemohou za vládu podepsat smlouvu.
 
 **Podpis zákona.** Jestliže tvoje funkce disponuje vetem, po schválení zákona o dani, rozpočtovém přesunu nebo programu máš sedm dnů na podpis či vrácení. Podpis umožní účinnost následující den. Bez odpovědi zákon nabude účinnosti ve vyznačeném termínu. Po vrácení proběhne za sedm dnů nové hlasování. U běžného veta musí souhlasit většina všech členů každé komory, u silnějšího dvě třetiny. Tentýž návrh lze vrátit jen jednou.
 

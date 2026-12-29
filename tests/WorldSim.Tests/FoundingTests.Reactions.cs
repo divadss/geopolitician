@@ -16,6 +16,7 @@ public sealed partial class FoundingTests
             quote.Version, quote.Effective, quote.Settlement), "PS-STORY");
         var first = world.PlayerStates!.States[0].Story!;
         Assert.Equal(world.Date, first.Local!.On);
+        Assert.False(string.IsNullOrEmpty(first.Local.Party));
         Assert.Contains(first.Local.Text, Assert.Single(world.Events).Explanation, StringComparison.Ordinal);
         Assert.Null(first.Garrison);
         Assert.Null(first.Trade);
@@ -71,6 +72,35 @@ public sealed partial class FoundingTests
         Assert.Equal(opposition.Name, next.Party);
         Assert.NotEqual(protest.Text, next.Text);
         Assert.Null(FoundingReactions.Local(parent with { Politics = null }, draft, model, day).Party);
+    }
+
+    [Theory]
+    [InlineData("CZE", "CZ-10")]
+    [InlineData("AUT", "AT-9")]
+    public void FoundingBeforeTheFirstSurveyUsesOnlyEligibleListsAndLocalVotes(string parent, string region)
+    {
+        var world = Start.Value;
+        var definition = Scenario.Countries.First(c => c.Id == parent);
+        var state = world.Countries.First(c => c.Id == parent) with { Politics = null };
+        var parties = ElectionField.Groups(definition, state, world.Date, false).Take(2).ToArray();
+        Assert.Equal(2, parties.Length);
+        var ballot = new RegionalBallot(region, 5000, 3200,
+            new Dictionary<string, long> { [parties[0].Id] = 1000, [parties[1].Id] = 2200 });
+        state = state with { Assembly = state.Assembly! with { Ballots = [ballot] } };
+        var model = FoundingCatalog.Forms.First(f => f.Id == "parliament");
+        var draft = Prague with { Parent = parent, Region = region, Charter = new() };
+        string? Selected(CountryState c) => FoundingReactions.Local(c, draft, model, world.Date, definition).Party;
+        Assert.Equal(parties[1].Label, Selected(state));
+        var order = February.Value.Countries.First(c => c.Id == parent).Institutions!.Government!;
+        state = state with
+        {
+            Institutions = state.Institutions! with
+            {
+                Government = order with { SuppressedParty = parties[1].Id }
+            }
+        };
+        Assert.Equal(parties[0].Label, Selected(state));
+        Assert.Null(Selected(state with { Assembly = null }));
     }
 
     [Fact]
