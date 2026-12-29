@@ -20,8 +20,43 @@ internal static class FundingCycle
         return draw < .018 * Math.Clamp((risk - .40) / .32, 0, 1);
     }
 
+    // The treasury and bank order book are in the issuer's currency here.
+    // Only the foreign, privately held part of the next year's maturities
+    // needs refinancing on international markets. Official instalments
+    // have a separate, fixed repayment schedule.
+    internal static double ExternalRollover(CountryState country)
+    {
+        if (country.EconomyReport?.Treasury is not { ForeignHeld: > 0 } book ||
+            book.ForeignHeld <= book.FundBalance) return 0;
+        var schedule = BondMaturities.Reconcile(country.Maturities, book)!;
+        var official = schedule.Official?.Total ?? 0;
+        var debt = book.ShortBonds + book.MediumBonds + book.LongBonds - official;
+        var foreign = book.ForeignHeld - official - book.FundBalance;
+        if (debt <= 0 || foreign <= 0) return 0;
+        var due = book.ShortBonds;
+        for (var i = 0; i < 12; i++)
+            due += schedule.MediumTerm[i] + schedule.LongTerm[i];
+        if (schedule.Official is { } loan)
+            due -= loan.Medium * Math.Min(1, 12d / Math.Max(1, 60 - loan.Elapsed)) +
+                loan.LongTerm * Math.Min(1, 12d / Math.Max(1, 180 - loan.Elapsed));
+        // No maturity-by-holder matrix is available. Attribute the outstanding
+        // share to the residual slots, including the Fund in the denominator.
+        return Math.Clamp(due / debt, 0, 1) * Math.Min(debt, foreign);
+    }
+
+    private static double WholesaleExposure(CountryState country, double annual, double interbank,
+        double leverage, double vulnerability, double openness)
+    {
+        var access = Math.Clamp(country.Access?.FinancialAccess ?? 1, 0, 1);
+        var credit = Math.Clamp((.6 * leverage + .4 * vulnerability) * openness * access, 0, 1);
+        // Renewing more than one month's output abroad exhausts the direct
+        // channel. Credit conditions can also tighten through market access.
+        var refinancing = Math.Clamp(12 * (Math.Max(0, interbank) + ExternalRollover(country)) / annual, 0, 1);
+        return credit + (1 - credit) * refinancing;
+    }
+
     internal static FundingConditions Close(CountryState country, double output, double partnerStress,
-        bool squeeze, double localDraw, double openingDebtRatio = .60, double? annualNominal = null)
+        bool squeeze, double localDraw, double openingDebtRatio = .60, double? annualNominal = null, double interbank = 0)
     {
         output = Math.Max(.001, output);
         var old = country.EconomyReport?.Funding;
@@ -43,11 +78,12 @@ internal static class FundingCycle
         var reversal = localDraw < .012 * fragility * (.3 + vulnerability);
         // A common shock reaches borrowers through foreign exposure and leverage.
         // Countries with strong balance sheets need not share the full reversal.
-        var impulse = squeeze ? (.15 + .35 * leverage + .35 * openness) * (.65 + .35 * fragility) : 0;
+        var exposure = squeeze ? WholesaleExposure(country, annual, interbank, leverage, vulnerability, openness) : 0;
+        var impulse = exposure * (.15 + .35 * leverage + .35 * openness) * (.65 + .35 * fragility);
         if (reversal) impulse = Math.Max(impulse, .55 + .35 * fragility);
         // Existing stress decays. A trading partner can transmit only a fraction of its loss.
         var next = Math.Max(impulse, .895 * stress + .055 * openness * external);
-        if (impulse > 0) vulnerability *= .2;
+        if (impulse > 0) vulnerability *= reversal ? .2 : 1 - .8 * exposure;
 
         // Budget the overall deficit relative to nominal growth, with gradual
         // consolidation if debt rises above the country's medium-term anchor.

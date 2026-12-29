@@ -572,7 +572,8 @@ public sealed partial class WorldEngine
             var funding = FundingCycle.Close(country, nominal,
                 flow.Exposure / Math.Max(.001, flow.Imports + flow.Exports), squeeze,
                 _randomEvents is null ? 1 : RandomEventCalendar.Sample(_scenario.EventSeed, month, "credit-reversal", country.Id),
-                _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]), annualNominal);
+                _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]), annualNominal,
+                interbank: flow.Funding * quote);
             if (links?[index] is { } financeLinks)
                 funding = funding with { Stress = Math.Min(1, funding.Stress + .08 * financeLinks.Contagion) };
             FinancialCrisis? crisis = null;
