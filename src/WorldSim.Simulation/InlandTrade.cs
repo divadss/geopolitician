@@ -70,7 +70,7 @@ internal sealed class InlandTrade
 
     internal (string Port, double Availability)? Gateway(WorldState world, string country)
     {
-        if (!ports.TryGetValue(country, out var options) && !_successors.Inland(country)) return null;
+        if (!ports.TryGetValue(country, out var options) && !_successors.Successor(country)) return null;
         var activities = world.CivilTransport is { } transport
             ? Activities.GetValue(transport, static t => t.Terminals.ToDictionary(x => x.TerminalId)) : null;
         if (options == null) return _successors.Gateway(world, country, activities);

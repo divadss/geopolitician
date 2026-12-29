@@ -22,6 +22,11 @@ const available = computed(() => c.value.powers.filter(a => !a.obstacle))
 const partners = computed(() => c.value.state.diplomacy.positions.map(p => ({ ...p, label: place(p.country) }))
   .sort((a,b) => a.label.localeCompare(b.label)))
 const selected = computed(() => partners.value.find(p => p.country === target.value))
+const region = ref('')
+const border = computed(() => c.value.frontier?.borders.find(b => b.country === target.value))
+const uncovered = computed(() => (c.value.frontier?.districts ?? []).filter(d => d.open && d.sovereign === c.value.state.id &&
+  !c.value.state.diplomacy.treaties.some(a => a.kind === 'guarantee' && a.partner === target.value &&
+    !a.ended && (a.subject ?? c.value.state.region) === d.region)))
 const choices = computed(() => {
   const x = selected.value
   if (!x) return []
@@ -29,13 +34,13 @@ const choices = computed(() => {
     !a.ended && (!a.expires || a.expires > c.value.state.date || !!a.credit?.outstanding))
   const ownCrown = !!c.value.model.crown
   return [
-    x.transit && 'transit', x.embassy && 'embassy', x.settlement && 'banking', x.credit && active('banking') && 'loan',
-    x.recognition && x.transit && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
-    x.recognition && x.transit && 'federation', x.recognition && ownCrown && 'union',
+    x.transit && (border.value?.passage ?? !c.value.frontier) && 'transit', x.embassy && 'embassy', x.settlement && 'banking', x.credit && active('banking') && 'loan',
+    x.recognition && border.value?.legal && uncovered.value.length && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
+    x.recognition && border.value?.legal && 'federation', x.recognition && ownCrown && 'union',
     x.country === c.value.state.parent && c.value.state.claimant && 'settlement',
     x.country === c.value.state.parent && x.recognition && !active('sanctions') && !active('embargo') && 'citizenship',
     'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
-  ].filter((kind): kind is string => !!kind && !active(kind))
+  ].filter((kind): kind is string => !!kind && (kind === 'guarantee' || !active(String(kind))))
 })
 const commitments = computed(() => c.value.office.goals.filter(g => g.status === 'open' &&
   (!g.decision || g.mandate !== c.value.office.leader.mandate)))
@@ -59,6 +64,7 @@ const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign
   'delegation', 'intelligence'].includes(action.value))
 const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
   (mustConfirm.value && !confirm.value) ||
+  (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
   (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
   (!noInput.value && !target.value && !option.value) ||
   (action.value === 'budget' && (!target.value || !option.value || target.value === option.value)) ||
@@ -132,7 +138,11 @@ watch(() => [props.cabinet.office.leader.mandate, props.requested, props.partner
     available.value[0]?.id ?? c.value.powers[0]?.id
   choose(initial ?? '')
 }, { immediate: true })
-watch([target, option, value], () => { confirm.value = false })
+watch([target, option, uncovered], () => {
+  if (option.value === 'guarantee' && !uncovered.value.some(r => r.region === region.value))
+    region.value = uncovered.value[0]?.region ?? ''
+})
+watch([target, option, value, region], () => { confirm.value = false })
 function pledgeValue() {
   const max = target.value === 'approval' ? 95 : 100
   value.value = option.value === 'amend' ? Math.min(max, Math.round(prior.value)) : 0
@@ -148,6 +158,7 @@ function submit() {
   if (disable.value) return
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
+    region: option.value === 'guarantee' ? region.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? policy.value : undefined })
 }
@@ -305,7 +316,15 @@ function submit() {
             <select v-model="option" required><option v-for="kind in choices" :key="kind" :value="kind">{{ term(kind) }}</option></select>
           </label>
           <template v-if="action === 'treaty'">
-            <small v-if="option === 'loan'">One-year note in domestic currency at the sovereign borrowing rate. An overdue balance blocks new treaty loans.</small>
+            <template v-if="option === 'guarantee'">
+              <label>Covered region
+                <select v-model="region" required>
+                  <option v-for="r in uncovered" :key="r.region" :value="r.region">{{ place(r.region) }}</option>
+                </select>
+              </label>
+              <small>Only this region is added to the guarantee. Further changes require a new vote.</small>
+            </template>
+            <small v-else-if="option === 'loan'">One-year note in domestic currency at the sovereign borrowing rate. An overdue balance blocks new treaty loans.</small>
             <small v-else-if="option === 'citizenship'">Residents may keep their previous citizenship. Both governments must approve reciprocal residence and work rights.</small>
             <small v-else-if="option === 'transit'">Customs clearance requires an open border and operating ports. War can cut the route.</small>
             <small v-else-if="option === 'sanctions'">Restrict payments and suspend new investments and lending for 180 days.</small>

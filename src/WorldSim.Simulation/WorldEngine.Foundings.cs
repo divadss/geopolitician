@@ -7,8 +7,9 @@ public sealed partial class WorldEngine
 {
     // The date belongs to the signed offer. Running a batch or logging out
     // must not postpone any stage or require a second confirmation.
-    internal WorldState ReviewPlayerStates(WorldState world)
+    internal WorldState ReviewPlayerStates(WorldState world, WorldState? opening = null)
     {
+        var countries = (opening ?? world).Countries.Length;
         // A daily review replaces entries in place. Only orders submitted
         // between ticks can append to the ledger. Always read the current
         // entry, since another government may have just changed a treaty.
@@ -45,12 +46,23 @@ public sealed partial class WorldEngine
                 state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue}", state.PreviousEvent);
             world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1 }, crisis);
         }
+        var changed = countries != world.Countries.Length;
+        var crossings = !changed && opening != null && CrossingsChanged(opening.Security!, world.Security!);
         for (var i = 0; i < count; i++)
         {
             var player = world.PlayerStates!.States[i];
             if (player.Status != "Founded" || player.Office == null) continue;
             active ??= For(world);
-            var office = player.Office;
+            if (player.Diplomacy != null && (changed || crossings))
+            {
+                if (changed && player.Effective < world.Date || changed &&
+                    world.PlayerStates.States.Any(s => s.Id != player.Id && s.Status == "Founded" &&
+                        !player.Diplomacy.Positions.Any(p => p.Country == s.Id)))
+                    world = active.ReviewRelations(world, player);
+                else if (crossings) world = active.ReviewPassage(world, player);
+                player = world.PlayerStates!.States[i];
+            }
+            var office = player.Office!;
             var monthly = world.Date.Day == 2 && office.LastReview < world.Date;
             world = active.ReviewCareer(world, player);
             if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date)

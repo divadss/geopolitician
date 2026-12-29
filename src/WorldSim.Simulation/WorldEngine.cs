@@ -398,7 +398,7 @@ public sealed partial class WorldEngine
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = TerritorialControl.PreserveTitles(state, result);
-        if (result.PlayerStates != null) result = ReviewPlayerStates(result);
+        if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
         if (result.Date.Day == 1 && effective._scenario.Id == "world-2000") WorldHealth.Validate(result);
         return result;
     }

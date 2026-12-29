@@ -32,7 +32,7 @@ public sealed partial class WorldEngine
                     Recipients = [state.Id],
                     Regions = [state.Region]
                 });
-                office = office with { Treaties = [new("guarantee", sponsor, world.Date)] };
+                office = office with { Treaties = [new("guarantee", sponsor, world.Date, Subject: state.Region)] };
             }
             if (state.Route == "mediation")
                 office = office with { Treaties = [new("observers", sponsor, world.Date, LimitDate(world.Date, 365))] };
@@ -52,7 +52,7 @@ public sealed partial class WorldEngine
             (parent.Development?.Observation.NominalOutputUsd ?? 0) * world.Currencies[_countryCurrencies[_countryIndex[parent.Id]]].UnitsPerDollar);
         var resistance = loyal / Math.Max(1d, loyal + state.Partition.Army);
         var consent = DeploymentAuthorization.Decide(parent, scenario.Charter, world.Date, DeploymentMission.Expedition, crisis: true);
-        var reaches = NeighboursOf(state.Region).Contains(parent.Id) ||
+        var reaches = StateFrontier.Read(_scenario, world, state.Id).With(parent.Id)?.Civil == true ||
             _scenario.Security?.FormationNetwork?.Ports?.Contains(state.Region) == true &&
             army?.Composition?.Services.Any(s => s.Plan.Branch == MilitaryBranch.Navy && s.Plan.Personnel > 0) == true;
         var supported = office.Treaties.Any(t => t.Kind == "guarantee");
@@ -101,6 +101,36 @@ public sealed partial class WorldEngine
     private static DateOnly LimitDate(DateOnly date, int days) =>
         date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
 
+    private static bool CrossingsChanged(SecurityState before, SecurityState after)
+    {
+        if (before.Administration != after.Administration && !(before.Administration ?? []).SequenceEqual(after.Administration ?? []))
+            return true;
+        if (before.Occupations != after.Occupations && !(before.Occupations ?? []).Select(o => o.RegionId)
+            .SequenceEqual((after.Occupations ?? []).Select(o => o.RegionId))) return true;
+        return before.ContestedControl != after.ContestedControl && !(before.ContestedControl ?? []).Select(o => o.RegionId)
+            .SequenceEqual((after.ContestedControl ?? []).Select(o => o.RegionId));
+    }
+
+    private WorldState ReviewPassage(WorldState world, PlayerState player)
+    {
+        var office = player.Diplomacy!;
+        var borders = StateFrontier.Read(_scenario, world, player.Id).Borders.Where(b => b.Passage)
+            .Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
+        ImmutableArray<ForeignPosition>.Builder? changes = null;
+        foreach (var (i, p) in office.Positions.Index())
+        {
+            if (!p.Transit && !borders.Contains(p.Country)) continue;
+            var open = borders.Contains(p.Country) && !office.Active("sanctions", p.Country, world.Date) &&
+                !world.Security!.Disputes.Any(w => w.Opposes(player.Id, p.Country)) &&
+                AccessModel.Affinity(_scenario, world, p.Country, player.Id) > -55;
+            if (p.Transit != open) (changes ??= office.Positions.ToBuilder())[i] = p with { Transit = open };
+        }
+        return changes == null ? world : ReplaceState(world, player with
+        {
+            Diplomacy = office with { Positions = changes.ToImmutable() }
+        });
+    }
+
     private WorldState ReviewRelations(WorldState world, PlayerState state)
     {
         var order = world.Constitution!.Order!;
@@ -110,12 +140,11 @@ public sealed partial class WorldEngine
         var home = world.Countries[_countryIndex[state.Id]];
         var route = FoundingCatalog.Routes.First(r => r.Id == state.Route);
         var prior = status.Recognition.ToHashSet(StringComparer.Ordinal);
-        var neighbors = NeighboursOf(state.Region).ToHashSet(StringComparer.Ordinal);
+        var frontier = StateFrontier.Read(_scenario, world, state.Id);
+        var neighbors = frontier.Borders.Where(b => b.Passage).Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
         var wars = world.Security!.Disputes.Where(d => d.Involves(state.Id)).ToArray();
         var channel = "recognition/" + state.Region;
-        var authority = world.Security!.Administration?.FirstOrDefault(a => a.RegionId == state.Region);
-        var control = (authority == null || authority.Administrator == state.Id) &&
-            world.Security.Occupations?.Any(a => a.RegionId == state.Region) != true;
+        var control = frontier.Districts.Any(r => r.Sovereign == state.Id && r.Open);
         var mandate = state.Route == "vote" ? .75 * state.Terms.Support + .25 * state.Terms.Turnout :
             route.Consensual ? 92 : state.Route is "coup" or "uprising" ? 22 : 40;
         var accepted = ImmutableArray.CreateBuilder<string>(status.Recognition.Length);

@@ -65,7 +65,7 @@ internal static class FoundingEndpoints
                 policy.Enabled,
                 Available = runner.Scenario.StatePriceReference != null,
                 Claim = claim,
-                Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today) : null
+                Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today, runner.Scenario) : null
             });
         });
         authenticated.MapPost("/quote", (string id, StateDraft draft, Worlds worlds, FoundingPlaces map, SqliteRunStore db) =>

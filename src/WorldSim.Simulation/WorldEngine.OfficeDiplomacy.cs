@@ -5,6 +5,16 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    private bool CanGuarantee(WorldState world, PlayerState player, string partner, string region)
+    {
+        if (player.Charter.Alignment == "neutral") return false;
+        var frontier = StateFrontier.Read(_scenario, world, player.Id);
+        return frontier.With(partner)?.Legal == true &&
+            frontier.Districts.Any(r => r.Region == region && r.Sovereign == player.Id && r.Open) &&
+            world.Security?.DefensePacts?.Any(p => p.Owes(partner, player.Id) &&
+                p.Since <= world.Date && (p.Regions == null || p.Regions.Value.Contains(region))) != true;
+    }
+
     private WorldState NegotiateStatus(WorldState world, PlayerState player, OfficialMotion motion, Division division)
     {
         var index = _countryIndex[player.Id];
@@ -26,7 +36,9 @@ public sealed partial class WorldEngine
         var sponsor = player.Terms.Partner == partner || player.FederalPartner == partner;
         var interest = 46 + .25 * ties + (position.Recognition ? 9 : 0) + (position.Transit ? 8 : 0) +
             (sponsor ? 14 : 0) + .2 * (player.Office!.Leader.Standing - 50);
-        bool hasBorders = NeighboursOf(player.Region).Contains(partner);
+        var border = StateFrontier.Read(_scenario, world, player.Id).With(partner);
+        var hasBorders = border?.Legal == true;
+        var area = action == "guarantee" ? motion.Region ?? player.Region : null;
         var willing = action switch
         {
             "citizenship" => partner == player.Parent && position.Recognition && interest >= 50 &&
@@ -34,7 +46,7 @@ public sealed partial class WorldEngine
             "embassy" => position.Embassy,
             "banking" => position.Settlement,
             "loan" => position.Credit && office.Active("banking", partner, date),
-            "transit" => position.Transit && hasBorders,
+            "transit" => border?.Passage == true && ties > -55 && !office.Active("sanctions", partner, date),
             "settlement" => partner == player.Parent && ties > -55 && player.Late == 0 &&
                 (interest >= 40 || date.DayNumber - player.Effective.DayNumber >= 180),
             "guarantee" => position.Recognition && hasBorders && player.Charter.Alignment != "neutral" &&
@@ -45,7 +57,8 @@ public sealed partial class WorldEngine
             "union" => position.Recognition && interest >= 60 && CompatibleCrowns(country, peer),
             _ => unilateral
         };
-        if (office.Active(action, partner, date)) return Deny("duplicate");
+        if (action == "guarantee" ? !CanGuarantee(world, player, partner, area!) : office.Active(action, partner, date))
+            return Deny("duplicate");
         if (!unilateral)
         {
             // An account's government cannot silently accept obligations
@@ -97,18 +110,22 @@ public sealed partial class WorldEngine
                 world = world with { Countries = world.Countries.SetItem(index, country).SetItem(foreign, peer) };
                 break;
             case "guarantee":
+                var pacts = security.DefensePacts ?? [];
+                var pact = pacts.FirstOrDefault(p => p.Owes(partner, player.Id) && p.Regions != null &&
+                    p.Members.Length == 2 && p.Recipients is { Length: 1 } && p.Since <= date);
                 security = security with
                 {
-                    DefensePacts = (security.DefensePacts ?? []).Add(new(proposal, player.Name + " · Security guarantee",
+                    DefensePacts = pact == null ? pacts.Add(new(proposal, player.Name + " · Security guarantee",
                         date, false, [player.Id, partner], 65, [])
-                    { Providers = [partner], Recipients = [player.Id], Regions = [player.Region] })
+                    { Providers = [partner], Recipients = [player.Id], Regions = [area!] })
+                    : pacts.Replace(pact, pact with { Regions = pact.Regions!.Value.Add(area!) })
                 };
                 order = order with { Governments = order.Governments.Replace(status, status with { Guarantor = partner }) };
                 break;
             case "federation":
-                var pact = new Federation("F-" + player.Id, player.Name + " · " + _scenario.Countries[foreign].Name,
+                var federation = new Federation("F-" + player.Id, player.Name + " · " + _scenario.Countries[foreign].Name,
                     player.Flag.Symbol, [player.Id, partner], date, partner, 64, .5 * (country.IncomeTaxRate + peer.IncomeTaxRate));
-                world = world with { Constitution = world.Constitution with { Federations = world.Constitution.Federations.Add(pact) } };
+                world = world with { Constitution = world.Constitution with { Federations = world.Constitution.Federations.Add(federation) } };
                 player = player with { FederalPartner = partner };
                 break;
             case "union":
@@ -140,13 +157,13 @@ public sealed partial class WorldEngine
         if (action != "lift")
             office = office with
             {
-                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd) { Credit = claim })
+                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd, Subject: area) { Credit = claim })
             };
         var relations = security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var key = BilateralDiplomacy.Key(player.Id, partner);
         var shift = action == "settlement" ? 42 : action is "sanctions" or "embargo" ? -18 : 6;
         security = security with { DiplomaticRelations = relations.SetItem(key, relations.GetValueOrDefault(key).Shift(shift)) };
-        var notice = new WorldEvent(proposal, "diplomatic_agreement", date, player.Id, null,
+        var notice = new WorldEvent(proposal, "diplomatic_agreement", date, player.Id, area,
             action is "embargo" or "sanctions" ? "Omezení spolupráce" : "Změna vzájemných vztahů",
             TreatyDescription(action), player.PreviousEvent, PartnerCountryId: partner);
         world = world with

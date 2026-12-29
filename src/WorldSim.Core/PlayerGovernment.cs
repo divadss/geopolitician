@@ -22,7 +22,7 @@ public sealed record Delegation(int Reserve = 2, int Borrowing = 8, string Prior
 
 public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mandate, string Action,
     string? Target = null, string? Option = null, int Value = 0, bool Lobby = false, Delegation? Policy = null,
-    bool Confirm = false);
+    bool Confirm = false, string? Region = null);
 
 public sealed record StateReceipt(Guid Id, string StateId, string Action, DateOnly Submitted, string Result,
     string Reason, long Mandate, DateOnly? Review = null);
@@ -73,7 +73,7 @@ public sealed record PoliticalInterest(string Id, double Influence, double Trust
 
 public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string? Target, string? Option,
     int Value, bool Lobby, DateOnly Filed, DateOnly Review, string Stage, string Authority, string Sponsor,
-    double Cost, string? Origin = null, string? Act = null, Delegation? Delegation = null);
+    double Cost, string? Origin = null, string? Act = null, Delegation? Delegation = null, string? Region = null);
 
 public sealed record OfficeRecord(DateOnly On, string Action, string Result, string Reason, string Authority,
     string Sponsor, string? Target = null, double Cost = 0, int? Votes = null, int? Required = null);

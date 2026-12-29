@@ -110,7 +110,13 @@ export type Legal = {
   id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; obstacle: string | null
   approval?: { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null } | null
 }
+export type Frontier = {
+  districts: { region: string; sovereign: string; administrator: string; treasury: string; occupier: string | null;
+    contested: boolean; open: boolean; effective: string | null }[]
+  borders: { country: string; legal: boolean; civil: boolean; passage: boolean; across: string[] }[]
+}
 export type Cabinet = {
+  frontier?: Frontier
   state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
   people: {
@@ -134,7 +140,7 @@ export type Cabinet = {
 }
 export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   available: boolean; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { action: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { action: string; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
 export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }

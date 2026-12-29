@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     {
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            order.Region?.Length > 128 || order.Region != null && order.Action != "treaty" ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
@@ -61,7 +62,7 @@ public sealed partial class WorldEngine
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
-            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy);
+            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region);
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" ||
             motion.Action == "pledge" && motion.Option != "adopt" ||
@@ -86,12 +87,13 @@ public sealed partial class WorldEngine
         };
     }
 
-    private static bool ValidMotion(WorldState world, PlayerState player, CountryState country, OfficialMotion motion)
+    private bool ValidMotion(WorldState world, PlayerState player, CountryState country, OfficialMotion motion)
     {
         var target = motion.Target;
         var choice = motion.Option;
         var value = motion.Value;
         if (motion.Action is not ("tax" or "budget" or "emergency" or "intelligence" or "pledge") && value != 0) return false;
+        if (motion.Region != null && (motion.Action != "treaty" || choice != "guarantee")) return false;
         bool blank = target == null && choice == null;
         bool foreign = target != null && target != player.Id && world.Countries.Any(c => c.Id == target &&
             c.Institutions?.HasState == true) && world.Constitution?.Order?.Status(target)?.Lost != true;
@@ -114,8 +116,9 @@ public sealed partial class WorldEngine
                 country.Assembly?.Seats.GetValueOrDefault(target) > 0 && country.Politics?.Parties.Any(p => p.Id == target && p.Admitted) == true,
             "reform" => ValidReform(player, target, choice),
             "succession" => target == null && choice is "family" or "deputy" or "council",
+            "treaty" when choice == "guarantee" => foreign && CanGuarantee(world, player, target!, motion.Region ?? player.Region),
             "treaty" when choice == "citizenship" => foreign && target == player.Parent,
-            "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "guarantee" or "federation" or
+            "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "federation" or
                 "union" or "settlement" or "sanctions" or "embargo" or "lift",
             "war" => foreign && choice == null && world.Security!.Disputes.All(d => !d.Opposes(player.Id, target!)) &&
                 world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(target!)) != true,

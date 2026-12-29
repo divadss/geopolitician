@@ -166,15 +166,15 @@ public sealed partial class WorldEngine
         if (country.Politics?.Power.Corruption > 55 && office.AuditDue == null && !Recent("inspection") && !Recent("audit"))
             return RequestReview(office, date, "inspection", "court", "procurement", 22, MotionCost(country, "audit", 0));
         var ties = player.Diplomacy!;
+        var frontier = StateFrontier.Read(_scenario, world, player.Id);
         var contact = ties.Positions.FirstOrDefault(p => p.Transit && !ties.Active("transit", p.Country, date)
-            && NeighboursOf(player.Region).Contains(p.Country));
+            && frontier.With(p.Country)?.Passage == true);
         if (contact != null && !Recent("corridor") && !Recent("treaty"))
             return RequestReview(office, date, "corridor", "foreign", contact.Country, 24);
         if (office.Policy.Diplomacy == "security" && player.Charter.Alignment != "neutral" && !Recent("protection") &&
             !ties.Treaties.Any(t => t.Kind == "guarantee" && t.Ended == null))
         {
-            var allies = NeighboursOf(player.Region);
-            var provider = ties.Positions.FirstOrDefault(p => p.Recognition && allies.Contains(p.Country) &&
+            var provider = ties.Positions.FirstOrDefault(p => p.Recognition && frontier.With(p.Country)?.Legal == true &&
                 world.Security.Defense.Any(d => d.CountryId == p.Country && d.ActivePersonnel > 1000 && d.Readiness > 35));
             if (provider != null) return RequestReview(office, date, "protection", "defence", provider.Country, 20);
         }

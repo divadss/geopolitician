@@ -46,7 +46,7 @@ internal static class GovernmentView
         };
     }
 
-    internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today)
+    internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map)
     {
         var c = world.Countries.First(x => x.Id == player.Id);
         var office = player.Office!;
@@ -68,6 +68,7 @@ internal static class GovernmentView
         {
             State = Public(world, player),
             Today = today,
+            Frontier = StateFrontier.Read(map, world, c.Id),
             Age = leader.Age(date),
             Office = player.InOffice ? office : office with
             {

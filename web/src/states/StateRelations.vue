@@ -4,10 +4,10 @@ import { fold } from '../observer/preferences'
 import { t } from '../observer/locale'
 import { term } from './actions'
 import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
-import type { State, Position } from './model'
+import type { State, Position, Frontier } from './model'
 import StateFlag from './StateFlag.vue'
 import CharterRecord from './CharterRecord.vue'
-const props = defineProps<{ state: State; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
+const props = defineProps<{ state: State; frontier?: Frontier; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
@@ -61,6 +61,7 @@ const finance = computed(() => [
     </div>
     <nav class="state-tabs state-sublinks" aria-label="State records">
       <button type="button" :aria-pressed="view === 'recognition'" @click="view = 'recognition'">Recognition</button>
+      <button v-if="frontier" type="button" :aria-pressed="view === 'territory'" @click="view = 'territory'">Territory</button>
       <button type="button" :aria-pressed="view === 'agreements'" @click="view = 'agreements'">Agreements</button>
       <button type="button" :aria-pressed="view === 'charter'" @click="view = 'charter'">Constitution</button>
       <button type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
@@ -90,6 +91,40 @@ const finance = computed(() => [
         </tbody>
       </table>
       <p v-if="!list.length" class="state-empty">No matching countries.</p>
+    </template>
+    <template v-else-if="view === 'territory' && frontier">
+      <h4>Regional administration</h4>
+      <table class="state-contacts">
+        <thead><tr><th>Region</th><th>Sovereignty</th><th>Civil administration</th><th>Tax revenue</th></tr></thead>
+        <tbody>
+          <tr v-for="r in frontier.districts" :key="r.region">
+            <th scope="row">
+              <button type="button" class="state-text" @click="emit('locate', r.region)">{{ place(r.region) }}</button>
+              <small v-if="r.effective">{{ dated(r.effective) }}</small>
+            </th>
+            <td>{{ place(r.sovereign) }}</td>
+            <td>{{ place(r.administrator) }}
+              <small v-if="r.occupier" class="state-negative">{{ 'Occupation' }} · {{ place(r.occupier) }}</small>
+              <small v-else-if="r.contested" class="state-negative">Contested control</small>
+            </td>
+            <td>{{ place(r.treasury) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <h4>Land borders</h4>
+      <p v-if="!frontier.borders.length">No land neighbours.</p>
+      <table v-else class="state-contacts">
+        <thead><tr><th>Country</th><th>Shared border</th><th>Civil contact</th><th>Crossing</th></tr></thead>
+        <tbody>
+          <tr v-for="b in frontier.borders" :key="b.country">
+            <th><button type="button" class="state-text" @click="emit('locate', b.country)">{{ place(b.country) }}</button></th>
+            <td>{{ b.legal ? 'Yes' : 'No' }}</td>
+            <td>{{ b.civil ? 'Yes' : 'No' }}</td>
+            <td>{{ b.passage ? 'Accessible' : 'Blocked' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <small>Commercial traffic also needs customs clearance. Occupation alone does not move a border.</small>
     </template>
     <template v-else-if="view === 'agreements'">
       <dl class="state-facts">
@@ -132,6 +167,7 @@ const finance = computed(() => [
             <th>{{ place(agreement.partner) }}</th>
             <td>
               {{ term(agreement.kind) }}
+              <small v-if="agreement.kind === 'guarantee'">{{ place(agreement.subject ?? state.region) }}</small>
               <small v-if="agreement.amountUsd">{{ decimal(agreement.amountUsd) }} {{ 'million USD' }}</small>
               <details v-if="agreement.credit">
                 <summary :class="{ 'state-negative': agreement.credit.overdue }">
