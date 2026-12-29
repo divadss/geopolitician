@@ -38,3 +38,17 @@ public sealed record StateCredit(double Original, double Outstanding, double Rep
 
 public sealed record AdmissionVote(DateOnly On, int CouncilYes, int CouncilNo, ImmutableArray<string> Vetoes,
     int AssemblyYes, int AssemblyNo, int Abstentions, bool Admitted);
+
+// A single private text is shared by the two governments. It contains no
+// account or session identifiers. A counterproposal replaces its identifier.
+public sealed record TreatyReply(Guid? Offer = null, string? Response = null, int Years = 0, int Share = 100);
+
+public sealed record OfficialSignature(string Country, long Mandate, int Term, string Form, string Authority, int Chambers, string Assent);
+
+public sealed record JointProposal(Guid Id, string Topic, string Clause, string Applicant, OfficialSignature Sender,
+    OfficialSignature Recipient, DateOnly Offered, DateOnly Expires, int Round, int Years, int Share, double AmountUsd,
+    string? Region = null, string? Dispute = null, string? Episode = null, string? Battle = null)
+{
+    public bool Involves(string country) => Sender.Country == country || Recipient.Country == country;
+    public string Other(string country) => Sender.Country == country ? Recipient.Country : Sender.Country;
+}

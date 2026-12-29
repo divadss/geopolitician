@@ -7,6 +7,9 @@ namespace WorldSim.Core;
 // public country or an exported archive does not carry an account identifier.
 public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<JointProposal>? Proposals { get; init; }
+
     public PlayerState? Find(string id)
     {
         foreach (var state in States)

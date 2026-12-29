@@ -22,6 +22,10 @@ const available = computed(() => c.value.powers.filter(a => !a.obstacle))
 const partners = computed(() => c.value.state.diplomacy.positions.map(p => ({ ...p, label: place(p.country) }))
   .sort((a,b) => a.label.localeCompare(b.label)))
 const selected = computed(() => partners.value.find(p => p.country === target.value))
+const years = ref(0)
+const share = ref(100)
+const joint = computed(() => c.value.counterparts?.includes(target.value))
+const timed = computed(() => action.value === 'treaty' && ['transit', 'embassy', 'banking'].includes(option.value))
 const region = ref('')
 const border = computed(() => c.value.frontier?.borders.find(b => b.country === target.value))
 const uncovered = computed(() => (c.value.frontier?.districts ?? []).filter(d => d.open && d.sovereign === c.value.state.id &&
@@ -33,10 +37,13 @@ const choices = computed(() => {
   const active = (kind: string) => c.value.state.diplomacy.treaties.some(a => a.partner === x.country && a.kind === kind &&
     !a.ended && (!a.expires || a.expires > c.value.state.date || !!a.credit?.outstanding))
   const ownCrown = !!c.value.model.crown
+  if (x.basis === 'war') return ['sanctions','embargo', ...(active('sanctions') || active('embargo') ? ['lift'] : [])].filter(k => !active(k))
   return [
-    x.transit && (border.value?.passage ?? !c.value.frontier) && 'transit', x.embassy && 'embassy', x.settlement && 'banking', x.credit && active('banking') && 'loan',
-    x.recognition && border.value?.legal && uncovered.value.length && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
-    x.recognition && border.value?.legal && 'federation', x.recognition && ownCrown && 'union',
+    (joint.value || x.transit) && (border.value?.passage ?? !c.value.frontier) && !active('embargo') && 'transit',
+    (joint.value || x.embassy) && 'embassy', (joint.value || x.settlement) && !active('sanctions') && 'banking',
+    (joint.value || x.credit) && !active('sanctions') && active('banking') && 'loan',
+    (joint.value || x.recognition) && border.value?.legal && uncovered.value.length && c.value.state.charter.alignment !== 'neutral' && 'guarantee',
+    (joint.value || x.recognition) && border.value?.legal && 'federation', (joint.value || x.recognition) && ownCrown && 'union',
     x.country === c.value.state.parent && c.value.state.claimant && 'settlement',
     x.country === c.value.state.parent && x.recognition && !active('sanctions') && !active('embargo') && 'citizenship',
     'sanctions', 'embargo', (active('sanctions') || active('embargo')) && 'lift',
@@ -142,7 +149,8 @@ watch([target, option, uncovered], () => {
   if (option.value === 'guarantee' && !uncovered.value.some(r => r.region === region.value))
     region.value = uncovered.value[0]?.region ?? ''
 })
-watch([target, option, value, region], () => { confirm.value = false })
+watch([option, target], () => { years.value = 0; share.value = 100 })
+watch([target, option, value, region, years, share], () => { confirm.value = false })
 function pledgeValue() {
   const max = target.value === 'approval' ? 95 : 100
   value.value = option.value === 'amend' ? Math.min(max, Math.round(prior.value)) : 0
@@ -158,6 +166,7 @@ function submit() {
   if (disable.value) return
   const amend = action.value === 'reform' && !['law', 'override'].includes(option.value)
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
+    talks: timed.value ? { years: years.value } : option.value === 'loan' ? { share: share.value } : undefined,
     region: option.value === 'guarantee' ? region.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? policy.value : undefined })
@@ -316,6 +325,18 @@ function submit() {
             <select v-model="option" required><option v-for="kind in choices" :key="kind" :value="kind">{{ term(kind) }}</option></select>
           </label>
           <template v-if="action === 'treaty'">
+            <small v-if="joint && !['sanctions', 'embargo', 'lift'].includes(option)">
+              The other government must approve this text within 30 days. Silence ends the talks.
+            </small>
+            <label v-if="timed">Treaty duration
+              <select v-model="years">
+                <option :value="0">Indefinite</option>
+                <option v-for="y in [1,3,5]" :key="y" :value="y">{{ y }} {{ y === 1 ? 'year' : 'years' }}</option>
+              </select>
+            </label>
+            <label v-if="option === 'loan'">Share of available credit
+              <select v-model="share"><option v-for="s in [25,50,75,100]" :key="s" :value="s">{{ s }} %</option></select>
+            </label>
             <template v-if="option === 'guarantee'">
               <label>Covered region
                 <select v-model="region" required>

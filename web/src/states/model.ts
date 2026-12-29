@@ -85,7 +85,13 @@ export type Checkpoint = {
   on: string; cash: number; debt: number; residents: number; output: number; personnel: number; losses: number
   fronts: number; approval: number; food: number; power: number
 }
-export type Motion = { id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export type Talks = { offer?: string; response?: string; years?: number; share?: number }
+export type Proposal = {
+  id: string; topic: 'treaty' | 'peace'; clause: string; applicant: string; offered: string; expires: string; round: number
+  years: number; share: number; amountUsd: number; region?: string; dispute?: string
+  sender: { country: string; authority: string }; recipient: { country: string; authority: string }
+}
+export type Motion = { region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   target: string | null; cost: number; votes: number | null; required: number | null }
@@ -116,7 +122,7 @@ export type Frontier = {
   borders: { country: string; legal: boolean; civil: boolean; passage: boolean; across: string[] }[]
 }
 export type Cabinet = {
-  frontier?: Frontier
+  frontier?: Frontier; proposals?: Proposal[]; counterparts?: string[]
   state: State; today: Checkpoint; age: number; office: Office; powers: Legal[]; model: Form
   templates: Pick<Form, 'id' | 'name' | 'role' | 'powers' | 'crown'>[]
   people: {
@@ -140,7 +146,7 @@ export type Cabinet = {
 }
 export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   available: boolean; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { action: string; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { action: string; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
 export type RecognitionMap = { name: string; stateId: string; reviewed: string; positions: Position[] }

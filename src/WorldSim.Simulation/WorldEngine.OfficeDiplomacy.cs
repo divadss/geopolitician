@@ -15,23 +15,47 @@ public sealed partial class WorldEngine
                 p.Since <= world.Date && (p.Regions == null || p.Regions.Value.Contains(region))) != true;
     }
 
-    private WorldState NegotiateStatus(WorldState world, PlayerState player, OfficialMotion motion, Division division)
+    private double TreatyCreditLimit(WorldState world, PlayerState borrower, int index, int foreign)
     {
+        var country = world.Countries[index];
+        var peer = world.Countries[foreign];
+        if (peer.Budget == null || country.Budget == null || country.PublicAccounts == null || country.EconomyReport == null ||
+            borrower.Diplomacy!.Treaties.Any(t => t.Credit?.Overdue == true)) return 0;
+        var available = world.PlayerStates?.Find(peer.Id)?.Office is { } cabinet
+            ? FreeCash(peer, cabinet) : Math.Max(0, peer.Budget.Cash - peer.Budget.StabilizationFund);
+        var room = Math.Min(AvailableCredit(country, borrower.Office!), Math.Max(0,
+            (country.PublicAccounts.Law.DebtLimit ?? double.MaxValue) - country.Debt));
+        return Math.Min(.012 * available / world.Currencies[_countryCurrencies[foreign]].UnitsPerDollar,
+            Math.Min(room, .01 * OutputOf(country)) / world.Currencies[_countryCurrencies[index]].UnitsPerDollar);
+    }
+
+    private WorldState NegotiateStatus(WorldState world, PlayerState signer, OfficialMotion motion, Division division)
+    {
+        var draft = Text(world, motion.Talks?.Offer);
+        var accepted = motion.Talks?.Response == "accept";
+        var action = motion.Option!;
+        // A creditor's counterproposal never reverses the direction of a loan.
+        var player = draft != null && draft.Clause == action ? world.PlayerStates!.Find(draft.Applicant)! : signer;
+        var partner = draft == null ? motion.Target! : draft.Other(player.Id);
         var index = _countryIndex[player.Id];
-        var partner = motion.Target!;
         var foreign = _countryIndex[partner];
         var country = world.Countries[index];
         var peer = world.Countries[foreign];
         var date = world.Date;
         var office = player.Diplomacy!;
-        var action = motion.Option!;
         var position = office.Positions.FirstOrDefault(p => p.Country == partner);
-        WorldState Deny(string reason) => Minute(world, player, motion, "failed", reason, division);
+        WorldState Deny(string reason)
+        {
+            if (draft != null && accepted) world = CloseTalks(world, draft, "cancelled", reason);
+            return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "failed", reason, division);
+        }
         var security = world.Security!;
         if (position == null) return Deny("recognition");
         var atWar = security.Disputes.Any(d => d.Opposes(player.Id, partner));
-        var unilateral = action is "lift" or "embargo" or "sanctions";
-        if (!unilateral && (atWar || peer.Institutions?.Government?.Suspended == true)) return Deny("war");
+        var unilateral = OneSided(action);
+        var counterpart = world.PlayerStates!.Find(partner);
+        var joint = !unilateral && counterpart?.Status == "Founded";
+        if (!unilateral && (atWar || !joint && peer.Institutions?.Government?.Suspended == true)) return Deny("war");
         var ties = AccessModel.Affinity(_scenario, world, player.Id, partner);
         var sponsor = player.Terms.Partner == partner || player.FederalPartner == partner;
         var interest = 46 + .25 * ties + (position.Recognition ? 9 : 0) + (position.Transit ? 8 : 0) +
@@ -39,6 +63,11 @@ public sealed partial class WorldEngine
         var border = StateFrontier.Read(_scenario, world, player.Id).With(partner);
         var hasBorders = border?.Legal == true;
         var area = action == "guarantee" ? motion.Region ?? player.Region : null;
+        var ceiling = action == "loan" ? TreatyCreditLimit(world, player, index, foreign) : 0;
+        var fraction = motion.Talks?.Share ?? 100;
+        var amountUsd = draft?.Clause == "loan" && action == "loan" ?
+            (accepted ? draft.AmountUsd : draft.AmountUsd * fraction / draft.Share) : ceiling * fraction / 100;
+        if (action == "loan" && (amountUsd < .000001 || amountUsd > ceiling + 1e-10)) return Deny("funds");
         var willing = action switch
         {
             "citizenship" => partner == player.Parent && position.Recognition && interest >= 50 &&
@@ -59,11 +88,30 @@ public sealed partial class WorldEngine
         };
         if (action == "guarantee" ? !CanGuarantee(world, player, partner, area!) : office.Active(action, partner, date))
             return Deny("duplicate");
-        if (!unilateral)
+        if (joint)
         {
-            // An account's government cannot silently accept obligations
-            // for another player. Existing obligations remain in force.
-            if (world.PlayerStates!.Protected(partner)) return Deny("otherGovernment");
+            var restricted = office.Active("sanctions", partner, date) ||
+                counterpart!.Diplomacy!.Active("sanctions", player.Id, date);
+            var possible = action switch
+            {
+                "transit" => border?.Passage == true && !office.Active("embargo", partner, date) &&
+                    !counterpart!.Diplomacy!.Active("embargo", player.Id, date),
+                "embassy" => true,
+                "banking" => !restricted,
+                "loan" => !restricted && office.Active("banking", partner, date) && country.Budget?.PaymentArrears <= 0,
+                "guarantee" => counterpart!.Charter.Alignment != "neutral" &&
+                    security.Defense.Any(d => d.CountryId == partner && d.ActivePersonnel > 1000 && d.Readiness > 35),
+                "federation" => hasBorders && world.Constitution!.Federations.All(f =>
+                    !f.Members.Contains(partner) && !f.Members.Contains(player.Id)),
+                "union" => CompatibleCrowns(country, peer),
+                _ => false
+            };
+            if (!possible) return Deny("changed");
+            if (!accepted) return OfferTalks(world, signer, world.PlayerStates.Find(motion.Target!)!, motion, division, amountUsd);
+            world = RemoveText(world, draft!);
+        }
+        else if (!unilateral)
+        {
             var mandate = action switch { "guarantee" => "Defense", "citizenship" => "Mobility", _ => "Trade" };
             var ballot = TreatyBallots.Decide(peer, date, mandate, interest, willing,
                 action is "loan" or "federation" or "guarantee" or "union" or "settlement" or "citizenship");
@@ -72,10 +120,11 @@ public sealed partial class WorldEngine
 
         var usd = 0d;
         StateCredit? claim = null;
-        var until = (DateOnly?)null;
+        var until = motion.Talks is { Years: > 0 } terms ?
+            date.Year <= 9999 - terms.Years ? date.AddYears(terms.Years) : DateOnly.MaxValue : (DateOnly?)null;
         var order = world.Constitution!.Order!;
         var status = order.Status(player.Id)!;
-        var proposal = "state-agreement-" + motion.Id.ToString("N");
+        var proposal = "state-agreement-" + (draft?.Id ?? motion.Id).ToString("N");
         switch (action)
         {
             case "lift":
@@ -92,16 +141,9 @@ public sealed partial class WorldEngine
                 until = LimitDate(date, 180);
                 break;
             case "loan":
-                if (peer.Budget == null || country.Budget == null || country.PublicAccounts == null ||
-                    country.EconomyReport == null || office.Treaties.Any(t => t.Credit?.Overdue == true))
-                    return Deny("funds");
                 var issuerRate = world.Currencies[_countryCurrencies[foreign]].UnitsPerDollar;
                 var borrowerRate = world.Currencies[_countryCurrencies[index]].UnitsPerDollar;
-                var available = Math.Max(0, peer.Budget.Cash - peer.Budget.StabilizationFund);
-                var room = Math.Min(AvailableCredit(country, player.Office), Math.Max(0,
-                    (country.PublicAccounts.Law.DebtLimit ?? double.MaxValue) - country.Debt));
-                usd = Math.Min(.012 * available / issuerRate, Math.Min(room, .01 * OutputOf(country)) / borrowerRate);
-                if (usd < .000001) return Deny("funds");
+                usd = amountUsd;
                 peer = TransferCash(peer, -usd * issuerRate);
                 var amount = usd * borrowerRate;
                 country = DrawTreatyLoan(country, amount);
@@ -174,7 +216,28 @@ public sealed partial class WorldEngine
         };
         player = player with { Diplomacy = office, PreviousEvent = notice.Id };
         world = ReviewRelations(ReplaceState(world, player), player);
-        return Minute(world, world.PlayerStates!.Find(player.Id)!, motion, "implemented", action, division);
+        if (joint)
+        {
+            // A loan has just one servicing account. The creditor and the
+            // guarantor see their own side of the agreement in the register.
+            var mirror = action switch { "loan" => "lending", "guarantee" => "provider", _ => action };
+            var other = counterpart!.Diplomacy!;
+            var entry = new ForeignAgreement(mirror, player.Id, date, until, AmountUsd: usd, Subject: area);
+            counterpart = counterpart with
+            {
+                Diplomacy = other with { Treaties = other.Treaties.Add(entry) },
+                FederalPartner = action == "federation" ? player.Id : counterpart.FederalPartner,
+                PreviousEvent = notice.Id
+            };
+            world = ReviewRelations(ReplaceState(world, counterpart), counterpart);
+            var author = world.PlayerStates!.Find(draft!.Sender.Country)!;
+            world = ReplaceState(world, author with
+            {
+                Office = Minuted(author.Office!, new(date, motion.Action, "implemented", action, draft.Sender.Authority,
+                    "foreign", signer.Id))
+            });
+        }
+        return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "implemented", action, division);
     }
 
     private static bool CompatibleCrowns(CountryState a, CountryState b) =>

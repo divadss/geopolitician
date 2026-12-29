@@ -88,13 +88,13 @@ public sealed partial class WorldEngine
                         country with { DeploymentMandate = mandate, CabinetPriority = priority, IntelligencePosts = staff })
                 };
         }
-        return world;
+        return world.PlayerStates?.Proposals == null ? world : (active ?? For(world)).ExpireTalks(world);
     }
 
     private static WorldState RecordState(WorldState world, PlayerState before, PlayerState after, WorldEvent notice) =>
         world with
         {
-            PlayerStates = new(world.PlayerStates!.States.Replace(before, after)),
+            PlayerStates = world.PlayerStates! with { States = world.PlayerStates.States.Replace(before, after) },
             Events = world.Events.Add(notice)
         };
 

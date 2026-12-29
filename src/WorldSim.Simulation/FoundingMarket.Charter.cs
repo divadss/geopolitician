@@ -148,7 +148,7 @@ public sealed partial class FoundingMarket
         {
             Revision = _world.Revision + 1,
             Events = [opening],
-            PlayerStates = new([.. _world.PlayerStates?.States ?? [], state])
+            PlayerStates = new([.. _world.PlayerStates?.States ?? [], state]) { Proposals = _world.PlayerStates?.Proposals }
         };
     }
 

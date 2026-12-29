@@ -5,6 +5,7 @@ import { amount, change, chapter, dated, decimal, place, ratio, role, routeName 
 import { defaultAction, procedure, subject, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
+import JointTalks from './JointTalks.vue'
 import GovernmentActions from './GovernmentActions.vue'
 import StateRelations from './StateRelations.vue'
 import StateFlag from './StateFlag.vue'
@@ -36,7 +37,10 @@ const languageReview = {
 const budget = computed(() => props.cabinet.finances)
 const active = computed(() => leader.value.status === 'office')
 const messages = computed(() => [...office.value.agenda].sort((a,b) => a.review.localeCompare(b.review)))
-const pending = computed(() => messages.value.filter(m => m.stage === 'request').length)
+const proposals = computed(() => [...props.cabinet.proposals ?? []].sort((a, b) => a.expires.localeCompare(b.expires)))
+const pending = computed(() => messages.value.filter(m => m.stage === 'request').length +
+  proposals.value.filter(p => p.recipient.country === props.cabinet.state.id &&
+    !messages.value.some(m => m.talks?.offer === p.id)).length)
 const notes = computed(() => office.value.minutes.slice().reverse())
 const intel = computed(() => props.cabinet.intelligence)
 const policy = computed(() => office.value.policy)
@@ -109,7 +113,11 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <button v-for="a in cabinet.powers" :key="a.id" type="button" :disabled="!!a.obstacle" @click="decide(a.id)">{{ topic(a.id) }}</button>
             </div>
           </div>
-          <p v-if="!messages.length" class="state-empty">No pending decisions.</p>
+          <JointTalks
+            v-for="offer in proposals" :key="offer.id" :offer="offer" :cabinet="cabinet" :busy="busy"
+            @submit="input => emit('submit', input)" @locate="id => emit('locate', id)"
+          />
+          <p v-if="!messages.length && !proposals.length" class="state-empty">No pending decisions.</p>
           <article v-for="m in messages" :key="m.action + m.id" class="state-file">
             <div class="state-row">
               <h4>{{ topic(m.action) }}<span v-if="m.target"> · {{ subject(cabinet, m.target) }}</span></h4>
@@ -117,6 +125,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             </div>
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
+            <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
+              {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
+              <template v-if="m.talks?.years"> · {{ m.talks.years }} {{ 'years' }}</template>
+            </small>
             <template v-if="m.stage === 'request' && active">
               <p>{{ defaultAction(cabinet, m) }}</p>
               <small v-if="procedure(cabinet,m)?.obstacle">{{ explain(procedure(cabinet,m)?.obstacle) }}</small>

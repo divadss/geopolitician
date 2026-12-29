@@ -9,7 +9,7 @@ public sealed partial class WorldEngine
     {
         var ledger = world.PlayerStates!;
         var old = ledger.Find(state.Id)!;
-        return ReferenceEquals(old, state) ? world : world with { PlayerStates = new(ledger.States.Replace(old, state)) };
+        return ReferenceEquals(old, state) ? world : world with { PlayerStates = ledger with { States = ledger.States.Replace(old, state) } };
     }
 
     private WorldState FirstRelations(WorldState world, PlayerState state)

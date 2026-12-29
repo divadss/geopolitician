@@ -69,6 +69,9 @@ internal static class GovernmentView
             State = Public(world, player),
             Today = today,
             Frontier = StateFrontier.Read(map, world, c.Id),
+            Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
+                leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
+            Counterparts = world.PlayerStates?.States.Where(p => p.Status == "Founded" && p.Id != c.Id).Select(p => p.Id),
             Age = leader.Age(date),
             Office = player.InOffice ? office : office with
             {

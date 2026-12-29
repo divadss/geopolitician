@@ -99,7 +99,7 @@ public sealed partial class WorldRunner
             };
         return world with
         {
-            PlayerStates = new(world.PlayerStates!.States.Replace(before, after)),
+            PlayerStates = world.PlayerStates! with { States = world.PlayerStates.States.Replace(before, after) },
             Constitution = constitution,
             Security = security
         };

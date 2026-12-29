@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     {
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            order.Talks != null && order.Action is not ("treaty" or "peace") ||
             order.Region?.Length > 128 || order.Region != null && order.Action != "treaty" ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded", Office: { } office } player ||
@@ -17,6 +18,7 @@ public sealed partial class WorldEngine
         var country = world.Countries[_countryIndex[player.Id]];
         var legal = PlayerAuthority.Powers(world, player, country);
         var before = world.Date;
+        if (order.Talks?.Response is "withdraw" or "decline") return RefuseTalks(world, player, order);
         if (order.Action == "acknowledge")
         {
             if (order.Target != null || order.Value != 0 || order.Policy != null || order.Option != null || order.Lobby)
@@ -62,10 +64,10 @@ public sealed partial class WorldEngine
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
-            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region);
+            MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy, Region: order.Region, Talks: order.Talks);
         if (!ValidMotion(world, player, country, motion) || !order.Confirm && (motion.Action is
             "war" or "reform" or "resign" or "inherit" or "career" ||
-            motion.Action == "pledge" && motion.Option != "adopt" ||
+            motion.Talks?.Offer != null || motion.Action == "pledge" && motion.Option != "adopt" ||
             request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement" or "citizenship"))
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
@@ -89,6 +91,7 @@ public sealed partial class WorldEngine
 
     private bool ValidMotion(WorldState world, PlayerState player, CountryState country, OfficialMotion motion)
     {
+        if (!MatchesText(world, player, motion)) return false;
         var target = motion.Target;
         var choice = motion.Option;
         var value = motion.Value;
@@ -116,7 +119,8 @@ public sealed partial class WorldEngine
                 country.Assembly?.Seats.GetValueOrDefault(target) > 0 && country.Politics?.Parties.Any(p => p.Id == target && p.Admitted) == true,
             "reform" => ValidReform(player, target, choice),
             "succession" => target == null && choice is "family" or "deputy" or "council",
-            "treaty" when choice == "guarantee" => foreign && CanGuarantee(world, player, target!, motion.Region ?? player.Region),
+            "treaty" when choice == "guarantee" => foreign && (motion.Talks?.Response == "accept" ||
+                CanGuarantee(world, player, target!, motion.Region ?? player.Region)),
             "treaty" when choice == "citizenship" => foreign && target == player.Parent,
             "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "federation" or
                 "union" or "settlement" or "sanctions" or "embargo" or "lift",
@@ -174,6 +178,11 @@ public sealed partial class WorldEngine
                 PlayerAuthority.Decide(state, country, request);
             if (!ballot.Approved)
             {
+                if (Text(world, request.Talks?.Offer) is { } rejected)
+                {
+                    world = CloseTalks(world, rejected, "rejected", "partner");
+                    state = world.PlayerStates!.Find(stateId)!;
+                }
                 world = Minute(world, state, request, "rejected", ballot.Reason, ballot);
                 continue;
             }
