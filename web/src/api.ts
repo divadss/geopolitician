@@ -1576,7 +1576,10 @@ export interface FreightView {
   month: string; country: string | null
   totals: FreightTotals[]; through: Record<string, FreightTotals[]>
   lanes: FreightLane[]; ports: FreightPort[]; passages: MaritimeMonth['passages']
-  direct: { count: number; valueUsd: number; deliveries: { seller: string; buyer: string; valueUsd: number }[] }
+  direct: {
+    count: number; valueUsd: number; deliveries: { seller: string; buyer: string; via?: string; valueUsd: number }[]
+    local?: { imports: number; exports: number; transit: number }
+  }
   reserves: StockCover[]
   inputs: { openingUsd: number; dispatchedUsd: number; arrivedUsd: number; inTransitUsd: number
     demandUsd: number; usedUsd: number; closingUsd: number; strategicUsd: number; releasedUsd: number

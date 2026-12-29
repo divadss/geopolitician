@@ -18,7 +18,7 @@ internal static class FreightCourse
         return data.ToDictionary(p => p.Key, p => new Point(p.Value[0], p.Value[1]));
     }
 
-    private static double Distance(Point a, Point b)
+    internal static double Distance(Point a, Point b)
     {
         var sinLat = Math.Sin((a.Latitude - b.Latitude) * Radians / 2);
         var sinLon = Math.Sin((a.Longitude - b.Longitude) * Radians / 2);

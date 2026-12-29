@@ -202,7 +202,11 @@ public sealed record SupplyContract(string Supplier, double OrderedUsd, double D
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ReplacementUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TransitDelivery? InlandTransit { get; init; }
 }
+// A subset of the delivery before the tariff discount, not an extra sale.
+public sealed record TransitDelivery(string Via, double ValueUsd);
 public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
 public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);
 

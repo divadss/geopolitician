@@ -360,7 +360,10 @@ onBeforeUnmount(() => {
               <p class="hint">{{ t('Section use includes all suppliers and both directions.') }}</p>
             </template>
           </template>
-          <p v-else-if="active.direct">{{ t('Industrial inputs') }} · <b>{{ cash(active.sent) }}</b></p>
+          <template v-else-if="active.direct">
+            <p>{{ t('Industrial inputs') }} · <b>{{ cash(active.sent) }}</b></p>
+            <p v-if="active.via.length" class="via">{{ t('Transit') }} · {{ active.via.map(country).join(' → ') }}</p>
+          </template>
           <p v-else>{{ country(active.seller) }} → {{ country(active.buyer) }} · {{ t(cargoNames[active.traffic]) }}</p>
           <div v-if="!active.direct" class="strip">
             <span>{{ t('Dispatched') }}<b>{{ cash(active.sent) }}</b></span>
@@ -401,10 +404,17 @@ onBeforeUnmount(() => {
               <span>{{ t('Busy routes') }}<b>{{ pipeline.busy }} / {{ pipeline.count }}</b></span>
             </div>
           </template>
-          <div v-else-if="inland" class="strip land-total">
-            <span>{{ t('Industrial inputs') }}<b>{{ cash(total.sent) }}</b></span>
-            <span>{{ t('Direct deliveries between neighbouring countries, excluding sea freight.') }}</span>
-          </div>
+          <template v-else-if="inland">
+            <div v-if="report.direct.local" class="strip">
+              <span>{{ t('Imports') }}<b>{{ cash(report.direct.local.imports) }}</b></span>
+              <span>{{ t('Exports') }}<b>{{ cash(report.direct.local.exports) }}</b></span>
+              <span>{{ t('Transit') }}<b>{{ cash(report.direct.local.transit) }}</b></span>
+            </div>
+            <div class="strip land-total">
+              <span v-if="!report.direct.local">{{ t('Industrial inputs') }}<b>{{ cash(total.sent) }}</b></span>
+              <span>{{ t('Industrial deliveries by land and river, excluding sea freight.') }}</span>
+            </div>
+          </template>
           <div v-else class="strip">
             <span>{{ t('Dispatched') }}<b>{{ cash(total.sent) }}</b></span>
             <span>{{ t('In transit') }}<b>{{ cash(total.afloat) }}</b></span>
@@ -453,6 +463,7 @@ onBeforeUnmount(() => {
                 <small v-if="l.pipe?.peak">
                   {{ t('Busiest section') }} · <strong :class="{warn:stressed(l)}">{{ percent(l.pipe.peak.used/l.pipe.peak.capacity) }}</strong>
                 </small>
+                <small v-else-if="l.direct && l.via.length">{{ t('Transit') }} · {{ l.via.map(country).join(' → ') }}</small>
                 <small v-else-if="!l.direct">{{ t(cargoNames[l.traffic]) }} · {{ l.waiting ? t('Waiting in transit') : l.held ? t('Awaiting dispatch') : l.slowed ? t('Delay') : l.diverted ? t('Rerouted') : l.afloat ? t('In transit') : t('Discharged') }}</small>
               </span>
               <b>{{ l.pipe ? energy(l.pipe.volume) : cash(l.waiting || l.held || l.afloat || l.arrived) }}</b>
