@@ -8,7 +8,7 @@ namespace WorldSim.Server;
 
 internal sealed record FreightView(DateOnly Month, string? Country, FreightTotals[] Totals, FreightLane[] Lanes,
     FreightPort[] Ports, ImmutableArray<PassageReport> Passages, StockCover[] Reserves, InputStocks? Inputs,
-    BorderTrade Direct, Dictionary<string, FreightTotals[]> Through);
+    BorderTrade Direct, Dictionary<string, FreightTotals[]> Through, Dictionary<string, PipelineView> Pipelines);
 internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries);
 internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd);
 internal sealed record FreightPort(string Id, string Country, string Name, double Longitude, double Latitude,
@@ -38,6 +38,7 @@ internal sealed class FreightAtlas
     private readonly Dictionary<string, List<FreightLane>> _local = [];
     private readonly ConcurrentDictionary<string, FreightView> _selections = new();
     private readonly BorderDelivery[] _border;
+    private readonly PipelineAtlas _pipelines;
     private readonly MaritimeMonth _month;
     private readonly StockCover[] _reserves;
     private readonly FreightView _global;
@@ -131,6 +132,7 @@ internal sealed class FreightAtlas
             if (b != k.Seller && b != k.Buyer && b != a) Include(b);
         }
         _border = DirectTrade(scenario, world, lanes);
+        _pipelines = new(world.Power, month.Month);
         _global = Select(null, lanes);
     }
 
@@ -221,7 +223,7 @@ internal sealed class FreightAtlas
         return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,
             _reserves, country == null ? null : _inputs.GetValueOrDefault(country),
             new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)]),
-            through.ToDictionary(e => e.Key, e => e.Value.ToArray()));
+            through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit));
     }
 
     internal static FreightView? View(Scenario scenario, WorldState world, string? territory)

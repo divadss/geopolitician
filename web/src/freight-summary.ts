@@ -1,17 +1,29 @@
-import type { FreightKind, FreightView, StockCover } from './api'
+import type { FreightKind, FreightView, PipeKind, StockCover } from './api'
 import type { Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { numberFormat } from './format'
 
-export type FreightFilter = FreightKind | 'all' | 'direct'
+export type FreightFilter = FreightKind | 'all' | 'direct' | PipeKind
+export function reserveKind(kind: FreightFilter) {
+  if (kind === 'gasLine') return 'lng'
+  if (kind === 'oilLine') return 'oil'
+  return kind === 'direct' ? 'industry' : kind
+}
+export function reserveLabel(kind: FreightFilter) {
+  const product = reserveKind(kind)
+  if (product === 'lng') return 'Natural gas'
+  if (product === 'energy' || product === 'all') return 'Industrial inputs'
+  return cargoNames[product]
+}
 export const cargoNames: Record<FreightFilter, string> = {
   all: 'All sea cargo', industry: 'Industrial inputs', direct: 'Inland deliveries', food: 'Food',
-  oil: 'Crude oil', lng: 'LNG', coal: 'Coal', products: 'Refined products', energy: 'Energy',
+  oil: 'Crude oil', oilLine: 'Oil pipelines', lng: 'LNG', gasLine: 'Gas pipelines', coal: 'Coal', products: 'Refined products', energy: 'Energy',
 }
 export const reserveColors = ['#aa4334', '#d68544', '#e3c782', '#8ebba6', '#40877e']
 // The thresholds are stable across years and selections. Harvests span
 // seasons, whereas manufacturers reorder components within weeks.
-export function coverBounds(kind: FreightFilter) {
+export function coverBounds(filter: FreightFilter) {
+  const kind = reserveKind(filter)
   if (kind === 'food') return [30, 60, 120, 240]
   if (kind === 'oil' || kind === 'coal' || kind === 'lng') return [14, 30, 45, 60]
   if (kind === 'products') return [7, 14, 21, 30]
@@ -22,14 +34,15 @@ export function coverLabels(kind: FreightFilter) {
   return ['< ' + limits[0], ...limits.slice(1).map((v, i) => limits[i] + '–' + (v - 1)), limits.at(-1) + '+']
 }
 
-export function coverFor(r: StockCover, kind: FreightFilter) {
+export function coverFor(r: StockCover, filter: FreightFilter) {
+  const kind = reserveKind(filter)
   if (kind === 'all' || kind === 'energy') return null
-  return r[kind === 'lng' ? 'gas' : kind === 'direct' ? 'industry' : kind]
+  return r[kind === 'lng' ? 'gas' : kind]
 }
 
 export function coverTheme(report: FreightView | null | undefined, kind: FreightFilter): Theme | undefined {
   if (!report || kind === 'all' || kind === 'energy') return
-  const label = t(kind === 'lng' ? 'Natural gas' : kind === 'direct' ? 'Industrial inputs' : cargoNames[kind]) + ' · ' + t('Days of cover')
+  const label = t(reserveLabel(kind)) + ' · ' + t('Days of cover')
   const values = new Map<string, number>(), display = new Map<string, string>()
   const format = numberFormat({ maximumFractionDigits: 1 })
   for (const r of report.reserves) {

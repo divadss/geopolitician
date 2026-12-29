@@ -1561,7 +1561,17 @@ export interface FreightTotals {
   traffic: FreightKind; count: number; sent: number; arrived: number; afloat: number
   held: number; waiting: number; diverted: number
 }
+export type PipeKind = 'oilLine' | 'gasLine'
+export interface PipelineDelivery {
+  seller: string; buyer: string; via: string[]; valueUsd: number; volume: number
+  peak?: { from: string; to: string; used: number; capacity: number } | null
+}
+export interface PipelineView {
+  count: number; valueUsd: number; volume: number; busy: number; deliveries: PipelineDelivery[]
+  local?: { imports: number; exports: number; transit: number } | null
+}
 export interface FreightView {
+  pipelines?: Partial<Record<PipeKind, PipelineView>>
   month: string; country: string | null
   totals: FreightTotals[]; through: Record<string, FreightTotals[]>
   lanes: FreightLane[]; ports: FreightPort[]; passages: MaritimeMonth['passages']

@@ -1,18 +1,32 @@
-import type { FreightLane, FreightView } from './api'
+import type { FreightLane, FreightView, PipeKind, PipelineDelivery } from './api'
 import type { FreightFilter } from './freight-summary'
 
-export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean }
+export function isPipeline(kind: FreightFilter): kind is PipeKind {
+  return kind === 'gasLine' || kind === 'oilLine'
+}
 
-export function neighbors(report: FreightView): DisplayLane[] {
+export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery }
+
+export function stressed(lane: DisplayLane) {
+  const peak = lane.pipe?.peak
+  return !!peak && peak.used >= .85 * peak.capacity
+}
+
+export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): DisplayLane[] {
+  if (isPipeline(mode)) return (report.pipelines?.[mode]?.deliveries ?? []).map(pipe => ({
+    from: pipe.seller, to: pipe.buyer, seller: pipe.seller, buyer: pipe.buyer, via: pipe.via,
+    traffic: mode === 'oilLine' ? 'oil' : 'lng', direct: true, pipe,
+    sent: pipe.valueUsd, arrived: pipe.valueUsd, afloat: 0,
+  }))
   return report.direct.deliveries.map(({ seller, buyer, valueUsd }) => ({
     from: seller, to: buyer, seller, buyer, via: [], traffic: 'industry', direct: true,
     sent: valueUsd, arrived: valueUsd, afloat: 0,
   }))
 }
 
-export const laneId = (l: DisplayLane) => [l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
+export const laneId = (l: DisplayLane) => [l.pipe ? 'pipe-' + l.traffic : l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
 export const delayed = (l: DisplayLane) => !!(l.held || l.waiting || l.slowed)
-export const volume = (l: FreightLane) => Math.max(l.sent, l.arrived, l.afloat) + (l.held ?? 0)
+export const volume = (l: DisplayLane) => l.pipe?.volume ?? Math.max(l.sent, l.arrived, l.afloat) + (l.held ?? 0)
 export function ranked(lanes: DisplayLane[], kind: FreightFilter, alerts: boolean): DisplayLane[] {
   return lanes.filter(l => (kind === 'all' || l.traffic === kind) && (!alerts || delayed(l) || l.diverted))
     .sort((a, b) => volume(b) - volume(a))
@@ -37,7 +51,7 @@ export function sampleLanes(rows: DisplayLane[], limit: number, nearby?: (lane: 
   function include(group: DisplayLane[], size: number) {
     if (!group.length) return
     add(group[0])
-    add(group.find(l => l.waiting || l.held))
+    add(group.find(l => l.waiting || l.held || stressed(l)))
     add(group.find(l => l.diverted))
     const types = new Set<string>()
     for (const lane of group) {

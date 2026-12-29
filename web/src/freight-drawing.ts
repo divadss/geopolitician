@@ -2,7 +2,7 @@ import type { FeatureCollection } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import type { FreightPort, FreightView } from './api'
 import { cargoPosition, chartLines, passages, type Point } from './freight-course'
-import { delayed, laneId, volume, type DisplayLane } from './freight-lanes'
+import { delayed, laneId, stressed, volume, type DisplayLane } from './freight-lanes'
 import { addChevron } from './front-symbols'
 
 export const colors = {
@@ -90,7 +90,7 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
       if (!activePort.has(port) || active) hubs.set(port, id)
     }
     const blocked = delayed(lane)
-    const color = lane.direct ? land : blocked ? delay : lane.diverted ? detour :
+    const color = lane.direct && !lane.pipe ? land : blocked || stressed(lane) ? delay : lane.diverted ? detour :
       active ? colors.selected : night ? colors.night : colors.normal
     if (!path?.length) continue
     const part = chartLines(path)
@@ -99,12 +99,14 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
     const opacity = active ? 1 : !emphasis ? .14 : blocked || lane.diverted ? .9 : .63
     const properties = { id, color, rank: active ? 10000 : lanes.length - i, active,
       weight: active ? 4 : weight, opacity, arrow: emphasis && (active || i < 22 || lanes.length < 45),
-      kind: lane.direct ? 'land' : blocked ? 'held' : 'route' }
+      kind: lane.direct && !lane.pipe ? 'land' : blocked ? 'held' : 'route' }
     data.features.push({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: part } })
     if (lane.direct && active) {
-      for (const p of [path[0]!, path.at(-1)!]) {
+      for (const stop of [lane.seller, ...lane.via, lane.buyer]) {
+        const p = anchor(stop)
+        if (!p) continue
         data.features.push({ type: 'Feature', properties: {
-          id, kind: 'ports', color: land, radius: 5.5, opacity: 1,
+          id, kind: 'ports', color, radius: stop === lane.seller || stop === lane.buyer ? 5.5 : 4, opacity: 1,
         }, geometry: { type: 'Point', coordinates: p } })
       }
     }
