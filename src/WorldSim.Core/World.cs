@@ -126,7 +126,13 @@ public sealed record RegionState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DistrictProfile? District = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EnergyShortageId = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null)
+{
+    // Purchasing power per resident, relative to the district's own
+    // opening basket. Survives changes of government and sovereignty.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? IncomeStandard { get; init; }
+}
 
 // Real stocks and nominal spending are in millions of regional currency units.
 public sealed record DamageMonth(DateOnly Month, double Loss, double Restored, double Spending, double Grants,

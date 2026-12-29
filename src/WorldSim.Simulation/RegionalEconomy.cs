@@ -435,7 +435,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (calibratedMarket && demandCalibration != null && usesMoney)
         {
             var incomeGain = _opening.PurchasingPower > 0 ? old.PurchasingPower / _opening.PurchasingPower : 1;
-            var windfall = Math.Clamp(incomeGain - 1.15, 0, 1);
+            var windfall = Math.Clamp(incomeGain - WindfallRatio, 0, 1);
             demand *= 1 - .065 * maturity * windfall;
             var basketCost = (retailIndustry + retailServices) * (1 + effectiveSalesTax);
             groupPlan = HouseholdBudget.Plan(authority?.EconomyReport?.Households, disposableIncome, openingSavings,
@@ -764,12 +764,25 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         }
         // Payroll follows the labour force. Living standards use all residents present
         // during the period, including children, retirees and displaced households.
+        var present = residents ?? region.Population + populationChange;
         var purchasingPowerRatio = RealIncomeRatio(disposableIncome + imputed, referenceIncome / potential, consumerPrices,
-            region.Population, residents ?? region.Population + populationChange);
+            region.Population, present);
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var congestion = calibratedMarket ? RegionalBalance.Congestion(old, region.Population) : 0;
+        var standard = old.IncomeStandard;
+        var incomeEffect = (purchasingPowerRatio - 1) * 40;
+        if (calibratedMarket && usesMoney && present > 0)
+        {
+            // Use the last settled month, including any unpaid public wages.
+            double? settledRatio = past != null && _opening.PurchasingPower > 0
+                ? old.PurchasingPower / _opening.PurchasingPower : null;
+            standard = UpdateIncomeStandard(standard, settledRatio);
+            incomeEffect = IncomeSatisfaction(purchasingPowerRatio, standard.Value);
+        }
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(_satisfactionTarget - 12 * (1 - (foodAccess?.Lower ?? 1)) - 6 * congestion + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * (restrictions?.Households ?? blackout) - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget - 12 * (1 - (foodAccess?.Lower ?? 1)) - 6 * congestion + incomeEffect
+                - shortage * 11 - 12 * (restrictions?.Households ?? blackout) - 4 * (power?.Poverty ?? 0)
+                - 25 * defense.JobShock, 0, 100), 0.42);
 
         var equipment = capitalGoods + publicEquipment / prices.Industry;
         var installed = equipment + capitalServices;
@@ -812,7 +825,36 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         return new(old.Id, closingEnergy, coverage, imports, exports, employment,
             purchases, satisfaction, consumerPrices, production.Gdp, realGdp, expenditure.Gdp,
             old.Technology, foodStock, old.EducationCoverage, old.HealthCoverage, tourism, null, accounts,
-            TechnologyReference: old.TechnologyReference);
+            TechnologyReference: old.TechnologyReference)
+        {
+            IncomeStandard = standard
+        };
+    }
+
+    private static readonly double ExpectationsAdjustment = 1 - Math.Pow(.5, 1d / 48);
+
+    // A lasting improvement still matters, but over time households
+    // compare most of a change to the standard they have grown used to.
+    // Use the previous standard for this month. A one-off windfall cannot
+    // reset it, and persistent hardship cannot erase the basic shortfall.
+    internal static double UpdateIncomeStandard(double? previous, double? settled)
+    {
+        var standard = Math.Max(1, previous ?? 1);
+        if (settled == null) return standard;
+        var observed = Math.Clamp(settled.Value, 1, 2 * standard);
+        return standard + ExpectationsAdjustment * (observed - standard);
+    }
+
+    private const double WindfallRatio = 1.15;
+    internal static double IncomeSatisfaction(double ratio, double standard)
+    {
+        // Preserve the same basic gain as the household budget. Only
+        // persistent windfalls beyond it can raise the reference basket.
+        // A fresh rise still matters in full against the previous basket.
+        if (standard <= WindfallRatio) return 40 * (ratio - 1);
+        var expected = standard / WindfallRatio;
+        var established = Math.Clamp(ratio, 1, expected);
+        return 40 * (.3 * (ratio - 1) / established + .7 * (ratio / expected - 1));
     }
 
     internal static double RealIncomeRatio(double income, double reference, double prices, long opening, long residents) =>

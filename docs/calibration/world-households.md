@@ -107,3 +107,9 @@ python scripts/world-ensemble.py --reports /tmp/po/*/audit.json --before /tmp/pr
 ```
 
 [Roční srovnání](world-households-comparison.csv) odpovídá souboru `paired-errors.csv`. Každá dvojice musí mít stejnou sadu zemí, let, ukazatelů, jednotek a historických hodnot. Kontrola rozlišuje nulu a chybějící údaj. Sloupce `before` a `after` uvádějí mediány absolutních chyb, `change` jejich rozdíl. Záporný rozdíl znamená zlepšení. Počty zemí s menší a větší chybou v daném roce jsou ve sloupcích `improved` a `worsened`. Shodné chyby nezahrnujeme do žádného z těchto dvou počtů.
+
+## Kupní síla a spokojenost
+
+V peněžní ekonomice si každý obývaný region průběžně ukládá obvyklou kupní sílu na obyvatele vůči začátku hry. Vychází z naposledy uzavřeného měsíce, takže zohlední i nevyplacené mzdy. Při stálé nové úrovni se rozdíl mezi ní a dosavadním očekáváním zmenšuje za čtyři roky přibližně na polovinu. Jedno pozorování smí do výpočtu vstoupit nejvýše jako dvojnásobek dosavadní úrovně. Dolní hranicí je původní kupní síla.
+
+Pokud obvyklá kupní síla nepřesáhne 115 % výchozí hodnoty, příjmová složka spokojenosti se počítá stejně jako při startu. Po překročení hranice se 70 % této složky vztahuje k postupně rostoucím očekáváním a zbývajících 30 % stále odměňuje dlouhodobý růst. Pokles z dřívější vysoké úrovně tak může spokojenost snížit, aniž by se přepočítával vykázaný příjem nebo spotřeba domácností. Při načtení starší hry bez této historie se očekávání odvozují od původní úrovně.
