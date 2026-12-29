@@ -8,21 +8,6 @@ import waypoints from '../../data/catalogs/sea-passages.json' with { type: 'json
 export const passages: Record<string, Point> = Object.fromEntries(
   Object.entries(waypoints).map(([name, p]) => [name, [p[0]!, p[1]!] as Point]))
 
-// Narrow channels can disappear between two samples of the atlas.
-const channels: Point[][] = [
-  [[32.3, 31.7], [32.35, 30.6], [32.55, 29.9], [33.7, 27.5]],
-  [[-79.95, 9.55], [-79.8, 9.16], [-79.55, 8.7], [-79.3, 8.1]],
-  [[-6.2, 35.95], [-5.45, 35.95], [-4.7, 36.2]],
-  [[10.5, 57.8], [11, 55.35], [10.85, 54.65], [12.4, 54.5], [14, 55.1]],
-  [[25.5, 39.5], [26.2, 40], [26.8, 40.4], [28.2, 40.7], [29.05, 40.95], [29.15, 41.3], [29.5, 42]],
-  [[99, 4], [101.4, 2.45], [103.6, 1.15], [104.4, 1.2], [105, 2]],
-  [[42.5, 13.8], [43.3, 12.6], [43.55, 12.4], [45, 12]],
-  [[55, 26.2], [56.4, 26.55], [57, 26.3], [57.2, 25.5]],
-  [[105, -7], [105.65, -5.9], [106.3, -5.35]],
-  [[1, 50.55], [1.5, 51], [2, 51.45]],
-  [[15.8, 38.4], [15.57, 38.15], [15.7, 37.7]],
-]
-
 export function shippingCourses({ scale, runs }: Water) {
   const width = 360 * scale, height = 140 * scale, size = width * height
   const water = new Uint8Array(size)
@@ -37,19 +22,16 @@ export function shippingCourses({ scale, runs }: Water) {
   const delta = (a: number, b: number) => ((b % width - a % width + 1.5 * width) % width) - width / 2
   const locate = ([x, y]: Point) => cell(Math.floor((x + 180) * scale), Math.max(0, Math.min(height - 1, Math.floor((y + 62) * scale))))
   const point = (a: number): Point => [(a % width + .5) / scale - 180, (row(a) + .5) / scale - 62]
-  function walk(a: number, b: number, write = false) {
+  function walk(a: number, b: number) {
     const x = a % width, y = row(a), dx = delta(a, b), dy = row(b) - y
     const steps = Math.max(Math.abs(dx), Math.abs(dy))
     for (let i = 0; i <= steps; i++) {
       const t = steps ? i / steps : 0
       const p = cell(Math.round(x + t * dx), Math.round(y + t * dy))
-      if (write) water[p] = 1
-      else if (!water[p]) return false
+      if (!water[p]) return false
     }
     return true
   }
-  for (const channel of channels)
-    for (let i = 1; i < channel.length; i++) walk(locate(channel[i - 1]!), locate(channel[i]!), true)
 
   // Exclude isolated lakes when looking for the closest seaward approach.
   const queue = new Int32Array(size)

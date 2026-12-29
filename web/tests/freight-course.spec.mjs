@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { shippingWater } from '../freight-water.mjs'
+import { shippingChart, shippingWater } from '../freight-water.mjs'
 import { laneId, neighbors, pipeSections, ranked, sampleLanes } from '../src/freight-lanes.ts'
 import { borderLink, chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
 
 test('freight follows its booked passages and avoids continental shortcuts', () => {
   const coasts = ['countries', 'neutral'].flatMap(name =>
     JSON.parse(readFileSync(new URL('../public/maps/' + name + '.geojson', import.meta.url))).features)
+  const chart = readFileSync(new URL('../../data/catalogs/sea-coasts.txt', import.meta.url), 'utf8')
+  expect(shippingChart(coasts)).toBe(chart.replaceAll('\r\n', '\n'))
   const sail = shippingCourses(shippingWater(coasts))
   const from = [4.1, 51.95], to = [121.55, 31.32]
   const via = ['Gibraltar', 'Suez', 'Bab-el-Mandeb', 'Malacca']

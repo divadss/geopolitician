@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/sea-coasts.txt" LogicalName="sea-coasts.txt" />
     <EmbeddedResource Include="../../data/catalogs/sea-passages.json" LogicalName="sea-passages.json" />
     <EmbeddedResource Include="../../data/catalogs/waterways-2000.csv" LogicalName="waterways-2000.csv" />
     <EmbeddedResource Include="../../data/catalogs/age-profiles-2000.json" LogicalName="age-profiles-2000.json" />

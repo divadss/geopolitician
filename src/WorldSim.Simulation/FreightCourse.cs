@@ -18,6 +18,17 @@ internal static class FreightCourse
         return data.ToDictionary(p => p.Key, p => new Point(p.Value[0], p.Value[1]));
     }
 
+    internal static bool IsCanal(Point point) => point == Waypoints["Panama"] || point == Waypoints["Suez"];
+
+    // A dock in the same grid square as the canal is connected to its
+    // own side. Only the passage itself can be approached from both.
+    internal static bool OppositeBank(Point dock, Point sea)
+    {
+        static bool Across(Point p, Point a, Point b) => Math.Floor(a.Longitude) == Math.Floor(p.Longitude) &&
+            Math.Floor(a.Latitude) == Math.Floor(p.Latitude) && (a.Latitude < p.Latitude) != (b.Latitude < p.Latitude);
+        return Across(Waypoints["Panama"], dock, sea) || Across(Waypoints["Suez"], dock, sea);
+    }
+
     internal static double Distance(Point a, Point b)
     {
         var sinLat = Math.Sin((a.Latitude - b.Latitude) * Radians / 2);
@@ -38,7 +49,7 @@ internal static class FreightCourse
     {
         private readonly Point[] _points = [.. via.Select(name => Waypoints[name])];
         private readonly double[] _legs = [.. via.Zip(via.Skip(1),
-            (a, b) => Distance(Waypoints[a], Waypoints[b]))];
+            (a, b) => FreightChart.Sail(Waypoints[a], Waypoints[b]).Km)];
 
         internal double Length(Point from, Point end)
         {
@@ -51,17 +62,17 @@ internal static class FreightCourse
                     adjacent = false;
                     continue;
                 }
-                distance += adjacent ? _legs[i - 1] : Distance(from, _points[i]);
+                distance += adjacent ? _legs[i - 1] : FreightChart.Sail(from, _points[i]).Km;
                 from = _points[i];
                 adjacent = true;
             }
-            return distance + Distance(from, end);
+            return distance + FreightChart.Sail(from, end).Km;
         }
     }
 
     internal static double Days(Point from, Point end, double minimum, Track? track, string traffic)
     {
-        var distance = track?.Length(from, end) ?? Distance(from, end);
+        var distance = track?.Length(from, end) ?? FreightChart.Sail(from, end).Km;
         var knots = traffic switch { "industry" => 19, "lng" => 18, "food" => 17, "coal" => 14, _ => 15 };
         return Math.Max(minimum, 2 + distance / (knots * 1.852 * 24));
     }
@@ -76,28 +87,31 @@ internal static class FreightCourse
         points[^1] = end;
         for (var i = 0; i < via.Length; i++)
         {
-            points[i + 1] = OpenOcean(via, i, points[i], end)
-                ? Between(points[i], i + 1 == via.Length ? end : Waypoints[via[i + 1]], .5)
-                : Waypoints[via[i]];
+            if (OpenOcean(via, i, points[i], end))
+            {
+                var to = i + 1 == via.Length ? end : Waypoints[via[i + 1]];
+                points[i + 1] = FreightChart.Sail(points[i], to).Position(points[i], to, .5);
+            }
+            else points[i + 1] = Waypoints[via[i]];
         }
         var distance = 0d;
-        for (var i = 1; i < points.Length; i++) distance += Distance(points[i - 1], points[i]);
+        for (var i = 1; i < points.Length; i++) distance += FreightChart.Sail(points[i - 1], points[i]).Km;
         var left = distance * Math.Clamp((batch.Sailed - 1) / Math.Max(1, batch.Days - 2), 0, 1);
         for (var i = 0; i + 1 < points.Length; i++)
         {
-            var leg = Distance(points[i], points[i + 1]);
-            if (left < leg)
+            var leg = FreightChart.Sail(points[i], points[i + 1]);
+            if (left < leg.Km)
             {
                 if (i < batch.Passed) return (points[batch.Passed], batch.Passed);
-                return (Between(points[i], points[i + 1], left / leg), i);
+                return (leg.Position(points[i], points[i + 1], left / leg.Km), i);
             }
-            left -= leg;
+            left -= leg.Km;
         }
         return (end, via.Length);
     }
 
     // Great-circle interpolation also takes the short way across the date line.
-    private static Point Between(Point a, Point b, double fraction)
+    internal static Point Between(Point a, Point b, double fraction)
     {
         var angle = Distance(a, b) / 6371;
         if (angle < 1e-10) return a;
