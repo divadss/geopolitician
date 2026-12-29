@@ -43,6 +43,7 @@ const languageReview = {
 }
 const budget = computed(() => props.cabinet.finances)
 const active = computed(() => leader.value.status === 'office')
+const died = computed(() => leader.value.status === 'deceased' ? leader.value.dead ?? leader.value.since : null)
 const messages = computed(() => [...office.value.agenda].sort((a,b) => a.review.localeCompare(b.review)))
 const proposals = computed(() => [...props.cabinet.proposals ?? []].sort((a, b) => a.expires.localeCompare(b.expires)))
 const pending = computed(() => messages.value.filter(m => m.stage === 'request' || m.stage === 'assent').length +
@@ -108,7 +109,8 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <small>{{ people.party ?? 'Independent (nonpartisan)' }} · {{ cabinet.age }} {{ 'years' }}</small>
       </div>
       <div><small>Approval</small><b>{{ decimal(current.approval) }} %</b></div>
-      <div><small>Political capital</small><b>{{ leader.capital }} / 100</b></div>
+      <div v-if="died"><small>Date of death</small><b>{{ dated(died) }}</b></div>
+      <div v-else><small>Political capital</small><b>{{ leader.capital }} / 100</b></div>
     </div>
     <div class="state-office-content">
       <nav class="state-tabs state-desk-tabs" aria-label="Government office">
@@ -120,14 +122,21 @@ watch(() => leader.value.mandate, () => navigate('desk'))
       <div ref="page" class="state-scroll">
         <template v-if="tab === 'desk'">
           <div class="state-row">
-            <h3>{{ active ? 'On your desk' : term(leader.status) }}</h3>
+            <h3>{{ active ? 'On your desk' : died ? 'Next steps' : term(leader.status) }}</h3>
             <button type="button" class="state-text" @click="navigate('actions')">View my powers</button>
           </div>
           <div v-if="!active" class="state-note">
-            <b>{{ term(leader.cause ?? leader.status) }}</b> · {{ dated(leader.since) }}
-            <p v-if="leader.host">Host government · {{ place(leader.host) }}</p>
-            <p v-if="leader.leaveUntil">First medical review · {{ dated(leader.leaveUntil) }}</p>
-            <p>Access to new confidential reports is suspended.</p>
+            <template v-if="died">
+              <b>{{ 'Age at death' }} · {{ cabinet.age }} {{ 'years' }}</b>
+              <p v-if="cabinet.powers.some(a => a.id === 'career')">Continue in the same country as a new individual in opposition. The founding right remains used.</p>
+              <p v-else>The state remains linked to your account.</p>
+            </template>
+            <template v-else>
+              <b>{{ term(leader.cause ?? leader.status) }}</b> · {{ dated(leader.since) }}
+              <p v-if="leader.host">Host government · {{ place(leader.host) }}</p>
+              <p v-if="leader.leaveUntil">First medical review · {{ dated(leader.leaveUntil) }}</p>
+              <p>Access to new confidential reports is suspended.</p>
+            </template>
             <div class="state-actions">
               <button v-for="a in cabinet.powers" :key="a.id" type="button" :disabled="!!a.obstacle" @click="decide(a.id)">{{ topic(a.id) }}</button>
             </div>
@@ -228,9 +237,16 @@ watch(() => leader.value.mandate, () => navigate('desk'))
         <template v-else-if="tab === 'politics'">
           <h3>Political situation</h3>
           <div class="state-meters">
-            <span>Health<b>{{ decimal(leader.health) }} / 100</b></span>
-            <span>Popularity<b>{{ decimal(leader.popularity) }} %</b></span>
-            <span>Reputation abroad<b>{{ decimal(leader.standing) }} / 100</b></span>
+            <template v-if="died">
+              <span>Date of birth<b>{{ dated(leader.born) }}</b></span>
+              <span>Date of death<b>{{ dated(died) }}</b></span>
+              <span>Age at death<b>{{ cabinet.age }} {{ 'years' }}</b></span>
+            </template>
+            <template v-else>
+              <span>Health<b>{{ decimal(leader.health) }} / 100</b></span>
+              <span>Popularity<b>{{ decimal(leader.popularity) }} %</b></span>
+              <span>Reputation abroad<b>{{ decimal(leader.standing) }} / 100</b></span>
+            </template>
             <span>Next election<b>{{ dated(people.nextElection) }}</b></span>
           </div>
           <p v-if="people.languageServices">
@@ -267,7 +283,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           <p v-if="office.auditDue">Audit in progress · {{ dated(office.auditDue) }}</p>
           <template v-if="people.parties?.length">
             <h4>Parties and seats</h4>
-            <table>
+            <table class="state-groups" :class="{ 'state-two-houses': people.upper }">
               <thead><tr><th>Party</th><th>Support</th><th>Polls</th><th>Seats</th><th v-if="people.upper">Upper chamber</th></tr></thead>
               <tbody><tr v-for="p in people.parties" :key="p.id">
                 <th scope="row">{{ p.name }}<small v-if="people.coalition?.includes(p.id)">Cabinet</small></th>
@@ -278,7 +294,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </template>
           <template v-if="office.interests.length">
             <h4>Interests and demands</h4>
-            <table>
+            <table class="state-groups state-interests">
               <thead><tr><th>Group</th><th>Influence</th><th>Trust</th><th>Priority</th></tr></thead>
               <tbody><tr v-for="g in office.interests" :key="g.id">
                 <th scope="row">{{ term(g.id) }}</th><td>{{ decimal(g.influence) }}</td><td>{{ decimal(g.trust) }}</td><td>{{ term(g.demand) }}</td>
@@ -287,7 +303,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
           </template>
           <template v-if="people.ministries?.length">
             <h4>Cabinet</h4>
-            <table>
+            <table :class="{ 'state-groups state-ministries': active }">
               <thead><tr><th>Ministry</th><th>Party</th><th v-if="active">Competence</th><th v-if="active">Integrity</th></tr></thead>
               <tbody><tr v-for="m in people.ministries" :key="m.office">
                 <th scope="row">{{ term(m.office) }}</th><td>{{ m.name }}</td>
@@ -439,6 +455,23 @@ watch(() => leader.value.mandate, () => navigate('desk'))
 
 <style scoped>
 .state-minutes thead th:nth-child(2) { text-align:left }
+.state-groups td { white-space:nowrap }
+.state-interests td:last-child, .state-ministries td:first-of-type { white-space:normal }
+@media (max-width:620px) {
+  .state-groups, .state-groups thead, .state-groups tbody { display:block }
+  .state-groups thead th:first-child { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .state-groups tr {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end;
+    gap:2px 6px; padding-block:6px; border-bottom:1px solid var(--line)
+  }
+  .state-two-houses tr { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .state-interests tr { grid-template-columns:1fr 1fr 2fr }
+  .state-ministries tr { grid-template-columns:minmax(0,1fr) 5.6em 6.4em }
+  .state-groups :is(th,td) { text-align:left; padding:0; border:0 }
+  .state-groups thead th { font-size:.94em }
+  .state-groups th[scope=row] { grid-column:1/-1; font-weight:600; color:inherit }
+  .state-groups th small { display:inline; margin-inline-start:.55em; font-weight:400 }
+}
 @media (max-width:620px) {
   .state-minutes, .state-minutes tbody { display:block }
   .state-minutes thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }

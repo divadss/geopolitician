@@ -72,7 +72,13 @@ public sealed record OfficeHolder(long Mandate, int Generation, DateOnly Born, D
     public int Elected { get; init; }
     public string? Cause { get; init; }
     public bool Campaigning { get; init; }
-    public int Age(DateOnly day) => day.Year - Born.Year - (Born.AddYears(day.Year - Born.Year) > day ? 1 : 0);
+    public int Age(DateOnly day)
+    {
+        var through = Dead ?? (Status == "deceased" ? Since : day);
+        if (through < day) day = through;
+        var years = day.Year - Born.Year;
+        return years - (Born.AddYears(years) > day ? 1 : 0);
+    }
 }
 
 public sealed record PoliticalInterest(string Id, double Influence, double Trust, string Demand);

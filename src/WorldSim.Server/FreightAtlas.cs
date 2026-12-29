@@ -1,0 +1,237 @@
+using System.Collections.Concurrent;
+using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal sealed record FreightView(DateOnly Month, string? Country, FreightTotals[] Totals, FreightLane[] Lanes,
+    FreightPort[] Ports, ImmutableArray<PassageReport> Passages, StockCover[] Reserves, InputStocks? Inputs,
+    BorderTrade Direct, Dictionary<string, FreightTotals[]> Through);
+internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries);
+internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd);
+internal sealed record FreightPort(string Id, string Country, string Name, double Longitude, double Latitude,
+    double Load, double WaitingUsd, double WaitDays, int CongestedMonths);
+internal sealed record StockCover(string Country, double? Industry, double? Food, double? Oil, double? Gas,
+    double? Coal, double? Products);
+internal sealed record FreightTotals(string Traffic, int Count, double Sent, double Arrived, double Afloat,
+    double Held, double Waiting, int Diverted);
+internal sealed record FreightLane(string From, string To, string Seller, string Buyer, string Traffic,
+    ImmutableArray<string> Via, double Sent, double Arrived, double Afloat,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Progress,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Held,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Waiting,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double WaitDays,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Diverted);
+
+// The open manifest is simulation state. Publish a bounded set of directional
+// lanes, with exact totals before sampling. Share one index across daily frames,
+// selections and observers looking at the same completed month.
+internal sealed class FreightAtlas
+{
+    private static readonly ConditionalWeakTable<MaritimeMonth, Lazy<FreightAtlas>> Reports = new();
+    private readonly Dictionary<string, FreightPort> _ports = [];
+    private readonly Dictionary<string, string> _owners = [];
+    private readonly Dictionary<string, InputStocks?> _inputs = [];
+    private readonly Dictionary<string, List<FreightLane>> _local = [];
+    private readonly ConcurrentDictionary<string, FreightView> _selections = new();
+    private readonly BorderDelivery[] _border;
+    private readonly MaritimeMonth _month;
+    private readonly StockCover[] _reserves;
+    private readonly FreightView _global;
+
+    private readonly record struct Key(string From, string To, string Seller, string Buyer, string Traffic, string Path);
+    private sealed class Flow(ImmutableArray<string> via)
+    {
+        public readonly ImmutableArray<string> Via = via;
+        public double Sent, Arrived, Afloat, Held, Waiting, WaitDays, Progress;
+        public bool Diverted;
+    }
+
+    private FreightAtlas(Scenario scenario, WorldState world, MaritimeMonth month)
+    {
+        _month = month;
+        var days = DateTime.DaysInMonth(month.Month.Year, month.Month.Month);
+        foreach (var country in scenario.Countries)
+            foreach (var region in country.Regions) _owners[region.Id] = country.Id;
+        foreach (var region in world.Security?.Administration ?? []) _owners[region.RegionId] = region.AccountingAuthority;
+        var staples = new Dictionary<string, (double Stock, double Use)>();
+        foreach (var region in world.Regions)
+        {
+            if (region.Accounts?.Food is not { } food || !_owners.TryGetValue(region.Id, out var owner)) continue;
+            var (stock, use) = staples.GetValueOrDefault(owner);
+            staples[owner] = (stock + food.ClosingStock, use + food.Demand);
+        }
+        _reserves = [.. world.Countries.Select(c =>
+        {
+            var (stock, use) = staples.GetValueOrDefault(c.Id);
+            var fuels = world.Power?.Countries.GetValueOrDefault(c.Id)?.Fuels;
+            double? Cover(int k) => fuels != null && k < fuels.Length && fuels[k].Demand > 0 ? fuels[k].ReserveDays : null;
+            var inputs = c.Development?.Stocks;
+            _inputs[c.Id] = inputs;
+            return new StockCover(c.Id, inputs is { DemandUsd: > 0 } ? inputs.Days : null,
+                use > 0 ? days * stock / use : null, Cover(0), Cover(1), Cover(2), Cover(3));
+        })];
+        var reports = month.Ports.ToDictionary(p => p.TerminalId);
+        foreach (var terminal in scenario.CivilTransport?.Terminals ?? [])
+        {
+            if (!reports.TryGetValue(terminal.Id, out var p)) continue;
+            _ports[terminal.Id] = new(terminal.Id, p.CountryId, terminal.Name, terminal.Longitude, terminal.Latitude,
+                p.Capacity > 0 ? p.Handled / p.Capacity : 0, p.Waiting * 10, p.WaitDays, p.CongestedMonths);
+        }
+        var groups = new Dictionary<Key, Flow>();
+        Flow? Route(string from, string to, string? seller, string? buyer, string traffic, ImmutableArray<string> via)
+        {
+            if (!_ports.TryGetValue(from, out var a) || !_ports.TryGetValue(to, out var b)) return null;
+            var key = new Key(from, to, seller ?? a.Country, buyer ?? b.Country, traffic, string.Join('/', via));
+            if (!groups.TryGetValue(key, out var row)) groups.Add(key, row = new(via));
+            return row;
+        }
+        foreach (var s in month.Shipments)
+        {
+            var flow = Route(s.From, s.To, s.Seller, s.Buyer, s.Traffic, s.Via);
+            if (flow == null) continue;
+            flow.Sent += s.ValueUsd;
+            flow.Arrived += s.ArrivedUsd ?? s.ValueUsd;
+            flow.Held += s.HeldUsd;
+            flow.Diverted |= s.Rerouted || s.DivertedUsd > 0;
+        }
+        foreach (var b in month.Afloat ?? [])
+        {
+            var flow = Route(b.From, b.To, b.Order.Seller, b.Order.Buyer, b.Order.Traffic, b.Via);
+            if (flow == null) continue;
+            flow.Afloat += b.ValueUsd;
+            flow.Progress += b.ValueUsd * Math.Clamp(b.Sailed / Math.Max(.01, b.Days), 0, 1);
+            flow.Diverted |= b.Rerouted;
+            if (b.WaitDays <= 0) continue;
+            flow.Waiting += b.ValueUsd;
+            flow.WaitDays = Math.Max(flow.WaitDays, b.WaitDays);
+        }
+        var lanes = new List<FreightLane>(groups.Count);
+        foreach (var (k, g) in groups)
+        {
+            if (g.Sent + g.Arrived + g.Afloat + g.Held <= 0) continue;
+            var lane = new FreightLane(k.From, k.To, k.Seller, k.Buyer, k.Traffic, g.Via,
+                g.Sent, g.Arrived, g.Afloat, g.Afloat > 0 ? g.Progress / g.Afloat : 0,
+                g.Held, g.Waiting, g.WaitDays, g.Diverted);
+            lanes.Add(lane);
+            void Include(string country)
+            {
+                if (!_local.TryGetValue(country, out var list)) _local.Add(country, list = []);
+                list.Add(lane);
+            }
+            Include(k.Seller);
+            if (k.Buyer != k.Seller) Include(k.Buyer);
+            var a = _ports[k.From].Country;
+            var b = _ports[k.To].Country;
+            if (a != k.Seller && a != k.Buyer) Include(a);
+            if (b != k.Seller && b != k.Buyer && b != a) Include(b);
+        }
+        _border = DirectTrade(scenario, world, lanes);
+        _global = Select(null, lanes);
+    }
+
+    // Contracts are settled at the loading price before tariff concessions.
+    // Subtract the port leg once. The rest of a neighbouring partner's
+    // deliveries includes inland waterways. No particular road is assumed.
+    private BorderDelivery[] DirectTrade(Scenario scenario, WorldState world, List<FreightLane> lanes)
+    {
+        if (_month.Afloat == null) return [];
+        var adjacent = new HashSet<(string, string)>();
+        foreach (var (a, b) in Exposure.LandCrossings(scenario))
+        {
+            if (!_owners.TryGetValue(a, out var from) || !_owners.TryGetValue(b, out var to) || from == to) continue;
+            adjacent.Add((from, to));
+            adjacent.Add((to, from));
+        }
+        var values = new Dictionary<(string Seller, string Buyer), double>();
+        foreach (var buyer in world.Countries)
+        {
+            if (buyer.EconomyReport is not { } economy || economy.Month != _month.Month) continue;
+            foreach (var order in economy.Suppliers)
+            {
+                var key = (order.Supplier, buyer.Id);
+                if (!adjacent.Contains(key)) continue;
+                values[key] = values.GetValueOrDefault(key) + order.DeliveredUsd + order.ExportDiscountUsd;
+            }
+        }
+        foreach (var lane in lanes)
+        {
+            var key = (lane.Seller, lane.Buyer);
+            if (lane.Traffic == "industry" && lane.Sent > 0 && values.TryGetValue(key, out var value))
+                values[key] = value - lane.Sent;
+        }
+        return [.. values.Where(p => p.Value > 1e-8).OrderByDescending(p => p.Value)
+            .Select(p => new BorderDelivery(p.Key.Seller, p.Key.Buyer, p.Value))];
+    }
+
+    private FreightView Select(string? country, List<FreightLane> lanes)
+    {
+        static FreightTotals Aggregate(string traffic, IEnumerable<FreightLane> group)
+        {
+            var count = 0;
+            var diverted = 0;
+            double sent = 0, arrived = 0, afloat = 0, held = 0, waiting = 0;
+            foreach (var lane in group)
+            {
+                count++;
+                sent += lane.Sent;
+                arrived += lane.Arrived;
+                afloat += lane.Afloat;
+                held += lane.Held;
+                waiting += lane.Waiting;
+                if (lane.Diverted) diverted++;
+            }
+            return new(traffic, count, sent, arrived, afloat, held, waiting, diverted);
+        }
+        var totals = new List<FreightTotals>();
+        var through = new Dictionary<string, List<FreightTotals>>();
+        var visible = new List<FreightLane>();
+        var limit = country == null ? 36 : 64;
+        foreach (var group in lanes.GroupBy(l => l.Traffic))
+        {
+            totals.Add(Aggregate(group.Key, group));
+            var busy = group.OrderByDescending(l => Math.Max(Math.Max(l.Sent, l.Arrived), l.Afloat) + l.Held).ToArray();
+            // The passage filter needs full totals and a representative lane
+            // even where a strait only serves small regional shipments.
+            var examples = new List<FreightLane>();
+            var byPassage = new Dictionary<string, List<FreightLane>>();
+            foreach (var lane in busy)
+                foreach (var id in lane.Via)
+                {
+                    if (!byPassage.TryGetValue(id, out var traffic)) byPassage[id] = traffic = [];
+                    if (traffic.Count == 0 || !ReferenceEquals(traffic[^1], lane)) traffic.Add(lane);
+                }
+            foreach (var (id, traffic) in byPassage)
+            {
+                examples.Add(traffic[0]);
+                if (!through.TryGetValue(id, out var list)) through[id] = list = [];
+                list.Add(Aggregate(group.Key, traffic));
+            }
+            // Keep a share for bottlenecks and detours, even on smaller routes.
+            var problems = group.Where(l => l.Waiting > 0 || l.Held > 0 || l.Diverted)
+                .OrderByDescending(l => l.Waiting + l.Held + .1 * l.Afloat).Take(limit / 3);
+            visible.AddRange(examples.Concat(problems).Concat(busy).Distinct().Take(limit));
+        }
+        var ports = visible.SelectMany(l => new[] { l.From, l.To }).Distinct().Select(id => _ports[id]);
+        var border = country == null ? _border : _border.Where(b => b.Seller == country || b.Buyer == country).ToArray();
+        return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,
+            _reserves, country == null ? null : _inputs.GetValueOrDefault(country),
+            new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)]),
+            through.ToDictionary(e => e.Key, e => e.Value.ToArray()));
+    }
+
+    internal static FreightView? View(Scenario scenario, WorldState world, string? territory)
+    {
+        if (world.CivilTransport?.Maritime is not { } month) return null;
+        var index = Reports.GetValue(month, m => new(() => new(scenario, world, m))).Value;
+        if (territory == null) return index._global;
+        var country = index._owners.GetValueOrDefault(territory, territory);
+        // Cache only real countries. A free-form territory parameter must
+        // never create an unbounded number of retained local views.
+        if (!index._inputs.ContainsKey(country)) return index.Select(country, []);
+        return index._selections.GetOrAdd(country, static (id, atlas) =>
+            atlas.Select(id, atlas._local.GetValueOrDefault(id) ?? []), index);
+    }
+}

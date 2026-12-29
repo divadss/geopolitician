@@ -5,6 +5,22 @@ namespace WorldSim.Tests;
 
 public sealed partial class FoundingTests
 {
+    [Fact]
+    public void AgeStopsAtDeathWithoutChangingEarlierReportsOrANewLife()
+    {
+        var end = new DateOnly(2021, 1, 2);
+        var holder = new OfficeHolder(4, 1, new(1956, 2, 2), end, "deceased", "parliament", 2, 0, 40, 35, 18)
+        {
+            Dead = end
+        };
+        Assert.Equal(63, holder.Age(end.AddYears(-1)));
+        Assert.Equal(64, holder.Age(end));
+        Assert.Equal(64, holder.Age(end.AddYears(5)));
+        Assert.Equal(64, (holder with { Dead = null }).Age(end.AddYears(5)));
+        var fresh = holder with { Status = "opposition", Dead = null, Born = end.AddYears(-36) };
+        Assert.Equal(41, fresh.Age(end.AddYears(5)));
+    }
+
     private static WorldState ChangeCrown(WorldState world, CrownState crown)
     {
         var c = world.Countries[^1];
@@ -47,6 +63,7 @@ public sealed partial class FoundingTests
         Assert.Equal("office", Office(successor).Leader.Status);
         Assert.Equal(next.Acceded, Office(successor).Leader.Acceded);
         Assert.Equal(2, Office(successor).Leader.Generation);
+        Assert.Null(Office(successor).Leader.Dead);
         Assert.Equal(18, Office(successor).Leader.Age(successor.Date));
         Assert.Equal(2, Office(successor).Terms.Length);
         Assert.Equal(first.Date, Office(successor).Terms[0].Closing!.On);

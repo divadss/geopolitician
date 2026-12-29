@@ -127,7 +127,7 @@ export type Office = {
   agreement?: { lead: string; signedOn: string; confidenceOn?: string | null;
     partners: { seat: CoalitionSeat; target?: number; deadline?: string; departed?: string; cause?: string }[] }
   leader: {
-    mandate: number; generation: number; born: string; since: string; status: string; form: string; health: number
+    mandate: number; generation: number; born: string; dead?: string | null; since: string; status: string; form: string; health: number
     popularity: number; standing: number; capital: number; host: string | null; cause: string | null; campaigning: boolean
     leaveUntil: string | null; elected: number
   }
