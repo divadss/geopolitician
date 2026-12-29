@@ -19,6 +19,17 @@ test('freight follows its booked passages and avoids continental shortcuts', () 
   expect(Math.min(...cape.map(p => p[1]))).toBeLessThan(-35)
   expect(cape.some(([x, y]) => Math.abs(x - 32.35) < .3 && Math.abs(y - 30.6) < .3)).toBe(false)
   expect(sail({ from: to, to: from, via: [...via].reverse() })).toEqual([...direct].reverse())
+  // Leaving the Caribbean for Cape Horn must follow the Atlantic side
+  // of South America even though the Panama shortcut is much shorter.
+  const caribbean = { from: [-71.6, 10.63], to: [-118.216, 33.754] }
+  const canal = sail({ ...caribbean, via: ['Panama'] })
+  const horn = sail({ ...caribbean, via: ['Cape Horn'] })
+  const atLock = ([x, y]) => Math.abs(x + 79.8) < .15 && Math.abs(y - 9.16) < .15
+  expect(canal.some(atLock)).toBe(true)
+  expect(horn.some(atLock)).toBe(false)
+  expect(horn.some(([x, y]) => x > -45 && Math.abs(y) < 15)).toBe(true)
+  expect(horn.some(([, y]) => y < -56)).toBe(true)
+  expect(sail({ from: caribbean.to, to: caribbean.from, via: ['Panama'] })).toEqual([...canal].reverse())
   // No named passage within the basin, but the coastline still forces a detour.
   const arabia = sail({ from: [72.8, 18.9], to: [80.3, 13.1], via: [] })
   expect(Math.min(...arabia.map(p => p[1]))).toBeLessThan(9)

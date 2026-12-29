@@ -73,6 +73,9 @@ export function shippingCourses({ scale, runs }: Water) {
   flood(locate([51.4, 41.6]), 3)
   for (let i = 0; i < size; i++) if (water[i] === 1) water[i] = 0
 
+  // Only a leg ending at the lock may use the cut through the isthmus.
+  // This includes the visibility and arc checks when smoothing the path.
+  const locks = [locate(passages.Panama!), locate(passages.Suez!)]
   const approaches = new Map<number, number>()
   function approach(p: Point) {
     const a = locate(p)
@@ -146,9 +149,15 @@ export function shippingCourses({ scale, runs }: Water) {
     const id = Math.min(start, end) * size + Math.max(start, end)
     const previous = cache.get(id)
     if (previous) return start < end ? previous : [...previous].reverse()
-    const corners = trace(start, end)
-    const track = corners.length ? [corners[0]!] : []
-    for (let i = 1; i < corners.length; i++) track.push(...arc(corners[i - 1]!, corners[i]!))
+    const track: Point[] = []
+    for (const lock of locks) if (start !== lock && end !== lock) water[lock] = 0
+    try {
+      const corners = trace(start, end)
+      if (corners.length) track.push(corners[0]!)
+      for (let i = 1; i < corners.length; i++) track.push(...arc(corners[i - 1]!, corners[i]!))
+    } finally {
+      for (const lock of locks) water[lock] = 2
+    }
     if (cache.size >= 1600) cache.delete(cache.keys().next().value!)
     cache.set(id, start < end ? track : [...track].reverse())
     return track
