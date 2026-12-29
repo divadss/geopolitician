@@ -438,59 +438,61 @@ onBeforeUnmount(() => {
           <button class="link" @click="selected=''; requestedFocus=''">{{ t('Clear selection') }}</button>
         </div>
         <template v-else>
-          <div v-if="available.length > 1 && tab!=='stocks'" role="group" :aria-label="t('Sea freight direction')" class="directions">
-            <button type="button" :aria-pressed="direction==='all'" @click="direction='all'">{{ t('All by sea') }}</button>
-            <button v-for="key in available" :key="key" type="button" :aria-pressed="direction===key" @click="direction=key">
-              {{ t(directions[key]) }}
-            </button>
-          </div>
-          <template v-if="pipeline">
-            <div v-if="pipeline.local" class="strip">
-              <span>{{ t('Imports') }}<b>{{ energy(pipeline.local.imports) }}</b></span>
-              <span>{{ t('Exports') }}<b>{{ energy(pipeline.local.exports) }}</b></span>
-              <span>{{ t('Transit') }}<b>{{ energy(pipeline.local.transit) }}</b></span>
+          <template v-if="tab !== 'stocks'">
+            <div v-if="available.length > 1" role="group" :aria-label="t('Sea freight direction')" class="directions">
+              <button type="button" :aria-pressed="direction==='all'" @click="direction='all'">{{ t('All by sea') }}</button>
+              <button v-for="key in available" :key="key" type="button" :aria-pressed="direction===key" @click="direction=key">
+                {{ t(directions[key]) }}
+              </button>
             </div>
-            <div v-else class="strip">
-              <span>{{ t('Delivered') }}<b>{{ energy(pipeline.volume) }}</b></span>
-              <span>{{ t('Value') }}<b>{{ cash(pipeline.valueUsd) }}</b></span>
-              <span>{{ t('Busy routes') }}<b>{{ pipeline.busy }} / {{ pipeline.count }}</b></span>
-            </div>
-          </template>
-          <template v-else-if="inland">
-            <div v-if="report.direct.local" class="strip">
-              <span>{{ t('Imports') }}<b>{{ cash(report.direct.local.imports) }}</b></span>
-              <span>{{ t('Exports') }}<b>{{ cash(report.direct.local.exports) }}</b></span>
-              <span>{{ t('Transit') }}<b>{{ cash(report.direct.local.transit) }}</b></span>
-            </div>
-            <div class="strip land-total">
-              <span v-if="!report.direct.local">{{ t('Industrial inputs') }}<b>{{ cash(total.sent) }}</b></span>
-              <span>{{ t('Industrial deliveries by land and river, excluding sea freight.') }}</span>
-            </div>
-          </template>
-          <div v-else class="strip">
-            <span>{{ t('Dispatched') }}<b>{{ cash(total.sent) }}</b></span>
-            <span>{{ t('In transit') }}<b>{{ cash(total.afloat) }}</b></span>
-            <span>{{ t('Discharged') }}<b>{{ cash(total.arrived) }}</b></span>
-          </div>
-          <div v-if="total.held || total.waiting" class="queue">
-            <span v-if="total.held">{{ t('Awaiting dispatch') }} <b>{{ cash(total.held) }}</b></span>
-            <span v-if="total.waiting">{{ t('Waiting in transit') }} <b>{{ cash(total.waiting) }}</b></span>
-          </div>
-          <div v-if="tab!=='stocks'" class="key">
             <template v-if="pipeline">
-              <span><i class="lane" />{{ t('Volume') }}</span>
-              <span><i class="delay pipe" />{{ t('Section at 85% or more') }}</span>
-              <span>{{ t('Schematic routes') }}</span>
+              <div v-if="pipeline.local" class="strip">
+                <span>{{ t('Imports') }}<b>{{ energy(pipeline.local.imports) }}</b></span>
+                <span>{{ t('Exports') }}<b>{{ energy(pipeline.local.exports) }}</b></span>
+                <span>{{ t('Transit') }}<b>{{ energy(pipeline.local.transit) }}</b></span>
+              </div>
+              <div v-else class="strip">
+                <span>{{ t('Delivered') }}<b>{{ energy(pipeline.volume) }}</b></span>
+                <span>{{ t('Value') }}<b>{{ cash(pipeline.valueUsd) }}</b></span>
+                <span>{{ t('Busy routes') }}<b>{{ pipeline.busy }} / {{ pipeline.count }}</b></span>
+              </div>
             </template>
-            <template v-else-if="!inland">
-              <span><i class="lane" />{{ t(seaLabel) }}</span>
-              <span><i class="load" />{{ t('Cargo') }}</span>
-              <span><i class="via-icon" />{{ t('Detour') }}</span>
-              <span><i class="delay" />{{ t('Delay') }}</span>
-              <span v-if="markedPassage"><i class="ring" />{{ t('Passage') }}</span>
+            <template v-else-if="inland">
+              <div v-if="report.direct.local" class="strip">
+                <span>{{ t('Imports') }}<b>{{ cash(report.direct.local.imports) }}</b></span>
+                <span>{{ t('Exports') }}<b>{{ cash(report.direct.local.exports) }}</b></span>
+                <span>{{ t('Transit') }}<b>{{ cash(report.direct.local.transit) }}</b></span>
+              </div>
+              <div class="strip land-total">
+                <span v-if="!report.direct.local">{{ t('Industrial inputs') }}<b>{{ cash(total.sent) }}</b></span>
+                <span>{{ t('Industrial deliveries by land and river, excluding sea freight.') }}</span>
+              </div>
             </template>
-            <span v-if="!pipeline && (inland || report.country)"><i class="land" />{{ t('Inland link') }}</span>
-          </div>
+            <div v-else class="strip">
+              <span>{{ t('Dispatched') }}<b>{{ cash(total.sent) }}</b></span>
+              <span>{{ t('In transit') }}<b>{{ cash(total.afloat) }}</b></span>
+              <span>{{ t('Discharged') }}<b>{{ cash(total.arrived) }}</b></span>
+            </div>
+            <div v-if="total.held || total.waiting" class="queue">
+              <span v-if="total.held">{{ t('Awaiting dispatch') }} <b>{{ cash(total.held) }}</b></span>
+              <span v-if="total.waiting">{{ t('Waiting in transit') }} <b>{{ cash(total.waiting) }}</b></span>
+            </div>
+            <div class="key">
+              <template v-if="pipeline">
+                <span><i class="lane" />{{ t('Volume') }}</span>
+                <span><i class="delay pipe" />{{ t('Section at 85% or more') }}</span>
+                <span>{{ t('Schematic routes') }}</span>
+              </template>
+              <template v-else-if="!inland">
+                <span><i class="lane" />{{ t(seaLabel) }}</span>
+                <span><i class="load" />{{ t('Cargo') }}</span>
+                <span><i class="via-icon" />{{ t('Detour') }}</span>
+                <span><i class="delay" />{{ t('Delay') }}</span>
+                <span v-if="markedPassage"><i class="ring" />{{ t('Passage') }}</span>
+              </template>
+              <span v-if="!pipeline && (inland || report.country)"><i class="land" />{{ t('Inland link') }}</span>
+            </div>
+          </template>
           <div v-if="focusPassage" class="passage">
             <button type="button" class="link" :title="t('Locate on map')" @click="locate(passages[passage])">
               {{ t(focusPassage.id) }}
