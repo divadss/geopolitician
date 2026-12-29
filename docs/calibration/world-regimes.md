@@ -40,6 +40,18 @@ Pokles indexu soutěže k 18 bodům může ztížit vstup novým stranám. Dří
 - Po sporných volbách nebo výměně vládnoucí strany lze napadnout významné zvýhodnění u soudu. Je nutný potvrzený soutěžní mandát a dostupná soudní kontrola. Za čtyři až dvanáct měsíců podle kapacity správy soud přihlédne k nezávislosti institucí, politickému vlivu, změně vlády a občanskému tlaku. Může zrušit nejvýše dosud neodstraněnou část napadených pravidel. Pozdější omezení vyžaduje novou stížnost. Hlasy ani rozdělení mandátů se zpětně nemění.
 - Po přijetí demokratické ústavy se mohou v prvním funkčním období přiblížit skutečná práva přijatým zárukám. Podmínkou je potvrzená soutěž více kandidátek, sestavení řádné vlády a kontrola území. Uplatnění práv brzdí slabá správa, ovládnutí úřadů a zákazy opozice. Pozdější územní dodatek nezahajuje nové období. Samotné schválení ústavy neuděluje zemi demokratickou klasifikaci.
 
+### Kdy přestávají platit ústavní změny
+
+Při postupné změně ústavy se odděleně eviduje skutečný účinek každého kroku na zákony a praxi. Do záznamu vstupuje i nové volební zvýhodnění, zákaz konkrétní strany a zrušení omezení funkčních období. Přerušení práce zastaví další kroky. Úspěšné veto nebo řádně ustavená vláda s opačným mandátem může během projednávání odvolat i již provedené části. Změny koaličních partnerů při zachování původního předkladatele k tomu nestačí.
+
+Po přijetí závažného omezení může v soutěžním systému věc jednou napadnout zvolená menšina s alespoň pětinou obsazených křesel. Při rozhodnutí za čtyři až dvanáct měsíců záleží na aktuální nezávislosti soudů, důvěře, postoji vlády a ovládnutí úřadů. Zrušení opatření odstraní jen zbývající účinky dané změny. Dřívější úspěšnou stížnost proti volebním pravidlům nelze uplatnit podruhé. U starší uložené hry se předchozí zásahy bez dokladů nedopočítávají.
+
+### Obnovení pozastavené ústavy
+
+Po vojenském převratu může po dobu jednoho původního volebního období přetrvat možnost obnovit poslední doložená pravidla soutěžních voleb. Zaniká dalším převratem, nahrazením vojenské správy nebo uplynutím lhůty. Předčasné hlasování vyžaduje nejméně šest měsíců vojenské správy, bezpečný přístup na území, fungující správu, voliče, ukončenou stávku a dostatečný klid nebo organizovanou občanskou společnost.
+
+S návratem musí souhlasit voliči podle pravidel referenda. Při zamítnutí přechází moc na dočasnou správu. Po schválení se obnoví volební pravidla a zákonné záruky, proběhnout však musí nové volby. Nikoho z bývalé vlády nelze automaticky vrátit do funkce. Hranice pro podání stížnosti, časování i váhy jednotlivých podmínek jsou předpoklady modelu.
+
 ## Historické podklady a hranice srovnání
 
 - [V-Dem v16 přes Our World in Data](https://ourworldindata.org/grapher/political-regime), ukazatel 1210053, verze 17. 3. 2026. Kategorie vycházejí z Regimes of the World podle Lührmann, Tannenberga a Lindberga. Pro vlastní simulaci se z řady berou jen roky 1979–1999. Počítají se souvislé roky v poslední kategorii a jednotlivé změny v pozorovaných dvojicích let. Pokud se poslední kategorie liší od počátečního stavu scénáře, její trvání se na novou kategorii nepřenese. Chybějící minulost nepřidává bonus za stabilitu.

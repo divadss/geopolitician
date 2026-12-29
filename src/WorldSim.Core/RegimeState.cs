@@ -17,6 +17,21 @@ public readonly record struct InterventionHistory(DateOnly Latest, DateOnly? Pre
 // to the commission cannot enlarge the scope of the judgment.
 public sealed record ElectoralPetition(DateOnly Filed, DateOnly Hearing, double Bias, string? Cabinet);
 
+// Actual changes while a constitutional programme is still under review.
+// The law and its implementation can start, and saturate, at different levels.
+public readonly record struct ReformDelta(double Competition, double Liberties, double Checks, double Civilian);
+public sealed record PendingReform(string? Sponsor, bool Opening, ReformDelta Law, ReformDelta Practice,
+    double Bias, string? Ban, bool TermLimitsLifted)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? Hearing { get; init; }
+}
+
+// Only the interrupted electoral settlement can be submitted for renewal.
+// Neither vote totals nor the identities of officeholders survive a takeover.
+public sealed record InterruptedCharter(DateOnly SuspendedOn, DateOnly Expires, ElectionSettlement Elections,
+    OpeningRights Rights, double Bias, bool UnlimitedTerms, string? Ban);
+
 public sealed record ElectionSettlement(int TermYears, int HeadYears, int TermLimit, ElectoralAct Ballot)
 {
     // A later territorial amendment must not restart or cancel the inaugural term.
@@ -112,6 +127,10 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public int CandidateMonths { get; init; }
     public int ReformMonths { get; init; }
     public string? Programme { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PendingReform? PendingReform { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InterruptedCharter? Interrupted { get; init; }
     public int PartyTerms { get; init; }
     public string? GoverningParty { get; init; }
     public bool NewConstitution { get; init; }

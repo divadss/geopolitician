@@ -16,7 +16,9 @@ internal static class ElectoralSafeguards
             var remaining = petition.Bias - (government.ElectoralBias - next);
             petition = remaining > 1e-8 ? petition with { Bias = remaining } : null;
         }
-        return government with { ElectoralBias = next, Petition = petition };
+        var package = government.PendingReform;
+        if (package != null && package.Bias > next) package = package with { Bias = next };
+        return government with { ElectoralBias = next, Petition = petition, PendingReform = package };
     }
 
     internal static RegimeState Implement(RegimeState government, Bill law, double step)
@@ -33,9 +35,14 @@ internal static class ElectoralSafeguards
         var cabinet = InstitutionalReview.Cabinet(country, g);
         var transfer = g.Influence?.CabinetParty is { } previous && cabinet != null && cabinet != previous;
         if (g.LastFraud != on && !transfer || !RegimeCalendar.ContestedMandate(country, g, on)) return null;
+        return new(on, Hearing(country, g, on), g.ElectoralBias, cabinet);
+    }
+
+    internal static DateOnly Hearing(CountryState country, RegimeState g, DateOnly on)
+    {
         var capacity = g.Influence?.Capacity ?? (country.Society?.Administration ?? 50) / 100;
         var months = 4 + (int)Math.Round(8 * (1 - Math.Clamp(capacity, 0, 1)));
-        return new(on, on.AddMonths(months), g.ElectoralBias, cabinet);
+        return on.AddMonths(months);
     }
 
     internal static double Remedy(CountryState country, RegimeState g, PoliticalAxes axes, DateOnly on, double roll)

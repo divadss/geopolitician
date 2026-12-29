@@ -229,6 +229,7 @@ internal static partial class RegimeCalendar
                 };
             if (g.Charter == null && g.NewConstitution)
                 g = g with { Charter = CharterDraft.Recover(g) };
+            if (g.Interrupted != null && !CharterReturn.Valid(g, date)) g = g with { Interrupted = null };
             var original = g;
             if (first && g.Suspended)
                 result = result with
@@ -418,8 +419,7 @@ internal static partial class RegimeCalendar
             if (g.Suspended || g.Military || country.Politics?.Direction is not { } d) return;
             if ((d.Veto || d.Recovery > .08) && g.Programme == "Executive consolidation")
             {
-                g = g with { Programme = null, ReformMonths = 0 };
-                Record("Institutional changes halted");
+                HaltReform(repeal: institutions.Transition == null && ReformReview.Repudiated(country, g));
             }
             if (d.Pressure <= 0 && d.Recovery <= 0) return;
             var emergency = g.Protest > 50 || power.CrisisMonths >= 2;
@@ -571,7 +571,7 @@ internal static partial class RegimeCalendar
         }
 
         private void Replace(string authority, string level, string reason, bool exile, bool transferred = false,
-            bool firstMandate = false, CouncilAgreement? agreement = null)
+            bool firstMandate = false, CouncilAgreement? agreement = null, ElectionSettlement? restored = null)
         {
             var former = g.Authority;
             if (exile && !g.Suspended)
@@ -618,6 +618,8 @@ internal static partial class RegimeCalendar
                 Candidate = null,
                 CandidateMonths = 0,
                 Programme = null,
+                PendingReform = null,
+                Interrupted = null,
                 ReformMonths = 0,
                 Cooldown = MilitaryIntervention.AfterTransfer,
                 PartyTerms = 0,
@@ -695,17 +697,17 @@ internal static partial class RegimeCalendar
                     }
                 }
             };
-            if (election && level != Closed) LaunchElections(firstMandate);
+            if (election && level != Closed) LaunchElections(firstMandate, restored);
             Record(reason, "regime_transition", agreement);
         }
 
-        private void LaunchElections(bool firstMandate = false)
+        private void LaunchElections(bool firstMandate = false, ElectionSettlement? restored = null)
         {
             var rules = g.Charter;
             if (rules == null || rules.Executive is ExecutiveModel.Party or ExecutiveModel.Council or
                 ExecutiveModel.Transitional or ExecutiveModel.Royal)
                 rules = CharterDraft.Negotiate(country, g, Axes, g.Monarchy, false, Draw);
-            var settlement = CharterDraft.Elections(country, rules, Axes, Draw);
+            var settlement = restored ?? CharterDraft.Elections(country, rules, Axes, Draw);
             g = g with
             {
                 NewConstitution = true,
@@ -910,9 +912,10 @@ internal static partial class RegimeCalendar
                 Record("Coup attempt defeated", "failed_coup");
                 return;
             }
+            var interrupted = CharterReturn.Suspend(def, country, g, date);
             var repeat = g.Military;
             Replace(Junta, Closed, repeat ? "Rival officers seized power" : "Military coup", true);
-            g = g with { LastCoup = date };
+            g = g with { LastCoup = date, Interrupted = interrupted };
         }
 
         private void Streets()
@@ -1031,9 +1034,7 @@ internal static partial class RegimeCalendar
             {
                 // Civilian pressure shortens military rule. A divided officer corps
                 // can instead displace the council, restarting the transition.
-                if (g.EmergencyMonths >= 9 && Draw("barracks") < .012 + .00045 * g.Protest +
-                    .00018 * g.Resilience + .0003 * Math.Min(72, g.EmergencyMonths))
-                    Replace(Interim, Restricted, "Army relinquished power", false);
+                MilitaryWithdrawal();
                 return;
             }
             var stage = CivilSettlement.Stage(country, g);
@@ -1070,6 +1071,17 @@ internal static partial class RegimeCalendar
             Convention();
         }
 
+        private double CharterSupport()
+        {
+            var mediated = g.Suspended && g.CalmMonths < 4;
+            var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
+                .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
+            // Demands for a new settlement need not imply agreement with
+            // the text. An organized protest cannot ratify it for the voters.
+            if (mediated) support -= .18 * Math.Max(0, g.Protest - 50);
+            return support;
+        }
+
         private void Convention()
         {
             var a = Axes;
@@ -1081,11 +1093,7 @@ internal static partial class RegimeCalendar
             var referendum = mediated || CharterRatification.RequiresElectorate(country) ||
                 CharterRatification.RequiresVote(civic, current, target) ||
                 a.DirectParticipation > 45 || Draw("ratification") < .45;
-            var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
-                .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
-            // Demands for a new settlement need not imply agreement with
-            // the text. An organized protest cannot ratify it for the voters.
-            if (mediated) support -= .18 * Math.Max(0, g.Protest - 50);
+            var support = CharterSupport();
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
             if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
                 support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);
@@ -1214,24 +1222,30 @@ internal static partial class RegimeCalendar
                 var roll = Draw("constitutional programme");
                 if (roll < open)
                 {
-                    g = g with { Programme = "Political opening", ReformMonths = 0 };
+                    g = g with { Programme = "Political opening", PendingReform = null, ReformMonths = 0 };
                     Record("Political opening");
                 }
                 else if (roll < open + erosion)
                 {
-                    g = g with { Programme = "Executive consolidation", ReformMonths = 0 };
+                    g = g with { Programme = "Executive consolidation", PendingReform = null, ReformMonths = 0 };
                     Record("Executive consolidation");
                 }
                 else return;
             }
             var month = g.ReformMonths + 1;
             var opening = g.Programme == "Political opening";
-            if (month >= 5 && Draw("reform veto") < .008 + (opening ? g.OfficerAmbition : g.Resilience) / 3700)
+            // An administrative interruption stops the remaining steps.
+            // A successful institutional veto can also annul enacted clauses.
+            var resistance = (opening ? g.OfficerAmbition : g.Resilience) / 3700;
+            var challenge = month >= 5 ? Draw("reform veto") : 1;
+            var successor = ReformReview.Repudiated(country, g);
+            if (successor || challenge < .008 + resistance)
             {
-                g = g with { Programme = null, ReformMonths = 0, Cooldown = 6 };
-                Record("Institutional changes halted");
+                HaltReform(repeal: successor || challenge < resistance);
                 return;
             }
+            var prior = g;
+            var before = institutions;
             if (opening)
             {
                 Shift(1.16, 1, 1.1, .6);
@@ -1274,8 +1288,15 @@ internal static partial class RegimeCalendar
                     }
                 }
             }
-            g = month >= 19 ? g with { Programme = null, ReformMonths = 0, Cooldown = 18 }
-                : g with { ReformMonths = month };
+            var package = ReformReview.Accumulate(country, prior, g, before, institutions);
+            if (month < 19)
+            {
+                g = g with { ReformMonths = month, PendingReform = package };
+                return;
+            }
+            var appeal = ReformReview.Appeal(result, g, Axes, package, date);
+            g = g with { Programme = null, ReformMonths = 0, PendingReform = appeal, Cooldown = 18 };
+            if (appeal != null) Record("Constitutional restrictions challenged");
         }
     }
 }

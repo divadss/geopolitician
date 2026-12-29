@@ -8,6 +8,7 @@ internal static partial class RegimeCalendar
     {
         private void ReviewSafeguards()
         {
+            DecideAppeal();
             if (g.Petition is { } petition && date >= petition.Hearing)
             {
                 var remedy = ElectoralSafeguards.Remedy(result, g, Axes, date, Draw("electoral petition"));
@@ -16,8 +17,11 @@ internal static partial class RegimeCalendar
                 {
                     // A judgment strikes down the contested rules. It cannot
                     // change votes already counted or designate a government.
+                    var prior = g;
+                    var before = institutions;
                     g = ElectoralSafeguards.SetBias(g, g.ElectoralBias - remedy);
                     Shift(.78 * remedy, .68 * remedy, .85 * remedy);
+                    g = ReformReview.Relief(g, prior, before, institutions);
                     Record("Partisan electoral rules annulled", "constitutional_change");
                 }
                 else Record("Electoral challenge dismissed");

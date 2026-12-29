@@ -345,6 +345,7 @@ internal static partial class RegimeCalendar
                 College = null,
                 Vetting = null,
                 Programme = null,
+                PendingReform = null,
                 ReformMonths = 0,
                 SuppressedParty = null,
                 UnlimitedTerms = false
