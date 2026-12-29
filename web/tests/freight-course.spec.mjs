@@ -21,6 +21,17 @@ test('freight follows its booked passages and avoids continental shortcuts', () 
   expect(Math.min(...cape.map(p => p[1]))).toBeLessThan(-35)
   expect(cape.some(([x, y]) => Math.abs(x - 32.35) < .3 && Math.abs(y - 30.6) < .3)).toBe(false)
   expect(sail({ from: to, to: from, via: [...via].reverse() })).toEqual([...direct].reverse())
+  // A mid-ocean diversion keeps the already passed strait. Vessel markers
+  // follow the remaining course, even when the new voyage is much longer.
+  const turn = { longitude: -18, latitude: 30, passed: 1, progress: 0 }
+  const itinerary = { from, to, via: ['Gibraltar', 'Cape of Good Hope', 'Malacca'], turn }
+  const redirected = sail(itinerary)
+  const [lon, lat] = cargoPosition(redirected, .25, turn)
+  expect(Math.abs(lon + 18)).toBeLessThan(.25)
+  expect(Math.abs(lat - 30)).toBeLessThan(.25)
+  expect(cargoPosition(redirected, .25, { ...turn, progress: .5 })[1]).toBeLessThan(0)
+  expect(laneId(itinerary)).not.toBe(laneId({ ...itinerary, turn: undefined }))
+  expect(laneId(itinerary)).toBe(laneId({ ...itinerary, turn: { ...turn, progress: .5 } }))
   // Leaving the Caribbean for Cape Horn must follow the Atlantic side
   // of South America even though the Panama shortcut is much shorter.
   const caribbean = { from: [-71.6, 10.63], to: [-118.216, 33.754] }

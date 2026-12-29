@@ -1548,6 +1548,7 @@ export interface FreightLane {
   traffic: FreightKind; from: string; to: string; seller: string; buyer: string; via: string[]
   sent: number; arrived: number; afloat: number; held?: number; waiting?: number
   waitDays?: number; diverted?: boolean; progress?: number; sailingDays?: number
+  turn?: { longitude: number; latitude: number; passed: number; progress: number }
 }
 export interface FreightPort {
   id: string; country: string; name: string; longitude: number; latitude: number; load: number

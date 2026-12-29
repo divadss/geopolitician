@@ -52,6 +52,22 @@ const selectedCover = computed(() => props.report?.reserves.find(r => r.country 
 const types = computed(() => (Object.keys(cargoNames) as FreightFilter[])
   .filter(key => isPipeline(key) ? !!props.report?.pipelines?.[key]
     : key !== 'energy' || props.report?.totals.some(row => row.traffic === key)))
+const otherMode = computed(() => {
+  const view = props.report
+  if (!view || passage.value) return undefined
+  const swap = { industry: 'direct', oil: 'oilLine', lng: 'gasLine' } as const
+  const product = reserveKind(filter.value)
+  if (product !== 'industry' && product !== 'oil' && product !== 'lng') return undefined
+  const kind = inland.value ? product : swap[product]
+  const count = kind === 'direct' ? view.direct.count : isPipeline(kind) ? view.pipelines?.[kind]?.count
+    : view.totals.find(t => t.traffic === kind)?.count
+  return count ? { kind, count, text: inland.value ? 'By sea' : cargoNames[kind] } : undefined
+})
+function switchMode() {
+  if (!otherMode.value) return
+  alerts.value = false
+  filter.value = otherMode.value.kind
+}
 const direction = ref<FreightDirection | 'all'>('all')
 const directions = { imports: 'Imports', exports: 'Exports', transit: 'Transit', domestic: 'Domestic' } as const
 const seaTotals = computed(() => {
@@ -60,6 +76,11 @@ const seaTotals = computed(() => {
 })
 const available = computed(() => (Object.keys(directions) as FreightDirection[])
   .filter(key => seaTotals.value.some(row => row.directions?.[key]?.count)))
+const seaLabel = computed(() => {
+  const side = available.value.length === 1 ? available.value[0] : direction.value
+  return !side || side === 'all' ? 'By sea' : { imports: 'Imports by sea', exports: 'Exports by sea',
+    transit: 'Transit by sea', domestic: 'Domestic shipping' }[side]
+})
 function matches(l: FreightLane) {
   const id = props.report?.country
   if (!id || direction.value === 'all') return true
@@ -175,7 +196,7 @@ function prepare() {
     if (!a || !b) continue
     const saved = cached.get(id)
     if (saved) next.set(id, saved)
-    else paths.push([id, { from: point(a), to: point(b), via: [...lane.via] }])
+    else paths.push([id, { from: point(a), to: point(b), via: [...lane.via], turn: lane.turn }])
   }
   courses.value = next
   pending.value = paths.length > 0 && !failed.value
@@ -305,7 +326,7 @@ function switchTab(name: typeof tab.value) {
 }
 watch([filter, () => props.report?.country], () => { direction.value = 'all' })
 watch(available, options => {
-  if (direction.value !== 'all' && !options.includes(direction.value)) direction.value = 'all'
+  if (options.length < 2 || direction.value !== 'all' && !options.includes(direction.value)) direction.value = 'all'
 })
 watch([filter, direction, alerts, () => props.report?.country], () => {
   if (inland.value) passage.value = ''
@@ -417,7 +438,7 @@ onBeforeUnmount(() => {
           <button class="link" @click="selected=''; requestedFocus=''">{{ t('Clear selection') }}</button>
         </div>
         <template v-else>
-          <div v-if="available.length" role="group" :aria-label="t('Sea freight direction')" class="directions">
+          <div v-if="available.length > 1 && tab!=='stocks'" role="group" :aria-label="t('Sea freight direction')" class="directions">
             <button type="button" :aria-pressed="direction==='all'" @click="direction='all'">{{ t('All by sea') }}</button>
             <button v-for="key in available" :key="key" type="button" :aria-pressed="direction===key" @click="direction=key">
               {{ t(directions[key]) }}
@@ -455,14 +476,14 @@ onBeforeUnmount(() => {
             <span v-if="total.held">{{ t('Awaiting dispatch') }} <b>{{ cash(total.held) }}</b></span>
             <span v-if="total.waiting">{{ t('Waiting in transit') }} <b>{{ cash(total.waiting) }}</b></span>
           </div>
-          <div class="key">
+          <div v-if="tab!=='stocks'" class="key">
             <template v-if="pipeline">
               <span><i class="lane" />{{ t('Volume') }}</span>
               <span><i class="delay pipe" />{{ t('Section at 85% or more') }}</span>
               <span>{{ t('Schematic routes') }}</span>
             </template>
             <template v-else-if="!inland">
-              <span><i class="lane" />{{ t('Volume') }}</span>
+              <span><i class="lane" />{{ t(seaLabel) }}</span>
               <span><i class="load" />{{ t('Cargo') }}</span>
               <span><i class="via-icon" />{{ t('Detour') }}</span>
               <span><i class="delay" />{{ t('Delay') }}</span>
@@ -486,6 +507,9 @@ onBeforeUnmount(() => {
             <button type="button" :aria-pressed="tab==='ports'" @click="switchTab('ports')">{{ t('Ports') }}</button>
           </div>
           <div v-if="tab==='routes'" class="drawer">
+            <button v-if="otherMode" type="button" class="link mode" @click="switchMode">
+              {{ t(otherMode.text) }} · {{ t('Routes') }} {{ otherMode.count }} <span aria-hidden="true">→</span>
+            </button>
             <label v-if="!inland"><input v-model="alerts" type="checkbox"> {{ t('Only delays and detours') }}</label>
             <p class="hint">{{ t(pipeline ? 'Main routes by delivered energy' : 'Main routes by cargo value') }} · {{ lanes.length }} / {{ total.count }}</p>
             <button v-for="l in lanes" :key="laneId(l)" class="row" :title="note(l)" @click="select(l)">
@@ -657,6 +681,8 @@ section.freight .links button {flex:1;min-height:33px;padding:4px 2px;font:inher
 .scale span:first-child {margin-right:4px}
 .drawer {border-top:1px solid var(--line);padding:5px 10px 8px;max-height:min(30vh,310px);overflow:auto;overscroll-behavior:contain}
 .drawer label {display:flex;align-items:center;gap:6px;min-height:28px}
+section.freight .drawer .mode {display:block;width:100%;margin:0;text-align:left;border-bottom:1px solid var(--line);min-height:28px}
+.mode span {float:right}
 section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:5px 0;font:inherit;background:transparent}
 .row b {flex:none}
 .row.supplier b {flex:0 1 auto;text-align:right;overflow-wrap:anywhere}

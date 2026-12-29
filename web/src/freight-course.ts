@@ -2,7 +2,8 @@
 // are schematic sea lanes. Positions are snapshots of a group of cargoes.
 export type Point = [number, number]
 export type Water = { scale: number; runs: string }
-export type Sailing = { from: Point; to: Point; via: string[] }
+type Turn = { longitude: number; latitude: number; passed: number; progress: number }
+export type Sailing = { from: Point; to: Point; via: string[]; turn?: Turn | undefined }
 
 import waypoints from '../../data/catalogs/sea-passages.json' with { type: 'json' }
 export const passages: Record<string, Point> = Object.fromEntries(
@@ -217,20 +218,23 @@ export function shippingCourses({ scale, runs }: Water) {
   }
 
   return (route: Sailing) => {
-    const { from, to, via } = route
+    const { from, to, via, turn } = route
     const points = [from]
     let start = approach(from)
     // The Pacific is an open ocean, so a trans-Pacific leg which
     // already crosses it needs no diversion to a fixed latitude.
+    const fix: Point | undefined = turn && [turn.longitude, turn.latitude]
     const stops = via.map((name, i) => {
       if (name === 'Pacific') {
-        const a = i ? passages[via[i - 1]!] ?? from : from
-        const b = i === via.length - 1 ? to : passages[via[i + 1]!] ?? to
+        const a = fix && turn?.passed === i ? fix : i ? passages[via[i - 1]!] ?? from : from
+        const b = fix && turn?.passed === i + 1 ? fix : i === via.length - 1 ? to : passages[via[i + 1]!] ?? to
         if (Math.abs(a[0] - b[0]) > 220) return undefined
       }
       return passages[name]
-    }).filter((p): p is Point => !!p)
+    })
+    if (turn && fix) stops.splice(turn.passed, 0, fix)
     for (const stop of [...stops, to]) {
+      if (!stop) continue
       const end = approach(stop)
       const segment = leg(start, end)
       if (!segment.length) return []
@@ -285,7 +289,18 @@ export function chartLines(path: Point[]): Point[][] {
   return parts.filter(p => p.length >= 2)
 }
 
-export function cargoPosition(path: Point[], progress: number) {
+export function cargoPosition(path: Point[], progress: number, turn?: Turn): Point | undefined {
+  if (turn && path.length) {
+    // The finer display chart snaps the fix to its nearest navigable cell.
+    // After a diversion advance only along the remaining part of the course.
+    const fix: Point = [turn.longitude, turn.latitude]
+    let closest = Infinity, at = 0
+    for (const [i, p] of path.entries()) {
+      const distance = Math.hypot(longitudeChange(p, fix) * Math.cos(fix[1] * Math.PI / 180), p[1] - fix[1])
+      if (distance < closest) { closest = distance; at = i }
+    }
+    return cargoPosition(path.slice(at), turn.progress)
+  }
   const lengths = path.slice(1).map((b, i) => {
     const a = path[i]!
     return Math.hypot(longitudeChange(a, b) * Math.cos((a[1] + b[1]) * Math.PI / 360), b[1] - a[1])

@@ -165,7 +165,7 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
       }
     }
     if (!emphasis || !lane.afloat || (!active && i >= 20 && !lane.waiting)) continue
-    const at = cargoPosition(path, lane.progress ?? 0)
+    const at = cargoPosition(path, lane.progress ?? 0, lane.turn)
     if (at) data.features.push({ type: 'Feature',
       properties: { id, kind: 'cargo', color: lane.waiting ? delay : colors.cargo, opacity: 1, radius: active ? 5.5 : 3.8 },
       geometry: { type: 'Point', coordinates: at } })

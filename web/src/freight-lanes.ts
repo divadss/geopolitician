@@ -42,7 +42,10 @@ export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): 
   }))
 }
 
-export const laneId = (l: DisplayLane) => [l.pipe ? 'pipe-' + l.traffic : l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
+export function laneId(l: DisplayLane) {
+  const id = [l.pipe ? 'pipe-' + l.traffic : l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
+  return l.turn ? id + '|' + [l.turn.passed, l.turn.longitude, l.turn.latitude].join(',') : id
+}
 export const delayed = (l: DisplayLane) => !!(l.held || l.waiting || l.slowed)
 export const volume = (l: DisplayLane) => l.pipe?.volume ?? Math.max(l.sent, l.arrived, l.afloat) + (l.held ?? 0)
 export function ranked(lanes: DisplayLane[], kind: FreightFilter, alerts: boolean): DisplayLane[] {
