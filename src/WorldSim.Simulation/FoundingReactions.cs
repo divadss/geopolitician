@@ -51,9 +51,7 @@ internal static class FoundingReactions
             for (var i = 0; i < life.Parties.Length; i++)
             {
                 var candidate = life.Parties[i];
-                if (!candidate.Admitted || candidate.Id == "civic-forum" ||
-                    definition?.Assembly?.Parties.GetValueOrDefault(candidate.Id) is { Unaffiliated: true } or { Appointed: true })
-                    continue;
+                if (!FoundingParties.Organisation(definition, candidate)) continue;
                 if (candidate.Name == district.Council && !district.SharedCouncil)
                 {
                     party = candidate;

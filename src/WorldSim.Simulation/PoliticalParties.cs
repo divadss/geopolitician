@@ -125,6 +125,14 @@ internal sealed partial class PoliticalMonth
                     }
             }
         }
+        if (FoundingParties.CanRegister(state, list))
+        {
+            // Preserve a district's political preferences. A new national organisation
+            // has to build its own leadership, membership and parliamentary mandate.
+            list.Clear();
+            foreach (var group in state.FoundingBranches)
+                list.Add(CreateParty(group.Id, new(group.Name, group.Family), group.Support) with { Program = group.Program });
+        }
         if (list.Count == 0)
             list.Add(CreateParty("civic-bloc", new(power.Pillar), CivicSupport(power)));
         var opposition = power.Competition >= 46 ? "Civic forum" : power.Regime switch

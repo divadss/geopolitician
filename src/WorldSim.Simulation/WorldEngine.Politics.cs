@@ -292,6 +292,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var result = state with
         {
             Politics = life,
+            FoundingBranches = institutions.Government?.Authority == RegimeState.Interim ? state.FoundingBranches : default,
             Institutions = institutions,
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),

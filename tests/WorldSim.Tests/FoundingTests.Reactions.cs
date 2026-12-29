@@ -48,6 +48,7 @@ public sealed partial class FoundingTests
         var councillors = life.Parties[0] with
         {
             Admitted = true,
+            Id = "local-list",
             Name = "Municipal party",
             Program = life.Parties[0].Program with { Devolution = 90 }
         };

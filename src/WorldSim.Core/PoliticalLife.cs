@@ -80,6 +80,8 @@ public readonly record struct PolicyPosition(double Market, double Taxes, double
         + Math.Abs(Secularism - other.Secularism) + Math.Abs(Defence - other.Defence)) / 13;
 }
 
+public sealed record FoundingBranch(string Id, string Name, int? Family, Manifesto Program, double Support);
+
 public sealed record Politician(string Name, int Age, double Health, double Experience, double Ambition, double Appeal);
 public sealed record PoliticalParty(string Id, string Name, int? Family, Manifesto Program, Politician Leader,
     double Base, double Support, double Poll, double Campaign, double Credibility, double Cohesion, double ReformWing,
