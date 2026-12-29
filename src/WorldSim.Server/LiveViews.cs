@@ -10,7 +10,7 @@ using WorldSim.Core;
 namespace WorldSim.Server;
 
 [Flags]
-internal enum Layers { Food = 1, Passengers = 2, Healthcare = 4, Transport = 8, Forces = 16, All = 31 }
+internal enum Layers { Food = 1, Passengers = 2, Healthcare = 4, Transport = 8, Forces = 16, Standard = 31, Freight = 32, All = 63 }
 
 internal sealed class LiveViews(IResponseCompressionProvider compression, IConfiguration configuration) : IDisposable
 {
@@ -53,6 +53,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
                 (c.Politics?.Parties.Length ?? 0) * 3600L) +
             (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
                 transport.Movements.Count * 600L + (transport.Maritime?.Shipments.Length ?? 0) * 500L : 0) +
+            (View.Freight is { } freight ? freight.Lanes.Length * 480L + freight.Ports.Length * 300L +
+                freight.Reserves.Length * 160L + freight.Direct.Deliveries.Length * 96L + freight.Through.Count * 912L : 0) +
             (View.FoodMarket?.Routes.Count ?? 0) * 512L +
             (View.PassengerRoutes.Count + View.HealthcareRoutes.Count) * 1200L +
             (View.RegionValues?.Count ?? 0) * 120L + View.Countries.Sum(c => c.Regions.Count * 18_000L);

@@ -176,7 +176,13 @@ test('daily patches reproduce the whole view and do not cross layer or territory
     expect(data.patch).toBeUndefined()
     if (alternate.includes('layers=0')) expect(data.militaryMarkers).toEqual([])
   }
-  expect((await request.get(path + '?layers=32')).status()).toBe(400)
+  expect(basis.freight).toBeUndefined()
+  const freight = await (await request.get(path + '?layers=32')).json()
+  expect(freight.civilTransport).toBeNull()
+  expect(freight.freight.lanes.length).toBeGreaterThan(0)
+  expect(freight.freight.lanes.length).toBeLessThanOrEqual(freight.freight.totals.length * 36)
+  expect(freight.freight.reserves.length).toBeGreaterThan(190)
+  expect((await request.get(path + '?layers=64')).status()).toBe(400)
 })
 
 test('journey deltas handle arrivals, departures, reordered units and corrupt references', () => {

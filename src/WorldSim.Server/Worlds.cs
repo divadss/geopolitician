@@ -292,7 +292,8 @@ internal sealed record WorldView(
     IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SovereigntyPeriod>? FormerSovereignty = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrategicSituation? Strategic = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SettledMonth = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? SettledMonth = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FreightView? Freight = null);
 
 internal static class WorldViews
 {
@@ -795,7 +796,7 @@ internal static class WorldViews
     }
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
-        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null,
+        string? territoryId, bool regionalMetrics, Layers layers = Layers.Standard, string? metric = null,
         bool localFood = false, bool localTransport = false, string? site = null, bool regionalForcesOnly = false, string? panel = null)
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
@@ -819,6 +820,7 @@ internal static class WorldViews
                 regionalForcesOnly && !projection.Forces.IsValueCreated
                     ? SecurityViews.RegionalMarkers(projection.Data.Scenario, run.World.Security, projection.Data.Atlas.Territories)
                     : projection.Forces.Value,
+            Freight = layers.HasFlag(Layers.Freight) ? FreightAtlas.View(projection.Data.Scenario, run.World, territoryId) : null,
             RegionValues = metric == null ? null : projection.Values(metric)
         };
     }

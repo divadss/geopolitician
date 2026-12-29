@@ -258,6 +258,22 @@ export function shippingCourses({ scale, runs }: Water) {
 // edges of the atlas across Africa. Distance uses short, latitude-scaled legs.
 const longitudeChange = (a: Point, b: Point) => (b[0] - a[0] + 540) % 360 - 180
 
+// Opposite directions of a cross-border relationship curve onto opposite
+// sides of its chord. The line links country anchors without guessing a road.
+export function borderLink(a: Point, b: Point) {
+  const x = longitudeChange(a, b), y = b[1] - a[1]
+  const scale = Math.max(.25, Math.cos((a[1] + b[1]) * Math.PI / 360))
+  const path = [a]
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10
+    const bend = .24 * t * (1 - t)
+    path.push([(a[0] + x * t - y / scale * bend + 540) % 360 - 180,
+      a[1] + y * t + x * scale * bend])
+  }
+  path.push(b)
+  return path
+}
+
 export function chartLines(path: Point[]): Point[][] {
   if (path.length < 2) return []
   let part = [path[0]!]

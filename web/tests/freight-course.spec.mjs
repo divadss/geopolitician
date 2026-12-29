@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { shippingWater } from '../freight-water.mjs'
-import { chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
+import { borderLink, chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
 
 test('freight follows its booked passages and avoids continental shortcuts', () => {
   const coasts = ['countries', 'neutral'].flatMap(name =>
@@ -38,4 +38,15 @@ test('in-transit positions use distance and the short crossing of the date line'
   expect(cargoPosition(path, .75)).toEqual([-175, 10])
   expect(cargoPosition(path, 1)).toEqual(path[2])
   expect(chartLines([])).toEqual([])
+})
+
+test('opposing inland deliveries stay separable and their endpoints do not move', () => {
+  const a = [10, 52], b = [15, 52]
+  const outgoing = borderLink(a, b), incoming = borderLink(b, a)
+  expect(outgoing[0]).toEqual(a)
+  expect(outgoing.at(-1)).toEqual(b)
+  expect(outgoing[5][1]).toBeGreaterThan(52)
+  expect(incoming[5][1]).toBeLessThan(52)
+  const crossing = borderLink([178, 60], [-179, 60])
+  expect(crossing.every(([x]) => Math.abs(x) > 177)).toBe(true)
 })
