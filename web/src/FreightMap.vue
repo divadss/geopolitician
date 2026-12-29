@@ -118,23 +118,24 @@ const localCover = computed(() => {
   const end = active.value?.regional
   return end && (end.destinationDays ?? props.report?.foodDays?.[end.to])
 })
-// The destination port may be outside the importing country. Read the
-// buyer's stock of this commodity, even in the unfiltered sea view.
-const receiver = computed(() => {
+// Transit terminals are not necessarily in either trading country. Compare
+// stocks of the same commodity at both ends and show a domestic balance once.
+const partners = computed(() => {
   const lane = active.value
-  if (!lane) return undefined
-  const stock = props.report?.reserves.find(r => r.country === lane.buyer)
-  const cover = stock && coverFor(stock, lane.traffic)
-  return cover == null ? undefined : { country: lane.buyer, kind: lane.traffic, cover }
+  if (!lane) return []
+  const ids = lane.seller === lane.buyer ? [lane.buyer] : [lane.buyer, lane.seller]
+  return ids.flatMap(id => {
+    const stock = props.report?.reserves.find(r => r.country === id)
+    const cover = stock && coverFor(stock, lane.traffic)
+    return cover == null ? [] : [{ id, kind: lane.traffic, cover, buyer: id === lane.buyer }]
+  })
 })
-function showReceiver() {
-  const to = receiver.value
-  if (!to) return
-  if (filter.value === 'all') filter.value = to.kind
+function showStocks(id: string, kind: FreightFilter) {
+  if (filter.value === 'all' || filter.value === 'energy') filter.value = kind
   alerts.value = false
-  passage.value = ''
-  switchTab('stocks')
-  if (to.country !== props.report?.country) emit('select', to.country, country(to.country))
+  passage.value = requestedFocus = selected.value = ''
+  tab.value = 'stocks'
+  if (id !== props.report?.country) emit('select', id, country(id))
 }
 const locations = computed(() => active.value && !active.value.direct ? [ports.value.get(active.value.from), ports.value.get(active.value.to)]
   .filter((p): p is FreightPort => !!p) : [])
@@ -508,9 +509,12 @@ onBeforeUnmount(() => {
           <p v-if="active.diverted" class="via">{{ t('Rerouted') }}</p>
           <p v-if="active.held" class="warn">{{ t('Awaiting dispatch') }} · {{ cash(active.held) }}</p>
           <p v-if="active.waiting" class="warn">{{ t('Waiting in transit') }} · {{ cash(active.waiting) }} · {{ days(active.waitDays ?? 0) }}</p>
-          <button v-if="receiver" type="button" class="row receiver" @click="showReceiver">
-            <span>{{ t('Stock at destination') }} · {{ country(receiver.country) }} <span aria-hidden="true">→</span></span>
-            <b class="value" :style="{borderColor:stockColor(receiver.cover,receiver.kind)}">{{ days(receiver.cover) }}</b>
+          <button
+            v-for="partner in partners" :key="partner.id" type="button" class="row partner"
+            :class="partner.buyer ? 'receiver' : 'sender'" @click="showStocks(partner.id, partner.kind)"
+          >
+            <span>{{ t(partner.buyer ? 'Stock at destination' : 'Stock at supplier') }} · {{ country(partner.id) }} <span aria-hidden="true">→</span></span>
+            <b class="value" :style="{borderColor:stockColor(partner.cover,partner.kind)}">{{ days(partner.cover) }}</b>
           </button>
           <FreightPortRow
             v-for="p in locations" :key="p.id" :port="p" :country="country(p.country)" :marked="terminal===p.id"
@@ -620,7 +624,7 @@ onBeforeUnmount(() => {
             </button>
             <p v-if="!lanes.length">{{ t('No matching routes this month.') }}</p>
           </div>
-          <div v-if="tab==='stocks'" class="drawer">
+          <div v-if="tab==='stocks'" :key="report.country || 'world'" class="drawer">
             <p class="hint">{{ t('Stock on hand at the last rate of use. Cargo at sea is excluded.') }}</p>
             <template v-if="selectedCover">
               <button
@@ -687,10 +691,13 @@ onBeforeUnmount(() => {
                   </div>
                 </details>
                 <div class="row">{{ t('Delivery reliability') }} <b>{{ percent(stocks.reliability) }}</b></div>
-                <div v-if="stocks.mainSupplier" class="row supplier">
+                <button
+                  v-if="stocks.mainSupplier" type="button" class="row supplier" :title="t('Stock at supplier')"
+                  @click="showStocks(stocks.mainSupplier, 'industry')"
+                >
                   <span>{{ t('Main supplier') }}</span>
-                  <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }}</b>
-                </div>
+                  <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }} <span aria-hidden="true">→</span></b>
+                </button>
                 <div v-if="stocks.replacementUsd" class="row">{{ t('Replacement purchases') }} <b>{{ cash(stocks.replacementUsd) }}</b></div>
               </template>
             </template>
@@ -813,8 +820,9 @@ section.freight .drawer .mode {display:block;width:100%;margin:0;text-align:left
 .mode span {float:right}
 section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:5px 0;font:inherit;background:transparent}
 .row b {flex:none}
-.freight .detail button.receiver {color:var(--mint);margin-top:5px;min-height:32px}
-.receiver .value {color:var(--text)}
+.freight .detail button.partner {color:var(--mint);min-height:32px}
+.freight .detail button.partner.receiver {margin-top:5px}
+.partner .value {color:var(--text)}
 .row.supplier b {flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
 .balance summary,.balance-regions summary {border-top:1px solid var(--line);padding:7px 0;color:var(--mint);cursor:pointer;font-weight:600}
 .balance[open] {padding-bottom:5px}
