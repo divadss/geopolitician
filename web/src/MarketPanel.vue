@@ -230,10 +230,11 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Direct investment · in / out</dt><dd>{{ usd(foreign.investmentInUsd) }} / {{ usd(foreign.investmentOutUsd) }}</dd></div>
         <div><dt>Net portfolio flow</dt><dd>{{ usd(foreign.portfolioUsd) }}</dd></div>
       </dl>
-      <p>Industrial inputs · delivered / ordered · share of deliveries</p>
+      <p>Industrial inputs · invoiced / ordered · share of purchases</p>
       <article v-for="item in report.suppliers" :key="item.supplier">
         <header><b>{{ partner(item.supplier) }}</b><span v-if="item.historical">Opening route</span></header>
         {{ usd(item.deliveredUsd) }} / {{ usd(item.orderedUsd) }} · {{ pct(deliveries ? item.deliveredUsd / deliveries : 0) }}
+        <p v-if="item.replacementUsd">Replacement purchases · {{ usd(item.replacementUsd) }}</p>
         <p>Freight {{ pct(item.freight) }} · Tariff {{ rate(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
         <template v-if="item.duties">
           <p v-if="item.agreement" class="agreement">{{ item.agreement }} · Preferential terms</p>

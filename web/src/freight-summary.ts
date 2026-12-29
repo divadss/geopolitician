@@ -1,0 +1,42 @@
+import type { FreightKind, FreightView, StockCover } from './api'
+import type { Theme } from './observer/atlas'
+import { t } from './observer/locale'
+import { numberFormat } from './format'
+
+export type FreightFilter = FreightKind | 'all' | 'direct'
+export const cargoNames: Record<FreightFilter, string> = {
+  all: 'All sea cargo', industry: 'Industrial inputs', direct: 'Inland deliveries', food: 'Food',
+  oil: 'Crude oil', lng: 'LNG', coal: 'Coal', products: 'Refined products', energy: 'Energy',
+}
+export const reserveColors = ['#aa4334', '#d68544', '#e3c782', '#8ebba6', '#40877e']
+// The thresholds are stable across years and selections. Harvests span
+// seasons, whereas manufacturers reorder components within weeks.
+export function coverBounds(kind: FreightFilter) {
+  if (kind === 'food') return [30, 60, 120, 240]
+  if (kind === 'oil' || kind === 'coal' || kind === 'lng') return [14, 30, 45, 60]
+  if (kind === 'products') return [7, 14, 21, 30]
+  return [3, 7, 14, 21]
+}
+export function coverLabels(kind: FreightFilter) {
+  const limits = coverBounds(kind)
+  return ['< ' + limits[0], ...limits.slice(1).map((v, i) => limits[i] + '–' + (v - 1)), limits.at(-1) + '+']
+}
+
+export function coverFor(r: StockCover, kind: FreightFilter) {
+  if (kind === 'all' || kind === 'energy') return null
+  return r[kind === 'lng' ? 'gas' : kind === 'direct' ? 'industry' : kind]
+}
+
+export function coverTheme(report: FreightView | null | undefined, kind: FreightFilter): Theme | undefined {
+  if (!report || kind === 'all' || kind === 'energy') return
+  const label = t(kind === 'lng' ? 'Natural gas' : kind === 'direct' ? 'Industrial inputs' : cargoNames[kind]) + ' · ' + t('Days of cover')
+  const values = new Map<string, number>(), display = new Map<string, string>()
+  const format = numberFormat({ maximumFractionDigits: 1 })
+  for (const r of report.reserves) {
+    const days = coverFor(r, kind)
+    if (days == null) continue
+    values.set(r.country, days)
+    display.set(r.country, format.format(days))
+  }
+  return { label, legend: coverLabels(kind), bounds: coverBounds(kind), colors: reserveColors, values, display }
+}

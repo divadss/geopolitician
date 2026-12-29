@@ -4,14 +4,19 @@ import { numberFormat, percentLabel, periodLabel } from './format'
 import type { MaritimeMonth } from './api'
 import { t } from './observer/locale'
 import { formatMoney } from './money'
+import { cargoNames, type FreightFilter } from './freight-summary'
 
 const props = defineProps<{ id:string; month:MaritimeMonth; names:Map<string,string> }>()
 const n = numberFormat({ maximumFractionDigits: 2 }).format
 const cash = (v:number) => formatMoney(v,'USD',1)
 const port = computed(()=>props.month.ports.find(p=>p.terminalId===props.id))
-const lines = computed(()=>props.month.shipments.filter(s=>s.from===props.id || s.to===props.id)
-  .sort((a,b)=>b.valueUsd+b.heldUsd-a.valueUsd-a.heldUsd))
-const total = computed(()=>lines.value.reduce((sum,s)=>sum+s.valueUsd,0))
+type Shipment = MaritimeMonth['shipments'][number]
+const discharged = (s: Shipment) => s.arrivedUsd ?? s.valueUsd
+const handled = (s: Shipment) => (s.from === props.id ? s.valueUsd : 0) + (s.to === props.id ? discharged(s) : 0)
+const lines = computed(()=>props.month.shipments.filter(s=>(s.from===props.id || s.to===props.id)
+    && (handled(s) > 0 || s.heldUsd || s.valueUsd || s.divertedUsd))
+  .sort((a,b)=>handled(b)+b.heldUsd-handled(a)-a.heldUsd))
+const total = computed(()=>lines.value.reduce((sum,s)=>sum+handled(s),0))
 const held = computed(()=>lines.value.reduce((sum,s)=>sum+s.heldUsd,0))
 const passages = computed(() => {
   const loads = new Map<string, number>()
@@ -26,12 +31,13 @@ const partners = computed(()=>{
   const sums = new Map<string,number>()
   for (const route of lines.value) {
     const partner = owners.get(route.from===props.id ? route.to : route.from)
-    if (partner && route.valueUsd>0) sums.set(partner,(sums.get(partner) ?? 0)+route.valueUsd)
+    const amount = handled(route)
+    if (partner && amount>0) sums.set(partner,(sums.get(partner) ?? 0)+amount)
   }
   return [...sums].sort((a,b)=>b[1]-a[1]).slice(0,5)
 })
 const load = computed(()=>port.value?.capacity ? 100*port.value.handled/port.value.capacity : 0)
-const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'Industry', lng:'LNG' }
+const cargo = (s: Shipment) => t(cargoNames[s.traffic as FreightFilter] ?? s.traffic)
 </script>
 
 <template>
@@ -68,7 +74,10 @@ const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'
       <summary>Sea freight · {{ lines.length }}</summary>
       <article v-for="(row,i) in lines" :key="i">
         <b>{{ names.get(row.from) }} → {{ names.get(row.to) }}</b>
-        <p>{{ t(traffic[row.traffic] ?? row.traffic) }} · {{ cash(row.valueUsd || row.heldUsd) }}</p>
+        <p>{{ cargo(row) }} · {{ cash(row.valueUsd || discharged(row) || row.divertedUsd || row.heldUsd) }}</p>
+        <p v-if="row.arrivedUsd != null">
+          {{ t('Dispatched') }} · {{ cash(row.valueUsd) }} · {{ t('Discharged') }} · {{ cash(discharged(row)) }}
+        </p>
         <strong v-if="row.heldUsd">Unshipped</strong>
         <template v-else>
           <strong v-if="row.rerouted">Rerouted</strong>

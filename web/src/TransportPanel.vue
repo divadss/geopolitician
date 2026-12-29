@@ -6,8 +6,10 @@ import { computed, ref } from 'vue'
 import type { Country, Region, RegionalTransport } from './api'
 import { formatMoney } from './money'
 import { compact } from './observer/preferences'
+import { t } from './observer/locale'
 
-const props = defineProps<{ country: Country; region?: Region }>()
+const props = withDefaults(defineProps<{ country: Country; region?: Region; freight?: boolean }>(), { region: undefined, freight: undefined })
+defineEmits<{ freight: [] }>()
 const focus = ref('')
 const transportMetrics = { motorwayAccess: 'roadAccess', motorwayQuality: 'road', railAccess: 'railAccess', railQuality: 'rail' } as const
 const regions = computed(() => (props.region ? [props.region] : props.country.regions)
@@ -35,6 +37,9 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
 
 <template>
   <section class="mobility" aria-label="Regional transport">
+    <button v-if="freight != null" class="text-button" :aria-pressed="freight" @click="$emit('freight')">
+      {{ t(freight ? 'Hide supply chains' : 'Show supply chains on map') }}
+    </button>
     <label v-if="regions.length > 1" class="territory-picker">
       Compare transport in
       <select v-model="focus">
@@ -84,7 +89,7 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
     <details v-if="works.length" open>
       <summary>Infrastructure projects</summary>
       <article v-for="p in works" :key="p.id">
-        <strong>{{ p.kind === 'waterway' ? 'Waterway improvements' : scores[p.kind] }} · {{ p.name }}</strong>
+        <strong>{{ p.kind === 'cargoPort' ? 'Port expansion' : p.kind === 'waterway' ? 'Waterway improvements' : scores[p.kind] }} · {{ p.name }}</strong>
         <div class="metric">
           <span>{{ p.completedOn ? 'Completed' : p.lastSpendMillionsUsd > 0 ? 'Under construction' : 'Funding paused' }}</span>
           <span>{{ percent(p.spentMillionsUsd / p.costMillionsUsd) }}</span>

@@ -1,0 +1,544 @@
+<script setup lang="ts">
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import type { AtlasCountry, FreightPort, FreightView } from './api'
+import { durationLabel, numberFormat, periodLabel } from './format'
+import { shortMoney } from './money'
+import { t } from './observer/locale'
+import { localPlace } from './observer/place-names'
+import { displayCountry, prefs } from './observer/preferences'
+import { portPoint } from './port-points'
+import { borderLink, passages, type Point, type Sailing } from './freight-course'
+import { drawFreight, freightHits, installFreight, removeFreight } from './freight-drawing'
+import { cargoNames, coverBounds, coverFor, coverLabels, reserveColors, type FreightFilter } from './freight-summary'
+import { laneId, neighbors, ranked, sampleLanes, type DisplayLane } from './freight-lanes'
+
+const props = defineProps<{
+  map: MapLibreMap; report: FreightView | null; loading?: boolean
+  atlas: ReadonlyMap<string, { country: AtlasCountry }>
+}>()
+const filter = defineModel<FreightFilter>({ required: true })
+defineEmits<{ close: [] }>()
+const panel = ref<HTMLElement>()
+const collapsed = ref(false)
+const alerts = ref(false)
+const passage = ref('')
+const selected = ref('')
+const tab = ref<'routes' | 'stocks' | 'passages' | ''>('')
+const pending = ref(false)
+const failed = ref(false)
+const courses = shallowRef(new Map<string, Point[]>())
+const n = numberFormat({ maximumFractionDigits: 1 }).format
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format
+const cash = (usd: number) => usd > 0 ? shortMoney(usd, 'USD') : '0 USD'
+const days = (v: number) => durationLabel(Math.round(v * 10) / 10, 'day')
+const country = (id: string) => {
+  const c = props.atlas.get(id)?.country
+  return c ? displayCountry(c) : id
+}
+const ports = computed(() => new Map((props.report?.ports ?? [])
+  .map(p => [p.id, portPoint(p, p.id) ?? p])))
+const port = (id: string) => localPlace(ports.value.get(id)?.name ?? id)
+const inland = computed(() => filter.value === 'direct')
+const selectedCover = computed(() => props.report?.reserves.find(r => r.country === props.report?.country))
+const types = computed(() => (Object.keys(cargoNames) as FreightFilter[])
+  .filter(key => key !== 'energy' || props.report?.totals.some(row => row.traffic === key)))
+const total = computed(() => {
+  if (inland.value && props.report) {
+    const { count, valueUsd } = props.report.direct
+    return { count, sent: valueUsd, arrived: valueUsd, afloat: 0, waiting: 0, held: 0, diverted: 0 }
+  }
+  const source = passage.value ? props.report?.through[passage.value] : props.report?.totals
+  const rows = source?.filter(item => filter.value === 'all' || filter.value === item.traffic) ?? []
+  const sum = (field: 'count' | 'sent' | 'arrived' | 'afloat' | 'waiting' | 'held' | 'diverted') =>
+    rows.reduce((v, t) => v + t[field], 0)
+  return { count: sum('count'), sent: sum('sent'), arrived: sum('arrived'), afloat: sum('afloat'),
+    waiting: sum('waiting'), held: sum('held'), diverted: sum('diverted') }
+})
+const restrictions = computed(() => inland.value ? [] :
+  props.report?.passages.filter(p => p.waitDays >= 1 || p.restrictedShare > 0 || p.id === passage.value) ?? [])
+const focusPassage = computed(() => restrictions.value.find(p => p.id === passage.value))
+const laneIndex = computed(() => {
+  const slowed = new Set(restrictions.value.filter(p => p.waitDays >= 1 || !p.available).map(p => p.id))
+  return (props.report?.lanes ?? []).filter(l => !passage.value || l.via.includes(passage.value))
+    .map(l => l.via.some(name => slowed.has(name)) ? { ...l, slowed: true } : l)
+})
+const lanes = computed(() => inland.value && props.report
+  ? neighbors(props.report) : ranked(laneIndex.value, filter.value, alerts.value))
+const active = computed(() => lanes.value.find(l => laneId(l) === selected.value))
+const locations = computed(() => active.value ? [ports.value.get(active.value.from), ports.value.get(active.value.to)]
+  .filter((p): p is FreightPort => !!p) : [])
+const capacity = computed(() => props.report?.passages.slice().sort((a, b) =>
+  b.restrictedShare - a.restrictedShare || b.used / b.capacity - a.used / a.capacity) ?? [])
+const reserves = computed(() => {
+  const kind = filter.value === 'all' || filter.value === 'energy' ? 'industry' : filter.value
+  return (props.report?.reserves ?? []).flatMap(row => {
+    const value = coverFor(row, kind)
+    return value == null ? [] : [{ country: row.country, days: value }]
+  }).sort((a, b) => a.days - b.days)
+})
+const stocks = computed(() => props.report?.inputs)
+const reserveLabels = computed(() => coverLabels(filter.value))
+const stockColor = (value: number, kind = filter.value) => reserveColors[coverBounds(kind).filter(b => value >= b - 1e-10).length]
+const corridor = (l: DisplayLane) => l.direct ? country(l.seller) + ' → ' + country(l.buyer) :
+  port(l.from) + ' → ' + port(l.to)
+const note = (l: DisplayLane) => corridor(l) + ' · ' + t(cargoNames[l.traffic]) + ' · ' +
+  (l.direct ? cash(l.sent) : l.waiting ? t('Waiting in transit') + ' ' + cash(l.waiting) : l.held ? t('Awaiting dispatch') + ' ' + cash(l.held) :
+    l.afloat ? t('In transit') + ' ' + cash(l.afloat) : t('Discharged') + ' ' + cash(l.arrived))
+
+const tier = () => props.map.getZoom() < 2.8 ? 0 : props.map.getZoom() < 4.5 ? 1 : 2
+const detail = ref(tier())
+const bounds = shallowRef(detail.value ? props.map.getBounds() : undefined)
+function moved() {
+  detail.value = tier()
+  bounds.value = detail.value ? props.map.getBounds() : undefined
+}
+function nearby(l: DisplayLane) {
+  const box = bounds.value
+  if (!box) return false
+  const contains = (p?: Point) => !!p && box.contains(p)
+  if (l.direct) return contains(anchor(l.seller)) || contains(anchor(l.buyer))
+  const a = ports.value.get(l.from), b = ports.value.get(l.to)
+  return contains(a && point(a)) || contains(b && point(b)) || l.via.some(id => contains(passages[id]))
+}
+const visible = computed<DisplayLane[]>(previous => {
+  const count = detail.value === 2 ? 110 : detail.value === 1 ? 46 : 20
+  const limit = prefs.saver ? Math.ceil(count * .65) : count
+  const top = sampleLanes(lanes.value, limit, detail.value ? nearby : undefined)
+  if (active.value && !top.includes(active.value)) {
+    if (top.length === limit) top.pop()
+    top.unshift(active.value)
+  }
+  return previous?.length === top.length && top.every((row, i) => row === previous[i]) ? previous : top
+})
+const markedPassage = computed(() => restrictions.value.some(p =>
+  p.id === passage.value || (!props.report?.country && filter.value === 'all') || visible.value.some(l => l.via.includes(p.id))))
+const point = (p: FreightPort): Point => [p.longitude, p.latitude]
+let worker: Worker | undefined
+let revision = 0
+let mounted = false
+let requestedFocus = ''
+function anchor(id: string): Point | undefined {
+  const c = props.atlas.get(id)?.country
+  return c && [c.longitude, c.latitude]
+}
+function render() {
+  if (!mounted) return
+  drawFreight(props.map, visible.value, courses.value, ports.value, selected.value, prefs.theme !== 'light',
+    anchor, !!props.report?.country || filter.value !== 'all', restrictions.value, passage.value)
+}
+function prepare() {
+  if (!mounted) return
+  revision++
+  const cached = courses.value
+  const next = new Map<string, Point[]>()
+  const paths: [string, Sailing][] = []
+  for (const lane of visible.value) {
+    const id = laneId(lane)
+    if (lane.direct) {
+      const a = anchor(lane.seller), b = anchor(lane.buyer)
+      if (a && b) next.set(id, borderLink(a, b))
+      continue
+    }
+    const a = ports.value.get(lane.from), b = ports.value.get(lane.to)
+    if (!a || !b) continue
+    const saved = cached.get(id)
+    if (saved) next.set(id, saved)
+    else paths.push([id, { from: point(a), to: point(b), via: [...lane.via] }])
+  }
+  courses.value = next
+  pending.value = paths.length > 0 && !failed.value
+  if (paths.length && !failed.value) {
+    if (!worker) {
+      worker = new Worker(new URL('./freight-worker.ts', import.meta.url), { type: 'module' })
+      worker.onmessage = ({ data }: MessageEvent<{ revision: number; courses: [string, Point[]][] }>) => {
+        if (revision !== data.revision || !mounted) return
+        courses.value = new Map([...courses.value, ...data.courses])
+        pending.value = false
+        render()
+        if (requestedFocus) focus(requestedFocus)
+      }
+      worker.onerror = () => {
+        failed.value = true
+        pending.value = false
+        worker?.terminate()
+        worker = undefined
+      }
+    }
+    worker.postMessage({ revision, paths })
+  }
+  render()
+}
+function focus(id: string) {
+  const path = courses.value.get(id)
+  if (!path?.length) { requestedFocus = id; return }
+  requestedFocus = ''
+  const line = [...path]
+  const lane = active.value
+  if (lane && !lane.direct) {
+    const a = anchor(lane.seller), b = anchor(lane.buyer)
+    if (a && lane.seller !== ports.value.get(lane.from)?.country) line.unshift(a)
+    if (b && lane.buyer !== ports.value.get(lane.to)?.country) line.push(b)
+  }
+  let west = line[0]![0], east = west, south = line[0]![1], north = south, last = west
+  for (const [x, y] of line) {
+    last += (x - last + 540) % 360 - 180
+    west = Math.min(west, last)
+    east = Math.max(east, last)
+    south = Math.min(south, y)
+    north = Math.max(north, y)
+  }
+  const frame = props.map.getCanvas().getBoundingClientRect()
+  const shell = panel.value?.closest('.shell')
+  const inspector = shell?.querySelector('.inspector')?.getBoundingClientRect()
+  const card = panel.value?.getBoundingClientRect()
+  const toolbar = shell?.querySelector('.map-toolbar')?.getBoundingClientRect()
+  const lower = shell?.querySelector('.lower')?.getBoundingClientRect()
+  const docked = inspector?.width && !shell?.classList.contains('inspector-modal') ? frame.right - inspector.left : 0
+  const top = Math.min(Math.max(100, (toolbar?.bottom ?? 0) - frame.top + 16), frame.height * .38)
+  const right = Math.min(docked + (lane?.direct && frame.width > 850 ? 118 : 55), frame.width * .68)
+  const leftEdge = Math.min(frame.width - right - 64, frame.width > 750 ? 92 : 44)
+  const beside = card ? card.right - frame.left + 30 : leftEdge
+  const below = lower?.top ? frame.bottom - lower.top + 25 : 66
+  const above = Math.min(card ? frame.bottom - card.top + 25 : below, frame.height - top - 80)
+  // Fit to whichever free rectangle gives the route more room. Compare
+  // longitude to projected Mercator height so vertical lanes can use the side.
+  const projected = (lat: number) => Math.asinh(Math.tan(lat * Math.PI / 180)) * 180 / Math.PI
+  const size = (l: number, b: number) => Math.min((frame.width - l - right) / Math.max(.001, east - west),
+    (frame.height - top - b) / Math.max(.001, projected(north) - projected(south)))
+  const room = frame.width - beside - right > 180 && size(beside, below) > size(leftEdge, above)
+  const left = room ? beside : leftEdge, bottom = room ? below : above
+  props.map.fitBounds([[west, south], [east, north]], { maxZoom: 7.5,
+    padding: { left, right, top, bottom }, duration: prefs.reduced ? 0 : 400 })
+}
+function hit(at: MapMouseEvent['point']) {
+  if (!mounted || (!visible.value.length && !restrictions.value.length)) return
+  const { x, y } = at
+  const match = props.map.queryRenderedFeatures([[x - 3, y - 3], [x + 3, y + 3]], { layers: freightHits })[0]
+  if (!match) return
+  if (match.properties.passage) {
+    const p = restrictions.value.find(p => p.id === match.properties.passage)
+    if (p) return { passage: p.id, title: t(p.id) + ' · ' +
+      (p.available ? percent(p.used / p.available) + ' · ' + days(p.waitDays) : t('Closed')) }
+  }
+  const lane = visible.value.find(l => laneId(l) === match.properties.id)
+  if (!lane) return
+  const p = ports.value.get(match.properties.port)
+  return { lane, title: p ? localPlace(p.name) + ' · ' + t('Port utilization') + ' ' + percent(p.load) : note(lane) }
+}
+function selectAt(at: MapMouseEvent['point']) {
+  const picked = hit(at)
+  if (!picked) return false
+  if (picked.lane) select(picked.lane)
+  else openPassage(picked.passage)
+  return true
+}
+function openPassage(id: string) {
+  if (inland.value) filter.value = 'all'
+  alerts.value = false
+  selected.value = requestedFocus = ''
+  passage.value = id
+  collapsed.value = false
+  tab.value = 'routes'
+}
+function locatePassage() {
+  const at = passages[passage.value]
+  if (!at) return
+  const width = props.map.getCanvas().clientWidth
+  const inspector = panel.value?.closest('.shell')?.querySelector('.inspector')?.getBoundingClientRect()
+  const docked = inspector?.width && inspector.width < width * .8 ? inspector.width : 0
+  const left = width - docked > 750 ? panel.value?.getBoundingClientRect().right ?? 340 : 0
+  props.map.easeTo({ center: at, zoom: Math.max(4, Math.min(7, props.map.getZoom())),
+    offset: [(left - docked) / 2, left ? 0 : -Math.min(180, props.map.getCanvas().clientHeight * .18)],
+    duration: prefs.reduced ? 0 : 360 })
+}
+function select(lane: DisplayLane) {
+  selected.value = laneId(lane)
+  collapsed.value = false
+  requestedFocus = ''
+  tab.value = ''
+}
+defineExpose({ hit, selectAt })
+function switchTab(name: typeof tab.value) {
+  selected.value = ''
+  requestedFocus = ''
+  tab.value = tab.value === name ? '' : name
+}
+watch([filter, alerts, () => props.report?.country], () => {
+  if (inland.value) passage.value = ''
+  requestedFocus = selected.value = ''
+})
+watch(() => props.report, report => {
+  if (!active.value) requestedFocus = selected.value = ''
+  if (report && !types.value.includes(filter.value)) filter.value = 'all'
+  if (report && passage.value && !focusPassage.value) passage.value = ''
+})
+watch([visible, ports], prepare)
+watch([selected, restrictions, passage, () => prefs.theme], render)
+onMounted(() => {
+  installFreight(props.map)
+  mounted = true
+  props.map.on('moveend', moved)
+  prepare()
+})
+onBeforeUnmount(() => {
+  mounted = false
+  worker?.terminate()
+  props.map.off('moveend', moved)
+  if (props.map.getStyle()) removeFreight(props.map)
+})
+</script>
+
+<template>
+  <section ref="panel" class="freight" :class="{ collapsed }" :aria-label="t('Supply chains')" :aria-busy="pending || !!loading">
+    <header>
+      <button class="headline" :aria-expanded="!collapsed" @click="collapsed=!collapsed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M3 12l9-3 9 3-3 6H6zM7 11V5h10v6M12 9v9m0-16v3M2 21h20" />
+        </svg>
+        <span>{{ t('Supply chains') }}</span>
+        <span v-if="report" class="period">{{ periodLabel(report.month) }}</span>
+        <span aria-hidden="true">{{ collapsed ? '+' : '−' }}</span>
+      </button>
+      <button class="close" :aria-label="t('Hide supply chains')" @click="$emit('close')">×</button>
+    </header>
+    <template v-if="!collapsed">
+      <p v-if="!report" role="status">{{ loading ? t('Loading data…') : t('Freight is recorded at the first monthly close.') }}</p>
+      <template v-else>
+        <div class="scope">
+          <b>{{ report.country ? country(report.country) : t('World') }}</b>
+          <select v-model="filter" :aria-label="t('Cargo type')">
+            <option v-for="kind in types" :key="kind" :value="kind">{{ t(cargoNames[kind]) }}</option>
+          </select>
+        </div>
+        <div v-if="filter !== 'all' && filter !== 'energy'" class="scale">
+          <span>{{ t('Days of cover') }}<b v-if="selectedCover"> · {{ coverFor(selectedCover,filter) == null ? '—' : n(coverFor(selectedCover,filter)!) }}</b></span>
+          <span v-for="(label,i) in reserveLabels" :key="label" :style="{ borderColor: reserveColors[i] }">{{ label }}</span>
+        </div>
+        <div v-if="active" class="detail">
+          <button type="button" class="back" @click="switchTab('routes')">← {{ t('Routes') }}</button>
+          <h3>{{ corridor(active) }}</h3>
+          <p v-if="active.direct">{{ t('Industrial inputs') }} · <b>{{ cash(active.sent) }}</b></p>
+          <p v-else>{{ country(active.seller) }} → {{ country(active.buyer) }} · {{ t(cargoNames[active.traffic]) }}</p>
+          <div v-if="!active.direct" class="strip">
+            <span>{{ t('Dispatched') }}<b>{{ cash(active.sent) }}</b></span>
+            <span>{{ t('In transit') }}<b>{{ cash(active.afloat) }}</b></span>
+            <span>{{ t('Discharged') }}<b>{{ cash(active.arrived) }}</b></span>
+          </div>
+          <div v-if="active.afloat" class="voyage">
+            <progress :value="active.progress ?? 0" max="1" :aria-label="t('Voyage progress')" />
+            <b>{{ percent(active.progress ?? 0) }}</b>
+          </div>
+          <p v-if="active.via.length" class="via">{{ active.via.map(name => t(name)).join(' · ') }}</p>
+          <p v-for="p in restrictions.filter(p => active?.via.includes(p.id) && p.waitDays >= 1)" :key="p.id" class="warn">
+            {{ t(p.id) }} · {{ t('Waiting time') }} · {{ days(p.waitDays) }}
+          </p>
+          <p v-if="active.diverted" class="via">{{ t('Rerouted') }}</p>
+          <p v-if="active.held" class="warn">{{ t('Awaiting dispatch') }} · {{ cash(active.held) }}</p>
+          <p v-if="active.waiting" class="warn">{{ t('Waiting in transit') }} · {{ cash(active.waiting) }} · {{ days(active.waitDays ?? 0) }}</p>
+          <div v-for="p in locations" :key="p.id" class="row">
+            <span>{{ localPlace(p.name) }} · {{ country(p.country) }}
+              <small v-if="p.waitingUsd > 0">{{ t('Queue') }} · {{ cash(p.waitingUsd) }} · {{ days(p.waitDays) }}</small>
+            </span>
+            <b :class="{warn:p.load>=.85}">{{ percent(p.load) }}</b>
+          </div>
+          <p v-if="locations.length" class="hint">{{ t('Port utilization') }} · {{ t('Share of monthly capacity used') }}</p>
+          <button class="link" @click="focus(selected)">{{ t('Fit route to map') }}</button>
+          <button class="link" @click="selected=''; requestedFocus=''">{{ t('Clear selection') }}</button>
+        </div>
+        <template v-else>
+          <div v-if="inland" class="strip land-total">
+            <span>{{ t('Industrial inputs') }}<b>{{ cash(total.sent) }}</b></span>
+            <span>{{ t('Direct deliveries between neighbouring countries, excluding sea freight.') }}</span>
+          </div>
+          <div v-else class="strip">
+            <span>{{ t('Dispatched') }}<b>{{ cash(total.sent) }}</b></span>
+            <span>{{ t('In transit') }}<b>{{ cash(total.afloat) }}</b></span>
+            <span>{{ t('Discharged') }}<b>{{ cash(total.arrived) }}</b></span>
+          </div>
+          <div v-if="total.held || total.waiting" class="queue">
+            <span v-if="total.held">{{ t('Awaiting dispatch') }} <b>{{ cash(total.held) }}</b></span>
+            <span v-if="total.waiting">{{ t('Waiting in transit') }} <b>{{ cash(total.waiting) }}</b></span>
+          </div>
+          <div class="key">
+            <template v-if="!inland">
+              <span><i class="lane" />{{ t('Volume') }}</span>
+              <span><i class="load" />{{ t('Cargo') }}</span>
+              <span><i class="via-icon" />{{ t('Detour') }}</span>
+              <span><i class="delay" />{{ t('Delay') }}</span>
+              <span v-if="markedPassage"><i class="ring" />{{ t('Passage') }}</span>
+            </template>
+            <span v-if="inland || report.country"><i class="land" />{{ t('Inland link') }}</span>
+          </div>
+          <div v-if="focusPassage" class="passage">
+            <button type="button" class="link" :title="t('Locate on map')" @click="locatePassage">
+              {{ t(focusPassage.id) }}
+            </button>
+            <b>{{ focusPassage.available ? percent(focusPassage.used / focusPassage.available) + ' · ' + days(focusPassage.waitDays) : t('Closed') }}</b>
+            <button type="button" class="link" :aria-label="t('Clear passage filter')" @click="passage=''">×</button>
+          </div>
+          <div class="links">
+            <button type="button" :aria-pressed="tab==='routes'" @click="switchTab('routes')">
+              {{ t('Routes') }} <b>{{ total.count }}</b>
+            </button>
+            <button type="button" :aria-pressed="tab==='stocks'" @click="switchTab('stocks')">{{ t('Reserves') }}</button>
+            <button type="button" :aria-pressed="tab==='passages'" @click="switchTab('passages')">{{ t('Sea passages') }}</button>
+          </div>
+          <div v-if="tab==='routes'" class="drawer">
+            <label v-if="!inland"><input v-model="alerts" type="checkbox"> {{ t('Only delays and detours') }}</label>
+            <p class="hint">{{ t('Main routes by cargo value') }} · {{ lanes.length }} / {{ total.count }}</p>
+            <button v-for="l in lanes" :key="laneId(l)" class="row" :title="note(l)" @click="select(l)">
+              <span>
+                {{ corridor(l) }}
+                <small v-if="!l.direct">{{ t(cargoNames[l.traffic]) }} · {{ l.waiting ? t('Waiting in transit') : l.held ? t('Awaiting dispatch') : l.slowed ? t('Delay') : l.diverted ? t('Rerouted') : l.afloat ? t('In transit') : t('Discharged') }}</small>
+              </span>
+              <b>{{ cash(l.waiting || l.held || l.afloat || l.arrived) }}</b>
+            </button>
+            <p v-if="!lanes.length">{{ t('No matching routes this month.') }}</p>
+          </div>
+          <div v-if="tab==='stocks'" class="drawer">
+            <p class="hint">{{ t('Stock on hand at the last rate of use. Cargo at sea is excluded.') }}</p>
+            <template v-if="selectedCover">
+              <div v-for="kind in types.filter(key => key !== 'all' && key !== 'energy' && key !== 'direct')" :key="kind" class="row">
+                <span>{{ t(kind === 'lng' ? 'Natural gas' : cargoNames[kind]) }}</span>
+                <b v-if="coverFor(selectedCover,kind) != null" class="value" :style="{borderColor:stockColor(coverFor(selectedCover,kind)!, kind)}">
+                  {{ days(coverFor(selectedCover,kind)!) }}
+                </b>
+                <b v-else>—</b>
+              </div>
+              <template v-if="stocks && stocks.demandUsd">
+                <h3>{{ t('Industrial inputs') }}</h3>
+                <div class="row">{{ t('Business inventories') }} <b>{{ cash(stocks.closingUsd - stocks.strategicUsd) }}</b></div>
+                <div class="row">{{ t('Strategic reserve') }} <b>{{ cash(stocks.strategicUsd) }}</b></div>
+                <div v-if="stocks.releasedUsd" class="row">{{ t('Reserve released') }} <b>{{ cash(stocks.releasedUsd) }}</b></div>
+                <div class="row">{{ t('Demand covered') }} <b>{{ percent(Math.min(1, stocks.usedUsd / stocks.demandUsd)) }}</b></div>
+                <div class="row">{{ t('Delivery reliability') }} <b>{{ percent(stocks.reliability) }}</b></div>
+                <div v-if="stocks.mainSupplier" class="row">{{ t('Main supplier') }} <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }}</b></div>
+                <div v-if="stocks.replacementUsd" class="row">{{ t('Replacement purchases') }} <b>{{ cash(stocks.replacementUsd) }}</b></div>
+              </template>
+            </template>
+            <template v-else>
+              <h3>{{ t(filter==='all' || filter==='energy' || filter==='direct' ? 'Industrial inputs' : filter==='lng' ? 'Natural gas' : cargoNames[filter]) }}</h3>
+              <div v-for="stock in reserves" :key="stock.country" class="row">
+                <span>{{ country(stock.country) }}</span>
+                <b class="value" :style="{borderColor:stockColor(stock.days)}">{{ days(stock.days) }}</b>
+              </div>
+            </template>
+          </div>
+          <div v-if="tab==='passages'" class="drawer">
+            <p class="hint">{{ t('Global traffic · capacity used and delays') }}</p>
+            <button v-for="p in capacity" :key="p.id" class="row" :title="t('Show routes through this passage')" @click="openPassage(p.id)">
+              <span>{{ t(p.id) }}<small v-if="p.restrictedShare > 0">{{ t('Capacity lost') }} · {{ percent(p.restrictedShare) }}</small></span>
+              <b :class="{warn:p.restrictedShare>0}">{{ p.available ? percent(p.used/p.available) : t('Closed') }} · {{ days(p.waitDays) }}</b>
+            </button>
+          </div>
+          <p v-if="!inland && alerts && !tab" class="hint">
+            {{ t('Only delays and detours') }} <button class="link" @click="alerts=false">{{ t('Show all') }}</button>
+          </p>
+          <p v-else-if="!total.count && !tab" class="hint">{{ t('No matching routes this month.') }}</p>
+        </template>
+        <p v-if="failed" class="warn">
+          {{ t('Route drawing failed.') }}
+          <button class="link" @click="failed=false; prepare()">{{ t('Retry') }}</button>
+        </p>
+      </template>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.freight {
+  position:absolute; bottom:var(--lower-height,52px); left:12px; z-index:2;
+  width:min(340px, calc(100% - 78px)); max-height:calc(100dvh - var(--panel-top) - var(--lower-height,52px));
+  overflow:auto; overscroll-behavior:contain;
+  background:var(--panel); color:var(--text); border:1px solid var(--line); box-shadow:var(--shadow);
+  font-size:12px; line-height:1.35; font-variant-numeric:tabular-nums;
+}
+:global(.shell.immersive .freight),:global(.shell.inspector-modal .freight) {visibility:hidden}
+:global(.shell:has(.sheet-summon) .freight) {bottom:calc(var(--lower-height,52px) + 60px)}
+.freight header {display:flex;align-items:center;background:var(--ink);color:var(--ivory);position:sticky;top:0;z-index:1}
+.freight header svg {width:18px;height:18px;color:var(--brass);flex:none}
+section.freight header button.headline,section.freight header button.close {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;border:0;border-radius:0;color:inherit;background:transparent;padding:4px 10px;
+}
+section.freight header button.headline:hover,section.freight header button.close:hover {background:#294753}
+.headline {flex:1;font:bold 16px var(--serif);text-align:left}
+.headline span:first-of-type {flex:1}
+.headline .period {font:12px/1.2 'Segoe UI',sans-serif;color:#d4dedf}
+section.freight header button.close {font-size:19px;border-left:1px solid #ffffff3d}
+.freight .scope,.freight .row,.freight .links,.freight .strip,.key,.scale,.voyage {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.freight .scope {padding:8px 10px 6px}
+.scope b {font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.scope select {font-size:12px;min-width:45%;max-width:62%;min-height:28px;padding:3px 6px}
+.freight .strip {align-items:stretch;padding:6px 0;margin:0 10px;border-block:1px solid var(--line);gap:0}
+.strip span {flex:1;color:var(--muted);font-size:11px}
+.strip span+span {padding-left:8px;border-left:1px solid var(--line)}
+.strip b {display:block;color:var(--text);font-size:12px;font-weight:600;margin-top:3px}
+.land-total span+span {flex:1.55}
+.key {flex-wrap:wrap;font-size:11px;color:var(--muted);padding:7px 10px}
+.key span {display:flex;align-items:center;gap:4px}
+.key i {display:inline-block;width:16px;border-top:3px solid #14576e}
+:global(:root[data-theme=dark] .freight .key i.lane) {border-color:#66d5c9}
+:global(:root[data-theme=dark] .freight .key .land) {border-color:#edd0a3}
+:global(:root[data-theme=dark] .freight .key .delay),:global(:root[data-theme=dark] .freight .key .ring) {border-color:#ff8b6a}
+:global(:root[data-theme=dark] .freight .key .via-icon) {border-color:#d8a4fa}
+.key .load {width:8px;height:8px;border:1.5px solid var(--ink);background:#ffcb5c;border-radius:50%}
+.key .land {border-top:2px dashed #745a3d}
+.key .delay {border-top:2px dashed #b83720}
+.key .ring {border:2px solid #ad451d;border-radius:50%;width:10px;height:10px}
+.passage {display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:6px;border-top:1px solid var(--line)}
+.passage b {font-weight:600;white-space:nowrap;margin-left:auto}
+section.freight .passage button.link {margin:0;text-align:left}
+section.freight .passage button:last-child {width:24px;text-align:right;font-size:18px}
+.key .via-icon {border-color:#78419a}
+.freight .links {border-top:1px solid var(--line);gap:0}
+section.freight .links button {flex:1;min-height:33px;padding:4px 2px;font:inherit;border:0;border-radius:0;background:transparent}
+.freight .links button+button {border-left:1px solid var(--line)}
+.freight .links button[aria-pressed=true] {box-shadow:inset 0 -2px var(--mint);color:var(--mint);font-weight:600}
+.freight .links button:hover,.freight button.row:hover,.freight .link:hover {background:var(--hover)}
+.freight button:focus-visible {outline:2px solid var(--mint);outline-offset:-3px}
+.freight .scale {gap:4px;padding:0 10px 7px;font-size:11px;color:var(--muted)}
+.scale span:not(:first-child) {border-top:5px solid;text-align:center;padding:1px 0 0;flex:1;white-space:nowrap}
+.freight .scale:has(b) {flex-wrap:wrap}
+.freight .scale:has(b) span:first-child {width:100%}
+.scale span:first-child {margin-right:4px}
+.drawer {border-top:1px solid var(--line);padding:5px 10px 8px;max-height:min(30vh,310px);overflow:auto;overscroll-behavior:contain}
+.drawer label {display:flex;align-items:center;gap:6px;min-height:28px}
+section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:5px 0;font:inherit;background:transparent}
+.row b {flex:none}
+.row small,.hint,.via {color:var(--muted);font-size:11px}
+.row small {display:block}
+.row .value {padding-right:7px;border-right:6px solid}
+.freight p {margin:8px 10px;overflow-wrap:anywhere}
+.freight .drawer p,.freight .detail p {margin:4px 0 7px}
+.detail {padding:0 10px 8px}
+.freight .detail .strip {margin:6px 0}
+.freight h3 {font:bold 16px/1.2 var(--serif);margin:7px 0;overflow-wrap:anywhere}
+section.freight button.link,section.freight button.back {font-size:12px;font-weight:600;color:var(--mint);background:transparent;padding:4px 0;border:none;margin-right:12px}
+.voyage progress {width:100%;height:8px;accent-color:var(--ok)}
+.warn,.queue {color:var(--bad);font-weight:600}
+.queue {padding:6px 10px 0}
+.queue span {display:block}
+.queue b {float:right}
+@media (min-width:761px) and (max-height:960px) {
+  .freight:has(.drawer,.detail) {left:64px}
+}
+@media (max-width:760px), (max-height:690px) {
+   .freight {left:8px;width:min(330px,calc(100% - 60px));max-height:min(52dvh,calc(100dvh - var(--panel-top) - var(--lower-height,52px)));font-size:12px}
+  .freight .headline {font-size:14px}
+  .freight .scope select,.freight .links button,.freight .row,.freight .link {min-height:35px}
+  section.freight header button.headline,section.freight header button.close {min-height:39px}
+  .drawer {max-height:28vh}
+}
+@media (max-width:420px) {
+  .freight .strip b {font-size:11px}
+  .freight .strip span+span {padding-left:4px}
+  .key {gap:3px;flex-wrap:wrap}
+  .key i {width:10px}
+  .freight .scale {flex-wrap:wrap}
+  .freight .scale span:first-child {width:100%}
+}
+</style>

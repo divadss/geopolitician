@@ -97,6 +97,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
             <p>Used · {{ num(f.used) }} / {{ num(f.demand) }} TWh</p>
             <p>Imports · {{ num(f.imports) }} TWh · Exports · {{ num(f.exports) }} TWh</p>
             <p>Stock · {{ num(f.opening) }} → {{ num(f.closing) }} TWh</p>
+            <p v-if="f.inTransit">{{ t('In transit') }} · {{ num(f.inTransit) }} TWh</p>
             <p v-if="f.targetStock != null">{{ t('Stock target') }} · {{ num(f.targetStock) }} TWh · {{ t('Released from reserves') }} · {{ num(f.released ?? 0) }} TWh</p>
             <p v-if="f.deposit">Underground · {{ num(f.deposit) }} TWh · Discoveries · {{ num(f.discovery) }} TWh</p>
             <p v-if="i===0 && p.quota">Oil quota · {{ num(p.quota) }} TWh · Compliance · {{ pct(p.compliance) }}</p>

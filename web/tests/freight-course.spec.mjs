@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { shippingWater } from '../freight-water.mjs'
+import { ranked, sampleLanes } from '../src/freight-lanes.ts'
 import { borderLink, chartLines, cargoPosition, shippingCourses } from '../src/freight-course.ts'
 
 test('freight follows its booked passages and avoids continental shortcuts', () => {
@@ -49,4 +50,24 @@ test('opposing inland deliveries stay separable and their endpoints do not move'
   expect(incoming[5][1]).toBeLessThan(52)
   const crossing = borderLink([178, 60], [-179, 60])
   expect(crossing.every(([x]) => Math.abs(x) > 177)).toBe(true)
+})
+
+test('map shows major flows, local deliveries and exceptions without hiding ordinary cargo', () => {
+  const lanes = Array.from({ length: 60 }, (_, i) => ({
+    from: 'a', to: 'b' + i, via: [], traffic: i === 55 ? 'food' : 'oil',
+    sent: 60 - i, arrived: 0, afloat: 0, slowed: i < 30, diverted: i === 58, waiting: i === 57 ? 1 : 0,
+  }))
+  const all = ranked([...lanes].reverse(), 'all', false)
+  expect(all[0]).toBe(lanes[0])
+  expect(ranked(all, 'all', true)).toHaveLength(32)
+  expect(ranked(all, 'food', false)).toEqual([lanes[55]])
+  const overview = sampleLanes(all, 20)
+  expect(overview).toHaveLength(20)
+  for (const i of [0, 30, 55, 57, 58]) expect(overview).toContain(lanes[i])
+  expect(overview.filter(lane => !lane.slowed).length).toBeGreaterThanOrEqual(7)
+  const local = sampleLanes(all, 20, l => l.sent <= 18)
+  expect(local.filter(lane => lane.sent <= 18).length).toBeGreaterThanOrEqual(14)
+  const reverse = { ...all[0], from: all[0].to, to: all[0].from }
+  expect(sampleLanes([all[0], reverse], 10)).toHaveLength(1)
+  expect(sampleLanes([all[0], reverse].map(l => ({ ...l, direct: true })), 10)).toHaveLength(2)
 })

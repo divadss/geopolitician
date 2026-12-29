@@ -6,7 +6,8 @@ import { frontLand } from './front-land'
 import { frontSurface } from './front-surface'
 import { addChevron, addControlPatterns } from './front-symbols'
 import FrontMapKey from './FrontMapKey.vue'
-import type { World } from './api'
+import type { World, FreightView } from './api'
+import type { FreightFilter } from './freight-summary'
 import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
@@ -45,7 +46,12 @@ import type { NuclearReserveMarker } from './api'
 import { request } from './api'
 import { observerColor, unknownColor } from './observer/perspective'
 
+const FreightMap = defineAsyncComponent(() => import('./FreightMap.vue'))
+const freightFilter = defineModel<FreightFilter>('freightFilter', { default: 'all' })
+const freightMap = ref<InstanceType<typeof FreightMap>>()
 const props = defineProps<{
+  freight?: FreightView | null
+  freightLoading?: boolean
   theme?: Theme
   recognition?: string
   rows: MapRow[]
@@ -121,6 +127,7 @@ const emit = defineEmits<{
   military: [id: string, name: string]
   diplomacy: [id: string, name: string]
   closeStrategic: []
+  closeFreight: []
   fleet: [marker: MilitaryMarker]
   journey: [item: Journey]
   army: [countryId: string, regionId: string, regionName: string]
@@ -728,6 +735,13 @@ function updateHover() {
   hoverFrame = 0
   if (!map || !hoverPoint || map.isMoving()) return
   const layers = labelsVisible ? hitLayers : hitLayersWithoutLabels
+  const freight = freightMap.value?.hit(hoverPoint)
+  if (freight) {
+    map.getCanvas().style.cursor = 'pointer'
+    map.getCanvas().title = freight.title
+    hover.value = undefined
+    return
+  }
   const hits = map.queryRenderedFeatures(hoverPoint, { layers: props.showSeaRegions ? [...layers, 'sea-regions-fill', 'lake-sectors'] : layers })
   const point = hits.find(f => pointHits.includes(f.layer.id)) ?? nearbySite(map, hoverPoint)
   map.getCanvas().style.cursor = hits.length || point ? 'pointer' : ''
@@ -1959,7 +1973,7 @@ function drawTerminals() {
 function drawFoodTraffic() {
   if (!map || !ready) return
   foodMarkers = []
-  const transport = props.showTerminals ? props.civilTransport : null
+  const transport = props.showTerminals && props.freight === undefined ? props.civilTransport : null
   if (transport) {
     const lookup = new Map(mappedTerminals.value.map(item => [item.terminal.id, item.terminal] as const))
     const paths = new Map<string, { from: Position; to: Position; volume: number }>()
@@ -2674,6 +2688,7 @@ onMounted(() => {
     map.on('click', event => {
       if (!ready || !map) return
       const layers = labelsVisible ? hitLayers : hitLayersWithoutLabels
+      if (freightMap.value?.selectAt(event.point)) return
       const hit = map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions ? [...layers, 'lake-sectors'] : layers })[0]
       const item = hit && pointHits.includes(hit.layer.id) ? hit : nearbySite(map, event.point) ?? hit
       if (item?.layer.id === 'lake-sectors') {
@@ -2781,7 +2796,7 @@ watch(() => supply?.value, deferred(drawSupply))
 watch([() => props.powerRoutes, () => prefs.language], deferred(drawPowerRoutes))
 watch([() => props.showPassengers && props.passengerRoutes, () => prefs.language], deferred(drawPassengers))
 watch([terminalRows, () => prefs.language], deferred(drawTerminals))
-watch([() => props.showTerminals && props.civilTransport, () => prefs.language], deferred(drawFoodTraffic))
+watch([() => props.showTerminals && props.civilTransport, () => props.freight !== undefined, () => prefs.language], deferred(drawFoodTraffic))
 watch(() => props.infrastructureSites, deferred(drawInfrastructure))
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], deferred(drawCivic))
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
@@ -2835,6 +2850,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  <FreightMap
+    v-if="frontMap && freight !== undefined" ref="freightMap" v-model="freightFilter"
+    :map="frontMap" :report="freight" :loading="freightLoading" :atlas="atlasIndex" @close="emit('closeFreight')"
+  />
   <Teleport v-if="mapFooter && mappedFronts.length" :to="mapFooter">
     <FrontMapKey
       :fronts="mappedFronts" :borders="basemap !== 'physical' || politicalBorders"

@@ -300,6 +300,7 @@ export interface SectorAccounts {
 }
 
 export interface FoodAccounts {
+  inTransit?: number
   restrictedReport?: number
   householdStock?: number
   access?: { lower: number; middle: number; upper: number } | null
@@ -801,6 +802,7 @@ export interface SupplyContract {
   duties?: { machinery: number; electronics: number; metals: number; vehicles: number }
   agreement?: string
   redirectedUsd?: number
+  replacementUsd?: number
   exportDiscountUsd?: number
   quota: number
   historical: boolean
@@ -826,6 +828,7 @@ export interface RegionalTransport {
   motorwayQuality: number
   railAccess: number
   railQuality: number
+  portImprovement?: number
   carsPerThousand: number
   river: string | null
   activity?: {
@@ -849,7 +852,7 @@ export interface RegionalTransport {
     } | null
   } | null
   project?: {
-    kind: 'motorwayQuality' | 'motorwayAccess' | 'railQuality' | 'railAccess' | 'waterway'
+    kind: 'motorwayQuality' | 'motorwayAccess' | 'railQuality' | 'railAccess' | 'waterway' | 'cargoPort'
     startedOn: string
     constructionMonths: number
     costMillionsUsd: number
@@ -1535,9 +1538,39 @@ export interface MaritimeMonth {
   month: string
   passages: { id: string; capacity: number; available: number; used: number; feesUsd: number; waitDays: number; restrictedShare: number }[]
   ports: { terminalId: string; countryId: string; capacity: number; handled: number; waiting: number
-    waitDays: number; receiptsUsd: number; jobs: number; yard: Shipyard | null }[]
+    waitDays: number; receiptsUsd: number; jobs: number; yard: Shipyard | null; congestedMonths?: number }[]
   shipments: { traffic: string; from: string; to: string; valueUsd: number; slots: number; via: string[]
-    days: number; feesUsd: number; rerouted: boolean; heldUsd: number }[]
+    days: number; feesUsd: number; rerouted: boolean; heldUsd: number; arrivedUsd?: number
+    divertedUsd?: number; seller?: string; buyer?: string }[]
+}
+export type FreightKind = 'industry' | 'food' | 'oil' | 'lng' | 'coal' | 'products' | 'energy'
+export interface FreightLane {
+  traffic: FreightKind; from: string; to: string; seller: string; buyer: string; via: string[]
+  sent: number; arrived: number; afloat: number; held?: number; waiting?: number
+  waitDays?: number; diverted?: boolean; progress?: number
+}
+export interface FreightPort {
+  id: string; country: string; name: string; longitude: number; latitude: number; load: number
+  waitingUsd: number; waitDays: number; congestedMonths: number
+}
+export interface StockCover {
+  country: string; industry: number | null; food: number | null; oil: number | null
+  gas: number | null; coal: number | null; products: number | null
+}
+export interface FreightTotals {
+  traffic: FreightKind; count: number; sent: number; arrived: number; afloat: number
+  held: number; waiting: number; diverted: number
+}
+export interface FreightView {
+  month: string; country: string | null
+  totals: FreightTotals[]; through: Record<string, FreightTotals[]>
+  lanes: FreightLane[]; ports: FreightPort[]; passages: MaritimeMonth['passages']
+  direct: { count: number; valueUsd: number; deliveries: { seller: string; buyer: string; valueUsd: number }[] }
+  reserves: StockCover[]
+  inputs: { openingUsd: number; dispatchedUsd: number; arrivedUsd: number; inTransitUsd: number
+    demandUsd: number; usedUsd: number; closingUsd: number; strategicUsd: number; releasedUsd: number
+    days: number; targetDays: number; dependence: number; reliability: number; concentration: number
+    mainSupplier: string | null; mainShare: number; pressure: number; shortMonths: number; replacementUsd: number } | null
 }
 export interface CivilTransport {
   maritime?: MaritimeMonth | null
@@ -1560,7 +1593,7 @@ export interface PowerAccount {
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   restrictions?: { stage:number; industry:number; households:number; essential:number }
   plants:{maintenanceBacklog?:number;region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
-  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;deposit:number;discovery:number;capacity:number}[]
+  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;inTransit?:number;deposit:number;discovery:number;capacity:number}[]
   purchases:PowerFlow[]
   sectors:number[]
   storage:{capacity:number;opening:number;charge:number;discharge:number;closing:number;efficiency:number}[]
@@ -1666,6 +1699,7 @@ export interface World {
   passengerRoutes: PassengerRoute[]
   healthcareRoutes: HealthcareRoute[]
   civilTransport: CivilTransport | null
+  freight?: FreightView | null
 }
 export interface RegionalAdministration {
   regionId: string; recognizedTerritory: string; administrator: string; accountingAuthority: string;

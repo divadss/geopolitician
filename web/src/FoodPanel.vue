@@ -54,7 +54,7 @@ const routes = computed(() => props.market?.routes.filter(route =>
 // one region does not make a shortfall elsewhere disappear.
 const national = computed(() => {
   if (props.region || !props.market || !hasMarket.value) return null
-  const totals = { demand:0, consumed:0, harvest:0, missing:0, pricedOut:0, imports:0, exports:0 }
+  const totals = { demand:0, consumed:0, harvest:0, missing:0, pricedOut:0, imports:0, exports:0, inTransit:0 }
   for (const region of props.marketRegions) {
     const row = region.localFood ?? region.accounts?.food
     if (!row) return null
@@ -64,6 +64,7 @@ const national = computed(() => {
     totals.demand += row.demand
     totals.consumed += row.consumed
     totals.harvest += row.harvest
+    totals.inTransit += row.inTransit ?? 0
   }
   for (const route of routes.value) {
     const from = boundary.value.has(route.from.id)
@@ -101,6 +102,7 @@ function units(value: number) {
         <div v-if="food.demand > 0"><dt>Domestic demand served</dt><dd>{{ percent(food.consumed / food.demand) }}</dd></div>
         <template v-if="hasMarket">
           <div><dt>Imports</dt><dd>{{ units(food.imports) }}</dd></div>
+          <div v-if="food.inTransit"><dt>{{ t('Inbound cargo at sea') }}</dt><dd>{{ units(food.inTransit) }}</dd></div>
           <div><dt>Exports</dt><dd>{{ units(food.exports) }}</dd></div>
         </template>
         <div v-if="food.aidReceived > 0"><dt>Aid received</dt><dd>{{ units(food.aidReceived) }}</dd></div>
@@ -147,7 +149,8 @@ function units(value: number) {
         <div><dt>Food consumed</dt><dd>{{ units(national.consumed) }}</dd></div>
         <div><dt>Unavailable locally</dt><dd>{{ units(national.missing) }}</dd></div>
         <div><dt>Unaffordable food</dt><dd>{{ units(national.pricedOut) }}</dd></div>
-        <div><dt>Imports</dt><dd>{{ units(national.imports) }}</dd></div>
+        <div><dt>{{ t('Imports dispatched') }}</dt><dd>{{ units(national.imports) }}</dd></div>
+        <div v-if="national.inTransit"><dt>{{ t('Inbound cargo at sea') }}</dt><dd>{{ units(national.inTransit) }}</dd></div>
         <div><dt>Exports</dt><dd>{{ units(national.exports) }}</dd></div>
         <div><dt>Market price per food unit</dt><dd>{{ formatMoney(market.unitPriceUsd, 'USD', 1) }}</dd></div>
       </dl>
@@ -171,7 +174,7 @@ function units(value: number) {
     </template>
     <details v-for="group in routeGroups" :key="group.label" :open="!!region">
       <summary>{{ group.label }} · {{ group.rows.length }}</summary>
-      <p class="scope-note">Delivered / capacity</p>
+      <p class="scope-note">{{ t('Dispatched / capacity') }}</p>
       <dl>
         <div v-for="route in group.rows" :key="route.from.id + '/' + route.to.id">
           <dt>
