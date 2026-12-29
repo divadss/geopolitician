@@ -111,8 +111,11 @@ public sealed partial class FoundingTests
             PublicAccounts = borrower.PublicAccounts! with { Law = borrower.PublicAccounts.Law with { DebtLimit = borrower.Debt + 2000 } }
         };
         bank = bank with { Budget = bank.Budget! with { Cash = bank.Budget.StabilizationFund + 100000 } };
-        month = month with { Countries = month.Countries.SetItem(month.Countries.Length - 1, borrower)
-            .SetItem(month.Countries.Length - 2, bank) };
+        month = month with
+        {
+            Countries = month.Countries.SetItem(month.Countries.Length - 1, borrower)
+            .SetItem(month.Countries.Length - 2, bank)
+        };
         var requested = Vote(engine, month, Treaty(month, "PS-A", "loan"));
         var full = OnlyOffer(requested);
         var counter = Vote(engine, requested, Treaty(requested, "PS-B", "loan", new(full.Id, "counter", Share: 50)));
@@ -127,8 +130,11 @@ public sealed partial class FoundingTests
         Assert.Equal(borrower.Debt + loan.Credit!.Original, signed.Countries[^1].Debt, 7);
         Assert.Equal(bank.Budget.Cash - loan.Credit.Original, signed.Countries[^2].Budget!.Cash, 7);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(signed, accept));
-        var broke = counter with { Countries = counter.Countries.SetItem(counter.Countries.Length - 2,
-            bank with { Budget = bank.Budget with { Cash = bank.Budget.StabilizationFund } }) };
+        var broke = counter with
+        {
+            Countries = counter.Countries.SetItem(counter.Countries.Length - 2,
+            bank with { Budget = bank.Budget with { Cash = bank.Budget.StabilizationFund } })
+        };
         var failed = Vote(engine, broke, accept);
         Assert.Equal(borrower.Debt, failed.Countries[^1].Debt);
         Assert.Null(failed.PlayerStates!.Proposals);
