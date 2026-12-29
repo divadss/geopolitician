@@ -82,10 +82,14 @@ public sealed partial class WorldEngine
         foreach (var signature in new[] { draft.Sender, draft.Recipient })
         {
             if (world.PlayerStates!.Find(signature.Country) is not { Office: { } office } owner) continue;
-            if (office.Agenda.Any(m => m.Talks?.Offer == draft.Id))
+            var answer = office.Agenda.FirstOrDefault(m => m.Talks?.Offer == draft.Id);
+            if (answer != null)
                 office = office with { Agenda = [.. office.Agenda.Where(m => m.Talks?.Offer != draft.Id)] };
             office = Minuted(office, new(world.Date, draft.Topic, outcome, reason, signature.Authority,
-                "foreign", draft.Other(signature.Country)));
+                "foreign", draft.Other(signature.Country))
+            {
+                MotionId = signature.Country == draft.Sender.Country ? draft.Id : answer?.Id ?? Guid.Empty
+            });
             world = ReplaceState(world, owner with { Office = office });
         }
         return world;
@@ -143,6 +147,14 @@ public sealed partial class WorldEngine
         if (!StillOpen(world, offer)) return Minute(world, sender, motion, "failed", "mandate", division);
         drafts = prior == null ? drafts.Add(offer) : drafts.Replace(prior, offer);
         world = world with { PlayerStates = world.PlayerStates with { Proposals = drafts } };
+        if (prior != null)
+        {
+            var owner = world.PlayerStates.Find(recipient.Id)!;
+            var office = Minuted(owner.Office!, new(world.Date, topic, "counterReceived", clause,
+                prior.Sender.Authority, "foreign", sender.Id)
+            { MotionId = prior.Id });
+            world = ReplaceState(world, owner with { Office = office });
+        }
         return Minute(world, sender, motion, prior == null ? "offered" : "countered", clause, division);
     }
 }

@@ -83,7 +83,11 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
     CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
 
 public sealed record OfficeRecord(DateOnly On, string Action, string Result, string Reason, string Authority,
-    string Sponsor, string? Target = null, double Cost = 0, int? Votes = null, int? Required = null);
+    string Sponsor, string? Target = null, double Cost = 0, int? Votes = null, int? Required = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Guid MotionId { get; init; }
+}
 
 public sealed record OfficeCheckpoint(DateOnly On, double Cash, double Debt, long Residents, double Output,
     int Personnel, long Losses, int Fronts, double Approval, double Food, double Power);

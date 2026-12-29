@@ -111,6 +111,8 @@ public sealed partial class FoundingTests
         var amended = Calendar(engine, sentBack, 7);
         var result = Office(amended).Minutes.Last(m => m.Action == "tax");
         Assert.Equal(overrideVeto ? "enacted" : "rejected", result.Result);
+        Assert.Equal(order.Target, result.MotionId.ToString("D"));
+        Assert.Equal("reconsider", Office(sentBack).Minutes.Last(m => m.MotionId == result.MotionId).Result);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(amended, order));
         if (!overrideVeto)
         {

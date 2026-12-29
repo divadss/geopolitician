@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { creditUnit, t } from '../observer/locale'
 import { amount, dated, formName, place, routeName } from './catalog'
-import { term, topic } from './actions'
+import { orderStatus, term } from './actions'
 import { explain } from './messages'
 import { stateApi, problem, type State, type Mine, type Decision, type Claim, type Instruction, type RecognitionMap,
   type Response as Receipt } from './model'
@@ -34,7 +34,14 @@ const player = computed(() => mine.value?.cabinet)
 const state = computed(() => record.value ?? player.value?.state)
 const refreshError = ref('')
 const error = ref('')
-const message = ref('')
+const mandateChanged = ref(false)
+const receipt = shallowRef<Receipt>()
+const message = computed(() => mandateChanged.value ? t('Your mandate has changed. Review your current powers.') :
+  receipt.value && player.value ? orderStatus(player.value, receipt.value) : '')
+function dismiss() {
+  mandateChanged.value = false
+  receipt.value = undefined
+}
 const working = ref(false)
 const sending = ref(false)
 const retry = shallowRef<Instruction>()
@@ -73,7 +80,8 @@ async function load() {
       if (lifetime.signal.aborted) return
       if (result.branchId !== props.branch) { close(); return }
       if (mine.value?.cabinet && mine.value.cabinet.office.leader.mandate !== result.cabinet?.office.leader.mandate) {
-        message.value = t('Your mandate has changed. Review your current powers.')
+        mandateChanged.value = true
+        receipt.value = undefined
         retry.value = undefined
       }
       mine.value = result
@@ -115,10 +123,11 @@ async function submit(input: Decision, repeated = false) {
   }
   retry.value = undefined
   working.value = true
-  error.value = message.value = ''
+  error.value = ''
+  dismiss()
   try {
-    const receipt = await stateApi<Receipt>(props.world, 'orders', instruction)
-    message.value = [topic(receipt.action), term(receipt.result), receipt.review && dated(receipt.review)].filter(Boolean).join(' · ')
+    const answer = await stateApi<Receipt>(props.world, 'orders', instruction)
+    receipt.value = answer.action === 'assent' && instruction.target ? { ...answer, id: instruction.target } : answer
     afterOrder()
   } catch (reason) {
     error.value = problem(reason)
@@ -172,7 +181,7 @@ function reservation(claim: Claim) {
       <button v-else type="button" @click="error = ''">Dismiss</button>
     </div>
     <div v-else-if="message" class="state-note state-row" role="status">
-      {{ message }} <button type="button" class="state-text" @click="message = ''">Dismiss</button>
+      {{ message }} <button type="button" class="state-text" @click="dismiss">Dismiss</button>
     </div>
     <div v-if="polity && record" class="state-scroll">
       <StateRelations :state="record" :archive="!!archive" @locate="locate" @map="showMap" @report="report" />

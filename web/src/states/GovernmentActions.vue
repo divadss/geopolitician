@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { durationLabel } from '../format'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
 import { danger, term, topic } from './actions'
@@ -13,6 +13,8 @@ import PolicyEditor from './PolicyEditor.vue'
 
 const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
 const emit = defineEmits<{ submit: [decision: Decision] }>()
+const choicesPanel = ref<HTMLDivElement>()
+const detail = ref<HTMLFormElement>()
 const action = ref('')
 const target = ref('')
 const option = ref('')
@@ -143,6 +145,16 @@ const descriptions: Record<string, string> = {
 }
 function choose(id: string) {
   action.value = id
+  void nextTick(() => {
+    detail.value?.scrollTo(0, 0)
+    const panel = choicesPanel.value
+    const active = panel?.querySelector('[aria-pressed=true]')
+    if (!active || !panel) return
+    const item = active.getBoundingClientRect()
+    const area = panel.getBoundingClientRect()
+    if (item.top < area.top || item.bottom > area.bottom)
+      panel.scrollTop += item.top - area.top - (area.height - item.height) / 2
+  })
   target.value = ''
   value.value = 0
   option.value = ''
@@ -228,7 +240,7 @@ function submit() {
   <div v-else class="state-columns state-choice state-decision">
     <div class="state-list-side">
       <h3>Official powers</h3>
-      <div class="state-options">
+      <div ref="choicesPanel" class="state-options">
         <button
           v-for="a in cabinet.powers" :key="a.id" type="button" class="state-option" :aria-pressed="action === a.id"
           :data-action="a.id" :disabled="busy" @click="choose(a.id)"
@@ -237,7 +249,7 @@ function submit() {
         </button>
       </div>
     </div>
-    <form v-if="law" class="state-detail" @submit.prevent="submit">
+    <form v-if="law" ref="detail" class="state-detail" @submit.prevent="submit">
       <h3>{{ topic(action) }}</h3>
       <div class="state-row">
         <small>{{ term(law.authority) }} · {{ 'Time to decision' }} {{ durationLabel(law.days, 'day') }}</small>
@@ -278,7 +290,7 @@ function submit() {
               <input v-model.number="value" type="number" :min="pledgeMin" :max="pledgeMax" step="1" required>
             </label>
             <small v-if="option === 'withdraw' || option === 'amend' && (target === 'debtRatio' ? value > prior : value < prior)" class="state-negative">
-              {{ 'Political cost' }} · {{ option === 'withdraw' ? 8 : 4 }} {{ 'political capital' }}
+              {{ 'Political capital' }} −{{ option === 'withdraw' ? 8 : 4 }}
             </small>
           </template>
         </template>
@@ -437,7 +449,7 @@ function submit() {
         </div>
         <label v-if="approval" class="state-check">
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
-          Negotiate with undecided members · 10 {{ 'political capital' }}
+          Negotiate with undecided members · {{ 'Political capital' }} −10
         </label>
         <label v-if="mustConfirm" class="state-check">
           <input v-model="confirm" type="checkbox" required> I confirm this decision and its consequences.

@@ -22,7 +22,7 @@ const sum = computed(() => props.ledger.claims.reduce((n, c) => n + c.balance, 0
     </h4>
     <dl class="state-facts">
       <div><dt>Outstanding principal</dt><dd>{{ decimal(sum) }}</dd></div>
-      <div><dt>{{ 'Due to' }} {{ place(parent) }}</dt><dd>{{ decimal(ledger.intergovernmental) }}</dd></div>
+      <div><dt>{{ 'Payable to predecessor' }} · {{ place(parent) }}</dt><dd>{{ decimal(ledger.intergovernmental) }}</dd></div>
       <div v-if="ledger.advances > .000001"><dt>Of which advanced interest</dt><dd class="state-negative">{{ decimal(ledger.advances) }}</dd></div>
       <div v-if="ledger.overdue > .000001"><dt>Unpaid interest</dt><dd class="state-negative">{{ decimal(ledger.overdue) }}</dd></div>
     </dl>

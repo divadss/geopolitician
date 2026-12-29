@@ -43,7 +43,7 @@ function choose(next: string) {
   lobby.value = false
   clause.value = next === 'counter' ? alternatives.value.find(x => x !== props.offer.clause) ?? alternatives.value[0] ?? '' : props.offer.clause
 }
-watch(clause, () => {
+watch([clause, mode], () => {
   years.value = mode.value === 'counter' ? 0 : props.offer.years
   share.value = mode.value === 'counter' && clause.value === 'loan' ? props.offer.share - 25 : props.offer.share
 })
@@ -132,7 +132,7 @@ function sign() {
       <p v-else>Approval will bind both governments to this version.</p>
       <label v-if="voting && power?.approval" class="state-check">
         <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
-        Negotiate with undecided members · 10 {{ 'political capital' }}
+        Negotiate with undecided members · {{ 'Political capital' }} −10
       </label>
       <div class="state-actions">
         <button type="submit" class="primary" :disabled="busy || voting && (unchanged || blocked)">{{ labels[mode] }}</button>

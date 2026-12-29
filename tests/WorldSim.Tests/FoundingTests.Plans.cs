@@ -45,6 +45,7 @@ public sealed partial class FoundingTests
         Assert.DoesNotContain(Office(voted).Goals, g => g.Allocation != null);
         Assert.Equal(spending, voted.Countries[^1].PublicAccounts!.Law.Current);
         var law = Calendar(engine, voted);
+        Assert.Equal(["filed", "enacted", "implemented"], Office(law).Minutes.Where(m => m.MotionId == cut.Id).Select(m => m.Result));
         var promise = Assert.Single(Office(law).Goals, g => g.Allocation != null);
         Assert.Equal(law.Date.AddMonths(12), promise.Deadline);
         Assert.Equal(promise.Deadline, Office(law).NextCommitment);

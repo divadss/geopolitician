@@ -116,7 +116,7 @@ export type ProgrammeTerm = { months: number; share: number }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
 export type Motion = { plan?: ProgrammeTerm; region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
-export type Note = { on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+export type Note = { motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   target: string | null; cost: number; votes: number | null; required: number | null }
 export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }
 export type Office = {

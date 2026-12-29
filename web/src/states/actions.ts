@@ -1,6 +1,6 @@
 import { t } from '../observer/locale'
-import { chapter, place } from './catalog'
-import type { Cabinet, Motion } from './model'
+import { chapter, dated, place } from './catalog'
+import type { Cabinet, Motion, Response as Receipt } from './model'
 
 const topics: Record<string, string> = {
   supplies: 'Secure essential supplies', inspection: 'Review public procurement', corridor: 'Open a transit corridor',
@@ -45,7 +45,7 @@ const labels: Record<string, string> = {
   intervention: 'Military intervention', blockade: 'Blockade', accepted: 'Accepted', negotiations: 'Negotiations',
   assent: 'Awaiting assent', reconsider: 'Returned for a new vote', signed: 'Signed into law',
   request: 'Awaiting your decision', filed: 'Submitted', enacted: 'Passed, awaiting effect', rejected: 'Rejected',
-  offered: 'Offer sent', countered: 'Counterproposal sent', lending: 'Loan granted', provider: 'Guarantee provided',
+  offered: 'Offer sent', countered: 'Counterproposal sent', counterReceived: 'Counterproposal received', lending: 'Loan granted', provider: 'Guarantee provided',
   expired: 'Expired', implemented: 'Implemented', cancelled: 'Cancelled', delegated: 'Submitted by cabinet',
   declined: 'Declined', failed: 'Failed', approved: 'Approved', suspended: 'Suspended', completed: 'Completed',
   acting: 'Acting deputy', recovery: 'Recovery', retained: 'Mandate renewed', returned: 'Returned to office',
@@ -70,6 +70,28 @@ const labels: Record<string, string> = {
 export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)
 export const term = (key?: string | null) => key ? t(labels[key] ?? key) : '—'
 export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career', 'plan'].includes(action)
+// Link the notice to the submitted text. Two motions with the same subject
+// can have different votes and dates, even in one term of office.
+export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
+  const office = cabinet.office
+  const bill = office.agenda.find(m => m.id === receipt.id)
+  const waiting = (action: string, stage: string, on: string) => {
+    const label = stage === 'assent' ? 'Signature deadline' : stage === 'enacted' ? 'Effective on'
+      : stage === 'reconsider' ? 'Next vote' : 'Decision due'
+    return [topic(action), term(stage), t(label) + ' ' + dated(on)].join(' · ')
+  }
+  if (bill) return waiting(bill.action, bill.stage, bill.review)
+  for (let i = office.minutes.length - 1; i >= 0; i--) {
+    const entry = office.minutes[i]!
+    if (entry.motionId !== receipt.id) continue
+    const detail = entry.votes != null && entry.required != null ?
+      t('Votes in favour') + ' ' + entry.votes + ' · ' + t('Votes required') + ' ' + entry.required :
+      ['failed', 'rejected', 'cancelled'].includes(entry.result) ? term(entry.reason) : ''
+    return [topic(entry.action), term(entry.result), detail, dated(entry.on)].filter(Boolean).join(' · ')
+  }
+  if (!receipt.review) return [topic(receipt.action), term(receipt.result), dated(receipt.submitted)].join(' · ')
+  return cabinet.state.date < receipt.review ? waiting(receipt.action, receipt.result, receipt.review) : ''
+}
 export function subject(cabinet: Cabinet, target?: string | null) {
   if (!target) return ''
   const party = cabinet.people.parties?.find(p => p.id === target)

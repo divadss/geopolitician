@@ -78,7 +78,8 @@ public sealed partial class WorldEngine
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
-            new(before, order.Action, "filed", rule.Power.ToString(), rule.Authority, rule.Sponsor, order.Target, motion.Cost));
+            new(before, order.Action, "filed", rule.Power.ToString(), rule.Authority, rule.Sponsor, order.Target, motion.Cost)
+            { MotionId = motion.Id });
         var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
         return (proposed, new(order.Id, player.Id, order.Action, before, "filed", rule.Authority, order.Mandate, motion.Review));
     }
@@ -102,7 +103,7 @@ public sealed partial class WorldEngine
         };
         var reason = sign ? "signed" : "veto";
         office = Minuted(office with { Agenda = office.Agenda.Replace(bill, next) },
-            new(world.Date, bill.Action, next.Stage, reason, "executive", bill.Sponsor, bill.Target));
+            new(world.Date, bill.Action, next.Stage, reason, "executive", bill.Sponsor, bill.Target) { MotionId = bill.Id });
         return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office }),
             new(order.Id, player.Id, order.Action, world.Date, next.Stage, reason, order.Mandate, next.Review));
     }
@@ -249,7 +250,8 @@ public sealed partial class WorldEngine
         string reason, Division? division = null, double? cost = null)
     {
         var office = Minuted(player.Office!, new(world.Date, item.Action, result, reason, item.Authority, item.Sponsor,
-            item.Target, cost ?? 0, division?.Votes, division?.Required));
+            item.Target, cost ?? 0, division?.Votes, division?.Required)
+        { MotionId = item.Id });
         return ReplaceState(world, player with { Office = office });
     }
 }

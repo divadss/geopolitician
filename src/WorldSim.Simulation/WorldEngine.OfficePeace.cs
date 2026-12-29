@@ -191,7 +191,8 @@ public sealed partial class WorldEngine
                 world = ReplaceState(world, counterparty with
                 {
                     Office = Minuted(government, new(world.Date, motion.Action, "implemented", clause,
-                        draft!.Sender.Authority, "foreign", signer))
+                        draft!.Sender.Authority, "foreign", signer)
+                    { MotionId = draft.Id })
                 });
             return Minute(world, player, motion, "implemented", clause, division);
         }

@@ -51,6 +51,8 @@ public sealed partial class FoundingTests
         var revised = Vote(engine, proposed, reply with { Talks = new(first.Id, "counter", 1) });
         var next = OnlyOffer(revised);
         Assert.NotEqual(first.Id, next.Id);
+        Assert.Equal("counterReceived", revised.PlayerStates!.Find("PS-A")!.Office!.Minutes
+            .Last(m => m.MotionId == first.Id).Result);
         Assert.Equal("PS-B", next.Sender.Country);
         Assert.Equal(2, next.Round);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(revised, reply));
@@ -59,6 +61,8 @@ public sealed partial class FoundingTests
         var accept = Treaty(resumed, "PS-A", "transit", new(next.Id, "accept", 1));
         var signed = Vote(engine, resumed, accept);
         Assert.Null(signed.PlayerStates!.Proposals);
+        Assert.Equal("implemented", signed.PlayerStates.Find("PS-A")!.Office!.Minutes.Last(m => m.MotionId == accept.Id).Result);
+        Assert.Equal("implemented", signed.PlayerStates.Find("PS-B")!.Office!.Minutes.Last(m => m.MotionId == next.Id).Result);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(signed, accept));
         var changed = Calendar(engine, Dismiss(signed));
         Assert.All(changed.PlayerStates!.States, state =>
@@ -84,6 +88,7 @@ public sealed partial class FoundingTests
         var pulled = engine.Govern(pending, withdrawal).World;
         Assert.Null(pulled.PlayerStates!.Proposals);
         Assert.DoesNotContain(pulled.PlayerStates.Find("PS-B")!.Office!.Agenda, a => a.Talks?.Offer == draft.Id);
+        Assert.Equal("withdrawn", pulled.PlayerStates!.Find("PS-B")!.Office!.Minutes.Last(m => m.MotionId == sign.Id).Result);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(pending, withdrawal with { StateId = "PS-B" }));
         var refused = engine.Govern(offered, sign with { Target = null, Option = null, Talks = new(draft.Id, "decline") }).World;
         Assert.Null(refused.PlayerStates!.Proposals);

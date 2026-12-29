@@ -236,6 +236,7 @@
   .state-choice .state-detail { padding-right: 0; overflow: visible }
   .state-options { flex: auto; height: clamp(130px, 30dvh, 280px); overscroll-behavior-y: auto }
   .region-options { height: clamp(110px, 22dvh, 230px) }
+  .state-decision .state-options { height: clamp(115px, 21dvh, 180px) }
   .state-emblem { max-width: 420px }
   .state-steps { scroll-snap-type: x proximity }
   .state-steps button { scroll-snap-align: center }

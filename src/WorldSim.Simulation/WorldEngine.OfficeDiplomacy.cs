@@ -239,7 +239,8 @@ public sealed partial class WorldEngine
             world = ReplaceState(world, author with
             {
                 Office = Minuted(author.Office!, new(date, motion.Action, "implemented", action, draft.Sender.Authority,
-                    "foreign", signer.Id))
+                    "foreign", signer.Id)
+                { MotionId = draft.Id })
             });
         }
         return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "implemented", action, division);
