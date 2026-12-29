@@ -1,4 +1,5 @@
 id	currency	revenue	spending	grants	nontax	income	turnover	customs	wages	interest	capital	localIncome	publicConsumption	minerals	property	profits	insurance	excise
+PHL	PHP	510116	645804	1376	49891	202635	202701	50472	225176	140894	109247	-	-	-	3041	combined	0	61678
 BLZ	BZD	341.5	471.7	23.6	60.2	64.5	92.1	98.6	148.5855	30.1888	180.5	-	-	-	2.2	combined	0.3	6.8
 CAF	XAF	93300	105700	32800	8400	9022	30300	6600	28900	11500	42600	-	-	2600	0	3578	0	1500
 SLE	SLL	258282	382344	106107	10601	23314	24896	75917	89495	83915	80512	-	-	1518	0	15929	0	18974

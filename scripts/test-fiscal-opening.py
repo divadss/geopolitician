@@ -145,6 +145,20 @@ class OpeningFinance(unittest.TestCase):
         self.assertAlmostEqual(self.plans['ARM']['income']['profits'], 20320 / 170015, places=7)
         self.assertEqual(self.plans['ARM']['income']['insurance'], 0)
 
+    def test_import_tax_revenue_is_not_all_tariffs_and_investments_exclude_equity(self):
+        plan = self.plans['PHL']
+        revenue, spending = 514762 - 4646, 648974 - 536 - 2634
+        taxes = [float(v) for v in self.rows['PHL']['taxStats'].split(',')[1:]]
+        duty = round(460034 * taxes[-1] / taxes[0])
+        self.assertAlmostEqual(plan['income']['customs'], duty / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['sales'], (95006 - duty + 61678 + 78405 + 18084) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['nonTax'], (54728 - 4646 - 1376 + 4226 - 3041) / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['grants'], 1376 / revenue, places=6)
+        self.assertAlmostEqual(plan['income']['property'], 3041 / revenue, places=6)
+        self.assertAlmostEqual(plan['excise'], 61678 / 202701, places=6)
+        self.assertAlmostEqual(plan['capital'] / plan['spending'], (109783 - 536) / spending, places=6)
+        self.assertAlmostEqual(plan['publicPay'], 225176 / spending, places=6)
+
     def test_sales_tax_is_net_of_vat_refunds_and_financial_sales_are_not_tax_income(self):
         plan = self.plans['BLZ']
         self.assertAlmostEqual(plan['income']['customs'], (58.8 + 39.8) / 341.5, places=6)
