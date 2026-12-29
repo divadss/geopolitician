@@ -2852,7 +2852,7 @@ onBeforeUnmount(() => {
   <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
   <FreightMap
     v-if="frontMap && freight !== undefined" ref="freightMap" v-model="freightFilter"
-    :map="frontMap" :report="freight" :loading="freightLoading" :atlas="atlasIndex" @close="emit('closeFreight')"
+    :map="frontMap" :report="freight" :loading="freightLoading" :atlas="atlasIndex" @select="choose" @close="emit('closeFreight')"
   />
   <Teleport v-if="mapFooter && mappedFronts.length" :to="mapFooter">
     <FrontMapKey

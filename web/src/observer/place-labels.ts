@@ -58,6 +58,11 @@ export const czechPlaces: Record<string,string> = {
   'Moscow Oblast':'Moskevská oblast', 'Kyiv Oblast':'Kyjevská oblast', 'Altai Krai':'Altajský kraj',
   'Altai Republic':'Altajská republika', 'Almaty Region':'Almatinská oblast',
   Copenhagen:'Kodaň', Lisbon:'Lisabon', Beijing:'Peking', Tokyo:'Tokio', Cairo:'Káhira',
+  'Ports of Dubai':'Dubajské přístavy', 'Port of New York and New Jersey':'Přístav New York a New Jersey',
+  'Port Of Spain':'Port of Spain', 'Hong Kong':'Hongkong', Shanghai:'Šanghaj', Singapore:'Singapur',
+  Busan:'Pusan', Inchon:'Inčchon', Kaohsiung:'Kao-siung', Yokohama:'Jokohama', Piraievs:'Pireus',
+  Lisboa:'Lisabon', Antwerpen:'Antverpy', Karachi:'Karáčí', Kolkata:'Kalkata', Bayrut:'Bejrút',
+  'Trincomalee Harbor':'Přístav Trincomalee', 'Valletta Harbors':'Přístavy Valletty',
 }
 
 // A regional name can also identify its capital. Keep city labels unchanged.
