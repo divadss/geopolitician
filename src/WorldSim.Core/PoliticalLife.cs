@@ -33,6 +33,19 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool DefenseMandate { get; init; }
 
+    // Older appointments store the party key, ordinary cabinet reports store
+    // the affiliation. Do not infer a party from a minister's personal name.
+    public PoliticalParty? MinistryParty(Minister minister)
+    {
+        PoliticalParty? label = null;
+        foreach (var party in Parties)
+        {
+            if (party.Id == minister.Party) return party;
+            if (party.Name == minister.Party) label = party;
+        }
+        return label;
+    }
+
     public CountryDefinition WithParties(CountryDefinition definition)
     {
         if (definition.Assembly is not { } chamber) return definition;

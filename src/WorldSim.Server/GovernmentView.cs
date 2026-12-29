@@ -118,13 +118,17 @@ internal static class GovernmentView
                     Seats = board?.Seats.GetValueOrDefault(p.Id) ?? 0,
                     Upper = politics.Senate?.GetValueOrDefault(p.Id) ?? 0
                 }),
-                Ministries = politics?.Ministers.Select(m => new
+                Ministries = politics?.Ministers.Select(m =>
                 {
-                    m.Office,
-                    m.Party,
-                    Name = PoliticalViews.Party(c, null, m.Party),
-                    Skill = player.InOffice ? m.Skill : (double?)null,
-                    Integrity = player.InOffice ? m.Integrity : (double?)null
+                    var faction = politics.MinistryParty(m);
+                    return new
+                    {
+                        m.Office,
+                        Party = faction?.Id ?? "independent",
+                        Name = faction != null ? PoliticalViews.PartyLabel(faction.Name) : PoliticalViews.Party(c, null, m.Party),
+                        Skill = player.InOffice ? m.Skill : (double?)null,
+                        Integrity = player.InOffice ? m.Integrity : (double?)null
+                    };
                 }),
                 Regime = regime?.Authority,
                 Regency = regime?.Crown?.Regency.ToString(),

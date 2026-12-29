@@ -8,6 +8,21 @@ internal static class CoalitionPolitics
     internal static ImmutableArray<CoalitionSeat> Partners(OfficialMotion motion) =>
         motion.Coalition?.Members ?? (motion.Target == null ? [] : [new(motion.Target)]);
 
+    internal static bool InForce(CabinetAgreement agreement, CountryState country)
+    {
+        if (agreement.Term != country.GovernmentTerm || country.Institutions?.Government?.Suspended != false ||
+            country.Assembly is not { Caretaker: false, Cabinet: [var lead, ..] cabinet } chamber ||
+            agreement.Election != chamber.Election || lead != agreement.Lead) return false;
+        var count = 1;
+        foreach (var partner in agreement.Partners)
+        {
+            if (partner.Departed != null || partner.Seat.Outside) continue;
+            if (!cabinet.Contains(partner.Seat.Party)) return false;
+            count++;
+        }
+        return cabinet.Count == count;
+    }
+
     internal static bool Valid(GovernmentOffice office, CountryState country, OfficialMotion motion)
     {
         if (country.Assembly is not { } chamber || country.Politics is not { } life ||
@@ -16,6 +31,7 @@ internal static class CoalitionPolitics
             motion.Coalition != null && motion.Target != null) return false;
         var partners = Partners(motion);
         if (partners.IsDefaultOrEmpty || partners.Length > Math.Min(life.Parties.Length - 1, 30)) return false;
+        if (partners.Count(p => p is { Outside: false }) > life.Ministers.Length) return false;
         var signed = new HashSet<string>(StringComparer.Ordinal) { lead };
         var posts = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in partners)
@@ -65,8 +81,8 @@ internal static class CoalitionPolitics
 
     internal static Minister Appoint(Minister post, PoliticalParty partner, double corruption) => post with
     {
-        Party = partner.Id,
-        Name = partner.Name,
+        Party = partner.Name,
+        Name = "",
         Skill = Math.Clamp(.55 * partner.Credibility + .45 * partner.Leader.Experience, 0, 100),
         Integrity = Math.Clamp(.55 * partner.Cohesion + .45 * (100 - corruption), 0, 100)
     };
@@ -90,17 +106,24 @@ internal static class CoalitionPolitics
         var reserves = partners.Where(p => p.Portfolio != null).ToDictionary(p => p.Portfolio!, p => p.Party);
         var shares = cabinet.ToDictionary(id => id, id => reserves.Values.Count(p => p == id));
         var ministers = life.Ministers.ToBuilder();
+        var remaining = ministers.Count - reserves.Count;
+        var unrepresented = cabinet.Count(id => id != lead && shares[id] == 0);
         // Allocate unreserved ministries by highest averages, with stable
         // tie-breaking so a save and replay cannot change the government.
         foreach (var (i, post) in life.Ministers.Index())
         {
             if (!reserves.TryGetValue(post.Office, out var holder))
             {
-                holder = cabinet.OrderByDescending(id => assembly.Seats[id] / (shares[id] + 1d))
+                // The lead already holds the premiership. Every other cabinet
+                // party must receive a post, unlike a confidence-only partner.
+                holder = cabinet.Where(id => remaining > unrepresented || id != lead && shares[id] == 0)
+                    .OrderByDescending(id => assembly.Seats[id] / (shares[id] + 1d))
                     .ThenBy(id => id, StringComparer.Ordinal).First();
+                if (holder != lead && shares[holder] == 0) unrepresented--;
                 shares[holder]++;
+                remaining--;
             }
-            if (holder != post.Party)
+            if (life.MinistryParty(post)?.Id != holder)
                 ministers[i] = Appoint(post, life.Parties.First(p => p.Id == holder), life.Power.Corruption);
         }
         var state = country with
@@ -137,8 +160,9 @@ internal static class CoalitionPolitics
             country.Institutions?.Government?.SuppressedParty == member.Party) return "seats";
         if (member.Outside ? board.Confidence?.Backs(member.Party, date) != true : board.Cabinet?.Contains(member.Party) != true)
             return "withdrawn";
-        if (member.Portfolio != null && !country.Politics.Ministers.Any(p =>
-            p.Office == member.Portfolio && p.Party == member.Party)) return "portfolio";
+        if (!member.Outside && !country.Politics.Ministers.Any(p =>
+            (member.Portfolio == null || p.Office == member.Portfolio) &&
+            country.Politics.MinistryParty(p)?.Id == member.Party)) return "portfolio";
         if (member.Pledge != null)
         {
             var goal = office.Goals.FirstOrDefault(g => g.Metric == member.Pledge && g.Started == partner.PromisedOn);

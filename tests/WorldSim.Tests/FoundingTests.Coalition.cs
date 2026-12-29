@@ -66,8 +66,57 @@ public sealed partial class FoundingTests
         Assert.Null(agreement.ConfidenceOn);
         var majority = Vote(engine, world, CabinetVote(world, new("Middle"), new("Small")));
         Assert.Equal("Coalition", majority.Countries[^1].Politics!.Agreement);
+        Assert.Equal(["Middle", "Small"], majority.Countries[^1].Politics!.Ministers.Select(m => m.Party).Order());
+        Assert.Throws<InvalidOperationException>(() => engine.Govern(signed, Submit(signed, "minister", "Defence", "Small")));
         Assert.Equal(3, majority.Countries[^1].Assembly!.Cabinet!.Count);
         Assert.Null(majority.Countries[^1].Assembly!.Confidence);
+    }
+
+    [Theory]
+    [InlineData("parliament", true)]
+    [InlineData("president", false)]
+    public void CoalitionKeepsPortfoliosBetweenMonthlyReportsAndReopensAfterARealReshuffle(string form, bool opposition)
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = ParliamentOfHundred(engine, form);
+        var country = world.Countries[^1];
+        var life = country.Politics!;
+        var partner = life.Parties.Single(p => p.Id == "Middle");
+        var local = partner with { Name = "Regional Union" };
+        country = country with { Politics = life with { Parties = life.Parties.Replace(partner, local) } };
+        world = world with { Countries = world.Countries.SetItem(world.Countries.Length - 1, country) };
+        if (opposition)
+        {
+            var office = Office(world);
+            world = ChangeOffice(world, office with { Leader = office.Leader with { Status = "opposition" } });
+        }
+        var joined = MinorityAgreement(engine, world);
+        var deal = Office(joined).Agreement!;
+        Assert.Contains(Office(joined).Minutes, n => n.Action == "coalition" && n.Result == "implemented" && n.Votes == 55);
+        Assert.Equal("office", Office(joined).Leader.Status);
+        country = joined.Countries[^1];
+        life = country.Politics!;
+        var minister = life.Ministers.Single(m => m.Office == "Finance");
+        Assert.Equal(local.Name, minister.Party);
+        Assert.Equal(local.Id, life.MinistryParty(minister)?.Id);
+        Assert.Equal(local.Id, life.MinistryParty(minister with { Party = local.Id })?.Id);
+        Assert.Null(life.MinistryParty(minister with { Party = "Independent", Name = local.Name }));
+        Assert.True(CoalitionPolitics.InForce(deal, country));
+        Assert.False(CoalitionPolitics.InForce(deal, country with { GovernmentTerm = country.GovernmentTerm + 1 }));
+        Assert.False(CoalitionPolitics.InForce(deal, country with
+        {
+            Assembly = country.Assembly! with { Cabinet = ["Lead"] }
+        }));
+        var stable = Calendar(engine, joined);
+        Assert.All(Office(stable).Agreement!.Partners, m => Assert.Null(m.Departed));
+        var reshuffle = country with
+        {
+            Politics = life with { Ministers = life.Ministers.Replace(minister, minister with { Party = "Lead" }) }
+        };
+        var changed = Calendar(engine, stable with { Countries = stable.Countries.SetItem(stable.Countries.Length - 1, reshuffle) });
+        var revised = Office(changed).Agreement!;
+        Assert.Contains(revised.Partners, m => m.Seat.Party == local.Id && m.Cause == "portfolio");
+        Assert.Equal(form == "parliament", revised.ConfidenceOn.HasValue);
     }
 
     [Fact]
@@ -78,6 +127,7 @@ public sealed partial class FoundingTests
         foreach (var illegal in new[]
         {
             CabinetVote(world, new("Middle"), new("Middle")),
+            CabinetVote(world, new("Middle"), new("Small"), new("Other")),
             CabinetVote(world, new("Other", Portfolio: "Finance"), new("Small", Portfolio: "Finance")),
             CabinetVote(world, new CoalitionSeat("Other", Outside: true, Portfolio: "Defence")),
             CabinetVote(world, new CoalitionSeat("Lead")),

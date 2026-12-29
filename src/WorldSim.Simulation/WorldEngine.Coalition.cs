@@ -36,10 +36,10 @@ public sealed partial class WorldEngine
                 LastConfidenceWithdrawal = date
             };
             var lead = life.Parties.FirstOrDefault(x => x.Id == agreement.Lead && x.Admitted);
-            if (lead != null && life.Ministers.Any(m => m.Party == id))
+            if (lead != null && life.Ministers.Any(m => life.MinistryParty(m)?.Id == id))
                 life = life with
                 {
-                    Ministers = [.. life.Ministers.Select(m => m.Party == id ?
+                    Ministers = [.. life.Ministers.Select(m => life.MinistryParty(m)?.Id == id ?
                         CoalitionPolitics.Appoint(m, lead, life.Power.Corruption) : m)]
                 };
             var penalty = cause is "portfolio" or "brokenPromise" ? 6 : 2;

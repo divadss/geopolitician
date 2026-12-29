@@ -95,8 +95,8 @@ public sealed partial class WorldEngine
                 var minister = life!.Ministers.First(m => m.Office == target);
                 var partner = life.Parties.First(p => p.Id == choice);
                 var post = CoalitionPolitics.Appoint(minister, partner, life.Power.Corruption);
-                if (country.Assembly?.Cabinet?.Contains(minister.Party) == true &&
-                    minister.Party != post.Party && cabinet.Coalition == minister.Party)
+                if (life.MinistryParty(minister) is { } previous && country.Assembly?.Cabinet?.Contains(previous.Id) == true &&
+                    previous.Id != partner.Id && cabinet.Coalition == previous.Id)
                     cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
                 country = country with { Politics = life with { Ministers = life.Ministers.Replace(minister, post) } };
                 break;
@@ -114,7 +114,8 @@ public sealed partial class WorldEngine
                 if (leader.Status == "opposition")
                 {
                     world = world with { Countries = world.Countries.SetItem(index, country) };
-                    return EnterOffice(world, player with { Office = cabinet }, "coalition", false);
+                    world = Minute(world, player with { Office = cabinet }, motion, "implemented", division.Reason, division);
+                    return EnterOffice(world, world.PlayerStates!.Find(player.Id)!, "coalition", false);
                 }
                 break;
             case "succession":

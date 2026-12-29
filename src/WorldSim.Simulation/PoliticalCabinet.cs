@@ -48,6 +48,11 @@ internal sealed partial class PoliticalMonth
         var chamber = update ?? state.Assembly;
         var independent = state.Institutions?.Government?.Suspended == true || chamber?.IndependentCaretaker == true;
         if (!independent && Charter.Council) return SwissInstitutions.Council(chamber, parties);
+        // A signed cabinet is already staffed, even when the previous monthly
+        // party report still describes its predecessor. Actual departures,
+        // new elections or a new ministry continue through the usual process.
+        if (NegotiatedCabinet && !independent && update == null && prior is { Ministers.Length: > 0 } &&
+            prior.Term == state.GovernmentTerm) return prior.Ministers;
         if (!independent && update == null && prior != null && chamber?.OutgoingSince != null &&
             prior.Term == state.GovernmentTerm && prior.Ministers.Length >= 5)
             return prior.Ministers;

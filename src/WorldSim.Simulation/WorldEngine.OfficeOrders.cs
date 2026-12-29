@@ -143,7 +143,8 @@ public sealed partial class WorldEngine
             "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5,
             "intelligence" => blank && value is 0 or 10 or 25 or 50,
             "minister" => country.Politics is { } life && life.Ministers.Any(m => m.Office == target) &&
-                life.Parties.Any(p => p.Admitted && p.Id == choice),
+                life.Parties.Any(p => p.Admitted && p.Id == choice) &&
+                player.Office!.Agreement?.Partners.Any(p => p.Departed == null && p.Seat.Outside && p.Seat.Party == choice) != true,
             "join" => target != null && choice == null && country.Politics?.Parties.Any(p =>
                 p.Id == target && PlayerAuthority.OppositionParty(country, p)) == true,
             "party" => target == null && choice is "social" or "liberal" or "conservative" or "regional" &&

@@ -7,6 +7,7 @@ import { defaultAction, procedure, subject, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
 import CabinetWars from './CabinetWars.vue'
+import CoalitionBalance from './CoalitionBalance.vue'
 import JointTalks from './JointTalks.vue'
 import GovernmentActions from './GovernmentActions.vue'
 import StateRelations from './StateRelations.vue'
@@ -31,6 +32,7 @@ const compare = computed(() => current.value.on !== office.value.checkpoint.on)
 const currency = computed(() => props.cabinet.state.monetary?.code ?? props.cabinet.state.partition.currency)
 const leader = computed(() => office.value.leader)
 const people = computed(() => props.cabinet.people)
+const partners = computed(() => office.value.agreement?.partners.filter(p => !p.departed).map(p => p.seat) ?? [])
 const languageReview = {
   single: 'One official language. Local offices can help where they have authority.',
   unfunded: 'The administration lacks funds for multilingual services.',
@@ -245,6 +247,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <h4>{{ 'Coalition agreement' }} · {{ dated(office.agreement.signedOn) }}</h4>
               <button v-if="cabinet.powers.some(p => p.id === 'coalition')" type="button" class="state-text" @click="decide('coalition')">Renegotiate</button>
             </div>
+            <CoalitionBalance :cabinet="cabinet" :members="partners" />
             <p v-if="office.agreement.confidenceOn" class="state-negative">{{ 'Confidence review' }} · {{ dated(office.agreement.confidenceOn) }}</p>
             <table>
               <thead><tr><th>Party</th><th>Role</th><th>Binding commitment</th></tr></thead>
@@ -252,7 +255,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
                 <tr v-for="p in office.agreement.partners" :key="p.seat.party">
                   <th scope="row">{{ label(p.seat.party) }}<small v-if="p.departed" class="state-negative">{{ dated(p.departed) }} · {{ term(p.cause) }}</small></th>
                   <td>{{ p.seat.outside ? 'Outside support' : p.seat.portfolio ?? 'Cabinet' }}</td>
-                  <td>{{ term(p.seat.pledge) }}<small v-if="p.deadline">{{ dated(p.deadline) }}</small></td>
+                  <td>{{ term(p.seat.pledge) }}
+                    <small v-if="p.seat.pledge && p.target != null">{{ measure(p.seat.pledge, p.target) }}</small>
+                    <small v-if="p.deadline">{{ dated(p.deadline) }}</small>
+                  </td>
                 </tr>
               </tbody>
             </table>

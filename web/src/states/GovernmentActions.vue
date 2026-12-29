@@ -84,12 +84,15 @@ const pledgeMax = computed(() => target.value === 'approval' ? 95 :
   target.value === 'rail' ? Math.min(100, Math.floor((goal.value?.opening ?? 0) * 100 + 9 + 1e-8)) : 100)
 const inheritGoal = computed(() => !!goal.value && goal.value.mandate !== c.value.office.leader.mandate)
 const openParties = computed(() => c.value.people.parties?.filter(p => p.eligible) ?? [])
+const nominations = computed(() => c.value.people.parties?.filter(a =>
+  !c.value.office.agreement?.partners.some(p => !p.departed && p.seat.outside && p.seat.party === a.id)))
 const coalition = ref<CoalitionSeat[]>([])
 const majority = computed(() => {
   const members = new Set(coalition.value.map(x => x.party))
   const own = c.value.office.party
   const support = c.value.people.parties?.filter(p => p.seats > 0 && (p.id === own || members.has(p.id))) ?? []
   return members.size > 0 && support.length === members.size + 1 &&
+    coalition.value.filter(p => !p.outside).length <= (c.value.people.ministries?.length ?? 0) &&
     support.reduce((sum,p) => sum + p.seats, 0) * 2 > c.value.people.seats
 })
 const eligible = computed(() => c.value.templates.filter(g => g.id !== c.value.model.id &&
@@ -109,6 +112,7 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   (mustConfirm.value && !confirm.value) ||
   (action.value === 'war' && (!target.value || !option.value || selected.value?.basis === 'war')) ||
   (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
+  (action.value === 'minister' && !nominations.value?.some(p => p.id === option.value)) ||
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
   (action.value === 'pledge' && (!goal.value || option.value === 'amend' && Math.abs(value.value - prior.value) < .01)) ||
@@ -178,7 +182,7 @@ function choose(id: string) {
     case 'intelligence': value.value = 10; break
     case 'minister':
       target.value = state.people.ministries?.[0]?.office ?? ''
-      option.value = state.people.parties?.[0]?.id ?? ''
+      option.value = nominations.value?.[0]?.id ?? ''
       break
     case 'join': target.value = openParties.value[0]?.id ?? ''; break
     case 'party': option.value = 'social'; break
@@ -256,7 +260,7 @@ function submit() {
         <small v-if="law.mayReturn">{{ t('Days to sign or return a bill') }} {{ law.enactmentDays }}</small>
         <small v-else-if="law.enactmentDays && !bypass">{{ 'After approval' }} {{ durationLabel(law.enactmentDays, 'day') }}</small>
       </div>
-      <div v-if="approval?.members" class="state-row" data-testid="approval">
+      <div v-if="approval?.members && (action !== 'coalition' || law.obstacle)" class="state-row" data-testid="approval">
         <small>{{ 'Votes required' }}</small>
         <span>{{ term(approval.body) }} <b>{{ approval.required }} / {{ approval.members }}</b></span>
         <span v-if="approval.upperMembers">{{ term('upper') }} <b>{{ approval.upperRequired }} / {{ approval.upperMembers }}</b></span>
@@ -330,7 +334,7 @@ function submit() {
           </label>
           <label>Nominating party
             <select v-model="option" required>
-              <option v-for="a in cabinet.people.parties" :key="a.id" :value="a.id">{{ a.name }}</option>
+              <option v-for="a in nominations" :key="a.id" :value="a.id">{{ a.name }}</option>
             </select>
           </label>
         </template>

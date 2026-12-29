@@ -13,6 +13,8 @@ public sealed partial class WorldEngine
             .Select(f => f.CountryId).ToHashSet(StringComparer.Ordinal);
         var reports = new ImmutableArray<WorldEvent>.Builder?[countries.Length];
         var changes = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var agreements = world.PlayerStates?.States.Where(p => p.Office?.Agreement != null)
+            .ToDictionary(p => p.Id, p => p.Office!.Agreement!, StringComparer.Ordinal);
         ForCountries(index =>
         {
             var country = countries[index];
@@ -25,6 +27,8 @@ public sealed partial class WorldEngine
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
             {
                 UseSimd = _useSimd,
+                NegotiatedCabinet = agreements?.GetValueOrDefault(country.Id) is { } deal &&
+                    CoalitionPolitics.InForce(deal, country),
                 ActiveArmy = armed?.Contains(country.Id) == true,
                 OccupiedRegions = occupied,
                 Attacked = (country.Institutions?.Government?.Charter ?? _scenario.Countries[index].Charter)
@@ -51,6 +55,7 @@ public sealed partial class WorldEngine
 internal sealed partial class PoliticalMonth(CountryDefinition country, CountryState state, DateOnly date, int seed,
     ImmutableArray<WorldEvent>.Builder events)
 {
+    internal bool NegotiatedCabinet { get; init; }
     internal bool Attacked { get; init; }
     internal bool ActiveArmy { get; init; }
     internal IReadOnlySet<string>? OccupiedRegions { get; init; }

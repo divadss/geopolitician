@@ -32,6 +32,8 @@ internal sealed partial class PoliticalMonth
             var stalled = seats < mandate ? 1 + (last?.President == president.Id ? last.MinorityMonths : 0) : 0;
             return new(president.Id, roster, seats, mandate, stalled, pressure, stalled >= 3 && pressure >= 55);
         }
+        if (NegotiatedCabinet && chamber.Cabinet is [var first, ..] roster && first == president.Id)
+            return Agreement([.. roster], roster.Sum(id => chamber.Seats.GetValueOrDefault(id)));
         // An established minority can govern without taking the largest
         // opposition party into the ministry. Reopen talks after a ballot,
         // loss of representation, a coalition rupture or a prolonged crisis.
