@@ -16,7 +16,7 @@ const topics: Record<string, string> = {
 const labels: Record<string, string> = {
   executive: 'Executive', chamber: 'Parliament', upper: 'Upper chamber', military: 'Armed forces', committee: 'Party committee',
   family: 'Royal family', clerics: 'Religious council', electors: 'Electors', directory: 'Executive council', diplomacy: 'Negotiation',
-  constitution: 'Constitution', cabinet: 'Cabinet', foreign: 'Foreign affairs', finance: 'Finance', interior: 'Interior',
+  constitution: 'Constitution', cabinet: 'Cabinet', foreign: 'Foreign affairs', finance: 'Ministry of Finance', Finance: 'Ministry of Finance', interior: 'Ministry of the Interior',
   defence: 'Defence', parties: 'Party groups', citizens: 'Citizens', court: 'Court', courts: 'Courts', council: 'Council',
   business: 'Business interests', security: 'Security services', labour: 'Trade unions', religion: 'Religious institutions',
   media: 'Media', regions: 'Regional governments', wages: 'Pay wages', readiness: 'Combat readiness', budget: 'Budget oversight',
@@ -84,10 +84,14 @@ export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
   for (let i = office.minutes.length - 1; i >= 0; i--) {
     const entry = office.minutes[i]!
     if (entry.motionId !== receipt.id) continue
-    const detail = entry.votes != null && entry.required != null ?
+    const detail = entry.chambers ?
+      [t('Lower chamber') + ' ' + entry.chambers.lowerVotes + ' / ' + entry.chambers.lowerRequired,
+        t('Upper chamber') + ' ' + entry.chambers.upperVotes + ' / ' + entry.chambers.upperRequired].join(' · ') :
+      entry.votes != null && entry.required != null ?
       t('Votes in favour') + ' ' + entry.votes + ' · ' + t('Votes required') + ' ' + entry.required :
-      ['failed', 'rejected', 'cancelled'].includes(entry.result) ? term(entry.reason) : ''
-    return [topic(entry.action), term(entry.result), detail, dated(entry.on)].filter(Boolean).join(' · ')
+      ''
+    const reason = ['failed', 'rejected', 'cancelled'].includes(entry.result) ? term(entry.reason) : ''
+    return [topic(entry.action), term(entry.result), reason, detail, dated(entry.on)].filter(Boolean).join(' · ')
   }
   if (!receipt.review) return [topic(receipt.action), term(receipt.result), dated(receipt.submitted)].join(' · ')
   return cabinet.state.date < receipt.review ? waiting(receipt.action, receipt.result, receipt.review) : ''

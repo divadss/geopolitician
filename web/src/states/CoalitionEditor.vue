@@ -56,7 +56,7 @@ function set(id: string, field: 'mode' | 'portfolio' | 'pledge', event: Event) {
               <option
                 v-for="m in cabinet.people.ministries" :key="m.office" :value="m.office"
                 :disabled="members.some(s => s.party !== group.id && s.portfolio === m.office)"
-              >{{ m.office }}</option>
+              >{{ term(m.office) }}</option>
             </select>
           </label>
           <label>Binding commitment

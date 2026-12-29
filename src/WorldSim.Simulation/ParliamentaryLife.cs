@@ -7,16 +7,25 @@ internal sealed partial class PoliticalMonth
 {
     private IReadOnlyDictionary<string, int>? RenewUpper(ImmutableArray<PoliticalParty> parties)
     {
-        if (system.UpperSeats == 0 || state.Institutions?.Government is { NewConstitution: true, PartyTerms: 0 } &&
-            state.Assembly?.Pending?.Presidential == null)
-            return null;
-        if (!parties.Any(p => p.Admitted)) return prior?.Senate?.Values.Sum() == system.UpperSeats ? prior.Senate : null;
-        var replacement = state.Institutions?.Government is { NewConstitution: true };
+        if (system.UpperSeats == 0) return null;
+        var government = state.Institutions?.Government;
+        var replacement = government is { NewConstitution: true };
         var schedule = Representation?.Renewal;
+        var old = prior?.Senate;
+        if (replacement && schedule == null)
+        {
+            if (state.Assembly is not { Provisional: false, Constituent: false } house ||
+                house.Election < state.ElectionCycle?.LastElection) return null;
+            if (old?.Values.Sum() == system.UpperSeats) return old;
+            // A survey is not a substitute for missing election returns.
+            return CharterBallot.RecoverSenate(state, government!, date);
+        }
+        if (replacement && government!.PartyTerms == 0 && state.Assembly?.Pending?.Presidential == null)
+            return null;
+        if (!parties.Any(p => p.Admitted)) return old?.Values.Sum() == system.UpperSeats ? old : null;
         var years = schedule?.Years ?? (country.ElectionLaw?.TermYears is > 0 and < 10 ? country.ElectionLaw.TermYears : 4);
         var portion = schedule?.Portion ?? 1;
-        var old = prior?.Senate;
-        var renewalDue = (replacement || schedule?.Concurrent == true) && state.Assembly is { } sitting
+        var renewalDue = (schedule?.Concurrent ?? replacement) && state.Assembly is { } sitting
             ? sitting.Election > date.AddMonths(-1) && sitting.Election <= date
             : date.Month == (schedule?.Month ?? 10) && (date.Year - (schedule?.FirstYear ?? 2000)) % years == 0;
         if (old != null && old.Values.Sum() == system.UpperSeats && !renewalDue) return old;

@@ -39,7 +39,15 @@ public sealed partial class FoundingTests
         var reform = Assert.Single(powers, p => p.Id == "reform");
         Assert.Equal(new ApprovalRule("chamber", 100, 67, 30, 20), reform.Approval);
         Assert.Equal(7, reform.EnactmentDays);
-        Assert.Equal(new Division(true, "chamber", 95, 51), PlayerAuthority.Decide(state, country, Ballot(revenue)));
+        Assert.Equal(new Division(true, "chamber", 95, 51, new(95, 51, 29, 16)),
+            PlayerAuthority.Decide(state, country, Ballot(revenue)));
+        foreach (var chamber in new[] { country.Assembly! with { Provisional = true }, country.Assembly! with { Constituent = true } })
+        {
+            var pending = country with { Assembly = chamber };
+            var suspended = Assert.Single(PlayerAuthority.Powers(Presidential.Value, state, pending), p => p.Id == "tax");
+            Assert.NotNull(suspended.Obstacle);
+            Assert.Equal(new Division(false, "caretaker"), PlayerAuthority.Decide(state, pending, Ballot(revenue)));
+        }
         var minority = country with
         {
             Politics = country.Politics! with
@@ -47,8 +55,10 @@ public sealed partial class FoundingTests
                 Senate = new Dictionary<string, int> { [state.Office!.Party!] = 15, ["vacant"] = 15 }
             }
         };
-        Assert.Equal(new Division(false, "upper", 14, 16), PlayerAuthority.Decide(state, minority, Ballot(revenue)));
-        Assert.Equal(new Division(false, "upper", 14, 20), PlayerAuthority.Decide(state, minority, Ballot(reform)));
+        Assert.Equal(new Division(false, "upper", 14, 16, new(95, 51, 14, 16)),
+            PlayerAuthority.Decide(state, minority, Ballot(revenue)));
+        Assert.Equal(new Division(false, "upper", 14, 20, new(95, 67, 14, 20)),
+            PlayerAuthority.Decide(state, minority, Ballot(reform)));
     }
 
     [Fact]
@@ -66,7 +76,9 @@ public sealed partial class FoundingTests
         Assert.Null(minister.Approval!.UpperMembers);
         Assert.True(PlayerAuthority.Decide(state, country, Ballot(minister)).Approved);
         var oneHouse = state with { Charter = state.Charter with { Chambers = 1 } };
-        Assert.True(PlayerAuthority.Decide(oneHouse, country, Ballot(treaty)).Approved);
+        var single = PlayerAuthority.Decide(oneHouse, country, Ballot(treaty));
+        Assert.True(single.Approved);
+        Assert.Null(single.Chambers);
         country = country with { Assembly = country.Assembly! with { Caretaker = true } };
         Assert.NotNull(PlayerAuthority.Powers(Presidential.Value, oneHouse, country).First(p => p.Id == treaty.Id).Obstacle);
         Assert.False(PlayerAuthority.Decide(oneHouse, country, Ballot(treaty)).Approved);

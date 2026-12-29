@@ -51,8 +51,8 @@ public static partial class PlayerAuthority
 
     // The office and the tally share these rules. Only the membership at
     // the time of the vote can grant a mandate.
-    private static int Threshold(string action, int members) =>
-        action == "reform" ? (2 * members + 2) / 3 : members / 2 + 1;
+    private static int Threshold(string action, int members, string? returned = null) =>
+        action == "reform" || returned == "qualified" ? (2 * members + 2) / 3 : members / 2 + 1;
 
     private static string VotingBody(GovernmentForm model, string authority) =>
         authority != "diplomacy" ? authority : model.Id switch
@@ -82,7 +82,8 @@ public static partial class PlayerAuthority
         var authority = VotingBody(model, motion.Authority);
         if (authority == "chamber")
         {
-            if (country.Assembly is not { Seats.Count: > 0 } chamber || !chamber.Seats.Values.Any(n => n > 0) ||
+            if (country.Assembly is not { Seats.Count: > 0, Provisional: false, Constituent: false } chamber ||
+                !chamber.Seats.Values.Any(n => n > 0) ||
                 life == null || chamber.Caretaker && motion.Action != "coalition")
                 return new(false, "caretaker");
             if (motion.Action == "coalition") return CoalitionPolitics.Vote(office, country, motion);
@@ -124,22 +125,24 @@ public static partial class PlayerAuthority
                 return votes;
             }
             var yes = Count(chamber.Seats);
-            var majority = motion.Stage == "reconsider" && state.Charter.Assent == "qualified" ? "reform" : motion.Action;
-            var need = Threshold(majority, chamber.Seats.Values.Sum());
+            var returned = motion.Stage == "reconsider" ? state.Charter.Assent : null;
+            var need = Threshold(motion.Action, chamber.Seats.Values.Sum(), returned);
             if (yes < need) return new(false, "chamber", yes, need);
+            BicameralVote? houses = null;
             if (state.Charter.Chambers == 2 && NeedsUpperHouse(motion.Action))
             {
                 if (life.Senate is not { Count: > 0 } senate || !senate.Values.Any(n => n > 0))
                     return new(false, "upper");
                 var upper = Count(senate);
-                var threshold = Threshold(majority, senate.Values.Sum());
-                if (upper < threshold) return new(false, "upper", upper, threshold);
+                var threshold = Threshold(motion.Action, senate.Values.Sum(), returned);
+                houses = new(yes, need, upper, threshold);
+                if (upper < threshold) return new(false, "upper", upper, threshold, houses);
             }
             if (model.Executive == ExecutiveModel.Dual && motion.Action is "war" or "treaty" &&
                 country.Institutions?.Government?.Presidency is { } president &&
                 president.Party != office.Party && life.PartiesDetail?.Trust(president.Party, office.Party ?? "") < 40)
-                return new(false, "president", yes, need);
-            return new(true, "chamber", yes, need);
+                return new(false, "president", yes, need, houses);
+            return new(true, "chamber", yes, need, houses);
         }
         // A seven-member executive has one chair, not a unilateral majority.
         var interest = office.Interests.FirstOrDefault(i => i.Id == (authority switch

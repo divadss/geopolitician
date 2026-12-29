@@ -252,7 +252,7 @@ public sealed partial class WorldEngine
     {
         var office = Minuted(player.Office!, new(world.Date, item.Action, result, reason, item.Authority, item.Sponsor,
             item.Target, cost ?? 0, division?.Votes, division?.Required)
-        { MotionId = item.Id });
+        { MotionId = item.Id, Chambers = division?.Chambers });
         return ReplaceState(world, player with { Office = office });
     }
 }

@@ -7,6 +7,7 @@ import { defaultAction, procedure, subject, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
 import CabinetWars from './CabinetWars.vue'
+import BillReview from './BillReview.vue'
 import CoalitionBalance from './CoalitionBalance.vue'
 import JointTalks from './JointTalks.vue'
 import GovernmentActions from './GovernmentActions.vue'
@@ -164,6 +165,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <template v-if="m.talks?.years"> · {{ durationLabel(m.talks.years, 'year') }}</template>
             </small>
             <template v-if="m.stage === 'assent' || m.stage === 'reconsider'">
+              <BillReview
+                :original="notes.find(n => n.motionId === m.id && n.result === 'assent')"
+                :rule="cabinet.powers.find(a => a.id === m.action)?.reconsider"
+              />
               <small v-if="cabinet.state.charter.assent === 'qualified'">An override requires two thirds of each chamber.</small>
               <small v-else>A second vote requires an absolute majority in each chamber.</small>
               <template v-if="m.stage === 'assent'">
@@ -254,7 +259,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               <tbody>
                 <tr v-for="p in office.agreement.partners" :key="p.seat.party">
                   <th scope="row">{{ label(p.seat.party) }}<small v-if="p.departed" class="state-negative">{{ dated(p.departed) }} · {{ term(p.cause) }}</small></th>
-                  <td>{{ p.seat.outside ? 'Outside support' : p.seat.portfolio ?? 'Cabinet' }}</td>
+                  <td>{{ p.seat.outside ? 'Outside support' : term(p.seat.portfolio ?? 'cabinet') }}</td>
                   <td>{{ term(p.seat.pledge) }}
                     <small v-if="p.seat.pledge && p.target != null">{{ measure(p.seat.pledge, p.target) }}</small>
                     <small v-if="p.deadline">{{ dated(p.deadline) }}</small>
@@ -291,7 +296,7 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             <table>
               <thead><tr><th>Ministry</th><th>Party</th><th v-if="active">Competence</th><th v-if="active">Integrity</th></tr></thead>
               <tbody><tr v-for="m in people.ministries" :key="m.office">
-                <th scope="row">{{ m.office }}</th><td>{{ m.name }}</td>
+                <th scope="row">{{ term(m.office) }}</th><td>{{ m.name }}</td>
                 <td v-if="active">{{ decimal(m.skill ?? 0) }}</td><td v-if="active">{{ decimal(m.integrity ?? 0) }}</td>
               </tr></tbody>
             </table>
@@ -416,7 +421,11 @@ watch(() => leader.value.mandate, () => navigate('desk'))
                 <td>{{ dated(n.on) }}</td><th scope="row">{{ topic(n.action) }}<small>{{ subject(cabinet, n.target) }}</small></th>
                 <td>{{ term(n.authority) }}<small>{{ term(n.sponsor) }}</small></td>
                 <td>{{ term(n.result) }}<small>{{ term(n.reason) }}</small>
-                  <span v-if="n.votes != null">{{ n.votes }} / {{ n.required }}</span>
+                  <template v-if="n.chambers">
+                    <small>{{ 'Lower chamber' }} · {{ n.chambers.lowerVotes }} / {{ n.chambers.lowerRequired }}</small>
+                    <small>{{ 'Upper chamber' }} · {{ n.chambers.upperVotes }} / {{ n.chambers.upperRequired }}</small>
+                  </template>
+                  <span v-else-if="n.votes != null">{{ n.votes }} / {{ n.required }}</span>
                   <span v-if="n.cost">{{ decimal(n.cost) }} {{ 'million' }} {{ currency }}</span>
                 </td>
               </tr>

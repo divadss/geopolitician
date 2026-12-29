@@ -329,7 +329,7 @@ function submit() {
         <template v-else-if="action === 'minister'">
           <label>Ministry
             <select v-model="target" required>
-              <option v-for="m in cabinet.people.ministries" :key="m.office" :value="m.office">{{ m.office }} · {{ m.name }}</option>
+              <option v-for="m in cabinet.people.ministries" :key="m.office" :value="m.office">{{ term(m.office) }} · {{ m.name }}</option>
             </select>
           </label>
           <label>Nominating party

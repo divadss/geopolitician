@@ -19,8 +19,13 @@ internal static class CharterBallot
     // political rights. Recover only a surviving electoral settlement.
     internal static CountryState Restore(CountryState state, RegimeState order, DateOnly on)
     {
-        if (order is not { NewConstitution: true, Suspended: false, Elections: { } law } ||
-            state.ElectionCycle != null || state.NextElection != DateOnly.MaxValue ||
+        if (order is not { NewConstitution: true, Suspended: false, Elections: { } law }) return state;
+        // A save between the poll and the next month-end could omit the
+        // concurrent upper house. Recover it only from a certified poll
+        // under this charter, preserving any already recorded mandates.
+        if (state.Politics is { Senate: null } electorate && RecoverSenate(state, order, on) is { } seats)
+            state = state with { Politics = electorate with { Senate = seats } };
+        if (state.ElectionCycle != null || state.NextElection != DateOnly.MaxValue ||
             on >= DateOnly.MaxValue.AddMonths(-3)) return state;
         var last = state.Assembly?.Election ?? order.LastConvention ?? order.Since;
         if (last > on) return state;
@@ -69,6 +74,29 @@ internal static class CharterBallot
             life = life with { Parties = weights };
         }
         return life;
+    }
+
+    internal static IReadOnlyDictionary<string, int>? RecoverSenate(CountryState state, RegimeState order, DateOnly on)
+    {
+        if (order.Charter?.Representation?.Renewal != null || state.Institutions == null ||
+            state.Assembly is not { Provisional: false, Constituent: false, Ballots.Count: > 0 } house ||
+            house.Election > on || house.Election < order.Since ||
+            state.ElectionCycle is not { ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } cycle ||
+            cycle.LastElection != house.Election) return null;
+        var seats = Rules(order, state.Institutions, house.Election).UpperSeats;
+        return ConcurrentSenate(house.Ballots, seats);
+    }
+
+    // With no separate renewal law the two houses sit after the same
+    // certified poll. Use counted regional votes, never a later survey.
+    internal static IReadOnlyDictionary<string, int>? ConcurrentSenate(IReadOnlyList<RegionalBallot> ballots, int seats)
+    {
+        if (seats <= 0) return null;
+        var votes = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var ballot in ballots)
+            foreach (var (id, count) in ballot.ListVotes ?? ballot.Votes)
+                if (count > 0) votes[id] = votes.GetValueOrDefault(id) + count;
+        return votes.Count == 0 ? null : PoliticalBallots.Divide(votes, seats, 0);
     }
 
     internal static CountryState Hold(CountryState state, RegimeState order, DateOnly date,
@@ -236,6 +264,20 @@ internal static class CharterBallot
                     chamber = CaretakerMandate.AfterElection(chamber, state.Assembly, date, order.Charter);
             }
             var renewed = ElectionCycle.Renew(state.ElectionCycle, date, years, provisional);
+            if (!provisional && order.Charter?.Representation?.Renewal == null &&
+                (rules.UpperSeats > 0 || life.Senate != null))
+            {
+                var senate = ConcurrentSenate(ballots, rules.UpperSeats);
+                var history = electorate.History;
+                if (senate != null)
+                {
+                    var first = senate.MaxBy(s => s.Value).Key;
+                    var label = parties.FirstOrDefault(p => p.Id == first)?.Name;
+                    var record = new PoliticalRecord(date, "Upper chamber", $"{rules.UpperSeats} seats renewed · {label}");
+                    history = [.. history.TakeLast(23), record];
+                }
+                result = result with { Politics = electorate with { Senate = senate, History = history } };
+            }
             result = result with
             {
                 LegislativeWinner = provisional ? null : new(null, winner.Id, winner.Name),

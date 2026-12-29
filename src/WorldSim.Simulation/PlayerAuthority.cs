@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -6,12 +7,15 @@ namespace WorldSim.Simulation;
 public sealed record LegalAction(string Id, Power Power, string Authority, string Sponsor, int Days, string? Obstacle)
 {
     public ApprovalRule? Approval { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ApprovalRule? Reconsider { get; init; }
     public int EnactmentDays { get; init; } = PlayerAuthority.EnactmentDelay(Id);
     public bool MayReturn { get; init; }
 }
 
 public sealed record ApprovalRule(string Body, int Members, int Required, int? UpperMembers, int? UpperRequired);
-public sealed record Division(bool Approved, string Reason, int? Votes = null, int? Required = null);
+public sealed record Division(bool Approved, string Reason, int? Votes = null, int? Required = null,
+    BicameralVote? Chambers = null);
 
 public static partial class PlayerAuthority
 {
@@ -58,7 +62,8 @@ public static partial class PlayerAuthority
         var regime = country.Institutions?.Government;
         var lower = country.Assembly?.Seats.Values.Sum() ?? 0;
         var upper = state.Charter.Chambers == 2 ? country.Politics?.Senate?.Values.Sum() ?? 0 : (int?)null;
-        var chamber = lower > 0 && country.Politics != null ? null : "Sněmovna dosud nemá platné složení.";
+        var chamber = lower > 0 && country.Politics != null && country.Assembly is { Provisional: false, Constituent: false }
+            ? null : "Sněmovna dosud nemá platné složení.";
         var succession = leader.Status == "deceased";
         var post = leader.Status is "exile" or "opposition";
         var crisis = regime is { Authority: RegimeState.Collapse or RegimeState.Occupation };
@@ -103,6 +108,11 @@ public static partial class PlayerAuthority
             list.Add(new(id, power, authority, actor, delay, reason)
             {
                 Approval = approval,
+                Reconsider = mayReturn && approval != null ? approval with
+                {
+                    Required = Threshold(id, approval.Members, state.Charter.Assent),
+                    UpperRequired = approval.UpperMembers is { } seats ? Threshold(id, seats, state.Charter.Assent) : null
+                } : null,
                 MayReturn = mayReturn,
                 EnactmentDays = mayReturn ? 7 : EnactmentDelay(id)
             });

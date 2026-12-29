@@ -65,10 +65,15 @@ public sealed partial class FoundingTests
             office with { Party = party, Leader = office.Leader with { Popularity = 100 } });
         var rule = PlayerAuthority.Powers(world, world.PlayerStates!.States[0], country).First(p => p.Id == "tax");
         Assert.True(rule.MayReturn);
+        Assert.Equal(assent == "qualified" ? 20 : 16, rule.Reconsider!.UpperRequired);
         Assert.Equal(7, rule.EnactmentDays);
         world = Vote(engine, world, Submit(world, "tax", value: 30));
         var bill = Assert.Single(Office(world).Agenda, m => m.Action == "tax");
         Assert.Equal("assent", bill.Stage);
+        var first = Office(world).Minutes.Last(m => m.MotionId == bill.Id);
+        Assert.Equal(16, first.Chambers!.UpperRequired);
+        Assert.True(first.Chambers.UpperVotes >= first.Chambers.UpperRequired);
+        Assert.Equal(first.Votes, first.Chambers.LowerVotes);
         Assert.Equal(world.Date.AddDays(7), bill.Review);
         return world;
     }
@@ -111,6 +116,9 @@ public sealed partial class FoundingTests
         var amended = Calendar(engine, sentBack, 7);
         var result = Office(amended).Minutes.Last(m => m.Action == "tax");
         Assert.Equal(overrideVeto ? "enacted" : "rejected", result.Result);
+        Assert.Equal(assent == "qualified" ? 20 : 16, result.Chambers!.UpperRequired);
+        Assert.True(result.Chambers.LowerVotes >= result.Chambers.LowerRequired);
+        Assert.Equal(overrideVeto, result.Chambers.UpperVotes >= result.Chambers.UpperRequired);
         Assert.Equal(order.Target, result.MotionId.ToString("D"));
         Assert.Equal("reconsider", Office(sentBack).Minutes.Last(m => m.MotionId == result.MotionId).Result);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(amended, order));

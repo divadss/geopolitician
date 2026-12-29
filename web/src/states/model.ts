@@ -117,6 +117,7 @@ export type ProgrammeProposal = { target: string; option: string; value: number;
 export type Motion = { plan?: ProgrammeTerm; region?: string; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; origin?: string; act?: string | null }
 export type Note = { motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+  chambers?: { lowerVotes: number; lowerRequired: number; upperVotes: number; upperRequired: number }
   target: string | null; cost: number; votes: number | null; required: number | null }
 export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }
 export type Office = {
@@ -139,9 +140,10 @@ export type Office = {
   appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
+export type Approval = { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null }
 export type Legal = {
   id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; mayReturn?: boolean; obstacle: string | null
-  approval?: { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null } | null
+  approval?: Approval | null; reconsider?: Approval
 }
 export type Frontier = {
   crossings?: { from: string; to: string; country: string; obstacle: 'war' | 'contested' | 'occupation' | 'administration' | null }[]
